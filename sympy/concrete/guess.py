@@ -1,4 +1,3 @@
-"""Various algorithms for helping identifying numbers and sequences."""
 
 from sympy.utilities import public
 
@@ -69,7 +68,7 @@ def find_simple_recurrence_vector(l):
             m[k] = a*q2[k]
         for k in range(b, b+len(q1)):
             m[k] += q1[k-b]
-        while m[-1]==0: m.pop() # because trailing zeros can occur
+        while m[-1]==0: m.pop()
         q1, q2, b = q2, m, 1
     return [0]
 
@@ -191,11 +190,9 @@ def guess_generating_function_rational(v, X=Symbol('x')):
     mpmath.pade
 
     """
-    #   a) compute the denominator as q
     q = find_simple_recurrence_vector(v)
     n = len(q)
     if n <= 1: return None
-    #   b) compute the numerator as p
     p = [sum(v[i-k]*q[k] for k in range(min(i+1, n)))
             for i in range(len(v)>>1)]
     return (sum(p[k]*X**k for k in range(len(p)))
@@ -276,15 +273,12 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
     .. [2] https://oeis.org/wiki/Generating_functions
 
     """
-    # List of all types of all g.f. known by the algorithm
     if 'all' in types:
         types = ['ogf', 'egf', 'lgf', 'hlgf', 'lgdogf', 'lgdegf']
 
     result = {}
 
-    # Ordinary Generating Function (ogf)
     if 'ogf' in types:
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(v))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*v[i] for i in range(n+1)) for n in range(len(v))]
@@ -293,14 +287,11 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
                 result['ogf'] = g**Rational(1, d+1)
                 break
 
-    # Exponential Generating Function (egf)
     if 'egf' in types:
-        # Transform sequence (division by factorial)
         w, f = [], Integer(1)
         for i, k in enumerate(v):
             f *= i if i else 1
             w.append(k/f)
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(w))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*w[i] for i in range(n+1)) for n in range(len(w))]
@@ -309,14 +300,11 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
                 result['egf'] = g**Rational(1, d+1)
                 break
 
-    # Logarithmic Generating Function (lgf)
     if 'lgf' in types:
-        # Transform sequence (multiplication by (-1)^(n+1) / n)
         w, f = [], Integer(-1)
         for i, k in enumerate(v):
             f = -f
             w.append(f*k/Integer(i+1))
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(w))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*w[i] for i in range(n+1)) for n in range(len(w))]
@@ -325,13 +313,10 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
                 result['lgf'] = g**Rational(1, d+1)
                 break
 
-    # Hyperbolic logarithmic Generating Function (hlgf)
     if 'hlgf' in types:
-        # Transform sequence (division by n+1)
         w = []
         for i, k in enumerate(v):
             w.append(k/Integer(i+1))
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(w))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*w[i] for i in range(n+1)) for n in range(len(w))]
@@ -340,16 +325,12 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
                 result['hlgf'] = g**Rational(1, d+1)
                 break
 
-    # Logarithmic derivative of ordinary generating Function (lgdogf)
     if v[0] != 0 and ('lgdogf' in types
                        or ('ogf' in types and 'ogf' not in result)):
-        # Transform sequence by computing f'(x)/f(x)
-        # because log(f(x)) = integrate( f'(x)/f(x) )
         a, w = sympify(v[0]), []
         for n in range(len(v)-1):
             w.append(
                (v[n+1]*(n+1) - sum(w[-i-1]*v[i+1] for i in range(n)))/a)
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(w))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*w[i] for i in range(n+1)) for n in range(len(w))]
@@ -360,21 +341,16 @@ def guess_generating_function(v, X=Symbol('x'), types=['all'], maxsqrtn=2):
                     result['ogf'] = exp(integrate(result['lgdogf'], X))
                 break
 
-    # Logarithmic derivative of exponential generating Function (lgdegf)
     if v[0] != 0 and ('lgdegf' in types
                        or ('egf' in types and 'egf' not in result)):
-        # Transform sequence / step 1 (division by factorial)
         z, f = [], Integer(1)
         for i, k in enumerate(v):
             f *= i if i else 1
             z.append(k/f)
-        # Transform sequence / step 2 by computing f'(x)/f(x)
-        # because log(f(x)) = integrate( f'(x)/f(x) )
         a, w = z[0], []
         for n in range(len(z)-1):
             w.append(
                (z[n+1]*(n+1) - sum(w[-i-1]*z[i+1] for i in range(n)))/a)
-        # Perform some convolutions of the sequence with itself
         t = [1 if k==0 else 0 for k in range(len(w))]
         for d in range(max(1, maxsqrtn)):
             t = [sum(t[n-i]*w[i] for i in range(n+1)) for n in range(len(w))]

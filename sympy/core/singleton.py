@@ -1,4 +1,3 @@
-"""Singleton mechanism"""
 
 
 from typing import Any, Dict, Type
@@ -87,37 +86,17 @@ class SingletonRegistry(Registry):
     """
     __slots__ = ()
 
-    # Also allow things like S(5)
     __call__ = staticmethod(sympify)
 
     def __init__(self):
         self._classes_to_install = {}
-        # Dict of classes that have been registered, but that have not have been
-        # installed as an attribute of this SingletonRegistry.
-        # Installation automatically happens at the first attempt to access the
-        # attribute.
-        # The purpose of this is to allow registration during class
-        # initialization during import, but not trigger object creation until
-        # actual use (which should not happen until after all imports are
-        # finished).
 
     def register(self, cls):
-        # Make sure a duplicate class overwrites the old one
         if hasattr(self, cls.__name__):
             delattr(self, cls.__name__)
         self._classes_to_install[cls.__name__] = cls
 
     def __getattr__(self, name):
-        """Python calls __getattr__ if no attribute of that name was installed
-        yet.
-
-        Explanation
-        ===========
-
-        This __getattr__ checks whether a class with the requested name was
-        already registered but not installed; if no, raises an AttributeError.
-        Otherwise, retrieves the class, calculates its singleton value, installs
-        it as an attribute of the given name, and unregisters the class."""
         if name not in self._classes_to_install:
             raise AttributeError(
                 "Attribute '%s' was not installed on SymPy registry %s" % (
@@ -181,16 +160,11 @@ class Singleton(ManagedProperties):
         return result
 
     def __call__(self, *args, **kwargs):
-        # Called when application code says SomeClass(), where SomeClass is a
-        # class of which Singleton is the metaclas.
-        # __call__ is invoked first, before __new__() and __init__().
         if self not in Singleton._instances:
             Singleton._instances[self] = \
                 super().__call__(*args, **kwargs)
-                # Invokes the standard constructor of SomeClass.
         return Singleton._instances[self]
 
-        # Inject pickling support.
         def __getnewargs__(self):
             return ()
         self.__getnewargs__ = __getnewargs__

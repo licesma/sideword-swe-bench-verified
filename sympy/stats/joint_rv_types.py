@@ -106,7 +106,6 @@ def JointRV(symbol, pdf, _set=None):
     RandomSymbol
 
     """
-    #TODO: Add support for sets provided by the user
     symbol = sympify(symbol)
     syms = list(i for i in pdf.free_symbols if isinstance(i, Indexed)
         and i.base == IndexedBase(symbol))
@@ -121,8 +120,6 @@ def JointRV(symbol, pdf, _set=None):
         return JointPSpace(symbol, dist).value
     return jrv
 
-#-------------------------------------------------------------------------------
-# Multivariate Normal distribution ---------------------------------------------
 
 class MultivariateNormalDistribution(JointDistribution):
     _argnames = ('mu', 'sigma')
@@ -138,7 +135,6 @@ class MultivariateNormalDistribution(JointDistribution):
     def check(mu, sigma):
         _value_check(mu.shape[0] == sigma.shape[0],
             "Size of the mean vector and covariance matrix are incorrect.")
-        #check if covariance matrix is positive definite or not.
         if not isinstance(sigma, MatrixSymbol):
             _value_check(sigma.is_positive_definite,
             "The covariance matrix must be positive definite. ")
@@ -208,8 +204,6 @@ def MultivariateNormal(name, mu, sigma):
     """
     return multivariate_rv(MultivariateNormalDistribution, name, mu, sigma)
 
-#-------------------------------------------------------------------------------
-# Multivariate Laplace distribution --------------------------------------------
 
 class MultivariateLaplaceDistribution(JointDistribution):
     _argnames = ('mu', 'sigma')
@@ -224,7 +218,6 @@ class MultivariateLaplaceDistribution(JointDistribution):
     def check(mu, sigma):
         _value_check(mu.shape[0] == sigma.shape[0],
                      "Size of the mean vector and covariance matrix are incorrect.")
-        # check if covariance matrix is positive definite or not.
         if not isinstance(sigma, MatrixSymbol):
             _value_check(sigma.is_positive_definite,
                          "The covariance matrix must be positive definite. ")
@@ -282,8 +275,6 @@ def MultivariateLaplace(name, mu, sigma):
     """
     return multivariate_rv(MultivariateLaplaceDistribution, name, mu, sigma)
 
-#-------------------------------------------------------------------------------
-# Multivariate StudentT distribution -------------------------------------------
 
 class MultivariateTDistribution(JointDistribution):
     _argnames = ('mu', 'shape_mat', 'dof')
@@ -298,7 +289,6 @@ class MultivariateTDistribution(JointDistribution):
     def check(mu, sigma, v):
         _value_check(mu.shape[0] == sigma.shape[0],
                      "Size of the location vector and shape matrix are incorrect.")
-        # check if covariance matrix is positive definite or not.
         if not isinstance(sigma, MatrixSymbol):
             _value_check(sigma.is_positive_definite,
                          "The shape matrix must be positive definite. ")
@@ -347,8 +337,6 @@ def MultivariateT(syms, mu, sigma, v):
     return multivariate_rv(MultivariateTDistribution, syms, mu, sigma, v)
 
 
-#-------------------------------------------------------------------------------
-# Multivariate Normal Gamma distribution ---------------------------------------
 
 class NormalGammaDistribution(JointDistribution):
 
@@ -378,14 +366,11 @@ class NormalGammaDistribution(JointDistribution):
         if len(indices) == 2:
             return self.pdf(*sym)
         if indices[0] == 0:
-            #For marginal over `x`, return non-standardized Student-T's
-            #distribution
             x = sym[0]
             v, mu, sigma = self.alpha - S.Half, self.mu, \
                 S(self.beta)/(self.lamda * self.alpha)
             return Lambda(sym, gamma((v + 1)/2)/(gamma(v/2)*sqrt(pi*v)*sigma)*\
                 (1 + 1/v*((x - mu)/sigma)**2)**((-v -1)/2))
-        #For marginal over `tau`, return Gamma distribution as per construction
         from sympy.stats.crv_types import GammaDistribution
         return Lambda(sym, GammaDistribution(self.alpha, self.beta)(sym[0]))
 
@@ -433,8 +418,6 @@ def NormalGamma(sym, mu, lamda, alpha, beta):
     """
     return multivariate_rv(NormalGammaDistribution, sym, mu, lamda, alpha, beta)
 
-#-------------------------------------------------------------------------------
-# Multivariate Beta/Dirichlet distribution -------------------------------------
 
 class MultivariateBetaDistribution(JointDistribution):
 
@@ -505,8 +488,6 @@ def MultivariateBeta(syms, *alpha):
 
 Dirichlet = MultivariateBeta
 
-#-------------------------------------------------------------------------------
-# Multivariate Ewens distribution ----------------------------------------------
 
 class MultivariateEwensDistribution(JointDistribution):
 
@@ -593,8 +574,6 @@ def MultivariateEwens(syms, n, theta):
     """
     return multivariate_rv(MultivariateEwensDistribution, syms, n, theta)
 
-#-------------------------------------------------------------------------------
-# Generalized Multivariate Log Gamma distribution ------------------------------
 
 class GeneralizedMultivariateLogGammaDistribution(JointDistribution):
 
@@ -748,8 +727,6 @@ def GeneralizedMultivariateLogGammaOmega(syms, omega, v, lamda, mu):
     return GeneralizedMultivariateLogGamma(syms, delta, v, lamda, mu)
 
 
-#-------------------------------------------------------------------------------
-# Multinomial distribution -----------------------------------------------------
 
 class MultinomialDistribution(JointDistribution):
 
@@ -821,8 +798,6 @@ def Multinomial(syms, n, *p):
         p = (list(p), )
     return multivariate_rv(MultinomialDistribution, syms, n, p[0])
 
-#-------------------------------------------------------------------------------
-# Negative Multinomial Distribution --------------------------------------------
 
 class NegativeMultinomialDistribution(JointDistribution):
 

@@ -1,5 +1,3 @@
-"""Plotting module that can plot 2D and 3D functions
-"""
 
 from sympy.utilities.decorator import doctest_depends_on
 

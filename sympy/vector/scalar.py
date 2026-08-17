@@ -5,14 +5,6 @@ from sympy.printing.precedence import PRECEDENCE
 
 
 class BaseScalar(AtomicExpr):
-    """
-    A coordinate symbol/base scalar.
-
-    Ideally, users should not instantiate this class.
-
-    Unicode pretty forms in Python 2 should use the `u` prefix.
-
-    """
 
     def __new__(cls, index, system, pretty_str=None, latex_str=None):
         from sympy.vector.coordsysrect import CoordSys3D
@@ -32,7 +24,6 @@ class BaseScalar(AtomicExpr):
             raise TypeError("system should be a CoordSys3D")
         if index not in range(0, 3):
             raise ValueError("Invalid index specified.")
-        # The _id is used for equating purposes, and for hashing
         obj._id = (index, system)
         obj._name = obj.name = system._name + '.' + system._variable_names[index]
         obj._pretty_form = '' + pretty_str

@@ -1,6 +1,3 @@
-#
-# This is the module for ODE solver classes for single ODEs.
-#
 
 import typing
 
@@ -30,12 +27,10 @@ from sympy.solvers.deutils import ode_order, _preprocess
 
 
 class ODEMatchError(NotImplementedError):
-    """Raised if a SingleODESolver is asked to solve an ODE it does not match"""
     pass
 
 
 def cached_property(func):
-    '''Decorator to cache property method'''
     attrname = '_' + func.__name__
     def propfunc(self):
         val = getattr(self, attrname, None)
@@ -76,7 +71,6 @@ class SingleODEProblem:
     x
     """
 
-    # Instance attributes:
     eq = None  # type: Expr
     func = None  # type: AppliedUndef
     sym = None  # type: Symbol
@@ -116,19 +110,11 @@ class SingleODEProblem:
         return process_eq
 
     def get_numbered_constants(self, num=1, start=1, prefix='C') -> List[Symbol]:
-        """
-        Returns a list of constants that do not occur
-        in eq already.
-        """
         ncs = self.iter_numbered_constants(start, prefix)
         Cs = [next(ncs) for i in range(num)]
         return Cs
 
     def iter_numbered_constants(self, start=1, prefix='C') -> Iterator[Symbol]:
-        """
-        Returns an iterator of constants that do not occur
-        in eq already.
-        """
         atom_set = self.eq.free_symbols
         func_set = self.eq.atoms(Function)
         if func_set:
@@ -142,11 +128,6 @@ class SingleODEProblem:
         syms = self.eq.subs(self.func, u).free_symbols
         return x not in syms
 
-    # TODO: Add methods that can be used by many ODE solvers:
-    # order
-    # is_linear()
-    # get_linear_coefficients()
-    # eq_prepared (the ODE in prepared form)
 
 
 class SingleODESolver:
@@ -187,22 +168,14 @@ class SingleODESolver:
     Eq(f(x), C1 + C2*x)
     """
 
-    # Subclasses should store the hint name (the argument to dsolve) in this
-    # attribute
     hint = None  # type: ClassVar[str]
 
-    # Subclasses should define this to indicate if they support an _Integral
-    # hint.
     has_integral = None  # type: ClassVar[bool]
 
-    # The ODE to be solved
     ode_problem = None  # type: SingleODEProblem
 
-    # Cache whether or not the equation has matched the method
     _matched = None  # type: Optional[bool]
 
-    # Subclasses should store in this attribute the list of order(s) of ODE
-    # that subclass can solve or leave it to None if not specific to any order
     order = None  # type: Optional[list]
 
     def __init__(self, ode_problem):
@@ -233,7 +206,6 @@ class SingleODESolver:
 
 
 class SinglePatternODESolver(SingleODESolver):
-    '''Superclass for ODE solvers based on pattern matching'''
 
     def wilds(self):
         prob = self.ode_problem
@@ -304,24 +276,15 @@ class NthAlgebraic(SingleODESolver):
     """
 
     hint = 'nth_algebraic'
-    has_integral = True  # nth_algebraic_Integral hint
+    has_integral = True
 
     def _matches(self):
-        r"""
-        Matches any differential equation that nth_algebraic can solve. Uses
-        `sympy.solve` but teaches it how to integrate derivatives.
-
-        This involves calling `sympy.solve` and does most of the work of finding a
-        solution (apart from evaluating the integrals).
-        """
         eq = self.ode_problem.eq
         func = self.ode_problem.func
         var = self.ode_problem.sym
 
-        # Derivative that solve can handle:
         diffx = self._get_diffx(var)
 
-        # Replace derivatives wrt the independent variable with diffx
         def replace(eq, var):
             def expand_diffx(*args):
                 differand, diffs = args[0], args[1:]
@@ -335,15 +298,11 @@ class NthAlgebraic(SingleODESolver):
                 return toreplace
             return eq.replace(Derivative, expand_diffx)
 
-        # Restore derivatives in solution afterwards
         def unreplace(eq, var):
             return eq.replace(diffx, lambda e: Derivative(e, var))
 
         subs_eqn = replace(eq, var)
         try:
-            # turn off simplification to protect Integrals that have
-            # _t instead of fx in them and would otherwise factor
-            # as t_*Integral(1, x)
             solns = solve(subs_eqn, func, simplify=False)
         except NotImplementedError:
             solns = []
@@ -357,11 +316,6 @@ class NthAlgebraic(SingleODESolver):
     def _get_general_solution(self, *, simplify: bool = True):
         return self.solutions
 
-    # This needs to produce an invertible function but the inverse depends
-    # which variable we are integrating with respect to. Since the class can
-    # be stored in cached results we need to ensure that we always get the
-    # same class back for each particular integration variable so we store these
-    # classes in a global dict:
     _diffx_stored = {}  # type: Dict[Symbol, Type[Function]]
 
     @staticmethod
@@ -369,12 +323,8 @@ class NthAlgebraic(SingleODESolver):
         diffcls = NthAlgebraic._diffx_stored.get(var, None)
 
         if diffcls is None:
-            # A class that behaves like Derivative wrt var but is "invertible".
             class diffx(Function):
                 def inverse(self):
-                    # don't use integrate here because fx has been replaced by _t
-                    # in the equation; integrals will not be correct while solve
-                    # is at work.
                     return lambda expr: Integral(expr, var) + Dummy('C')
 
             diffcls = NthAlgebraic._diffx_stored.setdefault(var, diffx)
@@ -520,15 +470,11 @@ class AlmostLinear(SinglePatternODESolver):
     def _verify(self, fx):
         a, b = self.wilds_match()
         c, b = b.as_independent(fx) if b.is_Add else (S.Zero, b)
-        # a, b and c are the function a(x), b(x) and c(x) respectively.
-        # c(x) is obtained by separating out b as terms with and without fx i.e, l(y)
-        # The following conditions checks if the given equation is an almost-linear differential equation using the fact that
-        # a(x)*(l(y))' / l(y)' is independent of l(y)
 
         if b.diff(fx) != 0 and not simplify(b.diff(fx)/a).has(fx):
-            self.ly = factor_terms(b).as_independent(fx, as_Add=False)[1] # Gives the term containing fx i.e., l(y)
+            self.ly = factor_terms(b).as_independent(fx, as_Add=False)[1]
             self.ax = a / self.ly.diff(fx)
-            self.cx = -c  # cx is taken as -c(x) to simplify expression in the solution integral
+            self.cx = -c
             self.bx = factor_terms(b) / self.ly
             return True
 
@@ -852,5 +798,4 @@ class SecondNonlinearAutonomousConserved(SinglePatternODESolver):
         return [Eq(lhs, C2 + x), Eq(lhs, C2 - x)]
 
 
-# Avoid circular import:
 from .ode import dsolve

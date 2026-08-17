@@ -8,9 +8,7 @@ from sympy.physics.units.quantities import Quantity
 
 One = S_singleton.One
 
-#### UNITS ####
 
-# Dimensionless:
 percent = percents = Quantity("percent", latex_repr=r"\%")
 percent.set_global_relative_scale_factor(Rational(1, 100), One)
 
@@ -18,7 +16,6 @@ permille = Quantity("permille")
 permille.set_global_relative_scale_factor(Rational(1, 1000), One)
 
 
-# Angular units (dimensionless)
 rad = radian = radians = Quantity("radian", abbrev="rad")
 radian.set_global_dimension(angle)
 deg = degree = degrees = Quantity("degree", abbrev="deg", latex_repr=r"^\circ")
@@ -26,20 +23,10 @@ degree.set_global_relative_scale_factor(pi/180, radian)
 sr = steradian = steradians = Quantity("steradian", abbrev="sr")
 mil = angular_mil = angular_mils = Quantity("angular_mil", abbrev="mil")
 
-# Base units:
 m = meter = meters = Quantity("meter", abbrev="m")
 
-# gram; used to define its prefixed units
 g = gram = grams = Quantity("gram", abbrev="g")
 
-# NOTE: the `kilogram` has scale factor 1000. In SI, kg is a base unit, but
-# nonetheless we are trying to be compatible with the `kilo` prefix. In a
-# similar manner, people using CGS or gaussian units could argue that the
-# `centimeter` rather than `meter` is the fundamental unit for length, but the
-# scale factor of `centimeter` will be kept as 1/100 to be compatible with the
-# `centi` prefix.  The current state of the code assumes SI unit dimensions, in
-# the future this module will be modified in order to be unit system-neutral
-# (that is, support all kinds of unit systems).
 kg = kilogram = kilograms = Quantity("kilogram", abbrev="kg")
 kg.set_global_relative_scale_factor(kilo, gram)
 
@@ -59,20 +46,17 @@ mg.set_global_relative_scale_factor(milli, gram)
 ug = microgram = micrograms = Quantity("microgram", abbrev="ug", latex_repr=r"\mu\text{g}")
 ug.set_global_relative_scale_factor(micro, gram)
 
-# derived units
 newton = newtons = N = Quantity("newton", abbrev="N")
 joule = joules = J = Quantity("joule", abbrev="J")
 watt = watts = W = Quantity("watt", abbrev="W")
 pascal = pascals = Pa = pa = Quantity("pascal", abbrev="Pa")
 hertz = hz = Hz = Quantity("hertz", abbrev="Hz")
 
-# CGS derived units:
 dyne = Quantity("dyne")
 dyne.set_global_relative_scale_factor(One/10**5, newton)
 erg = Quantity("erg")
 erg.set_global_relative_scale_factor(One/10**7, joule)
 
-# MKSA extension to MKS: derived units
 coulomb = coulombs = C = Quantity("coulomb", abbrev='C')
 coulomb.set_global_dimension(charge)
 volt = volts = v = V = Quantity("volt", abbrev='V')
@@ -90,7 +74,6 @@ tesla.set_global_dimension(magnetic_density)
 weber = webers = Wb = wb = Quantity("weber", abbrev='Wb')
 weber.set_global_dimension(magnetic_flux)
 
-# CGS units for electromagnetic quantities:
 statampere = Quantity("statampere")
 statcoulomb = statC = franklin = Quantity("statcoulomb", abbrev="statC")
 statvolt = Quantity("statvolt")
@@ -99,21 +82,16 @@ maxwell = Quantity("maxwell")
 debye = Quantity("debye")
 oersted = Quantity("oersted")
 
-# Other derived units:
 optical_power = dioptre = diopter = D = Quantity("dioptre")
 lux = lx = Quantity("lux", abbrev="lx")
 
-# katal is the SI unit of catalytic activity
 katal = kat = Quantity("katal", abbrev="kat")
 
-# gray is the SI unit of absorbed dose
 gray = Gy = Quantity("gray")
 
-# becquerel is the SI unit of radioactivity
 becquerel = Bq = Quantity("becquerel", abbrev="Bq")
 
 
-# Common length units
 
 km = kilometer = kilometers = Quantity("kilometer", abbrev="km")
 km.set_global_relative_scale_factor(kilo, meter)
@@ -153,7 +131,6 @@ nmi = nautical_mile = nautical_miles = Quantity("nautical_mile")
 nmi.set_global_relative_scale_factor(6076, feet)
 
 
-# Common volume and area units
 
 l = liter = liters = Quantity("liter")
 
@@ -167,7 +144,6 @@ ml = milliliter = milliliters = Quantity("milliliter")
 ml.set_global_relative_scale_factor(Rational(1, 1000), liter)
 
 
-# Common time units
 
 ms = millisecond = milliseconds = Quantity("millisecond", abbrev="ms")
 millisecond.set_global_relative_scale_factor(milli, second)
@@ -217,66 +193,45 @@ full_moon_cycle.set_global_relative_scale_factor(411.78443029, day)
 year = years = tropical_year
 
 
-#### CONSTANTS ####
 
-# Newton constant
 G = gravitational_constant = Quantity("gravitational_constant", abbrev="G")
 
-# speed of light
 c = speed_of_light = Quantity("speed_of_light", abbrev="c")
 
-# elementary charge
 elementary_charge = Quantity("elementary_charge", abbrev="e")
 
-# Planck constant
 planck = Quantity("planck", abbrev="h")
 
-# Reduced Planck constant
 hbar = Quantity("hbar", abbrev="hbar")
 
-# Electronvolt
 eV = electronvolt = electronvolts = Quantity("electronvolt", abbrev="eV")
 
-# Avogadro number
 avogadro_number = Quantity("avogadro_number")
 
-# Avogadro constant
 avogadro = avogadro_constant = Quantity("avogadro_constant")
 
-# Boltzmann constant
 boltzmann = boltzmann_constant = Quantity("boltzmann_constant")
 
-# Stefan-Boltzmann constant
 stefan = stefan_boltzmann_constant = Quantity("stefan_boltzmann_constant")
 
-# Atomic mass
 amu = amus = atomic_mass_unit = atomic_mass_constant = Quantity("atomic_mass_constant")
 
-# Molar gas constant
 R = molar_gas_constant = Quantity("molar_gas_constant", abbrev="R")
 
-# Faraday constant
 faraday_constant = Quantity("faraday_constant")
 
-# Josephson constant
 josephson_constant = Quantity("josephson_constant", abbrev="K_j")
 
-# Von Klitzing constant
 von_klitzing_constant = Quantity("von_klitzing_constant", abbrev="R_k")
 
-# Acceleration due to gravity (on the Earth surface)
 gee = gees = acceleration_due_to_gravity = Quantity("acceleration_due_to_gravity", abbrev="g")
 
-# magnetic constant:
 u0 = magnetic_constant = vacuum_permeability = Quantity("magnetic_constant")
 
-# electric constat:
 e0 = electric_constant = vacuum_permittivity = Quantity("vacuum_permittivity")
 
-# vacuum impedance:
 Z0 = vacuum_impedance = Quantity("vacuum_impedance", abbrev='Z_0', latex_repr=r'Z_{0}')
 
-# Coulomb's constant:
 coulomb_constant = coulombs_constant = electric_force_constant = \
     Quantity("coulomb_constant", abbrev="k_e")
 
@@ -288,11 +243,11 @@ kilopascal.set_global_relative_scale_factor(kilo, Pa)
 
 bar = bars = Quantity("bar", abbrev="bar")
 
-pound = pounds = Quantity("pound")  # exact
+pound = pounds = Quantity("pound")
 
 psi = Quantity("psi")
 
-dHg0 = 13.5951  # approx value at 0 C
+dHg0 = 13.5951
 mmHg = torr = Quantity("mmHg")
 
 atmosphere.set_global_relative_scale_factor(101325, pascal)
@@ -304,14 +259,12 @@ mmu = mmus = milli_mass_unit = Quantity("milli_mass_unit")
 quart = quarts = Quantity("quart")
 
 
-# Other convenient units and magnitudes
 
 ly = lightyear = lightyears = Quantity("lightyear", abbrev="ly")
 
 au = astronomical_unit = astronomical_units = Quantity("astronomical_unit", abbrev="AU")
 
 
-# Fundamental Planck units:
 planck_mass = Quantity("planck_mass", abbrev="m_P", latex_repr=r'm_\text{P}')
 
 planck_time = Quantity("planck_time", abbrev="t_P", latex_repr=r't_\text{P}')
@@ -324,7 +277,6 @@ planck_length = Quantity("planck_length", abbrev="l_P", latex_repr=r'l_\text{P}'
 planck_charge = Quantity("planck_charge", abbrev="q_P", latex_repr=r'q_\text{P}')
 
 
-# Derived Planck units:
 planck_area = Quantity("planck_area")
 
 planck_volume = Quantity("planck_volume")
@@ -358,7 +310,6 @@ planck_acceleration = Quantity("planck_acceleration", abbrev="a_P",
                                latex_repr=r'a_\text{P}')
 
 
-# Information theory units:
 bit = bits = Quantity("bit")
 bit.set_global_dimension(information)
 
@@ -379,7 +330,6 @@ tebibyte.set_global_relative_scale_factor(tebi, byte)
 pebibyte.set_global_relative_scale_factor(pebi, byte)
 exbibyte.set_global_relative_scale_factor(exbi, byte)
 
-# Older units for radioactivity
 curie = Ci = Quantity("curie", abbrev="Ci")
 
 rutherford = Rd = Quantity("rutherford", abbrev="Rd")

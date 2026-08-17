@@ -1,4 +1,3 @@
-"""Polynomial manipulation algorithms and algebraic objects. """
 
 __all__ = [
     'Poly', 'PurePoly', 'poly_from_expr', 'parallel_poly_from_expr', 'degree',

@@ -1,6 +1,3 @@
-"""
-Boolean algebra module for SymPy
-"""
 
 from collections import defaultdict
 from itertools import chain, combinations, product
@@ -62,7 +59,6 @@ def as_Boolean(e):
 
 @sympify_method_args
 class Boolean(Basic):
-    """A boolean object is an object for which logic operations make sense."""
 
     __slots__ = ()
 
@@ -81,7 +77,6 @@ class Boolean(Basic):
     __ror__ = __or__
 
     def __invert__(self):
-        """Overloading for ~"""
         return Not(self)
 
     @sympify_return([('other', 'Boolean')], NotImplemented)
@@ -128,7 +123,6 @@ class Boolean(Basic):
             not satisfiable(Not(Equivalent(self, other)))
 
     def to_nnf(self, simplify=True):
-        # override where necessary
         return self
 
     def as_set(self):
@@ -185,12 +179,9 @@ class Boolean(Basic):
 
 
 class BooleanAtom(Boolean):
-    """
-    Base class of BooleanTrue and BooleanFalse.
-    """
     is_Boolean = True
     is_Atom = True
-    _op_priority = 11  # higher than Expr
+    _op_priority = 11
 
     def simplify(self, *a, **kw):
         return self
@@ -219,7 +210,6 @@ class BooleanAtom(Boolean):
     __rmod__ = _noop
     _eval_power = _noop
 
-    # /// drop when Py2 is no longer supported
     def __lt__(self, other):
         from sympy.utilities.misc import filldedent
         raise TypeError(filldedent('''
@@ -231,7 +221,6 @@ class BooleanAtom(Boolean):
     __le__ = __lt__
     __gt__ = __lt__
     __ge__ = __lt__
-    # \\\
 
 
 class BooleanTrue(BooleanAtom, metaclass=Singleton):
@@ -420,10 +409,6 @@ class BooleanFalse(BooleanAtom, metaclass=Singleton):
 
 true = BooleanTrue()
 false = BooleanFalse()
-# We want S.true and S.false to work, rather than S.BooleanTrue and
-# S.BooleanFalse, but making the class and instance names the same causes some
-# major issues (like the inability to import the class directly from this
-# file).
 S.true = true
 S.false = false
 
@@ -431,9 +416,6 @@ converter[bool] = lambda x: S.true if x else S.false
 
 
 class BooleanFunction(Application, Boolean):
-    """Boolean function is a function that lives in a boolean space
-    It is used as base class for And, Or, Not, etc.
-    """
     is_Boolean = True
 
     def _eval_simplify(self, **kwargs):
@@ -517,7 +499,6 @@ class BooleanFunction(Application, Boolean):
                 argset.add(arg)
         return cls(*argset, remove_true=False)
 
-    # the diff method below is copied from Expr class
     def diff(self, *symbols, **assumptions):
         assumptions.setdefault("evaluate", True)
         return Derivative(self, *symbols, **assumptions)
@@ -530,8 +511,6 @@ class BooleanFunction(Application, Boolean):
                 (0, Eq(self.subs(x, 0), self.subs(x, 1))),
                 (1, True))
         elif x in self.free_symbols:
-            # not implemented, see https://www.encyclopediaofmath.org/
-            # index.php/Boolean_differential_calculus
             pass
         else:
             return S.Zero
@@ -539,39 +518,9 @@ class BooleanFunction(Application, Boolean):
     def _apply_patternbased_simplification(self, rv, patterns, measure,
                                            dominatingvalue,
                                            replacementvalue=None):
-        """
-        Replace patterns of Relational
-
-        Parameters
-        ==========
-
-        rv : Expr
-            Boolean expression
-
-        patterns : tuple
-            Tuple of tuples, with (pattern to simplify, simplified pattern)
-
-        measure : function
-            Simplification measure
-
-        dominatingvalue : boolean or None
-            The dominating value for the function of consideration.
-            For example, for And S.false is dominating. As soon as one
-            expression is S.false in And, the whole expression is S.false.
-
-        replacementvalue : boolean or None, optional
-            The resulting value for the whole expression if one argument
-            evaluates to dominatingvalue.
-            For example, for Nand S.false is dominating, but in this case
-            the resulting value is S.true. Default is None. If replacementvalue
-            is None and dominatingvalue is not None,
-            replacementvalue = dominatingvalue
-
-        """
         from sympy.core.relational import Relational, _canonical
         if replacementvalue is None and dominatingvalue is not None:
             replacementvalue = dominatingvalue
-        # Use replacement patterns for Relationals
         changed = True
         Rel, nonRel = sift(rv.args, lambda i: isinstance(i, Relational),
                            binary=True)
@@ -583,32 +532,23 @@ class BooleanFunction(Application, Boolean):
         Rel = [i.canonical for i in Rel]
         while changed and len(Rel) >= 2:
             changed = False
-            # Sort based on ordered
             Rel = list(ordered(Rel))
-            # Create a list of possible replacements
             results = []
-            # Try all combinations
             for ((i, pi), (j, pj)) in combinations(enumerate(Rel), 2):
                 for k, (pattern, simp) in enumerate(patterns):
                     res = []
-                    # use SymPy matching
                     oldexpr = rv.func(pi, pj)
                     tmpres = oldexpr.match(pattern)
                     if tmpres:
                         res.append((tmpres, oldexpr))
-                    # Try reversing first relational
-                    # This and the rest should not be required with a better
-                    # canonical
                     oldexpr = rv.func(pi.reversed, pj)
                     tmpres = oldexpr.match(pattern)
                     if tmpres:
                         res.append((tmpres, oldexpr))
-                    # Try reversing second relational
                     oldexpr = rv.func(pi, pj.reversed)
                     tmpres = oldexpr.match(pattern)
                     if tmpres:
                         res.append((tmpres, oldexpr))
-                    # Try reversing both relationals
                     oldexpr = rv.func(pi.reversed, pj.reversed)
                     tmpres = oldexpr.match(pattern)
                     if tmpres:
@@ -616,34 +556,22 @@ class BooleanFunction(Application, Boolean):
 
                     if res:
                         for tmpres, oldexpr in res:
-                            # we have a matching, compute replacement
                             np = simp.subs(tmpres)
                             if np == dominatingvalue:
-                                # if dominatingvalue, the whole expression
-                                # will be replacementvalue
                                 return replacementvalue
-                            # add replacement
                             if not isinstance(np, ITE):
-                                # We only want to use ITE replacements if
-                                # they simplify to a relational
                                 costsaving = measure(oldexpr) - measure(np)
                                 if costsaving > 0:
                                     results.append((costsaving, (i, j, np)))
             if results:
-                # Sort results based on complexity
                 results = list(reversed(sorted(results,
                                                key=lambda pair: pair[0])))
-                # Replace the one providing most simplification
                 cost, replacement = results[0]
                 i, j, newrel = replacement
-                # Remove the old relationals
                 del Rel[j]
                 del Rel[i]
                 if dominatingvalue is None or newrel != ~dominatingvalue:
-                    # Insert the new one (no need to insert a value that will
-                    # not affect the result)
                     Rel.append(newrel)
-                # We did change something so try again
                 changed = True
 
         rv = rv.func(*([_canonical(i) for i in ordered(Rel)]
@@ -708,7 +636,6 @@ class And(LatticeOp, BooleanFunction):
             try:
                 i = i.subs(old, new)
             except TypeError:
-                # store TypeError
                 if bad is None:
                     bad = i
                 continue
@@ -717,20 +644,16 @@ class And(LatticeOp, BooleanFunction):
             elif i != True:
                 args.append(i)
         if bad is not None:
-            # let it raise
             bad.subs(old, new)
         return self.func(*args)
 
     def _eval_simplify(self, **kwargs):
         from sympy.core.relational import Equality, Relational
         from sympy.solvers.solveset import linear_coeffs
-        # standard simplify
         rv = super()._eval_simplify(**kwargs)
         if not isinstance(rv, And):
             return rv
 
-        # simplify args that are equalities involving
-        # symbols so x == 0 & x == y -> x==0 & y == 0
         Rel, nonRel = sift(rv.args, lambda i: isinstance(i, Relational),
                            binary=True)
         if not Rel:
@@ -743,7 +666,6 @@ class And(LatticeOp, BooleanFunction):
         reps = {}
         sifted = {}
         if eqs:
-            # group by length of free symbols
             sifted = sift(ordered([
                 (i.free_symbols, i) for i in eqs]),
                 lambda x: len(x[0]))
@@ -851,7 +773,6 @@ class Or(LatticeOp, BooleanFunction):
             try:
                 i = i.subs(old, new)
             except TypeError:
-                # store TypeError
                 if bad is None:
                     bad = i
                 continue
@@ -860,7 +781,6 @@ class Or(LatticeOp, BooleanFunction):
             elif i != False:
                 args.append(i)
         if bad is not None:
-            # let it raise
             bad.subs(old, new)
         return self.func(*args)
 
@@ -872,7 +792,6 @@ class Or(LatticeOp, BooleanFunction):
         return Nand(*[Not(arg) for arg in self.args])
 
     def _eval_simplify(self, **kwargs):
-        # standard simplify
         rv = super()._eval_simplify(**kwargs)
         if not isinstance(rv, Or):
             return rv
@@ -883,7 +802,7 @@ class Or(LatticeOp, BooleanFunction):
     def to_anf(self, deep=True):
         args = range(1, len(self.args) + 1)
         args = (combinations(self.args, j) for j in args)
-        args = chain.from_iterable(args)  # powerset
+        args = chain.from_iterable(args)
         args = (And(*arg) for arg in args)
         args = map(lambda x: to_anf(x, deep=deep) if deep else x, args)
         return Xor(*list(args), remove_true=False)
@@ -947,7 +866,6 @@ class Not(BooleanFunction):
             return false if arg else true
         if arg.is_Not:
             return arg.args[0]
-        # Simplify Relational objects.
         if isinstance(arg, Equality):
             return Unequality(*arg.args)
         if isinstance(arg, Unequality):
@@ -1073,7 +991,7 @@ class Xor(BooleanFunction):
                 argset.add(arg)
         rel = [(r, r.canonical, r.negated.canonical)
                for r in argset if r.is_Relational]
-        odd = False  # is number of complimentary pairs odd? start 0 -> False
+        odd = False
         remove = []
         for i, (r, c, nc) in enumerate(rel):
             for j in range(i + 1, len(rel)):
@@ -1103,8 +1021,6 @@ class Xor(BooleanFunction):
             obj._argset = frozenset(argset)
             return obj
 
-    # XXX: This should be cached on the object rather than using cacheit
-    # Maybe it can be computed in __new__?
     @property  # type: ignore
     @cacheit
     def args(self):
@@ -1129,11 +1045,8 @@ class Xor(BooleanFunction):
                      for x in _get_even_parity_terms(len(a))])
 
     def _eval_simplify(self, **kwargs):
-        # as standard simplify uses simplify_logic which writes things as
-        # And and Or, we only simplify the partial expressions before using
-        # patterns
         rv = self.func(*[a._eval_simplify(**kwargs) for a in self.args])
-        if not isinstance(rv, Xor):  # This shouldn't really happen here
+        if not isinstance(rv, Xor):
             return rv
         patterns = simplify_patterns_xor()
         return self._apply_patternbased_simplification(rv, patterns,
@@ -1345,7 +1258,7 @@ class Equivalent(BooleanFunction):
 
         argset = set(args)
         for x in args:
-            if isinstance(x, Number) or x in [True, False]:  # Includes 0, 1
+            if isinstance(x, Number) or x in [True, False]:
                 argset.discard(x)
                 argset.add(True if x else False)
         rel = []
@@ -1378,8 +1291,6 @@ class Equivalent(BooleanFunction):
         obj._argset = _args
         return obj
 
-    # XXX: This should be cached on the object rather than using cacheit
-    # Maybe it can be computed in __new__?
     @property  # type: ignore
     @cacheit
     def args(self):
@@ -1437,15 +1348,10 @@ class ITE(BooleanFunction):
         if len(args) != 3:
             raise ValueError('expecting exactly 3 args')
         a, b, c = args
-        # check use of binary symbols
         if isinstance(a, (Eq, Ne)):
-            # in this context, we can evaluate the Eq/Ne
-            # if one arg is a binary symbol and the other
-            # is true/false
             b, c = map(as_Boolean, (b, c))
             bin = set().union(*[i.binary_symbols for i in (b, c)])
             if len(set(a.args) - bin) == 1:
-                # one arg is a binary_symbols
                 _a = a
                 if a.lhs is S.true:
                     a = a.rhs
@@ -1456,7 +1362,6 @@ class ITE(BooleanFunction):
                 elif a.rhs is S.false:
                     a = ~a.lhs
                 else:
-                    # binary can only equal True or False
                     a = S.false
                 if isinstance(_a, Ne):
                     a = ~a
@@ -1473,7 +1378,6 @@ class ITE(BooleanFunction):
     @classmethod
     def eval(cls, *args):
         from sympy.core.relational import Eq, Ne
-        # do the args give a singular result?
         a, b, c = args
         if isinstance(a, (Ne, Eq)):
             _a = a
@@ -1492,8 +1396,6 @@ class ITE(BooleanFunction):
         if b == c:
             return b
         else:
-            # or maybe the results allow the answer to be expressed
-            # in terms of the condition
             if b is S.true and c is S.false:
                 return a
             if b is S.false and c is S.true:
@@ -1512,7 +1414,6 @@ class ITE(BooleanFunction):
         from sympy.functions import Piecewise
         return Piecewise((args[1], args[0]), (args[2], True))
 
-# end class definitions. Some useful methods
 
 
 def conjuncts(expr):
@@ -1605,9 +1506,6 @@ def distribute_xor_over_and(expr):
 
 
 def _distribute(info):
-    """
-    Distributes info[1] over info[2] with respect to info[0].
-    """
     if isinstance(info[0], info[2]):
         for arg in info[0].args:
             if isinstance(arg, info[1]):
@@ -1727,7 +1625,6 @@ def to_cnf(expr, simplify=False, force=False):
             the use of `force=True`.'''))
         return simplify_logic(expr, 'cnf', True, force=force)
 
-    # Don't convert unless we have to
     if is_cnf(expr):
         return expr
 
@@ -1769,7 +1666,6 @@ def to_dnf(expr, simplify=False, force=False):
             the use of `force=True`.'''))
         return simplify_logic(expr, 'dnf', True, force=force)
 
-    # Don't convert unless we have to
     if is_dnf(expr):
         return expr
 
@@ -1922,10 +1818,6 @@ def is_dnf(expr):
 
 
 def _is_form(expr, function1, function2):
-    """
-    Test whether or not an expression is of the required form.
-
-    """
     expr = sympify(expr)
 
     vals = function1.make_args(expr) if isinstance(expr, function1) else [expr]
@@ -2010,7 +1902,6 @@ def to_int_repr(clauses, symbols):
 
     """
 
-    # Convert the symbol list into a dict
     symbols = dict(list(zip(symbols, list(range(1, len(symbols) + 1)))))
 
     def append_symbol(arg, symbols):
@@ -2141,14 +2032,8 @@ def truth_table(expr, variables, input=True):
 
 
 def _check_pair(minterm1, minterm2):
-    """
-    Checks if a pair of minterms differs by only one bit. If yes, returns
-    index, else returns -1.
-    """
-    # Early termination seems to be faster than list comprehension,
-    # at least for large examples.
     index = -1
-    for x, i in enumerate(minterm1):  # zip(minterm1, minterm2) is slower
+    for x, i in enumerate(minterm1):
         if i != minterm2[x]:
             if index == -1:
                 index = x
@@ -2158,37 +2043,18 @@ def _check_pair(minterm1, minterm2):
 
 
 def _convert_to_varsSOP(minterm, variables):
-    """
-    Converts a term in the expansion of a function from binary to its
-    variable form (for SOP).
-    """
     temp = [variables[n] if val == 1 else Not(variables[n])
             for n, val in enumerate(minterm) if val != 3]
     return And(*temp)
 
 
 def _convert_to_varsPOS(maxterm, variables):
-    """
-    Converts a term in the expansion of a function from binary to its
-    variable form (for POS).
-    """
     temp = [variables[n] if val == 0 else Not(variables[n])
             for n, val in enumerate(maxterm) if val != 3]
     return Or(*temp)
 
 
 def _convert_to_varsANF(term, variables):
-    """
-    Converts a term in the expansion of a function from binary to it's
-    variable form (for ANF).
-
-    Parameters
-    ==========
-
-    term : list of 1's and 0's (complementation patter)
-    variables : list of variables
-
-    """
     temp = [variables[n] for n, t in enumerate(term) if t == 1]
 
     if not temp:
@@ -2198,34 +2064,20 @@ def _convert_to_varsANF(term, variables):
 
 
 def _get_odd_parity_terms(n):
-    """
-    Returns a list of lists, with all possible combinations of n zeros and ones
-    with an odd number of ones.
-    """
     return [e for e in [ibin(i, n) for i in range(2**n)] if sum(e) % 2 == 1]
 
 
 def _get_even_parity_terms(n):
-    """
-    Returns a list of lists, with all possible combinations of n zeros and ones
-    with an even number of ones.
-    """
     return [e for e in [ibin(i, n) for i in range(2**n)] if sum(e) % 2 == 0]
 
 
 def _simplified_pairs(terms):
-    """
-    Reduces a set of minterms, if possible, to a simplified set of minterms
-    with one less variable in the terms using QM method.
-    """
     if not terms:
         return []
 
     simplified_terms = []
     todo = list(range(len(terms)))
 
-    # Count number of ones as _check_pair can only potentially match if there
-    # is at most a difference of a single one
     def ones_count(term):
         return sum([1 for t in term if t == 1])
     termdict = defaultdict(list)
@@ -2239,31 +2091,21 @@ def _simplified_pairs(terms):
             for j in termdict[k+1]:
                 index = _check_pair(terms[i], terms[j])
                 if index != -1:
-                    # Mark terms handled
                     todo[i] = todo[j] = None
-                    # Copy old term
                     newterm = terms[i][:]
-                    # Set differing position to don't care
                     newterm[index] = 3
-                    # Add if not already there
                     if newterm not in simplified_terms:
                         simplified_terms.append(newterm)
 
     if simplified_terms:
-        # Further simplifications only among the new terms
         simplified_terms = _simplified_pairs(simplified_terms)
 
-    # Add remaining, non-simplified, terms
     simplified_terms.extend(
         [terms[i] for i in [_ for _ in todo if _ is not None]])
     return simplified_terms
 
 
 def _compare_term(minterm, term):
-    """
-    Return True if a binary term is satisfied by the given term. Used
-    for recognizing prime implicants.
-    """
     for m, t in zip(minterm, term):
         if t != 3 and m != t:
             return False
@@ -2271,67 +2113,47 @@ def _compare_term(minterm, term):
 
 
 def _rem_redundancy(l1, terms):
-    """
-    After the truth table has been sufficiently simplified, use the prime
-    implicant table method to recognize and eliminate redundant pairs,
-    and return the essential arguments.
-    """
 
     if not terms:
         return []
 
     nterms = len(terms)
     nl1 = len(l1)
-    # Create dominating matrix
     dommatrix = [[0]*nl1 for n in range(nterms)]
     for primei, prime in enumerate(l1):
         for termi, term in enumerate(terms):
             if _compare_term(term, prime):
                 dommatrix[termi][primei] = 1
 
-    # Non-dominated prime implicants, dominated to be removed
     ndprimeimplicants = set(range(nl1))
 
-    # Non-dominated terms, dominated to be removed
     ndterms = set(range(nterms))
 
-    # Keep track if anything changed
     anythingchanged = True
-    # Then, go again
     while anythingchanged:
         anythingchanged = False
 
-        # Make copy for iteration
         oldndterms = ndterms.copy()
-        # Filter matrix to only get non-dominated items
         filteredrows = [[dommatrix[rowi][i] for i in list(ndprimeimplicants)]
                         for rowi in oldndterms]
         for n, rowi in enumerate(oldndterms):
-            # Still non-dominated?
             if rowi in ndterms:
                 row = filteredrows[n]
                 for n2, row2i in enumerate(oldndterms):
-                    # Still non-dominated?
                     if n != n2 and row2i in ndterms:
                         if all(a >= b for (a, b) in zip(filteredrows[n2], row)):
-                            # row2 dominating row, remove row2
                             ndterms.remove(row2i)
                             anythingchanged = True
 
-        # Make copy for iteration
         oldndprimeimplicants = ndprimeimplicants.copy()
-        # Filter matrix to only get non-dominated items
         filteredcols = [[dommatrix[i][coli] for i in list(ndterms)]
                         for coli in oldndprimeimplicants]
         for n, coli in enumerate(oldndprimeimplicants):
-            # Still non-dominated?
             if coli in ndprimeimplicants:
                 col = filteredcols[n]
                 for n2, col2i in enumerate(oldndprimeimplicants):
-                    # Still non-dominated?
                     if coli != col2i and col2i in ndprimeimplicants:
                         if all(a >= b for (a, b) in zip(col, filteredcols[n2])):
-                            # col dominating col2, remove col2
                             ndprimeimplicants.remove(col2i)
                             anythingchanged = True
 
@@ -2739,12 +2561,6 @@ def bool_monomial(k, variables):
 
 
 def _find_predicates(expr):
-    """Helper to find logical predicates in BooleanFunctions.
-
-    A logical predicate is defined here as anything within a BooleanFunction
-    that is not a BooleanFunction itself.
-
-    """
     if not isinstance(expr, BooleanFunction):
         return {expr}
     return set().union(*(_find_predicates(i) for i in expr.args))
@@ -2797,8 +2613,6 @@ def simplify_logic(expr, form=None, deep=True, force=False):
     if form not in (None, 'cnf', 'dnf'):
         raise ValueError("form can be cnf or dnf only")
     expr = sympify(expr)
-    # check for quick exit: right form and all args are
-    # literal and do not involve Not
     isc = is_cnf(expr)
     isd = is_dnf(expr)
     form_ok = (
@@ -2814,16 +2628,12 @@ def simplify_logic(expr, form=None, deep=True, force=False):
         expr = expr.xreplace(dict(zip(variables, s)))
     if not isinstance(expr, BooleanFunction):
         return expr
-    # get variables in case not deep or after doing
-    # deep simplification since they may have changed
     variables = _find_predicates(expr)
     if not force and len(variables) > 8:
         return expr
-    # group into constants and variable values
     c, v = sift(variables, lambda x: x in (True, False), binary=True)
     variables = c + v
     truthtable = []
-    # standardize constants to be 1 or 0 in keeping with truthtable
     c = [1 if i == True else 0 for i in c]
     for t in product([0, 1], repeat=len(v)):
         if expr.xreplace(dict(zip(v, t))) == True:
@@ -2941,36 +2751,20 @@ def bool_map(bool1, bool2):
     """
 
     def match(function1, function2):
-        """Return the mapping that equates variables between two
-        simplified boolean expressions if possible.
 
-        By "simplified" we mean that a function has been denested
-        and is either an And (or an Or) whose arguments are either
-        symbols (x), negated symbols (Not(x)), or Or (or an And) whose
-        arguments are only symbols or negated symbols. For example,
-        And(x, Not(y), Or(w, Not(z))).
-
-        Basic.match is not robust enough (see issue 4835) so this is
-        a workaround that is valid for simplified boolean expressions
-        """
-
-        # do some quick checks
         if function1.__class__ != function2.__class__:
-            return None  # maybe simplification makes them the same?
+            return None
         if len(function1.args) != len(function2.args):
-            return None  # maybe simplification makes them the same?
+            return None
         if function1.is_Symbol:
             return {function1: function2}
 
-        # get the fingerprint dictionaries
         f1 = _finger(function1)
         f2 = _finger(function2)
 
-        # more quick checks
         if len(f1) != len(f2):
             return False
 
-        # assemble the match dictionary if possible
         matchdict = {}
         for k in f1.keys():
             if k not in f2:
@@ -2996,7 +2790,6 @@ def simplify_patterns_and():
     a = Wild('a')
     b = Wild('b')
     c = Wild('c')
-    # With a better canonical fewer results are required
     _matchers_and = ((And(Eq(a, b), Ge(a, b)), Eq(a, b)),
                      (And(Eq(a, b), Gt(a, b)), S.false),
                      (And(Eq(a, b), Le(a, b)), Eq(a, b)),
@@ -3011,14 +2804,12 @@ def simplify_patterns_and():
                      (And(Le(a, b), Lt(a, b)), Lt(a, b)),
                      (And(Le(a, b), Ne(a, b)), Lt(a, b)),
                      (And(Lt(a, b), Ne(a, b)), Lt(a, b)),
-                     # Min/max
                      (And(Ge(a, b), Ge(a, c)), Ge(a, Max(b, c))),
                      (And(Ge(a, b), Gt(a, c)), ITE(b > c, Ge(a, b), Gt(a, c))),
                      (And(Gt(a, b), Gt(a, c)), Gt(a, Max(b, c))),
                      (And(Le(a, b), Le(a, c)), Le(a, Min(b, c))),
                      (And(Le(a, b), Lt(a, c)), ITE(b < c, Le(a, b), Lt(a, c))),
                      (And(Lt(a, b), Lt(a, c)), Lt(a, Min(b, c))),
-                     # Sign
                      (And(Eq(a, b), Eq(a, -b)), And(Eq(a, S.Zero), Eq(b, S.Zero))),
                      )
     return _matchers_and
@@ -3045,7 +2836,6 @@ def simplify_patterns_or():
                     (Or(Le(a, b), Lt(a, b)), Le(a, b)),
                     (Or(Le(a, b), Ne(a, b)), S.true),
                     (Or(Lt(a, b), Ne(a, b)), Ne(a, b)),
-                    # Min/max
                     (Or(Ge(a, b), Ge(a, c)), Ge(a, Min(b, c))),
                     (Or(Ge(a, b), Gt(a, c)), ITE(b > c, Gt(a, c), Ge(a, b))),
                     (Or(Gt(a, b), Gt(a, c)), Gt(a, Min(b, c))),
@@ -3076,7 +2866,6 @@ def simplify_patterns_xor():
                      (Xor(Le(a, b), Lt(a, b)), Eq(a, b)),
                      (Xor(Le(a, b), Ne(a, b)), Ge(a, b)),
                      (Xor(Lt(a, b), Ne(a, b)), Gt(a, b)),
-                     # Min/max
                      (Xor(Ge(a, b), Ge(a, c)),
                       And(Ge(a, Min(b, c)), Lt(a, Max(b, c)))),
                      (Xor(Ge(a, b), Gt(a, c)),

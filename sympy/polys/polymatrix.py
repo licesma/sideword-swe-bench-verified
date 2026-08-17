@@ -39,13 +39,9 @@ class MutablePolyDenseMatrix(MutableDenseMatrix):
 
     """
     _class_priority = 10
-    # we don't want to sympify the elements of PolyMatrix
     _sympify = staticmethod(lambda x: x)
 
     def __init__(self, *args, ring=EX, **kwargs):
-        # kwargs are consumed by __new__, so need to be allowed here.
-        # if any non-Poly element is given as input then
-        # 'ring' defaults 'EX'
         if all(isinstance(p, Poly) for p in self._mat) and self._mat:
             domain = tuple([p.domain[p.gens] for p in self._mat])
             ring = domain[0]
@@ -70,7 +66,6 @@ class MutablePolyDenseMatrix(MutableDenseMatrix):
                 row_indices = range(self_cols*row, self_cols*(row+1))
                 col_indices = range(col, other_len, other_cols)
                 vec = (mat[a]*other_mat[b] for a,b in zip(row_indices, col_indices))
-                # 'Add' shouldn't be used here
                 new_mat[i] = sum(vec)
 
         return self.__class__(new_mat_rows, new_mat_cols, new_mat, copy=False)

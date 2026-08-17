@@ -1,4 +1,3 @@
-"""Dense univariate polynomials with coefficients in Galois fields. """
 
 
 from random import uniform
@@ -942,11 +941,6 @@ def gf_frobenius_map(f, g, b, p, K):
     return sf
 
 def _gf_pow_pnm1d2(f, n, g, b, p, K):
-    """
-    utility function for ``gf_edf_zassenhaus``
-    Compute ``f**((p**n - 1) // 2)`` in ``GF(p)[x]/(g)``
-    ``f**((p**n - 1) // 2) = (f*f**p*...*f**(p**n - 1))**((p - 1) // 2)``
-    """
     f = gf_rem(f, g, p, K)
     h = f
     r = f
@@ -1347,9 +1341,6 @@ def gf_trace_map(a, b, c, n, f, p, K):
     return gf_compose_mod(a, V, f, p, K), U
 
 def _gf_trace_map(f, n, g, b, p, K):
-    """
-    utility for ``gf_edf_shoup``
-    """
     f = gf_rem(f, g, p, K)
     h = f
     r = f
@@ -1945,14 +1936,12 @@ def gf_ddf_shoup(f, p, K):
     k = int(_ceil(_sqrt(n//2)))
     b = gf_frobenius_monomial_base(f, p, K)
     h = gf_frobenius_map([K.one, K.zero], f, b, p, K)
-    # U[i] = x**(p**i)
     U = [[K.one, K.zero], h] + [K.zero]*(k - 1)
 
     for i in range(2, k + 1):
         U[i] = gf_frobenius_map(U[i-1], f, b, p, K)
 
     h, U = U[k], U[:k]
-    # V[i] = x**(p**(k*(i+1)))
     V = [h] + [K.zero]*(k - 1)
 
     for i in range(1, k):
@@ -2092,9 +2081,9 @@ def gf_shoup(f, p, K):
     return _sort_factors(factors, multiple=False)
 
 _factor_methods = {
-    'berlekamp': gf_berlekamp,  # ``p`` : small
-    'zassenhaus': gf_zassenhaus,  # ``p`` : medium
-    'shoup': gf_shoup,      # ``p`` : large
+    'berlekamp': gf_berlekamp,
+    'zassenhaus': gf_zassenhaus,
+    'shoup': gf_shoup,
 }
 
 

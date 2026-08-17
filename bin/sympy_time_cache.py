@@ -90,8 +90,7 @@ class TreeNode(object):
             f.close()
 
 
-pp = TreeNode(None)  # We have to use pp since there is a sage function
-                     #called parent that gets imported
+pp = TreeNode(None)
 seen = set()
 
 
@@ -107,7 +106,6 @@ def new_import(name, globals={}, locals={}, fromlist=[]):
     old_pp = pp
     pp = node
 
-    #Do the actual import
     t1 = timeit.default_timer()
     module = old_import(name, globals, locals, fromlist)
     t2 = timeit.default_timer()

@@ -14,16 +14,6 @@ from sympy.functions.combinatorial.factorials import factorial
 from sympy.functions.elementary.miscellaneous import sqrt
 from sympy.ntheory import multiplicity, perfect_power
 
-# NOTE IMPORTANT
-# The series expansion code in this file is an important part of the gruntz
-# algorithm for determining limits. _eval_nseries has to return a generalized
-# power series with coefficients in C(log(x), log).
-# In more detail, the result of _eval_nseries(self, x, n) must be
-#   c_0*x**e_0 + ... (finitely many terms)
-# where e_i are numbers (not necessarily integers) and c_i involve only
-# numbers, the function log, and log(x). [This also means it must not contain
-# log(x(1+p)), this *has* to be expanded to log(x)+log(1+p) if x.is_positive and
-# p.is_positive.]
 
 
 class ExpBase(Function):
@@ -32,9 +22,6 @@ class ExpBase(Function):
     _singularities = (S.ComplexInfinity,)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse function of ``exp(x)``.
-        """
         return log
 
     def as_numer_denom(self):
@@ -51,8 +38,6 @@ class ExpBase(Function):
         >>> exp(x).as_numer_denom()
         (exp(x), 1)
         """
-        # this should be the same as Pow.as_numer_denom wrt
-        # exponent handling
         exp = self.exp
         neg_exp = exp.is_negative
         if not neg_exp and not (-exp).is_negative:
@@ -63,15 +48,9 @@ class ExpBase(Function):
 
     @property
     def exp(self):
-        """
-        Returns the exponent of the function.
-        """
         return self.args[0]
 
     def as_base_exp(self):
-        """
-        Returns the 2-tuple (base, exponent).
-        """
         return self.func(1), Mul(*self.args)
 
     def _eval_adjoint(self):
@@ -108,8 +87,6 @@ class ExpBase(Function):
         return (self.args[0] is S.NegativeInfinity)
 
     def _eval_power(self, other):
-        """exp(arg)**e -> exp(arg*e) if assumptions allow it.
-        """
         b, e = self.as_base_exp()
         return Pow._eval_power(Pow(b, e, evaluate=False), other)
 
@@ -162,14 +139,13 @@ class exp_polar(ExpBase):
     """
 
     is_polar = True
-    is_comparable = False  # cannot be evalf'd
+    is_comparable = False
 
-    def _eval_Abs(self):   # Abs is never a polar number
+    def _eval_Abs(self):
         from sympy.functions.elementary.complexes import re
         return exp(re(self.args[0]))
 
     def _eval_evalf(self, prec):
-        """ Careful! any evalf of polar numbers is flaky """
         from sympy import im, pi, re
         i = im(self.args[0])
         try:
@@ -177,10 +153,9 @@ class exp_polar(ExpBase):
         except TypeError:
             bad = True
         if bad:
-            return self  # cannot evalf for this argument
+            return self
         res = exp(self.args[0])._eval_evalf(prec)
         if i > 0 and im(res) < 0:
-            # i ~ pi, but exp(I*i) evaluated to argument slightly bigger than pi
             return re(res)
         return res
 
@@ -192,7 +167,6 @@ class exp_polar(ExpBase):
             return True
 
     def as_base_exp(self):
-        # XXX exp_polar(0) is special!
         if self.args[0] == 0:
             return self, S.One
         return ExpBase.as_base_exp(self)
@@ -227,9 +201,6 @@ class exp(ExpBase):
     """
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return self
         else:
@@ -295,20 +266,16 @@ class exp(ExpBase):
                     elif (coeff + S.Half).is_odd:
                         return S.ImaginaryUnit
                 elif coeff.is_Rational:
-                    ncoeff = coeff % 2 # restrict to [0, 2pi)
-                    if ncoeff > 1: # restrict to (-pi, pi]
+                    ncoeff = coeff % 2
+                    if ncoeff > 1:
                         ncoeff -= 2
                     if ncoeff != coeff:
                         return cls(ncoeff*S.Pi*S.ImaginaryUnit)
 
-            # Warning: code in risch.py will be very sensitive to changes
-            # in this (see DifferentialExtension).
 
-            # look for a single log factor
 
             coeff, terms = arg.as_coeff_Mul()
 
-            # but it can't be multiplied by oo
             if coeff in [S.NegativeInfinity, S.Infinity]:
                 if terms.is_number:
                     if coeff is S.NegativeInfinity:
@@ -364,17 +331,11 @@ class exp(ExpBase):
 
     @property
     def base(self):
-        """
-        Returns the base of the exponential function.
-        """
         return S.Exp1
 
     @staticmethod
     @cacheit
     def taylor_term(n, x, *previous_terms):
-        """
-        Calculates the next term in the Taylor series expansion.
-        """
         if n < 0:
             return S.Zero
         if n == 0:
@@ -420,8 +381,7 @@ class exp(ExpBase):
         return (exp(re)*cos, exp(re)*sin)
 
     def _eval_subs(self, old, new):
-        # keep processing of power-like args centralized in Pow
-        if old.is_Pow:  # handle (exp(3*log(x))).subs(x**2, z) -> z**(3/2)
+        if old.is_Pow:
             old = exp(old.exp*log(old.base))
         elif old is S.Exp1 and new.is_Function:
             old = exp
@@ -464,8 +424,6 @@ class exp(ExpBase):
             return arg2.is_even
 
     def _eval_nseries(self, x, n, logx, cdir=0):
-        # NOTE Please see the comment at the beginning of this file, labelled
-        #      IMPORTANT.
         from sympy import ceiling, limit, oo, Order, powsimp, Wild, expand_complex
         arg = self.args[0]
         arg_series = arg._eval_nseries(x, n=n, logx=logx)
@@ -490,7 +448,6 @@ class exp(ExpBase):
             r += Order((arg_series - arg0)**n, x)
         r = r.expand()
         r = powsimp(r, deep=True, combine='exp')
-        # powsimp may introduce unexpanded (-1)**Rational; see PR #17201
         simplerat = lambda x: x.is_Rational and x.q in [3, 4, 6]
         w = Wild('w', properties=[simplerat])
         r = r.replace((-1)**w, expand_complex((-1)**w))
@@ -515,15 +472,6 @@ class exp(ExpBase):
             return S.One
         if Order(1, x).contains(arg_1):
             return exp(arg_1)
-        ####################################################
-        # The correct result here should be 'None'.        #
-        # Indeed arg in not bounded as x tends to 0.       #
-        # Consequently the series expansion does not admit #
-        # the leading term.                                #
-        # For compatibility reasons, the return value here #
-        # is the original function, i.e. exp(arg),         #
-        # instead of None.                                 #
-        ####################################################
         return exp(arg)
 
     def _eval_rewrite_as_sin(self, arg, **kwargs):
@@ -557,16 +505,6 @@ class exp(ExpBase):
 
 
 def match_real_imag(expr):
-    """
-    Try to match expr with a + b*I for real a and b.
-
-    ``match_real_imag`` returns a tuple containing the real and imaginary
-    parts of expr or (None, None) if direct matching is not possible. Contrary
-    to ``re()``, ``im()``, ``as_real_imag()``, this helper won't force things
-    by returning expressions themselves containing ``re()`` or ``im()`` and it
-    doesn't expand its argument either.
-
-    """
     r_, i_ = expr.as_independent(S.ImaginaryUnit, as_Add=True)
     if i_ == 0 and r_.is_real:
         return (r_, i_)
@@ -574,7 +512,7 @@ def match_real_imag(expr):
     if i_ and i_.is_real and r_.is_real:
         return (r_, i_)
     else:
-        return (None, None) # simpler to check for than None
+        return (None, None)
 
 
 class log(Function):
@@ -613,18 +551,12 @@ class log(Function):
     _singularities = (S.Zero, S.ComplexInfinity)
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of the function.
-        """
         if argindex == 1:
             return 1/self.args[0]
         else:
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        r"""
-        Returns `e^x`, the inverse function of `\log(x)`.
-        """
         return exp
 
     @classmethod
@@ -644,8 +576,6 @@ class log(Function):
                 else:
                     return S.ComplexInfinity
             try:
-                # handle extraction of powers of the base now
-                # or else expand_log in Mul would have to handle this
                 n = multiplicity(base, arg)
                 if n:
                     return n + log(arg / base**n) / log(base)
@@ -705,7 +635,6 @@ class log(Function):
         if arg.is_zero:
             return S.ComplexInfinity
 
-        # don't autoexpand Pow or Mul (see the issue 3351):
         if not arg.is_Add:
             coeff = arg.as_coefficient(I)
 
@@ -721,7 +650,6 @@ class log(Function):
                         return -S.Pi * I * S.Half + cls(-coeff)
 
         if arg.is_number and arg.is_algebraic:
-            # Match arg = coeff*(r_ + i_*I) with coeff>0, r_ and i_ real.
             coeff, arg_ = arg.as_independent(I, as_Add=False)
             if coeff.is_negative:
                 coeff *= -1
@@ -737,11 +665,9 @@ class log(Function):
                         return -S.Pi * I * S.Half + cls(coeff * -i_)
                 else:
                     from sympy.simplify import ratsimp
-                    # Check for arguments involving rational multiples of pi
                     t = (i_/r_).cancel()
                     t1 = (-t).cancel()
                     atan_table = {
-                        # first quadrant only
                         sqrt(3): S.Pi/3,
                         1: S.Pi/4,
                         sqrt(5 - 2*sqrt(5)): S.Pi/5,
@@ -776,17 +702,11 @@ class log(Function):
                             return cls(modulus) + I * (S.Pi - atan_table[t1])
 
     def as_base_exp(self):
-        """
-        Returns this function in the form (base, exponent).
-        """
         return self, S.One
 
     @staticmethod
     @cacheit
-    def taylor_term(n, x, *previous_terms):  # of log(1+x)
-        r"""
-        Returns the next term in the Taylor series expansion of `\log(1+x)`.
-        """
+    def taylor_term(n, x, *previous_terms):
         from sympy import powsimp
         if n < 0:
             return S.Zero
@@ -808,14 +728,12 @@ class log(Function):
             return expand_log(self.func(*self.args), deep=deep, force=force)
         arg = self.args[0]
         if arg.is_Integer:
-            # remove perfect powers
             p = perfect_power(arg)
             logarg = None
             coeff = 1
             if p is not False:
                 arg, coeff = p
                 logarg = self.func(arg)
-            # expand as product of its prime factors if factor=True
             if factor:
                 p = factorint(arg)
                 if arg not in p.keys():
@@ -859,7 +777,7 @@ class log(Function):
 
     def _eval_simplify(self, **kwargs):
         from sympy.simplify.simplify import expand_log, simplify, inversecombine
-        if len(self.args) == 2:  # it's unevaluated
+        if len(self.args) == 2:
             return simplify(self.func(*self.args), **kwargs)
 
         expr = self.func(simplify(self.args[0], **kwargs))
@@ -896,7 +814,7 @@ class log(Function):
         if abs == sarg:
             return self, S.Zero
         arg = arg(sarg)
-        if hints.get('log', False):  # Expand the log
+        if hints.get('log', False):
             hints['complex'] = False
             return (log(abs).expand(deep, **hints), arg)
         else:
@@ -946,8 +864,6 @@ class log(Function):
         return (self.args[0] - 1).is_extended_nonnegative
 
     def _eval_nseries(self, x, n, logx, cdir=0):
-        # NOTE Please see the comment at the beginning of this file, labelled
-        #      IMPORTANT.
         from sympy import im, cancel, I, Order, logcombine
         from itertools import product
         if not logx:
@@ -960,7 +876,7 @@ class log(Function):
         if r is not None:
             k, l = r[k], r[l]
             if l != 0 and not l.has(x) and not k.has(x):
-                r = log(k) + l*logx  # XXX true regardless of assumptions?
+                r = log(k) + l*logx
                 return r
 
         def coeff_exp(term, x):
@@ -977,7 +893,6 @@ class log(Function):
                     coeff *= factor
             return coeff, exp
 
-        # TODO new and probably slow
         try:
             a, b = arg.leadterm(x)
             s = arg.nseries(x, n=n+b, logx=logx)
@@ -1120,9 +1035,6 @@ class LambertW(Function):
                 return -Integer(2)
 
     def fdiff(self, argindex=1):
-        """
-        Return the first derivative of this function.
-        """
         x = self.args[0]
 
         if len(self.args) == 1:

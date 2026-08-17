@@ -14,42 +14,16 @@ from sympy.functions.special.hyper import hyper
 from sympy.polys.orthopolys import spherical_bessel_fn as fn
 
 
-# TODO
-# o Scorer functions G1 and G2
-# o Asymptotic expansions
-#   These are possible, e.g. for fixed order, but since the bessel type
-#   functions are oscillatory they are not actually tractable at
-#   infinity, so this is not particularly useful right now.
-# o Series Expansions for functions of the second kind about zero
-# o Nicer series expansions.
-# o More rewriting.
-# o Add solvers to ode.py (or rather add solvers for the hypergeometric equation).
 
 
 class BesselBase(Function):
-    """
-    Abstract base class for Bessel-type functions.
-
-    This class is meant to reduce code duplication.
-    All Bessel-type functions can 1) be differentiated, with the derivatives
-    expressed in terms of similar functions, and 2) be rewritten in terms
-    of other Bessel-type functions.
-
-    Here, Bessel-type functions are assumed to have one complex parameter.
-
-    To use this base class, define class attributes ``_a`` and ``_b`` such that
-    ``2*F_n' = -_a*F_{n+1} + b*F_{n-1}``.
-
-    """
 
     @property
     def order(self):
-        """ The order of the Bessel-type function. """
         return self.args[0]
 
     @property
     def argument(self):
-        """ The argument of the Bessel-type function. """
         return self.args[1]
 
     @classmethod
@@ -188,10 +162,9 @@ class besselj(BesselBase):
             if nu.could_extract_minus_sign():
                 return S.NegativeOne**(-nu)*besselj(-nu, z)
             newz = z.extract_multiplicatively(I)
-            if newz:  # NOTE we don't want to change the function if z==0
+            if newz:
                 return I**(nu)*besseli(nu, newz)
 
-        # branch handling:
         from sympy import unpolarify, exp
         if nu.is_integer:
             newz = unpolarify(z)
@@ -371,10 +344,9 @@ class besseli(BesselBase):
             if nu.could_extract_minus_sign():
                 return besseli(-nu, z)
             newz = z.extract_multiplicatively(I)
-            if newz:  # NOTE we don't want to change the function if z==0
+            if newz:
                 return I**(-nu)*besselj(nu, -newz)
 
-        # branch handling:
         from sympy import unpolarify, exp
         if nu.is_integer:
             newz = unpolarify(z)
@@ -598,23 +570,11 @@ def assume_integer_order(fn):
 
 
 class SphericalBesselBase(BesselBase):
-    """
-    Base class for spherical Bessel functions.
-
-    These are thin wrappers around ordinary Bessel functions,
-    since spherical Bessel functions differ from the ordinary
-    ones just by a slight change in order.
-
-    To use this class, define the ``_rewrite()`` and ``_expand()`` methods.
-
-    """
 
     def _expand(self, **hints):
-        """ Expand self into a polynomial. Nu is guaranteed to be Integer. """
         raise NotImplementedError('expansion')
 
     def _rewrite(self):
-        """ Rewrite self in terms of ordinary Bessel functions. """
         raise NotImplementedError('rewriting')
 
     def _eval_expand_func(self, **hints):
@@ -638,7 +598,6 @@ def _jn(n, z):
 
 
 def _yn(n, z):
-    # (-1)**(n + 1) * _jn(-n - 1, z)
     return (-1)**(n + 1) * fn(-n - 1, z)*sin(z) - fn(n, z)*cos(z)
 
 
@@ -802,18 +761,12 @@ class SphericalHankelBase(SphericalBesselBase):
 
     @assume_integer_order
     def _eval_rewrite_as_besselj(self, nu, z, **kwargs):
-        # jn +- I*yn
-        # jn as beeselj: sqrt(pi/(2*z)) * besselj(nu + S.Half, z)
-        # yn as besselj: (-1)**(nu+1) * sqrt(pi/(2*z)) * besselj(-nu - S.Half, z)
         hks = self._hankel_kind_sign
         return sqrt(pi/(2*z))*(besselj(nu + S.Half, z) +
                                hks*I*(-1)**(nu+1)*besselj(-nu - S.Half, z))
 
     @assume_integer_order
     def _eval_rewrite_as_bessely(self, nu, z, **kwargs):
-        # jn +- I*yn
-        # jn as bessely: (-1)**nu * sqrt(pi/(2*z)) * bessely(-nu - S.Half, z)
-        # yn as bessely: sqrt(pi/(2*z)) * bessely(nu + S.Half, z)
         hks = self._hankel_kind_sign
         return sqrt(pi/(2*z))*((-1)**nu*bessely(-nu - S.Half, z) +
                                hks*I*bessely(nu + S.Half, z))
@@ -840,13 +793,6 @@ class SphericalHankelBase(SphericalBesselBase):
         z = self.argument
         hks = self._hankel_kind_sign
 
-        # fully expanded version
-        # return ((fn(n, z) * sin(z) +
-        #          (-1)**(n + 1) * fn(-n - 1, z) * cos(z)) +  # jn
-        #         (hks * I * (-1)**(n + 1) *
-        #          (fn(-n - 1, z) * hk * I * sin(z) +
-        #           (-1)**(-n) * fn(n, z) * I * cos(z)))  # +-I*yn
-        #         )
 
         return (_jn(n, z) + hks*I*_yn(n, z)).expand()
 
@@ -1036,25 +982,16 @@ def jn_zeros(n, k, method="sympy", dps=15):
             raise NotImplementedError("Unknown method.")
         return root
 
-    # we need to approximate the position of the first root:
     root = n + pi
-    # determine the first root exactly:
     root = solver(f, root)
     roots = [root]
     for i in range(k - 1):
-        # estimate the position of the next root using the last root + pi:
         root = solver(f, root + pi)
         roots.append(root)
     return roots
 
 
 class AiryBase(Function):
-    """
-    Abstract base class for Airy functions.
-
-    This class is meant to reduce code duplication.
-
-    """
 
     def _eval_conjugate(self):
         return self.func(self.args[0].conjugate())
@@ -1236,8 +1173,6 @@ class airyai(AiryBase):
             M = arg.match(c*(d*z**n)**m)
             if M is not None:
                 m = M[m]
-                # The transformation is given by 03.05.16.0001.01
-                # http://functions.wolfram.com/Bessel-TypeFunctions/AiryAi/16/01/01/0001/
                 if (3*m).is_integer:
                     c = M[c]
                     d = M[d]
@@ -1413,8 +1348,6 @@ class airybi(AiryBase):
             M = arg.match(c*(d*z**n)**m)
             if M is not None:
                 m = M[m]
-                # The transformation is given by 03.06.16.0001.01
-                # http://functions.wolfram.com/Bessel-TypeFunctions/AiryBi/16/01/01/0001/
                 if (3*m).is_integer:
                     c = M[c]
                     d = M[d]
@@ -1570,10 +1503,6 @@ class airyaiprime(AiryBase):
             M = arg.match(c*(d*z**n)**m)
             if M is not None:
                 m = M[m]
-                # The transformation is in principle
-                # given by 03.07.16.0001.01 but note
-                # that there is an error in this formula.
-                # http://functions.wolfram.com/Bessel-TypeFunctions/AiryAiPrime/16/01/01/0001/
                 if (3*m).is_integer:
                     c = M[c]
                     d = M[d]
@@ -1736,10 +1665,6 @@ class airybiprime(AiryBase):
             M = arg.match(c*(d*z**n)**m)
             if M is not None:
                 m = M[m]
-                # The transformation is in principle
-                # given by 03.08.16.0001.01 but note
-                # that there is an error in this formula.
-                # http://functions.wolfram.com/Bessel-TypeFunctions/AiryBiPrime/16/01/01/0001/
                 if (3*m).is_integer:
                     c = M[c]
                     d = M[d]

@@ -1,4 +1,3 @@
-"""Thread-safe global parameters"""
 
 from .cache import clear_cache
 from contextlib import contextmanager

@@ -30,12 +30,10 @@ def _get_func_order(eqs, funcs):
 
 
 class ODEOrderError(ValueError):
-    """Raised by linear_ode_to_matrix if the system has the wrong order"""
     pass
 
 
 class ODENonlinearError(NonlinearError):
-    """Raised by linear_ode_to_matrix if the system is nonlinear"""
     pass
 
 
@@ -71,46 +69,9 @@ def _solsimp(e, t):
 
 
 def simpsol(sol, wrt1, wrt2, doit=True):
-    """Simplify solutions from dsolve_system."""
 
-    # The parameter sol is the solution as returned by dsolve (list of Eq).
-    #
-    # The parameters wrt1 and wrt2 are lists of symbols to be collected for
-    # with those in wrt1 being collected for first. This allows for collecting
-    # on any factors involving the independent variable before collecting on
-    # the integration constants or vice versa using e.g.:
-    #
-    #     sol = simpsol(sol, [t], [C1, C2])  # t first, constants after
-    #     sol = simpsol(sol, [C1, C2], [t])  # constants first, t after
-    #
-    # If doit=True (default) then simpsol will begin by evaluating any
-    # unevaluated integrals. Since many integrals will appear multiple times
-    # in the solutions this is done intelligently by computing each integral
-    # only once.
-    #
-    # The strategy is to first perform simple cancellation with factor_terms
-    # and then multiply out all brackets with expand_mul. This gives an Add
-    # with many terms.
-    #
-    # We split each term into two multiplicative factors dep and coeff where
-    # all factors that involve wrt1 are in dep and any constant factors are in
-    # coeff e.g.
-    #         sqrt(2)*C1*exp(t) -> ( exp(t) , sqrt(2)*C1 )
-    #
-    # The dep factors are simplified using powsimp to combine expanded
-    # exponential factors e.g.
-    #              exp(a*t)*exp(b*t) -> exp(t*(a+b))
-    #
-    # We then collect coefficients for all terms having the same (simplified)
-    # dep. The coefficients are then simplified using together and ratsimp and
-    # lastly by recursively applying the same transformation to the
-    # coefficients to collect on wrt2.
-    #
-    # Finally the result is recombined into an Add and signsimp is used to
-    # normalise any minus signs.
 
     def simprhs(rhs, rep, wrt1, wrt2):
-        """Simplify the rhs of an ODE solution"""
         if rep:
             rhs = rhs.subs(rep)
         rhs = factor_terms(rhs)
@@ -119,7 +80,6 @@ def simpsol(sol, wrt1, wrt2, doit=True):
         return rhs
 
     def simp_coeff_dep(expr, wrt1, wrt2=None):
-        """Split rhs into terms, split terms into dep and coeff and collect on dep"""
         add_dep_terms = lambda e: e.is_Add and e.has(*wrt1)
         expandable = lambda e: e.is_Mul and any(map(add_dep_terms, e.args))
         expand_func = lambda e: expand_mul(e, deep=False)
@@ -128,11 +88,8 @@ def simpsol(sol, wrt1, wrt2, doit=True):
         dc = {}
         for term in terms:
             coeff, dep = term.as_independent(*wrt1, as_Add=False)
-            # Collect together the coefficients for terms that have the same
-            # dependence on wrt1 (after dep is normalised using simpdep).
             dep = simpdep(dep, wrt1)
 
-            # See if the dependence on t cancels out...
             if dep is not S.One:
                 dep2 = factor_terms(dep)
                 if not dep2.has(*wrt1):
@@ -143,21 +100,13 @@ def simpsol(sol, wrt1, wrt2, doit=True):
                 dc[dep] = coeff
             else:
                 dc[dep] += coeff
-        # Apply the method recursively to the coefficients but this time
-        # collecting on wrt2 rather than wrt2.
         termpairs = ((simpcoeff(c, wrt2), d) for d, c in dc.items())
         if wrt2 is not None:
             termpairs = ((simp_coeff_dep(c, wrt2), d) for c, d in termpairs)
         return Add(*(c * d for c, d in termpairs))
 
     def simpdep(term, wrt1):
-        """Normalise factors involving t with powsimp and recombine exp"""
         def canonicalise(a):
-            # Using factor_terms here isn't quite right because it leads to things
-            # like exp(t*(1+t)) that we don't want. We do want to cancel factors
-            # and pull out a common denominator but ideally the numerator would be
-            # expressed as a standard form polynomial in t so we expand_mul
-            # and collect afterwards.
             a = factor_terms(a)
             num, den = a.as_numer_denom()
             num = expand_mul(num)
@@ -170,15 +119,9 @@ def simpsol(sol, wrt1, wrt2, doit=True):
         return term
 
     def simpcoeff(coeff, wrt2):
-        """Bring to a common fraction and cancel with ratsimp"""
         coeff = together(coeff)
         if coeff.is_polynomial():
-            # Calling ratsimp can be expensive. The main reason is to simplify
-            # sums of terms with irrational denominators so we limit ourselves
-            # to the case where the expression is polynomial in any symbols.
-            # Maybe there's a better approach...
             coeff = ratsimp(radsimp(coeff))
-        # collect on secondary variables first and any remaining symbols after
         if wrt2 is not None:
             syms = list(wrt2) + list(ordered(coeff.free_symbols - set(wrt2)))
         else:
@@ -187,9 +130,6 @@ def simpsol(sol, wrt1, wrt2, doit=True):
         coeff = together(coeff)
         return coeff
 
-    # There are often repeated integrals. Collect unique integrals and
-    # evaluate each once and then substitute into the final result to replace
-    # all occurrences in each of the solution equations.
     if doit:
         integrals = set().union(*(s.atoms(Integral) for s in sol))
         rep = {i: factor_terms(i).doit() for i in integrals}
@@ -324,8 +264,6 @@ def _first_order_type5_6_subs(A, t, b=None):
         F_t = integrate(factor_terms[0], t)
         inverse = solveset(Eq(t_, F_t), t)
 
-        # Note: A simple way to check if a function is invertible
-        # or not.
         if isinstance(inverse, FiniteSet) and not inverse.has(Piecewise)\
             and len(inverse) == 1:
 
@@ -467,17 +405,12 @@ def linear_ode_to_matrix(eqs, funcs, t, order):
     As = []
 
     for o in range(order, -1, -1):
-        # Work from the highest derivative down
         funcs_deriv = [func.diff(t, o) for func in funcs]
 
-        # linear_eq_to_matrix expects a proper symbol so substitute e.g.
-        # Derivative(x(t), t) for a Dummy.
         rep = {func_deriv: Dummy() for func_deriv in funcs_deriv}
         eqs = [eq.subs(rep) for eq in eqs]
         syms = [rep[func_deriv] for func_deriv in funcs_deriv]
 
-        # Ai is the matrix for X(t).diff(t, o)
-        # eqs is minus the remainder of the equations.
         try:
             Ai, b = linear_eq_to_matrix(eqs, syms)
         except NonlinearError:
@@ -629,11 +562,6 @@ def matrix_exp_jordan_form(A, t):
         raise ValueError('Matrix A should not depend on t')
 
     def jordan_chains(A):
-        '''Chains from Jordan normal form analogous to M.eigenvects().
-        Returns a dict with eignevalues as keys like:
-            {e1: [[v111,v112,...], [v121, v122,...]], e2:...}
-        where vijk is the kth vector in the jth chain for eigenvalue i.
-        '''
         P, blocks = A.jordan_cells()
         basis = [P[:,i] for i in range(P.shape[1])]
         n = 0
@@ -649,7 +577,6 @@ def matrix_exp_jordan_form(A, t):
 
     eigenchains = jordan_chains(A)
 
-    # Needed for consistency across Python versions
     eigenchains_iter = sorted(eigenchains.items(), key=default_sort_key)
     isreal = not A.has(I)
 
@@ -688,7 +615,6 @@ def matrix_exp_jordan_form(A, t):
     return P, expJ
 
 
-# Note: To add a docstring example with tau
 def linodesolve(A, t, b=None, B=None, type="auto", doit=False,
                 tau=None):
     r"""
@@ -944,7 +870,6 @@ def linodesolve(A, t, b=None, B=None, type="auto", doit=False,
 
     n = A.rows
 
-    # constants = numbered_symbols(prefix='C', cls=Dummy, start=const_idx+1)
     Cvect = Matrix(list(Dummy() for _ in range(n)))
 
     if any(type == typ for typ in ["type2", "type4", "type6"]) and b is None:
@@ -1008,7 +933,6 @@ def linodesolve(A, t, b=None, B=None, type="auto", doit=False,
 
 
 def _matrix_is_constant(M, t):
-    """Checks if the matrix M is independent of t or not."""
     return all(coef.as_independent(t, as_Add=True)[1] == 0 for coef in M)
 
 
@@ -1188,18 +1112,6 @@ def _get_poly_coeffs(poly, order):
 
 
 def _match_second_order_type(A1, A0, t, b=None):
-    r"""
-    Works only for second order system in its canonical form.
-
-    Type 0: Constant coefficient matrix, can be simply solved by
-            introducing dummy variables.
-    Type 1: When the substitution: $U = t*X' - X$ works for reducing
-            the second order system to first order system.
-    Type 2: When the system is of the form: $poly * X'' = A*X$ where
-            $poly$ is square of a quadratic polynomial with respect to
-            *t* and $A$ is a constant coefficient matrix.
-
-    """
     match = {"type_of_equation": "type0"}
     n = A1.shape[0]
 
@@ -1224,53 +1136,6 @@ def _match_second_order_type(A1, A0, t, b=None):
 
 
 def _second_order_subs_type1(A, b, funcs, t):
-    r"""
-    For a linear, second order system of ODEs, a particular substitution.
-
-    A system of the below form can be reduced to a linear first order system of
-    ODEs:
-    .. math::
-        X'' = A(t) * (t*X' - X) + b(t)
-
-    By substituting:
-    .. math::  U = t*X' - X
-
-    To get the system:
-    .. math::  U' = t*(A(t)*U + b(t))
-
-    Where $U$ is the vector of dependent variables, $X$ is the vector of dependent
-    variables in `funcs` and $X'$ is the first order derivative of $X$ with respect to
-    $t$. It may or may not reduce the system into linear first order system of ODEs.
-
-    Then a check is made to determine if the system passed can be reduced or not, if
-    this substitution works, then the system is reduced and its solved for the new
-    substitution. After we get the solution for $U$:
-
-    .. math::  U = a(t)
-
-    We substitute and return the reduced system:
-
-    .. math::
-        a(t) = t*X' - X
-
-    Parameters
-    ==========
-
-    A: Matrix
-        Coefficient matrix($A(t)*t$) of the second order system of this form.
-    b: Matrix
-        Non-homogeneous term($b(t)$) of the system of ODEs.
-    funcs: List
-        List of dependent variables
-    t: Symbol
-        Independent variable of the system of ODEs.
-
-    Returns
-    =======
-
-    List
-
-    """
 
     U = Matrix([t*func.diff(t) - func for func in funcs])
 
@@ -1282,39 +1147,6 @@ def _second_order_subs_type1(A, b, funcs, t):
 
 
 def _second_order_subs_type2(A, funcs, t_):
-    r"""
-    Returns a second order system based on the coefficient matrix passed.
-
-    Explanation
-    ===========
-
-    This function returns a system of second order ODE of the following form:
-
-    .. math::
-        X'' = A * X
-
-    Here, $X$ is the vector of dependent variables, but a bit modified, $A$ is the
-    coefficient matrix passed.
-
-    Along with returning the second order system, this function also returns the new
-    dependent variables with the new independent variable `t_` passed.
-
-    Parameters
-    ==========
-
-    A: Matrix
-        Coefficient matrix of the system
-    funcs: List
-        List of old dependent variables
-    t_: Symbol
-        New independent variable
-
-    Returns
-    =======
-
-    List, List
-
-    """
     func_names = [func.func.__name__ for func in funcs]
     new_funcs = [Function(Dummy("{}_".format(name)))(t_) for name in func_names]
     rhss = A * Matrix(new_funcs)
@@ -1328,103 +1160,22 @@ def _is_euler_system(As, t):
 
 
 def _classify_linear_system(eqs, funcs, t, is_canon=False):
-    r"""
-    Returns a dictionary with details of the eqs if the system passed is linear
-    and can be classified by this function else returns None
 
-    Explanation
-    ===========
 
-    This function takes the eqs, converts it into a form Ax = b where x is a vector of terms
-    containing dependent variables and their derivatives till their maximum order. If it is
-    possible to convert eqs into Ax = b, then all the equations in eqs are linear otherwise
-    they are non-linear.
-
-    To check if the equations are constant coefficient, we need to check if all the terms in
-    A obtained above are constant or not.
-
-    To check if the equations are homogeneous or not, we need to check if b is a zero matrix
-    or not.
-
-    Parameters
-    ==========
-
-    eqs: List
-        List of ODEs
-    funcs: List
-        List of dependent variables
-    t: Symbol
-        Independent variable of the equations in eqs
-    is_canon: Boolean
-        If True, then this function won't try to get the
-        system in canonical form. Default value is False
-
-    Returns
-    =======
-
-    match = {
-        'no_of_equation': len(eqs),
-        'eq': eqs,
-        'func': funcs,
-        'order': order,
-        'is_linear': is_linear,
-        'is_constant': is_constant,
-        'is_homogeneous': is_homogeneous,
-    }
-
-    Dict or list of Dicts or None
-        Dict with values for keys:
-            1. no_of_equation: Number of equations
-            2. eq: The set of equations
-            3. func: List of dependent variables
-            4. order: A dictionary that gives the order of the
-                      dependent variable in eqs
-            5. is_linear: Boolean value indicating if the set of
-                          equations are linear or not.
-            6. is_constant: Boolean value indicating if the set of
-                          equations have constant coefficients or not.
-            7. is_homogeneous: Boolean value indicating if the set of
-                          equations are homogeneous or not.
-            8. commutative_antiderivative: Antiderivative of the coefficient
-                          matrix if the coefficient matrix is non-constant
-                          and commutative with its antiderivative. This key
-                          may or may not exist.
-            9. is_general: Boolean value indicating if the system of ODEs is
-                           solvable using one of the general case solvers or not.
-            10. rhs: rhs of the non-homogeneous system of ODEs in Matrix form. This
-                     key may or may not exist.
-            11. is_higher_order: True if the system passed has an order greater than 1.
-                                 This key may or may not exist.
-            12. is_second_order: True if the system passed is a second order ODE. This
-                                 key may or may not exist.
-        This Dict is the answer returned if the eqs are linear and constant
-        coefficient. Otherwise, None is returned.
-
-    """
-
-    # Error for i == 0 can be added but isn't for now
-
-    # Check for len(funcs) == len(eqs)
     if len(funcs) != len(eqs):
         raise ValueError("Number of functions given is not equal to the number of equations %s" % funcs)
 
-    # ValueError when functions have more than one arguments
     for func in funcs:
         if len(func.args) != 1:
             raise ValueError("dsolve() and classify_sysode() work with "
             "functions of one variable only, not %s" % func)
 
-    # Getting the func_dict and order using the helper
-    # function
     order = _get_func_order(eqs, funcs)
     system_order = max(order[func] for func in funcs)
     is_higher_order = system_order > 1
     is_second_order = system_order == 2 and all(order[func] == 2 for func in funcs)
 
-    # Not adding the check if the len(func.args) for
-    # every func in funcs is 1
 
-    # Linearity check
     try:
 
         canon_eqs = canonical_odes(eqs, funcs, t) if not is_canon else [eqs]
@@ -1439,18 +1190,13 @@ def _classify_linear_system(eqs, funcs, t, is_canon=False):
 
             return match
 
-    # When the system of ODEs is non-linear, an ODENonlinearError is raised.
-    # This function catches the error and None is returned.
     except ODENonlinearError:
         return None
 
     is_linear = True
 
-    # Homogeneous check
     is_homogeneous = True if b.is_zero_matrix else False
 
-    # Is general key is used to identify if the system of ODEs can be solved by
-    # one of the general case solvers or not.
     match = {
         'no_of_equation': len(eqs),
         'eq': eqs,
@@ -1466,14 +1212,11 @@ def _classify_linear_system(eqs, funcs, t, is_canon=False):
 
     is_constant = all(_matrix_is_constant(A_, t) for A_ in As)
 
-    # The match['is_linear'] check will be added in the future when this
-    # function becomes ready to deal with non-linear systems of ODEs
 
     if not is_higher_order:
         A = As[1]
         match['func_coeff'] = A
 
-        # Constant coefficient check
         is_constant = _matrix_is_constant(A, t)
         match['is_constant'] = is_constant
 
@@ -1502,9 +1245,6 @@ def _classify_linear_system(eqs, funcs, t, is_canon=False):
 
             match['is_second_order'] = True
 
-        # If system is constant, then no need to check if its in euler
-        # form or not. It will be easier and faster to directly proceed
-        # to solve it.
         if match['type_of_equation'] == "type0" and not is_constant:
             is_euler = _is_euler_system(As, t)
             if is_euler:
@@ -1585,9 +1325,6 @@ def _combine_type1_subsystems(subsystem, funcs, t):
 def _component_division(eqs, funcs, t):
     from sympy.utilities.iterables import connected_components, strongly_connected_components
 
-    # Assuming that each eq in eqs is in canonical form,
-    # that is, [f(x).diff(x) = .., g(x).diff(x) = .., etc]
-    # and that the system passed is in its first order
     eqsmap, eqsorig = _eqs2dict(eqs, funcs)
 
     subsystems = []
@@ -1601,7 +1338,6 @@ def _component_division(eqs, funcs, t):
     return subsystems
 
 
-# Returns: List of equations
 def _linear_ode_solver(match):
     t = match['t']
     funcs = match['func']
@@ -1611,8 +1347,6 @@ def _linear_ode_solver(match):
     t = match['t_'] if 't_' in match else t
     A = match['func_coeff']
 
-    # Note: To make B None when the matrix has constant
-    # coefficient
     B = match.get('commutative_antiderivative', None)
     type = match['type_of_equation']
 
@@ -1660,15 +1394,12 @@ def _higher_order_ode_solver(match):
 
     sol = None
 
-    # NotImplementedError may be raised when the system may be actually
-    # solvable if it can be just divided into sub-systems
     try:
         if not is_higher_order_type2:
             sol = _strong_component_solver(new_eqs, new_funcs, t)
     except NotImplementedError:
         sol = None
 
-    # Dividing the system only when it becomes essential
     if sol is None:
         try:
             sol = _component_solver(new_eqs, new_funcs, t)
@@ -1702,18 +1433,12 @@ def _higher_order_ode_solver(match):
     return sol
 
 
-# Returns: List of equations or None
-# If None is returned by this solver, then the system
-# of ODEs cannot be solved directly by dsolve_system.
 def _strong_component_solver(eqs, funcs, t):
     from sympy.solvers.ode.ode import dsolve, constant_renumber
 
     match = _classify_linear_system(eqs, funcs, t, is_canon=True)
     sol = None
 
-    # Assuming that we can't get an implicit system
-    # since we are already canonical equations from
-    # dsolve_system
     if match:
         match['t'] = t
 
@@ -1723,8 +1448,6 @@ def _strong_component_solver(eqs, funcs, t):
         elif match.get('is_linear', False):
             sol = _linear_ode_solver(match)
 
-        # Note: For now, only linear systems are handled by this function
-        # hence, the match condition is added. This can be removed later.
         if sol is None and len(eqs) == 1:
             sol = dsolve(eqs[0], func=funcs[0])
             variables = Tuple(eqs[0]).free_symbols
@@ -1732,7 +1455,6 @@ def _strong_component_solver(eqs, funcs, t):
             sol = constant_renumber(sol, variables=variables, newconstants=new_constants)
             sol = [sol]
 
-        # To add non-linear case here in future
 
     return sol
 
@@ -1741,12 +1463,8 @@ def _get_funcs_from_canon(eqs):
     return [eq.lhs.args[0] for eq in eqs]
 
 
-# Returns: List of Equations(a solution)
 def _weak_component_solver(wcc, t):
 
-    # We will divide the systems into sccs
-    # only when the wcc cannot be solved as
-    # a whole
     eqs = []
     for scc in wcc:
         eqs += scc
@@ -1762,8 +1480,6 @@ def _weak_component_solver(wcc, t):
         eqs = scc
         funcs = _get_funcs_from_canon(eqs)
 
-        # Substituting solutions for the dependent
-        # variables solved in previous SCC, if any solved.
         comp_eqs = [eq.subs({s.lhs: s.rhs for s in sol}) for eq in eqs]
         scc_sol = _strong_component_solver(comp_eqs, funcs, t)
 
@@ -1772,58 +1488,24 @@ def _weak_component_solver(wcc, t):
                 The system of ODEs passed cannot be solved by dsolve_system.
             '''))
 
-        # scc_sol: List of equations
-        # scc_sol is a solution
         sol += scc_sol
 
     return sol
 
 
-# Returns: List of Equations(a solution)
 def _component_solver(eqs, funcs, t):
     components = _component_division(eqs, funcs, t)
     sol = []
 
     for wcc in components:
 
-        # wcc_sol: List of Equations
         sol += _weak_component_solver(wcc, t)
 
-    # sol: List of Equations
     return sol
 
 
 def _second_order_to_first_order(eqs, funcs, t, type="auto", A1=None,
                                  A0=None, b=None, t_=None):
-    r"""
-    Expects the system to be in second order and in canonical form
-
-    Explanation
-    ===========
-
-    Reduces a second order system into a first order one depending on the type of second
-    order system.
-    1. "type0": If this is passed, then the system will be reduced to first order by
-                introducing dummy variables.
-    2. "type1": If this is passed, then a particular substitution will be used to reduce the
-                the system into first order.
-    3. "type2": If this is passed, then the system will be transformed with new dependent
-                variables and independent variables. This transformation is a part of solving
-                the corresponding system of ODEs.
-
-    `A1` and `A0` are the coefficient matrices from the system and it is assumed that the
-    second order system has the form given below:
-
-    .. math::
-        A2 * X'' = A1 * X' + A0 * X + b
-
-    Here, $A2$ is the coefficient matrix for the vector $X''$ and $b$ is the non-homogeneous
-    term.
-
-    Default value for `b` is None but if `A1` and `A0` are passed and `b` isn't passed, then the
-    system will be assumed homogeneous.
-
-    """
     is_a1 = A1 is None
     is_a0 = A0 is None
 
@@ -1862,7 +1544,6 @@ def _second_order_to_first_order(eqs, funcs, t, type="auto", A1=None,
 
 def _higher_order_type2_to_sub_systems(J, f_t, funcs, t, max_order, b=None, P=None):
 
-    # Note: To add a test for this ValueError
     if J is None or f_t is None or not _matrix_is_constant(J, t):
         raise ValueError(filldedent('''
             Correctly input for args 'A' and 'f_t' for Linear, Higher Order,
@@ -1889,7 +1570,6 @@ def _higher_order_to_first_order(eqs, sys_order, t, funcs=None, type="type0", **
     if funcs is None:
         funcs = sys_order.keys()
 
-    # Standard Cauchy Euler system
     if type == "type1":
         t_ = Symbol('{}_'.format(t))
         new_funcs = [Function(Dummy('{}_'.format(f.func.__name__)))(t_) for f in funcs]
@@ -1939,9 +1619,6 @@ def _higher_order_to_first_order(eqs, sys_order, t, funcs=None, type="type0", **
 
         return _higher_order_to_first_order(new_eqs, new_sys_order, t_, funcs=new_funcs)
 
-    # Systems of the form: X(n)(t) = f(t)*A*X + b
-    # where X(n)(t) is the nth derivative of the vector of dependent variables
-    # with respect to the independent variable and A is a constant matrix.
     if type == "type2":
         J = kwargs.get('J', None)
         f_t = kwargs.get('f_t', None)
@@ -1951,10 +1628,6 @@ def _higher_order_to_first_order(eqs, sys_order, t, funcs=None, type="type0", **
 
         return _higher_order_type2_to_sub_systems(J, f_t, funcs, t, max_order, P=P, b=b)
 
-        # Note: To be changed to this after doit option is disabled for default cases
-        # new_sysorder = _get_func_order(new_eqs, new_funcs)
-        #
-        # return _higher_order_to_first_order(new_eqs, new_sysorder, t, funcs=new_funcs)
 
     new_funcs = []
 

@@ -13,7 +13,6 @@ __all__ = ['vprint', 'vsstrrepr', 'vsprint', 'vpprint', 'vlatex',
 
 
 class VectorStrPrinter(StrPrinter):
-    """String Printer for vector expressions. """
 
     def _print_Derivative(self, e):
         from sympy.physics.vector.functions import dynamicsymbols
@@ -36,13 +35,11 @@ class VectorStrPrinter(StrPrinter):
 
 
 class VectorStrReprPrinter(VectorStrPrinter):
-    """String repr printer for vector expressions."""
     def _print_str(self, s):
         return repr(s)
 
 
 class VectorLatexPrinter(LatexPrinter):
-    """Latex Printer for vector expressions. """
 
     def _print_Function(self, expr, exp=None):
         from sympy.physics.vector.functions import dynamicsymbols
@@ -53,11 +50,8 @@ class VectorLatexPrinter(LatexPrinter):
             not isinstance(type(expr), UndefinedFunction):
             return getattr(self, '_print_' + func)(expr, exp)
         elif isinstance(type(expr), UndefinedFunction) and (expr.args == (t,)):
-            # treat this function like a symbol
             expr = Symbol(func)
             if exp is not None:
-                # copied from LatexPrinter._helper_print_standard_power, which
-                # we can't call because we only have exp as a string.
                 base = self.parenthesize(expr, PRECEDENCE['Pow'])
                 base = self.parenthesize_super(base)
                 return r"%s^{%s}" % (base, exp)
@@ -68,12 +62,10 @@ class VectorLatexPrinter(LatexPrinter):
 
     def _print_Derivative(self, der_expr):
         from sympy.physics.vector.functions import dynamicsymbols
-        # make sure it is in the right form
         der_expr = der_expr.doit()
         if not isinstance(der_expr, Derivative):
             return r"\left(%s\right)" % self.doprint(der_expr)
 
-        # check if expr is a dynamicsymbol
         t = dynamicsymbols._t
         expr = der_expr.expr
         red = expr.atoms(AppliedUndef)
@@ -83,7 +75,6 @@ class VectorLatexPrinter(LatexPrinter):
         if test1 or test2:
             return super()._print_Derivative(der_expr)
 
-        # done checking
         dots = len(syms)
         base = self._print_Function(expr)
         base_split = base.split('_', 1)
@@ -96,7 +87,7 @@ class VectorLatexPrinter(LatexPrinter):
             base = r"\dddot{%s}" % base
         elif dots == 4:
             base = r"\ddddot{%s}" % base
-        else: # Fallback to standard printing
+        else:
             return super()._print_Derivative(der_expr)
         if len(base_split) != 1:
             base += '_' + base_split[1]
@@ -104,11 +95,9 @@ class VectorLatexPrinter(LatexPrinter):
 
 
 class VectorPrettyPrinter(PrettyPrinter):
-    """Pretty Printer for vectorialexpressions. """
 
     def _print_Derivative(self, deriv):
         from sympy.physics.vector.functions import dynamicsymbols
-        # XXX use U('PARTIAL DIFFERENTIAL') here ?
         t = dynamicsymbols._t
         dot_i = 0
         syms = list(reversed(deriv.variables))
@@ -126,16 +115,12 @@ class VectorPrettyPrinter(PrettyPrinter):
         else:
             pform = self._print_Function(deriv.expr)
 
-        # the following condition would happen with some sort of non-standard
-        # dynamic symbol I guess, so we'll just print the SymPy way
         if len(pform.picture) > 1:
             return super()._print_Derivative(deriv)
 
-        # There are only special symbols up to fourth-order derivatives
         if dot_i >= 5:
             return super()._print_Derivative(deriv)
 
-        # Deal with special symbols
         dots = {0 : "",
                 1 : "\N{COMBINING DOT ABOVE}",
                 2 : "\N{COMBINING DIAERESIS}",
@@ -143,7 +128,6 @@ class VectorPrettyPrinter(PrettyPrinter):
                 4 : "\N{COMBINING FOUR DOTS ABOVE}"}
 
         d = pform.__dict__
-        #if unicode is false then calculate number of apostrophes needed and add to output
         if not self._use_unicode:
             apostrophes = ""
             for i in range(0, dot_i):
@@ -156,14 +140,10 @@ class VectorPrettyPrinter(PrettyPrinter):
     def _print_Function(self, e):
         from sympy.physics.vector.functions import dynamicsymbols
         t = dynamicsymbols._t
-        # XXX works only for applied functions
         func = e.func
         args = e.args
         func_name = func.__name__
         pform = self._print_Symbol(Symbol(func_name))
-        # If this function is an Undefined function of t, it is probably a
-        # dynamic symbol, so we'll skip the (t). The rest of the code is
-        # identical to the normal PrettyPrinter code
         if not (isinstance(func, UndefinedFunction) and (args == (t,))):
             return super()._print_Function(e)
         return pform
@@ -205,18 +185,6 @@ def vprint(expr, **settings):
 
 
 def vsstrrepr(expr, **settings):
-    """Function for displaying expression representation's with vector
-    printing enabled.
-
-    Parameters
-    ==========
-
-    expr : valid SymPy object
-        SymPy expression to print.
-    settings : args
-        Same as the settings accepted by SymPy's sstrrepr().
-
-    """
     p = VectorStrReprPrinter(settings)
     return p.doprint(expr)
 
@@ -253,29 +221,10 @@ def vsprint(expr, **settings):
 
 
 def vpprint(expr, **settings):
-    r"""Function for pretty printing of expressions generated in the
-    sympy.physics vector package.
-
-    Mainly used for expressions not inside a vector; the output of running
-    scripts and generating equations of motion. Takes the same options as
-    SymPy's :func:`~.pretty_print`; see that function for more information.
-
-    Parameters
-    ==========
-
-    expr : valid SymPy object
-        SymPy expression to pretty print
-    settings : args
-        Same as those accepted by SymPy's pretty_print.
-
-
-    """
 
     pp = VectorPrettyPrinter(settings)
 
-    # Note that this is copied from sympy.printing.pretty.pretty_print:
 
-    # XXX: this is an ugly hack, but at least it works
     use_unicode = pp._settings['use_unicode']
     from sympy.printing.pretty.pretty_symbology import pretty_use_unicode
     uflag = pretty_use_unicode(use_unicode)

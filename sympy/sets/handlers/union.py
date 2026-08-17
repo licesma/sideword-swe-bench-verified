@@ -41,14 +41,11 @@ def union_sets(a, b): # noqa:F811
 @dispatch(ComplexRegion, Set)  # type: ignore # noqa:F811
 def union_sets(a, b): # noqa:F811
     if b.is_subset(S.Reals):
-        # treat a subset of reals as a complex region
         b = ComplexRegion.from_real(b)
 
     if b.is_ComplexRegion:
-        # a in rectangular form
         if (not a.polar) and (not b.polar):
             return ComplexRegion(Union(a.sets, b.sets))
-        # a in polar form
         elif a.polar and b.polar:
             return ComplexRegion(Union(a.sets, b.sets), polar=True)
     return None
@@ -87,7 +84,6 @@ def union_sets(a, b): # noqa:F811
 def union_sets(a, b): # noqa:F811
     if a._is_comparable(b):
         from sympy.functions.elementary.miscellaneous import Min, Max
-        # Non-overlapping intervals
         end = Min(a.end, b.end)
         start = Max(a.start, b.start)
         if (end < start or
@@ -109,9 +105,6 @@ def union_sets(a, b): # noqa:F811
 
 @dispatch(Interval, Set)  # type: ignore # noqa:F811
 def union_sets(a, b): # noqa:F811
-    # If I have open end points and these endpoints are contained in b
-    # But only in case, when endpoints are finite. Because
-    # interval does not contain oo or -oo.
     open_left_in_b_and_finite = (a.left_open and
                                      sympify(b.contains(a.start)) is S.true and
                                      a.start.is_finite)
@@ -119,7 +112,6 @@ def union_sets(a, b): # noqa:F811
                                       sympify(b.contains(a.end)) is S.true and
                                       a.end.is_finite)
     if open_left_in_b_and_finite or open_right_in_b_and_finite:
-        # Fill in my end points and return
         open_left = a.left_open and a.start not in b
         open_right = a.right_open and a.end not in b
         new_a = Interval(a.start, a.end, open_left, open_right)
@@ -132,7 +124,6 @@ def union_sets(a, b): # noqa:F811
 
 @dispatch(FiniteSet, Set)  # type: ignore # noqa:F811
 def union_sets(a, b): # noqa:F811
-    # If `b` set contains one of my elements, remove it from `a`
     if any(b.contains(x) == True for x in a):
         return {
             FiniteSet(*[x for x in a if b.contains(x) != True]), b}

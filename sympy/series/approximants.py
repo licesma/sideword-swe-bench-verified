@@ -86,7 +86,6 @@ def approximants(l, X=Symbol('x'), simplify=False):
         p1, p2 = p2, p
         q1, q2 = q2, q
 
-        # yield result
         from sympy import denom, lcm, simplify as simp
         c = 1
         for x in p:

@@ -1,4 +1,3 @@
-"""Algorithms for partial fraction decomposition of rational functions. """
 
 
 from sympy.core import S, Add, sympify, Function, Lambda, Dummy
@@ -82,7 +81,6 @@ def apart(f, x=None, full=False, **options):
     except PolynomialError as msg:
         if f.is_commutative:
             raise PolynomialError(msg)
-        # non-commutative
         if f.is_Mul:
             c, nc = f.args_cnc(split_1=False)
             nc = f.func(*nc)
@@ -110,7 +108,7 @@ def apart(f, x=None, full=False, **options):
             for e in pot:
                 try:
                     reps.append((e, apart(e, x=x, full=full, **_options)))
-                    pot.skip()  # this was handled successfully
+                    pot.skip()
                 except NotImplementedError:
                     pass
             return f.xreplace(dict(reps))
@@ -148,7 +146,6 @@ def apart(f, x=None, full=False, **options):
 
 
 def apart_undetermined_coeffs(P, Q):
-    """Partial fractions via method of undetermined coefficients. """
     X = numbered_symbols(cls=Dummy)
     partial, symbols = [], []
 
@@ -187,24 +184,6 @@ def apart_undetermined_coeffs(P, Q):
 
 
 def apart_full_decomposition(P, Q):
-    """
-    Bronstein's full partial fraction decomposition algorithm.
-
-    Given a univariate rational function ``f``, performing only GCD
-    operations over the algebraic closure of the initial ground domain
-    of definition, compute full partial fraction decomposition with
-    fractions having linear denominators.
-
-    Note that no factorization of the initial denominator of ``f`` is
-    performed. The final decomposition is formed in terms of a sum of
-    :class:`RootSum` instances.
-
-    References
-    ==========
-
-    .. [1] [Bronstein93]_
-
-    """
     return assemble_partfrac_list(apart_list(P/Q, P.gens[0]))
 
 
@@ -350,24 +329,6 @@ def apart_list(f, x=None, dummies=None, **options):
 
 
 def apart_list_full_decomposition(P, Q, dummygen):
-    """
-    Bronstein's full partial fraction decomposition algorithm.
-
-    Given a univariate rational function ``f``, performing only GCD
-    operations over the algebraic closure of the initial ground domain
-    of definition, compute full partial fraction decomposition with
-    fractions having linear denominators.
-
-    Note that no factorization of the initial denominator of ``f`` is
-    performed. The final decomposition is formed in terms of a sum of
-    :class:`RootSum` instances.
-
-    References
-    ==========
-
-    .. [1] [Bronstein93]_
-
-    """
     f, x, U = P/Q, P.gen, []
 
     u = Function('u')(x)
@@ -471,25 +432,19 @@ def assemble_partfrac_list(partial_list):
 
     apart, apart_list
     """
-    # Common factor
     common = partial_list[0]
 
-    # Polynomial part
     polypart = partial_list[1]
     pfd = polypart.as_expr()
 
-    # Rational parts
     for r, nf, df, ex in partial_list[2]:
         if isinstance(r, Poly):
-            # Assemble in case the roots are given implicitly by a polynomials
             an, nu = nf.variables, nf.expr
             ad, de = df.variables, df.expr
-            # Hack to make dummies equal because Lambda created new Dummies
             de = de.subs(ad[0], an[0])
             func = Lambda(tuple(an), nu/de**ex)
             pfd += RootSum(r, func, auto=False, quadratic=False)
         else:
-            # Assemble in case the roots are given explicitly by a list of algebraic numbers
             for root in r:
                 pfd += nf(root)/df(root)**ex
 

@@ -12,11 +12,6 @@ from sympy.vector.dyadic import BaseDyadic, Dyadic, DyadicAdd
 
 
 class Vector(BasisDependent):
-    """
-    Super class for all Vector classes.
-    Ideally, neither this class nor any of its subclasses should be
-    instantiated by the user.
-    """
 
     is_Vector = True
     _op_priority = 12.0
@@ -45,20 +40,12 @@ class Vector(BasisDependent):
         {C.i: 3, C.j: 4, C.k: 5}
 
         """
-        # The '_components' attribute is defined according to the
-        # subclass of Vector the instance belongs to.
         return self._components
 
     def magnitude(self):
-        """
-        Returns the magnitude of this vector.
-        """
         return sqrt(self & self)
 
     def normalize(self):
-        """
-        Returns the normalized version of this vector.
-        """
         return self / self.magnitude()
 
     def dot(self, other):
@@ -100,7 +87,6 @@ class Vector(BasisDependent):
 
         """
 
-        # Check special cases
         if isinstance(other, Dyadic):
             if isinstance(self, VectorZero):
                 return Vector.zero
@@ -114,7 +100,6 @@ class Vector(BasisDependent):
             raise TypeError(str(other) + " is not a vector, dyadic or " +
                             "del operator")
 
-        # Check if the other is a del operator
         if isinstance(other, Del):
             def directional_derivative(field):
                 from sympy.vector.functions import directional_derivative
@@ -159,7 +144,6 @@ class Vector(BasisDependent):
 
         """
 
-        # Check special cases
         if isinstance(other, Dyadic):
             if isinstance(self, VectorZero):
                 return Dyadic.zero
@@ -199,15 +183,12 @@ class Vector(BasisDependent):
 
         """
 
-        # Handle the special cases
         if not isinstance(other, Vector):
             raise TypeError("Invalid operand for outer product")
         elif (isinstance(self, VectorZero) or
                 isinstance(other, VectorZero)):
             return Dyadic.zero
 
-        # Iterate over components of both the vectors to generate
-        # the required Dyadic instance
         args = []
         for k1, v1 in self.components.items():
             for k2, v2 in other.components.items():
@@ -330,7 +311,6 @@ class Vector(BasisDependent):
         return parts
 
     def _div_helper(one, other):
-        """ Helper for division involving vectors. """
         if isinstance(one, Vector) and isinstance(other, Vector):
             raise TypeError("Cannot divide two vectors")
         elif isinstance(one, Vector):
@@ -342,12 +322,6 @@ class Vector(BasisDependent):
 
 
 class BaseVector(Vector, AtomicExpr):
-    """
-    Class to denote a base vector.
-
-    Unicode pretty forms in Python 2 should use the prefix ``u``.
-
-    """
 
     def __new__(cls, index, system, pretty_str=None, latex_str=None):
         if pretty_str is None:
@@ -356,15 +330,12 @@ class BaseVector(Vector, AtomicExpr):
             latex_str = "x_{}".format(index)
         pretty_str = str(pretty_str)
         latex_str = str(latex_str)
-        # Verify arguments
         if index not in range(0, 3):
             raise ValueError("index must be 0, 1 or 2")
         if not isinstance(system, CoordSys3D):
             raise TypeError("system should be a CoordSys3D")
         name = system._vector_names[index]
-        # Initialize an object
         obj = super().__new__(cls, S(index), system)
-        # Assign important attributes
         obj._base_instance = obj
         obj._components = {obj: S.One}
         obj._measure_number = S.One
@@ -372,14 +343,10 @@ class BaseVector(Vector, AtomicExpr):
         obj._pretty_form = '' + pretty_str
         obj._latex_form = latex_str
         obj._system = system
-        # The _id is used for printing purposes
         obj._id = (index, system)
         assumptions = {'commutative': True}
         obj._assumptions = StdFactKB(assumptions)
 
-        # This attr is used for re-expression to one of the systems
-        # involved in the definition of the Vector. Applies to
-        # VectorMul and VectorAdd too.
         obj._sys = system
 
         return obj
@@ -397,9 +364,6 @@ class BaseVector(Vector, AtomicExpr):
 
 
 class VectorAdd(BasisDependentAdd, Vector):
-    """
-    Class to denote sum of Vector instances.
-    """
 
     def __new__(cls, *args, **options):
         obj = BasisDependentAdd.__new__(cls, *args, **options)
@@ -419,9 +383,6 @@ class VectorAdd(BasisDependentAdd, Vector):
 
 
 class VectorMul(BasisDependentMul, Vector):
-    """
-    Class to denote products of scalars and BaseVectors.
-    """
 
     def __new__(cls, *args, **options):
         obj = BasisDependentMul.__new__(cls, *args, **options)
@@ -429,21 +390,14 @@ class VectorMul(BasisDependentMul, Vector):
 
     @property
     def base_vector(self):
-        """ The BaseVector involved in the product. """
         return self._base_instance
 
     @property
     def measure_number(self):
-        """ The scalar expression involved in the definition of
-        this VectorMul.
-        """
         return self._measure_number
 
 
 class VectorZero(BasisDependentZero, Vector):
-    """
-    Class to denote a zero vector
-    """
 
     _op_priority = 12.1
     _pretty_form = '0'

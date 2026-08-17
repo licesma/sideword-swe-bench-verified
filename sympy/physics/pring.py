@@ -42,7 +42,6 @@ def wavefunction(n, x):
            Mechanics (4th ed.).  Pages 71-73.
 
     """
-    # sympify arguments
     n, x = S(n), S(x)
     return exp(n * I * x) / sqrt(2 * pi)
 

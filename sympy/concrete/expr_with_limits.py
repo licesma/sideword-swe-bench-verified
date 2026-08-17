@@ -19,14 +19,9 @@ from sympy.utilities.exceptions import SymPyDeprecationWarning
 
 
 def _common_new(cls, function, *symbols, **assumptions):
-    """Return either a special return value or the tuple,
-    (function, limits, orientation). This code is common to
-    both ExprWithLimits and AddWithLimits."""
     function = sympify(function)
 
     if isinstance(function, Equality):
-        # This transforms e.g. Integral(Eq(x, y)) to Eq(Integral(x), Integral(y))
-        # but that is only valid for definite integrals.
         limits, orientation = _process_limits(*symbols)
         if not (limits and all(len(limit) == 3 for limit in limits)):
             SymPyDeprecationWarning(
@@ -51,42 +46,29 @@ def _common_new(cls, function, *symbols, **assumptions):
                 function = function.subs(li[0], li[-1])
                 limits[i] = Tuple(*li[:-1])
     else:
-        # symbol not provided -- we can still try to compute a general form
         free = function.free_symbols
         if len(free) != 1:
             raise ValueError(
                 "specify dummy variables for %s" % function)
         limits, orientation = [Tuple(s) for s in free], 1
 
-    # denest any nested calls
     while cls == type(function):
         limits = list(function.limits) + limits
         function = function.function
 
-    # Any embedded piecewise functions need to be brought out to the
-    # top level. We only fold Piecewise that contain the integration
-    # variable.
     reps = {}
     symbols_of_integration = {i[0] for i in limits}
     for p in function.atoms(Piecewise):
         if not p.has(*symbols_of_integration):
             reps[p] = Dummy()
-    # mask off those that don't
     function = function.xreplace(reps)
-    # do the fold
     function = piecewise_fold(function)
-    # remove the masking
     function = function.xreplace({v: k for k, v in reps.items()})
 
     return function, limits, orientation
 
 
 def _process_limits(*symbols):
-    """Process the list of symbols and convert them to canonical limits,
-    storing them as Tuple(symbol, lower, upper). The orientation of
-    the function is also returned when the upper limit is missing
-    so (x, 1, None) becomes (x, None, 1) and the orientation is changed.
-    """
     limits = []
     orientation = 1
     for V in symbols:
@@ -109,14 +91,12 @@ def _process_limits(*symbols):
                 hi = V[1].sup
                 dx = abs(V[1].step)
                 V = [V[0]] + [0, (hi - lo)//dx, dx*V[0] + lo]
-            V = sympify(flatten(V))  # a list of sympified elements
+            V = sympify(flatten(V))
             if isinstance(V[0], (Symbol, Idx)) or getattr(V[0], '_diff_wrt', False):
                 newsymbol = V[0]
-                if len(V) == 2 and isinstance(V[1], Interval):  # 2 -> 3
-                    # Interval
+                if len(V) == 2 and isinstance(V[1], Interval):
                     V[1:] = [V[1].start, V[1].end]
                 elif len(V) == 3:
-                    # general case
                     if V[2] is None and not V[1] is None:
                         orientation *= -1
                     V = [newsymbol] + [i for i in V[1:] if i is not None]
@@ -127,12 +107,6 @@ def _process_limits(*symbols):
                         continue
                     if len(V) == 3:
                         if isinstance(newsymbol, Idx):
-                            # Idx represents an integer which may have
-                            # specified values it can take on; if it is
-                            # given such a value, an error is raised here
-                            # if the summation would try to give it a larger
-                            # or smaller value than permitted. None and Symbolic
-                            # values will not raise an error.
                             lo, hi = newsymbol.lower, newsymbol.upper
                             try:
                                 if lo is not None and not bool(V[1] >= lo):
@@ -168,8 +142,6 @@ class ExprWithLimits(Expr):
         else:
             return pre
 
-        # limits must have upper and lower bounds; the indefinite form
-        # is not supported. This restriction does not apply to AddWithLimits
         if any(len(l) != 3 or None in l for l in limits):
             raise ValueError('ExprWithLimits requires values for lower and upper bounds.')
 
@@ -177,7 +149,7 @@ class ExprWithLimits(Expr):
         arglist = [function]
         arglist.extend(limits)
         obj._args = tuple(arglist)
-        obj.is_commutative = function.is_commutative  # limits already checked
+        obj.is_commutative = function.is_commutative
 
         return obj
 
@@ -276,26 +248,20 @@ class ExprWithLimits(Expr):
         >>> Sum(x, (x, y, 1)).free_symbols
         {y}
         """
-        # don't test for any special values -- nominal free symbols
-        # should be returned, e.g. don't return set() if the
-        # function is zero -- treat it like an unevaluated expression.
         function, limits = self.function, self.limits
         isyms = function.free_symbols
         for xab in limits:
             if len(xab) == 1:
                 isyms.add(xab[0])
                 continue
-            # take out the target symbol
             if xab[0] in isyms:
                 isyms.remove(xab[0])
-            # add in the new symbols
             for i in xab[1:]:
                 isyms.update(i.free_symbols)
         return isyms
 
     @property
     def is_number(self):
-        """Return True if the Sum has no free symbols, else False."""
         return not self.free_symbols
 
     def _eval_interval(self, x, a, b):
@@ -333,15 +299,7 @@ class ExprWithLimits(Expr):
         from sympy.core.function import AppliedUndef, UndefinedFunction
         func, limits = self.function, list(self.limits)
 
-        # If one of the expressions we are replacing is used as a func index
-        # one of two things happens.
-        #   - the old variable first appears as a free variable
-        #     so we perform all free substitutions before it becomes
-        #     a func index.
-        #   - the old variable first appears as a func index, in
-        #     which case we ignore.  See change_index.
 
-        # Reorder limits to match standard mathematical practice for scoping
         limits.reverse()
 
         if not isinstance(old, Symbol) or \
@@ -367,18 +325,15 @@ class ExprWithLimits(Expr):
             if sub_into_func:
                 func = func.subs(old, new)
         else:
-            # old is a Symbol and a dummy variable of some limit
             for i, xab in enumerate(limits):
                 if len(xab) == 3:
                     limits[i] = Tuple(xab[0], *[l._subs(old, new) for l in xab[1:]])
                     if old == xab[0]:
                         break
-        # simplify redundant limits (x, x)  to (x, )
         for i, xab in enumerate(limits):
             if len(xab) == 2 and (xab[0] - xab[1]).is_zero:
                 limits[i] = Tuple(xab[0], )
 
-        # Reorder limits back to representation-form
         limits.reverse()
 
         return self.func(func, *limits)
@@ -420,10 +375,8 @@ class ExprWithLimits(Expr):
         for lim in self.limits:
             if len(lim) == 3:
                 if any(l.is_infinite for l in lim[1:]):
-                    # Any of the bounds are +/-oo
                     return False
                 elif any(l.is_infinite is None for l in lim[1:]):
-                    # Maybe there are assumptions on the variable?
                     if lim[0].is_infinite is None:
                         ret_None = True
             else:
@@ -490,9 +443,6 @@ class ExprWithLimits(Expr):
 
 
 class AddWithLimits(ExprWithLimits):
-    r"""Represents unevaluated oriented additions.
-        Parent class for Integral and Sum.
-    """
 
     def __new__(cls, function, *symbols, **assumptions):
         pre = _common_new(cls, function, *symbols, **assumptions)
@@ -502,10 +452,10 @@ class AddWithLimits(ExprWithLimits):
             return pre
 
         obj = Expr.__new__(cls, **assumptions)
-        arglist = [orientation*function]  # orientation not used in ExprWithLimits
+        arglist = [orientation*function]
         arglist.extend(limits)
         obj._args = tuple(arglist)
-        obj.is_commutative = function.is_commutative  # limits already checked
+        obj.is_commutative = function.is_commutative
 
         return obj
 

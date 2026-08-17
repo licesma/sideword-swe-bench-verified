@@ -3,8 +3,6 @@ from sympy.core.numbers import Integer
 
 
 class PlotInterval:
-    """
-    """
     _v, _v_min, _v_max, _v_steps = None, None, None, None
 
     def require_all_args(f):
@@ -119,10 +117,6 @@ class PlotInterval:
 
     @staticmethod
     def try_parse(*args):
-        """
-        Returns a PlotInterval if args can be interpreted
-        as such, otherwise None.
-        """
         if len(args) == 1 and isinstance(args[0], PlotInterval):
             return args[0]
         try:
@@ -135,15 +129,9 @@ class PlotInterval:
                          str(self.v_max), str(self.v_steps)])
 
     def __repr__(self):
-        """
-        A string representing the interval in class constructor form.
-        """
         return "PlotInterval(%s)" % (self._str_base())
 
     def __str__(self):
-        """
-        A string representing the interval in list form.
-        """
         return "[%s]" % (self._str_base())
 
     @require_all_args
@@ -152,10 +140,6 @@ class PlotInterval:
 
     @require_all_args
     def vrange(self):
-        """
-        Yields v_steps+1 sympy numbers ranging from
-        v_min to v_max.
-        """
         d = (self.v_max - self.v_min) / self.v_steps
         for i in range(self.v_steps + 1):
             a = self.v_min + (d * Integer(i))
@@ -163,10 +147,6 @@ class PlotInterval:
 
     @require_all_args
     def vrange2(self):
-        """
-        Yields v_steps pairs of sympy numbers ranging from
-        (v_min, v_min + step) to (v_max - step, v_max).
-        """
         d = (self.v_max - self.v_min) / self.v_steps
         a = self.v_min + (d * Integer(0))
         for i in range(self.v_steps):

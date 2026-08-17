@@ -40,14 +40,12 @@ def decompogen(f, symbol):
 
     result = []
 
-    # ===== Simple Functions ===== #
     if isinstance(f, (Function, Pow)):
         if f.args[0] == symbol:
             return [f]
         result += [f.subs(f.args[0], symbol)] + decompogen(f.args[0], symbol)
         return result
 
-    # ===== Convert to Polynomial ===== #
     fp = Poly(f)
     gens = list(filter(lambda x: symbol in x.free_symbols , fp.gens))
 
@@ -57,7 +55,6 @@ def decompogen(f, symbol):
         result += [f1] + decompogen(f2, symbol)
         return result
 
-    # ===== Polynomial decompose() ====== #
     try:
         result += decompose(f)
         return result

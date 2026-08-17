@@ -53,24 +53,6 @@ def _(x):
     return True
 
 def _set_converter(itr):
-    """
-    Helper function for converting list/tuple/set to Set.
-    If parameter is not an instance of list/tuple/set then
-    no operation is performed.
-
-    Returns
-    =======
-
-    Set
-        The argument converted to Set.
-
-
-    Raises
-    ======
-
-    TypeError
-        If the argument is not an instance of list/tuple/set.
-    """
     if isinstance(itr, (list, tuple, set)):
         itr = FiniteSet(*itr)
     if not isinstance(itr, Set):
@@ -78,22 +60,15 @@ def _set_converter(itr):
     return itr
 
 def _state_converter(itr: tSequence) -> tUnion[Tuple, Range]:
-    """
-    Helper function for converting list/tuple/set/Range/Tuple/FiniteSet
-    to tuple/Range.
-    """
     if isinstance(itr, (Tuple, set, FiniteSet)):
         itr = Tuple(*(sympify(i) if isinstance(i, str) else i for i in itr))
 
     elif isinstance(itr, (list, tuple)):
-        # check if states are unique
         if len(set(itr)) != len(itr):
             raise ValueError('The state space must have unique elements.')
         itr = Tuple(*(sympify(i) if isinstance(i, str) else i for i in itr))
 
     elif isinstance(itr, Range):
-        # the only ordered set in sympy I know of
-        # try to convert to tuple
         try:
             itr = Tuple(*(sympify(i) if isinstance(i, str) else i for i in itr))
         except ValueError:
@@ -104,22 +79,6 @@ def _state_converter(itr: tSequence) -> tUnion[Tuple, Range]:
     return itr
 
 def _sym_sympify(arg):
-    """
-    Converts an arbitrary expression to a type that can be used inside SymPy.
-    As generally strings are unwise to use in the expressions,
-    it returns the Symbol of argument if the string type argument is passed.
-
-    Parameters
-    =========
-
-    arg: The parameter to be converted to be used in Sympy.
-
-    Returns
-    =======
-
-    The converted parameter.
-
-    """
     if isinstance(arg, str):
         return Symbol(arg)
     else:
@@ -136,23 +95,6 @@ def _matrix_checks(matrix):
     return matrix
 
 class StochasticProcess(Basic):
-    """
-    Base class for all the stochastic processes whether
-    discrete or continuous.
-
-    Parameters
-    ==========
-
-    sym: Symbol or str
-    state_space: Set
-        The state space of the stochastic process, by default S.Reals.
-        For discrete sets it is zero indexed.
-
-    See Also
-    ========
-
-    DiscreteTimeStochasticProcess
-    """
 
     index_set = S.Reals
 
@@ -188,45 +130,15 @@ class StochasticProcess(Basic):
         return Density()
 
     def __call__(self, time):
-        """
-        Overridden in ContinuousTimeStochasticProcess.
-        """
         raise NotImplementedError("Use [] for indexing discrete time stochastic process.")
 
     def __getitem__(self, time):
-        """
-        Overridden in DiscreteTimeStochasticProcess.
-        """
         raise NotImplementedError("Use () for indexing continuous time stochastic process.")
 
     def probability(self, condition):
         raise NotImplementedError()
 
     def joint_distribution(self, *args):
-        """
-        Computes the joint distribution of the random indexed variables.
-
-        Parameters
-        ==========
-
-        args: iterable
-            The finite list of random indexed variables/the key of a stochastic
-            process whose joint distribution has to be computed.
-
-        Returns
-        =======
-
-        JointDistribution
-            The joint distribution of the list of random indexed variables.
-            An unevaluated object is returned if it is not possible to
-            compute the joint distribution.
-
-        Raises
-        ======
-
-        ValueError: When the arguments passed are not of type RandomIndexSymbol
-        or Number.
-        """
         args = list(args)
         for i, arg in enumerate(args):
             if S(arg).is_Number:
@@ -251,18 +163,7 @@ class StochasticProcess(Basic):
         raise NotImplementedError("Abstract method for sampling queries.")
 
 class DiscreteTimeStochasticProcess(StochasticProcess):
-    """
-    Base class for all discrete stochastic processes.
-    """
     def __getitem__(self, time):
-        """
-        For indexing discrete time stochastic processes.
-
-        Returns
-        =======
-
-        RandomIndexedSymbol
-        """
         time = sympify(time)
         if not time.is_symbol and time not in self.index_set:
             raise IndexError("%s is not in the index set of %s"%(time, self.symbol))
@@ -271,18 +172,7 @@ class DiscreteTimeStochasticProcess(StochasticProcess):
         return RandomIndexedSymbol(idx_obj, pspace_obj)
 
 class ContinuousTimeStochasticProcess(StochasticProcess):
-    """
-    Base class for all continuous time stochastic process.
-    """
     def __call__(self, time):
-        """
-        For indexing continuous time stochastic processes.
-
-        Returns
-        =======
-
-        RandomIndexedSymbol
-        """
         time = sympify(time)
         if not time.is_symbol and time not in self.index_set:
             raise IndexError("%s is not in the index set of %s"%(time, self.symbol))
@@ -291,10 +181,6 @@ class ContinuousTimeStochasticProcess(StochasticProcess):
         return RandomIndexedSymbol(func_obj, pspace_obj)
 
 class TransitionMatrixOf(Boolean):
-    """
-    Assumes that the matrix is the transition matrix
-    of the process.
-    """
 
     def __new__(cls, process, matrix):
         if not isinstance(process, DiscreteMarkovChain):
@@ -307,10 +193,6 @@ class TransitionMatrixOf(Boolean):
     matrix = property(lambda self: self.args[1])
 
 class GeneratorMatrixOf(TransitionMatrixOf):
-    """
-    Assumes that the matrix is the generator matrix
-    of the process.
-    """
 
     def __new__(cls, process, matrix):
         if not isinstance(process, ContinuousMarkovChain):
@@ -337,29 +219,17 @@ class StochasticStateSpaceOf(Boolean):
     state_index = property(lambda self: self.args[1])
 
 class MarkovProcess(StochasticProcess):
-    """
-    Contains methods that handle queries
-    common to Markov processes.
-    """
 
     @property
     def number_of_states(self) -> tUnion[Integer, Symbol]:
-        """
-        The number of states in the Markov Chain.
-        """
         return _sympify(self.args[2].shape[0])
 
     @property
     def _state_index(self) -> Range:
-        """
-        Returns state index as Range.
-        """
         return self.args[1]
 
     @classmethod
     def _sanity_checks(cls, state_space, trans_probs):
-        # Try to never have None as state_space or trans_probs.
-        # This helps a lot if we get it done at the start.
         if (state_space is None) and (trans_probs is None):
             _n = Dummy('n', integer=True, nonnegative=True)
             state_space = _state_converter(Range(_n))
@@ -380,8 +250,6 @@ class MarkovProcess(StochasticProcess):
         else:
             state_space = _state_converter(state_space)
             trans_probs = _matrix_checks(trans_probs)
-            # Range object doesn't want to give a symbolic size
-            # so we do it ourselves.
             if isinstance(state_space, Range):
                 ss_size = ceiling((state_space.stop - state_space.start) / state_space.step)
             else:
@@ -393,10 +261,6 @@ class MarkovProcess(StochasticProcess):
         return state_space, trans_probs
 
     def _extract_information(self, given_condition):
-        """
-        Helper function to extract information, like,
-        transition matrix/generator matrix, state space, etc.
-        """
         if isinstance(self, DiscreteMarkovChain):
             trans_probs = self.transition_probabilities
             state_index = self._state_index
@@ -422,10 +286,6 @@ class MarkovProcess(StochasticProcess):
         return trans_probs, state_index, given_condition
 
     def _check_trans_probs(self, trans_probs, row_sum=1):
-        """
-        Helper function for checking the validity of transition
-        probabilities.
-        """
         if not isinstance(trans_probs, MatrixSymbol):
             rows = trans_probs.tolist()
             for row in rows:
@@ -434,20 +294,12 @@ class MarkovProcess(StochasticProcess):
                     "If you are using Float or floats then please use Rational."%(row_sum))
 
     def _work_out_state_index(self, state_index, given_condition, trans_probs):
-        """
-        Helper function to extract state space if there
-        is a random symbol in the given condition.
-        """
-        # if given condition is None, then there is no need to work out
-        # state_space from random variables
         if given_condition != None:
             rand_var = list(given_condition.atoms(RandomSymbol) -
                         given_condition.atoms(RandomIndexedSymbol))
             if len(rand_var) == 1:
                 state_index = rand_var[0].pspace.set
 
-        # `not None` is `True`. So the old test fails for symbolic sizes.
-        # Need to build the statement differently.
         sym_cond = not isinstance(self.number_of_states, (int, Integer))
         cond1 = not sym_cond and len(state_index) != trans_probs.shape[0]
         if cond1:
@@ -458,30 +310,22 @@ class MarkovProcess(StochasticProcess):
 
     @cacheit
     def _preprocess(self, given_condition, evaluate):
-        """
-        Helper function for pre-processing the information.
-        """
         is_insufficient = False
 
-        if not evaluate: # avoid pre-processing if the result is not to be evaluated
+        if not evaluate:
             return (True, None, None, None)
 
-        # extracting transition matrix and state space
         trans_probs, state_index, given_condition = self._extract_information(given_condition)
 
-        # given_condition does not have sufficient information
-        # for computations
         if trans_probs == None or \
             given_condition == None:
             is_insufficient = True
         else:
-            # checking transition probabilities
             if isinstance(self, DiscreteMarkovChain):
                 self._check_trans_probs(trans_probs, row_sum=1)
             elif isinstance(self, ContinuousMarkovChain):
                 self._check_trans_probs(trans_probs, row_sum=0)
 
-            # working out state space
             state_index = self._work_out_state_index(state_index, given_condition, trans_probs)
 
         return is_insufficient, trans_probs, state_index, given_condition
@@ -496,31 +340,6 @@ class MarkovProcess(StochasticProcess):
         return condition
 
     def probability(self, condition, given_condition=None, evaluate=True, **kwargs):
-        """
-        Handles probability queries for Markov process.
-
-        Parameters
-        ==========
-
-        condition: Relational
-        given_condition: Relational/And
-
-        Returns
-        =======
-        Probability
-            If the information is not sufficient.
-        Expr
-            In all other cases.
-
-        Note
-        ====
-        Any information passed at the time of query overrides
-        any information passed at the time of object creation like
-        transition probabilities, state space.
-        Pass the transition matrix using TransitionMatrixOf,
-        generator matrix using GeneratorMatrixOf and state space
-        using StochasticStateSpaceOf in given_condition using & or And.
-        """
         check, mat, state_index, new_given_condition = \
             self._preprocess(given_condition, evaluate)
 
@@ -694,7 +513,6 @@ class MarkovProcess(StochasticProcess):
                                 "implemented yet."%(condition, given_condition))
 
     def _symbolic_probability(self, condition, new_given_condition, rv, min_key_rv):
-        #Function to calculate probability for queries with symbols
         if isinstance(condition, Relational):
             curr_state = new_given_condition.rhs if isinstance(new_given_condition.lhs, RandomIndexedSymbol) \
                     else new_given_condition.lhs
@@ -725,38 +543,6 @@ class MarkovProcess(StochasticProcess):
             return Probability(condition, new_given_condition)
 
     def expectation(self, expr, condition=None, evaluate=True, **kwargs):
-        """
-        Handles expectation queries for markov process.
-
-        Parameters
-        ==========
-
-        expr: RandomIndexedSymbol, Relational, Logic
-            Condition for which expectation has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        condition: Relational, Logic
-            The given conditions under which computations should be done.
-
-        Returns
-        =======
-
-        Expectation
-            Unevaluated object if computations cannot be done due to
-            insufficient information.
-        Expr
-            In all other cases when the computations are successful.
-
-        Note
-        ====
-
-        Any information passed at the time of query overrides
-        any information passed at the time of object creation like
-        transition probabilities, state space.
-
-        Pass the transition matrix using TransitionMatrixOf,
-        generator matrix using GeneratorMatrixOf and state space
-        using StochasticStateSpaceOf in given_condition using & or And.
-        """
 
         check, mat, state_index, condition = \
             self._preprocess(condition, evaluate)
@@ -767,7 +553,6 @@ class MarkovProcess(StochasticProcess):
         rvs = random_symbols(expr)
         if isinstance(expr, Expr) and isinstance(condition, Eq) \
             and len(rvs) == 1:
-            # handle queries similar to E(f(X[i]), Eq(X[i-m], <some-state>))
             condition=self.replace_with_index(condition)
             state_index=self.replace_with_index(state_index)
             rv = list(rvs)[0]
@@ -925,10 +710,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
 
     @property
     def transition_probabilities(self) -> tUnion[MatrixBase, MatrixSymbol]:
-        """
-        Transition probabilities of discrete Markov chain,
-        either an instance of Matrix or MatrixSymbol.
-        """
         return self.args[2]
 
     def communication_classes(self) -> tList[tTuple[tList[Basic], Boolean, Integer]]:
@@ -1000,20 +781,14 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
         if isinstance(T, MatrixSymbol):
             raise NotImplementedError("Cannot perform the operation with a symbolic matrix.")
 
-        # begin Tarjan's algorithm
         V = Range(n)
-        # don't use state names. Rather use state
-        # indexes since we use them for matrix
-        # indexing here and later onward
         E = [(i, j) for i in V for j in V if T[i, j] != 0]
         classes = strongly_connected_components((V, E))
-        # end Tarjan's algorithm
 
         recurrence = []
         periods = []
         for class_ in classes:
-            # begin recurrent check (similar to self._check_trans_probs())
-            submatrix = T[class_, class_]  # get the submatrix with those states
+            submatrix = T[class_, class_]
             is_recurrent = S.true
             rows = submatrix.tolist()
             for row in rows:
@@ -1021,25 +796,19 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
                     is_recurrent = S.false
                     break
             recurrence.append(is_recurrent)
-            # end recurrent check
 
-            # begin breadth-first search
             non_tree_edge_values = set()
             visited = {class_[0]}
             newly_visited = {class_[0]}
             level = {class_[0]: 0}
             current_level = 0
-            done = False  # imitate a do-while loop
-            while not done:  # runs at most len(class_) times
+            done = False
+            while not done:
                 done = len(visited) == len(class_)
                 current_level += 1
 
-                # this loop and the while loop above run a combined len(class_) number of times.
-                # so this triple nested loop runs through each of the n states once.
                 for i in newly_visited:
 
-                    # the loop below runs len(class_) number of times
-                    # complexity is around about O(n * avg(len(class_)))
                     newly_visited = {j for j in class_ if T[i, j] != 0}
 
                     new_tree_edges = newly_visited.difference(visited)
@@ -1052,7 +821,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
                     non_tree_edge_values = non_tree_edge_values.union(new_non_tree_edge_values)
                     visited = visited.union(new_tree_edges)
 
-            # igcd needs at least 2 arguments
             positive_ntev = {val_e for val_e in non_tree_edge_values if val_e > 0}
             if len(positive_ntev) == 0:
                 periods.append(len(class_))
@@ -1060,33 +828,20 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
                 periods.append(positive_ntev.pop())
             else:
                 periods.append(igcd(*positive_ntev))
-            # end breadth-first search
 
-        # convert back to the user's state names
         classes = [[self._state_index[i] for i in class_] for class_ in classes]
 
         return sympify(list(zip(classes, recurrence, periods)))
 
     def fundamental_matrix(self):
-        """
-        Each entry fundamental matrix can be interpreted as
-        the expected number of times the chains is in state j
-        if it started in state i.
-
-        References
-        ==========
-
-        .. [1] https://lips.cs.princeton.edu/the-fundamental-matrix-of-a-finite-markov-chain/
-
-        """
         _, _, _, Q = self.decompose()
 
-        if Q.shape[0] > 0:  # if non-ergodic
+        if Q.shape[0] > 0:
             I = eye(Q.shape[0])
             if (I - Q).det() == 0:
                 raise ValueError("The fundamental matrix doesn't exist.")
             return (I - Q).inv().as_immutable()
-        else:  # if ergodic
+        else:
             P = self.transition_probabilities
             I = eye(P.shape[0])
             w = self.fixed_row_vector()
@@ -1096,12 +851,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
             return (I - P + W).inv().as_immutable()
 
     def absorbing_probabilities(self):
-        """
-        Computes the absorbing probabilities, i.e.,
-        the ij-th entry of the matrix denotes the
-        probability of Markov chain being absorbed
-        in state j starting from state i.
-        """
         _, _, R, _ = self.decompose()
         N = self.fundamental_matrix()
         if R is None or N is None:
@@ -1120,14 +869,14 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
     def is_regular(self):
         tuples = self.communication_classes()
         if len(tuples) == 0:
-            return S.false  # not defined for a 0x0 matrix
+            return S.false
         classes, _, periods = list(zip(*tuples))
         return And(len(classes) == 1, periods[0] == 1)
 
     def is_ergodic(self):
         tuples = self.communication_classes()
         if len(tuples) == 0:
-            return S.false  # not defined for a 0x0 matrix
+            return S.false
         classes, _, _ = list(zip(*tuples))
         return S(len(classes) == 1)
 
@@ -1211,7 +960,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
         if n == 0:
             return ImmutableMatrix(Matrix([[]]))
 
-        # symbolic matrix version
         if isinstance(trans_probs, MatrixSymbol):
             wm = MatrixSymbol('wm', 1, n)
             if condition_set:
@@ -1219,7 +967,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
             else:
                 return Lambda((wm, trans_probs), Eq(wm * trans_probs, wm))
 
-        # numeric matrix version
         a = Matrix(trans_probs - Identity(n)).T
         a[0, 0:n] = ones(1, n)
         b = zeros(n, 1)
@@ -1229,17 +976,10 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
         return ImmutableMatrix([[sol for sol in soln]])
 
     def fixed_row_vector(self):
-        """
-        A wrapper for ``stationary_distribution()``.
-        """
         return self.stationary_distribution()
 
     @property
     def limiting_distribution(self):
-        """
-        The fixed row vector is the limiting
-        distribution of a discrete Markov chain.
-        """
         return self.fixed_row_vector()
 
     def decompose(self) -> tTuple[tList[Basic], ImmutableMatrix, ImmutableMatrix, ImmutableMatrix]:
@@ -1442,14 +1182,6 @@ class DiscreteMarkovChain(DiscreteTimeStochasticProcess, MarkovProcess):
         return states, BlockMatrix([[A, O], [B, C]]).as_explicit()
 
     def sample(self):
-        """
-        Returns
-        =======
-
-        sample: iterator object
-            iterator object containing the sample
-
-        """
         if not isinstance(self.transition_probabilities, (Matrix, ImmutableMatrix)):
             raise ValueError("Transition Matrix must be provided for sampling")
         Tlist = self.transition_probabilities.tolist()
@@ -1564,7 +1296,6 @@ class ContinuousMarkovChain(ContinuousTimeStochasticProcess, MarkovProcess):
         t = Dummy('t')
         if isinstance(gen_mat, (Matrix, ImmutableMatrix)) and \
                 gen_mat.is_diagonalizable():
-            # for faster computation use diagonalized generator matrix
             Q, D = gen_mat.diagonalize()
             return Lambda(t, Q*exp(t*D)*Q.inv())
         if gen_mat != None:
@@ -1689,46 +1420,10 @@ class BernoulliProcess(DiscreteTimeStochasticProcess):
                 succ=self.success, fail=self.failure)
 
     def expectation(self, expr, condition=None, evaluate=True, **kwargs):
-        """
-        Computes expectation.
-
-        Parameters
-        ==========
-
-        expr: RandomIndexedSymbol, Relational, Logic
-            Condition for which expectation has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        condition: Relational, Logic
-            The given conditions under which computations should be done.
-
-        Returns
-        =======
-
-        Expectation of the RandomIndexedSymbol.
-
-        """
 
         return _SubstituteRV._expectation(expr, condition, evaluate, **kwargs)
 
     def probability(self, condition, given_condition=None, evaluate=True, **kwargs):
-        """
-        Computes probability.
-
-        Parameters
-        ==========
-
-        condition: Relational
-                Condition for which probability has to be computed. Must
-                contain a RandomIndexedSymbol of the process.
-        given_condition: Relational/And
-                The given conditions under which computations should be done.
-
-        Returns
-        =======
-
-        Probability of the condition.
-
-        """
 
         return _SubstituteRV._probability(condition, given_condition, evaluate, **kwargs)
 
@@ -1738,34 +1433,16 @@ class BernoulliProcess(DiscreteTimeStochasticProcess):
                          (S.Zero, True))
 
 class _SubstituteRV:
-    """
-    Internal class to handle the queries of expectation and probability
-    by substitution.
-    """
 
     @staticmethod
     def _rvindexed_subs(expr, condition=None):
-        """
-        Substitutes the RandomIndexedSymbol with the RandomSymbol with
-        same name, distribution and probability as RandomIndexedSymbol.
-
-        Parameters
-        ==========
-
-        expr: RandomIndexedSymbol, Relational, Logic
-            Condition for which expectation has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        condition: Relational, Logic
-            The given conditions under which computations should be done.
-
-        """
 
         rvs_expr = random_symbols(expr)
         if len(rvs_expr) != 0:
             swapdict_expr = {}
             for rv in rvs_expr:
                 if isinstance(rv, RandomIndexedSymbol):
-                    newrv = rv.pspace.process.simple_rv(rv) # substitute with equivalent simple rv
+                    newrv = rv.pspace.process.simple_rv(rv)
                     swapdict_expr[rv] = newrv
             expr = expr.subs(swapdict_expr)
         rvs_cond = random_symbols(condition)
@@ -1780,24 +1457,6 @@ class _SubstituteRV:
 
     @classmethod
     def _expectation(self, expr, condition=None, evaluate=True, **kwargs):
-        """
-        Internal method for computing expectation of indexed RV.
-
-        Parameters
-        ==========
-
-        expr: RandomIndexedSymbol, Relational, Logic
-            Condition for which expectation has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        condition: Relational, Logic
-            The given conditions under which computations should be done.
-
-        Returns
-        =======
-
-        Expectation of the RandomIndexedSymbol.
-
-        """
         new_expr, new_condition = self._rvindexed_subs(expr, condition)
 
         if not is_random(new_expr):
@@ -1805,7 +1464,7 @@ class _SubstituteRV:
         new_pspace = pspace(new_expr)
         if new_condition is not None:
             new_expr = given(new_expr, new_condition)
-        if new_expr.is_Add:  # As E is Linear
+        if new_expr.is_Add:
             return Add(*[new_pspace.compute_expectation(
                         expr=arg, evaluate=evaluate, **kwargs)
                         for arg in new_expr.args])
@@ -1814,24 +1473,6 @@ class _SubstituteRV:
 
     @classmethod
     def _probability(self, condition, given_condition=None, evaluate=True, **kwargs):
-        """
-        Internal method for computing probability of indexed RV
-
-        Parameters
-        ==========
-
-        condition: Relational
-                Condition for which probability has to be computed. Must
-                contain a RandomIndexedSymbol of the process.
-        given_condition: Relational/And
-                The given conditions under which computations should be done.
-
-        Returns
-        =======
-
-        Probability of the condition.
-
-        """
         new_condition, new_givencondition = self._rvindexed_subs(condition, given_condition)
 
         if isinstance(new_givencondition, RandomSymbol):
@@ -1856,8 +1497,7 @@ class _SubstituteRV:
             raise ValueError("%s is not a relational or combination of relationals"
                     % (new_condition))
 
-        if new_givencondition is not None:  # If there is a condition
-        # Recompute on new conditional expr
+        if new_givencondition is not None:
             return self._probability(given(new_condition, new_givencondition, **kwargs), **kwargs)
         result = pspace(new_condition).probability(new_condition, **kwargs)
         if evaluate and hasattr(result, 'doit'):
@@ -1910,7 +1550,7 @@ def get_timerv_swaps(expr, condition):
     expr_syms = list(expr.atoms(RandomIndexedSymbol))
     if isinstance(condition, (And, Or)):
         given_cond_args = condition.args
-    else: # single condition
+    else:
         given_cond_args = (condition, )
     rv_swap = {}
     intervals = []
@@ -1921,7 +1561,7 @@ def get_timerv_swaps(expr, condition):
                 diff_key = intv._sup - intv._inf
                 if diff_key == oo:
                     raise ValueError("%s should have finite bounds" % str(expr_sym.name))
-                elif diff_key == S.Zero: # has singleton set
+                elif diff_key == S.Zero:
                     diff_key = intv._sup
                 rv_swap[expr_sym] = expr_sym.subs({expr_sym.key: diff_key})
                 intervals.append(intv)
@@ -1929,10 +1569,6 @@ def get_timerv_swaps(expr, condition):
 
 
 class CountingProcess(ContinuousTimeStochasticProcess):
-    """
-    This class handles the common methods of the Counting Processes
-    such as Poisson, Wiener and Gamma Processes
-    """
     index_set = _set_converter(Interval(0, oo))
 
     @property
@@ -1940,28 +1576,8 @@ class CountingProcess(ContinuousTimeStochasticProcess):
         return self.args[0]
 
     def expectation(self, expr, condition=None, evaluate=True, **kwargs):
-        """
-        Computes expectation
-
-        Parameters
-        ==========
-
-        expr: RandomIndexedSymbol, Relational, Logic
-            Condition for which expectation has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        condition: Relational, Boolean
-            The given conditions under which computations should be done, i.e,
-            the intervals on which each variable time stamp in expr is defined
-
-        Returns
-        =======
-
-        Expectation of the given expr
-
-        """
         if condition is not None:
             intervals, rv_swap = get_timerv_swaps(expr, condition)
-             # they are independent when they have non-overlapping intervals
             if len(intervals) == 1 or all(Intersection(*intv_comb) == EmptySet
                 for intv_comb in itertools.combinations(intervals, 2)):
                 if expr.is_Add:
@@ -1994,8 +1610,6 @@ class CountingProcess(ContinuousTimeStochasticProcess):
                 args_list.extend(list(given_condition.args))
             else:
                 args_list.extend([given_condition])
-        # sort the args based on timestamp to get the independent increments in
-        # each segment using all the condition args as well as given_condition args
         args_list = sorted(args_list, key=lambda x: x.args[0].key)
         result = []
         cond_args = list(condition.args) if isinstance(condition, And) else [condition]
@@ -2011,7 +1625,7 @@ class CountingProcess(ContinuousTimeStochasticProcess):
             curr, nex = args_list[i], args_list[i + 1]
             diff_key = nex.args[0].key - curr.args[0].key
             working_set = curr.args[0].pspace.process.state_space
-            if curr.args[1] > nex.args[1]: #impossible condition so return 0
+            if curr.args[1] > nex.args[1]:
                 result.append(0)
                 break
             if isinstance(curr, Eq):
@@ -2045,31 +1659,11 @@ class CountingProcess(ContinuousTimeStochasticProcess):
 
 
     def probability(self, condition, given_condition=None, evaluate=True, **kwargs):
-        """
-        Computes probability
-
-        Parameters
-        ==========
-
-        condition: Relational
-            Condition for which probability has to be computed. Must
-            contain a RandomIndexedSymbol of the process.
-        given_condition: Relational, Boolean
-            The given conditions under which computations should be done, i.e,
-            the intervals on which each variable time stamp in expr is defined
-
-        Returns
-        =======
-
-        Probability of the condition
-
-        """
         check_numeric = True
         if isinstance(condition, (And, Or)):
             cond_args = condition.args
         else:
             cond_args = (condition, )
-        # check that condition args are numeric or not
         if not all(arg.args[0].key.is_number for arg in cond_args):
             check_numeric = False
         if given_condition is not None:
@@ -2078,10 +1672,8 @@ class CountingProcess(ContinuousTimeStochasticProcess):
                 given_cond_args = given_condition.args
             else:
                 given_cond_args = (given_condition, )
-            # check that given condition args are numeric or not
             if given_condition.has(Contains):
                 check_given_numeric = False
-            # Handle numerical queries
             if check_numeric and check_given_numeric:
                 res = []
                 if isinstance(condition, Or):
@@ -2094,15 +1686,12 @@ class CountingProcess(ContinuousTimeStochasticProcess):
                     return Add.fromiter(res)
                 return self._solve_numerical(condition, given_condition)
 
-            # No numeric queries, go by Contains?... then check that all the
-            # given condition are in form of `Contains`
             if not all(arg.has(Contains) for arg in given_cond_args):
                 raise ValueError("If given condition is passed with `Contains`, then "
                 "please pass the evaluated condition with its corresponding information "
                 "in terms of intervals of each time stamp to be passed in given condition.")
 
             intervals, rv_swap = get_timerv_swaps(condition, given_condition)
-            # they are independent when they have non-overlapping intervals
             if len(intervals) == 1 or all(Intersection(*intv_comb) == EmptySet
                 for intv_comb in itertools.combinations(intervals, 2)):
                 if isinstance(condition, And):

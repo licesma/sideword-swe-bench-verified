@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""Differentiation example
-
-Demonstrates some differentiation operations.
-"""
 
 from sympy import pprint, Symbol
 

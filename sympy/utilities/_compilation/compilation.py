@@ -32,29 +32,6 @@ else:
 
 def compile_sources(files, Runner=None, destdir=None, cwd=None, keep_dir_struct=False,
                     per_file_kwargs=None, **kwargs):
-    """ Compile source code files to object files.
-
-    Parameters
-    ==========
-
-    files : iterable of str
-        Paths to source files, if ``cwd`` is given, the paths are taken as relative.
-    Runner: CompilerRunner subclass (optional)
-        Could be e.g. ``FortranCompilerRunner``. Will be inferred from filename
-        extensions if missing.
-    destdir: str
-        Output directory, if cwd is given, the path is taken as relative.
-    cwd: str
-        Working directory. Specify to have compiler run in other directory.
-        also used as root of relative paths.
-    keep_dir_struct: bool
-        Reproduce directory structure in `destdir`. default: ``False``
-    per_file_kwargs: dict
-        Dict mapping instances in ``files`` to keyword arguments.
-    \\*\\*kwargs: dict
-        Default keyword arguments to pass to ``Runner``.
-
-    """
     _per_file_kwargs = {}
 
     if per_file_kwargs is not None:
@@ -68,7 +45,6 @@ def compile_sources(files, Runner=None, destdir=None, cwd=None, keep_dir_struct=
             else:
                 _per_file_kwargs[k] = v
 
-    # Set up destination directory
     destdir = destdir or '.'
     if not os.path.isdir(destdir):
         if os.path.exists(destdir):
@@ -80,7 +56,6 @@ def compile_sources(files, Runner=None, destdir=None, cwd=None, keep_dir_struct=
         for f in files:
             copy(f, destdir, only_update=True, dest_is_dir=True)
 
-    # Compile files and return list of paths to the objects
     dstpaths = []
     for f in files:
         if keep_dir_struct:
@@ -116,36 +91,6 @@ def get_mixed_fort_c_linker(vendor=None, cplus=False, cwd=None):
 
 def link(obj_files, out_file=None, shared=False, Runner=None,
          cwd=None, cplus=False, fort=False, **kwargs):
-    """ Link object files.
-
-    Parameters
-    ==========
-
-    obj_files: iterable of str
-        Paths to object files.
-    out_file: str (optional)
-        Path to executable/shared library, if ``None`` it will be
-        deduced from the last item in obj_files.
-    shared: bool
-        Generate a shared library?
-    Runner: CompilerRunner subclass (optional)
-        If not given the ``cplus`` and ``fort`` flags will be inspected
-        (fallback is the C compiler).
-    cwd: str
-        Path to the root of relative paths and working directory for compiler.
-    cplus: bool
-        C++ objects? default: ``False``.
-    fort: bool
-        Fortran objects? default: ``False``.
-    \\*\\*kwargs: dict
-        Keyword arguments passed to ``Runner``.
-
-    Returns
-    =======
-
-    The absolute path to the generated shared object / executable.
-
-    """
     if out_file is None:
         out_file, ext = os.path.splitext(os.path.basename(obj_files[-1]))
         if shared:
@@ -186,46 +131,16 @@ def link(obj_files, out_file=None, shared=False, Runner=None,
 
 def link_py_so(obj_files, so_file=None, cwd=None, libraries=None,
                cplus=False, fort=False, **kwargs):
-    """ Link python extension module (shared object) for importing
-
-    Parameters
-    ==========
-
-    obj_files: iterable of str
-        Paths to object files to be linked.
-    so_file: str
-        Name (path) of shared object file to create. If not specified it will
-        have the basname of the last object file in `obj_files` but with the
-        extension '.so' (Unix).
-    cwd: path string
-        Root of relative paths and working directory of linker.
-    libraries: iterable of strings
-        Libraries to link against, e.g. ['m'].
-    cplus: bool
-        Any C++ objects? default: ``False``.
-    fort: bool
-        Any Fortran objects? default: ``False``.
-    kwargs**: dict
-        Keyword arguments passed to ``link(...)``.
-
-    Returns
-    =======
-
-    Absolute path to the generate shared object.
-    """
     libraries = libraries or []
 
     include_dirs = kwargs.pop('include_dirs', [])
     library_dirs = kwargs.pop('library_dirs', [])
 
-    # from distutils/command/build_ext.py:
     if sys.platform == "win32":
         warnings.warn("Windows not yet supported.")
     elif sys.platform == 'darwin':
-        # Don't use the default code below
         pass
     elif sys.platform[:3] == 'aix':
-        # Don't use the default code below
         pass
     else:
         from distutils import sysconfig
@@ -250,21 +165,6 @@ def link_py_so(obj_files, so_file=None, cwd=None, libraries=None,
 
 
 def simple_cythonize(src, destdir=None, cwd=None, **cy_kwargs):
-    """ Generates a C file from a Cython source file.
-
-    Parameters
-    ==========
-
-    src: str
-        Path to Cython source.
-    destdir: str (optional)
-        Path to output directory (default: '.').
-    cwd: path string (optional)
-        Root of relative paths (default: '.').
-    **cy_kwargs:
-        Second argument passed to cy_compile. Generates a .cpp file if ``cplus=True`` in ``cy_kwargs``,
-        else a .c file.
-    """
     from Cython.Compiler.Main import (
         default_options, CompilationOptions
     )
@@ -306,7 +206,7 @@ extension_mapping = {
     '.f': (FortranCompilerRunner, None),
     '.for': (FortranCompilerRunner, None),
     '.ftn': (FortranCompilerRunner, None),
-    '.f90': (FortranCompilerRunner, None),  # ifort only knows about .f90
+    '.f90': (FortranCompilerRunner, None),
     '.f95': (FortranCompilerRunner, 'f95'),
     '.f03': (FortranCompilerRunner, 'f2003'),
     '.f08': (FortranCompilerRunner, 'f2008'),
@@ -314,35 +214,13 @@ extension_mapping = {
 
 
 def src2obj(srcpath, Runner=None, objpath=None, cwd=None, inc_py=False, **kwargs):
-    """ Compiles a source code file to an object file.
-
-    Files ending with '.pyx' assumed to be cython files and
-    are dispatched to pyx2obj.
-
-    Parameters
-    ==========
-
-    srcpath: str
-        Path to source file.
-    Runner: CompilerRunner subclass (optional)
-        If ``None``: deduced from extension of srcpath.
-    objpath : str (optional)
-        Path to generated object. If ``None``: deduced from ``srcpath``.
-    cwd: str (optional)
-        Working directory and root of relative paths. If ``None``: current dir.
-    inc_py: bool
-        Add Python include path to kwarg "include_dirs". Default: False
-    \\*\\*kwargs: dict
-        keyword arguments passed to Runner or pyx2obj
-
-    """
     name, ext = os.path.splitext(os.path.basename(srcpath))
     if objpath is None:
         if os.path.isabs(srcpath):
             objpath = '.'
         else:
             objpath = os.path.dirname(srcpath)
-            objpath = objpath or '.'  # avoid objpath == ''
+            objpath = objpath or '.'
 
     if os.path.isdir(objpath):
         objpath = os.path.join(objpath, name + objext)
@@ -369,7 +247,6 @@ def src2obj(srcpath, Runner=None, objpath=None, cwd=None, inc_py=False, **kwargs
         if flag not in flags:
             flags.append(flag)
 
-    # src2obj implies not running the linker...
     run_linker = kwargs.pop('run_linker', False)
     if run_linker:
         raise CompileError("src2obj called with run_linker=True")
@@ -382,41 +259,6 @@ def src2obj(srcpath, Runner=None, objpath=None, cwd=None, inc_py=False, **kwargs
 
 def pyx2obj(pyxpath, objpath=None, destdir=None, cwd=None,
             include_dirs=None, cy_kwargs=None, cplus=None, **kwargs):
-    """
-    Convenience function
-
-    If cwd is specified, pyxpath and dst are taken to be relative
-    If only_update is set to `True` the modification time is checked
-    and compilation is only run if the source is newer than the
-    destination
-
-    Parameters
-    ==========
-
-    pyxpath: str
-        Path to Cython source file.
-    objpath: str (optional)
-        Path to object file to generate.
-    destdir: str (optional)
-        Directory to put generated C file. When ``None``: directory of ``objpath``.
-    cwd: str (optional)
-        Working directory and root of relative paths.
-    include_dirs: iterable of path strings (optional)
-        Passed onto src2obj and via cy_kwargs['include_path']
-        to simple_cythonize.
-    cy_kwargs: dict (optional)
-        Keyword arguments passed onto `simple_cythonize`
-    cplus: bool (optional)
-        Indicate whether C++ is used. default: auto-detect using ``.util.pyx_is_cplus``.
-    compile_kwargs: dict
-        keyword arguments passed onto src2obj
-
-    Returns
-    =======
-
-    Absolute path of generated object file.
-
-    """
     assert pyxpath.endswith('.pyx')
     cwd = cwd or '.'
     objpath = objpath or '.'
@@ -449,7 +291,6 @@ def pyx2obj(pyxpath, objpath=None, destdir=None, cwd=None,
     if kwargs.pop('strict_aliasing', False):
         raise CompileError("Cython requires strict aliasing to be disabled.")
 
-    # Let's be explicit about standard
     if cplus:
         std = kwargs.pop('std', 'c++98')
     else:
@@ -481,31 +322,6 @@ def any_cplus_src(srcs):
 
 def compile_link_import_py_ext(sources, extname=None, build_dir='.', compile_kwargs=None,
                                link_kwargs=None):
-    """ Compiles sources to a shared object (python extension) and imports it
-
-    Sources in ``sources`` which is imported. If shared object is newer than the sources, they
-    are not recompiled but instead it is imported.
-
-    Parameters
-    ==========
-
-    sources : string
-        List of paths to sources.
-    extname : string
-        Name of extension (default: ``None``).
-        If ``None``: taken from the last file in ``sources`` without extension.
-    build_dir: str
-        Path to directory in which objects files etc. are generated.
-    compile_kwargs: dict
-        keyword arguments passed to ``compile_sources``
-    link_kwargs: dict
-        keyword arguments passed to ``link_py_so``
-
-    Returns
-    =======
-
-    The imported module from of the python extension.
-    """
     if extname is None:
         extname = os.path.splitext(os.path.basename(sources[-1]))[0]
 
@@ -549,26 +365,6 @@ def _write_sources_to_build_dir(sources, build_dir):
 
 
 def compile_link_import_strings(sources, build_dir=None, **kwargs):
-    """ Compiles, links and imports extension module from source.
-
-    Parameters
-    ==========
-
-    sources : iterable of name/source pair tuples
-    build_dir : string (default: None)
-        Path. ``None`` implies use a temporary directory.
-    **kwargs:
-        Keyword arguments passed onto `compile_link_import_py_ext`.
-
-    Returns
-    =======
-
-    mod : module
-        The compiled and imported extension module.
-    info : dict
-        Containing ``build_dir`` as 'build_dir'.
-
-    """
     source_files, build_dir = _write_sources_to_build_dir(sources, build_dir)
     mod = compile_link_import_py_ext(source_files, build_dir=build_dir, **kwargs)
     info = dict(build_dir=build_dir)
@@ -576,32 +372,6 @@ def compile_link_import_strings(sources, build_dir=None, **kwargs):
 
 
 def compile_run_strings(sources, build_dir=None, clean=False, compile_kwargs=None, link_kwargs=None):
-    """ Compiles, links and runs a program built from sources.
-
-    Parameters
-    ==========
-
-    sources : iterable of name/source pair tuples
-    build_dir : string (default: None)
-        Path. ``None`` implies use a temporary directory.
-    clean : bool
-        Whether to remove build_dir after use. This will only have an
-        effect if ``build_dir`` is ``None`` (which creates a temporary directory).
-        Passing ``clean == True`` and ``build_dir != None`` raises a ``ValueError``.
-        This will also set ``build_dir`` in returned info dictionary to ``None``.
-    compile_kwargs: dict
-        Keyword arguments passed onto ``compile_sources``
-    link_kwargs: dict
-        Keyword arguments passed onto ``link``
-
-    Returns
-    =======
-
-    (stdout, stderr): pair of strings
-    info: dict
-        Containing exit status as 'exit_status' and ``build_dir`` as 'build_dir'
-
-    """
     if clean and build_dir is not None:
         raise ValueError("Automatic removal of build_dir is only available for temporary directory.")
     try:

@@ -1,13 +1,3 @@
-"""
-Joint Random Variables Module
-
-See Also
-========
-sympy.stats.rv
-sympy.stats.frv
-sympy.stats.crv
-sympy.stats.drv
-"""
 
 
 from sympy import (Basic, Lambda, sympify, Indexed, Symbol, ProductSet, S,
@@ -26,13 +16,8 @@ from sympy.stats.rv import (ProductPSpace, NamedArgsMixin, Distribution,
 from sympy.utilities.misc import filldedent
 from sympy.external import import_module
 
-# __all__ = ['marginal_distribution']
 
 class JointPSpace(ProductPSpace):
-    """
-    Represents a joint probability space. Represented using symbols for
-    each component and a distribution.
-    """
     def __new__(cls, sym, dist):
         if isinstance(dist, SingleContinuousDistribution):
             return SingleContinuousPSpace(sym, dist)
@@ -129,11 +114,6 @@ class JointPSpace(ProductPSpace):
         raise NotImplementedError()
 
     def sample(self, size=(), library='scipy', seed=None):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
         return {RandomSymbol(self.symbol, self): self.distribution.sample(size,
                     library=library, seed=seed)}
 
@@ -142,13 +122,11 @@ class JointPSpace(ProductPSpace):
 
 
 class SampleJointScipy:
-    """Returns the sample from scipy of the given distribution"""
     def __new__(cls, dist, size, seed=None):
         return cls._sample_scipy(dist, size, seed)
 
     @classmethod
     def _sample_scipy(cls, dist, size, seed):
-        """Sample from SciPy."""
 
         from scipy import stats as scipy_stats
         scipy_rv_map = {
@@ -172,14 +150,12 @@ class SampleJointScipy:
         return samples
 
 class SampleJointNumpy:
-    """Returns the sample from numpy of the given distribution"""
 
     def __new__(cls, dist, size, seed=None):
         return cls._sample_numpy(dist, size, seed)
 
     @classmethod
     def _sample_numpy(cls, dist, size, seed):
-        """Sample from NumPy."""
 
         import numpy
         if seed is None or isinstance(seed, int):
@@ -207,14 +183,12 @@ class SampleJointNumpy:
         return samples
 
 class SampleJointPymc:
-    """Returns the sample from pymc3 of the given distribution"""
 
     def __new__(cls, dist, size, seed=None):
         return cls._sample_pymc3(dist, size, seed)
 
     @classmethod
     def _sample_pymc3(cls, dist, size, seed):
-        """Sample from PyMC3."""
 
         import pymc3
         pymc3_rv_map = {
@@ -248,10 +222,6 @@ _get_sample_class_jrv = {
 }
 
 class JointDistribution(Distribution, NamedArgsMixin):
-    """
-    Represented by the random variables part of the joint distribution.
-    Contains methods for PDF, CDF, sampling, marginal densities, etc.
-    """
 
     _argnames = ('pdf', )
 
@@ -286,7 +256,6 @@ class JointDistribution(Distribution, NamedArgsMixin):
         return density
 
     def sample(self, size=(), library='scipy', seed=None):
-        """ A random realization from the distribution """
 
         libraries = ['scipy', 'numpy', 'pymc3']
         if library not in libraries:
@@ -308,10 +277,6 @@ class JointDistribution(Distribution, NamedArgsMixin):
         return self.pdf(*args)
 
 class JointRandomSymbol(RandomSymbol):
-    """
-    Representation of random symbols with joint probability distributions
-    to allow indexing."
-    """
     def __getitem__(self, key):
         if isinstance(self.pspace, JointPSpace):
             if (self.pspace.component_count <= key) == True:
@@ -322,13 +287,6 @@ class JointRandomSymbol(RandomSymbol):
 
 
 class MarginalDistribution(Distribution):
-    """
-    Represents the marginal distribution of a joint probability space.
-
-    Initialised using a probability distribution and random variables(or
-    their indexed components) which should be a part of the resultant
-    distribution.
-    """
 
     def __new__(cls, dist, *rvs):
         if len(rvs) == 1 and iterable(rvs[0]):
@@ -384,11 +342,8 @@ class MarginalDistribution(Distribution):
                 rv.pspace.component_domain(rv.args[1]))
         expr = expr.xreplace({rv: rv.pspace.symbol})
         if rv.pspace.is_Continuous:
-            #TODO: Modify to support integration
-            #for all kinds of sets.
             expr = Integral(expr, (rv.pspace.symbol, dom))
         elif rv.pspace.is_Discrete:
-            #incorporate this into `Sum`/`summation`
             if dom in (S.Integers, S.Naturals, S.Naturals0):
                 dom = (dom.inf, dom.sup)
             expr = Sum(expr, (rv.pspace.symbol, dom))

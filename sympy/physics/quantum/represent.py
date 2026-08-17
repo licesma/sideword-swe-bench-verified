@@ -1,10 +1,3 @@
-"""Logic for representing operators in state in various bases.
-
-TODO:
-
-* Get represent working with continuous hilbert spaces.
-* Document default basis functionality.
-"""
 
 from sympy import Add, Expr, I, integrate, Mul, Pow
 from sympy.physics.quantum.dagger import Dagger
@@ -28,13 +21,9 @@ __all__ = [
     'enumerate_states'
 ]
 
-#-----------------------------------------------------------------------------
-# Represent
-#-----------------------------------------------------------------------------
 
 
 def _sympy_to_scalar(e):
-    """Convert from a sympy scalar to a Python scalar."""
     if isinstance(e, Expr):
         if e.is_Integer:
             return int(e)
@@ -142,9 +131,6 @@ def represent(expr, **options):
         try:
             return expr._represent(**options)
         except NotImplementedError as strerr:
-            #If no _represent_FOO method exists, map to the
-            #appropriate basis state and try
-            #the other methods of representation
             options['replace_none'] = True
 
             if isinstance(expr, (KetBase, BraBase)):
@@ -162,7 +148,6 @@ def represent(expr, **options):
     elif isinstance(expr, Add):
         result = represent(expr.args[0], **options)
         for args in expr.args[1:]:
-            # scipy.sparse doesn't support += so we use plain = here.
             result = result + represent(args, **options)
         return result
     elif isinstance(expr, Pow):
@@ -170,8 +155,6 @@ def represent(expr, **options):
         if format == 'numpy' or format == 'scipy.sparse':
             exp = _sympy_to_scalar(exp)
         base = represent(base, **options)
-        # scipy.sparse doesn't support negative exponents
-        # and warns when inverting a matrix in csr format.
         if format == 'scipy.sparse' and exp < 0:
             from scipy.sparse.linalg import inv
             exp = - exp
@@ -193,7 +176,6 @@ def represent(expr, **options):
     elif isinstance(expr, InnerProduct):
         return represent(Mul(expr.bra, expr.ket), **options)
     elif not (isinstance(expr, Mul) or isinstance(expr, OuterProduct)):
-        # For numpy and scipy.sparse, we can only handle numerical prefactors.
         if format == 'numpy' or format == 'scipy.sparse':
             return _sympy_to_scalar(expr)
         return expr
@@ -226,8 +208,6 @@ def represent(expr, **options):
         result = represent(arg, **options)*result
         last_arg = arg
 
-    # All three matrix formats create 1 by 1 matrices when inner products of
-    # vectors are taken. In these cases, we simply return a scalar.
     result = flatten_scalar(result)
 
     result = integrate_result(expr, result, **options)
@@ -400,7 +380,6 @@ def integrate_result(orig_expr, result, **options):
 
     for coord in coords:
         if coord in result.free_symbols:
-            #TODO: Add support for sets of operators
             basis_op = state_to_operators(basis)
             start = basis_op.hilbert_space.interval.start
             end = basis_op.hilbert_space.interval.end
@@ -491,9 +470,6 @@ def get_basis(expr, *, basis=None, replace_none=True, **options):
 
 
 def _make_default(expr):
-    # XXX: Catching TypeError like this is a bad way of distinguishing
-    # instances from classes. The logic using this function should be
-    # rewritten somehow.
     try:
         expr = expr()
     except TypeError:

@@ -50,9 +50,6 @@ class _CodegenArrayAbstract(Basic):
         return self._subranks[:]
 
     def subrank(self):
-        """
-        The sum of ``subranks``.
-        """
         return sum(self.subranks)
 
     @property
@@ -61,10 +58,6 @@ class _CodegenArrayAbstract(Basic):
 
 
 class CodegenArrayContraction(_CodegenArrayAbstract):
-    r"""
-    This class is meant to represent contractions of arrays in a form easily
-    processable by the code printers.
-    """
     def __new__(cls, expr, *contraction_indices, **kwargs):
         contraction_indices = _sort_contraction_indices(contraction_indices)
         expr = _sympify(expr)
@@ -127,7 +120,6 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
         if shape is None:
             return
 
-        # Check that no contraction happens when the shape is mismatched:
         for i in contraction_indices:
             if len({shape[j] for j in i if shape[j] != -1}) != 1:
                 raise ValueError("contracting indices of different dimensions")
@@ -178,9 +170,6 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
         return ret, contraction_indices_remaining
 
     def split_multiple_contractions(self):
-        """
-        Recognize multiple contractions and attempt at rewriting them as paired-contractions.
-        """
         from sympy import ask, Q
 
         contraction_indices = self.contraction_indices
@@ -188,9 +177,7 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
             args = list(self.expr.args)
         else:
             args = [self.expr]
-        # TODO: unify API, best location in CodegenArrayTensorProduct
         subranks = [get_rank(i) for i in args]
-        # TODO: unify API
         mapping = _get_mapping_from_subranks(subranks)
         reverse_mapping = {v:k for k, v in mapping.items()}
         new_contraction_indices = []
@@ -199,24 +186,13 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
                 new_contraction_indices.append(links)
                 continue
 
-            # Check multiple contractions:
-            #
-            # Examples:
-            #
-            # * `A_ij b_j0 C_jk` ===> `A*DiagMatrix(b)*C`
-            #
-            # Care for:
-            # - matrix being diagonalized (i.e. `A_ii`)
-            # - vectors being diagonalized (i.e. `a_i0`)
 
-            # Also consider the case of diagonal matrices being contracted:
             current_dimension = self.expr.shape[links[0]]
 
             tuple_links = [mapping[i] for i in links]
             arg_indices, arg_positions = zip(*tuple_links)
             args_updates = {}
             if len(arg_indices) != len(set(arg_indices)):
-                # Maybe trace should be supported?
                 raise NotImplementedError
             not_vectors = []
             vectors = []
@@ -317,7 +293,6 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
         inner_contraction_indices = expr.contraction_indices
         all_inner = [j for i in inner_contraction_indices for j in i]
         all_inner.sort()
-        # TODO: add API for total rank and cumulative rank:
         total_rank = _get_subrank(expr)
         inner_rank = len(all_inner)
         outer_rank = total_rank - inner_rank
@@ -361,7 +336,6 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
     def _handle_nested_diagonal(cls, expr: 'CodegenArrayDiagonal', *contraction_indices):
         diagonal_indices = list(expr.diagonal_indices)
         down_contraction_indices = expr._push_indices_down(expr.diagonal_indices, contraction_indices, get_rank(expr.expr))
-        # Flatten diagonally contracted indices:
         down_contraction_indices = [[k for j in i for k in (j if isinstance(j, (tuple, Tuple)) else [j])] for i in down_contraction_indices]
         new_contraction_indices = []
         for contr_indgrp in down_contraction_indices:
@@ -430,7 +404,6 @@ class CodegenArrayContraction(_CodegenArrayAbstract):
 
     @staticmethod
     def _contraction_tuples_to_contraction_indices(expr, contraction_tuples):
-        # TODO: check that `expr` has `.subranks`:
         ranks = expr.subranks
         cumulative_ranks = [0] + list(accumulate(ranks))
         return [tuple(cumulative_ranks[j]+k for j, k in i) for i in contraction_tuples]
@@ -552,15 +525,11 @@ def get_shape(expr):
 
 
 class CodegenArrayTensorProduct(_CodegenArrayAbstract):
-    r"""
-    Class to represent the tensor product of array-like objects.
-    """
     def __new__(cls, *args):
         args = [_sympify(arg) for arg in args]
         args = cls._flatten(args)
         ranks = [_get_subrank(arg) for arg in args]
 
-        # Check if there are nested permutation and lift them up:
         permutation_cycles = []
         for i, arg in enumerate(args):
             if not isinstance(arg, CodegenArrayPermuteDims):
@@ -573,13 +542,10 @@ class CodegenArrayTensorProduct(_CodegenArrayAbstract):
         if len(args) == 1:
             return args[0]
 
-        # If any object is a ZeroArray, return a ZeroArray:
         if any(isinstance(arg, (ZeroArray, ZeroMatrix)) for arg in args):
             shapes = reduce(operator.add, [get_shape(i) for i in args], ())
             return ZeroArray(*shapes)
 
-        # If there are contraction objects inside, transform the whole
-        # expression into `CodegenArrayContraction`:
         contractions = {i: arg for i, arg in enumerate(args) if isinstance(arg, CodegenArrayContraction)}
         if contractions:
             cumulative_ranks = list(accumulate([0] + ranks))[:-1]
@@ -587,9 +553,6 @@ class CodegenArrayTensorProduct(_CodegenArrayAbstract):
             contraction_indices = [tuple(cumulative_ranks[i] + k for k in j) for i, arg in contractions.items() for j in arg.contraction_indices]
             return CodegenArrayContraction(tp, *contraction_indices)
 
-        #newargs = [i for i in args if hasattr(i, "shape")]
-        #coeff = reduce(lambda x, y: x*y, [i for i in args if not hasattr(i, "shape")], S.One)
-        #newargs[0] *= coeff
 
         obj = Basic.__new__(cls, *args)
         obj._subranks = ranks
@@ -608,9 +571,6 @@ class CodegenArrayTensorProduct(_CodegenArrayAbstract):
 
 
 class CodegenArrayElementwiseAdd(_CodegenArrayAbstract):
-    r"""
-    Class for elementwise array additions.
-    """
     def __new__(cls, *args):
         args = [_sympify(arg) for arg in args]
         ranks = [get_rank(arg) for arg in args]
@@ -621,7 +581,6 @@ class CodegenArrayElementwiseAdd(_CodegenArrayAbstract):
         if len({i for i in shapes if i is not None}) > 1:
             raise ValueError("mismatching shapes in addition")
 
-        # Flatten:
         args = cls._flatten_args(args)
 
         args = [arg for arg in args if not isinstance(arg, (ZeroArray, ZeroMatrix))]
@@ -755,25 +714,14 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
 
     @classmethod
     def _sort_components(cls, expr, permutation):
-        # Get the permutation in its image-form:
         perm_image_form = _af_invert(permutation.array_form)
         args = list(expr.args)
-        # Starting index global position for every arg:
         cumul = list(accumulate([0] + expr.subranks))
-        # Split `perm_image_form` into a list of list corresponding to the indices
-        # of every argument:
         perm_image_form_in_components = [perm_image_form[cumul[i]:cumul[i+1]] for i in range(len(args))]
-        # Create an index, target-position-key array:
         ps = [(i, sorted(comp)) for i, comp in enumerate(perm_image_form_in_components)]
-        # Sort the array according to the target-position-key:
-        # In this way, we define a canonical way to sort the arguments according
-        # to the permutation.
         ps.sort(key=lambda x: x[1])
-        # Read the inverse-permutation (i.e. image-form) of the args:
         perm_args_image_form = [i[0] for i in ps]
-        # Apply the args-permutation to the `args`:
         args_sorted = [args[i] for i in perm_args_image_form]
-        # Apply the args-permutation to the array-form of the permutation of the axes (of `expr`):
         perm_image_form_sorted_args = [perm_image_form_in_components[i] for i in perm_args_image_form]
         new_permutation = Permutation(_af_invert([j for i in perm_image_form_sorted_args for j in i]))
         return CodegenArrayTensorProduct(*args_sorted), new_permutation
@@ -790,8 +738,6 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
         contraction_indices_flat = [j for i in contraction_indices for j in i]
         cumul = list(accumulate([0] + expr.subranks))
 
-        # Spread the permutation in its array form across the args in the corresponding
-        # tensor-product arguments with free indices:
         permutation_array_blocks_up = []
         image_form = _af_invert(permutation.array_form)
         counter = 0
@@ -804,20 +750,15 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
                 counter += 1
             permutation_array_blocks_up.append(current)
 
-        # Get the map of axis repositioning for every argument of tensor-product:
         index_blocks = [[j for j in range(cumul[i], cumul[i+1])] for i, e in enumerate(expr.subranks)]
         index_blocks_up = expr._push_indices_up(expr.contraction_indices, index_blocks)
         inverse_permutation = permutation**(-1)
         index_blocks_up_permuted = [[inverse_permutation(j) for j in i if j is not None] for i in index_blocks_up]
 
-        # Sorting key is a list of tuple, first element is the index of `args`, second element of
-        # the tuple is the sorting key to sort `args` of the tensor product:
         sorting_keys = list(enumerate(index_blocks_up_permuted))
         sorting_keys.sort(key=lambda x: x[1])
 
-        # Now we can get the permutation acting on the args in its image-form:
         new_perm_image_form = [i[0] for i in sorting_keys]
-        # Apply the args-level permutation to various elements:
         new_index_blocks = [index_blocks[i] for i in new_perm_image_form]
         new_index_perm_array_form = _af_invert([j for i in new_index_blocks for j in i])
         new_args = [args[i] for i in new_perm_image_form]
@@ -852,10 +793,7 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
                 current_indices = []
         new_permutation.extend(current_indices)
 
-        # TODO: swap args positions in order to simplify the expression:
-        # TODO: this should be in a function
         args_positions = list(range(len(new_args)))
-        # Get possible shifts:
         maps = {}
         cumulative_subranks = [0] + list(accumulate(subranks))
         for i in range(0, len(subranks)):
@@ -866,7 +804,6 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
             if i != elem:
                 maps[i] = elem
 
-        # Find cycles in the map:
         lines = []
         current_line = []
         while maps:
@@ -888,12 +825,11 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
             for i, e in enumerate(line):
                 args_positions[line[(i + 1) % len(line)]] = e
 
-        # TODO: function in order to permute the args:
         permutation_blocks = [[new_permutation[cumulative_subranks[i] + j] for j in range(e)] for i, e in enumerate(subranks)]
         new_args = [new_args[i] for i in args_positions]
         new_permutation_blocks = [permutation_blocks[i] for i in args_positions]
         new_permutation2 = [j for i in new_permutation_blocks for j in i]
-        return CodegenArrayTensorProduct(*new_args), Permutation(new_permutation2)  # **(-1)
+        return CodegenArrayTensorProduct(*new_args), Permutation(new_permutation2)
 
     @classmethod
     def _check_if_there_are_closed_cycles(cls, expr, permutation):
@@ -908,7 +844,6 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
             flag = True
             for j in range(0, len(cumulative_subranks) - 1):
                 if cyclic_min[i] >= cumulative_subranks[j] and cyclic_max[i] < cumulative_subranks[j+1]:
-                    # Found a sinkable cycle.
                     args[j] = CodegenArrayPermuteDims(args[j], Permutation([[k - cumulative_subranks[j] for k in cyclic_form[i]]]))
                     flag = False
                     break
@@ -917,9 +852,6 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
         return CodegenArrayTensorProduct(*args), Permutation(cyclic_keep, size=permutation.size)
 
     def nest_permutation(self):
-        r"""
-        DEPRECATED.
-        """
         ret = self._nest_permutation(self.expr, self.permutation)
         if ret is None:
             return self
@@ -930,7 +862,6 @@ class CodegenArrayPermuteDims(_CodegenArrayAbstract):
         if isinstance(expr, CodegenArrayTensorProduct):
             return CodegenArrayPermuteDims(*cls._check_if_there_are_closed_cycles(expr, permutation))
         elif isinstance(expr, CodegenArrayContraction):
-            # Invert tree hierarchy: put the contraction above.
             cycles = permutation.cyclic_form
             newcycles = CodegenArrayContraction._convert_outer_indices_to_inner_indices(expr, *cycles)
             newpermutation = Permutation(newcycles)
@@ -949,30 +880,6 @@ def nest_permutation(expr):
 
 
 class CodegenArrayDiagonal(_CodegenArrayAbstract):
-    r"""
-    Class to represent the diagonal operator.
-
-    Explanation
-    ===========
-
-    In a 2-dimensional array it returns the diagonal, this looks like the
-    operation:
-
-    `A_{ij} \rightarrow A_{ii}`
-
-    The diagonal over axes 1 and 2 (the second and third) of the tensor product
-    of two 2-dimensional arrays `A \otimes B` is
-
-    `\Big[ A_{ab} B_{cd} \Big]_{abcd} \rightarrow \Big[ A_{ai} B_{id} \Big]_{adi}`
-
-    In this last example the array expression has been reduced from
-    4-dimensional to 3-dimensional. Notice that no contraction has occurred,
-    rather there is a new index `i` for the diagonal, contraction would have
-    reduced the array to 2 dimensions.
-
-    Notice that the diagonalized out dimensions are added as new dimensions at
-    the end of the indices.
-    """
     def __new__(cls, expr, *diagonal_indices):
         expr = _sympify(expr)
         diagonal_indices = [Tuple(*sorted(i)) for i in diagonal_indices]
@@ -985,7 +892,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
         shape = expr.shape
         if shape is not None:
             cls._validate(expr, *diagonal_indices)
-            # Get new shape:
             positions, shape = cls._get_positions_shape(shape, diagonal_indices)
         else:
             positions = None
@@ -1001,8 +907,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
 
     @staticmethod
     def _validate(expr, *diagonal_indices):
-        # Check that no diagonalization happens on indices with mismatched
-        # dimensions:
         shape = expr.shape
         for i in diagonal_indices:
             if len({shape[j] for j in i}) != 1:
@@ -1027,7 +931,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
         inner_diagonal_indices = expr.diagonal_indices
         all_inner = [j for i in inner_diagonal_indices for j in i]
         all_inner.sort()
-        # TODO: add API for total rank and cumulative rank:
         total_rank = _get_subrank(expr)
         inner_rank = len(all_inner)
         outer_rank = total_rank - inner_rank
@@ -1095,7 +998,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
 
         diagonal_indices = self.diagonal_indices
         if isinstance(self.expr, CodegenArrayContraction):
-            # invert Diagonal and Contraction:
             diagonal_down = CodegenArrayContraction._push_indices_down(
                 self.expr.contraction_indices,
                 diagonal_indices
@@ -1116,9 +1018,7 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
             return self
         args = list(self.expr.args)
 
-        # TODO: unify API
         subranks = [get_rank(i) for i in args]
-        # TODO: unify API
         mapping = _get_mapping_from_subranks(subranks)
         new_contraction_indices = []
         drop_diagonal_indices = []
@@ -1127,7 +1027,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
             if len(links) > 2:
                 continue
 
-            # Also consider the case of diagonal matrices being contracted:
             current_dimension = self.expr.shape[links[0]]
             if current_dimension == 1:
                 drop_diagonal_indices.append(indl)
@@ -1136,14 +1035,12 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
             tuple_links = [mapping[i] for i in links]
             arg_indices, arg_positions = zip(*tuple_links)
             if len(arg_indices) != len(set(arg_indices)):
-                # Maybe trace should be supported?
                 raise NotImplementedError
 
             args_updates = {}
             count_nondiagonal = 0
             last = None
             expression_is_square = False
-            # Check that all args are vectors:
             for arg_ind, arg_pos in tuple_links:
                 mat = args[arg_ind]
                 if 1 in mat.shape and mat.shape != (1, 1):
@@ -1157,7 +1054,6 @@ class CodegenArrayDiagonal(_CodegenArrayAbstract):
                             break
             if count_nondiagonal > 1:
                 continue
-            # TODO: if count_nondiagonal == 0 then the sub-expression can be recognized as HadamardProduct.
             for arg_ind, newmat in args_updates.items():
                 if not expression_is_square and arg_ind == last:
                     continue
@@ -1256,11 +1152,9 @@ def _get_diagonal_indices(flattened_indices):
     axes_contraction = defaultdict(list)
     for i, ind in enumerate(flattened_indices):
         if isinstance(ind, (int, Integer)):
-            # If the indices is a number, there can be no diagonal operation:
             continue
         axes_contraction[ind].append(i)
     axes_contraction = {k: v for k, v in axes_contraction.items() if len(v) > 1}
-    # Put the diagonalized indices at the end:
     ret_indices = [i for i in flattened_indices if i not in axes_contraction]
     diag_indices = list(axes_contraction)
     diag_indices.sort(key=lambda x: flattened_indices.index(x))
@@ -1284,7 +1178,6 @@ def _codegen_array_parse(expr):
         function = expr.function
         summation_indices = expr.variables
         subexpr, subindices = _codegen_array_parse(function)
-        # Check dimensional consistency:
         shape = subexpr.shape
         if shape:
             for ind, istart, iend in expr.limits:
@@ -1328,12 +1221,10 @@ def _codegen_array_parse(expr):
             ), tuple(indices_ret)
     if isinstance(expr, Mul):
         args, indices = zip(*[_codegen_array_parse(arg) for arg in expr.args])
-        # Check if there are KroneckerDelta objects:
         kronecker_delta_repl = {}
         for arg in args:
             if not isinstance(arg, KroneckerDelta):
                 continue
-            # Diagonalize two indices:
             i, j = arg.indices
             kindices = set(arg.indices)
             if i in kronecker_delta_repl:
@@ -1343,8 +1234,6 @@ def _codegen_array_parse(expr):
             kindices = frozenset(kindices)
             for index in kindices:
                 kronecker_delta_repl[index] = kindices
-        # Remove KroneckerDelta objects, their relations should be handled by
-        # CodegenArrayDiagonal:
         newargs = []
         newindices = []
         for arg, loc_indices in zip(args, indices):
@@ -1380,14 +1269,12 @@ def _codegen_array_parse(expr):
     if isinstance(expr, Add):
         args, indices = zip(*[_codegen_array_parse(arg) for arg in expr.args])
         args = list(args)
-        # Check if all indices are compatible. Otherwise expand the dimensions:
         index0set = set(indices[0])
         index0 = indices[0]
         for i in range(1, len(args)):
             if set(indices[i]) != index0set:
                 raise NotImplementedError("indices must be the same")
             permutation = Permutation([index0.index(j) for j in indices[i]])
-            # Perform index permutations:
             args[i] = CodegenArrayPermuteDims(args[i], permutation)
         return CodegenArrayElementwiseAdd(*args), index0
     return expr, ()
@@ -1545,7 +1432,6 @@ def _support_function_tp1_recognize(contraction_indices, args):
     args, dlinks = _get_contraction_links(args, subranks, *contraction_indices)
     flatten_contractions = [j for i in contraction_indices for j in i]
     total_rank = sum(subranks)
-    # TODO: turn `free_indices` into a list?
     free_indices = {i: i for i in range(total_rank) if i not in flatten_contractions}
     return_list = []
     while free_indices or dlinks:
@@ -1554,7 +1440,6 @@ def _support_function_tp1_recognize(contraction_indices, args):
             free_indices.pop(first_index)
             starting_argind, starting_pos = mapping[starting_argind]
         else:
-            # Maybe a Trace
             starting_argind = min(dlinks)
             starting_pos = 0
         current_argind, current_pos = starting_argind, starting_pos
@@ -1579,11 +1464,8 @@ def _support_function_tp1_recognize(contraction_indices, args):
                 break
             if len(link_dict) > 2:
                 raise NotImplementedError("not a matrix multiplication line")
-            # Get the last element of `link_dict` as the next link. The last
-            # element is the correct start for trace expressions:
             current_argind, current_pos = link_dict[other_pos]
             if current_argind == starting_argind:
-                # This is a trace:
                 if len(matmul_args) > 1:
                     matmul_args = [_a2m_trace(_a2m_mul(*matmul_args))]
                 elif args[current_argind].shape != (1, 1):
@@ -1593,7 +1475,6 @@ def _support_function_tp1_recognize(contraction_indices, args):
         free_indices.pop(last_index, None)
         return_list.append(_a2m_mul(*matmul_args))
     if coeff != 1:
-        # Let's inject the coefficient:
         return_list[0] = coeff*return_list[0]
     return _a2m_tensor_product(*return_list)
 
@@ -1797,10 +1678,6 @@ def recognize_matrix_expression(expr):
 
 
 def _suppress_trivial_dims_in_tensor_product(mat_list):
-    # Recognize expressions like [x, y] with shape (k, 1, k, 1) as `x*y.T`.
-    # The matrix expression has to be equivalent to the tensor product of the
-    # matrices, with trivial dimensions (i.e. dim=1) dropped.
-    # That is, add contractions over trivial dimensions:
     mat_11 = []
     mat_k1 = []
     mat_list = [i for i in mat_list if i != 1 and not getattr(i, "is_Identity", False)]

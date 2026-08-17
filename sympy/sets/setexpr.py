@@ -80,7 +80,6 @@ class SetExpr(Expr):
         return _setexpr_apply_operation(set_div, other, self)
 
     def _eval_func(self, func):
-        # TODO: this could be implemented straight into `imageset`:
         res = set_function(func, self.set)
         if res is None:
             return SetExpr(ImageSet(func, self.set))

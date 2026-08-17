@@ -1,13 +1,3 @@
-"""
-Solving solvable quintics - An implementation of DS Dummit's paper
-
-Paper :
-http://www.ams.org/journals/mcom/1991-57-195/S0025-5718-1991-1079014-X/S0025-5718-1991-1079014-X.pdf
-
-Mathematica notebook:
-http://www.emba.uvm.edu/~ddummit/quintics/quintics.nb
-
-"""
 
 
 from sympy.core import Symbol
@@ -21,7 +11,6 @@ x = Symbol('x')
 
 @public
 class PolyQuintic:
-    """Special functions for solvable quintics"""
     def __init__(self, poly):
         _, _, self.p, self.q, self.r, self.s = poly.all_coeffs()
         self.zeta1 = Rational(-1, 4) + (sqrt(5)/4) + I*sqrt((sqrt(5)/8) + Rational(5, 8))
@@ -163,7 +152,6 @@ class PolyQuintic:
         F = self.F
         T = [0]*5
         b = self.b
-        # Note that the order of sublists of the b's has been reversed compared to the paper
         T[1] = -Poly(b[1], x).eval(theta)/(2*F)
         T[2] = Poly(b[2], x).eval(theta)/(2*d*F)
         T[3] = Poly(b[3], x).eval(theta)/(2*F)

@@ -1,17 +1,9 @@
-"""
-The contents of this file are the return value of
-``sympy.assumptions.ask.compute_known_facts``.
-
-Do NOT manually edit this file.
-Instead, run ./bin/ask_update.py.
-"""
 
 from sympy.core.cache import cacheit
 from sympy.logic.boolalg import And
 from sympy.assumptions.cnf import Literal
 from sympy.assumptions.ask import Q
 
-# -{ Known facts as a set }-
 @cacheit
 def get_all_known_facts():
     return {
@@ -89,7 +81,6 @@ def get_all_known_facts():
         frozenset((Literal(Q.triangular, False), Literal(Q.upper_triangular, True)))
     }
 
-# -{ Known facts in Conjunctive Normal Form }-
 @cacheit
 def get_known_facts_cnf():
     return And(
@@ -167,7 +158,6 @@ def get_known_facts_cnf():
         Q.irrational | Q.rational | ~Q.finite | ~Q.real
     )
 
-# -{ Known facts in compressed sets }-
 @cacheit
 def get_known_facts_dict():
     return {

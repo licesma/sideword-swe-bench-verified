@@ -1,17 +1,3 @@
-"""
-
-Contains
-========
-FlorySchulz
-Geometric
-Hermite
-Logarithmic
-NegativeBinomial
-Poisson
-Skellam
-YuleSimon
-Zeta
-"""
 
 
 
@@ -105,13 +91,10 @@ def DiscreteRV(symbol, density, set=S.Integers, **kwargs):
     set = sympify(set)
     pdf = Piecewise((density, set.as_relational(symbol)), (0, True))
     pdf = Lambda(symbol, pdf)
-    # have a default of False while `rv` should have a default of True
     kwargs['check'] = kwargs.pop('check', False)
     return rv(symbol.name, DiscreteDistributionHandmade, pdf, set, **kwargs)
 
 
-#-------------------------------------------------------------------------------
-# Flory-Schulz distribution ------------------------------------------------------------
 
 class FlorySchulzDistribution(SingleDiscreteDistribution):
     _argnames = ('a',)
@@ -182,8 +165,6 @@ def FlorySchulz(name, a):
     return rv(name, FlorySchulzDistribution, a)
 
 
-#-------------------------------------------------------------------------------
-# Geometric distribution ------------------------------------------------------------
 
 class GeometricDistribution(SingleDiscreteDistribution):
     _argnames = ('p',)
@@ -254,8 +235,6 @@ def Geometric(name, p):
     return rv(name, GeometricDistribution, p)
 
 
-#-------------------------------------------------------------------------------
-# Hermite distribution ---------------------------------------------------------
 
 
 class HermiteDistribution(SingleDiscreteDistribution):
@@ -339,8 +318,6 @@ def Hermite(name, a1, a2):
     return rv(name, HermiteDistribution, a1, a2)
 
 
-#-------------------------------------------------------------------------------
-# Logarithmic distribution ------------------------------------------------------------
 
 class LogarithmicDistribution(SingleDiscreteDistribution):
     _argnames = ('p',)
@@ -413,8 +390,6 @@ def Logarithmic(name, p):
     return rv(name, LogarithmicDistribution, p)
 
 
-#-------------------------------------------------------------------------------
-# Negative binomial distribution ------------------------------------------------------------
 
 class NegativeBinomialDistribution(SingleDiscreteDistribution):
     _argnames = ('r', 'p')
@@ -494,8 +469,6 @@ def NegativeBinomial(name, r, p):
     return rv(name, NegativeBinomialDistribution, r, p)
 
 
-#-------------------------------------------------------------------------------
-# Poisson distribution ------------------------------------------------------------
 
 class PoissonDistribution(SingleDiscreteDistribution):
     _argnames = ('lamda',)
@@ -565,8 +538,6 @@ def Poisson(name, lamda):
     return rv(name, PoissonDistribution, lamda)
 
 
-# -----------------------------------------------------------------------------
-# Skellam distribution --------------------------------------------------------
 
 
 class SkellamDistribution(SingleDiscreteDistribution):
@@ -653,8 +624,6 @@ def Skellam(name, mu1, mu2):
     return rv(name, SkellamDistribution, mu1, mu2)
 
 
-#-------------------------------------------------------------------------------
-# Yule-Simon distribution ------------------------------------------------------------
 
 class YuleSimonDistribution(SingleDiscreteDistribution):
     _argnames = ('rho',)
@@ -728,8 +697,6 @@ def YuleSimon(name, rho):
     return rv(name, YuleSimonDistribution, rho)
 
 
-#-------------------------------------------------------------------------------
-# Zeta distribution ------------------------------------------------------------
 
 class ZetaDistribution(SingleDiscreteDistribution):
     _argnames = ('s',)

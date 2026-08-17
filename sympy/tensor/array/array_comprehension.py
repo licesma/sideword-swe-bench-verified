@@ -124,14 +124,6 @@ class ArrayComprehension(Basic):
 
     @property
     def bound_symbols(self):
-        """The list of dummy variables.
-
-        Note
-        ====
-
-        Note that all variables are dummy variables since a limit without
-        lower bound or upper bound is not accepted.
-        """
         return [l[0] for l in self._limits if len(l) != 1]
 
     @property

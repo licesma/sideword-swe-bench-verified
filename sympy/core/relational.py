@@ -28,17 +28,11 @@ def _nontrivBool(side):
            not isinstance(side, Atom)
 
 
-# Note, see issue 4986.  Ideally, we wouldn't want to subclass both Boolean
-# and Expr.
-# from .. import Expr
 
 
 def _canonical(cond):
-    # return a condition in which all relationals are canonical
     reps = {r: r.canonical for r in cond.atoms(Relational)}
     return cond.xreplace(reps)
-    # XXX: AttributeError was being caught here but it wasn't triggered by any of
-    # the tests so I've removed it...
 
 
 class Relational(Boolean, EvalfMixin):
@@ -73,28 +67,16 @@ class Relational(Boolean, EvalfMixin):
 
     is_Relational = True
 
-    # ValidRelationOperator - Defined below, because the necessary classes
-    #   have not yet been defined
 
     def __new__(cls, lhs, rhs, rop=None, **assumptions):
-        # If called by a subclass, do nothing special and pass on to Basic.
         if cls is not Relational:
             return Basic.__new__(cls, lhs, rhs, **assumptions)
 
-        # XXX: Why do this? There should be a separate function to make a
-        # particular subclass of Relational from a string.
-        #
-        # If called directly with an operator, look up the subclass
-        # corresponding to that operator and delegate to it
         cls = cls.ValidRelationOperator.get(rop, None)
         if cls is None:
             raise ValueError("Invalid relational operator symbol: %r" % rop)
 
         if not issubclass(cls, (Eq, Ne)):
-            # validate that Booleans are not being used in a relational
-            # other than Eq/Ne;
-            # Note: Symbol is a subclass of Boolean but is considered
-            # acceptable here.
             if any(map(_nontrivBool, (lhs, rhs))):
                 from sympy.utilities.misc import filldedent
                 raise TypeError(filldedent('''
@@ -107,12 +89,10 @@ class Relational(Boolean, EvalfMixin):
 
     @property
     def lhs(self):
-        """The left-hand side of the relation."""
         return self._args[0]
 
     @property
     def rhs(self):
-        """The right-hand side of the relation."""
         return self._args[1]
 
     @property
@@ -190,10 +170,6 @@ class Relational(Boolean, EvalfMixin):
 
         """
         ops = {Eq: Ne, Ge: Lt, Gt: Le, Le: Gt, Lt: Ge, Ne: Eq}
-        # If there ever will be new Relational subclasses, the following line
-        # will work until it is properly sorted out
-        # return ops.get(self.func, lambda a, b, evaluate=False: ~(self.func(a,
-        #      b, evaluate=evaluate)))(*self.args, evaluate=False)
         return Relational.__new__(ops.get(self.func), *self.args)
 
     def _eval_evalf(self, prec):
@@ -237,15 +213,9 @@ class Relational(Boolean, EvalfMixin):
         if isinstance(r.lhs, BooleanAtom) or isinstance(r.rhs, BooleanAtom):
             return r
 
-        # Check if first value has negative sign
         if LHS_CEMS and LHS_CEMS():
             return r.reversedsign
         elif not r.rhs.is_number and RHS_CEMS and RHS_CEMS():
-            # Right hand side has a minus, but not lhs.
-            # How does the expression with reversed signs behave?
-            # This is so that expressions of the type
-            # Eq(x, -y) and Eq(-x, y)
-            # have the same canonical representation
             expr1, _ = ordered([r.lhs, -r.rhs])
             if expr1 != r.lhs:
                 return r.reversed.reversedsign
@@ -253,10 +223,6 @@ class Relational(Boolean, EvalfMixin):
         return r
 
     def equals(self, other, failing_expression=False):
-        """Return True if the sides of the relationship are mathematically
-        identical and the type of relationship is the same.
-        If failing_expression is True, return the expression whose truth value
-        was unknown."""
         if isinstance(other, Relational):
             if self == other or self.reversed == other:
                 return True
@@ -309,18 +275,14 @@ class Relational(Boolean, EvalfMixin):
             if not isinstance(r.lhs, Expr) or not isinstance(r.rhs, Expr):
                 return r
             dif = r.lhs - r.rhs
-            # replace dif with a valid Number that will
-            # allow a definitive comparison with 0
             v = None
             if dif.is_comparable:
                 v = dif.n(2)
-            elif dif.equals(0):  # XXX this is expensive
+            elif dif.equals(0):
                 v = S.Zero
             if v is not None:
                 r = r.func._eval_relation(v, S.Zero)
             r = r.canonical
-            # If there is only one symbol in the expression,
-            # try to write it on a simplified form
             free = list(filter(lambda x: x.is_real is not False, r.free_symbols))
             if len(free) == 1:
                 try:
@@ -330,15 +292,12 @@ class Relational(Boolean, EvalfMixin):
                     m, b = linear_coeffs(dif, x)
                     if m.is_zero is False:
                         if m.is_negative:
-                            # Dividing with a negative number, so change order of arguments
-                            # canonical will put the symbol back on the lhs later
                             r = r.func(-b / m, x)
                         else:
                             r = r.func(x, -b / m)
                     else:
                         r = r.func(b, S.zero)
                 except ValueError:
-                    # maybe not a linear function, try polynomial
                     from sympy.polys import Poly, poly, PolynomialError, gcd
                     try:
                         p = poly(dif, x)
@@ -364,11 +323,9 @@ class Relational(Boolean, EvalfMixin):
                     nzm = list(filter(lambda f: f[0] != 0, list(zip(m, free))))
                     if scale.is_zero is False:
                         if constant != 0:
-                            # lhs: expression, rhs: constant
                             newexpr = Add(*[i * j for i, j in nzm])
                             r = r.func(newexpr, -constant / scale)
                         else:
-                            # keep first term on lhs
                             lhsterm = nzm[0][0] * nzm[0][1]
                             del nzm[0]
                             newexpr = Add(*[i * j for i, j in nzm])
@@ -378,7 +335,6 @@ class Relational(Boolean, EvalfMixin):
                         r = r.func(constant, S.zero)
                 except ValueError:
                     pass
-        # Did we get a simplified result?
         r = r.canonical
         measure = kwargs['measure']
         if measure(r) < kwargs['ratio'] * measure(self):
@@ -398,7 +354,6 @@ class Relational(Boolean, EvalfMixin):
         raise TypeError("cannot determine truth value of Relational")
 
     def _eval_as_set(self):
-        # self is univariate and periodicity(self, x) in (0, None)
         from sympy.solvers.inequalities import solve_univariate_inequality
         from sympy.sets.conditionset import ConditionSet
         syms = self.free_symbols
@@ -407,14 +362,11 @@ class Relational(Boolean, EvalfMixin):
         try:
             xset = solve_univariate_inequality(self, x, relational=False)
         except NotImplementedError:
-            # solve_univariate_inequality raises NotImplementedError for
-            # unsolvable equations/inequalities.
             xset = ConditionSet(x, self, S.Reals)
         return xset
 
     @property
     def binary_symbols(self):
-        # override where necessary
         return set()
 
 
@@ -540,13 +492,10 @@ class Equality(Relational):
         L, R = args
         evaluate = kwargs.get('evaluate', True)
         if evaluate:
-            # allow cancellation of args
             return L - R
         args = Add.make_args(L) + Add.make_args(-R)
         if evaluate is None:
-            # no cancellation, but canonical
             return _unevaluated_Add(*args)
-        # no cancellation, not canonical
         return Add._from_args(args)
 
     @property
@@ -562,7 +511,6 @@ class Equality(Relational):
         from .add import Add
         from sympy.core.expr import Expr
         from sympy.solvers.solveset import linear_coeffs
-        # standard simplify
         e = super()._eval_simplify(**kwargs)
         if not isinstance(e, Equality):
             return e
@@ -586,7 +534,6 @@ class Equality(Relational):
         return e.canonical
 
     def integrate(self, *args, **kwargs):
-        """See the integrate function in sympy.integrals"""
         from sympy.integrals import integrate
         return integrate(self, *args, **kwargs)
 
@@ -671,24 +618,16 @@ class Unequality(Relational):
         return set()
 
     def _eval_simplify(self, **kwargs):
-        # simplify as an equality
         eq = Equality(*self.args)._eval_simplify(**kwargs)
         if isinstance(eq, Equality):
-            # send back Ne with the new args
             return self.func(*eq.args)
-        return eq.negated  # result of Ne is the negated Eq
+        return eq.negated
 
 
 Ne = Unequality
 
 
 class _Inequality(Relational):
-    """Internal base class for all *Than types.
-
-    Each subclass must implement _eval_relation to provide the method for
-    comparing two real numbers.
-
-    """
     __slots__ = ()
 
     def __new__(cls, lhs, rhs, **options):
@@ -706,17 +645,8 @@ class _Inequality(Relational):
                     raise TypeError("Invalid comparison of non-real %s" % me)
                 if me is S.NaN:
                     raise TypeError("Invalid NaN comparison")
-            # First we invoke the appropriate inequality method of `lhs`
-            # (e.g., `lhs.__lt__`).  That method will try to reduce to
-            # boolean or raise an exception.  It may keep calling
-            # superclasses until it reaches `Expr` (e.g., `Expr.__lt__`).
-            # In some cases, `Expr` will just invoke us again (if neither it
-            # nor a subclass was able to reduce to boolean or raise an
-            # exception).  In that case, it must call us with
-            # `evaluate=False` to prevent infinite recursion.
             return cls._eval_relation(lhs, rhs, **options)
 
-        # make a "non-evaluated" Expr for the inequality
         return Relational.__new__(cls, lhs, rhs, **options)
 
     @classmethod
@@ -729,12 +659,6 @@ class _Inequality(Relational):
 
 
 class _Greater(_Inequality):
-    """Not intended for general use
-
-    _Greater is only used so that GreaterThan and StrictGreaterThan may
-    subclass it for the .gts and .lts properties.
-
-    """
     __slots__ = ()
 
     @property
@@ -747,12 +671,6 @@ class _Greater(_Inequality):
 
 
 class _Less(_Inequality):
-    """Not intended for general use.
-
-    _Less is only used so that LessThan and StrictLessThan may subclass it for
-    the .gts and .lts properties.
-
-    """
     __slots__ = ()
 
     @property
@@ -1042,9 +960,6 @@ class StrictLessThan(_Less):
 
 Lt = StrictLessThan
 
-# A class-specific (not object-specific) data item used for a minor speedup.
-# It is defined here, rather than directly in the class, because the classes
-# that it references have not been defined until now (e.g. StrictLessThan).
 Relational.ValidRelationOperator = {
     None: Equality,
     '==': Equality,
@@ -1064,11 +979,6 @@ Relational.ValidRelationOperator = {
 
 
 def _n2(a, b):
-    """Return (a - b).evalf(2) if a and b are comparable, else None.
-    This should only be used when a and b are already sympified.
-    """
-    # /!\ it is very important (see issue 8245) not to
-    # use a re-evaluated number in the calculation of dif
     if a.is_comparable and b.is_comparable:
         dif = (a - b).evalf(2)
         if dif.is_comparable:
@@ -1109,26 +1019,14 @@ def _eval_is_eq(lhs, rhs):  # noqa:F811
 
 
 def is_lt(lhs, rhs):
-    """Fuzzy bool for lhs is strictly less than rhs.
-
-    See the docstring for is_ge for more
-    """
     return fuzzy_not(is_ge(lhs, rhs))
 
 
 def is_gt(lhs, rhs):
-    """Fuzzy bool for lhs is strictly greater than rhs.
-
-    See the docstring for is_ge for more
-    """
     return fuzzy_not(is_le(lhs, rhs))
 
 
 def is_le(lhs, rhs):
-    """Fuzzy bool for lhs is less than or equal to rhs.
-    is_gt calls is_lt
-    See the docstring for is_ge for more
-    """
     return is_ge(rhs, lhs)
 
 
@@ -1227,8 +1125,6 @@ def is_ge(lhs, rhs):
     else:
         n2 = _n2(lhs, rhs)
         if n2 is not None:
-            # use float comparison for infinity.
-            # otherwise get stuck in infinite recursion
             if n2 in (S.Infinity, S.NegativeInfinity):
                 n2 = float(n2)
             return _sympify(n2 >= 0)
@@ -1243,10 +1139,6 @@ def is_ge(lhs, rhs):
 
 
 def is_neq(lhs, rhs):
-    """Fuzzy bool for lhs does not equal rhs.
-
-    See the docstring for is_eq for more
-    """
     return fuzzy_not(is_eq(lhs, rhs))
 
 
@@ -1337,9 +1229,6 @@ def is_eq(lhs, rhs):
     from sympy.simplify.simplify import clear_coefficients
     from sympy.utilities.iterables import sift
 
-    # here, _eval_Eq is only called for backwards compatibility
-    # new code should use is_eq with multiple dispatch as
-    # outlined in the docstring
     for side1, side2 in (lhs, rhs), (rhs, lhs):
         eval_func = getattr(side1, '_eval_Eq', None)
         if eval_func is not None:
@@ -1356,16 +1245,14 @@ def is_eq(lhs, rhs):
         if retval is not None:
             return retval
 
-    # retval is still None, so go through the equality logic
-    # If expressions have the same structure, they must be equal.
     if lhs == rhs:
-        return True  # e.g. True == True
+        return True
     elif all(isinstance(i, BooleanAtom) for i in (rhs, lhs)):
-        return False  # True != False
+        return False
     elif not (lhs.is_Symbol or rhs.is_Symbol) and (
         isinstance(lhs, Boolean) !=
         isinstance(rhs, Boolean)):
-        return False  # only Booleans can equal Booleans
+        return False
 
     if lhs.is_infinite or rhs.is_infinite:
         if fuzzy_xor([lhs.is_infinite, rhs.is_infinite]):
@@ -1375,7 +1262,6 @@ def is_eq(lhs, rhs):
         if fuzzy_and([lhs.is_extended_real, rhs.is_extended_real]):
             return fuzzy_xor([lhs.is_extended_positive, fuzzy_not(rhs.is_extended_positive)])
 
-        # Try to split real/imaginary parts and equate them
         I = S.ImaginaryUnit
 
         def split_real_imag(expr):
@@ -1392,19 +1278,16 @@ def is_eq(lhs, rhs):
                 eq_imag = Eq(I * Add(*lhs_ri['imag']), I * Add(*rhs_ri['imag']))
                 return fuzzy_and(map(fuzzy_bool, [eq_real, eq_imag]))
 
-        # Compare e.g. zoo with 1+I*oo by comparing args
         arglhs = arg(lhs)
         argrhs = arg(rhs)
-        # Guard against Eq(nan, nan) -> Falsesymp
         if not (arglhs == S.NaN and argrhs == S.NaN):
             return fuzzy_bool(Eq(arglhs, argrhs))
 
     if all(isinstance(i, Expr) for i in (lhs, rhs)):
-        # see if the difference evaluates
         dif = lhs - rhs
         z = dif.is_zero
         if z is not None:
-            if z is False and dif.is_commutative:  # issue 10728
+            if z is False and dif.is_commutative:
                 return False
             if z:
                 return True
@@ -1413,7 +1296,6 @@ def is_eq(lhs, rhs):
         if n2 is not None:
             return _sympify(n2 == 0)
 
-        # see if the ratio evaluates
         n, d = dif.as_numer_denom()
         rv = None
         if n.is_zero:
@@ -1424,9 +1306,6 @@ def is_eq(lhs, rhs):
             elif n.is_zero is False:
                 rv = d.is_infinite
                 if rv is None:
-                    # if the condition that makes the denominator
-                    # infinite does not make the original expression
-                    # True then False can be returned
                     l, r = clear_coefficients(d, S.Infinity)
                     args = [_.subs(l, r) for _ in (lhs, rhs)]
                     if args != [lhs, rhs]:
@@ -1434,7 +1313,6 @@ def is_eq(lhs, rhs):
                         if rv is True:
                             rv = None
         elif any(a.is_infinite for a in Add.make_args(n)):
-            # (inf or nan)/x != 0
             rv = False
         if rv is not None:
             return rv

@@ -1,6 +1,3 @@
-"""
-Handlers related to order relations: positive, negative, etc.
-"""
 
 from sympy.assumptions import Q, ask
 from sympy.core import Add, Basic, Expr, Mul, Pow
@@ -14,14 +11,9 @@ from ..predicates.order import (NegativePredicate, NonNegativePredicate,
     NonZeroPredicate, ZeroPredicate, NonPositivePredicate, PositivePredicate)
 
 
-# NegativePredicate
 
 def _NegativePredicate_number(expr, assumptions):
     r, i = expr.as_real_imag()
-    # If the imaginary part can symbolically be shown to be zero then
-    # we just evaluate the real part; otherwise we evaluate the imaginary
-    # part to see if it actually evaluates to zero and if it does then
-    # we make the comparison between the real part and zero.
     if not i:
         r = r.evalf(2)
         if r._prec != 1:
@@ -46,10 +38,6 @@ def _(expr, assumptions):
 
 @NegativePredicate.register(Add)
 def _(expr, assumptions):
-    """
-    Positive + Positive -> Positive,
-    Negative + Negative -> Negative
-    """
     if expr.is_number:
         return _NegativePredicate_number(expr, assumptions)
 
@@ -86,11 +74,6 @@ def _(expr, assumptions):
 
 @NegativePredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    Real ** Even -> NonNegative
-    Real ** Odd  -> same_as_base
-    NonNegative ** Positive -> NonNegative
-    """
     if expr.is_number:
         return _NegativePredicate_number(expr, assumptions)
     if ask(Q.real(expr.base), assumptions):
@@ -112,7 +95,6 @@ def _(expr, assumptions):
         return False
 
 
-# NonNegativePredicate
 
 @NonNegativePredicate.register(Basic)
 def _(expr, assumptions):
@@ -128,7 +110,6 @@ def _(expr, assumptions):
     return expr.is_nonnegative
 
 
-# NonZeroPredicate
 
 @NonZeroPredicate.register(Expr)
 def _(expr, assumptions):
@@ -139,7 +120,6 @@ def _(expr, assumptions):
     if ask(Q.real(expr)) is False:
         return False
     if expr.is_number:
-        # if there are no symbols just evalf
         i = expr.evalf(2)
         def nonz(i):
             if i._prec != 1:
@@ -174,7 +154,6 @@ def _(expr, assumptions):
     return ask(Q.nonzero(expr.args[0]), assumptions)
 
 
-# ZeroPredicate
 
 @ZeroPredicate.register(Expr)
 def _(expr, assumptions):
@@ -187,11 +166,9 @@ def _(expr, assumptions):
 
 @ZeroPredicate.register(Mul)
 def _(expr, assumptions):
-    # TODO: This should be deducible from the nonzero handler
     return fuzzy_or(ask(Q.zero(arg), assumptions) for arg in expr.args)
 
 
-# NonPositivePredicate
 
 @NonPositivePredicate.register(Expr)
 def _(expr, assumptions):
@@ -207,14 +184,9 @@ def _(expr, assumptions):
             return notpositive
 
 
-# PositivePredicate
 
 def _PositivePredicate_number(expr, assumptions):
     r, i = expr.as_real_imag()
-    # If the imaginary part can symbolically be shown to be zero then
-    # we just evaluate the real part; otherwise we evaluate the imaginary
-    # part to see if it actually evaluates to zero and if it does then
-    # we make the comparison between the real part and zero.
     if not i:
         r = r.evalf(2)
         if r._prec != 1:

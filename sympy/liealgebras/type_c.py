@@ -24,8 +24,6 @@ class TypeC(Standard_Cartan):
         return n
 
     def basic_root(self, i, j):
-        """Generate roots with 1 in ith position and a -1 in jth position
-        """
         n = self.n
         root = [0]*n
         root[i] = 1
@@ -107,9 +105,6 @@ class TypeC(Standard_Cartan):
         return posroots
 
     def roots(self):
-        """
-        Returns the total number of roots for C_n"
-        """
 
         n = self.n
         return 2*(n**2)
@@ -149,17 +144,11 @@ class TypeC(Standard_Cartan):
 
 
     def basis(self):
-        """
-        Returns the number of independent generators of C_n
-        """
 
         n = self.n
         return n*(2*n + 1)
 
     def lie_algebra(self):
-        """
-        Returns the Lie algebra associated with C_n"
-        """
 
         n = self.n
         return "sp(" + str(2*n) + ")"

@@ -4,8 +4,6 @@ import inspect
 
 from .dispatcher import Dispatcher, MethodDispatcher, ambiguity_warn
 
-# XXX: This parameter to dispatch isn't documented and isn't used anywhere in
-# sympy. Maybe it should just be removed.
 global_namespace = dict()  # type: Dict[str, Any]
 
 
@@ -73,10 +71,5 @@ def dispatch(*types, namespace=global_namespace, on_ambiguity=ambiguity_warn):
 
 
 def ismethod(func):
-    """ Is func a method?
-
-    Note that this has to work as the method is defined but before the class is
-    defined.  At this stage methods look like functions.
-    """
     signature = inspect.signature(func)
     return signature.parameters.get('self', None) is not None

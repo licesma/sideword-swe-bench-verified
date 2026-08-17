@@ -1,7 +1,3 @@
-"""
-This module can be used to solve 2D beam bending problems with
-singularity functions in mechanics.
-"""
 
 from sympy.core import S, Symbol, diff, symbols
 from sympy.solvers import linsolve
@@ -77,44 +73,6 @@ class Beam:
     """
 
     def __init__(self, length, elastic_modulus, second_moment, area=Symbol('A'), variable=Symbol('x'), base_char='C'):
-        """Initializes the class.
-
-        Parameters
-        ==========
-
-        length : Sympifyable
-            A Symbol or value representing the Beam's length.
-
-        elastic_modulus : Sympifyable
-            A SymPy expression representing the Beam's Modulus of Elasticity.
-            It is a measure of the stiffness of the Beam material. It can
-            also be a continuous function of position along the beam.
-
-        second_moment : Sympifyable or Geometry object
-            Describes the cross-section of the beam via a SymPy expression
-            representing the Beam's second moment of area. It is a geometrical
-            property of an area which reflects how its points are distributed
-            with respect to its neutral axis. It can also be a continuous
-            function of position along the beam. Alternatively ``second_moment``
-            can be a shape object such as a ``Polygon`` from the geometry module
-            representing the shape of the cross-section of the beam. In such cases,
-            it is assumed that the x-axis of the shape object is aligned with the
-            bending axis of the beam. The second moment of area will be computed
-            from the shape object internally.
-
-        area : Symbol/float
-            Represents the cross-section area of beam
-
-        variable : Symbol, optional
-            A Symbol object that will be used as the variable along the beam
-            while representing the load, shear, moment, slope and deflection
-            curve. By default, it is set to ``Symbol('x')``.
-
-        base_char : String, optional
-            A String that will be used as base character to generate sequential
-            symbols for integration constants in cases where boundary conditions
-            are not sufficient to solve them.
-        """
         self.length = length
         self.elastic_modulus = elastic_modulus
         if isinstance(second_moment, GeometryEntity):
@@ -141,12 +99,10 @@ class Beam:
 
     @property
     def reaction_loads(self):
-        """ Returns the reaction forces in a dictionary."""
         return self._reaction_loads
 
     @property
     def length(self):
-        """Length of the Beam."""
         return self._length
 
     @length.setter
@@ -155,7 +111,6 @@ class Beam:
 
     @property
     def area(self):
-        """Cross-sectional area of the Beam. """
         return self._area
 
     @area.setter
@@ -198,7 +153,6 @@ class Beam:
 
     @property
     def elastic_modulus(self):
-        """Young's Modulus of the Beam. """
         return self._elastic_modulus
 
     @elastic_modulus.setter
@@ -207,7 +161,6 @@ class Beam:
 
     @property
     def second_moment(self):
-        """Second moment of area of the Beam. """
         return self._second_moment
 
     @second_moment.setter
@@ -220,7 +173,6 @@ class Beam:
 
     @property
     def cross_section(self):
-        """Cross-section of the beam"""
         return self._cross_section
 
     @cross_section.setter
@@ -467,9 +419,6 @@ class Beam:
                        "be negative, i.e. 'end' is only valid for distributed "
                        "loads.")
                 raise ValueError(msg)
-            # NOTE : A Taylor series can be used to define the summation of
-            # singularity functions that subtract from the load past the end
-            # point such that it evaluates to zero past 'end'.
             f = value*x**order
             for i in range(0, order + 1):
                 self._load -= (f.diff(x, i).subs(x, end - start) *
@@ -535,17 +484,11 @@ class Beam:
             raise ValueError(msg)
 
         if end:
-            # TODO : This is essentially duplicate code wrt to apply_load,
-            # would be better to move it to one location and both methods use
-            # it.
             if order.is_negative:
                 msg = ("If 'end' is provided the 'order' of the load cannot "
                        "be negative, i.e. 'end' is only valid for distributed "
                        "loads.")
                 raise ValueError(msg)
-            # NOTE : A Taylor series can be used to define the summation of
-            # singularity functions that subtract from the load past the end
-            # point such that it evaluates to zero past 'end'.
             f = value*x**order
             for i in range(0, order + 1):
                 self._load += (f.diff(x, i).subs(x, end - start) *
@@ -663,10 +606,9 @@ class Beam:
         else:
             I1 = I2 = I
 
-        load_1 = 0       # Load equation on first segment of composite beam
-        load_2 = 0       # Load equation on second segment of composite beam
+        load_1 = 0
+        load_2 = 0
 
-        # Distributing load on both segments
         for load in self.applied_loads:
             if load[1] < l:
                 load_1 += load[0]*SingularityFunction(x, load[1], load[2])
@@ -684,7 +626,7 @@ class Beam:
                 elif load[2] > 0:
                     load_2 -= load[0]*SingularityFunction(x, load[3] - l, load[2]) + load[0]*SingularityFunction(x, load[3] - l, 0)
 
-        h = Symbol('h')     # Force due to hinge
+        h = Symbol('h')
         load_1 += h*SingularityFunction(x, l, -1)
         load_2 -= h*SingularityFunction(x, 0, -1)
 
@@ -724,7 +666,7 @@ class Beam:
             else:
                 eq.append(def_2.subs(x, position - l) - value)
 
-        eq.append(def_1.subs(x, l) - def_2.subs(x, 0)) # Deflection of both the segments at hinge would be equal
+        eq.append(def_1.subs(x, l) - def_2.subs(x, 0))
 
         constants = list(linsolve(eq, C1, C2, C3, C4, h, *reactions))
         reaction_values = list(constants[0])[5:]
@@ -732,7 +674,6 @@ class Beam:
         self._reaction_loads = dict(zip(reactions, reaction_values))
         self._load = self._load.subs(self._reaction_loads)
 
-        # Substituting constants and reactional load and moments with their corresponding values
         slope_1 = slope_1.subs({C1: constants[0][0], h:constants[0][4]}).subs(self._reaction_loads)
         def_1 = def_1.subs({C1: constants[0][0], C2: constants[0][1], h:constants[0][4]}).subs(self._reaction_loads)
         slope_2 = slope_2.subs({x: x-l, C3: constants[0][2], h:constants[0][4]}).subs(self._reaction_loads)
@@ -843,23 +784,21 @@ class Beam:
         return -integrate(self.load, x)
 
     def max_shear_force(self):
-        """Returns maximum Shear force and its coordinate
-        in the Beam object."""
         from sympy import solve, Mul, Interval
         shear_curve = self.shear_force()
         x = self.variable
 
         terms = shear_curve.args
-        singularity = []        # Points at which shear function changes
+        singularity = []
         for term in terms:
             if isinstance(term, Mul):
-                term = term.args[-1]    # SingularityFunction in the term
+                term = term.args[-1]
             singularity.append(term.args[1])
         singularity.sort()
         singularity = list(set(singularity))
 
-        intervals = []    # List of Intervals with discrete value of shear force
-        shear_values = []   # List of values of shear force in each interval
+        intervals = []
+        shear_values = []
         for i, s in enumerate(singularity):
             if s == 0:
                 continue
@@ -875,17 +814,13 @@ class Beam:
                 max_shear = max(val)
                 shear_values.append(max_shear)
                 intervals.append(points[val.index(max_shear)])
-            # If shear force in a particular Interval has zero or constant
-            # slope, then above block gives NotImplementedError as
-            # solve can't represent Interval solutions.
             except NotImplementedError:
                 initial_shear = limit(shear_curve, x, singularity[i-1], '+')
                 final_shear = limit(shear_curve, x, s, '-')
-                # If shear_curve has a constant slope(it is a line).
                 if shear_curve.subs(x, (singularity[i-1] + s)/2) == (initial_shear + final_shear)/2 and initial_shear != final_shear:
                     shear_values.extend([initial_shear, final_shear])
                     intervals.extend([singularity[i-1], s])
-                else:    # shear_curve has same value in whole Interval
+                else:
                     shear_values.append(final_shear)
                     intervals.append(Interval(singularity[i-1], s))
 
@@ -929,23 +864,21 @@ class Beam:
         return integrate(self.shear_force(), x)
 
     def max_bmoment(self):
-        """Returns maximum Shear force and its coordinate
-        in the Beam object."""
         from sympy import solve, Mul, Interval
         bending_curve = self.bending_moment()
         x = self.variable
 
         terms = bending_curve.args
-        singularity = []        # Points at which bending moment changes
+        singularity = []
         for term in terms:
             if isinstance(term, Mul):
-                term = term.args[-1]    # SingularityFunction in the term
+                term = term.args[-1]
             singularity.append(term.args[1])
         singularity.sort()
         singularity = list(set(singularity))
 
-        intervals = []    # List of Intervals with discrete value of bending moment
-        moment_values = []   # List of values of bending moment in each interval
+        intervals = []
+        moment_values = []
         for i, s in enumerate(singularity):
             if s == 0:
                 continue
@@ -961,17 +894,13 @@ class Beam:
                 max_moment = max(val)
                 moment_values.append(max_moment)
                 intervals.append(points[val.index(max_moment)])
-            # If bending moment in a particular Interval has zero or constant
-            # slope, then above block gives NotImplementedError as solve
-            # can't represent Interval solutions.
             except NotImplementedError:
                 initial_moment = limit(bending_curve, x, singularity[i-1], '+')
                 final_moment = limit(bending_curve, x, s, '-')
-                # If bending_curve has a constant slope(it is a line).
                 if bending_curve.subs(x, (singularity[i-1] + s)/2) == (initial_moment + final_moment)/2 and initial_moment != final_moment:
                     moment_values.extend([initial_moment, final_moment])
                     intervals.extend([singularity[i-1], s])
-                else:    # bending_curve has same value in whole Interval
+                else:
                     moment_values.append(final_moment)
                     intervals.append(Interval(singularity[i-1], s))
 
@@ -1013,7 +942,6 @@ class Beam:
         """
         from sympy import solve, Piecewise
 
-        # To restrict the range within length of the Beam
         moment_curve = Piecewise((float("nan"), self.variable<=0),
                 (self.bending_moment(), self.variable<self.length),
                 (float("nan"), True))
@@ -1177,7 +1105,7 @@ class Beam:
                     prev_def = deflection_value.subs(x, args[i][1].args[1])
                 return deflection
             base_char = self._base_char
-            C3, C4 = symbols(base_char + '3:5')    # Integration constants
+            C3, C4 = symbols(base_char + '3:5')
             slope_curve = -integrate(self.bending_moment(), x) + C3
             deflection_curve = integrate(slope_curve, x) + C4
             bc_eqs = []
@@ -1222,13 +1150,8 @@ class Beam:
         return deflection_curve
 
     def max_deflection(self):
-        """
-        Returns point of max deflection and its corresponding deflection value
-        in a Beam object.
-        """
         from sympy import solve, Piecewise
 
-        # To restrict the range within length of the Beam
         slope_curve = Piecewise((float("nan"), self.variable<=0),
                 (self.slope(), self.variable<self.length),
                 (float("nan"), True))
@@ -1245,10 +1168,6 @@ class Beam:
             return None
 
     def shear_stress(self):
-        """
-        Returns an expression representing the Shear Stress
-        curve of the Beam object.
-        """
         return self.shear_force()/self._area
 
     def plot_shear_force(self, subs=None):
@@ -1617,11 +1536,9 @@ class Beam:
 
         x = self.variable
 
-        # checking whether length is an expression in terms of any Symbol.
         from sympy import Expr
         if isinstance(self.length, Expr):
             l = list(self.length.atoms(Symbol))
-            # assigning every Symbol a default value of 10
             l = {i:10 for i in l}
             length = self.length.subs(l)
         else:
@@ -1655,40 +1572,32 @@ class Beam:
         scaled_load = 0
         load_args1 = []
         scaled_load1 = 0
-        load_eq = 0     # For positive valued higher order loads
-        load_eq1 = 0    # For negative valued higher order loads
+        load_eq = 0
+        load_eq1 = 0
         fill = None
-        plus = 0        # For positive valued higher order loads
-        minus = 0       # For negative valued higher order loads
+        plus = 0
+        minus = 0
         for load in loads:
 
-            # check if the position of load is in terms of the beam length.
             if l:
                 pos =  load[1].subs(l)
             else:
                 pos = load[1]
 
-            # point loads
             if load[2] == -1:
                 if isinstance(load[0], Symbol) or load[0].is_negative:
                     annotations.append({'s':'', 'xy':(pos, 0), 'xytext':(pos, height - 4*height), 'arrowprops':dict(width= 1.5, headlength=5, headwidth=5, facecolor='black')})
                 else:
                     annotations.append({'s':'', 'xy':(pos, height),  'xytext':(pos, height*4), 'arrowprops':dict(width= 1.5, headlength=4, headwidth=4, facecolor='black')})
-            # moment loads
             elif load[2] == -2:
                 if load[0].is_negative:
                     markers.append({'args':[[pos], [height/2]], 'marker': r'$\circlearrowright$', 'markersize':15})
                 else:
                     markers.append({'args':[[pos], [height/2]], 'marker': r'$\circlearrowleft$', 'markersize':15})
-            # higher order loads
             elif load[2] >= 0:
-                # `fill` will be assigned only when higher order loads are present
                 value, start, order, end = load
-                # Positive loads have their seperate equations
                 if(value>0):
                     plus = 1
-                # if pictorial is True we remake the load equation again with
-                # some constant magnitude values.
                     if pictorial:
                         value = 10**(1-order) if order > 0 else length/2
                         scaled_load += value*SingularityFunction(x, start, order)
@@ -1702,7 +1611,6 @@ class Beam:
                         if isinstance(scaled_load, Add):
                             load_args = scaled_load.args
                         else:
-                            # when the load equation consists of only a single term
                             load_args = (scaled_load,)
                         load_eq = [i.subs(l) for i in load_args]
                     else:
@@ -1713,15 +1621,11 @@ class Beam:
                         load_eq = [i.subs(l) for i in load_args if list(i.atoms(SingularityFunction))[0].args[2] >= 0]
                     load_eq = Add(*load_eq)
 
-                    # filling higher order loads with colour
                     expr = height + load_eq.rewrite(Piecewise)
                     y1 = lambdify(x, expr, 'numpy')
 
-                # For loads with negative value
                 else:
                     minus = 1
-                    # if pictorial is True we remake the load equation again with
-                    # some constant magnitude values.
                     if pictorial:
                         value = 10**(1-order) if order > 0 else length/2
                         scaled_load1 += value*SingularityFunction(x, start, order)
@@ -1735,7 +1639,6 @@ class Beam:
                         if isinstance(scaled_load1, Add):
                             load_args1 = scaled_load1.args
                         else:
-                            # when the load equation consists of only a single term
                             load_args1 = (scaled_load1,)
                         load_eq1 = [i.subs(l) for i in load_args1]
                     else:
@@ -1746,7 +1649,6 @@ class Beam:
                         load_eq1 = [i.subs(l) for i in load_args if list(i.atoms(SingularityFunction))[0].args[2] >= 0]
                     load_eq1 = -Add(*load_eq1)-height
 
-                    # filling higher order loads with colour
                     expr = height + load_eq1.rewrite(Piecewise)
                     y1_ = lambdify(x, expr, 'numpy')
 
@@ -1844,31 +1746,6 @@ class Beam3D(Beam):
     """
 
     def __init__(self, length, elastic_modulus, shear_modulus , second_moment, area, variable=Symbol('x')):
-        """Initializes the class.
-
-        Parameters
-        ==========
-        length : Sympifyable
-            A Symbol or value representing the Beam's length.
-        elastic_modulus : Sympifyable
-            A SymPy expression representing the Beam's Modulus of Elasticity.
-            It is a measure of the stiffness of the Beam material.
-        shear_modulus : Sympifyable
-            A SymPy expression representing the Beam's Modulus of rigidity.
-            It is a measure of rigidity of the Beam material.
-        second_moment : Sympifyable or list
-            A list of two elements having SymPy expression representing the
-            Beam's Second moment of area. First value represent Second moment
-            across y-axis and second across z-axis.
-            Single SymPy expression can be passed if both values are same
-        area : Sympifyable
-            A SymPy expression representing the Beam's cross-sectional area
-            in a plane prependicular to length of the Beam.
-        variable : Symbol, optional
-            A Symbol object that will be used as the variable along the beam
-            while representing the load, shear, moment, slope and deflection
-            curve. By default, it is set to ``Symbol('x')``.
-        """
         super().__init__(length, elastic_modulus, second_moment, variable)
         self.shear_modulus = shear_modulus
         self._area = area
@@ -1880,7 +1757,6 @@ class Beam3D(Beam):
 
     @property
     def shear_modulus(self):
-        """Young's Modulus of the Beam. """
         return self._shear_modulus
 
     @shear_modulus.setter
@@ -1889,7 +1765,6 @@ class Beam3D(Beam):
 
     @property
     def second_moment(self):
-        """Second moment of area of the Beam. """
         return self._second_moment
 
     @second_moment.setter
@@ -1902,7 +1777,6 @@ class Beam3D(Beam):
 
     @property
     def area(self):
-        """Cross-sectional area of the Beam. """
         return self._area
 
     @area.setter
@@ -1911,16 +1785,10 @@ class Beam3D(Beam):
 
     @property
     def load_vector(self):
-        """
-        Returns a three element list representing the load vector.
-        """
         return self._load_vector
 
     @property
     def moment_load_vector(self):
-        """
-        Returns a three element list representing moment loads on Beam.
-        """
         return self._moment_load_vector
 
     @property
@@ -1978,23 +1846,6 @@ class Beam3D(Beam):
         return sum(self.second_moment)
 
     def apply_load(self, value, start, order, dir="y"):
-        """
-        This method adds up the force load to a particular beam object.
-
-        Parameters
-        ==========
-        value : Sympifyable
-            The magnitude of an applied load.
-        dir : String
-            Axis along which load is applied.
-        order : Integer
-            The order of the applied load.
-            - For point loads, order=-1
-            - For constant distributed load, order=0
-            - For ramp loads, order=1
-            - For parabolic ramp loads, order=2
-            - ... so on.
-        """
         x = self.variable
         value = sympify(value)
         start = sympify(start)
@@ -2016,23 +1867,6 @@ class Beam3D(Beam):
             self._load_Singularity[2] += value*SingularityFunction(x, start, order)
 
     def apply_moment_load(self, value, start, order, dir="y"):
-        """
-        This method adds up the moment loads to a particular beam object.
-
-        Parameters
-        ==========
-        value : Sympifyable
-            The magnitude of an applied moment.
-        dir : String
-            Axis along which moment is applied.
-        order : Integer
-            The order of the applied load.
-            - For point moments, order=-2
-            - For constant distributed moment, order=-1
-            - For ramp moments, order=0
-            - For parabolic ramp moments, order=1
-            - ... so on.
-        """
         x = self.variable
         value = sympify(value)
         start = sympify(start)
@@ -2104,46 +1938,26 @@ class Beam3D(Beam):
             sol = list((linsolve([shear_curve, moment_curve], react).args)[0])
             sol_dict = dict(zip(react, sol))
             reaction_loads = self._reaction_loads
-            # Check if any of the evaluated rection exists in another direction
-            # and if it exists then it should have same value.
             for key in sol_dict:
                 if key in reaction_loads and sol_dict[key] != reaction_loads[key]:
                     raise ValueError("Ambiguous solution for %s in different directions." % key)
             self._reaction_loads.update(sol_dict)
 
     def shear_force(self):
-        """
-        Returns a list of three expressions which represents the shear force
-        curve of the Beam object along all three axes.
-        """
         x = self.variable
         q = self._load_vector
         return [integrate(-q[0], x), integrate(-q[1], x), integrate(-q[2], x)]
 
     def axial_force(self):
-        """
-        Returns expression of Axial shear force present inside the Beam object.
-        """
         return self.shear_force()[0]
 
     def shear_stress(self):
-        """
-        Returns a list of three expressions which represents the shear stress
-        curve of the Beam object along all three axes.
-        """
         return [self.shear_force()[0]/self._area, self.shear_force()[1]/self._area, self.shear_force()[2]/self._area]
 
     def axial_stress(self):
-        """
-        Returns expression of Axial stress present inside the Beam object.
-        """
         return self.axial_force()/self._area
 
     def bending_moment(self):
-        """
-        Returns a list of three expressions which represents the bending moment
-        curve of the Beam object along all three axes.
-        """
         x = self.variable
         m = self._moment_load_vector
         shear = self.shear_force()
@@ -2152,9 +1966,6 @@ class Beam3D(Beam):
                 integrate(-m[2] - shear[1], x) ]
 
     def torsional_moment(self):
-        """
-        Returns expression of Torsional moment present inside the Beam object.
-        """
         return self.bending_moment()[0]
 
     def solve_slope_deflection(self):
@@ -2174,11 +1985,8 @@ class Beam3D(Beam):
         defl = Function('defl')
         theta = Function('theta')
 
-        # Finding deflection along x-axis(and corresponding slope value by differentiating it)
-        # Equation used: Derivative(E*A*Derivative(def_x(x), x), x) + load_x = 0
         eq = Derivative(E*A*Derivative(defl(x), x), x) + load[0]
         def_x = dsolve(Eq(eq, 0), defl(x)).args[1]
-        # Solving constants originated from dsolve
         C1 = Symbol('C1')
         C2 = Symbol('C2')
         constants = list((linsolve([def_x.subs(x, 0), def_x.subs(x, l)], C1, C2).args)[0])
@@ -2187,57 +1995,35 @@ class Beam3D(Beam):
         self._deflection[0] = def_x
         self._slope[0] = slope_x
 
-        # Finding deflection along y-axis and slope across z-axis. System of equation involved:
-        # 1: Derivative(E*I_z*Derivative(theta_z(x), x), x) + G*A*(Derivative(defl_y(x), x) - theta_z(x)) + moment_z = 0
-        # 2: Derivative(G*A*(Derivative(defl_y(x), x) - theta_z(x)), x) + load_y = 0
         C_i = Symbol('C_i')
-        # Substitute value of `G*A*(Derivative(defl_y(x), x) - theta_z(x))` from (2) in (1)
         eq1 = Derivative(E*I_z*Derivative(theta(x), x), x) + (integrate(-load[1], x) + C_i) + moment[2]
         slope_z = dsolve(Eq(eq1, 0)).args[1]
 
-        # Solve for constants originated from using dsolve on eq1
         constants = list((linsolve([slope_z.subs(x, 0), slope_z.subs(x, l)], C1, C2).args)[0])
         slope_z = slope_z.subs({C1:constants[0], C2:constants[1]})
 
-        # Put value of slope obtained back in (2) to solve for `C_i` and find deflection across y-axis
         eq2 = G*A*(Derivative(defl(x), x)) + load[1]*x - C_i - G*A*slope_z
         def_y = dsolve(Eq(eq2, 0), defl(x)).args[1]
-        # Solve for constants originated from using dsolve on eq2
         constants = list((linsolve([def_y.subs(x, 0), def_y.subs(x, l)], C1, C_i).args)[0])
         self._deflection[1] = def_y.subs({C1:constants[0], C_i:constants[1]})
         self._slope[2] = slope_z.subs(C_i, constants[1])
 
-        # Finding deflection along z-axis and slope across y-axis. System of equation involved:
-        # 1: Derivative(E*I_y*Derivative(theta_y(x), x), x) - G*A*(Derivative(defl_z(x), x) + theta_y(x)) + moment_y = 0
-        # 2: Derivative(G*A*(Derivative(defl_z(x), x) + theta_y(x)), x) + load_z = 0
 
-        # Substitute value of `G*A*(Derivative(defl_y(x), x) + theta_z(x))` from (2) in (1)
         eq1 = Derivative(E*I_y*Derivative(theta(x), x), x) + (integrate(load[2], x) - C_i) + moment[1]
         slope_y = dsolve(Eq(eq1, 0)).args[1]
-        # Solve for constants originated from using dsolve on eq1
         constants = list((linsolve([slope_y.subs(x, 0), slope_y.subs(x, l)], C1, C2).args)[0])
         slope_y = slope_y.subs({C1:constants[0], C2:constants[1]})
 
-        # Put value of slope obtained back in (2) to solve for `C_i` and find deflection across z-axis
         eq2 = G*A*(Derivative(defl(x), x)) + load[2]*x - C_i + G*A*slope_y
         def_z = dsolve(Eq(eq2,0)).args[1]
-        # Solve for constants originated from using dsolve on eq2
         constants = list((linsolve([def_z.subs(x, 0), def_z.subs(x, l)], C1, C_i).args)[0])
         self._deflection[2] = def_z.subs({C1:constants[0], C_i:constants[1]})
         self._slope[1] = slope_y.subs(C_i, constants[1])
 
     def slope(self):
-        """
-        Returns a three element list representing slope of deflection curve
-        along all the three axes.
-        """
         return self._slope
 
     def deflection(self):
-        """
-        Returns a three element list representing deflection curve along all
-        the three axes.
-        """
         return self._deflection
 
     def _plot_shear_force(self, dir, subs=None):
@@ -2327,15 +2113,11 @@ class Beam3D(Beam):
         Px = self._plot_shear_force('x')
         Py = self._plot_shear_force('y')
         Pz = self._plot_shear_force('z')
-        # For shear force along x direction
         if dir == "x":
             return Px.show()
-        # For shear force along y direction
         elif dir == "y":
             return Py.show()
-        # For shear force along z direction
         elif dir == "z":
             return Pz.show()
-        # For shear force along all direction
         else:
             return PlotGrid(3, 1, Px, Py, Pz)

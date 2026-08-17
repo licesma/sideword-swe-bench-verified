@@ -14,12 +14,9 @@ def main(version, outdir):
     ]
     out = check_output(['shasum', '-a', '256'] + build_files)
     out = out.decode('ascii')
-    # Remove the release/ part for printing. Useful for copy-pasting into the
-    # release notes.
     out = [i.split() for i in out.strip().split('\n')]
     out = '\n'.join(["%s\t%s" % (i, os.path.split(j)[1]) for i, j in out])
 
-    # Output to file and to screen
     with open(outdir / 'sha256.txt', 'w') as shafile:
         shafile.write(out)
     print(out)

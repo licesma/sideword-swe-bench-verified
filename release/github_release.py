@@ -13,10 +13,6 @@ from requests_oauthlib import OAuth2
 
 
 def main(version, push=None):
-    """
-    WARNING: If push is given as --push then this will push the release to
-    github.
-    """
     push = push == '--push'
     _GitHub_release(version, push)
 
@@ -37,12 +33,6 @@ def green(text):
 
 def _GitHub_release(version, push, username=None, user='sympy', token=None,
     token_file_path="~/.sympy/release-token", repo='sympy', draft=False):
-    """
-    Upload the release files to GitHub.
-
-    The tag must be pushed up first. You can test on another repo by changing
-    user and repo.
-    """
     if not requests:
         error("requests and requests-oauthlib must be installed to upload to GitHub")
 
@@ -58,16 +48,9 @@ def _GitHub_release(version, push, username=None, user='sympy', token=None,
     if not token:
         username, password, token = GitHub_authenticate(urls, username, token)
 
-    # If the tag in question is not pushed up yet, then GitHub will just
-    # create it off of master automatically, which is not what we want.  We
-    # could make it create it off the release branch, but even then, we would
-    # not be sure that the correct commit is tagged.  So we require that the
-    # tag exist first.
     if not check_tag_exists(version):
         sys.exit(red("The tag for this version has not been pushed yet. Cannot upload the release."))
 
-    # See https://developer.github.com/v3/repos/releases/#create-a-release
-    # First, create the release
     post = {}
     post['tag_name'] = tag
     post['name'] = "SymPy " + version
@@ -86,7 +69,6 @@ def _GitHub_release(version, push, username=None, user='sympy', token=None,
 
     print(green("Done"))
 
-    # Then, upload all the files to it.
     for key in descriptions:
         tarball = get_tarball_name(key, version)
 
@@ -114,13 +96,9 @@ def _GitHub_release(version, push, username=None, user='sympy', token=None,
 
         print(green("Done"))
 
-    # TODO: download the files and check that they have the right sha256 sum
 
 
 def GitHub_release_text(version):
-    """
-    Generate text to put in the GitHub release Markdown box
-    """
     shortversion = get_sympy_short_version(version)
     htmltable = table(version)
     out = """\
@@ -140,13 +118,7 @@ files below.
 
 
 def get_sympy_short_version(version):
-    """
-    Get the short version of SymPy being released, not including any rc tags
-    (like 0.7.3)
-    """
     parts = version.split('.')
-    # Remove rc tags
-    # Handle both 1.0.rc1 and 1.1rc1
     if not parts[-1].isdigit():
         if parts[-1][0].isdigit():
             parts[-1] = parts[-1][0]
@@ -156,16 +128,12 @@ def get_sympy_short_version(version):
 
 
 class URLs(object):
-    """
-    This class contains URLs and templates which used in requests to GitHub API
-    """
 
     def __init__(self, user="sympy", repo="sympy",
         api_url="https://api.github.com",
         authorize_url="https://api.github.com/authorizations",
         uploads_url='https://uploads.github.com',
         main_url='https://github.com'):
-        """Generates all URLs and templates"""
 
         self.user = user
         self.repo = repo
@@ -264,16 +232,10 @@ https to authenticate with GitHub, otherwise not saved anywhere else:\
 
 
 def run(*cmdline, cwd=None):
-    """
-    Run command in subprocess and get lines of output
-    """
     return check_output(cmdline, encoding='utf-8', cwd=cwd).splitlines()
 
 
 def check_tag_exists(version):
-    """
-    Check if the tag for this release has been uploaded yet.
-    """
     tag = 'sympy-' + version
     all_tag_lines = run('git', 'ls-remote', '--tags', 'origin')
     return any(tag in tag_line for tag_line in all_tag_lines)
@@ -294,9 +256,6 @@ def generate_token(urls, username, password, OTP=None, name="SymPy Release"):
 
 
 def GitHub_check_authentication(urls, username, password, token):
-    """
-    Checks that username & password is valid.
-    """
     query_GitHub(urls.api_url, username, password, token)
 
 
@@ -306,12 +265,6 @@ class AuthenticationFailed(Exception):
 
 def query_GitHub(url, username=None, password=None, token=None, data=None,
     OTP=None, headers=None, params=None, files=None):
-    """
-    Query GitHub API.
-
-    In case of a multipage result, DOES NOT query the next page.
-
-    """
     headers = headers or {}
 
     if OTP:
@@ -367,11 +320,6 @@ def save_token_file(token):
 
 
 def table(version):
-    """
-    Make an html table of the downloads.
-
-    This is for pasting into the GitHub releases page. See GitHub_release().
-    """
     tarball_formatter_dict = dict(_tarball_format(version))
     shortversion = get_sympy_short_version(version)
 
@@ -385,9 +333,6 @@ def table(version):
 
     table = []
 
-    # https://docs.python.org/2/library/contextlib.html#contextlib.contextmanager. Not
-    # recommended as a real way to generate html, but it works better than
-    # anything else I've tried.
     @contextmanager
     def tag(name):
         table.append("<%s>" % name)
@@ -432,9 +377,6 @@ the <a href="https://docs.sympy.org/latest/index.html">online documentation</a>.
 
 
 def _size(version, print_=True):
-    """
-    Print the sizes of the release files. Run locally.
-    """
     out = run(*(['du', '-h'] + release_files(version)))
     out = [i.split() for i in out]
     out = '\n'.join(["%s\t%s" % (i, os.path.split(j)[1]) for i, j in out])
@@ -449,8 +391,6 @@ def _sha256(version, print_=True, local=False):
     else:
         raise ValueError('Should not get here...')
         out = run(*(['shasum', '-a', '256', '/root/release/*']))
-    # Remove the release/ part for printing. Useful for copy-pasting into the
-    # release notes.
     out = [i.split() for i in out]
     out = '\n'.join(["%s\t%s" % (i, os.path.split(j)[1]) for i, j in out])
     if print_:
@@ -459,20 +399,6 @@ def _sha256(version, print_=True, local=False):
 
 
 def get_tarball_name(file, version):
-    """
-    Get the name of a tarball
-
-    file should be one of
-
-    source-orig:       The original name of the source tarball
-    source-orig-notar: The name of the untarred directory
-    source:            The source tarball (after renaming)
-    wheel:             The wheel
-    html:              The name of the html zip
-    html-nozip:        The name of the html, without ".zip"
-    pdf-orig:          The original name of the pdf file
-    pdf:               The name of the pdf file (after renaming)
-    """
     doctypename = defaultdict(str, {'html': 'zip', 'pdf': 'pdf'})
 
     if file in {'source-orig', 'source'}:
@@ -482,8 +408,6 @@ def get_tarball_name(file, version):
     elif file in {'html', 'pdf', 'html-nozip'}:
         name = "sympy-docs-{type}-{version}"
         if file == 'html-nozip':
-            # zip files keep the name of the original zipped directory. See
-            # https://github.com/sympy/sympy/issues/7087.
             file = 'html'
         else:
             name += ".{extension}"
@@ -500,9 +424,6 @@ def get_tarball_name(file, version):
 
 
 def release_files(version):
-    """
-    Returns the list of local release files
-    """
     paths = glob.glob('release/release-' + version + '/*')
     if not paths:
         raise ValueError("No release files found")
@@ -521,7 +442,6 @@ tarball_name_types = {
     }
 
 
-# Have to make this lazy so that version can be defined.
 class _tarball_format(Mapping):
 
     def __init__(self, version):

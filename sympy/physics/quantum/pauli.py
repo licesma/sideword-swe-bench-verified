@@ -1,4 +1,3 @@
-"""Pauli operators and states"""
 
 from sympy import I, Mul, Add, Pow, exp, Integer
 from sympy.physics.quantum import Operator, Ket, Bra
@@ -13,7 +12,6 @@ __all__ = [
 
 
 class SigmaOpBase(Operator):
-    """Pauli sigma operator, base class"""
 
     @property
     def name(self):
@@ -422,15 +420,6 @@ class SigmaPlus(SigmaOpBase):
 
 
 class SigmaZKet(Ket):
-    """Ket for a two-level system quantum system.
-
-    Parameters
-    ==========
-
-    n : Number
-        The state number (0 or 1).
-
-    """
 
     def __new__(cls, n):
         if n not in [0, 1]:
@@ -486,15 +475,6 @@ class SigmaZKet(Ket):
 
 
 class SigmaZBra(Bra):
-    """Bra for a two-level quantum system.
-
-    Parameters
-    ==========
-
-    n : Number
-        The state number (0 or 1).
-
-    """
 
     def __new__(cls, n):
         if n not in [0, 1]:
@@ -511,14 +491,10 @@ class SigmaZBra(Bra):
 
 
 def _qsimplify_pauli_product(a, b):
-    """
-    Internal helper function for simplifying products of Pauli operators.
-    """
     if not (isinstance(a, SigmaOpBase) and isinstance(b, SigmaOpBase)):
         return Mul(a, b)
 
     if a.name != b.name:
-        # Pauli matrices with different labels commute; sort by name
         if a.name < b.name:
             return Mul(a, b)
         else:
@@ -584,7 +560,6 @@ def _qsimplify_pauli_product(a, b):
             return - I * (Integer(1) - SigmaZ(a.name))/2
 
         if isinstance(b, SigmaZ):
-            # (SigmaX(a.name) - I * SigmaY(a.name))/2
             return SigmaMinus(b.name)
 
         if isinstance(b, SigmaMinus):
@@ -602,7 +577,6 @@ def _qsimplify_pauli_product(a, b):
             return I * (Integer(1) + SigmaZ(a.name))/2
 
         if isinstance(b, SigmaZ):
-            #-(SigmaX(a.name) + I * SigmaY(a.name))/2
             return -SigmaPlus(a.name)
 
         if isinstance(b, SigmaMinus):

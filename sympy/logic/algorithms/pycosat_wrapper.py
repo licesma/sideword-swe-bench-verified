@@ -8,7 +8,6 @@ def pycosat_satisfiable(expr, all_models=False):
         exprs.add_prop(expr)
         expr = exprs
 
-    # Return UNSAT when False (encoded as 0) is present in the CNF
     if {0} in expr.data:
         if all_models:
             return (f for f in [False])
@@ -26,7 +25,6 @@ def pycosat_satisfiable(expr, all_models=False):
         if not result:
             return result
 
-        # Make solutions sympy compatible by creating a generator
         def _gen(results):
             satisfiable = False
             try:

@@ -1,7 +1,3 @@
-"""
-This is a shim file to provide backwards compatibility (fcode.py was renamed
-to fortran.py in SymPy 1.7).
-"""
 
 from sympy.utilities.exceptions import SymPyDeprecationWarning
 

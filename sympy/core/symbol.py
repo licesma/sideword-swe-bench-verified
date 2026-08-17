@@ -17,17 +17,6 @@ import re as _re
 import random
 
 class Str(Atom):
-    """
-    Represents string in SymPy.
-
-    Explanation
-    ===========
-
-    Previously, ``Symbol`` was used where string is needed in ``args`` of SymPy
-    objects, e.g. denoting the name of the instance. However, since ``Symbol``
-    represents mathematical scalar, this class should be used instead.
-
-    """
     __slots__ = ('name',)
 
     def __new__(cls, name, **kwargs):
@@ -45,10 +34,6 @@ class Str(Atom):
 
 
 def _filter_assumptions(kwargs):
-    """Split the given dict into assumptions and non-assumptions.
-    Keys are taken as assumptions if they correspond to an
-    entry in ``_assume_defined``.
-    """
     assumptions, nonassumptions = map(dict, sift(kwargs.items(),
         lambda i: i[0] in _assume_defined,
         binary=True))
@@ -228,17 +213,13 @@ class Symbol(AtomicExpr, Boolean):
 
     @staticmethod
     def _sanitize(assumptions, obj=None):
-        """Remove None, covert values to bool, check commutativity *in place*.
-        """
 
-        # be strict about commutativity: cannot be None
         is_commutative = fuzzy_bool(assumptions.get('commutative', True))
         if is_commutative is None:
             whose = '%s ' % obj.__name__ if obj else ''
             raise ValueError(
                 '%scommutativity must be True or False.' % whose)
 
-        # sanitize other assumptions so 1 -> True and 0 -> False
         for key in list(assumptions.keys()):
             v = assumptions[key]
             if v is None:
@@ -278,27 +259,18 @@ class Symbol(AtomicExpr, Boolean):
         obj = Expr.__new__(cls)
         obj.name = name
 
-        # TODO: Issue #8873: Forcing the commutative assumption here means
-        # later code such as ``srepr()`` cannot tell whether the user
-        # specified ``commutative=True`` or omitted it.  To workaround this,
-        # we keep a copy of the assumptions dict, then create the StdFactKB,
-        # and finally overwrite its ``._generator`` with the dict copy.  This
-        # is a bit of a hack because we assume StdFactKB merely copies the
-        # given dict as ``._generator``, but future modification might, e.g.,
-        # compute a minimal equivalent assumption set.
         tmp_asm_copy = assumptions.copy()
 
-        # be strict about commutativity
         is_commutative = fuzzy_bool(assumptions.get('commutative', True))
         assumptions['commutative'] = is_commutative
         obj._assumptions = StdFactKB(assumptions)
-        obj._assumptions._generator = tmp_asm_copy  # Issue #8873
+        obj._assumptions._generator = tmp_asm_copy
         return obj
 
     __xnew__ = staticmethod(
-        __new_stage2__)            # never cached (e.g. dummy)
+        __new_stage2__)
     __xnew_cached_ = staticmethod(
-        cacheit(__new_stage2__))   # symbols are always cached
+        cacheit(__new_stage2__))
 
     def __getnewargs__(self):
         return (self.name,)
@@ -307,7 +279,6 @@ class Symbol(AtomicExpr, Boolean):
         return {'_assumptions': self._assumptions}
 
     def _hashable_content(self):
-        # Note: user-specified assumptions not hashed, just derived ones
         return (self.name,) + tuple(sorted(self.assumptions0.items()))
 
     def _eval_subs(self, old, new):
@@ -328,7 +299,6 @@ class Symbol(AtomicExpr, Boolean):
         return self.class_key(), (1, (self.name,)), S.One.sort_key(), S.One
 
     def as_dummy(self):
-        # only put commutativity in explicitly if it is False
         return Dummy(self.name) if self.is_commutative is not False \
             else Dummy(self.name, commutative=self.is_commutative)
 
@@ -352,7 +322,7 @@ class Symbol(AtomicExpr, Boolean):
     def free_symbols(self):
         return {self}
 
-    binary_symbols = free_symbols  # in this case, not always
+    binary_symbols = free_symbols
 
     def as_set(self):
         return S.UniversalSet
@@ -377,16 +347,6 @@ class Dummy(Symbol):
 
     """
 
-    # In the rare event that a Dummy object needs to be recreated, both the
-    # `name` and `dummy_index` should be passed.  This is used by `srepr` for
-    # example:
-    # >>> d1 = Dummy()
-    # >>> d2 = eval(srepr(d1))
-    # >>> d2 == d1
-    # True
-    #
-    # If a new session is started between `srepr` and `eval`, there is a very
-    # small chance that `d2` will be equal to a previously-created Dummy.
 
     _count = 0
     _prng = random.Random()
@@ -539,7 +499,6 @@ class Wild(Symbol):
     def _hashable_content(self):
         return super()._hashable_content() + (self.exclude, self.properties)
 
-    # TODO add check against another Wild
     def matches(self, expr, repl_dict={}, old=False):
         if any(expr.has(x) for x in self.exclude):
             return None
@@ -695,11 +654,9 @@ def symbols(names, *, cls=Symbol, **args):
         if not names:
             raise ValueError('no symbols given')
 
-        # split on commas
         names = [n.strip() for n in names.split(',')]
         if not all(n for n in names):
             raise ValueError('missing symbol between commas')
-        # split on spaces
         for i in range(len(names) - 1, -1, -1):
             names[i: i + 1] = names[i].split()
 
@@ -715,7 +672,6 @@ def symbols(names, *, cls=Symbol, **args):
                 continue
 
             split = _range.split(name)
-            # remove 1 layer of bounding parentheses around ranges
             for i in range(len(split) - 1):
                 if i and ':' in split[i] and split[i] != ':' and \
                         split[i - 1].endswith('(') and \
@@ -735,7 +691,7 @@ def symbols(names, *, cls=Symbol, **args):
                         a = a or 'a'
                         split[i] = [string.ascii_letters[c] for c in range(
                             string.ascii_letters.index(a),
-                            string.ascii_letters.index(b) + 1)]  # inclusive
+                            string.ascii_letters.index(b) + 1)]
                     if not split[i]:
                         break
                 else:
@@ -800,7 +756,6 @@ def var(names, **args):
 
     """
     def traverse(symbols, frame):
-        """Recursively inject symbols to the global namespace. """
         for symbol in symbols:
             if isinstance(symbol, Basic):
                 frame.f_globals[symbol.name] = symbol
@@ -823,7 +778,7 @@ def var(names, **args):
             else:
                 traverse(syms, frame)
     finally:
-        del frame  # break cyclic dependencies as stated in inspect docs
+        del frame
 
     return syms
 
@@ -875,12 +830,9 @@ def disambiguate(*iter):
         mapping.setdefault(str(s).lstrip('_'), []).append(s)
     reps = {}
     for k in mapping:
-        # the first or only symbol doesn't get subscripted but make
-        # sure that it's a Symbol, not a Dummy
         mapk0 = Symbol("%s" % (k), **mapping[k][0].assumptions0)
         if mapping[k][0] != mapk0:
             reps[mapping[k][0]] = mapk0
-        # the others get subscripts (and are made into Symbols)
         skip = 0
         for i in range(1, len(mapping[k])):
             while True:

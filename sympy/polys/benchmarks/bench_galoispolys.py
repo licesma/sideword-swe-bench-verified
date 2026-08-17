@@ -1,4 +1,3 @@
-"""Benchmarks for polynomials over Galois fields. """
 
 
 from sympy.polys.galoistools import gf_from_dict, gf_factor_sqf

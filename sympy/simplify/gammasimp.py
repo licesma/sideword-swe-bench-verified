@@ -63,17 +63,6 @@ def gammasimp(expr):
 
 
 def _gammasimp(expr, as_comb):
-    """
-    Helper function for gammasimp and combsimp.
-
-    Explanation
-    ===========
-
-    Simplifies expressions written in terms of gamma function. If
-    as_comb is True, it tries to preserve integer arguments. See
-    docstring of gammasimp for more information. This was part of
-    combsimp() in combsimp.py.
-    """
 
     expr = expr.replace(gamma,
         lambda n: _rf(1, (n - 1).expand()))
@@ -95,9 +84,6 @@ def _gammasimp(expr, as_comb):
             rewrite = True
             n = _n
 
-        # this sort of binomial has already been removed by
-        # rising factorials but is left here in case the order
-        # of rule application is changed
         if k.is_Add:
             ck, _k = k.as_coeff_Add()
             if _k and ck.is_Integer and ck:
@@ -115,13 +101,11 @@ def _gammasimp(expr, as_comb):
     expr = expr.replace(binomial, rule)
 
     def rule_gamma(expr, level=0):
-        """ Simplify products of gamma functions further. """
 
         if expr.is_Atom:
             return expr
 
         def gamma_rat(x):
-            # helper to simplify ratios of gammas
             was = x.count(gamma)
             xx = x.replace(gamma, lambda n: _rf(1, (n - 1).expand()
                 ).replace(_rf, lambda a, b: gamma(a + b)/gamma(a)))
@@ -130,7 +114,6 @@ def _gammasimp(expr, as_comb):
             return x
 
         def gamma_factor(x):
-            # return True if there is a gamma factor in shallow args
             if isinstance(x, gamma):
                 return True
             if x.is_Add or x.is_Mul:
@@ -139,7 +122,6 @@ def _gammasimp(expr, as_comb):
                 return gamma_factor(x.base)
             return False
 
-        # recursion step
         if level == 0:
             expr = expr.func(*[rule_gamma(x, level + 1) for x in expr.args])
             level += 1
@@ -147,7 +129,6 @@ def _gammasimp(expr, as_comb):
         if not expr.is_Mul:
             return expr
 
-        # non-commutative step
         if level == 1:
             args, nc = expr.args_cnc()
             if not args:
@@ -156,7 +137,6 @@ def _gammasimp(expr, as_comb):
                 return rule_gamma(Mul._from_args(args), level + 1)*Mul._from_args(nc)
             level += 1
 
-        # pure gamma handling, not factor absorption
         if level == 2:
             T, F = sift(expr.args, gamma_factor, binary=True)
             gamma_ind = Mul(*F)
@@ -176,13 +156,12 @@ def _gammasimp(expr, as_comb):
                 nd = Mul(*args)
                 if ipass ==  0 and not gamma_factor(nd):
                     break
-                nd, dd = dd, nd  # now process in reversed order
+                nd, dd = dd, nd
             expr = gamma_ind*nd/dd
             if not (expr.is_Mul and (gamma_factor(dd) or gamma_factor(nd))):
                 return expr
             level += 1
 
-        # iteration until constant
         if level == 3:
             while True:
                 was = expr
@@ -220,11 +199,8 @@ def _gammasimp(expr, as_comb):
             elif isg is False:
                 denom_others.extend(l)
 
-        # =========== level 2 work: pure gamma manipulation =========
 
         if not as_comb:
-            # Try to reduce the number of gamma factors by applying the
-            # reflection formula gamma(x)*gamma(1-x) = pi/sin(pi*x)
             for gammas, numer, denom in [(
                 numer_gammas, numer_others, denom_others),
                     (denom_gammas, denom_others, numer_others)]:
@@ -250,14 +226,8 @@ def _gammasimp(expr, as_comb):
                         break
                     else:
                         new.append(g1)
-                # /!\ updating IN PLACE
                 gammas[:] = new
 
-            # Try to reduce the number of gammas by using the duplication
-            # theorem to cancel an upper and lower: gamma(2*s)/gamma(s) =
-            # 2**(2*s + 1)/(4*sqrt(pi))*gamma(s + 1/2). Although this could
-            # be done with higher argument ratios like gamma(3*x)/gamma(x),
-            # this would not reduce the number of gammas as in this case.
             for ng, dg, no, do in [(numer_gammas, denom_gammas, numer_others,
                                     denom_others),
                                    (denom_gammas, numer_gammas, denom_others,
@@ -286,25 +256,7 @@ def _gammasimp(expr, as_comb):
                     no.append(2**(2*y - 1))
                     do.append(sqrt(S.Pi))
 
-            # Try to reduce the number of gamma factors by applying the
-            # multiplication theorem (used when n gammas with args differing
-            # by 1/n mod 1 are encountered).
-            #
-            # run of 2 with args differing by 1/2
-            #
-            # >>> gammasimp(gamma(x)*gamma(x+S.Half))
-            # 2*sqrt(2)*2**(-2*x - 1/2)*sqrt(pi)*gamma(2*x)
-            #
-            # run of 3 args differing by 1/3 (mod 1)
-            #
-            # >>> gammasimp(gamma(x)*gamma(x+S(1)/3)*gamma(x+S(2)/3))
-            # 6*3**(-3*x - 1/2)*pi*gamma(3*x)
-            # >>> gammasimp(gamma(x)*gamma(x+S(1)/3)*gamma(x+S(5)/3))
-            # 2*3**(-3*x - 1/2)*pi*(3*x + 2)*gamma(3*x)
-            #
             def _run(coeffs):
-                # find runs in coeffs such that the difference in terms (mod 1)
-                # of t1, t2, ..., tn is 1/n
                 u = list(uniq(coeffs))
                 for i in range(len(u)):
                     dj = ([((u[j] - u[i]) % 1, j) for j in range(i + 1, len(u))])
@@ -329,16 +281,12 @@ def _gammasimp(expr, as_comb):
                             return one.q, got[0], got[1:]
 
             def _mult_thm(gammas, numer, denom):
-                # pull off and analyze the leading coefficient from each gamma arg
-                # looking for runs in those Rationals
 
-                # expr -> coeff + resid -> rats[resid] = coeff
                 rats = {}
                 for g in gammas:
                     c, resid = g.as_coeff_Add()
                     rats.setdefault(resid, []).append(c)
 
-                # look for runs in Rationals for each resid
                 keys = sorted(rats, key=default_sort_key)
                 for resid in keys:
                     coeffs = list(sorted(rats[resid]))
@@ -348,49 +296,33 @@ def _gammasimp(expr, as_comb):
                         if run is None:
                             break
 
-                        # process the sequence that was found:
-                        # 1) convert all the gamma functions to have the right
-                        #    argument (could be off by an integer)
-                        # 2) append the factors corresponding to the theorem
-                        # 3) append the new gamma function
 
                         n, ui, other = run
 
-                        # (1)
                         for u in other:
                             con = resid + u - 1
                             for k in range(int(u - ui)):
                                 numer.append(con - k)
 
-                        con = n*(resid + ui)  # for (2) and (3)
+                        con = n*(resid + ui)
 
-                        # (2)
                         numer.append((2*S.Pi)**(S(n - 1)/2)*
                                      n**(S.Half - con))
-                        # (3)
                         new.append(con)
 
-                    # restore resid to coeffs
                     rats[resid] = [resid + c for c in coeffs] + new
 
-                # rebuild the gamma arguments
                 g = []
                 for resid in keys:
                     g += rats[resid]
-                # /!\ updating IN PLACE
                 gammas[:] = g
 
             for l, numer, denom in [(numer_gammas, numer_others, denom_others),
                                     (denom_gammas, denom_others, numer_others)]:
                 _mult_thm(l, numer, denom)
 
-        # =========== level >= 2 work: factor absorption =========
 
         if level >= 2:
-            # Try to absorb factors into the gammas: x*gamma(x) -> gamma(x + 1)
-            # and gamma(x)/(x - 1) -> gamma(x - 1)
-            # This code (in particular repeated calls to find_fuzzy) can be very
-            # slow.
             def find_fuzzy(l, x):
                 if not l:
                     return
@@ -400,21 +332,12 @@ def _gammasimp(expr, as_comb):
                     if T1 != T2 or (not S1.intersection(S2) and
                                     (S1 != set() or S2 != set())):
                         continue
-                    # XXX we want some simplification (e.g. cancel or
-                    # simplify) but no matter what it's slow.
                     a = len(cancel(x/y).free_symbols)
                     b = len(x.free_symbols)
                     c = len(y.free_symbols)
-                    # TODO is there a better heuristic?
                     if a == 0 and (b > 0 or c > 0):
                         return y
 
-            # We thus try to avoid expensive calls by building the following
-            # "invariants": For every factor or gamma function argument
-            #   - the set of free symbols S
-            #   - the set of functional components T
-            # We will only try to absorb if T1==T2 and (S1 intersect S2 != emptyset
-            # or S1 == S2 == emptyset)
             inv = {}
 
             def compute_ST(expr):
@@ -454,16 +377,13 @@ def _gammasimp(expr, as_comb):
                             g -= 1
                             cont = True
                     new.append(g)
-                # /!\ updating IN PLACE
                 gammas[:] = new
 
-        # =========== rebuild expr ==================================
 
         return Mul(*[gamma(g) for g in numer_gammas]) \
             / Mul(*[gamma(g) for g in denom_gammas]) \
             * Mul(*numer_others) / Mul(*denom_others)
 
-    # (for some reason we cannot use Basic.replace in this case)
     was = factor(expr)
     expr = rule_gamma(was)
     if expr != was:

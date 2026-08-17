@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""Substitution example
-
-Demonstrates substitution.
-"""
 
 import sympy
 from sympy import pprint

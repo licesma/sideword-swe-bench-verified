@@ -5,14 +5,6 @@ from .utilities import _iszero
 
 
 def _pinv_full_rank(M):
-    """Subroutine for full row or column rank matrices.
-
-    For full row rank matrices, inverse of ``A * A.H`` Exists.
-    For full column rank matrices, inverse of ``A.H * A`` Exists.
-
-    This routine can apply for both cases by checking the shape
-    and have small decision.
-    """
 
     if M.is_zero_matrix:
         return M.H
@@ -23,12 +15,6 @@ def _pinv_full_rank(M):
         return M.H.multiply(M.multiply(M.H).inv())
 
 def _pinv_rank_decomposition(M):
-    """Subroutine for rank decomposition
-
-    With rank decompositions, `A` can be decomposed into two full-
-    rank matrices, and each matrix can take pseudoinverse
-    individually.
-    """
 
     if M.is_zero_matrix:
         return M.H
@@ -41,11 +27,6 @@ def _pinv_rank_decomposition(M):
     return Cp.multiply(Bp)
 
 def _pinv_diagonalization(M):
-    """Subroutine using diagonalization
-
-    This routine can sometimes fail if SymPy's eigenvalue
-    computation is not reliable.
-    """
 
     if M.is_zero_matrix:
         return M.H
@@ -125,7 +106,6 @@ def _pinv(M, method='RD'):
 
     """
 
-    # Trivial case: pseudoinverse of all-zero matrix is its transpose.
     if M.is_zero_matrix:
         return M.H
 
@@ -185,8 +165,6 @@ def _inv_mod(M, m):
 
 
 def _verify_invertible(M, iszerofunc=_iszero):
-    """Initial check to see if a matrix is invertible. Raises or returns
-    determinant for use in _inv_ADJ."""
 
     if not M.is_square:
         raise NonSquareMatrixError("A Matrix must be square to invert.")
@@ -194,7 +172,7 @@ def _verify_invertible(M, iszerofunc=_iszero):
     d    = M.det(method='berkowitz')
     zero = d.equals(0)
 
-    if zero is None: # if equals() can't decide, will rref be able to?
+    if zero is None:
         ok   = M.rref(simplify=True)[0]
         zero = any(iszerofunc(ok[j, j]) for j in range(ok.rows))
 
@@ -204,34 +182,12 @@ def _verify_invertible(M, iszerofunc=_iszero):
     return d
 
 def _inv_ADJ(M, iszerofunc=_iszero):
-    """Calculates the inverse using the adjugate matrix and a determinant.
-
-    See Also
-    ========
-
-    inv
-    inverse_GE
-    inverse_LU
-    inverse_CH
-    inverse_LDL
-    """
 
     d = _verify_invertible(M, iszerofunc=iszerofunc)
 
     return M.adjugate() / d
 
 def _inv_GE(M, iszerofunc=_iszero):
-    """Calculates the inverse using Gaussian elimination.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_LU
-    inverse_CH
-    inverse_LDL
-    """
 
     from .dense import Matrix
 
@@ -247,17 +203,6 @@ def _inv_GE(M, iszerofunc=_iszero):
     return M._new(red[:, big.rows:])
 
 def _inv_LU(M, iszerofunc=_iszero):
-    """Calculates the inverse using LU decomposition.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_GE
-    inverse_CH
-    inverse_LDL
-    """
 
     if not M.is_square:
         raise NonSquareMatrixError("A Matrix must be square to invert.")
@@ -267,68 +212,24 @@ def _inv_LU(M, iszerofunc=_iszero):
     return M.LUsolve(M.eye(M.rows), iszerofunc=_iszero)
 
 def _inv_CH(M, iszerofunc=_iszero):
-    """Calculates the inverse using cholesky decomposition.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_GE
-    inverse_LU
-    inverse_LDL
-    """
 
     _verify_invertible(M, iszerofunc=iszerofunc)
 
     return M.cholesky_solve(M.eye(M.rows))
 
 def _inv_LDL(M, iszerofunc=_iszero):
-    """Calculates the inverse using LDL decomposition.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_GE
-    inverse_LU
-    inverse_CH
-    """
 
     _verify_invertible(M, iszerofunc=iszerofunc)
 
     return M.LDLsolve(M.eye(M.rows))
 
 def _inv_QR(M, iszerofunc=_iszero):
-    """Calculates the inverse using QR decomposition.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_GE
-    inverse_CH
-    inverse_LDL
-    """
 
     _verify_invertible(M, iszerofunc=iszerofunc)
 
     return M.QRsolve(M.eye(M.rows))
 
 def _inv_block(M, iszerofunc=_iszero):
-    """Calculates the inverse using BLOCKWISE inversion.
-
-    See Also
-    ========
-
-    inv
-    inverse_ADJ
-    inverse_GE
-    inverse_CH
-    inverse_LDL
-    """
     from sympy import BlockMatrix
     i = M.shape[0]
     if i <= 20 :

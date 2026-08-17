@@ -58,10 +58,7 @@ import string
 from .core import Symbol, symbols
 from .core.alphabets import greeks
 
-##### Symbol definitions #####
 
-# Implementation note: The easiest way to avoid typos in the symbols()
-# parameter is to copy it from the left-hand side of the assignment.
 
 a, b, c, d, e, f, g, h, i, j = symbols('a, b, c, d, e, f, g, h, i, j')
 k, l, m, n, o, p, q, r, s, t = symbols('k, l, m, n, o, p, q, r, s, t')
@@ -79,15 +76,10 @@ rho, sigma, tau, upsilon = symbols('rho, sigma, tau, upsilon')
 phi, chi, psi, omega = symbols('phi, chi, psi, omega')
 
 
-##### Clashing-symbols diagnostics #####
 
-# We want to know which names in SymPy collide with those in here.
-# This is mostly for diagnosing SymPy's namespace during SymPy development.
 
 _latin = list(string.ascii_letters)
-# OSINEQ should not be imported as they clash; gamma, pi and zeta clash, too
-_greek = list(greeks) # make a copy, so we can mutate it
-# Note: We import lamda since lambda is a reserved keyword in Python
+_greek = list(greeks)
 _greek.remove("lambda")
 _greek.append("lamda")
 

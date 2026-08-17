@@ -1,4 +1,3 @@
-"""Hermitian conjugation."""
 
 from sympy.core import Expr, Mul
 from sympy.functions.elementary.complexes import adjoint

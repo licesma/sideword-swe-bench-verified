@@ -67,8 +67,6 @@ class SymmetricPredicate(Predicate):
     .. [1] https://en.wikipedia.org/wiki/Symmetric_matrix
 
     """
-    # TODO: Add handlers to make these keys work with
-    # actual matrices and add more examples in the docstring.
     name = 'symmetric'
     handler = Dispatcher("SymmetricHandler", doc="Handler for Q.symmetric.")
 

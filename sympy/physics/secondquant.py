@@ -1,9 +1,3 @@
-"""
-Second quantization operators and states for bosons.
-
-This follow the formulation of Fetter and Welecka, "Quantum Theory
-of Many-Particle Systems."
-"""
 from collections import defaultdict
 
 from sympy import (Add, Basic, cacheit, Dummy, Expr, Function, I,
@@ -194,12 +188,6 @@ class AntiSymmetricTensor(TensorSymbol):
 
     @classmethod
     def _sortkey(cls, index):
-        """Key for sorting of indices.
-
-        particle < hole < general
-
-        FIXME: This is a bottle-neck, can we do it faster?
-        """
         h = hash(index)
         label = str(index)
         if isinstance(index, Dummy):
@@ -306,9 +294,6 @@ class AntiSymmetricTensor(TensorSymbol):
 
 
 class SqOperator(Expr):
-    """
-    Base class for Second Quantization operators.
-    """
 
     op_symbol = 'sq'
 
@@ -364,9 +349,6 @@ class SqOperator(Expr):
             return True
 
     def doit(self, **kw_args):
-        """
-        FIXME: hack to prevent crash further up...
-        """
         return self
 
     def __repr__(self):
@@ -376,9 +358,6 @@ class SqOperator(Expr):
         return "%s(%r)" % (self.op_symbol, self.state)
 
     def apply_operator(self, state):
-        """
-        Applies an operator to itself.
-        """
         raise NotImplementedError('implement apply_operator in a subclass')
 
 
@@ -443,9 +422,6 @@ class AnnihilateBoson(BosonicOperator, Annihilator):
 
 
 class CreateBoson(BosonicOperator, Creator):
-    """
-    Bosonic creation operator.
-    """
 
     op_symbol = 'b+'
 
@@ -648,9 +624,6 @@ class FermionicOperator(SqOperator):
 
 
 class AnnihilateFermion(FermionicOperator, Annihilator):
-    """
-    Fermionic annihilation operator.
-    """
 
     op_symbol = 'f'
 
@@ -797,9 +770,6 @@ class AnnihilateFermion(FermionicOperator, Annihilator):
 
 
 class CreateFermion(FermionicOperator, Creator):
-    """
-    Fermionic creation operator.
-    """
 
     op_symbol = 'f+'
 
@@ -946,27 +916,9 @@ F = AnnihilateFermion
 
 
 class FockState(Expr):
-    """
-    Many particle Fock state with a sequence of occupation numbers.
-
-    Anywhere you can have a FockState, you can also have S.Zero.
-    All code must check for this!
-
-    Base class to represent FockStates.
-    """
     is_commutative = False
 
     def __new__(cls, occupations):
-        """
-        occupations is a list with two possible meanings:
-
-        - For bosons it is a list of occupation numbers.
-          Element i is the number of particles in state i.
-
-        - For fermions it is a list of occupied orbits.
-          Element 0 is the state that was occupied first, element i
-          is the i'th occupied state.
-        """
         occupations = list(map(sympify, occupations))
         obj = Basic.__new__(cls, Tuple(*occupations))
         return obj
@@ -989,9 +941,6 @@ class FockState(Expr):
 
 
 class BosonState(FockState):
-    """
-    Base class for FockStateBoson(Ket/Bra).
-    """
 
     def up(self, i):
         """
@@ -1036,9 +985,6 @@ class BosonState(FockState):
 
 
 class FermionState(FockState):
-    """
-    Base class for FockStateFermion(Ket/Bra).
-    """
 
     fermi_level = 0
 
@@ -1173,11 +1119,6 @@ class FermionState(FockState):
 
     @classmethod
     def _only_below_fermi(cls, i):
-        """
-        Tests if given orbit is only below fermi surface.
-
-        If nothing can be concluded we return a conservative False.
-        """
         if i.is_number:
             return i <= cls.fermi_level
         if i.assumptions0.get('below_fermi'):
@@ -1186,12 +1127,6 @@ class FermionState(FockState):
 
     @classmethod
     def _only_above_fermi(cls, i):
-        """
-        Tests if given orbit is only above fermi surface.
-
-        If fermi level has not been set we return True.
-        If nothing can be concluded we return a conservative False.
-        """
         if i.is_number:
             return i > cls.fermi_level
         if i.assumptions0.get('above_fermi'):
@@ -1199,9 +1134,6 @@ class FermionState(FockState):
         return not cls.fermi_level
 
     def _remove_orbit(self, i):
-        """
-        Removes particle/fills hole in orbit i. No input tests performed here.
-        """
         new_occs = list(self.args[0])
         pos = new_occs.index(i)
         del new_occs[pos]
@@ -1211,16 +1143,10 @@ class FermionState(FockState):
             return self.__class__(new_occs, self.fermi_level)
 
     def _add_orbit(self, i):
-        """
-        Adds particle/creates hole in orbit i. No input tests performed here.
-        """
         return self.__class__((i,) + self.args[0], self.fermi_level)
 
     @classmethod
     def _count_holes(cls, list):
-        """
-        Returns the number of identified hole states in list.
-        """
         return len([i for i in list if cls._only_below_fermi(i)])
 
     def _negate_holes(self, list):
@@ -1237,17 +1163,11 @@ class FermionState(FockState):
 
 
 class FockStateKet(FockState):
-    """
-    Representation of a ket.
-    """
     lbracket = '|'
     rbracket = '>'
 
 
 class FockStateBra(FockState):
-    """
-    Representation of a bra.
-    """
     lbracket = '<'
     rbracket = '|'
 
@@ -1341,22 +1261,6 @@ FKet = FockStateFermionKet
 
 
 def _apply_Mul(m):
-    """
-    Take a Mul instance with operators and apply them to states.
-
-    Explanation
-    ===========
-
-    This method applies all operators with integer state labels
-    to the actual states.  For symbolic state labels, nothing is done.
-    When inner products of FockStates are encountered (like <a|b>),
-    they are converted to instances of InnerProduct.
-
-    This does not currently work on double inner products like,
-    <a|b><c|d>.
-
-    If the argument is not a Mul, it is simply returned as is.
-    """
     if not isinstance(m, Mul):
         return m
     c_part, nc_part = m.args_cnc()
@@ -1424,18 +1328,6 @@ def apply_operators(e):
 
 
 class InnerProduct(Basic):
-    """
-    An unevaluated inner product between a bra and ket.
-
-    Explanation
-    ===========
-
-    Currently this class just reduces things to a product of
-    Kronecker Deltas.  In the future, we could introduce abstract
-    states like ``|a>`` and ``|b>``, and leave the inner product unevaluated as
-    ``<a|b>``.
-
-    """
     is_commutative = True
 
     def __new__(cls, bra, ket):
@@ -1456,12 +1348,10 @@ class InnerProduct(Basic):
 
     @property
     def bra(self):
-        """Returns the bra part of the state"""
         return self.args[0]
 
     @property
     def ket(self):
-        """Returns the ket part of the state"""
         return self.args[1]
 
     def __repr__(self):
@@ -1499,9 +1389,6 @@ def matrix_rep(op, basis):
 
 
 class BosonicBasis:
-    """
-    Base class for a basis set of bosonic Fock states.
-    """
     pass
 
 
@@ -1723,9 +1610,6 @@ class Commutator(Function):
         if a.is_commutative or b.is_commutative:
             return S.Zero
 
-        #
-        # [A+B,C]  ->  [A,C] + [B,C]
-        #
         a = a.expand()
         if isinstance(a, Add):
             return Add(*[cls(term, b) for term in a.args])
@@ -1733,18 +1617,12 @@ class Commutator(Function):
         if isinstance(b, Add):
             return Add(*[cls(a, term) for term in b.args])
 
-        #
-        # [xA,yB]  ->  xy*[A,B]
-        #
         ca, nca = a.args_cnc()
         cb, ncb = b.args_cnc()
         c_part = list(ca) + list(cb)
         if c_part:
             return Mul(Mul(*c_part), cls(Mul._from_args(nca), Mul._from_args(ncb)))
 
-        #
-        # single second quantization operators
-        #
         if isinstance(a, BosonicOperator) and isinstance(b, BosonicOperator):
             if isinstance(b, CreateBoson) and isinstance(a, AnnihilateBoson):
                 return KroneckerDelta(a.state, b.state)
@@ -1755,9 +1633,6 @@ class Commutator(Function):
         if isinstance(a, FermionicOperator) and isinstance(b, FermionicOperator):
             return wicks(a*b) - wicks(b*a)
 
-        #
-        # Canonical ordering of arguments
-        #
         if a.sort_key() > b.sort_key():
             return S.NegativeOne*cls(b, a)
 
@@ -1840,22 +1715,7 @@ class NO(Expr):
     is_commutative = False
 
     def __new__(cls, arg):
-        """
-        Use anticommutation to get canonical form of operators.
 
-        Explanation
-        ===========
-
-        Employ associativity of normal ordered product: {ab{cd}} = {abcd}
-        but note that {ab}{cd} /= {abcd}.
-
-        We also employ distributivity: {ab + cd} = {ab} + {cd}.
-
-        Canonical form also implies expand() {ab(c+d)} = {abc} + {abd}.
-
-        """
-
-        # {ab + cd} = {ab} + {cd}
         arg = sympify(arg)
         arg = arg.expand()
         if arg.is_Add:
@@ -1863,7 +1723,6 @@ class NO(Expr):
 
         if arg.is_Mul:
 
-            # take coefficient outside of normal ordering brackets
             c_part, seq = arg.args_cnc()
             if c_part:
                 coeff = Mul(*c_part)
@@ -1872,7 +1731,6 @@ class NO(Expr):
             else:
                 coeff = S.One
 
-            # {ab{cd}} = {abcd}
             newseq = []
             foundit = False
             for fac in seq:
@@ -1884,7 +1742,6 @@ class NO(Expr):
             if foundit:
                 return coeff*cls(Mul(*newseq))
 
-            # We assume that the user don't mix B and F operators
             if isinstance(seq[0], BosonicOperator):
                 raise NotImplementedError
 
@@ -1898,10 +1755,8 @@ class NO(Expr):
             elif sign:
                 return coeff*cls(Mul(*newseq))
             else:
-                pass  # since sign==0, no permutations was necessary
+                pass
 
-            # if we couldn't do anything with Mul object, we just
-            # mark it as normal ordered
             if coeff != S.One:
                 return coeff*cls(Mul(*newseq))
             return Expr.__new__(cls, Mul(*newseq))
@@ -1909,7 +1764,6 @@ class NO(Expr):
         if isinstance(arg, NO):
             return arg
 
-        # if object was not Mul or Add, normal ordering does not apply
         return arg
 
     @property
@@ -1986,23 +1840,14 @@ class NO(Expr):
             return self.__new__(type(self), self.args[0].doit(**kw_args))
 
     def _remove_brackets(self):
-        """
-        Returns the sorted string without normal order brackets.
 
-        The returned string have the property that no nonzero
-        contractions exist.
-        """
-
-        # check if any creator is also an annihilator
         subslist = []
         for i in self.iter_q_creators():
             if self[i].is_q_annihilator:
                 assume = self[i].state.assumptions0
 
-                # only operators with a dummy index can be split in two terms
                 if isinstance(self[i].state, Dummy):
 
-                    # create indices with fermi restriction
                     assume.pop("above_fermi", None)
                     assume["below_fermi"] = True
                     below = Dummy('i', **assume)
@@ -2028,21 +1873,6 @@ class NO(Expr):
             return self.args[0]
 
     def _expand_operators(self):
-        """
-        Returns a sum of NO objects that contain no ambiguous q-operators.
-
-        Explanation
-        ===========
-
-        If an index q has range both above and below fermi, the operator F(q)
-        is ambiguous in the sense that it can be both a q-creator and a q-annihilator.
-        If q is dummy, it is assumed to be a summation variable and this method
-        rewrites it into a sum of NO terms with unambiguous operators:
-
-        {Fd(p)*F(q)} = {Fd(a)*F(b)} + {Fd(a)*F(i)} + {Fd(j)*F(b)} -{F(i)*Fd(j)}
-
-        where a,b are above and i,j are below fermi level.
-        """
         return NO(self._remove_brackets)
 
     def __getitem__(self, i):
@@ -2129,7 +1959,7 @@ class NO(Expr):
         NO(AnnihilateFermion(p)*AnnihilateFermion(r))
 
         """
-        arg0 = self.args[0]  # it's a Mul by definition of how it's created
+        arg0 = self.args[0]
         mul = arg0._new_rawargs(*(arg0.args[:i] + arg0.args[i + 1:]))
         return NO(mul)
 
@@ -2206,41 +2036,18 @@ def contraction(a, b):
             return (KroneckerDelta(a.state, b.state)*
                     KroneckerDelta(b.state, Dummy('i', below_fermi=True)))
 
-        # vanish if 2xAnnihilator or 2xCreator
         return S.Zero
 
     else:
-        #not fermion operators
         t = ( isinstance(i, FermionicOperator) for i in (a, b) )
         raise ContractionAppliesOnlyToFermions(*t)
 
 
 def _sqkey(sq_operator):
-    """Generates key for canonical sorting of SQ operators."""
     return sq_operator._sortkey()
 
 
 def _sort_anticommuting_fermions(string1, key=_sqkey):
-    """Sort fermionic operators to canonical order, assuming all pairs anticommute.
-
-    Explanation
-    ===========
-
-    Uses a bidirectional bubble sort.  Items in string1 are not referenced
-    so in principle they may be any comparable objects.   The sorting depends on the
-    operators '>' and '=='.
-
-    If the Pauli principle is violated, an exception is raised.
-
-    Returns
-    =======
-
-    tuple (sorted_str, sign)
-
-    sorted_str: list containing the sorted operators
-    sign: int telling how many times the sign should be changed
-          (if sign==0 the string was already sorted)
-    """
 
     verified = False
     sign = 0
@@ -2343,9 +2150,6 @@ def evaluate_deltas(e):
     f(_i)*KroneckerDelta(_i, _p)
     """
 
-    # We treat Deltas only in mul objects
-    # for general function objects we don't evaluate KroneckerDeltas in arguments,
-    # but here we hard code exceptions to this rule
     accepted_functions = (
         Add,
     )
@@ -2353,8 +2157,6 @@ def evaluate_deltas(e):
         return e.func(*[evaluate_deltas(arg) for arg in e.args])
 
     elif isinstance(e, Mul):
-        # find all occurrences of delta function and count each index present in
-        # expression.
         deltas = []
         indices = {}
         for i in e.args:
@@ -2362,13 +2164,11 @@ def evaluate_deltas(e):
                 if s in indices:
                     indices[s] += 1
                 else:
-                    indices[s] = 0  # geek counting simplifies logic below
+                    indices[s] = 0
             if isinstance(i, KroneckerDelta):
                 deltas.append(i)
 
         for d in deltas:
-            # If we do something, and there are more deltas, we should recurse
-            # to treat the resulting expression properly
             if d.killable_index.is_Symbol and indices[d.killable_index]:
                 e = e.subs(d.killable_index, d.preferred_index)
                 if len(deltas) > 1:
@@ -2382,7 +2182,6 @@ def evaluate_deltas(e):
                 pass
 
         return e
-    # nothing to do, maybe we hit a Symbol or a number
     else:
         return e
 
@@ -2453,7 +2252,6 @@ def substitute_dummies(expr, new_indices=False, pretty_indices={}):
 
     """
 
-    # setup the replacing dummies
     if new_indices:
         letters_above = pretty_indices.get('above', "")
         letters_below = pretty_indices.get('below', "")
@@ -2488,7 +2286,6 @@ def substitute_dummies(expr, new_indices=False, pretty_indices={}):
     if not new_indices:
         dummies = sorted(dummies, key=default_sort_key)
 
-    # generate lists with the dummies we will insert
     a = i = p = 0
     for d in dummies:
         assum = d.assumptions0
@@ -2536,17 +2333,11 @@ def substitute_dummies(expr, new_indices=False, pretty_indices={}):
             if k == v:
                 continue
             if v in subsdict:
-                # We check if the sequence of substitutions end quickly.  In
-                # that case, we can avoid temporary symbols if we ensure the
-                # correct substitution order.
                 if subsdict[v] in subsdict:
-                    # (x, y) -> (y, x),  we need a temporary variable
                     x = Dummy('x')
                     subslist.append((k, x))
                     final_subs.append((x, v))
                 else:
-                    # (x, y) -> (y, a),  x->y must be done last
-                    # but before temporary variables are resolved
                     final_subs.insert(0, (k, v))
             else:
                 subslist.append((k, v))
@@ -2556,7 +2347,6 @@ def substitute_dummies(expr, new_indices=False, pretty_indices={}):
 
 
 class KeyPrinter(StrPrinter):
-    """Printer for which only equal objects are equal in print"""
     def _print_Dummy(self, expr):
         return "(%s_%i)" % (expr.name, expr.dummy_index)
 
@@ -2567,71 +2357,6 @@ def __kprint(expr):
 
 
 def _get_ordered_dummies(mul, verbose=False):
-    """Returns all dummies in the mul sorted in canonical order.
-
-    Explanation
-    ===========
-
-    The purpose of the canonical ordering is that dummies can be substituted
-    consistently across terms with the result that equivalent terms can be
-    simplified.
-
-    It is not possible to determine if two terms are equivalent based solely on
-    the dummy order.  However, a consistent substitution guided by the ordered
-    dummies should lead to trivially (non-)equivalent terms, thereby revealing
-    the equivalence.  This also means that if two terms have identical sequences of
-    dummies, the (non-)equivalence should already be apparent.
-
-    Strategy
-    --------
-
-    The canoncial order is given by an arbitrary sorting rule.  A sort key
-    is determined for each dummy as a tuple that depends on all factors where
-    the index is present.  The dummies are thereby sorted according to the
-    contraction structure of the term, instead of sorting based solely on the
-    dummy symbol itself.
-
-    After all dummies in the term has been assigned a key, we check for identical
-    keys, i.e. unorderable dummies.  If any are found, we call a specialized
-    method, _determine_ambiguous(), that will determine a unique order based
-    on recursive calls to _get_ordered_dummies().
-
-    Key description
-    ---------------
-
-    A high level description of the sort key:
-
-        1. Range of the dummy index
-        2. Relation to external (non-dummy) indices
-        3. Position of the index in the first factor
-        4. Position of the index in the second factor
-
-    The sort key is a tuple with the following components:
-
-        1. A single character indicating the range of the dummy (above, below
-           or general.)
-        2. A list of strings with fully masked string representations of all
-           factors where the dummy is present.  By masked, we mean that dummies
-           are represented by a symbol to indicate either below fermi, above or
-           general.  No other information is displayed about the dummies at
-           this point.  The list is sorted stringwise.
-        3. An integer number indicating the position of the index, in the first
-           factor as sorted in 2.
-        4. An integer number indicating the position of the index, in the second
-           factor as sorted in 2.
-
-    If a factor is either of type AntiSymmetricTensor or SqOperator, the index
-    position in items 3 and 4 is indicated as 'upper' or 'lower' only.
-    (Creation operators are considered upper and annihilation operators lower.)
-
-    If the masked factors are identical, the two factors cannot be ordered
-    unambiguously in item 2.  In this case, items 3, 4 are left out.  If several
-    indices are contracted between the unorderable factors, it will be handled by
-    _determine_ambiguous()
-
-
-    """
-    # setup dicts to avoid repeated calculations in key()
     args = Mul.make_args(mul)
     fac_dum = { fac: fac.atoms(Dummy) for fac in args }
     fac_repr = { fac: __kprint(fac) for fac in args }
@@ -2661,12 +2386,10 @@ def _get_ordered_dummies(mul, verbose=False):
                        for fac in masked_facs ]
         masked_facs = dict(list(zip(dumstruct, masked_facs)))
 
-        # dummies for which the ordering cannot be determined
         if has_dups(all_masked):
             all_masked.sort()
-            return mask[d], tuple(all_masked)  # positions are ambiguous
+            return mask[d], tuple(all_masked)
 
-        # sort factors according to fully masked strings
         keydict = dict(list(zip(dumstruct, all_masked)))
         dumstruct.sort(key=lambda x: keydict[x])
         all_masked.sort()
@@ -2690,7 +2413,6 @@ def _get_ordered_dummies(mul, verbose=False):
                     else:
                         pos_val.append('l')
             else:
-                # fallback to position in string representation
                 facpos = -1
                 while 1:
                     facpos = masked_facs[fac].find(dum_repr[d], facpos + 1)
@@ -2701,7 +2423,6 @@ def _get_ordered_dummies(mul, verbose=False):
     dumkey = dict(list(zip(all_dums, list(map(_key, all_dums)))))
     result = sorted(all_dums, key=lambda x: dumkey[x])
     if has_dups(iter(dumkey.values())):
-        # We have ambiguities
         unordered = defaultdict(set)
         for d, k in dumkey.items():
             unordered[k].add(d)
@@ -2714,34 +2435,12 @@ def _get_ordered_dummies(mul, verbose=False):
 
 
 def _determine_ambiguous(term, ordered, ambiguous_groups):
-    # We encountered a term for which the dummy substitution is ambiguous.
-    # This happens for terms with 2 or more contractions between factors that
-    # cannot be uniquely ordered independent of summation indices.  For
-    # example:
-    #
-    # Sum(p, q) v^{p, .}_{q, .}v^{q, .}_{p, .}
-    #
-    # Assuming that the indices represented by . are dummies with the
-    # same range, the factors cannot be ordered, and there is no
-    # way to determine a consistent ordering of p and q.
-    #
-    # The strategy employed here, is to relabel all unambiguous dummies with
-    # non-dummy symbols and call _get_ordered_dummies again.  This procedure is
-    # applied to the entire term so there is a possibility that
-    # _determine_ambiguous() is called again from a deeper recursion level.
 
-    # break recursion if there are no ordered dummies
     all_ambiguous = set()
     for dummies in ambiguous_groups:
         all_ambiguous |= dummies
     all_ordered = set(ordered) - all_ambiguous
     if not all_ordered:
-        # FIXME: If we arrive here, there are no ordered dummies. A method to
-        # handle this needs to be implemented.  In order to return something
-        # useful nevertheless, we choose arbitrarily the first dummy and
-        # determine the rest from this one.  This method is dependent on the
-        # actual dummy labels which violates an assumption for the
-        # canonicalization procedure.  A better implementation is needed.
         group = [ d for d in ordered if d in ambiguous_groups[0] ]
         d = group[0]
         all_ordered.add(d)
@@ -2756,7 +2455,6 @@ def _determine_ambiguous(term, ordered, ambiguous_groups):
     neworder = _get_ordered_dummies(newterm)
     _symbol_factory._set_counter(stored_counter)
 
-    # update ordered list with new information
     for group in ambiguous_groups:
         ordered_group = [ d for d in neworder if d in group ]
         ordered_group.reverse()
@@ -2776,41 +2474,22 @@ class _SymbolFactory:
         self._label = label
 
     def _set_counter(self, value):
-        """
-        Sets counter to value.
-        """
         self._counterVar = value
 
     @property
     def _counter(self):
-        """
-        What counter is currently at.
-        """
         return self._counterVar
 
     def _next(self):
-        """
-        Generates the next symbols and increments counter by 1.
-        """
         s = Symbol("%s%i" % (self._label, self._counterVar))
         self._counterVar += 1
         return s
-_symbol_factory = _SymbolFactory('_]"]_')  # most certainly a unique label
+_symbol_factory = _SymbolFactory('_]"]_')
 
 
 @cacheit
 def _get_contractions(string1, keep_only_fully_contracted=False):
-    """
-    Returns Add-object with contracted terms.
 
-    Uses recursion to find all contractions. -- Internal helper function --
-
-    Will find nonzero contractions in string1 between indices given in
-    leftrange and rightrange.
-
-    """
-
-    # Should we store current level of contraction?
     if keep_only_fully_contracted and string1:
         result = []
     else:
@@ -2828,20 +2507,6 @@ def _get_contractions(string1, keep_only_fully_contracted=False):
                 else:
                     coeff = c
 
-                #
-                #  Call next level of recursion
-                #  ============================
-                #
-                # We now need to find more contractions among operators
-                #
-                # oplist = string1[:i]+ string1[i+1:j] + string1[j+1:]
-                #
-                # To prevent overcounting, we don't allow contractions
-                # we have already encountered. i.e. contractions between
-                #       string1[:i] <---> string1[i+1:j]
-                # and   string1[:i] <---> string1[j+1:].
-                #
-                # This leaves the case:
                 oplist = string1[i + 1:j] + string1[j + 1:]
 
                 if oplist:
@@ -2854,7 +2519,7 @@ def _get_contractions(string1, keep_only_fully_contracted=False):
                     result.append(coeff*NO( Mul(*string1[:i])))
 
         if keep_only_fully_contracted:
-            break   # next iteration over i leaves leftmost operator string1[0] uncontracted
+            break
 
     return Add(*result)
 
@@ -2901,7 +2566,6 @@ def wicks(e, **kw_args):
     }
     opts.update(kw_args)
 
-    # check if we are already normally ordered
     if isinstance(e, NO):
         if opts['keep_only_fully_contracted']:
             return S.Zero
@@ -2913,10 +2577,8 @@ def wicks(e, **kw_args):
         else:
             return e
 
-    # break up any NO-objects, and evaluate commutators
     e = e.doit(wicks=True)
 
-    # make sure we have only one term to consider
     e = e.expand()
     if isinstance(e, Add):
         if opts['simplify_dummies']:
@@ -2924,11 +2586,8 @@ def wicks(e, **kw_args):
         else:
             return Add(*[ wicks(term, **kw_args) for term in e.args])
 
-    # For Mul-objects we can actually do something
     if isinstance(e, Mul):
 
-        # we don't want to mess around with commuting part of Mul
-        # so we factorize it out before starting recursion
         c_part = []
         string1 = []
         for factor in e.args:
@@ -2938,7 +2597,6 @@ def wicks(e, **kw_args):
                 string1.append(factor)
         n = len(string1)
 
-        # catch trivial cases
         if n == 0:
             result = e
         elif n == 1:
@@ -2947,14 +2605,13 @@ def wicks(e, **kw_args):
             else:
                 result = e
 
-        else:  # non-trivial
+        else:
 
             if isinstance(string1[0], BosonicOperator):
                 raise NotImplementedError
 
             string1 = tuple(string1)
 
-            # recursion over higher order contractions
             result = _get_contractions(string1,
                 keep_only_fully_contracted=opts['keep_only_fully_contracted'] )
             result = Mul(*c_part)*result
@@ -2966,16 +2623,10 @@ def wicks(e, **kw_args):
 
         return result
 
-    # there was nothing to do
     return e
 
 
 class PermutationOperator(Expr):
-    """
-    Represents the index permutation operator P(ij).
-
-    P(ij)*f(i)*g(j) = f(i)*g(j) - f(j)*g(i)
-    """
     is_commutative = True
 
     def __new__(cls, i, j):
@@ -3049,9 +2700,6 @@ def simplify_index_permutations(expr, permutation_operators):
     """
 
     def _get_indices(expr, ind):
-        """
-        Collects indices recursively in predictable order.
-        """
         result = []
         for arg in expr.args:
             if arg in ind:
@@ -3062,7 +2710,6 @@ def simplify_index_permutations(expr, permutation_operators):
         return result
 
     def _choose_one_to_keep(a, b, ind):
-        # we keep the one where indices in ind are in order ind[0] < ind[1]
         return min(a, b, key=lambda x: default_sort_key(_get_indices(x, ind)))
 
     expr = expr.expand()
@@ -3084,10 +2731,6 @@ def simplify_index_permutations(expr, permutation_operators):
                     new_terms.add(P*keep)
                 else:
 
-                    # Some terms must get a second chance because the permuted
-                    # term may already have canonical dummy ordering.  Then
-                    # substitute_dummies() does nothing.  However, the other
-                    # term, if it exists, will be able to match with us.
                     permuted1 = permuted
                     permuted = substitute_dummies(permuted)
                     if permuted1 == permuted:

@@ -1,4 +1,3 @@
-"""Recurrence Operators"""
 
 from sympy import symbols, Symbol, S
 from sympy.printing import sstr
@@ -56,9 +55,7 @@ class RecurrenceOperatorAlgebra:
     """
 
     def __init__(self, base, generator):
-        # the base ring for the algebra
         self.base = base
-        # the operator representing shift i.e. `Sn`
         self.shift_operator = RecurrenceOperator(
             [base.zero, base.one], self)
 
@@ -135,12 +132,7 @@ class RecurrenceOperator:
     _op_priority = 20
 
     def __init__(self, list_of_poly, parent):
-        # the parent ring for this operator
-        # must be an RecurrenceOperatorAlgebra object
         self.parent = parent
-        # sequence of polynomials in n for each power of Sn
-        # represents the operator
-        # convert the expressions into ring elements using from_sympy
         if isinstance(list_of_poly, list):
             for i, j in enumerate(list_of_poly):
                 if isinstance(j, int):
@@ -152,11 +144,6 @@ class RecurrenceOperator:
         self.order = len(self.listofpoly) - 1
 
     def __mul__(self, other):
-        """
-        Multiplies two Operators and returns another
-        RecurrenceOperator instance using the commutation rule
-        Sn * a(n) = a(n + 1) * Sn
-        """
 
         listofself = self.listofpoly
         base = self.parent.base
@@ -169,7 +156,6 @@ class RecurrenceOperator:
                 listofother = [other]
         else:
             listofother = other.listofpoly
-        # multiply a polynomial `b` with a list of polynomials
 
         def _mul_dmp_diffop(b, listofother):
             if isinstance(listofother, list):
@@ -182,7 +168,6 @@ class RecurrenceOperator:
 
         sol = _mul_dmp_diffop(listofself[0], listofother)
 
-        # compute Sn^i * b
         def _mul_Sni_b(b):
             sol = [base.zero]
 
@@ -198,9 +183,7 @@ class RecurrenceOperator:
             return sol
 
         for i in range(1, len(listofself)):
-            # find Sn^i * b in ith iteration
             listofother = _mul_Sni_b(listofother)
-            # solution = solution + listofself[i] * (Sn^i * b)
             sol = _add_lists(sol, _mul_dmp_diffop(listofself[i], listofother))
 
         return RecurrenceOperator(sol, self.parent)
@@ -254,7 +237,6 @@ class RecurrenceOperator:
             return self
         if n == 0:
             return RecurrenceOperator([self.parent.base.one], self.parent)
-        # if self is `Sn`
         if self.listofpoly == self.parent.shift_operator.listofpoly:
             sol = []
             for i in range(0, n):
@@ -313,11 +295,6 @@ class RecurrenceOperator:
 
 
 class HolonomicSequence:
-    """
-    A Holonomic Sequence is a type of sequence satisfying a linear homogeneous
-    recurrence relation with Polynomial coefficients. Alternatively, A sequence
-    is Holonomic if and only if its generating function is a Holonomic Function.
-    """
 
     def __init__(self, recurrence, u0=[]):
         self.recurrence = recurrence

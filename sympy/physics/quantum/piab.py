@@ -1,4 +1,3 @@
-"""1D quantum particle in a box."""
 
 from sympy import Symbol, pi, sqrt, sin, Interval, S
 
@@ -20,7 +19,6 @@ __all__ = [
 
 
 class PIABHamiltonian(HermitianOperator):
-    """Particle in a box Hamiltonian operator."""
 
     @classmethod
     def _eval_hilbert_space(cls, label):
@@ -32,7 +30,6 @@ class PIABHamiltonian(HermitianOperator):
 
 
 class PIABKet(Ket):
-    """Particle in a box eigenket."""
 
     @classmethod
     def _eval_hilbert_space(cls, args):
@@ -56,7 +53,6 @@ class PIABKet(Ket):
 
 
 class PIABBra(Bra):
-    """Particle in a box eigenbra."""
 
     @classmethod
     def _eval_hilbert_space(cls, label):

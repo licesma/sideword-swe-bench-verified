@@ -6,9 +6,6 @@ from sympy.core.parameters import global_parameters
 
 
 class TensorProduct(Expr):
-    """
-    Generic class for tensor products.
-    """
     is_number = False
 
     def __new__(cls, *args, **kwargs):

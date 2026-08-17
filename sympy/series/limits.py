@@ -64,12 +64,6 @@ def limit(e, z, z0, dir="+"):
 
 
 def heuristics(e, z, z0, dir):
-    """Computes the limit of an expression term-wise.
-    Parameters are the same as for the ``limit`` function.
-    Works with the arguments of expression ``e`` one by one, computing
-    the limit of each and then combining the results. This approach
-    works only for simple limits, but it is fast.
-    """
 
     from sympy.calculus.util import AccumBounds
     rv = None
@@ -84,9 +78,9 @@ def heuristics(e, z, z0, dir):
             if l.has(S.Infinity) and l.is_finite is None:
                 if isinstance(e, Add):
                     m = factor_terms(e)
-                    if not isinstance(m, Mul): # try together
+                    if not isinstance(m, Mul):
                         m = together(m)
-                    if not isinstance(m, Mul): # try factor if the previous methods failed
+                    if not isinstance(m, Mul):
                         m = factor(e)
                     if isinstance(m, Mul):
                         return heuristics(m, z, z0, dir)
@@ -174,18 +168,6 @@ class Limit(Expr):
 
 
     def doit(self, **hints):
-        """Evaluates the limit.
-
-        Parameters
-        ==========
-
-        deep : bool, optional (default: True)
-            Invoke the ``doit`` method of the expressions involved before
-            taking the limit.
-
-        hints : optional keyword arguments
-            To be passed to ``doit`` methods; only used if deep is True.
-        """
         from sympy import Abs, exp, log, sign
         from sympy.calculus.util import AccumBounds
 
@@ -252,10 +234,6 @@ class Limit(Expr):
                 else:
                     return S.ComplexInfinity
 
-        # gruntz fails on factorials but works with the gamma function
-        # If no factorial term is present, e should remain unchanged.
-        # factorial is defined to be zero for negative inputs (which
-        # differs from gamma) so only rewrite for positive z0.
         if z0.is_extended_positive:
             e = e.rewrite(factorial, gamma)
 

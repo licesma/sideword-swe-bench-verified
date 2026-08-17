@@ -27,13 +27,11 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 try:
     from HTMLParser import HTMLParser
 except ImportError:
-    # It's html.parser in Python 3
     from html.parser import HTMLParser
 
 from sympy.utilities.misc import filldedent
 
 
-# Load color templates, duplicated from sympy/testing/runtests.py
 color_templates = (
     ("Black", "0;30"),
     ("Red", "0;31"),
@@ -76,7 +74,6 @@ def print_coverage(module_path, c, c_md, c_mdt, c_idt, c_sph, f, f_md, f_mdt,
                    f_idt, f_sph, score, total_doctests, total_members,
                    sphinx_score, total_sphinx, verbose=False, no_color=False,
                    sphinx=True):
-    """ Prints details (depending on verbose) of a module """
 
     doctest_color = "Brown"
     sphinx_color = "DarkGray"
@@ -146,8 +143,6 @@ def print_coverage(module_path, c, c_md, c_mdt, c_idt, c_sph, f, f_md, f_mdt,
                 for md in c_mdt:
                     print('  * ' + md)
             if c_idt:
-                # Use "# indirect doctest" in the docstring to
-                # suppress this warning.
                 print_header('Indirect doctests', '-', not no_color and small_header_color)
                 for md in c_idt:
                     print('  * ' + md)
@@ -189,8 +184,6 @@ def print_coverage(module_path, c, c_md, c_mdt, c_idt, c_sph, f, f_md, f_mdt,
 
 def _is_indirect(member, doc):
 
-    """ Given string repr of doc and member checks if the member
-    contains indirect documentation """
 
     d = member in doc
     e = 'indirect doctest' in doc
@@ -202,10 +195,8 @@ def _is_indirect(member, doc):
 
 def _get_arg_list(name, fobj):
 
-    """ Given a function object, constructs a list of arguments
-    and their defaults. Takes care of varargs and kwargs """
 
-    trunc = 20  # Sometimes argument length can be huge
+    trunc = 20
 
     argspec = inspect.getfullargspec(fobj)
 
@@ -217,24 +208,19 @@ def _get_arg_list(name, fobj):
 
     arg_list.reverse()
 
-    # Now add the defaults
     if argspec.defaults:
         for i in range(len(argspec.defaults)):
             arg_list[i] = str(arg_list[i]) + '=' + str(argspec.defaults[-i])
 
-    # Get the list in right order
     arg_list.reverse()
 
-    # Add var args
     if argspec.varargs:
         arg_list.append(argspec.varargs)
     if argspec.keywords:
         arg_list.append(argspec.keywords)
 
-    # Truncate long arguments
     arg_list = [x[:trunc] for x in arg_list]
 
-    # Construct the parameter string (enclosed in brackets)
     str_param = "%s(%s)" % (name, ', '.join(arg_list))
 
     return str_param
@@ -242,15 +228,11 @@ def _get_arg_list(name, fobj):
 
 def get_mod_name(path, base):
 
-    """ Gets a module name, given the path of file/dir and base
-    dir of sympy """
 
     rel_path = os.path.relpath(path, base)
 
-    # Remove the file extension
     rel_path, ign = os.path.splitext(rel_path)
 
-    # Replace separators by . for module path
     file_module = ""
     h, t = os.path.split(rel_path)
     while h or t:
@@ -268,7 +250,7 @@ class FindInSphinx(HTMLParser):
             self.is_imported.append(a['id'])
 
 def find_sphinx(name, mod_path, found={}):
-    if mod_path in found: # Cache results
+    if mod_path in found:
         return name in found[mod_path]
 
     doc_path = mod_path.split('.')
@@ -285,15 +267,9 @@ def find_sphinx(name, mod_path, found={}):
 
 def process_function(name, c_name, b_obj, mod_path, f_sk, f_md, f_mdt, f_idt,
                      f_has_doctest, sk_list, sph, sphinx=True):
-    """
-    Processes a function to get information regarding documentation.
-    It is assume that the function calling this subrouting has already
-    verified that it is a valid module function.
-    """
     if name in sk_list:
         return False, False
 
-    # We add in the end, as inspect.getsourcelines is slow
     add_md = False
     add_mdt = False
     add_idt = False
@@ -324,7 +300,6 @@ def process_function(name, c_name, b_obj, mod_path, f_sk, f_md, f_mdt, f_idt,
             else:
                 f_doctest = True
         elif doc is None:
-            # this was a function defined in the docstring
             f_doctest = True
         else:
             assert None, type(doc)
@@ -338,8 +313,6 @@ def process_function(name, c_name, b_obj, mod_path, f_sk, f_md, f_mdt, f_idt,
         try:
             line_no = inspect.getsourcelines(obj)[1]
         except IOError:
-            # Raised when source does not exist
-            # which means the function is not there.
             return False, False
 
         full_name = "LINE %d: %s" % (line_no, full_name)
@@ -357,25 +330,16 @@ def process_function(name, c_name, b_obj, mod_path, f_sk, f_md, f_mdt, f_idt,
 
 def process_class(c_name, obj, c_sk, c_md, c_mdt, c_idt, c_has_doctest,
                   mod_path, sph, sphinx=True):
-    """
-    Extracts information about the class regarding documentation.
-    It is assumed that the function calling this subroutine has already
-    checked that the class is valid.
-    """
 
-    # Skip class case
     if c_name.startswith('_'):
         c_sk.append(c_name)
         return False, False, None
 
     c = False
     c_dt = False
-    # Get the line number of class
     try:
         source, line_no = inspect.getsourcelines(obj)
     except IOError:
-        # Raised when source does not exist
-        # which means the class is not there.
         return False, False, None
 
     c = True
@@ -392,7 +356,6 @@ def process_class(c_name, obj, c_sk, c_md, c_mdt, c_idt, c_has_doctest,
             c_dt = True
             c_has_doctest.append(full_name)
     elif doc is None:
-        # this was a class defined in the docstring
         c_dt = True
         c_has_doctest.append(full_name)
     else:
@@ -410,17 +373,12 @@ def process_class(c_name, obj, c_sk, c_md, c_mdt, c_idt, c_has_doctest,
 
 def coverage(module_path, verbose=False, no_color=False, sphinx=True):
 
-    """ Given a module path, builds an index of all classes and functions
-    contained. It then goes through each of the classes/functions to get
-    the docstring and doctest coverage of the module. """
 
-    # Import the package and find members
     m = None
     try:
         __import__(module_path)
         m = sys.modules[module_path]
     except Exception as a:
-        # Most likely cause, absence of __init__
         print("%s could not be loaded due to %s." % (module_path, repr(a)))
         return 0, 0, 0
 
@@ -444,24 +402,18 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
 
     skip_members = ['__abstractmethods__']
 
-    # Get the list of members
     m_members = dir(m)
     for member in m_members:
 
-        # Check for skipped functions first, they throw nasty errors
-        # when combined with getattr
         if member in skip_members:
             continue
 
-        # Identify if the member (class/def) is a part of this module
         obj = getattr(m, member)
         obj_mod = inspect.getmodule(obj)
 
-        # Function not a part of this module
         if not obj_mod or not obj_mod.__name__ == module_path:
             continue
 
-        # If it's a function
         if inspect.isfunction(obj) or inspect.ismethod(obj):
 
             f_dt, f = process_function(member, '', obj, module_path,
@@ -472,10 +424,8 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
             if f_dt:
                 f_doctests += 1
 
-        # If it's a class, look at it's methods too
         elif inspect.isclass(obj):
 
-            # Process the class first
             c_dt, c, source = process_class(member, obj, c_skipped, c_md,
                 c_mdt, c_idt, c_has_doctest, module_path, c_sph, sphinx=sphinx)
             if not c:
@@ -485,25 +435,20 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
             if c_dt:
                 c_doctests += 1
 
-            # Iterate through it's members
             for f_name in obj.__dict__:
 
                 if f_name in skip_members or f_name.startswith('_'):
                     continue
 
-                # Check if def funcname appears in source
                 if not ("def " + f_name) in ' '.join(source):
                     continue
 
-                # Identify the module of the current class member
                 f_obj = getattr(obj, f_name)
                 obj_mod = inspect.getmodule(f_obj)
 
-                # Function not a part of this module
                 if not obj_mod or not obj_mod.__name__ == module_path:
                     continue
 
-                # If it's a function
                 if inspect.isfunction(f_obj) or inspect.ismethod(f_obj):
 
                     f_dt, f = process_function(f_name, member, obj,
@@ -514,7 +459,6 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
                     if f_dt:
                         f_doctests += 1
 
-    # Evaluate the percent coverage
     total_doctests = c_doctests + f_doctests
     total_members = classes + functions
     if total_members:
@@ -534,7 +478,6 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
         total_sphinx = 0
         sphinx_score = 0
 
-    # Sort functions/classes by line number
     c_md = sorted(c_md, key=lambda x: int(x.split()[1][:-1]))
     c_mdt = sorted(c_mdt, key=lambda x: int(x.split()[1][:-1]))
     c_idt = sorted(c_idt, key=lambda x: int(x.split()[1][:-1]))
@@ -553,7 +496,6 @@ def coverage(module_path, verbose=False, no_color=False, sphinx=True):
 
 def go(sympy_top, file, verbose=False, no_color=False, exact=True, sphinx=True):
 
-    # file names containing any string in skip_paths will be skipped,
     skip_paths = []
 
     if os.path.isdir(file):
@@ -575,15 +517,14 @@ def go(sympy_top, file, verbose=False, no_color=False, exact=True, sphinx=True):
         print("File(%s does not exist." % file)
         sys.exit(1)
 
-    # Relpath for constructing the module name
     return coverage(get_mod_name(file, sympy_top), verbose=verbose,
         no_color=no_color, sphinx=sphinx)
 
 if __name__ == "__main__":
 
-    bintest_dir = os.path.abspath(os.path.dirname(__file__))   # bin/cover...
-    sympy_top = os.path.split(bintest_dir)[0]      # ../
-    sympy_dir = os.path.join(sympy_top, 'sympy')  # ../sympy/
+    bintest_dir = os.path.abspath(os.path.dirname(__file__))
+    sympy_top = os.path.split(bintest_dir)[0]
+    sympy_dir = os.path.join(sympy_top, 'sympy')
     if os.path.isdir(sympy_dir):
         sys.path.insert(0, sympy_top)
 

@@ -12,17 +12,6 @@ class PlotWindow(ManagedWindow):
     def __init__(self, plot, antialiasing=True, ortho=False,
                  invert_mouse_zoom=False, linewidth=1.5, caption="SymPy Plot",
                  **kwargs):
-        """
-        Named Arguments
-        ===============
-
-        antialiasing = True
-            True OR False
-        ortho = False
-            True OR False
-        invert_mouse_zoom = False
-            True OR False
-        """
         self.plot = plot
 
         self.camera = None
@@ -88,10 +77,8 @@ class PlotWindow(ManagedWindow):
         try:
             dict.iteritems
         except AttributeError:
-            # Python 3
             iterfunctions = iter(self.plot._functions.values())
         else:
-            # Python 2
             iterfunctions = self.plot._functions.itervalues()
 
         for r in iterfunctions:
@@ -103,10 +90,6 @@ class PlotWindow(ManagedWindow):
             r._draw()
             pgl.glPopMatrix()
 
-            # might as well do this while we are
-            # iterating and have the lock rather
-            # than locking and iterating twice
-            # per frame:
 
             if should_update_caption:
                 try:

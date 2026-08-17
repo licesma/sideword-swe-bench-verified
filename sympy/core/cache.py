@@ -1,10 +1,7 @@
-""" Caching facility for SymPy """
 
 class _cache(list):
-    """ List of cached functions """
 
     def print_cache(self):
-        """print cache info"""
 
         for item in self:
             name = item.__name__
@@ -21,7 +18,6 @@ class _cache(list):
             print(name, info)
 
     def clear_cache(self):
-        """clear cache content"""
         for item in self:
             myfunc = item
             while hasattr(myfunc, '__wrapped__'):
@@ -32,9 +28,7 @@ class _cache(list):
                     myfunc = myfunc.__wrapped__
 
 
-# global cache registry:
 CACHE = _cache()
-# make clear and print methods available
 print_cache = CACHE.print_cache
 clear_cache = CACHE.clear_cache
 
@@ -81,7 +75,6 @@ def __cacheit(maxsize):
         return wrapper
 
     return func_wrapper
-########################################
 
 
 def __cacheit_nocache(func):
@@ -89,7 +82,6 @@ def __cacheit_nocache(func):
 
 
 def __cacheit_debug(maxsize):
-    """cacheit + code to check cache consistency"""
     def func_wrapper(func):
         from .decorators import wraps
 
@@ -97,22 +89,11 @@ def __cacheit_debug(maxsize):
 
         @wraps(func)
         def wrapper(*args, **kw_args):
-            # always call function itself and compare it with cached version
             r1 = func(*args, **kw_args)
             r2 = cfunc(*args, **kw_args)
 
-            # try to see if the result is immutable
-            #
-            # this works because:
-            #
-            # hash([1,2,3])         -> raise TypeError
-            # hash({'a':1, 'b':2})  -> raise TypeError
-            # hash((1,[2,3]))       -> raise TypeError
-            #
-            # hash((1,2,3))         -> just computes the hash
             hash(r1), hash(r2)
 
-            # also see if returned values are the same
             if r1 != r2:
                 raise RuntimeError("Returned values are not the same")
             return r1
@@ -124,12 +105,7 @@ def _getenv(key, default=None):
     from os import getenv
     return getenv(key, default)
 
-# SYMPY_USE_CACHE=yes/no/debug
 USE_CACHE = _getenv('SYMPY_USE_CACHE', 'yes').lower()
-# SYMPY_CACHE_SIZE=some_integer/None
-# special cases :
-#  SYMPY_CACHE_SIZE=0    -> No caching
-#  SYMPY_CACHE_SIZE=None -> Unbounded caching
 scs = _getenv('SYMPY_CACHE_SIZE', '1000')
 if scs.lower() == 'none':
     SYMPY_CACHE_SIZE = None
@@ -146,7 +122,7 @@ if USE_CACHE == 'no':
 elif USE_CACHE == 'yes':
     cacheit = __cacheit(SYMPY_CACHE_SIZE)
 elif USE_CACHE == 'debug':
-    cacheit = __cacheit_debug(SYMPY_CACHE_SIZE)   # a lot slower
+    cacheit = __cacheit_debug(SYMPY_CACHE_SIZE)
 else:
     raise RuntimeError(
         'unrecognized value for SYMPY_USE_CACHE: %s' % USE_CACHE)

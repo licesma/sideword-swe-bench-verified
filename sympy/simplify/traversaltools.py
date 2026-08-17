@@ -1,4 +1,3 @@
-"""Tools for applying functions to specified parts of expressions. """
 
 from sympy.core import sympify
 

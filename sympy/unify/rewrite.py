@@ -1,4 +1,3 @@
-""" Functions to support rewriting of SymPy expressions """
 
 from sympy import Expr
 from sympy.assumptions import ask

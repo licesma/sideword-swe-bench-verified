@@ -10,13 +10,9 @@ from sympy.core.symbol import Symbol
 from sympy.core.sympify import _sympify
 from sympy.multipledispatch import dispatch
 
-###############################################################################
-######################### FLOOR and CEILING FUNCTIONS #########################
-###############################################################################
 
 
 class RoundFunction(Function):
-    """The base class for rounding functions."""
 
     @classmethod
     def eval(cls, arg):
@@ -33,10 +29,8 @@ class RoundFunction(Function):
                 return cls(i)*S.ImaginaryUnit
             return cls(arg, evaluate=False)
 
-        # Integral, numerical, symbolic part
         ipart = npart = spart = S.Zero
 
-        # Extract integral (or complex integral) terms
         terms = Add.make_args(arg)
 
         for t in terms:
@@ -50,7 +44,6 @@ class RoundFunction(Function):
         if not (npart or spart):
             return ipart
 
-        # Evaluate npart numerically if independent of spart
         if npart and (
             not spart or
             npart.is_real and (spart.is_imaginary or (S.ImaginaryUnit*spart).is_real) or
@@ -424,8 +417,6 @@ class frac(Function):
         terms = Add.make_args(arg)
         real, imag = S.Zero, S.Zero
         for t in terms:
-            # Two checks are needed for complex arguments
-            # see issue-7649 for details
             if t.is_imaginary or (S.ImaginaryUnit*t).is_real:
                 i = im(t)
                 if not i.has(S.ImaginaryUnit):
@@ -466,10 +457,8 @@ class frac(Function):
     def __ge__(self, other):
         if self.is_extended_real:
             other = _sympify(other)
-            # Check if other <= 0
             if other.is_extended_nonpositive:
                 return S.true
-            # Check if other >= 1
             res = self._value_one_or_more(other)
             if res is not None:
                 return not(res)
@@ -478,11 +467,9 @@ class frac(Function):
     def __gt__(self, other):
         if self.is_extended_real:
             other = _sympify(other)
-            # Check if other < 0
             res = self._value_one_or_more(other)
             if res is not None:
                 return not(res)
-            # Check if other >= 1
             if other.is_extended_negative:
                 return S.true
         return Gt(self, other, evaluate=False)
@@ -490,10 +477,8 @@ class frac(Function):
     def __le__(self, other):
         if self.is_extended_real:
             other = _sympify(other)
-            # Check if other < 0
             if other.is_extended_negative:
                 return S.false
-            # Check if other >= 1
             res = self._value_one_or_more(other)
             if res is not None:
                 return res
@@ -502,10 +487,8 @@ class frac(Function):
     def __lt__(self, other):
         if self.is_extended_real:
             other = _sympify(other)
-            # Check if other <= 0
             if other.is_extended_nonpositive:
                 return S.false
-            # Check if other >= 1
             res = self._value_one_or_more(other)
             if res is not None:
                 return res
@@ -526,10 +509,8 @@ def _eval_is_eq(lhs, rhs): # noqa:F811
     if (lhs.rewrite(floor) == rhs) or \
         (lhs.rewrite(ceiling) == rhs):
         return True
-    # Check if other < 0
     if rhs.is_extended_negative:
         return False
-    # Check if other >= 1
     res = lhs._value_one_or_more(rhs)
     if res is not None:
         return False

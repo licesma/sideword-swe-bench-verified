@@ -1,60 +1,3 @@
-"""
-Continuous Random Variables - Prebuilt variables
-
-Contains
-========
-Arcsin
-Benini
-Beta
-BetaNoncentral
-BetaPrime
-BoundedPareto
-Cauchy
-Chi
-ChiNoncentral
-ChiSquared
-Dagum
-Erlang
-ExGaussian
-Exponential
-ExponentialPower
-FDistribution
-FisherZ
-Frechet
-Gamma
-GammaInverse
-Gumbel
-Gompertz
-Kumaraswamy
-Laplace
-Levy
-LogCauchy
-Logistic
-LogLogistic
-LogitNormal
-LogNormal
-Lomax
-Maxwell
-Moyal
-Nakagami
-Normal
-Pareto
-PowerFunction
-QuadraticU
-RaisedCosine
-Rayleigh
-Reciprocal
-ShiftedGompertz
-StudentT
-Trapezoidal
-Triangular
-Uniform
-UniformSum
-VonMises
-Wald
-Weibull
-WignerSemicircle
-"""
 
 
 
@@ -205,16 +148,10 @@ def ContinuousRV(symbol, density, set=Interval(-oo, oo), **kwargs):
     """
     pdf = Piecewise((density, set.as_relational(symbol)), (0, True))
     pdf = Lambda(symbol, pdf)
-    # have a default of False while `rv` should have a default of True
     kwargs['check'] = kwargs.pop('check', False)
     return rv(symbol.name, ContinuousDistributionHandmade, (pdf, set), **kwargs)
 
-########################################
-# Continuous Probability Distributions #
-########################################
 
-#-------------------------------------------------------------------------------
-# Arcsin distribution ----------------------------------------------------------
 
 
 class ArcsinDistribution(SingleContinuousDistribution):
@@ -288,8 +225,6 @@ def Arcsin(name, a=0, b=1):
 
     return rv(name, ArcsinDistribution, (a, b))
 
-#-------------------------------------------------------------------------------
-# Benini distribution ----------------------------------------------------------
 
 
 class BeniniDistribution(SingleContinuousDistribution):
@@ -376,8 +311,6 @@ def Benini(name, alpha, beta, sigma):
 
     return rv(name, BeniniDistribution, (alpha, beta, sigma))
 
-#-------------------------------------------------------------------------------
-# Beta distribution ------------------------------------------------------------
 
 
 class BetaDistribution(SingleContinuousDistribution):
@@ -458,8 +391,6 @@ def Beta(name, alpha, beta):
 
     return rv(name, BetaDistribution, (alpha, beta))
 
-#-------------------------------------------------------------------------------
-# Noncentral Beta distribution ------------------------------------------------------------
 
 
 class BetaNoncentralDistribution(SingleContinuousDistribution):
@@ -549,8 +480,6 @@ def BetaNoncentral(name, alpha, beta, lamda):
     return rv(name, BetaNoncentralDistribution, (alpha, beta, lamda))
 
 
-#-------------------------------------------------------------------------------
-# Beta prime distribution ------------------------------------------------------
 
 
 class BetaPrimeDistribution(SingleContinuousDistribution):
@@ -618,8 +547,6 @@ def BetaPrime(name, alpha, beta):
 
     return rv(name, BetaPrimeDistribution, (alpha, beta))
 
-#-------------------------------------------------------------------------------
-# Bounded Pareto Distribution --------------------------------------------------
 class BoundedParetoDistribution(SingleContinuousDistribution):
     _argnames = ('alpha', 'left', 'right')
 
@@ -686,8 +613,6 @@ def BoundedPareto(name, alpha, left, right):
     """
     return rv (name, BoundedParetoDistribution, (alpha, left, right))
 
-# ------------------------------------------------------------------------------
-# Cauchy distribution ----------------------------------------------------------
 
 
 class CauchyDistribution(SingleContinuousDistribution):
@@ -761,8 +686,6 @@ def Cauchy(name, x0, gamma):
 
     return rv(name, CauchyDistribution, (x0, gamma))
 
-#-------------------------------------------------------------------------------
-# Chi distribution -------------------------------------------------------------
 
 
 class ChiDistribution(SingleContinuousDistribution):
@@ -842,8 +765,6 @@ def Chi(name, k):
 
     return rv(name, ChiDistribution, (k,))
 
-#-------------------------------------------------------------------------------
-# Non-central Chi distribution -------------------------------------------------
 
 
 class ChiNoncentralDistribution(SingleContinuousDistribution):
@@ -908,8 +829,6 @@ def ChiNoncentral(name, k, l):
 
     return rv(name, ChiNoncentralDistribution, (k, l))
 
-#-------------------------------------------------------------------------------
-# Chi squared distribution -----------------------------------------------------
 
 
 class ChiSquaredDistribution(SingleContinuousDistribution):
@@ -994,8 +913,6 @@ def ChiSquared(name, k):
 
     return rv(name, ChiSquaredDistribution, (k, ))
 
-#-------------------------------------------------------------------------------
-# Dagum distribution -----------------------------------------------------------
 
 
 class DagumDistribution(SingleContinuousDistribution):
@@ -1071,8 +988,6 @@ def Dagum(name, p, a, b):
 
     return rv(name, DagumDistribution, (p, a, b))
 
-#-------------------------------------------------------------------------------
-# Erlang distribution ----------------------------------------------------------
 
 
 def Erlang(name, k, l):
@@ -1141,8 +1056,6 @@ def Erlang(name, k, l):
 
     return rv(name, GammaDistribution, (k, S.One/l))
 
-# -------------------------------------------------------------------------------
-# ExGaussian distribution -----------------------------------------------------
 
 
 class ExGaussianDistribution(SingleContinuousDistribution):
@@ -1255,8 +1168,6 @@ def ExGaussian(name, mean, std, rate):
     """
     return rv(name, ExGaussianDistribution, (mean, std, rate))
 
-#-------------------------------------------------------------------------------
-# Exponential distribution -----------------------------------------------------
 
 
 class ExponentialDistribution(SingleContinuousDistribution):
@@ -1362,8 +1273,6 @@ def Exponential(name, rate):
     return rv(name, ExponentialDistribution, (rate, ))
 
 
-# -------------------------------------------------------------------------------
-# Exponential Power distribution -----------------------------------------------------
 
 class ExponentialPowerDistribution(SingleContinuousDistribution):
     _argnames = ('mu', 'alpha', 'beta')
@@ -1447,8 +1356,6 @@ def ExponentialPower(name, mu, alpha, beta):
     return rv(name, ExponentialPowerDistribution, (mu, alpha, beta))
 
 
-#-------------------------------------------------------------------------------
-# F distribution ---------------------------------------------------------------
 
 
 class FDistributionDistribution(SingleContinuousDistribution):
@@ -1529,8 +1436,6 @@ def FDistribution(name, d1, d2):
 
     return rv(name, FDistributionDistribution, (d1, d2))
 
-#-------------------------------------------------------------------------------
-# Fisher Z distribution --------------------------------------------------------
 
 class FisherZDistribution(SingleContinuousDistribution):
     _argnames = ('d1', 'd2')
@@ -1605,8 +1510,6 @@ def FisherZ(name, d1, d2):
 
     return rv(name, FisherZDistribution, (d1, d2))
 
-#-------------------------------------------------------------------------------
-# Frechet distribution ---------------------------------------------------------
 
 class FrechetDistribution(SingleContinuousDistribution):
     _argnames = ('a', 's', 'm')
@@ -1683,8 +1586,6 @@ def Frechet(name, a, s=1, m=0):
 
     return rv(name, FrechetDistribution, (a, s, m))
 
-#-------------------------------------------------------------------------------
-# Gamma distribution -----------------------------------------------------------
 
 
 class GammaDistribution(SingleContinuousDistribution):
@@ -1786,8 +1687,6 @@ def Gamma(name, k, theta):
 
     return rv(name, GammaDistribution, (k, theta))
 
-#-------------------------------------------------------------------------------
-# Inverse Gamma distribution ---------------------------------------------------
 
 
 class GammaInverseDistribution(SingleContinuousDistribution):
@@ -1875,8 +1774,6 @@ def GammaInverse(name, a, b):
     return rv(name, GammaInverseDistribution, (a, b))
 
 
-#-------------------------------------------------------------------------------
-# Gumbel distribution (Maximum and Minimum) --------------------------------------------------------
 
 
 class GumbelDistribution(SingleContinuousDistribution):
@@ -1970,8 +1867,6 @@ def Gumbel(name, beta, mu, minimum=False):
     """
     return rv(name, GumbelDistribution, (beta, mu, minimum))
 
-#-------------------------------------------------------------------------------
-# Gompertz distribution --------------------------------------------------------
 
 class GompertzDistribution(SingleContinuousDistribution):
     _argnames = ('b', 'eta')
@@ -2040,8 +1935,6 @@ def Gompertz(name, b, eta):
     """
     return rv(name, GompertzDistribution, (b, eta))
 
-#-------------------------------------------------------------------------------
-# Kumaraswamy distribution -----------------------------------------------------
 
 
 class KumaraswamyDistribution(SingleContinuousDistribution):
@@ -2117,8 +2010,6 @@ def Kumaraswamy(name, a, b):
 
     return rv(name, KumaraswamyDistribution, (a, b))
 
-#-------------------------------------------------------------------------------
-# Laplace distribution ---------------------------------------------------------
 
 
 class LaplaceDistribution(SingleContinuousDistribution):
@@ -2210,8 +2101,6 @@ def Laplace(name, mu, b):
 
     return rv(name, LaplaceDistribution, (mu, b))
 
-#-------------------------------------------------------------------------------
-# Levy distribution ---------------------------------------------------------
 
 
 class LevyDistribution(SingleContinuousDistribution):
@@ -2287,8 +2176,6 @@ def Levy(name, mu, c):
 
     return rv(name, LevyDistribution, (mu, c))
 
-#-------------------------------------------------------------------------------
-# Log-Cauchy distribution --------------------------------------------------------
 
 
 class LogCauchyDistribution(SingleContinuousDistribution):
@@ -2364,8 +2251,6 @@ def LogCauchy(name, mu, sigma):
     return rv(name, LogCauchyDistribution, (mu, sigma))
 
 
-#-------------------------------------------------------------------------------
-# Logistic distribution --------------------------------------------------------
 
 
 class LogisticDistribution(SingleContinuousDistribution):
@@ -2442,8 +2327,6 @@ def Logistic(name, mu, s):
 
     return rv(name, LogisticDistribution, (mu, s))
 
-#-------------------------------------------------------------------------------
-# Log-logistic distribution --------------------------------------------------------
 
 
 class LogLogisticDistribution(SingleContinuousDistribution):
@@ -2535,8 +2418,6 @@ def LogLogistic(name, alpha, beta):
 
     return rv(name, LogLogisticDistribution, (alpha, beta))
 
-#-------------------------------------------------------------------------------
-#Logit-Normal distribution------------------------------------------------------
 
 class LogitNormalDistribution(SingleContinuousDistribution):
     _argnames = ('mu', 's')
@@ -2620,8 +2501,6 @@ def LogitNormal(name, mu, s):
 
     return rv(name, LogitNormalDistribution, (mu, s))
 
-#-------------------------------------------------------------------------------
-# Log Normal distribution ------------------------------------------------------
 
 
 class LogNormalDistribution(SingleContinuousDistribution):
@@ -2711,8 +2590,6 @@ def LogNormal(name, mean, std):
 
     return rv(name, LogNormalDistribution, (mean, std))
 
-#-------------------------------------------------------------------------------
-# Lomax Distribution -----------------------------------------------------------
 
 class LomaxDistribution(SingleContinuousDistribution):
     _argnames = ('alpha', 'lamda',)
@@ -2776,8 +2653,6 @@ def Lomax(name, alpha, lamda):
     """
     return rv(name, LomaxDistribution, (alpha, lamda))
 
-#-------------------------------------------------------------------------------
-# Maxwell distribution ---------------------------------------------------------
 
 
 class MaxwellDistribution(SingleContinuousDistribution):
@@ -2850,8 +2725,6 @@ def Maxwell(name, a):
 
     return rv(name, MaxwellDistribution, (a, ))
 
-#-------------------------------------------------------------------------------
-# Moyal Distribution -----------------------------------------------------------
 class MoyalDistribution(SingleContinuousDistribution):
     _argnames = ('mu', 'sigma')
 
@@ -2926,8 +2799,6 @@ def Moyal(name, mu, sigma):
 
     return rv(name, MoyalDistribution, (mu, sigma))
 
-#-------------------------------------------------------------------------------
-# Nakagami distribution --------------------------------------------------------
 
 
 class NakagamiDistribution(SingleContinuousDistribution):
@@ -3019,8 +2890,6 @@ def Nakagami(name, mu, omega):
 
     return rv(name, NakagamiDistribution, (mu, omega))
 
-#-------------------------------------------------------------------------------
-# Normal distribution ----------------------------------------------------------
 
 
 class NormalDistribution(SingleContinuousDistribution):
@@ -3140,8 +3009,6 @@ def Normal(name, mean, std):
     return rv(name, NormalDistribution, (mean, std))
 
 
-#-------------------------------------------------------------------------------
-# Inverse Gaussian distribution ----------------------------------------------------------
 
 
 class GaussianInverseDistribution(SingleContinuousDistribution):
@@ -3244,8 +3111,6 @@ def GaussianInverse(name, mean, shape):
 
 Wald = GaussianInverse
 
-#-------------------------------------------------------------------------------
-# Pareto distribution ----------------------------------------------------------
 
 
 class ParetoDistribution(SingleContinuousDistribution):
@@ -3327,8 +3192,6 @@ def Pareto(name, xm, alpha):
 
     return rv(name, ParetoDistribution, (xm, alpha))
 
-#-------------------------------------------------------------------------------
-# PowerFunction distribution ---------------------------------------------------
 
 
 class PowerFunctionDistribution(SingleContinuousDistribution):
@@ -3412,8 +3275,6 @@ def PowerFunction(name, alpha, a, b):
     """
     return rv(name, PowerFunctionDistribution, (alpha, a, b))
 
-#-------------------------------------------------------------------------------
-# QuadraticU distribution ------------------------------------------------------
 
 
 class QuadraticUDistribution(SingleContinuousDistribution):
@@ -3501,8 +3362,6 @@ def QuadraticU(name, a, b):
 
     return rv(name, QuadraticUDistribution, (a, b))
 
-#-------------------------------------------------------------------------------
-# RaisedCosine distribution ----------------------------------------------------
 
 
 class RaisedCosineDistribution(SingleContinuousDistribution):
@@ -3585,8 +3444,6 @@ def RaisedCosine(name, mu, s):
 
     return rv(name, RaisedCosineDistribution, (mu, s))
 
-#-------------------------------------------------------------------------------
-# Rayleigh distribution --------------------------------------------------------
 
 
 class RayleighDistribution(SingleContinuousDistribution):
@@ -3666,8 +3523,6 @@ def Rayleigh(name, sigma):
 
     return rv(name, RayleighDistribution, (sigma, ))
 
-#-------------------------------------------------------------------------------
-# Reciprocal distribution --------------------------------------------------------
 
 class ReciprocalDistribution(SingleContinuousDistribution):
     _argnames = ('a', 'b')
@@ -3724,8 +3579,6 @@ def Reciprocal(name, a, b):
     return rv(name, ReciprocalDistribution, (a, b))
 
 
-#-------------------------------------------------------------------------------
-# Shifted Gompertz distribution ------------------------------------------------
 
 
 class ShiftedGompertzDistribution(SingleContinuousDistribution):
@@ -3786,8 +3639,6 @@ def ShiftedGompertz(name, b, eta):
     """
     return rv(name, ShiftedGompertzDistribution, (b, eta))
 
-#-------------------------------------------------------------------------------
-# StudentT distribution --------------------------------------------------------
 
 
 class StudentTDistribution(SingleContinuousDistribution):
@@ -3873,8 +3724,6 @@ def StudentT(name, nu):
 
     return rv(name, StudentTDistribution, (nu, ))
 
-#-------------------------------------------------------------------------------
-# Trapezoidal distribution ------------------------------------------------------
 
 
 class TrapezoidalDistribution(SingleContinuousDistribution):
@@ -3966,8 +3815,6 @@ def Trapezoidal(name, a, b, c, d):
     """
     return rv(name, TrapezoidalDistribution, (a, b, c, d))
 
-#-------------------------------------------------------------------------------
-# Triangular distribution ------------------------------------------------------
 
 
 class TriangularDistribution(SingleContinuousDistribution):
@@ -4066,8 +3913,6 @@ def Triangular(name, a, b, c):
 
     return rv(name, TriangularDistribution, (a, b, c))
 
-#-------------------------------------------------------------------------------
-# Uniform distribution ---------------------------------------------------------
 
 
 class UniformDistribution(SingleContinuousDistribution):
@@ -4174,8 +4019,6 @@ def Uniform(name, left, right):
 
     return rv(name, UniformDistribution, (left, right))
 
-#-------------------------------------------------------------------------------
-# UniformSum distribution ------------------------------------------------------
 
 
 class UniformSumDistribution(SingleContinuousDistribution):
@@ -4279,8 +4122,6 @@ def UniformSum(name, n):
 
     return rv(name, UniformSumDistribution, (n, ))
 
-#-------------------------------------------------------------------------------
-# VonMises distribution --------------------------------------------------------
 
 
 class VonMisesDistribution(SingleContinuousDistribution):
@@ -4348,8 +4189,6 @@ def VonMises(name, mu, k):
 
     return rv(name, VonMisesDistribution, (mu, k))
 
-#-------------------------------------------------------------------------------
-# Weibull distribution ---------------------------------------------------------
 
 
 class WeibullDistribution(SingleContinuousDistribution):
@@ -4422,8 +4261,6 @@ def Weibull(name, alpha, beta):
 
     return rv(name, WeibullDistribution, (alpha, beta))
 
-#-------------------------------------------------------------------------------
-# Wigner semicircle distribution -----------------------------------------------
 
 
 class WignerSemicircleDistribution(SingleContinuousDistribution):

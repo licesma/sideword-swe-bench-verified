@@ -4,7 +4,7 @@ x, y = symbols('x,y')
 
 
 def timeit_Symbol_meth_lookup():
-    x.diff  # no call, just method lookup
+    x.diff
 
 
 def timeit_S_lookup():

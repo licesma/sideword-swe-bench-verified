@@ -46,7 +46,6 @@ def refine(expr, assumptions=True):
         return expr
     if not expr.is_Atom:
         args = [refine(arg, assumptions) for arg in expr.args]
-        # TODO: this will probably not work with Integral or Polynomial
         expr = expr.func(*args)
     if hasattr(expr, '_eval_refine'):
         ref_expr = expr._eval_refine(assumptions)
@@ -86,11 +85,9 @@ def refine_abs(expr, assumptions):
     arg = expr.args[0]
     if ask(Q.real(arg), assumptions) and \
             fuzzy_not(ask(Q.negative(arg), assumptions)):
-        # if it's nonnegative
         return arg
     if ask(Q.negative(arg), assumptions):
         return -arg
-    # arg is Mul
     if isinstance(arg, Mul):
         r = [refine(abs(a), assumptions) for a in arg.args]
         non_abs = []
@@ -153,11 +150,6 @@ def refine_Pow(expr, assumptions):
 
                 old = expr
 
-                # For powers of (-1) we can remove
-                #  - even terms
-                #  - pairs of odd terms
-                #  - a single odd term + 1
-                #  - A numerical constant N can be replaced with mod(N,2)
 
                 coeff, terms = expr.exp.as_coeff_add()
                 terms = set(terms)
@@ -183,7 +175,6 @@ def refine_Pow(expr, assumptions):
                     terms.add(new_coeff)
                     expr = expr.base**(Add(*terms))
 
-                # Handle (-1)**((-1)**n/2 + m/2)
                 e2 = 2*expr.exp
                 if ask(Q.even(e2), assumptions):
                     if e2.could_extract_minus_sign():
@@ -297,13 +288,11 @@ def refine_im(expr, assumptions):
 
 
 def _refine_reim(expr, assumptions):
-    # Helper function for refine_re & refine_im
     expanded = expr.expand(complex = True)
     if expanded != expr:
         refined = refine(expanded, assumptions)
         if refined != expanded:
             return refined
-    # Best to leave the expression as is
     return None
 
 

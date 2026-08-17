@@ -1,29 +1,3 @@
-"""
-Module to efficiently partition SymPy objects.
-
-This system is introduced because class of SymPy object does not always
-represent the mathematical classification of the entity. For example,
-``Integral(1, x)`` and ``Integral(Matrix([1,2]), x)`` are both instance
-of ``Integral`` class. However the former is number and the latter is
-matrix.
-
-One way to resolve this is defining subclass for each mathematical type,
-such as ``MatAdd`` for the addition between matrices. Basic algebraic
-operation such as addition or multiplication take this approach, but
-defining every class for every mathematical object is not scalable.
-
-Therefore, we define the "kind" of the object and let the expression
-infer the kind of itself from its arguments. Function and class can
-filter the arguments by their kind, and behave differently according to
-the type of itself.
-
-This module defines basic kinds for core objects. Other kinds such as
-``ArrayKind`` or ``MatrixKind`` can be found in corresponding modules.
-
-.. notes::
-       This approach is experimental, and can be replaced or deleted in the future.
-       See https://github.com/sympy/sympy/pull/20549.
-"""
 
 from collections import defaultdict
 
@@ -34,44 +8,12 @@ from sympy.multipledispatch.dispatcher import (Dispatcher,
 
 
 class KindMeta(type):
-    """
-    Metaclass for ``Kind``.
-
-    Assigns empty ``dict`` as class attribute ``_inst`` for every class,
-    in order to endow singleton-like behavior.
-    """
     def __new__(cls, clsname, bases, dct):
         dct['_inst'] = {}
         return super().__new__(cls, clsname, bases, dct)
 
 
 class Kind(object, metaclass=KindMeta):
-    """
-    Base class for kinds.
-
-    Kind of the object represents the mathematical classification that
-    the entity falls into. It is expected that functions and classes
-    recognize and filter the argument by its kind.
-
-    Kind of every object must be carefully selected so that it shows the
-    intention of design. Expressions may have different kind according
-    to the kind of its arguements. For example, arguements of ``Add``
-    must have common kind since addition is group operator, and the
-    resulting ``Add()`` has the same kind.
-
-    For the performance, each kind is as broad as possible and is not
-    based on set theory. For example, ``NumberKind`` includes not only
-    complex number but expression containing ``S.Infinity`` or ``S.NaN``
-    which are not strictly number.
-
-    Kind may have arguments as parameter. For example, ``MatrixKind()``
-    may be constructed with one element which represents the kind of its
-    elements.
-
-    ``Kind`` behaves in singleton-like fashion. Same signature will
-    return the same object.
-
-    """
     def __new__(cls, *args):
         if args in cls._inst:
             inst = cls._inst[args]
@@ -265,12 +207,6 @@ class KindDispatcher:
         return "<dispatched %s>" % self.name
 
     def register(self, *types, **kwargs):
-        """
-        Register the binary dispatcher for two kind classes.
-
-        If *self.commutative* is ``True``, signature in reversed order is
-        automatically registered as well.
-        """
         on_ambiguity = kwargs.pop("on_ambiguity", None)
         if not on_ambiguity:
             if self.commutative:
@@ -305,7 +241,6 @@ class KindDispatcher:
 
     @cacheit
     def dispatch_kinds(self, kinds, **kwargs):
-        # Quick exit for the case where all kinds are same
         if len(kinds) == 1:
             result, = kinds
             if not isinstance(result, Kind):
@@ -324,10 +259,8 @@ class KindDispatcher:
                 t1, t2 = type(prev_kind), type(kind)
                 func = self._dispatcher.dispatch(t1, t2)
                 if func is None and self.commutative:
-                    # try reversed order
                     func = self._dispatcher.dispatch(t2, t1)
                 if func is None:
-                    # unregistered kind relation
                     result = UndefinedKind
                 else:
                     result = func(prev_kind, kind)

@@ -1,21 +1,3 @@
-"""Line-like geometrical entities.
-
-Contains
-========
-LinearEntity
-Line
-Ray
-Segment
-LinearEntity2D
-Line2D
-Ray2D
-Segment2D
-LinearEntity3D
-Line3D
-Ray3D
-Segment3D
-
-"""
 
 from sympy import Expr
 from sympy.core import S, sympify
@@ -42,35 +24,9 @@ from .point import Point, Point3D
 
 
 class LinearEntity(GeometrySet):
-    """A base class for all linear entities (Line, Ray and Segment)
-    in n-dimensional Euclidean space.
-
-    Attributes
-    ==========
-
-    ambient_dimension
-    direction
-    length
-    p1
-    p2
-    points
-
-    Notes
-    =====
-
-    This is an abstract class and is not meant to be instantiated.
-
-    See Also
-    ========
-
-    sympy.geometry.entity.GeometryEntity
-
-    """
     def __new__(cls, p1, p2=None, **kwargs):
         p1, p2 = Point._normalize_dimension(p1, p2)
         if p1 == p2:
-            # sometimes we return a single point if we are not given two unique
-            # points. This is done in the specific subclass
             raise ValueError(
                 "%s.__new__ requires two unique Points." % cls.__name__)
         if len(p1) != len(p2):
@@ -80,8 +36,6 @@ class LinearEntity(GeometrySet):
         return GeometryEntity.__new__(cls, p1, p2, **kwargs)
 
     def __contains__(self, other):
-        """Return a definitive answer or else raise an error if it cannot
-        be determined that other is on the boundaries of self."""
         result = self.contains(other)
 
         if result is not None:
@@ -91,10 +45,6 @@ class LinearEntity(GeometrySet):
                 "can't decide whether '%s' contains '%s'" % (self, other))
 
     def _span_test(self, other):
-        """Test whether the point `other` lies in the positive span of `self`.
-        A point x is 'in front' of a point y if x.dot(y) >= 0.  Return
-        -1 if `other` is behind `self.p1`, 0 if `other` is `self.p1` and
-        and 1 if `other` is in front of `self.p1`."""
         if self.p1 == other:
             return 0
 
@@ -289,8 +239,6 @@ class LinearEntity(GeometrySet):
                 Symbol %s already appears in object
                 and cannot be used as a parameter.
                 ''' % t.name))
-        # multiply on the right so the variable gets
-        # combined with the coordinates of the point
         return self.p1 + (self.p2 - self.p1)*t
 
     @staticmethod
@@ -345,10 +293,6 @@ class LinearEntity(GeometrySet):
         return False
 
     def contains(self, other):
-        """Subclasses should implement this method and should return
-            True if other is on the boundaries of self;
-            False if not on the boundaries of self;
-            None if a determination cannot be made."""
         raise NotImplementedError()
 
     @property
@@ -435,11 +379,8 @@ class LinearEntity(GeometrySet):
         """
         def intersect_parallel_rays(ray1, ray2):
             if ray1.direction.dot(ray2.direction) > 0:
-                # rays point in the same direction
-                # so return the one that is "in front"
                 return [ray2] if ray1._span_test(ray2.p1) >= 0 else [ray1]
             else:
-                # rays point in opposite directions
                 st = ray1._span_test(ray2.p1)
                 if st < 0:
                     return []
@@ -453,9 +394,9 @@ class LinearEntity(GeometrySet):
                 return []
             elif st1 >= 0 and st2 >= 0:
                 return [seg]
-            elif st1 >= 0:  # st2 < 0:
+            elif st1 >= 0:
                 return [Segment(ray.p1, seg.p1)]
-            elif st2 >= 0:  # st1 < 0:
+            elif st2 >= 0:
                 return [Segment(ray.p1, seg.p2)]
 
         def intersect_parallel_segments(seg1, seg2):
@@ -464,10 +405,8 @@ class LinearEntity(GeometrySet):
             if seg2.contains(seg1):
                 return [seg1]
 
-            # direct the segments so they're oriented the same way
             if seg1.direction.dot(seg2.direction) < 0:
                 seg2 = Segment(seg2.p2, seg2.p1)
-            # order the segments so seg1 is "behind" seg2
             if seg1._span_test(seg2.p1) < 0:
                 seg1, seg2 = seg2, seg1
             if seg2._span_test(seg1.p2) < 0:
@@ -482,13 +421,10 @@ class LinearEntity(GeometrySet):
             else:
                 return []
         elif isinstance(other, LinearEntity):
-            # break into cases based on whether
-            # the lines are parallel, non-parallel intersecting, or skew
             pts = Point._normalize_dimension(self.p1, self.p2, other.p1, other.p2)
             rank = Point.affine_rank(*pts)
 
             if rank == 1:
-                # we're collinear
                 if isinstance(self, Line):
                     return [other]
                 if isinstance(other, Line):
@@ -503,30 +439,21 @@ class LinearEntity(GeometrySet):
                 if isinstance(self, Segment) and isinstance(other, Segment):
                     return intersect_parallel_segments(self, other)
             elif rank == 2:
-                # we're in the same plane
                 l1 = Line(*pts[:2])
                 l2 = Line(*pts[2:])
 
-                # check to see if we're parallel.  If we are, we can't
-                # be intersecting, since the collinear case was already
-                # handled
                 if l1.direction.is_scalar_multiple(l2.direction):
                     return []
 
-                # find the intersection as if everything were lines
-                # by solving the equation t*d + p1 == s*d' + p1'
                 m = Matrix([l1.direction, -l2.direction]).transpose()
                 v = Matrix([l2.p1 - l1.p1]).transpose()
 
-                # we cannot use m.solve(v) because that only works for square matrices
                 m_rref, pivots = m.col_insert(2, v).rref(simplify=True)
-                # rank == 2 ensures we have 2 pivots, but let's check anyway
                 if len(pivots) != 2:
                     raise GeometryError("Failed when solving Mx=b when M={} and b={}".format(m, v))
                 coeff = m_rref[0, 2]
                 line_intersection = l1.direction*coeff + self.p1
 
-                # if we're both lines, we can skip a containment check
                 if isinstance(self, Line) and isinstance(other, Line):
                     return [line_intersection]
 
@@ -536,7 +463,6 @@ class LinearEntity(GeometrySet):
                     return [line_intersection]
                 return []
             else:
-                # we're skew
                 return []
 
         return other.intersection(self)
@@ -858,7 +784,6 @@ class LinearEntity(GeometrySet):
         if p in self:
             return p
         l = self.perpendicular_line(p)
-        # The intersection should be unique, so unpack the singleton
         p2, = Intersection(Line(self.p1, self.p2), l)
 
         return Segment(p, p2)
@@ -957,17 +882,13 @@ class LinearEntity(GeometrySet):
             return proj_point(other)
         elif isinstance(other, LinearEntity):
             p1, p2 = proj_point(other.p1), proj_point(other.p2)
-            # test to see if we're degenerate
             if p1 == p2:
                 return p1
             projected = other.__class__(p1, p2)
             projected = Intersection(self, projected)
-            # if we happen to have intersected in only a point, return that
             if projected.is_FiniteSet and len(projected) == 1:
-                # projected is a set of size 1, so unpack it in `a`
                 a, = projected
                 return a
-            # order args so projection is in the same direction as self
             if self.direction.dot(projected.direction) < 0:
                 p1, p2 = projected.args
                 projected = projected.func(p2, p1)
@@ -1053,8 +974,6 @@ class LinearEntity(GeometrySet):
 
         l1, l2 = self, other
 
-        # make sure dimensions match or else a warning will rise from
-        # intersection calculation
         if l1.p1.ambient_dimension != l2.p1.ambient_dimension:
             if isinstance(l1, Line2D):
                 l1, l2 = l2, l1
@@ -1064,13 +983,11 @@ class LinearEntity(GeometrySet):
 
         point = intersection(l1, l2)
 
-        # Three cases: Lines may intersect in a point, may be equal or may not intersect.
         if not point:
             raise GeometryError("The lines do not intersect")
         else:
             pt = point[0]
             if isinstance(pt, Line):
-                # Intersection is a line because both lines are coincident
                 return [self]
 
 
@@ -1271,7 +1188,6 @@ class Line(LinearEntity):
         return self.equals(other)
 
     def equals(self, other):
-        """Returns True if self and other are the same mathematical entities"""
         if not isinstance(other, Line):
             return False
         return Point.is_collinear(self.p1, other.p1, self.p2, other.p2)
@@ -1374,16 +1290,6 @@ class Ray(LinearEntity):
         return LinearEntity.__new__(cls, p1, p2, **kwargs)
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the LinearEntity.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
         from sympy.core.evalf import N
 
         verts = (N(self.p1), N(self.p2))
@@ -1429,9 +1335,6 @@ class Ray(LinearEntity):
             other = Point(other, dim=self.ambient_dimension)
         if isinstance(other, Point):
             if Point.is_collinear(self.p1, self.p2, other):
-                # if we're in the direction of the ray, our
-                # direction vector dot the ray's direction vector
-                # should be non-negative
                 return bool((self.p2 - self.p1).dot(other - self.p1) >= S.Zero)
             return False
         elif isinstance(other, Ray):
@@ -1441,7 +1344,6 @@ class Ray(LinearEntity):
         elif isinstance(other, Segment):
             return other.p1 in self and other.p2 in self
 
-        # No other known entity can be contained in a Ray
         return False
 
     def distance(self, other):
@@ -1485,7 +1387,6 @@ class Ray(LinearEntity):
             return abs(other - self.source)
 
     def equals(self, other):
-        """Returns True if self and other are the same mathematical entities"""
         if not isinstance(other, Ray):
             return False
         return self.source == other.source and other.p2 in self
@@ -1639,8 +1540,6 @@ class Segment(LinearEntity):
         if isinstance(other, Point):
             if Point.is_collinear(other, self.p1, self.p2):
                 if isinstance(self, Segment2D):
-                    # if it is collinear and is in the bounding box of the
-                    # segment then it must be on the segment
                     vert = (1/self.slope).equals(0)
                     if vert is False:
                         isin = (self.p1.x - other.x)*(self.p2.x - other.x) <= 0
@@ -1650,15 +1549,9 @@ class Segment(LinearEntity):
                         isin = (self.p1.y - other.y)*(self.p2.y - other.y) <= 0
                         if isin in (True, False):
                             return isin
-                # use the triangle inequality
                 d1, d2 = other - self.p1, other - self.p2
                 d = self.p2 - self.p1
-                # without the call to simplify, sympy cannot tell that an expression
-                # like (a+b)*(a/2+b/2) is always non-negative.  If it cannot be
-                # determined, raise an Undecidable error
                 try:
-                    # the triangle inequality says that |d1|+|d2| >= |d| and is strict
-                    # only if other lies in the line segment
                     return bool(simplify(Eq(abs(d1) + abs(d2) - abs(d), 0)))
                 except TypeError:
                     raise Undecidable("Cannot determine if {} is in {}".format(other, self))
@@ -1668,7 +1561,6 @@ class Segment(LinearEntity):
         return False
 
     def equals(self, other):
-        """Returns True if self and other are the same mathematical entities"""
         return isinstance(other, self.func) and list(
             ordered(self.args)) == list(ordered(other.args))
 
@@ -1841,35 +1733,8 @@ class Segment(LinearEntity):
 
 
 class LinearEntity2D(LinearEntity):
-    """A base class for all linear entities (line, ray and segment)
-    in a 2-dimensional Euclidean space.
-
-    Attributes
-    ==========
-
-    p1
-    p2
-    coefficients
-    slope
-    points
-
-    Notes
-    =====
-
-    This is an abstract class and is not meant to be instantiated.
-
-    See Also
-    ========
-
-    sympy.geometry.entity.GeometryEntity
-
-    """
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
         verts = self.points
         xs = [p.x for p in verts]
         ys = [p.y for p in verts]
@@ -1908,8 +1773,6 @@ class LinearEntity2D(LinearEntity):
 
         """
         p = Point(p, dim=self.ambient_dimension)
-        # any two lines in R^2 intersect, so blindly making
-        # a line through p in an orthogonal direction will work
         return Line(p, p + self.direction.orthogonal_direction)
 
     @property
@@ -2009,30 +1872,17 @@ class Line2D(LinearEntity2D, Line):
         elif slope is not None and pt is None:
             slope = sympify(slope)
             if slope.is_finite is False:
-                # when infinite slope, don't change x
                 dx = 0
                 dy = 1
             else:
-                # go over 1 up slope
                 dx = 1
                 dy = slope
-            # XXX avoiding simplification by adding to coords directly
             p2 = Point(p1.x + dx, p1.y + dy, evaluate=False)
         else:
             raise ValueError('A 2nd Point or keyword "slope" must be used.')
         return LinearEntity2D.__new__(cls, p1, p2, **kwargs)
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the LinearEntity.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
         from sympy.core.evalf import N
 
         verts = (N(self.p1), N(self.p2))
@@ -2185,7 +2035,6 @@ class Ray2D(LinearEntity2D, Ray):
             if p1 == p2:
                 raise ValueError('A Ray requires two distinct points.')
         elif angle is not None and pt is None:
-            # we need to know if the angle is an odd multiple of pi/2
             c = pi_coeff(sympify(angle))
             p2 = None
             if c is not None:
@@ -2206,7 +2055,7 @@ class Ray2D(LinearEntity2D, Ray):
                 c = angle % (2*S.Pi)
             if not p2:
                 m = 2*c/S.Pi
-                left = And(1 < m, m < 3)  # is it in quadrant 2 or 3?
+                left = And(1 < m, m < 3)
                 x = Piecewise((-1, left), (Piecewise((0, Eq(m % 1, 0)), (1, True)), True))
                 y = Piecewise((-tan(c), left), (Piecewise((1, Eq(m, 1)), (-1, Eq(m, 3)), (tan(c), True)), True))
                 p2 = p1 + Point(x, y)
@@ -2313,9 +2162,6 @@ class Ray2D(LinearEntity2D, Ray):
         -pi/2
         """
         if not all(isinstance(r, Ray2D) for r in (r1, r2)):
-            # although the direction property is defined for
-            # all linear entities, only the Ray is truly a
-            # directed object
             raise TypeError('Both arguments must be Ray2D objects.')
 
         a1 = atan2(*list(reversed(r1.direction.args)))
@@ -2375,16 +2221,6 @@ class Segment2D(LinearEntity2D, Segment):
         return LinearEntity2D.__new__(cls, p1, p2, **kwargs)
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the LinearEntity.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
         from sympy.core.evalf import N
 
         verts = (N(self.p1), N(self.p2))
@@ -2397,28 +2233,10 @@ class Segment2D(LinearEntity2D, Segment):
 
 
 class LinearEntity3D(LinearEntity):
-    """An base class for all linear entities (line, ray and segment)
-    in a 3-dimensional Euclidean space.
-
-    Attributes
-    ==========
-
-    p1
-    p2
-    direction_ratio
-    direction_cosine
-    points
-
-    Notes
-    =====
-
-    This is a base class and is not meant to be instantiated.
-    """
     def __new__(cls, p1, p2, **kwargs):
         p1 = Point3D(p1, dim=3)
         p2 = Point3D(p2, dim=3)
         if p1 == p2:
-            # if it makes sense to return a Point, handle in subclass
             raise ValueError(
                 "%s.__new__ requires two unique Points." % cls.__name__)
 
@@ -2562,7 +2380,6 @@ class Line3D(LinearEntity3D, Line):
         d1, d2, d3 = p1.direction_ratio(p2)
         x1, y1, z1 = p1
         eqs = [-d1*k + x - x1, -d2*k + y - y1, -d3*k + z - z1]
-        # eliminate k from equations by solving first eq with k for k
         for i, e in enumerate(eqs):
             if e.has(k):
                 kk = solve(eqs[i], k)[0]

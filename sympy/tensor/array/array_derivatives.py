@@ -78,15 +78,10 @@ class ArrayDerivative(Derivative):
 
     @classmethod
     def _dispatch_eval_derivative_n_times(cls, expr, v, count):
-        # Evaluate the derivative `n` times.  If
-        # `_eval_derivative_n_times` is not overridden by the current
-        # object, the default in `Basic` will call a loop over
-        # `_eval_derivative`:
 
         if not isinstance(count, (int, Integer)) or ((count <= 0) == True):
             return None
 
-        # TODO: this could be done with multiple-dispatching:
         if expr.is_scalar:
             if isinstance(v, MatrixCommon):
                 result = cls._call_derive_scalar_by_matrix(expr, v)
@@ -95,7 +90,6 @@ class ArrayDerivative(Derivative):
             elif isinstance(v, NDimArray):
                 result = cls._call_derive_scalar_by_array(expr, v)
             elif v.is_scalar:
-                # scalar by scalar has a special
                 return super()._dispatch_eval_derivative_n_times(expr, v, count)
             else:
                 return None
@@ -109,13 +103,11 @@ class ArrayDerivative(Derivative):
             else:
                 return None
         else:
-            # Both `expr` and `v` are some array/matrix type:
             if isinstance(expr, MatrixCommon) or isinstance(expr, MatrixCommon):
                 result = derive_by_array(expr, v)
             elif isinstance(expr, MatrixExpr) and isinstance(v, MatrixExpr):
                 result = cls._call_derive_default(expr, v)
             elif isinstance(expr, MatrixExpr) or isinstance(v, MatrixExpr):
-                # if one expression is a symbolic matrix expression while the other isn't, don't evaluate:
                 return None
             else:
                 result = derive_by_array(expr, v)

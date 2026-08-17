@@ -319,14 +319,9 @@ def graph_certificate(gr):
     pvert = [x[0] for x in items]
     pvert = _af_invert(pvert)
 
-    # the indices of the tensor are twice the number of lines of the graph
     num_indices = 0
     for v, neigh in items:
         num_indices += len(neigh)
-    # associate to each vertex its indices; for each line
-    # between two vertices assign the
-    # even index to the vertex which comes first in items,
-    # the odd index to the other vertex
     vertices = [[] for i in items]
     i = 0
     for v, neigh in items:
