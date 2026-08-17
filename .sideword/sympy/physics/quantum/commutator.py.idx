@@ -1,0 +1,14 @@
+sideword/1  sympy/physics/quantum/commutator.py  13 records  ~390 tok
+<module>                                                  doc   1L
+Commutator                                                lead  3L
+Commutator.eval#assign:ca, nca                            lead  1L
+Commutator.eval#if:a.compare(b) == 1                      lead  2L
+Commutator._expand_pow#if:not exp.is_integer or not exp.is_constant() or abs(exp) <= 1/return lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/assign:sargs lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/elif:isinstance(B, Add)/assign:sargs lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/elif:isinstance(A, Mul)/assign:a lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/elif:isinstance(B, Mul)/assign:a lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/elif:isinstance(A, Pow)/return lead  1L
+Commutator._eval_expand_commutator#if:isinstance(A, Add)/elif:isinstance(B, Pow)/return lead  1L
+Commutator._eval_expand_commutator#return                 lead  1L
+Commutator.doit                                           doc   1L

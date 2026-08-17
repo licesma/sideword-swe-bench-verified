@@ -1,0 +1,46 @@
+sideword/1  sympy/functions/elementary/exponential.py  45 records  ~1480 tok
+ExpBase                                                   lead    10L
+ExpBase.inverse                                           doc     3L
+ExpBase.as_numer_denom#assign:exp                         lead    2L
+ExpBase.exp                                               doc     3L
+ExpBase.as_base_exp                                       doc     3L
+ExpBase._eval_power                                       doc     2L
+exp_polar.is_comparable                                   trail   1L
+exp_polar._eval_Abs                                       trail   1L
+exp_polar._eval_evalf                                     doc     1L
+exp_polar._eval_evalf#if:bad/return                       trail   1L
+exp_polar._eval_evalf#if:i > 0 and im(res) < 0/return     lead    1L
+exp_polar.as_base_exp#if:self.args[0] == 0                lead    1L
+exp.fdiff                                                 doc     3L
+exp.eval#if:arg.is_Number/elif:arg.is_Mul/if:coeff/if:(2*coeff).is_integer/elif:coeff.is_Rational/assign:ncoeff trail   1L
+exp.eval#if:arg.is_Number/elif:arg.is_Mul/if:coeff/if:(2*coeff).is_integer/elif:coeff.is_Rational/if:ncoeff > 1 trail   1L
+exp.eval#if:arg.is_Number/elif:arg.is_Mul/assign:coeff, terms lead~1  2L
+exp.eval#if:arg.is_Number/elif:arg.is_Mul/assign:coeff, terms lead~2  1L
+exp.eval#if:arg.is_Number/elif:arg.is_Mul/if:coeff in [S.NegativeInfinity, S.Infinity] lead    1L
+exp.base                                                  doc     3L
+exp.taylor_term                                           doc     3L
+exp._eval_subs#if:old.is_Pow                              lead    1L
+exp._eval_subs#if:old.is_Pow                              trail   1L
+exp._eval_nseries#import:sympy                            lead    2L
+exp._eval_nseries#assign:simplerat                        lead    1L
+exp._eval_as_leading_term#return                          lead    9L
+match_real_imag                                           doc     10L
+match_real_imag#if:i_ and i_.is_real and r_.is_real/else/return/item:None~1 trail   1L
+log.fdiff                                                 doc     3L
+log.inverse                                               doc     3L
+log.eval#if:base is not None/try/assign:n                 lead    2L
+log.eval#if:not arg.is_Add                                lead    1L
+log.eval#if:arg.is_number and arg.is_algebraic/assign:coeff, arg_ lead    1L
+log.eval#if:arg.is_number and arg.is_algebraic/if:coeff.is_real and i_ and i_.is_real and r_.is_real/if:r_.is_zero/else/assign:t lead    1L
+log.eval#if:arg.is_number and arg.is_algebraic/if:coeff.is_real and i_ and i_.is_real and r_.is_real/if:r_.is_zero/else/assign:atan_table/key:sqrt(3) lead    1L
+log.as_base_exp                                           doc     3L
+log.taylor_term                                           trail   1L
+log.taylor_term                                           doc     3L
+log._eval_expand_log#if:arg.is_Integer/assign:p           lead    1L
+log._eval_expand_log#if:arg.is_Integer/if:factor          lead    1L
+log._eval_simplify#if:len(self.args) == 2                 trail   1L
+log.as_real_imag#if:hints.get('log', False)               trail   1L
+log._eval_nseries#import:sympy                            lead    2L
+log._eval_nseries#if:r is not None/if:l != 0 and not l.has(x) and not k.has(x)/assign:r trail   1L
+log._eval_nseries#try                                     lead    1L
+LambertW.fdiff                                            doc     3L

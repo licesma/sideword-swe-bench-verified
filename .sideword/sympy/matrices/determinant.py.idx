@@ -1,0 +1,54 @@
+sideword/1  sympy/matrices/determinant.py  53 records  ~3540 tok
+_find_reasonable_pivot                                    doc     16L
+_find_reasonable_pivot#if:all(isinstance(x, (Float, Integer)) for x in col) and any( isinstance(x, Float) for x in col) lead    3L
+_find_reasonable_pivot#if:all(isinstance(x, (Float, Integer)) for x in col) and any( isinstance(x, Float) for x in col)/if:iszerofunc(max_value)/if:max_value != 0 lead    3L
+_find_reasonable_pivot#assign:possible_zeros              lead    1L
+_find_reasonable_pivot#for:i, x in enumerate(col)~1/if:is_zero == False lead    3L
+_find_reasonable_pivot#for:i, x in enumerate(col)~1/if:is_zero == False/return lead    1L
+_find_reasonable_pivot#if:all(possible_zeros)~1           lead    1L
+_find_reasonable_pivot#if:all(possible_zeros)~1/return    lead    2L
+_find_reasonable_pivot#for:i, x in enumerate(col)~2       lead    5L
+_find_reasonable_pivot#if:all(possible_zeros)~2           lead    2L
+_find_reasonable_pivot#if:all(possible_zeros)~2/return    lead    2L
+_find_reasonable_pivot#for:i, x in enumerate(col)~3       lead    4L
+_find_reasonable_pivot#for:i, x in enumerate(col)~3/if:x.equals(S.Zero)/assign:possible_zeros[i] lead    4L
+_find_reasonable_pivot#assign:i                           lead    4L
+_find_reasonable_pivot_naive                              doc     33L
+_find_reasonable_pivot_naive#assign:indeterminates        lead    8L
+_find_reasonable_pivot_naive#for:i, col_val in enumerate(col)/if:col_val_is_zero == False/return lead    1L
+_find_reasonable_pivot_naive#for:i, col_val in enumerate(col)/if:col_val_is_zero == False/elif:col_val_is_zero is None/call:indeterminates.append lead    2L
+_find_reasonable_pivot_naive#if:len(indeterminates) == 0/return lead    2L
+_find_reasonable_pivot_naive#if:simpfunc is None/return   lead    4L
+_find_reasonable_pivot_naive#assign:newly_determined      lead    2L
+_find_reasonable_pivot_naive#for:i, col_val in indeterminates/if:id(col_val) != id(tmp_col_val)/call:newly_determined.append lead    1L
+_find_reasonable_pivot_naive#for:i, col_val in indeterminates/if:id(col_val) != id(tmp_col_val)/if:iszerofunc(tmp_col_val) == False/return lead    1L
+_berkowitz_toeplitz_matrix                                lead    1L
+_berkowitz_toeplitz_matrix                                doc     3L
+_berkowitz_toeplitz_matrix#if:M.rows == 0 and M.cols == 0 lead    1L
+_berkowitz_toeplitz_matrix#assign:a, R                    lead    4L
+_berkowitz_toeplitz_matrix#assign:diags~1                 lead~1  9L
+_berkowitz_toeplitz_matrix#assign:diags~1                 lead~2  4L
+_berkowitz_vector                                         lead    1L
+_berkowitz_vector                                         doc     33L
+_berkowitz_vector#if:M.rows == 0 and M.cols == 0          lead    1L
+_charpoly                                                 lead    1L
+_det                                                      lead    1L
+_det#assign:method                                        lead    1L
+_det#if:n == M.cols                                       trail   1L
+_det_bareiss                                              lead    1L
+_det_bareiss                                              doc     17L
+_det_bareiss.bareiss                                      lead    2L
+_det_bareiss.bareiss#assign:pivot_pos, pivot_val, _, _    lead    4L
+_det_bareiss.bareiss#assign:sign                          lead    2L
+_det_bareiss.bareiss#assign:rows                          lead    1L
+_det_bareiss#if:M.rows == 0/return                        post    3L
+_det_berkowitz                                            doc     1L
+_det_berkowitz#if:M.rows == 0/return                      post    3L
+_det_LU                                                   lead    1L
+_det_LU                                                   doc     24L
+_det_LU#if:M.rows == 0/return                             post    3L
+_det_LU#assign:lu, row_swaps                              post    5L
+_det_LU#if:iszerofunc(lu[lu.rows-1, lu.rows-1])           lead    4L
+_det_LU#assign:det                                        lead    1L
+_det_LU#for:k in range(lu.rows)                           lead    3L
+_det_LU#return                                            lead    1L

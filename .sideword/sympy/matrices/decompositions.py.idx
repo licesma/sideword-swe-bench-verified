@@ -1,0 +1,28 @@
+sideword/1  sympy/matrices/decompositions.py  27 records  ~3840 tok
+_liupc#assign:R                                           lead~1  1L
+_liupc#assign:R                                           lead~2  1L
+_liupc#assign:inf/arg:R                                   trail   1L
+_row_structure_symbolic_cholesky#assign:inf/arg:R         trail   1L
+_cholesky_sparse#for:i in range(len(Crowstruc))/for:j in Crowstruc[i]/if:i != j/else trail   1L
+_LDLdecomposition_sparse#for:i in range(len(Lrowstruc))/for:j in Lrowstruc[i]/if:i != j/else trail   1L
+_LUdecomposition.entry_L                                  lead    7L
+_LUdecomposition.entry_L#if:i < j/return                  lead    1L
+_LUdecomposition.entry_L#return                           lead    2L
+_LUdecomposition_Simple                                   doc     255L
+_LUdecomposition_Simple#if:rankcheck~1/pass               lead    1L
+_LUdecomposition_Simple#if:M.rows == 0 or M.cols == 0/return lead    2L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/assign:iszeropivot lead    9L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/while:pivot_col != M.cols and iszeropivot/if:iszeropivot/assign:pivot_col lead    2L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:rankcheck and pivot_col != pivot_row/raise:ValueError lead    5L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:candidate_pivot_row is None and iszeropivot/return lead    5L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:offset, val in ind_simplified_pairs lead    1L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/call:row_swaps.append lead    5L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/assign:lu[pivot_row, 0:pivot_row], lu[candidate_pivot_row, 0:pivot_row] lead    1L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != candidate_pivot_row/assign:lu[pivot_row, pivot_col:lu.cols], lu[candidate_pivot_row, pivot_col:lu.cols] lead    1L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/assign:start_col lead    5L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:row in range(pivot_row + 1, lu.rows)/assign:lu[row, pivot_row] lead    2L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/for:row in range(pivot_row + 1, lu.rows)/for:c in range(start_col, lu.cols) lead    6L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_row != pivot_col/for:row in range(pivot_row + 1, lu.rows) lead    4L
+_LUdecomposition_Simple#for:pivot_row in range(0, lu.rows - 1)/if:pivot_col == lu.cols/return lead    2L
+_LUdecompositionFF                                        doc     20L
+_QRdecomposition_optional#if:normalize/for:i in range(Q.cols) lead    1L

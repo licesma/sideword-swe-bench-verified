@@ -1,0 +1,31 @@
+sideword/1  sympy/geometry/ellipse.py  30 records  ~1030 tok
+<module>                                                  doc   7L
+Ellipse.__eq__                                            doc   1L
+Ellipse._svg                                              doc   10L
+Ellipse.bounds                                            doc   4L
+Ellipse.circumference#if:self.eccentricity == 1/return    lead  1L
+Ellipse.circumference#if:self.eccentricity == 1/elif:self.eccentricity == 0/return lead  1L
+Ellipse.encloses_point#if:len(self.foci) == 2/assign:h1, h2 lead  4L
+Ellipse.foci#assign:fd                                    lead  2L
+Ellipse.foci#if:hr == self.minor/return                   lead  1L
+Ellipse.foci#if:hr == self.minor/elif:hr == self.major/return lead  1L
+Ellipse.intersection#assign:x                             lead  1L
+Ellipse.is_tangent#if:isinstance(o, Point2D)/elif:isinstance(o, Line2D)/return lead  1L
+Ellipse.normal_lines#if:True                              lead  3L
+Ellipse.normal_lines#if:True/if:rv/return                 lead  2L
+Ellipse.normal_lines#assign:x, y                          lead  2L
+Ellipse.normal_lines#assign:yis                           lead  1L
+Ellipse.normal_lines#if:len(xeq.free_symbols) == 1/try/assign:xsol lead  1L
+Ellipse.normal_lines#if:len(xeq.free_symbols) == 1/try/except:(DomainError, PolynomialError, NotImplementedError)/assign:xsol lead  1L
+Ellipse.random_point#if:seed is not None                  lead  2L
+Ellipse.random_point#assign:r                             lead  1L
+Ellipse.rotate#raise:NotImplementedError                  lead  1L
+Ellipse.tangent_lines#if:p in self/else/assign:x, y       lead  3L
+Ellipse.tangent_lines#if:p in self/else/assign:tangent_points lead  1L
+Ellipse.tangent_lines#if:p in self/else/if:len(tangent_points) == 1 lead  1L
+Ellipse.tangent_lines#if:p in self/else/return            lead  1L
+Ellipse.second_moment_of_area#assign:I_xx~2               lead  1L
+Ellipse.section_modulus#if:point is None/assign:x_min, y_min, x_max, y_max lead  1L
+Ellipse.section_modulus#if:point is None/else/assign:point lead  1L
+Circle.__new__#if:len(args) == 1 and isinstance(args[0], (Expr, Eq))/else/if:len(args) == 3/elif:len(args) == 2/assign:c lead  1L
+Circle.__new__#if:len(args) == 1 and isinstance(args[0], (Expr, Eq))/else/if:len(args) == 3/elif:len(args) == 2/try lead  1L

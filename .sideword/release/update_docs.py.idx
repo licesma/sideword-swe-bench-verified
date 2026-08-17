@@ -1,0 +1,9 @@
+sideword/1  release/update_docs.py  8 records  ~370 tok
+main                                                      doc    20L
+update_docs#with:git_rollback_on_error(sympy_doc_git, branch='gh-pages') lead   1L
+update_docs#with:git_rollback_on_error(sympy_doc_git, branch='gh-pages')/call:run~1 lead   1L
+update_docs#with:git_rollback_on_error(sympy_doc_git, branch='gh-pages')/call:extract_docs lead   1L
+update_docs#with:git_rollback_on_error(sympy_doc_git, branch='gh-pages')/call:run~2 lead   1L
+update_docs#with:git_rollback_on_error(sympy_doc_git, branch='gh-pages')/call:run~4 lead   1L
+git_rollback_on_error.run                                 doc    1L
+git_rollback_on_error#try~1/call:run/arg:'git'            trail  1L

@@ -1,0 +1,17 @@
+sideword/1  sympy/parsing/fortran/fortran_parser.py  16 records  ~1160 tok
+ASR2PyVisitor~1                                           doc   8L
+ASR2PyVisitor.__init__~1                                  doc   1L
+ASR2PyVisitor.visit_TranslationUnit                       doc   4L
+ASR2PyVisitor.visit_Assignment                            doc   18L
+ASR2PyVisitor.visit_Assignment#if:isinstance(node.target, asr.Variable) lead  1L
+ASR2PyVisitor.visit_BinOp                                 doc   22L
+ASR2PyVisitor.visit_BinOp#assign:op                       lead  1L
+ASR2PyVisitor.visit_Variable                              doc   17L
+ASR2PyVisitor.visit_Sequence                              doc   6L
+ASR2PyVisitor.visit_Num                                   doc   6L
+ASR2PyVisitor.visit_Num#pass                              lead  2L
+ASR2PyVisitor.visit_Function                              doc   13L
+ASR2PyVisitor.visit_Function#assign:fn_args               lead  1L
+ASR2PyVisitor.ret_ast                                     doc   1L
+call_visitor                                              doc   19L
+src_to_sympy                                              doc   15L

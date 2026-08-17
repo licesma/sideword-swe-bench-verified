@@ -1,0 +1,4 @@
+sideword/1  sympy/polys/polymatrix.py  3 records  ~130 tok
+MutablePolyDenseMatrix._sympify                           lead  1L
+MutablePolyDenseMatrix.__init__#if:all(isinstance(p, Poly) for p in self._mat) and self._mat lead  3L
+MutablePolyDenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0/for:i in range(len(new_mat))/assign:new_mat[i] lead  1L

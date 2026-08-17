@@ -1,10 +1,3 @@
-"""Operators and states for 1D cartesian position and momentum.
-
-TODO:
-
-* Add 3D classes to mappings in operatorset.py
-
-"""
 
 from sympy import DiracDelta, exp, I, Interval, pi, S, sqrt
 
@@ -31,13 +24,9 @@ __all__ = [
     'PositionBra3D'
 ]
 
-#-------------------------------------------------------------------------
-# Position operators
-#-------------------------------------------------------------------------
 
 
 class XOp(HermitianOperator):
-    """1D cartesian position operator."""
 
     @classmethod
     def default_args(self):
@@ -67,7 +56,6 @@ class XOp(HermitianOperator):
 
 
 class YOp(HermitianOperator):
-    """ Y cartesian coordinate operator (for 2D or 3D systems) """
 
     @classmethod
     def default_args(self):
@@ -82,7 +70,6 @@ class YOp(HermitianOperator):
 
 
 class ZOp(HermitianOperator):
-    """ Z cartesian coordinate operator (for 3D systems) """
 
     @classmethod
     def default_args(self):
@@ -95,13 +82,9 @@ class ZOp(HermitianOperator):
     def _apply_operator_PositionKet3D(self, ket):
         return ket.position_z*ket
 
-#-------------------------------------------------------------------------
-# Momentum operators
-#-------------------------------------------------------------------------
 
 
 class PxOp(HermitianOperator):
-    """1D cartesian momentum operator."""
 
     @classmethod
     def default_args(self):
@@ -128,13 +111,9 @@ Y = YOp('Y')
 Z = ZOp('Z')
 Px = PxOp('Px')
 
-#-------------------------------------------------------------------------
-# Position eigenstates
-#-------------------------------------------------------------------------
 
 
 class XKet(Ket):
-    """1D cartesian position eigenket."""
 
     @classmethod
     def _operators_to_state(self, op, **options):
@@ -154,7 +133,6 @@ class XKet(Ket):
 
     @property
     def position(self):
-        """The position of the state."""
         return self.label[0]
 
     def _enumerate_state(self, num_states, **options):
@@ -168,7 +146,6 @@ class XKet(Ket):
 
 
 class XBra(Bra):
-    """1D cartesian position eigenbra."""
 
     @classmethod
     def default_args(self):
@@ -180,12 +157,10 @@ class XBra(Bra):
 
     @property
     def position(self):
-        """The position of the state."""
         return self.label[0]
 
 
 class PositionState3D(State):
-    """ Base class for 3D cartesian position eigenstates """
 
     @classmethod
     def _operators_to_state(self, op, **options):
@@ -201,22 +176,18 @@ class PositionState3D(State):
 
     @property
     def position_x(self):
-        """ The x coordinate of the state """
         return self.label[0]
 
     @property
     def position_y(self):
-        """ The y coordinate of the state """
         return self.label[1]
 
     @property
     def position_z(self):
-        """ The z coordinate of the state """
         return self.label[2]
 
 
 class PositionKet3D(Ket, PositionState3D):
-    """ 3D cartesian position eigenket """
 
     def _eval_innerproduct_PositionBra3D(self, bra, **options):
         x_diff = self.position_x - bra.position_x
@@ -230,23 +201,15 @@ class PositionKet3D(Ket, PositionState3D):
         return PositionBra3D
 
 
-# XXX: The type:ignore here is because mypy gives Definition of
-# "_state_to_operators" in base class "PositionState3D" is incompatible with
-# definition in base class "BraBase"
 class PositionBra3D(Bra, PositionState3D):  # type: ignore
-    """ 3D cartesian position eigenbra """
 
     @classmethod
     def dual_class(self):
         return PositionKet3D
 
-#-------------------------------------------------------------------------
-# Momentum eigenstates
-#-------------------------------------------------------------------------
 
 
 class PxKet(Ket):
-    """1D cartesian momentum eigenket."""
 
     @classmethod
     def _operators_to_state(self, op, **options):
@@ -266,7 +229,6 @@ class PxKet(Ket):
 
     @property
     def momentum(self):
-        """The momentum of the state."""
         return self.label[0]
 
     def _enumerate_state(self, *args, **options):
@@ -280,7 +242,6 @@ class PxKet(Ket):
 
 
 class PxBra(Bra):
-    """1D cartesian momentum eigenbra."""
 
     @classmethod
     def default_args(self):
@@ -292,12 +253,8 @@ class PxBra(Bra):
 
     @property
     def momentum(self):
-        """The momentum of the state."""
         return self.label[0]
 
-#-------------------------------------------------------------------------
-# Global helper functions
-#-------------------------------------------------------------------------
 
 
 def _enumerate_continuous_1D(*args, **options):

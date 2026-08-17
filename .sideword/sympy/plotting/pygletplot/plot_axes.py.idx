@@ -1,0 +1,14 @@
+sideword/1  sympy/plotting/pygletplot/plot_axes.py  13 records  ~260 tok
+PlotAxes.__init__#assign:style                       lead   1L
+PlotAxes.__init__#if:none is not None                lead   1L
+PlotAxes.__init__#try                                lead   1L
+PlotAxes._origin                                     lead   1L
+PlotAxes.visible                                     lead   1L
+PlotAxes.font_face                                   lead   1L
+PlotAxes.__init__#call:self.reset_resources          lead   2L
+PlotAxesBase.draw_background#pass                    trail  1L
+PlotAxesOrdinate.draw_axis#assign:axis_lines         lead   1L
+PlotAxesOrdinate.draw_axis#assign:pos_z              lead   1L
+PlotAxesOrdinate.draw_axis#assign:labels_visible     lead   1L
+PlotAxesOrdinate.draw_axis#for:tick in ticks         lead   1L
+PlotAxesOrdinate.draw_axis#call:self.draw_axis_line  lead   1L

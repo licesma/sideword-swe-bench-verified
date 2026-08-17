@@ -95,8 +95,6 @@ class DeferredVector(Symbol, NotIterable):
 
 
 class MatrixDeterminant(MatrixCommon):
-    """Provides basic matrix determinant operations. Should not be instantiated
-    directly. See ``determinant.py`` for their implementations."""
 
     def _eval_det_bareiss(self, iszerofunc=_is_zero_after_expand_mul):
         return _det_bareiss(self, iszerofunc=iszerofunc)
@@ -107,7 +105,7 @@ class MatrixDeterminant(MatrixCommon):
     def _eval_det_lu(self, iszerofunc=_iszero, simpfunc=None):
         return _det_LU(self, iszerofunc=iszerofunc, simpfunc=simpfunc)
 
-    def _eval_determinant(self): # for expressions.determinant.Determinant
+    def _eval_determinant(self):
         return _det(self)
 
     def adjugate(self, method="berkowitz"):
@@ -151,8 +149,6 @@ class MatrixDeterminant(MatrixCommon):
 
 
 class MatrixReductions(MatrixDeterminant):
-    """Provides basic matrix row/column operations. Should not be instantiated
-    directly. See ``reductions.py`` for some of their implementations."""
 
     def echelon_form(self, iszerofunc=_iszero, simplify=False, with_pivots=False):
         return _echelon_form(self, iszerofunc=iszerofunc, simplify=simplify,
@@ -176,16 +172,12 @@ class MatrixReductions(MatrixDeterminant):
     rref.__doc__         = _rref.__doc__
 
     def _normalize_op_args(self, op, col, k, col1, col2, error_str="col"):
-        """Validate the arguments for a row/column operation.  ``error_str``
-        can be one of "row" or "col" depending on the arguments being parsed."""
         if op not in ["n->kn", "n<->m", "n->n+km"]:
             raise ValueError("Unknown {} operation '{}'. Valid col operations "
                              "are 'n->kn', 'n<->m', 'n->n+km'".format(error_str, op))
 
-        # define self_col according to error_str
         self_cols = self.cols if error_str == 'col' else self.rows
 
-        # normalize and validate the arguments
         if op == "n->kn":
             col = col if col is not None else col1
             if col is None or k is None:
@@ -195,12 +187,8 @@ class MatrixReductions(MatrixDeterminant):
                 raise ValueError("This matrix doesn't have a {} '{}'".format(error_str, col))
 
         elif op == "n<->m":
-            # we need two cols to swap. It doesn't matter
-            # how they were specified, so gather them together and
-            # remove `None`
             cols = {col, k, col1, col2}.difference([None])
             if len(cols) > 2:
-                # maybe the user left `k` by mistake?
                 cols = {col, col1, col2}.difference([None])
             if len(cols) != 2:
                 raise ValueError("For a {0} operation 'n<->m' you must provide the "
@@ -277,28 +265,9 @@ class MatrixReductions(MatrixDeterminant):
         return self._new(self.rows, self.cols, entry)
 
     def elementary_col_op(self, op="n->kn", col=None, k=None, col1=None, col2=None):
-        """Performs the elementary column operation `op`.
-
-        `op` may be one of
-
-            * "n->kn" (column n goes to k*n)
-            * "n<->m" (swap column n and column m)
-            * "n->n+km" (column n goes to column n + k*column m)
-
-        Parameters
-        ==========
-
-        op : string; the elementary row operation
-        col : the column to apply the column operation
-        k : the multiple to apply in the column operation
-        col1 : one column of a column swap
-        col2 : second column of a column swap or column "m" in the column operation
-               "n->n+km"
-        """
 
         op, col, k, col1, col2 = self._normalize_op_args(op, col, k, col1, col2, "col")
 
-        # now that we've validated, we're all good to dispatch
         if op == "n->kn":
             return self._eval_col_op_multiply_col_by_const(col, k)
         if op == "n<->m":
@@ -307,28 +276,9 @@ class MatrixReductions(MatrixDeterminant):
             return self._eval_col_op_add_multiple_to_other_col(col, k, col2)
 
     def elementary_row_op(self, op="n->kn", row=None, k=None, row1=None, row2=None):
-        """Performs the elementary row operation `op`.
-
-        `op` may be one of
-
-            * "n->kn" (row n goes to k*n)
-            * "n<->m" (swap row n and row m)
-            * "n->n+km" (row n goes to row n + k*row m)
-
-        Parameters
-        ==========
-
-        op : string; the elementary row operation
-        row : the row to apply the row operation
-        k : the multiple to apply in the row operation
-        row1 : one row of a row swap
-        row2 : second row of a row swap or row "m" in the row operation
-               "n->n+km"
-        """
 
         op, row, k, row1, row2 = self._normalize_op_args(op, row, k, row1, row2, "row")
 
-        # now that we've validated, we're all good to dispatch
         if op == "n->kn":
             return self._eval_row_op_multiply_row_by_const(row, k)
         if op == "n<->m":
@@ -338,9 +288,6 @@ class MatrixReductions(MatrixDeterminant):
 
 
 class MatrixSubspaces(MatrixReductions):
-    """Provides methods relating to the fundamental subspaces of a matrix.
-    Should not be instantiated directly. See ``subspaces.py`` for their
-    implementations."""
 
     def columnspace(self, simplify=False):
         return _columnspace(self, simplify=simplify)
@@ -351,9 +298,6 @@ class MatrixSubspaces(MatrixReductions):
     def rowspace(self, simplify=False):
         return _rowspace(self, simplify=simplify)
 
-    # This is a classmethod but is converted to such later in order to allow
-    # assignment of __doc__ since that does not work for already wrapped
-    # classmethods in Python 3.6.
     def orthogonalize(cls, *vecs, **kwargs):
         return _orthogonalize(cls, *vecs, **kwargs)
 
@@ -366,9 +310,6 @@ class MatrixSubspaces(MatrixReductions):
 
 
 class MatrixEigen(MatrixSubspaces):
-    """Provides basic matrix eigenvalue/vector operations.
-    Should not be instantiated directly. See ``eigen.py`` for their
-    implementations."""
 
     def eigenvals(self, error_when_incomplete=True, **flags):
         return _eigenvals(self, error_when_incomplete=error_when_incomplete, **flags)
@@ -436,7 +377,6 @@ class MatrixEigen(MatrixSubspaces):
 
 
 class MatrixCalculus(MatrixCommon):
-    """Provides calculus-related matrix operations."""
 
     def diff(self, *args, **kwargs):
         """Calculate the derivative of each element in the matrix.
@@ -459,7 +399,6 @@ class MatrixCalculus(MatrixCommon):
         integrate
         limit
         """
-        # XXX this should be handled here rather than in Derivative
         from sympy.tensor.array.array_derivatives import ArrayDerivative
         kwargs.setdefault('evaluate', True)
         deriv = ArrayDerivative(self, *args, evaluate=True)
@@ -536,8 +475,6 @@ class MatrixCalculus(MatrixCommon):
         """
         if not isinstance(X, MatrixBase):
             X = self._new(X)
-        # Both X and ``self`` can be a row or a column matrix, so we need to make
-        # sure all valid combinations work, but everything else fails:
         if self.shape[0] == 1:
             m = self.shape[1]
         elif self.shape[1] == 1:
@@ -551,8 +488,6 @@ class MatrixCalculus(MatrixCommon):
         else:
             raise TypeError("X must be a row or a column matrix")
 
-        # m is the number of functions and n is the number of variables
-        # computing the Jacobian is now easy:
         return self._new(m, n, lambda j, i: self[j].diff(X[i]))
 
     def limit(self, *args):
@@ -579,12 +514,8 @@ class MatrixCalculus(MatrixCommon):
         return self.applyfunc(lambda x: x.limit(*args))
 
 
-# https://github.com/sympy/sympy/pull/12854
 class MatrixDeprecated(MatrixCommon):
-    """A class to house deprecated matrix methods."""
     def _legacy_array_dot(self, b):
-        """Compatibility function for deprecated behavior of ``matrix.dot(vector)``
-        """
         from .dense import Matrix
 
         if not isinstance(b, MatrixBase):
@@ -619,34 +550,12 @@ class MatrixDeprecated(MatrixCommon):
         return self.charpoly(x=x)
 
     def berkowitz_det(self):
-        """Computes determinant using Berkowitz method.
-
-        See Also
-        ========
-
-        det
-        berkowitz
-        """
         return self.det(method='berkowitz')
 
     def berkowitz_eigenvals(self, **flags):
-        """Computes eigenvalues of a Matrix using Berkowitz method.
-
-        See Also
-        ========
-
-        berkowitz
-        """
         return self.eigenvals(**flags)
 
     def berkowitz_minors(self):
-        """Computes principal minors using Berkowitz method.
-
-        See Also
-        ========
-
-        berkowitz
-        """
         sign, minors = self.one, []
 
         for poly in self.berkowitz():
@@ -702,24 +611,6 @@ class MatrixDeprecated(MatrixCommon):
         return _det_bareiss(self)
 
     def det_LU_decomposition(self):
-        """Compute matrix determinant using LU decomposition
-
-
-        Note that this method fails if the LU decomposition itself
-        fails. In particular, if the matrix has no inverse this method
-        will fail.
-
-        TODO: Implement algorithm for sparse matrices (SFF),
-        http://www.eecis.udel.edu/~saunders/papers/sffge/it5.ps.
-
-        See Also
-        ========
-
-
-        det
-        det_bareiss
-        berkowitz_det
-        """
         return self.det(method='lu')
 
     def jordan_cell(self, eigenval, n):
@@ -736,30 +627,19 @@ class MatrixDeprecated(MatrixCommon):
         return self.minor_submatrix(i, j)
 
     def permuteBkwd(self, perm):
-        """Permute the rows of the matrix with the given permutation in reverse."""
         return self.permute_rows(perm, direction='backward')
 
     def permuteFwd(self, perm):
-        """Permute the rows of the matrix with the given permutation."""
         return self.permute_rows(perm, direction='forward')
 
 
 @Mul._kind_dispatcher.register(_NumberKind, MatrixKind)
 def num_mat_mul(k1, k2):
-    """
-    Return MatrixKind. The element kind is selected by recursive dispatching.
-    Do not need to dispatch in reversed order because KindDispatcher
-    searches for this automatically.
-    """
-    # Deal with Mul._kind_dispatcher's commutativity
     elemk = Mul._kind_dispatcher(NumberKind, k2.element_kind)
     return MatrixKind(elemk)
 
 @Mul._kind_dispatcher.register(MatrixKind, MatrixKind)
 def mat_mat_mul(k1, k2):
-    """
-    Return MatrixKind. The element kind is selected by recursive dispatching.
-    """
     elemk = Mul._kind_dispatcher(k1.element_kind, k2.element_kind)
     return MatrixKind(elemk)
 
@@ -768,8 +648,6 @@ class MatrixBase(MatrixDeprecated,
                  MatrixEigen,
                  MatrixCommon,
                  Printable):
-    """Base class for matrix objects."""
-    # Added just for numpy compatibility
     __array_priority__ = 11
 
     is_Matrix = True
@@ -792,10 +670,6 @@ class MatrixBase(MatrixDeprecated,
         return matrix2numpy(self, dtype=dtype)
 
     def __len__(self):
-        """Return the number of elements of ``self``.
-
-        Implemented mainly so bool(Matrix()) == False.
-        """
         return self.rows * self.cols
 
     def _matrix_pow_by_jordan_blocks(self, num):
@@ -825,7 +699,6 @@ class MatrixBase(MatrixDeprecated,
 
         P, J = self.jordan_form()
         jordan_cells = J.get_diag_blocks()
-        # Make sure jordan_cells matrices are mutable:
         jordan_cells = [MutableMatrix(j) for j in jordan_cells]
         for j in jordan_cells:
             jordan_cell_power(j, num)
@@ -841,7 +714,6 @@ class MatrixBase(MatrixDeprecated,
         if not printer:
             from sympy.printing.str import StrPrinter
             printer = StrPrinter()
-        # Handle zero dimensions:
         if self.rows == 0 or self.cols == 0:
             return 'Matrix(%s, %s, [])' % (self.rows, self.cols)
         if self.rows == 1:
@@ -869,7 +741,6 @@ class MatrixBase(MatrixDeprecated,
       """
       from sympy.core.compatibility import as_int
       ntop = as_int(ntop)
-      # make sure we are working with explicit matrices
       b = [i.as_explicit() if hasattr(i, 'as_explicit') else i
           for i in matrices]
       q = list(range(len(b)))
@@ -893,9 +764,6 @@ class MatrixBase(MatrixDeprecated,
 
     @classmethod
     def _handle_ndarray(cls, arg):
-        # NumPy array or matrix or some other object that implements
-        # __array__. So let's first use this method to get a
-        # numpy.array() and then make a python list out of it.
         arr = arg.__array__()
         if len(arr.shape) == 2:
             rows, cols = arr.shape[0], arr.shape[1]
@@ -962,15 +830,12 @@ class MatrixBase(MatrixDeprecated,
         flat_list = None
 
         if len(args) == 1:
-            # Matrix(SparseMatrix(...))
             if isinstance(args[0], SparseMatrix):
                 return args[0].rows, args[0].cols, flatten(args[0].tolist())
 
-            # Matrix(Matrix(...))
             elif isinstance(args[0], MatrixBase):
                 return args[0].rows, args[0].cols, args[0]._mat
 
-            # Matrix(MatrixSymbol('X', 2, 2))
             elif isinstance(args[0], Basic) and args[0].is_Matrix:
                 return args[0].rows, args[0].cols, args[0].as_explicit()._mat
 
@@ -979,11 +844,9 @@ class MatrixBase(MatrixDeprecated,
                 flat_list = [cls._sympify(x) for x in M]
                 return M.rows, M.cols, flat_list
 
-            # Matrix(numpy.ones((2, 2)))
             elif hasattr(args[0], "__array__"):
                 return cls._handle_ndarray(args[0])
 
-            # Matrix([1, 2, 3]) or Matrix([[1, 2], [3, 4]])
             elif is_sequence(args[0]) \
                     and not isinstance(args[0], DeferredVector):
                 dat = list(args[0])
@@ -995,7 +858,6 @@ class MatrixBase(MatrixDeprecated,
                 evaluate = kwargs.get('evaluate', True)
                 if evaluate:
                     def do(x):
-                        # make Block and Symbol explicit
                         if isinstance(x, (list, tuple)):
                             return type(x)([do(i) for i in x])
                         if isinstance(x, BlockMatrix) or \
@@ -1009,12 +871,10 @@ class MatrixBase(MatrixDeprecated,
                     rows = cols = 0
                     flat_list = []
                 elif not any(raw(i) or ismat(i) for i in dat):
-                    # a column as a list of values
                     flat_list = [cls._sympify(i) for i in dat]
                     rows = len(flat_list)
                     cols = 1 if rows else 0
                 elif evaluate and all(ismat(i) for i in dat):
-                    # a column as a list of matrices
                     ncol = {i.cols for i in dat if any(i.shape)}
                     if ncol:
                         if len(ncol) != 1:
@@ -1046,9 +906,6 @@ class MatrixBase(MatrixDeprecated,
                     cols = ncol.pop()
                     rows = len(flat_list)//cols
                 else:
-                    # list of lists; each sublist is a logical row
-                    # which might consist of many rows if the values in
-                    # the row are matrices
                     flat_list = []
                     ncol = set()
                     rows = cols = 0
@@ -1093,7 +950,6 @@ class MatrixBase(MatrixDeprecated,
                 raise ValueError("Cannot create a {} x {} matrix. "
                                  "Both dimensions must be positive".format(rows, cols))
 
-            # Matrix(2, 2, lambda i, j: i+j)
             if len(args) == 3 and isinstance(args[2], Callable):
                 op = args[2]
                 flat_list = []
@@ -1102,7 +958,6 @@ class MatrixBase(MatrixDeprecated,
                         [cls._sympify(op(cls._sympify(i), cls._sympify(j)))
                          for j in range(cols)])
 
-            # Matrix(2, 2, [1, 2, 3, 4])
             elif len(args) == 3 and is_sequence(args[2]):
                 flat_list = args[2]
                 if len(flat_list) != rows * cols:
@@ -1111,9 +966,7 @@ class MatrixBase(MatrixDeprecated,
                 flat_list = [cls._sympify(i) for i in flat_list]
 
 
-        # Matrix()
         elif len(args) == 0:
-            # Empty Matrix
             rows = cols = 0
             flat_list = []
 
@@ -1195,7 +1048,6 @@ class MatrixBase(MatrixDeprecated,
             return
 
     def add(self, b):
-        """Return self + b """
         return self + b
 
     def condition_number(self):
@@ -1240,24 +1092,6 @@ class MatrixBase(MatrixDeprecated,
         return self._new(self.rows, self.cols, self._mat)
 
     def cross(self, b):
-        r"""
-        Return the cross product of ``self`` and ``b`` relaxing the condition
-        of compatible dimensions: if each has 3 elements, a matrix of the
-        same type and shape as ``self`` will be returned. If ``b`` has the same
-        shape as ``self`` then common identities for the cross product (like
-        `a \times b = - b \times a`) will hold.
-
-        Parameters
-        ==========
-            b : 3x1 or 1x3 Matrix
-
-        See Also
-        ========
-
-        dot
-        multiply
-        multiply_elementwise
-        """
         from sympy.matrices.expressions.matexpr import MatrixExpr
 
         if not isinstance(b, MatrixBase) and not isinstance(b, MatrixExpr):
@@ -1309,10 +1143,6 @@ class MatrixBase(MatrixDeprecated,
         """
         from sympy.physics.matrices import mgamma
         if self.rows != 4:
-            # In Python 3.2, properties can only return an AttributeError
-            # so we can't raise a ShapeError -- see commit which added the
-            # first line of this inline comment. Also, there is no need
-            # for a message since MatrixBase will raise the AttributeError
             raise AttributeError
         return self.H * mgamma(0)
 
@@ -1398,12 +1228,7 @@ class MatrixBase(MatrixDeprecated,
         if b.shape != (n, 1):
             b = b.reshape(n, 1)
 
-        # Now ``mat`` is a row vector and ``b`` is a column vector.
 
-        # If it so happens that only conjugate_convention is passed
-        # then automatically set hermitian to True. If only hermitian
-        # is true but no conjugate_convention is not passed then
-        # automatically set it to ``"maths"``
 
         if conjugate_convention is not None and hermitian is None:
             hermitian = True
@@ -1422,17 +1247,6 @@ class MatrixBase(MatrixDeprecated,
         return (mat * b)[0]
 
     def dual(self):
-        """Returns the dual of a matrix, which is:
-
-        ``(1/2)*levicivita(i, j, k, l)*M(k, l)`` summed over indices `k` and `l`
-
-        Since the levicivita method is anti_symmetric for any pairwise
-        exchange of indices, the dual of a symmetric matrix is the zero
-        matrix. Strictly speaking the dual defined here assumes that the
-        'matrix' `M` is a contravariant anti_symmetric second rank tensor,
-        so that the dual is a covariant second rank tensor.
-
-        """
         from sympy import LeviCivita
         from sympy.matrices import zeros
 
@@ -1626,7 +1440,6 @@ class MatrixBase(MatrixDeprecated,
         from sympy.matrices import diag
         from sympy import re
         eJ = diag(*blocks)
-        # n = self.rows
         ret = P.multiply(eJ, dotprodsimp=None).multiply(P.inv(), dotprodsimp=None)
         if all(value.is_real for value in self.values()):
             return type(self)(re(ret))
@@ -1784,16 +1597,7 @@ class MatrixBase(MatrixDeprecated,
         return False
 
     def key2bounds(self, keys):
-        """Converts a key with potentially mixed types of keys (integer and slice)
-        into a tuple of ranges and raises an error if any index is out of ``self``'s
-        range.
-
-        See Also
-        ========
-
-        key2ij
-        """
-        from sympy.matrices.common import a2idx as a2idx_ # Remove this line after deprecation of a2idx from matrices.py
+        from sympy.matrices.common import a2idx as a2idx_
 
         islice, jslice = [isinstance(k, slice) for k in keys]
         if islice:
@@ -1815,16 +1619,7 @@ class MatrixBase(MatrixDeprecated,
         return rlo, rhi, clo, chi
 
     def key2ij(self, key):
-        """Converts key into canonical form, converting integers or indexable
-        items into valid integers for ``self``'s range or returning slices
-        unchanged.
-
-        See Also
-        ========
-
-        key2bounds
-        """
-        from sympy.matrices.common import a2idx as a2idx_ # Remove this line after deprecation of a2idx from matrices.py
+        from sympy.matrices.common import a2idx as a2idx_
 
         if is_sequence(key):
             if not len(key) == 2:
@@ -1837,35 +1632,6 @@ class MatrixBase(MatrixDeprecated,
             return divmod(a2idx_(key, len(self)), self.cols)
 
     def normalized(self, iszerofunc=_iszero):
-        """Return the normalized version of ``self``.
-
-        Parameters
-        ==========
-
-        iszerofunc : Function, optional
-            A function to determine whether ``self`` is a zero vector.
-            The default ``_iszero`` tests to see if each element is
-            exactly zero.
-
-        Returns
-        =======
-
-        Matrix
-            Normalized vector form of ``self``.
-            It has the same length as a unit vector. However, a zero vector
-            will be returned for a vector with norm 0.
-
-        Raises
-        ======
-
-        ShapeError
-            If the matrix is not in a vector form.
-
-        See Also
-        ========
-
-        norm
-        """
         if self.rows != 1 and self.cols != 1:
             raise ShapeError("A Matrix must be a vector to normalize.")
         norm = self.norm()
@@ -1926,50 +1692,43 @@ class MatrixBase(MatrixDeprecated,
 
         normalized
         """
-        # Row or Column Vector Norms
         vals = list(self.values()) or [0]
         if self.rows == 1 or self.cols == 1:
-            if ord == 2 or ord is None:  # Common case sqrt(<x, x>)
+            if ord == 2 or ord is None:
                 return sqrt(Add(*(abs(i) ** 2 for i in vals)))
 
-            elif ord == 1:  # sum(abs(x))
+            elif ord == 1:
                 return Add(*(abs(i) for i in vals))
 
-            elif ord is S.Infinity:  # max(abs(x))
+            elif ord is S.Infinity:
                 return Max(*[abs(i) for i in vals])
 
-            elif ord is S.NegativeInfinity:  # min(abs(x))
+            elif ord is S.NegativeInfinity:
                 return Min(*[abs(i) for i in vals])
 
-            # Otherwise generalize the 2-norm, Sum(x_i**ord)**(1/ord)
-            # Note that while useful this is not mathematically a norm
             try:
                 return Pow(Add(*(abs(i) ** ord for i in vals)), S.One / ord)
             except (NotImplementedError, TypeError):
                 raise ValueError("Expected order to be Number, Symbol, oo")
 
-        # Matrix Norms
         else:
-            if ord == 1:  # Maximum column sum
+            if ord == 1:
                 m = self.applyfunc(abs)
                 return Max(*[sum(m.col(i)) for i in range(m.cols)])
 
-            elif ord == 2:  # Spectral Norm
-                # Maximum singular value
+            elif ord == 2:
                 return Max(*self.singular_values())
 
             elif ord == -2:
-                # Minimum singular value
                 return Min(*self.singular_values())
 
-            elif ord is S.Infinity:   # Infinity Norm - Maximum row sum
+            elif ord is S.Infinity:
                 m = self.applyfunc(abs)
                 return Max(*[sum(m.row(i)) for i in range(m.rows)])
 
             elif (ord is None or isinstance(ord,
                                             str) and ord.lower() in
                 ['f', 'fro', 'frobenius', 'vector']):
-                # Reshape as vector and send back to norm function
                 return self.vec().norm(ord=2)
 
             else:
@@ -2075,12 +1834,9 @@ class MatrixBase(MatrixDeprecated,
         {  1, 2}
         {-33, 4}
         """
-        # Handle zero dimensions:
         if self.rows == 0 or self.cols == 0:
             return '[]'
-        # Build table of string representations of the elements
         res = []
-        # Track per-column max lengths for pretty alignment
         maxlen = [0] * self.cols
         for i in range(self.rows):
             res.append([])
@@ -2088,7 +1844,6 @@ class MatrixBase(MatrixDeprecated,
                 s = printer._print(self[i, j])
                 res[-1].append(s)
                 maxlen[j] = max(len(s), maxlen[j])
-        # Patch strings together
         align = {
             'left': 'ljust',
             'right': 'rjust',

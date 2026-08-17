@@ -1,0 +1,7 @@
+sideword/1  sympy/physics/units/definitions/dimension_definitions.py  6 records  ~80 tok
+length       lead  1L
+current      lead  1L
+temperature  lead  1L
+velocity     lead  1L
+voltage      lead  1L
+information  lead  1L

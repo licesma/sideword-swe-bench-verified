@@ -1,4 +1,3 @@
-"""Quantum mechanical angular momemtum."""
 
 from sympy import (Add, binomial, cos, exp, Expr, factorial, I, Integer, Mul,
                    pi, Rational, S, sin, simplify, sqrt, Sum, symbols, sympify,
@@ -58,17 +57,12 @@ def m_values(j):
     return size, [j - i for i in range(int(2*j + 1))]
 
 
-#-----------------------------------------------------------------------------
-# Spin Operators
-#-----------------------------------------------------------------------------
 
 
 class SpinOpBase:
-    """Base class for spin operators."""
 
     @classmethod
     def _eval_hilbert_space(cls, label):
-        # We consider all j values so our space is infinite.
         return ComplexSpace(S.Infinity)
 
     @property
@@ -98,10 +92,8 @@ class SpinOpBase:
 
     def _apply_op(self, ket, orig_basis, **options):
         state = ket.rewrite(self.basis)
-        # If the state has only one term
         if isinstance(state, State):
             ret = (hbar*state.m)*state
-        # state is a linear combination of states
         elif isinstance(state, Sum):
             ret = self._apply_operator_Sum(state, **options)
         else:
@@ -129,8 +121,6 @@ class SpinOpBase:
         return self._apply_op(ket, 'Jz', **options)
 
     def _apply_operator_TensorProduct(self, tp, **options):
-        # Uncoupling operator is only easily found for coordinate basis spin operators
-        # TODO: add methods for uncoupling operators
         if not (isinstance(self, JxOp) or isinstance(self, JyOp) or isinstance(self, JzOp)):
             raise NotImplementedError
         result = []
@@ -142,7 +132,6 @@ class SpinOpBase:
             result.append(tp.__class__(*arg))
         return Add(*result).expand()
 
-    # TODO: move this to qapply_Mul
     def _apply_operator_Sum(self, s, **options):
         new_func = qapply(self*s.function)
         if new_func == self*s.function:
@@ -150,16 +139,11 @@ class SpinOpBase:
         return Sum(new_func, *s.limits)
 
     def _eval_trace(self, **options):
-        #TODO: use options to use different j values
-        #For now eval at default basis
 
-        # is it efficient to represent each time
-        # to do a trace?
         return self._represent_default_basis().trace()
 
 
 class JplusOp(SpinOpBase, Operator):
-    """The J+ operator."""
 
     _coord = '+'
 
@@ -203,7 +187,6 @@ class JplusOp(SpinOpBase, Operator):
 
 
 class JminusOp(SpinOpBase, Operator):
-    """The J- operator."""
 
     _coord = '-'
 
@@ -244,7 +227,6 @@ class JminusOp(SpinOpBase, Operator):
 
 
 class JxOp(SpinOpBase, HermitianOperator):
-    """The Jx operator."""
 
     _coord = 'x'
 
@@ -279,7 +261,6 @@ class JxOp(SpinOpBase, HermitianOperator):
 
 
 class JyOp(SpinOpBase, HermitianOperator):
-    """The Jy operator."""
 
     _coord = 'y'
 
@@ -314,7 +295,6 @@ class JyOp(SpinOpBase, HermitianOperator):
 
 
 class JzOp(SpinOpBase, HermitianOperator):
-    """The Jz operator."""
 
     _coord = 'z'
 
@@ -346,7 +326,6 @@ class JzOp(SpinOpBase, HermitianOperator):
 
 
 class J2Op(SpinOpBase, HermitianOperator):
-    """The J^2 operator."""
 
     _coord = '2'
 
@@ -479,7 +458,6 @@ class Rotation(UnitaryOperator):
 
     @classmethod
     def _eval_hilbert_space(cls, label):
-        # We consider all j values so our space is infinite.
         return ComplexSpace(S.Infinity)
 
     @property
@@ -601,7 +579,6 @@ class Rotation(UnitaryOperator):
 
     def _represent_base(self, basis, **options):
         j = sympify(options.get('j', S.Half))
-        # TODO: move evaluation up to represent function/implement elsewhere
         evaluate = sympify(options.get('doit'))
         size, mvals = m_values(j)
         result = zeros(size, size)
@@ -863,8 +840,6 @@ class WignerD(Expr):
                 'j parameter must be numerical to evaluate, got %s' % j)
         r = 0
         if beta == pi/2:
-            # Varshalovich Equation (5), Section 4.16, page 113, setting
-            # alpha=gamma=0.
             for k in range(2*j + 1):
                 if k > j + mp or k > j - m or k < mp - m:
                     continue
@@ -872,22 +847,11 @@ class WignerD(Expr):
             r *= (S.NegativeOne)**(m - mp) / 2**j*sqrt(factorial(j + m) *
                     factorial(j - m) / (factorial(j + mp)*factorial(j - mp)))
         else:
-            # Varshalovich Equation(5), Section 4.7.2, page 87, where we set
-            # beta1=beta2=pi/2, and we get alpha=gamma=pi/2 and beta=phi+pi,
-            # then we use the Eq. (1), Section 4.4. page 79, to simplify:
-            # d(j, m, mp, beta+pi) = (-1)**(j-mp)*d(j, m, -mp, beta)
-            # This happens to be almost the same as in Eq.(10), Section 4.16,
-            # except that we need to substitute -mp for mp.
             size, mvals = m_values(j)
             for mpp in mvals:
                 r += Rotation.d(j, m, mpp, pi/2).doit()*(cos(-mpp*beta) + I*sin(-mpp*beta))*\
                     Rotation.d(j, mpp, -mp, pi/2).doit()
-            # Empirical normalization factor so results match Varshalovich
-            # Tables 4.3-4.12
-            # Note that this exact normalization does not follow from the
-            # above equations
             r = r*I**(2*j - m - mp)*(-1)**(2*m)
-            # Finally, simplify the whole expression
             r = simplify(r)
         r *= exp(-I*m*alpha)*exp(-I*mp*gamma)
         return r
@@ -901,13 +865,9 @@ Jplus = JplusOp('J')
 Jminus = JminusOp('J')
 
 
-#-----------------------------------------------------------------------------
-# Spin States
-#-----------------------------------------------------------------------------
 
 
 class SpinState(State):
-    """Base class for angular momentum states."""
 
     _label_separator = ','
 
@@ -951,7 +911,6 @@ class SpinState(State):
         gamma = sympify(options.get('gamma', 0))
         size, mvals = m_values(j)
         result = zeros(size, 1)
-        # breaks finding angles on L930
         for p, mval in enumerate(mvals):
             if m.is_number:
                 result[p, 0] = Rotation.D(
@@ -997,12 +956,10 @@ class SpinState(State):
         else:
             i = 0
             mi = symbols('mi')
-            # make sure not to introduce a symbol already in the state
             while self.subs(mi, 0) != self:
                 i += 1
                 mi = symbols('mi%d' % i)
                 break
-            # TODO: better way to get angles of rotation
             if isinstance(self, CoupledSpinState):
                 test_args = (0, mi, (0, 0))
             else:
@@ -1049,31 +1006,13 @@ class SpinState(State):
 
     def _eval_trace(self, bra, **hints):
 
-        # One way to implement this method is to assume the basis set k is
-        # passed.
-        # Then we can apply the discrete form of Trace formula here
-        # Tr(|i><j| ) = \Sum_k <k|i><j|k>
-        #then we do qapply() on each each inner product and sum over them.
 
-        # OR
 
-        # Inner product of |i><j| = Trace(Outer Product).
-        # we could just use this unless there are cases when this is not true
 
         return (bra*self).doit()
 
 
 class JxKet(SpinState, Ket):
-    """Eigenket of Jx.
-
-    See JzKet for the usage of spin eigenstates.
-
-    See Also
-    ========
-
-    JzKet: Usage of spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1097,16 +1036,6 @@ class JxKet(SpinState, Ket):
 
 
 class JxBra(SpinState, Bra):
-    """Eigenbra of Jx.
-
-    See JzKet for the usage of spin eigenstates.
-
-    See Also
-    ========
-
-    JzKet: Usage of spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1118,16 +1047,6 @@ class JxBra(SpinState, Bra):
 
 
 class JyKet(SpinState, Ket):
-    """Eigenket of Jy.
-
-    See JzKet for the usage of spin eigenstates.
-
-    See Also
-    ========
-
-    JzKet: Usage of spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1151,16 +1070,6 @@ class JyKet(SpinState, Ket):
 
 
 class JyBra(SpinState, Bra):
-    """Eigenbra of Jy.
-
-    See JzKet for the usage of spin eigenstates.
-
-    See Also
-    ========
-
-    JzKet: Usage of spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1304,16 +1213,6 @@ class JzKet(SpinState, Ket):
 
 
 class JzBra(SpinState, Bra):
-    """Eigenbra of Jz.
-
-    See the JzKet for the usage of spin eigenstates.
-
-    See Also
-    ========
-
-    JzKet: Usage of spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1324,10 +1223,6 @@ class JzBra(SpinState, Bra):
         return JzBraCoupled
 
 
-# Method used primarily to create coupled_n and coupled_jn by __new__ in
-# CoupledSpinState
-# This same method is also used by the uncouple method, and is separated from
-# the CoupledSpinState class to maintain consistency in defining coupling
 def _build_coupled(jcoupling, length):
     n_list = [ [n + 1] for n in range(length) ]
     coupled_jn = []
@@ -1341,24 +1236,18 @@ def _build_coupled(jcoupling, length):
 
 
 class CoupledSpinState(SpinState):
-    """Base class for coupled angular momentum states."""
 
     def __new__(cls, j, m, jn, *jcoupling):
-        # Check j and m values using SpinState
         SpinState(j, m)
-        # Build and check coupling scheme from arguments
         if len(jcoupling) == 0:
-            # Use default coupling scheme
             jcoupling = []
             for n in range(2, len(jn)):
                 jcoupling.append( (1, n, Add(*[jn[i] for i in range(n)])) )
             jcoupling.append( (1, len(jn), j) )
         elif len(jcoupling) == 1:
-            # Use specified coupling scheme
             jcoupling = jcoupling[0]
         else:
             raise TypeError("CoupledSpinState only takes 3 or 4 arguments, got: %s" % (len(jcoupling) + 3) )
-        # Check arguments have correct form
         if not (isinstance(jn, list) or isinstance(jn, tuple) or isinstance(jn, Tuple)):
             raise TypeError('jn must be Tuple, list or tuple, got %s' %
                             jn.__class__.__name__)
@@ -1373,13 +1262,11 @@ class CoupledSpinState(SpinState):
                              (len(jn) - 1, len(jcoupling)))
         if not all(len(x) == 3 for x in jcoupling):
             raise ValueError('All elements of jcoupling must have length 3')
-        # Build sympified args
         j = sympify(j)
         m = sympify(m)
         jn = Tuple( *[sympify(ji) for ji in jn] )
         jcoupling = Tuple( *[Tuple(sympify(
             n1), sympify(n2), sympify(ji)) for (n1, n2, ji) in jcoupling] )
-        # Check values in coupling scheme give physical state
         if any(2*ji != int(2*ji) for ji in jn if ji.is_number):
             raise ValueError('All elements of jn must be integer or half-integer, got: %s' % jn)
         if any(n1 != int(n1) or n2 != int(n2) for (n1, n2, _) in jcoupling):
@@ -1406,7 +1293,6 @@ class CoupledSpinState(SpinState):
             jvals[min(n1 + n2) - 1] = j3
         if len(jcoupling) > 0 and jcoupling[-1][2] != j:
             raise ValueError('Last j value coupled together must be the final j of the state')
-        # Return state
         return State.__new__(cls, j, m, jn, jcoupling)
 
     def _print_label(self, printer, *args):
@@ -1472,11 +1358,6 @@ class CoupledSpinState(SpinState):
         if j.is_number:
             return DirectSumHilbertSpace(*[ ComplexSpace(x) for x in range(int(2*j + 1), 0, -2) ])
         else:
-            # TODO: Need hilbert space fix, see issue 5732
-            # Desired behavior:
-            #ji = symbols('ji')
-            #ret = Sum(ComplexSpace(2*ji + 1), (ji, 0, j))
-            # Temporary fix:
             return ComplexSpace(2*j + 1)
 
     def _represent_coupled_base(self, **options):
@@ -1513,16 +1394,6 @@ class CoupledSpinState(SpinState):
 
 
 class JxKetCoupled(CoupledSpinState, Ket):
-    """Coupled eigenket of Jx.
-
-    See JzKetCoupled for the usage of coupled spin eigenstates.
-
-    See Also
-    ========
-
-    JzKetCoupled: Usage of coupled spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1546,16 +1417,6 @@ class JxKetCoupled(CoupledSpinState, Ket):
 
 
 class JxBraCoupled(CoupledSpinState, Bra):
-    """Coupled eigenbra of Jx.
-
-    See JzKetCoupled for the usage of coupled spin eigenstates.
-
-    See Also
-    ========
-
-    JzKetCoupled: Usage of coupled spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1567,16 +1428,6 @@ class JxBraCoupled(CoupledSpinState, Bra):
 
 
 class JyKetCoupled(CoupledSpinState, Ket):
-    """Coupled eigenket of Jy.
-
-    See JzKetCoupled for the usage of coupled spin eigenstates.
-
-    See Also
-    ========
-
-    JzKetCoupled: Usage of coupled spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1600,16 +1451,6 @@ class JyKetCoupled(CoupledSpinState, Ket):
 
 
 class JyBraCoupled(CoupledSpinState, Bra):
-    """Coupled eigenbra of Jy.
-
-    See JzKetCoupled for the usage of coupled spin eigenstates.
-
-    See Also
-    ========
-
-    JzKetCoupled: Usage of coupled spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1759,16 +1600,6 @@ class JzKetCoupled(CoupledSpinState, Ket):
 
 
 class JzBraCoupled(CoupledSpinState, Bra):
-    """Coupled eigenbra of Jz.
-
-    See the JzKetCoupled for the usage of coupled spin eigenstates.
-
-    See Also
-    ========
-
-    JzKetCoupled: Usage of coupled spin states
-
-    """
 
     @classmethod
     def dual_class(self):
@@ -1778,9 +1609,6 @@ class JzBraCoupled(CoupledSpinState, Bra):
     def uncoupled_class(self):
         return JzBra
 
-#-----------------------------------------------------------------------------
-# Coupling/uncoupling
-#-----------------------------------------------------------------------------
 
 
 def couple(expr, jcoupling_list=None):
@@ -1843,10 +1671,8 @@ def couple(expr, jcoupling_list=None):
     """
     a = expr.atoms(TensorProduct)
     for tp in a:
-        # Allow other tensor products to be in expression
         if not all([ isinstance(state, SpinState) for state in tp.args]):
             continue
-        # If tensor product has all spin states, raise error for invalid tensor product state
         if not all([state.__class__ is tp.args[0].__class__ for state in tp.args]):
             raise TypeError('All states must be the same basis')
         expr = expr.subs(tp, _couple(tp, jcoupling_list))
@@ -1857,13 +1683,11 @@ def _couple(tp, jcoupling_list):
     states = tp.args
     coupled_evect = states[0].coupled_class()
 
-    # Define default coupling if none is specified
     if jcoupling_list is None:
         jcoupling_list = []
         for n in range(1, len(states)):
             jcoupling_list.append( (1, n + 1) )
 
-    # Check jcoupling_list valid
     if not len(jcoupling_list) == len(states) - 1:
         raise TypeError('jcoupling_list must be length %d, got %d' %
                         (len(states) - 1, len(jcoupling_list)))
@@ -1878,44 +1702,32 @@ def _couple(tp, jcoupling_list):
                 raise ValueError('Spaces coupling j_n\'s are referenced by smallest n value')
             j_test[max(n1, n2) - 1] = -1
 
-    # j values of states to be coupled together
     jn = [state.j for state in states]
     mn = [state.m for state in states]
 
-    # Create coupling_list, which defines all the couplings between all
-    # the spaces from jcoupling_list
     coupling_list = []
     n_list = [ [i + 1] for i in range(len(states)) ]
     for j_coupling in jcoupling_list:
-        # Least n for all j_n which is coupled as first and second spaces
         n1, n2 = j_coupling
-        # List of all n's coupled in first and second spaces
         j1_n = list(n_list[n1 - 1])
         j2_n = list(n_list[n2 - 1])
         coupling_list.append( (j1_n, j2_n) )
-        # Set new j_n to be coupling of all j_n in both first and second spaces
         n_list[ min(n1, n2) - 1 ] = sorted(j1_n + j2_n)
 
     if all(state.j.is_number and state.m.is_number for state in states):
-        # Numerical coupling
-        # Iterate over difference between maximum possible j value of each coupling and the actual value
         diff_max = [ Add( *[ jn[n - 1] - mn[n - 1] for n in coupling[0] +
                          coupling[1] ] ) for coupling in coupling_list ]
         result = []
         for diff in range(diff_max[-1] + 1):
-            # Determine available configurations
             n = len(coupling_list)
             tot = binomial(diff + n - 1, diff)
 
             for config_num in range(tot):
                 diff_list = _confignum_to_difflist(config_num, diff, n)
 
-                # Skip the configuration if non-physical
-                # This is a lazy check for physical states given the loose restrictions of diff_max
                 if any( [ d > m for d, m in zip(diff_list, diff_max) ] ):
                     continue
 
-                # Determine term
                 cg_terms = []
                 coupled_j = list(jn)
                 jcoupling = []
@@ -1929,7 +1741,6 @@ def _couple(tp, jcoupling_list):
                     m3 = m1 + m2
                     cg_terms.append( (j1, m1, j2, m2, j3, m3) )
                     jcoupling.append( (min(j1_n), min(j2_n), j3) )
-                # Better checks that state is physical
                 if any([ abs(term[5]) > term[4] for term in cg_terms ]):
                     continue
                 if any([ term[0] + term[2] < term[4] for term in cg_terms ]):
@@ -1941,7 +1752,6 @@ def _couple(tp, jcoupling_list):
                 result.append(coeff*state)
         return Add(*result)
     else:
-        # Symbolic coupling
         cg_terms = []
         jcoupling = []
         sum_terms = []
@@ -2052,7 +1862,6 @@ def _uncouple(state, jn, jcoupling_list):
         if not (isinstance(jn, list) or isinstance(jn, tuple)):
             raise TypeError("jn must be list or tuple")
         if jcoupling_list is None:
-            # Use default
             jcoupling_list = []
             for i in range(1, len(jn)):
                 jcoupling_list.append(
@@ -2070,14 +1879,10 @@ def _uncouple(state, jn, jcoupling_list):
     coupling_list = []
     j_list = list(jn)
 
-    # Create coupling, which defines all the couplings between all the spaces
     for j3, (n1, n2) in zip(coupled_jn, coupled_n):
-        # j's which are coupled as first and second spaces
         j1 = j_list[n1[0] - 1]
         j2 = j_list[n2[0] - 1]
-        # Build coupling list
         coupling_list.append( (n1, n2, j1, j2, j3) )
-        # Set new value in j_list
         j_list[min(n1 + n2) - 1] = j3
 
     if j.is_number and m.is_number:
@@ -2106,7 +1911,6 @@ def _uncouple(state, jn, jcoupling_list):
             result.append(coeff*state)
         return Add(*result)
     else:
-        # Symbolic coupling
         m_str = "m1:%d" % (len(jn) + 1)
         mvals = symbols(m_str)
         cg_terms = [(j1, Add(*[mvals[n - 1] for n in j1_n]),
@@ -2122,13 +1926,10 @@ def _uncouple(state, jn, jcoupling_list):
 
 
 def _confignum_to_difflist(config_num, diff, list_len):
-    # Determines configuration of diffs into list_len number of slots
     diff_list = []
     for n in range(list_len):
         prev_diff = diff
-        # Number of spots after current one
         rem_spots = list_len - n - 1
-        # Number of configurations of distributing diff among the remaining spots
         rem_configs = binomial(diff + rem_spots - 1, diff)
         while config_num >= rem_configs:
             config_num -= rem_configs

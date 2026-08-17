@@ -54,7 +54,6 @@ def tensorproduct(*args):
     if len(args) > 2:
         return tensorproduct(tensorproduct(args[0], args[1]), *args[2:])
 
-    # length of args is 2:
     a, b = map(_arrayfy, args)
 
     if not isinstance(a, NDimArray) or not isinstance(b, NDimArray):
@@ -72,7 +71,6 @@ def tensorproduct(*args):
 def _util_contraction_diagonal(array, *contraction_or_diagonal_axes):
     array = _arrayfy(array)
 
-    # Verify contraction_axes:
     taken_dims = set()
     for axes_group in contraction_or_diagonal_axes:
         if not isinstance(axes_group, Iterable):
@@ -96,17 +94,11 @@ def _util_contraction_diagonal(array, *contraction_or_diagonal_axes):
         cum_shape[rank - i - 1] = _cumul
         _cumul *= int(array.shape[rank - i - 1])
 
-    # DEFINITION: by absolute position it is meant the position along the one
-    # dimensional array containing all the tensor components.
 
-    # Possible future work on this module: move computation of absolute
-    # positions to a class method.
 
-    # Determine absolute positions of the uncontracted indices:
     remaining_indices = [[cum_shape[i]*j for j in range(array.shape[i])]
                          for i in range(rank) if i not in taken_dims]
 
-    # Determine absolute positions of the contracted indices:
     summed_deltas = []
     for axes_group in contraction_or_diagonal_axes:
         lidx = []
@@ -153,14 +145,6 @@ def tensorcontraction(array, *contraction_axes):
     """
     array, remaining_indices, remaining_shape, summed_deltas = _util_contraction_diagonal(array, *contraction_axes)
 
-    # Compute the contracted array:
-    #
-    # 1. external for loops on all uncontracted indices.
-    #    Uncontracted indices are determined by the combinatorial product of
-    #    the absolute positions of the remaining indices.
-    # 2. internal loop on all contracted indices.
-    #    It sums the values of the absolute contracted index and the absolute
-    #    uncontracted index for the external loop.
     contracted_array = []
     for icontrib in itertools.product(*remaining_indices):
         index_base_position = sum(icontrib)
@@ -220,14 +204,6 @@ def tensordiagonal(array, *diagonal_axes):
         raise ValueError("need at least two axes to diagonalize")
     array, remaining_indices, remaining_shape, diagonal_deltas = _util_contraction_diagonal(array, *diagonal_axes)
 
-    # Compute the diagonalized array:
-    #
-    # 1. external for loops on all undiagonalized indices.
-    #    Undiagonalized indices are determined by the combinatorial product of
-    #    the absolute positions of the remaining indices.
-    # 2. internal loop on all diagonal indices.
-    #    It appends the values of the absolute diagonalized index and the absolute
-    #    undiagonalized index for the external loop.
     diagonalized_array = []
     diagonal_shape = [len(i) for i in diagonal_deltas]
     for icontrib in itertools.product(*remaining_indices):
@@ -356,7 +332,6 @@ def permutedims(expr, perm):
     if perm.size != expr.rank():
         raise ValueError("wrong permutation size")
 
-    # Get the inverse permutation:
     iperm = ~perm
     new_shape = perm(expr.shape)
 

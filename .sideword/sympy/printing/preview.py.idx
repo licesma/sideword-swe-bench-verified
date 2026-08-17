@@ -1,0 +1,7 @@
+sideword/1  sympy/printing/preview.py  6 records  ~200 tok
+_check_output_no_window#if:os.name == 'nt'                lead   2L
+_check_output_no_window#if:os.name == 'nt'/assign:creation_flag trail  1L
+_check_output_no_window#if:os.name == 'nt'/else/assign:creation_flag trail  1L
+preview#if:viewer is None/if:output == "png"/else/assign:candidates lead   3L
+preview#with:tempfile.TemporaryDirectory()/if:output != "dvi"/assign:commandnames lead   1L
+preview#with:tempfile.TemporaryDirectory()/if:output != "dvi"/for:cmd_variant in cmd_variants lead   1L

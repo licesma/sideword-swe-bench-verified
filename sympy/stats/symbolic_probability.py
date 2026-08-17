@@ -100,11 +100,9 @@ class Probability(Expr):
 
         if numsamples:
             return sampling_P(condition, given_condition, numsamples=numsamples)
-        if given_condition is not None:  # If there is a condition
-            # Recompute on new conditional expr
+        if given_condition is not None:
             return Probability(given(condition, given_condition)).doit()
 
-        # Otherwise pass work off to the ProbabilitySpace
         if pspace(condition) == PSpace():
             return Probability(condition, given_condition)
 
@@ -246,22 +244,20 @@ class Expectation(Expr):
         if deep:
             expr = expr.doit(**hints)
 
-        if not is_random(expr) or isinstance(expr, Expectation):  # expr isn't random?
+        if not is_random(expr) or isinstance(expr, Expectation):
             return expr
-        if numsamples:  # Computing by monte carlo sampling?
+        if numsamples:
             evalf = hints.get('evalf', True)
             return sampling_E(expr, condition, numsamples=numsamples, evalf=evalf)
 
         if expr.has(RandomIndexedSymbol):
             return pspace(expr).compute_expectation(expr, condition)
 
-        # Create new expr and recompute E
-        if condition is not None:  # If there is a condition
+        if condition is not None:
             return self.func(given(expr, condition)).doit(**hints)
 
-        # A few known statements for efficiency
 
-        if expr.is_Add:  # We know that E is Linear
+        if expr.is_Add:
             return Add(*[self.func(arg, condition).doit(**hints)
                     if not isinstance(arg, Expectation) else self.func(arg, condition)
                          for arg in expr.args])
@@ -271,7 +267,6 @@ class Expectation(Expr):
 
         if pspace(expr) == PSpace():
             return self.func(expr)
-        # Otherwise case is simple, pass work off to the ProbabilitySpace
         result = pspace(expr).compute_expectation(expr, evaluate=for_rewrite)
         if hasattr(result, 'doit') and for_rewrite:
             return result.doit(**hints)
@@ -307,7 +302,7 @@ class Expectation(Expr):
     def _eval_rewrite_as_Integral(self, arg, condition=None, **kwargs):
         return self.func(arg, condition=condition).doit(deep=False, for_rewrite=True)
 
-    _eval_rewrite_as_Sum = _eval_rewrite_as_Integral # For discrete this will be Sum
+    _eval_rewrite_as_Sum = _eval_rewrite_as_Integral
 
     def evaluate_integral(self):
         return self.rewrite(Integral).doit()
@@ -407,7 +402,6 @@ class Variance(Expr):
                 return S.Zero
             return Mul.fromiter(nonrv)*Variance(Mul.fromiter(rv), condition)
 
-        # this expression contains a RandomSymbol somehow:
         return self
 
     def _eval_rewrite_as_Expectation(self, arg, condition=None, **kwargs):
@@ -518,7 +512,6 @@ class Covariance(Expr):
 
     @classmethod
     def _expand_single_argument(cls, expr):
-        # return (coefficient, random_symbol) pairs:
         if isinstance(expr, RandomSymbol):
             return [(S.One, expr)]
         elif isinstance(expr, Add):

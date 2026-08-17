@@ -1,9 +1,3 @@
-"""
-A Printer for generating executable code.
-
-The most important function here is srepr that returns a string so that the
-relation eval(srepr(expr))=expr holds in an appropriate environment.
-"""
 
 from typing import Any, Dict
 
@@ -23,15 +17,9 @@ class ReprPrinter(Printer):
     }  # type: Dict[str, Any]
 
     def reprify(self, args, sep):
-        """
-        Prints each item in `args` and joins them with `sep`.
-        """
         return sep.join([self.doprint(item) for item in args])
 
     def emptyPrinter(self, expr):
-        """
-        The fallback printer.
-        """
         if isinstance(expr, str):
             return expr
         elif hasattr(expr, "__srepr__"):
@@ -51,7 +39,7 @@ class ReprPrinter(Printer):
         nargs = len(args)
         args = map(self._print, args)
         clsname = type(expr).__name__
-        if nargs > 255:  # Issue #10259, Python < 3.7
+        if nargs > 255:
             return clsname + "(*[%s])" % ", ".join(args)
         return clsname + "(%s)" % ", ".join(args)
 
@@ -76,8 +64,6 @@ class ReprPrinter(Printer):
         if perm_cyclic:
             if not expr.size:
                 return 'Permutation()'
-            # before taking Cycle notation, see if the last element is
-            # a singleton and move it to the head of the string
             s = Cycle(expr)(expr.size - 1).__repr__()[len('Cycle'):]
             last = s.rfind('(')
             if not last == 0 and ',' not in s[last:]:
@@ -153,7 +139,6 @@ class ReprPrinter(Printer):
         return "{%s}" % self.reprify(expr, ", ")
 
     def _print_MatrixBase(self, expr):
-        # special case for some empty matrices
         if (expr.rows == 0) ^ (expr.cols == 0):
             return '%s(%s, %s, %s)' % (expr.__class__.__name__,
                                        self._print(expr.rows),
@@ -179,13 +164,12 @@ class ReprPrinter(Printer):
         if self.order not in ('old', 'none'):
             args = expr.as_ordered_factors()
         else:
-            # use make_args in case expr was something like -x -> x
             args = Mul.make_args(expr)
 
         nargs = len(args)
         args = map(self._print, args)
         clsname = type(expr).__name__
-        if nargs > 255:  # Issue #10259, Python < 3.7
+        if nargs > 255:
             return clsname + "(*[%s])" % ", ".join(args)
         return clsname + "(%s)" % ", ".join(args)
 
@@ -211,7 +195,6 @@ class ReprPrinter(Printer):
 
     def _print_Symbol(self, expr):
         d = expr._assumptions.generator
-        # print the dummy_index like it was an assumption
         if expr.is_Dummy:
             d['dummy_index'] = expr.dummy_index
 
@@ -244,7 +227,6 @@ class ReprPrinter(Printer):
         return "Q.%s" % expr.name
 
     def _print_AppliedPredicate(self, expr):
-        # will be changed to just expr.args when args overriding is removed
         args = expr._args
         return "%s(%s)" % (expr.__class__.__name__, self.reprify(args, ", "))
 
@@ -313,8 +295,6 @@ class ReprPrinter(Printer):
         return "%s(%s, %s%s)" % (cls, rep, dom, ringstr)
 
     def _print_MonogenicFiniteExtension(self, ext):
-        # The expanded tree shown by srepr(ext.modulus)
-        # is not practical.
         return "FiniteExtension(%s)" % str(ext.modulus)
 
     def _print_ExtensionElement(self, f):
@@ -324,5 +304,4 @@ class ReprPrinter(Printer):
 
 @print_function(ReprPrinter)
 def srepr(expr, **settings):
-    """return expr in repr form"""
     return ReprPrinter(settings).doprint(expr)

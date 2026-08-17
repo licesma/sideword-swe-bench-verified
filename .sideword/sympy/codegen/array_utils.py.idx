@@ -1,0 +1,66 @@
+sideword/1  sympy/codegen/array_utils.py  65 records  ~2630 tok
+_CodegenArrayAbstract.subrank                             doc     3L
+CodegenArrayContraction                                   doc     4L
+CodegenArrayContraction._validate#for:i in contraction_indices lead    1L
+CodegenArrayContraction.split_multiple_contractions       doc     3L
+CodegenArrayContraction.split_multiple_contractions#assign:subranks lead    1L
+CodegenArrayContraction.split_multiple_contractions#assign:mapping lead    1L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:current_dimension lead~1  9L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:current_dimension lead~2  1L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/if:len(arg_indices) != len(set(arg_indices))/raise:NotImplementedError lead    1L
+CodegenArrayContraction._get_index_shifts#assign:total_rank lead    1L
+CodegenArrayContraction._handle_nested_diagonal#assign:down_contraction_indices~2 lead    1L
+CodegenArrayContraction._contraction_tuples_to_contraction_indices#assign:ranks lead    1L
+CodegenArrayTensorProduct                                 doc     3L
+CodegenArrayTensorProduct.__new__#assign:permutation_cycles lead    1L
+CodegenArrayTensorProduct.__new__#if:any(isinstance(arg, (ZeroArray, ZeroMatrix)) for arg in args) lead    1L
+CodegenArrayTensorProduct.__new__#assign:contractions     lead    2L
+CodegenArrayTensorProduct.__new__#assign:obj              lead    3L
+CodegenArrayElementwiseAdd                                doc     3L
+CodegenArrayElementwiseAdd.__new__#assign:args~2          lead    1L
+CodegenArrayPermuteDims._sort_components#assign:perm_image_form lead    1L
+CodegenArrayPermuteDims._sort_components#assign:cumul     lead    1L
+CodegenArrayPermuteDims._sort_components#assign:perm_image_form_in_components lead    2L
+CodegenArrayPermuteDims._sort_components#assign:ps        lead    1L
+CodegenArrayPermuteDims._sort_components#call:ps.sort     lead    3L
+CodegenArrayPermuteDims._sort_components#assign:perm_args_image_form lead    1L
+CodegenArrayPermuteDims._sort_components#assign:args_sorted lead    1L
+CodegenArrayPermuteDims._sort_components#assign:perm_image_form_sorted_args lead    1L
+CodegenArrayPermuteDims._handle_nested_contraction#assign:permutation_array_blocks_up lead    2L
+CodegenArrayPermuteDims._handle_nested_contraction#assign:index_blocks lead    1L
+CodegenArrayPermuteDims._handle_nested_contraction#assign:sorting_keys lead    2L
+CodegenArrayPermuteDims._handle_nested_contraction#assign:new_perm_image_form lead    1L
+CodegenArrayPermuteDims._handle_nested_contraction#assign:new_index_blocks lead    1L
+CodegenArrayPermuteDims._check_permutation_mapping#assign:args_positions lead    2L
+CodegenArrayPermuteDims._check_permutation_mapping#assign:maps lead    1L
+CodegenArrayPermuteDims._check_permutation_mapping#assign:lines lead    1L
+CodegenArrayPermuteDims._check_permutation_mapping#assign:permutation_blocks lead    1L
+CodegenArrayPermuteDims._check_permutation_mapping#return/item:CodegenArrayTensorProduct(*new_args)/arg:*new_args trail   1L
+CodegenArrayPermuteDims._check_if_there_are_closed_cycles#for:i, cycle in enumerate(cyclic_form)/for:j in range(0, len(cumulative_subranks) - 1)/if:cyclic_min[i] >= cumulative_subranks[j] and cyclic_max[i] < cumulative_subranks[j+1]/assign:args[j] lead    1L
+CodegenArrayPermuteDims.nest_permutation                  doc     3L
+CodegenArrayPermuteDims._nest_permutation#if:isinstance(expr, CodegenArrayTensorProduct)/elif:isinstance(expr, CodegenArrayContraction)/assign:cycles lead    1L
+CodegenArrayDiagonal                                      doc     24L
+CodegenArrayDiagonal.__new__#if:shape is not None/assign:positions, shape lead    1L
+CodegenArrayDiagonal._validate#assign:shape               lead    2L
+CodegenArrayDiagonal._flatten#assign:total_rank           lead    1L
+CodegenArrayDiagonal.transform_to_product#if:isinstance(self.expr, CodegenArrayContraction)/assign:diagonal_down lead    1L
+CodegenArrayDiagonal.transform_to_product#assign:subranks lead    1L
+CodegenArrayDiagonal.transform_to_product#assign:mapping  lead    1L
+CodegenArrayDiagonal.transform_to_product#for:indl, links in enumerate(diagonal_indices)/assign:current_dimension lead    1L
+CodegenArrayDiagonal.transform_to_product#for:indl, links in enumerate(diagonal_indices)/if:len(arg_indices) != len(set(arg_indices))/raise:NotImplementedError lead    1L
+CodegenArrayDiagonal.transform_to_product#for:indl, links in enumerate(diagonal_indices)/for:arg_ind, arg_pos in tuple_links lead    1L
+CodegenArrayDiagonal.transform_to_product#for:indl, links in enumerate(diagonal_indices)/for:arg_ind, newmat in args_updates.items() lead    1L
+_get_diagonal_indices#for:i, ind in enumerate(flattened_indices)/if:isinstance(ind, (int, Integer))/continue lead    1L
+_get_diagonal_indices#assign:ret_indices~1                lead    1L
+_codegen_array_parse#if:isinstance(expr, Sum)/assign:shape lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/assign:kronecker_delta_repl lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/for:arg in args/assign:i, j lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/assign:newargs lead    2L
+_codegen_array_parse#if:isinstance(expr, Add)/assign:index0set lead    1L
+_codegen_array_parse#if:isinstance(expr, Add)/for:i in range(1, len(args))/assign:args[i] lead    1L
+_support_function_tp1_recognize#assign:free_indices       lead    1L
+_support_function_tp1_recognize#while:free_indices or dlinks/if:free_indices/else/assign:starting_argind lead    1L
+_support_function_tp1_recognize#while:free_indices or dlinks/while:True/assign:current_argind, current_pos lead    2L
+_support_function_tp1_recognize#while:free_indices or dlinks/while:True/if:current_argind == starting_argind/if:len(matmul_args) > 1 lead    1L
+_support_function_tp1_recognize#if:coeff != 1/assign:return_list[0] lead    1L
+_suppress_trivial_dims_in_tensor_product#assign:mat_11    lead    4L

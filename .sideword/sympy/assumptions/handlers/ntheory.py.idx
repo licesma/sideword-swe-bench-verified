@@ -1,0 +1,15 @@
+sideword/1  sympy/assumptions/handlers/ntheory.py  14 records  ~350 tok
+<module>                                                  doc   3L
+_PrimePredicate_number                                    lead  1L
+_PrimePredicate_number#assign:exact                       lead  1L
+_PrimePredicate_number#if:exact                           post  2L
+_~4                                                       doc   3L
+_~9#decorator:CompositePredicate.register                 lead  1L
+_~10#if:_positive/if:_integer/if:expr.equals(1)           lead  2L
+_EvenPredicate_number                                     lead  1L
+_EvenPredicate_number#try                                 lead  1L
+_~13                                                      doc   9L
+_~13#for:arg in expr.args/if:ask(Q.integer(arg), assumptions) lead  1L
+_~13#for:arg in expr.args/if:ask(Q.integer(arg), assumptions)/elif:ask(Q.irrational(arg), assumptions)/if:irrational lead  2L
+_~14                                                      doc   6L
+_~22#decorator:OddPredicate.register                      lead  1L

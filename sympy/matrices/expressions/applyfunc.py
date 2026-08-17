@@ -89,7 +89,6 @@ class ElementwiseApplyFunction(MatrixExpr):
             expr = expr.doit(**kwargs)
         function = self.function
         if isinstance(function, Lambda) and function.is_identity:
-            # This is a Lambda containing the identity function.
             return expr
         if isinstance(expr, MatrixBase):
             return expr.applyfunc(self.function)
@@ -132,7 +131,6 @@ class ElementwiseApplyFunction(MatrixExpr):
         lr = self.expr._eval_derivative_matrix_lines(x)
         ewdiff = ElementwiseApplyFunction(fdiff, self.expr)
         if 1 in x.shape:
-            # Vector:
             iscolumn = self.shape[1] == 1
             for i in lr:
                 if iscolumn:
@@ -163,7 +161,6 @@ class ElementwiseApplyFunction(MatrixExpr):
                 i._second_pointer_parent = subexpr.args[0].args
                 i._second_pointer_index = 2
         else:
-            # Matrix case:
             for i in lr:
                 ptr1 = i.first_pointer
                 ptr2 = i.second_pointer

@@ -7,22 +7,12 @@ import sympy.vector
 
 
 class Orienter(Basic):
-    """
-    Super-class for all orienter classes.
-    """
 
     def rotation_matrix(self):
-        """
-        The rotation matrix corresponding to this orienter
-        instance.
-        """
         return self._parent_orient
 
 
 class AxisOrienter(Orienter):
-    """
-    Class to denote an axis orienter.
-    """
 
     def __new__(cls, angle, axis):
         if not isinstance(axis, sympy.vector.Vector):
@@ -62,22 +52,10 @@ class AxisOrienter(Orienter):
         >>> B = N.orient_new('B', (orienter, ))
 
         """
-        # Dummy initializer for docstrings
         pass
 
     @cacheit
     def rotation_matrix(self, system):
-        """
-        The rotation matrix corresponding to this orienter
-        instance.
-
-        Parameters
-        ==========
-
-        system : CoordSys3D
-            The coordinate system wrt which the rotation matrix
-            is to be computed
-        """
 
         axis = sympy.vector.express(self.axis, system).normalize()
         axis = axis.to_matrix(system)
@@ -100,9 +78,6 @@ class AxisOrienter(Orienter):
 
 
 class ThreeAngleOrienter(Orienter):
-    """
-    Super-class for Body and Space orienters.
-    """
 
     def __new__(cls, angle1, angle2, angle3, rot_order):
         if isinstance(rot_order, Str):
@@ -165,9 +140,6 @@ class ThreeAngleOrienter(Orienter):
 
 
 class BodyOrienter(ThreeAngleOrienter):
-    """
-    Class to denote a body-orienter.
-    """
 
     _in_order = True
 
@@ -230,14 +202,10 @@ class BodyOrienter(ThreeAngleOrienter):
         >>> body_orienter3 = BodyOrienter(0, 0, 0, 'XYX')
 
         """
-        # Dummy initializer for docstrings
         pass
 
 
 class SpaceOrienter(ThreeAngleOrienter):
-    """
-    Class to denote a space-orienter.
-    """
 
     _in_order = False
 
@@ -293,14 +261,10 @@ class SpaceOrienter(ThreeAngleOrienter):
         >>> D = C.orient_new('C', (axis_orienter3, ))
 
         """
-        # Dummy initializer for docstrings
         pass
 
 
 class QuaternionOrienter(Orienter):
-    """
-    Class to denote a quaternion-orienter.
-    """
 
     def __new__(cls, q0, q1, q2, q3):
         q0 = sympify(q0)
@@ -366,7 +330,6 @@ class QuaternionOrienter(Orienter):
         >>> B = N.orient_new('B', (q_orienter, ))
 
         """
-        # Dummy initializer for docstrings
         pass
 
     @property
@@ -387,7 +350,6 @@ class QuaternionOrienter(Orienter):
 
 
 def _rot(axis, angle):
-    """DCM for simple axis 1, 2 or 3 rotations. """
     if axis == 1:
         return Matrix(rot_axis1(angle).T)
     elif axis == 2:

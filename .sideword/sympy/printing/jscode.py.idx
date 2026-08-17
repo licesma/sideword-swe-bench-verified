@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/jscode.py  9 records  ~370 tok
+<module>                                                  doc   8L
+known_functions                                           lead  2L
+JavascriptCodePrinter                                     doc   2L
+JavascriptCodePrinter._get_loop_opening_ending#for:i in indices/call:open_lines.append lead  1L
+JavascriptCodePrinter._print_Indexed#assign:dims          lead  1L
+JavascriptCodePrinter._print_Piecewise#if:expr.args[-1].cond != True/raise:ValueError lead  2L
+JavascriptCodePrinter._print_Piecewise#if:expr.has(Assignment)/else/assign:ecpairs lead  4L
+JavascriptCodePrinter.indent_code                         doc   1L
+print_jscode                                              doc   4L

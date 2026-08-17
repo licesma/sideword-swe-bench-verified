@@ -1,4 +1,3 @@
-# conceal the implicit import from the code quality tester
 from sympy import (exp, gamma, integrate, oo, pi, sqrt, Symbol, symbols,
         besseli, laplace_transform, fourier_transform, mellin_transform,
         inverse_fourier_transform, inverse_laplace_transform,
@@ -100,7 +99,6 @@ bench = [
     'MT(besseli(b, sqrt(x))*besselk(a, sqrt(x)), x, s)',
     'MT(exp(-x/2)*besselk(a, x/2), x, s)',
 
-    # later: ILT, IMT
 
     'LT((t-apos)**bpos*exp(-cpos*(t-apos))*Heaviside(t-apos), t, s)',
     'LT(t**apos, t, s)',

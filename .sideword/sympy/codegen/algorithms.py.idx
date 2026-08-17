@@ -1,0 +1,2 @@
+sideword/1  sympy/codegen/algorithms.py  1 record  ~30 tok
+newtons_method_function#if:delta is None/if:expr.has(delta)/assign:delta trail  1L

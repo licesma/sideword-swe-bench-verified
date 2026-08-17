@@ -1,0 +1,68 @@
+sideword/1  sympy/codegen/ast.py  67 records  ~2170 tok
+_mk_Tuple                                                 doc     15L
+Token                                                     doc     16L
+Token._get_constructor                                    doc     1L
+Token._construct                                          doc     1L
+Token._construct#if:arg == None                           lead    1L
+Token._construct#if:arg == None/else/if:isinstance(arg, Dummy) trail   1L
+Token.__new__#if:len(args) == 1 and not kwargs and isinstance(args[0], cls) lead    1L
+Token.__new__#for:attrname, argval in zip(cls.__slots__, args) lead    1L
+Token.__new__#for:attrname in cls.__slots__[len(args):]   lead    1L
+Token.__new__#assign:basic_args                           lead    1L
+Token.__new__#for:attr, arg in zip(cls.__slots__, attrvals) lead    1L
+Token._sympyrepr#for:i, (attr, value) in enumerate(zip(self.__slots__, values))/if:attr in self.defaults and value == self.defaults[attr] lead    1L
+Token.__repr__                                            trail   1L
+Token.kwargs                                              doc     11L
+AssignmentBase                                            doc     8L
+AssignmentBase._check_args                                doc     4L
+AssignmentBase._check_args#assign:assignable              lead    1L
+AssignmentBase._check_args#assign:lhs_is_mat              lead    3L
+AssignmentBase._check_args#if:lhs_is_mat                  lead    1L
+AugmentedAssignment                                       doc     10L
+augassign_classes                                         lead    1L
+CodeBlock.topological_sort#if:not all(isinstance(i, Assignment) for i in assignments)/raise:NotImplementedError lead    1L
+CodeBlock.topological_sort#assign:A                       lead~1  3L
+CodeBlock.topological_sort#assign:A                       lead~2  1L
+CodeBlock.topological_sort#assign:A                       lead~3  2L
+CodeBlock.topological_sort#assign:A                       lead~4  3L
+CodeBlock.topological_sort#assign:A                       lead~5  5L
+CodeBlock.topological_sort#assign:var_map                 lead    2L
+CodeBlock.topological_sort#assign:E                       lead    1L
+CodeBlock.topological_sort#return                         lead    1L
+CodeBlock.cse#if:not all(isinstance(i, Assignment) for i in self.args) lead    1L
+CodeBlock.cse#if:not all(isinstance(i, Assignment) for i in self.args)/raise:NotImplementedError lead    1L
+CodeBlock.cse#assign:existing_symbols                     lead    1L
+For._construct_iterable#if:isinstance(itr, list)          trail   1L
+QuotedString                                              doc     1L
+Comment                                                   doc     1L
+Node.attr_params                                          doc     1L
+Type.cast_check#if:abs(delta) > tol(val)                  trail   1L
+IntBaseType                                               doc     1L
+SignedIntType                                             doc     1L
+UnsignedIntType                                           doc     1L
+FloatBaseType                                             doc     1L
+FloatType.max_exponent                                    doc     1L
+FloatType.max_exponent#return                             lead    1L
+FloatType.min_exponent                                    doc     1L
+FloatType.min_exponent#return                             lead    1L
+FloatType.max                                             doc     1L
+FloatType.tiny                                            doc     1L
+FloatType.tiny#return                                     lead    3L
+FloatType.eps                                             doc     1L
+FloatType.dig                                             doc     5L
+FloatType.decimal_dig                                     doc     10L
+FloatType.cast_nocheck                                    doc     1L
+FloatType.cast_nocheck#if:value == oo                     trail   1L
+FloatType.cast_nocheck#if:value == oo/elif:value == -oo   trail   1L
+ComplexBaseType.cast_nocheck                              doc     1L
+ComplexType                                               doc     1L
+intc                                                      lead    1L
+float16#arg:'float16'                                     trail   1L
+float32#arg:'float32'                                     trail   1L
+float64#arg:'float64'                                     trail   1L
+float80#arg:'float80'                                     trail   1L
+float128#arg:'float128'                                   trail   1L
+float256#arg:'float256'                                   trail   1L
+untyped                                                   lead    1L
+Scope                                                     doc     9L
+Return                                                    doc     1L

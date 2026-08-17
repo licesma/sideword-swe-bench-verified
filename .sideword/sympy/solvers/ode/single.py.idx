@@ -1,0 +1,27 @@
+sideword/1  sympy/solvers/ode/single.py  26 records  ~870 tok
+<module>                                      lead   3L
+ODEMatchError                                 doc    1L
+cached_property                               doc    1L
+SingleODEProblem.eq                           lead   1L
+SingleODEProblem.get_numbered_constants       doc    4L
+SingleODEProblem.iter_numbered_constants      doc    4L
+SingleODEProblem.is_autonomous                post   5L
+SingleODESolver.hint                          lead   2L
+SingleODESolver.has_integral                  lead   2L
+SingleODESolver.ode_problem                   lead   1L
+SingleODESolver._matched                      lead   1L
+SingleODESolver.order                         lead   2L
+SinglePatternODESolver                        doc    1L
+NthAlgebraic.has_integral                     trail  1L
+NthAlgebraic._matches                         doc    7L
+NthAlgebraic._matches#assign:diffx            lead   1L
+NthAlgebraic._matches.replace                 lead   1L
+NthAlgebraic._matches.unreplace               lead   1L
+NthAlgebraic._matches#try/assign:solns        lead   3L
+NthAlgebraic._diffx_stored                    lead   5L
+NthAlgebraic._get_diffx.diffx                 lead   1L
+NthAlgebraic._get_diffx.diffx.inverse#return  lead   3L
+AlmostLinear._verify#assign:c, b              post   4L
+AlmostLinear.ly#arg:b                         trail  1L
+AlmostLinear.cx                               trail  1L
+<module>#import:.ode                          lead   1L

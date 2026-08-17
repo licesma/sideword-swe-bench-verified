@@ -1,0 +1,16 @@
+sideword/1  sympy/printing/printer.py  15 records  ~600 tok
+Printer                                                   doc    7L
+Printer._context                                          trail  1L
+Printer._print_level                                      lead   2L
+Printer.set_global_settings                               doc    1L
+Printer.doprint                                           doc    1L
+Printer._print                                            doc    7L
+Printer._print#try/if:self.printmethod and hasattr(expr, self.printmethod) and not isinstance(expr, BasicMeta) lead   3L
+Printer._print#try/assign:classes                         lead   4L
+Printer._print#try/if:Function in classes                 lead   2L
+Printer._print#try/return                                 lead   1L
+Printer._as_ordered_terms                                 doc    1L
+_PrintFunction                                            doc    3L
+_PrintFunction.__init__#assign:params                     lead   1L
+_PrintFunction.__reduce__#return                          lead   3L
+print_function                                            doc    1L

@@ -1,0 +1,8 @@
+sideword/1  sympy/simplify/epathtools.py  7 records  ~250 tok
+<module>                 doc  1L
+EPath                    doc  19L
+EPath.__new__            doc  1L
+EPath._get_ordered_args  doc  1L
+EPath._hasattrs          doc  1L
+EPath._hastypes          doc  1L
+EPath._has               doc  1L

@@ -1,0 +1,7 @@
+sideword/1  sympy/polys/domains/integerring.py  6 records  ~120 tok
+<module>                         doc  1L
+IntegerRing                      doc  1L
+IntegerRing.get_field            doc  1L
+IntegerRing.algebraic_field      doc  1L
+IntegerRing.from_AlgebraicField  doc  1L
+IntegerRing.log                  doc  1L

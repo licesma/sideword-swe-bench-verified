@@ -1,4 +1,3 @@
-"""A cache for storing small matrices in multiple formats."""
 
 from sympy import Matrix, I, Pow, Rational, exp, pi
 
@@ -8,28 +7,12 @@ from sympy.physics.quantum.matrixutils import (
 
 
 class MatrixCache:
-    """A cache for small matrices in different formats.
-
-    This class takes small matrices in the standard ``sympy.Matrix`` format,
-    and then converts these to both ``numpy.matrix`` and
-    ``scipy.sparse.csr_matrix`` matrices. These matrices are then stored for
-    future recovery.
-    """
 
     def __init__(self, dtype='complex'):
         self._cache = {}
         self.dtype = dtype
 
     def cache_matrix(self, name, m):
-        """Cache a matrix by its name.
-
-        Parameters
-        ----------
-        name : str
-            A descriptive name for the matrix, like "identity2".
-        m : list of lists
-            The raw matrix data as a sympy Matrix.
-        """
         try:
             self._sympy_matrix(name, m)
         except ImportError:
@@ -44,15 +27,6 @@ class MatrixCache:
             pass
 
     def get_matrix(self, name, format):
-        """Get a cached matrix by name and format.
-
-        Parameters
-        ----------
-        name : str
-            A descriptive name for the matrix, like "identity2".
-        format : str
-            The format desired ('sympy', 'numpy', 'scipy.sparse')
-        """
         m = self._cache.get((name, format))
         if m is not None:
             return m
@@ -72,21 +46,18 @@ class MatrixCache:
         self._store_matrix(name, 'numpy', m)
 
     def _scipy_sparse_matrix(self, name, m):
-        # TODO: explore different sparse formats. But sparse.kron will use
-        # coo in most cases, so we use that here.
         m = to_scipy_sparse(m, dtype=self.dtype)
         self._store_matrix(name, 'scipy.sparse', m)
 
 
 sqrt2_inv = Pow(2, Rational(-1, 2), evaluate=False)
 
-# Save the common matrices that we will need
 matrix_cache = MatrixCache()
 matrix_cache.cache_matrix('eye2', Matrix([[1, 0], [0, 1]]))
-matrix_cache.cache_matrix('op11', Matrix([[0, 0], [0, 1]]))  # |1><1|
-matrix_cache.cache_matrix('op00', Matrix([[1, 0], [0, 0]]))  # |0><0|
-matrix_cache.cache_matrix('op10', Matrix([[0, 0], [1, 0]]))  # |1><0|
-matrix_cache.cache_matrix('op01', Matrix([[0, 1], [0, 0]]))  # |0><1|
+matrix_cache.cache_matrix('op11', Matrix([[0, 0], [0, 1]]))
+matrix_cache.cache_matrix('op00', Matrix([[1, 0], [0, 0]]))
+matrix_cache.cache_matrix('op10', Matrix([[0, 0], [1, 0]]))
+matrix_cache.cache_matrix('op01', Matrix([[0, 1], [0, 0]]))
 matrix_cache.cache_matrix('X', Matrix([[0, 1], [1, 0]]))
 matrix_cache.cache_matrix('Y', Matrix([[0, -I], [I, 0]]))
 matrix_cache.cache_matrix('Z', Matrix([[1, 0], [0, -1]]))

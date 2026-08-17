@@ -1,0 +1,57 @@
+---
+style: plain
+---
+
+## <module>#import:.pycode/item:MpmathPrinter {trail}
+MpmathPrinter is imported for backward compatibility
+
+## <module>#import:.pycode/item:NumPyPrinter {trail}
+NumPyPrinter is imported for backward compatibility
+
+## LambdaPrinter {doc}
+
+    This printer converts expressions into strings that can be used by
+    lambdify.
+    
+
+## LambdaPrinter._print_Pow#return {lead}
+XXX Temporary workaround. Should python math printer be
+isolated from PythonCodePrinter?
+
+## NumExprPrinter {lead}
+numexpr works by altering the string passed to numexpr.evaluate
+rather than by populating a namespace.  Thus a special printer...
+
+## NumExprPrinter.printmethod {lead}
+key, value pairs correspond to sympy name and numexpr name
+functions not appearing in this dict will raise a TypeError
+
+## NumExprPrinter._print_seq#assign:s {lead}
+simplified _print_seq taken from pretty.py
+
+## NumExprPrinter._print_Function#if:nstr is None/if:hasattr(e, '_imp_') {lead}
+check for implemented_function
+
+## NumExprPrinter._print_Piecewise {doc}
+Piecewise function printer
+
+## NumExprPrinter._print_Piecewise#assign:ans {lead}
+If [default_value, True] is a (expr, cond) sequence in a Piecewise object
+    it will behave the same as passing the 'default' kwarg to select()
+    *as long as* it is the last element in expr.args.
+If this is not the case, it may be triggered prematurely.
+
+## NumExprPrinter._print_Piecewise#if:not is_last_cond_True/call:ans.append {lead}
+simplest way to put a nan but raises
+'RuntimeWarning: invalid value encountered in log'
+
+## NumExprPrinter#assign:_print_SparseMatrix {lead}
+blacklist all Matrix printing
+
+## NumExprPrinter#assign:_print_list {lead}
+blacklist some python expressions
+
+## lambdarepr {doc}
+
+    Returns a string usable for lambdifying.
+    

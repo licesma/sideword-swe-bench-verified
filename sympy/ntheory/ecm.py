@@ -5,51 +5,17 @@ import random
 
 rgen = random.Random()
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                   Lenstra's Elliptic Curve Factorization                   #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 
 class Point:
-    """Montgomery form of Points in an elliptic curve.
-    In this form, the addition and doubling of points
-    does not need any y-coordinate information thus
-    decreasing the number of operations.
-    Using Montgomery form we try to perform point addition
-    and doubling in least amount of multiplications.
-
-    The elliptic curve used here is of the form
-    (E : b*y**2*z = x**3 + a*x**2*z + x*z**2).
-    The a_24 parameter is equal to (a + 2)/4.
-
-    References
-    ==========
-
-    .. [1]  http://www.hyperelliptic.org/tanja/SHARCS/talks06/Gaj.pdf
-    """
 
     def __init__(self, x_cord, z_cord, a_24, mod):
-        """
-        Initial parameters for the Point class.
-
-        Parameters
-        ==========
-
-        x_cord : X coordinate of the Point
-        z_cord : Z coordinate of the Point
-        a_24 : Parameter of the elliptic curve in Montgomery form
-        mod : modulus
-        """
         self.x_cord = x_cord
         self.z_cord = z_cord
         self.a_24 = a_24
         self.mod = mod
 
     def __eq__(self, other):
-        """Two points are equal if X/Z of both points are equal
-        """
         from sympy import mod_inverse
         if self.a_24 != other.a_24 or self.mod != other.mod:
             return False
@@ -152,47 +118,6 @@ class Point:
 
 
 def _ecm_one_factor(n, B1=10000, B2=100000, max_curve=200):
-    """Returns one factor of n using
-    Lenstra's 2 Stage Elliptic curve Factorization
-    with Suyama's Parameterization. Here Montgomery
-    arithmetic is used for fast computation of addition
-    and doubling of points in elliptic curve.
-
-    This ECM method considers elliptic curves in Montgomery
-    form (E : b*y**2*z = x**3 + a*x**2*z + x*z**2) and involves
-    elliptic curve operations (mod N), where the elements in
-    Z are reduced (mod N). Since N is not a prime, E over FF(N)
-    is not really an elliptic curve but we can still do point additions
-    and doubling as if FF(N) was a field.
-
-    Stage 1 : The basic algorithm involves taking a random point (P) on an
-    elliptic curve in FF(N). The compute k*P using Montgomery ladder algorithm.
-    Let q be an unknown factor of N. Then the order of the curve E, |E(FF(q))|,
-    might be a smooth number that divides k. Then we have k = l * |E(FF(q))|
-    for some l. For any point belonging to the curve E, |E(FF(q))|*P = O,
-    hence k*P = l*|E(FF(q))|*P. Thus kP.z_cord = 0 (mod q), and the unknownn
-    factor of N (q) can be recovered by taking gcd(kP.z_cord, N).
-
-    Stage 2 : This is a continuation of Stage 1 if k*P != O. The idea utilize
-    the fact that even if kP != 0, the value of k might miss just one large
-    prime divisor of |E(FF(q))|. In this case we only need to compute the
-    scalar multiplication by p to get p*k*P = O. Here a second bound B2
-    restrict the size of possible values of p.
-
-    Parameters
-    ==========
-
-    n : Number to be Factored
-    B1 : Stage 1 Bound
-    B2 : Stage 2 Bound
-    max_curve : Maximum number of curves generated
-
-    References
-    ==========
-
-    .. [1]  Carl Pomerance and Richard Crandall "Prime Numbers:
-        A Computational Perspective" (2nd Ed.), page 344
-    """
     from sympy import gcd, mod_inverse, sqrt
     n = as_int(n)
     if B1 % 2 != 0 or B2 % 2 != 0:
@@ -214,7 +139,6 @@ def _ecm_one_factor(n, B1=10000, B2=100000, max_curve=200):
     while(curve <= max_curve):
         curve += 1
 
-        #Suyama's Paramatrization
         sigma = rgen.randint(6, n - 1)
         u = (sigma*sigma - 5) % n
         v = (4*sigma) % n
@@ -224,7 +148,6 @@ def _ecm_one_factor(n, B1=10000, B2=100000, max_curve=200):
         try:
             C = (pow(diff, 3, n)*(3*u + v)*mod_inverse(4*u_3*v, n) - 2) % n
         except ValueError:
-            #If the mod_inverse(4*u_3*v, n) doesn't exist
             return gcd(4*u_3*v, n)
 
         a24 = (C + 2)*mod_inverse(4, n) % n
@@ -232,14 +155,11 @@ def _ecm_one_factor(n, B1=10000, B2=100000, max_curve=200):
         Q = Q.mont_ladder(k)
         g = gcd(Q.z_cord, n)
 
-        #Stage 1 factor
         if g != 1 and g != n:
             return g
-        #Stage 1 failure. Q.z = 0, Try another curve
         elif g == n:
             continue
 
-        #Stage 2 - Improved Standard Continuation
         S[1] = Q.double()
         S[2] = S[1].double()
         beta[1] = (S[1].x_cord*S[1].z_cord) % n
@@ -261,15 +181,12 @@ def _ecm_one_factor(n, B1=10000, B2=100000, max_curve=200):
                 f = (R.x_cord - S[d].x_cord)*(R.z_cord + S[d].z_cord) -\
                 alpha + beta[delta]
                 g = (g*f) % n
-            #Swap
             T, R = R, R.add(S[D], T)
         g = gcd(n, g)
 
-        #Stage 2 Factor found
         if g != 1 and g != n:
             return g
 
-    #ECM failed, Increase the bounds
     raise ValueError("Increase the bounds")
 
 

@@ -46,8 +46,6 @@ def change_mul(node, x):
     new_args = []
     dirac = None
 
-    #Sorting is needed so that we consistently collapse the same delta;
-    #However, we must preserve the ordering of non-commutative terms
     c, nc = node.args_cnc()
     sorted_args = sorted(c, key=default_sort_key)
     sorted_args.extend(nc)
@@ -60,7 +58,7 @@ def change_mul(node, x):
             dirac = arg
         else:
             new_args.append(arg)
-    if not dirac:  # there was no simple dirac
+    if not dirac:
         new_args = []
         for arg in sorted_args:
             if isinstance(arg, DiracDelta):
@@ -71,7 +69,7 @@ def change_mul(node, x):
                 new_args.append(arg)
         if new_args != sorted_args:
             nnode = Mul(*new_args).expand()
-        else:  # if the node didn't change there is nothing to do
+        else:
             nnode = None
         return (None, nnode)
     return (dirac, Mul(*new_args))
@@ -139,29 +137,25 @@ def deltaintegrate(f, x):
     from sympy.integrals import Integral, integrate
     from sympy.solvers import solve
 
-    # g(x) = DiracDelta(h(x))
     if f.func == DiracDelta:
         h = f.expand(diracdelta=True, wrt=x)
-        if h == f:  # can't simplify the expression
-            #FIXME: the second term tells whether is DeltaDirac or Derivative
-            #For integrating derivatives of DiracDelta we need the chain rule
+        if h == f:
             if f.is_simple(x):
                 if (len(f.args) <= 1 or f.args[1] == 0):
                     return Heaviside(f.args[0])
                 else:
                     return (DiracDelta(f.args[0], f.args[1] - 1) /
                         f.args[0].as_poly().LC())
-        else:  # let's try to integrate the simplified expression
+        else:
             fh = integrate(h, x)
             return fh
-    elif f.is_Mul or f.is_Pow:  # g(x) = a*b*c*f(DiracDelta(h(x)))*d*e
+    elif f.is_Mul or f.is_Pow:
         g = f.expand()
-        if f != g:  # the expansion worked
+        if f != g:
             fh = integrate(g, x)
             if fh is not None and not isinstance(fh, Integral):
                 return fh
         else:
-            # no expansion performed, try to extract a simple DiracDelta term
             deltaterm, rest_mult = change_mul(f, x)
 
             if not deltaterm:
@@ -170,20 +164,11 @@ def deltaintegrate(f, x):
                     return fh
             else:
                 deltaterm = deltaterm.expand(diracdelta=True, wrt=x)
-                if deltaterm.is_Mul:  # Take out any extracted factors
+                if deltaterm.is_Mul:
                     deltaterm, rest_mult_2 = change_mul(deltaterm, x)
                     rest_mult = rest_mult*rest_mult_2
                 point = solve(deltaterm.args[0], x)[0]
 
-                # Return the largest hyperreal term left after
-                # repeated integration by parts.  For example,
-                #
-                #   integrate(y*DiracDelta(x, 1),x) == y*DiracDelta(x,0),  not 0
-                #
-                # This is so Integral(y*DiracDelta(x).diff(x),x).doit()
-                # will return y*DiracDelta(x) instead of 0 or DiracDelta(x),
-                # both of which are correct everywhere the value is defined
-                # but give wrong answers for nested integration.
                 n = (0 if len(deltaterm.args)==1 else deltaterm.args[1])
                 m = 0
                 while n >= 0:
@@ -196,7 +181,5 @@ def deltaintegrate(f, x):
                             return r*Heaviside(x - point)
                         else:
                             return r*DiracDelta(x,m-1)
-                # In some very weak sense, x=0 is still a singularity,
-                # but we hope will not be of any practical consequence.
                 return S.Zero
     return None

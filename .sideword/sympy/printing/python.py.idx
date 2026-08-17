@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/python.py  9 records  ~250 tok
+STRPRINT                                                  lead  1L
+PythonPrinter                                             doc   1L
+PythonPrinter.__init__#for:name in STRPRINT               lead  2L
+PythonPrinter._print_Symbol                               lead  1L
+python                                                    doc   2L
+python#assign:renamings                                   lead  1L
+python#for:symbolname in printer.symbols/if:kw.iskeyword(newsymbolname) lead  1L
+python#for:functionname in printer.functions/if:kw.iskeyword(newfunctionname) lead  1L
+print_python                                              doc   1L

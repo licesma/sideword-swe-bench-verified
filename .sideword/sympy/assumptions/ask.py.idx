@@ -1,0 +1,16 @@
+sideword/1  sympy/assumptions/ask.py  15 records  ~630 tok
+<module>                                                  doc   1L
+AssumptionKeys                                            lead  3L
+AssumptionKeys                                            doc   5L
+AssumptionKeys.hermitian#decorator:memoize_property       lead  3L
+_extract_facts                                            doc   9L
+_extract_all_facts#for:clause in expr.clauses/for:literal in clause/if:isinstance(literal.lit, AppliedPredicate)/if:literal.lit.arg in symbols/call:args.append lead  1L
+_extract_all_facts#for:clause in expr.clauses/for:literal in clause/if:isinstance(literal.lit, AppliedPredicate)/if:literal.lit.arg in symbols/else/break lead  1L
+ask#assign:res~1                                          lead  1L
+ask#assign:res~2                                          lead  1L
+ask_full_inference                                        doc   4L
+register_handler                                          doc   8L
+remove_handler                                            doc   7L
+single_fact_lookup#assign:mapping                         lead  1L
+compute_known_facts                                       doc   10L
+compute_known_facts#assign:LINE                           lead  1L

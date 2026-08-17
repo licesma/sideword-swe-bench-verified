@@ -115,12 +115,10 @@ class TableForm:
         from sympy import Symbol, S, Matrix
         from sympy.core.sympify import SympifyError
 
-        # We only support 2D data. Check the consistency:
         if isinstance(data, Matrix):
             data = data.tolist()
         _h = len(data)
 
-        # fill out any short lines
         pad = kwarg.get('pad', None)
         ok_None = False
         if pad is None:
@@ -230,7 +228,6 @@ class TableForm:
         return Matrix(self._lines)
 
     def as_str(self):
-        # XXX obsolete ?
         return str(self)
 
     def as_latex(self):
@@ -254,7 +251,6 @@ class TableForm:
         for line in self._lines:
             new_line = []
             for i in range(self._w):
-                # Format the item somehow if needed:
                 s = str(line[i])
                 if self._wipe_zeros and (s == "0"):
                     s = " "
@@ -264,7 +260,6 @@ class TableForm:
                 new_line.append(s)
             lines.append(new_line)
 
-        # Check heading:
         if self._headings[0]:
             self._headings[0] = [str(x) for x in self._headings[0]]
             _head_width = max([len(x) for x in self._headings[0]])
@@ -272,7 +267,6 @@ class TableForm:
         if self._headings[1]:
             new_line = []
             for i in range(self._w):
-                # Format the item somehow if needed:
                 s = str(self._headings[1][i])
                 w = len(s)
                 if w > column_widths[i]:
@@ -310,17 +304,12 @@ class TableForm:
                      l.center(_head_width))
                 d = [l] + d
             s.append(format_str % tuple(d))
-        return ''.join(s)[:-1]  # don't include trailing newline
+        return ''.join(s)[:-1]
 
     def _latex(self, printer):
-        """
-        Returns the string representation of 'self'.
-        """
-        # Check heading:
         if self._headings[1]:
             new_line = []
             for i in range(self._w):
-                # Format the item somehow if needed:
                 new_line.append(str(self._headings[1][i]))
             self._headings[1] = new_line
 

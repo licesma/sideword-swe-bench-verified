@@ -7,7 +7,6 @@ from sympy.utilities import default_sort_key
 
 
 def is_sqrt(expr):
-    """Return True if expr is a sqrt, otherwise False."""
 
     return expr.is_Pow and expr.exp.is_Rational and abs(expr.exp) is S.Half
 
@@ -159,15 +158,11 @@ def _sqrt_match(p):
             r, b, a = split_surds(p)
             res = a, b, r
             return list(res)
-        # to make the process canonical, the argument is included in the tuple
-        # so when the max is selected, it will be the largest arg having a
-        # given depth
         v = [(sqrt_depth(x), x, i) for i, x in enumerate(pargs)]
         nmax = max(v, key=default_sort_key)
         if nmax[0] == 0:
             res = []
         else:
-            # select r
             depth, _, i = nmax
             r = pargs.pop(i)
             v.pop(i)
@@ -182,7 +177,6 @@ def _sqrt_match(p):
                         rv.append(x)
                 b = Mul._from_args(bv)
                 r = Mul._from_args(rv)
-            # collect terms comtaining r
             a1 = []
             b1 = [b]
             for x in v:
@@ -219,11 +213,10 @@ class SqrtdenestStopIteration(StopIteration):
 
 
 def _sqrtdenest0(expr):
-    """Returns expr after denesting its arguments."""
 
     if is_sqrt(expr):
         n, d = expr.as_numer_denom()
-        if d is S.One:  # n is a square root
+        if d is S.One:
             if n.base.is_Add:
                 args = sorted(n.base.args, key=default_sort_key)
                 if len(args) > 2 and all((x**2).is_Integer for x in args):
@@ -320,8 +313,6 @@ def _sqrtdenest_rec(expr):
 
 
 def _sqrtdenest1(expr, denester=True):
-    """Return denested expr after denesting with simpler methods or, that
-    failing, using the denester."""
 
     from sympy.simplify.simplify import radsimp
 
@@ -336,7 +327,6 @@ def _sqrtdenest1(expr, denester=True):
         return expr
 
     a, b, r = val
-    # try a quick numeric denesting
     d2 = _mexpand(a**2 - b**2*r)
     if d2.is_Rational:
         if d2.is_positive:
@@ -344,9 +334,6 @@ def _sqrtdenest1(expr, denester=True):
             if z is not None:
                 return z
         else:
-            # fourth root case
-            # sqrtdenest(sqrt(3 + 2*sqrt(3))) =
-            # sqrt(2)*3**(1/4)/2 + sqrt(2)*3**(3/4)/2
             dr2 = _mexpand(-d2*r)
             dr = sqrt(dr2)
             if dr.is_Rational:
@@ -366,7 +353,6 @@ def _sqrtdenest1(expr, denester=True):
     if res:
         return res
 
-    # now call to the denester
     av0 = [a, b, r, d2]
     z = _denester([radsimp(expr**2)], av0, 0, sqrt_depth(expr))[0]
     if av0[1] is None:
@@ -442,17 +428,8 @@ def _sqrt_symbolic_denest(a, b, r):
 
 
 def _sqrt_numeric_denest(a, b, r, d2):
-    r"""Helper that denest
-    $\sqrt{a + b \sqrt{r}}, d^2 = a^2 - b^2 r > 0$
-
-    If it cannot be denested, it returns ``None``.
-    """
     d = sqrt(d2)
     s = a + d
-    # sqrt_depth(res) <= sqrt_depth(s) + 1
-    # sqrt_depth(expr) = sqrt_depth(r) + 2
-    # there is denesting if sqrt_depth(s) + 1 < sqrt_depth(r) + 2
-    # if s**2 is Number there is a fourth root
     if sqrt_depth(s) < sqrt_depth(r) + 1 or (s**2).is_Rational:
         s1, s2 = sign(s), sign(b)
         if s1 == s2 == -1:
@@ -521,7 +498,6 @@ def sqrt_biquadratic_denest(expr, a, b, r, d2):
     if sqrt_depth(sqd) > 1:
         return None
     x1, x2 = [a/2 + sqd/2, a/2 - sqd/2]
-    # look for a solution A with depth 1
     for x in (x1, x2):
         A = sqrtdenest(sqrt(x))
         if sqrt_depth(A) > 1:
@@ -536,43 +512,20 @@ def sqrt_biquadratic_denest(expr, a, b, r, d2):
 
 
 def _denester(nested, av0, h, max_depth_level):
-    """Denests a list of expressions that contain nested square roots.
-
-    Explanation
-    ===========
-
-    Algorithm based on <http://www.almaden.ibm.com/cs/people/fagin/symb85.pdf>.
-
-    It is assumed that all of the elements of 'nested' share the same
-    bottom-level radicand. (This is stated in the paper, on page 177, in
-    the paragraph immediately preceding the algorithm.)
-
-    When evaluating all of the arguments in parallel, the bottom-level
-    radicand only needs to be denested once. This means that calling
-    _denester with x arguments results in a recursive invocation with x+1
-    arguments; hence _denester has polynomial complexity.
-
-    However, if the arguments were evaluated separately, each call would
-    result in two recursive invocations, and the algorithm would have
-    exponential complexity.
-
-    This is discussed in the paper in the middle paragraph of page 179.
-    """
     from sympy.simplify.simplify import radsimp
     if h > max_depth_level:
         return None, None
     if av0[1] is None:
         return None, None
     if (av0[0] is None and
-            all(n.is_Number for n in nested)):  # no arguments are nested
-        for f in _subsets(len(nested)):  # test subset 'f' of nested
+            all(n.is_Number for n in nested)):
+        for f in _subsets(len(nested)):
             p = _mexpand(Mul(*[nested[i] for i in range(len(f)) if f[i]]))
             if f.count(1) > 1 and f[-1]:
                 p = -p
             sqp = sqrt(p)
             if sqp.is_Rational:
-                return sqp, f  # got a perfect square so return its square root.
-        # Otherwise, return the radicand from the previous invocation.
+                return sqp, f
         return sqrt(nested[-1]), [0]*len(nested)
     else:
         R = None
@@ -584,7 +537,7 @@ def _denester(nested, av0, h, max_depth_level):
         else:
             values = list(filter(None, [_sqrt_match(expr) for expr in nested]))
             for v in values:
-                if v[2]:  # Since if b=0, r is not defined
+                if v[2]:
                     if R is not None:
                         if R != v[2]:
                             av0[1] = None
@@ -592,7 +545,6 @@ def _denester(nested, av0, h, max_depth_level):
                     else:
                         R = v[2]
             if R is None:
-                # return the radicand from the previous invocation
                 return sqrt(nested[-1]), [0]*len(nested)
             nested2 = [_mexpand(v[0]**2) -
                        _mexpand(R*v[1]**2) for v in values] + [R]
@@ -608,10 +560,9 @@ def _denester(nested, av0, h, max_depth_level):
             if 1 in f and f.index(1) < len(nested) - 1 and f[len(nested) - 1]:
                 v[0] = -v[0]
                 v[1] = -v[1]
-            if not f[len(nested)]:  # Solution denests with square roots
+            if not f[len(nested)]:
                 vad = _mexpand(v[0] + d)
                 if vad <= 0:
-                    # return the radicand from the previous invocation.
                     return sqrt(nested[-1]), [0]*len(nested)
                 if not(sqrt_depth(vad) <= sqrt_depth(R) + 1 or
                        (vad**2).is_Number):
@@ -626,8 +577,7 @@ def _denester(nested, av0, h, max_depth_level):
                 res = _mexpand(sqvad/sqrt(2) + (v[1]*sqrt(R)*sqvad1/sqrt(2)))
                 return res, f
 
-                      #          sign(v[1])*sqrt(_mexpand(v[1]**2*R*vad1/2))), f
-            else:  # Solution requires a fourth root
+            else:
                 s2 = _mexpand(v[1]*R) + d
                 if s2 <= 0:
                     return sqrt(nested[-1]), [0]*len(nested)
@@ -651,7 +601,6 @@ def _sqrt_ratcomb(cs, args):
     """
     from sympy.simplify.radsimp import radsimp
 
-    # check if there exists a pair of sqrt that can be denested
     def find(a):
         n = len(a)
         for i in range(n - 1):
@@ -673,7 +622,6 @@ def _sqrt_ratcomb(cs, args):
     args.pop(i2)
     a1 = args[i1]
 
-    # replace a2 by s/a1
     cs[i1] += radsimp(c2 * s / a1.base)
 
     return _sqrt_ratcomb(cs, args)

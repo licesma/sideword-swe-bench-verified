@@ -1,0 +1,79 @@
+sideword/1  sympy/diffgeom/diffgeom.py  78 records  ~3070 tok
+<module>#import:sympy.tensor.array                        lead   4L
+Patch.__new__#call:obj.manifold.patches.append/arg:obj    trail  1L
+CoordSystem.__new__#if:symbols is None                    lead   1L
+CoordSystem.__new__#assign:rel_temp                       lead   1L
+CoordSystem.__new__#assign:obj                            lead   1L
+CoordSystem.__new__#assign:obj.transforms                 lead   1L
+CoordSystem.__new__#call:obj.patch.coord_systems.append/arg:obj trail  1L
+CoordSystem.__new__#assign:obj._dummies                   trail  1L
+CoordSystem.transformation                                lead   3L
+CoordSystem.transformation                                doc    3L
+CoordSystem._inverse_transformation#assign:forward_transform lead   1L
+CoordSystem._indirect_transformation#assign:path          lead   1L
+CoordSystem._dijkstra#assign:relations                    lead   2L
+CoordSystem._dijkstra#assign:path_dict                    trail  1L
+CoordSystem._inv_transf#assign:inv_from                   lead   1L
+CoordSystem._fill_gaps_in_transformations#raise:NotImplementedError lead   1L
+CoordSystem.transform                                     lead   3L
+CoordSystem.transform                                     doc    4L
+CoordSystem.coord_tuple_transform_to                      doc    1L
+CoordSystem.jacobian                                      doc    3L
+CoordSystem.jacobian_determinant                          doc    1L
+CoordSystem.point                                         lead   3L
+CoordSystem.point                                         doc    1L
+CoordSystem.point_to_coords                               doc    1L
+CoordSystem.base_scalar                                   lead   3L
+CoordSystem.base_scalar                                   doc    1L
+CoordSystem.base_scalars                                  doc    2L
+CoordSystem.base_vector                                   doc    3L
+CoordSystem.base_vectors                                  doc    2L
+CoordSystem.base_oneform                                  doc    3L
+CoordSystem.base_oneforms                                 doc    2L
+Point.coords                                              doc    5L
+BaseScalarField.__call__                                  doc    6L
+BaseScalarField.__call__#return                           lead   2L
+BaseScalarField.free_symbols                              lead   1L
+BaseVectorField.__call__                                  doc    5L
+BaseVectorField.__call__#assign:d_var                     lead   1L
+BaseVectorField.__call__#assign:d_funcs                   lead   1L
+BaseVectorField.__call__#assign:coords                    lead   1L
+BaseVectorField.__call__#assign:result~1                  lead   1L
+_find_coords#assign:fields                                lead   1L
+Commutator.__new__#if:len(coord_sys) == 1/if:all(isinstance(v, BaseVectorField) for v in (v1, v2)) lead   2L
+Commutator.__new__#if:len(coord_sys) == 1/else/assign:obj._v1 trail  1L
+Commutator.__new__#if:len(coord_sys) == 1/else/assign:obj._v2 trail  1L
+Commutator.__call__                                       doc    3L
+Differential.__new__#if:isinstance(form_field, Differential)/else/assign:obj._form_field trail  1L
+Differential.__call__                                     doc    21L
+Differential.__call__#if:k == 1/else/assign:f             lead   5L
+Differential.__call__#if:k == 1/else/for:i in range(k)/for:j in range(i + 1, k)/if:c trail  1L
+Differential.__call__#if:k == 1/else/for:i in range(k)/for:j in range(i + 1, k)/if:c/assign:t lead   1L
+TensorProduct.__call__                                    doc    11L
+WedgeProduct.__call__                                     lead   2L
+WedgeProduct.__call__                                     doc    2L
+LieDerivative.__new__#if:expr_form_ord > 0/assign:obj._v_field lead   1L
+BaseCovarDerivativeOp.__new__#assign:obj._coord_sys       lead   1L
+BaseCovarDerivativeOp.__call__                            doc    6L
+BaseCovarDerivativeOp.__call__#assign:d_funcs             lead   3L
+BaseCovarDerivativeOp.__call__#assign:d_result~3          lead   1L
+BaseCovarDerivativeOp.__call__#assign:derivs              lead   1L
+BaseCovarDerivativeOp.__call__#assign:result~1            lead   2L
+BaseCovarDerivativeOp.__call__#assign:result~2            lead   1L
+CovarDerivativeOp.__new__#assign:obj._wrt                 lead   1L
+intcurve_series                                           lead   3L
+intcurve_series.iter_vfield                               doc    1L
+intcurve_series.taylor_terms_per_coord                    doc    1L
+dummyfy                                                   lead   3L
+dummyfy#assign:d_args                                     lead   1L
+contravariant_order                                       lead   3L
+contravariant_order#if:isinstance(expr, Add)              lead   2L
+contravariant_order#if:isinstance(expr, Add)/else         trail  1L
+covariant_order#if:isinstance(expr, Add)                  lead   2L
+covariant_order#if:isinstance(expr, Add)/else             trail  1L
+vectors_in_basis                                          lead   3L
+twoform_to_matrix                                         lead   3L
+metric_to_Christoffel_2nd#assign:matrix~1                 lead   3L
+metric_to_Christoffel_2nd#assign:christoffel              lead   1L
+_deprecated_container                                     lead   3L
+_deprecated_container.__init__                            lead   3L

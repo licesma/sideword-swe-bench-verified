@@ -1,0 +1,8 @@
+sideword/1  sympy/sets/conditionset.py  7 records  ~200 tok
+ConditionSet.__new__#for:i in flat                        lead   1L
+ConditionSet.__new__#if:isinstance(condition, Contains) and (sym == condition.args[0]) lead   1L
+ConditionSet._contains#assign:base_cond                   lead   2L
+ConditionSet._contains#assign:lamda                       lead   2L
+ConditionSet._eval_subs#assign:newbase                    lead   1L
+ConditionSet._eval_subs#if:insym/pass                     trail  1L
+ConditionSet._eval_subs#if:insym/else/pass                trail  1L

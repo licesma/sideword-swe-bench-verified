@@ -1,0 +1,10 @@
+sideword/1  sympy/vector/point.py  9 records  ~170 tok
+Point                                              doc   3L
+Point.__new__#if:not isinstance(position, Vector)  lead  1L
+Point.__new__#if:parent_point is None~1            lead  1L
+Point.__new__#assign:obj._name                     lead  1L
+Point.__new__#return                               lead  1L
+Point.position_wrt#if:other == self                lead  1L
+Point.position_wrt#assign:rootindex, path          lead  1L
+Point.express_coordinates#assign:pos_vect          lead  1L
+Point.express_coordinates#return                   lead  1L

@@ -1,0 +1,16 @@
+sideword/1  sympy/utilities/_compilation/util.py  15 records  ~910 tok
+may_xfail#if:sys.platform.lower() == 'darwin' or os.name == 'nt'/return lead   3L
+get_abspath                                               doc    10L
+make_dirs                                                 doc    1L
+copy                                                      doc    27L
+copy#if:cwd                                               trail  1L
+copy#if:not os.path.exists(src)                           trail  1L
+copy#if:dest_is_dir~1                                     lead   2L
+copy#if:only_update/if:not missing_or_other_newer(dst, src) lead   2L
+glob_at_depth#for:root, dirs, filenames in os.walk(cwd)/for:fn in filenames/if:fnmatch.fnmatch(fn, filename_glob) lead   1L
+sha256_of_file                                            doc    16L
+sha256_of_string                                          doc    1L
+pyx_is_cplus                                              doc    7L
+import_module_from_file                                   doc    26L
+find_binary_of_command                                    doc    16L
+unique_list                                               doc    1L

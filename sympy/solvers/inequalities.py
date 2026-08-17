@@ -1,4 +1,3 @@
-"""Tools for solving inequalities and systems of inequalities. """
 
 from sympy.core import Symbol, Dummy, sympify
 from sympy.core.compatibility import iterable
@@ -455,9 +454,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
     from sympy.solvers.solvers import denoms
     from sympy.solvers.solveset import solvify, solveset
 
-    # This keeps the function independent of the assumptions about `gen`.
-    # `solveset` makes sure this function is called only when the domain is
-    # real.
     _gen = gen
     _domain = domain
     if gen.is_extended_real is False:
@@ -517,15 +513,10 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
             try:
                 if gen not in n.free_symbols and len(e.free_symbols) > 1:
                     raise ValueError
-                # this might raise ValueError on its own
-                # or it might give None...
                 solns = solvify(e, gen, domain)
                 if solns is None:
-                    # in which case we raise ValueError
                     raise ValueError
             except (ValueError, NotImplementedError):
-                # replace gen with generic x since it's
-                # univariate anyway
                 raise NotImplementedError(filldedent('''
                     The inequality, %s, cannot be solved using
                     solve_univariate_inequality.
@@ -533,15 +524,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
 
             expanded_e = expand_mul(e)
             def valid(x):
-                # this is used to see if gen=x satisfies the
-                # relational by substituting it into the
-                # expanded form and testing against 0, e.g.
-                # if expr = x*(x + 1) < 2 then e = x*(x + 1) - 2
-                # and expanded_e = x**2 + x - 2; the test is
-                # whether a given value of x satisfies
-                # x**2 + x - 2 < 0
-                #
-                # expanded_e, expr and gen used from enclosing scope
                 v = expanded_e.subs(gen, expand_mul(x))
                 try:
                     r = expr.func(v, 0)
@@ -555,7 +537,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
                     v = v.n(2)
                     if v.is_comparable:
                         return expr.func(v, 0)
-                    # not comparable or couldn't be evaluated
                     raise NotImplementedError(
                         'relationship did not evaluate: %s' % r)
 
@@ -570,7 +551,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
             try:
                 discontinuities = set(domain.boundary -
                     FiniteSet(domain.inf, domain.sup))
-                # remove points that are not between inf and sup of domain
                 critical_points = FiniteSet(*(solns + singularities + list(
                     discontinuities))).intersection(
                     Interval(domain.inf, domain.sup,
@@ -580,8 +560,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
                 else:
                     sifted = sift(critical_points, lambda x: x.is_extended_real)
                     if sifted[None]:
-                        # there were some roots that weren't known
-                        # to be real
                         raise NotImplementedError
                     try:
                         reals = sifted[True]
@@ -592,8 +570,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
             except NotImplementedError:
                 raise NotImplementedError('sorting of these roots is not supported')
 
-            # If expr contains imaginary coefficients, only take real
-            # values of x for which the imaginary part is 0
             make_real = S.Reals
             if im(expanded_e) != S.Zero:
                 check = True
@@ -654,7 +630,7 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
                     if x in discontinuities:
                         discontinuities.remove(x)
                         _valid = valid(x)
-                    else:  # it's a solution
+                    else:
                         _valid = include_x
                     if _valid:
                         sol_sets.append(FiniteSet(x))
@@ -678,7 +654,6 @@ def solve_univariate_inequality(expr, gen, relational=True, domain=S.Reals, cont
 
 
 def _pt(start, end):
-    """Return a point between start and end"""
     if not start.is_infinite and not end.is_infinite:
         pt = (start + end)/2
     elif start.is_infinite and end.is_infinite:
@@ -690,9 +665,6 @@ def _pt(start, end):
         if (end.is_infinite and end.is_extended_negative or
                 start.is_infinite and start.is_extended_positive):
             start, end = end, start
-        # if possible, use a multiple of self which has
-        # better behavior when checking assumptions than
-        # an expression obtained by adding or subtracting 1
         if end.is_infinite:
             if start.is_extended_positive:
                 pt = start*2
@@ -793,9 +765,6 @@ def _solve_inequality(ie, s, linear=False):
         return ie
 
     def classify(ie, s, i):
-        # return True or False if ie evaluates when substituting s with
-        # i else None (if unevaluated) or NaN (when there is an error
-        # in evaluating)
         try:
             v = ie.subs(s, i)
             if v is S.NaN:
@@ -814,7 +783,6 @@ def _solve_inequality(ie, s, linear=False):
         if p.degree() == 0:
             rv = ie.func(p.as_expr(), 0)
         elif not linear and p.degree() > 1:
-            # handle in except clause
             raise NotImplementedError
     except (PolynomialError, NotImplementedError):
         if not linear:
@@ -822,8 +790,6 @@ def _solve_inequality(ie, s, linear=False):
                 rv = reduce_rational_inequalities([[ie]], s)
             except PolynomialError:
                 rv = solve_univariate_inequality(ie, s)
-            # remove restrictions wrt +/-oo that may have been
-            # applied when using sets to simplify the relationship
             okoo = classify(ie, s, oo)
             if okoo is S.true and classify(rv, s, oo) is S.false:
                 rv = rv.subs(s < oo, True)
@@ -841,21 +807,17 @@ def _solve_inequality(ie, s, linear=False):
 
     conds = []
     if rv is None:
-        e = p.as_expr()  # this is in expanded form
-        # Do a safe inversion of e, moving non-s terms
-        # to the rhs and dividing by a nonzero factor if
-        # the relational is Eq/Ne; for other relationals
-        # the sign must also be positive or negative
+        e = p.as_expr()
         rhs = 0
         b, ax = e.as_independent(s, as_Add=True)
         e -= b
         rhs -= b
         ef = factor_terms(e)
         a, e = ef.as_independent(s, as_Add=False)
-        if (a.is_zero != False or  # don't divide by potential 0
+        if (a.is_zero != False or
                 a.is_negative ==
-                a.is_positive is None and  # if sign is not known then
-                ie.rel_op not in ('!=', '==')): # reject if not Eq/Ne
+                a.is_positive is None and
+                ie.rel_op not in ('!=', '==')):
             e = ef
             a = S.One
         rhs /= a
@@ -864,15 +826,12 @@ def _solve_inequality(ie, s, linear=False):
         else:
             rv = ie.reversed.func(e, rhs)
 
-        # return conditions under which the value is
-        # valid, too.
         beginning_denoms = denoms(ie.lhs) | denoms(ie.rhs)
         current_denoms = denoms(rv)
         for d in beginning_denoms - current_denoms:
             c = _solve_inequality(Eq(d, 0), s, linear=linear)
             if isinstance(c, Eq) and c.lhs == s:
                 if classify(rv, s, c.rhs) is S.true:
-                    # rv is permitting this value but it shouldn't
                     conds.append(~c)
         for i in (-oo, oo):
             if (classify(rv, s, i) is S.true and
@@ -883,18 +842,14 @@ def _solve_inequality(ie, s, linear=False):
     return And(*conds)
 
 def _reduce_inequalities(inequalities, symbols):
-    # helper for reduce_inequalities
 
     poly_part, abs_part = {}, {}
     other = []
 
     for inequality in inequalities:
 
-        expr, rel = inequality.lhs, inequality.rel_op  # rhs is 0
+        expr, rel = inequality.lhs, inequality.rel_op
 
-        # check for gens using atoms which is more strict than free_symbols to
-        # guard against EX domain which won't be handled by
-        # reduce_rational_inequalities
         gens = expr.atoms(Symbol)
 
         if len(gens) == 1:
@@ -962,13 +917,11 @@ def reduce_inequalities(inequalities, symbols=[]):
             inequalities cannot contain symbols that are not real.
             '''))
 
-    # make vanilla symbol real
     recast = {i: Dummy(i.name, extended_real=True)
         for i in gens if i.is_extended_real is None}
     inequalities = [i.xreplace(recast) for i in inequalities]
     symbols = {i.xreplace(recast) for i in symbols}
 
-    # prefilter
     keep = []
     for i in inequalities:
         if isinstance(i, Relational):
@@ -986,8 +939,6 @@ def reduce_inequalities(inequalities, symbols=[]):
     inequalities = keep
     del keep
 
-    # solve system
     rv = _reduce_inequalities(inequalities, symbols)
 
-    # restore original symbols and return
     return rv.xreplace({v: k for k, v in recast.items()})

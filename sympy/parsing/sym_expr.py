@@ -92,7 +92,6 @@ class SymPyExpression:  # type: ignore
     """
 
     def __init__(self, source_code = None, mode = None):
-        """Constructor for SymPyExpression class"""
         super().__init__()
         if not(mode or source_code):
             self._expr = []

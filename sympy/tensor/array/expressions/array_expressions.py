@@ -3,9 +3,6 @@ from sympy.core.sympify import _sympify
 
 
 class ZeroArray(Expr):
-    """
-    Symbolic array of zeros. Equivalent to ``ZeroMatrix`` for matrices.
-    """
 
     def __new__(cls, *shape):
         if len(shape) == 0:

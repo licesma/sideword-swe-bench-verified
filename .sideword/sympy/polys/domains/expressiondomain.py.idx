@@ -1,0 +1,25 @@
+sideword/1  sympy/polys/domains/expressiondomain.py  24 records  ~500 tok
+<module>                                     doc    1L
+ExpressionDomain                             doc    1L
+ExpressionDomain.Expression                  doc    1L
+ExpressionDomain.to_sympy                    doc    1L
+ExpressionDomain.from_sympy                  doc    1L
+ExpressionDomain.from_ZZ_python              doc    1L
+ExpressionDomain.from_QQ_python              doc    1L
+ExpressionDomain.from_ZZ_gmpy                doc    1L
+ExpressionDomain.from_QQ_gmpy                doc    1L
+ExpressionDomain.from_GaussianIntegerRing    doc    1L
+ExpressionDomain.from_GaussianRationalField  doc    1L
+ExpressionDomain.from_RealField              doc    1L
+ExpressionDomain.from_PolynomialRing         doc    1L
+ExpressionDomain.from_FractionField          doc    1L
+ExpressionDomain.from_ExpressionDomain       doc    1L
+ExpressionDomain.get_ring                    doc    1L
+ExpressionDomain.get_ring#return             trail  1L
+ExpressionDomain.get_field                   doc    1L
+ExpressionDomain.is_positive                 doc    1L
+ExpressionDomain.is_negative                 doc    1L
+ExpressionDomain.is_nonpositive              doc    1L
+ExpressionDomain.is_nonnegative              doc    1L
+ExpressionDomain.numer                       doc    1L
+ExpressionDomain.denom                       doc    1L

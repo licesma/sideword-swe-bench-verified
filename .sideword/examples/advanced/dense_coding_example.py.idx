@@ -1,0 +1,9 @@
+sideword/1  examples/advanced/dense_coding_example.py  8 records  ~180 tok
+<module>           doc     1L
+main#call:print~1  lead~1  1L
+main#call:print~1  lead~2  1L
+main#call:print~2  lead~1  4L
+main#call:print~2  lead~2  1L
+main#call:print~3  lead    1L
+main#call:print~4  lead    1L
+main#call:print~5  lead    1L

@@ -1,0 +1,33 @@
+sideword/1  sympy/integrals/trigonometry.py  32 records  ~1650 tok
+_integer_instance                                         lead~1  1L
+_integer_instance                                         lead~2  5L
+_integer_instance                                         lead~3  2L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_        lead    1L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_/if:n < 0 and m > 0 lead    2L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_/if:n < 0 and m > 0/elif:n < 0 and m < 0 lead    2L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_/if:n < 0 and m > 0/else lead    1L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_/if:n < 0 and m > 0/else/assign:n_ trail   1L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_ and m_/if:n < 0 and m > 0/else/assign:m_ trail   1L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_               lead    2L
+trigintegrate#if:n.is_odd or m.is_odd/if:n_/elif:m_       lead    2L
+trigintegrate#if:n.is_odd or m.is_odd/assign:fi/arg:ff    trail   1L
+trigintegrate#assign:n_                                   lead~1  13L
+trigintegrate#assign:n_                                   lead~2  1L
+trigintegrate#if:n_/if:m > 0                              lead    2L
+trigintegrate#if:n_/if:m > 0/else/assign:res              lead    15L
+trigintegrate#if:n_/elif:m_/if:n > 0                      lead    2L
+trigintegrate#if:n_/elif:m_/if:n > 0/for:i in range(0, n//2 + 1) lead    12L
+trigintegrate#if:n_/elif:m_/if:n > 0/elif:n == 0/assign:res lead    8L
+trigintegrate#if:n_/elif:m_/if:n > 0/else/assign:res      lead    15L
+trigintegrate#if:n_/else/if:m == n/assign:res             lead    1L
+trigintegrate#if:n_/else/if:m == n/elif:m == -n/if:n < 0/assign:res lead    4L
+_sin_pow_integrate#if:n > 0/if:n == 1/return              lead    1L
+_sin_pow_integrate#if:n > 0/return                        lead    10L
+_sin_pow_integrate#if:n < 0/if:n == -1/return             lead    2L
+_sin_pow_integrate#if:n < 0/return                        lead    9L
+_sin_pow_integrate#if:n < 0/else/return                   lead    2L
+_cos_pow_integrate#if:n > 0/if:n == 1/return              lead    1L
+_cos_pow_integrate#if:n > 0/return                        lead    9L
+_cos_pow_integrate#if:n < 0/if:n == -1/return             lead    1L
+_cos_pow_integrate#if:n < 0/return                        lead    9L
+_cos_pow_integrate#if:n < 0/else/return                   lead    2L

@@ -1,0 +1,7 @@
+sideword/1  sympy/interactive/ipythonprinting.py  6 records  ~350 tok
+<module>                                           doc   17L
+<module>                                           lead  6L
+<module>#import:warnings                           lead  3L
+load_ipython_extension                             lead  3L
+load_ipython_extension                             doc   1L
+load_ipython_extension#call:warnings.simplefilter  lead  2L

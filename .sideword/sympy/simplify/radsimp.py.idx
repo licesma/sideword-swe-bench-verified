@@ -1,0 +1,41 @@
+sideword/1  sympy/simplify/radsimp.py  40 records  ~1880 tok
+collect#assign:cond                                       lead   1L
+collect.parse_derivative#assign:expr, sym, order          lead   2L
+collect.parse_term                                        doc    11L
+collect.parse_expression                                  doc    4L
+collect.parse_expression#if:len(terms) < len(pattern)/return lead   2L
+collect.parse_expression#if:len(terms) < len(pattern)/else/assign:terms trail  1L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/if:elem.is_Number and e_rat == 1 and e_sym is None/continue lead   1L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:t_ord is not None lead   3L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:term.match(elem) is not None and (t_sym == e_sym or t_sym is not None and e_sym is not None and t_sym.match(e_sym) is not None)/if:exact is False/assign:expo lead   2L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:term.match(elem) is not None and (t_sym == e_sym or t_sym is not None and e_sym is not None and t_sym.match(e_sym) is not None)/if:exact is False/if:common_expo is None/assign:common_expo lead   1L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:term.match(elem) is not None and (t_sym == e_sym or t_sym is not None and e_sym is not None and t_sym.match(e_sym) is not None)/if:exact is False/if:common_expo is None/else/if:common_expo != expo lead   3L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:term.match(elem) is not None and (t_sym == e_sym or t_sym is not None and e_sym is not None and t_sym.match(e_sym) is not None)/if:exact is False/else/if:e_rat != t_rat or e_ord != t_ord lead   2L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/if:term.match(elem) is not None and (t_sym == e_sym or t_sym is not None and e_sym is not None and t_sym.match(e_sym) is not None)/call:elems.append lead   2L
+collect.parse_expression#if:len(terms) < len(pattern)/else/for:elem, e_rat, e_sym, e_ord in pattern/for:j in range(len(terms))/else/return lead   1L
+collect#for:product in summa/for:symbol in syms/if:result is not None/if:not has_deriv lead   2L
+collect#for:product in summa/for:symbol in syms/else/assign:disliked lead   1L
+collect#assign:collected                                  lead   1L
+collect_sqrt#assign:coeff, expr                           lead   2L
+collect_sqrt#assign:d                                     lead   2L
+collect_sqrt#if:not evaluate/assign:args                  lead   1L
+collect_sqrt#if:not evaluate/for:i, m in enumerate(args)/for:ci in c/if:ci.is_Pow and ci.exp.is_Rational and ci.exp.q == 2 or ci is S.ImaginaryUnit lead   1L
+collect_abs._abs#if:not isinstance(A, Abs)/assign:A       lead   1L
+collect_abs._abs#call:args.extend~2/arg:nc                trail  1L
+collect_const#for:v in vars/for:m in Add.make_args(expr)/if:r.is_one/assign:fwas lead   4L
+collect_const#for:v in vars/for:k in ordered(terms)/if:Numbers and k.is_Number and v.is_Add lead   3L
+radsimp._num#assign:a, b, c, d, A, B, C, D                lead   2L
+radsimp.handle#import:sympy.simplify.simplify             lead   3L
+radsimp.handle#if:not symbolic and d.free_symbols         lead   1L
+radsimp.handle#if:ispow2(d)/elif:d.is_Pow and (d.exp.is_integer or d.base.is_positive)/return lead   1L
+radsimp.handle#assign:keep                                lead   1L
+radsimp.handle#assign:keep                                trail  1L
+radsimp.handle#assign:d                                   lead   2L
+radsimp.handle#if:d.is_Atom                               lead   1L
+radsimp.handle#if:d.is_number                             lead   1L
+radsimp.handle#while:True/assign:collected                lead   1L
+radsimp.handle#while:True/for:m in Add.make_args(d)       trail  1L
+radsimp.handle#while:True/if:nrad < 1/elif:nrad > max_terms/assign:keep lead   5L
+radsimp.handle#while:True/if:len(rterms) > 4/if:all([x.is_Integer and (y**2).is_Rational for x, y in rterms]) lead   3L
+radsimp.handle#while:True/if:len(rterms) > 4/if:all([x.is_Integer and (y**2).is_Rational for x, y in rterms])/else/assign:keep lead   1L
+split_surds#if:not b2 and len(b1) >= 2/assign:g1, b1n, b2 lead   1L

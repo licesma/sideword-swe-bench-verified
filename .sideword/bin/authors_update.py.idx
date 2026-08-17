@@ -1,0 +1,15 @@
+sideword/1  bin/authors_update.py  14 records  ~330 tok
+<module>                                                  doc   6L
+mailmap_update_path                                       lead  1L
+minimal                                                   lead  1L
+move#assert:who == author_name(x)                         lead  1L
+git_command                                               lead  1L
+<module>#assign:git_people~2                              lead  1L
+<module>#try                                              lead  1L
+<module>#try/assert:'Kirill Smelkov' == author_name(git_people.pop(12) ) lead  1L
+<module>#try/assert:'Sergey B Kirpichev' == author_name(git_people.pop(226) ) lead  1L
+header                                                    lead  1L
+old_lines                                                 lead  1L
+new_authors                                               lead  1L
+<module>#with:codecs.open(os.path.realpath(os.path.join( __file__, os.path.pardir, os.path.pardir, "AUTHORS")), "w", "utf-8") lead  1L
+<module>#if:new_authors                                   lead  1L

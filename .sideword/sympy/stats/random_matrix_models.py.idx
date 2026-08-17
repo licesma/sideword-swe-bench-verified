@@ -1,0 +1,8 @@
+sideword/1  sympy/stats/random_matrix_models.py  7 records  ~440 tok
+RandomMatrixEnsembleModel                                doc   6L
+GaussianEnsembleModel                                    doc   11L
+GaussianEnsembleModel._compute_normalization_constant    doc   10L
+GaussianEnsembleModel._compute_joint_eigen_distribution  doc   5L
+CircularEnsembleModel                                    doc   10L
+CircularEnsembleModel.density#raise:NotImplementedError  lead  2L
+CircularEnsembleModel._compute_joint_eigen_distribution  doc   5L

@@ -208,22 +208,6 @@ class ExtendedRealPredicate(Predicate):
 
 
 class HermitianPredicate(Predicate):
-    """
-    Hermitian predicate.
-
-    Explanation
-    ===========
-
-    ``ask(Q.hermitian(x))`` is true iff ``x`` belongs to the set of
-    Hermitian operators.
-
-    References
-    ==========
-
-    .. [1] http://mathworld.wolfram.com/HermitianOperator.html
-
-    """
-    # TODO: Add examples
     name = 'hermitian'
     handler = Dispatcher(
         "HermitianHandler",
@@ -306,23 +290,6 @@ class ImaginaryPredicate(Predicate):
 
 
 class AntihermitianPredicate(Predicate):
-    """
-    Antihermitian predicate.
-
-    Explanation
-    ===========
-
-    ``Q.antihermitian(x)`` is true iff ``x`` belongs to the field of
-    antihermitian operators, i.e., operators in the form ``x*I``, where
-    ``x`` is Hermitian.
-
-    References
-    ==========
-
-    .. [1] http://mathworld.wolfram.com/HermitianOperator.html
-
-    """
-    # TODO: Add examples
     name = 'antihermitian'
     handler = Dispatcher(
         "AntiHermitianHandler",
@@ -368,18 +335,6 @@ class AlgebraicPredicate(Predicate):
 
 
 class TranscendentalPredicate(Predicate):
-    """
-    Transcedental number predicate.
-
-    Explanation
-    ===========
-
-    ``Q.transcendental(x)`` is true iff ``x`` belongs to the set of
-    transcendental numbers. A transcendental number is a real
-    or complex number that is not algebraic.
-
-    """
-    # TODO: Add examples
     name = 'transcendental'
     handler = Dispatcher(
         "Transcendental",

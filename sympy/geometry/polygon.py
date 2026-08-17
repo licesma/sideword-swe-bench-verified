@@ -116,25 +116,22 @@ class Polygon(GeometrySet):
     def __new__(cls, *args, n = 0, **kwargs):
         if n:
             args = list(args)
-            # return a virtual polygon with n sides
-            if len(args) == 2:  # center, radius
+            if len(args) == 2:
                 args.append(n)
-            elif len(args) == 3:  # center, radius, rotation
+            elif len(args) == 3:
                 args.insert(2, n)
             return RegularPolygon(*args, **kwargs)
 
         vertices = [Point(a, dim=2, **kwargs) for a in args]
 
-        # remove consecutive duplicates
         nodup = []
         for p in vertices:
             if nodup and p == nodup[-1]:
                 continue
             nodup.append(p)
         if len(nodup) > 1 and nodup[-1] == nodup[0]:
-            nodup.pop()  # last point was same as first
+            nodup.pop()
 
-        # remove collinear points
         i = -3
         while i < len(nodup) - 3 and len(nodup) > 2:
             a, b, c = nodup[i], nodup[i + 1], nodup[i + 2]
@@ -257,7 +254,6 @@ class Polygon(GeometrySet):
 
         """
 
-        # Determine orientation of points
         args = self.vertices
         cw = self._isright(args[-1], args[0], args[1])
 
@@ -425,7 +421,6 @@ class Polygon(GeometrySet):
         A = self.area
         c_x = self.centroid[0]
         c_y = self.centroid[1]
-        # parallel axis theorem
         I_xx_c = (I_xx/12) - (A*(c_y**2))
         I_yy_c = (I_yy/12) - (A*(c_x**2))
         I_xy_c = (I_xy/24) - (A*(c_x*c_y))
@@ -583,12 +578,10 @@ class Polygon(GeometrySet):
         """
         x_c, y_c = self.centroid
         if point is None:
-            # taking x and y as maximum distances from centroid
             x_min, y_min, x_max, y_max = self.bounds
             y = max(y_c - y_min, y_max - y_c)
             x = max(x_c - x_min, x_max - x_c)
         else:
-            # taking x and y as distances of the given point from the centroid
             y = point.y - y_c
             x = point.x - x_c
 
@@ -634,10 +627,6 @@ class Polygon(GeometrySet):
 
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
 
         verts = self.vertices
         xs = [p.x for p in verts]
@@ -671,17 +660,14 @@ class Polygon(GeometrySet):
         True
 
         """
-        # Determine orientation of points
         args = self.vertices
         cw = self._isright(args[-2], args[-1], args[0])
         for i in range(1, len(args)):
             if cw ^ self._isright(args[i - 2], args[i - 1], args[i]):
                 return False
-        # check for intersecting sides
         sides = self.sides
         for i, si in enumerate(sides):
             pts = si.args
-            # exclude the sides connected to si
             for j in range(1 if i == len(sides) - 1 else 0, i - 1):
                 sj = sides[j]
                 if sj.p1 not in pts and sj.p2 not in pts:
@@ -736,18 +722,14 @@ class Polygon(GeometrySet):
         if p in self.vertices or any(p in s for s in self.sides):
             return False
 
-        # move to p, checking that the result is numeric
         lit = []
         for v in self.vertices:
-            lit.append(v - p)  # the difference is simplified
+            lit.append(v - p)
             if lit[-1].free_symbols:
                 return None
 
         poly = Polygon(*lit)
 
-        # polygon closure is assumed in the following test but Polygon removes duplicate pts so
-        # the last point has to be added so all sides are computed. Using Polygon.sides is
-        # not good since Segments are unordered.
         args = poly.args
         indices = list(range(-len(args), 1))
 
@@ -1003,26 +985,19 @@ class Polygon(GeometrySet):
         x, y = symbols('x, y', real=True, cls=Dummy)
         eq = line.equation(x, y)
 
-        # considering equation of line to be `ax +by + c`
         a = eq.coeff(x)
         b = eq.coeff(y)
 
         upper_vertices = []
         lower_vertices = []
-        # prev is true when previous point is above the line
         prev = True
         prev_point = None
         for point in points:
-            # when coefficient of y is 0, right side of the line is
-            # considered
             compare = eq.subs({x: point.x, y: point.y})/b if b \
                     else eq.subs(x, point.x)/a
 
-            # if point lies above line
             if compare > 0:
                 if not prev:
-                    # if previous point lies below the line, the intersection
-                    # point of the polygon egde and the line has to be included
                     edge = Line(point, prev_point)
                     new_point = edge.intersection(line)
                     upper_vertices.append(new_point[0])
@@ -1278,16 +1253,6 @@ class Polygon(GeometrySet):
         return min_dist
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG path element for the Polygon.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
 
         from sympy.core.evalf import N
 
@@ -1391,7 +1356,7 @@ class Polygon(GeometrySet):
         """
         b = {}
         pts = list(p.args)
-        pts.append(pts[0])  # close it
+        pts.append(pts[0])
         cw = Polygon._isright(*pts[:3])
         if cw:
             pts = list(reversed(pts))
@@ -1477,7 +1442,7 @@ class RegularPolygon(Polygon):
         if not isinstance(r, Expr):
             raise GeometryError("r must be an Expr object, not %s" % r)
         if n.is_Number:
-            as_int(n)  # let an error raise if necessary
+            as_int(n)
             if n < 3:
                 raise GeometryError("n must be a >= 3, not %s" % n)
 
@@ -1889,7 +1854,6 @@ class RegularPolygon(Polygon):
         elif d < self.inradius:
             return True
         else:
-            # now enumerate the RegularPolygon like a general polygon.
             return Polygon.encloses_point(self, p)
 
     def spin(self, angle):
@@ -1933,7 +1897,7 @@ class RegularPolygon(Polygon):
 
         """
 
-        r = type(self)(*self.args)  # need a copy or else changes are in-place
+        r = type(self)(*self.args)
         r._rot += angle
         return GeometryEntity.rotate(r, angle, pt)
 
@@ -1982,13 +1946,10 @@ class RegularPolygon(Polygon):
         cc = c.reflect(line)
         vv = v.reflect(line)
         dd = vv - cc
-        # calculate rotation about the new center
-        # which will align the vertices
         l1 = Ray((0, 0), dd)
         l2 = Ray((0, 0), d)
         ang = l1.closing_angle(l2)
         rot += ang
-        # change sign of radius as point traversal is reversed
         return self.func(cc, -r, n, rot)
 
     @property
@@ -2105,16 +2066,14 @@ class Triangle(Polygon):
 
         vertices = [Point(a, dim=2, **kwargs) for a in args]
 
-        # remove consecutive duplicates
         nodup = []
         for p in vertices:
             if nodup and p == nodup[-1]:
                 continue
             nodup.append(p)
         if len(nodup) > 1 and nodup[-1] == nodup[0]:
-            nodup.pop()  # last point was same as first
+            nodup.pop()
 
-        # remove collinear points
         i = -3
         while i < len(nodup) - 3 and len(nodup) > 2:
             a, b, c = sorted(
@@ -2206,7 +2165,6 @@ class Triangle(Polygon):
             e3 = simplify(u3/v3)
             return bool(e1 == e2) and bool(e2 == e3)
 
-        # There's only 6 permutations, so write them out
         return _are_similar(s1_1, s1_2, s1_3, *s2) or \
             _are_similar(s1_1, s1_3, s1_2, *s2) or \
             _are_similar(s1_2, s1_1, s1_3, *s2) or \
@@ -2499,9 +2457,6 @@ class Triangle(Polygon):
         True
 
         """
-        # use lines containing sides so containment check during
-        # intersection calculation can be avoided, thus reducing
-        # the processing time for calculating the bisectors
         s = [Line(l) for l in self.sides]
         v = self.vertices
         c = self.incenter
@@ -2837,12 +2792,10 @@ class Triangle(Polygon):
         return Line(self.orthocenter, self.circumcenter)
 
 def rad(d):
-    """Return the radian value for the given degrees (pi = 180 degrees)."""
     return d*pi/180
 
 
 def deg(r):
-    """Return the degree value for the given radians (pi = 180 degrees)."""
     return r/pi*180
 
 
@@ -2852,14 +2805,12 @@ def _slope(d):
 
 
 def _asa(d1, l, d2):
-    """Return triangle having side with length l on the x-axis."""
     xy = Line((0, 0), slope=_slope(d1)).intersection(
         Line((l, 0), slope=_slope(180 - d2)))[0]
     return Triangle((0, 0), (l, 0), xy)
 
 
 def _sss(l1, l2, l3):
-    """Return triangle having side of length l1 on the x-axis."""
     c1 = Circle((0, 0), l3)
     c2 = Circle((l1, 0), l2)
     inter = [a for a in c1.intersection(c2) if a.y.is_nonnegative]
@@ -2870,7 +2821,6 @@ def _sss(l1, l2, l3):
 
 
 def _sas(l1, d, l2):
-    """Return triangle having side with length l2 on the x-axis."""
     p1 = Point(0, 0)
     p2 = Point(l2, 0)
     p3 = Point(cos(rad(d))*l1, sin(rad(d))*l1)

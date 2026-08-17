@@ -1,0 +1,7 @@
+sideword/1  sympy/plotting/pygletplot/plot_interval.py  6 records  ~170 tok
+PlotInterval            doc  2L
+PlotInterval.try_parse  doc  4L
+PlotInterval.__repr__   doc  3L
+PlotInterval.__str__    doc  3L
+PlotInterval.vrange     doc  4L
+PlotInterval.vrange2    doc  4L

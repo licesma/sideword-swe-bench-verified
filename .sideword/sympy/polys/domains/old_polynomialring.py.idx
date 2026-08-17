@@ -1,0 +1,40 @@
+sideword/1  sympy/polys/domains/old_polynomialring.py  39 records  ~930 tok
+<module>                                                  doc    1L
+PolynomialRingBase#decorator:public                       lead   1L
+PolynomialRingBase                                        doc    8L
+PolynomialRingBase.order                                  lead   1L
+PolynomialRingBase.__eq__                                 doc    1L
+PolynomialRingBase.from_ZZ_python                         doc    1L
+PolynomialRingBase.from_QQ_python                         doc    1L
+PolynomialRingBase.from_ZZ_gmpy                           doc    1L
+PolynomialRingBase.from_QQ_gmpy                           doc    1L
+PolynomialRingBase.from_RealField                         doc    1L
+PolynomialRingBase.from_AlgebraicField                    doc    1L
+PolynomialRingBase.from_PolynomialRing                    doc    1L
+PolynomialRingBase.from_PolynomialRing#if:K1.gens == K0.symbols/if:K1.dom == K0.dom/return/arg:dict(a)/arg:a trail  1L
+PolynomialRingBase.from_GlobalPolynomialRing              doc    1L
+PolynomialRingBase.from_GlobalPolynomialRing#if:K1.gens == K0.gens/if:K1.dom == K0.dom/return/arg:a.rep trail  1L
+PolynomialRingBase.get_field                              doc    1L
+PolynomialRingBase.poly_ring                              doc    1L
+PolynomialRingBase.frac_field                             doc    1L
+PolynomialRingBase.gcdex                                  doc    1L
+PolynomialRingBase.gcd                                    doc    1L
+PolynomialRingBase.lcm                                    doc    1L
+PolynomialRingBase.factorial                              doc    1L
+PolynomialRingBase._vector_to_sdm                         doc    6L
+PolynomialRingBase._sdm_to_dics                           doc    1L
+PolynomialRingBase._sdm_to_vector#return                  lead   1L
+_vector_to_sdm_helper                                     doc    1L
+GlobalPolynomialRing                                      doc    1L
+GlobalPolynomialRing.to_sympy                             doc    1L
+GlobalPolynomialRing.from_sympy                           doc    1L
+GlobalPolynomialRing.is_positive                          doc    1L
+GlobalPolynomialRing.is_negative                          doc    1L
+GlobalPolynomialRing.is_nonpositive                       doc    1L
+GlobalPolynomialRing.is_nonnegative                       doc    1L
+GeneralizedPolynomialRing                                 doc    1L
+GeneralizedPolynomialRing.new                             doc    1L
+GeneralizedPolynomialRing.new#if:res.denom().terms(order=self.order)[0][0] != (0,)*len(self.gens) lead   1L
+GeneralizedPolynomialRing.to_sympy                        doc    1L
+GeneralizedPolynomialRing.from_sympy                      doc    1L
+GeneralizedPolynomialRing._vector_to_sdm#assign:u         lead   1L

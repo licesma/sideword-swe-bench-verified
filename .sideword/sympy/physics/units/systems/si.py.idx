@@ -1,0 +1,30 @@
+sideword/1  sympy/physics/units/systems/si.py  29 records  ~750 tok
+<module>                                                  doc     6L
+dimsys_SI#arg:[ temperature, amount_of_substance, luminous_intensity, ]/item:temperature lead    1L
+<module>#call:SI.set_quantity_scale_factor~5              lead    1L
+<module>#call:SI.set_quantity_dimension~3                 lead    1L
+<module>#call:SI.set_quantity_dimension~4                 lead    1L
+<module>#call:SI.set_quantity_dimension~5                 lead    1L
+<module>#call:SI.set_quantity_dimension~6                 lead~1  1L
+<module>#call:SI.set_quantity_dimension~6                 lead~2  2L
+<module>#call:SI.set_quantity_dimension~7                 lead    2L
+<module>#call:SI.set_quantity_dimension~8                 lead    2L
+<module>#call:SI.set_quantity_dimension~9                 lead    1L
+<module>#call:SI.set_quantity_dimension~10                lead    2L
+<module>#call:SI.set_quantity_dimension~11                lead    2L
+<module>#call:SI.set_quantity_dimension~12                lead    2L
+<module>#call:SI.set_quantity_dimension~13                lead    2L
+<module>#call:SI.set_quantity_dimension~14                lead    1L
+<module>#call:SI.set_quantity_dimension~15                lead    1L
+<module>#call:SI.set_quantity_dimension~16                lead    1L
+<module>#call:SI.set_quantity_dimension~17                lead    1L
+<module>#call:SI.set_quantity_dimension~18                lead    1L
+<module>#call:SI.set_quantity_dimension~19                lead    1L
+<module>#call:SI.set_quantity_dimension~20                lead    1L
+<module>#call:SI.set_quantity_dimension~21                lead    1L
+<module>#call:SI.set_quantity_dimension~26                lead    1L
+<module>#call:SI.set_quantity_dimension~28                lead    1L
+<module>#call:SI.set_quantity_dimension~33                lead    1L
+<module>#call:SI.set_quantity_dimension~48                lead    1L
+<module>#for:_scale_factor, _dimension in zip( SI._quantity_scale_factors.values(), SI._quantity_dimension_map.values() ) lead    1L
+<module>#for:_scale_factor, _dimension in zip( SI._quantity_scale_factors.values(), SI._quantity_dimension_map.values() )/if:dimex != 1/if:not DimensionSystem.equivalent_dims(_dimension, Dimension(dimex)) lead    2L

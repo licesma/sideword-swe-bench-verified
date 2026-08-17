@@ -1,0 +1,10 @@
+sideword/1  sympy/strategies/branch/core.py  9 records  ~160 tok
+<module>   doc  1L
+exhaust    doc  1L
+debug      doc  1L
+multiplex  doc  1L
+condition  doc  1L
+sfilter    doc  1L
+do_one     doc  1L
+chain      doc  3L
+yieldify   doc  1L

@@ -1,0 +1,5 @@
+sideword/1  sympy/polys/domains/compositedomain.py  4 records  ~75 tok
+<module>                doc  1L
+CompositeDomain         doc  1L
+CompositeDomain.inject  doc  1L
+CompositeDomain.drop    doc  1L

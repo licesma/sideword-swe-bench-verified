@@ -1,0 +1,6 @@
+sideword/1  sympy/sets/handlers/issubset.py  5 records  ~200 tok
+is_subset_sets~2#if:fuzzy_bool(a.start < b.start)         lead  1L
+is_subset_sets~3#if:fuzzy_not(a_interval.measure.is_zero) lead  2L
+is_subset_sets~7#try/except:ValueError/return             lead  1L
+is_subset_sets~7#if:a_size > len(b_finiteset)/else/assign:a_set lead  2L
+is_subset_sets~7#if:a_size > len(b_finiteset)/else/assign:cnt_candidate lead  3L

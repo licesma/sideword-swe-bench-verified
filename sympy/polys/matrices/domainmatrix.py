@@ -1,14 +1,3 @@
-"""
-
-Module for the DomainMatrix class.
-
-A DomainMatrix represents a matrix with elements that are in a particular
-Domain. Each DomainMatrix internally wraps a DDM which is used for the
-lower-level operations. The idea is that the DomainMatrix class provides the
-convenience routines for converting between Expr and the poly domains as well
-as unifying matrices with different domains.
-
-"""
 from sympy.core.sympify import _sympify
 
 from ..constructor import construct_domain
@@ -98,7 +87,6 @@ class DomainMatrix:
         return A.neg()
 
     def __mul__(A, B):
-        """A * B"""
         if isinstance(B, DomainMatrix):
             return A.matmul(B)
         elif B in A.domain:
@@ -113,7 +101,6 @@ class DomainMatrix:
             return NotImplemented
 
     def __pow__(A, n):
-        """A ** n"""
         if not isinstance(n, int):
             return NotImplemented
         return A.pow(n)
@@ -207,7 +194,6 @@ class DomainMatrix:
         return cls.from_ddm(DDM.eye(n, domain))
 
     def __eq__(A, B):
-        """A == B"""
         if not isinstance(B, DomainMatrix):
             return NotImplemented
         return A.rep == B.rep

@@ -1,0 +1,32 @@
+sideword/1  sympy/assumptions/handlers/matrices.py  31 records  ~620 tok
+<module>                                                  doc   4L
+_~1#decorator:SquarePredicate.register                    lead  1L
+_~2#decorator:SymmetricPredicate.register                 lead  1L
+_~2#if:ask(Q.diagonal(expr), assumptions)                 lead  2L
+_~3#assign:base, exp                                      lead  1L
+_~5#if:ask(Q.diagonal(expr), assumptions)                 lead  2L
+_~8#if:ask(Q.diagonal(expr), assumptions)                 lead  2L
+_~10#decorator:InvertiblePredicate.register               lead  1L
+_~11#assign:base, exp                                     lead  1L
+_~23#decorator:OrthogonalPredicate.register               lead  1L
+_~24#assign:base, exp                                     lead  1L
+_~32#decorator:UnitaryPredicate.register                  lead  1L
+_~33#assign:base, exp                                     lead  1L
+_~40#decorator:FullRankPredicate.register                 lead  1L
+_~41#assign:base, exp                                     lead  1L
+_~47#decorator:PositiveDefinitePredicate.register         lead  1L
+_~48#if:ask(Q.positive_definite(expr.args[0]), assumptions) lead  1L
+_~56#decorator:UpperTriangularPredicate.register          lead  1L
+_~58#assign:base, exp                                     lead  1L
+_~66#decorator:LowerTriangularPredicate.register          lead  1L
+_~68#assign:base, exp                                     lead  1L
+_is_empty_or_1x1                                          lead  1L
+_~77#assign:base, exp                                     lead  1L
+BM_elements                                               lead  1L
+BM_elements                                               doc   1L
+MS_elements                                               doc   1L
+_~86#assign:base, exp                                     lead  1L
+_~91#decorator:RealElementsPredicate.register_many        lead  1L
+_~92#assign:base, exp                                     lead  1L
+_~96#decorator:ComplexElementsPredicate.register_many     lead  1L
+_~97#assign:base, exp                                     lead  1L

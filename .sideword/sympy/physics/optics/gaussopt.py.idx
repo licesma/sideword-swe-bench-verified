@@ -1,0 +1,10 @@
+sideword/1  sympy/physics/optics/gaussopt.py  9 records  ~340 tok
+<module>                                                  doc   22L
+RayTransferMatrix                                         lead  3L
+GeometricRay                                              lead  3L
+BeamParameter                                             lead  3L
+BeamParameter.__new__                                     lead  3L
+waist2rayleigh                                            lead  3L
+conjugate_gauss_beams#assign:wavelen, waist_in, waist_out lead  1L
+conjugate_gauss_beams                                     post  4L
+<module>                                                  post  13L

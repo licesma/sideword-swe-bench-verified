@@ -17,10 +17,8 @@ class PlotAxes(PlotObject):
             tick_length=0.1,
             font_face='Arial', font_size=28,
             **kwargs):
-        # initialize style parameter
         style = style.lower()
 
-        # allow alias kwargs to override style kwarg
         if none is not None:
             style = 'none'
         if frame is not None:
@@ -39,7 +37,6 @@ class PlotAxes(PlotObject):
         else:
             raise ValueError(("Unrecognized axes style %s.") % (style))
 
-        # initialize stride parameter
         try:
             stride = eval(stride)
         except TypeError:
@@ -52,7 +49,6 @@ class PlotAxes(PlotObject):
             self._stride = [stride, stride, stride]
         self._tick_length = float(tick_length)
 
-        # setup bounding box and ticks
         self._origin = [0, 0, 0]
         self.reset_bounding_box()
 
@@ -65,19 +61,15 @@ class PlotAxes(PlotObject):
                 return True
             return default
 
-        # initialize remaining parameters
         self.visible = flexible_boolean(kwargs, True)
         self._overlay = flexible_boolean(overlay, True)
         self._colored = flexible_boolean(colored, False)
         self._label_axes = flexible_boolean(label_axes, False)
         self._label_ticks = flexible_boolean(label_ticks, True)
 
-        # setup label font
         self.font_face = font_face
         self.font_size = font_size
 
-        # this is also used to reinit the
-        # font on window close/reopen
         self.reset_resources()
 
     def reset_resources(self):
@@ -135,7 +127,7 @@ class PlotAxesBase(PlotObject):
         self.draw_axis(0, color[0])
 
     def draw_background(self, color):
-        pass  # optional
+        pass
 
     def draw_axis(self, axis, color):
         raise NotImplementedError()
@@ -183,24 +175,19 @@ class PlotAxesOrdinate(PlotAxesBase):
         if len(ticks) < 2:
             return
 
-        # calculate the vector for this axis
         axis_lines = [[0, 0, 0], [0, 0, 0]]
         axis_lines[0][axis], axis_lines[1][axis] = ticks[0], ticks[-1]
         axis_vector = vec_sub(axis_lines[1], axis_lines[0])
 
-        # calculate angle to the z direction vector
         pos_z = get_direction_vectors()[2]
         d = abs(dot_product(axis_vector, pos_z))
         d = d / vec_mag(axis_vector)
 
-        # don't draw labels if we're looking down the axis
         labels_visible = abs(d - 1.0) > 0.02
 
-        # draw the ticks and labels
         for tick in ticks:
             self.draw_tick_line(axis, color, radius, tick, labels_visible)
 
-        # draw the axis line and labels
         self.draw_axis_line(axis, color, ticks[0], ticks[-1], labels_visible)
 
     def draw_axis_line(self, axis, color, a_min, a_max, labels_visible):

@@ -1,0 +1,18 @@
+sideword/1  sympy/polys/domains/pythonintegerring.py  17 records  ~340 tok
+<module>                          doc  1L
+PythonIntegerRing                 doc  1L
+PythonIntegerRing.__init__        doc  1L
+PythonIntegerRing.to_sympy        doc  1L
+PythonIntegerRing.from_sympy      doc  1L
+PythonIntegerRing.from_FF_python  doc  1L
+PythonIntegerRing.from_ZZ_python  doc  1L
+PythonIntegerRing.from_QQ_python  doc  1L
+PythonIntegerRing.from_FF_gmpy    doc  1L
+PythonIntegerRing.from_ZZ_gmpy    doc  1L
+PythonIntegerRing.from_QQ_gmpy    doc  1L
+PythonIntegerRing.from_RealField  doc  1L
+PythonIntegerRing.gcdex           doc  1L
+PythonIntegerRing.gcd             doc  1L
+PythonIntegerRing.lcm             doc  1L
+PythonIntegerRing.sqrt            doc  1L
+PythonIntegerRing.factorial       doc  1L

@@ -1,6 +1,3 @@
-"""
-Physical quantities.
-"""
 
 from sympy import AtomicExpr, Symbol, sympify
 from sympy.physics.units.dimensions import _QuantityMapper
@@ -9,9 +6,6 @@ from sympy.utilities.exceptions import SymPyDeprecationWarning
 
 
 class Quantity(AtomicExpr):
-    """
-    Physical quantity: can be a unit of measure, a constant or a generic quantity.
-    """
 
     is_commutative = True
     is_real = True
@@ -27,8 +21,6 @@ class Quantity(AtomicExpr):
         if not isinstance(name, Symbol):
             name = Symbol(name)
 
-        # For Quantity(name, dim, scale, abbrev) to work like in the
-        # old version of Sympy:
         if not isinstance(abbrev, str) and not \
                    isinstance(abbrev, Symbol):
             dimension, scale_factor, abbrev = abbrev, dimension, scale_factor
@@ -63,11 +55,9 @@ class Quantity(AtomicExpr):
         obj._mathml_repr = mathml_presentation_repr
 
         if dimension is not None:
-            # TODO: remove after deprecation:
             obj.set_dimension(dimension)
 
         if scale_factor is not None:
-            # TODO: remove after deprecation:
             obj.set_scale_factor(scale_factor)
         return obj
 
@@ -97,12 +87,8 @@ class Quantity(AtomicExpr):
         _QuantityMapper._quantity_dimension_global[self] = dimension
 
     def set_global_relative_scale_factor(self, scale_factor, reference_quantity):
-        """
-        Setting a scale factor that is valid across all unit system.
-        """
         from sympy.physics.units import UnitSystem
         scale_factor = sympify(scale_factor)
-        # replace all prefixes by their ratio to canonical units:
         scale_factor = scale_factor.replace(
             lambda x: isinstance(x, Prefix),
             lambda x: x.scale_factor
@@ -123,18 +109,10 @@ class Quantity(AtomicExpr):
 
     @property
     def abbrev(self):
-        """
-        Symbol representing the unit name.
-
-        Prepend the abbreviation with the prefix symbol if it is defines.
-        """
         return self._abbrev
 
     @property
     def scale_factor(self):
-        """
-        Overall magnitude of the quantity as compared to the canonical units.
-        """
         from sympy.physics.units import UnitSystem
         unit_system = UnitSystem.get_default_unit_system()
         return unit_system.get_quantity_scale_factor(self)
@@ -167,7 +145,6 @@ class Quantity(AtomicExpr):
 
     @staticmethod
     def _collect_factor_and_dimension(expr, unit_system="SI"):
-        """Return tuple with scale factor expression and dimension expression."""
         SymPyDeprecationWarning(
             deprecated_since_version="1.5",
             issue=17765,
@@ -207,5 +184,4 @@ class Quantity(AtomicExpr):
 
     @property
     def free_symbols(self):
-        """Return free symbols from quantity."""
         return set()

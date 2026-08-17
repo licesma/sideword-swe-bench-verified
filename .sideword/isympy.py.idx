@@ -1,0 +1,3 @@
+sideword/1  isympy.py  2 records  ~110 tok
+main                                          lead  2L
+main#if:'--version' in sys.argv/import:sympy  lead  4L

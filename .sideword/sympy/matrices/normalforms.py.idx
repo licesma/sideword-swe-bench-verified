@@ -1,0 +1,10 @@
+sideword/1  sympy/matrices/normalforms.py  9 records  ~320 tok
+<module>                                                  doc   1L
+invariant_factors                                         doc   11L
+invariant_factors.add_rows#for:k in range(m.cols)         lead  2L
+invariant_factors.add_columns#for:k in range(m.rows)      lead  2L
+invariant_factors.clear_column#if:m[0,0] == 0             lead  1L
+invariant_factors.clear_row#if:m[0] == 0                  lead  1L
+invariant_factors#assign:ind                              lead  1L
+invariant_factors#while:any([m[0,i] != 0 for i in range(1,m.cols)]) or any([m[i,0] != 0 for i in range(1,m.rows)]) lead  1L
+invariant_factors#if:m[0,0]/for:i in range(len(result)-1) lead  1L

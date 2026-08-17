@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/domains/complexfield.py  9 records  ~160 tok
+<module>                 doc  1L
+ComplexField             doc  1L
+ComplexField.to_sympy    doc  1L
+ComplexField.from_sympy  doc  1L
+ComplexField.get_ring    doc  1L
+ComplexField.get_exact   doc  1L
+ComplexField.gcd         doc  1L
+ComplexField.lcm         doc  1L
+ComplexField.almosteq    doc  1L

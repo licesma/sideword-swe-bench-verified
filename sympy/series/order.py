@@ -206,11 +206,6 @@ class Order(Expr):
                 args = tuple(variables)
 
             if len(variables) > 1:
-                # XXX: better way?  We need this expand() to
-                # workaround e.g: expr = x*(x + y).
-                # (x*(x + y)).as_leading_term(x, y) currently returns
-                # x*y (wrong order term!).  That's why we want to deal with
-                # expand()'ed expr (handled in "if expr.is_Add" branch below).
                 expr = expr.expand()
 
             old_expr = None
@@ -228,11 +223,6 @@ class Order(Expr):
                     expr = expand_log(expr)
 
                     if len(args) == 1:
-                        # The definition of O(f(x)) symbol explicitly stated that
-                        # the argument of f(x) is irrelevant.  That's why we can
-                        # combine some power exponents (only "on top" of the
-                        # expression tree for f(x)), e.g.:
-                        # x**p * (-x)**q -> x**(p+q) for real p, q.
                         x = args[0]
                         margs = list(Mul.make_args(
                             expr.as_independent(x, as_Add=False)[1]))
@@ -263,7 +253,6 @@ class Order(Expr):
         if not expr.has(*variables) and not expr.is_zero:
             expr = S.One
 
-        # create Order instance:
         vp = dict(zip(variables, point))
         variables.sort(key=default_sort_key)
         point = [vp[v] for v in variables]
@@ -329,12 +318,6 @@ class Order(Expr):
 
     @cacheit
     def contains(self, expr):
-        r"""
-        Return True if expr belongs to Order(self.expr, \*self.variables).
-        Return False if self belongs to expr.
-        Return None if the inclusion relation cannot be determined
-        (e.g. when self and expr have different symbols).
-        """
         from sympy import powsimp
         if expr.is_zero:
             return True
@@ -346,7 +329,6 @@ class Order(Expr):
                    any(p != point for p in self.point)):
                 return None
             if expr.expr == self.expr:
-                # O(1) + O(1), O(1) + O(1, x), etc.
                 return all([x in self.args[1:] for x in expr.args[1:]])
             if expr.expr.is_Add:
                 return all([self.contains(x) for x in expr.expr.args])
@@ -428,9 +410,6 @@ class Order(Expr):
                         var = self.variables[i]
                     else:
                         var = syms.pop()
-                    # First, try to substitute self.point in the "new"
-                    # expr to see if this is a fixed point.
-                    # E.g.  O(y).subs(y, sin(x))
                     point = new.subs(var, self.point[i])
                     if point != self.point[i]:
                         from sympy.solvers.solveset import solveset
@@ -467,7 +446,6 @@ class Order(Expr):
             return self.func(expr, *self.args[1:])
 
     def _sage_(self):
-        #XXX: SAGE doesn't have Order yet. Let's return 0 instead.
         return Rational(0)._sage_()
 
     def __neg__(self):

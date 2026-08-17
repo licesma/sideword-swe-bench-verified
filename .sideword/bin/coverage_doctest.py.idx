@@ -1,0 +1,48 @@
+sideword/1  bin/coverage_doctest.py  47 records  ~1370 tok
+<module>#try/except:ImportError/import:html.parser        lead   1L
+color_templates                                           lead   1L
+print_coverage                                            doc    1L
+print_coverage#if:verbose~2/if:not c/else/if:c_idt/call:print_header lead   2L
+_is_indirect                                              doc    2L
+_get_arg_list                                             doc    2L
+_get_arg_list#assign:trunc                                trail  1L
+_get_arg_list#if:argspec.defaults                         lead   1L
+_get_arg_list#call:arg_list.reverse~2                     lead   1L
+_get_arg_list#if:argspec.varargs                          lead   1L
+_get_arg_list#assign:arg_list~2                           lead   1L
+_get_arg_list#assign:str_param                            lead   1L
+get_mod_name                                              doc    2L
+get_mod_name#assign:rel_path, ign                         lead   1L
+get_mod_name#assign:file_module                           lead   1L
+find_sphinx#if:mod_path in found                          trail  1L
+process_function                                          doc    5L
+process_function#assign:add_md                            lead   1L
+process_function#if:name.startswith('_')/else/if:type(doc) is str/elif:doc is None/assign:f_doctest lead   1L
+process_function#if:add_md or add_mdt or add_idt or not in_sphinx/try/except:IOError/return lead   2L
+process_class                                             doc    5L
+process_class#if:c_name.startswith('_')                   lead   1L
+process_class#try                                         lead   1L
+process_class#try/except:IOError/return                   lead   2L
+process_class#if:type(doc) is str/elif:doc is None/assign:c_dt lead   1L
+coverage                                                  doc    3L
+coverage#assign:m                                         lead   1L
+coverage#try/except:Exception/call:print                  lead   1L
+coverage#assign:m_members                                 lead   1L
+coverage#for:member in m_members/if:member in skip_members lead   2L
+coverage#for:member in m_members/assign:obj               lead   1L
+coverage#for:member in m_members/if:not obj_mod or not obj_mod.__name__ == module_path lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj) lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj) lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/assign:c_dt, c, source lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/for:f_name in obj.__dict__ lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/for:f_name in obj.__dict__/if:not ("def " + f_name) in ' '.join(source) lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/for:f_name in obj.__dict__/assign:f_obj lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/for:f_name in obj.__dict__/if:not obj_mod or not obj_mod.__name__ == module_path lead   1L
+coverage#for:member in m_members/if:inspect.isfunction(obj) or inspect.ismethod(obj)/elif:inspect.isclass(obj)/for:f_name in obj.__dict__/if:inspect.isfunction(f_obj) or inspect.ismethod(f_obj) lead   1L
+coverage#assign:total_doctests                            lead   1L
+coverage#assign:c_md~2                                    lead   1L
+go#assign:skip_paths                                      lead   1L
+go#return                                                 lead   1L
+bintest_dir#arg:os.path.dirname(__file__)/arg:__file__    trail  1L
+sympy_top#arg:bintest_dir                                 trail  1L
+sympy_dir#arg:sympy_top                                   trail  1L

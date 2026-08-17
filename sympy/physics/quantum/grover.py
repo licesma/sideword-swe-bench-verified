@@ -1,12 +1,3 @@
-"""Grover's algorithm and helper functions.
-
-Todo:
-
-* W gate construction (or perhaps -W gate based on Mermin's book)
-* Generalize the algorithm for an unknown function that returns 1 on multiple
-  qubit states, not just one.
-* Implement _represent_ZGate in OracleGate
-"""
 
 from sympy import floor, pi, sqrt, sympify, eye
 from sympy.core.numbers import NegativeOne
@@ -90,13 +81,9 @@ class OracleGate(Gate):
     gate_name = 'V'
     gate_name_latex = 'V'
 
-    #-------------------------------------------------------------------------
-    # Initialization/creation
-    #-------------------------------------------------------------------------
 
     @classmethod
     def _eval_args(cls, args):
-        # TODO: args[1] is not a subclass of Basic
         if len(args) != 2:
             raise QuantumError(
                 'Insufficient/excessive arguments to Oracle.  Please ' +
@@ -113,65 +100,33 @@ class OracleGate(Gate):
 
     @classmethod
     def _eval_hilbert_space(cls, args):
-        """This returns the smallest possible Hilbert space."""
         return ComplexSpace(2)**args[0]
 
-    #-------------------------------------------------------------------------
-    # Properties
-    #-------------------------------------------------------------------------
 
     @property
     def search_function(self):
-        """The unknown function that helps find the sought after qubits."""
         return self.label[1]
 
     @property
     def targets(self):
-        """A tuple of target qubits."""
         return sympify(tuple(range(self.args[0])))
 
-    #-------------------------------------------------------------------------
-    # Apply
-    #-------------------------------------------------------------------------
 
     def _apply_operator_Qubit(self, qubits, **options):
-        """Apply this operator to a Qubit subclass.
-
-        Parameters
-        ==========
-
-        qubits : Qubit
-            The qubit subclass to apply this operator to.
-
-        Returns
-        =======
-
-        state : Expr
-            The resulting quantum state.
-        """
         if qubits.nqubits != self.nqubits:
             raise QuantumError(
                 'OracleGate operates on %r qubits, got: %r'
                 % (self.nqubits, qubits.nqubits)
             )
-        # If function returns 1 on qubits
-            # return the negative of the qubits (flip the sign)
         if self.search_function(qubits):
             return -qubits
         else:
             return qubits
 
-    #-------------------------------------------------------------------------
-    # Represent
-    #-------------------------------------------------------------------------
 
     def _represent_ZGate(self, basis, **options):
-        """
-        Represent the OracleGate in the computational basis.
-        """
-        nbasis = 2**self.nqubits  # compute it only once
+        nbasis = 2**self.nqubits
         matrixOracle = eye(nbasis)
-        # Flip the sign given the output of the oracle function
         for i in range(nbasis):
             if self.search_function(IntQubit(i, nqubits=self.nqubits)):
                 matrixOracle[i, i] = NegativeOne()
@@ -179,18 +134,6 @@ class OracleGate(Gate):
 
 
 class WGate(Gate):
-    """General n qubit W Gate in Grover's algorithm.
-
-    The gate performs the operation ``2|phi><phi| - 1`` on some qubits.
-    ``|phi> = (tensor product of n Hadamards)*(|0> with n qubits)``
-
-    Parameters
-    ==========
-
-    nqubits : int
-        The number of qubits to operate on
-
-    """
 
     gate_name = 'W'
     gate_name_latex = 'W'
@@ -207,33 +150,19 @@ class WGate(Gate):
             raise TypeError('Integer expected, got: %r' % args[0])
         return args
 
-    #-------------------------------------------------------------------------
-    # Properties
-    #-------------------------------------------------------------------------
 
     @property
     def targets(self):
         return sympify(tuple(reversed(range(self.args[0]))))
 
-    #-------------------------------------------------------------------------
-    # Apply
-    #-------------------------------------------------------------------------
 
     def _apply_operator_Qubit(self, qubits, **options):
-        """
-        qubits: a set of qubits (Qubit)
-        Returns: quantum object (quantum expression - QExpr)
-        """
         if qubits.nqubits != self.nqubits:
             raise QuantumError(
                 'WGate operates on %r qubits, got: %r'
                 % (self.nqubits, qubits.nqubits)
             )
 
-        # See 'Quantum Computer Science' by David Mermin p.92 -> W|a> result
-        # Return (2/(sqrt(2^n)))|phi> - |a> where |a> is the current basis
-        # state and phi is the superposition of basis states (see function
-        # create_computational_basis above)
         basis_states = superposition_basis(self.nqubits)
         change_to_basis = (2/sqrt(2**self.nqubits))*basis_states
         return change_to_basis - qubits

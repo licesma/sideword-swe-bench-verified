@@ -1,0 +1,31 @@
+sideword/1  sympy/solvers/inequalities.py  30 records  ~1180 tok
+<module>                                                  doc     1L
+solve_univariate_inequality#assign:_gen                   lead    3L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/try~1/assign:solns lead    2L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/try~1/if:solns is None/raise:ValueError lead    1L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/try~1/except:(ValueError, NotImplementedError)/raise:NotImplementedError lead    2L
+solve_univariate_inequality.valid#assign:v                lead    9L
+solve_univariate_inequality.valid#if:v.is_extended_real is False/else/raise:NotImplementedError lead    1L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/try~2/assign:critical_points lead    1L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/try~2/if:all(r.is_number for r in critical_points)/else/if:sifted[None]/raise:NotImplementedError lead    2L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/assign:make_real lead    2L
+solve_univariate_inequality#if:expr is S.true/else/if:rv is None/for:x in reals/if:x in singularities/else/if:x in discontinuities/else trail   1L
+_pt                                                       doc     1L
+_pt#if:not start.is_infinite and not end.is_infinite/else/if:end.is_infinite lead    3L
+_solve_inequality.classify#try                            lead    3L
+_solve_inequality#try/if:p.degree() == 0/elif:not linear and p.degree() > 1/raise:NotImplementedError lead    1L
+_solve_inequality#try/except:(PolynomialError, NotImplementedError)/if:not linear/assign:okoo lead    2L
+_solve_inequality#if:rv is None/assign:e~1                trail   1L
+_solve_inequality#if:rv is None/assign:rhs~1              lead    4L
+_solve_inequality#if:rv is None/if:a.is_zero != False or a.is_negative == a.is_positive is None and ie.rel_op not in ('!=', '==') lead~1  1L
+_solve_inequality#if:rv is None/if:a.is_zero != False or a.is_negative == a.is_positive is None and ie.rel_op not in ('!=', '==') lead~2  1L
+_solve_inequality#if:rv is None/if:a.is_zero != False or a.is_negative == a.is_positive is None and ie.rel_op not in ('!=', '==') trail   1L
+_solve_inequality#if:rv is None/assign:beginning_denoms   lead    2L
+_solve_inequality#if:rv is None/for:d in beginning_denoms - current_denoms/if:isinstance(c, Eq) and c.lhs == s/if:classify(rv, s, c.rhs) is S.true/call:conds.append lead    1L
+_reduce_inequalities#param:inequalities                   post    1L
+_reduce_inequalities#for:inequality in inequalities/assign:expr, rel/item:inequality.lhs trail   1L
+_reduce_inequalities#for:inequality in inequalities/assign:gens lead    3L
+reduce_inequalities#assign:recast                         lead    1L
+reduce_inequalities#assign:keep                           lead    1L
+reduce_inequalities#assign:rv                             lead    1L
+reduce_inequalities#return                                lead    1L

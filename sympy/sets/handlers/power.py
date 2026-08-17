@@ -26,19 +26,13 @@ def _set_pow(x, z): # noqa:F811
 
 @dispatch(Interval, Integer)  # type: ignore # noqa:F811
 def _set_pow(x, exponent): # noqa:F811
-    """
-    Powers in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     s1 = x.start**exponent
     s2 = x.end**exponent
     if ((s2 > s1) if exponent > 0 else (x.end > -x.start)) == True:
         left_open = x.left_open
         right_open = x.right_open
-        # TODO: handle unevaluated condition.
         sleft = s2
     else:
-        # TODO: `s2 > s1` could be unevaluated.
         left_open = x.right_open
         right_open = x.left_open
         sleft = s1
@@ -52,7 +46,6 @@ def _set_pow(x, exponent): # noqa:F811
             Min(s1, s2),
             Max(s1, s2), left_open, right_open)
 
-    # Case where x.start < 0 and x.end > 0:
     if exponent.is_odd:
         if exponent.is_negative:
             if x.start.is_zero:
@@ -74,7 +67,6 @@ def _set_pow(x, exponent): # noqa:F811
 
 @dispatch(Interval, Infinity)  # type: ignore # noqa:F811
 def _set_pow(b, e): # noqa:F811
-    # TODO: add logic for open intervals?
     if b.start.is_nonnegative:
         if b.end < 1:
             return FiniteSet(S.Zero)

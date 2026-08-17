@@ -1,0 +1,5 @@
+sideword/1  sympy/series/limitseq.py  4 records  ~120 tok
+<module>                                                  doc    1L
+dominant#assign:comp/item:term0                           trail  1L
+limit_seq#assign:powers                                   lead   2L
+limit_seq#if:L1 is not None/else/if:expr.is_Add/elif:not expr.has(Sum) lead   2L

@@ -1,0 +1,50 @@
+sideword/1  sympy/series/sequences.py  49 records  ~1390 tok
+SeqBase                                                   lead  3L
+SeqBase                                                   doc   1L
+SeqBase._start_key                                        doc   4L
+SeqBase._intersect_interval                               doc   4L
+SeqBase.gen                                               doc   1L
+SeqBase.interval                                          doc   1L
+SeqBase.start                                             doc   1L
+SeqBase.stop                                              doc   1L
+SeqBase.length                                            doc   1L
+SeqBase.variables                                         doc   1L
+SeqBase.coeff                                             doc   1L
+SeqBase._add                                              doc   13L
+SeqBase._mul                                              doc   13L
+EmptySequence.coeff_mul                                   doc   1L
+SeqPer._add                                               doc   1L
+SeqPer._mul                                               doc   1L
+SeqPer.coeff_mul                                          doc   1L
+SeqFormula._add                                           doc   1L
+SeqFormula._mul                                           doc   1L
+SeqFormula.coeff_mul                                      doc   1L
+RecursiveSeq.__new__#assign:prev_ys                       lead  3L
+RecursiveSeq._recurrence                                  doc   1L
+RecursiveSeq.recurrence                                   doc   1L
+RecursiveSeq.yn                                           doc   1L
+RecursiveSeq.y                                            doc   1L
+RecursiveSeq.n                                            doc   1L
+RecursiveSeq.initial                                      doc   1L
+RecursiveSeq.start                                        doc   1L
+RecursiveSeq.stop                                         doc   1L
+RecursiveSeq.interval                                     doc   1L
+RecursiveSeq._eval_coeff#for:current in range(len(self.cache), index + 1)/assign:seq_index lead  2L
+SeqExprOp                                                 lead  3L
+SeqExprOp.gen                                             doc   4L
+SeqExprOp.interval                                        doc   3L
+SeqExprOp.variables                                       doc   1L
+SeqAdd.__new__#assign:args~1                              lead  1L
+SeqAdd.__new__._flatten                                   lead  1L
+SeqAdd.__new__#if:not args                                lead  1L
+SeqAdd.__new__#if:evaluate                                lead  1L
+SeqAdd.reduce                                             doc   11L
+SeqAdd.reduce#while:new_args/for:id1, s in enumerate(args)/for:id2, t in enumerate(args)/if:new_seq is not None lead  2L
+SeqAdd._eval_coeff                                        doc   1L
+SeqMul.__new__#assign:args~1                              lead  1L
+SeqMul.__new__._flatten                                   lead  1L
+SeqMul.__new__#if:not args                                lead  1L
+SeqMul.__new__#if:evaluate                                lead  1L
+SeqMul.reduce                                             doc   14L
+SeqMul.reduce#while:new_args/for:id1, s in enumerate(args)/for:id2, t in enumerate(args)/if:new_seq is not None lead  2L
+SeqMul._eval_coeff                                        doc   1L

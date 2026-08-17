@@ -1,0 +1,101 @@
+sideword/1  sympy/sets/sets.py  100 records  ~3490 tok
+Set                                                       doc     13L
+Set._infimum_key                                          doc     3L
+Set._infimum_key#try/assign:infimum~2                     trail   1L
+Set.intersection                                          doc     3L
+Set.isdisjoint                                            doc     3L
+Set._complement#if:isinstance(self, ProductSet) and isinstance(other, ProductSet) lead    1L
+Set._complement#if:isinstance(self, ProductSet) and isinstance(other, ProductSet)/if:len(self.sets) != len(other.sets) lead    1L
+Set._complement#if:isinstance(self, ProductSet) and isinstance(other, ProductSet)/assign:overlaps lead    2L
+Set._complement#if:isinstance(self, ProductSet) and isinstance(other, ProductSet)/elif:isinstance(other, FiniteSet)/return lead    1L
+Set.is_subset#if:self == other                            lead    1L
+Set.is_subset#assign:ret~1                                lead    1L
+Set.is_subset#import:sympy.sets.handlers.issubset         lead    1L
+Set.is_subset#if:self.intersect(other) == self            lead    4L
+Set._eval_is_subset                                       doc     1L
+Set._eval_is_superset                                     doc     1L
+Set.issubset                                              lead    1L
+Set.issubset                                              doc     3L
+Set.issuperset                                            lead    1L
+Set.issuperset                                            doc     3L
+Set.__contains__#if:b is None/raise:TypeError             lead    2L
+ProductSet.__new__#if:len(sets) == 0                      lead    1L
+ProductSet.__iter__                                       doc     5L
+Interval.__new__#if:fuzzy_not(fuzzy_and(i.is_extended_real for i in (start, end, end-start))) lead    1L
+Interval.__new__#if:is_lt(end, start)                     lead    1L
+Interval.__new__#if:start is S.NegativeInfinity           lead    1L
+Interval.open                                             doc     1L
+Interval.Lopen                                            doc     1L
+Interval.Ropen                                            doc     1L
+Interval.is_empty#if:self.left_open or self.right_open/assign:cond trail   1L
+Interval.is_empty#if:self.left_open or self.right_open/else/assign:cond trail   1L
+Interval.as_relational                                    doc     1L
+Interval.is_left_unbounded                                doc     1L
+Interval.is_right_unbounded                               doc     1L
+Union.__new__#assign:args~1                               lead    1L
+Union.__new__#if:evaluate                                 lead    1L
+Union._complement#return                                  lead    1L
+Union._inf#import:sympy.functions.elementary.miscellaneous lead    2L
+Union._sup#import:sympy.functions.elementary.miscellaneous lead    2L
+Union._measure#param:self                                 post    3L
+Union._measure#assign:sets                                lead~1  4L
+Union._measure#assign:sets                                lead~2  2L
+Union._measure#while:sets/assign:measure                  lead    1L
+Union._measure#while:sets/assign:sets~1                   lead    2L
+Union._measure#while:sets/assign:sets~2                   lead    1L
+Union._measure#while:sets/assign:sos_list                 lead    1L
+Union._measure#while:sets/assign:parity                   lead    1L
+Union._boundary.boundary_of_set                           doc     1L
+Union.as_relational                                       doc     1L
+Intersection.__new__#assign:args~1                        lead    1L
+Intersection.__new__#if:evaluate                          lead    1L
+Intersection._handle_finite_sets                          doc     1L
+Intersection._handle_finite_sets#assign:fs_args, others   lead    1L
+Intersection._handle_finite_sets#if:not fs_args           lead    1L
+Intersection._handle_finite_sets#assign:fs_sets           lead    1L
+Intersection._handle_finite_sets#assign:definite          lead    2L
+Intersection._handle_finite_sets#assign:fs_elements       lead    9L
+Intersection._handle_finite_sets#assign:fs_symsets        lead    1L
+Intersection._handle_finite_sets#while:fs_elements/for:e in fs_elements/if:infs is not None/for:n, s in enumerate(fs_sets)/if:e in s lead    1L
+Intersection._handle_finite_sets#while:fs_elements/for:e in fs_elements/else lead    2L
+Intersection._handle_finite_sets#if:not all(fs_sets)      lead    2L
+Intersection._handle_finite_sets#if:definite              lead    4L
+Intersection._handle_finite_sets#assign:all_elements~2    lead    2L
+Intersection._handle_finite_sets#if:others/if:rest is S.EmptySet lead    3L
+Intersection._handle_finite_sets#if:others/if:rest.is_Intersection lead    1L
+Intersection.as_relational                                doc     1L
+Complement.reduce                                         doc     4L
+Complement.as_relational                                  doc     2L
+FiniteSet.__new__#assign:dargs                            lead    1L
+FiniteSet.__new__#for:i in reversed(list(ordered(args)))/if:i.is_Symbol/else/try/except:TypeError/assign:dargs[i] lead    1L
+FiniteSet._complement#if:isinstance(other, Interval)/assign:nums, syms lead    3L
+FiniteSet._complement#if:isinstance(other, Interval)/for:m in self.args/if:m.is_number and m.is_real/elif:m.is_real == False/pass trail   1L
+FiniteSet._complement#if:isinstance(other, Interval)/for:m in self.args/if:m.is_number and m.is_real/else/call:syms.append/arg:m trail   1L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/assign:intervals~1 trail   1L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/for:a, b in zip(nums[:-1], nums[1:])/call:intervals.append/arg:Interval(a, b, True, True)/arg:a trail   1L
+FiniteSet._complement#if:isinstance(other, Interval)/if:other == S.Reals and nums != []/elif:nums == [] trail   1L
+FiniteSet._contains#if:other in self._args_set/else/return lead    2L
+FiniteSet.as_relational                                   doc     1L
+FiniteSet._eval_rewrite_as_PowerSet                       doc     1L
+SymmetricDifference.as_relational                         doc     2L
+DisjointUnion._eval_rewrite_as_Union                      doc     4L
+imageset#if:len(set_list) == 1/try/assign:r               lead    1L
+imageset#if:len(set_list) == 1/if:isinstance(set, ImageSet)/if:len(set.lamda.variables) == 1 and len(f.variables) == 1 lead    4L
+is_function_invertible_in_set                             doc     4L
+is_function_invertible_in_set#if:func in (exp, log)       lead    1L
+is_function_invertible_in_set#if:(fdiff > 0) == True or (fdiff < 0) == True lead    2L
+is_function_invertible_in_set#return                      lead    1L
+simplify_union                                            doc     12L
+simplify_union#if:not args                                lead    1L
+simplify_union#assign:finite_sets                         lead    1L
+simplify_union#assign:args                                lead    2L
+simplify_union#while:new_args/for:s in args/for:t in args - {s}/if:new_set is not None lead    2L
+simplify_intersection                                     doc     12L
+simplify_intersection#if:not args                         lead    1L
+simplify_intersection#if:S.EmptySet in args               lead    1L
+simplify_intersection#assign:rv                           lead    1L
+simplify_intersection#for:s in args~1                     lead    1L
+simplify_intersection#assign:args                         lead~1  2L
+simplify_intersection#assign:args                         lead~2  2L
+simplify_intersection#while:new_args/for:s in args/for:t in args - {s}/assign:new_set/arg:s post    2L
+_handle_finite_sets#assign:fs_args, other                 lead    1L

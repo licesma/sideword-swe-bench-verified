@@ -1,0 +1,14 @@
+sideword/1  sympy/stats/symbolic_probability.py  13 records  ~300 tok
+Probability.doit#if:given_condition is not None           trail  1L
+Probability.doit#if:given_condition is not None/return    lead   1L
+Probability.doit#if:pspace(condition) == PSpace()         lead   1L
+Expectation.doit#if:not is_random(expr) or isinstance(expr, Expectation) trail  1L
+Expectation.doit#if:numsamples                            trail  1L
+Expectation.doit#if:condition is not None                 lead   1L
+Expectation.doit#if:condition is not None                 trail  1L
+Expectation.doit#if:expr.is_Add                           lead   1L
+Expectation.doit#if:expr.is_Add                           trail  1L
+Expectation.doit#assign:result                            lead   1L
+Expectation._eval_rewrite_as_Sum                          trail  1L
+Variance.expand#return                                    lead   1L
+Covariance._expand_single_argument#if:isinstance(expr, RandomSymbol) lead   1L

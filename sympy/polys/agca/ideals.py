@@ -1,4 +1,3 @@
-"""Computations with ideals of polynomial rings."""
 
 from functools import reduce
 
@@ -41,74 +40,56 @@ class Ideal:
     """
 
     def _contains_elem(self, x):
-        """Implementation of element containment."""
         raise NotImplementedError
 
     def _contains_ideal(self, I):
-        """Implementation of ideal containment."""
         raise NotImplementedError
 
     def _quotient(self, J):
-        """Implementation of ideal quotient."""
         raise NotImplementedError
 
     def _intersect(self, J):
-        """Implementation of ideal intersection."""
         raise NotImplementedError
 
     def is_whole_ring(self):
-        """Return True if ``self`` is the whole ring."""
         raise NotImplementedError
 
     def is_zero(self):
-        """Return True if ``self`` is the zero ideal."""
         raise NotImplementedError
 
     def _equals(self, J):
-        """Implementation of ideal equality."""
         return self._contains_ideal(J) and J._contains_ideal(self)
 
     def is_prime(self):
-        """Return True if ``self`` is a prime ideal."""
         raise NotImplementedError
 
     def is_maximal(self):
-        """Return True if ``self`` is a maximal ideal."""
         raise NotImplementedError
 
     def is_radical(self):
-        """Return True if ``self`` is a radical ideal."""
         raise NotImplementedError
 
     def is_primary(self):
-        """Return True if ``self`` is a primary ideal."""
         raise NotImplementedError
 
     def is_principal(self):
-        """Return True if ``self`` is a principal ideal."""
         raise NotImplementedError
 
     def radical(self):
-        """Compute the radical of ``self``."""
         raise NotImplementedError
 
     def depth(self):
-        """Compute the depth of ``self``."""
         raise NotImplementedError
 
     def height(self):
-        """Compute the height of ``self``."""
         raise NotImplementedError
 
-    # TODO more
 
-    # non-implemented methods end here
 
     def __init__(self, ring):
         self.ring = ring
 
     def _check_ideal(self, J):
-        """Helper to check ``J`` is an ideal of our ring."""
         if not isinstance(J, Ideal) or J.ring != self.ring:
             raise ValueError(
                 'J must be an ideal of %s, got %s' % (self.ring, J))
@@ -188,14 +169,7 @@ class Ideal:
         return self._intersect(J)
 
     def saturate(self, J):
-        r"""
-        Compute the ideal saturation of ``self`` by ``J``.
-
-        That is, if ``self`` is the ideal `I`, compute the set
-        `I : J^\infty = \{x \in R | xJ^n \subset I \text{ for some } n\}`.
-        """
         raise NotImplementedError
-        # Note this can be implemented using repeated quotient
 
     def union(self, J):
         """
@@ -231,12 +205,6 @@ class Ideal:
         return self._product(J)
 
     def reduce_element(self, x):
-        """
-        Reduce the element ``x`` of our ring modulo the ideal ``self``.
-
-        Here "reduce" has no specific meaning: it could return a unique normal
-        form, simplify the expression a bit, or just do nothing.
-        """
         return x
 
     def __add__(self, e):
@@ -266,7 +234,6 @@ class Ideal:
     def __pow__(self, exp):
         if exp < 0:
             raise NotImplementedError
-        # TODO exponentiate by squaring
         return reduce(lambda x, y: x*y, [self]*exp, self.ring.ideal(1))
 
     def __eq__(self, e):
@@ -279,13 +246,6 @@ class Ideal:
 
 
 class ModuleImplementedIdeal(Ideal):
-    """
-    Ideal implementation relying on the modules code.
-
-    Attributes:
-
-    - _module - the underlying module
-    """
 
     def __init__(self, ring, module):
         Ideal.__init__(self, ring)
@@ -367,7 +327,6 @@ class ModuleImplementedIdeal(Ideal):
         from sympy import sstr
         return '<' + ','.join(sstr(x) for [x] in self._module.gens) + '>'
 
-    # NOTE this is the only method using the fact that the module is a SubModule
     def _product(self, J):
         if not isinstance(J, ModuleImplementedIdeal):
             raise NotImplementedError

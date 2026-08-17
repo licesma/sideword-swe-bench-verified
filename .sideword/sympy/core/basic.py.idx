@@ -1,0 +1,67 @@
+sideword/1  sympy/core/basic.py  66 records  ~2510 tok
+<module>                                                  doc    1L
+as_Basic                                                  doc    3L
+Basic.__slots__#item:'_mhash'                             trail  1L
+Basic.__slots__#item:'_args'                              trail  1L
+Basic.is_number                                           lead   1L
+Basic.__new__#assign:obj._mhash                           trail  1L
+Basic.__new__#assign:obj._args                            trail  1L
+Basic.__reduce_ex__                                       doc    1L
+Basic.__hash__#assign:h                                   lead   2L
+Basic._hashable_content                                   doc    7L
+Basic.compare#if:self is other                            lead   2L
+Basic.compare#assign:st                                   lead   0L
+Basic.class_key                                           doc    1L
+Basic.sort_key.inner_key                                  lead   1L
+Basic.__eq__                                              doc    20L
+Basic.__eq__#if:tself is not tother/if:type(tself).__ne__ is not type.__ne__ lead   5L
+Basic.__ne__                                              doc    8L
+Basic.free_symbols                                        doc    11L
+Basic.as_dummy.can#assign:free                            lead   1L
+Basic.as_dummy.can#assign:x~2                             lead   1L
+Basic.as_dummy.can#return                                 lead   1L
+Basic.canonical_variables#assign:bound                    lead   2L
+Basic._recursive_call                                     doc    1L
+Basic._recursive_call#if:callable(expr_to_call) and the_call_method_is_overridden(expr_to_call)/if:isinstance(expr_to_call, Symbol) trail  1L
+Basic._recursive_call#if:callable(expr_to_call) and the_call_method_is_overridden(expr_to_call)/if:isinstance(expr_to_call, Symbol)/return trail  1L
+Basic.is_comparable#assign:n, i                           lead   2L
+Basic.is_comparable#if:i/return                           lead   4L
+Basic._sorted_args                                        doc    5L
+Basic.as_content_primitive                                doc    8L
+Basic.subs#for:i, s in enumerate(sequence)/if:isinstance(s[0], str)/assign:s lead   1L
+Basic.subs#for:i, s in enumerate(sequence)/try/except:SympifyError/assign:sequence[i] lead   1L
+Basic.subs#for:i, s in enumerate(sequence)/assign:sequence[i] lead   1L
+Basic.subs#if:unordered/assign:k                          lead   6L
+Basic.subs#if:kwargs.pop('simultaneous', False)           trail  1L
+Basic.subs#if:kwargs.pop('simultaneous', False)/for:old, new in sequence/assign:rv lead   3L
+Basic.subs#if:kwargs.pop('simultaneous', False)/assign:reps[m] trail  1L
+Basic._subs.fallback                                      doc    3L
+Basic._subs.fallback#if:hit/if:hack2 and self.is_Mul and not rv.is_Mul trail  1L
+Basic._eval_subs                                          doc    8L
+Basic._xreplace                                           doc    3L
+Basic._has                                                doc    1L
+Basic._has_matcher                                        doc    1L
+Basic.replace#if:isinstance(query, type)/elif:isinstance(query, Basic)/if:isinstance(value, Basic)/elif:callable(value)/if:exact lead   4L
+Basic.replace.walk                                        doc    2L
+Basic.replace.walk#if:args is not None/if:args/if:args != newargs/if:simultaneous/for:i, e in enumerate(args) lead   3L
+Basic.replace#assign:mapping                              trail  1L
+Basic.find                                                doc    1L
+Basic.count                                               doc    1L
+Basic.match#assign:canonical                              lead   1L
+Basic.match#if:set(m) - wild                              lead   1L
+Basic.match#assign:bwild                                  lead   1L
+Basic.match#assign:wpat                                   lead   2L
+Basic.match#assign:w                                      lead   1L
+Basic.match#if:w                                          lead   1L
+Basic.match#return                                        lead   1L
+Basic.count_ops                                           doc    1L
+Basic.simplify                                            doc    1L
+Basic.refine                                              doc    1L
+Basic._eval_derivative_n_times#import:sympy               lead   6L
+Basic.rewrite#if:not args/else/if:isinstance(args[-1], str)/else/assign:clsname lead   3L
+Basic._exec_constructor_postprocessors#param:cls          post   1L
+Basic._exec_constructor_postprocessors#assign:clsname     lead   5L
+Atom                                                      doc    9L
+Atom._sorted_args#raise:AttributeError                    lead   4L
+preorder_traversal._preorder_traversal#if:isinstance(node, Basic)/if:not keys and hasattr(node, '_argset')/assign:args lead   2L
+_make_find_query                                          doc    1L

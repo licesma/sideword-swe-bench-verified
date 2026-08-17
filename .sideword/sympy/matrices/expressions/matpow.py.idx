@@ -1,0 +1,7 @@
+sideword/1  sympy/matrices/expressions/matpow.py  6 records  ~260 tok
+MatPow._entry#if:isinstance(A, MatPow)/if:A.exp.is_Integer and A.exp.is_positive lead  1L
+MatPow._entry#if:isinstance(A, MatPow)/if:A.exp.is_Integer and A.exp.is_positive/else lead  6L
+MatPow._entry#if:isinstance(A, MatPow)/if:A.exp.is_Integer and A.exp.is_positive/else/import:sympy.matrices.expressions.matexpr lead  1L
+MatPow.doit#while:isinstance(base, MatPow)                lead  1L
+MatPow.doit#if:isinstance(base, MatrixBase)/return        lead  1L
+MatPow.doit#if:exp == S.One                               lead  1L

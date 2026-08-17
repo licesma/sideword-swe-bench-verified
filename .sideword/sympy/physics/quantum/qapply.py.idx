@@ -1,0 +1,21 @@
+sideword/1  sympy/physics/quantum/qapply.py  20 records  ~780 tok
+<module>                                                  doc    5L
+qapply                                                    lead   3L
+qapply#assign:e                                           lead   6L
+qapply#if:isinstance(e, KetBase)                          lead   1L
+qapply#if:isinstance(e, KetBase)/elif:isinstance(e, Add)  lead   2L
+qapply#if:isinstance(e, KetBase)/elif:isinstance(e, Density) lead   1L
+qapply#if:isinstance(e, KetBase)/elif:isinstance(e, TensorProduct) lead   1L
+qapply#if:isinstance(e, KetBase)/elif:isinstance(e, Pow)  lead   1L
+qapply#if:isinstance(e, KetBase)/elif:isinstance(e, Mul)  lead   1L
+qapply#if:isinstance(e, KetBase)/else                     lead   2L
+qapply_Mul#if:len(args) <= 1 or not isinstance(e, Mul)    lead   1L
+qapply_Mul#if:(sympify(rhs).is_commutative and not isinstance(rhs, Wavefunction)) or (sympify(lhs).is_commutative and not isinstance(lhs, Wavefunction)) lead   1L
+qapply_Mul#if:isinstance(lhs, Pow) and lhs.exp.is_Integer lead   2L
+qapply_Mul#if:isinstance(lhs, OuterProduct)               lead   1L
+qapply_Mul#if:isinstance(lhs, (Commutator, AntiCommutator)) lead   1L
+qapply_Mul#if:isinstance(lhs, TensorProduct) and all([isinstance(arg, (Operator, State, Mul, Pow)) or arg == 1 for arg in lhs.args]) and isinstance(rhs, TensorProduct) and all([isinstance(arg, (Operator, State, Mul, Pow)) or arg == 1 for arg in rhs.args]) and len(lhs.args) == len(rhs.args) lead   1L
+qapply_Mul#try                                            lead   1L
+qapply_Mul#if:result == 0                                 lead   1L
+qapply_Mul#if:result == 0/elif:result is None/if:len(args) == 0/return lead   1L
+qapply_Mul#if:result == 0/else                            trail  1L

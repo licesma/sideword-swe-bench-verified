@@ -21,15 +21,6 @@ def subs(d, **kwargs):
         return lambda x: x
 
 def canon(*rules, **kwargs):
-    """ Strategy for canonicalization.
-
-    Explanation
-    ===========
-
-    Apply each rule in a bottom_up fashion through the tree.
-    Do each one in turn.
-    Keep doing this until there is no change.
-    """
     return exhaust(top_down(exhaust(do_one(*rules)), **kwargs))
 
 def typed(ruletypes):

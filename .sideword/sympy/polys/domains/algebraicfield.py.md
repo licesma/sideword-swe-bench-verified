@@ -1,0 +1,95 @@
+---
+style: plain
+---
+
+## <module> {doc}
+Implementation of :class:`AlgebraicField` class. 
+
+## AlgebraicField {doc}
+A class for representing algebraic number fields. 
+
+## AlgebraicField.__eq__ {doc}
+Returns ``True`` if two domains are equivalent. 
+
+## AlgebraicField.algebraic_field {doc}
+Returns an algebraic field, i.e. `\mathbb{Q}(\alpha, \ldots)`. 
+
+## AlgebraicField.to_sympy {doc}
+Convert ``a`` to a SymPy object. 
+
+## AlgebraicField.to_sympy#if:not hasattr(self, '_converter') {lead}
+Precompute a converter to be reused:
+
+## AlgebraicField.from_sympy {doc}
+Convert SymPy's expression to ``dtype``. 
+
+## AlgebraicField.from_ZZ_python {doc}
+Convert a Python ``int`` object to ``dtype``. 
+
+## AlgebraicField.from_QQ_python {doc}
+Convert a Python ``Fraction`` object to ``dtype``. 
+
+## AlgebraicField.from_ZZ_gmpy {doc}
+Convert a GMPY ``mpz`` object to ``dtype``. 
+
+## AlgebraicField.from_QQ_gmpy {doc}
+Convert a GMPY ``mpq`` object to ``dtype``. 
+
+## AlgebraicField.from_RealField {doc}
+Convert a mpmath ``mpf`` object to ``dtype``. 
+
+## AlgebraicField.get_ring {doc}
+Returns a ring associated with ``self``. 
+
+## AlgebraicField.is_positive {doc}
+Returns True if ``a`` is positive. 
+
+## AlgebraicField.is_negative {doc}
+Returns True if ``a`` is negative. 
+
+## AlgebraicField.is_nonpositive {doc}
+Returns True if ``a`` is non-positive. 
+
+## AlgebraicField.is_nonnegative {doc}
+Returns True if ``a`` is non-negative. 
+
+## AlgebraicField.numer {doc}
+Returns numerator of ``a``. 
+
+## AlgebraicField.denom {doc}
+Returns denominator of ``a``. 
+
+## AlgebraicField.from_AlgebraicField {doc}
+Convert AlgebraicField element 'a' to another AlgebraicField 
+
+## AlgebraicField.from_GaussianIntegerRing {doc}
+Convert a GaussianInteger element 'a' to ``dtype``. 
+
+## AlgebraicField.from_GaussianRationalField {doc}
+Convert a GaussianRational element 'a' to ``dtype``. 
+
+## _make_converter {doc}
+Construct the converter to convert back to Expr
+
+## _make_converter#import:sympy {lead}
+Precompute the effect of converting to sympy and expanding expressions
+like (sqrt(2) + sqrt(3))**2. Asking Expr to do the expansion on every
+conversion from K to Expr is slow. Here we compute the expansions for
+each power of the generator and collect together the resulting algebraic
+terms and the rational coefficients into a matrix.
+
+## _make_converter#assign:powers {lead}
+We'll let Expr compute the expansions. We won't make any presumptions
+about what this results in except that it is QQ-linear in some terms
+that we will call algebraics. The final result will be expressed in
+terms of those.
+
+## _make_converter#assign:terms {lead}
+Collect the rational coefficients and algebraic Expr that can
+map the ANP coefficients into an expanded sympy expression
+
+## _make_converter.converter {lead}
+Create a function to do the conversion efficiently:
+
+## _make_converter.converter {doc}
+Convert a to Expr using converter

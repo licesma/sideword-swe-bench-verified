@@ -1,0 +1,4 @@
+sideword/1  sympy/utilities/exceptions.py  3 records  ~110 tok
+<module>                                         doc   3L
+SymPyDeprecationWarning.warn#call:warnings.warn  lead  3L
+<module>#call:warnings.simplefilter              lead  1L

@@ -1,0 +1,13 @@
+sideword/1  sympy/holonomic/linearsolver.py  12 records  ~290 tok
+<module>                                                  doc    1L
+NewMatrix                                                 doc    4L
+NewMatrix.row_join#if:not self                            lead   1L
+NewMatrix.col_join#if:not self                            lead   1L
+NewMatrix.gauss_jordan_solve#assign:A, pivots             lead   1L
+NewMatrix.gauss_jordan_solve#assign:permutation           lead   1L
+NewMatrix.gauss_jordan_solve#if:not v[rank:, 0].is_zero_matrix lead   2L
+NewMatrix.gauss_jordan_solve#assign:free_var_index        lead   1L
+NewMatrix.gauss_jordan_solve#assign:free_var_index        trail  1L
+NewMatrix.gauss_jordan_solve#assign:tau                   lead   1L
+NewMatrix.gauss_jordan_solve#assign:V                     lead   1L
+NewMatrix.gauss_jordan_solve#assign:sol                   lead   1L

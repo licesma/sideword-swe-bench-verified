@@ -1,0 +1,2 @@
+sideword/1  sympy/plotting/pygletplot/plot_camera.py  1 record  ~35 tok
+PlotCamera.setup_projection#if:self.ortho/call:pgl.gluPerspective lead  1L

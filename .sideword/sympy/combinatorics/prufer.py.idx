@@ -1,0 +1,8 @@
+sideword/1  sympy/combinatorics/prufer.py  7 records  ~280 tok
+Prufer                                                    doc   15L
+Prufer.to_prufer#for:edge in tree/assign:d[edge[0]]       lead  3L
+Prufer.to_prufer#for:i in range(n - 2)/for:x in range(n)  lead  1L
+Prufer.to_prufer#for:i in range(n - 2)/assign:y           lead  1L
+Prufer.to_prufer#for:i in range(n - 2)/call:L.append      lead  1L
+Prufer.to_tree#for:i in prufer/for:j in range(n)/if:d[j] == 1 lead  1L
+Prufer.to_tree#for:i in prufer/assign:d[i]                lead  2L

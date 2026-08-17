@@ -1,4 +1,3 @@
-"""Module for querying SymPy objects about assumptions."""
 
 from sympy.assumptions.assume import (global_assumptions, Predicate,
         AppliedPredicate)
@@ -13,21 +12,10 @@ from sympy.utilities.exceptions import SymPyDeprecationWarning
 from sympy.assumptions.cnf import CNF, EncodedCNF, Literal
 
 
-# Memoization is necessary for the properties of AssumptionKeys to
-# ensure that only one object of Predicate objects are created.
-# This is because assumption handlers are registered on those objects.
 
 
 class AssumptionKeys:
-    """
-    This class contains all the supported keys by ``ask``.
-    It should be accessed via the instance ``sympy.Q``.
 
-    """
-
-    # DO NOT add methods or properties other than predicate keys.
-    # SAT solver checks the properties of Q and use them to compute the
-    # fact system. Non-predicate attributes will break this.
 
     @memoize_property
     def hermitian(self):
@@ -243,15 +231,6 @@ class AssumptionKeys:
 Q = AssumptionKeys()
 
 def _extract_facts(expr, symbol, check_reversed_rel=True):
-    """
-    Helper for ask().
-
-    Explanation
-    ===========
-
-    Extracts the facts relevant to the symbol from an assumption.
-    Returns None if there is nothing to extract.
-    """
     if isinstance(symbol, Relational):
         if check_reversed_rel:
             rev = _extract_facts(expr, symbol.reversed, False)
@@ -289,10 +268,8 @@ def _extract_all_facts(expr, symbols):
         for literal in clause:
             if isinstance(literal.lit, AppliedPredicate):
                 if literal.lit.arg in symbols:
-                    # Add literal if it has 'symbol' in it
                     args.append(Literal(literal.lit.func, literal.is_Not))
                 else:
-                    # If any of the literals doesn't have 'symbol' don't add the whole clause.
                     break
         else:
             if args:
@@ -413,20 +390,14 @@ def ask(proposition, assumptions=True, context=global_assumptions):
                 if fdict and Not(key) in known_facts_dict[f.arg]:
                     return False
 
-    # direct resolution method, no logic
     res = key(*args)._eval_ask(assumptions)
     if res is not None:
         return bool(res)
-    # using satask (still costly)
     res = satask(proposition, assumptions=assumptions, context=context)
     return res
 
 
 def ask_full_inference(proposition, assumptions, known_facts_cnf):
-    """
-    Method for inferring properties about objects.
-
-    """
     if not satisfiable(And(known_facts_cnf, assumptions, proposition)):
         return False
     if not satisfiable(And(known_facts_cnf, assumptions, Not(proposition))):
@@ -435,14 +406,6 @@ def ask_full_inference(proposition, assumptions, known_facts_cnf):
 
 
 def register_handler(key, handler):
-    """
-    Register a handler in the ask system. key must be a string and handler a
-    class inheriting from AskHandler.
-
-    .. deprecated:: 1.8.
-        Use multipledispatch handler instead. See :obj:`~.Predicate`.
-
-    """
     SymPyDeprecationWarning(
         feature="register_handler() function",
         useinstead="multipledispatch handler of Predicate",
@@ -459,13 +422,6 @@ def register_handler(key, handler):
 
 
 def remove_handler(key, handler):
-    """
-    Removes a handler from the ask system. Same syntax as register_handler
-
-    .. deprecated:: 1.8.
-        Use multipledispatch handler instead. See :obj:`~.Predicate`.
-
-    """
     SymPyDeprecationWarning(
         feature="remove_handler() function",
         useinstead="multipledispatch handler of Predicate",
@@ -478,7 +434,6 @@ def remove_handler(key, handler):
 
 
 def single_fact_lookup(known_facts_keys, known_facts_cnf):
-    # Compute the quick lookup for single facts
     mapping = {}
     for key in known_facts_keys:
         mapping[key] = {key}
@@ -490,16 +445,6 @@ def single_fact_lookup(known_facts_keys, known_facts_cnf):
 
 
 def compute_known_facts(known_facts, known_facts_keys):
-    """Compute the various forms of knowledge compilation used by the
-    assumptions system.
-
-    Explanation
-    ===========
-
-    This function is typically applied to the results of the ``get_known_facts``
-    and ``get_known_facts_keys`` functions defined at the bottom of
-    this file.
-    """
     from textwrap import dedent, wrap
 
     fact_string = dedent('''\
@@ -537,7 +482,6 @@ def compute_known_facts(known_facts, known_facts_keys):
             %s
         }
     ''')
-    # Compute the known facts in CNF form for logical inference
     LINE = ",\n        "
     HANG = ' '*8
     cnf = to_cnf(known_facts)

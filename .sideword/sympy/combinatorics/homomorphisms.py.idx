@@ -1,0 +1,28 @@
+sideword/1  sympy/combinatorics/homomorphisms.py  27 records  ~1450 tok
+GroupHomomorphism                                         doc   9L
+GroupHomomorphism._invs                                   doc   6L
+GroupHomomorphism.invert                                  doc   14L
+GroupHomomorphism.invert#if:isinstance(g, (Permutation, FreeGroupElement))/for:i in range(len(gens)) lead  6L
+GroupHomomorphism.kernel                                  doc   4L
+GroupHomomorphism.image                                   doc   4L
+GroupHomomorphism._apply                                  doc   4L
+GroupHomomorphism.is_injective                            doc   4L
+GroupHomomorphism.is_surjective                           doc   4L
+GroupHomomorphism.is_isomorphism                          doc   4L
+GroupHomomorphism.is_trivial                              doc   5L
+GroupHomomorphism.compose                                 doc   6L
+GroupHomomorphism.restrict_to                             doc   5L
+GroupHomomorphism.invert_subgroup                         doc   5L
+homomorphism                                              doc   15L
+_check_homomorphism._image#if:r.is_identity/else/while:i < len(r) lead  8L
+_check_homomorphism#for:r in rels/if:isinstance(codomain, FpGroup)/if:s is None/assign:success lead  3L
+orbit_homomorphism                                        doc   5L
+block_homomorphism                                        doc   8L
+block_homomorphism#assign:m                               lead  4L
+block_homomorphism#assign:identity                        lead  1L
+group_isomorphism#if:isinstance(G, FpGroup) and isinstance(H, FpGroup)/if:G.generators == H.generators and (G.relators).sort() == (H.relators).sort() lead  2L
+group_isomorphism#assign:_H                               lead  1L
+group_isomorphism#if:not isomorphism~1/assign:n           lead  2L
+group_isomorphism#assign:gens                             lead  1L
+group_isomorphism#for:subset in itertools.permutations(_H, len(gens))/if:_check_homomorphism(G, _H, _images)/if:T.is_isomorphism()/if:not isomorphism lead  1L
+is_isomorphic                                             doc   17L

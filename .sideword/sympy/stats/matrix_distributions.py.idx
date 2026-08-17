@@ -1,0 +1,19 @@
+sideword/1  sympy/stats/matrix_distributions.py  18 records  ~660 tok
+MatrixPSpace                     lead    3L
+MatrixPSpace                     doc     4L
+MatrixPSpace.sample              doc     5L
+SampleMatrixScipy                doc     1L
+SampleMatrixScipy._sample_scipy  doc     1L
+SampleMatrixNumpy                doc     1L
+SampleMatrixNumpy.__new__        lead    1L
+SampleMatrixNumpy._sample_numpy  doc     1L
+SampleMatrixPymc                 doc     1L
+SampleMatrixPymc._sample_pymc3   doc     1L
+MatrixDistribution               lead    3L
+MatrixDistribution               doc     3L
+MatrixDistribution.sample        doc     5L
+MatrixGammaDistribution          lead~1  3L
+MatrixGammaDistribution          lead~2  2L
+WishartDistribution              lead    2L
+MatrixNormalDistribution         lead    2L
+MatrixStudentTDistribution       lead    2L

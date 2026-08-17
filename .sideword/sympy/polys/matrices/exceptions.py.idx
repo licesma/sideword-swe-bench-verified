@@ -1,0 +1,6 @@
+sideword/1  sympy/polys/matrices/exceptions.py  5 records  ~140 tok
+<module>          doc  10L
+DDMError          doc  1L
+DDMBadInputError  doc  1L
+DDMDomainError    doc  1L
+DDMShapeError     doc  1L

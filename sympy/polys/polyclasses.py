@@ -1,4 +1,3 @@
-"""OO layer for several polynomial representations. """
 
 
 from sympy import oo
@@ -8,18 +7,14 @@ from sympy.polys.polyutils import PicklableWithSlots
 
 
 class GenericPoly(PicklableWithSlots):
-    """Base class for low-level polynomial representations. """
 
     def ground_to_ring(f):
-        """Make the ground domain a ring. """
         return f.set_domain(f.dom.get_ring())
 
     def ground_to_field(f):
-        """Make the ground domain a field. """
         return f.set_domain(f.dom.get_field())
 
     def ground_to_exact(f):
-        """Make the ground domain exact. """
         return f.set_domain(f.dom.get_exact())
 
     @classmethod
@@ -142,7 +137,6 @@ def init_normal_DMP(rep, lev, dom):
 
 
 class DMP(PicklableWithSlots, CantSympify):
-    """Dense Multivariate Polynomials over `K`. """
 
     __slots__ = ('rep', 'lev', 'dom', 'ring')
 
@@ -167,7 +161,6 @@ class DMP(PicklableWithSlots, CantSympify):
         return hash((f.__class__.__name__, f.to_tuple(), f.lev, f.dom, f.ring))
 
     def unify(f, g):
-        """Unify representations of two multivariate polynomials. """
         if not isinstance(g, DMP) or f.lev != g.lev:
             raise UnificationFailed("can't unify %s with %s" % (f, g))
 
@@ -197,7 +190,6 @@ class DMP(PicklableWithSlots, CantSympify):
             return lev, dom, per, F, G
 
     def per(f, rep, dom=None, kill=False, ring=None):
-        """Create a DMP out of the given representation. """
         lev = f.lev
 
         if kill:
@@ -224,20 +216,16 @@ class DMP(PicklableWithSlots, CantSympify):
 
     @classmethod
     def from_list(cls, rep, lev, dom):
-        """Create an instance of ``cls`` given a list of native coefficients. """
         return cls(dmp_convert(rep, lev, None, dom), dom, lev)
 
     @classmethod
     def from_sympy_list(cls, rep, lev, dom):
-        """Create an instance of ``cls`` given a list of SymPy coefficients. """
         return cls(dmp_from_sympy(rep, lev, dom), dom, lev)
 
     def to_dict(f, zero=False):
-        """Convert ``f`` to a dict representation with native coefficients. """
         return dmp_to_dict(f.rep, f.lev, f.dom, zero=zero)
 
     def to_sympy_dict(f, zero=False):
-        """Convert ``f`` to a dict representation with SymPy coefficients. """
         rep = dmp_to_dict(f.rep, f.lev, f.dom, zero=zero)
 
         for k, v in rep.items():
@@ -246,11 +234,9 @@ class DMP(PicklableWithSlots, CantSympify):
         return rep
 
     def to_list(f):
-        """Convert ``f`` to a list representation with native coefficients. """
         return f.rep
 
     def to_sympy_list(f):
-        """Convert ``f`` to a list representation with SymPy coefficients. """
         def sympify_nested_list(rep):
             out = []
             for val in rep:
@@ -263,16 +249,10 @@ class DMP(PicklableWithSlots, CantSympify):
         return sympify_nested_list(f.rep)
 
     def to_tuple(f):
-        """
-        Convert ``f`` to a tuple representation with native coefficients.
-
-        This is needed for hashing.
-        """
         return dmp_to_tuple(f.rep, f.lev)
 
     @classmethod
     def from_dict(cls, rep, lev, dom):
-        """Construct and instance of ``cls`` from a ``dict`` representation. """
         return cls(dmp_from_dict(rep, lev, dom), dom, lev)
 
     @classmethod
@@ -280,42 +260,33 @@ class DMP(PicklableWithSlots, CantSympify):
         return DMP(dict(list(zip(monoms, coeffs))), dom, lev, ring)
 
     def to_ring(f):
-        """Make the ground domain a ring. """
         return f.convert(f.dom.get_ring())
 
     def to_field(f):
-        """Make the ground domain a field. """
         return f.convert(f.dom.get_field())
 
     def to_exact(f):
-        """Make the ground domain exact. """
         return f.convert(f.dom.get_exact())
 
     def convert(f, dom):
-        """Convert the ground domain of ``f``. """
         if f.dom == dom:
             return f
         else:
             return DMP(dmp_convert(f.rep, f.lev, f.dom, dom), dom, f.lev)
 
     def slice(f, m, n, j=0):
-        """Take a continuous subsequence of terms of ``f``. """
         return f.per(dmp_slice_in(f.rep, m, n, j, f.lev, f.dom))
 
     def coeffs(f, order=None):
-        """Returns all non-zero coefficients from ``f`` in lex order. """
         return [ c for _, c in dmp_list_terms(f.rep, f.lev, f.dom, order=order) ]
 
     def monoms(f, order=None):
-        """Returns all non-zero monomials from ``f`` in lex order. """
         return [ m for m, _ in dmp_list_terms(f.rep, f.lev, f.dom, order=order) ]
 
     def terms(f, order=None):
-        """Returns all non-zero terms from ``f`` in lex order. """
         return dmp_list_terms(f.rep, f.lev, f.dom, order=order)
 
     def all_coeffs(f):
-        """Returns all coefficients from ``f``. """
         if not f.lev:
             if not f:
                 return [f.dom.zero]
@@ -325,7 +296,6 @@ class DMP(PicklableWithSlots, CantSympify):
             raise PolynomialError('multivariate polynomials not supported')
 
     def all_monoms(f):
-        """Returns all monomials from ``f``. """
         if not f.lev:
             n = dup_degree(f.rep)
 
@@ -337,7 +307,6 @@ class DMP(PicklableWithSlots, CantSympify):
             raise PolynomialError('multivariate polynomials not supported')
 
     def all_terms(f):
-        """Returns all terms from a ``f``. """
         if not f.lev:
             n = dup_degree(f.rep)
 
@@ -349,21 +318,17 @@ class DMP(PicklableWithSlots, CantSympify):
             raise PolynomialError('multivariate polynomials not supported')
 
     def lift(f):
-        """Convert algebraic coefficients to rationals. """
         return f.per(dmp_lift(f.rep, f.lev, f.dom), dom=f.dom.dom)
 
     def deflate(f):
-        """Reduce degree of `f` by mapping `x_i^m` to `y_i`. """
         J, F = dmp_deflate(f.rep, f.lev, f.dom)
         return J, f.per(F)
 
     def inject(f, front=False):
-        """Inject ground domain generators into ``f``. """
         F, lev = dmp_inject(f.rep, f.lev, f.dom, front=front)
         return f.__class__(F, f.dom.dom, lev)
 
     def eject(f, dom, front=False):
-        """Eject selected generators into the ground domain. """
         F = dmp_eject(f.rep, f.lev, dom, front=front)
         return f.__class__(F, dom, f.lev - len(dom.symbols))
 
@@ -406,103 +371,82 @@ class DMP(PicklableWithSlots, CantSympify):
         return f.per(dmp_permute(f.rep, P, f.lev, f.dom))
 
     def terms_gcd(f):
-        """Remove GCD of terms from the polynomial ``f``. """
         J, F = dmp_terms_gcd(f.rep, f.lev, f.dom)
         return J, f.per(F)
 
     def add_ground(f, c):
-        """Add an element of the ground domain to ``f``. """
         return f.per(dmp_add_ground(f.rep, f.dom.convert(c), f.lev, f.dom))
 
     def sub_ground(f, c):
-        """Subtract an element of the ground domain from ``f``. """
         return f.per(dmp_sub_ground(f.rep, f.dom.convert(c), f.lev, f.dom))
 
     def mul_ground(f, c):
-        """Multiply ``f`` by a an element of the ground domain. """
         return f.per(dmp_mul_ground(f.rep, f.dom.convert(c), f.lev, f.dom))
 
     def quo_ground(f, c):
-        """Quotient of ``f`` by a an element of the ground domain. """
         return f.per(dmp_quo_ground(f.rep, f.dom.convert(c), f.lev, f.dom))
 
     def exquo_ground(f, c):
-        """Exact quotient of ``f`` by a an element of the ground domain. """
         return f.per(dmp_exquo_ground(f.rep, f.dom.convert(c), f.lev, f.dom))
 
     def abs(f):
-        """Make all coefficients in ``f`` positive. """
         return f.per(dmp_abs(f.rep, f.lev, f.dom))
 
     def neg(f):
-        """Negate all coefficients in ``f``. """
         return f.per(dmp_neg(f.rep, f.lev, f.dom))
 
     def add(f, g):
-        """Add two multivariate polynomials ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_add(F, G, lev, dom))
 
     def sub(f, g):
-        """Subtract two multivariate polynomials ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_sub(F, G, lev, dom))
 
     def mul(f, g):
-        """Multiply two multivariate polynomials ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_mul(F, G, lev, dom))
 
     def sqr(f):
-        """Square a multivariate polynomial ``f``. """
         return f.per(dmp_sqr(f.rep, f.lev, f.dom))
 
     def pow(f, n):
-        """Raise ``f`` to a non-negative power ``n``. """
         if isinstance(n, int):
             return f.per(dmp_pow(f.rep, n, f.lev, f.dom))
         else:
             raise TypeError("``int`` expected, got %s" % type(n))
 
     def pdiv(f, g):
-        """Polynomial pseudo-division of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         q, r = dmp_pdiv(F, G, lev, dom)
         return per(q), per(r)
 
     def prem(f, g):
-        """Polynomial pseudo-remainder of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_prem(F, G, lev, dom))
 
     def pquo(f, g):
-        """Polynomial pseudo-quotient of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_pquo(F, G, lev, dom))
 
     def pexquo(f, g):
-        """Polynomial exact pseudo-quotient of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_pexquo(F, G, lev, dom))
 
     def div(f, g):
-        """Polynomial division with remainder of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         q, r = dmp_div(F, G, lev, dom)
         return per(q), per(r)
 
     def rem(f, g):
-        """Computes polynomial remainder of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_rem(F, G, lev, dom))
 
     def quo(f, g):
-        """Computes polynomial quotient of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_quo(F, G, lev, dom))
 
     def exquo(f, g):
-        """Computes polynomial exact quotient of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         res = per(dmp_exquo(F, G, lev, dom))
         if f.ring and res not in f.ring:
@@ -511,22 +455,18 @@ class DMP(PicklableWithSlots, CantSympify):
         return res
 
     def degree(f, j=0):
-        """Returns the leading degree of ``f`` in ``x_j``. """
         if isinstance(j, int):
             return dmp_degree_in(f.rep, j, f.lev)
         else:
             raise TypeError("``int`` expected, got %s" % type(j))
 
     def degree_list(f):
-        """Returns a list of degrees of ``f``. """
         return dmp_degree_list(f.rep, f.lev)
 
     def total_degree(f):
-        """Returns the total degree of ``f``. """
         return max(sum(m) for m in f.monoms())
 
     def homogenize(f, s):
-        """Return homogeneous polynomial of ``f``"""
         td = f.total_degree()
         result = {}
         new_symbol = (s == len(f.terms()[0][0]))
@@ -545,7 +485,6 @@ class DMP(PicklableWithSlots, CantSympify):
         return DMP(result, f.dom, f.lev + int(new_symbol), f.ring)
 
     def homogeneous_order(f):
-        """Returns the homogeneous order of ``f``. """
         if f.is_zero:
             return -oo
 
@@ -561,35 +500,28 @@ class DMP(PicklableWithSlots, CantSympify):
         return tdeg
 
     def LC(f):
-        """Returns the leading coefficient of ``f``. """
         return dmp_ground_LC(f.rep, f.lev, f.dom)
 
     def TC(f):
-        """Returns the trailing coefficient of ``f``. """
         return dmp_ground_TC(f.rep, f.lev, f.dom)
 
     def nth(f, *N):
-        """Returns the ``n``-th coefficient of ``f``. """
         if all(isinstance(n, int) for n in N):
             return dmp_ground_nth(f.rep, N, f.lev, f.dom)
         else:
             raise TypeError("a sequence of integers expected")
 
     def max_norm(f):
-        """Returns maximum norm of ``f``. """
         return dmp_max_norm(f.rep, f.lev, f.dom)
 
     def l1_norm(f):
-        """Returns l1 norm of ``f``. """
         return dmp_l1_norm(f.rep, f.lev, f.dom)
 
     def clear_denoms(f):
-        """Clear denominators, but keep the ground domain. """
         coeff, F = dmp_clear_denoms(f.rep, f.lev, f.dom)
         return coeff, f.per(F)
 
     def integrate(f, m=1, j=0):
-        """Computes the ``m``-th order indefinite integral of ``f`` in ``x_j``. """
         if not isinstance(m, int):
             raise TypeError("``int`` expected, got %s" % type(m))
 
@@ -599,7 +531,6 @@ class DMP(PicklableWithSlots, CantSympify):
         return f.per(dmp_integrate_in(f.rep, m, j, f.lev, f.dom))
 
     def diff(f, m=1, j=0):
-        """Computes the ``m``-th order derivative of ``f`` in ``x_j``. """
         if not isinstance(m, int):
             raise TypeError("``int`` expected, got %s" % type(m))
 
@@ -609,7 +540,6 @@ class DMP(PicklableWithSlots, CantSympify):
         return f.per(dmp_diff_in(f.rep, m, j, f.lev, f.dom))
 
     def eval(f, a, j=0):
-        """Evaluates ``f`` at the given point ``a`` in ``x_j``. """
         if not isinstance(j, int):
             raise TypeError("``int`` expected, got %s" % type(j))
 
@@ -617,7 +547,6 @@ class DMP(PicklableWithSlots, CantSympify):
             f.dom.convert(a), j, f.lev, f.dom), kill=True)
 
     def half_gcdex(f, g):
-        """Half extended Euclidean algorithm, if univariate. """
         lev, dom, per, F, G = f.unify(g)
 
         if not lev:
@@ -627,7 +556,6 @@ class DMP(PicklableWithSlots, CantSympify):
             raise ValueError('univariate polynomial expected')
 
     def gcdex(f, g):
-        """Extended Euclidean algorithm, if univariate. """
         lev, dom, per, F, G = f.unify(g)
 
         if not lev:
@@ -637,7 +565,6 @@ class DMP(PicklableWithSlots, CantSympify):
             raise ValueError('univariate polynomial expected')
 
     def invert(f, g):
-        """Invert ``f`` modulo ``g``, if possible. """
         lev, dom, per, F, G = f.unify(g)
 
         if not lev:
@@ -646,20 +573,17 @@ class DMP(PicklableWithSlots, CantSympify):
             raise ValueError('univariate polynomial expected')
 
     def revert(f, n):
-        """Compute ``f**(-1)`` mod ``x**n``. """
         if not f.lev:
             return f.per(dup_revert(f.rep, n, f.dom))
         else:
             raise ValueError('univariate polynomial expected')
 
     def subresultants(f, g):
-        """Computes subresultant PRS sequence of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         R = dmp_subresultants(F, G, lev, dom)
         return list(map(per, R))
 
     def resultant(f, g, includePRS=False):
-        """Computes resultant of ``f`` and ``g`` via PRS. """
         lev, dom, per, F, G = f.unify(g)
         if includePRS:
             res, R = dmp_resultant(F, G, lev, dom, includePRS=includePRS)
@@ -667,27 +591,22 @@ class DMP(PicklableWithSlots, CantSympify):
         return per(dmp_resultant(F, G, lev, dom), kill=True)
 
     def discriminant(f):
-        """Computes discriminant of ``f``. """
         return f.per(dmp_discriminant(f.rep, f.lev, f.dom), kill=True)
 
     def cofactors(f, g):
-        """Returns GCD of ``f`` and ``g`` and their cofactors. """
         lev, dom, per, F, G = f.unify(g)
         h, cff, cfg = dmp_inner_gcd(F, G, lev, dom)
         return per(h), per(cff), per(cfg)
 
     def gcd(f, g):
-        """Returns polynomial GCD of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_gcd(F, G, lev, dom))
 
     def lcm(f, g):
-        """Returns polynomial LCM of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_lcm(F, G, lev, dom))
 
     def cancel(f, g, include=True):
-        """Cancel common factors in a rational function ``f/g``. """
         lev, dom, per, F, G = f.unify(g)
 
         if include:
@@ -703,43 +622,35 @@ class DMP(PicklableWithSlots, CantSympify):
             return cF, cG, F, G
 
     def trunc(f, p):
-        """Reduce ``f`` modulo a constant ``p``. """
         return f.per(dmp_ground_trunc(f.rep, f.dom.convert(p), f.lev, f.dom))
 
     def monic(f):
-        """Divides all coefficients by ``LC(f)``. """
         return f.per(dmp_ground_monic(f.rep, f.lev, f.dom))
 
     def content(f):
-        """Returns GCD of polynomial coefficients. """
         return dmp_ground_content(f.rep, f.lev, f.dom)
 
     def primitive(f):
-        """Returns content and a primitive form of ``f``. """
         cont, F = dmp_ground_primitive(f.rep, f.lev, f.dom)
         return cont, f.per(F)
 
     def compose(f, g):
-        """Computes functional composition of ``f`` and ``g``. """
         lev, dom, per, F, G = f.unify(g)
         return per(dmp_compose(F, G, lev, dom))
 
     def decompose(f):
-        """Computes functional decomposition of ``f``. """
         if not f.lev:
             return list(map(f.per, dup_decompose(f.rep, f.dom)))
         else:
             raise ValueError('univariate polynomial expected')
 
     def shift(f, a):
-        """Efficiently compute Taylor shift ``f(x + a)``. """
         if not f.lev:
             return f.per(dup_shift(f.rep, f.dom.convert(a), f.dom))
         else:
             raise ValueError('univariate polynomial expected')
 
     def transform(f, p, q):
-        """Evaluate functional transformation ``q**n * f(p/q)``."""
         if f.lev:
             raise ValueError('univariate polynomial expected')
 
@@ -753,55 +664,45 @@ class DMP(PicklableWithSlots, CantSympify):
             raise ValueError('univariate polynomial expected')
 
     def sturm(f):
-        """Computes the Sturm sequence of ``f``. """
         if not f.lev:
             return list(map(f.per, dup_sturm(f.rep, f.dom)))
         else:
             raise ValueError('univariate polynomial expected')
 
     def gff_list(f):
-        """Computes greatest factorial factorization of ``f``. """
         if not f.lev:
             return [ (f.per(g), k) for g, k in dup_gff_list(f.rep, f.dom) ]
         else:
             raise ValueError('univariate polynomial expected')
 
     def norm(f):
-        """Computes ``Norm(f)``."""
         r = dmp_norm(f.rep, f.lev, f.dom)
         return f.per(r, dom=f.dom.dom)
 
     def sqf_norm(f):
-        """Computes square-free norm of ``f``. """
         s, g, r = dmp_sqf_norm(f.rep, f.lev, f.dom)
         return s, f.per(g), f.per(r, dom=f.dom.dom)
 
     def sqf_part(f):
-        """Computes square-free part of ``f``. """
         return f.per(dmp_sqf_part(f.rep, f.lev, f.dom))
 
     def sqf_list(f, all=False):
-        """Returns a list of square-free factors of ``f``. """
         coeff, factors = dmp_sqf_list(f.rep, f.lev, f.dom, all)
         return coeff, [ (f.per(g), k) for g, k in factors ]
 
     def sqf_list_include(f, all=False):
-        """Returns a list of square-free factors of ``f``. """
         factors = dmp_sqf_list_include(f.rep, f.lev, f.dom, all)
         return [ (f.per(g), k) for g, k in factors ]
 
     def factor_list(f):
-        """Returns a list of irreducible factors of ``f``. """
         coeff, factors = dmp_factor_list(f.rep, f.lev, f.dom)
         return coeff, [ (f.per(g), k) for g, k in factors ]
 
     def factor_list_include(f):
-        """Returns a list of irreducible factors of ``f``. """
         factors = dmp_factor_list_include(f.rep, f.lev, f.dom)
         return [ (f.per(g), k) for g, k in factors ]
 
     def intervals(f, all=False, eps=None, inf=None, sup=None, fast=False, sqf=False):
-        """Compute isolating intervals for roots of ``f``. """
         if not f.lev:
             if not all:
                 if not sqf:
@@ -818,12 +719,6 @@ class DMP(PicklableWithSlots, CantSympify):
                 "can't isolate roots of a multivariate polynomial")
 
     def refine_root(f, s, t, eps=None, steps=None, fast=False):
-        """
-        Refine an isolating interval to the given precision.
-
-        ``eps`` should be a rational number.
-
-        """
         if not f.lev:
             return dup_refine_real_root(f.rep, s, t, f.dom, eps=eps, steps=steps, fast=fast)
         else:
@@ -831,71 +726,57 @@ class DMP(PicklableWithSlots, CantSympify):
                 "can't refine a root of a multivariate polynomial")
 
     def count_real_roots(f, inf=None, sup=None):
-        """Return the number of real roots of ``f`` in ``[inf, sup]``. """
         return dup_count_real_roots(f.rep, f.dom, inf=inf, sup=sup)
 
     def count_complex_roots(f, inf=None, sup=None):
-        """Return the number of complex roots of ``f`` in ``[inf, sup]``. """
         return dup_count_complex_roots(f.rep, f.dom, inf=inf, sup=sup)
 
     @property
     def is_zero(f):
-        """Returns ``True`` if ``f`` is a zero polynomial. """
         return dmp_zero_p(f.rep, f.lev)
 
     @property
     def is_one(f):
-        """Returns ``True`` if ``f`` is a unit polynomial. """
         return dmp_one_p(f.rep, f.lev, f.dom)
 
     @property
     def is_ground(f):
-        """Returns ``True`` if ``f`` is an element of the ground domain. """
         return dmp_ground_p(f.rep, None, f.lev)
 
     @property
     def is_sqf(f):
-        """Returns ``True`` if ``f`` is a square-free polynomial. """
         return dmp_sqf_p(f.rep, f.lev, f.dom)
 
     @property
     def is_monic(f):
-        """Returns ``True`` if the leading coefficient of ``f`` is one. """
         return f.dom.is_one(dmp_ground_LC(f.rep, f.lev, f.dom))
 
     @property
     def is_primitive(f):
-        """Returns ``True`` if the GCD of the coefficients of ``f`` is one. """
         return f.dom.is_one(dmp_ground_content(f.rep, f.lev, f.dom))
 
     @property
     def is_linear(f):
-        """Returns ``True`` if ``f`` is linear in all its variables. """
         return all(sum(monom) <= 1 for monom in dmp_to_dict(f.rep, f.lev, f.dom).keys())
 
     @property
     def is_quadratic(f):
-        """Returns ``True`` if ``f`` is quadratic in all its variables. """
         return all(sum(monom) <= 2 for monom in dmp_to_dict(f.rep, f.lev, f.dom).keys())
 
     @property
     def is_monomial(f):
-        """Returns ``True`` if ``f`` is zero or has only one term. """
         return len(f.to_dict()) <= 1
 
     @property
     def is_homogeneous(f):
-        """Returns ``True`` if ``f`` is a homogeneous polynomial. """
         return f.homogeneous_order() is not None
 
     @property
     def is_irreducible(f):
-        """Returns ``True`` if ``f`` has no factors over its domain. """
         return dmp_irreducible_p(f.rep, f.lev, f.dom)
 
     @property
     def is_cyclotomic(f):
-        """Returns ``True`` if ``f`` is a cyclotomic polynomial. """
         if not f.lev:
             return dup_cyclotomic_p(f.rep, f.dom)
         else:
@@ -1060,7 +941,6 @@ def init_normal_DMF(num, den, lev, dom):
 
 
 class DMF(PicklableWithSlots, CantSympify):
-    """Dense Multivariate Fractions over `K`. """
 
     __slots__ = ('num', 'den', 'lev', 'dom', 'ring')
 
@@ -1141,7 +1021,6 @@ class DMF(PicklableWithSlots, CantSympify):
             dmp_to_tuple(f.den, f.lev), f.lev, f.dom, f.ring))
 
     def poly_unify(f, g):
-        """Unify a multivariate fraction and a polynomial. """
         if not isinstance(g, DMP) or f.lev != g.lev:
             raise UnificationFailed("can't unify %s with %s" % (f, g))
 
@@ -1176,7 +1055,6 @@ class DMF(PicklableWithSlots, CantSympify):
             return lev, dom, per, F, G
 
     def frac_unify(f, g):
-        """Unify representations of two multivariate fractions. """
         if not isinstance(g, DMF) or f.lev != g.lev:
             raise UnificationFailed("can't unify %s with %s" % (f, g))
 
@@ -1213,7 +1091,6 @@ class DMF(PicklableWithSlots, CantSympify):
             return lev, dom, per, F, G
 
     def per(f, num, den, cancel=True, kill=False, ring=None):
-        """Create a DMF out of the given representation. """
         lev, dom = f.lev, f.dom
 
         if kill:
@@ -1231,7 +1108,6 @@ class DMF(PicklableWithSlots, CantSympify):
         return f.__class__.new((num, den), dom, lev, ring=ring)
 
     def half_per(f, rep, kill=False):
-        """Create a DMP out of the given representation. """
         lev = f.lev
 
         if kill:
@@ -1251,23 +1127,18 @@ class DMF(PicklableWithSlots, CantSympify):
         return cls.new(1, dom, lev, ring=ring)
 
     def numer(f):
-        """Returns the numerator of ``f``. """
         return f.half_per(f.num)
 
     def denom(f):
-        """Returns the denominator of ``f``. """
         return f.half_per(f.den)
 
     def cancel(f):
-        """Remove common factors from ``f.num`` and ``f.den``. """
         return f.per(f.num, f.den)
 
     def neg(f):
-        """Negate all coefficients in ``f``. """
         return f.per(dmp_neg(f.num, f.lev, f.dom), f.den, cancel=False)
 
     def add(f, g):
-        """Add two multivariate fractions ``f`` and ``g``. """
         if isinstance(g, DMP):
             lev, dom, per, (F_num, F_den), G = f.poly_unify(g)
             num, den = dmp_add_mul(F_num, F_den, G, lev, dom), F_den
@@ -1282,7 +1153,6 @@ class DMF(PicklableWithSlots, CantSympify):
         return per(num, den)
 
     def sub(f, g):
-        """Subtract two multivariate fractions ``f`` and ``g``. """
         if isinstance(g, DMP):
             lev, dom, per, (F_num, F_den), G = f.poly_unify(g)
             num, den = dmp_sub_mul(F_num, F_den, G, lev, dom), F_den
@@ -1297,7 +1167,6 @@ class DMF(PicklableWithSlots, CantSympify):
         return per(num, den)
 
     def mul(f, g):
-        """Multiply two multivariate fractions ``f`` and ``g``. """
         if isinstance(g, DMP):
             lev, dom, per, (F_num, F_den), G = f.poly_unify(g)
             num, den = dmp_mul(F_num, G, lev, dom), F_den
@@ -1311,7 +1180,6 @@ class DMF(PicklableWithSlots, CantSympify):
         return per(num, den)
 
     def pow(f, n):
-        """Raise ``f`` to a non-negative power ``n``. """
         if isinstance(n, int):
             return f.per(dmp_pow(f.num, n, f.lev, f.dom),
                          dmp_pow(f.den, n, f.lev, f.dom), cancel=False)
@@ -1319,7 +1187,6 @@ class DMF(PicklableWithSlots, CantSympify):
             raise TypeError("``int`` expected, got %s" % type(n))
 
     def quo(f, g):
-        """Computes quotient of fractions ``f`` and ``g``. """
         if isinstance(g, DMP):
             lev, dom, per, (F_num, F_den), G = f.poly_unify(g)
             num, den = F_num, dmp_mul(F_den, G, lev, dom)
@@ -1339,7 +1206,6 @@ class DMF(PicklableWithSlots, CantSympify):
     exquo = quo
 
     def invert(f, check=True):
-        """Computes inverse of a fraction ``f``. """
         if check and f.ring is not None and not f.ring.is_unit(f):
             raise NotReversible(f, f.ring)
         res = f.per(f.den, f.num, cancel=False)
@@ -1347,12 +1213,10 @@ class DMF(PicklableWithSlots, CantSympify):
 
     @property
     def is_zero(f):
-        """Returns ``True`` if ``f`` is a zero fraction. """
         return dmp_zero_p(f.num, f.lev)
 
     @property
     def is_one(f):
-        """Returns ``True`` if ``f`` is a unit fraction. """
         return dmp_one_p(f.num, f.lev, f.dom) and \
             dmp_one_p(f.den, f.lev, f.dom)
 
@@ -1502,7 +1366,6 @@ def init_normal_ANP(rep, mod, dom):
 
 
 class ANP(PicklableWithSlots, CantSympify):
-    """Dense Algebraic Number Polynomials over a field. """
 
     __slots__ = ('rep', 'mod', 'dom')
 
@@ -1532,7 +1395,6 @@ class ANP(PicklableWithSlots, CantSympify):
         return hash((f.__class__.__name__, f.to_tuple(), dmp_to_tuple(f.mod, 0), f.dom))
 
     def unify(f, g):
-        """Unify representations of two algebraic numbers. """
         if not isinstance(g, ANP) or f.mod != g.mod:
             raise UnificationFailed("can't unify %s with %s" % (f, g))
 
@@ -1568,11 +1430,9 @@ class ANP(PicklableWithSlots, CantSympify):
         return ANP(1, mod, dom)
 
     def to_dict(f):
-        """Convert ``f`` to a dict representation with native coefficients. """
         return dmp_to_dict(f.rep, 0, f.dom)
 
     def to_sympy_dict(f):
-        """Convert ``f`` to a dict representation with SymPy coefficients. """
         rep = dmp_to_dict(f.rep, 0, f.dom)
 
         for k, v in rep.items():
@@ -1581,19 +1441,12 @@ class ANP(PicklableWithSlots, CantSympify):
         return rep
 
     def to_list(f):
-        """Convert ``f`` to a list representation with native coefficients. """
         return f.rep
 
     def to_sympy_list(f):
-        """Convert ``f`` to a list representation with SymPy coefficients. """
         return [ f.dom.to_sympy(c) for c in f.rep ]
 
     def to_tuple(f):
-        """
-        Convert ``f`` to a tuple representation with native coefficients.
-
-        This is needed for hashing.
-        """
         return dmp_to_tuple(f.rep, 0)
 
     @classmethod
@@ -1616,7 +1469,6 @@ class ANP(PicklableWithSlots, CantSympify):
         return per(dup_rem(dup_mul(F, G, dom), mod, dom))
 
     def pow(f, n):
-        """Raise ``f`` to a non-negative power ``n``. """
         if isinstance(n, int):
             if n < 0:
                 F, n = dup_invert(f.rep, f.mod, f.dom), -n
@@ -1648,26 +1500,21 @@ class ANP(PicklableWithSlots, CantSympify):
     exquo = quo
 
     def LC(f):
-        """Returns the leading coefficient of ``f``. """
         return dup_LC(f.rep, f.dom)
 
     def TC(f):
-        """Returns the trailing coefficient of ``f``. """
         return dup_TC(f.rep, f.dom)
 
     @property
     def is_zero(f):
-        """Returns ``True`` if ``f`` is a zero algebraic number. """
         return not f
 
     @property
     def is_one(f):
-        """Returns ``True`` if ``f`` is a unit algebraic number. """
         return f.rep == [f.dom.one]
 
     @property
     def is_ground(f):
-        """Returns ``True`` if ``f`` is an element of the ground domain. """
         return not f.rep or len(f.rep) == 1
 
     def __neg__(f):

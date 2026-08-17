@@ -38,7 +38,6 @@ class PartialDerivative(TensExpr):
 
     def __new__(cls, expr, *variables):
 
-        # Flatten:
         if isinstance(expr, PartialDerivative):
             variables = expr.variables + variables
             expr = expr.expr
@@ -107,34 +106,24 @@ class PartialDerivative(TensExpr):
         if not args[0].free_symbols:
             return S.Zero
         elif isinstance(obj.expr, TensAdd):
-            # take care of sums of multi PDs
             result = obj.expr.func(*[
                     self.func(a, *obj.variables)._expand_partial_derivative()
                     for a in result.expr.args])
         elif isinstance(obj.expr, TensMul):
-            # take care of products of multi PDs
             if len(obj.variables) == 1:
-                # derivative with respect to single variable
                 terms = []
                 mulargs = list(obj.expr.args)
                 for ind in range(len(mulargs)):
                     if not isinstance(sympify(mulargs[ind]), Number):
-                        # a number coefficient is not considered for
-                        # expansion of PartialDerivative
                         d = self.func(mulargs[ind], *obj.variables)._expand_partial_derivative()
                         terms.append(TensMul(*(mulargs[:ind]
                                                + [d]
                                                + mulargs[(ind + 1):])))
                 result = TensAdd.fromiter(terms)
             else:
-                # derivative with respect to multiple variables
-                # decompose:
-                # partial(expr, (u, v))
-                # = partial(partial(expr, u).doit(), v).doit()
-                result = obj.expr  # init with expr
+                result = obj.expr
                 for v in obj.variables:
                     result = self.func(result, v)._expand_partial_derivative()
-                    # then throw PD on it
 
         return result
 
@@ -181,7 +170,6 @@ class PartialDerivative(TensExpr):
             array = derive_by_array(array, var_array)
             array = array.as_mutable()  # type: MutableDenseNDimArray
             varindex = var_indices[0]  # type: TensorIndex
-            # Remove coefficients of base vector:
             coeff_index = [0] + [slice(None) for i in range(len(indices))]
             for i, coeff in enumerate(coeff_array):
                 coeff_index[0] = i

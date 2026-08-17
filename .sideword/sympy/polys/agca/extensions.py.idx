@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/agca/extensions.py  9 records  ~380 tok
+<module>                                             doc    1L
+ExtensionElement                                     doc    10L
+ExtensionElement._divcheck                           doc    1L
+ExtensionElement._divcheck#if:not f/else/assign:msg  lead   4L
+ExtensionElement.inverse                             doc    9L
+ExtensionElement.__mod__#return                      lead   1L
+MonogenicFiniteExtension.__init__#assign:mod         lead   4L
+MonogenicFiniteExtension.mod                         trail  1L
+MonogenicFiniteExtension.is_Field                    lead   1L

@@ -1,0 +1,23 @@
+sideword/1  sympy/physics/mechanics/system.py  22 records  ~780 tok
+SymbolicSystem.__init__                                   doc   1L
+SymbolicSystem.__init__#if:speeds is None                 lead  1L
+SymbolicSystem.__init__#if:coordinate_derivatives is not None lead  1L
+SymbolicSystem.__init__#if:alg_con is not None and coordinate_derivatives is not None lead  1L
+SymbolicSystem.__init__#if:type(bodies) != tuple and bodies is not None lead  2L
+SymbolicSystem.coordinates                                doc   1L
+SymbolicSystem.speeds                                     doc   1L
+SymbolicSystem.states                                     doc   1L
+SymbolicSystem.alg_con                                    doc   2L
+SymbolicSystem.dyn_implicit_mat                           doc   3L
+SymbolicSystem.dyn_implicit_rhs                           doc   3L
+SymbolicSystem.comb_implicit_mat                          doc   3L
+SymbolicSystem.comb_implicit_rhs                          doc   3L
+SymbolicSystem.compute_explicit_form                      doc   3L
+SymbolicSystem.comb_explicit_rhs                          doc   2L
+SymbolicSystem.kin_explicit_rhs                           doc   2L
+SymbolicSystem.dynamic_symbols                            doc   2L
+SymbolicSystem.dynamic_symbols#if:self._comb_explicit_rhs is None lead  1L
+SymbolicSystem.constant_symbols                           doc   2L
+SymbolicSystem.constant_symbols#if:self._comb_explicit_rhs is None lead  1L
+SymbolicSystem.bodies                                     doc   1L
+SymbolicSystem.loads                                      doc   1L

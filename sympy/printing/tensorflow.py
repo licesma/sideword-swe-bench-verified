@@ -11,17 +11,12 @@ import sympy
 tensorflow = import_module('tensorflow')
 
 class TensorflowPrinter(AbstractPythonCodePrinter):
-    """
-    Tensorflow printer which handles vectorized piecewise functions,
-    logical operators, max/min, and relational operators.
-    """
     printmethod = "_tensorflowcode"
 
     mapping = {
         sympy.Abs: "tensorflow.math.abs",
         sympy.sign: "tensorflow.math.sign",
 
-        # XXX May raise error for ints.
         sympy.ceiling: "tensorflow.math.ceil",
         sympy.floor: "tensorflow.math.floor",
         sympy.log: "tensorflow.math.log",
@@ -34,7 +29,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         sympy.tan: "tensorflow.math.tan",
         sympy.atan: "tensorflow.math.atan",
         sympy.atan2: "tensorflow.math.atan2",
-        # XXX Also may give NaN for complex results.
         sympy.cosh: "tensorflow.math.cosh",
         sympy.acosh: "tensorflow.math.acosh",
         sympy.sinh: "tensorflow.math.sinh",
@@ -46,7 +40,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         sympy.im: "tensorflow.math.imag",
         sympy.arg: "tensorflow.math.angle",
 
-        # XXX May raise error for ints and complexes
         sympy.erf: "tensorflow.math.erf",
         sympy.loggamma: "tensorflow.math.lgamma",
 
@@ -63,12 +56,10 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         sympy.Max: "tensorflow.math.maximum",
         sympy.Min: "tensorflow.math.minimum",
 
-        # Matrices
         sympy.MatAdd: "tensorflow.math.add",
         sympy.HadamardProduct: "tensorflow.math.multiply",
         sympy.Trace: "tensorflow.linalg.trace",
 
-        # XXX May raise error for integer matrices.
         sympy.Determinant : "tensorflow.linalg.det",
     }
 
@@ -101,7 +92,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
     _print_Expr = _print_Function
     _print_Application = _print_Function
     _print_MatrixExpr = _print_Function
-    # TODO: a better class structure would avoid this mess:
     _print_Relational = _print_Function
     _print_Not = _print_Function
     _print_And = _print_Function
@@ -159,8 +149,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
             self._print(Piecewise(*expr.args[1:])))
 
     def _print_Pow(self, expr):
-        # XXX May raise error for
-        # int**float or int**complex or float**complex
         base, exp = expr.args
         if expr.exp == S.Half:
             return "{}({})".format(
@@ -196,14 +184,12 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
             "tensorflow.linalg.matmul", [expr.base]*expr.exp)
 
     def _print_Assignment(self, expr):
-        # TODO: is this necessary?
         return "%s = %s" % (
             self._print(expr.lhs),
             self._print(expr.rhs),
         )
 
     def _print_CodeBlock(self, expr):
-        # TODO: is this necessary?
         ret = []
         for subexpr in expr.args:
             ret.append(self._print(subexpr))
@@ -246,10 +232,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         from sympy.codegen.array_utils import CodegenArrayTensorProduct
         diagonal_indices = list(expr.diagonal_indices)
         if len(diagonal_indices) > 1:
-            # TODO: this should be handled in sympy.codegen.array_utils,
-            # possibly by creating the possibility of unfolding the
-            # CodegenArrayDiagonal object into nested ones. Same reasoning for
-            # the array contraction.
             raise NotImplementedError
         if len(diagonal_indices[0]) != 2:
             raise NotImplementedError

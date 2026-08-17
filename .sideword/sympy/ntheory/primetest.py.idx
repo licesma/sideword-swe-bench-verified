@@ -1,0 +1,26 @@
+sideword/1  sympy/ntheory/primetest.py  25 records  ~1160 tok
+<module>                                                  doc     4L
+_test                                                     doc     5L
+_test#assign:b                                            lead    1L
+_test#if:b == 1 or b == n - 1/else/for:j in range(1, s)/if:b == 1 lead    1L
+mr#assign:s                                               lead    1L
+mr#for:base in bases/if:base >= n                         lead    1L
+_lucas_sequence#if:Q == 1/while:b > 1                     lead    1L
+_lucas_sequence#if:Q == 1/elif:P == 1 and Q == -1/while:b > 1 lead    1L
+_lucas_sequence#if:Q == 1/else/while:b > 1                lead    1L
+_lucas_selfridge_params                                   doc     8L
+_lucas_extrastrong_params                                 doc     8L
+is_strong_lucas_prp#assign:s                              lead    1L
+is_extra_strong_lucas_prp#import:sympy.ntheory.factor_    lead    7L
+is_extra_strong_lucas_prp#assign:s                        lead    1L
+isprime#if:n in [2, 3, 5]                                 lead    4L
+isprime#import:sympy.ntheory.generate                     lead    1L
+isprime#import:sympy.core.compatibility                   lead    3L
+isprime#if:n < 341531                                     lead    4L
+isprime#return                                            lead~1  3L
+isprime#return                                            lead~2  20L
+isprime#return                                            lead~3  8L
+isprime#return                                            lead~4  1L
+isprime#return                                            post~1  2L
+isprime#return                                            post~2  3L
+is_gaussian_prime                                         doc     7L

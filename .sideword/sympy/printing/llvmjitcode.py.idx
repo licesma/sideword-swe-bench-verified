@@ -1,0 +1,26 @@
+sideword/1  sympy/printing/llvmjitcode.py  25 records  ~660 tok
+<module>                                                  doc    5L
+LLVMJitPrinter                                            doc    1L
+LLVMJitPrinter.ext_fn                                     trail  1L
+LLVMJitPrinter._print_Symbol#if:not val~1/assign:val      lead   1L
+LLVMJitPrinter._print_Function                            lead   2L
+LLVMJitCallbackPrinter                                    lead   2L
+exe_engines                                               lead   2L
+link_names                                                lead   1L
+LLVMJitCode.param_dict                                    trail  1L
+LLVMJitCode._create_args                                  doc    1L
+LLVMJitCode._create_function_base                         doc    1L
+LLVMJitCode._create_param_dict                            doc    1L
+LLVMJitCode._create_function                              doc    1L
+LLVMJitCode._wrap_return#param:self                       post   2L
+LLVMJitCode._wrap_return#if:self.signature.ret_type == ctypes.c_double lead   1L
+LLVMJitCode._wrap_return#assign:void_ptr                  lead   1L
+LLVMJitCode._wrap_return#assign:wrap_type                 lead   1L
+LLVMJitCode._wrap_return#if:len(vals) == 1/assign:final_val post   1L
+LLVMJitCode._wrap_return#if:len(vals) == 1/else/assign:tuple_arg_types lead   1L
+LLVMJitCode._convert_expr#try/if:len(expr) == 2           lead   1L
+LLVMJitCodeCallback._create_function                      doc    1L
+LLVMJitCodeCallback._create_function#if:self.signature.ret_arg/call:builder.ret/arg:ll.Constant(ll.IntType(32), 0)/arg:ll.IntType(32)/arg:32 trail  1L
+CodeSignature.input_arg                                   lead   1L
+CodeSignature.ret_arg                                     lead   2L
+_llvm_jit_code                                            doc    1L

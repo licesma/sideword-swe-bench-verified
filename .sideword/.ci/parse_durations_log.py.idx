@@ -1,0 +1,3 @@
+sideword/1  .ci/parse_durations_log.py  2 records  ~70 tok
+main                                                      doc    3L
+main#for:test_id, dur in read_log()/if:test_id.startswith('sympy/utilities/tests/test_code_quality.py')/continue trail  1L

@@ -1,0 +1,11 @@
+sideword/1  sympy/sets/handlers/functions.py  10 records  ~340 tok
+_set_function~3#import:sympy.sets/item:Complement         post   2L
+_set_function~3#if:expr.is_Piecewise/for:(p_expr, p_cond) in expr.args/assign:domain_set lead   1L
+_set_function~3#if:len(sing) == 0/if:_start <= _end/if:start == _start and start not in solns lead   3L
+_set_function~6#if:is_function_invertible_in_set(f, x)    lead   1L
+_set_function~9#if:x not in expr.free_symbols or x in expr.diff(x).free_symbols lead   1L
+_set_function~9#if:self.start.is_finite/assign:F/arg:self.step*x + self.start trail  1L
+_set_function~10#assign:c                                 lead   2L
+_set_function~10#if:match and match[a]/assign:a, b        lead   1L
+_set_function~10#if:match and match[a]/if:a in [1, -1]/assign:nonint lead   1L
+_set_function~10#if:match and match[a]/if:b.is_number and a.is_real/assign:br, bi lead   1L

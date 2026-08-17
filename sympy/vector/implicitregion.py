@@ -396,11 +396,8 @@ class ImplicitRegion(Basic):
 
         point = ()
 
-        # Finding the (n - 1) fold point of the monoid of degree
         if degree == 2:
-            # For degree 2 curves, either a regular point or a singular point can be used.
             if reg_point is not None:
-                # Using point provided by the user as regular point
                 if isinstance(point, Point):
                     point = point.args
                 point = reg_point
@@ -424,12 +421,10 @@ class ImplicitRegion(Basic):
                     break
 
         if len(point) == 0:
-            # The region in not a monoid
             raise NotImplementedError()
 
         modified_eq = equation
 
-        # Shifting the region such that fold point moves to origin
         for i, var in enumerate(self.variables):
             modified_eq = modified_eq.subs(var, var + point[i])
         modified_eq = expand(modified_eq)
@@ -450,7 +445,6 @@ class ImplicitRegion(Basic):
 
             parameter1 = parameters[0]
             if parameter1 == 's':
-                # To avoid name conflict between parameters
                 s = _symbol('s_', real=True)
             else:
                 s = _symbol('s', real=True)
@@ -468,7 +462,6 @@ class ImplicitRegion(Basic):
 
             parameter1, parameter2 = parameters
             if parameter1 == 'r' or parameter2 == 'r':
-                # To avoid name conflict between parameters
                 r = _symbol('r_', real=True)
             else:
                 r = _symbol('r', real=True)

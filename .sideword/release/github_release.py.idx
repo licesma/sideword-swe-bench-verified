@@ -1,0 +1,24 @@
+sideword/1  release/github_release.py  23 records  ~840 tok
+main                                                      doc   4L
+_GitHub_release                                           doc   6L
+_GitHub_release#if:not check_tag_exists(version)          lead  5L
+_GitHub_release#assign:post                               lead  2L
+_GitHub_release#for:key in descriptions                   lead  1L
+_GitHub_release#for:key in descriptions                   post  1L
+GitHub_release_text                                       doc   3L
+get_sympy_short_version                                   doc   4L
+get_sympy_short_version#if:not parts[-1].isdigit()        lead  2L
+URLs                                                      doc   3L
+URLs.__init__                                             doc   1L
+run                                                       doc   3L
+check_tag_exists                                          doc   3L
+GitHub_check_authentication                               doc   3L
+query_GitHub                                              doc   6L
+table                                                     doc   5L
+table.tag#decorator:contextmanager                        lead  3L
+_size                                                     doc   3L
+_sha256#assign:out~1                                      lead  2L
+get_tarball_name                                          doc   14L
+get_tarball_name#if:file in {'source-orig', 'source'}/elif:file in {'html', 'pdf', 'html-nozip'}/if:file == 'html-nozip'/assign:file lead  2L
+release_files                                             doc   3L
+_tarball_format                                           lead  1L

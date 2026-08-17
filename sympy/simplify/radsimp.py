@@ -165,7 +165,6 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
     from sympy.core.symbol import Dummy, Wild
     expr = sympify(expr)
     syms = [sympify(i) for i in (syms if iterable(syms) else [syms])]
-    # replace syms[i] if it is not x, -x or has Wild symbols
     cond = lambda x: x.is_Symbol or (-x).is_Symbol or bool(
         x.atoms(Wild))
     _, nonsyms = sift(syms, cond, binary=True)
@@ -206,8 +205,6 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
         return Mul(*product)
 
     def parse_derivative(deriv):
-        # scan derivatives tower in the input expression and return
-        # underlying function and maximal differentiation order
         expr, sym, order = deriv.expr, deriv.variables[0], 1
 
         for s in deriv.variables[1:]:
@@ -233,17 +230,6 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
         return expr, (sym, Rational(order))
 
     def parse_term(expr):
-        """Parses expression expr and outputs tuple (sexpr, rat_expo,
-        sym_expo, deriv)
-        where:
-         - sexpr is the base expression
-         - rat_expo is the rational exponent that sexpr is raised to
-         - sym_expo is the symbolic exponent that sexpr is raised to
-         - deriv contains the derivatives the the expression
-
-         For example, the output of x would be (x, 1, None, None)
-         the output of 2**x would be (2, 1, x, None).
-        """
         rat_expo, sym_expo = S.One, None
         sexpr, deriv = expr, None
 
@@ -275,26 +261,19 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
         return sexpr, rat_expo, sym_expo, deriv
 
     def parse_expression(terms, pattern):
-        """Parse terms searching for a pattern.
-        Terms is a list of tuples as returned by parse_terms;
-        Pattern is an expression treated as a product of factors.
-        """
         pattern = Mul.make_args(pattern)
 
         if len(terms) < len(pattern):
-            # pattern is longer than matched product
-            # so no chance for positive parsing result
             return None
         else:
             pattern = [parse_term(elem) for elem in pattern]
 
-            terms = terms[:]  # need a copy
+            terms = terms[:]
             elems, common_expo, has_deriv = [], None, False
 
             for elem, e_rat, e_sym, e_ord in pattern:
 
                 if elem.is_Number and e_rat == 1 and e_sym is None:
-                    # a constant is a match for everything
                     continue
 
                 for j in range(len(terms)):
@@ -303,9 +282,6 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
 
                     term, t_rat, t_sym, t_ord = terms[j]
 
-                    # keeping track of whether one of the terms had
-                    # a derivative or not as this will require rebuilding
-                    # the expression later
                     if t_ord is not None:
                         has_deriv = True
 
@@ -314,34 +290,23 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
                             e_sym is not None and
                             t_sym.match(e_sym) is not None)):
                         if exact is False:
-                            # we don't have to be exact so find common exponent
-                            # for both expression's term and pattern's element
                             expo = t_rat / e_rat
 
                             if common_expo is None:
-                                # first time
                                 common_expo = expo
                             else:
-                                # common exponent was negotiated before so
-                                # there is no chance for a pattern match unless
-                                # common and current exponents are equal
                                 if common_expo != expo:
                                     common_expo = 1
                         else:
-                            # we ought to be exact so all fields of
-                            # interest must match in every details
                             if e_rat != t_rat or e_ord != t_ord:
                                 continue
 
-                        # found common term so remove it from the expression
-                        # and try to match next element in the pattern
                         elems.append(terms[j])
                         terms[j] = None
 
                         break
 
                 else:
-                    # pattern element not found
                     return None
 
             return [_f for _f in terms if _f], elems, common_expo, has_deriv
@@ -403,8 +368,6 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
 
                 terms, elems, common_expo, has_deriv = result
 
-                # when there was derivative in current pattern we
-                # will need to rebuild its expression from scratch
                 if not has_deriv:
                     margs = []
                     for elem in elems:
@@ -421,9 +384,7 @@ def collect(expr, syms, func=None, evaluate=None, exact=False, distribute_order_
                 collected[index].append(terms)
                 break
         else:
-            # none of the patterns matched
             disliked += product
-    # add terms now for each key
     collected = {k: Add(*v) for k, v in collected.items()}
 
     if disliked is not S.Zero:
@@ -517,8 +478,6 @@ def collect_sqrt(expr, evaluate=None):
     """
     if evaluate is None:
         evaluate = global_parameters.evaluate
-    # this step will help to standardize any complex arguments
-    # of sqrts
     coeff, expr = expr.as_content_primitive()
     vars = set()
     for a in Add.make_args(expr):
@@ -528,19 +487,15 @@ def collect_sqrt(expr, evaluate=None):
                     m is S.ImaginaryUnit):
                 vars.add(m)
 
-    # we only want radicals, so exclude Number handling; in this case
-    # d will be evaluated
     d = collect_const(expr, *vars, Numbers=False)
     hit = expr != d
 
     if not evaluate:
         nrad = 0
-        # make the evaluated args canonical
         args = list(ordered(Add.make_args(d)))
         for i, m in enumerate(args):
             c, nc = m.args_cnc()
             for ci in c:
-                # XXX should this be restricted to ci.is_number as above?
                 if ci.is_Pow and ci.exp.is_Rational and ci.exp.q == 2 or \
                         ci is S.ImaginaryUnit:
                     nrad += 1
@@ -589,11 +544,10 @@ def collect_abs(expr):
           args.extend(nc)
           return Mul(*args)
       if not isinstance(A, Abs):
-          # reevaluate and make it unevaluated
           A = Abs(absarg, evaluate=False)
       args[0] = A
       _mulsort(args)
-      args.extend(nc)  # nc always go last
+      args.extend(nc)
       return Mul._from_args(args, is_commutative=not nc)
 
     return expr.replace(
@@ -690,10 +644,6 @@ def collect_const(expr, *vars, Numbers=True):
             f = Factors(m)
             q, r = f.div(Fv)
             if r.is_one:
-                # only accept this as a true factor if
-                # it didn't change an exponent from an Integer
-                # to a non-Integer, e.g. 2/sqrt(2) -> sqrt(2)
-                # -- we aren't looking for this sort of change
                 fwas = f.factors.copy()
                 fnow = q.factors
                 if not any(k in fwas and fwas[k].is_Integer and not
@@ -719,9 +669,6 @@ def collect_const(expr, *vars, Numbers=True):
             else:
                 v = v[0]
 
-            # be careful not to let uneval become True unless
-            # it must be because it's going to be more expensive
-            # to rebuild the expression as an unevaluated one
             if Numbers and k.is_Number and v.is_Add:
                 args.append(_keep_coeff(k, v, sign=True))
                 uneval = True
@@ -819,8 +766,6 @@ def radsimp(expr, symbolic=True, max_terms=4):
 
     syms = symbols("a:d A:D")
     def _num(rterms):
-        # return the multiplier that will simplify the expression described
-        # by rterms [(sqrt arg, coeff), ... ]
         a, b, c, d, A, B, C, D = syms
         if len(rterms) == 2:
             reps = dict(list(zip([A, a, B, b], [j for i in rterms for j in i])))
@@ -863,9 +808,6 @@ def radsimp(expr, symbolic=True, max_terms=4):
         return False
 
     def handle(expr):
-        # Handle first reduces to the case
-        # expr = 1/d, where d is an add, or d is base**p/2.
-        # We do this by recursively calling handle on each piece.
         from sympy.simplify.simplify import nsimplify
 
         n, d = fraction(expr)
@@ -880,7 +822,6 @@ def radsimp(expr, symbolic=True, max_terms=4):
         elif d.is_Mul:
             return _unevaluated_Mul(*[handle(1/d) for d in d.args])
 
-        # By this step, expr is 1/d, and d is not a mul.
         if not symbolic and d.free_symbols:
             return expr
 
@@ -889,34 +830,27 @@ def radsimp(expr, symbolic=True, max_terms=4):
             if d2 != d:
                 return handle(1/d2)
         elif d.is_Pow and (d.exp.is_integer or d.base.is_positive):
-            # (1/d**i) = (1/d)**i
             return handle(1/d.base)**d.exp
 
         if not (d.is_Add or ispow2(d)):
             return 1/d.func(*[handle(a) for a in d.args])
 
-        # handle 1/d treating d as an Add (though it may not be)
 
-        keep = True  # keep changes that are made
+        keep = True
 
-        # flatten it and collect radicals after checking for special
-        # conditions
         d = _mexpand(d)
 
-        # did it change?
         if d.is_Atom:
             return 1/d
 
-        # is it a number that might be handled easily?
         if d.is_number:
             _d = nsimplify(d)
             if _d.is_Number and _d.equals(d):
                 return 1/_d
 
         while True:
-            # collect similar terms
             collected = defaultdict(list)
-            for m in Add.make_args(d):  # d might have become non-Add
+            for m in Add.make_args(d):
                 p2 = []
                 other = []
                 for i in Mul.make_args(m):
@@ -933,23 +867,14 @@ def radsimp(expr, symbolic=True, max_terms=4):
             if nrad < 1:
                 break
             elif nrad > max_terms:
-                # there may have been invalid operations leading to this point
-                # so don't keep changes, e.g. this expression is troublesome
-                # in collecting terms so as not to raise the issue of 2834:
-                # r = sqrt(sqrt(5) + 5)
-                # eq = 1/(sqrt(5)*r + 2*sqrt(5)*sqrt(-sqrt(5) + 5) + 5*r)
                 keep = False
                 break
             if len(rterms) > 4:
-                # in general, only 4 terms can be removed with repeated squaring
-                # but other considerations can guide selection of radical terms
-                # so that radicals are removed
                 if all([x.is_Integer and (y**2).is_Rational for x, y in rterms]):
                     nd, d = rad_rationalize(S.One, Add._from_args(
                         [sqrt(x)*y for x, y in rterms]))
                     n *= nd
                 else:
-                    # is there anything else that might be attempted?
                     keep = False
                 break
             from sympy.simplify.powsimp import powsimp, powdenest
@@ -1153,7 +1078,6 @@ def split_surds(expr):
     if not b2 and len(b1) >= 2:
         b1n = [x/g for x in b1]
         b1n = [x for x in b1n if x != 1]
-        # only a common factor has been factored; split again
         g1, b1n, b2 = _split_gcd(*b1n)
         g2 = g*g1
     a1v, a2v = [], []

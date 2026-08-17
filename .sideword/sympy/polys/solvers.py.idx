@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/solvers.py  9 records  ~220 tok
+<module>                                                  doc   1L
+PolyNonlinearError                                        doc   1L
+sympy_eqs_to_ring#try/except:NotInvertible/assign:K, eqs_K lead  1L
+solve_lin_sys#if:result is not None and as_expr/assign:result lead  1L
+_solve_lin_sys_component#assign:matrix                    lead  1L
+_solve_lin_sys_component#if:not matrix.domain.is_Field    lead  1L
+_solve_lin_sys_component#assign:echelon, pivots           lead  1L
+_solve_lin_sys_component#assign:keys                      lead  1L
+_solve_lin_sys_component#if:len(pivots) == len(keys)/else/if:hasattr(ring, 'ring') lead  1L

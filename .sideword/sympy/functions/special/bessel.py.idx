@@ -1,0 +1,24 @@
+sideword/1  sympy/functions/special/bessel.py  23 records  ~1030 tok
+BesselBase                                                lead   10L
+BesselBase                                                doc    14L
+BesselBase.order                                          doc    1L
+BesselBase.argument                                       doc    1L
+besselj.eval#if:nu.is_integer~1/if:newz                   trail  1L
+besselj.eval#import:sympy                                 lead   1L
+besseli.eval#if:nu.is_integer~1/if:newz                   trail  1L
+besseli.eval#import:sympy                                 lead   1L
+SphericalBesselBase                                       doc    10L
+SphericalBesselBase._expand                               doc    1L
+SphericalBesselBase._rewrite                              doc    1L
+_yn#return                                                lead   1L
+SphericalHankelBase._eval_rewrite_as_besselj#assign:hks   lead   3L
+SphericalHankelBase._eval_rewrite_as_bessely#assign:hks   lead   3L
+SphericalHankelBase._expand#return                        lead   7L
+jn_zeros#assign:root~1                                    lead   1L
+jn_zeros#assign:root~2                                    lead   1L
+jn_zeros#for:i in range(k - 1)/assign:root                lead   1L
+AiryBase                                                  doc    6L
+airyai._eval_expand_func#if:len(symbs) == 1/if:M is not None/if:(3*m).is_integer lead   2L
+airybi._eval_expand_func#if:len(symbs) == 1/if:M is not None/if:(3*m).is_integer lead   2L
+airyaiprime._eval_expand_func#if:len(symbs) == 1/if:M is not None/if:(3*m).is_integer lead   4L
+airybiprime._eval_expand_func#if:len(symbs) == 1/if:M is not None/if:(3*m).is_integer lead   4L

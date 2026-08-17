@@ -20,7 +20,6 @@ from sympy.multipledispatch import dispatch
 
 
 def _sympifyit(arg, retval=None):
-    # This version of _sympifyit sympifies MutableMatrix objects
     def deco(func):
         @wraps(func)
         def __sympifyit_wrapper(a, b):
@@ -55,9 +54,6 @@ class MatrixExpr(Expr):
     MatrixSymbol, MatAdd, MatMul, Transpose, Inverse
     """
 
-    # Should not be considered iterable by the
-    # sympy.core.compatibility.iterable function. Subclass that actually are
-    # iterable (i.e., explicit matrices) should set this to True.
     _iterable = False
 
     _op_priority = 11.0
@@ -82,7 +78,6 @@ class MatrixExpr(Expr):
         args = map(_sympify, args)
         return Basic.__new__(cls, *args, **kwargs)
 
-    # The following is adapted from the core Expr object
 
     @property
     def shape(self) -> tTuple[Expr, Expr]:
@@ -161,7 +156,6 @@ class MatrixExpr(Expr):
     @call_highest_priority('__truediv__')
     def __rtruediv__(self, other):
         raise NotImplementedError()
-        #return MatMul(other, Pow(self, S.NegativeOne))
 
     @property
     def rows(self):
@@ -194,10 +188,6 @@ class MatrixExpr(Expr):
         return Transpose(self)
 
     def _eval_power(self, exp):
-        """
-        Override this in sub-classes to implement simplification of powers.  The cases where the exponent
-        is -1, 0, 1 are already covered in MatPow.doit(), so implementations can exclude these cases.
-        """
         return MatPow(self, exp)
 
     def _eval_simplify(self, **kwargs):
@@ -214,16 +204,13 @@ class MatrixExpr(Expr):
         return Basic._eval_derivative_n_times(self, x, n)
 
     def _eval_derivative(self, x):
-        # `x` is a scalar:
         if self.has(x):
-            # See if there are other methods using it:
             return super()._eval_derivative(x)
         else:
             return ZeroMatrix(*self.shape)
 
     @classmethod
     def _check_dim(cls, dim):
-        """Helper function to check invalid matrix dimensions"""
         from sympy.core.assumptions import check_assumptions
         ok = check_assumptions(dim, integer=True, nonnegative=True)
         if ok is False:
@@ -240,7 +227,6 @@ class MatrixExpr(Expr):
         return adjoint(self)
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         return S.One, self
 
     def conjugate(self):
@@ -252,7 +238,6 @@ class MatrixExpr(Expr):
 
     @property
     def T(self):
-        '''Matrix transposition'''
         return self.transpose()
 
     def inverse(self):
@@ -290,9 +275,7 @@ class MatrixExpr(Expr):
             else:
                 raise IndexError("Invalid indices (%s, %s)" % (i, j))
         elif isinstance(key, (SYMPY_INTS, Integer)):
-            # row-wise decomposition of matrix
             rows, cols = self.shape
-            # allow single indexing if number of columns is known
             if not isinstance(cols, Integer):
                 raise IndexError(filldedent('''
                     Single indexing is only supported when the number
@@ -460,8 +443,6 @@ class MatrixExpr(Expr):
             expr = expr.replace(repl_match(2),
                 lambda x: transpose(x.args[0]))
 
-            # Make sure that all Mul are transformed to MatMul and that they
-            # are flattened:
             rule = bottom_up(lambda x: reduce(lambda a, b: a*b, x.args) if isinstance(x, (Mul, MatMul)) else x)
             return rule(expr)
 
@@ -517,7 +498,6 @@ class MatrixExpr(Expr):
                                 cur_line.append(pos_arg[d])
                         next_ind_pos = link_ind[d][1-r]
                         counter2 += 1
-                        # Mark as visited, there will be no `None` anymore:
                         link_ind[d] = (-1, -1)
                         if next_ind_pos is None:
                             index2 = pos_ind[d][1-r]
@@ -602,7 +582,6 @@ def _eval_is_eq(lhs, rhs): # noqa:F811
 
 def get_postprocessor(cls):
     def _postprocessor(expr):
-        # To avoid circular imports, we can't have MatMul/MatAdd on the top level
         mat_class = {Mul: MatMul, Add: MatAdd}[cls]
         nonmatrices = []
         matrices = []
@@ -619,18 +598,11 @@ def get_postprocessor(cls):
             if cls == Mul:
                 for i in range(len(matrices)):
                     if not matrices[i].is_MatrixExpr:
-                        # If one of the matrices explicit, absorb the scalar into it
-                        # (doit will combine all explicit matrices into one, so it
-                        # doesn't matter which)
                         matrices[i] = matrices[i].__mul__(cls._from_args(nonmatrices))
                         nonmatrices = []
                         break
 
             else:
-                # Maintain the ability to create Add(scalar, matrix) without
-                # raising an exception. That way different algorithms can
-                # replace matrix expressions with non-commutative symbols to
-                # manipulate them like non-commutative scalars.
                 return cls._from_args(nonmatrices + [mat_class(*matrices).doit(deep=False)])
 
         if mat_class == MatAdd:
@@ -681,7 +653,7 @@ def _matrix_derivative(expr, x):
                 pbase = p1*p2
             if len(parts) == 2:
                 return pbase
-            else:  # len(parts) > 2
+            else:
                 if pbase.is_Matrix:
                     raise ValueError("")
                 return pbase*Mul.fromiter(parts[2:])
@@ -805,7 +777,6 @@ class MatrixSymbol(MatrixExpr):
         return self
 
     def _eval_derivative(self, x):
-        # x is a scalar:
         return ZeroMatrix(self.shape[0], self.shape[1])
 
     def _eval_derivative_matrix_lines(self, x):
@@ -828,18 +799,6 @@ def matrix_symbols(expr):
 
 
 class _LeftRightArgs:
-    r"""
-    Helper class to compute matrix derivatives.
-
-    The logic: when an expression is derived by a matrix `X_{mn}`, two lines of
-    matrix multiplications are created: the one contracted to `m` (first line),
-    and the one contracted to `n` (second line).
-
-    Transposition flips the side by which new matrices are connected to the
-    lines.
-
-    The trace connects the end of the two lines.
-    """
 
     def __init__(self, lines, higher=S.One):
         self._lines = [i for i in lines]
@@ -910,8 +869,6 @@ class _LeftRightArgs:
             return (None, None)
 
         if _get_shape(self.first)[1] != _get_shape(self.second)[1]:
-            # Remove one-dimensional identity matrices:
-            # (this is needed by `a.diff(a)` where `a` is a vector)
             if _get_shape(self.second) == (1, 1):
                 return self.first*self.second[0, 0]
             if _get_shape(self.first) == (1, 1):
@@ -923,10 +880,6 @@ class _LeftRightArgs:
             return self.higher
 
     def rank(self):
-        """
-        Number of dimensions different from trivial (warning: not related to
-        matrix rank).
-        """
         rank = 0
         if self.first != 1:
             rank += sum([i != 1 for i in self.first.shape])

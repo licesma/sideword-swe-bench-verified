@@ -1,0 +1,13 @@
+sideword/1  sympy/polys/euclidtools.py  12 records  ~240 tok
+<module>                                  doc    1L
+dup_inner_subresultants#assign:S          lead   1L
+dup_inner_subresultants#while:h/if:d > 1  trail  1L
+_collins_crt                              doc    1L
+_dup_rr_trivial_gcd                       doc    1L
+_dup_ff_trivial_gcd                       doc    1L
+_dmp_rr_trivial_gcd                       doc    1L
+_dmp_ff_trivial_gcd                       doc    1L
+_dmp_simplify_gcd                         doc    1L
+_dup_zz_gcd_interpolate                   doc    1L
+_dmp_zz_gcd_interpolate                   doc    1L
+_dmp_inner_gcd                            doc    1L

@@ -1,0 +1,12 @@
+sideword/1  sympy/core/multidimensional.py  11 records  ~410 tok
+<module>                                                  doc   5L
+apply_on_element                                          doc   5L
+apply_on_element#if:isinstance(n, int)                    lead  1L
+apply_on_element.f_reduced                                lead  1L
+apply_on_element#return                                   lead  2L
+iter_copy                                                 doc   3L
+structure_copy                                            doc   3L
+vectorize.__init__                                        doc   6L
+vectorize.__call__                                        doc   4L
+vectorize.__call__.wrapper#if:self.mdargs                 lead  1L
+vectorize.__call__.wrapper#for:n in mdargs/if:hasattr(entry, "__iter__")/if:is_arg lead  2L

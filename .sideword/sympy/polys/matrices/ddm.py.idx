@@ -1,0 +1,12 @@
+sideword/1  sympy/polys/matrices/ddm.py  11 records  ~150 tok
+DDM           doc  5L
+DDM.add       doc  1L
+DDM.sub       doc  1L
+DDM.neg       doc  1L
+DDM.matmul    doc  1L
+DDM.rref      doc  1L
+DDM.det       doc  1L
+DDM.inv       doc  1L
+DDM.lu        doc  1L
+DDM.lu_solve  doc  1L
+DDM.charpoly  doc  1L

@@ -1,16 +1,10 @@
-"""
-C++ code printer
-"""
 
 from itertools import chain
 from sympy.codegen.ast import Type, none
 from .c import C89CodePrinter, C99CodePrinter
 
-# These are defined in the other file so we can avoid importing sympy.codegen
-# from the top-level 'import sympy'. Export them here as well.
 from sympy.printing.codeprinter import cxxcode # noqa:F401
 
-# from http://en.cppreference.com/w/cpp/keyword
 reserved = {
     'C++98': [
         'and', 'and_eq', 'asm', 'auto', 'bitand', 'bitor', 'bool', 'break',
@@ -33,9 +27,6 @@ reserved['C++11'] = reserved['C++98'][:] + [
 ]
 reserved['C++17'] = reserved['C++11'][:]
 reserved['C++17'].remove('register')
-# TM TS: atomic_cancel, atomic_commit, atomic_noexcept, synchronized
-# concepts TS: concept, requires
-# module TS: import, module
 
 
 _math_functions = {
@@ -53,8 +44,7 @@ _math_functions = {
     }
 }
 
-# from http://en.cppreference.com/w/cpp/header/cmath
-for k in ('Abs', 'exp', 'log', 'log10', 'sqrt', 'sin', 'cos', 'tan',  # 'Pow'
+for k in ('Abs', 'exp', 'log', 'log10', 'sqrt', 'sin', 'cos', 'tan',
           'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'floor'):
     _math_functions['C++98'][k] = k.lower()
 
@@ -81,7 +71,7 @@ def _attach_print_methods(cls, cont):
 class _CXXCodePrinterBase:
     printmethod = "_cxxcode"
     language = 'C++'
-    _ns = 'std::'  # namespace
+    _ns = 'std::'
 
     def __init__(self, settings=None):
         super().__init__(settings or {})
@@ -112,7 +102,6 @@ class CXX98CodePrinter(_CXXCodePrinterBase, C89CodePrinter):
     reserved_words = set(reserved['C++98'])
 
 
-# _attach_print_methods(CXX98CodePrinter, _math_functions)
 
 
 class CXX11CodePrinter(_CXXCodePrinterBase, C99CodePrinter):
@@ -141,7 +130,6 @@ class CXX11CodePrinter(_CXXCodePrinterBase, C99CodePrinter):
         else:
             return 'using %(alias)s = %(type)s' % expr.kwargs(apply=self._print)
 
-# _attach_print_methods(CXX11CodePrinter, _math_functions)
 
 
 class CXX17CodePrinter(_CXXCodePrinterBase, C99CodePrinter):
@@ -160,7 +148,6 @@ class CXX17CodePrinter(_CXXCodePrinterBase, C99CodePrinter):
         return self._print_math_func(expr)
 
 
-# _attach_print_methods(CXX17CodePrinter, _math_functions)
 
 cxx_code_printers = {
     'c++98': CXX98CodePrinter,

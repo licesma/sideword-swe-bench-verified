@@ -1,8 +1,3 @@
-"""
-Reimplementations of constructs introduced in later versions of Python than
-we support. Also some functions that are needed SymPy-wide and are located
-here for easy import.
-"""
 
 from typing import Tuple, Type
 
@@ -61,13 +56,11 @@ PY3 = True
 
 int_info = sys.int_info
 
-# String / unicode compatibility
 unicode = str
 
 def u_decode(x):
     return x
 
-# Moved definitions
 get_function_code = operator.attrgetter("__code__")
 get_function_globals = operator.attrgetter("__globals__")
 get_function_name = operator.attrgetter("__name__")
@@ -122,28 +115,14 @@ def with_metaclass(meta, *bases):
     <class '...Meta'>
 
     """
-    # This requires a bit of explanation: the basic idea is to make a dummy
-    # metaclass for one level of class instantiation that replaces itself with
-    # the actual metaclass.
-    # Code copied from the 'six' library.
     class metaclass(meta):
         def __new__(cls, name, this_bases, d):
             return meta(name, bases, d)
     return type.__new__(metaclass, "NewBase", (), {})
 
 
-# These are in here because telling if something is an iterable just by calling
-# hasattr(obj, "__iter__") behaves differently in Python 2 and Python 3.  In
-# particular, hasattr(str, "__iter__") is False in Python 2 and True in Python 3.
-# I think putting them here also makes it easier to use them in the core.
 
 class NotIterable:
-    """
-    Use this as mixin when creating a class which is not supposed to
-    return true when iterable() is called on its instances because
-    calling list() on the instance, for example, would result in
-    an infinite loop.
-    """
     pass
 
 def iterable(i, exclude=(str, dict, NotIterable)):
@@ -442,14 +421,12 @@ def default_sort_key(item, order=None):
             args = item
             unordered = True
         else:
-            # e.g. tuple, list
             args = list(item)
             unordered = False
 
         args = [default_sort_key(arg, order=order) for arg in args]
 
         if unordered:
-            # e.g. dict, set
             args = sorted(args)
 
         cls_index, args = 10, (len(args), tuple(args))
@@ -458,15 +435,11 @@ def default_sort_key(item, order=None):
             try:
                 item = sympify(item, strict=True)
             except SympifyError:
-                # e.g. lambda x: x
                 pass
             else:
                 if isinstance(item, Basic):
-                    # e.g int -> Integer
                     return default_sort_key(item)
-                # e.g. UndefinedFunction
 
-        # e.g. str
         cls_index, args = 0, (1, (str(item),))
 
     return (cls_index, 0, item.__class__.__name__
@@ -474,12 +447,6 @@ def default_sort_key(item, order=None):
 
 
 def _nodes(e):
-    """
-    A helper for ordered() which returns the node count of ``e`` which
-    for Basic objects is the number of Basic nodes in the expression tree
-    but for other objects is 1 (unless the object is an iterable or dict
-    for which the sum of nodes is returned).
-    """
     from .basic import Basic
     from .function import Derivative
 
@@ -604,16 +571,8 @@ def ordered(seq, keys=None, default=True, warn=False):
         yield from d[k]
         d.pop(k)
 
-# If HAS_GMPY is 0, no supported version of gmpy is available. Otherwise,
-# HAS_GMPY contains the major version number of gmpy; i.e. 1 for gmpy, and
-# 2 for gmpy2.
 
-# Versions of gmpy prior to 1.03 do not work correctly with int(largempz)
-# For example, int(gmpy.mpz(2**256)) would raise OverflowError.
-# See issue 4980.
 
-# Minimum version of gmpy changed to 1.13 to allow a single code base to also
-# work with gmpy2.
 
 def _getenv(key, default=None):
     from os import getenv
@@ -625,8 +584,6 @@ HAS_GMPY = 0
 
 if GROUND_TYPES != 'python':
 
-    # Don't try to import gmpy2 if ground types is set to gmpy1. This is
-    # primarily intended for testing.
 
     if GROUND_TYPES != 'gmpy1':
         gmpy = import_module('gmpy2', min_module_version='2.0.0',
@@ -655,7 +612,6 @@ if GROUND_TYPES == 'gmpy' and not HAS_GMPY:
     warn("gmpy library is not installed, switching to 'python' ground types")
     GROUND_TYPES = 'python'
 
-# SYMPY_INTS is a tuple containing the base types for valid integer types.
 SYMPY_INTS = (int, )  # type: Tuple[Type, ...]
 
 if GROUND_TYPES == 'gmpy':

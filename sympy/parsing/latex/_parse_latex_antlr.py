@@ -1,6 +1,3 @@
-# Ported from latex2sympy by @augustt198
-# https://github.com/augustt198/latex2sympy
-# See license in LICENSE.txt
 
 import sympy
 from sympy.external import import_module
@@ -77,7 +74,6 @@ def parse_latex(sympy):
     tokens = antlr4.CommonTokenStream(lex)
     parser = LaTeXParser(tokens)
 
-    # remove default console error listener
     parser.removeErrorListeners()
     parser.addErrorListener(matherror)
 
@@ -164,7 +160,6 @@ def convert_unary(unary):
     elif unary.SUB():
         numabs = convert_unary(nested_unary)
         if numabs == 1:
-            # Use Integer(-1) instead of Mul(-1, 1)
             return -numabs
         else:
             return sympy.Mul(-1, convert_unary(nested_unary), evaluate=False)
@@ -179,7 +174,7 @@ def convert_postfix_list(arr, i=0):
     res = convert_postfix(arr[i])
     if isinstance(res, sympy.Expr):
         if i == len(arr) - 1:
-            return res  # nothing to multiply by
+            return res
         else:
             if i > 0:
                 left = convert_postfix(arr[i - 1])
@@ -189,15 +184,12 @@ def convert_postfix_list(arr, i=0):
                     left_syms = convert_postfix(arr[i - 1]).atoms(sympy.Symbol)
                     right_syms = convert_postfix(arr[i + 1]).atoms(
                         sympy.Symbol)
-                    # if the left and right sides contain no variables and the
-                    # symbol in between is 'x', treat as multiplication.
                     if len(left_syms) == 0 and len(right_syms) == 0 and str(
                             res) == "x":
                         return convert_postfix_list(arr, i + 1)
-            # multiply by next
             return sympy.Mul(
                 res, convert_postfix_list(arr, i + 1), evaluate=False)
-    else:  # must be derivative
+    else:
         wrt = res[0]
         if i == len(arr) - 1:
             raise LaTeXParsingError("Expected expression for derivative")
@@ -297,9 +289,9 @@ def convert_atom(atom):
         subscriptName = ''
         if atom.subexpr():
             subscript = None
-            if atom.subexpr().expr():  # subscript is expr
+            if atom.subexpr().expr():
                 subscript = convert_expr(atom.subexpr().expr())
-            else:  # subscript is atom
+            else:
                 subscript = convert_atom(atom.subexpr().atom())
             subscriptName = '_{' + StrPrinter().doprint(subscript) + '}'
         return sympy.Symbol(atom.LETTER().getText() + subscriptName)
@@ -310,9 +302,9 @@ def convert_atom(atom):
         else:
             if atom.subexpr():
                 subscript = None
-                if atom.subexpr().expr():  # subscript is expr
+                if atom.subexpr().expr():
                     subscript = convert_expr(atom.subexpr().expr())
-                else:  # subscript is atom
+                else:
                     subscript = convert_atom(atom.subexpr().atom())
                 subscriptName = StrPrinter().doprint(subscript)
                 s += '_{' + subscriptName + '}'
@@ -336,9 +328,7 @@ def convert_atom(atom):
 
 def rule2text(ctx):
     stream = ctx.start.getInputStream()
-    # starting index of starting token
     startIdx = ctx.start.start
-    # stopping index of stopping token
     stopIdx = ctx.stop.stop
 
     return stream.getText(startIdx, stopIdx)
@@ -405,14 +395,13 @@ def convert_ceil(ceil):
 
 def convert_func(func):
     if func.func_normal():
-        if func.L_PAREN():  # function called with parenthesis
+        if func.L_PAREN():
             arg = convert_func_arg(func.func_arg())
         else:
             arg = convert_func_arg(func.func_arg_noparens())
 
         name = func.func_normal().start.text[1:]
 
-        # change arc<trig> -> a<trig>
         if name in [
                 "arcsin", "arccos", "arctan", "arccsc", "arcsec", "arccot"
         ]:
@@ -460,18 +449,18 @@ def convert_func(func):
             fname = func.LETTER().getText()
         elif func.SYMBOL():
             fname = func.SYMBOL().getText()[1:]
-        fname = str(fname)  # can't be unicode
+        fname = str(fname)
         if func.subexpr():
             subscript = None
-            if func.subexpr().expr():  # subscript is expr
+            if func.subexpr().expr():
                 subscript = convert_expr(func.subexpr().expr())
-            else:  # subscript is atom
+            else:
                 subscript = convert_atom(func.subexpr().atom())
             subscriptName = StrPrinter().doprint(subscript)
             fname += '_{' + subscriptName + '}'
         input_args = func.args()
         output_args = []
-        while input_args.args():  # handle multiple arguments to function
+        while input_args.args():
             output_args.append(convert_expr(input_args.expr()))
             input_args = input_args.args()
         output_args.append(convert_expr(input_args.expr()))
@@ -526,7 +515,6 @@ def handle_integral(func):
         if int_var:
             integrand = integrand.subs(int_sym, 1)
         else:
-            # Assume dx by default
             int_var = sympy.Symbol('x')
 
     if func.subexpr():
@@ -547,9 +535,9 @@ def handle_sum_or_prod(func, name):
     val = convert_mp(func.mp())
     iter_var = convert_expr(func.subeq().equality().expr(0))
     start = convert_expr(func.subeq().equality().expr(1))
-    if func.supexpr().expr():  # ^{expr}
+    if func.supexpr().expr():
         end = convert_expr(func.supexpr().expr())
-    else:  # ^atom
+    else:
         end = convert_atom(func.supexpr().atom())
 
     if name == "summation":

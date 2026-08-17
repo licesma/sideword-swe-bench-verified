@@ -1,0 +1,20 @@
+sideword/1  sympy/core/decorators.py  19 records  ~990 tok
+<module>                                                  doc    6L
+deprecated                                                doc    3L
+deprecated.deprecated_decorator#if:hasattr(wrapped, '__mro__') trail  1L
+_sympifyit                                                doc    22L
+__sympifyit                                               doc    4L
+__sympifyit#if:not func.__code__.co_argcount              lead   1L
+__sympifyit#assert:func.__code__.co_varnames[1] == arg    lead   1L
+__sympifyit.__sympifyit_wrapper~2#try/if:not hasattr(b, '_op_priority') lead   2L
+call_highest_priority                                     doc    25L
+sympify_method_args#for:attrname, obj in cls.__dict__.items() lead   3L
+sympify_return                                            doc    4L
+sympify_return.wrapper                                    lead   1L
+_SympifyWrapper                                           doc    1L
+_SympifyWrapper.make_wrapped#assign:[(parameter, expectedcls)] lead   1L
+_SympifyWrapper.make_wrapped#if:expectedcls == cls.__name__ lead   1L
+_SympifyWrapper.make_wrapped#assign:nargs                 lead   2L
+_SympifyWrapper.make_wrapped#if:nargs != 2                lead   1L
+_SympifyWrapper.make_wrapped#if:func.__code__.co_varnames[1] != parameter lead   1L
+_SympifyWrapper.make_wrapped._func#if:not hasattr(other, '_op_priority') lead   3L

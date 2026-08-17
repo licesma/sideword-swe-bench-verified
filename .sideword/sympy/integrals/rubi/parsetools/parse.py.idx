@@ -1,0 +1,56 @@
+sideword/1  sympy/integrals/rubi/parsetools/parse.py  55 records  ~2050 tok
+<module>                                                  doc    29L
+replacements                                              lead   1L
+replacements#arg:ArcCot                                   lead   1L
+replacements#arg:TrigExpand                               lead   1L
+temporary_variable_replacement                            lead   1L
+permanent_variable_replacement                            lead   1L
+f_diff_return_type                                        lead   1L
+contains_diff_return_type                                 doc    4L
+parse_full_form                                           doc    3L
+get_default_values                                        doc    3L
+get_default_values#if:parsed[0] == "Times"                trail  1L
+get_default_values#if:parsed[0] == "Plus"                 trail  1L
+get_default_values#if:parsed[0] == "Power"                trail  1L
+add_wildcards                                             doc    4L
+add_wildcards#assign:symbols                              trail  1L
+seperate_freeq                                            doc    3L
+parse_freeq                                               doc    3L
+parse_freeq#for:i in l/if:isinstance(i, str)/if:r not in cons_dict.values() lead   1L
+generate_sympy_from_parsed                                doc    9L
+generate_sympy_from_parsed#if:not isinstance(parsed, list)/try trail  1L
+get_free_symbols                                          doc    3L
+set_matchq_in_constraint                                  doc    3L
+set_matchq_in_constraint#if:isinstance(a, list)/if:a[0] == 'MatchQ'/assign:free_symbols/arg:set(free_symbols)/arg:free_symbols trail  1L
+_divide_constriant#assign:lambda_symbols                  lead   1L
+_divide_constriant#if:not res in cons_dict.values()       lead   1L
+divide_constraint                                         doc    8L
+setWC                                                     doc    3L
+process_return_type                                       doc    3L
+extract_set                                               doc    3L
+extract_set#if:isinstance(s, Set) and not s in L/else/try/except:* trail  1L
+replaceWith                                               doc    3L
+replaceWith#if:type(s) == Function('With') or type(s) == Function('Module')/if:type(s.args[0]) == Function('List') trail  1L
+replaceWith#if:type(s) == Function('With') or type(s) == Function('Module')/for:i in L trail  1L
+replaceWith#if:type(s) == Function('With') or type(s) == Function('Module')/if:type(s.args[1]) == Function('CompoundExpression') lead   1L
+replaceWith#if:type(s) == Function('With') or type(s) == Function('Module')/if:type(s.args[1]) == Function('CompoundExpression') trail  1L
+replaceWith#if:type(s) == Function('With') or type(s) == Function('Module')/if:type(s.args[1]) == Function('CompoundExpression')/elif:type(s.args[1]) == Function('Condition')/if:len(C.args) == 2/if:all(j in symbols for j in [str(i) for i in C.free_symbols])/assign:result~2 lead   1L
+downvalues_rules                                          doc    4L
+downvalues_rules#assign:cons_import                       trail  1L
+downvalues_rules#for:i in r/if:i[1][1][0] == 'Condition'  lead   1L
+downvalues_rules#for:i in r/assign:free_symbols/arg:set(free_symbols)/arg:free_symbols trail  1L
+downvalues_rules#for:i in r/if:i[2][0] == 'Condition'     lead   1L
+downvalues_rules#for:i in r/if:i[2][0] == 'Condition'     trail  1L
+downvalues_rules#for:i in r/if:i[2][0] == 'Condition'/assign:constriant, constraint_def, cons_index/arg:i[2][2] trail  1L
+downvalues_rules#for:i in r/if:i[2][0] == 'Condition'/assign:FreeQ_vars, FreeQ_x/arg:i[2][2].copy() trail  1L
+downvalues_rules#for:i in r/if:type(transformed) == Function('With') or type(transformed) == Function('Module') lead   1L
+downvalues_rules#for:i in r/if:type(transformed) == Function('With') or type(transformed) == Function('Module') trail  1L
+rubi_rule_parser                                          doc    15L
+rubi_rule_parser#if:header is None                        trail  1L
+rubi_rule_parser#assign:cons_dict                         trail  1L
+rubi_rule_parser#assign:cons_index~1                      trail  1L
+rubi_rule_parser#assign:index~1                           trail  1L
+rubi_rule_parser#for:i in temporary_variable_replacement~1 lead   2L
+rubi_rule_parser#for:i in permanent_variable_replacement  lead   1L
+rubi_rule_parser#for:i in parse_full_form(fullform)       trail  1L
+rubi_rule_parser#for:i in temporary_variable_replacement~2 lead   1L

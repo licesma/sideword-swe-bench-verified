@@ -1,0 +1,5 @@
+sideword/1  sympy/polys/domains/rationalfield.py  4 records  ~85 tok
+<module>                           doc  1L
+RationalField                      doc  1L
+RationalField.algebraic_field      doc  1L
+RationalField.from_AlgebraicField  doc  1L

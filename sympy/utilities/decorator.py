@@ -1,4 +1,3 @@
-"""Useful utility decorators. """
 
 import sys
 import types
@@ -9,7 +8,6 @@ from sympy.core.compatibility import iterable
 from sympy.testing.runtests import DependencyError, SymPyDocTests, PyTestReporter
 
 def threaded_factory(func, use_add):
-    """A factory for ``threaded`` decorators. """
     from sympy.core import sympify
     from sympy.matrices import MatrixBase
 
@@ -37,48 +35,14 @@ def threaded_factory(func, use_add):
 
 
 def threaded(func):
-    """Apply ``func`` to sub--elements of an object, including :class:`~.Add`.
-
-    This decorator is intended to make it uniformly possible to apply a
-    function to all elements of composite objects, e.g. matrices, lists, tuples
-    and other iterable containers, or just expressions.
-
-    This version of :func:`threaded` decorator allows threading over
-    elements of :class:`~.Add` class. If this behavior is not desirable
-    use :func:`xthreaded` decorator.
-
-    Functions using this decorator must have the following signature::
-
-      @threaded
-      def function(expr, *args, **kwargs):
-
-    """
     return threaded_factory(func, True)
 
 
 def xthreaded(func):
-    """Apply ``func`` to sub--elements of an object, excluding :class:`~.Add`.
-
-    This decorator is intended to make it uniformly possible to apply a
-    function to all elements of composite objects, e.g. matrices, lists, tuples
-    and other iterable containers, or just expressions.
-
-    This version of :func:`threaded` decorator disallows threading over
-    elements of :class:`~.Add` class. If this behavior is not desirable
-    use :func:`threaded` decorator.
-
-    Functions using this decorator must have the following signature::
-
-      @xthreaded
-      def function(expr, *args, **kwargs):
-
-    """
     return threaded_factory(func, False)
 
 
 def conserve_mpmath_dps(func):
-    """After the function finishes, resets the value of mpmath.mp.dps to
-    the value it had before the function was run."""
     import functools
     import mpmath
 
@@ -125,19 +89,6 @@ class no_attrs_in_subclass:
 
 
 def doctest_depends_on(exe=None, modules=None, disable_viewers=None, python_version=None):
-    """
-    Adds metadata about the dependencies which need to be met for doctesting
-    the docstrings of the decorated objects.
-
-    exe should be a list of executables
-
-    modules should be a list of modules
-
-    disable_viewers should be a list of viewers for preview() to disable
-
-    python_version should be the minimum Python version required, as a tuple
-    (like (3, 0))
-    """
 
     dependencies = {}
     if exe is not None:
@@ -155,9 +106,9 @@ def doctest_depends_on(exe=None, modules=None, disable_viewers=None, python_vers
         try:
             t._check_dependencies(**dependencies)
         except DependencyError:
-            return True  # Skip doctests
+            return True
         else:
-            return False # Run doctests
+            return False
 
     def depends_on_deco(fn):
         fn._doctest_depends_on = dependencies
@@ -223,9 +174,6 @@ def public(obj):
 
 
 def memoize_property(propfunc):
-    """Property decorator that caches the value of potentially expensive
-    `propfunc` after the first evaluation. The cached value is stored in
-    the corresponding property name with an attached underscore."""
     attrname = '_' + propfunc.__name__
     sentinel = object()
 

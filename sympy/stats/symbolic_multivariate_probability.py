@@ -97,8 +97,6 @@ class ExpectationMatrix(Expectation, MatrixExpr):
                 else:
                     nonrv.append(a)
 
-            # In order to avoid infinite-looping (MatMul may call .doit() again),
-            # do not rebuild
             if len(nonrv) == 0:
                 return self
             return Mul.fromiter(nonrv)*Expectation(Mul.fromiter(rv),
@@ -182,16 +180,13 @@ class VarianceMatrix(Variance, MatrixExpr):
                     nonrv.append(a)
             if len(rv) == 0:
                 return ZeroMatrix(*self.shape)
-            # Avoid possible infinite loops with MatMul:
             if len(nonrv) == 0:
                 return self
-            # Variance of many multiple matrix products is not implemented:
             if len(rv) > 1:
                 return self
             return Mul.fromiter(nonrv)*Variance(Mul.fromiter(rv),
                             condition)*(Mul.fromiter(nonrv)).transpose()
 
-        # this expression contains a RandomSymbol somehow:
         return self
 
 class CrossCovarianceMatrix(Covariance, MatrixExpr):
@@ -272,7 +267,6 @@ class CrossCovarianceMatrix(Covariance, MatrixExpr):
 
     @classmethod
     def _expand_single_argument(cls, expr):
-        # return (coefficient, random_symbol) pairs:
         if isinstance(expr, RandomSymbol):
             return [(S.One, expr)]
         elif isinstance(expr, Add):

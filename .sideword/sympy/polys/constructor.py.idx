@@ -1,0 +1,15 @@
+sideword/1  sympy/polys/constructor.py  14 records  ~420 tok
+<module>                                                  doc    1L
+_construct_simple                                         doc    1L
+_construct_simple#for:coeff in coeffs/if:coeff.is_Rational/elif:coeff.is_Float/if:algebraics/return lead   1L
+_construct_simple#for:coeff in coeffs/if:coeff.is_Rational/else/if:is_algebraic(coeff)/if:floats/return lead   1L
+_construct_simple#for:coeff in coeffs/if:coeff.is_Rational/else/if:is_algebraic(coeff)/else/return lead   1L
+_construct_simple#assign:max_prec                         lead   2L
+_construct_algebraic                                      doc    1L
+_construct_algebraic.convert_tree#if:op == 'Q'/elif:op == '*'/assign:t lead   1L
+_construct_composite                                      doc    1L
+_construct_composite#assign:polys, gens/arg:numers + denoms trail  1L
+_construct_composite#if:opt.composite is None/if:any(gen.is_number and gen.is_algebraic for gen in gens)/return trail  1L
+_construct_composite#if:opt.composite is None/for:gen in gens/if:all_symbols & symbols/return trail  1L
+_construct_expression                                     doc    1L
+construct_domain                                          doc    1L

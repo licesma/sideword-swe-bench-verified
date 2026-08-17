@@ -1,0 +1,5 @@
+sideword/1  sympy/assumptions/ask_generated.py  4 records  ~120 tok
+<module>                                doc   7L
+get_all_known_facts#decorator:cacheit   lead  1L
+get_known_facts_cnf#decorator:cacheit   lead  1L
+get_known_facts_dict#decorator:cacheit  lead  1L

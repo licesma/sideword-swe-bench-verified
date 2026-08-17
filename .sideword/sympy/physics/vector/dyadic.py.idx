@@ -1,0 +1,28 @@
+sideword/1  sympy/physics/vector/dyadic.py  27 records  ~810 tok
+Dyadic                                                    doc    11L
+Dyadic.__init__                                           doc    11L
+Dyadic.__init__#while:i < len(self.args)                  lead   1L
+Dyadic.func                                               doc    1L
+Dyadic.__add__                                            doc    1L
+Dyadic.__truediv__                                        doc    1L
+Dyadic.__eq__                                             doc    5L
+Dyadic._latex#assign:ar                                   trail  1L
+Dyadic._latex#assign:ol                                   trail  1L
+Dyadic._latex#for:i, v in enumerate(ar)/if:ar[i][0] == 1  lead   1L
+Dyadic._latex#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] == -1 lead   1L
+Dyadic._latex#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] != 0 lead   2L
+Dyadic._pretty.Fake.render#assign:ar                      trail  1L
+Dyadic._pretty.Fake.render#assign:ol                      trail  1L
+Dyadic._pretty.Fake.render#for:i, v in enumerate(ar)/if:ar[i][0] == 1 lead   1L
+Dyadic._pretty.Fake.render#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] == -1 lead   1L
+Dyadic._pretty.Fake.render#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] != 0 lead   2L
+Dyadic._sympystr                                          doc    1L
+Dyadic._sympystr#assign:ar                                trail  1L
+Dyadic._sympystr#assign:ol                                trail  1L
+Dyadic._sympystr#for:i, v in enumerate(ar)/if:ar[i][0] == 1 lead   1L
+Dyadic._sympystr#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] == -1 lead   1L
+Dyadic._sympystr#for:i, v in enumerate(ar)/if:ar[i][0] == 1/elif:ar[i][0] != 0 lead   2L
+Dyadic.__sub__                                            doc    1L
+Dyadic.doit                                               doc    1L
+Dyadic.simplify                                           doc    1L
+Dyadic.applyfunc                                          doc    1L

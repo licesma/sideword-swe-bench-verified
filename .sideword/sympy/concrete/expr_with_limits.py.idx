@@ -1,0 +1,31 @@
+sideword/1  sympy/concrete/expr_with_limits.py  30 records  ~1330 tok
+_common_new                                               doc     3L
+_common_new#if:isinstance(function, Equality)/assign:limits, orientation lead    2L
+_common_new#if:symbols/else/assign:free                   lead    1L
+_common_new#while:cls == type(function)                   lead    1L
+_common_new#assign:reps                                   lead    3L
+_common_new#assign:function~2                             lead    1L
+_common_new#assign:function~3                             lead    1L
+_common_new#assign:function~4                             lead    1L
+_process_limits                                           doc     5L
+_process_limits#for:V in symbols/if:isinstance(V, Symbol) or getattr(V, '_diff_wrt', False)/elif:is_sequence(V, Tuple)/assign:V/arg:flatten(V)/arg:V trail   1L
+_process_limits#for:V in symbols/if:isinstance(V, Symbol) or getattr(V, '_diff_wrt', False)/elif:is_sequence(V, Tuple)/if:isinstance(V[0], (Symbol, Idx)) or getattr(V[0], '_diff_wrt', False)/if:len(V) == 2 and isinstance(V[1], Interval) trail   1L
+_process_limits#for:V in symbols/if:isinstance(V, Symbol) or getattr(V, '_diff_wrt', False)/elif:is_sequence(V, Tuple)/if:isinstance(V[0], (Symbol, Idx)) or getattr(V[0], '_diff_wrt', False)/if:len(V) == 2 and isinstance(V[1], Interval)/assign:V[1:] lead    1L
+_process_limits#for:V in symbols/if:isinstance(V, Symbol) or getattr(V, '_diff_wrt', False)/elif:is_sequence(V, Tuple)/if:isinstance(V[0], (Symbol, Idx)) or getattr(V[0], '_diff_wrt', False)/if:len(V) == 2 and isinstance(V[1], Interval)/elif:len(V) == 3/if:V[2] is None and not V[1] is None lead    1L
+_process_limits#for:V in symbols/if:isinstance(V, Symbol) or getattr(V, '_diff_wrt', False)/elif:is_sequence(V, Tuple)/if:isinstance(V[0], (Symbol, Idx)) or getattr(V[0], '_diff_wrt', False)/if:not isinstance(newsymbol, Idx) or len(V) == 3/if:len(V) == 3/if:isinstance(newsymbol, Idx)/assign:lo, hi lead    6L
+ExprWithLimits.__new__#if:any(len(l) != 3 or None in l for l in limits) lead    2L
+ExprWithLimits.__new__#assign:obj.is_commutative          trail   1L
+ExprWithLimits.free_symbols#assign:function, limits       lead    3L
+ExprWithLimits.free_symbols#for:xab in limits/if:xab[0] in isyms lead    1L
+ExprWithLimits.free_symbols#for:xab in limits/for:i in xab[1:] lead    1L
+ExprWithLimits.is_number                                  doc     1L
+ExprWithLimits._eval_subs#call:limits.reverse~1           lead~1  7L
+ExprWithLimits._eval_subs#call:limits.reverse~1           lead~2  1L
+ExprWithLimits._eval_subs#if:not isinstance(old, Symbol) or old.free_symbols.intersection(self.free_symbols)/else/for:i, xab in enumerate(limits) lead    1L
+ExprWithLimits._eval_subs#for:i, xab in enumerate(limits) lead    1L
+ExprWithLimits._eval_subs#call:limits.reverse~2           lead    1L
+ExprWithLimits.has_finite_limits#for:lim in self.limits/if:len(lim) == 3/if:any(l.is_infinite for l in lim[1:])/return lead    1L
+ExprWithLimits.has_finite_limits#for:lim in self.limits/if:len(lim) == 3/if:any(l.is_infinite for l in lim[1:])/elif:any(l.is_infinite is None for l in lim[1:])/if:lim[0].is_infinite is None lead    1L
+AddWithLimits                                             doc     3L
+AddWithLimits.__new__#assign:arglist/item:orientation*function trail   1L
+AddWithLimits.__new__#assign:obj.is_commutative           trail   1L

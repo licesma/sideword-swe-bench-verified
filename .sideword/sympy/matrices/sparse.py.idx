@@ -1,0 +1,29 @@
+sideword/1  sympy/matrices/sparse.py  28 records  ~980 tok
+SparseMatrix._handle_creation_inputs#if:len(args) == 2 and args[0] is None lead   1L
+SparseMatrix._handle_creation_inputs.update#if:v          lead   2L
+SparseMatrix._handle_creation_inputs#if:len(args) == 3/if:isinstance(args[2], Callable)/elif:isinstance(args[2], (dict, Dict))/for:(r, c), v in args[2].items() lead   1L
+SparseMatrix._handle_creation_inputs#if:len(args) == 3/if:rows is None trail  1L
+SparseMatrix._handle_creation_inputs#if:len(args) == 3/elif:len(args) == 1 and isinstance(args[0], (list, tuple))/assign:v lead   1L
+SparseMatrix._handle_creation_inputs#if:len(args) == 3/else/assign:rows, cols, mat lead   1L
+SparseMatrix.__getitem__#if:isinstance(key, slice)        lead   1L
+SparseMatrix._eval_add                                    doc    2L
+SparseMatrix._eval_col_insert#for:key, val in self._smat.items() lead   1L
+SparseMatrix._eval_col_insert#for:key, val in other._smat.items() lead   1L
+SparseMatrix._eval_extract#if:len(urow)*len(ucol) < len(self._smat)/for:i, r in enumerate(urow) lead   1L
+SparseMatrix._eval_extract#if:len(urow)*len(ucol) < len(self._smat)/else/for:rk, ck in self._smat lead   2L
+SparseMatrix._eval_extract#if:len(rowsList) != len(urow)  lead   2L
+SparseMatrix._eval_has#assign:zhas                        lead   3L
+SparseMatrix._eval_matrix_mul                             doc    1L
+SparseMatrix._eval_matrix_mul#assign:row_lookup           lead   2L
+SparseMatrix._eval_matrix_mul#for:row in row_lookup.keys()/for:col in col_lookup.keys()/assign:indices lead   2L
+SparseMatrix._eval_matrix_mul#for:row in row_lookup.keys()/for:col in col_lookup.keys()/if:indices/try/except:(TypeError, SympifyError)/assign:smat[row, col] lead   3L
+SparseMatrix._eval_row_insert#for:key, val in self._smat.items() lead   1L
+SparseMatrix._eval_row_insert#for:key, val in other._smat.items() lead   1L
+SparseMatrix._mat                                         doc    2L
+SparseMatrix.as_immutable                                 doc    1L
+SparseMatrix.nnz                                          doc    1L
+SparseMatrix.scalar_multiply                              doc    1L
+SparseMatrix.solve                                        doc    4L
+MutableSparseMatrix.col_join#if:self.rows == 0 and self.cols != other.cols lead   1L
+MutableSparseMatrix.copyin_matrix#assign:rlo, rhi, clo, chi lead   1L
+MutableSparseMatrix.row_join#if:self.cols == 0 and self.rows != other.rows lead   1L

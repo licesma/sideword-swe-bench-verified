@@ -1,8 +1,3 @@
-"""
-**Contains**
-
-* Medium
-"""
 from sympy.physics.units import second, meter, kilogram, ampere
 
 __all__ = ['Medium']
@@ -188,9 +183,6 @@ class Medium(Symbol):
                 self._permeability, self._n])
 
     def __lt__(self, other):
-        """
-        Compares based on refractive index of the medium.
-        """
         return self.refractive_index < other.refractive_index
 
     def __gt__(self, other):

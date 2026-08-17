@@ -1,0 +1,10 @@
+sideword/1  sympy/matrices/expressions/hadamard.py  9 records  ~570 tok
+HadamardProduct.doit#import:sympy               lead  1L
+canonicalize                                    lead  2L
+canonicalize#assign:rule                        lead  1L
+canonicalize#assign:fun~2                       lead  1L
+canonicalize.absorb                             lead  1L
+canonicalize#if:isinstance(x, HadamardProduct)  lead  1L
+canonicalize#assign:fun~4                       lead  1L
+canonicalize#assign:x~5                         lead  1L
+HadamardPower                                   doc   55L

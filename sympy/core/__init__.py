@@ -1,5 +1,3 @@
-"""Core module. Provides the basic operations needed in sympy.
-"""
 
 from .sympify import sympify, SympifyError
 from .cache import cacheit
@@ -30,7 +28,6 @@ from .exprtools import gcd_terms, factor_terms, factor_nc
 from .parameters import evaluate
 from .kind import UndefinedKind, NumberKind, BooleanKind
 
-# expose singletons
 Catalan = S.Catalan
 EulerGamma = S.EulerGamma
 GoldenRatio = S.GoldenRatio
@@ -77,7 +74,7 @@ __all__ = [
 
     'PrecisionExhausted', 'N',
 
-    'evalf', # The module?
+    'evalf',
 
     'Tuple', 'Dict',
 

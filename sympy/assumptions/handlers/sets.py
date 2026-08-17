@@ -1,6 +1,3 @@
-"""
-Handlers for predicates related to set membership: integer, rational, etc.
-"""
 
 from sympy.assumptions import Q, ask
 from sympy.core import Add, Basic, Expr, Mul, Pow
@@ -21,10 +18,8 @@ from ..predicates.sets import (IntegerPredicate, RationalPredicate,
     AntihermitianPredicate, AlgebraicPredicate)
 
 
-# IntegerPredicate
 
 def _IntegerPredicate_number(expr, assumptions):
-    # helper function
         try:
             i = int(expr.round())
             if not (expr - i).equals(0):
@@ -48,23 +43,12 @@ def _(expr, assumptions):
 
 @IntegerPredicate.register_many(Add, Pow)
 def _(expr, assumptions):
-    """
-    * Integer + Integer       -> Integer
-    * Integer + !Integer      -> !Integer
-    * !Integer + !Integer -> ?
-    """
     if expr.is_number:
         return _IntegerPredicate_number(expr, assumptions)
     return test_closed_group(expr, assumptions, Q.integer)
 
 @IntegerPredicate.register(Mul)
 def _(expr, assumptions):
-    """
-    * Integer*Integer      -> Integer
-    * Integer*Irrational   -> !Integer
-    * Odd/Even             -> !Integer
-    * Integer*Rational     -> ?
-    """
     if expr.is_number:
         return _IntegerPredicate_number(expr, assumptions)
     _output = True
@@ -94,7 +78,6 @@ def _(expr, assumptions):
     return ask(Q.integer_elements(expr.args[0]), assumptions)
 
 
-# RationalPredicate
 
 @RationalPredicate.register(Rational)
 def _(expr, assumptions):
@@ -115,11 +98,6 @@ def _(expr, assumptions):
 
 @RationalPredicate.register_many(Add, Mul)
 def _(expr, assumptions):
-    """
-    * Rational + Rational     -> Rational
-    * Rational + !Rational    -> !Rational
-    * !Rational + !Rational   -> ?
-    """
     if expr.is_number:
         if expr.as_real_imag()[1]:
             return False
@@ -127,11 +105,6 @@ def _(expr, assumptions):
 
 @RationalPredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    * Rational ** Integer      -> Rational
-    * Irrational ** Rational   -> Irrational
-    * Rational ** Irrational   -> ?
-    """
     if ask(Q.integer(expr.exp), assumptions):
         return ask(Q.rational(expr.base), assumptions)
     elif ask(Q.rational(expr.exp), assumptions):
@@ -157,7 +130,6 @@ def _(expr, assumptions):
         return ask(~Q.nonzero(x - 1), assumptions)
 
 
-# IrrationalPredicate
 
 @IrrationalPredicate.register(NaN)
 def _(expr, assumptions):
@@ -179,16 +151,11 @@ def _(expr, assumptions):
         return _real
 
 
-# RealPredicate
 
 def _RealPredicate_number(expr, assumptions):
-    # let as_real_imag() work first since the expression may
-    # be simpler to evaluate
     i = expr.as_real_imag()[1].evalf(2)
     if i._prec != 1:
         return not i
-    # allow None to be returned if we couldn't show for sure
-    # that i was 0
 
 @RealPredicate.register_many(Abs, Exp1, Float, GoldenRatio, im, Pi, Rational,
     re, TribonacciConstant)
@@ -205,21 +172,12 @@ def _(expr, assumptions):
 
 @RealPredicate.register(Add)
 def _(expr, assumptions):
-    """
-    * Real + Real              -> Real
-    * Real + (Complex & !Real) -> !Real
-    """
     if expr.is_number:
         return _RealPredicate_number(expr, assumptions)
     return test_closed_group(expr, assumptions, Q.real)
 
 @RealPredicate.register(Mul)
 def _(expr, assumptions):
-    """
-    * Real*Real               -> Real
-    * Real*Imaginary          -> !Real
-    * Imaginary*Imaginary     -> Real
-    """
     if expr.is_number:
         return _RealPredicate_number(expr, assumptions)
     result = True
@@ -235,21 +193,6 @@ def _(expr, assumptions):
 
 @RealPredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    * Real**Integer              -> Real
-    * Positive**Real             -> Real
-    * Real**(Integer/Even)       -> Real if base is nonnegative
-    * Real**(Integer/Odd)        -> Real
-    * Imaginary**(Integer/Even)  -> Real
-    * Imaginary**(Integer/Odd)   -> not Real
-    * Imaginary**Real            -> ? since Real could be 0 (giving real)
-                                    or 1 (giving imaginary)
-    * b**Imaginary               -> Real if log(b) is imaginary and b != 0
-                                    and exponent != integer multiple of
-                                    I*pi/log(b)
-    * Real**Real                 -> ? e.g. sqrt(-1) is imaginary and
-                                    sqrt(2) is not
-    """
     if expr.is_number:
         return _RealPredicate_number(expr, assumptions)
 
@@ -257,10 +200,6 @@ def _(expr, assumptions):
         if ask(Q.imaginary(expr.base.args[0]), assumptions):
             if ask(Q.imaginary(expr.exp), assumptions):
                 return True
-        # If the i = (exp's arg)/(I*pi) is an integer or half-integer
-        # multiple of I*pi then 2*i will be an integer. In addition,
-        # exp(i*I*pi) = (-1)**i so the overall realness of the expr
-        # can be determined by replacing exp(i*I*pi) with (-1)**i.
         i = expr.base.args[0]/I/pi
         if ask(Q.integer(2*i), assumptions):
             return ask(Q.real(((-1)**i)**expr.exp), assumptions)
@@ -276,8 +215,6 @@ def _(expr, assumptions):
     if ask(Q.imaginary(expr.exp), assumptions):
         imlog = ask(Q.imaginary(log(expr.base)), assumptions)
         if imlog is not None:
-            # I**i -> real, log(I) is imag;
-            # (2*I)**i -> complex, log(2*I) is not imag
             return imlog
 
     if ask(Q.real(expr.base), assumptions):
@@ -312,7 +249,6 @@ def _(expr, assumptions):
     return ask(Q.real_elements(expr.args[0]), assumptions)
 
 
-# ExtendedRealPredicate
 
 @ExtendedRealPredicate.register(object)
 def _(expr, assumptions):
@@ -331,7 +267,6 @@ def _(expr, assumptions):
     return test_closed_group(expr, assumptions, Q.extended_real)
 
 
-# HermitianPredicate
 
 @HermitianPredicate.register(NaN)
 def _(expr, assumptions):
@@ -345,23 +280,12 @@ def _(expr, assumptions):
 
 @HermitianPredicate.register(Add)
 def _(expr, assumptions):
-    """
-    * Hermitian + Hermitian  -> Hermitian
-    * Hermitian + !Hermitian -> !Hermitian
-    """
     if expr.is_number:
         return None
     return test_closed_group(expr, assumptions, Q.hermitian)
 
 @HermitianPredicate.register(Mul)
 def _(expr, assumptions):
-    """
-    As long as there is at most only one noncommutative term:
-
-    * Hermitian*Hermitian         -> Hermitian
-    * Hermitian*Antihermitian     -> !Hermitian
-    * Antihermitian*Antihermitian -> Hermitian
-    """
     if expr.is_number:
         return None
     nccount = 0
@@ -380,9 +304,6 @@ def _(expr, assumptions):
 
 @HermitianPredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    * Hermitian**Integer -> Hermitian
-    """
     if expr.is_number:
         return None
     if ask(Q.hermitian(expr.base), assumptions):
@@ -408,7 +329,6 @@ def _(mat, assumptions):
     return ret_val
 
 
-# ComplexPredicate
 
 @ComplexPredicate.register_many(Abs, cos, exp, im, ImaginaryUnit, log, Number,
     NumberSymbol, re, sin)
@@ -432,16 +352,11 @@ def _(expr, assumptions):
     return ask(Q.complex_elements(expr.args[0]), assumptions)
 
 
-# ImaginaryPredicate
 
 def _Imaginary_number(expr, assumptions):
-    # let as_real_imag() work first since the expression may
-    # be simpler to evaluate
     r = expr.as_real_imag()[0].evalf(2)
     if r._prec != 1:
         return not r
-    # allow None to be returned if we couldn't show for sure
-    # that r was 0
 
 @ImaginaryPredicate.register(ImaginaryUnit)
 def _(expr, assumptions):
@@ -457,11 +372,6 @@ def _(expr, assumptions):
 
 @ImaginaryPredicate.register(Add)
 def _(expr, assumptions):
-    """
-    * Imaginary + Imaginary -> Imaginary
-    * Imaginary + Complex   -> ?
-    * Imaginary + Real      -> !Imaginary
-    """
     if expr.is_number:
         return _Imaginary_number(expr, assumptions)
 
@@ -477,15 +387,10 @@ def _(expr, assumptions):
         if reals == 0:
             return True
         if reals == 1 or (len(expr.args) == reals):
-            # two reals could sum 0 thus giving an imaginary
             return False
 
 @ImaginaryPredicate.register(Mul)
 def _(expr, assumptions):
-    """
-    * Real*Imaginary      -> Imaginary
-    * Imaginary*Imaginary -> Real
-    """
     if expr.is_number:
         return _Imaginary_number(expr, assumptions)
     result = False
@@ -502,17 +407,6 @@ def _(expr, assumptions):
 
 @ImaginaryPredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    * Imaginary**Odd        -> Imaginary
-    * Imaginary**Even       -> Real
-    * b**Imaginary          -> !Imaginary if exponent is an integer
-                               multiple of I*pi/log(b)
-    * Imaginary**Real       -> ?
-    * Positive**Real        -> Real
-    * Negative**Integer     -> Real
-    * Negative**(Integer/2) -> Imaginary
-    * Negative**Real        -> not Imaginary if exponent is not Rational
-    """
     if expr.is_number:
         return _Imaginary_number(expr, assumptions)
 
@@ -534,7 +428,6 @@ def _(expr, assumptions):
     if ask(Q.imaginary(expr.exp), assumptions):
         imlog = ask(Q.imaginary(log(expr.base)), assumptions)
         if imlog is not None:
-            # I**i -> real; (2*I)**i -> complex ==> not imaginary
             return False
 
     if ask(Q.real(expr.base) & Q.real(expr.exp), assumptions):
@@ -558,10 +451,6 @@ def _(expr, assumptions):
         if ask(Q.positive(expr.args[0]), assumptions):
             return False
         return
-    # XXX it should be enough to do
-    # return ask(Q.nonpositive(expr.args[0]), assumptions)
-    # but ask(Q.nonpositive(exp(x)), Q.imaginary(x)) -> None;
-    # it should return True since exp(x) will be either 0 or complex
     if expr.args[0].func == exp:
         if expr.args[0].args[0] in [I, -I]:
             return True
@@ -579,7 +468,6 @@ def _(expr, assumptions):
     return not (expr.as_real_imag()[1] == 0)
 
 
-# AntihermitianPredicate
 
 @AntihermitianPredicate.register(NaN)
 def _(expr, assumptions):
@@ -593,23 +481,12 @@ def _(expr, assumptions):
 
 @AntihermitianPredicate.register(Add)
 def _(expr, assumptions):
-    """
-    * Antihermitian + Antihermitian  -> Antihermitian
-    * Antihermitian + !Antihermitian -> !Antihermitian
-    """
     if expr.is_number:
         return None
     return test_closed_group(expr, assumptions, Q.antihermitian)
 
 @AntihermitianPredicate.register(Mul)
 def _(expr, assumptions):
-    """
-    As long as there is at most only one noncommutative term:
-
-    * Hermitian*Hermitian         -> !Antihermitian
-    * Hermitian*Antihermitian     -> Antihermitian
-    * Antihermitian*Antihermitian -> !Antihermitian
-    """
     if expr.is_number:
         return None
     nccount = 0
@@ -628,11 +505,6 @@ def _(expr, assumptions):
 
 @AntihermitianPredicate.register(Pow)
 def _(expr, assumptions):
-    """
-    * Hermitian**Integer  -> !Antihermitian
-    * Antihermitian**Even -> !Antihermitian
-    * Antihermitian**Odd  -> Antihermitian
-    """
     if expr.is_number:
         return None
     if ask(Q.hermitian(expr.base), assumptions):
@@ -658,7 +530,6 @@ def _(mat, assumptions):
     return ret_val
 
 
-# AlgebraicPredicate
 
 @AlgebraicPredicate.register_many(AlgebraicNumber, Float, GoldenRatio,
     ImaginaryUnit, TribonacciConstant)

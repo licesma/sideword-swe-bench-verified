@@ -1,0 +1,21 @@
+sideword/1  sympy/printing/str.py  20 records  ~680 tok
+<module>                                                  doc    3L
+StrPrinter._print_Mul#assign:args                         lead   4L
+StrPrinter._print_Mul#assign:a~1                          trail  1L
+StrPrinter._print_Mul#assign:b                            trail  1L
+StrPrinter._print_Mul#assign:pow_paren                    trail  1L
+StrPrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead   1L
+StrPrinter._print_Mul#for:item in args                    lead   1L
+StrPrinter._print_Mul#for:item in args/if:item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative/if:item.exp != -1/else/if:len(item.args[0].args) != 1 and isinstance(item.base, Mul) trail  1L
+StrPrinter._print_Mul#for:item in pow_paren               lead   1L
+StrPrinter._print_Permutation#if:perm_cyclic/assign:s~1   lead   2L
+StrPrinter._print_TensMul#assign:sign, args               lead   1L
+StrPrinter._print_Pow#if:expr.is_commutative/if:-expr.exp is S.Half and not rational/return lead   2L
+StrPrinter._print_Pow#if:expr.is_commutative/if:expr.exp is -S.One/return lead   1L
+StrPrinter._print_Pow#if:self.printmethod == '_sympyrepr' and expr.exp.is_Rational and expr.exp.q != 1/if:e.startswith('(Rational') lead   2L
+StrPrinter._print_Float#if:rv.startswith('+')/assign:rv   lead   1L
+StrPrinter._print_DMP#try/if:p.ring is not None/return    lead   1L
+StrPrinter._print_Tr#return                               lead   1L
+StrReprPrinter                                            doc    1L
+StrReprPrinter._print_Str#return                          lead   1L
+sstrrepr                                                  doc    7L

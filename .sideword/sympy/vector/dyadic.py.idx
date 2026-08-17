@@ -1,0 +1,14 @@
+sideword/1  sympy/vector/dyadic.py  13 records  ~390 tok
+Dyadic                                                    doc   11L
+Dyadic.components                                         doc   6L
+Dyadic.components#return                                  lead  2L
+Dyadic._div_helper                                        doc   1L
+BaseDyadic                                                doc   3L
+BaseDyadic.__new__#if:not isinstance(vector1, (BaseVector, VectorZero)) or not isinstance(vector2, (BaseVector, VectorZero)) lead  1L
+BaseDyadic.__new__#if:not isinstance(vector1, (BaseVector, VectorZero)) or not isinstance(vector2, (BaseVector, VectorZero))/elif:vector1 == Vector.zero or vector2 == Vector.zero lead  1L
+BaseDyadic.__new__#assign:obj                             lead  1L
+DyadicMul                                                 doc   1L
+DyadicMul.base_dyadic                                     doc   1L
+DyadicMul.measure_number                                  doc   3L
+DyadicAdd                                                 doc   1L
+DyadicZero                                                doc   3L

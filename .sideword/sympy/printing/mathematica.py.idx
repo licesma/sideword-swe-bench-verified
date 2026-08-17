@@ -1,0 +1,13 @@
+sideword/1  sympy/printing/mathematica.py  12 records  ~460 tok
+<module>                                                  doc   3L
+known_functions                                           lead  1L
+MCodePrinter                                              doc   3L
+MCodePrinter.__init__                                     doc   1L
+MCodePrinter._print_Zero                                  lead  1L
+MCodePrinter._print_Infinity                              lead  1L
+MCodePrinter._print_Exp1                                  lead  1L
+MCodePrinter._print_ImmutableSparseNDimArray.to_mathematica_index doc   6L
+MCodePrinter._print_ImmutableSparseNDimArray.print_rule   doc   1L
+MCodePrinter._print_ImmutableSparseNDimArray.print_data   doc   9L
+MCodePrinter._print_ImmutableSparseNDimArray.print_dims   doc   7L
+MCodePrinter._print_Function#if:expr.func.__name__ in self.known_functions/elif:expr.func.__name__ in self._rewriteable_functions and self._rewriteable_functions[expr.func.__name__] in self.known_functions/return lead  1L

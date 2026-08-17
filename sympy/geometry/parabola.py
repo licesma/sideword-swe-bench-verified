@@ -1,9 +1,3 @@
-"""Parabolic geometrical entity.
-
-Contains
-* Parabola
-
-"""
 
 from sympy.core import S
 from sympy.core.compatibility import ordered

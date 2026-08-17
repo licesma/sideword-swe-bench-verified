@@ -1,0 +1,10 @@
+sideword/1  sympy/concrete/delta.py  9 records  ~320 tok
+<module>                               doc   9L
+_expand_delta                          doc   3L
+_has_simple_delta                      doc   5L
+_is_simple_delta                       doc   4L
+_remove_multiple_delta                 doc   3L
+_simplify_delta                        doc   3L
+deltaproduct                           doc   10L
+deltaproduct#if:f.is_Add/assign:delta  lead  1L
+deltasummation#assign:delta, expr      lead  1L

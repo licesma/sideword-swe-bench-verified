@@ -1,0 +1,15 @@
+sideword/1  examples/advanced/pyglet_plotting.py  14 records  ~430 tok
+<module>                                                  doc    5L
+main#assign:axes_options                                  lead   1L
+main#assign:axes_options                                  post   1L
+main.mirrored_saddles_saveimage#call:sleep                lead   3L
+main.polar_flower#assign:p[8].color/item:( 0.8, 0.8, 0.8)/item:0.8~1 trail  1L
+main.cylindrical_hyperbola#assign:p[10]                   lead   1L
+main.torus#assign:a, b/item:1                             trail  1L
+main.warped_torus#assign:a, b/item:2                      trail  1L
+main.multistep_gradient#assign:gradient                   lead   2L
+main.multistep_gradient#assign:p[1].color/item:[None, None, z]/item:None~1 post   2L
+main.gradient_vectors.gradient_vectors_inner.draw_gradient_vectors doc    4L
+main.gradient_vectors.gradient_vectors_inner.draw_gradient_vectors.draw_arrow doc    3L
+main.gradient_vectors.gradient_vectors_inner.draw_gradient_vectors.draw doc    4L
+main#call:example/arg:0                                   trail  1L

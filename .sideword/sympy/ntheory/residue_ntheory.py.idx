@@ -1,0 +1,41 @@
+sideword/1  sympy/ntheory/residue_ntheory.py  40 records  ~1450 tok
+_primitive_root_prime_iter#assign:v                       lead  1L
+_primitive_root_prime_iter#while:a < p/for:pw in v/if:pow(a, pw, p) == 1 lead  1L
+primitive_root#if:len(f) == 2/for:p1, e1 in f.items()     lead  1L
+primitive_root#if:len(f) == 2/else/if:n > 1/assign:g      lead  1L
+_sqrt_mod_tonelli_shanks                                  doc   9L
+_sqrt_mod_tonelli_shanks#while:1                          lead  1L
+_sqrt_mod_tonelli_shanks#assign:A                         lead  1L
+_sqrt_mod_tonelli_shanks#assign:x                         lead  1L
+_product                                                  doc   12L
+_sqrt_mod_prime_power#if:k == 1/return                    lead  2L
+_sqrt_mod_prime_power#if:k > 1/if:p == 2                  lead  1L
+_sqrt_mod_prime_power#if:k > 1/if:p == 2/assign:rv        lead  3L
+_sqrt_mod_prime_power#if:k > 1/if:p == 2/assign:n         lead  3L
+_sqrt_mod_prime_power#if:k > 1/if:p == 2/for:r in rv/while:nx < k/assign:nx lead  1L
+_sqrt_mod_prime_power#if:k > 1/if:p == 2/for:r in rv/if:x < (1 << nx) and x not in res lead  1L
+_sqrt_mod_prime_power#if:k > 1/assign:n                   lead  2L
+_sqrt_mod1                                                doc   5L
+_sqrt_mod1#if:a == 0/assign:m                             lead  1L
+_sqrt_mod1#assign:f                                       lead  1L
+is_nthpow_residue                                         doc   9L
+_is_nthpow_residue_bign                                   doc   1L
+_is_nthpow_residue_bign#if:primitive_root(m) is None or igcd(a, m) != 1 lead  2L
+_is_nthpow_residue_bign#if:primitive_root(m) is None or igcd(a, m) != 1/for:prime, power in factorint(m).items() lead  1L
+_is_nthpow_residue_bign_prime_power                       doc   2L
+_is_nthpow_residue_bign_prime_power#if:a % p              lead  4L
+_nthroot_mod1                                             doc   9L
+_nthroot_mod1#if:not isprime(q)/else/assign:k             lead  1L
+_nthroot_mod1#if:not isprime(q)/else/assign:f1            lead  1L
+_nthroot_mod1#if:not isprime(q)/else/assign:r             post  1L
+_nthroot_mod1#assign:hx                                   lead  1L
+_help                                                     doc   14L
+_nthroot_mod_composite                                    doc   3L
+nthroot_mod#if:not isprime(p)                             lead  1L
+nthroot_mod#assign:pa                                     lead  2L
+nthroot_mod#while:pb/assign:q, r                          lead  3L
+quadratic_congruence                                      doc   7L
+_polynomial_congruence_prime                              doc   10L
+_diff_poly                                                doc   11L
+_val_poly                                                 doc   10L
+_valid_expr                                               doc   4L

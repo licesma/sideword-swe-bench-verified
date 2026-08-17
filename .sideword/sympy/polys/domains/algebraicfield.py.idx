@@ -1,0 +1,29 @@
+sideword/1  sympy/polys/domains/algebraicfield.py  28 records  ~720 tok
+<module>                                                  doc   1L
+AlgebraicField                                            doc   1L
+AlgebraicField.__eq__                                     doc   1L
+AlgebraicField.algebraic_field                            doc   1L
+AlgebraicField.to_sympy                                   doc   1L
+AlgebraicField.to_sympy#if:not hasattr(self, '_converter') lead  1L
+AlgebraicField.from_sympy                                 doc   1L
+AlgebraicField.from_ZZ_python                             doc   1L
+AlgebraicField.from_QQ_python                             doc   1L
+AlgebraicField.from_ZZ_gmpy                               doc   1L
+AlgebraicField.from_QQ_gmpy                               doc   1L
+AlgebraicField.from_RealField                             doc   1L
+AlgebraicField.get_ring                                   doc   1L
+AlgebraicField.is_positive                                doc   1L
+AlgebraicField.is_negative                                doc   1L
+AlgebraicField.is_nonpositive                             doc   1L
+AlgebraicField.is_nonnegative                             doc   1L
+AlgebraicField.numer                                      doc   1L
+AlgebraicField.denom                                      doc   1L
+AlgebraicField.from_AlgebraicField                        doc   1L
+AlgebraicField.from_GaussianIntegerRing                   doc   1L
+AlgebraicField.from_GaussianRationalField                 doc   1L
+_make_converter                                           doc   1L
+_make_converter#import:sympy                              lead  5L
+_make_converter#assign:powers                             lead  4L
+_make_converter#assign:terms                              lead  2L
+_make_converter.converter                                 lead  1L
+_make_converter.converter                                 doc   1L

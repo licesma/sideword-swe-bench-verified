@@ -1,0 +1,18 @@
+sideword/1  sympy/matrices/reductions.py  17 records  ~970 tok
+_row_reduce_list                                          doc   34L
+_row_reduce_list.cross_cancel                             doc   1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows  lead  1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/for:(offset, val) in newly_determined lead  2L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/if:normalize_last is False lead  2L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/if:normalize_last is False/assign:pivot_val lead  1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/for:row in range(rows) lead  1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/for:row in range(rows)/if:row == piv_row lead  1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/for:row in range(rows)/if:zero_above is False and row < piv_row lead  1L
+_row_reduce_list#while:piv_col < cols and piv_row < rows/for:row in range(rows)/assign:val lead  1L
+_row_reduce_list#if:normalize_last is True and normalize is True lead  1L
+_row_reduce                                               lead  1L
+_is_echelon                                               doc   3L
+_rank                                                     lead  1L
+_rank._permute_complexity_right                           doc   8L
+_rank._permute_complexity_right.complexity#return         lead  2L
+_rank#if:M.rows <= 0 or M.cols <= 0                       lead  3L

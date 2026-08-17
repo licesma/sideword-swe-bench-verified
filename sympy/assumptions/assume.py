@@ -1,4 +1,3 @@
-"""A module which implements predicates and assumption context."""
 
 from contextlib import contextmanager
 import inspect
@@ -68,7 +67,6 @@ class AssumptionsContext(set):
     """
 
     def add(self, *assumptions):
-        """Add an assumption."""
         for a in assumptions:
             super().add(a)
 
@@ -111,7 +109,7 @@ class AppliedPredicate(Boolean):
     """
     __slots__ = ()
 
-    is_Atom = True  # do not attempt to decompose this
+    is_Atom = True
 
     def __new__(cls, predicate, *args):
         if not isinstance(predicate, Predicate):
@@ -134,37 +132,25 @@ class AppliedPredicate(Boolean):
         x + 1
 
         """
-        # Will be deprecated
         args = self._args
         if len(args) == 2:
-            # backwards compatibility
             return args[1]
         raise TypeError("'arg' property is allowed only for unary predicates.")
 
     @property
     def args(self):
-        # Will be deprecated and return normal Basic.func
         return self._args[1:]
 
     @property
     def func(self):
-        # Will be deprecated and return normal Basic.func
         return self._args[0]
 
     @property
     def function(self):
-        """
-        Return the predicate.
-        """
-        # Will be changed to self.args[0] after args overridding is removed
         return self._args[0]
 
     @property
     def arguments(self):
-        """
-        Return the arguments which are applied to the predicate.
-        """
-        # Will be changed to self.args[1:] after args overridding is removed
         return self._args[1:]
 
     def _eval_ask(self, assumptions):
@@ -183,7 +169,6 @@ class AppliedPredicate(Boolean):
 
 class PredicateMeta(ManagedProperties):
     def __new__(cls, clsname, bases, dct):
-        # If handler is not defined, assign empty dispatcher.
         if "handler" not in dct:
             name = f"Ask{clsname.capitalize()}Handler"
             handler = Dispatcher(name, doc="Handler for key %s" % name)
@@ -201,7 +186,6 @@ class PredicateMeta(ManagedProperties):
             doc += "Handler\n"
             doc += "    =======\n\n"
 
-            # Append the handler's doc without breaking sphinx documentation.
             docs = ["    Multiply dispatched method: %s" % handler.name]
             if handler.doc:
                 for line in handler.doc.splitlines():
@@ -325,27 +309,20 @@ class Predicate(Boolean, metaclass=PredicateMeta):
 
     @property
     def name(self):
-        # May be overridden
         return type(self).__name__
 
     @classmethod
     def register(cls, *types, **kwargs):
-        """
-        Register the signature to the handler.
-        """
         if cls.handler is None:
             raise TypeError("%s cannot be dispatched." % type(cls))
         return cls.handler.register(*types, **kwargs)
 
     @classmethod
     def register_many(cls, *types, **kwargs):
-        """
-        Register multiple signatures to same handler.
-        """
         def _(func):
             for t in types:
                 if not is_sequence(t):
-                    t = (t,)  # for convenience, allow passing `type` to mean `(type,)`
+                    t = (t,)
                 cls.register(*t, **kwargs)(func)
         return _
 
@@ -353,11 +330,6 @@ class Predicate(Boolean, metaclass=PredicateMeta):
         return AppliedPredicate(self, *args)
 
     def eval(self, args, assumptions=True):
-        """
-        Evaluate ``self(*args)`` under the given assumptions.
-
-        This uses only direct resolution methods, not logical inference.
-        """
         types = tuple(type(a) for a in args)
         result = None
         for func in self.handler.dispatch_iter(*types):
@@ -397,7 +369,6 @@ class UndefinedPredicate(Predicate):
     handler = None
 
     def __new__(cls, name, handlers=None):
-        # "handlers" parameter supports old design
         if not isinstance(name, Str):
             name = Str(name)
         obj = super(Boolean, cls).__new__(cls, name)
@@ -436,8 +407,6 @@ class UndefinedPredicate(Predicate):
         self.handlers.remove(handler)
 
     def eval(self, args, assumptions=True):
-        # Support for deprecated design
-        # When old design is removed, this will always return None
         SymPyDeprecationWarning(
             feature="Evaluating UndefinedPredicate",
             useinstead="multipledispatch handler of Predicate",
@@ -454,17 +423,13 @@ class UndefinedPredicate(Predicate):
                 if eval_ is None:
                     continue
                 res = eval_(expr, assumptions)
-                # Do not stop if value returned is None
-                # Try to check for higher classes
                 if res is None:
                     continue
                 if _res is None:
                     _res = res
                 elif res is None:
-                    # since first resolutor was conclusive, we keep that value
                     res = _res
                 else:
-                    # only check consistency if both resolutors have concluded
                     if _res != res:
                         raise ValueError('incompatible resolutors')
                 break

@@ -1,0 +1,8 @@
+sideword/1  sympy/vector/implicitregion.py  7 records  ~280 tok
+ImplicitRegion.rational_parametrization#if:degree == 2    lead  1L
+ImplicitRegion.rational_parametrization#if:degree == 2/if:reg_point is not None lead  1L
+ImplicitRegion.rational_parametrization#if:degree == 2/if:reg_point is not None/if:isinstance(point, Point) lead  1L
+ImplicitRegion.rational_parametrization#if:len(point) == 0/raise:NotImplementedError lead  1L
+ImplicitRegion.rational_parametrization#for:i, var in enumerate(self.variables) lead  1L
+ImplicitRegion.rational_parametrization#if:len(self.variables) == 2/if:parameter1 == 's'/assign:s lead  1L
+ImplicitRegion.rational_parametrization#if:len(self.variables) == 2/elif:len(self.variables) == 3/if:parameter1 == 'r' or parameter2 == 'r'/assign:r lead  1L

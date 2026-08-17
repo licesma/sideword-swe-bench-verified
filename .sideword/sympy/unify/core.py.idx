@@ -1,0 +1,8 @@
+sideword/1  sympy/unify/core.py  7 records  ~280 tok
+<module>      doc  17L
+Compound      doc  4L
+Variable      doc  1L
+CondVariable  doc  5L
+occur_check   doc  1L
+assoc         doc  1L
+is_args       doc  1L

@@ -1,0 +1,62 @@
+sideword/1  sympy/sets/fancysets.py  61 records  ~2080 tok
+Naturals0                                                 doc     9L
+ImageSet.base_set#assign:sets                             lead    2L
+ImageSet._check_sig#if:sig_i.is_symbol/elif:isinstance(set_i, ProductSet)/return lead    1L
+ImageSet._check_sig#if:sig_i.is_symbol/else/return        lead    6L
+ImageSet._check_sig#if:sig_i.is_symbol/else/return        trail   1L
+ImageSet._contains.get_symsetmap                          doc     1L
+ImageSet._contains.get_symsetmap#for:sig, base_set in queue/if:sig.is_symbol/elif:base_set.is_ProductSet/call:queue.extend lead    1L
+ImageSet._contains.get_symsetmap#for:sig, base_set in queue/if:sig.is_symbol/else/return lead    2L
+ImageSet._contains.get_equations                          doc     1L
+ImageSet._contains#assign:other                           lead    1L
+ImageSet._contains#assign:rep                             lead    2L
+ImageSet._contains#assign:equations                       lead    1L
+ImageSet._contains#for:eq in get_equations(expr, other)/if:eq is False lead    1L
+ImageSet._contains#assign:symsetmap                       lead    1L
+ImageSet._contains#if:symsetmap is None/return            lead    1L
+ImageSet._contains#assign:symss                           lead    1L
+ImageSet._contains#assign:variables~4                     lead    1L
+Range.__new__#assign:slc                                  lead    1L
+Range.__new__#if:any(i.has(Symbol) for i in (start, stop, step))/else/if:n <= 0/elif:oostep/assign:step trail   1L
+Range.reversed#if:self.has(Symbol)/assign:_               trail   1L
+Range._contains#if:self.has(Symbol)/try/assign:_          trail   1L
+Range._contains#if:self.start.is_finite/else              trail   1L
+Range._contains#if:res == S.Zero/elif:res.is_Integer      trail   1L
+Range._contains#if:res == S.Zero/else                     trail   1L
+Range.__iter__#if:self.has(Symbol)/assign:_               trail   1L
+Range.__getitem__#assign:ambiguous                        lead    3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.start.is_infinite and self.stop.is_infinite lead    4L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite lead    4L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite/return lead    3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None lead    7L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop < 0/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 0/if:step > 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/raise:ValueError trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/elif:stop == 0/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/raise:ValueError trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/elif:stop < 0/if:step > 1/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/else trail   1L
+Range.__getitem__#if:isinstance(i, slice)/else/if:i == 0/if:self.has(Symbol)/if:(self.stop > self.start) == self.step.is_positive and self.step.is_positive is not None/else/assign:_ trail   1L
+Range.__getitem__#if:isinstance(i, slice)/else/assign:_   trail   1L
+Range._inf#if:self.has(Symbol)/assign:_                   trail   1L
+Range._sup#if:self.has(Symbol)/assign:_                   trail   1L
+Range.as_relational                                       doc     1L
+normalize_theta_set#if:theta.is_Interval/if:interval_len >= 2*S.Pi lead    1L
+ComplexRegion._contains#if:not isinstance(other, Expr) and not isinstance(other, Tuple) lead    1L
+ComplexRegion._contains#if:not self.polar                 lead    1L
+ComplexRegion._contains#if:not self.polar/elif:self.polar lead    1L
+ComplexRegion._contains#if:not self.polar/elif:self.polar/if:other.is_zero/return lead    1L
+ComplexRegion._contains#if:not self.polar/elif:self.polar/if:theta.is_real and theta.is_number/assign:theta lead    1L
+CartesianComplexRegion.__new__#if:all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2)/assign:complex_num lead~1  3L
+CartesianComplexRegion.__new__#if:all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2)/assign:complex_num lead~2  2L
+PolarComplexRegion.__new__#if:not sets.is_ProductSet      lead    1L
+PolarComplexRegion.__new__#if:not sets.is_ProductSet/else lead    1L
+PolarComplexRegion.__new__#for:k, v in enumerate(new_sets) lead    1L
+Complexes.sets#decorator:property                         lead    1L

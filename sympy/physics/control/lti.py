@@ -10,7 +10,6 @@ __all__ = ['TransferFunction', 'Series', 'Parallel', 'Feedback']
 
 
 def _roots(poly, var):
-    """ like roots, but works on higher-order polynomials. """
     r = roots(poly, var, multiple=True)
     n = degree(poly)
     if len(r) != n:
@@ -426,7 +425,6 @@ class TransferFunction(Basic, EvalfMixin):
                 raise ValueError("Both TransferFunction and Parallel should use the"
                     " same complex variable of the Laplace transform.")
             if other.args[1] == self:
-                # plant and controller with unit feedback.
                 return Feedback(self, other.args[0])
             other_arg_list = list(other.args[1].args) if isinstance(other.args[1], Series) else other.args[1]
             if other_arg_list == other.args[1]:
@@ -1246,7 +1244,6 @@ class Feedback(Basic):
 
         """
         arg_list = list(self.num.args) if isinstance(self.num, Series) else [self.num]
-        # F_n and F_d are resultant TFs of num and den of Feedback.
         F_n, tf = self.num.doit(), TransferFunction(1, 1, self.num.var)
         F_d = Parallel(tf, Series(self.den, *arg_list)).doit()
 

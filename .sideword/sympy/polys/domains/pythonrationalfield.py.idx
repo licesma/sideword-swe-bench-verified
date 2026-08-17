@@ -1,0 +1,13 @@
+sideword/1  sympy/polys/domains/pythonrationalfield.py  12 records  ~240 tok
+<module>                            doc  1L
+PythonRationalField                 doc  1L
+PythonRationalField.get_ring        doc  1L
+PythonRationalField.to_sympy        doc  1L
+PythonRationalField.from_sympy      doc  1L
+PythonRationalField.from_ZZ_python  doc  1L
+PythonRationalField.from_QQ_python  doc  1L
+PythonRationalField.from_ZZ_gmpy    doc  1L
+PythonRationalField.from_QQ_gmpy    doc  1L
+PythonRationalField.from_RealField  doc  1L
+PythonRationalField.numer           doc  1L
+PythonRationalField.denom           doc  1L

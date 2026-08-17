@@ -12,45 +12,10 @@ from sympy.functions.elementary.complexes import Abs
 from sympy.logic.boolalg import (Equivalent, Implies, BooleanFunction)
 from sympy.matrices.expressions import MatMul
 
-# APIs here may be subject to change
 
 
 class UnevaluatedOnFree(BooleanFunction):
-    """
-    Represents a Boolean function that remains unevaluated on free predicates.
-
-    Explanation
-    ===========
-
-    This is intended to be a superclass of other classes, which define the
-    behavior on singly applied predicates.
-
-    A free predicate is a predicate that is not applied, or a combination
-    thereof. For example, Q.zero or Or(Q.positive, Q.negative).
-
-    A singly applied predicate is a free predicate applied everywhere to a
-    single expression. For instance, Q.zero(x) and Or(Q.positive(x*y),
-    Q.negative(x*y)) are singly applied, but Or(Q.positive(x), Q.negative(y))
-    and Or(Q.positive, Q.negative(y)) are not.
-
-    The boolean literals True and False are considered to be both free and
-    singly applied.
-
-    This class raises ValueError unless the input is a free predicate or a
-    singly applied predicate.
-
-    On a free predicate, this class remains unevaluated. On a singly applied
-    predicate, the method apply() is called and returned, or the original
-    expression returned if apply() returns None. When apply() is called,
-    self.expr is set to the unique expression that the predicates are applied
-    at. self.pred is set to the free form of the predicate.
-
-    The typical usage is to create this class with free predicates and
-    evaluate it using .rcall().
-
-    """
     def __new__(cls, arg):
-        # Mostly type checking here
         arg = _sympify(arg)
         predicates = arg.atoms(Predicate)
         applied_predicates = arg.atoms(AppliedPredicate)
@@ -172,18 +137,10 @@ class ExactlyOneArg(UnevaluatedOnFree):
 
     def _eval_apply(self, expr, pred):
         pred_args = [pred.rcall(arg) for arg in expr.args]
-        # Technically this is xor, but if one term in the disjunction is true,
-        # it is not possible for the remainder to be true, so regular or is
-        # fine in this case.
         res = OR(*[AND(pred_args[i], *[~lit for lit in pred_args[:i] +
             pred_args[i+1:]]) for i in range(len(pred_args))])
         return res
-        # Note: this is the equivalent cnf form. The above is more efficient
-        # as the first argument of an implication, since p >> q is the same as
-        # q | ~p, so the the ~ will convert the Or to and, and one just needs
-        # to distribute the q across it to get to cnf.
 
-        # return And(*[Or(*map(Not, c)) for c in combinations(pred_args, 2)]) & Or(*pred_args)
 
 
 def _old_assump_replacer(obj):
@@ -230,13 +187,6 @@ def _old_assump_replacer(obj):
 
 
 def evaluate_old_assump(pred):
-    """
-    Replace assumptions of expressions replaced with their values in the old
-    assumptions (like Q.negative(-1) => True). Useful because some direct
-    computations for numeric objects is defined most conveniently in the old
-    assumptions.
-
-    """
     return pred.xreplace(Transform(_old_assump_replacer))
 
 
@@ -255,11 +205,6 @@ class CheckIsPrime(UnevaluatedOnFree):
         return to_NNF(res)
 
 class CustomLambda:
-    """
-    Interface to lambda with rcall
-
-    Workaround until we get a better way to represent certain facts.
-    """
     def __init__(self, lamda):
         self.lamda = lamda
 
@@ -268,16 +213,6 @@ class CustomLambda:
 
 
 class ClassFactRegistry(MutableMapping):
-    """
-    Register handlers against classes.
-
-    Explanation
-    ===========
-
-    ``registry[C] = handler`` registers ``handler`` for class
-    ``C``. ``registry[C]`` returns a set of handlers for class ``C``, or any
-    of its superclasses.
-    """
     def __init__(self, d=None):
         d = d or {}
         self.d = defaultdict(frozenset, d)
@@ -327,20 +262,13 @@ for klass, fact in [
     (Pow, CustomLambda(lambda power: Implies(Q.nonnegative(power.base) & Q.odd(power.exp) & Q.nonnegative(power.exp), Q.nonnegative(power)))),
     (Pow, CustomLambda(lambda power: Implies(Q.nonpositive(power.base) & Q.odd(power.exp) & Q.nonnegative(power.exp), Q.nonpositive(power)))),
 
-    # This one can still be made easier to read. I think we need basic pattern
-    # matching, so that we can just write Equivalent(Q.zero(x**y), Q.zero(x) & Q.positive(y))
     (Pow, CustomLambda(lambda power: Equivalent(Q.zero(power), Q.zero(power.base) & Q.positive(power.exp)))),
     (Integer, CheckIsPrime(Q.prime)),
     (Integer, CheckOldAssump(Q.composite)),
-    # Implicitly assumes Mul has more than one arg
-    # Would be AllArgs(Q.prime | Q.composite) except 1 is composite
     (Mul, Implies(AllArgs(Q.prime), ~Q.prime)),
-    # More advanced prime assumptions will require inequalities, as 1 provides
-    # a corner case.
     (Mul, Implies(AllArgs(Q.imaginary | Q.real), Implies(ExactlyOneArg(Q.imaginary), Q.imaginary))),
     (Mul, Implies(AllArgs(Q.real), Q.real)),
     (Add, Implies(AllArgs(Q.real), Q.real)),
-    # General Case: Odd number of imaginary args implies mul is imaginary(To be implemented)
     (Mul, Implies(AllArgs(Q.real), Implies(ExactlyOneArg(Q.irrational),
         Q.irrational))),
     (Add, Implies(AllArgs(Q.real), Implies(ExactlyOneArg(Q.irrational),
@@ -351,9 +279,6 @@ for klass, fact in [
     (Abs, Q.nonnegative),
     (Abs, Equivalent(AllArgs(~Q.zero), ~Q.zero)),
 
-    # Including the integer qualification means we don't need to add any facts
-    # for odd, since the assumptions already know that every integer is
-    # exactly one of even or odd.
     (Mul, Implies(AllArgs(Q.integer), Equivalent(AnyArgs(Q.even), Q.even))),
 
     (Abs, Implies(AllArgs(Q.even), Q.even)),
@@ -377,7 +302,6 @@ for klass, fact in [
     (Number, CheckOldAssump(Q.odd)),
     (Number, CheckOldAssump(Q.integer)),
     (Number, CheckOldAssump(Q.imaginary)),
-    # For some reason NumberSymbol does not subclass Number
     (NumberSymbol, CheckOldAssump(Q.negative)),
     (NumberSymbol, CheckOldAssump(Q.zero)),
     (NumberSymbol, CheckOldAssump(Q.positive)),

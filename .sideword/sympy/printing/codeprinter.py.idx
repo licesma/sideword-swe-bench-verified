@@ -1,0 +1,45 @@
+sideword/1  sympy/printing/codeprinter.py  44 records  ~1760 tok
+requires                                                  doc    1L
+AssignmentError                                           doc    3L
+CodePrinter                                               doc    3L
+CodePrinter._rewriteable_functions                        lead   2L
+CodePrinter.doprint                                       doc    12L
+CodePrinter._not_supported                                lead   2L
+CodePrinter.doprint#if:self._settings["human"]            lead   1L
+CodePrinter._doprint_loops#param:self                     post   4L
+CodePrinter._doprint_loops#if:self._settings.get('contract', True)/assign:indices lead   1L
+CodePrinter._doprint_loops#if:self._settings.get('contract', True)/assign:dummies lead   1L
+CodePrinter._doprint_loops#if:None in dummies             lead   1L
+CodePrinter._doprint_loops#if:None in dummies/else/assign:text lead   1L
+CodePrinter._doprint_loops#assign:lhs_printed             lead   1L
+CodePrinter._doprint_loops#for:d in dummies               lead   1L
+CodePrinter._doprint_loops#for:d in dummies/if:isinstance(d, tuple)/for:term in dummies[d]/if:term in dummies and not ([list(f.keys()) for f in dummies[term]] == [[None] for f in dummies[term]])/raise:NotImplementedError lead   3L
+CodePrinter._doprint_loops#for:d in dummies/if:isinstance(d, tuple)/for:term in dummies[d]/if:term in dummies and not ([list(f.keys()) for f in dummies[term]] == [[None] for f in dummies[term]])/else/if:assign_to is None lead   11L
+CodePrinter._get_expression_indices#if:linds and not rinds lead   1L
+CodePrinter._sort_optimized#assign:score_table            lead   2L
+CodePrinter._rate_index_position                          doc    5L
+CodePrinter._get_statement                                doc    1L
+CodePrinter._get_comment                                  doc    1L
+CodePrinter._declare_number_const                         doc    1L
+CodePrinter._format_code                                  doc    3L
+CodePrinter._get_loop_opening_ending                      doc    2L
+CodePrinter._print_Assignment#if:isinstance(expr.rhs, Piecewise) lead   1L
+CodePrinter._print_Assignment#if:isinstance(expr.rhs, Piecewise)/assign:expressions lead   2L
+CodePrinter._print_Assignment#if:isinstance(expr.rhs, Piecewise)/elif:isinstance(lhs, MatrixSymbol)/assign:lines lead   2L
+CodePrinter._print_Assignment#if:isinstance(expr.rhs, Piecewise)/elif:self._settings.get("contract", False) and (lhs.has(IndexedBase) or rhs.has(IndexedBase))/return lead   2L
+CodePrinter._print_Function#if:expr.func.__name__ in self.known_functions/elif:hasattr(expr, '_imp_') and isinstance(expr._imp_, Lambda)/return lead   1L
+CodePrinter._print_Function#if:expr.func.__name__ in self.known_functions/elif:expr.func.__name__ in self._rewriteable_functions and self._rewriteable_functions[expr.func.__name__] in self.known_functions/return lead   1L
+CodePrinter._print_NumberSymbol#if:self._settings.get("inline", False)/else/call:self._number_symbols.add lead   2L
+CodePrinter._print_Mul#assign:a~1                         trail  1L
+CodePrinter._print_Mul#assign:b                           trail  1L
+CodePrinter._print_Mul#assign:pow_paren                   trail  1L
+CodePrinter._print_Mul#if:self.order not in ('old', 'none')/else/assign:args lead   1L
+CodePrinter._print_Mul#for:item in args                   lead   1L
+CodePrinter._print_Mul#for:item in args/if:item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative/if:item.exp != -1/else/if:len(item.args[0].args) != 1 and isinstance(item.base, Mul) trail  1L
+CodePrinter._print_Mul#for:item in pow_paren              lead   1L
+CodePrinter._print_not_supported#try/except:TypeError/pass lead   1L
+CodePrinter._print_Basic                                  lead   1L
+ccode                                                     lead   3L
+print_ccode                                               doc    1L
+print_fcode                                               doc    4L
+cxxcode                                                   doc    1L

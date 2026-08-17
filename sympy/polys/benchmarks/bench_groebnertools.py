@@ -1,4 +1,3 @@
-"""Benchmark of the Groebner bases algorithms. """
 
 
 from sympy.polys.rings import ring

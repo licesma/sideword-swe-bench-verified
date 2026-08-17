@@ -46,8 +46,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):  # type: ignore
     TypeError: Cannot set values of ImmutableDenseMatrix
     """
 
-    # MatrixExpr is set as NotIterable, but we want explicit matrices to be
-    # iterable
     _iterable = True
     _class_priority = 8
     _op_priority = 10.001
@@ -67,7 +65,7 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):  # type: ignore
             rows, cols, flat_list = args
         else:
             rows, cols, flat_list = cls._handle_creation_inputs(*args, **kwargs)
-            flat_list = list(flat_list) # create a shallow copy
+            flat_list = list(flat_list)
 
         obj = Basic.__new__(cls,
             Integer(rows),
@@ -85,8 +83,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):  # type: ignore
         raise TypeError("Cannot set values of {}".format(self.__class__))
 
     def _eval_extract(self, rowsList, colsList):
-        # self._mat is a Tuple.  It is slightly faster to index a
-        # tuple over a Tuple, so grab the internal tuple directly
         mat = self._mat
         cols = self.cols
         indices = (i * cols + j for i in rowsList for j in colsList)
@@ -116,7 +112,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):  # type: ignore
     is_diagonalizable = cacheit(is_diagonalizable)
 
 
-# make sure ImmutableDenseMatrix is aliased as ImmutableMatrix
 ImmutableMatrix = ImmutableDenseMatrix
 
 
@@ -190,15 +185,6 @@ class ImmutableSparseMatrix(SparseMatrix, MatrixExpr):  # type:ignore
 
 @dispatch(ImmutableDenseMatrix, ImmutableDenseMatrix)
 def _eval_is_eq(lhs, rhs): # noqa:F811
-    """Helper method for Equality with matrices.sympy.
-
-    Relational automatically converts matrices to ImmutableDenseMatrix
-    instances, so this method only applies here.  Returns True if the
-    matrices are definitively the same, False if they are definitively
-    different, and None if undetermined (e.g. if they contain Symbols).
-    Returning None triggers default handling of Equalities.
-
-    """
     if lhs.shape != rhs.shape:
         return False
     return (lhs - rhs).is_zero_matrix

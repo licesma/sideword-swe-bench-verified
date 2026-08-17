@@ -1,0 +1,5 @@
+sideword/1  sympy/combinatorics/partitions.py  4 records  ~340 tok
+Partition                                                 doc    11L
+Partition.__new__#for:arg in partition/if:isinstance(arg, list)/if:len(as_set) < len(arg)/break trail  1L
+Partition.__new__#assign:U                                lead   1L
+IntegerPartition                                          doc    26L

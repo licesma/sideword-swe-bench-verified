@@ -1,0 +1,4 @@
+sideword/1  sympy/physics/control/lti.py  3 records  ~120 tok
+_roots                                                    doc   1L
+TransferFunction.__truediv__#if:isinstance(other, Parallel) and len(other.args) == 2 and isinstance(other.args[0], TransferFunction) and isinstance(other.args[1], (Series, TransferFunction))/if:other.args[1] == self/return lead  1L
+Feedback.doit#assign:F_n, tf                              lead  1L

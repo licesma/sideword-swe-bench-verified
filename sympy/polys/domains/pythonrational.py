@@ -1,4 +1,3 @@
-"""Rational number type based on Python integers. """
 
 
 import operator

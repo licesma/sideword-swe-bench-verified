@@ -1,0 +1,4 @@
+sideword/1  sympy/matrices/expressions/applyfunc.py  3 records  ~100 tok
+ElementwiseApplyFunction.doit#if:isinstance(function, Lambda) and function.is_identity/return lead  1L
+ElementwiseApplyFunction._eval_derivative_matrix_lines#if:1 in x.shape/assign:iscolumn lead  1L
+ElementwiseApplyFunction._eval_derivative_matrix_lines#if:1 in x.shape/else/for:i in lr lead  1L

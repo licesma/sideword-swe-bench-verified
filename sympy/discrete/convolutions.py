@@ -1,7 +1,3 @@
-"""
-Convolution (using **FFT**, **NTT**, **FWHT**), Subset Convolution,
-Covering Product, Intersecting Product
-"""
 
 from sympy.core import S, sympify
 from sympy.core.compatibility import as_int, iterable
@@ -93,11 +89,6 @@ def convolution(a, b, cycle=0, dps=None, prime=None, dyadic=None, subset=None):
     return ls if not c else [sum(ls[i::c]) for i in range(c)]
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                       Convolution for Complex domain                       #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def convolution_fft(a, b, dps=None):
     """
@@ -133,12 +124,11 @@ def convolution_fft(a, b, dps=None):
     """
 
     a, b = a[:], b[:]
-    n = m = len(a) + len(b) - 1 # convolution size
+    n = m = len(a) + len(b) - 1
 
-    if n > 0 and n&(n - 1): # not a power of 2
+    if n > 0 and n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [S.Zero]*(n - len(a))
     b += [S.Zero]*(n - len(b))
 
@@ -149,11 +139,6 @@ def convolution_fft(a, b, dps=None):
     return a
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                           Convolution for GF(p)                            #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def convolution_ntt(a, b, prime):
     """
@@ -188,12 +173,11 @@ def convolution_ntt(a, b, prime):
     """
 
     a, b, p = a[:], b[:], as_int(prime)
-    n = m = len(a) + len(b) - 1 # convolution size
+    n = m = len(a) + len(b) - 1
 
-    if n > 0 and n&(n - 1): # not a power of 2
+    if n > 0 and n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [0]*(n - len(a))
     b += [0]*(n - len(b))
 
@@ -204,11 +188,6 @@ def convolution_ntt(a, b, prime):
     return a
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                         Convolution for 2**n-group                         #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def convolution_fwht(a, b):
     """
@@ -256,10 +235,9 @@ def convolution_fwht(a, b):
     a, b = a[:], b[:]
     n = max(len(a), len(b))
 
-    if n&(n - 1): # not a power of 2
+    if n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [S.Zero]*(n - len(a))
     b += [S.Zero]*(n - len(b))
 
@@ -270,11 +248,6 @@ def convolution_fwht(a, b):
     return a
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                            Subset Convolution                              #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def convolution_subset(a, b):
     """
@@ -327,10 +300,9 @@ def convolution_subset(a, b):
     b = [sympify(arg) for arg in b]
     n = max(len(a), len(b))
 
-    if n&(n - 1): # not a power of 2
+    if n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [S.Zero]*(n - len(a))
     b += [S.Zero]*(n - len(b))
 
@@ -347,11 +319,6 @@ def convolution_subset(a, b):
     return c
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                              Covering Product                              #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def covering_product(a, b):
     """
@@ -403,10 +370,9 @@ def covering_product(a, b):
     a, b = a[:], b[:]
     n = max(len(a), len(b))
 
-    if n&(n - 1): # not a power of 2
+    if n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [S.Zero]*(n - len(a))
     b += [S.Zero]*(n - len(b))
 
@@ -417,11 +383,6 @@ def covering_product(a, b):
     return a
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                            Intersecting Product                            #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def intersecting_product(a, b):
     """
@@ -473,10 +434,9 @@ def intersecting_product(a, b):
     a, b = a[:], b[:]
     n = max(len(a), len(b))
 
-    if n&(n - 1): # not a power of 2
+    if n&(n - 1):
         n = 2**n.bit_length()
 
-    # padding with zeros
     a += [S.Zero]*(n - len(a))
     b += [S.Zero]*(n - len(b))
 

@@ -44,21 +44,18 @@ from .exceptions import (
 
 
 def ddm_iadd(a, b):
-    """a += b"""
     for ai, bi in zip(a, b):
         for j, bij in enumerate(bi):
             ai[j] += bij
 
 
 def ddm_isub(a, b):
-    """a -= b"""
     for ai, bi in zip(a, b):
         for j, bij in enumerate(bi):
             ai[j] -= bij
 
 
 def ddm_ineg(a):
-    """a  <--  -a"""
     for ai in a:
         for j, aij in enumerate(ai):
             ai[j] = -aij
@@ -71,7 +68,6 @@ def ddm_imul(a, b):
 
 
 def ddm_imatmul(a, b, c):
-    """a += b @ c"""
     cT = list(zip(*c))
 
     for bi, ai in zip(b, a):
@@ -80,8 +76,6 @@ def ddm_imatmul(a, b, c):
 
 
 def ddm_irref(a):
-    """a  <--  rref(a)"""
-    # a is (m x n)
     m = len(a)
     if not m:
         return []
@@ -91,41 +85,33 @@ def ddm_irref(a):
     pivots = []
 
     for j in range(n):
-        # pivot
         aij = a[i][j]
 
-        # zero-pivot
         if not aij:
             for ip in range(i+1, m):
                 aij = a[ip][j]
-                # row-swap
                 if aij:
                     a[i], a[ip] = a[ip], a[i]
                     break
             else:
-                # next column
                 continue
 
-        # normalise row
         ai = a[i]
         aijinv = aij**-1
         for l in range(j, n):
-            ai[l] *= aijinv # ai[j] = one
+            ai[l] *= aijinv
 
-        # eliminate above and below to the right
         for k, ak in enumerate(a):
             if k == i or not ak[j]:
                 continue
             akj = ak[j]
-            ak[j] -= akj # ak[j] = zero
+            ak[j] -= akj
             for l in range(j+1, n):
                 ak[l] -= akj * ai[l]
 
-        # next row
         pivots.append(j)
         i += 1
 
-        # no more rows?
         if i >= m:
             break
 
@@ -133,21 +119,15 @@ def ddm_irref(a):
 
 
 def ddm_idet(a, K):
-    """a  <--  echelon(a); return det"""
-    # Fraction-free Gaussian elimination
-    # https://www.math.usm.edu/perry/Research/Thesis_DRL.pdf
 
-    # a is (m x n)
     m = len(a)
     if not m:
         return K.one
     n = len(a[0])
 
     is_field = K.is_Field
-    # uf keeps track of the effect of row swaps and multiplies
     uf = K.one
     for j in range(n-1):
-        # if zero on the diagonal need to swap
         if not a[j][j]:
             for l in range(j+1, n):
                 if a[l][j]:
@@ -155,7 +135,6 @@ def ddm_idet(a, K):
                     uf = -uf
                     break
             else:
-                # unable to swap: det = 0
                 return K.zero
         for i in range(j+1, n):
             if a[i][j]:
@@ -166,16 +145,13 @@ def ddm_idet(a, K):
                 else:
                     b = a[j][j]
                     c = a[i][j]
-                # account for multiplying row i by b
                 uf = b * uf
                 for k in range(j+1, n):
                     a[i][k] = b*a[i][k] - c*a[j][k]
 
-    # triangular det is product of diagonal
     prod = K.one
     for i in range(n):
         prod = prod * a[i][i]
-    # incorporate swaps and multiplies
     if not is_field:
         D = prod // uf
     else:
@@ -187,7 +163,6 @@ def ddm_iinv(ainv, a, K):
     if not K.is_Field:
         raise ValueError('Not a field')
 
-    # a is (m x n)
     m = len(a)
     if not m:
         return
@@ -204,7 +179,6 @@ def ddm_iinv(ainv, a, K):
 
 
 def ddm_ilu_split(L, U, K):
-    """L, U  <--  LU(U)"""
     m = len(U)
     if not m:
         return []
@@ -222,7 +196,6 @@ def ddm_ilu_split(L, U, K):
 
 
 def ddm_ilu(a):
-    """a  <--  LU(a)"""
     m = len(a)
     if not m:
         return []
@@ -238,7 +211,6 @@ def ddm_ilu(a):
                     a[i], a[ip] = a[ip], a[i]
                     break
             else:
-                # M = Matrix([[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 1], [0, 0, 1, 2]])
                 continue
         for j in range(i+1, m):
             l_ji = a[j][i] / a[i][i]
@@ -250,7 +222,6 @@ def ddm_ilu(a):
 
 
 def ddm_ilu_solve(x, L, U, swaps, b):
-    """x  <--  solve(L*U*x = swaps(b))"""
     m = len(U)
     if not m:
         return
@@ -271,7 +242,6 @@ def ddm_ilu_solve(x, L, U, swaps, b):
         for i1, i2 in swaps:
             b[i1], b[i2] = b[i2], b[i1]
 
-    # solve Ly = b
     y = [[None] * o for _ in range(m)]
     for k in range(o):
         for i in range(m):
@@ -286,7 +256,6 @@ def ddm_ilu_solve(x, L, U, swaps, b):
                 if y[i][j]:
                     raise NonInvertibleMatrixError
 
-    # Solve Ux = y
     for k in range(o):
         for i in reversed(range(n)):
             if not U[i][i]:

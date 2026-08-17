@@ -1,0 +1,7 @@
+sideword/1  sympy/simplify/ratsimp.py  6 records  ~540 tok
+ratsimpmodprime#assign:num, denom                         lead  1L
+ratsimpmodprime#assign:leading_monomials                  lead  1L
+ratsimpmodprime.staircase                                 doc   4L
+ratsimpmodprime._ratsimpmodprime                          doc   28L
+ratsimpmodprime._ratsimpmodprime#while:N + D <= bound/if:sol and not all([s == 0 for s in sol.values()])/assign:c~2 lead  3L
+ratsimpmodprime#assign:num                                lead  2L

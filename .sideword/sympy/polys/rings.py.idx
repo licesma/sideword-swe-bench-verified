@@ -1,0 +1,39 @@
+sideword/1  sympy/polys/rings.py  38 records  ~970 tok
+<module>                                                  doc    1L
+sring#assign:reps, opt                                    lead   1L
+PolyRing                                                  doc    1L
+PolyRing.__new__#if:obj is None/if:ngens/assign:codegen   lead   1L
+PolyRing._gens                                            doc    1L
+PolyRing.monomial_basis                                   doc    1L
+PolyRing.index                                            doc    1L
+PolyRing.index#if:gen is None/if:self.ngens/else/assign:i trail  1L
+PolyRing.drop                                             doc    1L
+PolyRing.to_ground#if:self.domain.is_Composite or hasattr(self.domain, 'domain') lead   1L
+PolyRing.drop_to_ground                                   doc    4L
+PolyRing.compose                                          doc    1L
+PolyRing.add_gens                                         doc    1L
+PolyElement                                               doc    1L
+PolyElement.__hash__#assign:_hash                         lead   5L
+PolyElement.strip_zero                                    doc    1L
+PolyElement.almosteq                                      doc    1L
+PolyElement.__pow__#assign:n                              lead   2L
+PolyElement.__pow__#if:n < 0/elif:len(self) <= 5          trail  1L
+PolyElement._term_div                                     lead   1L
+PolyElement._term_div.term_div~1#if:b_lm == zm            trail  1L
+PolyElement._term_div.term_div~2#if:b_lm == zm            trail  1L
+PolyElement.degree                                        doc    6L
+PolyElement.degrees                                       doc    6L
+PolyElement.tail_degree                                   doc    6L
+PolyElement.tail_degrees                                  doc    6L
+PolyElement.const                                         doc    1L
+PolyElement.itercoeffs                                    doc    1L
+PolyElement.itermonoms                                    doc    1L
+PolyElement.iterterms                                     doc    1L
+PolyElement.listcoeffs                                    doc    1L
+PolyElement.listmonoms                                    doc    1L
+PolyElement.listterms                                     doc    1L
+PolyElement.content                                       doc    1L
+PolyElement.primitive                                     doc    1L
+PolyElement.monic                                         doc    1L
+PolyElement._gcd#if:ring.domain.is_QQ/else                trail  1L
+PolyElement.pdiv                                          lead   2L

@@ -1,0 +1,14 @@
+sideword/1  sympy/assumptions/handlers/order.py  13 records  ~370 tok
+<module>                                      doc   3L
+_NegativePredicate_number                     lead  1L
+_NegativePredicate_number#if:not i            lead  4L
+_~3                                           doc   4L
+_~5                                           doc   5L
+_~8#decorator:NonNegativePredicate.register   lead  1L
+_~10#decorator:NonZeroPredicate.register      lead  1L
+_~11#if:expr.is_number/assign:i               lead  1L
+_~17#decorator:ZeroPredicate.register         lead  1L
+_~19#return                                   lead  1L
+_~20#decorator:NonPositivePredicate.register  lead  1L
+_PositivePredicate_number                     lead  1L
+_PositivePredicate_number#if:not i            lead  4L

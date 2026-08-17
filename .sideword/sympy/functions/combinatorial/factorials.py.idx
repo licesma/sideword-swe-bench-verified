@@ -1,0 +1,27 @@
+sideword/1  sympy/functions/combinatorial/factorials.py  26 records  ~1170 tok
+CombinatorialFunction                                     doc    1L
+CombinatorialFunction._eval_simplify#assign:expr          lead   2L
+factorial                                                 lead   3L
+factorial.eval#if:n.is_Number/if:n.is_zero/elif:n.is_Integer/if:n.is_negative/else/if:n < 20/elif:HAS_GMPY lead   1L
+factorial._facmod#assign:pw                               lead   4L
+factorial._facmod#assign:m                                trail  1L
+factorial._eval_Mod#if:n.is_integer and n.is_nonnegative and q.is_integer/if:d.is_nonpositive/else/if:d == 1/if:isprime lead   4L
+factorial._eval_as_leading_term#return                    lead   9L
+factorial2.eval#param:cls                                 post   1L
+factorial2.eval#if:arg.is_Number/if:arg.is_nonnegative    lead   2L
+factorial2._eval_is_even#assign:n                         lead   1L
+factorial2._eval_is_integer#assign:n                      lead   2L
+factorial2._eval_is_odd#assign:n                          lead   2L
+factorial2._eval_is_positive#assign:n                     lead   3L
+RisingFactorial                                           lead   3L
+binomial                                                  lead   3L
+binomial.fdiff#if:argindex == 1/assign:n, k               lead   1L
+binomial.fdiff#if:argindex == 1/elif:argindex == 2/assign:n, k lead   1L
+binomial._eval#param:self                                 post   1L
+binomial.eval#if:k.is_integer/elif:n_nonneg is False and n_isint/return lead   1L
+binomial._eval_Mod#if:all(x.is_Integer for x in (n, k, q))/if:k < 0 lead   1L
+binomial._eval_Mod#if:all(x.is_Integer for x in (n, k, q))/if:k > n lead   1L
+binomial._eval_Mod#if:all(x.is_Integer for x in (n, k, q))/if:isprime/if:aq < n/assign:N, K lead   1L
+binomial._eval_Mod#if:all(x.is_Integer for x in (n, k, q))/if:isprime/if:aq < n/else/assign:d lead   1L
+binomial._eval_Mod#if:all(x.is_Integer for x in (n, k, q))/if:isprime/else/assign:M lead   6L
+binomial._eval_expand_func                                doc    5L

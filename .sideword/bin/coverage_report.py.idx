@@ -1,0 +1,5 @@
+sideword/1  bin/coverage_report.py  4 records  ~220 tok
+<module>                                           doc    23L
+make_report#import:get_sympy                       lead   1L
+make_report#call:cov.exclude~2/arg:"def canonize"  trail  1L
+make_report#if:use_cache/else/call:cov.stop        lead   1L

@@ -1,0 +1,12 @@
+sideword/1  sympy/matrices/expressions/kronecker.py  11 records  ~320 tok
+<module>                                                  doc   1L
+KroneckerProduct.structurally_equal#return                lead  1L
+extract_commutative                                       lead  1L
+matrix_kronecker_product#if:not all(isinstance(m, MatrixBase) for m in matrices) lead  1L
+matrix_kronecker_product#assign:matrix_expansion          lead  1L
+matrix_kronecker_product#for:mat in reversed(matrices[:-1]) lead  1L
+matrix_kronecker_product#for:mat in reversed(matrices[:-1])/for:i in range(rows) lead  2L
+matrix_kronecker_product#for:mat in reversed(matrices[:-1])/for:i in range(rows)/for:j in range(cols - 1) lead  1L
+matrix_kronecker_product#for:mat in reversed(matrices[:-1])/for:i in range(rows)/if:i == 0 lead  2L
+explicit_kronecker_product#if:not all(isinstance(m, MatrixBase) for m in kron.args) lead  1L
+kronecker_mat_mul#assign:factor, matrices                 lead  1L

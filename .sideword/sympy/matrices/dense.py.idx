@@ -1,0 +1,29 @@
+sideword/1  sympy/matrices/dense.py  28 records  ~1220 tok
+_iszero                                                   doc    1L
+_compare_sequence                                         doc    3L
+_compare_sequence#if:type(a) is type(b)/return            lead   1L
+_compare_sequence#return                                  lead   2L
+DenseMatrix.__getitem__#if:isinstance(key, tuple)/else/if:isinstance(key, slice) lead   1L
+DenseMatrix._eval_add#assign:mat                          lead   2L
+DenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0 lead   2L
+DenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0/for:i in range(new_len)/try/except:(TypeError, SympifyError)/assign:new_mat[i] lead   3L
+DenseMatrix.as_immutable                                  doc    2L
+_force_mutable                                            doc    1L
+MutableDenseMatrix._new#if:copy is False/if:len(args) != 3 lead   2L
+MutableDenseMatrix._new#if:copy is False/else/assign:flat_list/arg:flat_list trail  1L
+MutableDenseMatrix.fill                                   doc    8L
+MutableDenseMatrix.simplify                               doc    9L
+list2numpy                                                lead   4L
+list2numpy                                                doc    7L
+matrix2numpy                                              doc    7L
+casoratian                                                lead   3L
+eye                                                       doc    9L
+GramSchmidt                                               doc    35L
+hessian#if:isinstance(varlist, MatrixBase)                lead   1L
+hessian#if:not getattr(f, 'diff')/raise:ValueError        lead   1L
+hessian#for:k, g in enumerate(constraints)/if:not getattr(g, 'diff')/raise:ValueError lead   1L
+ones                                                      doc    10L
+randMatrix#assign:prng                                    lead   1L
+randMatrix#if:r != c                                      lead   1L
+wronskian                                                 doc    21L
+zeros                                                     doc    10L

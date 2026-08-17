@@ -1,0 +1,22 @@
+sideword/1  sympy/physics/quantum/shor.py  21 records  ~760 tok
+<module>                                                  doc   8L
+CMod                                                      doc   6L
+CMod._eval_args#raise:NotImplementedError                 lead  3L
+CMod.t                                                    doc   1L
+CMod.a                                                    doc   1L
+CMod.N                                                    doc   1L
+CMod._apply_operator_Qubit                                doc   5L
+CMod._apply_operator_Qubit#for:i in range(self.t)         lead  1L
+CMod._apply_operator_Qubit#assign:out                     lead  1L
+CMod._apply_operator_Qubit#assign:outarray                lead  1L
+CMod._apply_operator_Qubit#for:i in reversed(range(self.t)) lead  1L
+shor                                                      doc   9L
+getr#assign:total                                         lead  1L
+period_find                                               doc   7L
+period_find#assign:t                                      lead  1L
+period_find#assign:start                                  lead  1L
+period_find#assign:factor                                 lead  1L
+period_find#assign:circuit~2                              lead  2L
+period_find#assign:circuit~2                              post  1L
+period_find#for:i in range(t)~1                           post  1L
+period_find#assign:g                                      lead  1L

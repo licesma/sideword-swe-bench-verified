@@ -1,4 +1,3 @@
-"""Implementation of mathematical domains. """
 
 __all__ = [
     'Domain', 'FiniteField', 'IntegerRing', 'RationalField', 'RealField',
@@ -55,7 +54,6 @@ try:
 except KeyError:
     raise ValueError("invalid ground types: %s" % GROUND_TYPES)
 
-# Needs to be after ZZ and QQ are defined:
 from .gaussiandomains import ZZ_I, QQ_I
 
 GF = FF

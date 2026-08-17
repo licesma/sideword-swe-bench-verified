@@ -1,0 +1,24 @@
+sideword/1  sympy/printing/theanocode.py  23 records  ~1560 tok
+mapping#key:sympy.Max                                     trail  1L
+mapping#key:sympy.Min                                     trail  1L
+mapping#key:sympy.MatAdd                                  lead   1L
+TheanoPrinter                                             doc    26L
+TheanoPrinter._get_key                                    doc    11L
+TheanoPrinter._get_or_create                              doc    4L
+TheanoPrinter._get_or_create#if:name is None              lead   1L
+TheanoPrinter._print_Number#return                        lead   1L
+TheanoPrinter._print_Piecewise#assign:e, cond             trail  1L
+TheanoPrinter._print_Piecewise#assign:p_cond              lead   1L
+TheanoPrinter._print_Piecewise#if:len(expr.args) == 1     lead   1L
+TheanoPrinter._print_Piecewise#if:len(expr.args) == 1/return lead   1L
+TheanoPrinter._print_Piecewise#assign:p_remaining         lead   1L
+TheanoPrinter.doprint                                     doc    39L
+theano_code                                               doc    27L
+dim_handling                                              doc    30L
+theano_function#assign:cache                              lead   1L
+theano_function#assign:code                               lead   1L
+theano_function#assign:toutputs~2                         lead   1L
+theano_function#assign:func                               lead   1L
+theano_function#if:not scalar or not any(is_0d)           lead   1L
+theano_function.wrapper                                   lead   1L
+theano_function.wrapper#assign:out/arg:*args              post   1L

@@ -1,0 +1,12 @@
+sideword/1  sympy/assumptions/handlers/calculus.py  11 records  ~950 tok
+<module>                                                  doc    4L
+_~1#decorator:FinitePredicate.register                    lead   1L
+_~1                                                       doc    3L
+_~2                                                       doc    60L
+_~2#assign:sign                                           trail  1L
+_~2#for:arg in expr.args/if:sign != -1 and s != sign or s is None and (s == _bounded or s == sign) lead   3L
+_~2#for:arg in expr.args/if:result is not False           lead   1L
+_~3                                                       doc    37L
+_~4                                                       doc    11L
+_~4#if:base_bounded is None and exp_bounded is None       trail  1L
+_~6#if:ask(Q.infinite(expr.args[0]), assumptions)         lead   2L
