@@ -1,4 +1,3 @@
-"""Recursively set the kernel name for all jupyter notebook files."""
 import sys
 from glob import glob
 

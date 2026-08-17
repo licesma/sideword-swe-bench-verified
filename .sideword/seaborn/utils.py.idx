@@ -1,0 +1,66 @@
+sideword/1  seaborn/utils.py  65 records  ~3520 tok
+<module>                                                  doc    1L
+ci_to_errsize                                             doc    16L
+_normal_quantile_func                                     doc    7L
+_draw_figure                                              doc    1L
+_draw_figure#call:fig.canvas.draw                         lead   1L
+_default_color                                            doc    1L
+_default_color#if:hue is not None/return                  lead   5L
+_default_color#if:color is not None/elif:method.__name__ == "scatter"/assign:scout_size lead   2L
+_default_color#if:color is not None/elif:method.__name__ == "scatter"/if:not len(facecolors)/assign:single_color lead   5L
+_default_color#if:color is not None/elif:method.__name__ == "scatter"/if:"c" not in kws and single_color lead   1L
+_default_color#if:color is not None/elif:method.__name__ == "bar"/assign:scout, lead   1L
+_default_color#if:color is not None/elif:method.__name__ == "fill_between"/assign:ax lead   4L
+desaturate                                                doc    15L
+desaturate#if:not 0 <= prop <= 1                          lead   1L
+desaturate#assign:rgb                                     lead   1L
+desaturate#assign:h, l, s                                 lead   1L
+desaturate#assign:s                                       lead   1L
+desaturate#assign:new_color                               lead   1L
+saturate                                                  doc    13L
+set_hls_values                                            doc    15L
+set_hls_values#assign:rgb~1                               lead   1L
+axlabel                                                   doc    5L
+remove_na                                                 doc    13L
+get_color_cycle                                           doc    12L
+despine                                                   doc    22L
+despine#if:fig is None and ax is None                     lead   1L
+despine#for:ax_i in axes/for:side in ["top", "right", "left", "bottom"]/assign:is_visible lead   1L
+despine#for:ax_i in axes/if:left and not right            lead   1L
+despine#for:ax_i in axes/if:trim/assign:xticks            lead   1L
+move_legend                                               doc    27L
+move_legend#param:obj                                     post   3L
+move_legend#import:seaborn.axisgrid/item:Grid             trail  1L
+move_legend#if:isinstance(obj, Grid)~1                    lead   1L
+move_legend#assign:handles                                lead   1L
+move_legend#assign:legend_kws                             lead   2L
+move_legend#call:props.pop                                lead   1L
+move_legend#assign:title                                  lead   1L
+move_legend#call:kwargs.setdefault                        lead   1L
+move_legend#call:props.update                             lead   1L
+move_legend#if:isinstance(obj, Grid)~2                    lead   1L
+_kde_support                                              doc    1L
+ci                                                        doc    1L
+get_dataset_names                                         doc    5L
+get_data_home                                             doc    9L
+load_dataset                                              doc    31L
+load_dataset#if:isinstance(name, pd.DataFrame)            lead   3L
+load_dataset#if:name == "tips"                            lead   1L
+axis_ticklabels_overlap                                   doc    12L
+axis_ticklabels_overlap#try/except:RuntimeError/return    lead   1L
+axes_ticklabels_overlap                                   doc    12L
+locator_to_legend_entries                                 doc    1L
+locator_to_legend_entries#assign:raw_levels~2             lead   1L
+locator_to_legend_entries#call:formatter.set_locs         lead   3L
+relative_luminance                                        doc    12L
+to_utf8                                                   doc    20L
+to_utf8#try/except:AttributeError                         trail  1L
+_normalize_kwargs                                         doc    1L
+_check_argument                                           doc    1L
+_assign_default_kwargs                                    doc    1L
+_assign_default_kwargs#assign:needed                      lead   7L
+adjust_legend_subtitles                                   doc    6L
+adjust_legend_subtitles#assign:font_size                  lead   1L
+_deprecate_ci                                             doc    8L
+_disable_autolayout                                       doc    1L
+_disable_autolayout#assign:orig_val                       lead   8L

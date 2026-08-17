@@ -1,0 +1,10 @@
+sideword/1  seaborn/_core/groupby.py  9 records  ~530 tok
+<module>                                                  doc   1L
+GroupBy                                                   doc   12L
+GroupBy.__init__                                          doc   12L
+GroupBy._get_groups                                       doc   1L
+GroupBy._reorder_columns                                  doc   1L
+GroupBy.agg                                               doc   8L
+GroupBy.agg#if:not grouper/raise:ValueError               lead  1L
+GroupBy.apply                                             doc   1L
+GroupBy.apply#for:key in groups/if:key in parts/if:isinstance(grouper, list)/assign:group_ids lead  1L

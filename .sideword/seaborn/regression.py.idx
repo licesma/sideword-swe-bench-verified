@@ -1,0 +1,56 @@
+sideword/1  seaborn/regression.py  55 records  ~1910 tok
+<module>                                                  doc    1L
+_LinearPlotter                                            doc    6L
+_LinearPlotter.establish_variables                        doc    1L
+_LinearPlotter.establish_variables#assign:any_strings     lead   1L
+_LinearPlotter.establish_variables#for:var, val in kws.items() lead   1L
+_LinearPlotter.dropna                                     doc    1L
+_RegressionPlotter                                        doc    5L
+_RegressionPlotter.x_estimator                            lead   1L
+_RegressionPlotter.__init__#if:sum((order > 1, logistic, robust, lowess, logx)) > 1 lead   1L
+_RegressionPlotter.__init__#call:self.establish_variables lead   1L
+_RegressionPlotter.__init__#if:dropna                     lead   1L
+_RegressionPlotter.__init__#if:self.x_partial is not None lead   1L
+_RegressionPlotter.__init__#if:x_bins is not None         lead   1L
+_RegressionPlotter.__init__#if:len(self.x) <= 1           lead   1L
+_RegressionPlotter.__init__#if:self.fit_reg               lead   1L
+_RegressionPlotter.scatter_data                           doc    1L
+_RegressionPlotter.estimate_data                          doc    1L
+_RegressionPlotter.estimate_data#for:val in vals/assign:_y lead   1L
+_RegressionPlotter.estimate_data#for:val in vals/if:self.x_ci is None lead   1L
+_RegressionPlotter.fit_regression                         doc    1L
+_RegressionPlotter.fit_regression#if:grid is None         lead   1L
+_RegressionPlotter.fit_regression#if:self.order > 1       lead   1L
+_RegressionPlotter.fit_regression#if:ci is None           lead   1L
+_RegressionPlotter.fit_fast                               doc    1L
+_RegressionPlotter.fit_poly                               doc    1L
+_RegressionPlotter.fit_statsmodels                        doc    1L
+_RegressionPlotter.fit_lowess                             doc    1L
+_RegressionPlotter.fit_logx                               doc    1L
+_RegressionPlotter.bin_predictor                          doc    1L
+_RegressionPlotter.regress_out                            doc    1L
+_RegressionPlotter.plot                                   doc    1L
+_RegressionPlotter.plot#if:self.scatter~1                 lead   1L
+_RegressionPlotter.plot#if:self.color is None             lead   1L
+_RegressionPlotter.plot#assign:color                      lead   1L
+_RegressionPlotter.plot#call:scatter_kws.setdefault       lead   1L
+_RegressionPlotter.plot#if:self.scatter~2                 lead   1L
+_RegressionPlotter.plot#if:hasattr(self.x, "name")        lead   1L
+_RegressionPlotter.scatterplot                            doc    1L
+_RegressionPlotter.scatterplot#assign:line_markers        lead   5L
+_RegressionPlotter.scatterplot#if:self.x_estimator is None/else/assign:ci_kws lead   1L
+_RegressionPlotter.lineplot                               doc    1L
+_RegressionPlotter.lineplot#assign:grid, yhat, err_bands  lead   1L
+_RegressionPlotter.lineplot#assign:fill_color             lead   1L
+_RegressionPlotter.lineplot#assign:line,                  lead   1L
+_RegressionPlotter.lineplot#if:not self.truncate/assign:line.sticky_edges.x[:] trail  1L
+lmplot#assign:need_cols                                   lead   1L
+lmplot#assign:facets                                      lead   1L
+lmplot#if:facets.hue_names is None                        lead   2L
+lmplot#assign:regplot_kws                                 lead   1L
+lmplot#if:legend and (hue is not None) and (hue not in [col, row]) lead   1L
+residplot                                                 doc    55L
+residplot#assign:_, yhat, _                               lead   1L
+residplot#if:lowess                                       lead   1L
+residplot#call:ax.axhline                                 lead   1L
+residplot#assign:scatter_kws                              lead   1L

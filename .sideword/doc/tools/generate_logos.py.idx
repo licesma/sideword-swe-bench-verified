@@ -1,0 +1,28 @@
+sideword/1  doc/tools/generate_logos.py  27 records  ~620 tok
+poisson_disc_sample                                       doc    1L
+poisson_disc_sample#assign:rng                            lead   1L
+poisson_disc_sample#assign:key                            lead   1L
+poisson_disc_sample#assign:start                          lead   1L
+poisson_disc_sample#while:queue/assign:s_idx              lead   1L
+poisson_disc_sample#while:queue/for:i in range(candidates)/assign:coords lead   1L
+poisson_disc_sample#while:queue/for:i in range(candidates)/assign:in_array lead   1L
+poisson_disc_sample#while:queue/for:i in range(candidates)/if:in_array and in_ring/call:samples.append lead   1L
+poisson_disc_sample#while:queue/if:(i + 1) == candidates/call:queue.pop lead   1L
+logo#call:ax.set                                          lead   1L
+logo#assign:radius                                        lead   1L
+logo#assign:x                                             lead   1L
+logo#assign:x0                                            trail  1L
+logo#assign:n                                             lead   1L
+logo#assign:pdfs                                          lead   1L
+logo#call:pdfs.insert                                     lead   1L
+logo#assign:colors                                        lead   1L
+logo#assign:bg                                            lead   1L
+logo#assign:fg                                            lead   1L
+logo#if:ring                                              lead   1L
+logo#if:hist_mean                                         lead   1L
+logo#if:hist_mean/assign:use                              lead   1L
+logo#for:i, pdf in enumerate(pdfs[1:], 1)                 lead   1L
+logo#if:scatter                                           lead   1L
+<module>#if:__name__ == "__main__"/for:bg in ["white", "light", "dark"]/assign:fig, ax lead   1L
+<module>#if:__name__ == "__main__"/for:bg in ["white", "light", "dark"]/assign:fig, axs~1 lead   1L
+<module>#if:__name__ == "__main__"/for:bg in ["white", "light", "dark"]/assign:fig, axs~2 lead   1L

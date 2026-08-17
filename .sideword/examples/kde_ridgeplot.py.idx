@@ -1,0 +1,9 @@
+sideword/1  examples/kde_ridgeplot.py  8 records  ~150 tok
+<module>                                doc   6L
+rs                                      lead  1L
+pal                                     lead  1L
+<module>#call:g.map~1                   lead  1L
+<module>#call:g.refline                 lead  1L
+label                                   lead  1L
+<module>#call:g.figure.subplots_adjust  lead  1L
+<module>#call:g.set_titles              lead  1L

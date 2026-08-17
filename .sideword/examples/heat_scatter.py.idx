@@ -1,0 +1,6 @@
+sideword/1  examples/heat_scatter.py  5 records  ~100 tok
+<module>             doc   7L
+df                   lead  1L
+corr_mat             lead  1L
+g                    lead  1L
+<module>#call:g.set  lead  1L

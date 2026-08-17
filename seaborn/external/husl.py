@@ -16,7 +16,6 @@ m_inv = [
     [0.0193, 0.1192, 0.9505]
 ]
 
-# Hard-coded D65 illuminant
 refX = 0.95047
 refY = 1.00000
 refZ = 1.08883
@@ -26,7 +25,6 @@ lab_e = 0.008856
 lab_k = 903.3
 
 
-# Public API
 
 def husl_to_rgb(h, s, l):
     return lch_to_rgb(*husl_to_lch([h, s, l]))
@@ -103,8 +101,6 @@ def _hrad_extremum(L):
             top = -3015466475.0 * m3 * sub + 603093295.0 * m2 * sub - 603093295.0 * limit
             bottom = 1356959916.0 * m1 * sub - 452319972.0 * m3 * sub
             hrad = math.atan2(top, bottom)
-            # This is a math hack to deal with tan quadrants, I'm too lazy to figure
-            # out how to do this properly
             if limit == 0.0:
                 hrad += math.pi
             test = max_chroma(L, math.degrees(hrad))
@@ -166,10 +162,6 @@ def rgb_prepare(triple):
         if ch > 1:
             ch = 1
 
-        # Fix for Python 3 which by default rounds 4.5 down to 4.0
-        # instead of Python 2 which is rounded to 5.0 which caused
-        # a couple off by one errors in the tests. Tests now all pass
-        # in Python 2 and Python 3
         ret.append(int(round(ch * 255 + 0.001, 0)))
 
     return ret
@@ -209,7 +201,6 @@ def xyz_to_luv(triple):
     varV = (9.0 * Y) / (X + (15.0 * Y) + (3.0 * Z))
     L = 116.0 * f(Y / refY) - 16.0
 
-    # Black will create a divide-by-zero error
     if L == 0.0:
         return [0.0, 0.0, 0.0]
 

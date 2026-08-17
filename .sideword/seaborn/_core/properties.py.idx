@@ -1,0 +1,98 @@
+sideword/1  seaborn/_core/properties.py  97 records  ~3310 tok
+ArrayLike                                                 lead    1L
+Property                                                  lead    3L
+Property                                                  doc     1L
+Property.legend                                           lead    1L
+Property.normed                                           lead    1L
+Property.__init__                                         doc     1L
+Property.default_scale                                    doc     1L
+Property.default_scale#assign:var_type                    lead    3L
+Property.default_scale#if:var_type == "numeric"/else      lead    3L
+Property.infer_scale                                      doc     1L
+Property.infer_scale#assign:trans_args                    lead    5L
+Property.infer_scale#if:isinstance(arg, str)/if:any(arg.startswith(k) for k in trans_args)/return lead    1L
+Property.get_mapping                                      doc     1L
+Property.standardize                                      doc     1L
+Property._check_dict_entries                              doc     1L
+Property._check_list_length                               doc     1L
+Property._check_list_length#if:message                    lead    1L
+Coordinate                                                lead    3L
+Coordinate                                                doc     1L
+IntervalProperty                                          lead    3L
+IntervalProperty                                          doc     1L
+IntervalProperty.default_range                            doc     1L
+IntervalProperty._forward                                 doc     1L
+IntervalProperty._inverse                                 doc     1L
+IntervalProperty.infer_scale                              doc     1L
+IntervalProperty.infer_scale#if:isinstance(arg, (list, dict)) lead    1L
+IntervalProperty.infer_scale#if:isinstance(arg, (list, dict))/else lead    1L
+IntervalProperty.get_mapping                              doc     1L
+IntervalProperty._get_categorical_mapping                 doc     1L
+PointSize                                                 doc     1L
+PointSize._default_range#item:2                           trail   1L
+PointSize._forward                                        doc     1L
+PointSize._inverse                                        doc     1L
+LineWidth                                                 doc     1L
+LineWidth.default_range                                   doc     1L
+EdgeWidth                                                 doc     1L
+EdgeWidth.default_range                                   doc     1L
+Stroke                                                    doc     1L
+Alpha                                                     doc     1L
+Alpha._default_range#item:.3                              post    1L
+Offset                                                    doc     1L
+FontSize                                                  doc     1L
+FontSize.default_range                                    doc     1L
+ObjectProperty                                            lead    3L
+ObjectProperty                                            doc     1L
+ObjectProperty.null_value                                 lead    2L
+ObjectProperty.get_mapping                                doc     1L
+Marker                                                    doc     1L
+Marker.standardize                                        lead~1  1L
+Marker.standardize                                        lead~2  2L
+Marker._default_values                                    doc     14L
+Marker._default_values#assign:markers~1                   lead    1L
+Marker._default_values#assign:s                           lead    1L
+LineStyle                                                 doc     1L
+LineStyle._default_values                                 doc     16L
+LineStyle._default_values#assign:dashes                   lead    1L
+LineStyle._default_values#assign:p                        lead    1L
+LineStyle._default_values#while:len(dashes) < n/assign:a  lead    1L
+LineStyle._default_values#while:len(dashes) < n/assign:segment_list lead    1L
+LineStyle._default_values#while:len(dashes) < n/for:segments in segment_list lead    1L
+LineStyle._get_dash_pattern                               doc     1L
+LineStyle._get_dash_pattern#assign:ls_mapper              lead    2L
+LineStyle._get_dash_pattern#if:isinstance(style, str)/if:style in ["solid", "none", "None"] lead    1L
+LineStyle._get_dash_pattern#if:isinstance(style, str)/if:style in ["solid", "none", "None"]/elif:style in ["dashed", "dashdot", "dotted"] lead    1L
+LineStyle._get_dash_pattern#if:dashes is not None         lead    1L
+Color                                                     lead    3L
+Color                                                     doc     1L
+Color.standardize#if:to_rgba(val) != to_rgba(val, 1)      lead    2L
+Color._standardize_color_sequence                         doc     1L
+Color.infer_scale#param:self                              post    1L
+Color.infer_scale#assign:var_type                         lead    2L
+Color.infer_scale#if:isinstance(arg, tuple)/if:var_type == "categorical"/return lead    3L
+Color.infer_scale#if:not isinstance(arg, str)             lead~1  1L
+Color.infer_scale#if:not isinstance(arg, str)             lead~2  3L
+Color.infer_scale#if:arg in QUAL_PALETTES/else            lead    1L
+Color._get_categorical_mapping                            doc     1L
+Color._get_categorical_mapping#if:isinstance(values, dict)/assign:colors lead    1L
+Color._get_categorical_mapping#if:isinstance(values, dict)/elif:values is None/if:n <= len(get_color_cycle())/assign:colors lead    1L
+Color._get_categorical_mapping#assign:colors              lead    1L
+Color.get_mapping                                         doc     1L
+Color.get_mapping#if:isinstance(scale, Nominal)           lead    2L
+Color.get_mapping#if:scale.values is None/assign:mapping  lead    1L
+Color.get_mapping#if:scale.values is None/elif:isinstance(scale.values, tuple)/assign:mapping lead    2L
+Color.get_mapping#if:scale.values is None/elif:isinstance(scale.values, str)/assign:mapping lead    3L
+Color.get_mapping._mapping#assign:invalid                 lead    2L
+Fill                                                      lead    3L
+Fill                                                      doc     1L
+Fill.standardize                                          lead    3L
+Fill._default_values                                      doc     1L
+Fill._default_values#if:n > 2/call:warnings.warn          lead    1L
+Fill.default_scale                                        doc     1L
+Fill.infer_scale                                          doc     1L
+Fill.infer_scale#return                                   lead    1L
+Fill.get_mapping                                          doc     1L
+Fill.get_mapping#assign:order                             lead    5L
+PROPERTY_CLASSES                                          lead~1  5L
+PROPERTY_CLASSES                                          lead~2  2L

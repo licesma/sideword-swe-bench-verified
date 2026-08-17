@@ -1,0 +1,21 @@
+sideword/1  seaborn/_core/subplots.py  20 records  ~730 tok
+<module>#if:TYPE_CHECKING                                 trail  1L
+Subplots                                                  doc    15L
+Subplots.__init__#param:subplot_spec                      trail  1L
+Subplots._check_dimension_uniqueness                      doc    1L
+Subplots._check_dimension_uniqueness#if:err is not None/raise:RuntimeError trail  1L
+Subplots._determine_grid_dimensions                       doc    1L
+Subplots._handle_wrapping                                 doc    1L
+Subplots._determine_axis_sharing                          doc    1L
+Subplots._determine_axis_sharing#for:axis in "xy"/if:key not in self.subplot_spec lead   1L
+Subplots._determine_axis_sharing#for:axis in "xy"/if:key not in self.subplot_spec/if:axis in pair_spec.get("structure", {})/if:self.wrap is None and pair_spec.get("cross", True) lead   1L
+Subplots._determine_axis_sharing#for:axis in "xy"/if:key not in self.subplot_spec/if:axis in pair_spec.get("structure", {})/else/assign:val lead   2L
+Subplots.init_figure                                      doc    1L
+Subplots.init_figure#returns                              post   1L
+Subplots.init_figure#if:isinstance(target, mpl.axes.Axes)/if:max(self.subplot_spec["nrows"], self.subplot_spec["ncols"]) > 1/try/except:AttributeError trail  1L
+Subplots.init_figure#if:isinstance(target, mpl.axes.Axes)/elif:hasattr(mpl.figure, "SubFigure") and isinstance(target, mpl.figure.SubFigure) lead   1L
+Subplots.init_figure#if:self.wrap/assign:axs_flat         lead   1L
+Subplots.init_figure#assign:iter_axs                      lead   3L
+Subplots.__iter__                                         trail  1L
+Subplots.__iter__                                         doc    1L
+Subplots.__len__                                          doc    1L

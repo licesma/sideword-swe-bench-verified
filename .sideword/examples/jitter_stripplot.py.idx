@@ -1,0 +1,7 @@
+sideword/1  examples/jitter_stripplot.py  6 records  ~150 tok
+<module>                       doc   5L
+<module>#assign:iris~2         lead  1L
+<module>#assign:f, ax          lead  1L
+<module>#call:sns.stripplot    lead  1L
+<module>#call:sns.pointplot    lead  3L
+<module>#call:sns.move_legend  lead  1L

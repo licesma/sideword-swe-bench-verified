@@ -1,0 +1,4 @@
+sideword/1  seaborn/_core/typing.py  3 records  ~85 tok
+<module>#import:numpy/item:ndarray  trail  1L
+OrderSpec#item:Iterable             trail  1L
+PaletteSpec                         lead   2L

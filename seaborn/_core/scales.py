@@ -45,13 +45,10 @@ if TYPE_CHECKING:
         Callable[[ArrayLike], ArrayLike], Callable[[ArrayLike], ArrayLike]
     ]
 
-    # TODO Reverting typing to Any as it was proving too complicated to
-    # work out the right way to communicate the types to mypy. Revisit!
     Pipeline = Sequence[Optional[Callable[[Any], Any]]]
 
 
 class Scale:
-    """Base class for objects that map data values to visual properties."""
 
     values: tuple | str | list | dict | None
 
@@ -105,8 +102,6 @@ class Scale:
 
         trans_data: Series | NDArray | list
 
-        # TODO sometimes we need to handle scalars (e.g. for Line)
-        # but what is the best way to do that?
         scalar_data = np.isscalar(data)
         if scalar_data:
             trans_data = np.array([data])
@@ -136,10 +131,6 @@ class Scale:
 
 @dataclass
 class Nominal(Scale):
-    """
-    A categorical scale without relative importance / magnitude.
-    """
-    # Categorical (convert to strings), un-sortable
 
     values: tuple | str | list | dict | None = None
     order: list | None = None
@@ -156,56 +147,28 @@ class Nominal(Scale):
         if new._label_params is None:
             new = new.label()
 
-        # TODO flexibility over format() which isn't great for numbers / dates
         stringify = np.vectorize(format)
 
         units_seed = categorical_order(data, new.order)
 
-        # TODO move to Nominal._get_scale?
-        # TODO this needs some more complicated rethinking about how to pass
-        # a unit dictionary down to these methods, along with how much we want
-        # to invest in their API. What is it useful for tick() to do here?
-        # (Ordinal may be different if we draw that contrast).
-        # Any customization we do to allow, e.g., label wrapping will probably
-        # require defining our own Formatter subclass.
-        # We could also potentially implement auto-wrapping in an Axis subclass
-        # (see Axis.draw ... it already is computing the bboxes).
-        # major_locator, minor_locator = new._get_locators(**new._tick_params)
-        # major_formatter = new._get_formatter(major_locator, **new._label_params)
 
         class CatScale(mpl.scale.LinearScale):
-            name = None  # To work around mpl<3.4 compat issues
+            name = None
 
             def set_default_locators_and_formatters(self, axis):
                 ...
-                # axis.set_major_locator(major_locator)
-                # if minor_locator is not None:
-                #     axis.set_minor_locator(minor_locator)
-                # axis.set_major_formatter(major_formatter)
 
         mpl_scale = CatScale(data.name)
         if axis is None:
             axis = PseudoAxis(mpl_scale)
 
-            # TODO Currently just used in non-Coordinate contexts, but should
-            # we use this to (A) set the padding we want for categorial plots
-            # and (B) allow the values parameter for a Coordinate to set xlim/ylim
             axis.set_view_interval(0, len(units_seed) - 1)
 
         new._matplotlib_scale = mpl_scale
 
-        # TODO array cast necessary to handle float/int mixture, which we need
-        # to solve in a more systematic way probably
-        # (i.e. if we have [1, 2.5], do we want [1.0, 2.5]? Unclear)
         axis.update_units(stringify(np.array(units_seed)))
 
-        # TODO define this more centrally
         def convert_units(x):
-            # TODO only do this with explicit order?
-            # (But also category dtype?)
-            # TODO isin fails when units_seed mixes numbers and strings (numpy error?)
-            # but np.isin also does not seem any faster? (Maybe not broadcasting in C)
-            # keep = x.isin(units_seed)
             keep = np.array([x_ in units_seed for x_ in x], bool)
             out = np.full(len(x), np.nan)
             out[keep] = axis.convert_units(stringify(x[keep]))
@@ -214,7 +177,6 @@ class Nominal(Scale):
         new._pipeline = [
             convert_units,
             prop.get_mapping(new, data),
-            # TODO how to handle color representation consistency?
         ]
 
         def spacer(x):
@@ -228,23 +190,6 @@ class Nominal(Scale):
         return new
 
     def tick(self, locator: Locator | None = None):
-        """
-        Configure the selection of ticks for the scale's axis or legend.
-
-        .. note::
-            This API is under construction and will be enhanced over time.
-            At the moment, it is probably not very useful.
-
-        Parameters
-        ----------
-        locator : :class:`matplotlib.ticker.Locator` subclass
-            Pre-configured matplotlib locator; other parameters will not be used.
-
-        Returns
-        -------
-        Copy of self with new tick configuration.
-
-        """
         new = copy(self)
         new._tick_params = {
             "locator": locator,
@@ -252,24 +197,6 @@ class Nominal(Scale):
         return new
 
     def label(self, formatter: Formatter | None = None):
-        """
-        Configure the selection of labels for the scale's axis or legend.
-
-        .. note::
-            This API is under construction and will be enhanced over time.
-            At the moment, it is probably not very useful.
-
-        Parameters
-        ----------
-        formatter : :class:`matplotlib.ticker.Formatter` subclass
-            Pre-configured matplotlib formatter; other parameters will not be used.
-
-        Returns
-        -------
-        scale
-            Copy of self with new tick configuration.
-
-        """
         new = copy(self)
         new._label_params = {
             "formatter": formatter,
@@ -297,13 +224,11 @@ class Nominal(Scale):
 
 @dataclass
 class Ordinal(Scale):
-    # Categorical (convert to strings), sortable, can skip ticklabels
     ...
 
 
 @dataclass
 class Discrete(Scale):
-    # Numeric, integral, can skip ticks/ticklabels
     ...
 
 
@@ -364,10 +289,6 @@ class ContinuousBase(Scale):
             return np.min(np.diff(np.sort(x)))
         new._spacer = spacer
 
-        # TODO How to allow disabling of legend for all uses of property?
-        # Could add a Scale parameter, or perhaps Scale.suppress()?
-        # Are there other useful parameters that would be in Scale.legend()
-        # besides allowing Scale.legend(False)?
         if prop.legend:
             axis.set_view_interval(vmin, vmax)
             locs = axis.major.locator()
@@ -413,14 +334,9 @@ class ContinuousBase(Scale):
 
 @dataclass
 class Continuous(ContinuousBase):
-    """
-    A numeric scale supporting norms and functional transforms.
-    """
     values: tuple | str | None = None
     trans: str | TransFuncs | None = None
 
-    # TODO Add this to deal with outliers?
-    # outside: Literal["keep", "drop", "clip"] = "keep"
 
     _priority: ClassVar[int] = 1
 
@@ -434,33 +350,6 @@ class Continuous(ContinuousBase):
         between: tuple[float, float] | None = None,
         minor: int | None = None,
     ) -> Continuous:
-        """
-        Configure the selection of ticks for the scale's axis or legend.
-
-        Parameters
-        ----------
-        locator : :class:`matplotlib.ticker.Locator` subclass
-            Pre-configured matplotlib locator; other parameters will not be used.
-        at : sequence of floats
-            Place ticks at these specific locations (in data units).
-        upto : int
-            Choose "nice" locations for ticks, but do not exceed this number.
-        count : int
-            Choose exactly this number of ticks, bounded by `between` or axis limits.
-        every : float
-            Choose locations at this interval of separation (in data units).
-        between : pair of floats
-            Bound upper / lower ticks when using `every` or `count`.
-        minor : int
-            Number of unlabeled ticks to draw between labeled "major" ticks.
-
-        Returns
-        -------
-        scale
-            Copy of self with new tick configuration.
-
-        """
-        # Input checks
         if locator is not None and not isinstance(locator, Locator):
             raise TypeError(
                 f"Tick locator must be an instance of {Locator!r}, "
@@ -492,31 +381,6 @@ class Continuous(ContinuousBase):
         base: int | None = None,
         unit: str | None = None,
     ) -> Continuous:
-        """
-        Configure the appearance of tick labels for the scale's axis or legend.
-
-        Parameters
-        ----------
-        formatter : :class:`matplotlib.ticker.Formatter` subclass
-            Pre-configured formatter to use; other parameters will be ignored.
-        like : str or callable
-            Either a format pattern (e.g., `".2f"`), a format string with fields named
-            `x` and/or `pos` (e.g., `"${x:.2f}"`), or a callable that consumes a number
-            and returns a string.
-        base : number
-            Use log formatter (with scientific notation) having this value as the base.
-        unit : str or (str, str) tuple
-            Use  SI prefixes with these units (e.g., with `unit="g"`, a tick value
-            of 5000 will appear as `5 kg`). When a tuple, the first element gives the
-            separator between the number and unit.
-
-        Returns
-        -------
-        scale
-            Copy of self with new label configuration.
-
-        """
-        # Input checks
         if formatter is not None and not isinstance(formatter, Formatter):
             raise TypeError(
                 f"Label formatter must be an instance of {Formatter!r}, "
@@ -564,7 +428,6 @@ class Continuous(ContinuousBase):
 
         elif count is not None:
             if between is None:
-                # This is rarely useful (unless you are setting limits)
                 major_locator = LinearLocator(count)
             else:
                 if log_base or symlog_thresh:
@@ -627,7 +490,6 @@ class Continuous(ContinuousBase):
                 formatter = FuncFormatter(like)
 
         elif base is not None:
-            # We could add other log options if necessary
             formatter = LogFormatterSciNotation(base)
 
         elif unit is not None:
@@ -647,18 +509,6 @@ class Continuous(ContinuousBase):
 
 @dataclass
 class Temporal(ContinuousBase):
-    """
-    A scale for date/time data.
-    """
-    # TODO date: bool?
-    # For when we only care about the time component, would affect
-    # default formatter and norm conversion. Should also happen in
-    # Property.default_scale. The alternative was having distinct
-    # Calendric / Temporal scales, but that feels a bit fussy, and it
-    # would get in the way of using first-letter shorthands because
-    # Calendric and Continuous would collide. Still, we haven't implemented
-    # those yet, and having a clear distinction betewen date(time) / time
-    # may be more useful.
 
     trans = None
 
@@ -668,25 +518,6 @@ class Temporal(ContinuousBase):
         self, locator: Locator | None = None, *,
         upto: int | None = None,
     ) -> Temporal:
-        """
-        Configure the selection of ticks for the scale's axis or legend.
-
-        .. note::
-            This API is under construction and will be enhanced over time.
-
-        Parameters
-        ----------
-        locator : :class:`matplotlib.ticker.Locator` subclass
-            Pre-configured matplotlib locator; other parameters will not be used.
-        upto : int
-            Choose "nice" locations for ticks, but do not exceed this number.
-
-        Returns
-        -------
-        scale
-            Copy of self with new tick configuration.
-
-        """
         if locator is not None and not isinstance(locator, Locator):
             err = (
                 f"Tick locator must be an instance of {Locator!r}, "
@@ -703,26 +534,6 @@ class Temporal(ContinuousBase):
         formatter: Formatter | None = None, *,
         concise: bool = False,
     ) -> Temporal:
-        """
-        Configure the appearance of tick labels for the scale's axis or legend.
-
-        .. note::
-            This API is under construction and will be enhanced over time.
-
-        Parameters
-        ----------
-        formatter : :class:`matplotlib.ticker.Formatter` subclass
-            Pre-configured formatter to use; other parameters will be ignored.
-        concise : bool
-            If True, use :class:`matplotlib.dates.ConciseDateFormatter` to make
-            the tick labels as compact as possible.
-
-        Returns
-        -------
-        scale
-            Copy of self with new label configuration.
-
-        """
         new = copy(self)
         new._label_params = {"formatter": formatter, "concise": concise}
         return new
@@ -746,8 +557,6 @@ class Temporal(ContinuousBase):
             return formatter
 
         if concise:
-            # TODO ideally we would have concise coordinate ticks,
-            # but full semantic ticks. Is that possible?
             formatter = ConciseDateFormatter(locator)
         else:
             formatter = AutoDateFormatter(locator)
@@ -755,35 +564,16 @@ class Temporal(ContinuousBase):
         return formatter
 
 
-# ----------------------------------------------------------------------------------- #
 
 
-# TODO Have this separate from Temporal or have Temporal(date=True) or similar?
-# class Calendric(Scale):
-
-# TODO Needed? Or handle this at layer (in stat or as param, eg binning=)
-# class Binned(Scale):
-
-# TODO any need for color-specific scales?
-# class Sequential(Continuous):
-# class Diverging(Continuous):
-# class Qualitative(Nominal):
 
 
-# ----------------------------------------------------------------------------------- #
+
+
 
 
 class PseudoAxis:
-    """
-    Internal class implementing minimal interface equivalent to matplotlib Axis.
-
-    Coordinate variables are typically scaled by attaching the Axis object from
-    the figure where the plot will end up. Matplotlib has no similar concept of
-    and axis for the other mappable variables (color, etc.), but to simplify the
-    code, this object acts like an Axis and can be used to scale other variables.
-
-    """
-    axis_name = ""  # Matplotlib requirement but not actually used
+    axis_name = ""
 
     def __init__(self, scale):
 
@@ -793,12 +583,9 @@ class PseudoAxis:
         self.major = mpl.axis.Ticker()
         self.minor = mpl.axis.Ticker()
 
-        # It appears that this needs to be initialized this way on matplotlib 3.1,
-        # but not later versions. It is unclear whether there are any issues with it.
         self._data_interval = None, None
 
         scale.set_default_locators_and_formatters(self)
-        # self.set_default_intervals()  Is this ever needed?
 
     def set_view_interval(self, vmin, vmax):
         self._view_interval = vmin, vmax
@@ -806,10 +593,6 @@ class PseudoAxis:
     def get_view_interval(self):
         return self._view_interval
 
-    # TODO do we want to distinguish view/data intervals? e.g. for a legend
-    # we probably want to represent the full range of the data values, but
-    # still norm the colormap. If so, we'll need to track data range separately
-    # from the norm, which we currently don't do.
 
     def set_data_interval(self, vmin, vmax):
         self._data_interval = vmin, vmax
@@ -818,8 +601,6 @@ class PseudoAxis:
         return self._data_interval
 
     def get_tick_space(self):
-        # TODO how to do this in a configurable / auto way?
-        # Would be cool to have legend density adapt to figure size, etc.
         return 5
 
     def set_major_locator(self, locator):
@@ -842,7 +623,6 @@ class PseudoAxis:
         self.units = units
 
     def update_units(self, x):
-        """Pass units to the internal converter, potentially updating its mapping."""
         self.converter = mpl.units.registry.get_converter(x)
         if self.converter is not None:
             self.converter.default_units(x, self)
@@ -856,11 +636,8 @@ class PseudoAxis:
             if info.majfmt is not None:
                 self.set_major_formatter(info.majfmt)
 
-            # This is in matplotlib method; do we need this?
-            # self.set_default_intervals()
 
     def convert_units(self, x):
-        """Return a numeric representation of the input data."""
         if np.issubdtype(np.asarray(x).dtype, np.number):
             return x
         elif self.converter is None:
@@ -868,19 +645,12 @@ class PseudoAxis:
         return self.converter.convert(x, self.units, self)
 
     def get_scale(self):
-        # Note that matplotlib actually returns a string here!
-        # (e.g., with a log scale, axis.get_scale() returns "log")
-        # Currently we just hit it with minor ticks where it checks for
-        # scale == "log". I'm not sure how you'd actually use log-scale
-        # minor "ticks" in a legend context, so this is fine....
         return self.scale
 
     def get_majorticklocs(self):
         return self.major.locator()
 
 
-# ------------------------------------------------------------------------------------ #
-# Transform function creation
 
 
 def _make_identity_transforms() -> TransFuncs:
@@ -933,10 +703,7 @@ def _make_log_transforms(base: float | None = None) -> TransFuncs:
 
 def _make_symlog_transforms(c: float = 1, base: float = 10) -> TransFuncs:
 
-    # From https://iopscience.iop.org/article/10.1088/0957-0233/24/2/027001
 
-    # Note: currently not using base because we only get
-    # one parameter from the string, and are using c (this is consistent with d3)
 
     log, exp = _make_log_transforms(base)
 

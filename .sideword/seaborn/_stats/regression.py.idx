@@ -1,0 +1,5 @@
+sideword/1  seaborn/_stats/regression.py  4 records  ~150 tok
+PolyFit                                                   doc   3L
+PolyFit#decorator:dataclass                               post  3L
+PolyFit._fit_predict#if:x.nunique() <= self.order/assign:xx lead  1L
+PolyFit.__call__                                          lead  2L

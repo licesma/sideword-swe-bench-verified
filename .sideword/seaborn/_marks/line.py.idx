@@ -1,0 +1,9 @@
+sideword/1  seaborn/_marks/line.py  8 records  ~370 tok
+Path._plot#for:keys, data, ax in split_gen(keep_na=not self._sort)/if:Version(mpl.__version__) < Version("3.3.0") lead  1L
+Path._legend_artist#if:Version(mpl.__version__) < Version("3.3.0") lead  1L
+Path._handle_capstyle#if:vals["linestyle"][1] is None     lead  2L
+Paths.__post_init__#call:self.artist_kws.setdefault       lead  4L
+Paths._setup_lines#for:keys, data, ax in split_gen(keep_na=not self._sort)/assign:xy lead  1L
+Paths._plot#for:ax, ax_data in line_data.items()/call:ax.add_collection lead  2L
+Range._setup_lines#for:keys, data, ax in split_gen(keep_na=not self._sort)/assign:vals lead  1L
+Range._setup_lines#for:keys, data, ax in split_gen(keep_na=not self._sort)/if:not set(data.columns) & {f"{other}min", f"{other}max"} lead  1L

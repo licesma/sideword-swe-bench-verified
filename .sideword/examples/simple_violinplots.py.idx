@@ -1,0 +1,4 @@
+sideword/1  examples/simple_violinplots.py  3 records  ~65 tok
+<module>                      doc   5L
+rs                            lead  1L
+<module>#call:sns.violinplot  lead  1L

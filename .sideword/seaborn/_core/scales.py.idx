@@ -1,0 +1,51 @@
+sideword/1  seaborn/_core/scales.py  50 records  ~2980 tok
+Pipeline                                                  lead    2L
+Scale                                                     doc     1L
+Scale.__call__#assign:scalar_data                         lead    2L
+Nominal                                                   doc     3L
+Nominal#decorator:dataclass                               post    1L
+Nominal._setup#assign:stringify                           lead    1L
+Nominal._setup.CatScale                                   lead    11L
+Nominal._setup.CatScale.name                              trail   1L
+Nominal._setup.CatScale.set_default_locators_and_formatters#expr:... post    4L
+Nominal._setup#if:axis is None/call:axis.set_view_interval lead    3L
+Nominal._setup#call:axis.update_units                     lead    3L
+Nominal._setup.convert_units                              lead    1L
+Nominal._setup.convert_units#assign:keep                  lead    5L
+Nominal._setup#assign:new._pipeline                       lead    1L
+Nominal.tick                                              doc     17L
+Nominal.label                                             doc     18L
+Ordinal#expr:...                                          lead    1L
+Discrete#expr:...                                         lead    1L
+ContinuousBase._setup#if:prop.legend                      lead    4L
+Continuous                                                doc     3L
+Continuous._priority                                      lead    2L
+Continuous.tick                                           doc     26L
+Continuous.tick#if:locator is not None and not isinstance(locator, Locator) lead    1L
+Continuous.label                                          doc     24L
+Continuous.label#if:formatter is not None and not isinstance(formatter, Formatter) lead    1L
+Continuous._get_locators#if:locator is not None/elif:count is not None/if:between is None/assign:major_locator lead    1L
+Continuous._get_formatter#if:like is not None/elif:base is not None/assign:formatter lead    1L
+Temporal                                                  doc     3L
+Temporal#decorator:dataclass                              post    9L
+Temporal.tick                                             doc     19L
+Temporal.label                                            doc     20L
+Temporal._get_formatter#if:concise/assign:formatter       lead    2L
+PseudoAxis                                                lead~1  1L
+PseudoAxis                                                lead~2  2L
+PseudoAxis                                                lead~3  2L
+PseudoAxis                                                lead~4  4L
+PseudoAxis                                                lead~5  1L
+PseudoAxis                                                doc     9L
+PseudoAxis.axis_name                                      trail   1L
+PseudoAxis._data_interval                                 lead    2L
+PseudoAxis.__init__#call:scale.set_default_locators_and_formatters/arg:self post    1L
+PseudoAxis.set_data_interval                              lead    4L
+PseudoAxis.get_tick_space#return                          lead    2L
+PseudoAxis.update_units                                   doc     1L
+PseudoAxis.update_units#if:self.converter is not None/if:info.majfmt is not None post    2L
+PseudoAxis.convert_units                                  doc     1L
+PseudoAxis.get_scale#return                               lead    5L
+_make_identity_transforms                                 lead    2L
+_make_symlog_transforms#assign:log, exp                   lead~1  1L
+_make_symlog_transforms#assign:log, exp                   lead~2  2L

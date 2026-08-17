@@ -1,10 +1,3 @@
-"""
-Stacked histogram on a log scale
-================================
-
-_thumb: .5, .45
-
-"""
 import seaborn as sns
 import matplotlib as mpl
 import matplotlib.pyplot as plt

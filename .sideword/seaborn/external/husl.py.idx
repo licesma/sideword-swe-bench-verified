@@ -1,0 +1,6 @@
+sideword/1  seaborn/external/husl.py  5 records  ~150 tok
+refX                                                      lead  1L
+husl_to_rgb                                               lead  1L
+_hrad_extremum#for:row in m/for:limit in (0.0, 1.0)/if:limit == 0.0 lead  2L
+rgb_prepare#for:ch in triple/call:ret.append              lead  4L
+xyz_to_luv#if:L == 0.0                                    lead  1L

@@ -1,9 +1,3 @@
-"""
-Sphinx plugin to run example scripts and create a gallery page.
-
-Lightly modified from the mpld3 project.
-
-"""
 import os
 import os.path as op
 import re
@@ -18,7 +12,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 
 
-# Python 3 has no execfile
 def execfile(filename, globals=None, locals=None):
     with open(filename, "rb") as fp:
         exec(compile(fp.read(), filename, 'exec'), globals, locals)
@@ -157,12 +150,10 @@ def create_thumbnail(infile, thumbfile,
 
 
 def indent(s, N=4):
-    """indent a string"""
     return s.replace('\n', '\n' + N * ' ')
 
 
 class ExampleGenerator:
-    """Tools for generating an example page from a file"""
     def __init__(self, filename, target_dir):
         self.filename = filename
         self.target_dir = target_dir
@@ -173,8 +164,6 @@ class ExampleGenerator:
 
         outfilename = op.join(target_dir, self.rstfilename)
 
-        # Only actually run it if the output RST file doesn't
-        # exist or it was modified less recently than the example
         file_mtime = op.getmtime(filename)
         if not op.exists(outfilename) or op.getmtime(outfilename) < file_mtime:
             self.exec_file()
@@ -250,8 +239,6 @@ class ExampleGenerator:
         return ", ".join(refs)
 
     def extract_docstring(self):
-        """ Extract a module-level docstring
-        """
         lines = open(self.filename).readlines()
         start_row = 0
         if lines[0].startswith('#!'):
@@ -268,8 +255,6 @@ class ExampleGenerator:
                 continue
             elif tok_type == 'STRING':
                 docstring = eval(tok_content)
-                # If the docstring is formatted with several paragraphs,
-                # extract the first one:
                 paragraphs = '\n'.join(line.rstrip()
                                        for line in docstring.split('\n')
                                        ).split('\n\n')
@@ -357,7 +342,6 @@ def main(app):
                "   :hidden:\n\n")
     contents = "\n\n"
 
-    # Write individual example files
     for filename in sorted(glob.glob(op.join(source_dir, "*.py"))):
 
         ex = ExampleGenerator(filename, target_dir)
@@ -381,7 +365,6 @@ def main(app):
     if len(banner_data) < 10:
         banner_data = (4 * banner_data)[:10]
 
-    # write index file
     index_file = op.join(target_dir, 'index.rst')
     with open(index_file, 'w') as index:
         index.write(INDEX_TEMPLATE.format(sphinx_tag="example_gallery",

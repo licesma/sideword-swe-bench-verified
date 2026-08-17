@@ -1,0 +1,6 @@
+sideword/1  examples/radial_facets.py  5 records  ~100 tok
+<module>              doc   7L
+r                     lead  1L
+<module>#assign:df~2  lead  1L
+g                     lead  1L
+<module>#call:g.map   lead  1L

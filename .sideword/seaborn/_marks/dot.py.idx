@@ -1,0 +1,13 @@
+sideword/1  seaborn/_marks/dot.py  12 records  ~260 tok
+DotBase._resolve_properties#if:isinstance(data, dict)     trail  1L
+DotBase._plot#for:_, data, ax in split_gen()              lead   3L
+Dot.pointsize#arg:6                                       trail  1L
+Dot.stroke#arg:.75                                        trail  1L
+Dot.edgewidth#arg:.5                                      trail  1L
+Dot._resolve_properties#if:not np.isscalar(filled)/assign:filled lead   1L
+Dot._resolve_properties#if:isinstance(main_color, tuple)/assign:main_color lead   1L
+Dots.marker                                               lead   1L
+Dots.pointsize#arg:4                                      trail  1L
+Dots.stroke#arg:.75                                       trail  1L
+Dots.alpha#arg:1                                          trail  1L
+Dots._resolve_properties#if:isinstance(fc, tuple)/else/assign:fc[:, 3] trail  1L

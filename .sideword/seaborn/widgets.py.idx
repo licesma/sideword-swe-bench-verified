@@ -1,0 +1,10 @@
+sideword/1  seaborn/widgets.py  9 records  ~1420 tok
+_init_mutable_colormap                    doc    1L
+_update_lut                               doc    1L
+_show_cmap                                doc    1L
+_show_cmap#import:.rcmod/item:axes_style  trail  1L
+choose_colorbrewer_palette                doc    31L
+choose_dark_palette                       doc    30L
+choose_light_palette                      doc    30L
+choose_diverging_palette                  doc    27L
+choose_cubehelix_palette                  doc    27L

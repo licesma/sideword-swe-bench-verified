@@ -1,0 +1,8 @@
+sideword/1  examples/wide_form_violinplot.py  7 records  ~140 tok
+<module>                      doc   6L
+df                            lead  1L
+used_networks                 lead  1L
+corr_df                       lead  1L
+<module>#assign:f, ax         lead  1L
+<module>#call:sns.violinplot  lead  1L
+<module>#call:ax.set          lead  1L

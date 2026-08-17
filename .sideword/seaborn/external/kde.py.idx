@@ -1,0 +1,15 @@
+sideword/1  seaborn/external/kde.py  14 records  ~2400 tok
+<module>                                                  doc   51L
+<module>#import:numpy~1                                   lead  18L
+gaussian_kde                                              doc   112L
+gaussian_kde.evaluate                                     doc   19L
+gaussian_kde.evaluate#if:d != self.d/if:d == 1 and m == self.d/assign:points lead  1L
+gaussian_kde.evaluate#if:m >= self.n/for:i in range(self.n) lead  1L
+gaussian_kde.evaluate#if:m >= self.n/else/for:i in range(m) lead  1L
+gaussian_kde.scotts_factor                                doc   7L
+gaussian_kde.silverman_factor                             doc   7L
+gaussian_kde.covariance_factor                            lead  1L
+gaussian_kde.set_bandwidth                                doc   20L
+gaussian_kde._compute_covariance                          doc   3L
+gaussian_kde._compute_covariance#if:not hasattr(self, '_data_inv_cov') lead  1L
+gaussian_kde.pdf                                          doc   9L

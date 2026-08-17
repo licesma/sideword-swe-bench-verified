@@ -1,0 +1,40 @@
+sideword/1  seaborn/palettes.py  39 records  ~4240 tok
+_ColorPalette                                             doc    1L
+_ColorPalette.__enter__                                   doc    1L
+_ColorPalette.__exit__                                    doc    1L
+_ColorPalette.as_hex                                      doc    1L
+_ColorPalette._repr_html_                                 doc    1L
+_patch_colormap_display                                   doc    1L
+_patch_colormap_display._repr_png_                        doc    1L
+_patch_colormap_display._repr_html_                       doc    1L
+color_palette                                             doc    51L
+color_palette#if:palette is None/else/if:n_colors is None/assign:n_colors lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/assign:palette lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette == "hls"/assign:palette lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette == "husl"/assign:palette lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette.lower() == "jet"/raise:ValueError lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette.startswith("ch:")/assign:args, kwargs lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette.startswith("light:")/assign:_, color lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette.startswith("dark:")/assign:_, color lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/elif:palette.startswith("blend:")/assign:_, colors lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/else/try/assign:palette lead   1L
+color_palette#if:palette is None/else/if:palette in SEABORN_PALETTES/else/try/except:(ValueError, KeyError) trail  1L
+color_palette#if:not as_cmap/assign:pal_cycle             lead   1L
+color_palette#if:not as_cmap/try                          lead   1L
+hls_palette                                               doc    40L
+husl_palette                                              doc    38L
+mpl_palette                                               doc    27L
+_color_to_rgb                                             doc    1L
+dark_palette                                              doc    42L
+light_palette                                             doc    39L
+diverging_palette                                         doc    37L
+blend_palette                                             doc    21L
+blend_palette#if:not as_cmap/assign:rgb_array/arg:np.linspace(0, 1, int(n_colors))/arg:int(n_colors)/arg:n_colors trail  1L
+xkcd_palette                                              doc    21L
+crayon_palette                                            doc    22L
+cubehelix_palette                                         doc    57L
+cubehelix_palette.get_color_function.color                lead   1L
+cubehelix_palette.get_color_function.color#assign:xg      lead   1L
+cubehelix_palette.get_color_function.color#assign:a       lead   3L
+_parse_cubehelix_args                                     doc    1L
+set_color_codes                                           doc    18L

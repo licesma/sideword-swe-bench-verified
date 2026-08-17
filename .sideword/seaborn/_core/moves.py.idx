@@ -1,0 +1,14 @@
+sideword/1  seaborn/_core/moves.py  13 records  ~490 tok
+Move                                          doc    1L
+Jitter                                        doc    19L
+Dodge                                         doc    3L
+Dodge.empty                                   trail  1L
+Dodge.by                                      lead   3L
+Dodge.__call__.scale_widths#assign:empty      lead   2L
+Stack                                         doc    3L
+Stack#decorator:dataclass                     post   1L
+Stack._stack#if:df["baseline"].nunique() > 1  lead   2L
+Stack.__call__#assign:groupers                lead   2L
+Shift                                         doc    3L
+Norm                                          doc    3L
+<module>                                      post   4L

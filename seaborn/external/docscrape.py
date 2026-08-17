@@ -1,31 +1,3 @@
-"""Extract reference documentation from the NumPy source tree.
-
-Copyright (C) 2008 Stefan van der Walt <stefan@mentat.za.net>, Pauli Virtanen <pav@iki.fi>
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are
-met:
-
- 1. Redistributions of source code must retain the above copyright
-    notice, this list of conditions and the following disclaimer.
- 2. Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in
-    the documentation and/or other materials provided with the
-    distribution.
-
-THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
-IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT,
-INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
-STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
-IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-POSSIBILITY OF SUCH DAMAGE.
-
-"""
 import inspect
 import textwrap
 import re
@@ -38,7 +10,6 @@ import sys
 
 
 def strip_blank_lines(l):
-    "Remove leading and trailing blank lines from a list of lines"
     while l and not l[0].strip():
         del l[0]
     while l and not l[-1].strip():
@@ -47,21 +18,11 @@ def strip_blank_lines(l):
 
 
 class Reader:
-    """A line-based string reader.
-
-    """
     def __init__(self, data):
-        """
-        Parameters
-        ----------
-        data : str
-           String with lines separated by '\n'.
-
-        """
         if isinstance(data, list):
             self._str = data
         else:
-            self._str = data.split('\n')  # store string as list of lines
+            self._str = data.split('\n')
 
         self.reset()
 
@@ -69,7 +30,7 @@ class Reader:
         return self._str[n]
 
     def reset(self):
-        self._l = 0  # current line nr
+        self._l = 0
 
     def read(self):
         if not self.eof():
@@ -134,11 +95,6 @@ Parameter = namedtuple('Parameter', ['name', 'type', 'desc'])
 
 
 class NumpyDocString(Mapping):
-    """Parses a numpydoc string to an abstract representation
-
-    Instances define a mapping from section title to structured data.
-
-    """
 
     sections = {
         'Signature': '',
@@ -195,12 +151,12 @@ class NumpyDocString(Mapping):
         if self._doc.eof():
             return False
 
-        l1 = self._doc.peek().strip()  # e.g. Parameters
+        l1 = self._doc.peek().strip()
 
         if l1.startswith('.. index::'):
             return True
 
-        l2 = self._doc.peek(1).strip()  # ---------- or ==========
+        l2 = self._doc.peek(1).strip()
         return l2.startswith('-'*len(l1)) or l2.startswith('='*len(l1))
 
     def _strip(self, doc):
@@ -220,7 +176,7 @@ class NumpyDocString(Mapping):
         section = self._doc.read_to_next_empty_line()
 
         while not self._is_at_section() and not self._doc.eof():
-            if not self._doc.peek(-1).strip():  # previous line was empty
+            if not self._doc.peek(-1).strip():
                 section += ['']
 
             section += self._doc.read_to_next_empty_line()
@@ -232,7 +188,7 @@ class NumpyDocString(Mapping):
             data = self._read_to_next_section()
             name = data[0].strip()
 
-            if name.startswith('..'):  # index section
+            if name.startswith('..'):
                 yield name, data[1:]
             elif len(data) < 2:
                 yield StopIteration
@@ -260,21 +216,7 @@ class NumpyDocString(Mapping):
 
         return params
 
-    # See also supports the following formats.
-    #
-    # <FUNCNAME>
-    # <FUNCNAME> SPACE* COLON SPACE+ <DESC> SPACE*
-    # <FUNCNAME> ( COMMA SPACE+ <FUNCNAME>)+ (COMMA | PERIOD)? SPACE*
-    # <FUNCNAME> ( COMMA SPACE+ <FUNCNAME>)* SPACE* COLON SPACE+ <DESC> SPACE*
 
-    # <FUNCNAME> is one of
-    #   <PLAIN_FUNCNAME>
-    #   COLON <ROLE> COLON BACKTICK <PLAIN_FUNCNAME> BACKTICK
-    # where
-    #   <PLAIN_FUNCNAME> is a legal function name, and
-    #   <ROLE> is any nonempty sequence of word characters.
-    # Examples: func_f1  :meth:`func_h1` :obj:`~baz.obj_r` :class:`class_j`
-    # <DESC> is a string describing the function.
 
     _role = r":(?P<role>\w+):"
     _funcbacktick = r"`(?P<name>(?:~\w+\.)?[a-zA-Z0-9_\.-]+)`"
@@ -286,29 +228,20 @@ class NumpyDocString(Mapping):
     _func_rgx = re.compile(r"^\s*" + _funcname + r"\s*")
     _line_rgx = re.compile(
         r"^\s*" +
-        r"(?P<allfuncs>" +        # group for all function names
+        r"(?P<allfuncs>" +
         _funcname +
         r"(?P<morefuncs>([,]\s+" + _funcnamenext + r")*)" +
-        r")" +                     # end of "allfuncs"
-        r"(?P<trailing>[,\.])?" +   # Some function lists have a trailing comma (or period)  '\s*'
+        r")" +
+        r"(?P<trailing>[,\.])?" +
         _description)
 
-    # Empty <DESC> elements are replaced with '..'
     empty_description = '..'
 
     def _parse_see_also(self, content):
-        """
-        func_name : Descriptive text
-            continued text
-        another_func_name : Descriptive text
-        func_name1, func_name2, :meth:`func_name`, func_name3
-
-        """
 
         items = []
 
         def parse_item_name(text):
-            """Match ':role:`name`' or 'name'."""
             m = self._func_rgx.match(text)
             if not m:
                 raise ParseError(f"{text} is not a item name")
@@ -350,11 +283,6 @@ class NumpyDocString(Mapping):
         return items
 
     def _parse_index(self, section, content):
-        """
-        .. index: default
-           :refguide: something, else, and more
-
-        """
         def strip_each_in(lst):
             return [s.strip() for s in lst]
 
@@ -369,11 +297,9 @@ class NumpyDocString(Mapping):
         return out
 
     def _parse_summary(self):
-        """Grab signature (if given) and summary"""
         if self._is_at_section():
             return
 
-        # If several signatures present, take the last one
         while True:
             summary = self._doc.read_to_next_empty_line()
             summary_str = " ".join([s.strip() for s in summary]).strip()
@@ -399,7 +325,6 @@ class NumpyDocString(Mapping):
 
         has_returns = 'Returns' in section_names
         has_yields = 'Yields' in section_names
-        # We could do more tests, but we are not. Arbitrarily.
         if has_returns and has_yields:
             msg = 'Docstring contains both a Returns and Yields section.'
             raise ValueError(msg)
@@ -429,7 +354,6 @@ class NumpyDocString(Mapping):
 
     def _error_location(self, msg, error=True):
         if hasattr(self, '_obj'):
-            # we know where the docs came from:
             try:
                 filename = inspect.getsourcefile(self._obj)
             except TypeError:
@@ -440,7 +364,6 @@ class NumpyDocString(Mapping):
         else:
             warn(msg)
 
-    # string conversion routines
 
     def _str_header(self, name, symbol='-'):
         return [name, len(name)*symbol]
@@ -570,7 +493,6 @@ def indent(str, indent=4):
 
 
 def dedent_lines(lines):
-    """Deindent a list of lines maximally"""
     return textwrap.dedent("\n".join(lines)).split("\n")
 
 
@@ -581,7 +503,7 @@ def header(text, style='-'):
 class FunctionDoc(NumpyDocString):
     def __init__(self, func, role='func', doc=None, config={}):
         self._f = func
-        self._role = role  # e.g. "func" or "meth"
+        self._role = role
 
         if doc is None:
             if func is None:
@@ -595,7 +517,6 @@ class FunctionDoc(NumpyDocString):
                 try:
                     signature = str(inspect.signature(func))
                 except (AttributeError, ValueError):
-                    # try to read signature, backward compat for older Python
                     if sys.version_info[0] >= 3:
                         argspec = inspect.getfullargspec(func)
                     else:
@@ -684,7 +605,7 @@ class ClassDoc(NumpyDocString):
                             doc_list.append(
                                 Parameter(name, '', splitlines_x(doc_item)))
                         except AttributeError:
-                            pass  # method doesn't exist
+                            pass
                     self[field] = doc_list
 
     @property
@@ -709,7 +630,7 @@ class ClassDoc(NumpyDocString):
 
     def _is_show_member(self, name):
         if self.show_inherited_members:
-            return True  # show all class members
+            return True
         if name not in self._cls.__dict__:
-            return False  # class member is inherited, we do not show it
+            return False
         return True

@@ -1,0 +1,7 @@
+sideword/1  examples/palette_choices.py  6 records  ~95 tok
+<module>                            doc   5L
+<module>#assign:f, (ax1, ax2, ax3)  lead  1L
+x                                   lead  1L
+y2                                  lead  1L
+y3                                  lead  1L
+<module>#call:sns.despine           lead  1L

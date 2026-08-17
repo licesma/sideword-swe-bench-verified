@@ -1,0 +1,22 @@
+sideword/1  seaborn/_marks/base.py  21 records  ~1090 tok
+Mappable.__init__                                         doc     17L
+Mappable.__repr__                                         doc     1L
+Mappable.depend                                           doc     1L
+Mappable.default                                          doc     1L
+MappableBool                                              lead    1L
+Mark                                                      doc     1L
+Mark._grouping_props#return                               lead    2L
+Mark._resolve                                             lead    1L
+Mark._resolve                                             doc     19L
+Mark._resolve#if:name == "width"                          lead    3L
+Mark._resolve#if:name in data/if:scales is None or name not in scales/assign:feature lead    1L
+Mark._resolve#if:feature.depend is not None/return        lead    2L
+Mark._infer_orient                                        trail   1L
+Mark._infer_orient#assign:x                               lead~1  2L
+Mark._infer_orient#assign:x                               lead~2  2L
+Mark._plot                                                doc     1L
+resolve_color                                             doc     20L
+resolve_color.visible                                     doc     1L
+resolve_color.visible#return                              lead    2L
+resolve_color#if:np.ndim(color) < 2 and all(isinstance(x, float) for x in color) lead    2L
+resolve_color#if:np.ndim(color) < 2 and all(isinstance(x, float) for x in color)/else post    2L

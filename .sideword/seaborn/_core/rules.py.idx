@@ -1,0 +1,13 @@
+sideword/1  seaborn/_core/rules.py  12 records  ~730 tok
+VarType                                                   doc     7L
+VarType.allowed                                           lead    2L
+variable_type                                             doc     22L
+variable_type#if:pd.api.types.is_categorical_dtype(vector) lead    1L
+variable_type#if:pd.isna(vector).all()                    lead    1L
+variable_type#with:warnings.catch_warnings()              lead    8L
+variable_type#if:pd.api.types.is_numeric_dtype(vector)    lead    1L
+variable_type.all_numeric                                 lead~1  1L
+variable_type.all_numeric                                 lead~2  1L
+variable_type.all_datetime                                lead    1L
+variable_type#return                                      lead    1L
+categorical_order                                         doc     17L

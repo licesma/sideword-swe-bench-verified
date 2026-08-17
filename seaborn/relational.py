@@ -24,7 +24,6 @@ __all__ = ["relplot", "scatterplot", "lineplot"]
 
 _relational_narrative = DocstringComponents(dict(
 
-    # ---  Introductory prose
     main_api="""
 The relationship between `x` and `y` can be shown for different subsets
 of the data using the `hue`, `size`, and `style` parameters. These
@@ -51,7 +50,6 @@ described and illustrated below.
 
 _relational_docs = dict(
 
-    # --- Shared function parameters
     data_vars="""
 x, y : names of variables in `data` or vector data
     Input data variables; must be numeric. Can pass data directly or
@@ -187,11 +185,9 @@ class _RelationalPlotter(VectorPlotter):
         "x": "@index", "y": "@values", "hue": "@columns", "style": "@columns",
     }
 
-    # TODO where best to define default parameters?
     sort = True
 
     def add_legend_data(self, ax):
-        """Add labeled artists to represent the different plot semantics."""
         verbosity = self.legend
         if isinstance(verbosity, str) and verbosity not in ["auto", "brief", "full"]:
             err = "`legend` must be 'auto', 'brief', 'full', or a boolean."
@@ -202,9 +198,6 @@ class _RelationalPlotter(VectorPlotter):
         legend_kwargs = {}
         keys = []
 
-        # Assign a legend title if there is only going to be one sub-legend,
-        # otherwise, subtitles will be inserted into the texts list with an
-        # invisible handle (which is a hack)
         titles = {
             title for title in
             (self.variables.get(v, None) for v in ["hue", "size", "style"])
@@ -229,10 +222,8 @@ class _RelationalPlotter(VectorPlotter):
 
                 legend_kwargs[key] = dict(**kws)
 
-        # Define the maximum number of ticks to use for "brief" legends
         brief_ticks = 6
 
-        # -- Add a legend for hue semantics
         brief_hue = self._hue_map.map_type == "numeric" and (
             verbosity == "brief"
             or (verbosity == "auto" and len(self._hue_map.levels) > brief_ticks)
@@ -251,29 +242,24 @@ class _RelationalPlotter(VectorPlotter):
         else:
             hue_levels = hue_formatted_levels = self._hue_map.levels
 
-        # Add the hue semantic subtitle
         if not legend_title and self.variables.get("hue", None) is not None:
             update((self.variables["hue"], "title"),
                    self.variables["hue"], **title_kws)
 
-        # Add the hue semantic labels
         for level, formatted_level in zip(hue_levels, hue_formatted_levels):
             if level is not None:
                 color = self._hue_map(level)
                 update(self.variables["hue"], formatted_level, color=color)
 
-        # -- Add a legend for size semantics
         brief_size = self._size_map.map_type == "numeric" and (
             verbosity == "brief"
             or (verbosity == "auto" and len(self._size_map.levels) > brief_ticks)
         )
         if brief_size:
-            # Define how ticks will interpolate between the min/max data values
             if isinstance(self._size_map.norm, mpl.colors.LogNorm):
                 locator = mpl.ticker.LogLocator(numticks=brief_ticks)
             else:
                 locator = mpl.ticker.MaxNLocator(nbins=brief_ticks)
-            # Define the min/max data values
             limits = min(self._size_map.levels), max(self._size_map.levels)
             size_levels, size_formatted_levels = locator_to_legend_entries(
                 locator, limits, self.plot_data["size"].infer_objects().dtype
@@ -283,12 +269,10 @@ class _RelationalPlotter(VectorPlotter):
         else:
             size_levels = size_formatted_levels = self._size_map.levels
 
-        # Add the size semantic subtitle
         if not legend_title and self.variables.get("size", None) is not None:
             update((self.variables["size"], "title"),
                    self.variables["size"], **title_kws)
 
-        # Add the size semantic labels
         for level, formatted_level in zip(size_levels, size_formatted_levels):
             if level is not None:
                 size = self._size_map(level)
@@ -299,14 +283,11 @@ class _RelationalPlotter(VectorPlotter):
                     s=size,
                 )
 
-        # -- Add a legend for style semantics
 
-        # Add the style semantic title
         if not legend_title and self.variables.get("style", None) is not None:
             update((self.variables["style"], "title"),
                    self.variables["style"], **title_kws)
 
-        # Add the style semantic labels
         if self._style_map.levels is not None:
             for level in self._style_map.levels:
                 if level is not None:
@@ -355,9 +336,6 @@ class _LinePlotter(_RelationalPlotter):
         sort=True, orient="x", err_style=None, err_kws=None, legend=None
     ):
 
-        # TODO this is messy, we want the mapping to be agnostic about
-        # the kind of plot to draw, but for the time being we need to set
-        # this information so the SizeMapping can use it
         self._default_size_range = (
             np.r_[.5, 2] * mpl.rcParams["lines.linewidth"]
         )
@@ -376,21 +354,11 @@ class _LinePlotter(_RelationalPlotter):
         self.legend = legend
 
     def plot(self, ax, kws):
-        """Draw the plot onto an axes, passing matplotlib kwargs."""
 
-        # Draw a test plot, using the passed in kwargs. The goal here is to
-        # honor both (a) the current state of the plot cycler and (b) the
-        # specified kwargs on all the lines we will draw, overriding when
-        # relevant with the data semantics. Note that we won't cycle
-        # internally; in other words, if `hue` is not used, all elements will
-        # have the same color, but they will have the color that you would have
-        # gotten from the corresponding matplotlib function, and calling the
-        # function will advance the axes property cycle.
 
         kws.setdefault("markeredgewidth", kws.pop("mew", .75))
         kws.setdefault("markeredgecolor", kws.pop("mec", "w"))
 
-        # Set default error kwargs
         err_kws = self.err_kws.copy()
         if self.err_style == "band":
             err_kws.setdefault("alpha", .2)
@@ -400,25 +368,17 @@ class _LinePlotter(_RelationalPlotter):
             err = "`err_style` must be 'band' or 'bars', not {}"
             raise ValueError(err.format(self.err_style))
 
-        # Initialize the aggregation object
         agg = EstimateAggregator(
             self.estimator, self.errorbar, n_boot=self.n_boot, seed=self.seed,
         )
 
-        # TODO abstract variable to aggregate over here-ish. Better name?
         orient = self.orient
         if orient not in {"x", "y"}:
             err = f"`orient` must be either 'x' or 'y', not {orient!r}."
             raise ValueError(err)
         other = {"x": "y", "y": "x"}[orient]
 
-        # TODO How to handle NA? We don't want NA to propagate through to the
-        # estimate/CI when some values are present, but we would also like
-        # matplotlib to show "gaps" in the line when all values are missing.
-        # This is straightforward absent aggregation, but complicated with it.
-        # If we want to use nas, we need to conditionalize dropna in iter_data.
 
-        # Loop over the semantic subsets and add to the plot
         grouping_vars = "hue", "size", "style"
         for sub_vars, sub_data in self.iter_data(grouping_vars, from_comp_data=True):
 
@@ -429,23 +389,18 @@ class _LinePlotter(_RelationalPlotter):
 
             if self.estimator is not None:
                 if "units" in self.variables:
-                    # TODO eventually relax this constraint
                     err = "estimator must be None when specifying units"
                     raise ValueError(err)
                 grouped = sub_data.groupby(orient, sort=self.sort)
-                # Could pass as_index=False instead of reset_index,
-                # but that fails on a corner case with older pandas.
                 sub_data = grouped.apply(agg, other).reset_index()
 
-            # TODO this is pretty ad hoc ; see GH2409
             for var in "xy":
                 if self._log_scaled(var):
                     for col in sub_data.filter(regex=f"^{var}"):
                         sub_data[col] = np.power(10, sub_data[col])
 
-            # --- Draw the main line(s)
 
-            if "units" in self.variables:   # XXX why not add to grouping variables?
+            if "units" in self.variables:
                 lines = []
                 for _, unit_data in sub_data.groupby("units"):
                     lines.extend(ax.plot(unit_data["x"], unit_data["y"], **kws))
@@ -471,11 +426,9 @@ class _LinePlotter(_RelationalPlotter):
             line_alpha = line.get_alpha()
             line_capstyle = line.get_solid_capstyle()
 
-            # --- Draw the confidence intervals
 
             if self.estimator is not None and self.errorbar is not None:
 
-                # TODO handling of orientation will need to happen here
 
                 if self.err_style == "band":
 
@@ -500,12 +453,10 @@ class _LinePlotter(_RelationalPlotter):
                         **err_kws
                     )
 
-                    # Set the capstyle properly on the error bars
                     for obj in ebars.get_children():
                         if isinstance(obj, mpl.collections.LineCollection):
                             obj.set_capstyle(line_capstyle)
 
-        # Finalize the axes details
         self._add_axis_labels(ax)
         if self.legend:
             self.add_legend_data(ax)
@@ -522,9 +473,6 @@ class _ScatterPlotter(_RelationalPlotter):
 
     def __init__(self, *, data=None, variables={}, legend=None):
 
-        # TODO this is messy, we want the mapping to be agnostic about
-        # the kind of plot to draw, but for the time being we need to set
-        # this information so the SizeMapping can use it
         self._default_size_range = (
             np.r_[.5, 2] * np.square(mpl.rcParams["lines.markersize"])
         )
@@ -535,38 +483,28 @@ class _ScatterPlotter(_RelationalPlotter):
 
     def plot(self, ax, kws):
 
-        # --- Determine the visual attributes of the plot
 
         data = self.plot_data.dropna()
         if data.empty:
             return
 
-        # Define the vectors of x and y positions
         empty = np.full(len(data), np.nan)
         x = data.get("x", empty)
         y = data.get("y", empty)
 
         if "style" in self.variables:
-            # Use a representative marker so scatter sets the edgecolor
-            # properly for line art markers. We currently enforce either
-            # all or none line art so this works.
             example_level = self._style_map.levels[0]
             example_marker = self._style_map(example_level, "marker")
             kws.setdefault("marker", example_marker)
 
-        # Conditionally set the marker edgecolor based on whether the marker is "filled"
-        # See https://github.com/matplotlib/matplotlib/issues/17849 for context
         m = kws.get("marker", mpl.rcParams.get("marker", "o"))
         if not isinstance(m, mpl.markers.MarkerStyle):
-            # TODO in more recent matplotlib (which?) can pass a MarkerStyle here
             m = mpl.markers.MarkerStyle(m)
         if m.is_filled():
             kws.setdefault("edgecolor", "w")
 
-        # Draw the scatter plot
         points = ax.scatter(x=x, y=y, **kws)
 
-        # Apply the mapping from semantic variables to artist attributes
 
         if "hue" in self.variables:
             points.set_facecolors(self._hue_map(data["hue"]))
@@ -578,13 +516,11 @@ class _ScatterPlotter(_RelationalPlotter):
             p = [self._style_map(val, "path") for val in data["style"]]
             points.set_paths(p)
 
-        # Apply dependent default attributes
 
         if "linewidth" not in kws:
             sizes = points.get_sizes()
             points.set_linewidths(.08 * np.sqrt(np.percentile(sizes, 10)))
 
-        # Finalize the axes details
         self._add_axis_labels(ax)
         if self.legend:
             self.add_legend_data(ax)
@@ -605,7 +541,6 @@ def lineplot(
     legend="auto", ci="deprecated", ax=None, **kwargs
 ):
 
-    # Handle deprecation of ci parameter
     errorbar = _deprecate_ci(errorbar, ci)
 
     variables = _LinePlotter.get_semantics(locals())
@@ -623,7 +558,7 @@ def lineplot(
     if ax is None:
         ax = plt.gca()
 
-    if style is None and not {"ls", "linestyle"} & set(kwargs):  # XXX
+    if style is None and not {"ls", "linestyle"} & set(kwargs):
         kwargs["dashes"] = "" if dashes is None or isinstance(dashes, bool) else dashes
 
     if not p.has_xy_data:
@@ -631,8 +566,6 @@ def lineplot(
 
     p._attach(ax)
 
-    # Other functions have color as an explicit param,
-    # and we should probably do that here too
     color = kwargs.pop("color", kwargs.pop("c", None))
     kwargs["color"] = _default_color(ax.plot, hue, color, kwargs)
 
@@ -747,8 +680,6 @@ def scatterplot(
 
     p._attach(ax)
 
-    # Other functions have color as an explicit param,
-    # and we should probably do that here too
     color = kwargs.pop("color", None)
     kwargs["color"] = _default_color(ax.scatter, hue, color, kwargs)
 
@@ -843,7 +774,6 @@ def relplot(
         err = f"Plot kind {kind} not recognized"
         raise ValueError(err)
 
-    # Check for attempt to plot onto specific axes and warn
     if "ax" in kwargs:
         msg = (
             "relplot is a figure-level function and does not accept "
@@ -852,7 +782,6 @@ def relplot(
         warnings.warn(msg, UserWarning)
         kwargs.pop("ax")
 
-    # Use the full dataset to map the semantics
     p = plotter(
         data=data,
         variables=plotter.get_semantics(locals()),
@@ -862,7 +791,6 @@ def relplot(
     p.map_size(sizes=sizes, order=size_order, norm=size_norm)
     p.map_style(markers=markers, dashes=dashes, order=style_order)
 
-    # Extract the semantic mappings
     if "hue" in p.variables:
         palette = p._hue_map.lookup_table
         hue_order = p._hue_map.levels
@@ -888,12 +816,10 @@ def relplot(
     else:
         markers = dashes = style_order = None
 
-    # Now extract the data that would be used to draw a single plot
     variables = p.variables
     plot_data = p.plot_data
     plot_semantics = p.semantics
 
-    # Define the common plotting parameters
     plot_kws = dict(
         palette=palette, hue_order=hue_order, hue_norm=hue_norm,
         sizes=sizes, size_order=size_order, size_norm=size_norm,
@@ -904,7 +830,6 @@ def relplot(
     if kind == "scatter":
         plot_kws.pop("dashes")
 
-    # Add the grid semantics onto the plotter
     grid_semantics = "row", "col"
     p.semantics = plot_semantics + grid_semantics
     p.assign_variables(
@@ -916,26 +841,18 @@ def relplot(
         ),
     )
 
-    # Define the named variables for plotting on each facet
-    # Rename the variables with a leading underscore to avoid
-    # collisions with faceting variable names
     plot_variables = {v: f"_{v}" for v in variables}
     plot_kws.update(plot_variables)
 
-    # Pass the row/col variables to FacetGrid with their original
-    # names so that the axes titles render correctly
     for var in ["row", "col"]:
-        # Handle faceting variables that lack name information
         if var in p.variables and p.variables[var] is None:
             p.variables[var] = f"_{var}_"
     grid_kws = {v: p.variables.get(v) for v in grid_semantics}
 
-    # Rename the columns of the plot_data structure appropriately
     new_cols = plot_variables.copy()
     new_cols.update(grid_kws)
     full_data = p.plot_data.rename(columns=new_cols)
 
-    # Set up the FacetGrid object
     facet_kws = {} if facet_kws is None else facet_kws.copy()
     g = FacetGrid(
         data=full_data.dropna(axis=1, how="all"),
@@ -945,16 +862,11 @@ def relplot(
         **facet_kws
     )
 
-    # Draw the plot
     g.map_dataframe(func, **plot_kws)
 
-    # Label the axes, using the original variables
     g.set(xlabel=variables.get("x"), ylabel=variables.get("y"))
 
-    # Show the legend
     if legend:
-        # Replace the original plot data so the legend uses
-        # numeric data with the correct type
         p.plot_data = plot_data
         p.add_legend_data(g.axes.flat[0])
         if p.legend_data:
@@ -963,8 +875,6 @@ def relplot(
                          title=p.legend_title,
                          adjust_subtitles=True)
 
-    # Rename the columns of the FacetGrid's `data` attribute
-    # to match the original column names
     orig_cols = {
         f"_{k}": f"_{k}_" if v is None else v for k, v in variables.items()
     }

@@ -1,0 +1,7 @@
+sideword/1  examples/part_whole_bars.py  6 records  ~110 tok
+<module>                             doc   5L
+<module>#assign:f, ax                lead  1L
+crashes                              lead  1L
+<module>#call:sns.set_color_codes~1  lead  1L
+<module>#call:sns.set_color_codes~2  lead  1L
+<module>#call:ax.legend              lead  1L

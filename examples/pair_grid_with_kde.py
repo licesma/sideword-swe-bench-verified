@@ -1,9 +1,3 @@
-"""
-Paired density and scatterplot matrix
-=====================================
-
-_thumb: .5, .5
-"""
 import seaborn as sns
 sns.set_theme(style="white")
 

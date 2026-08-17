@@ -8,7 +8,6 @@ class DocstringComponents:
     regexp = re.compile(r"\n((\n|.)+)\n\s*", re.MULTILINE)
 
     def __init__(self, comp_dict, strip_whitespace=True):
-        """Read entries from a dict, optionally stripping outer whitespace."""
         if strip_whitespace:
             entries = {}
             for key, val in comp_dict.items():
@@ -23,18 +22,12 @@ class DocstringComponents:
         self.entries = entries
 
     def __getattr__(self, attr):
-        """Provide dot access to entries for clean raw docstrings."""
         if attr in self.entries:
             return self.entries[attr]
         else:
             try:
                 return self.__getattribute__(attr)
             except AttributeError as err:
-                # If Python is run with -OO, it will strip docstrings and our lookup
-                # from self.entries will fail. We check for __debug__, which is actually
-                # set to False by -O (it is True for normal execution).
-                # But we only want to see an error when building the docs;
-                # not something users should see, so this slight inconsistency is fine.
                 if __debug__:
                     raise err
                 else:
@@ -42,12 +35,10 @@ class DocstringComponents:
 
     @classmethod
     def from_nested_components(cls, **kwargs):
-        """Add multiple sub-sets of components."""
         return cls(kwargs, strip_whitespace=False)
 
     @classmethod
     def from_function_params(cls, func):
-        """Use the numpydoc parser to extract components from existing func."""
         params = NumpyDocString(pydoc.getdoc(func))["Parameters"]
         comp_dict = {}
         for p in params:
@@ -59,11 +50,7 @@ class DocstringComponents:
         return cls(comp_dict)
 
 
-# TODO is "vector" the best term here? We mean to imply 1D data with a variety
-# of types?
 
-# TODO now that we can parse numpydoc style strings, do we need to define dicts
-# of docstring components, or just write out a docstring?
 
 
 _core_params = dict(
@@ -72,7 +59,7 @@ data : :class:`pandas.DataFrame`, :class:`numpy.ndarray`, mapping, or sequence
     Input data structure. Either a long-form collection of vectors that can be
     assigned to named variables or a wide-form dataset that will be internally
     reshaped.
-    """,  # TODO add link to user guide narrative when exists
+    """,
     xy="""
 x, y : vectors or keys in ``data``
     Variables that specify positions on the x and y axes.
@@ -136,7 +123,6 @@ _core_returns = dict(
 
 _seealso_blurbs = dict(
 
-    # Relational plots
     scatterplot="""
 scatterplot : Plot data using points.
     """,
@@ -144,7 +130,6 @@ scatterplot : Plot data using points.
 lineplot : Plot data using lines.
     """,
 
-    # Distribution plots
     displot="""
 displot : Figure-level interface to distribution plot functions.
     """,
@@ -161,7 +146,6 @@ ecdfplot : Plot empirical cumulative distribution functions.
 rugplot : Plot a tick at each observation value along the x and/or y axes.
     """,
 
-    # Categorical plots
     stripplot="""
 stripplot : Plot a categorical scatter with jitter.
     """,
@@ -175,7 +159,6 @@ violinplot : Draw an enhanced boxplot using kernel density estimation.
 pointplot : Plot point estimates and CIs using markers and lines.
     """,
 
-    # Multiples
     jointplot="""
 jointplot : Draw a bivariate plot with univariate marginal distributions.
     """,

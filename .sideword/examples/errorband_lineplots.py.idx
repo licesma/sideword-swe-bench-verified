@@ -1,0 +1,4 @@
+sideword/1  examples/errorband_lineplots.py  3 records  ~70 tok
+<module>                    doc   7L
+fmri                        lead  1L
+<module>#call:sns.lineplot  lead  1L

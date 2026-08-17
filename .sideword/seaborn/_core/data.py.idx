@@ -1,0 +1,27 @@
+sideword/1  seaborn/_core/data.py  26 records  ~1480 tok
+<module>                                                  doc     3L
+PlotData                                                  doc     26L
+PlotData.__init__#assign:self.frames                      trail   1L
+PlotData.__contains__                                     doc     1L
+PlotData.join                                             doc     1L
+PlotData.join#if:data is None                             lead    1L
+PlotData.join#if:not variables                            lead    1L
+PlotData.join#assign:disinherit                           lead    1L
+PlotData.join#assign:new                                  lead    1L
+PlotData.join#assign:drop_cols                            lead    1L
+PlotData.join#assign:frame                                lead    3L
+PlotData.join#assign:new.source_data                      lead    1L
+PlotData._assign_variables                                doc     31L
+PlotData._assign_variables#if:data is not None/else/assign:source_data lead    2L
+PlotData._assign_variables#if:isinstance(source_data, pd.DataFrame) lead~1  2L
+PlotData._assign_variables#if:isinstance(source_data, pd.DataFrame) lead~2  1L
+PlotData._assign_variables#for:key, val in variables.items()/if:val is None lead    1L
+PlotData._assign_variables#for:key, val in variables.items()/try lead~1  5L
+PlotData._assign_variables#for:key, val in variables.items()/try lead~2  2L
+PlotData._assign_variables#for:key, val in variables.items()/assign:val_as_data_key lead    2L
+PlotData._assign_variables#for:key, val in variables.items()/if:val_as_data_key/elif:isinstance(val, str)/assign:err lead    1L
+PlotData._assign_variables#for:key, val in variables.items()/if:val_as_data_key/else/if:isinstance(val, Sized) and len(val) == 0 lead~1  1L
+PlotData._assign_variables#for:key, val in variables.items()/if:val_as_data_key/else/if:isinstance(val, Sized) and len(val) == 0 lead~2  1L
+PlotData._assign_variables#for:key, val in variables.items()/if:val_as_data_key/else/if:isinstance(data, pd.DataFrame) and not isinstance(val, pd.Series) lead    1L
+PlotData._assign_variables#for:key, val in variables.items()/if:val_as_data_key/else/if:hasattr(val, "name") lead    1L
+PlotData._assign_variables#assign:frame~2                 lead    3L

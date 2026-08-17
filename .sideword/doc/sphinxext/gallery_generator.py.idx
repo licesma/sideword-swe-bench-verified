@@ -1,0 +1,10 @@
+sideword/1  doc/sphinxext/gallery_generator.py  9 records  ~250 tok
+<module>                                                  doc   6L
+execfile                                                  lead  1L
+indent                                                    doc   1L
+ExampleGenerator                                          doc   1L
+ExampleGenerator.__init__#assign:file_mtime               lead  2L
+ExampleGenerator.extract_docstring                        doc   2L
+ExampleGenerator.extract_docstring#for:tok_type, tok_content, _, (erow, _), _ in tokens/if:tok_type in ('NEWLINE', 'COMMENT', 'NL', 'INDENT', 'DEDENT')/elif:tok_type == 'STRING'/assign:paragraphs lead  2L
+main#for:filename in sorted(glob.glob(op.join(source_dir, "*.py"))) lead  1L
+main#assign:index_file                                    lead  1L

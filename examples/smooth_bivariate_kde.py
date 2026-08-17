@@ -1,9 +1,3 @@
-"""
-Smooth kernel density with marginal histograms
-==============================================
-
-_thumb: .48, .41
-"""
 import seaborn as sns
 sns.set_theme(style="white")
 

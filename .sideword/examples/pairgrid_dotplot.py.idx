@@ -1,0 +1,9 @@
+sideword/1  examples/pairgrid_dotplot.py  8 records  ~170 tok
+<module>                                                  doc   6L
+crashes                                                   lead  1L
+g                                                         lead  1L
+<module>#call:g.map                                       lead  1L
+<module>#call:g.set                                       lead  1L
+titles                                                    lead  1L
+<module>#for:ax, title in zip(g.axes.flat, titles)/call:ax.set lead  1L
+<module>#for:ax, title in zip(g.axes.flat, titles)/call:ax.xaxis.grid lead  1L

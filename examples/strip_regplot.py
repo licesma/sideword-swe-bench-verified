@@ -1,9 +1,3 @@
-"""
-Regression fit over a strip plot
-================================
-
-_thumb: .53, .5
-"""
 import seaborn as sns
 sns.set_theme()
 

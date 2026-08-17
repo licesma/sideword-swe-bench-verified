@@ -1,0 +1,296 @@
+sideword/1  seaborn/categorical.py  295 records  ~11580 tok
+_CategoricalPlotterNew                                    lead    2L
+_CategoricalPlotterNew.flat_structure                     lead    1L
+_CategoricalPlotterNew.__init__#if:self.input_format == "wide" and orient == "h" lead~1  5L
+_CategoricalPlotterNew.__init__#if:self.input_format == "wide" and orient == "h" lead~2  3L
+_CategoricalPlotterNew.orient                             lead    5L
+_CategoricalPlotterNew.__init__#if:not self.has_xy_data   lead    1L
+_CategoricalPlotterNew.__init__#if:self.cat_axis not in self.variables lead    3L
+_CategoricalPlotterNew.__init__#assign:cat_levels         lead    1L
+_CategoricalPlotterNew._hue_backcompat                    doc     7L
+_CategoricalPlotterNew._hue_backcompat#assign:default_behavior lead    10L
+_CategoricalPlotterNew._hue_backcompat#if:force_hue and "hue" not in self.variables and default_behavior/if:isinstance(palette, dict) lead    2L
+_CategoricalPlotterNew._hue_backcompat#if:"hue" in self.variables and palette is None and color is not None lead    3L
+_CategoricalPlotterNew._palette_without_hue_backcompat    doc     1L
+_CategoricalPlotterNew._get_gray                          doc     1L
+_CategoricalPlotterNew._adjust_cat_axis                   doc     1L
+_CategoricalPlotterNew._adjust_cat_axis#if:self.var_types[axis] != "categorical" lead    4L
+_CategoricalPlotterNew._adjust_cat_axis#if:self.plot_data[axis].empty lead    3L
+_CategoricalPlotterNew._adjust_cat_axis#assign:n          lead    6L
+_CategoricalPlotterNew._adjust_cat_axis#if:axis == "x"/else/call:ax.set_ylim lead    1L
+_CategoricalPlotterNew._native_width                      doc     1L
+_CategoricalPlotterNew._nested_offsets                    doc     1L
+_CategoricalPlotterNew.plot_strips                        lead    5L
+_CategoricalPlotterNew.plot_strips#for:sub_vars, sub_data in self.iter_data(iter_vars, from_comp_data=True, allow_empty=True)/if:edgecolor == "gray" trail   1L
+_CategoricalPlotterNew.plot_strips#if:self.legend == "auto" lead    1L
+_CategoricalPlotterNew.plot_swarms#for:sub_vars, sub_data in self.iter_data(iter_vars, from_comp_data=True, allow_empty=True)/if:edgecolor == "gray" trail   1L
+_CategoricalPlotterNew.plot_swarms.draw#assign:fixed_scale lead    4L
+_CategoricalPlotterNew.plot_swarms#if:self.legend == "auto" lead    1L
+_CategoricalPlotter.establish_variables                   doc     1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:hue is not None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/assign:plot_hues lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/assign:plot_units lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/assign:value_label lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame) lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/if:order is None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/if:order is None/for:col in data lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/assign:iter_data lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/if:order is not None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/if:hasattr(data, "shape") lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/if:hasattr(data, "shape")/elif:data is None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/if:hasattr(data, "shape")/elif:np.isscalar(data[0]) lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/if:hasattr(data, "shape")/else lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/assign:plot_data lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/if:isinstance(data, pd.DataFrame)/else/assign:group_names lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/assign:orient lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:data is not None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/for:var in [x, y, hue, units] lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/assign:orient lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/assign:vals lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/assign:plot_data lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/if:hasattr(vals, "name") lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/assign:groups lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else lead    3L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/if:orient == "v" lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/assign:group_label lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/assign:group_names lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/assign:plot_data, value_label lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/if:hue is None lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/if:hue is None/else/assign:hue_names lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/if:hue is None/else/assign:plot_hues, hue_title lead    1L
+_CategoricalPlotter.establish_variables#if:x is None and y is None/else/if:x is None or y is None/else/if:units is None lead    1L
+_CategoricalPlotter.orient                                lead    2L
+_CategoricalPlotter._group_longform                       doc     1L
+_CategoricalPlotter._group_longform#if:not isinstance(vals, pd.Series) lead    1L
+_CategoricalPlotter._group_longform#assign:grouped_vals   lead    1L
+_CategoricalPlotter._group_longform#assign:label          lead    1L
+_CategoricalPlotter.establish_colors                      doc     1L
+_CategoricalPlotter.establish_colors#if:color is None and palette is None lead    1L
+_CategoricalPlotter.establish_colors#if:color is None and palette is None/assign:current_palette lead    2L
+_CategoricalPlotter.establish_colors#if:color is None and palette is None/elif:palette is None/if:self.hue_names is None lead    4L
+_CategoricalPlotter.establish_colors#if:color is None and palette is None/else/if:isinstance(palette, dict) lead    1L
+_CategoricalPlotter.establish_colors#if:saturation < 1    lead    1L
+_CategoricalPlotter.establish_colors#assign:rgb_colors    lead    1L
+_CategoricalPlotter.establish_colors#assign:light_vals    lead    1L
+_CategoricalPlotter.colors                                lead    1L
+_CategoricalPlotter.hue_offsets                           doc     1L
+_CategoricalPlotter.nested_width                          doc     1L
+_CategoricalPlotter.annotate_axes                         doc     1L
+_CategoricalPlotter.add_legend_data                       doc     1L
+_BoxPlotter.draw_boxplot                                  doc     1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:group_data.size == 0 lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:box_data lead    2L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:box_data.size == 0 lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/assign:offsets lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:not i lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:group_data.size == 0 lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:box_data.size == 0 lead    1L
+_BoxPlotter.draw_boxplot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/call:self.restyle_boxplot/arg:artist_dict post    1L
+_BoxPlotter.restyle_boxplot                               doc     1L
+_BoxPlotter.plot                                          doc     1L
+_ViolinPlotter.estimate_densities                         doc     1L
+_ViolinPlotter.estimate_densities#if:self.hue_names is None lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None lead    2L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:kde_data lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:kde_data.size == 0 lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:kde_data.size == 0/elif:np.unique(kde_data).size == 1 lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:kde, bw_used lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:support_i lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/call:support.append lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else lead    2L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:not group_data.size lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:hue_mask lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:kde_data lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:kde_data.size == 0 lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:kde_data.size == 0/elif:np.unique(kde_data).size == 1 lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:kde, bw_used lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:support_ij lead    1L
+_ViolinPlotter.estimate_densities#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/call:support[i].append lead    1L
+_ViolinPlotter.estimate_densities#if:scale == "area"      lead    4L
+_ViolinPlotter.support                                    lead    1L
+_ViolinPlotter.fit_kde                                    doc     1L
+_ViolinPlotter.fit_kde#assign:bw_used~1                   lead    1L
+_ViolinPlotter.fit_kde#assign:bw_used~2                   lead    4L
+_ViolinPlotter.kde_support                                doc     1L
+_ViolinPlotter.scale_area                                 doc     7L
+_ViolinPlotter.scale_width                                doc     1L
+_ViolinPlotter.scale_count                                doc     1L
+_ViolinPlotter.draw_violins                               doc     1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None lead    2L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:support.size == 0 lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:support.size == 0/elif:support.size == 1 lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:grid lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:self.inner is None lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:violin_data lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:self.inner.startswith("box") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:self.inner.startswith("box")/elif:self.inner.startswith("quart") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:self.inner.startswith("box")/elif:self.inner.startswith("stick") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:self.inner.startswith("box")/elif:self.inner.startswith("point") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else lead    2L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:not i lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:support.size == 0 lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:support.size == 0/elif:support.size == 1 lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split lead    2L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:self.inner is None lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/assign:hue_mask lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:self.inner.startswith("quart") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:self.inner.startswith("quart")/elif:self.inner.startswith("stick") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:j and any(self.plot_hues[0] == hue_level) lead    2L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/assign:violin_data~2 lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:self.inner.startswith("box") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/if:self.inner.startswith("box")/elif:self.inner.startswith("point") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else lead    2L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/if:self.inner is None lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/assign:hue_mask lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/if:self.inner.startswith("box") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/if:self.inner.startswith("box")/elif:self.inner.startswith("quart") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/if:self.inner.startswith("box")/elif:self.inner.startswith("stick") lead    1L
+_ViolinPlotter.draw_violins#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.split/else/if:self.inner.startswith("box")/elif:self.inner.startswith("point") lead    1L
+_ViolinPlotter.draw_single_observation                    doc     1L
+_ViolinPlotter.draw_box_lines                             doc     1L
+_ViolinPlotter.draw_box_lines#assign:q25, q50, q75        lead    1L
+_ViolinPlotter.draw_box_lines#if:self.orient == "v"       lead    1L
+_ViolinPlotter.draw_quartiles                             doc     1L
+_ViolinPlotter.draw_points                                doc     1L
+_ViolinPlotter.draw_stick_lines                           doc     1L
+_ViolinPlotter.draw_to_density                            doc     1L
+_ViolinPlotter.plot                                       doc     1L
+_CategoricalStatPlotter.nested_width                      doc     1L
+_CategoricalStatPlotter.estimate_statistic#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None lead    2L
+_CategoricalStatPlotter.estimate_statistic#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else lead    2L
+_CategoricalStatPlotter.statistic                         lead    1L
+_BarPlotter.__init__                                      doc     1L
+_BarPlotter.draw_bars                                     doc     1L
+_BarPlotter.draw_bars#assign:barfunc                      lead    1L
+_BarPlotter.draw_bars#if:self.plot_hues is None/call:barfunc lead    1L
+_BarPlotter.draw_bars#if:self.plot_hues is None/assign:errcolors lead    1L
+_BarPlotter.draw_bars#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:offpos lead    1L
+_BarPlotter.draw_bars#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.confint.size lead    1L
+_BarPlotter.plot                                          doc     1L
+_PointPlotter.__init__                                    doc     1L
+_PointPlotter.__init__#if:hue is None and color is None and palette is None lead    1L
+_PointPlotter.__init__#if:hue is None and palette is not None lead    1L
+_PointPlotter.__init__#if:dodge is True and self.hue_names is not None lead    1L
+_PointPlotter.__init__#if:isinstance(markers, str)        lead    1L
+_PointPlotter.__init__#if:isinstance(linestyles, str)     lead    1L
+_PointPlotter.dodge                                       lead    1L
+_PointPlotter.hue_offsets                                 doc     1L
+_PointPlotter.draw_points                                 doc     1L
+_PointPlotter.draw_points#assign:pointpos                 lead    1L
+_PointPlotter.draw_points#assign:lw                       lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/if:self.join lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/call:self.draw_confints lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/assign:marker lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:statistic lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:offpos lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.join lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:self.confint.size lead    1L
+_PointPlotter.draw_points#if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/assign:n_points lead    1L
+_PointPlotter.plot                                        doc     1L
+_LVPlotter._lv_box_ends                                   doc     2L
+_LVPlotter._lv_box_ends#with:pd.option_context('mode.use_inf_as_null', True) lead    2L
+_LVPlotter._lv_box_ends#if:self.k_depth == 'full'         lead    1L
+_LVPlotter._lv_box_ends#if:self.k_depth == 'full'/assign:k lead    1L
+_LVPlotter._lv_box_ends#if:self.k_depth == 'full'/elif:self.k_depth == 'tukey'/assign:k lead    1L
+_LVPlotter._lv_box_ends#if:self.k_depth == 'full'/else/assign:k/arg:self.k_depth trail   1L
+_LVPlotter._lv_box_ends#if:k < 1                          lead    1L
+_LVPlotter._lv_box_ends#assign:upper                      lead    1L
+_LVPlotter._lv_box_ends#assign:lower                      lead    1L
+_LVPlotter._lv_box_ends#assign:percentile_ends            lead    1L
+_LVPlotter._lv_outliers                                   doc     1L
+_LVPlotter._width_functions#assign:width_functions        lead    1L
+_LVPlotter._lvplot#assign:box_kws                         lead    2L
+_LVPlotter._lvplot#assign:box_default_kws                 lead    1L
+_LVPlotter._lvplot#assign:line_default_kws                lead    1L
+_LVPlotter._lvplot#assign:flier_default_kws               lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1                  lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:box_ends, k lead    2L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:width lead    2L
+_LVPlotter._lvplot.height                                 lead    1L
+_LVPlotter._lvplot.vert_perc_box                          lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:w_area~1 lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:y    lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:outliers lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/call:ax.plot lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/if:len(outliers) > 0 lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:rgb~1 lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/assign:rgb~2 lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/call:box_kws.setdefault lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/call:collection.set_array lead    1L
+_LVPlotter._lvplot#if:len(box_data) == 1/else/call:ax.add_collection lead    1L
+_LVPlotter.draw_letter_value_plot                         doc     1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:group_data.size == 0 lead    1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/assign:box_data lead    2L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/if:box_data.size == 0 lead    1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/assign:offsets lead    1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:not i lead    1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:group_data.size == 0 lead    1L
+_LVPlotter.draw_letter_value_plot#for:i, group_data in enumerate(self.plot_data)/if:self.plot_hues is None/else/for:j, hue_level in enumerate(self.hue_names)/if:box_data.size == 0 lead    1L
+_LVPlotter.draw_letter_value_plot#call:ax.autoscale_view  lead    1L
+_LVPlotter.plot                                           doc     1L
+_categorical_docs#arg:categorical_narrative               lead    1L
+_categorical_docs#arg:input_params                        lead    1L
+_categorical_docs#arg:boxplot                             lead    1L
+stripplot#call:kwargs.setdefault                          lead    1L
+stripplot#call:p._add_axis_labels                         lead    3L
+swarmplot#call:kwargs.setdefault                          lead    1L
+barplot#if:estimator is len                               lead    2L
+catplot#try                                               lead    1L
+catplot#if:"ax" in kwargs                                 lead    1L
+catplot#if:kind in refactored_kinds/for:var in ["row", "col"] lead    1L
+catplot#if:kind in refactored_kinds/for:var in ["row", "col"]/if:var in p.variables and p.variables[var] is None lead    1L
+catplot#if:kind in refactored_kinds/assign:data~1         lead    1L
+catplot#if:kind in refactored_kinds/assign:has_xy_data    lead    3L
+catplot#if:kind in refactored_kinds/if:hue is None and color is None lead    2L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/assign:jitter lead    1L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/assign:edgecolor/arg:"edgecolor" trail   1L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/call:plot_kws.setdefault~1 lead    1L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/elif:kind == "swarm"/assign:dodge lead    1L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/elif:kind == "swarm"/assign:edgecolor/arg:"edgecolor" trail   1L
+catplot#if:kind in refactored_kinds/if:kind == "strip"/elif:kind == "swarm"/call:plot_kws.setdefault~1 lead    1L
+catplot#if:kind in refactored_kinds/for:ax in g.axes.flat~1 lead    1L
+catplot#if:kind in refactored_kinds/for:ax in g.axes.flat~2 lead    1L
+catplot#if:native_scale is True                           lead    1L
+catplot#if:kind == "count"~1                              lead    2L
+catplot#assign:plotter_class                              lead    2L
+catplot#if:order is not None or (sharex and p.orient == "v") or (sharey and p.orient == "h")/assign:order lead    1L
+catplot#call:p.establish_colors                           lead    4L
+catplot#assign:facet_kws                                  lead    1L
+catplot#assign:plot_kws                                   lead    1L
+catplot#assign:g                                          lead    1L
+catplot#call:g.map_dataframe                              lead    1L
+catplot#if:kind == "count"~2                              lead    1L
+Beeswarm                                                  doc     1L
+Beeswarm.orient                                           lead    1L
+Beeswarm.__call__                                         doc     1L
+Beeswarm.__call__#param:self                              post    1L
+Beeswarm.__call__#assign:orig_xy_data                     lead    1L
+Beeswarm.__call__#assign:cat_idx                          lead    1L
+Beeswarm.__call__#assign:orig_x_data, orig_y_data         lead    3L
+Beeswarm.__call__#if:self.orient == "h"~1                 lead    1L
+Beeswarm.__call__#assign:sizes                            lead    1L
+Beeswarm.__call__#assign:sorter                           lead    1L
+Beeswarm.__call__#assign:new_xyr                          lead    1L
+Beeswarm.__call__#if:self.orient == "h"~2                 lead    1L
+Beeswarm.__call__#if:self.orient == "h"~3                 lead    1L
+Beeswarm.__call__#if:self.orient == "h"~4                 lead    1L
+Beeswarm.beeswarm                                         doc     1L
+Beeswarm.beeswarm#assign:midline                          lead    2L
+Beeswarm.beeswarm#assign:swarm                            lead    1L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]               lead    1L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]/assign:neighbors lead    2L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]/assign:candidates~1 lead    2L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]/assign:offsets lead    1L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]/assign:new_xyr_i lead    1L
+Beeswarm.beeswarm#for:xyr_i in orig_xyr[1:]/assign:swarm  lead    1L
+Beeswarm.could_overlap                                    doc     1L
+Beeswarm.could_overlap#assign:_, y_i, r_i                 lead    2L
+Beeswarm.position_candidates                              doc     1L
+Beeswarm.first_non_overlapping_candidate                  doc     1L
+Beeswarm.first_non_overlapping_candidate#if:len(neighbors) == 0 lead    1L
+Beeswarm.first_non_overlapping_candidate#for:xyr_i in candidates/assign:good_candidate lead    3L
+Beeswarm.add_gutters                                      doc     1L

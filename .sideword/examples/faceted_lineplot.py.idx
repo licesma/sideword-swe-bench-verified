@@ -1,0 +1,4 @@
+sideword/1  examples/faceted_lineplot.py  3 records  ~65 tok
+<module>                   doc   7L
+palette                    lead  1L
+<module>#call:sns.relplot  lead  1L

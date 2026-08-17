@@ -1,0 +1,5 @@
+sideword/1  seaborn/miscplot.py  4 records  ~120 tok
+palplot                                  doc   10L
+palplot#call:ax.set_xticklabels          lead  1L
+palplot#call:ax.yaxis.set_major_locator  lead  1L
+dogplot                                  doc   1L

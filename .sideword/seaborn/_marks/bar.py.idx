@@ -1,0 +1,13 @@
+sideword/1  seaborn/_marks/bar.py  12 records  ~540 tok
+BarBase._make_patches#for:i in range(len(data))/if:not np.nan_to_num(row[val_dim]) lead   3L
+BarBase._resolve_properties#if:isinstance(fc, tuple)/else/assign:fc[:, 3] trail  1L
+BarBase._legend_artist#assign:key~1                       lead   1L
+Bar.edgestyle#arg:"-"                                     post   1L
+Bar.baseline#arg:0                                        trail  1L
+Bar._plot#for:_, data, ax in split_gen()/for:bar in bars/call:bar.set_linewidth lead   4L
+Bar._plot#for:_, data, ax in split_gen()/for:bar in bars/call:bar.set_clip_path lead   6L
+Bar._plot#for:_, data, ax in split_gen()/for:bar in bars/if:self.artist_kws.get("clip_on", True)/call:bar.set_clip_box lead   1L
+Bar._plot#for:_, data, ax in split_gen()/if:Version(mpl.__version__) >= Version("3.4.0") lead   1L
+Bars.edgestyle#arg:"-"                                    post   1L
+Bars.baseline#arg:0                                       trail  1L
+Bars._plot#for:ax, ax_patches in patches.items()/assign:xys lead   3L

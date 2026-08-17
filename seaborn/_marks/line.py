@@ -55,7 +55,6 @@ class Path(Mark):
             vals["fillcolor"] = resolve_color(self, keys, prefix="fill", scales=scales)
             vals["edgecolor"] = resolve_color(self, keys, prefix="edge", scales=scales)
 
-            # https://github.com/matplotlib/matplotlib/pull/16692
             if Version(mpl.__version__) < Version("3.3.0"):
                 vals["marker"] = vals["marker"]._marker
 
@@ -88,7 +87,6 @@ class Path(Mark):
         vals["fillcolor"] = resolve_color(self, keys, prefix="fill", scales=scales)
         vals["edgecolor"] = resolve_color(self, keys, prefix="edge", scales=scales)
 
-        # https://github.com/matplotlib/matplotlib/pull/16692
         if Version(mpl.__version__) < Version("3.3.0"):
             vals["marker"] = vals["marker"]._marker
 
@@ -110,8 +108,6 @@ class Path(Mark):
 
     def _handle_capstyle(self, kws, vals):
 
-        # Work around for this matplotlib issue:
-        # https://github.com/matplotlib/matplotlib/issues/23437
         if vals["linestyle"][1] is None:
             capstyle = kws.get("solid_capstyle", mpl.rcParams["lines.solid_capstyle"])
             kws["dash_capstyle"] = capstyle
@@ -160,10 +156,6 @@ class Paths(Mark):
 
     def __post_init__(self):
 
-        # LineCollection artists have a capstyle property but don't source its value
-        # from the rc, so we do that manually here. Unfortunately, because we add
-        # only one LineCollection, we have the use the same capstyle for all lines
-        # even when they are dashed. It's a slight inconsistency, but looks fine IMO.
         self.artist_kws.setdefault("capstyle", mpl.rcParams["lines.solid_capstyle"])
 
     def _setup_lines(self, split_gen, scales, orient):
@@ -186,7 +178,6 @@ class Paths(Mark):
             if self._sort:
                 data = data.sort_values(orient, kind="mergesort")
 
-            # Column stack to avoid block consolidation
             xy = np.column_stack([data["x"], data["y"]])
             line_data[ax]["segments"].append(xy)
             line_data[ax]["colors"].append(vals["color"])
@@ -201,8 +192,6 @@ class Paths(Mark):
 
         for ax, ax_data in line_data.items():
             lines = mpl.collections.LineCollection(**ax_data, **self.artist_kws)
-            # Handle datalim update manually
-            # https://github.com/matplotlib/matplotlib/issues/23129
             ax.add_collection(lines, autolim=False)
             if ax_data["segments"]:
                 xy = np.concatenate(ax_data["segments"])
@@ -271,12 +260,10 @@ class Range(Paths):
                     "linestyles": [],
                 }
 
-            # TODO better checks on what variables we have
 
             vals = resolve_properties(self, keys, scales)
             vals["color"] = resolve_color(self, keys, scales=scales)
 
-            # TODO what if only one exist?
             if not set(data.columns) & {f"{other}min", f"{other}max"}:
                 agg = {f"{other}min": (other, "min"), f"{other}max": (other, "max")}
                 data = data.groupby(orient).agg(**agg).reset_index()

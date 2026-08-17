@@ -1,0 +1,4 @@
+sideword/1  seaborn/__init__.py  3 records  ~50 tok
+<module>#import:.rcmod      lead  1L
+<module>#import:matplotlib  lead  1L
+__version__                 lead  1L

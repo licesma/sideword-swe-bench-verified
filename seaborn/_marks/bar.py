@@ -51,9 +51,6 @@ class BarBase(Mark):
 
             row = {k: v[i] for k, v in kws.items()}
 
-            # Skip bars with no value. It's possible we'll want to make this
-            # an option (i.e so you have an artist for animating or annotating),
-            # but let's keep things simple for now.
             if not np.nan_to_num(row[val_dim]):
                 continue
 
@@ -83,7 +80,7 @@ class BarBase(Mark):
         if isinstance(fc, tuple):
             resolved["facecolor"] = fc[0], fc[1], fc[2], fc[3] * resolved["fill"]
         else:
-            fc[:, 3] = fc[:, 3] * resolved["fill"]  # TODO Is inplace mod a problem?
+            fc[:, 3] = fc[:, 3] * resolved["fill"]
             resolved["facecolor"] = fc
 
         return resolved
@@ -91,7 +88,6 @@ class BarBase(Mark):
     def _legend_artist(
         self, variables: list[str], value: Any, scales: dict[str, Scale],
     ) -> Artist:
-        # TODO return some sensible default?
         key = {v: value for v in variables}
         key = self._resolve_properties(key, scales)
         artist = mpl.patches.Patch(
@@ -125,10 +121,9 @@ class Bar(BarBase):
     edgealpha: MappableFloat = Mappable(1, grouping=False)
     edgewidth: MappableFloat = Mappable(rc="patch.linewidth", grouping=False)
     edgestyle: MappableStyle = Mappable("-", grouping=False)
-    # pattern: MappableString = Mappable(None)  # TODO no Property yet
 
     width: MappableFloat = Mappable(.8, grouping=False)
-    baseline: MappableFloat = Mappable(0, grouping=False)  # TODO *is* this mappable?
+    baseline: MappableFloat = Mappable(0, grouping=False)
 
     def _plot(self, split_gen, scales, orient):
 
@@ -140,30 +135,18 @@ class Bar(BarBase):
 
             for bar in bars:
 
-                # Because we are clipping the artist (see below), the edges end up
-                # looking half as wide as they actually are. I don't love this clumsy
-                # workaround, which is going to cause surprises if you work with the
-                # artists directly. We may need to revisit after feedback.
                 bar.set_linewidth(bar.get_linewidth() * 2)
                 linestyle = bar.get_linestyle()
                 if linestyle[1]:
                     linestyle = (linestyle[0], tuple(x / 2 for x in linestyle[1]))
                 bar.set_linestyle(linestyle)
 
-                # This is a bit of a hack to handle the fact that the edge lines are
-                # centered on the actual extents of the bar, and overlap when bars are
-                # stacked or dodged. We may discover that this causes problems and needs
-                # to be revisited at some point. Also it should be faster to clip with
-                # a bbox than a path, but I cant't work out how to get the intersection
-                # with the axes bbox.
                 bar.set_clip_path(bar.get_path(), bar.get_transform() + ax.transData)
                 if self.artist_kws.get("clip_on", True):
-                    # It seems the above hack undoes the default axes clipping
                     bar.set_clip_box(ax.bbox)
                 bar.sticky_edges[val_idx][:] = (0, np.inf)
                 ax.add_patch(bar)
 
-            # Add a container which is useful for, e.g. Axes.bar_label
             if Version(mpl.__version__) >= Version("3.4.0"):
                 orientation = {"x": "vertical", "y": "horizontal"}[orient]
                 container_kws = dict(datavalues=vals, orientation=orientation)
@@ -195,10 +178,9 @@ class Bars(BarBase):
     edgealpha: MappableFloat = Mappable(1, grouping=False)
     edgewidth: MappableFloat = Mappable(auto=True, grouping=False)
     edgestyle: MappableStyle = Mappable("-", grouping=False)
-    # pattern: MappableString = Mappable(None)  # TODO no Property yet
 
     width: MappableFloat = Mappable(1, grouping=False)
-    baseline: MappableFloat = Mappable(0, grouping=False)  # TODO *is* this mappable?
+    baseline: MappableFloat = Mappable(0, grouping=False)
 
     def _plot(self, split_gen, scales, orient):
 
@@ -218,9 +200,6 @@ class Bars(BarBase):
             ax.add_collection(col, autolim=False)
             collections[ax] = col
 
-            # Workaround for matplotlib autoscaling bug
-            # https://github.com/matplotlib/matplotlib/issues/11898
-            # https://github.com/matplotlib/matplotlib/issues/23129
             xys = np.vstack([path.vertices for path in col.get_paths()])
             ax.update_datalim(xys)
 

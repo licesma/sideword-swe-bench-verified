@@ -32,7 +32,6 @@ class AreaBase:
             verts = self._get_verts(data, orient)
             ax.update_datalim(verts)
 
-            # TODO should really move this logic into resolve_color
             fc = resolve_color(self, keys, "", scales)
             if not resolved["fill"]:
                 fc = mpl.colors.to_rgba(fc, 0)
@@ -109,7 +108,6 @@ class Area(AreaBase, Mark):
     edgewidth: MappableFloat = Mappable(rc="patch.linewidth", )
     edgestyle: MappableStyle = Mappable("-", )
 
-    # TODO should this be settable / mappable?
     baseline: MappableFloat = Mappable(0, grouping=False)
 
     def _standardize_coordinate_parameters(self, data, orient):
@@ -118,8 +116,6 @@ class Area(AreaBase, Mark):
 
     def _postprocess_artist(self, artist, ax, orient):
 
-        # TODO copying a lot of code from Bar, let's abstract this
-        # See comments there, I am not going to repeat them too
 
         artist.set_linewidth(artist.get_linewidth() * 2)
 
@@ -160,9 +156,6 @@ class Band(AreaBase, Mark):
     edgestyle: MappableFloat = Mappable("-", )
 
     def _standardize_coordinate_parameters(self, data, orient):
-        # dv = {"x": "y", "y": "x"}[orient]
-        # TODO assert that all(ymax >= ymin)?
-        # TODO what if only one exist?
         other = {"x": "y", "y": "x"}[orient]
         if not set(data.columns) & {f"{other}min", f"{other}max"}:
             agg = {f"{other}min": (other, "min"), f"{other}max": (other, "max")}

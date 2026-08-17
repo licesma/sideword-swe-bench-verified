@@ -1,0 +1,22 @@
+sideword/1  doc/conf.py  21 records  ~630 tok
+<module>              lead    5L
+<module>#import:os    lead~1  1L
+<module>#import:os    lead~2  4L
+project               lead    1L
+extensions            lead~1  1L
+extensions            lead~2  3L
+templates_path        lead    1L
+root_doc              lead    1L
+exclude_patterns      lead    3L
+default_role          lead    1L
+autosummary_generate  lead    1L
+issues_github_path    lead    1L
+plot_include_source   lead    1L
+html_show_sourcelink  lead    1L
+autodoc_typehints     lead    1L
+rst_prolog            lead    1L
+rst_epilog            lead    1L
+html_theme            lead~1  1L
+html_theme            lead~2  3L
+html_static_path      lead    3L
+intersphinx_mapping   lead    1L

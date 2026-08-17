@@ -1,0 +1,5 @@
+sideword/1  examples/paired_pointplots.py  4 records  ~75 tok
+<module>             doc   5L
+titanic              lead  1L
+g                    lead  1L
+<module>#call:g.map  lead  1L

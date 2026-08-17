@@ -1,0 +1,33 @@
+sideword/1  seaborn/_statistics.py  32 records  ~1150 tok
+<module>                                                  doc   26L
+KDE                                                       doc   1L
+KDE._define_support_grid                                  doc   1L
+KDE._define_support_univariate                            doc   1L
+KDE._define_support_bivariate                             doc   1L
+KDE.define_support                                        doc   1L
+KDE._fit                                                  doc   1L
+KDE._eval_univariate                                      doc   1L
+KDE._eval_bivariate                                       doc   1L
+KDE.__call__                                              doc   1L
+Histogram                                                 lead  2L
+Histogram                                                 doc   1L
+Histogram._define_bin_edges                               doc   1L
+Histogram._define_bin_edges#if:discrete/elif:binwidth is not None/if:bin_edges.max() < stop or len(bin_edges) < 2 lead  1L
+Histogram.define_bin_params                               doc   1L
+Histogram.define_bin_params#if:x2 is None/else/for:i, x in enumerate([x1, x2])/assign:bins lead  2L
+Histogram.define_bin_params#if:x2 is None/else/for:i, x in enumerate([x1, x2])/call:bin_edges.append lead  1L
+Histogram._eval_bivariate                                 doc   1L
+Histogram._eval_univariate                                doc   1L
+Histogram.__call__                                        doc   1L
+ECDF                                                      doc   1L
+ECDF._eval_bivariate                                      doc   1L
+ECDF._eval_univariate                                     doc   1L
+ECDF.__call__                                             doc   1L
+EstimateAggregator.__call__                               doc   1L
+EstimateAggregator.__call__#if:callable(self.estimator)/assign:estimate lead  2L
+EstimateAggregator.__call__#if:self.error_method is None  lead  1L
+EstimateAggregator.__call__#if:self.error_method is None/elif:callable(self.error_method) lead  1L
+EstimateAggregator.__call__#if:self.error_method is None/elif:self.error_method == "sd" lead  1L
+EstimateAggregator.__call__#if:self.error_method is None/elif:self.error_method == "pi" lead  1L
+_percentile_interval                                      doc   1L
+_validate_errorbar_arg                                    doc   1L

@@ -1,0 +1,4 @@
+sideword/1  examples/grouped_boxplot.py  3 records  ~60 tok
+<module>                   doc   7L
+tips                       lead  1L
+<module>#call:sns.boxplot  lead  1L

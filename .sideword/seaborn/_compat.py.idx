@@ -1,0 +1,17 @@
+sideword/1  seaborn/_compat.py  16 records  ~620 tok
+MarkerStyle                                               doc    7L
+norm_from_scale                                           doc    1L
+norm_from_scale#if:isinstance(norm, mpl.colors.Normalize) lead   3L
+norm_from_scale#if:norm is None/else/assign:vmin, vmax    trail  1L
+norm_from_scale.ScaledNorm.__call__#assign:value, is_scalar lead   2L
+norm_from_scale.ScaledNorm.__call__#assign:t_value~1      lead   1L
+norm_from_scale.ScaledNorm.__call__#if:not np.isfinite([t_vmin, t_vmax]).all() lead   1L
+scale_factory                                             doc    7L
+scale_factory#if:modify_transform/if:kwargs.get("nonpositive") == "mask"/assign:transform._clip lead   2L
+set_scale_obj                                             doc    1L
+set_scale_obj#if:Version(mpl.__version__) < Version("3.4")/if:scale.name is None lead   4L
+set_scale_obj#if:Version(mpl.__version__) < Version("3.4")/if:scale.name is None/return lead   1L
+get_colormap                                              doc    1L
+register_colormap                                         doc    1L
+set_layout_engine                                         doc    1L
+share_axis                                                doc    1L

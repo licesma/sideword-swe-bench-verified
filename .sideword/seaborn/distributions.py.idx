@@ -1,0 +1,213 @@
+sideword/1  seaborn/distributions.py  212 records  ~7880 tok
+<module>                                                  doc     1L
+<module>#import:._statistics                              lead    2L
+_dist_params                                              lead    3L
+_DistributionPlotter                                      lead    3L
+_DistributionPlotter.univariate                           doc     1L
+_DistributionPlotter.univariate#return                    lead    4L
+_DistributionPlotter.data_variable                        doc     1L
+_DistributionPlotter.data_variable#if:not self.univariate lead    1L
+_DistributionPlotter.has_xy_data                          doc     1L
+_DistributionPlotter.has_xy_data#return                   lead    1L
+_DistributionPlotter._add_legend                          doc     1L
+_DistributionPlotter._add_legend#assign:handles           lead    1L
+_DistributionPlotter._add_legend#for:level in self._hue_map.levels/if:"facecolor" in kws lead    3L
+_DistributionPlotter._add_legend#if:isinstance(ax_obj, mpl.axes.Axes)/else trail   1L
+_DistributionPlotter._artist_kws                          doc     1L
+_DistributionPlotter._artist_kws#if:fill/if:element == "bars"/assign:kws["color"] lead    2L
+_DistributionPlotter._quantile_to_level                   doc     1L
+_DistributionPlotter._cmap_from_color                     doc     1L
+_DistributionPlotter._cmap_from_color#assign:r, g, b, _   lead    2L
+_DistributionPlotter._default_discrete                    doc     1L
+_DistributionPlotter._resolve_multiple                    doc     1L
+_DistributionPlotter._resolve_multiple#assign:baselines   lead    1L
+_DistributionPlotter._resolve_multiple#if:"hue" not in self.variables lead    2L
+_DistributionPlotter._resolve_multiple#if:multiple in ("stack", "fill")/assign:curves lead    3L
+_DistributionPlotter._resolve_multiple#if:multiple in ("stack", "fill")/assign:column_groups lead    1L
+_DistributionPlotter._resolve_multiple#if:multiple in ("stack", "fill")/for:col_idxs in column_groups.values()/assign:curves[cols] lead    1L
+_DistributionPlotter._resolve_multiple#if:multiple in ("stack", "fill")/for:col_idxs in column_groups.values()/if:multiple == "fill" lead    1L
+_DistributionPlotter._resolve_multiple#if:multiple in ("stack", "fill")/for:col_idxs in column_groups.values()/assign:baselines[cols] lead    1L
+_DistributionPlotter._resolve_multiple#if:multiple == "dodge"/assign:hue_levels lead    2L
+_DistributionPlotter._compute_univariate_density          lead    3L
+_DistributionPlotter._compute_univariate_density#assign:estimator lead    1L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:observations lead    1L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:"weights" in self.variables lead    1L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:variance lead    1L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/try/if:not singular/assign:density, support lead    2L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:common_norm lead    1L
+_DistributionPlotter._compute_univariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:key lead    1L
+_DistributionPlotter.plot_univariate_histogram            lead    3L
+_DistributionPlotter.plot_univariate_histogram#assign:kde_kws lead    1L
+_DistributionPlotter.plot_univariate_histogram#call:_check_argument~1 lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:estimate_kws["stat"] == "count" lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:estimator lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:all_data lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:kde~1   lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:kde~1/call:kde_kws.setdefault lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True) lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:key lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:not (multiple_histograms and common_bins) lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:self._log_scaled(self.data_variable) lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:kde and key in densities lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:edges~2 lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:common_norm lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:histograms[key] lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:histograms, baselines lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:sticky_stat lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:multiple == "fill"/assign:bin_vals lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:fill    lead~1  1L
+_DistributionPlotter.plot_univariate_histogram#if:fill    lead~2  1L
+_DistributionPlotter.plot_univariate_histogram#if:fill    lead~3  1L
+_DistributionPlotter.plot_univariate_histogram#if:fill/if:"hue" in self.variables and multiple == "layer" lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:alpha/arg:"alpha" trail   1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True) lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:"hue" in self.variables lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:element == "bars"/assign:plot_func lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:element == "bars"/else/if:element == "step" lead    1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:element == "bars"/else/if:element == "step"/if:self.data_variable == "x"/else/assign:step trail   1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:kde/try lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/assign:hist_metadata lead~1  1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/assign:hist_metadata lead~2  1L
+_DistributionPlotter.plot_univariate_histogram#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:kde/if:sticky_y is not None post    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/assign:default_linewidth lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:sub_vars, _ in self.iter_data() lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:sub_vars, _ in self.iter_data()/call:ax.autoscale_view lead    2L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:sub_vars, _ in self.iter_data()/assign:pts_x, pts_y lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:sub_vars, _ in self.iter_data()/assign:default_linewidth lead    2L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:bar in hist_artists lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:bar in hist_artists/assign:max_linewidth lead    1L
+_DistributionPlotter.plot_univariate_histogram#if:element == "bars" and "linewidth" not in plot_kws/for:bar in hist_artists/if:not fill~2 lead    1L
+_DistributionPlotter.plot_univariate_histogram#assign:ax  lead~1  1L
+_DistributionPlotter.plot_univariate_histogram#assign:ax  lead~2  1L
+_DistributionPlotter.plot_univariate_histogram#if:"hue" in self.variables and legend lead    1L
+_DistributionPlotter.plot_bivariate_histogram#assign:cbar_kws lead    1L
+_DistributionPlotter.plot_bivariate_histogram#assign:estimator lead    1L
+_DistributionPlotter.plot_bivariate_histogram#if:set(self.variables) - {"x", "y"} lead    1L
+_DistributionPlotter.plot_bivariate_histogram#assign:full_heights lead    1L
+_DistributionPlotter.plot_bivariate_histogram#if:color is None lead    2L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True) lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:heights, (x_edges, y_edges) lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:self._log_scaled("x") lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:estimator.stat != "count" and common_norm lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:artist_kws lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:not common_color_norm and pmax is not None lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:not common_color_norm and pthresh lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:ax lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:x_grid lead    2L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:thresh is not None~2 lead    1L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:cbar lead    5L
+_DistributionPlotter.plot_bivariate_histogram#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:x_grid lead    1L
+_DistributionPlotter.plot_bivariate_histogram#assign:ax   lead    1L
+_DistributionPlotter.plot_bivariate_histogram#if:"hue" in self.variables and legend/assign:artist_kws lead    3L
+_DistributionPlotter.plot_univariate_density#if:fill is None lead    1L
+_DistributionPlotter.plot_univariate_density#if:fill~1    lead    1L
+_DistributionPlotter.plot_univariate_density#call:_check_argument lead    1L
+_DistributionPlotter.plot_univariate_density#assign:subsets lead    1L
+_DistributionPlotter.plot_univariate_density#assign:log_scale lead    1L
+_DistributionPlotter.plot_univariate_density#assign:densities lead    1L
+_DistributionPlotter.plot_univariate_density#assign:densities, baselines lead    1L
+_DistributionPlotter.plot_univariate_density#assign:sticky_density lead    2L
+_DistributionPlotter.plot_univariate_density#if:multiple == "fill"/assign:sticky_support lead    1L
+_DistributionPlotter.plot_univariate_density#assign:alpha/arg:"alpha" trail   1L
+_DistributionPlotter.plot_univariate_density#for:sub_vars, _ in self.iter_data("hue", reverse=True) lead    2L
+_DistributionPlotter.plot_univariate_density#for:sub_vars, _ in self.iter_data("hue", reverse=True)/assign:key lead    1L
+_DistributionPlotter.plot_univariate_density#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:"x" in self.variables lead    1L
+_DistributionPlotter.plot_univariate_density#for:sub_vars, _ in self.iter_data("hue", reverse=True)/if:"x" in self.variables/else lead    1L
+_DistributionPlotter.plot_univariate_density#assign:ax    lead    1L
+_DistributionPlotter.plot_bivariate_density#assign:densities, supports lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:observations~1 lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:"weights" in self.variables lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:singular lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/try/except:np.linalg.LinAlgError/assign:singular lead    2L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/assign:xx, yy lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, sub_data in self.iter_data("hue", from_comp_data=True)/if:common_norm lead    1L
+_DistributionPlotter.plot_bivariate_density#if:thresh is None lead    1L
+_DistributionPlotter.plot_bivariate_density#if:common_norm lead    1L
+_DistributionPlotter.plot_bivariate_density#if:"hue" in self.variables lead    1L
+_DistributionPlotter.plot_bivariate_density#if:"hue" in self.variables/else/assign:coloring_given lead    1L
+_DistributionPlotter.plot_bivariate_density#if:"hue" in self.variables/else/assign:cmap lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, _ in self.iter_data("hue") lead    1L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, _ in self.iter_data("hue")/if:fill lead    3L
+_DistributionPlotter.plot_bivariate_density#for:sub_vars, _ in self.iter_data("hue")/if:cbar lead    3L
+_DistributionPlotter.plot_bivariate_density#assign:ax     lead    1L
+_DistributionPlotter.plot_bivariate_density#if:"hue" in self.variables and legend/assign:artist_kws lead    3L
+_DistributionPlotter.plot_univariate_ecdf#assign:drawstyles lead    1L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, ) lead    1L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, )/if:sub_data.empty lead    1L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, )/assign:artist_kws lead    1L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, )/if:self._log_scaled(self.data_variable) lead    2L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, )/if:self.data_variable == "x" lead    1L
+_DistributionPlotter.plot_univariate_ecdf#for:sub_vars, sub_data in self.iter_data( "hue", reverse=True, from_comp_data=True, )/assign:ax lead    1L
+_DistributionPlotter.plot_univariate_ecdf#assign:ax       lead    1L
+_DistributionPlotter.plot_rug#for:sub_vars, sub_data, in self.iter_data(from_comp_data=True)/call:self._add_axis_labels lead    1L
+_DistributionPlotter.plot_rug#for:sub_vars, sub_data, in self.iter_data(from_comp_data=True)/if:"hue" in self.variables and legend/assign:legend_artist lead    1L
+_DistributionPlotter._plot_single_rug                     doc     1L
+_DistributionPlotter._plot_single_rug#if:self._log_scaled(var) lead    2L
+_DistributionPlotter._plot_single_rug#if:"hue" in self.variables lead    1L
+_DistributionPlotter._plot_single_rug#if:var == "x"       lead    1L
+_DistributionPlotter._plot_single_rug#assign:line_segs    lead    1L
+histplot                                                  lead    3L
+histplot#param:x                                          lead    1L
+histplot#param:stat                                       lead    1L
+histplot#param:fill                                       lead    1L
+histplot#param:kde                                        lead    1L
+histplot#param:pmax                                       lead    1L
+histplot#param:color                                      lead    1L
+histplot#param:ax                                         lead    1L
+histplot#param:kwargs                                     lead    1L
+histplot#if:p.univariate~1                                trail   1L
+histplot#if:discrete is None                              lead    1L
+kdeplot#if:"data2" in kwargs                              lead~1  1L
+kdeplot#if:"data2" in kwargs                              lead~2  1L
+kdeplot#assign:vertical                                   lead    1L
+kdeplot#assign:bw                                         lead    1L
+kdeplot#if:kwargs.pop("kernel", None) is not None         lead    1L
+kdeplot#assign:shade_lowest                               lead    1L
+kdeplot#assign:shade                                      lead    8L
+kdeplot#assign:levels                                     lead    3L
+kdeplot#assign:p                                          lead    1L
+kdeplot#assign:estimate_kws                               lead    1L
+ecdfplot#param:x                                          lead    1L
+ecdfplot#param:stat                                       lead    1L
+ecdfplot#param:palette                                    lead    1L
+ecdfplot#param:ax                                         lead    1L
+ecdfplot#param:kwargs                                     lead    1L
+ecdfplot#if:ax is None                                    lead    5L
+ecdfplot#if:not p.univariate                              lead    1L
+rugplot#assign:a                                          lead~1  3L
+rugplot#assign:a                                          lead~2  2L
+rugplot#assign:a                                          lead~3  2L
+rugplot#assign:a                                          lead~4  1L
+rugplot#assign:weights                                    lead    1L
+displot#param:x                                           lead    1L
+displot#param:rug                                         lead    1L
+displot#param:color                                       lead    1L
+displot#param:col_wrap                                    lead    1L
+displot#if:"ax" in kwargs                                 lead~1  1L
+displot#if:"ax" in kwargs                                 lead~2  1L
+displot#for:var in ["row", "col"]/if:var in p.variables and p.variables[var] is None lead    1L
+displot#assign:grid_data~1                                lead    1L
+displot#if:kind == "kde"                                  lead    1L
+displot#if:not p.has_xy_data                              lead    1L
+displot#if:color is None and hue is None                  post    1L
+displot#if:kind == "hist"                                 lead    1L
+displot#if:kind == "hist"/assign:estimate_defaults        lead    1L
+displot#if:kind == "hist"/if:estimate_kws["discrete"] is None lead    1L
+displot#if:kind == "hist"/elif:kind == "kde"/assign:estimate_defaults lead    1L
+displot#if:kind == "hist"/elif:kind == "ecdf"/assign:estimate_kws lead    1L
+displot#if:rug                                            lead    1L
+displot#if:rug/if:rug_kws is None                         lead    1L
+displot#call:g.set_axis_labels                            lead    2L
+_freedman_diaconis_bins                                   lead    3L
+_freedman_diaconis_bins                                   doc     1L
+_freedman_diaconis_bins#assign:a                          lead    1L
+_freedman_diaconis_bins#if:h == 0                         lead    1L
+distplot                                                  doc     12L
+distplot#assign:label_ax                                  lead    1L
+distplot#if:x is not None                                 lead    1L
+distplot#assign:a~1                                       lead    1L
+distplot#assign:a~2                                       lead    1L
+distplot#assign:norm_hist                                 lead    1L
+distplot#assign:hist_kws                                  lead    1L
+distplot#if:color is None                                 lead    1L
+distplot#if:label is not None                             lead    1L

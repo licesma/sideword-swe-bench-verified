@@ -1,0 +1,8 @@
+sideword/1  seaborn/_stats/base.py  7 records  ~280 tok
+<module>                  doc     1L
+Stat                      doc     1L
+Stat.group_by_orient      lead~1  3L
+Stat.group_by_orient      lead~2  2L
+Stat.group_by_orient      lead~3  5L
+Stat._check_param_one_of  doc     1L
+Stat.__call__             doc     1L

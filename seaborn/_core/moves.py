@@ -14,7 +14,6 @@ default = Default()
 
 @dataclass
 class Move:
-    """Base class for objects that apply simple positional transforms."""
 
     group_by_orient: ClassVar[bool] = True
 
@@ -26,25 +25,6 @@ class Move:
 
 @dataclass
 class Jitter(Move):
-    """
-    Random displacement along one or both axes to reduce overplotting.
-
-    Parameters
-    ----------
-    width : float
-        Magnitude of jitter, relative to mark width, along the orientation axis.
-        If not provided, the default value will be 0 when `x` or `y` are set, otherwise
-        there will be a small amount of jitter applied by default.
-    x : float
-        Magnitude of jitter, in data units, along the x axis.
-    y : float
-        Magnitude of jitter, in data units, along the y axis.
-
-    Examples
-    --------
-    .. include:: ../docstrings/objects.Jitter.rst
-
-    """
     width: float | Default = default
     x: float = 0
     y: float = 0
@@ -79,15 +59,9 @@ class Jitter(Move):
 
 @dataclass
 class Dodge(Move):
-    """
-    Displacement and narrowing of overlapping marks along orientation axis.
-    """
-    empty: str = "keep"  # Options: keep, drop, fill
+    empty: str = "keep"
     gap: float = 0
 
-    # TODO accept just a str here?
-    # TODO should this always be present?
-    # TODO should the default be an "all" singleton?
     by: Optional[list[str]] = None
 
     def __call__(
@@ -104,8 +78,6 @@ class Dodge(Move):
             return s.groupby(grouper, sort=False, observed=True)
 
         def scale_widths(w):
-            # TODO what value to fill missing widths??? Hard problem...
-            # TODO short circuit this if outer widths has no variance?
             empty = 0 if self.empty == "fill" else w.mean()
             filled = w.fillna(empty)
             scale = filled.max()
@@ -139,15 +111,9 @@ class Dodge(Move):
 
 @dataclass
 class Stack(Move):
-    """
-    Displacement of overlapping bar or area marks along the value axis.
-    """
-    # TODO center? (or should this be a different move, eg. Stream())
 
     def _stack(self, df, orient):
 
-        # TODO should stack do something with ymin/ymax style marks?
-        # Should there be an upstream conversion to baseline/height parameterization?
 
         if df["baseline"].nunique() > 1:
             err = "Stack move cannot be used when baselines are already heterogeneous"
@@ -166,17 +132,12 @@ class Stack(Move):
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],
     ) -> DataFrame:
 
-        # TODO where to ensure that other semantic variables are sorted properly?
-        # TODO why are we not using the passed in groupby here?
         groupers = ["col", "row", orient]
         return GroupBy(groupers).apply(data, self._stack, orient)
 
 
 @dataclass
 class Shift(Move):
-    """
-    Displacement of all marks with the same magnitude / direction.
-    """
     x: float = 0
     y: float = 0
 
@@ -192,9 +153,6 @@ class Shift(Move):
 
 @dataclass
 class Norm(Move):
-    """
-    Divisive scaling on the value axis after aggregating within groups.
-    """
 
     func: Union[Callable, str] = "max"
     where: Optional[str] = None
@@ -224,7 +182,3 @@ class Norm(Move):
         return groupby.apply(data, self._norm, other)
 
 
-# TODO
-# @dataclass
-# class Ridge(Move):
-#     ...

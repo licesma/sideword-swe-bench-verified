@@ -1,0 +1,185 @@
+sideword/1  seaborn/_oldcore.py  184 records  ~9380 tok
+SemanticMapping                                           doc     1L
+SemanticMapping.map_type                                  lead~1  1L
+SemanticMapping.map_type                                  lead~2  1L
+SemanticMapping.levels                                    lead    1L
+SemanticMapping.lookup_table                              lead    1L
+SemanticMapping.plotter                                   lead    5L
+SemanticMapping.map#assign:method_name                    lead    1L
+SemanticMapping._check_list_length                        doc     1L
+SemanticMapping._check_list_length#assign:message         lead    1L
+SemanticMapping._lookup_single                            doc     1L
+SemanticMapping.__call__                                  doc     1L
+HueMapping                                                doc     1L
+HueMapping.palette                                        lead    1L
+HueMapping.norm                                           lead    1L
+HueMapping.cmap                                           lead    1L
+HueMapping.__init__                                       doc     7L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric" lead~1  3L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric" lead~2  1L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric"/elif:map_type == "categorical" lead    1L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric"/else lead    1L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric"/else/assign:cmap lead    1L
+HueMapping.__init__#if:data.isna().all()/else/if:map_type == "numeric"/else/assign:levels, lookup_table/arg:order lead    2L
+HueMapping._lookup_single                                 doc     1L
+HueMapping._lookup_single#try/assign:value                lead    1L
+HueMapping._lookup_single#try/except:KeyError/if:self.norm is None/return lead    3L
+HueMapping._lookup_single#try/except:KeyError/try         lead    2L
+HueMapping.infer_map_type                                 doc     1L
+HueMapping.categorical_mapping                            doc     1L
+HueMapping.categorical_mapping#param:self                 post    1L
+HueMapping.categorical_mapping#if:isinstance(palette, dict) lead    1L
+HueMapping.numeric_mapping                                doc     1L
+HueMapping.numeric_mapping#if:isinstance(palette, dict)/assign:levels lead    2L
+HueMapping.numeric_mapping#if:isinstance(palette, dict)/else/assign:levels lead    1L
+HueMapping.numeric_mapping#if:isinstance(palette, dict)/else/assign:palette lead~1  1L
+HueMapping.numeric_mapping#if:isinstance(palette, dict)/else/assign:palette lead~2  2L
+HueMapping.numeric_mapping#if:isinstance(palette, dict)/else/if:norm is None lead    1L
+SizeMapping                                               doc     1L
+SizeMapping.norm                                          lead    1L
+SizeMapping.__init__                                      doc     7L
+SizeMapping.__init__#if:data.notna().any()/if:map_type == "numeric" lead    1L
+SizeMapping.__init__#if:data.notna().any()/if:map_type == "numeric"/elif:map_type == "categorical" lead    1L
+SizeMapping.__init__#if:data.notna().any()/if:map_type == "numeric"/else lead~1  1L
+SizeMapping.__init__#if:data.notna().any()/if:map_type == "numeric"/else lead~2  1L
+SizeMapping.__init__#if:data.notna().any()/if:map_type == "numeric"/else/assign:levels, lookup_table/arg:sizes lead    2L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/assign:missing lead    1L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/elif:isinstance(sizes, list)/assign:sizes lead    1L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/else/if:isinstance(sizes, tuple)/if:len(sizes) != 2 lead    1L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/else/if:isinstance(sizes, tuple)/else/assign:sizes lead~1  2L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/else/if:isinstance(sizes, tuple)/else/assign:sizes lead~2  8L
+SizeMapping.categorical_mapping#if:isinstance(sizes, dict)/else/assign:sizes lead    5L
+SizeMapping.numeric_mapping#if:isinstance(sizes, dict)~1/assign:levels lead    3L
+SizeMapping.numeric_mapping#if:isinstance(sizes, dict)~1/else/assign:levels lead    1L
+SizeMapping.numeric_mapping#if:isinstance(sizes, dict)~1/else/if:isinstance(sizes, tuple)/if:len(sizes) != 2 lead    4L
+SizeMapping.numeric_mapping#if:isinstance(sizes, dict)~1/else/if:isinstance(sizes, tuple)/else/assign:size_range lead    3L
+SizeMapping.numeric_mapping#if:norm is None               lead    5L
+SizeMapping.numeric_mapping#if:norm is None/assign:norm   lead    1L
+SizeMapping.numeric_mapping#if:norm is None/elif:isinstance(norm, tuple)/assign:norm lead    1L
+SizeMapping.numeric_mapping#if:norm is None/else/assign:norm lead    1L
+SizeMapping.numeric_mapping#assign:norm.clip              lead    1L
+SizeMapping.numeric_mapping#if:not norm.scaled()          lead    1L
+SizeMapping.numeric_mapping#assign:sizes_scaled           lead    1L
+SizeMapping.numeric_mapping#if:isinstance(sizes, dict)~2  lead    1L
+StyleMapping                                              doc     1L
+StyleMapping.map_type                                     lead    1L
+StyleMapping.__init__                                     doc     7L
+StyleMapping.__init__#if:data.notna().any()/if:variable_type(data) == "datetime" lead    1L
+StyleMapping.__init__#if:data.notna().any()/assign:levels lead    1L
+StyleMapping.__init__#if:data.notna().any()/assign:paths  lead    1L
+StyleMapping.__init__#if:data.notna().any()/if:any(filled_markers) and not all(filled_markers) lead    5L
+StyleMapping._lookup_single                               doc     1L
+StyleMapping._map_attributes                              doc     1L
+VectorPlotter                                             lead    1L
+VectorPlotter                                             doc     1L
+VectorPlotter.semantics                                   lead    2L
+VectorPlotter._default_size_range#item:1                  trail   1L
+VectorPlotter._var_ordered                                lead    4L
+VectorPlotter._var_ordered#key:x                          trail   1L
+VectorPlotter.__init__#for:var, cls in self._semantic_mappings.items()/assign:map_func lead    1L
+VectorPlotter.__init__#for:var, cls in self._semantic_mappings.items()/call:getattr(self, f"map_{var}") lead    1L
+VectorPlotter.get_semantics                               doc     1L
+VectorPlotter.get_semantics#if:semantics is None          lead    1L
+VectorPlotter.has_xy_data                                 doc     1L
+VectorPlotter.var_levels                                  doc     11L
+VectorPlotter.assign_variables                            doc     1L
+VectorPlotter._assign_variables_wideform                  doc     21L
+VectorPlotter._assign_variables_wideform#assign:assigned  lead    1L
+VectorPlotter._assign_variables_wideform#assign:empty     lead    1L
+VectorPlotter._assign_variables_wideform#if:isinstance(data, dict) lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/assign:plot_data lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/elif:flat/assign:flat_data lead    3L
+VectorPlotter._assign_variables_wideform#if:empty/else/if:isinstance(data, Sequence) lead~1  1L
+VectorPlotter._assign_variables_wideform#if:empty/else/if:isinstance(data, Sequence) lead~2  3L
+VectorPlotter._assign_variables_wideform#if:empty/else/if:isinstance(data, Sequence)/for:i, var in enumerate(data)/assign:data_dict[key] lead    2L
+VectorPlotter._assign_variables_wideform#if:empty/else/if:isinstance(data, Mapping) lead    2L
+VectorPlotter._assign_variables_wideform#if:empty/else/assign:wide_data~1 lead    4L
+VectorPlotter._assign_variables_wideform#if:empty/else/assign:numeric_cols lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/else/assign:melt_kws lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/else/for:var, attr in self.wide_structure.items()~1 lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/else/assign:variables lead    1L
+VectorPlotter._assign_variables_wideform#if:empty/else/assign:plot_data~2 lead    1L
+VectorPlotter._assign_variables_longform                  doc     26L
+VectorPlotter._assign_variables_longform#if:data is None  lead    1L
+VectorPlotter._assign_variables_longform#try              lead~1  5L
+VectorPlotter._assign_variables_longform#try              lead~2  3L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items() lead    1L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/try lead    5L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/if:val_as_data_key/if:val in data lead    1L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/if:val_as_data_key/elif:isinstance(val, (str, bytes))/assign:err lead    1L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/if:val_as_data_key/else/if:isinstance(data, pd.DataFrame) and not isinstance(val, pd.Series) lead~1  1L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/if:val_as_data_key/else/if:isinstance(data, pd.DataFrame) and not isinstance(val, pd.Series) lead~2  1L
+VectorPlotter._assign_variables_longform#for:key, val in kwargs.items()/if:val_as_data_key/else/assign:variables[key] lead    1L
+VectorPlotter._assign_variables_longform#assign:plot_data~2 lead    2L
+VectorPlotter._assign_variables_longform#assign:variables~2 lead    1L
+VectorPlotter.iter_data                                   doc     28L
+VectorPlotter.iter_data#if:grouping_vars is None          lead    2L
+VectorPlotter.iter_data#if:by_facet                       lead    1L
+VectorPlotter.iter_data#assign:grouping_vars              lead    1L
+VectorPlotter.iter_data#if:from_comp_data~2/for:axis in {"x", "y"} & set(grouping_vars)/if:self.var_types[axis] == "categorical"/if:self._var_ordered[axis]/assign:converter lead    4L
+VectorPlotter.iter_data#if:from_comp_data~2/for:axis in {"x", "y"} & set(grouping_vars)/if:self.var_types[axis] == "categorical"/if:self._var_ordered[axis]/else/assign:levels[axis] lead    2L
+VectorPlotter.iter_data#if:grouping_vars/for:key in iter_keys/assign:pd_key lead    1L
+VectorPlotter.iter_data#if:grouping_vars/for:key in iter_keys/try/except:KeyError/assign:data_subset lead    4L
+VectorPlotter.comp_data                                   doc     1L
+VectorPlotter.comp_data#if:not hasattr(self, "ax")/return lead    4L
+VectorPlotter.comp_data#if:not hasattr(self, "_comp_data")/for:var in "yx"/for:converter, orig in grouped/with:pd.option_context('mode.use_inf_as_null', True)/if:var in self.var_levels/assign:orig lead    3L
+VectorPlotter._get_axes                                   doc     1L
+VectorPlotter._attach                                     doc     15L
+VectorPlotter._attach#assign:axis_variables               lead    1L
+VectorPlotter._attach#if:allowed_types is None            lead    6L
+VectorPlotter._attach#assign:facet_dim                    lead    1L
+VectorPlotter._attach#for:var in axis_variables~2/if:share_state is True or share_state == facet_dim[other_var] lead    3L
+VectorPlotter._attach#for:var in axis_variables~2/if:share_state is True or share_state == facet_dim[other_var]/else/if:share_state is False lead    2L
+VectorPlotter._attach#for:var in axis_variables~2/if:share_state is True or share_state == facet_dim[other_var]/else/if:share_state is False/else lead    3L
+VectorPlotter._attach#for:var in axis_variables~2/assign:self.converters[var] lead    1L
+VectorPlotter._attach#for:var in axis_variables~2/assign:grouped lead    1L
+VectorPlotter._attach#if:log_scale is None                lead~1  1L
+VectorPlotter._attach#if:log_scale is None                lead~2  1L
+VectorPlotter._attach#if:log_scale is None/else/try       lead    1L
+VectorPlotter._attach#for:axis, scale in zip("xy", (scalex, scaley)) lead    1L
+VectorPlotter._attach#if:self.var_types.get("y", None) == "categorical" lead    1L
+VectorPlotter._attach#if:self.var_types.get("y", None) == "categorical"/for:ax in ax_list/try/except:AttributeError trail   1L
+VectorPlotter._attach#if:self.var_types.get("y", None) == "categorical" post    1L
+VectorPlotter._log_scaled                                 doc     1L
+VectorPlotter._add_axis_labels                            doc     1L
+VectorPlotter._add_axis_labels#if:not ax.get_xlabel()     lead    4L
+VectorPlotter.scale_native                                lead    4L
+VectorPlotter.scale_native#raise:NotImplementedError      lead    1L
+VectorPlotter.scale_numeric#raise:NotImplementedError     lead    2L
+VectorPlotter.scale_datetime#raise:NotImplementedError    lead    2L
+VectorPlotter.scale_categorical                           doc     17L
+VectorPlotter.scale_categorical#param:self                post    13L
+VectorPlotter.scale_categorical#call:_check_argument      lead~1  4L
+VectorPlotter.scale_categorical#call:_check_argument      lead~2  2L
+VectorPlotter.scale_categorical#call:_check_argument      lead~3  1L
+VectorPlotter.scale_categorical#if:axis not in self.variables lead    2L
+VectorPlotter.scale_categorical#if:self.var_types[axis] == "numeric" lead    7L
+VectorPlotter.scale_categorical#assign:cat_data           lead    1L
+VectorPlotter.scale_categorical#assign:self._var_ordered[axis] lead    4L
+VectorPlotter.scale_categorical#if:formatter is not None  lead    4L
+VectorPlotter.scale_categorical#assign:self.var_levels[axis] lead    1L
+VectorPlotter.scale_categorical#assign:self.var_types[axis] lead    1L
+VectorPlotter.scale_categorical#assign:self.plot_data[axis] lead    1L
+VariableType                                              doc     7L
+VariableType.allowed                                      lead    1L
+variable_type                                             doc     22L
+variable_type#if:pd.api.types.is_categorical_dtype(vector) lead    1L
+variable_type#if:pd.isna(vector).all()                    lead    1L
+variable_type#with:warnings.catch_warnings()              lead    8L
+variable_type#if:pd.api.types.is_numeric_dtype(vector)    lead    1L
+variable_type.all_numeric                                 lead~1  1L
+variable_type.all_numeric                                 lead~2  1L
+variable_type.all_datetime                                lead    1L
+variable_type#return                                      lead    1L
+infer_orient                                              doc     26L
+unique_dashes                                             doc     16L
+unique_dashes#assign:dashes                               lead    1L
+unique_dashes#assign:p                                    lead    1L
+unique_dashes#while:len(dashes) < n/assign:a              lead    1L
+unique_dashes#while:len(dashes) < n/assign:segment_list   lead    1L
+unique_dashes#while:len(dashes) < n/for:segments in segment_list lead    1L
+unique_markers                                            doc     14L
+unique_markers#assign:markers                             lead    1L
+unique_markers#assign:s                                   lead    1L
+unique_markers#return                                     lead    2L
+categorical_order                                         doc     18L

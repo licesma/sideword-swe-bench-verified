@@ -1,0 +1,6 @@
+sideword/1  seaborn/_stats/histogram.py  5 records  ~770 tok
+Hist                                     doc   57L
+Hist._define_bin_edges                   doc   1L
+Hist._define_bin_edges#return            lead  1L
+Hist._define_bin_params                  doc   1L
+Hist._define_bin_params#assign:discrete  lead  2L

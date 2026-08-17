@@ -1,0 +1,8 @@
+sideword/1  examples/many_facets.py  7 records  ~150 tok
+<module>                             doc   7L
+rs                                   lead  1L
+grid                                 lead  1L
+<module>#call:grid.refline           lead  1L
+<module>#call:grid.map               lead  1L
+<module>#call:grid.set               lead  1L
+<module>#call:grid.fig.tight_layout  lead  1L

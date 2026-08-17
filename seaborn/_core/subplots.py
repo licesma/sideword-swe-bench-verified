@@ -8,30 +8,15 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from typing import TYPE_CHECKING
-if TYPE_CHECKING:  # TODO move to seaborn._core.typing?
+if TYPE_CHECKING:
     from seaborn._core.plot import FacetSpec, PairSpec
     from matplotlib.figure import SubFigure
 
 
 class Subplots:
-    """
-    Interface for creating and using matplotlib subplots based on seaborn parameters.
-
-    Parameters
-    ----------
-    subplot_spec : dict
-        Keyword args for :meth:`matplotlib.figure.Figure.subplots`.
-    facet_spec : dict
-        Parameters that control subplot faceting.
-    pair_spec : dict
-        Parameters that control subplot pairing.
-    data : PlotData
-        Data used to define figure setup.
-
-    """
     def __init__(
         self,
-        subplot_spec: dict,  # TODO define as TypedDict
+        subplot_spec: dict,
         facet_spec: FacetSpec,
         pair_spec: PairSpec,
     ):
@@ -46,7 +31,6 @@ class Subplots:
     def _check_dimension_uniqueness(
         self, facet_spec: FacetSpec, pair_spec: PairSpec
     ) -> None:
-        """Reject specs that pair and facet on (or wrap to) same figure dimension."""
         err = None
 
         facet_vars = facet_spec.get("variables", {})
@@ -73,12 +57,11 @@ class Subplots:
                 err = f"Cannot wrap the {multi_dim} while faceting the {wrap_dim}."
 
         if err is not None:
-            raise RuntimeError(err)  # TODO what err class? Define PlotSpecError?
+            raise RuntimeError(err)
 
     def _determine_grid_dimensions(
         self, facet_spec: FacetSpec, pair_spec: PairSpec
     ) -> None:
-        """Parse faceting and pairing information to define figure structure."""
         self.grid_dimensions: dict[str, list] = {}
         for dim, axis in zip(["col", "row"], ["x", "y"]):
 
@@ -102,7 +85,6 @@ class Subplots:
     def _handle_wrapping(
         self, facet_spec: FacetSpec, pair_spec: PairSpec
     ) -> None:
-        """Update figure structure parameters based on facet/pair wrapping."""
         self.wrap = wrap = facet_spec.get("wrap") or pair_spec.get("wrap")
         if not wrap:
             return
@@ -119,23 +101,18 @@ class Subplots:
         self.wrap_dim = wrap_dim
 
     def _determine_axis_sharing(self, pair_spec: PairSpec) -> None:
-        """Update subplot spec with default or specified axis sharing parameters."""
         axis_to_dim = {"x": "col", "y": "row"}
         key: str
         val: str | bool
         for axis in "xy":
             key = f"share{axis}"
-            # Always use user-specified value, if present
             if key not in self.subplot_spec:
                 if axis in pair_spec.get("structure", {}):
-                    # Paired axes are shared along one dimension by default
                     if self.wrap is None and pair_spec.get("cross", True):
                         val = axis_to_dim[axis]
                     else:
                         val = False
                 else:
-                    # This will pick up faceted plots, as well as single subplot
-                    # figures, where the value doesn't really matter
                     val = True
                 self.subplot_spec[key] = val
 
@@ -146,8 +123,6 @@ class Subplots:
         figure_kws: dict | None = None,
         target: Axes | Figure | SubFigure = None,
     ) -> Figure:
-        """Initialize matplotlib objects and add seaborn-relevant metadata."""
-        # TODO reduce need to pass pair_spec here?
 
         if figure_kws is None:
             figure_kws = {}
@@ -161,7 +136,7 @@ class Subplots:
                 ])
                 try:
                     err += f" You may want to use a {mpl.figure.SubFigure} instead."
-                except AttributeError:  # SubFigure added in mpl 3.4
+                except AttributeError:
                     pass
                 raise RuntimeError(err)
 
@@ -180,7 +155,7 @@ class Subplots:
             return self._figure
 
         elif (
-            hasattr(mpl.figure, "SubFigure")  # Added in mpl 3.4
+            hasattr(mpl.figure, "SubFigure")
             and isinstance(target, mpl.figure.SubFigure)
         ):
             figure = target.figure
@@ -197,7 +172,6 @@ class Subplots:
         axs = target.subplots(**self.subplot_spec, squeeze=False)
 
         if self.wrap:
-            # Remove unused Axes and flatten the rest into a (2D) vector
             axs_flat = axs.ravel({"col": "C", "row": "F"}[self.wrap_dim])
             axs, extra = np.split(axs_flat, [self.n_subplots])
             for ax in extra:
@@ -207,9 +181,6 @@ class Subplots:
             else:
                 axs = axs[:, np.newaxis]
 
-        # Get i, j coordinates for each Axes object
-        # Note that i, j are with respect to faceting/pairing,
-        # not the subplot grid itself, (which only matters in the case of wrapping).
         iter_axs: np.ndenumerate | zip
         if not pair_spec.get("cross", True):
             indices = np.arange(self.n_subplots)
@@ -260,10 +231,8 @@ class Subplots:
 
         return figure
 
-    def __iter__(self) -> Generator[dict, None, None]:  # TODO TypedDict?
-        """Yield each subplot dictionary with Axes object and metadata."""
+    def __iter__(self) -> Generator[dict, None, None]:
         yield from self._subplot_list
 
     def __len__(self) -> int:
-        """Return the number of subplots in this figure."""
         return len(self._subplot_list)

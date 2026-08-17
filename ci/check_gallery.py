@@ -1,4 +1,3 @@
-"""Execute the scripts that comprise the example gallery in the online docs."""
 from glob import glob
 import matplotlib.pyplot as plt
 

@@ -1,0 +1,5 @@
+sideword/1  seaborn/_marks/area.py  4 records  ~140 tok
+AreaBase._plot#for:keys, data, ax in split_gen()/assign:fc lead  1L
+Area.baseline                                             lead  1L
+Area._postprocess_artist#call:artist.set_linewidth        lead  2L
+Band._standardize_coordinate_parameters#assign:other      lead  3L

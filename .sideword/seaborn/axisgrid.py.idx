@@ -1,0 +1,186 @@
+sideword/1  seaborn/axisgrid.py  185 records  ~9410 tok
+_BaseGrid                                                 doc     1L
+_BaseGrid.set                                             doc     1L
+_BaseGrid.set#for:ax in self.axes.flat/if:ax is not None  trail   1L
+_BaseGrid.fig                                             doc     1L
+_BaseGrid.fig#return                                      lead    4L
+_BaseGrid.figure                                          doc     1L
+_BaseGrid.apply                                           doc     11L
+_BaseGrid.pipe                                            doc     11L
+_BaseGrid.savefig                                         doc     7L
+Grid                                                      doc     1L
+Grid._extract_legend_handles                              lead    2L
+Grid.tight_layout                                         doc     1L
+Grid.add_legend                                           doc     26L
+Grid.add_legend#if:legend_data is None                    lead    1L
+Grid.add_legend#assign:labels                             lead    1L
+Grid.add_legend#call:kwargs.setdefault                    lead    1L
+Grid.add_legend#if:self._legend_out/assign:figlegend      lead    1L
+Grid.add_legend#if:self._legend_out/call:_draw_figure~1   lead    1L
+Grid.add_legend#if:self._legend_out/assign:legend_width~1 lead    1L
+Grid.add_legend#if:self._legend_out/call:_draw_figure~2   lead    1L
+Grid.add_legend#if:self._legend_out/assign:legend_width~2 lead    1L
+Grid.add_legend#if:self._legend_out/call:self._figure.subplots_adjust lead    1L
+Grid.add_legend#if:self._legend_out/else/assign:ax        lead    1L
+Grid._update_legend_data                                  doc     1L
+Grid._update_legend_data#if:ax.legend_ is not None and self._extract_legend_handles lead    2L
+Grid._update_legend_data#assign:ax.legend_                lead    1L
+Grid._get_palette                                         doc     1L
+Grid._get_palette#if:hue is None/else/if:palette is None  lead    1L
+Grid._get_palette#if:hue is None/else/if:palette is None/elif:isinstance(palette, dict) lead    1L
+Grid._get_palette#if:hue is None/else/if:palette is None/else lead    1L
+Grid.legend                                               doc     1L
+Grid.tick_params                                          doc     16L
+FacetGrid                                                 doc     1L
+FacetGrid.__init__#assign:hue_var                         lead    1L
+FacetGrid.__init__#if:row is None                         lead    1L
+FacetGrid.__init__#assign:hue_kws                         lead    1L
+FacetGrid.__init__#assign:none_na                         lead    2L
+FacetGrid.__init__#assign:ncol                            lead    1L
+FacetGrid.__init__#assign:figsize                         lead    3L
+FacetGrid.__init__#if:col_wrap is not None~2              lead    1L
+FacetGrid.__init__#assign:subplot_kws                     lead    1L
+FacetGrid.__init__#with:_disable_autolayout()             lead    1L
+FacetGrid.__init__#if:col_wrap is None/else/if:gridspec_kws lead    1L
+FacetGrid._figure                                         lead~1  1L
+FacetGrid._figure                                         lead~2  2L
+FacetGrid.data                                            lead    2L
+FacetGrid.__init__#assign:self._nrow~2                    lead    1L
+FacetGrid.__init__#call:self.set_titles                   lead    1L
+FacetGrid.facet_data                                      doc     12L
+FacetGrid.facet_data#if:self.row_names                    lead    1L
+FacetGrid.facet_data#if:self.col_names                    lead    1L
+FacetGrid.facet_data#if:self.hue_names                    lead    1L
+FacetGrid.facet_data#for:(i, row), (j, col), (k, hue) in product(enumerate(row_masks), enumerate(col_masks), enumerate(hue_masks)) lead    1L
+FacetGrid.map                                             doc     22L
+FacetGrid.map#assign:kw_color                             lead    1L
+FacetGrid.map#assign:func_module                          lead    1L
+FacetGrid.map#if:func_module == "seaborn.categorical"     lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data() lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:not data_ijk.values.size lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/assign:modify_state lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/assign:kwargs["color"] lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/for:kw, val_list in self.hue_kws.items() lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:self._hue_var is not None lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/assign:plot_data lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:func_module.startswith("matplotlib") lead    1L
+FacetGrid.map#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/call:self._facet_plot lead    1L
+FacetGrid.map#call:self._finalize_grid                    lead    1L
+FacetGrid.map_dataframe                                   doc     27L
+FacetGrid.map_dataframe#assign:kw_color                   lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data() lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:not data_ijk.values.size lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/assign:modify_state lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/assign:kwargs["color"] lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/for:kw, val_list in self.hue_kws.items() lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:self._hue_var is not None lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/if:self._dropna lead    1L
+FacetGrid.map_dataframe#for:(row_i, col_j, hue_k), data_ijk in self.facet_data()/call:self._facet_plot lead    1L
+FacetGrid.map_dataframe#assign:axis_labels                lead    2L
+FacetGrid._facet_plot#if:str(func.__module__).startswith("seaborn") lead    1L
+FacetGrid._facet_plot#call:self._update_legend_data       lead    1L
+FacetGrid._finalize_grid                                  doc     1L
+FacetGrid.facet_axis                                      doc     1L
+FacetGrid.facet_axis#if:self._col_wrap is not None        lead    1L
+FacetGrid.facet_axis#if:modify_state                      lead    1L
+FacetGrid.despine                                         doc     1L
+FacetGrid.set_axis_labels                                 doc     1L
+FacetGrid.set_xlabels                                     doc     1L
+FacetGrid.set_ylabels                                     doc     1L
+FacetGrid.set_xticklabels                                 doc     1L
+FacetGrid.set_yticklabels                                 doc     1L
+FacetGrid.set_titles                                      doc     21L
+FacetGrid.set_titles#if:row_template is None              lead    1L
+FacetGrid.set_titles#if:self._margin_titles/for:text in self._margin_titles_texts lead    1L
+FacetGrid.set_titles#if:self._margin_titles/if:self.row_names is not None/for:i, row_name in enumerate(self.row_names) lead    1L
+FacetGrid.set_titles#if:self._margin_titles/if:self.col_names is not None/for:j, col_name in enumerate(self.col_names) lead    1L
+FacetGrid.set_titles#if:(self._row_var is not None) and (self._col_var is not None) lead    1L
+FacetGrid.set_titles#if:(self._row_var is not None) and (self._col_var is not None)/elif:self.col_names is not None and len(self.col_names)/for:i, col_name in enumerate(self.col_names)/call:self.axes.flat[i].set_title lead    1L
+FacetGrid.refline                                         doc     22L
+FacetGrid.axes#decorator:property                         lead    1L
+FacetGrid.axes                                            doc     1L
+FacetGrid.ax                                              doc     1L
+FacetGrid.axes_dict                                       doc     7L
+FacetGrid._inner_axes#decorator:property                  lead    1L
+FacetGrid._inner_axes                                     doc     1L
+FacetGrid._left_axes                                      doc     1L
+FacetGrid._not_left_axes                                  doc     1L
+FacetGrid._bottom_axes                                    doc     1L
+FacetGrid._not_bottom_axes                                doc     1L
+PairGrid                                                  doc     13L
+PairGrid.__init__                                         doc     50L
+PairGrid.__init__#assign:numeric_cols                     lead    1L
+PairGrid.__init__#assign:figsize                          lead    1L
+PairGrid._corner                                          lead    5L
+PairGrid.diag_sharey                                      lead    1L
+PairGrid.__init__#call:self._add_axis_labels              lead    1L
+PairGrid._hue_var                                         lead    1L
+PairGrid.__init__#if:hue is None/else/assign:hue_names    lead    8L
+PairGrid.__init__#if:hue is None/else/if:dropna/assign:hue_names lead    1L
+PairGrid.hue_kws                                          lead    1L
+PairGrid.__init__#for:ax in axes[:-1, :].flat             lead    1L
+PairGrid.map                                              doc     10L
+PairGrid.map_lower                                        doc     10L
+PairGrid.map_upper                                        doc     10L
+PairGrid.map_offdiag                                      doc     10L
+PairGrid.map_diag                                         doc     10L
+PairGrid.map_diag#if:self.diag_axes is None               lead    1L
+PairGrid.map_diag#if:self.diag_axes is None/for:i, y_var in enumerate(self.y_vars)/for:j, x_var in enumerate(self.x_vars)/if:x_var == y_var/call:diag_vars.append lead    1L
+PairGrid.map_diag#if:self.diag_axes is None/for:i, y_var in enumerate(self.y_vars)/for:j, x_var in enumerate(self.x_vars)/if:x_var == y_var/if:not plt.rcParams.get("ytick.left", True) lead    2L
+PairGrid.map_diag#if:self.diag_axes is None/for:i, y_var in enumerate(self.y_vars)/for:j, x_var in enumerate(self.x_vars)/if:x_var == y_var/if:self._corner lead    1L
+PairGrid.map_diag#if:self.diag_axes is None/for:i, y_var in enumerate(self.y_vars)/for:j, x_var in enumerate(self.x_vars)/if:x_var == y_var/if:self._corner/if:self._despine post    2L
+PairGrid.map_diag#for:var, ax in zip(self.diag_vars, self.diag_axes) lead    1L
+PairGrid._map_diag_iter_hue                               doc     1L
+PairGrid._map_diag_iter_hue#assign:fixed_color            lead    1L
+PairGrid._map_diag_iter_hue#for:var, ax in zip(self.diag_vars, self.diag_axes)/for:k, label_k in enumerate(self._hue_order)/try lead    1L
+PairGrid._map_bivariate                                   doc     1L
+PairGrid._map_bivariate#import:.distributions             lead    3L
+PairGrid._map_bivariate#assign:kws                        trail   1L
+PairGrid._map_bivariate#for:i, j in indices/if:ax is None trail   1L
+PairGrid._plot_bivariate                                  doc     1L
+PairGrid._plot_bivariate_iter_hue                         doc     1L
+PairGrid._plot_bivariate_iter_hue#for:k, label_k in enumerate(self._hue_order)/try lead    1L
+PairGrid._add_axis_labels                                 doc     1L
+PairGrid._find_numeric_cols                               doc     1L
+JointGrid                                                 doc     6L
+JointGrid.__init__#assign:f                               lead    1L
+JointGrid.__init__#call:plt.setp~1                        lead    1L
+JointGrid.__init__#if:not marginal_ticks~1                lead    1L
+JointGrid.__init__#assign:p                               lead    1L
+JointGrid.__init__#if:dropna                              lead    1L
+JointGrid._hue_params                                     lead    1L
+JointGrid.__init__#call:utils.despine                     lead    1L
+JointGrid._inject_kwargs                                  doc     1L
+JointGrid.plot                                            doc     21L
+JointGrid.plot_joint                                      doc     19L
+JointGrid.plot_marginals                                  doc     20L
+JointGrid.plot_marginals#assign:seaborn_func              lead    1L
+JointGrid.plot_marginals#if:"orientation" in func_params/assign:orient_kw_x lead    1L
+JointGrid.plot_marginals#if:"orientation" in func_params/elif:"vertical" in func_params/assign:orient_kw_x lead    1L
+JointGrid.refline                                         doc     23L
+JointGrid.set_axis_labels                                 doc     18L
+pairplot                                                  doc     74L
+pairplot#import:.distributions                            lead    1L
+pairplot#if:size is not None                              lead    1L
+pairplot#if:diag_kind == "auto"                           lead    1L
+pairplot#call:grid_kws.setdefault                         lead    1L
+pairplot#if:markers is not None                           lead    2L
+pairplot#if:markers is not None/if:kind == "reg"/if:grid.hue_names is None lead    1L
+pairplot#assign:diag_kws~2                                lead    1L
+pairplot#if:diag_kind is not None                         lead    1L
+pairplot#if:kind == "scatter"/import:.relational/item:scatterplot trail   1L
+pairplot#if:kind == "scatter"/elif:kind == "reg"/import:.regression/item:regplot trail   1L
+pairplot#if:kind == "scatter"/elif:kind == "kde"/import:.distributions/item:kdeplot trail   1L
+pairplot#if:kind == "scatter"/elif:kind == "hist"/import:.distributions/item:histplot trail   1L
+pairplot#if:hue is not None                               lead    1L
+jointplot#import:.relational                              lead    1L
+jointplot#assign:joint_kws                                lead    1L
+jointplot#assign:distplot_keys                            lead    1L
+jointplot#assign:plot_kinds                               lead    1L
+jointplot#if:hue is not None and kind in ["hex", "reg", "resid"] lead    1L
+jointplot#if:color is None                                lead    2L
+jointplot#if:kind == "hex"                                lead    1L
+jointplot#assign:grid                                     lead    1L
+jointplot#if:kind.startswith("scatter")                   lead    1L
+jointplot#if:kind.startswith("scatter")/elif:kind.startswith("hist")/call:joint_kws.setdefault lead    2L
+jointplot#call:plt.sca                                    lead    1L

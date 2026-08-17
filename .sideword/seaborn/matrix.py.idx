@@ -1,0 +1,94 @@
+sideword/1  seaborn/matrix.py  93 records  ~5400 tok
+<module>                                                  doc    1L
+_index_to_label                                           doc    1L
+_index_to_ticklabels                                      doc    1L
+_convert_colors                                           doc    1L
+_convert_colors#try/return                                lead   1L
+_convert_colors#try/except:ValueError/return              lead   1L
+_matrix_mask                                              doc    8L
+_matrix_mask#if:isinstance(mask, np.ndarray)/if:mask.shape != data.shape lead   1L
+_matrix_mask#if:isinstance(mask, np.ndarray)/elif:isinstance(mask, pd.DataFrame)/if:not mask.index.equals(data.index) and mask.columns.equals(data.columns) lead   1L
+_matrix_mask#assign:mask                                  lead   3L
+_HeatMapper                                               doc    1L
+_HeatMapper.__init__                                      doc    1L
+_HeatMapper.__init__#if:isinstance(data, pd.DataFrame)    lead   2L
+_HeatMapper.__init__#assign:mask                          lead   1L
+_HeatMapper.__init__#assign:xtickevery                    lead   1L
+_HeatMapper.__init__#assign:xlabel                        lead   1L
+_HeatMapper.__init__#call:self._determine_cmap_params     lead   1L
+_HeatMapper.__init__#if:annot is None or annot is False   lead   1L
+_HeatMapper.data                                          lead   1L
+_HeatMapper._determine_cmap_params                        doc    1L
+_HeatMapper._determine_cmap_params#assign:calc_data       lead   1L
+_HeatMapper._determine_cmap_params#if:cmap is None        lead   1L
+_HeatMapper._determine_cmap_params#if:center is not None  lead   1L
+_HeatMapper._determine_cmap_params#if:center is not None/assign:bad lead   3L
+_HeatMapper._determine_cmap_params#if:center is not None/assign:under lead   2L
+_HeatMapper._annotate_heatmap                             doc    1L
+_HeatMapper._skip_ticks                                   doc    1L
+_HeatMapper._auto_ticks                                   doc    1L
+_HeatMapper.plot                                          doc    1L
+_HeatMapper.plot#call:despine                             lead   1L
+_HeatMapper.plot#if:"norm" not in kws                     lead   2L
+_HeatMapper.plot#assign:mesh                              lead   1L
+_HeatMapper.plot#call:ax.set~1                            lead   1L
+_HeatMapper.plot#call:ax.invert_yaxis                     lead   1L
+_HeatMapper.plot#if:self.cbar                             lead   1L
+_HeatMapper.plot#if:self.cbar/if:kws.get('rasterized', False) lead   2L
+_HeatMapper.plot#if:isinstance(self.xticks, str) and self.xticks == "auto" lead   1L
+_HeatMapper.plot#call:plt.setp/arg:ytl                    trail  1L
+_HeatMapper.plot#call:_draw_figure                        lead   1L
+_HeatMapper.plot#call:ax.set~3                            lead   1L
+_HeatMapper.plot#if:self.annot                            lead   1L
+heatmap                                                   doc    80L
+heatmap#assign:plotter                                    lead   1L
+heatmap#assign:kwargs["linewidths"]                       lead   1L
+heatmap#if:ax is None                                     lead   1L
+_DendrogramPlotter                                        doc    1L
+_DendrogramPlotter.__init__                               doc    7L
+_DendrogramPlotter.__init__#assign:ticks                  lead   1L
+_DendrogramPlotter._calculate_linkage_fastcluster#assign:euclidean_methods lead   3L
+_DendrogramPlotter.calculate_dendrogram                   doc    12L
+_DendrogramPlotter.reordered_ind                          doc    1L
+_DendrogramPlotter.plot                                   doc    8L
+_DendrogramPlotter.plot#if:self.rotate/call:ax.set_ylim   lead   2L
+_DendrogramPlotter.plot#if:self.rotate/else/call:ax.set_xlim lead   2L
+_DendrogramPlotter.plot#call:_draw_figure                 lead   1L
+dendrogram                                                doc    37L
+ClusterGrid.__init__                                      doc    1L
+ClusterGrid.ax_cbar                                       lead   2L
+ClusterGrid.cax                                           trail  1L
+ClusterGrid._preprocess_colors                            doc    1L
+ClusterGrid._preprocess_colors#if:colors is not None/if:isinstance(colors, (pd.DataFrame, pd.Series))/if:(not hasattr(data, "index") and axis == 0) or ( not hasattr(data, "columns") and axis == 1 ) lead   1L
+ClusterGrid._preprocess_colors#if:colors is not None/if:isinstance(colors, (pd.DataFrame, pd.Series))/if:axis == 0 lead   1L
+ClusterGrid._preprocess_colors#if:colors is not None/if:isinstance(colors, (pd.DataFrame, pd.Series))/assign:colors lead   2L
+ClusterGrid._preprocess_colors#if:colors is not None/if:isinstance(colors, (pd.DataFrame, pd.Series))/if:isinstance(colors, pd.DataFrame) lead   1L
+ClusterGrid.format_data                                   doc    1L
+ClusterGrid.format_data#if:pivot_kws is not None          lead   1L
+ClusterGrid.z_score                                       doc    16L
+ClusterGrid.standard_scale                                doc    17L
+ClusterGrid.standard_scale#if:axis == 1~1                 lead   1L
+ClusterGrid.dim_ratios                                    doc    1L
+ClusterGrid.dim_ratios#if:colors is not None/if:np.ndim(colors) > 2 lead   1L
+ClusterGrid.dim_ratios#call:ratios.append                 lead   1L
+ClusterGrid.color_list_to_matrix_and_cmap                 doc    22L
+ClusterGrid.color_list_to_matrix_and_cmap#try/except:ValueError/assign:m, n lead   1L
+ClusterGrid.color_list_to_matrix_and_cmap#try/else/assign:m, n lead   1L
+ClusterGrid.color_list_to_matrix_and_cmap#assign:unique_colors lead   1L
+ClusterGrid.color_list_to_matrix_and_cmap#assign:matrix~2 lead   1L
+ClusterGrid.plot_dendrograms#if:row_cluster               lead   1L
+ClusterGrid.plot_dendrograms#if:col_cluster               lead   1L
+ClusterGrid.plot_colors                                   doc    8L
+ClusterGrid.plot_colors#assign:kws                        lead   4L
+ClusterGrid.plot_colors#if:self.row_colors is not None    lead   1L
+ClusterGrid.plot_colors#if:self.row_colors is not None/if:self.row_color_labels is not None lead   1L
+ClusterGrid.plot_colors#if:self.row_colors is not None/if:row_color_labels is not False lead   1L
+ClusterGrid.plot_colors#if:self.col_colors is not None    lead   1L
+ClusterGrid.plot_colors#if:self.col_colors is not None/if:self.col_color_labels is not None lead   1L
+ClusterGrid.plot_colors#if:self.col_colors is not None/if:col_color_labels is not False lead   1L
+ClusterGrid.plot_matrix#assign:xtl                        lead   1L
+ClusterGrid.plot_matrix#assign:annot                      lead   1L
+ClusterGrid.plot_matrix#call:kws.setdefault               lead   1L
+ClusterGrid.plot_matrix#if:self.ax_cbar is None/else/call:self.ax_cbar.set_axis_off lead   3L
+ClusterGrid.plot#if:kws.get("square", False)              lead   2L
+clustermap                                                doc    92L

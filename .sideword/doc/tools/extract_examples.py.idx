@@ -1,0 +1,9 @@
+sideword/1  doc/tools/extract_examples.py  8 records  ~200 tok
+<module>                                                  doc   1L
+obj                                                       lead  1L
+pat                                                       lead  1L
+cell_type                                                 lead  1L
+<module>#if:__name__ == "__main__"/for:line in lines/if:".. plot" in line or ":context:" in line lead  1L
+<module>#if:__name__ == "__main__"/for:line in lines/if:not line lead  1L
+<module>#if:__name__ == "__main__"/for:line in lines/if:line_type(line) != cell_type/call:add_cell lead  2L
+<module>#if:__name__ == "__main__"/call:add_cell          lead  1L

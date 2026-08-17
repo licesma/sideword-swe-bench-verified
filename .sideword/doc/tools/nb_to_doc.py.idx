@@ -1,0 +1,12 @@
+sideword/1  doc/tools/nb_to_doc.py  11 records  ~560 tok
+<module>                                                  doc   27L
+strip_output                                              doc   5L
+strip_output#for:cell in nb.cells/for:output_style in ['collapsed', 'scrolled'] lead  1L
+<module>#if:__name__ == "__main__"/assign:_, fpath, outdir lead  1L
+<module>#if:__name__ == "__main__"/with:open(fpath)       lead  1L
+kernel                                                    lead  1L
+<module>#if:__name__ == "__main__"/for:cell in nb.get("cells", {}) lead  1L
+exp                                                       lead  1L
+<module>#if:__name__ == "__main__"/assign:nb              lead  1L
+rst_path                                                  lead  1L
+imdir                                                     lead  1L

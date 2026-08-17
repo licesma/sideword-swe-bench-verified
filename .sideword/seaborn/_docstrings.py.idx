@@ -1,0 +1,13 @@
+sideword/1  seaborn/_docstrings.py  12 records  ~360 tok
+DocstringComponents.__init__                              doc     1L
+DocstringComponents.__getattr__                           doc     1L
+DocstringComponents.__getattr__#if:attr in self.entries/else/try/except:AttributeError/if:__debug__ lead    5L
+DocstringComponents.from_nested_components                doc     1L
+DocstringComponents.from_function_params                  doc     1L
+_core_params                                              lead~1  2L
+_core_params                                              lead~2  2L
+_core_params#arg:data                                     trail   1L
+_seealso_blurbs#arg:scatterplot                           lead    1L
+_seealso_blurbs#arg:displot                               lead    1L
+_seealso_blurbs#arg:stripplot                             lead    1L
+_seealso_blurbs#arg:jointplot                             lead    1L

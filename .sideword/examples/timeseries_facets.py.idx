@@ -1,0 +1,8 @@
+sideword/1  examples/timeseries_facets.py  7 records  ~170 tok
+<module>                                                  doc   7L
+g                                                         lead  1L
+<module>#for:year, ax in g.axes_dict.items()              lead  1L
+<module>#for:year, ax in g.axes_dict.items()/call:ax.text lead  1L
+<module>#for:year, ax in g.axes_dict.items()/call:sns.lineplot lead  1L
+<module>#call:ax.set_xticks                               lead  1L
+<module>#call:g.set_titles                                lead  1L

@@ -1,0 +1,16 @@
+sideword/1  seaborn/algorithms.py  15 records  ~640 tok
+<module>                                                  doc    1L
+bootstrap                                                 doc    28L
+bootstrap#if:len(np.unique(list(map(len, args)))) > 1     lead   1L
+bootstrap#assign:n_boot                                   lead   1L
+bootstrap#assign:rng                                      lead   1L
+bootstrap#assign:args                                     lead   1L
+bootstrap#if:isinstance(func, str)/assign:f               lead   1L
+bootstrap#if:isinstance(func, str)/assign:missing_data    lead   1L
+bootstrap#try                                             lead   1L
+bootstrap#if:units is not None~2                          lead   1L
+bootstrap#for:i in range(int(n_boot))/assign:resampler/arg:0 trail  1L
+_structured_bootstrap                                     doc    1L
+_handle_random_seed                                       doc    5L
+_handle_random_seed#if:isinstance(seed, np.random.RandomState)/else/try/assign:rng lead   1L
+_handle_random_seed#if:isinstance(seed, np.random.RandomState)/else/try/except:AttributeError/if:isinstance(seed, (numbers.Integral, np.integer)) lead   1L

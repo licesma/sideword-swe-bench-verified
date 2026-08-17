@@ -1,29 +1,3 @@
-"""Statistical transformations for visualization.
-
-This module is currently private, but is being written to eventually form part
-of the public API.
-
-The classes should behave roughly in the style of scikit-learn.
-
-- All data-independent parameters should be passed to the class constructor.
-- Each class should implement a default transformation that is exposed through
-  __call__. These are currently written for vector arguments, but I think
-  consuming a whole `plot_data` DataFrame and return it with transformed
-  variables would make more sense.
-- Some class have data-dependent preprocessing that should be cached and used
-  multiple times (think defining histogram bins off all data and then counting
-  observations within each bin multiple times per data subsets). These currently
-  have unique names, but it would be good to have a common name. Not quite
-  `fit`, but something similar.
-- Alternatively, the transform interface could take some information about grouping
-  variables and do a groupby internally.
-- Some classes should define alternate transforms that might make the most sense
-  with a different function. For example, KDE usually evaluates the distribution
-  on a regular grid, but it would be useful for it to transform at the actual
-  datapoints. Then again, this could be controlled by a parameter at  the time of
-  class instantiation.
-
-"""
 from numbers import Number
 import numpy as np
 import pandas as pd
@@ -39,7 +13,6 @@ from .utils import _check_argument
 
 
 class KDE:
-    """Univariate and bivariate kernel density estimator."""
     def __init__(
         self, *,
         bw_method=None,
@@ -87,7 +60,6 @@ class KDE:
         self.support = None
 
     def _define_support_grid(self, x, bw, cut, clip, gridsize):
-        """Create the grid of evaluation points depending for vector x."""
         clip_lo = -np.inf if clip[0] is None else clip[0]
         clip_hi = +np.inf if clip[1] is None else clip[1]
         gridmin = max(x.min() - bw * cut, clip_lo)
@@ -95,7 +67,6 @@ class KDE:
         return np.linspace(gridmin, gridmax, gridsize)
 
     def _define_support_univariate(self, x, weights):
-        """Create a 1D grid of evaluation points."""
         kde = self._fit(x, weights)
         bw = np.sqrt(kde.covariance.squeeze())
         grid = self._define_support_grid(
@@ -104,7 +75,6 @@ class KDE:
         return grid
 
     def _define_support_bivariate(self, x1, x2, weights):
-        """Create a 2D grid of evaluation points."""
         clip = self.clip
         if clip[0] is None or np.isscalar(clip[0]):
             clip = (clip, clip)
@@ -122,7 +92,6 @@ class KDE:
         return grid1, grid2
 
     def define_support(self, x1, x2=None, weights=None, cache=True):
-        """Create the evaluation grid for a given data set."""
         if x2 is None:
             support = self._define_support_univariate(x1, weights)
         else:
@@ -134,7 +103,6 @@ class KDE:
         return support
 
     def _fit(self, fit_data, weights=None):
-        """Fit the scipy kde while adding bw_adjust logic and version check."""
         fit_kws = {"bw_method": self.bw_method}
         if weights is not None:
             fit_kws["weights"] = weights
@@ -145,7 +113,6 @@ class KDE:
         return kde
 
     def _eval_univariate(self, x, weights=None):
-        """Fit and evaluate a univariate on univariate data."""
         support = self.support
         if support is None:
             support = self.define_support(x, cache=False)
@@ -163,7 +130,6 @@ class KDE:
         return density, support
 
     def _eval_bivariate(self, x1, x2, weights=None):
-        """Fit and evaluate a univariate on bivariate data."""
         support = self.support
         if support is None:
             support = self.define_support(x1, x2, cache=False)
@@ -187,17 +153,13 @@ class KDE:
         return density, support
 
     def __call__(self, x1, x2=None, weights=None):
-        """Fit and evaluate on univariate or bivariate data."""
         if x2 is None:
             return self._eval_univariate(x1, weights)
         else:
             return self._eval_bivariate(x1, x2, weights)
 
 
-# Note: we no longer use this for univariate histograms in histplot,
-# preferring _stats.Hist. We'll deprecate this once we have a bivariate Stat class.
 class Histogram:
-    """Univariate and bivariate histogram estimator."""
     def __init__(
         self,
         stat="count",
@@ -252,7 +214,6 @@ class Histogram:
         self.bin_kws = None
 
     def _define_bin_edges(self, x, weights, bins, binwidth, binrange, discrete):
-        """Inner function that takes bin parameters as arguments."""
         if binrange is None:
             start, stop = x.min(), x.max()
         else:
@@ -263,7 +224,6 @@ class Histogram:
         elif binwidth is not None:
             step = binwidth
             bin_edges = np.arange(start, stop + step, step)
-            # Handle roundoff error (maybe there is a less clumsy way?)
             if bin_edges.max() < stop or len(bin_edges) < 2:
                 bin_edges = np.append(bin_edges, bin_edges.max() + step)
         else:
@@ -273,7 +233,6 @@ class Histogram:
         return bin_edges
 
     def define_bin_params(self, x1, x2=None, weights=None, cache=True):
-        """Given data, return numpy.histogram parameters to define bins."""
         if x2 is None:
 
             bin_edges = self._define_bin_edges(
@@ -292,8 +251,6 @@ class Histogram:
             bin_edges = []
             for i, x in enumerate([x1, x2]):
 
-                # Resolve out whether bin parameters are shared
-                # or specific to each variable
 
                 bins = self.bins
                 if not bins or isinstance(bins, (str, Number)):
@@ -319,7 +276,6 @@ class Histogram:
                 if not isinstance(discrete, bool):
                     discrete = discrete[i]
 
-                # Define the bins for this variable
 
                 bin_edges.append(self._define_bin_edges(
                     x, weights, bins, binwidth, binrange, discrete,
@@ -333,7 +289,6 @@ class Histogram:
         return bin_kws
 
     def _eval_bivariate(self, x1, x2, weights):
-        """Inner function for histogram of two variables."""
         bin_kws = self.bin_kws
         if bin_kws is None:
             bin_kws = self.define_bin_params(x1, x2, cache=False)
@@ -365,7 +320,6 @@ class Histogram:
         return hist, bin_edges
 
     def _eval_univariate(self, x, weights):
-        """Inner function for histogram of one variable."""
         bin_kws = self.bin_kws
         if bin_kws is None:
             bin_kws = self.define_bin_params(x, weights=weights, cache=False)
@@ -391,7 +345,6 @@ class Histogram:
         return hist, bin_edges
 
     def __call__(self, x1, x2=None, weights=None):
-        """Count the occurrences in each bin, maybe normalize."""
         if x2 is None:
             return self._eval_univariate(x1, weights)
         else:
@@ -399,7 +352,6 @@ class Histogram:
 
 
 class ECDF:
-    """Univariate empirical cumulative distribution estimator."""
     def __init__(self, stat="proportion", complementary=False):
         """Initialize the class with its parameters
 
@@ -416,11 +368,9 @@ class ECDF:
         self.complementary = complementary
 
     def _eval_bivariate(self, x1, x2, weights):
-        """Inner function for ECDF of two variables."""
         raise NotImplementedError("Bivariate ECDF is not implemented")
 
     def _eval_univariate(self, x, weights):
-        """Inner function for ECDF of one variable."""
         sorter = x.argsort()
         x = x[sorter]
         weights = weights[sorter]
@@ -438,7 +388,6 @@ class ECDF:
         return y, x
 
     def __call__(self, x1, x2=None, weights=None):
-        """Return proportion or count of observations below each sorted datapoint."""
         x1 = np.asarray(x1)
         if weights is None:
             weights = np.ones_like(x1)
@@ -478,26 +427,20 @@ class EstimateAggregator:
         self.boot_kws = boot_kws
 
     def __call__(self, data, var):
-        """Aggregate over `var` column of `data` with estimate and error interval."""
         vals = data[var]
         if callable(self.estimator):
-            # You would think we could pass to vals.agg, and yet:
-            # https://github.com/mwaskom/seaborn/issues/2943
             estimate = self.estimator(vals)
         else:
             estimate = vals.agg(self.estimator)
 
-        # Options that produce no error bars
         if self.error_method is None:
             err_min = err_max = np.nan
         elif len(data) <= 1:
             err_min = err_max = np.nan
 
-        # Generic errorbars from user-supplied function
         elif callable(self.error_method):
             err_min, err_max = self.error_method(vals)
 
-        # Parametric options
         elif self.error_method == "sd":
             half_interval = vals.std() * self.error_level
             err_min, err_max = estimate - half_interval, estimate + half_interval
@@ -505,7 +448,6 @@ class EstimateAggregator:
             half_interval = vals.sem() * self.error_level
             err_min, err_max = estimate - half_interval, estimate + half_interval
 
-        # Nonparametric options
         elif self.error_method == "pi":
             err_min, err_max = _percentile_interval(vals, self.error_level)
         elif self.error_method == "ci":
@@ -517,14 +459,12 @@ class EstimateAggregator:
 
 
 def _percentile_interval(data, width):
-    """Return a percentile interval from data of a given width."""
     edge = (100 - width) / 2
     percentiles = edge, 100 - edge
     return np.nanpercentile(data, percentiles)
 
 
 def _validate_errorbar_arg(arg):
-    """Check type and value of errorbar argument and assign default level."""
     DEFAULT_LEVELS = {
         "ci": 95,
         "pi": 95,

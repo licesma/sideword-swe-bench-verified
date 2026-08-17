@@ -1,4 +1,3 @@
-"""Utility functions, mostly for internal use."""
 import os
 import re
 import inspect
@@ -22,22 +21,6 @@ __all__ = ["desaturate", "saturate", "set_hls_values", "move_legend",
 
 
 def ci_to_errsize(cis, heights):
-    """Convert intervals to error arguments relative to plot heights.
-
-    Parameters
-    ----------
-    cis : 2 x n sequence
-        sequence of confidence interval limits
-    heights : n sequence
-        sequence of plot heights
-
-    Returns
-    -------
-    errsize : 2 x n array
-        sequence of error size relative to height values in correct
-        format as argument for plt.bar
-
-    """
     cis = np.atleast_2d(cis).reshape(2, -1)
     heights = np.atleast_1d(heights)
     errsize = []
@@ -52,13 +35,6 @@ def ci_to_errsize(cis, heights):
 
 
 def _normal_quantile_func(q):
-    """
-    Compute the quantile function of the standard normal distribution.
-
-    This wrapper exists because we are dropping scipy as a mandatory dependency
-    but statistics.NormalDist was added to the standard library in 3.8.
-
-    """
     try:
         from statistics import NormalDist
         qf = np.vectorize(NormalDist().inv_cdf)
@@ -75,8 +51,6 @@ def _normal_quantile_func(q):
 
 
 def _draw_figure(fig):
-    """Force draw of a matplotlib figure, accounting for back-compat."""
-    # See https://github.com/matplotlib/matplotlib/issues/19197 for context
     fig.canvas.draw()
     if fig.stale:
         try:
@@ -86,13 +60,7 @@ def _draw_figure(fig):
 
 
 def _default_color(method, hue, color, kws):
-    """If needed, get a default color by using the matplotlib property cycle."""
     if hue is not None:
-        # This warning is probably user-friendly, but it's currently triggered
-        # in a FacetGrid context and I don't want to mess with that logic right now
-        #  if color is not None:
-        #      msg = "`color` is ignored when `hue` is assigned."
-        #      warnings.warn(msg)
         return None
 
     if color is not None:
@@ -107,8 +75,6 @@ def _default_color(method, hue, color, kws):
 
     elif method.__name__ == "scatter":
 
-        # Matplotlib will raise if the size of x/y don't match s/c,
-        # and the latter might be in the kws dict
         scout_size = max(
             np.atleast_1d(kws.get(key, [])).shape[0]
             for key in ["s", "c", "fc", "facecolor", "facecolors"]
@@ -119,16 +85,10 @@ def _default_color(method, hue, color, kws):
         facecolors = scout.get_facecolors()
 
         if not len(facecolors):
-            # Handle bug in matplotlib <= 3.2 (I think)
-            # This will limit the ability to use non color= kwargs to specify
-            # a color in versions of matplotlib with the bug, but trying to
-            # work out what the user wanted by re-implementing the broken logic
-            # of inspecting the kwargs is probably too brittle.
             single_color = False
         else:
             single_color = np.unique(facecolors, axis=0).shape[0] == 1
 
-        # Allow the user to specify an array of colors through various kwargs
         if "c" not in kws and single_color:
             color = to_rgb(facecolors[0])
 
@@ -136,17 +96,12 @@ def _default_color(method, hue, color, kws):
 
     elif method.__name__ == "bar":
 
-        # bar() needs masked, not empty data, to generate a patch
         scout, = method([np.nan], [np.nan], **kws)
         color = to_rgb(scout.get_facecolor())
         scout.remove()
 
     elif method.__name__ == "fill_between":
 
-        # There is a bug on matplotlib < 3.3 where fill_between with
-        # datetime units and empty data will set incorrect autoscale limits
-        # To workaround it, we'll always return the first color in the cycle.
-        # https://github.com/matplotlib/matplotlib/issues/17586
         ax = method.__self__
         datetime_axis = any([
             isinstance(ax.xaxis.converter, mpl.dates.DateConverter),
@@ -166,74 +121,25 @@ def _default_color(method, hue, color, kws):
 
 
 def desaturate(color, prop):
-    """Decrease the saturation channel of a color by some percent.
-
-    Parameters
-    ----------
-    color : matplotlib color
-        hex, rgb-tuple, or html color name
-    prop : float
-        saturation channel of color will be multiplied by this value
-
-    Returns
-    -------
-    new_color : rgb tuple
-        desaturated color code in RGB tuple representation
-
-    """
-    # Check inputs
     if not 0 <= prop <= 1:
         raise ValueError("prop must be between 0 and 1")
 
-    # Get rgb tuple rep
     rgb = to_rgb(color)
 
-    # Convert to hls
     h, l, s = colorsys.rgb_to_hls(*rgb)
 
-    # Desaturate the saturation channel
     s *= prop
 
-    # Convert back to rgb
     new_color = colorsys.hls_to_rgb(h, l, s)
 
     return new_color
 
 
 def saturate(color):
-    """Return a fully saturated color with the same hue.
-
-    Parameters
-    ----------
-    color : matplotlib color
-        hex, rgb-tuple, or html color name
-
-    Returns
-    -------
-    new_color : rgb tuple
-        saturated color code in RGB tuple representation
-
-    """
     return set_hls_values(color, s=1)
 
 
 def set_hls_values(color, h=None, l=None, s=None):  # noqa
-    """Independently manipulate the h, l, or s channels of a color.
-
-    Parameters
-    ----------
-    color : matplotlib color
-        hex, rgb-tuple, or html color name
-    h, l, s : floats between 0 and 1, or None
-        new values for each channel in hls space
-
-    Returns
-    -------
-    new_color : rgb tuple
-        new color code in RGB tuple representation
-
-    """
-    # Get an RGB tuple representation
     rgb = to_rgb(color)
     vals = list(colorsys.rgb_to_hls(*rgb))
     for i, val in enumerate([h, l, s]):
@@ -245,11 +151,6 @@ def set_hls_values(color, h=None, l=None, s=None):  # noqa
 
 
 def axlabel(xlabel, ylabel, **kwargs):
-    """Grab current axis and label it.
-
-    DEPRECATED: will be removed in a future version.
-
-    """
     msg = "This function is deprecated and will be removed in a future version"
     warnings.warn(msg, FutureWarning)
     ax = plt.gca()
@@ -258,64 +159,16 @@ def axlabel(xlabel, ylabel, **kwargs):
 
 
 def remove_na(vector):
-    """Helper method for removing null values from data vectors.
-
-    Parameters
-    ----------
-    vector : vector object
-        Must implement boolean masking with [] subscript syntax.
-
-    Returns
-    -------
-    clean_clean : same type as ``vector``
-        Vector of data with null values removed. May be a copy or a view.
-
-    """
     return vector[pd.notnull(vector)]
 
 
 def get_color_cycle():
-    """Return the list of colors in the current matplotlib color cycle
-
-    Parameters
-    ----------
-    None
-
-    Returns
-    -------
-    colors : list
-        List of matplotlib colors in the current cycle, or dark gray if
-        the current color cycle is empty.
-    """
     cycler = mpl.rcParams['axes.prop_cycle']
     return cycler.by_key()['color'] if 'color' in cycler.keys else [".15"]
 
 
 def despine(fig=None, ax=None, top=True, right=True, left=False,
             bottom=False, offset=None, trim=False):
-    """Remove the top and right spines from plot(s).
-
-    fig : matplotlib figure, optional
-        Figure to despine all axes of, defaults to the current figure.
-    ax : matplotlib axes, optional
-        Specific axes object to despine. Ignored if fig is provided.
-    top, right, left, bottom : boolean, optional
-        If True, remove that spine.
-    offset : int or dict, optional
-        Absolute distance, in points, spines should be moved away
-        from the axes (negative values move spines inward). A single value
-        applies to all spines; a dict can be used to set offset values per
-        side.
-    trim : bool, optional
-        If True, limit spines to the smallest and largest major tick
-        on each non-despined axis.
-
-    Returns
-    -------
-    None
-
-    """
-    # Get references to the axes we want
     if fig is None and ax is None:
         axes = plt.gcf().axes
     elif fig is not None:
@@ -325,7 +178,6 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
 
     for ax_i in axes:
         for side in ["top", "right", "left", "bottom"]:
-            # Toggle the spine objects
             is_visible = not locals()[side]
             ax_i.spines[side].set_visible(is_visible)
             if offset is not None and is_visible:
@@ -335,7 +187,6 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
                     val = offset
                 ax_i.spines[side].set_position(('outward', val))
 
-        # Potentially move the ticks
         if left and not right:
             maj_on = any(
                 t.tick1line.get_visible()
@@ -367,7 +218,6 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
                 t.tick2line.set_visible(min_on)
 
         if trim:
-            # clip off the parts of the spines that extend past major ticks
             xticks = np.asarray(ax_i.get_xticks())
             if xticks.size:
                 firsttick = np.compress(xticks >= min(ax_i.get_xlim()),
@@ -394,40 +244,9 @@ def despine(fig=None, ax=None, top=True, right=True, left=False,
 
 
 def move_legend(obj, loc, **kwargs):
-    """
-    Recreate a plot's legend at a new location.
 
-    The name is a slight misnomer. Matplotlib legends do not expose public
-    control over their position parameters. So this function creates a new legend,
-    copying over the data from the original object, which is then removed.
+    from seaborn.axisgrid import Grid
 
-    Parameters
-    ----------
-    obj : the object with the plot
-        This argument can be either a seaborn or matplotlib object:
-
-        - :class:`seaborn.FacetGrid` or :class:`seaborn.PairGrid`
-        - :class:`matplotlib.axes.Axes` or :class:`matplotlib.figure.Figure`
-
-    loc : str or int
-        Location argument, as in :meth:`matplotlib.axes.Axes.legend`.
-
-    kwargs
-        Other keyword arguments are passed to :meth:`matplotlib.axes.Axes.legend`.
-
-    Examples
-    --------
-
-    .. include:: ../docstrings/move_legend.rst
-
-    """
-    # This is a somewhat hackish solution that will hopefully be obviated by
-    # upstream improvements to matplotlib legends that make them easier to
-    # modify after creation.
-
-    from seaborn.axisgrid import Grid  # Avoid circular import
-
-    # Locate the legend object and a method to recreate the legend
     if isinstance(obj, Grid):
         old_legend = obj.legend
         legend_func = obj.figure.legend
@@ -448,19 +267,14 @@ def move_legend(obj, loc, **kwargs):
         err = f"{obj} has no legend attached."
         raise ValueError(err)
 
-    # Extract the components of the legend we need to reuse
     handles = old_legend.legendHandles
     labels = [t.get_text() for t in old_legend.get_texts()]
 
-    # Extract legend properties that can be passed to the recreation method
-    # (Vexingly, these don't all round-trip)
     legend_kws = inspect.signature(mpl.legend.Legend).parameters
     props = {k: v for k, v in old_legend.properties().items() if k in legend_kws}
 
-    # Delegate default bbox_to_anchor rules to matplotlib
     props.pop("bbox_to_anchor")
 
-    # Try to propagate the existing title and font properties; respect new ones too
     title = props.pop("title")
     if "title" in kwargs:
         title.set_text(kwargs.pop("title"))
@@ -469,22 +283,18 @@ def move_legend(obj, loc, **kwargs):
         title.set(**{key[6:]: val})
         kwargs.pop(key)
 
-    # Try to respect the frame visibility
     kwargs.setdefault("frameon", old_legend.legendPatch.get_visible())
 
-    # Remove the old legend and create the new one
     props.update(kwargs)
     old_legend.remove()
     new_legend = legend_func(handles, labels, loc=loc, **props)
     new_legend.set_title(title.get_text(), title.get_fontproperties())
 
-    # Let the Grid object continue to track the correct legend object
     if isinstance(obj, Grid):
         obj._legend = new_legend
 
 
 def _kde_support(data, bw, gridsize, cut, clip):
-    """Establish support for a kernel density estimate."""
     support_min = max(data.min() - bw * cut, clip[0])
     support_max = min(data.max() + bw * cut, clip[1])
     support = np.linspace(support_min, support_max, gridsize)
@@ -493,17 +303,11 @@ def _kde_support(data, bw, gridsize, cut, clip):
 
 
 def ci(a, which=95, axis=None):
-    """Return a percentile range from an array of values."""
     p = 50 - which / 2, 50 + which / 2
     return np.nanpercentile(a, p, axis)
 
 
 def get_dataset_names():
-    """Report available example datasets, useful for reporting issues.
-
-    Requires an internet connection.
-
-    """
     url = "https://github.com/mwaskom/seaborn-data"
     with urlopen(url) as resp:
         html = resp.read()
@@ -514,15 +318,6 @@ def get_dataset_names():
 
 
 def get_data_home(data_home=None):
-    """Return a path to the cache directory for example datasets.
-
-    This directory is used by :func:`load_dataset`.
-
-    If the ``data_home`` argument is not provided, it will use a directory
-    specified by the `SEABORN_DATA` environment variable (if it exists)
-    or otherwise default to an OS-appropriate user cache location.
-
-    """
     if data_home is None:
         data_home = os.environ.get("SEABORN_DATA", user_cache_dir("seaborn"))
     data_home = os.path.expanduser(data_home)
@@ -532,40 +327,6 @@ def get_data_home(data_home=None):
 
 
 def load_dataset(name, cache=True, data_home=None, **kws):
-    """Load an example dataset from the online repository (requires internet).
-
-    This function provides quick access to a small number of example datasets
-    that are useful for documenting seaborn or generating reproducible examples
-    for bug reports. It is not necessary for normal usage.
-
-    Note that some of the datasets have a small amount of preprocessing applied
-    to define a proper ordering for categorical variables.
-
-    Use :func:`get_dataset_names` to see a list of available datasets.
-
-    Parameters
-    ----------
-    name : str
-        Name of the dataset (``{name}.csv`` on
-        https://github.com/mwaskom/seaborn-data).
-    cache : boolean, optional
-        If True, try to load from the local cache first, and save to the cache
-        if a download is required.
-    data_home : string, optional
-        The directory in which to cache data; see :func:`get_data_home`.
-    kws : keys and values, optional
-        Additional keyword arguments are passed to passed through to
-        :func:`pandas.read_csv`.
-
-    Returns
-    -------
-    df : :class:`pandas.DataFrame`
-        Tabular data, possibly with some preprocessing applied.
-
-    """
-    # A common beginner mistake is to assume that one's personal data needs
-    # to be passed through this function to be usable with seaborn.
-    # Let's provide a more helpful error than you would otherwise get.
     if isinstance(name, pd.DataFrame):
         err = (
             "This function accepts only strings (the name of an example dataset). "
@@ -591,7 +352,6 @@ def load_dataset(name, cache=True, data_home=None, **kws):
     if df.iloc[-1].isnull().all():
         df = df.iloc[:-1]
 
-    # Set some columns as a categorical type with ordered levels
 
     if name == "tips":
         df["day"] = pd.Categorical(df["day"], ["Thur", "Fri", "Sat", "Sun"])
@@ -640,18 +400,6 @@ def load_dataset(name, cache=True, data_home=None, **kws):
 
 
 def axis_ticklabels_overlap(labels):
-    """Return a boolean for whether the list of ticklabels have overlaps.
-
-    Parameters
-    ----------
-    labels : list of matplotlib ticklabels
-
-    Returns
-    -------
-    overlap : boolean
-        True if any of the labels overlap.
-
-    """
     if not labels:
         return False
     try:
@@ -659,32 +407,17 @@ def axis_ticklabels_overlap(labels):
         overlaps = [b.count_overlaps(bboxes) for b in bboxes]
         return max(overlaps) > 1
     except RuntimeError:
-        # Issue on macos backend raises an error in the above code
         return False
 
 
 def axes_ticklabels_overlap(ax):
-    """Return booleans for whether the x and y ticklabels on an Axes overlap.
-
-    Parameters
-    ----------
-    ax : matplotlib Axes
-
-    Returns
-    -------
-    x_overlap, y_overlap : booleans
-        True when the labels on that axis overlap.
-
-    """
     return (axis_ticklabels_overlap(ax.get_xticklabels()),
             axis_ticklabels_overlap(ax.get_yticklabels()))
 
 
 def locator_to_legend_entries(locator, limits, dtype):
-    """Return levels and formatted levels for brief numeric legends."""
     raw_levels = locator.tick_values(*limits).astype(dtype)
 
-    # The locator can return ticks outside the limits, clip them here
     raw_levels = [l for l in raw_levels if l >= limits[0] and l <= limits[1]]
 
     class dummy_axis:
@@ -697,9 +430,6 @@ def locator_to_legend_entries(locator, limits, dtype):
         formatter = mpl.ticker.ScalarFormatter()
     formatter.axis = dummy_axis()
 
-    # TODO: The following two lines should be replaced
-    # once pinned matplotlib>=3.1.0 with:
-    # formatted_levels = formatter.format_ticks(raw_levels)
     formatter.set_locs(raw_levels)
     formatted_levels = [formatter(x) for x in raw_levels]
 
@@ -707,18 +437,6 @@ def locator_to_legend_entries(locator, limits, dtype):
 
 
 def relative_luminance(color):
-    """Calculate the relative luminance of a color according to W3C standards
-
-    Parameters
-    ----------
-    color : matplotlib color or sequence of matplotlib colors
-        Hex code, rgb-tuple, or html color name.
-
-    Returns
-    -------
-    luminance : float(s) between 0 and 1
-
-    """
     rgb = mpl.colors.colorConverter.to_rgba_array(color)[:, :3]
     rgb = np.where(rgb <= .03928, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
     lum = rgb.dot([.2126, .7152, .0722])
@@ -729,36 +447,15 @@ def relative_luminance(color):
 
 
 def to_utf8(obj):
-    """Return a string representing a Python object.
-
-    Strings (i.e. type ``str``) are returned unchanged.
-
-    Byte strings (i.e. type ``bytes``) are returned as UTF-8-decoded strings.
-
-    For other objects, the method ``__str__()`` is called, and the result is
-    returned as a string.
-
-    Parameters
-    ----------
-    obj : object
-        Any Python object
-
-    Returns
-    -------
-    s : str
-        UTF-8-decoded string representation of ``obj``
-
-    """
     if isinstance(obj, str):
         return obj
     try:
         return obj.decode(encoding="utf-8")
-    except AttributeError:  # obj is not bytes-like
+    except AttributeError:
         return str(obj)
 
 
 def _normalize_kwargs(kws, artist):
-    """Wrapper for mpl.cbook.normalize_kwargs that supports <= 3.2.1."""
     _alias_map = {
         'color': ['c'],
         'linewidth': ['lw'],
@@ -778,7 +475,6 @@ def _normalize_kwargs(kws, artist):
 
 
 def _check_argument(param, options, value):
-    """Raise if value for param is not in options."""
     if value not in options:
         raise ValueError(
             f"`{param}` must be one of {options}, but {repr(value)} was passed."
@@ -786,14 +482,6 @@ def _check_argument(param, options, value):
 
 
 def _assign_default_kwargs(kws, call_func, source_func):
-    """Assign default kwargs for call_func using values from source_func."""
-    # This exists so that axes-level functions and figure-level functions can
-    # both call a Plotter method while having the default kwargs be defined in
-    # the signature of the axes-level function.
-    # An alternative would be to have a decorator on the method that sets its
-    # defaults based on those defined in the axes-level function.
-    # Then the figure-level function would not need to worry about defaults.
-    # I am not sure which is better.
     needed = inspect.signature(call_func).parameters
     defaults = inspect.signature(source_func).parameters
 
@@ -805,13 +493,6 @@ def _assign_default_kwargs(kws, call_func, source_func):
 
 
 def adjust_legend_subtitles(legend):
-    """
-    Make invisible-handle "subtitles" entries look more like titles.
-
-    Note: This function is not part of the public API and may be changed or removed.
-
-    """
-    # Legend title not in rcParams until 3.0
     font_size = plt.rcParams.get("legend.title_fontsize", None)
     hpackers = legend.findobj(mpl.offsetbox.VPacker)[0].get_children()
     for hpack in hpackers:
@@ -825,14 +506,6 @@ def adjust_legend_subtitles(legend):
 
 
 def _deprecate_ci(errorbar, ci):
-    """
-    Warn on usage of ci= and convert to appropriate errorbar= arg.
-
-    ci was deprecated when errorbar was added in 0.12. It should not be removed
-    completely for some time, but it can be moved out of function definitions
-    (and extracted from kwargs) after one cycle.
-
-    """
     if ci != "deprecated":
         if ci is None:
             errorbar = None
@@ -851,15 +524,6 @@ def _deprecate_ci(errorbar, ci):
 
 @contextmanager
 def _disable_autolayout():
-    """Context manager for preventing rc-controlled auto-layout behavior."""
-    # This is a workaround for an issue in matplotlib, for details see
-    # https://github.com/mwaskom/seaborn/issues/2914
-    # The only affect of this rcParam is to set the default value for
-    # layout= in plt.figure, so we could just do that instead.
-    # But then we would need to own the complexity of the transition
-    # from tight_layout=True -> layout="tight". This seems easier,
-    # but can be removed when (if) that is simpler on the matplotlib side,
-    # or if the layout algorithms are improved to handle figure legends.
     orig_val = mpl.rcParams["figure.autolayout"]
     try:
         mpl.rcParams["figure.autolayout"] = False

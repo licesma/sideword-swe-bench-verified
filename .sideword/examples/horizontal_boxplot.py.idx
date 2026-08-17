@@ -1,0 +1,7 @@
+sideword/1  examples/horizontal_boxplot.py  6 records  ~120 tok
+<module>                     doc   6L
+<module>#assign:f, ax        lead  1L
+planets                      lead  1L
+<module>#call:sns.boxplot    lead  1L
+<module>#call:sns.stripplot  lead  1L
+<module>#call:ax.xaxis.grid  lead  1L

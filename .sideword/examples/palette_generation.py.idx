@@ -1,0 +1,6 @@
+sideword/1  examples/palette_generation.py  5 records  ~130 tok
+<module>                                                  doc   6L
+<module>#assign:f, axes                                   lead  1L
+<module>#for:ax, s in zip(axes.flat, np.linspace(0, 3, 10)) lead  1L
+cmap                                                      lead  1L
+<module>#for:ax, s in zip(axes.flat, np.linspace(0, 3, 10))/assign:x, y lead  1L

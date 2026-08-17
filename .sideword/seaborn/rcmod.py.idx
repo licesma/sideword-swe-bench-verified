@@ -1,0 +1,26 @@
+sideword/1  seaborn/rcmod.py  25 records  ~2160 tok
+<module>                                                  doc   1L
+set_theme                                                 doc   35L
+set                                                       doc   5L
+reset_defaults                                            doc   1L
+reset_orig                                                doc   1L
+axes_style                                                doc   29L
+axes_style#if:style is None/else/assign:dark_gray         lead  1L
+axes_style#if:style is None/else/assign:style_dict        lead  1L
+axes_style#if:style is None/else/if:"grid" in style       lead  1L
+axes_style#if:style is None/else/if:style.startswith("dark") lead  1L
+axes_style#if:style is None/else/if:style == "ticks"      lead  1L
+axes_style#assign:style_dict                              lead  2L
+axes_style#if:rc is not None                              lead  1L
+axes_style#assign:style_object                            lead  1L
+set_style                                                 doc   27L
+plotting_context                                          doc   34L
+plotting_context#if:context is None/else/assign:texts_base_context lead  1L
+plotting_context#if:context is None/else/assign:scaling   lead  1L
+plotting_context#if:context is None/else/assign:font_keys lead  1L
+plotting_context#if:rc is not None                        lead  1L
+plotting_context#assign:context_object                    lead  1L
+set_context                                               doc   32L
+_AxesStyle                                                doc   1L
+_PlottingContext                                          doc   1L
+set_palette                                               doc   24L

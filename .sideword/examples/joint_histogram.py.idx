@@ -1,0 +1,6 @@
+sideword/1  examples/joint_histogram.py  5 records  ~100 tok
+<module>                      doc   7L
+planets                       lead  1L
+<module>#call:g.ax_joint.set  lead  1L
+cax                           lead  1L
+<module>#call:g.plot_joint    lead  1L

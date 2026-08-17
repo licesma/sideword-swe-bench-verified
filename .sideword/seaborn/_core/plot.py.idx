@@ -1,0 +1,119 @@
+sideword/1  seaborn/_core/plot.py  118 records  ~7170 tok
+<module>                                                  doc     1L
+Layer                                                     lead    1L
+Layer.mark                                                trail   1L
+Layer.stat                                                trail   1L
+theme_context#decorator:contextmanager                    lead    1L
+theme_context                                             doc     1L
+theme_context#try                                         lead    1L
+build_plot_signature                                      doc     8L
+build_plot_signature#if:cls.__doc__ is not None           trail   1L
+Plot#decorator:build_plot_signature                       lead    1L
+Plot                                                      doc     33L
+Plot._resolve_positionals                                 doc     1L
+Plot._resolve_positionals#if:isinstance(args[0], (abc.Mapping, pd.DataFrame)) lead    2L
+Plot._resolve_positionals#for:name, var in zip("yx", (y, x))/if:var is not None/assign:variables lead    2L
+Plot._clone                                               lead    1L
+Plot._clone                                               doc     1L
+Plot._clone#assign:new._data                              lead    1L
+Plot._variables#return                                    lead    2L
+Plot.on                                                   doc     21L
+Plot.on#assign:accepted_types                             trail   1L
+Plot.on#if:hasattr(mpl.figure, "SubFigure")               trail   1L
+Plot.add                                                  doc     34L
+Plot.add#assign:stat                                      lead    5L
+Plot.add#call:new._layers.append/arg:{ "mark": mark, "stat": stat, "move": move, "vars": variables, "source": data, "legend": legend, "orient": {"v": "x", "h": "y"}.get(orient, orient), }/key:vars lead    1L
+Plot.pair                                                 doc     20L
+Plot.pair#returns                                         post    3L
+Plot.facet                                                doc     19L
+Plot.scale                                                lead    1L
+Plot.scale                                                doc     22L
+Plot.share                                                doc     14L
+Plot.limit                                                doc     16L
+Plot.label                                                doc     21L
+Plot.layout                                               doc     23L
+Plot.layout#returns                                       post    4L
+Plot.theme                                                lead    1L
+Plot.theme                                                doc     19L
+Plot.theme#assign:nargs                                   lead    1L
+Plot.save                                                 doc     12L
+Plot.save#with:theme_context(self._theme_with_defaults()) lead    1L
+Plot.show                                                 doc     11L
+Plot.show#param:self                                      post    2L
+Plot.show#call:self.plot(pyplot=True).show                lead    2L
+Plot.plot                                                 doc     3L
+Plot._plot#assign:plotter                                 lead    2L
+Plot._plot#assign:common, layers                          lead    1L
+Plot._plot#assign:coord_vars                              lead    1L
+Plot._plot#call:plotter._compute_stats                    lead    1L
+Plot._plot#call:plotter._setup_scales~2                   lead    1L
+Plot._plot#assign:plotter._data                           lead    2L
+Plot._plot#for:layer in layers                            lead    1L
+Plot._plot#call:plotter._make_legend                      lead    1L
+Plotter                                                   lead    1L
+Plotter                                                   doc     6L
+Plotter._data                                             lead    1L
+Plotter.save                                              trail   1L
+Plotter.save#try/except:TypeError/pass                    lead    1L
+Plotter.show                                              doc     6L
+Plotter.show#import:matplotlib.pyplot                     lead    2L
+Plotter._repr_png_                                        lead    2L
+Plotter._repr_png_#import:PIL                             lead~1  5L
+Plotter._repr_png_#import:PIL                             lead~2  1L
+Plotter._repr_png_#import:PIL                             lead~3  2L
+Plotter._repr_png_#import:PIL                             lead~4  4L
+Plotter._repr_png_#import:PIL                             lead~5  6L
+Plotter._setup_figure#assign:subplot_spec                 lead    1L
+Plotter._setup_figure#assign:self._figure                 lead    1L
+Plotter._setup_figure#for:sub in subplots                 lead    1L
+Plotter._setup_figure#for:sub in subplots/for:axis in "xy"/assign:names lead~1  1L
+Plotter._setup_figure#for:sub in subplots/for:axis in "xy"/assign:names lead~2  4L
+Plotter._setup_figure#for:sub in subplots/for:axis in "xy"/assign:axis_obj lead~1  1L
+Plotter._setup_figure#for:sub in subplots/for:axis in "xy"/assign:axis_obj lead~2  2L
+Plotter._setup_figure#for:sub in subplots/assign:title_parts lead    3L
+Plotter._setup_figure#for:sub in subplots/assign:show_title lead~1  1L
+Plotter._setup_figure#for:sub in subplots/assign:show_title lead~2  1L
+Plotter._compute_stats#for:layer in layers/if:pair_vars/assign:data.frame trail   1L
+Plotter._get_subplot_data#if:share_state in [True, "all"]/assign:seed_values lead    1L
+Plotter._get_subplot_data#if:share_state in [True, "all"]/else/if:share_state in [False, "none"] lead    1L
+Plotter._get_subplot_data#if:share_state in [True, "all"]/else/if:share_state in [False, "none"]/assign:idx lead    1L
+Plotter._get_subplot_data#if:share_state in [True, "all"]/else/if:share_state in [False, "none"]/elif:share_state in df/assign:use_rows lead    1L
+Plotter._get_subplot_data#if:share_state in [True, "all"]/else/if:share_state in [False, "none"]/else/assign:idx lead    1L
+Plotter._setup_scales#if:variables is None/assign:variables~1 lead    3L
+Plotter._setup_scales#for:var in variables/assign:m       lead    2L
+Plotter._setup_scales#for:var in variables/assign:prop_key lead    1L
+Plotter._setup_scales#for:var in variables/assign:cols    lead    3L
+Plotter._setup_scales#for:var in variables/if:scale_key not in p._variables/assign:scale._priority lead    3L
+Plotter._setup_scales#for:var in variables/if:axis is None/assign:share_state lead    3L
+Plotter._setup_scales#for:var in variables/if:axis is not None and Version(mpl.__version__) < Version("3.4.0") lead    4L
+Plotter._setup_scales#for:var in variables/if:axis is None or (var != coord and coord in p._variables) lead    5L
+Plotter._setup_scales#for:var in variables/assign:transformed_data lead    2L
+Plotter._setup_scales#for:var in variables/for:layer, new_series in zip(layers, transformed_data) lead    1L
+Plotter._plot_layer#assign:default_grouping_vars/item:"col" trail   1L
+Plotter._plot_layer.get_order#if:var not in "xy" and var in scales lead    4L
+Plotter._plot_layer#for:subplots, df, scales in self._generate_pairings(data, pair_variables)/if:"width" in mark._mappable_props/else/assign:width trail   1L
+Plotter._plot_layer#for:subplots, df, scales in self._generate_pairings(data, pair_variables)/if:"baseline" in mark._mappable_props/assign:baseline lead    4L
+Plotter._plot_layer#for:subplots, df, scales in self._generate_pairings(data, pair_variables)/if:"baseline" in mark._mappable_props/else/assign:baseline lead    3L
+Plotter._plot_layer#for:view in self._subplots            lead    1L
+Plotter._unscale_coords#assign:coord_cols                 lead    1L
+Plotter._unscale_coords#assign:out_df/arg:df.columns      trail   1L
+Plotter._unscale_coords#for:view in subplots/for:var, values in axes_df.items()/assign:transform lead    1L
+Plotter._generate_pairings#returns                        post    1L
+Plotter._filter_subplot_data#assign:dims                  lead    1L
+Plotter._setup_split_generator#assign:allow_empty         trail   1L
+Plotter._setup_split_generator.split_generator#for:view in subplots/with:pd.option_context("mode.use_inf_as_null", True)/if:keep_na/assign:present lead    5L
+Plotter._setup_split_generator.split_generator#for:view in subplots/for:key in itertools.product(*grouping_keys)/assign:pd_key lead    1L
+Plotter._setup_split_generator.split_generator#for:view in subplots/for:key in itertools.product(*grouping_keys)/try/except:KeyError/assign:df_subset lead    5L
+Plotter._setup_split_generator.split_generator#for:view in subplots/for:key in itertools.product(*grouping_keys)/yield lead    1L
+Plotter._update_legend_contents                           doc     1L
+Plotter._update_legend_contents#assign:schema~1           lead    1L
+Plotter._update_legend_contents#for:var in legend_vars/if:var_legend is not None/for:(_, part_id), part_vars, _ in schema/if:data.ids[var] == part_id/call:part_vars.append lead    1L
+Plotter._update_legend_contents#assign:contents           lead    1L
+Plotter._make_legend                                      doc     1L
+Plotter._make_legend#assign:merged_contents               lead    3L
+Plotter._make_legend#for:key, new_artists, labels in self._legend_contents/if:key in merged_contents lead    2L
+Plotter._make_legend#for:key, new_artists, labels in self._legend_contents/if:key in merged_contents/assign:existing_artists lead    1L
+Plotter._make_legend#for:key, new_artists, labels in self._legend_contents/if:key in merged_contents/for:i, artist in enumerate(existing_artists)/if:isinstance(artist, tuple) lead    1L
+Plotter._make_legend#assign:loc                           lead    1L
+Plotter._make_legend#for:(name, _), (handles, labels) in merged_contents.items()/if:base_legend/assign:base_legend_box lead    3L
+Plotter._finalize_figure#for:sub in self._subplots/for:axis in "xy"/if:axis_key in p._limits lead    1L

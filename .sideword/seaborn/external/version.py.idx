@@ -1,0 +1,31 @@
+sideword/1  seaborn/external/version.py  30 records  ~1120 tok
+<module>                                                  doc   16L
+<module>#import:collections                               lead  3L
+InfinityType                                              lead  1L
+InfiniteTypes                                             lead  1L
+InvalidVersion                                            doc   3L
+_BaseVersion.__lt__                                       lead  3L
+VERSION_PATTERN                                           lead  2L
+Version.__init__#assign:match                             lead  1L
+Version._version                                          lead  1L
+Version._key                                              lead  1L
+Version.__str__#if:self.epoch != 0                        lead  1L
+Version.__str__#call:parts.append                         lead  1L
+Version.__str__#if:self.pre is not None                   lead  1L
+Version.__str__#if:self.post is not None                  lead  1L
+Version.__str__#if:self.dev is not None                   lead  1L
+Version.__str__#if:self.local is not None                 lead  1L
+Version.base_version#if:self.epoch != 0                   lead  1L
+Version.base_version#call:parts.append                    lead  1L
+_parse_letter_version#if:letter/if:number is None         lead  2L
+_parse_letter_version#if:letter/assign:letter             lead  1L
+_parse_letter_version#if:letter/if:letter == "alpha"      lead  3L
+_parse_letter_version#if:not letter and number/assign:letter lead  2L
+_parse_local_version                                      doc   3L
+_cmpkey#assign:_release                                   lead  5L
+_cmpkey#if:pre is None and post is None and dev is not None lead  4L
+_cmpkey#if:pre is None and post is None and dev is not None/elif:pre is None lead  2L
+_cmpkey#if:post is None                                   lead  1L
+_cmpkey#if:dev is None                                    lead  1L
+_cmpkey#if:local is None/assign:_local                    lead  1L
+_cmpkey#if:local is None/else/assign:_local               lead  7L

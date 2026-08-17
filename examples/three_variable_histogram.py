@@ -1,10 +1,3 @@
-"""
-Trivariate histogram with two categorical variables
-===================================================
-
-_thumb: .32, .55
-
-"""
 import seaborn as sns
 sns.set_theme(style="dark")
 

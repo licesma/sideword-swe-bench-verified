@@ -1,31 +1,4 @@
 #! /usr/bin/env python
-"""Execute a .ipynb file, write out a processed .rst and clean .ipynb.
-
-Some functions in this script were copied from the nbstripout tool:
-
-Copyright (c) 2015 Min RK, Florian Rathgeber, Michael McNeil Forbes
-2019 Casper da Costa-Luis
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-"""
 import os
 import sys
 import nbformat
@@ -63,11 +36,6 @@ def pop_recursive(d, key, default=None):
 
 
 def strip_output(nb):
-    """
-    Strip the outputs, execution count/prompt number and miscellaneous
-    metadata from a notebook object, unless specified to keep either the
-    outputs or counts.
-    """
     keys = {'metadata': [], 'cell': {'metadata': ["execution"]}}
 
     nb.metadata.pop('signature', None)
@@ -89,7 +57,6 @@ def strip_output(nb):
         if 'execution_count' in cell:
             cell['execution_count'] = None
 
-        # Always remove this metadata
         for output_style in ['collapsed', 'scrolled']:
             if output_style in cell.metadata:
                 cell.metadata[output_style] = False
@@ -105,16 +72,13 @@ def strip_output(nb):
 
 if __name__ == "__main__":
 
-    # Get the desired ipynb file path and parse into components
     _, fpath, outdir = sys.argv
     basedir, fname = os.path.split(fpath)
     fstem = fname[:-6]
 
-    # Read the notebook
     with open(fpath) as f:
         nb = nbformat.read(f, as_version=4)
 
-    # Run the notebook
     kernel = os.environ.get("NB_KERNEL", None)
     if kernel is None:
         kernel = nb["metadata"]["kernelspec"]["name"]
@@ -125,7 +89,6 @@ if __name__ == "__main__":
     )
     ep.preprocess(nb, {"metadata": {"path": basedir}})
 
-    # Remove plain text execution result outputs
     for cell in nb.get("cells", {}):
         if "show-output" in cell["metadata"].get("tags", []):
             continue
@@ -139,7 +102,6 @@ if __name__ == "__main__":
                 if not field["data"]:
                     fields.remove(field)
 
-    # Convert to .rst formats
     exp = RSTExporter()
 
     c = Config()
@@ -154,17 +116,14 @@ if __name__ == "__main__":
 
     body, resources = exp.from_notebook_node(nb)
 
-    # Clean the output on the notebook and save a .ipynb back to disk
     nb = strip_output(nb)
     with open(fpath, "wt") as f:
         nbformat.write(nb, f)
 
-    # Write the .rst file
     rst_path = os.path.join(outdir, f"{fstem}.rst")
     with open(rst_path, "w") as f:
         f.write(body)
 
-    # Write the individual image outputs
     imdir = os.path.join(outdir, f"{fstem}_files")
     if not os.path.exists(imdir):
         os.mkdir(imdir)

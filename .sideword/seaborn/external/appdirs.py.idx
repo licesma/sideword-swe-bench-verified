@@ -1,0 +1,16 @@
+sideword/1  seaborn/external/appdirs.py  15 records  ~1370 tok
+<module>                                                  lead   2L
+<module>                                                  doc~1  30L
+<module>                                                  doc~2  4L
+<module>#expr:"""Utilities for determining application-specific dirs. See <https://github.com/ActiveState/appdirs> for details and usage. """ post   5L
+<module>#if:sys.platform.startswith('java')/if:os_name.startswith('Windows') trail  1L
+<module>#if:sys.platform.startswith('java')/if:os_name.startswith('Windows')/elif:os_name.startswith('Mac') trail  1L
+<module>#if:sys.platform.startswith('java')/if:os_name.startswith('Windows')/else trail  1L
+<module>#if:sys.platform.startswith('java')/if:os_name.startswith('Windows')/else/assign:system lead   3L
+user_cache_dir                                            doc    32L
+_get_win_folder_from_registry                             lead   1L
+_get_win_folder_from_registry                             doc    4L
+_get_win_folder_with_pywin32#try                          lead   3L
+_get_win_folder_with_pywin32#try/assign:has_high_char     lead   2L
+_get_win_folder_with_ctypes#assign:has_high_char          lead   2L
+_get_win_folder_with_jna#assign:has_high_char             lead   2L
