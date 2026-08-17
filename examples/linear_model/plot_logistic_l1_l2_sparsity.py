@@ -1,25 +1,6 @@
-"""
-==============================================
-L1 Penalty and Sparsity in Logistic Regression
-==============================================
-
-Comparison of the sparsity (percentage of zero coefficients) of solutions when
-L1, L2 and Elastic-Net penalty are used for different values of C. We can see
-that large values of C give more freedom to the model.  Conversely, smaller
-values of C constrain the model more. In the L1 penalty case, this leads to
-sparser solutions. As expected, the Elastic-Net penalty sparsity is between
-that of L1 and L2.
-
-We classify 8x8 images of digits into two classes: 0-4 against 5-9.
-The visualization shows coefficients of the models for varying C.
-"""
 
 print(__doc__)
 
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -33,16 +14,13 @@ digits = datasets.load_digits()
 X, y = digits.data, digits.target
 X = StandardScaler().fit_transform(X)
 
-# classify small against large digits
 y = (y > 4).astype(np.int)
 
-l1_ratio = 0.5  # L1 weight in the Elastic-Net regularization
+l1_ratio = 0.5
 
 fig, axes = plt.subplots(3, 3)
 
-# Set regularization parameter
 for i, (C, axes_row) in enumerate(zip((1, 0.1, 0.01), axes)):
-    # turn down tolerance for short training time
     clf_l1_LR = LogisticRegression(C=C, penalty='l1', tol=0.01, solver='saga')
     clf_l2_LR = LogisticRegression(C=C, penalty='l2', tol=0.01, solver='saga')
     clf_en_LR = LogisticRegression(C=C, penalty='elasticnet', solver='saga',
@@ -55,8 +33,6 @@ for i, (C, axes_row) in enumerate(zip((1, 0.1, 0.01), axes)):
     coef_l2_LR = clf_l2_LR.coef_.ravel()
     coef_en_LR = clf_en_LR.coef_.ravel()
 
-    # coef_l1_LR contains zeros due to the
-    # L1 sparsity inducing norm
 
     sparsity_l1_LR = np.mean(coef_l1_LR == 0) * 100
     sparsity_l2_LR = np.mean(coef_l2_LR == 0) * 100

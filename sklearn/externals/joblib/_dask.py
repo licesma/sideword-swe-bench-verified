@@ -31,15 +31,6 @@ def is_weakrefable(obj):
 
 
 class _WeakKeyDictionary:
-    """A variant of weakref.WeakKeyDictionary for unhashable objects.
-
-    This datastructure is used to store futures for broadcasted data objects
-    such as large numpy arrays or pandas dataframes that are not hashable and
-    therefore cannot be used as keys of traditional python dicts.
-
-    Futhermore using a dict with id(array) as key is not safe because the
-    Python is likely to reuse id of recently collected arrays.
-    """
 
     def __init__(self):
         self._data = {}
@@ -47,7 +38,6 @@ class _WeakKeyDictionary:
     def __getitem__(self, obj):
         ref, val = self._data[id(obj)]
         if ref() is not obj:
-            # In case of a race condition with on_destroy.
             raise KeyError(obj)
         return val
 
@@ -56,12 +46,8 @@ class _WeakKeyDictionary:
         try:
             ref, _ = self._data[key]
             if ref() is not obj:
-                # In case of race condition with on_destroy.
                 raise KeyError(obj)
         except KeyError:
-            # Insert the new entry in the mapping along with a weakref
-            # callback to automatically delete the entry from the mapping
-            # as soon as the object used as key is garbage collected.
             def on_destroy(_):
                 del self._data[key]
             ref = weakref.ref(obj, on_destroy)
@@ -131,7 +117,6 @@ class DaskDistributedBackend(ParallelBackendBase, AutoBatchingMixin):
                             "`%s`" % type(scatter).__name__)
 
         if scatter is not None and len(scatter) > 0:
-            # Keep a reference to the scattered data to keep the ids the same
             self._scatter = list(scatter)
             scattered = self.client.scatter(scatter, broadcast=True)
             self.data_futures = {id(x): f for x, f in zip(scatter, scattered)}
@@ -154,8 +139,6 @@ class DaskDistributedBackend(ParallelBackendBase, AutoBatchingMixin):
         self.call_data_futures = _WeakKeyDictionary()
 
     def stop_call(self):
-        # The explicit call to clear is required to break a cycling reference
-        # to the futures.
         self.call_data_futures.clear()
 
     def effective_n_jobs(self, n_jobs):
@@ -165,8 +148,6 @@ class DaskDistributedBackend(ParallelBackendBase, AutoBatchingMixin):
         collected_futures = []
         itemgetters = dict()
 
-        # Futures that are dynamically generated during a single call to
-        # Parallel.__call__.
         call_data_futures = getattr(self, 'call_data_futures', None)
 
         def maybe_to_futures(args):
@@ -182,11 +163,6 @@ class DaskDistributedBackend(ParallelBackendBase, AutoBatchingMixin):
                         f = call_data_futures[arg]
                     except KeyError:
                         if is_weakrefable(arg) and sizeof(arg) > 1e3:
-                            # Automatically scatter large objects to some of
-                            # the workers to avoid duplicated data transfers.
-                            # Rely on automated inter-worker data stealing if
-                            # more workers need to reuse this data
-                            # concurrently.
                             [f] = self.client.scatter([arg])
                             call_data_futures[arg] = f
 
@@ -220,37 +196,25 @@ class DaskDistributedBackend(ParallelBackendBase, AutoBatchingMixin):
             result = yield _wait([future])
             self.task_futures.remove(future)
             if callback is not None:
-                callback(result)  # gets called in separate thread
+                callback(result)
 
         self.client.loop.add_callback(callback_wrapper)
 
-        ref = weakref.ref(future)  # avoid reference cycle
+        ref = weakref.ref(future)
 
         def get():
             return ref().result()
 
-        future.get = get  # monkey patch to achieve AsyncResult API
+        future.get = get
         return future
 
     def abort_everything(self, ensure_ready=True):
-        """ Tell the client to cancel any task submitted via this instance
-
-        joblib.Parallel will never access those results
-        """
         self.client.cancel(self.task_futures)
         self.task_futures.clear()
 
     @contextlib.contextmanager
     def retrieval_context(self):
-        """Override ParallelBackendBase.retrieval_context to avoid deadlocks.
-
-        This removes thread from the worker's thread pool (using 'secede').
-        Seceding avoids deadlock in nested parallelism settings.
-        """
-        # See 'joblib.Parallel.__call__' and 'joblib.Parallel.retrieve' for how
-        # this is used.
         if hasattr(thread_state, 'execution_state'):
-            # we are in a worker. Secede to avoid deadlock.
             secede()
 
         yield

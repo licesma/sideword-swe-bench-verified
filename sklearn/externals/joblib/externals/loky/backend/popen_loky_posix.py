@@ -1,8 +1,3 @@
-###############################################################################
-# Popen for LokyProcess.
-#
-# author: Thomas Moreau and Olivier Grisel
-#
 import os
 import sys
 import signal
@@ -23,9 +18,6 @@ if sys.platform != "win32":
 __all__ = []
 
 if sys.platform != "win32":
-    #
-    # Wrapper for an fd used while launching a process
-    #
 
     class _DupFd(object):
         def __init__(self, fd):
@@ -34,9 +26,6 @@ if sys.platform != "win32":
         def detach(self):
             return self.fd
 
-    #
-    # Start child process using subprocess.Popen
-    #
 
     __all__.append('Popen')
 
@@ -69,8 +58,6 @@ if sys.platform != "win32":
                     try:
                         pid, sts = os.waitpid(self.pid, flag)
                     except OSError as e:
-                        # Child process not yet created. See #1731717
-                        # e.errno == errno.ECHILD == 10
                         return None
                     else:
                         break
@@ -105,7 +92,6 @@ if sys.platform != "win32":
                     from multiprocessing.connection import wait
                     if not wait([self.sentinel], timeout):
                         return None
-                # This shouldn't block if wait() returned successfully.
                 return self.poll(os.WNOHANG if timeout == 0.0 else 0)
             return self.returncode
 
@@ -138,8 +124,6 @@ if sys.platform != "win32":
             try:
                 parent_r, child_w = os.pipe()
                 child_r, parent_w = os.pipe()
-                # for fd in self._fds:
-                #     _mk_inheritable(fd)
 
                 cmd_python = [sys.executable]
                 cmd_python += ['-m', self.__module__]

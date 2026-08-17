@@ -1,9 +1,3 @@
-"""Spectral biclustering algorithms.
-
-Authors : Kemal Eren
-License: BSD 3 clause
-
-"""
 from abc import ABCMeta, abstractmethod
 
 import numpy as np
@@ -27,12 +21,6 @@ __all__ = ['SpectralCoclustering',
 
 
 def _scale_normalize(X):
-    """Normalize ``X`` by scaling rows and columns independently.
-
-    Returns the normalized matrix and the row and column scaling
-    factors.
-
-    """
     X = make_nonnegative(X)
     row_diag = np.asarray(1.0 / np.sqrt(X.sum(axis=1))).squeeze()
     col_diag = np.asarray(1.0 / np.sqrt(X.sum(axis=0))).squeeze()
@@ -49,13 +37,6 @@ def _scale_normalize(X):
 
 
 def _bistochastic_normalize(X, max_iter=1000, tol=1e-5):
-    """Normalize rows and columns of ``X`` simultaneously so that all
-    rows sum to one constant and all columns sum to a different
-    constant.
-
-    """
-    # According to paper, this can also be done more efficiently with
-    # deviation reduction and balancing algorithms.
     X = make_nonnegative(X)
     X_scaled = X
     for _ in range(max_iter):
@@ -71,7 +52,6 @@ def _bistochastic_normalize(X, max_iter=1000, tol=1e-5):
 
 
 def _log_normalize(X):
-    """Normalize ``X`` according to Kluger's log-interactions scheme."""
     X = make_nonnegative(X, min_value=1)
     if issparse(X):
         raise ValueError("Cannot compute log of a sparse matrix,"
@@ -85,7 +65,6 @@ def _log_normalize(X):
 
 
 class BaseSpectral(BaseEstimator, BiclusterMixin, metaclass=ABCMeta):
-    """Base class for spectral biclustering."""
 
     @abstractmethod
     def __init__(self, n_clusters=3, svd_method="randomized",
@@ -108,25 +87,12 @@ class BaseSpectral(BaseEstimator, BiclusterMixin, metaclass=ABCMeta):
                                                    legal_svd_methods))
 
     def fit(self, X, y=None):
-        """Creates a biclustering for X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        y : Ignored
-
-        """
         X = check_array(X, accept_sparse='csr', dtype=np.float64)
         self._check_parameters()
         self._fit(X)
         return self
 
     def _svd(self, array, n_components, n_discard):
-        """Returns first `n_components` left and right singular
-        vectors u and v, discarding the first `n_discard`.
-
-        """
         if self.svd_method == 'randomized':
             kwargs = {}
             if self.n_svd_vecs is not None:
@@ -138,19 +104,14 @@ class BaseSpectral(BaseEstimator, BiclusterMixin, metaclass=ABCMeta):
         elif self.svd_method == 'arpack':
             u, _, vt = svds(array, k=n_components, ncv=self.n_svd_vecs)
             if np.any(np.isnan(vt)):
-                # some eigenvalues of A * A.T are negative, causing
-                # sqrt() to be np.nan. This causes some vectors in vt
-                # to be np.nan.
                 A = safe_sparse_dot(array.T, array)
                 random_state = check_random_state(self.random_state)
-                # initialize with [-1,1] as in ARPACK
                 v0 = random_state.uniform(-1, 1, A.shape[0])
                 _, v = eigsh(A, ncv=self.n_svd_vecs, v0=v0)
                 vt = v.T
             if np.any(np.isnan(u)):
                 A = safe_sparse_dot(array, array.T)
                 random_state = check_random_state(self.random_state)
-                # initialize with [-1,1] as in ARPACK
                 v0 = random_state.uniform(-1, 1, A.shape[0])
                 _, u = eigsh(A, ncv=self.n_svd_vecs, v0=v0)
 
@@ -510,13 +471,6 @@ class SpectralBiclustering(BaseSpectral):
                                    for label in range(n_col_clusters)])
 
     def _fit_best_piecewise(self, vectors, n_best, n_clusters):
-        """Find the ``n_best`` vectors that are best approximated by piecewise
-        constant vectors.
-
-        The piecewise vectors are found by k-means; the best is chosen
-        according to Euclidean distance.
-
-        """
         def make_piecewise(v):
             centroid, labels = self._k_means(v.reshape(-1, 1), n_clusters)
             return centroid[labels].ravel()
@@ -528,7 +482,6 @@ class SpectralBiclustering(BaseSpectral):
         return result
 
     def _project_and_cluster(self, data, vectors, n_clusters):
-        """Project ``data`` to ``vectors`` and cluster the result."""
         projected = safe_sparse_dot(data, vectors)
         _, labels = self._k_means(projected, n_clusters)
         return labels

@@ -1,11 +1,4 @@
-"""
-=============================
-MNIST dataset T-SNE benchmark
-=============================
 
-"""
-
-# License: BSD 3 clause
 
 import os
 import os.path as op
@@ -34,7 +27,6 @@ memory = Memory(os.path.join(LOG_DIR, 'mnist_tsne_benchmark_data'),
 
 @memory.cache
 def load_data(dtype=np.float32, order='C', shuffle=True, seed=0):
-    """Load the data, then cache and memmap the train/test split"""
     print("Loading dataset...")
     data = fetch_mldata('MNIST original')
 
@@ -44,13 +36,11 @@ def load_data(dtype=np.float32, order='C', shuffle=True, seed=0):
     if shuffle:
         X, y = _shuffle(X, y, random_state=seed)
 
-    # Normalize features
     X /= 255
     return X, y
 
 
 def nn_accuracy(X, X_embedded, k=1):
-    """Accuracy of the first nearest neighbor"""
     knn = NearestNeighbors(n_neighbors=1, n_jobs=-1)
     _, neighbors_X = knn.fit(X).kneighbors()
     _, neighbors_X_embedded = knn.fit(X_embedded).kneighbors()
@@ -96,7 +86,6 @@ if __name__ == "__main__":
 
     methods = []
 
-    # Put TSNE in methods
     tsne = TSNE(n_components=2, init='pca', perplexity=args.perplexity,
                 verbose=args.verbose, n_iter=1000)
     methods.append(("sklearn TSNE",
@@ -119,9 +108,7 @@ $ cd ..
 """)
 
         def bhtsne(X):
-            """Wrapper for the reference lvdmaaten/bhtsne implementation."""
-            # PCA preprocessing is done elsewhere in the benchmark script
-            n_iter = -1  # TODO find a way to report the number of iterations
+            n_iter = -1
             return run_bh_tsne(X, use_pca=False, perplexity=args.perplexity,
                                verbose=args.verbose > 0), n_iter
         methods.append(("lvdmaaten/bhtsne", bhtsne))

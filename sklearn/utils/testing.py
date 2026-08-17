@@ -1,15 +1,4 @@
-"""Testing utilities."""
 
-# Copyright (c) 2011, 2012
-# Authors: Pietro Berkes,
-#          Andreas Muller
-#          Mathieu Blondel
-#          Olivier Grisel
-#          Arnaud Joly
-#          Denis Engemann
-#          Giorgio Patrini
-#          Thierry Guillemot
-# License: BSD 3 clause
 import os
 import inspect
 import pkgutil
@@ -31,7 +20,6 @@ import os.path as op
 import atexit
 import unittest
 
-# WindowsError only exist on Windows
 try:
     WindowsError
 except NameError:
@@ -99,9 +87,6 @@ assert_less_equal = _dummy.assertLessEqual
 assert_greater_equal = _dummy.assertGreaterEqual
 
 assert_raises_regex = _dummy.assertRaisesRegex
-# assert_raises_regexp is deprecated in Python 3.4 in favor of
-# assert_raises_regex but lets keep the backward compat in scikit-learn with
-# the old name for now
 assert_raises_regexp = assert_raises_regex
 
 deprecation_message = "'assert_true' is deprecated in version 0.21 " \
@@ -116,38 +101,14 @@ assert_false = deprecated(deprecation_message)(_dummy.assertFalse)
 
 
 def assert_warns(warning_class, func, *args, **kw):
-    """Test that a certain warning occurs.
-
-    Parameters
-    ----------
-    warning_class : the warning class
-        The class to test for, e.g. UserWarning.
-
-    func : callable
-        Callable object to trigger warnings.
-
-    *args : the positional arguments to `func`.
-
-    **kw : the keyword arguments to `func`
-
-    Returns
-    -------
-
-    result : the return value of `func`
-
-    """
     clean_warning_registry()
     with warnings.catch_warnings(record=True) as w:
-        # Cause all warnings to always be triggered.
         warnings.simplefilter("always")
-        # Trigger a warning.
         result = func(*args, **kw)
         if hasattr(np, 'VisibleDeprecationWarning'):
-            # Filter out numpy-specific warnings in numpy >= 1.9
             w = [e for e in w
                  if e.category is not np.VisibleDeprecationWarning]
 
-        # Verify some things
         if not len(w) > 0:
             raise AssertionError("No warning raised when calling %s"
                                  % func.__name__)
@@ -160,41 +121,12 @@ def assert_warns(warning_class, func, *args, **kw):
 
 
 def assert_warns_message(warning_class, message, func, *args, **kw):
-    # very important to avoid uncontrolled state propagation
-    """Test that a certain warning occurs and with a certain message.
-
-    Parameters
-    ----------
-    warning_class : the warning class
-        The class to test for, e.g. UserWarning.
-
-    message : str | callable
-        The message or a substring of the message to test for. If callable,
-        it takes a string as the argument and will trigger an AssertionError
-        if the callable returns `False`.
-
-    func : callable
-        Callable object to trigger warnings.
-
-    *args : the positional arguments to `func`.
-
-    **kw : the keyword arguments to `func`.
-
-    Returns
-    -------
-    result : the return value of `func`
-
-    """
     clean_warning_registry()
     with warnings.catch_warnings(record=True) as w:
-        # Cause all warnings to always be triggered.
         warnings.simplefilter("always")
         if hasattr(np, 'VisibleDeprecationWarning'):
-            # Let's not catch the numpy internal DeprecationWarnings
             warnings.simplefilter('ignore', np.VisibleDeprecationWarning)
-        # Trigger a warning.
         result = func(*args, **kw)
-        # Verify some things
         if not len(w) > 0:
             raise AssertionError("No warning raised when calling %s"
                                  % func.__name__)
@@ -206,12 +138,10 @@ def assert_warns_message(warning_class, message, func, *args, **kw):
                                  % (func.__name__, warning_class))
 
         message_found = False
-        # Checks the message of all warnings belong to warning_class
         for index in [i for i, x in enumerate(found) if x]:
-            # substring will match, the entire message with typo won't
-            msg = w[index].message  # For Python 3 compatibility
+            msg = w[index].message
             msg = str(msg.args[0] if hasattr(msg, 'args') else msg)
-            if callable(message):  # add support for certain tests
+            if callable(message):
                 check_in_message = message
             else:
                 check_in_message = lambda msg: message in msg
@@ -229,45 +159,24 @@ def assert_warns_message(warning_class, message, func, *args, **kw):
 
 
 def assert_warns_div0(func, *args, **kw):
-    """Assume that numpy's warning for divide by zero is raised
-
-    Handles the case of platforms that do not support warning on divide by zero
-
-    Parameters
-    ----------
-    func
-    *args
-    **kw
-    """
 
     with np.errstate(divide='warn', invalid='warn'):
         try:
             assert_warns(RuntimeWarning, np.divide, 1, np.zeros(1))
         except AssertionError:
-            # This platform does not report numpy divide by zeros
             return func(*args, **kw)
         return assert_warns_message(RuntimeWarning,
                                     'invalid value encountered',
                                     func, *args, **kw)
 
 
-# To remove when we support numpy 1.7
 def assert_no_warnings(func, *args, **kw):
-    """
-    Parameters
-    ----------
-    func
-    *args
-    **kw
-    """
-    # very important to avoid uncontrolled state propagation
     clean_warning_registry()
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter('always')
 
         result = func(*args, **kw)
         if hasattr(np, 'VisibleDeprecationWarning'):
-            # Filter out numpy-specific warnings in numpy >= 1.9
             w = [e for e in w
                  if e.category is not np.VisibleDeprecationWarning]
 
@@ -305,8 +214,6 @@ def ignore_warnings(obj=None, category=Warning):
     42
     """
     if isinstance(obj, type) and issubclass(obj, Warning):
-        # Avoid common pitfall of passing category as the first positional
-        # argument which result in the test not being run
         warning_name = obj.__name__
         raise ValueError(
             "'obj' should be a callable where you want to ignore warnings. "
@@ -321,17 +228,6 @@ def ignore_warnings(obj=None, category=Warning):
 
 
 class _IgnoreWarnings:
-    """Improved and simplified Python warnings context manager and decorator.
-
-    This class allows the user to ignore the warnings raised by a function.
-    Copied from Python 2.7.5 and modified as required.
-
-    Parameters
-    ----------
-    category : tuple of warning class, default to Warning
-        The category to filter. By default, all the categories will be muted.
-
-    """
 
     def __init__(self, category):
         self._record = True
@@ -341,7 +237,6 @@ class _IgnoreWarnings:
         self.category = category
 
     def __call__(self, fn):
-        """Decorator to catch and hide warnings without visual nesting."""
         @wraps(fn)
         def wrapper(*args, **kwargs):
             clean_warning_registry()
@@ -380,28 +275,6 @@ class _IgnoreWarnings:
 
 
 def assert_raise_message(exceptions, message, function, *args, **kwargs):
-    """Helper function to test the message raised in an exception.
-
-    Given an exception, a callable to raise the exception, and
-    a message string, tests that the correct exception is raised and
-    that the message is a substring of the error thrown. Used to test
-    that the specific message thrown during an exception is correct.
-
-    Parameters
-    ----------
-    exceptions : exception or tuple of exception
-        An Exception object.
-
-    message : str
-        The error message or a substring of the error message.
-
-    function : callable
-        Callable object to raise error.
-
-    *args : the positional arguments to `function`.
-
-    **kwargs : the keyword arguments to `function`.
-    """
     try:
         function(*args, **kwargs)
     except exceptions as e:
@@ -411,7 +284,6 @@ def assert_raise_message(exceptions, message, function, *args, **kwargs):
                                  " string: %r. Observed error message: %r" %
                                  (message, error_message))
     else:
-        # concatenate exception names
         if isinstance(exceptions, tuple):
             names = " or ".join(e.__name__ for e in exceptions)
         else:
@@ -422,30 +294,6 @@ def assert_raise_message(exceptions, message, function, *args, **kwargs):
 
 
 def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=''):
-    """Assert allclose for sparse and dense data.
-
-    Both x and y need to be either sparse or dense, they
-    can't be mixed.
-
-    Parameters
-    ----------
-    x : array-like or sparse matrix
-        First array to compare.
-
-    y : array-like or sparse matrix
-        Second array to compare.
-
-    rtol : float, optional
-        relative tolerance; see numpy.allclose
-
-    atol : float, optional
-        absolute tolerance; see numpy.allclose. Note that the default here is
-        more tolerant than the default for numpy.testing.assert_allclose, where
-        atol=0.
-
-    err_msg : string, default=''
-        Error message to raise.
-    """
     if sp.sparse.issparse(x) and sp.sparse.issparse(y):
         x = x.tocsr()
         y = y.tocsr()
@@ -455,7 +303,6 @@ def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=''):
         assert_array_equal(x.indptr, y.indptr, err_msg=err_msg)
         assert_allclose(x.data, y.data, rtol=rtol, atol=atol, err_msg=err_msg)
     elif not sp.sparse.issparse(x) and not sp.sparse.issparse(y):
-        # both dense
         assert_allclose(x, y, rtol=rtol, atol=atol, err_msg=err_msg)
     else:
         raise ValueError("Can only compare two sparse matrices,"
@@ -464,40 +311,13 @@ def assert_allclose_dense_sparse(x, y, rtol=1e-07, atol=1e-9, err_msg=''):
 
 @deprecated('deprecated in version 0.20 to be removed in version 0.22')
 def fake_mldata(columns_dict, dataname, matfile, ordering=None):
-    """Create a fake mldata data set.
-
-    .. deprecated:: 0.20
-        Will be removed in version 0.22
-
-    Parameters
-    ----------
-    columns_dict : dict, keys=str, values=ndarray
-        Contains data as columns_dict[column_name] = array of data.
-
-    dataname : string
-        Name of data set.
-
-    matfile : string or file object
-        The file name string or the file-like object of the output file.
-
-    ordering : list, default None
-        List of column_names, determines the ordering in the data set.
-
-    Notes
-    -----
-    This function transposes all arrays, while fetch_mldata only transposes
-    'data', keep that into account in the tests.
-    """
     datasets = dict(columns_dict)
 
-    # transpose all variables
     for name in datasets:
         datasets[name] = datasets[name].T
 
     if ordering is None:
         ordering = sorted(list(datasets.keys()))
-    # NOTE: setting up this array is tricky, because of the way Matlab
-    # re-packages 1D arrays
     datasets['mldata_descr_ordering'] = sp.empty((1, len(ordering)),
                                                  dtype='object')
     for i, name in enumerate(ordering):
@@ -508,34 +328,10 @@ def fake_mldata(columns_dict, dataname, matfile, ordering=None):
 
 @deprecated('deprecated in version 0.20 to be removed in version 0.22')
 class mock_mldata_urlopen:
-    """Object that mocks the urlopen function to fake requests to mldata.
-
-    When requesting a dataset with a name that is in mock_datasets, this object
-    creates a fake dataset in a StringIO object and returns it. Otherwise, it
-    raises an HTTPError.
-
-    .. deprecated:: 0.20
-        Will be removed in version 0.22
-
-    Parameters
-    ----------
-    mock_datasets : dict
-        A dictionary of {dataset_name: data_dict}, or
-        {dataset_name: (data_dict, ordering). `data_dict` itself is a
-        dictionary of {column_name: data_array}, and `ordering` is a list of
-        column_names to determine the ordering in the data set (see
-        :func:`fake_mldata` for details).
-    """
     def __init__(self, mock_datasets):
         self.mock_datasets = mock_datasets
 
     def __call__(self, urlname):
-        """
-        Parameters
-        ----------
-        urlname : string
-            The url
-        """
         dataset_name = urlname.split('/')[-1]
         if dataset_name in self.mock_datasets:
             resource_name = '_' + dataset_name
@@ -556,39 +352,24 @@ class mock_mldata_urlopen:
 
 
 def install_mldata_mock(mock_datasets):
-    """
-    Parameters
-    ----------
-    mock_datasets : dict
-        A dictionary of {dataset_name: data_dict}, or
-        {dataset_name: (data_dict, ordering). `data_dict` itself is a
-        dictionary of {column_name: data_array}, and `ordering` is a list of
-        column_names to determine the ordering in the data set (see
-        :func:`fake_mldata` for details).
-    """
-    # Lazy import to avoid mutually recursive imports
     from sklearn import datasets
     datasets.mldata.urlopen = mock_mldata_urlopen(mock_datasets)
 
 
 def uninstall_mldata_mock():
-    # Lazy import to avoid mutually recursive imports
     from sklearn import datasets
     datasets.mldata.urlopen = urlopen
 
 
-# Meta estimators need another estimator to be instantiated.
 META_ESTIMATORS = ["OneVsOneClassifier", "MultiOutputEstimator",
                    "MultiOutputRegressor", "MultiOutputClassifier",
                    "OutputCodeClassifier", "OneVsRestClassifier",
                    "RFE", "RFECV", "BaseEnsemble", "ClassifierChain",
                    "RegressorChain"]
-# estimators that there is no way to default-construct sensibly
 OTHER = ["Pipeline", "FeatureUnion",
          "GridSearchCV", "RandomizedSearchCV",
          "SelectFromModel", "ColumnTransformer"]
 
-# some strange ones
 DONT_TEST = ['SparseCoder', 'DictVectorizer',
              'LabelBinarizer', 'LabelEncoder',
              'MultiLabelBinarizer', 'TfidfTransformer',
@@ -598,8 +379,6 @@ DONT_TEST = ['SparseCoder', 'DictVectorizer',
              'TruncatedSVD', 'PolynomialFeatures',
              'GaussianRandomProjectionHash', 'HashingVectorizer',
              'CheckingClassifier', 'PatchExtractor', 'CountVectorizer',
-             # GradientBoosting base estimators, maybe should
-             # exclude them in another way
              'ZeroEstimator', 'ScaledLogOddsEstimator',
              'QuantileEstimator', 'MeanEstimator',
              'LogOddsEstimator', 'PriorProbabilityEstimator',
@@ -609,42 +388,6 @@ DONT_TEST = ['SparseCoder', 'DictVectorizer',
 def all_estimators(include_meta_estimators=False,
                    include_other=False, type_filter=None,
                    include_dont_test=False):
-    """Get a list of all estimators from sklearn.
-
-    This function crawls the module and gets all classes that inherit
-    from BaseEstimator. Classes that are defined in test-modules are not
-    included.
-    By default meta_estimators such as GridSearchCV are also not included.
-
-    Parameters
-    ----------
-    include_meta_estimators : boolean, default=False
-        Whether to include meta-estimators that can be constructed using
-        an estimator as their first argument. These are currently
-        BaseEnsemble, OneVsOneClassifier, OutputCodeClassifier,
-        OneVsRestClassifier, RFE, RFECV.
-
-    include_other : boolean, default=False
-        Wether to include meta-estimators that are somehow special and can
-        not be default-constructed sensibly. These are currently
-        Pipeline, FeatureUnion and GridSearchCV
-
-    type_filter : string, list of string,  or None, default=None
-        Which kind of estimators should be returned. If None, no filter is
-        applied and all estimators are returned.  Possible values are
-        'classifier', 'regressor', 'cluster' and 'transformer' to get
-        estimators only of these specific types, or a list of these to
-        get the estimators that fit at least one of the types.
-
-    include_dont_test : boolean, default=False
-        Whether to include "special" label estimator or test processors.
-
-    Returns
-    -------
-    estimators : list of tuples
-        List of (name, class), where ``name`` is the class name as string
-        and ``class`` is the actuall type of the class.
-    """
     def is_abstract(c):
         if not(hasattr(c, '__abstractmethods__')):
             return False
@@ -653,7 +396,6 @@ def all_estimators(include_meta_estimators=False,
         return True
 
     all_classes = []
-    # get parent folder
     path = sklearn.__path__
     for importer, modname, ispkg in pkgutil.walk_packages(
             path=path, prefix='sklearn.', onerror=lambda x: None):
@@ -671,7 +413,6 @@ def all_estimators(include_meta_estimators=False,
     estimators = [c for c in all_classes
                   if (issubclass(c[1], BaseEstimator) and
                       c[0] != 'BaseEstimator')]
-    # get rid of abstract base classes
     estimators = [c for c in estimators if not is_abstract(c[1])]
 
     if not include_dont_test:
@@ -679,14 +420,13 @@ def all_estimators(include_meta_estimators=False,
 
     if not include_other:
         estimators = [c for c in estimators if not c[0] in OTHER]
-    # possibly get rid of meta estimators
     if not include_meta_estimators:
         estimators = [c for c in estimators if not c[0] in META_ESTIMATORS]
     if type_filter is not None:
         if not isinstance(type_filter, list):
             type_filter = [type_filter]
         else:
-            type_filter = list(type_filter)  # copy
+            type_filter = list(type_filter)
         filtered_estimators = []
         filters = {'classifier': ClassifierMixin,
                    'regressor': RegressorMixin,
@@ -704,42 +444,20 @@ def all_estimators(include_meta_estimators=False,
                              "None, got"
                              " %s." % repr(type_filter))
 
-    # drop duplicates, sort for reproducibility
-    # itemgetter is used to ensure the sort does not extend to the 2nd item of
-    # the tuple
     return sorted(set(estimators), key=itemgetter(0))
 
 
 def set_random_state(estimator, random_state=0):
-    """Set random state of an estimator if it has the `random_state` param.
-
-    Parameters
-    ----------
-    estimator : object
-        The estimator
-    random_state : int, RandomState instance or None, optional, default=0
-        Pseudo random number generator state.  If int, random_state is the seed
-        used by the random number generator; If RandomState instance,
-        random_state is the random number generator; If None, the random number
-        generator is the RandomState instance used by `np.random`.
-    """
     if "random_state" in estimator.get_params():
         estimator.set_params(random_state=random_state)
 
 
 def if_matplotlib(func):
-    """Test decorator that skips test if matplotlib not installed.
-
-    Parameters
-    ----------
-    func
-    """
     @wraps(func)
     def run_test(*args, **kwargs):
         try:
             import matplotlib
             matplotlib.use('Agg', warn=False)
-            # this fails if no $DISPLAY specified
             import matplotlib.pyplot as plt
             plt.figure()
         except ImportError:
@@ -761,24 +479,6 @@ try:
     skip_if_no_parallel = pytest.mark.skipif(not joblib.parallel.mp,
                                              reason="joblib is in serial mode")
 
-    #  Decorator for tests involving both BLAS calls and multiprocessing.
-    #
-    #  Under POSIX (e.g. Linux or OSX), using multiprocessing in conjunction
-    #  with some implementation of BLAS (or other libraries that manage an
-    #  internal posix thread pool) can cause a crash or a freeze of the Python
-    #  process.
-    #
-    #  In practice all known packaged distributions (from Linux distros or
-    #  Anaconda) of BLAS under Linux seems to be safe. So we this problem seems
-    #  to only impact OSX users.
-    #
-    #  This wrapper makes it possible to skip tests that can possibly cause
-    #  this crash under OS X with.
-    #
-    #  Under Python 3.4+ it is possible to use the `forkserver` start method
-    #  for multiprocessing to avoid this issue. However it can cause pickling
-    #  errors on interactively defined functions. It therefore not enabled by
-    #  default.
 
     if_safe_multiprocessing_with_blas = pytest.mark.skipif(
             sys.platform == 'darwin',
@@ -788,13 +488,6 @@ except ImportError:
 
 
 def clean_warning_registry():
-    """Clean Python warning registry for easier testing of warning messages.
-
-    We may not need to do this any more when getting rid of Python 2, not
-    entirely sure. See https://bugs.python.org/issue4180 and
-    https://bugs.python.org/issue21724 for more details.
-
-    """
     reg = "__warningregistry__"
     for mod_name, mod in list(sys.modules.items()):
         if hasattr(mod, reg):
@@ -807,14 +500,8 @@ def check_skip_network():
 
 
 def _delete_folder(folder_path, warn=False):
-    """Utility function to cleanup a temporary folder if still existing.
-
-    Copy from joblib.pool (for independence).
-    """
     try:
         if os.path.exists(folder_path):
-            # This can fail under windows,
-            #  but will succeed when called by atexit
             shutil.rmtree(folder_path)
     except WindowsError:
         if warn:
@@ -822,12 +509,6 @@ def _delete_folder(folder_path, warn=False):
 
 
 class TempMemmap:
-    """
-    Parameters
-    ----------
-    data
-    mmap_mode
-    """
     def __init__(self, data, mmap_mode='r'):
         self.mmap_mode = mmap_mode
         self.data = data
@@ -842,13 +523,6 @@ class TempMemmap:
 
 
 def create_memmap_backed_data(data, mmap_mode='r', return_folder=False):
-    """
-    Parameters
-    ----------
-    data
-    mmap_mode
-    return_folder
-    """
     temp_folder = tempfile.mkdtemp(prefix='sklearn_testing_')
     atexit.register(functools.partial(_delete_folder, temp_folder, warn=True))
     filename = op.join(temp_folder, 'data.pkl')
@@ -859,16 +533,13 @@ def create_memmap_backed_data(data, mmap_mode='r', return_folder=False):
     return result
 
 
-# Utils to test docstrings
 
 
 def _get_args(function, varargs=False):
-    """Helper to get function arguments"""
 
     try:
         params = signature(function).parameters
     except ValueError:
-        # Error on builtin C function
         return []
     args = [key for key, param in params.items()
             if param.kind not in (param.VAR_POSITIONAL, param.VAR_KEYWORD)]
@@ -883,21 +554,6 @@ def _get_args(function, varargs=False):
 
 
 def _get_func_name(func, class_name=None):
-    """Get function full name
-
-    Parameters
-    ----------
-    func : callable
-        The function object.
-    class_name : string, optional (default: None)
-       If ``func`` is a class method and the class name is known specify
-       class_name for the error message.
-
-    Returns
-    -------
-    name : str
-        The function name.
-    """
     parts = []
     module = inspect.getmodule(func)
     if module:
@@ -912,25 +568,6 @@ def _get_func_name(func, class_name=None):
 
 
 def check_docstring_parameters(func, doc=None, ignore=None, class_name=None):
-    """Helper to check docstring
-
-    Parameters
-    ----------
-    func : callable
-        The function object to test.
-    doc : str, optional (default: None)
-        Docstring if it is passed manually to the test.
-    ignore : None | list
-        Parameters to ignore.
-    class_name : string, optional (default: None)
-       If ``func`` is a class method and the class name is known specify
-       class_name for the error message.
-
-    Returns
-    -------
-    incorrect : list
-        A list of string describing the incorrect results.
-    """
     from numpydoc import docscrape
     incorrect = []
     ignore = [] if ignore is None else ignore
@@ -939,17 +576,13 @@ def check_docstring_parameters(func, doc=None, ignore=None, class_name=None):
     if (not func_name.startswith('sklearn.') or
             func_name.startswith('sklearn.externals')):
         return incorrect
-    # Don't check docstring for property-functions
     if inspect.isdatadescriptor(func):
         return incorrect
-    # Don't check docstring for setup / teardown pytest functions
     if func_name.split('.')[-1] in ('setup_module', 'teardown_module'):
         return incorrect
-    # Dont check estimator_checks module
     if func_name.split('.')[2] == 'estimator_checks':
         return incorrect
     args = list(filter(lambda x: x not in ignore, _get_args(func)))
-    # drop self
     if len(args) > 0 and args[0] == 'self':
         args.remove('self')
 

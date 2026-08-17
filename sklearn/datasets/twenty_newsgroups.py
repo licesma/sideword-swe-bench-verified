@@ -1,28 +1,3 @@
-"""Caching loader for the 20 newsgroups text classification dataset
-
-
-The description of the dataset is available on the official website at:
-
-    http://people.csail.mit.edu/jrennie/20Newsgroups/
-
-Quoting the introduction:
-
-    The 20 Newsgroups data set is a collection of approximately 20,000
-    newsgroup documents, partitioned (nearly) evenly across 20 different
-    newsgroups. To the best of my knowledge, it was originally collected
-    by Ken Lang, probably for his Newsweeder: Learning to filter netnews
-    paper, though he does not explicitly mention this collection. The 20
-    newsgroups collection has become a popular data set for experiments
-    in text applications of machine learning techniques, such as text
-    classification and text clustering.
-
-This dataset loader will download the recommended "by date" variant of the
-dataset and which features a point in time split between the train and
-test sets. The compressed dataset size is around 14 Mb compressed. Once
-uncompressed the train set is 52 MB and the test set is 34 MB.
-"""
-# Copyright (c) 2011 Olivier Grisel <olivier.grisel@ensta.org>
-# License: BSD 3 clause
 
 import os
 from os.path import dirname, join
@@ -49,8 +24,6 @@ from ..utils import check_random_state, Bunch
 
 logger = logging.getLogger(__name__)
 
-# The original data can be found at:
-# https://people.csail.mit.edu/jrennie/20Newsgroups/20news-bydate.tar.gz
 ARCHIVE = RemoteFileMetadata(
     filename='20news-bydate.tar.gz',
     url='https://ndownloader.figshare.com/files/5975967',
@@ -70,7 +43,6 @@ def download_20newsgroups(target_dir, cache_path):
 
 
 def _download_20newsgroups(target_dir, cache_path):
-    """Download the 20 newsgroups data and stored it as a zipped pickle."""
     train_path = os.path.join(target_dir, TRAIN_FOLDER)
     test_path = os.path.join(target_dir, TEST_FOLDER)
 
@@ -84,7 +56,6 @@ def _download_20newsgroups(target_dir, cache_path):
     tarfile.open(archive_path, "r:gz").extractall(path=target_dir)
     os.remove(archive_path)
 
-    # Store a zipped pickle
     cache = dict(train=load_files(train_path, encoding='latin1'),
                  test=load_files(test_path, encoding='latin1'))
     compressed_content = codecs.encode(pickle.dumps(cache), 'zlib_codec')
@@ -96,15 +67,6 @@ def _download_20newsgroups(target_dir, cache_path):
 
 
 def strip_newsgroup_header(text):
-    """
-    Given text in "news" format, strip the headers, by removing everything
-    before the first blank line.
-
-    Parameters
-    ----------
-    text : string
-        The text from which to remove the signature block.
-    """
     _before, _blankline, after = text.partition('\n\n')
     return after
 
@@ -114,34 +76,12 @@ _QUOTE_RE = re.compile(r'(writes in|writes:|wrote:|says:|said:'
 
 
 def strip_newsgroup_quoting(text):
-    """
-    Given text in "news" format, strip lines beginning with the quote
-    characters > or |, plus lines that often introduce a quoted section
-    (for example, because they contain the string 'writes:'.)
-
-    Parameters
-    ----------
-    text : string
-        The text from which to remove the signature block.
-    """
     good_lines = [line for line in text.split('\n')
                   if not _QUOTE_RE.search(line)]
     return '\n'.join(good_lines)
 
 
 def strip_newsgroup_footer(text):
-    """
-    Given text in "news" format, attempt to remove a signature block.
-
-    As a rough heuristic, we assume that signatures are set apart by either
-    a blank line or a line made of hyphens, and that it is the last such line
-    in the file (disregarding blank lines at the end).
-
-    Parameters
-    ----------
-    text : string
-        The text from which to remove the signature block.
-    """
     lines = text.strip().split('\n')
     for line_num in range(len(lines) - 1, -1, -1):
         line = lines[line_num]
@@ -158,72 +98,6 @@ def fetch_20newsgroups(data_home=None, subset='train', categories=None,
                        shuffle=True, random_state=42,
                        remove=(),
                        download_if_missing=True):
-    """Load the filenames and data from the 20 newsgroups dataset \
-(classification).
-
-    Download it if necessary.
-
-    =================   ==========
-    Classes                     20
-    Samples total            18846
-    Dimensionality               1
-    Features                  text
-    =================   ==========
-
-    Read more in the :ref:`User Guide <20newsgroups_dataset>`.
-
-    Parameters
-    ----------
-    data_home : optional, default: None
-        Specify a download and cache folder for the datasets. If None,
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-
-    subset : 'train' or 'test', 'all', optional
-        Select the dataset to load: 'train' for the training set, 'test'
-        for the test set, 'all' for both, with shuffled ordering.
-
-    categories : None or collection of string or unicode
-        If None (default), load all the categories.
-        If not None, list of category names to load (other categories
-        ignored).
-
-    shuffle : bool, optional
-        Whether or not to shuffle the data: might be important for models that
-        make the assumption that the samples are independent and identically
-        distributed (i.i.d.), such as stochastic gradient descent.
-
-    random_state : int, RandomState instance or None (default)
-        Determines random number generation for dataset shuffling. Pass an int
-        for reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    remove : tuple
-        May contain any subset of ('headers', 'footers', 'quotes'). Each of
-        these are kinds of text that will be detected and removed from the
-        newsgroup posts, preventing classifiers from overfitting on
-        metadata.
-
-        'headers' removes newsgroup headers, 'footers' removes blocks at the
-        ends of posts that look like signatures, and 'quotes' removes lines
-        that appear to be quoting another post.
-
-        'headers' follows an exact standard; the other filters are not always
-        correct.
-
-    download_if_missing : optional, True by default
-        If False, raise an IOError if the data is not locally available
-        instead of trying to download the data from the source site.
-
-    Returns
-    -------
-    bunch : Bunch object with the following attribute:
-        - bunch.data: list, length [n_samples]
-        - bunch.target: array, shape [n_samples]
-        - bunch.filenames: list, length [n_samples]
-        - bunch.DESCR: a description of the dataset.
-        - bunch.target_names: a list of categories of the returned data,
-          length [n_classes]. This depends on the `categories` parameter.
-    """
 
     data_home = get_data_home(data_home=data_home)
     cache_path = _pkl_filepath(data_home, CACHE_NAME)
@@ -285,16 +159,13 @@ def fetch_20newsgroups(data_home=None, subset='train', categories=None,
 
     if categories is not None:
         labels = [(data.target_names.index(cat), cat) for cat in categories]
-        # Sort the categories to have the ordering of the labels
         labels.sort()
         labels, categories = zip(*labels)
         mask = np.in1d(data.target, labels)
         data.filenames = data.filenames[mask]
         data.target = data.target[mask]
-        # searchsorted to have continuous labels
         data.target = np.searchsorted(labels, data.target)
         data.target_names = list(categories)
-        # Use an object array to shuffle: avoids memory copy
         data_lst = np.array(data.data, dtype=object)
         data_lst = data_lst[mask]
         data.data = data_lst.tolist()
@@ -305,7 +176,6 @@ def fetch_20newsgroups(data_home=None, subset='train', categories=None,
         random_state.shuffle(indices)
         data.filenames = data.filenames[indices]
         data.target = data.target[indices]
-        # Use an object array to shuffle: avoids memory copy
         data_lst = np.array(data.data, dtype=object)
         data_lst = data_lst[indices]
         data.data = data_lst.tolist()
@@ -315,80 +185,12 @@ def fetch_20newsgroups(data_home=None, subset='train', categories=None,
 
 def fetch_20newsgroups_vectorized(subset="train", remove=(), data_home=None,
                                   download_if_missing=True, return_X_y=False):
-    """Load the 20 newsgroups dataset and vectorize it into token counts \
-(classification).
-
-    Download it if necessary.
-
-    This is a convenience function; the transformation is done using the
-    default settings for
-    :class:`sklearn.feature_extraction.text.CountVectorizer`. For more
-    advanced usage (stopword filtering, n-gram extraction, etc.), combine
-    fetch_20newsgroups with a custom
-    :class:`sklearn.feature_extraction.text.CountVectorizer`,
-    :class:`sklearn.feature_extraction.text.HashingVectorizer`,
-    :class:`sklearn.feature_extraction.text.TfidfTransformer` or
-    :class:`sklearn.feature_extraction.text.TfidfVectorizer`.
-
-    =================   ==========
-    Classes                     20
-    Samples total            18846
-    Dimensionality          130107
-    Features                  real
-    =================   ==========
-
-    Read more in the :ref:`User Guide <20newsgroups_dataset>`.
-
-    Parameters
-    ----------
-    subset : 'train' or 'test', 'all', optional
-        Select the dataset to load: 'train' for the training set, 'test'
-        for the test set, 'all' for both, with shuffled ordering.
-
-    remove : tuple
-        May contain any subset of ('headers', 'footers', 'quotes'). Each of
-        these are kinds of text that will be detected and removed from the
-        newsgroup posts, preventing classifiers from overfitting on
-        metadata.
-
-        'headers' removes newsgroup headers, 'footers' removes blocks at the
-        ends of posts that look like signatures, and 'quotes' removes lines
-        that appear to be quoting another post.
-
-    data_home : optional, default: None
-        Specify an download and cache folder for the datasets. If None,
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-
-    download_if_missing : optional, True by default
-        If False, raise an IOError if the data is not locally available
-        instead of trying to download the data from the source site.
-
-    return_X_y : boolean, default=False.
-        If True, returns ``(data.data, data.target)`` instead of a Bunch
-        object.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    bunch : Bunch object with the following attribute:
-        - bunch.data: sparse matrix, shape [n_samples, n_features]
-        - bunch.target: array, shape [n_samples]
-        - bunch.target_names: a list of categories of the returned data,
-          length [n_classes].
-        - bunch.DESCR: a description of the dataset.
-
-    (data, target) : tuple if ``return_X_y`` is True
-
-        .. versionadded:: 0.20
-    """
     data_home = get_data_home(data_home=data_home)
     filebase = '20newsgroup_vectorized'
     if remove:
         filebase += 'remove-' + ('-'.join(remove))
     target_file = _pkl_filepath(data_home, filebase + ".pkl")
 
-    # we shuffle but use a fixed seed for the memoization
     data_train = fetch_20newsgroups(data_home=data_home,
                                     subset='train',
                                     categories=None,
@@ -413,8 +215,6 @@ def fetch_20newsgroups_vectorized(subset="train", remove=(), data_home=None,
         X_test = vectorizer.transform(data_test.data).tocsr()
         _joblib.dump((X_train, X_test), target_file, compress=9)
 
-    # the data is stored as int16 for compactness
-    # but normalize needs floats
     X_train = X_train.astype(np.float64)
     X_test = X_test.astype(np.float64)
     normalize(X_train, copy=False)

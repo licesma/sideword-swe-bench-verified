@@ -1,7 +1,4 @@
-"""Kernel Principal Components Analysis"""
 
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-# License: BSD 3 clause
 
 import numpy as np
 from scipy import linalg
@@ -179,8 +176,6 @@ class KernelPCA(BaseEstimator, TransformerMixin):
                                 **params)
 
     def _fit_transform(self, K):
-        """ Fit's using kernel K"""
-        # center kernel
         K = self._centerer.fit_transform(K)
 
         if self.n_components is None:
@@ -188,7 +183,6 @@ class KernelPCA(BaseEstimator, TransformerMixin):
         else:
             n_components = min(K.shape[0], self.n_components)
 
-        # compute eigenvectors
         if self.eigen_solver == 'auto':
             if K.shape[0] > 200 and n_components < 10:
                 eigen_solver = 'arpack'
@@ -202,7 +196,6 @@ class KernelPCA(BaseEstimator, TransformerMixin):
                 K, eigvals=(K.shape[0] - n_components, K.shape[0] - 1))
         elif eigen_solver == 'arpack':
             random_state = check_random_state(self.random_state)
-            # initialize with [-1,1] as in ARPACK
             v0 = random_state.uniform(-1, 1, K.shape[0])
             self.lambdas_, self.alphas_ = eigsh(K, n_components,
                                                 which="LA",
@@ -210,12 +203,10 @@ class KernelPCA(BaseEstimator, TransformerMixin):
                                                 maxiter=self.max_iter,
                                                 v0=v0)
 
-        # sort eigenvectors in descending order
         indices = self.lambdas_.argsort()[::-1]
         self.lambdas_ = self.lambdas_[indices]
         self.alphas_ = self.alphas_[:, indices]
 
-        # remove eigenvectors with a zero eigenvalue
         if self.remove_zero_eig or self.n_components is None:
             self.alphas_ = self.alphas_[:, self.lambdas_ > 0]
             self.lambdas_ = self.lambdas_[self.lambdas_ > 0]
@@ -234,19 +225,6 @@ class KernelPCA(BaseEstimator, TransformerMixin):
         self.X_transformed_fit_ = X_transformed
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         X = check_array(X, accept_sparse='csr', copy=self.copy_X)
         self._centerer = KernelCenterer()
         K = self._get_kernel(X)
@@ -261,18 +239,6 @@ class KernelPCA(BaseEstimator, TransformerMixin):
         return self
 
     def fit_transform(self, X, y=None, **params):
-        """Fit the model from data in X and transform X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         self.fit(X, **params)
 
         X_transformed = self.alphas_ * np.sqrt(self.lambdas_)
@@ -283,36 +249,12 @@ class KernelPCA(BaseEstimator, TransformerMixin):
         return X_transformed
 
     def transform(self, X):
-        """Transform X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         check_is_fitted(self, 'X_fit_')
 
         K = self._centerer.transform(self._get_kernel(X, self.X_fit_))
         return np.dot(K, self.alphas_ / np.sqrt(self.lambdas_))
 
     def inverse_transform(self, X):
-        """Transform X back to original space.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_components)
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_features)
-
-        References
-        ----------
-        "Learning to Find Pre-Images", G BakIr et al, 2004.
-        """
         if not self.fit_inverse_transform:
             raise NotFittedError("The fit_inverse_transform parameter was not"
                                  " set to True when instantiating and hence "

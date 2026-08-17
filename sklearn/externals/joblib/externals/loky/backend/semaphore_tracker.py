@@ -1,26 +1,4 @@
-###############################################################################
-# Server process to keep track of unlinked semaphores and clean them.
-#
-# author: Thomas Moreau
-#
-# adapted from multiprocessing/semaphore_tracker.py  (17/02/2017)
-#  * include custom spawnv_passfds to start the process
-#  * use custom unlink from our own SemLock implementation
-#  * add some VERBOSE logging
-#
 
-#
-# On Unix we run a server process which keeps track of unlinked
-# semaphores. The server ignores SIGINT and SIGTERM and reads from a
-# pipe.  Every other process of the program has a copy of the writable
-# end of the pipe, so we get EOF when all other processes have exited.
-# Then the server process unlinks any remaining semaphore names.
-#
-# This is important because the system only supports a limited number
-# of named semaphores, and they will not be automatically removed till
-# the next reboot.  Without this semaphore tracker process, "killall
-# python" would probably leave unlinked semaphores.
-#
 
 import os
 import sys
@@ -56,17 +34,10 @@ class SemaphoreTracker(object):
         return self._fd
 
     def ensure_running(self):
-        '''Make sure that semaphore tracker process is running.
-
-        This can be run from any process.  Usually a child process will use
-        the semaphore created by its parent.'''
         with self._lock:
             if self._fd is not None:
-                # semaphore tracker was launched before, is it still running?
                 if self._check_alive():
-                    # => still alive
                     return
-                # => dead, launch it again
                 os.close(self._fd)
                 self._fd = None
                 self._pid = None
@@ -84,12 +55,8 @@ class SemaphoreTracker(object):
             r, w = os.pipe()
             try:
                 fds_to_pass.append(r)
-                # process will out live us, so no need to wait on pid
                 exe = spawn.get_executable()
                 args = [exe] + util._args_from_interpreter_flags()
-                # In python 3.3, there is a bug which put `-RRRRR..` instead of
-                # `-R` in args. Replace it to get the correct flags.
-                # See https://github.com/python/cpython/blob/3.3/Lib/subprocess.py#L488
                 if sys.version_info[:2] <= (3, 3):
                     import re
                     for i in range(1, len(args)):
@@ -107,7 +74,6 @@ class SemaphoreTracker(object):
                 os.close(r)
 
     def _check_alive(self):
-        '''Check for the existence of the semaphore tracker process.'''
         try:
             self._send('PROBE', '')
         except BrokenPipeError:
@@ -116,20 +82,16 @@ class SemaphoreTracker(object):
             return True
 
     def register(self, name):
-        '''Register name of semaphore with semaphore tracker.'''
         self.ensure_running()
         self._send('REGISTER', name)
 
     def unregister(self, name):
-        '''Unregister name of semaphore with semaphore tracker.'''
         self.ensure_running()
         self._send('UNREGISTER', name)
 
     def _send(self, cmd, name):
         msg = '{0}:{1}\n'.format(cmd, name).encode('ascii')
         if len(name) > 512:
-            # posix guarantees that writes to a pipe of less than PIPE_BUF
-            # bytes are atomic, and that PIPE_BUF >= 512
             raise ValueError('name too long')
         nbytes = os.write(self._fd, msg)
         assert nbytes == len(msg)
@@ -143,8 +105,6 @@ getfd = _semaphore_tracker.getfd
 
 
 def main(fd):
-    '''Run semaphore tracker.'''
-    # protect the process from ^C and "killall python" etc
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
 
@@ -160,7 +120,6 @@ def main(fd):
 
     cache = set()
     try:
-        # keep track of registered/unregistered semaphores
         with os.fdopen(fd, 'rb') as f:
             for line in f:
                 try:
@@ -190,7 +149,6 @@ def main(fd):
                     except BaseException:
                         pass
     finally:
-        # all processes have terminated; cleanup any remaining semaphores
         if cache:
             try:
                 warnings.warn('semaphore_tracker: There appear to be %d '
@@ -199,9 +157,6 @@ def main(fd):
             except Exception:
                 pass
         for name in cache:
-            # For some reason the process which created and registered this
-            # semaphore has failed to unregister it. Presumably it has died.
-            # We therefore unlink it.
             try:
                 try:
                     sem_unlink(name)
@@ -219,9 +174,6 @@ def main(fd):
         sys.stderr.flush()
 
 
-#
-# Start a program with only specified fds kept open
-#
 
 def spawnv_passfds(path, args, passfds):
     passfds = sorted(passfds)

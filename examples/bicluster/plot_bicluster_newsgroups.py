@@ -1,27 +1,3 @@
-"""
-================================================================
-Biclustering documents with the Spectral Co-clustering algorithm
-================================================================
-
-This example demonstrates the Spectral Co-clustering algorithm on the
-twenty newsgroups dataset. The 'comp.os.ms-windows.misc' category is
-excluded because it contains many posts containing nothing but data.
-
-The TF-IDF vectorized posts form a word frequency matrix, which is
-then biclustered using Dhillon's Spectral Co-Clustering algorithm. The
-resulting document-word biclusters indicate subsets words used more
-often in those subsets documents.
-
-For a few of the best biclusters, its most common document categories
-and its ten most important words get printed. The best biclusters are
-determined by their normalized cut. The best words are determined by
-comparing their sums inside and outside the bicluster.
-
-For comparison, the documents are also clustered using
-MiniBatchKMeans. The document clusters derived from the biclusters
-achieve a better V-measure than clusters found by MiniBatchKMeans.
-
-"""
 from collections import defaultdict
 import operator
 from time import time
@@ -38,12 +14,6 @@ print(__doc__)
 
 
 def number_normalizer(tokens):
-    """ Map all numeric tokens to a placeholder.
-
-    For many applications, tokens that begin with a number are not directly
-    useful, but the fact that such a token exists can be relevant.  By applying
-    this form of dimensionality reduction, some methods may perform better.
-    """
     return ("#NUMBER" if token[0].isdigit() else token for token in tokens)
 
 
@@ -53,7 +23,6 @@ class NumberNormalizingVectorizer(TfidfVectorizer):
         return lambda doc: list(number_normalizer(tokenize(doc)))
 
 
-# exclude 'comp.os.ms-windows.misc'
 categories = ['alt.atheism', 'comp.graphics',
               'comp.sys.ibm.pc.hardware', 'comp.sys.mac.hardware',
               'comp.windows.x', 'misc.forsale', 'rec.autos',
@@ -100,8 +69,6 @@ def bicluster_ncut(i):
         return sys.float_info.max
     row_complement = np.nonzero(np.logical_not(cocluster.rows_[i]))[0]
     col_complement = np.nonzero(np.logical_not(cocluster.columns_[i]))[0]
-    # Note: the following is identical to X[rows[:, np.newaxis],
-    # cols].sum() but much faster in scipy <= 0.16
     weight = X[rows][:, cols].sum()
     cut = (X[row_complement][:, cols].sum() +
            X[rows][:, col_complement].sum())
@@ -109,10 +76,6 @@ def bicluster_ncut(i):
 
 
 def most_common(d):
-    """Items of a defaultdict(int) with the highest values.
-
-    Like Counter.most_common in Python >=2.7.
-    """
     return sorted(d.items(), key=operator.itemgetter(1), reverse=True)
 
 
@@ -129,14 +92,12 @@ for idx, cluster in enumerate(best_idx):
     if not len(cluster_docs) or not len(cluster_words):
         continue
 
-    # categories
     counter = defaultdict(int)
     for i in cluster_docs:
         counter[document_names[i]] += 1
     cat_string = ", ".join("{:.0f}% {}".format(float(c) / n_rows * 100, name)
                            for name, c in most_common(counter)[:3])
 
-    # words
     out_of_cluster_docs = cocluster.row_labels_ != cluster
     out_of_cluster_docs = np.where(out_of_cluster_docs)[0]
     word_col = X[:, cluster_words]

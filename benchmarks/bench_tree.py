@@ -1,61 +1,39 @@
-"""
-To run this, you'll need to have installed.
-
-  * scikit-learn
-
-Does two benchmarks
-
-First, we fix a training set, increase the number of
-samples to classify and plot number of classified samples as a
-function of time.
-
-In the second benchmark, we increase the number of dimensions of the
-training set, classify a sample and plot the time taken as a function
-of the number of dimensions.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 import gc
 from datetime import datetime
 
-# to store the results
 scikit_classifier_results = []
 scikit_regressor_results = []
 
-mu_second = 0.0 + 10 ** 6  # number of microseconds in a second
+mu_second = 0.0 + 10 ** 6
 
 
 def bench_scikit_tree_classifier(X, Y):
-    """Benchmark with scikit-learn decision tree classifier"""
 
     from sklearn.tree import DecisionTreeClassifier
 
     gc.collect()
 
-    # start time
     tstart = datetime.now()
     clf = DecisionTreeClassifier()
     clf.fit(X, Y).predict(X)
     delta = (datetime.now() - tstart)
-    # stop time
 
     scikit_classifier_results.append(
         delta.seconds + delta.microseconds / mu_second)
 
 
 def bench_scikit_tree_regressor(X, Y):
-    """Benchmark with scikit-learn decision tree regressor"""
 
     from sklearn.tree import DecisionTreeRegressor
 
     gc.collect()
 
-    # start time
     tstart = datetime.now()
     clf = DecisionTreeRegressor()
     clf.fit(X, Y).predict(X)
     delta = (datetime.now() - tstart)
-    # stop time
 
     scikit_regressor_results.append(
         delta.seconds + delta.microseconds / mu_second)

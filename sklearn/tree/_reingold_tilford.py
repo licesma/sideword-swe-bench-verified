@@ -1,19 +1,5 @@
-# taken from https://github.com/llimllib/pymag-trees/blob/master/buchheim.py
-# with slight modifications
 
-#            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-#                    Version 2, December 2004
-#
-# Copyright (C) 2004 Sam Hocevar <sam@hocevar.net>
-#
-# Everyone is permitted to copy and distribute verbatim or modified
-# copies of this license document, and changing it is allowed as long
-# as the name is changed.
-#
-#            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
-#   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
-#  0. You just DO WHAT THE FUCK YOU WANT TO.
 
 
 import numpy as np
@@ -33,7 +19,6 @@ class DrawTree:
         self.ancestor = self
         self.change = self.shift = 0
         self._lmost_sibling = None
-        # this is the number of the node in its group of siblings 1..n
         self.number = number
 
     def left(self):
@@ -96,7 +81,6 @@ def first_walk(v, distance=1.):
         for w in v.children:
             first_walk(w)
             default_ancestor = apportion(w, default_ancestor, distance)
-        # print("finished v =", v.tree, "children")
         execute_shifts(v)
 
         midpoint = (v.children[0].x + v.children[-1].x) / 2
@@ -113,8 +97,6 @@ def first_walk(v, distance=1.):
 def apportion(v, default_ancestor, distance):
     w = v.lbrother()
     if w is not None:
-        # in buchheim notation:
-        # i == inner; o == outer; r == right; l == left; r = +; l = -
         vir = vor = v
         vil = w
         vol = v.lmost_sibling
@@ -149,9 +131,6 @@ def apportion(v, default_ancestor, distance):
 
 def move_subtree(wl, wr, shift):
     subtrees = wr.number - wl.number
-    # print(wl.tree, "is conflicted with", wr.tree, 'moving', subtrees,
-    # 'shift', shift)
-    # print wl, wr, wr.number, wl.number, shift, subtrees, shift/subtrees
     wr.change -= shift / subtrees
     wr.shift += shift
     wl.change += shift / subtrees
@@ -162,7 +141,6 @@ def move_subtree(wl, wr, shift):
 def execute_shifts(v):
     shift = change = 0
     for w in v.children[::-1]:
-        # print("shift:", w, shift, w.change)
         w.x += shift
         w.mod += shift
         change += w.change
@@ -170,10 +148,6 @@ def execute_shifts(v):
 
 
 def ancestor(vil, v, default_ancestor):
-    # the relevant text is at the bottom of page 7 of
-    # "Improving Walker's Algorithm to Run in Linear Time" by Buchheim et al,
-    # (2002)
-    # http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.16.8757&rep=rep1&type=pdf
     if vil.ancestor in v.parent.children:
         return vil.ancestor
     else:

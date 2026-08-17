@@ -1,28 +1,14 @@
-"""
-===================================================================
-Support Vector Regression (SVR) using linear and non-linear kernels
-===================================================================
-
-Toy example of 1D regression using linear, polynomial and RBF kernels.
-
-"""
 print(__doc__)
 
 import numpy as np
 from sklearn.svm import SVR
 import matplotlib.pyplot as plt
 
-# #############################################################################
-# Generate sample data
 X = np.sort(5 * np.random.rand(40, 1), axis=0)
 y = np.sin(X).ravel()
 
-# #############################################################################
-# Add noise to targets
 y[::5] += 3 * (0.5 - np.random.rand(8))
 
-# #############################################################################
-# Fit regression model
 svr_rbf = SVR(kernel='rbf', C=100, gamma=0.1, epsilon=.1)
 svr_lin = SVR(kernel='linear', C=100, gamma='auto')
 svr_poly = SVR(kernel='poly', C=100, gamma='auto', degree=3, epsilon=.1,
@@ -31,8 +17,6 @@ y_rbf = svr_rbf.fit(X, y).predict(X)
 y_lin = svr_lin.fit(X, y).predict(X)
 y_poly = svr_poly.fit(X, y).predict(X)
 
-# #############################################################################
-# Look at the results
 lw = 2
 
 svrs = [svr_rbf, svr_lin, svr_poly]

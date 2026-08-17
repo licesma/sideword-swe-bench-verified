@@ -1,11 +1,3 @@
-###############################################################################
-# LokyProcess implementation
-#
-# authors: Thomas Moreau and Olivier Grisel
-#
-# based on multiprocessing/process.py  (17/02/2017)
-# * Add some compatibility function for python2.7 and 3.3
-#
 import os
 import sys
 from .compat import BaseProcess
@@ -38,9 +30,6 @@ class LokyProcess(BaseProcess):
 
     if sys.version_info < (3, 3):
         def start(self):
-            '''
-            Start child process
-            '''
             from multiprocessing.process import _current_process, _cleanup
             assert self._popen is None, 'cannot start a process twice'
             assert self._parent_pid == os.getpid(), \
@@ -52,10 +41,6 @@ class LokyProcess(BaseProcess):
 
         @property
         def sentinel(self):
-            '''
-            Return a file descriptor (Unix) or handle (Windows) suitable for
-            waiting for process termination.
-            '''
             try:
                 return self._sentinel
             except AttributeError:
@@ -68,9 +53,6 @@ class LokyProcess(BaseProcess):
 
         @authkey.setter
         def authkey(self, authkey):
-            '''
-            Set authorization key of process
-            '''
             self._authkey = AuthenticationKey(authkey)
 
         def _bootstrap(self):
@@ -89,9 +71,6 @@ class LokyInitMainProcess(LokyProcess):
             daemon=daemon, init_main_module=True)
 
 
-#
-# We subclass bytes to avoid accidental transmission of auth keys over network
-#
 
 class AuthenticationKey(bytes):
     def __reduce__(self):

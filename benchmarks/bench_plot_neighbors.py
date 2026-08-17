@@ -1,6 +1,3 @@
-"""
-Plot the scaling of the nearest neighbors algorithms with k, D, and N
-"""
 from time import time
 
 import numpy as np
@@ -36,8 +33,6 @@ def barplot_neighbors(Nrange=2 ** np.arange(1, 11),
                        'D': D,
                        'k': k}
 
-    #------------------------------------------------------------
-    # varying N
     N_results_build = {alg: np.zeros(len(Nrange))
                        for alg in algorithms}
     N_results_query = {alg: np.zeros(len(Nrange))
@@ -59,8 +54,6 @@ def barplot_neighbors(Nrange=2 ** np.arange(1, 11),
             N_results_build[algorithm][i] = (t1 - t0)
             N_results_query[algorithm][i] = (t2 - t1)
 
-    #------------------------------------------------------------
-    # varying D
     D_results_build = {alg: np.zeros(len(Drange))
                        for alg in algorithms}
     D_results_query = {alg: np.zeros(len(Drange))
@@ -82,8 +75,6 @@ def barplot_neighbors(Nrange=2 ** np.arange(1, 11),
             D_results_build[algorithm][i] = (t1 - t0)
             D_results_query[algorithm][i] = (t2 - t1)
 
-    #------------------------------------------------------------
-    # varying k
     k_results_build = {alg: np.zeros(len(krange))
                        for alg in algorithms}
     k_results_query = {alg: np.zeros(len(krange))

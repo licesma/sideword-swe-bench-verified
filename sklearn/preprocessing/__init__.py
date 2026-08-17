@@ -1,7 +1,3 @@
-"""
-The :mod:`sklearn.preprocessing` module includes scaling, centering,
-normalization, binarization and imputation methods.
-"""
 
 from ._function_transformer import FunctionTransformer
 

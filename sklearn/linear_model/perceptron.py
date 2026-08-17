@@ -1,5 +1,3 @@
-# Author: Mathieu Blondel
-# License: BSD 3 clause
 
 from .stochastic_gradient import BaseSGDClassifier
 

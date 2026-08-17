@@ -1,15 +1,3 @@
-"""
-==============
-SGD: Penalties
-==============
-
-Contours of where the penalty is equal to 1
-for the three penalties L1, L2 and elastic-net.
-
-All of the above are supported by
-:class:`sklearn.linear_model.stochastic_gradient`.
-
-"""
 print(__doc__)
 
 import numpy as np

@@ -1,34 +1,4 @@
-"""
-=======================
-MNIST dataset benchmark
-=======================
 
-Benchmark on the MNIST dataset.  The dataset comprises 70,000 samples
-and 784 features. Here, we consider the task of predicting
-10 classes -  digits from 0 to 9 from their raw images. By contrast to the
-covertype dataset, the feature space is homogenous.
-
-Example of output :
-    [..]
-
-    Classification performance:
-    ===========================
-    Classifier               train-time   test-time   error-rate
-    ------------------------------------------------------------
-    MLP_adam                     53.46s       0.11s       0.0224
-    Nystroem-SVM                112.97s       0.92s       0.0228
-    MultilayerPerceptron         24.33s       0.14s       0.0287
-    ExtraTrees                   42.99s       0.57s       0.0294
-    RandomForest                 42.70s       0.49s       0.0318
-    SampledRBF-SVM              135.81s       0.56s       0.0486
-    LinearRegression-SAG         16.67s       0.06s       0.0824
-    CART                         20.69s       0.02s       0.1219
-    dummy                         0.00s       0.01s       0.8973
-"""
-
-# Author: Issam H. Laradji
-#         Arnaud Joly <arnaud.v.joly@gmail.com>
-# License: BSD 3 clause
 
 import os
 from time import time
@@ -51,26 +21,19 @@ from sklearn.utils import check_array
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 
-# Memoize the data extraction and memory map the resulting
-# train / test splits in readonly mode
 memory = Memory(os.path.join(get_data_home(), 'mnist_benchmark_data'),
                 mmap_mode='r')
 
 
 @memory.cache
 def load_data(dtype=np.float32, order='F'):
-    """Load the data, then cache and memmap the train/test split"""
-    ######################################################################
-    # Load dataset
     print("Loading dataset...")
     data = fetch_mldata('MNIST original')
     X = check_array(data['data'], dtype=dtype, order=order)
     y = data["target"]
 
-    # Normalize features
     X = X / 255
 
-    # Create train-test split (as [Joachims, 2006])
     print("Creating train-test split...")
     n_train = 60000
     X_train = X[:n_train]

@@ -1,5 +1,1 @@
 
-"""
-External, bundled dependencies.
-
-"""

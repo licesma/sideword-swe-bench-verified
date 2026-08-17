@@ -1,11 +1,3 @@
-###############################################################################
-# Extra reducers for Unix based system and connections objects
-#
-# author: Thomas Moreau and Olivier Grisel
-#
-# adapted from multiprocessing/reduction.py (17/02/2017)
-#  * Add adapted reduction for LokyProcesses and socket/Connection
-#
 import os
 import sys
 import socket
@@ -32,7 +24,6 @@ def _mk_inheritable(fd):
 
 
 def DupFd(fd):
-    '''Return a wrapper for an fd.'''
     popen_obj = get_spawning_popen()
     if popen_obj is not None:
         return popen_obj.DupFd(popen_obj.duplicate_for_child(fd))

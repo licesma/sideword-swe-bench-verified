@@ -1,7 +1,3 @@
-"""Transformers for missing value imputation"""
-# Authors: Nicolas Tresegnie <nicolas.tresegnie@gmail.com>
-#          Sergey Feldman <sergeyfeldman@gmail.com>
-# License: BSD 3 clause
 
 import warnings
 import numbers
@@ -36,32 +32,20 @@ def _check_inputs_dtype(X, missing_values):
 
 
 def _get_mask(X, value_to_mask):
-    """Compute the boolean mask X == missing_values."""
     if is_scalar_nan(value_to_mask):
         if X.dtype.kind == "f":
             return np.isnan(X)
         elif X.dtype.kind in ("i", "u"):
-            # can't have NaNs in integer array.
             return np.zeros(X.shape, dtype=bool)
         else:
-            # np.isnan does not work on object dtypes.
             return _object_dtype_isnan(X)
     else:
-        # X == value_to_mask with object dytpes does not always perform
-        # element-wise for old versions of numpy
         return np.equal(X, value_to_mask)
 
 
 def _most_frequent(array, extra_value, n_repeat):
-    """Compute the most frequent value in a 1d array extended with
-       [extra_value] * n_repeat, where extra_value is assumed to be not part
-       of the array."""
-    # Compute the most frequent value in array only
     if array.size > 0:
         with warnings.catch_warnings():
-            # stats.mode raises a warning when input array contains objects due
-            # to incapacity to detect NaNs. Irrelevant here since input array
-            # has already been NaN-masked.
             warnings.simplefilter("ignore", RuntimeWarning)
             mode = stats.mode(array)
 
@@ -71,7 +55,6 @@ def _most_frequent(array, extra_value, n_repeat):
         most_frequent_value = 0
         most_frequent_count = 0
 
-    # Compare to array + [extra_value] * n_repeat
     if most_frequent_count == 0 and n_repeat == 0:
         return np.nan
     elif most_frequent_count < n_repeat:
@@ -79,7 +62,6 @@ def _most_frequent(array, extra_value, n_repeat):
     elif most_frequent_count > n_repeat:
         return most_frequent_value
     elif most_frequent_count == n_repeat:
-        # Ties the breaks. Copy the behaviour of scipy.stats.mode
         if most_frequent_value < extra_value:
             return most_frequent_value
         else:
@@ -204,22 +186,8 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
         return X
 
     def fit(self, X, y=None):
-        """Fit the imputer on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data, where ``n_samples`` is the number of samples and
-            ``n_features`` is the number of features.
-
-        Returns
-        -------
-        self : SimpleImputer
-        """
         X = self._validate_input(X)
 
-        # default fill_value is 0 for numerical input and "missing_value"
-        # otherwise
         if self.fill_value is None:
             if X.dtype.kind in ("i", "u", "f"):
                 fill_value = 0
@@ -228,7 +196,6 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
         else:
             fill_value = self.fill_value
 
-        # fill_value should be numerical in case of numerical input
         if (self.strategy == "constant" and
                 X.dtype.kind in ("i", "u", "f") and
                 not isinstance(fill_value, numbers.Real)):
@@ -237,8 +204,6 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
                              "data".format(fill_value))
 
         if sparse.issparse(X):
-            # missing_values = 0 not allowed with sparse data as it would
-            # force densification
             if self.missing_values == 0:
                 raise ValueError("Imputation not possible when missing_values "
                                  "== 0 and input is sparse. Provide a dense "
@@ -257,15 +222,12 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
         return self
 
     def _sparse_fit(self, X, strategy, missing_values, fill_value):
-        """Fit the transformer on sparse data."""
         mask_data = _get_mask(X.data, missing_values)
         n_implicit_zeros = X.shape[0] - np.diff(X.indptr)
 
         statistics = np.empty(X.shape[1])
 
         if strategy == "constant":
-            # for constant strategy, self.statistcs_ is used to store
-            # fill_value in each column
             statistics.fill(fill_value)
 
         else:
@@ -274,7 +236,6 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
                 mask_column = mask_data[X.indptr[i]:X.indptr[i + 1]]
                 column = column[~mask_column]
 
-                # combine explicit and implicit zeros
                 mask_zeros = _get_mask(column, 0)
                 column = column[~mask_zeros]
                 n_explicit_zeros = mask_zeros.sum()
@@ -295,36 +256,25 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
         return statistics
 
     def _dense_fit(self, X, strategy, missing_values, fill_value):
-        """Fit the transformer on dense data."""
         mask = _get_mask(X, missing_values)
         masked_X = ma.masked_array(X, mask=mask)
 
-        # Mean
         if strategy == "mean":
             mean_masked = np.ma.mean(masked_X, axis=0)
-            # Avoid the warning "Warning: converting a masked element to nan."
             mean = np.ma.getdata(mean_masked)
             mean[np.ma.getmask(mean_masked)] = np.nan
 
             return mean
 
-        # Median
         elif strategy == "median":
             median_masked = np.ma.median(masked_X, axis=0)
-            # Avoid the warning "Warning: converting a masked element to nan."
             median = np.ma.getdata(median_masked)
             median[np.ma.getmaskarray(median_masked)] = np.nan
 
             return median
 
-        # Most frequent
         elif strategy == "most_frequent":
-            # scipy.stats.mstats.mode cannot be used because it will no work
-            # properly if the first element is masked and if its frequency
-            # is equal to the frequency of the most frequent valid element
-            # See https://github.com/scipy/scipy/issues/2636
 
-            # To be able access the elements by columns
             X = X.transpose()
             mask = mask.transpose()
 
@@ -340,20 +290,10 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
 
             return most_frequent
 
-        # Constant
         elif strategy == "constant":
-            # for constant strategy, self.statistcs_ is used to store
-            # fill_value in each column
             return np.full(X.shape[1], fill_value, dtype=X.dtype)
 
     def transform(self, X):
-        """Impute all missing values in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data to complete.
-        """
         check_is_fitted(self, 'statistics_')
 
         X = self._validate_input(X)
@@ -364,11 +304,9 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
             raise ValueError("X has %d features per sample, expected %d"
                              % (X.shape[1], self.statistics_.shape[0]))
 
-        # Delete the invalid columns if strategy is not constant
         if self.strategy == "constant":
             valid_statistics = statistics
         else:
-            # same as np.isnan but also works for object dtypes
             invalid_mask = _get_mask(statistics, np.nan)
             valid_mask = np.logical_not(invalid_mask)
             valid_statistics = statistics[valid_mask]
@@ -381,7 +319,6 @@ class SimpleImputer(BaseEstimator, TransformerMixin):
                                   "observed values: %s" % missing)
                 X = X[:, valid_statistics_indexes]
 
-        # Do actual imputation
         if sparse.issparse(X):
             if self.missing_values == 0:
                 raise ValueError("Imputation not possible when missing_values "
@@ -479,30 +416,9 @@ class MissingIndicator(BaseEstimator, TransformerMixin):
         self.error_on_new = error_on_new
 
     def _get_missing_features_info(self, X):
-        """Compute the imputer mask and the indices of the features
-        containing missing values.
-
-        Parameters
-        ----------
-        X : {ndarray or sparse matrix}, shape (n_samples, n_features)
-            The input data with missing values. Note that ``X`` has been
-            checked in ``fit`` and ``transform`` before to call this function.
-
-        Returns
-        -------
-        imputer_mask : {ndarray or sparse matrix}, shape \
-(n_samples, n_features) or (n_samples, n_features_with_missing)
-            The imputer mask of the original data.
-
-        features_with_missing : ndarray, shape (n_features_with_missing)
-            The features containing missing values.
-
-        """
         if sparse.issparse(X) and self.missing_values != 0:
             mask = _get_mask(X.data, self.missing_values)
 
-            # The imputer mask will be constructed with the same sparse format
-            # as X.
             sparse_constructor = (sparse.csr_matrix if X.format == 'csr'
                                   else sparse.csc_matrix)
             imputer_mask = sparse_constructor(
@@ -522,8 +438,6 @@ class MissingIndicator(BaseEstimator, TransformerMixin):
                 imputer_mask = imputer_mask.tocsc()
         else:
             if sparse.issparse(X):
-                # case of sparse matrix with 0 as missing values. Implicit and
-                # explicit zeros are considered as missing values.
                 X = X.toarray()
             imputer_mask = _get_mask(X, self.missing_values)
             features_with_missing = np.flatnonzero(imputer_mask.sum(axis=0))
@@ -551,19 +465,6 @@ class MissingIndicator(BaseEstimator, TransformerMixin):
         return X
 
     def fit(self, X, y=None):
-        """Fit the transformer on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data, where ``n_samples`` is the number of samples and
-            ``n_features`` is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns self.
-        """
         X = self._validate_input(X)
         self._n_features = X.shape[1]
 
@@ -583,20 +484,6 @@ class MissingIndicator(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, X):
-        """Generate missing values indicator for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        Xt : {ndarray or sparse matrix}, shape (n_samples, n_features)
-            The missing indicator for input data. The data type of ``Xt``
-            will be boolean.
-
-        """
         check_is_fitted(self, "features_")
         X = self._validate_input(X)
 
@@ -620,18 +507,4 @@ class MissingIndicator(BaseEstimator, TransformerMixin):
         return imputer_mask
 
     def fit_transform(self, X, y=None):
-        """Generate missing values indicator for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        Xt : {ndarray or sparse matrix}, shape (n_samples, n_features)
-            The missing indicator for input data. The data type of ``Xt``
-            will be boolean.
-
-        """
         return self.fit(X, y).transform(X)

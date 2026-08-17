@@ -1,6 +1,3 @@
-"""
-Backports of fixes for joblib dependencies
-"""
 import os
 import time
 import ctypes
@@ -13,12 +10,6 @@ try:
 
     def make_memmap(filename, dtype='uint8', mode='r+', offset=0,
                     shape=None, order='C'):
-        """Backport of numpy memmap offset fix.
-
-        See https://github.com/numpy/numpy/pull/8443 for more details.
-
-        The numpy fix will be available in numpy 1.13.
-        """
         mm = np.memmap(filename, dtype=dtype, mode=mode, offset=offset,
                        shape=shape, order=order)
         if LooseVersion(np.__version__) < '1.13':
@@ -33,12 +24,10 @@ except ImportError:
 
 
 if os.name == 'nt':
-    # https://github.com/joblib/joblib/issues/540
     access_denied_errors = (5, 13)
     try:
         from os import replace
     except ImportError:
-        # Python 2.7
         def replace(src, dst):
             if not isinstance(src, unicode):  # noqa
                 src = unicode(src, sys.getfilesystemencoding())  # noqa
@@ -52,12 +41,6 @@ if os.name == 'nt':
                 raise ctypes.WinError()
 
     def concurrency_safe_rename(src, dst):
-        """Renames ``src`` into ``dst`` overwriting ``dst`` if it exists.
-
-        On Windows os.replace (or for Python 2.7 its implementation
-        through MoveFileExW) can yield permission errors if executed by
-        two different processes.
-        """
         max_sleep_time = 1
         total_sleep_time = 0
         sleep_time = 0.001

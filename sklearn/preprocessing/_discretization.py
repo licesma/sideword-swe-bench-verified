@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Author: Henry Lin <hlin117@gmail.com>
-#         Tom Dupré la Tour
 
-# License: BSD
 
 
 import numbers
@@ -114,19 +111,6 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
         self.strategy = strategy
 
     def fit(self, X, y=None):
-        """Fits the estimator.
-
-        Parameters
-        ----------
-        X : numeric array-like, shape (n_samples, n_features)
-            Data to be discretized.
-
-        y : ignored
-
-        Returns
-        -------
-        self
-        """
         X = check_array(X, dtype='numeric')
 
         valid_encode = ('onehot', 'onehot-dense', 'ordinal')
@@ -163,16 +147,13 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
                 bin_edges[jj] = np.asarray(np.percentile(column, quantiles))
 
             elif self.strategy == 'kmeans':
-                from ..cluster import KMeans  # fixes import loops
+                from ..cluster import KMeans
 
-                # Deterministic initialization with uniform spacing
                 uniform_edges = np.linspace(col_min, col_max, n_bins[jj] + 1)
                 init = (uniform_edges[1:] + uniform_edges[:-1])[:, None] * 0.5
 
-                # 1D k-means procedure
                 km = KMeans(n_clusters=n_bins[jj], init=init, n_init=1)
                 centers = km.fit(column[:, None]).cluster_centers_[:, 0]
-                # Must sort, centers may be unsorted even with sorted init
                 centers.sort()
                 bin_edges[jj] = (centers[1:] + centers[:-1]) * 0.5
                 bin_edges[jj] = np.r_[col_min, bin_edges[jj], col_max]
@@ -184,15 +165,11 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
             self._encoder = OneHotEncoder(
                 categories=[np.arange(i) for i in self.n_bins_],
                 sparse=self.encode == 'onehot')
-            # Fit the OneHotEncoder with toy datasets
-            # so that it's ready for use after the KBinsDiscretizer is fitted
             self._encoder.fit(np.zeros((1, len(self.n_bins_)), dtype=int))
 
         return self
 
     def _validate_n_bins(self, n_features):
-        """Returns n_bins_, the number of bins per feature.
-        """
         orig_bins = self.n_bins
         if isinstance(orig_bins, numbers.Number):
             if not isinstance(orig_bins, (numbers.Integral, np.integer)):
@@ -225,18 +202,6 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
         return n_bins
 
     def transform(self, X):
-        """Discretizes the data.
-
-        Parameters
-        ----------
-        X : numeric array-like, shape (n_samples, n_features)
-            Data to be discretized.
-
-        Returns
-        -------
-        Xt : numeric array-like or sparse matrix
-            Data in the binned space.
-        """
         check_is_fitted(self, ["bin_edges_"])
 
         Xt = check_array(X, copy=True, dtype=FLOAT_DTYPES)
@@ -247,10 +212,6 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
 
         bin_edges = self.bin_edges_
         for jj in range(Xt.shape[1]):
-            # Values which are close to a bin edge are susceptible to numeric
-            # instability. Add eps to X so these values are binned correctly
-            # with respect to their decimal truncation. See documentation of
-            # numpy.isclose for an explanation of ``rtol`` and ``atol``.
             rtol = 1.e-5
             atol = 1.e-8
             eps = atol + rtol * np.abs(Xt[:, jj])
@@ -263,21 +224,6 @@ class KBinsDiscretizer(BaseEstimator, TransformerMixin):
         return self._encoder.transform(Xt)
 
     def inverse_transform(self, Xt):
-        """Transforms discretized data back to original feature space.
-
-        Note that this function does not regenerate the original data
-        due to discretization rounding.
-
-        Parameters
-        ----------
-        Xt : numeric array-like, shape (n_sample, n_features)
-            Transformed data in the binned space.
-
-        Returns
-        -------
-        Xinv : numeric array-like
-            Data in the original feature space.
-        """
         check_is_fitted(self, ["bin_edges_"])
 
         if 'onehot' in self.encode:

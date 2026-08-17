@@ -1,22 +1,8 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-"""
-=========================================================
-Principal components analysis (PCA)
-=========================================================
-
-These figures aid in illustrating how a point cloud
-can be very flat in one direction--which is where PCA
-comes in to choose a direction that is not flat.
-
-"""
 print(__doc__)
 
-# Authors: Gael Varoquaux
-#          Jaques Grobler
-#          Kevin Hughes
-# License: BSD 3 clause
 
 from sklearn.decomposition import PCA
 
@@ -26,8 +12,6 @@ import matplotlib.pyplot as plt
 from scipy import stats
 
 
-# #############################################################################
-# Create the data
 
 e = np.exp(1)
 np.random.seed(4)
@@ -55,8 +39,6 @@ a /= norm
 b /= norm
 
 
-# #############################################################################
-# Plot the figures
 def plot_figs(fig_num, elev, azim):
     fig = plt.figure(fig_num, figsize=(4, 3))
     plt.clf()
@@ -65,8 +47,6 @@ def plot_figs(fig_num, elev, azim):
     ax.scatter(a[::10], b[::10], c[::10], c=density[::10], marker='+', alpha=.4)
     Y = np.c_[a, b, c]
 
-    # Using SciPy's SVD, this would be:
-    # _, pca_score, V = scipy.linalg.svd(Y, full_matrices=False)
 
     pca = PCA(n_components=3)
     pca.fit(Y)
