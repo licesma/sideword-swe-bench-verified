@@ -1,0 +1,13 @@
+sideword/1  pylint/message/message_id_store.py  12 records  ~470 tok
+<module>                                                  lead   3L
+MessageIdStore                                            doc    1L
+MessageIdStore.add_msgid_and_symbol                       doc    5L
+MessageIdStore.add_legacy_msgid_and_symbol                doc    5L
+MessageIdStore.check_msgid_and_symbol#if:existing_symbol is None and existing_msgid is None/return trail  1L
+MessageIdStore.check_msgid_and_symbol#if:existing_symbol and existing_symbol != symbol/call:self._raise_duplicate_symbol lead   1L
+MessageIdStore._raise_duplicate_symbol                    doc    1L
+MessageIdStore._raise_duplicate_msgid                     doc    1L
+MessageIdStore.get_active_msgids                          doc    4L
+MessageIdStore.get_active_msgids#assign:msgid             lead   1L
+MessageIdStore.get_active_msgids#if:msgid_or_symbol[1:].isdigit()/assign:msgid lead   1L
+MessageIdStore.get_active_msgids#assign:self.__active_msgids[msgid_or_symbol] lead   1L

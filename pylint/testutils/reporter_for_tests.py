@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -16,7 +13,6 @@ if TYPE_CHECKING:
 
 
 class GenericTestReporter(BaseReporter):
-    """Reporter storing plain text messages."""
 
     out: StringIO
 
@@ -31,11 +27,9 @@ class GenericTestReporter(BaseReporter):
         self.messages: list[Message] = []
 
     def handle_message(self, msg: Message) -> None:
-        """Append messages to the list of messages of the reporter."""
         self.messages.append(msg)
 
     def finalize(self) -> str:
-        """Format and print messages in the context of the path."""
         messages: list[str] = []
         for msg in self.messages:
             obj = ""
@@ -57,7 +51,7 @@ class GenericTestReporter(BaseReporter):
     # pylint: enable=unused-argument
 
     def display_reports(self, layout: Section) -> None:
-        """Ignore layouts."""
+        pass
 
     def _display(self, layout: Section) -> None:
         pass
@@ -76,7 +70,7 @@ class FunctionalTestReporter(BaseReporter):
         self.messages = []
 
     def display_reports(self, layout: Section) -> None:
-        """Ignore layouts and don't call self._display()."""
+        pass
 
     def _display(self, layout: Section) -> None:
         pass

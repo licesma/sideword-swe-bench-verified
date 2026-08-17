@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -11,9 +8,6 @@ from pylint import constants
 
 
 class NamingStyle:
-    """It may seem counter-intuitive that single naming style has multiple "accepted"
-    forms of regular expressions, but we need to special-case stuff like dunder names in method names.
-    """
 
     ANY: Pattern[str] = re.compile(".*")
     CLASS_NAME_RGX: Pattern[str] = ANY
@@ -41,7 +35,6 @@ class NamingStyle:
 
 
 class SnakeCaseStyle(NamingStyle):
-    """Regex rules for snake_case naming style."""
 
     CLASS_NAME_RGX = re.compile(r"[^\W\dA-Z][^\WA-Z]+$")
     MOD_NAME_RGX = re.compile(r"[^\W\dA-Z][^\WA-Z]*$")
@@ -54,7 +47,6 @@ class SnakeCaseStyle(NamingStyle):
 
 
 class CamelCaseStyle(NamingStyle):
-    """Regex rules for camelCase naming style."""
 
     CLASS_NAME_RGX = re.compile(r"[^\W\dA-Z][^\W_]+$")
     MOD_NAME_RGX = re.compile(r"[^\W\dA-Z][^\W_]*$")
@@ -65,7 +57,6 @@ class CamelCaseStyle(NamingStyle):
 
 
 class PascalCaseStyle(NamingStyle):
-    """Regex rules for PascalCase naming style."""
 
     CLASS_NAME_RGX = re.compile(r"[^\W\da-z][^\W_]+$")
     MOD_NAME_RGX = CLASS_NAME_RGX
@@ -76,7 +67,6 @@ class PascalCaseStyle(NamingStyle):
 
 
 class UpperCaseStyle(NamingStyle):
-    """Regex rules for UPPER_CASE naming style."""
 
     CLASS_NAME_RGX = re.compile(r"[^\W\da-z][^\Wa-z]+$")
     MOD_NAME_RGX = CLASS_NAME_RGX
@@ -98,7 +88,6 @@ NAMING_STYLES = {
     "any": AnyStyle,
 }
 
-# Name types that have a style option
 KNOWN_NAME_TYPES_WITH_STYLE = {
     "module",
     "const",
@@ -129,7 +118,6 @@ DEFAULT_NAMING_STYLES = {
 }
 
 
-# Name types that have a 'rgx' option
 KNOWN_NAME_TYPES = {
     *KNOWN_NAME_TYPES_WITH_STYLE,
     "typevar",
@@ -147,7 +135,6 @@ def _create_naming_options():
             help_msg += f"Overrides {name_type_hyphened}-naming-style. "
         help_msg += f"If left empty, {human_readable_name} names will be checked with the set naming style."
 
-        # Add style option for names that support it
         if name_type in KNOWN_NAME_TYPES_WITH_STYLE:
             default_style = DEFAULT_NAMING_STYLES[name_type]
             name_options.append(

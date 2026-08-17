@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -28,7 +25,6 @@ class SetMembershipChecker(BaseChecker):
     }
 
     def __init__(self, linter: PyLinter) -> None:
-        """Initialize checker instance."""
         super().__init__(linter=linter)
 
     @only_required_for_messages("use-set-for-membership")
@@ -38,13 +34,11 @@ class SetMembershipChecker(BaseChecker):
                 self._check_in_comparison(comparator)
 
     def _check_in_comparison(self, comparator: nodes.NodeNG) -> None:
-        """Checks for membership comparisons with in-place container objects."""
         if not isinstance(comparator, nodes.BaseContainer) or isinstance(
             comparator, nodes.Set
         ):
             return
 
-        # Heuristic - We need to be sure all items in set are hashable
         if all(isinstance(item, nodes.Const) for item in comparator.elts):
             self.add_message("use-set-for-membership", node=comparator)
 

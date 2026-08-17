@@ -1,0 +1,10 @@
+sideword/1  examples/custom.py  9 records  ~360 tok
+MyAstroidChecker                                          lead  1L
+MyAstroidChecker                                          doc   1L
+MyAstroidChecker.name                                     lead  1L
+MyAstroidChecker.msgs                                     lead  2L
+MyAstroidChecker.msgs#key:W0001                           lead  4L
+MyAstroidChecker.options                                  lead  2L
+MyAstroidChecker.options#item:( "store-locals-indicator", { "default": "properties", "help": ( "The expression name that indicates that the locals should " "be stored" ), }, ) lead  3L
+MyAstroidChecker.visit_call                               doc   4L
+register                                                  doc   4L

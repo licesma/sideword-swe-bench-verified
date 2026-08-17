@@ -1,0 +1,4 @@
+sideword/1  doc/data/messages/u/unnecessary-dunder-call/bad.py  3 records  ~45 tok
+three                            trail  1L
+twelve#arg:"2"                   trail  1L
+is_bigger_than_two#return/arg:2  trail  1L

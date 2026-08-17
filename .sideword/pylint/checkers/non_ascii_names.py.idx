@@ -1,0 +1,19 @@
+sideword/1  pylint/checkers/non_ascii_names.py  18 records  ~850 tok
+<module>                                                  lead  3L
+<module>                                                  doc   7L
+NonAsciiNameChecker                                       doc   5L
+NonAsciiNameChecker.msgs#key:W2402                        lead  1L
+NonAsciiNameChecker.msgs#key:W2402/item:"Some editors don't support non-ASCII file names properly. " "Even though Python supports UTF-8 files since Python 3.5 this isn't " "recommended for interoperability. Further reading:\n" "- https://peps.python.org/pep-0489/#export-hook-name\n" "- https://peps.python.org/pep-0672/#confusing-features\n" "- https://bugs.python.org/issue20485" lead  4L
+NonAsciiNameChecker.msgs#key:C2403                        lead  1L
+NonAsciiNameChecker._check_name                           doc   1L
+NonAsciiNameChecker._check_name#if:name is None/return    lead  1L
+NonAsciiNameChecker._check_name#if:not str(name).isascii()/if:node_type == "file" lead  1L
+NonAsciiNameChecker.visit_functiondef#assign:arguments    lead  1L
+NonAsciiNameChecker.visit_functiondef#if:arguments.posonlyargs lead  1L
+NonAsciiNameChecker.visit_functiondef#if:arguments.args   lead  1L
+NonAsciiNameChecker.visit_functiondef#if:arguments.kwonlyargs lead  1L
+NonAsciiNameChecker.visit_assignname                      doc   1L
+NonAsciiNameChecker.visit_assignname#assign:frame         lead  4L
+NonAsciiNameChecker.visit_assignname#if:isinstance(frame, nodes.FunctionDef)/if:node.parent in frame.body/call:self._check_name lead  4L
+NonAsciiNameChecker.visit_assignname#if:isinstance(frame, nodes.FunctionDef)/else/call:self._check_name lead  4L
+NonAsciiNameChecker.visit_call                            doc   1L

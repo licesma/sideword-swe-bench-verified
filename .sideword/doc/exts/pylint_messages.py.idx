@@ -1,0 +1,19 @@
+sideword/1  doc/exts/pylint_messages.py  18 records  ~580 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_register_all_checkers_and_extensions                     doc   1L
+_get_message_data                                         doc   1L
+_get_all_messages                                         doc   5L
+_write_message_page                                       doc   1L
+_write_messages_list_page                                 doc   1L
+_write_messages_list_page#with:open(messages_file, "w", encoding="utf-8")/call:stream.write lead  1L
+_write_messages_list_page#with:open(messages_file, "w", encoding="utf-8")/for:category in ( "fatal", "error", "warning", "convention", "refactor", "information", ) lead  1L
+_write_messages_list_page#with:open(messages_file, "w", encoding="utf-8")/for:category in ( "fatal", "error", "warning", "convention", "refactor", "information", )/call:stream.write lead  1L
+_write_redirect_pages                                     doc   1L
+build_messages_pages                                      doc   4L
+build_messages_pages#assign:linter                        lead  1L
+build_messages_pages#call:_write_message_page             lead  1L
+build_messages_pages#call:_write_redirect_pages           lead  1L
+setup                                                     doc   1L
+setup#call:app.connect                                    lead  2L
+<module>#if:__name__ == "__main__"/pass                   post  2L

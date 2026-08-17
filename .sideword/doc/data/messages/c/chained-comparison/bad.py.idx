@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/c/chained-comparison/bad.py  1 record  ~20 tok
+<module>#if:a < b and b < c  trail  1L

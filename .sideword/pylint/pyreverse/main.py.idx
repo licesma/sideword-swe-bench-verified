@@ -1,0 +1,6 @@
+sideword/1  pylint/pyreverse/main.py  5 records  ~140 tok
+<module>                                  lead  3L
+Run                                       doc   1L
+Run.__init__                              lead  1L
+Run.__init__#call:insert_default_options  lead  1L
+Run.run                                   doc   1L

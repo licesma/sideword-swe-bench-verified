@@ -1,0 +1,5 @@
+sideword/1  pylint/extensions/broad_try_clause.py  4 records  ~170 tok
+<module>                    lead  3L
+<module>                    doc   1L
+BroadTryClauseChecker       doc   7L
+BroadTryClauseChecker.name  lead  1L

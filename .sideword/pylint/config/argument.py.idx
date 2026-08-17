@@ -1,0 +1,22 @@
+sideword/1  pylint/config/argument.py  21 records  ~980 tok
+<module>                               lead  3L
+<module>                               doc   4L
+_confidence_transformer                doc   1L
+_csv_transformer                       doc   1L
+_yn_transformer                        doc   1L
+_non_empty_string_transformer          doc   1L
+_path_transformer                      doc   1L
+_py_version_transformer                doc   1L
+_regexp_csv_transfomer                 doc   1L
+_regexp_paths_csv_transfomer           doc   1L
+_Argument                              doc   6L
+_Argument.help                         lead  1L
+_BaseStoreArgument                     doc   6L
+_StoreArgument                         doc   6L
+_StoreTrueArgument                     doc   6L
+_DeprecationArgument                   doc   6L
+_ExtendArgument                        doc   6L
+_ExtendArgument.__init__#if:PY38_PLUS  lead  1L
+_StoreOldNamesArgument                 doc   6L
+_StoreNewNamesArgument                 doc   6L
+_CallableArgument                      doc   6L

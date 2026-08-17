@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Small script to fix various issues with the documentation. Used by pre-commit."""
 
 from __future__ import annotations
 
@@ -19,17 +15,11 @@ DEFAULT_SUBTITLE_PREFIX = "What's New in"
 
 
 def fix_inline_code_blocks(file_content: str) -> str:
-    """Use double quotes for code blocks. RST style.
-
-    Example:
-        `hello-world` -> ``hello-world``
-    """
     pattern = re.compile(INVALID_CODE_BLOCK_PATTERN)
     return pattern.sub(r"`\g<0>`", file_content)
 
 
 def changelog_insert_empty_lines(file_content: str, subtitle_text: str) -> str:
-    """Insert up to two empty lines before `What's New` entry in ChangeLog."""
     lines = file_content.split("\n")
     subtitle_count = 0
     for i, line in enumerate(lines):
@@ -91,11 +81,9 @@ def main(argv: list[str] | None = None) -> int:
         with open(file_name, encoding="utf-8") as fp:
             original_content = fp.read()
         content = original_content
-        # Modify files
         content = fix_inline_code_blocks(content)
         if file_name == args.changelog:
             content = changelog_insert_empty_lines(content, args.subtitle_prefix)
-        # If modified, write changes and eventually return 1
         if original_content != content:
             with open(file_name, "w", encoding="utf-8") as fp:
                 fp.write(content)

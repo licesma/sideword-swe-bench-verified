@@ -1,4 +1,4 @@
-__all__ = ["get_fruit_colour"]  # [undefined-all-variable]
+__all__ = ["get_fruit_colour"]
 
 def get_fruit_color():
     pass

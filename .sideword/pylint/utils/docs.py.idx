@@ -1,0 +1,6 @@
+sideword/1  pylint/utils/docs.py  5 records  ~140 tok
+<module>                     lead  3L
+<module>                     doc   1L
+_get_checkers_infos          doc   1L
+_get_checkers_documentation  doc   1L
+print_full_documentation     doc   1L

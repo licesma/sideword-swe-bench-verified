@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 """Create UML diagrams for classes and modules in <packages>."""
 
@@ -204,17 +201,14 @@ OPTIONS: Options = (
 
 
 class Run(_ArgumentsManager, _ArgumentsProvider):
-    """Base class providing common behaviour for pyreverse commands."""
 
     options = OPTIONS
     name = "pyreverse"
 
-    # For mypy issue, see https://github.com/python/mypy/issues/10342
     def __init__(self, args: Sequence[str]) -> NoReturn:  # type: ignore[misc]
         _ArgumentsManager.__init__(self, prog="pyreverse", description=__doc__)
         _ArgumentsProvider.__init__(self, self)
 
-        # Parse options
         insert_default_options()
         args = self._parse_command_line_configuration(args)
 
@@ -228,7 +222,6 @@ class Run(_ArgumentsManager, _ArgumentsProvider):
         sys.exit(self.run(args))
 
     def run(self, args: list[str]) -> int:
-        """Checking arguments and run project."""
         if not args:
             print(self.help())
             return 1

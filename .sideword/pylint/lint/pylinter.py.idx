@@ -1,0 +1,90 @@
+sideword/1  pylint/lint/pylinter.py  89 records  ~3620 tok
+<module>                                                  lead    3L
+_read_stdin#assert:isinstance(sys.stdin, TextIOWrapper)   lead    1L
+MSGS                                                      lead    1L
+PyLinter                                                  doc     15L
+PyLinter.crash_file_path                                  lead    1L
+PyLinter.__init__#param:pylintrc                          lead    1L
+PyLinter.reporter                                         lead~1  2L
+PyLinter.reporter                                         lead~2  1L
+PyLinter._checkers                                        lead    1L
+PyLinter.msgs_store                                       lead    1L
+PyLinter.file_state                                       lead    1L
+PyLinter.stats                                            lead    1L
+PyLinter.options                                          lead    1L
+PyLinter.reports                                          lead    1L
+PyLinter.option_groups~1#call:warnings.warn               lead    1L
+PyLinter.load_plugin_modules                              doc     1L
+PyLinter.load_plugin_configuration                        doc     6L
+PyLinter._load_reporters                                  doc     1L
+PyLinter._load_reporters#with:contextlib.ExitStack()/assign:close_output_files lead    1L
+PyLinter.set_reporter                                     doc     1L
+PyLinter.register_reporter                                doc     1L
+PyLinter.report_order#try/call:reports.pop                lead    2L
+PyLinter.register_checker                                 lead    1L
+PyLinter.register_checker                                 doc     1L
+PyLinter.register_checker#if:not getattr(checker, "enabled", True) lead    1L
+PyLinter.enable_fail_on_messages                          doc     5L
+PyLinter.enable_fail_on_messages#for:val in fail_on_vals/if:val in MSG_TYPES lead    1L
+PyLinter.enable_fail_on_messages#for:all_checkers in self._checkers.values() lead    1L
+PyLinter.enable_fail_on_messages#for:all_checkers in self._checkers.values()/for:checker in all_checkers/for:msg in checker.messages/if:msg.msgid in fail_on_msgs or msg.symbol in fail_on_msgs/call:self.enable lead    1L
+PyLinter.enable_fail_on_messages#for:all_checkers in self._checkers.values()/for:checker in all_checkers/for:msg in checker.messages/if:msg.msgid in fail_on_msgs or msg.symbol in fail_on_msgs/elif:msg.msgid[0] in fail_on_cats/call:self.fail_on_symbols.append lead    1L
+PyLinter.disable_reporters                                doc     1L
+PyLinter._parse_error_mode                                doc     4L
+PyLinter.get_checkers                                     lead    1L
+PyLinter.get_checkers                                     doc     1L
+PyLinter.get_checker_names                                doc     1L
+PyLinter.prepare_checkers                                 doc     1L
+PyLinter.prepare_checkers#assign:needed_checkers          lead    1L
+PyLinter.should_analyze_file                              doc     15L
+PyLinter.initialize                                       doc     4L
+PyLinter.initialize#for:msg in self.msgs_store.messages   lead    2L
+PyLinter._discover_files                                  doc     4L
+PyLinter._discover_files#for:something in files_or_modules/if:os.path.isdir(something) and not os.path.isfile( os.path.join(something, "__init__.py") )/for:root, _, files in os.walk(something)/if:any(root.startswith(s) for s in skip_subtrees)/continue lead    1L
+PyLinter.check                                            doc     4L
+PyLinter.check#if:not isinstance(files_or_modules, (list, tuple))/call:warnings.warn lead    1L
+PyLinter.check_single_file_item                           doc     6L
+PyLinter._check_files                                     doc     1L
+PyLinter._check_file                                      doc     9L
+PyLinter._check_file#assign:ast_node                      lead    1L
+PyLinter._check_file#assign:self.current_file             lead    2L
+PyLinter._check_file#assign:spurious_messages             lead    1L
+PyLinter._get_file_descr_from_stdin                       doc     5L
+PyLinter._get_file_descr_from_stdin#try/assign:modname    lead    3L
+PyLinter._iterate_file_descrs                             doc     4L
+PyLinter._expand_files                                    doc     1L
+PyLinter.set_current_module                               doc     3L
+PyLinter.set_current_module#if:modname is None/call:warnings.warn lead    1L
+PyLinter._astroid_module_checker                          doc     4L
+PyLinter._astroid_module_checker#for:c in _checkers~1     lead    1L
+PyLinter._astroid_module_checker#for:c in _checkers~2     lead    1L
+PyLinter._astroid_module_checker#for:checker in _checkers lead    1L
+PyLinter._astroid_module_checker#assign:self.stats.statement lead    1L
+PyLinter.get_ast                                          doc     9L
+PyLinter.get_ast#try/except:Exception/raise:astroid.AstroidBuildingError lead    3L
+PyLinter.check_astroid_module                             doc     4L
+PyLinter.check_astroid_module#assert:self.current_name    lead    1L
+PyLinter._check_astroid_module                            doc     10L
+PyLinter._check_astroid_module#if:not node.pure_python/else/call:self.process_tokens lead    2L
+PyLinter._check_astroid_module#if:not node.pure_python/else/call:self.file_state.collect_block_lines lead    1L
+PyLinter._check_astroid_module#if:not node.pure_python/else/for:raw_checker in rawcheckers lead    1L
+PyLinter._check_astroid_module#call:walker.walk           lead    1L
+PyLinter.open                                             doc     1L
+PyLinter.generate_reports                                 doc     4L
+PyLinter.generate_reports#call:self.reporter.display_messages lead    1L
+PyLinter.generate_reports#if:not self.file_state._is_base_filestate and self.file_state.base_name is not None lead    1L
+PyLinter.generate_reports#if:not self.file_state._is_base_filestate and self.file_state.base_name is not None/assign:previous_stats lead    1L
+PyLinter.generate_reports#if:not self.file_state._is_base_filestate and self.file_state.base_name is not None/if:self.config.persistent lead    1L
+PyLinter._report_evaluation                               doc     1L
+PyLinter._report_evaluation#assign:note                   lead    2L
+PyLinter._report_evaluation#assert:self.file_state.base_name is not None lead    1L
+PyLinter._report_evaluation#assign:evaluation             lead    1L
+PyLinter._add_one_message                                 doc     3L
+PyLinter._add_one_message#if:node                         lead    1L
+PyLinter._add_one_message#if:not self.is_message_enabled(message_definition.msgid, line, confidence) lead    1L
+PyLinter._add_one_message#assign:msg_cat                  lead    1L
+PyLinter._add_one_message#assign:msg                      lead    1L
+PyLinter._add_one_message#if:node is None                 lead    1L
+PyLinter._add_one_message#call:self.reporter.handle_message lead    1L
+PyLinter.add_message                                      doc     8L
+PyLinter.add_ignored_message                              doc     7L

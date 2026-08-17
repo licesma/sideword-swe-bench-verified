@@ -1,0 +1,18 @@
+sideword/1  pylint/interfaces.py  17 records  ~400 tok
+<module>                       lead  3L
+<module>                       doc   1L
+HIGH                           lead  1L
+Interface                      doc   1L
+implements                     doc   1L
+implements#call:warnings.warn  lead  1L
+IChecker                       doc   1L
+IChecker.open                  doc   1L
+IChecker.close                 doc   1L
+IRawChecker                    doc   1L
+IRawChecker.process_module     doc   4L
+ITokenChecker                  doc   1L
+ITokenChecker.process_tokens   doc   4L
+IAstroidChecker                doc   3L
+IReporter                      doc   1L
+IReporter.handle_message       doc   1L
+IReporter.display_reports      doc   1L

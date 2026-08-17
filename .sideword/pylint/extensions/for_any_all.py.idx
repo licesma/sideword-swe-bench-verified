@@ -1,0 +1,8 @@
+sideword/1  pylint/extensions/for_any_all.py  7 records  ~300 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+ConsiderUsingAnyOrAllChecker.visit_for#if:len(node.body) != 1 trail  1L
+ConsiderUsingAnyOrAllChecker.visit_for#if:not len(if_children) == 2 trail  1L
+ConsiderUsingAnyOrAllChecker.visit_for#assign:node_after_loop lead   1L
+ConsiderUsingAnyOrAllChecker._build_suggested_string      doc    3L
+ConsiderUsingAnyOrAllChecker._build_suggested_string#if:isinstance(test_node, nodes.UnaryOp) and test_node.op == "not"/assign:test_node lead   1L

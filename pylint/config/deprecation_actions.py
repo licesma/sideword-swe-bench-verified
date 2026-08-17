@@ -1,10 +1,6 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 # pylint: disable=too-many-arguments, redefined-builtin
 
-"""Deprecated option actions."""
 
 from __future__ import annotations
 
@@ -15,7 +11,6 @@ from typing import Any
 
 
 class _OldNamesAction(argparse._StoreAction):
-    """Store action that also sets the value to old names."""
 
     def __init__(
         self,
@@ -60,7 +55,6 @@ class _OldNamesAction(argparse._StoreAction):
 
 
 class _NewNamesAction(argparse._StoreAction):
-    """Store action that also emits a deprecation warning about a new name."""
 
     def __init__(
         self,

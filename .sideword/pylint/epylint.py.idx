@@ -1,0 +1,15 @@
+sideword/1  pylint/epylint.py  14 records  ~830 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  3L
+<module>                                                  doc     31L
+_get_env                                                  doc     3L
+lint                                                      doc     15L
+lint#assign:full_path                                     lead    1L
+lint#assign:run_cmd                                       lead    2L
+lint#with:Popen( cmd, stdout=PIPE, cwd=parent_path, env=_get_env(), universal_newlines=True )/for:line in process.stdout/if:line.startswith("No config file found") lead    1L
+lint#with:Popen( cmd, stdout=PIPE, cwd=parent_path, env=_get_env(), universal_newlines=True )/for:line in process.stdout/assign:parts lead    1L
+py_run~3#assign:executable                                lead    1L
+py_run~3#assign:epylint_part                              lead    1L
+py_run~3#if:stdout is None                                lead    1L
+py_run~3#with:Popen( cli, shell=False, stdout=stdout, stderr=stderr, env=_get_env(), universal_newlines=True, ) lead    1L
+py_run~3#with:Popen( cli, shell=False, stdout=stdout, stderr=stderr, env=_get_env(), universal_newlines=True, )/if:return_std lead    1L

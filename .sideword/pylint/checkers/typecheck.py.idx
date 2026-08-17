@@ -1,0 +1,163 @@
+sideword/1  pylint/checkers/typecheck.py  162 records  ~7920 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_unflatten#for:index, elem in enumerate(iterable)/if:isinstance(elem, Sequence) and not isinstance(elem, str)/elif:elem and not index/yield lead   1L
+_flatten_container#for:item in iterable                   lead   1L
+_is_owner_ignored                                         doc    11L
+_is_owner_ignored#for:ignore in ignored_modules/if:module_qname in ignored_modules or module_name in ignored_modules lead   1L
+_is_owner_ignored#for:ignore in ignored_modules/if:fnmatch.fnmatch(module_qname, ignore) lead   1L
+_is_owner_ignored#for:ignore in ignored_modules/assign:parts lead   2L
+_is_owner_ignored#assign:ignored_classes                  lead   1L
+_similar_names                                            doc    5L
+_similar_names#assign:picked                              lead   2L
+_missing_member_hint#if:not names/return                  lead   1L
+SEQUENCE_TYPES                                            lead   1L
+_emit_no_member                                           doc    12L
+_emit_no_member#if:isinstance(owner, (astroid.Instance, nodes.ClassDef))/if:owner.has_dynamic_getattr()/try lead   2L
+_emit_no_member#if:isinstance(owner, (astroid.Instance, nodes.ClassDef))/if:owner.has_dynamic_getattr()/if:metaclass/return lead   1L
+_emit_no_member#if:isinstance(owner, (astroid.Instance, nodes.ClassDef))/if:utils.is_attribute_typed_annotation(owner, node.attrname) lead   2L
+_emit_no_member#if:isinstance(owner, astroid.objects.Super)/try lead   4L
+_emit_no_member#if:owner_name and node.attrname.startswith("_" + owner_name)/assign:unmangled_name lead   1L
+_emit_no_member#if:owner.parent and isinstance(owner.parent, nodes.ClassDef) and owner.parent.name == "EnumMeta" and owner_name == "__members__" and node.attrname in {"items", "values", "keys"}/return lead   2L
+_emit_no_member#assign:scope                              lead   6L
+_enum_has_attribute#if:isinstance(owner, astroid.Instance)/if:enum_def is None/assign:enum_def lead   2L
+_enum_has_attribute#if:isinstance(owner, astroid.Instance)/assert:enum_def is not None lead   1L
+_enum_has_attribute#assign:dunder_new                     lead   1L
+_enum_has_attribute#if:dunder_new                         lead   1L
+_enum_has_attribute#if:dunder_new/assign:returned_obj_name lead   1L
+_enum_has_attribute#if:dunder_new/if:returned_obj_name is not None/assign:enum_attributes lead   1L
+_enum_has_attribute#if:dunder_init and dunder_init.body and dunder_init.args lead   1L
+_enum_has_attribute#if:dunder_init and dunder_init.body and dunder_init.args/assign:enum_attributes lead   1L
+_determine_callable#returns                               post   4L
+_determine_callable#assign:parameters                     lead   2L
+_determine_callable#if:isinstance(callable_obj, bases.BoundMethod)/return lead   1L
+_determine_callable#if:isinstance(callable_obj, nodes.ClassDef)/try lead   5L
+_determine_callable#if:isinstance(callable_obj, nodes.ClassDef)/try/assign:new lead   1L
+_determine_callable#if:isinstance(callable_obj, nodes.ClassDef)/if:not new or from_object or from_builtins/try/assign:callable_obj lead   1L
+_determine_callable#if:isinstance(callable_obj, nodes.ClassDef)/return lead   1L
+_has_parent_of_type                                       doc    1L
+_no_context_variadic                                      doc    10L
+_no_context_variadic#for:name in statement.nodes_of_class(nodes.Name)/if:is_in_lambda_scope and isinstance(inferred.parent, nodes.Arguments)/assign:inferred_statement lead   2L
+_is_invalid_metaclass#try/except:NotImplementedError/return lead   1L
+_infer_from_metaclass_constructor                         doc    16L
+_is_invalid_isinstance_type#assign:inferred               lead   1L
+_is_invalid_isinstance_type#if:not inferred/return        lead   1L
+TypeChecker                                               doc    1L
+TypeChecker.name                                          lead   1L
+TypeChecker.msgs                                          lead   1L
+TypeChecker.options                                       lead   1L
+TypeChecker.options#item:( "ignored-classes", { "default": ( "optparse.Values", "thread._local", "_thread._local", "argparse.Namespace", ), "type": "csv", "metavar": "<members names>", "help": "List of class names for which member attributes " "should not be checked (useful for classes with " "dynamically set attributes). This supports " "the use of qualified names.", }, ) lead   3L
+TypeChecker._compiled_generated_members#assign:generated_members lead   5L
+TypeChecker.visit_functiondef#if:node.args.vararg and node.args.defaults lead   1L
+TypeChecker.visit_classdef._metaclass_name#if:type(metaclass) is bases.Instance/return lead   2L
+TypeChecker.visit_classdef#if:isinstance(metaclass, nodes.FunctionDef)/assign:metaclass lead   1L
+TypeChecker.visit_classdef#if:isinstance(metaclass, nodes.FunctionDef)/if:not metaclass/return lead   1L
+TypeChecker.visit_attribute                               doc    7L
+TypeChecker.visit_attribute#assign:missingattr            lead   1L
+TypeChecker.visit_attribute#if:len(non_opaque_inference_results) != len(inferred) and self.linter.config.ignore_on_opaque_inference/return lead   3L
+TypeChecker.visit_attribute#for:owner in non_opaque_inference_results/try/except:astroid.NotFoundError/if:not _emit_no_member( node, owner, name, self._mixin_class_rgx, ignored_mixins=( "no-member" in self.linter.config.ignored_checks_for_mixins ), ignored_none=self.linter.config.ignore_none, ) lead   7L
+TypeChecker.visit_attribute#for:owner in non_opaque_inference_results/try/else/for:attr_node in attr_nodes/try lead   1L
+TypeChecker.visit_attribute#for:owner in non_opaque_inference_results/try/else/for:attr_node in attr_nodes/if:attr_parent is node.parent lead   1L
+TypeChecker.visit_attribute#for:owner in non_opaque_inference_results/break lead   1L
+TypeChecker.visit_attribute#for:owner in non_opaque_inference_results/else/assign:done lead   2L
+TypeChecker.visit_assign                                  doc    1L
+TypeChecker._check_assignment_from_function_call          doc    1L
+TypeChecker._check_assignment_from_function_call#if:isinstance(function_node, astroid.BoundMethod) and isinstance( function_node._proxied, astroid.UnboundMethod ) lead   1L
+TypeChecker._check_assignment_from_function_call#if:not function_node.is_function or function_node.decorators or self._is_ignored_function(function_node) lead   2L
+TypeChecker._check_assignment_from_function_call#if:self._is_list_sort_method(node.value) lead   1L
+TypeChecker._check_dundername_is_string                   doc    1L
+TypeChecker._check_dundername_is_string#assign:lhs        lead   1L
+TypeChecker._check_dundername_is_string#assign:rhs        lead   1L
+TypeChecker._check_dundername_is_string#if:not (isinstance(inferred, nodes.Const) and isinstance(inferred.value, str))/call:self.add_message lead   1L
+TypeChecker._check_uninferable_call                       doc    3L
+TypeChecker._check_uninferable_call#assign:expr           lead   4L
+TypeChecker._check_uninferable_call#for:attr in attrs/if:decorated_with_property(attr) lead   2L
+TypeChecker._check_uninferable_call#for:attr in attrs/if:decorated_with_property(attr)/if:all( return_node is astroid.Uninferable for return_node in call_results )/continue lead   1L
+TypeChecker._check_uninferable_call#for:attr in attrs/if:decorated_with_property(attr)/if:any(return_node.callable() for return_node in call_results)/continue lead   1L
+TypeChecker._check_argument_order                         doc    5L
+TypeChecker._check_argument_order#try~1                   lead   2L
+TypeChecker._check_argument_order#try~2/assign:calling_parg_names lead   1L
+TypeChecker._check_argument_order#try~2/assign:calling_kwarg_names lead   2L
+TypeChecker._check_argument_order#try~2/except:AttributeError/return lead   3L
+TypeChecker._check_argument_order#assign:arg_set          lead   1L
+TypeChecker._check_argument_order#if:calling_parg_names != called_param_names[: len(calling_parg_names)] lead   1L
+TypeChecker._check_isinstance_args#if:len(node.args) != 2/return lead   1L
+TypeChecker.visit_call                                    doc    3L
+TypeChecker.visit_call#try/except:ValueError/return       lead   2L
+TypeChecker.visit_call#if:called.args.args is None/if:called.name == "isinstance"/call:self._check_isinstance_args lead   1L
+TypeChecker.visit_call#if:called.args.args is None/return lead   1L
+TypeChecker.visit_call#if:len(called.argnames()) != len(set(called.argnames()))/return lead   2L
+TypeChecker.visit_call#assign:call_site                   lead   2L
+TypeChecker.visit_call#for:keyword in call_site.duplicated_keywords lead   1L
+TypeChecker.visit_call#if:call_site.has_invalid_arguments() or call_site.has_invalid_keywords()/return lead   1L
+TypeChecker.visit_call#if:hasattr(called, "decorators") and decorated_with( called, self.linter.config.signature_mutators ) lead   1L
+TypeChecker.visit_call#assign:node_scope                  lead   1L
+TypeChecker.visit_call#assign:already_filled_positionals  lead   1L
+TypeChecker.visit_call#assign:args                        lead   1L
+TypeChecker.visit_call#for:i, arg in enumerate(args)/if:isinstance(arg, nodes.Tuple)/assign:name post   2L
+TypeChecker.visit_call#for:i, arg in enumerate(args)/if:isinstance(arg, nodes.Tuple)/else/assign:name lead   2L
+TypeChecker.visit_call#for:i in range(num_positional_args) lead   1L
+TypeChecker.visit_call#for:i in range(num_positional_args)/if:i < len(parameters)/elif:called.args.vararg is not None/break lead   2L
+TypeChecker.visit_call#for:i in range(num_positional_args)/if:i < len(parameters)/elif:not overload_function/call:self.add_message lead   1L
+TypeChecker.visit_call#for:keyword in keyword_args        lead   1L
+TypeChecker.visit_call#for:keyword in keyword_args/if:keyword in parameter_name_to_index/assign:i post   1L
+TypeChecker.visit_call#for:keyword in keyword_args/if:keyword in parameter_name_to_index/if:parameters[i][1]/if:not (keyword == "self" and called.qname() in STR_FORMAT) lead   5L
+TypeChecker.visit_call#for:keyword in keyword_args/if:keyword in parameter_name_to_index/elif:keyword in kwparams/if:kwparams[keyword][1]/call:self.add_message lead   1L
+TypeChecker.visit_call#for:keyword in keyword_args/if:keyword in parameter_name_to_index/elif:called.args.kwarg is not None/pass lead   1L
+TypeChecker.visit_call#for:keyword in keyword_args/if:keyword in parameter_name_to_index/elif:not overload_function/call:self.add_message lead   1L
+TypeChecker.visit_call#if:node.kwargs                     lead   1L
+TypeChecker.visit_call#if:node.kwargs/for:i, [(name, defval), assigned] in enumerate(parameters)/if:name is not None lead   2L
+TypeChecker.visit_call#if:node.kwargs/for:i, [(name, defval), assigned] in enumerate(parameters)/if:name is not None/else/pass lead   1L
+TypeChecker.visit_call#for:[(name, defval), assigned] in parameters lead   2L
+TypeChecker._keyword_argument_is_in_all_decorator_returns doc    3L
+TypeChecker._keyword_argument_is_in_all_decorator_returns#for:decorator in func.decorators.nodes/if:not inferred lead   2L
+TypeChecker._keyword_argument_is_in_all_decorator_returns#for:decorator in func.decorators.nodes/if:not isinstance(inferred, nodes.FunctionDef) lead   1L
+TypeChecker._keyword_argument_is_in_all_decorator_returns#for:decorator in func.decorators.nodes/for:return_value in inferred.infer_call_result()/if:not isinstance(return_value, nodes.FunctionDef) lead   2L
+TypeChecker._keyword_argument_is_in_all_decorator_returns#for:decorator in func.decorators.nodes/for:return_value in inferred.infer_call_result()/if:return_value.args.kwarg lead   1L
+TypeChecker._keyword_argument_is_in_all_decorator_returns#for:decorator in func.decorators.nodes/for:return_value in inferred.infer_call_result()/if:return_value.args.is_argument(keyword) lead   1L
+TypeChecker._check_invalid_sequence_index#assign:parent_type lead   3L
+TypeChecker._check_invalid_sequence_index#if:subscript.ctx is astroid.Store lead   3L
+TypeChecker._check_invalid_sequence_index#try             lead   4L
+TypeChecker._check_invalid_sequence_index#if:isinstance(subscript.value, nodes.ExtSlice) lead   3L
+TypeChecker._check_invalid_sequence_index#if:isinstance(index_type, nodes.Const) lead   1L
+TypeChecker._check_invalid_sequence_index#if:isinstance(index_type, nodes.Const)/elif:isinstance(index_type, astroid.Instance) lead   1L
+TypeChecker._check_invalid_sequence_index#if:isinstance(index_type, nodes.Const)/elif:isinstance(index_type, nodes.Slice)/return lead   3L
+TypeChecker._check_invalid_sequence_index#call:self.add_message lead   1L
+TypeChecker._check_not_callable                           doc    5L
+TypeChecker._check_not_callable#if:not inferred_call or inferred_call.callable() lead   1L
+TypeChecker._check_not_callable#if:not has_known_bases(inferred_call) lead   1L
+TypeChecker._check_not_callable#if:inferred_call.parent and isinstance(inferred_call.scope(), nodes.ClassDef)/if:"__get__" in inferred_call.locals lead   1L
+TypeChecker._check_not_callable#if:inferred_call.parent and isinstance(inferred_call.scope(), nodes.ClassDef)/if:inferred_call.qname() == "typing.NamedTuple" lead   1L
+TypeChecker.visit_extslice#return                         lead   2L
+TypeChecker._check_invalid_slice_index#assign:invalid_slices_nodes lead   1L
+TypeChecker._check_invalid_slice_index#for:index in (node.lower, node.upper, node.step)/if:isinstance(index_type, nodes.Const) lead   1L
+TypeChecker._check_invalid_slice_index#for:index in (node.lower, node.upper, node.step)/if:isinstance(index_type, nodes.Const)/elif:isinstance(index_type, astroid.Instance) lead   2L
+TypeChecker._check_invalid_slice_index#assign:parent      lead   2L
+TypeChecker._check_invalid_slice_index#if:isinstance(parent, nodes.Subscript)/if:inferred is None or inferred is astroid.Uninferable/return lead   1L
+TypeChecker._check_invalid_slice_index#if:isinstance(parent, nodes.Subscript)/if:not isinstance(inferred, known_objects)/return lead   1L
+TypeChecker.visit_with#for:ctx_mgr, _ in node.items/if:isinstance(inferred, astroid.bases.Generator)/if:decorated_with( inferred.parent, self.linter.config.contextmanager_decorators ) lead   2L
+TypeChecker.visit_with#for:ctx_mgr, _ in node.items/if:isinstance(inferred, astroid.bases.Generator)/if:decorated_with( inferred.parent, self.linter.config.contextmanager_decorators ) post   10L
+TypeChecker.visit_with#for:ctx_mgr, _ in node.items/if:isinstance(inferred, astroid.bases.Generator)/assign:context_path_names lead   2L
+TypeChecker.visit_with#for:ctx_mgr, _ in node.items/if:isinstance(inferred, astroid.bases.Generator)/else/try/except:astroid.NotFoundError/if:isinstance(inferred, astroid.Instance)/if:not has_known_bases(inferred) lead   2L
+TypeChecker.visit_with#for:ctx_mgr, _ in node.items/if:isinstance(inferred, astroid.bases.Generator)/else/try/except:astroid.NotFoundError/if:isinstance(inferred, astroid.Instance)/if:"not-context-manager" in self.linter.config.ignored_checks_for_mixins lead   1L
+TypeChecker.visit_unaryop                                 doc    1L
+TypeChecker.visit_unaryop#for:error in node.type_errors()/call:self.add_message lead   1L
+TypeChecker._detect_unsupported_alternative_union_syntax  doc    1L
+TypeChecker._detect_unsupported_alternative_union_syntax#if:self._py310_plus trail  1L
+TypeChecker._detect_unsupported_alternative_union_syntax#if:isinstance( node.parent, TYPE_ANNOTATION_NODES_TYPES ) and not is_postponed_evaluation_enabled(node)/call:self._check_unsupported_alternative_union_syntax lead   2L
+TypeChecker._detect_unsupported_alternative_union_syntax#if:isinstance( node.parent, ( nodes.Assign, nodes.Call, nodes.Keyword, nodes.Dict, nodes.Tuple, nodes.Set, nodes.List, nodes.BinOp, ), )/assign:allowed_nested_syntax lead   3L
+TypeChecker._check_unsupported_alternative_union_syntax   doc    1L
+TypeChecker._visit_binop#decorator:only_required_for_messages lead   3L
+TypeChecker._visit_binop                                  doc    1L
+TypeChecker._visit_augassign#decorator:only_required_for_messages lead   3L
+TypeChecker._visit_augassign                              doc    1L
+TypeChecker._check_binop_errors#for:error in node.type_errors()/if:any( isinstance(obj, nodes.ClassDef) and not has_known_bases(obj) for obj in (error.left_type, error.right_type) ) lead   1L
+TypeChecker.visit_subscript#if:isinstance(node.value, nodes.Dict)/assign:inferred lead   1L
+TypeChecker.visit_subscript#if:getattr(inferred, "decorators", None)/if:isinstance(first_decorator, nodes.ClassDef)/else/return trail  1L
+TypeChecker.visit_subscript#if:getattr(inferred, "decorators", None)/if:isinstance(first_decorator, nodes.ClassDef)/else/return post   1L
+TypeChecker.visit_for#if:not isinstance(node.target, nodes.Tuple)/return lead   1L
+TypeChecker.visit_for#if:not len(node.target.elts) == 2/return lead   1L
+TypeChecker.visit_for#if:not isinstance(iterable, nodes.Name)/return lead   1L
+TypeChecker.visit_for#if:not isinstance(inferred, nodes.Dict)/return lead   1L
+TypeChecker.visit_for#if:all(isinstance(i[0], nodes.Tuple) for i in inferred.items)/return lead   1L
+IterableChecker                                           doc    10L

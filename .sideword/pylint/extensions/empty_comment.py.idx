@@ -1,0 +1,4 @@
+sideword/1  pylint/extensions/empty_comment.py  3 records  ~110 tok
+<module>                lead  3L
+is_line_commented       doc   1L
+comment_part_of_string  doc   1L

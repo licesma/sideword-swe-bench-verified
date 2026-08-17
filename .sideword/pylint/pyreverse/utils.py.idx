@@ -1,0 +1,28 @@
+sideword/1  pylint/pyreverse/utils.py  27 records  ~740 tok
+<module>                                             lead   3L
+<module>                                             doc    1L
+get_default_options                                  doc    1L
+get_default_options#if:home/try/except:OSError/pass  trail  1L
+insert_default_options                               doc    1L
+SPECIAL                                              lead   1L
+get_visibility                                       doc    1L
+is_abstract                                          doc    3L
+is_final                                             doc    3L
+is_interface#return                                  lead   1L
+is_exception#return                                  lead   1L
+_CONSTRUCTOR                                         lead   1L
+FilterMixIn                                          doc    1L
+FilterMixIn.__init__                                 doc    1L
+FilterMixIn.show_attr                                doc    1L
+ASTWalker                                            doc    8L
+ASTWalker.walk                                       doc    1L
+ASTWalker.get_callbacks                              doc    1L
+ASTWalker.visit                                      doc    1L
+ASTWalker.leave                                      doc    1L
+LocalsVisitor                                        doc    1L
+LocalsVisitor.visit                                  doc    1L
+LocalsVisitor.visit#if:hasattr(node, "locals")       trail  1L
+get_annotation                                       doc    1L
+infer_node                                           doc    3L
+check_graphviz_availability                          doc    5L
+check_if_graphviz_supports_format                    doc    5L

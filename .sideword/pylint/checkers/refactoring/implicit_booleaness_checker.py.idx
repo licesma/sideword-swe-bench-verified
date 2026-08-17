@@ -1,0 +1,18 @@
+sideword/1  pylint/checkers/refactoring/implicit_booleaness_checker.py  17 records  ~1100 tok
+<module>                                                  lead  3L
+ImplicitBooleanessChecker                                 doc   37L
+ImplicitBooleanessChecker.name                            lead  1L
+ImplicitBooleanessChecker.visit_call#if:not utils.is_call_of_name(node, "len") lead  3L
+ImplicitBooleanessChecker.visit_call#assign:parent        lead  2L
+ImplicitBooleanessChecker.visit_call#if:not utils.is_test_condition(node, parent) lead  2L
+ImplicitBooleanessChecker.visit_call#if:isinstance(len_arg, generator_or_comprehension)/call:self.add_message lead  1L
+ImplicitBooleanessChecker.visit_call#try/except:astroid.InferenceError/return lead  1L
+ImplicitBooleanessChecker.visit_unaryop                   doc   3L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison doc   1L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops lead  1L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops/if:is_right_empty_literal ^ is_left_empty_literal lead  2L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops/if:is_right_empty_literal ^ is_left_empty_literal/assign:target_node lead  1L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops/if:is_right_empty_literal ^ is_left_empty_literal/assign:target_instance lead  1L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops/if:is_right_empty_literal ^ is_left_empty_literal/if:not is_base_comprehension_type and self.instance_has_bool( target_instance ) lead  2L
+ImplicitBooleanessChecker._check_use_implicit_booleaness_not_comparison#for:operator, comparator in node.ops/if:is_right_empty_literal ^ is_left_empty_literal/if:operator in {"==", "!=", ">=", ">", "<=", "<"} lead  1L
+ImplicitBooleanessChecker.base_names_of_instance          doc   4L

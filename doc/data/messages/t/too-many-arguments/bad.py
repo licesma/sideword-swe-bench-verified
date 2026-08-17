@@ -1,4 +1,4 @@
-def three_d_chess_move(  # [too-many-arguments]
+def three_d_chess_move(
     x_white,
     y_white,
     z_white,

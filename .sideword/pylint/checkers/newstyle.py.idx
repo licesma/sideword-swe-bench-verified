@@ -1,0 +1,16 @@
+sideword/1  pylint/checkers/newstyle.py  15 records  ~670 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+NewStyleConflictChecker                                   doc   6L
+NewStyleConflictChecker.name                              lead  1L
+NewStyleConflictChecker.msgs                              lead  1L
+NewStyleConflictChecker.options                           lead  1L
+NewStyleConflictChecker.visit_functiondef                 doc   1L
+NewStyleConflictChecker.visit_functiondef#if:not node.is_method() lead  1L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:node_frame_class(stmt) != node_frame_class(node)/continue lead  1L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:not ( isinstance(call, nodes.Call) and isinstance(call.func, nodes.Name) and call.func.name == "super" ) lead  1L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:klass.newstyle or not has_known_bases(klass) lead  1L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:klass.newstyle or not has_known_bases(klass)/if:not call.args lead  1L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:klass.newstyle or not has_known_bases(klass)/assign:arg0 lead  2L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:klass.newstyle or not has_known_bases(klass)/if:len(call.args) >= 2 and isinstance(call.args[1], nodes.Name) and call.args[1].name == "self" and isinstance(arg0, nodes.Attribute) and arg0.attrname == "__class__" lead  2L
+NewStyleConflictChecker.visit_functiondef#for:stmt in node.nodes_of_class(nodes.Call)/if:klass.newstyle or not has_known_bases(klass)/if:klass is not supcls/if:supcls lead  3L

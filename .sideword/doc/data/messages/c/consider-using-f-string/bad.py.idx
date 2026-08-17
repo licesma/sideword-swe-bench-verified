@@ -1,0 +1,4 @@
+sideword/1  doc/data/messages/c/consider-using-f-string/bad.py  3 records  ~50 tok
+old_order                    trail  1L
+format_order#arg:menu[0]     trail  1L
+named_format_order#arg:eggs  trail  1L

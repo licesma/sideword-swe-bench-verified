@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/u/unidiomatic-typecheck/bad.py  1 record  ~25 tok
+<module>#if:type(test_score) is dict  trail  1L

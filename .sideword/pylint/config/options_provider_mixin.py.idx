@@ -1,0 +1,13 @@
+sideword/1  pylint/config/options_provider_mixin.py  12 records  ~350 tok
+<module>                                                  lead  3L
+UnsupportedAction                                         doc   1L
+OptionsProviderMixIn                                      doc   1L
+OptionsProviderMixIn.name                                 lead  1L
+OptionsProviderMixIn.__init__#call:warnings.warn          lead  1L
+OptionsProviderMixIn.load_defaults                        doc   1L
+OptionsProviderMixIn.load_defaults#for:opt, optdict in self.options/if:action != "callback"/if:optdict is None lead  1L
+OptionsProviderMixIn.option_attrname                      doc   1L
+OptionsProviderMixIn.option_value                         doc   1L
+OptionsProviderMixIn.set_option                           doc   1L
+OptionsProviderMixIn.get_option_def                       doc   1L
+OptionsProviderMixIn.options_by_section                   doc   4L

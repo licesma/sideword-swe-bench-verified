@@ -1,0 +1,25 @@
+sideword/1  pylint/extensions/private_import.py  24 records  ~1060 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+PrivateImportChecker.all_used_type_annotations            lead   1L
+PrivateImportChecker.visit_importfrom#if:self.same_root_dir(node, node.modname) lead   1L
+PrivateImportChecker.visit_importfrom#assign:private_names~1 lead   1L
+PrivateImportChecker.visit_importfrom#assign:private_module_imports~1 lead   1L
+PrivateImportChecker.visit_importfrom#if:private_module_imports/return trail  1L
+PrivateImportChecker._get_private_imports                 doc    1L
+PrivateImportChecker._name_is_private                     doc    3L
+PrivateImportChecker._get_type_annotation_names           doc    1L
+PrivateImportChecker._populate_type_annotations           doc    3L
+PrivateImportChecker._populate_type_annotations#for:name in node.locals/assign:private_name lead   1L
+PrivateImportChecker._populate_type_annotations#for:name in node.locals/assign:name_assignments lead   1L
+PrivateImportChecker._populate_type_annotations#for:name in node.locals/if:private_name is not None/assign:all_used_type_annotations[ private_name ] lead   1L
+PrivateImportChecker._populate_type_annotations_function  doc    3L
+PrivateImportChecker._populate_type_annotations_annotation doc    3L
+PrivateImportChecker._populate_type_annotations_annotation#if:isinstance(node, nodes.Subscript) trail  1L
+PrivateImportChecker._populate_type_annotations_annotation#if:isinstance(node, nodes.Subscript)/call:self._populate_type_annotations_annotation lead   1L
+PrivateImportChecker._populate_type_annotations_annotation#if:isinstance(node, nodes.Subscript)/return lead   1L
+PrivateImportChecker._populate_type_annotations_annotation#if:isinstance(node, nodes.Attribute)/return lead   1L
+PrivateImportChecker._assignments_call_private_name       doc    1L
+PrivateImportChecker._assignments_call_private_name#if:all(not assignment.value for assignment in assignments)/return lead   2L
+PrivateImportChecker.same_root_dir                        doc    1L
+PrivateImportChecker.same_root_dir#if:not import_mod_name trail  1L

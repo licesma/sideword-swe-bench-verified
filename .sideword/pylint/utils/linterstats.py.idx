@@ -1,0 +1,26 @@
+sideword/1  pylint/utils/linterstats.py  25 records  ~560 tok
+<module>                                          lead  3L
+BadNames                                          doc   1L
+CodeTypeCount                                     doc   1L
+DuplicatedLines                                   doc   1L
+NodeCount                                         doc   1L
+UndocumentedNodes                                 doc   1L
+ModuleStats                                       doc   1L
+LinterStats                                       doc   1L
+LinterStats.init_single_module                    doc   1L
+LinterStats.get_bad_names                         doc   1L
+LinterStats.increase_bad_name                     doc   1L
+LinterStats.reset_bad_names                       doc   1L
+LinterStats.get_code_count                        doc   1L
+LinterStats.reset_code_count                      doc   1L
+LinterStats.reset_duplicated_lines                doc   1L
+LinterStats.get_node_count                        doc   1L
+LinterStats.reset_node_count                      doc   1L
+LinterStats.get_undocumented                      doc   1L
+LinterStats.reset_undocumented                    doc   1L
+LinterStats.get_global_message_count              doc   1L
+LinterStats.get_module_message_count              doc   1L
+LinterStats.increase_single_message_count         doc   1L
+LinterStats.increase_single_module_message_count  doc   1L
+LinterStats.reset_message_count                   doc   1L
+merge_stats                                       doc   1L

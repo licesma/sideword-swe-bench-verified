@@ -1,0 +1,16 @@
+sideword/1  pylint/utils/file_state.py  15 records  ~700 tok
+<module>                                                  lead    3L
+FileState                                                 doc     1L
+FileState.collect_block_lines                             doc     1L
+FileState._collect_block_lines                            doc     3L
+FileState._collect_block_lines#if:isinstance(node, (nodes.Module, nodes.ClassDef, nodes.FunctionDef)) and node.body lead~1  6L
+FileState._collect_block_lines#if:isinstance(node, (nodes.Module, nodes.ClassDef, nodes.FunctionDef)) and node.body lead~2  1L
+FileState._collect_block_lines#if:isinstance(node, (nodes.Module, nodes.ClassDef, nodes.FunctionDef)) and node.body lead~3  6L
+FileState._set_message_state_in_block                     doc     1L
+FileState._set_message_state_in_block#for:lineno, state in list(lines.items())/if:msg.scope == WarningScope.NODE lead    2L
+FileState._set_message_state_in_block#for:lineno, state in list(lines.items())/for:line in range(first_, last_ + 1)/if:line in self._module_msgs_state.get(msg.msgid, ()) lead    1L
+FileState._set_message_state_in_block#for:lineno, state in list(lines.items())/for:line in range(first_, last_ + 1)/if:line in lines trail   1L
+FileState.set_msg_status                                  doc     1L
+FileState.handle_ignored_message                          doc     6L
+FileState.handle_ignored_message#if:state_scope == MSG_STATE_SCOPE_MODULE/assert:isinstance(line, int) trail   1L
+FileState.iter_spurious_suppression_messages#for:(warning, from_), ignored_lines in list(self._ignored_msgs.items()) lead    1L

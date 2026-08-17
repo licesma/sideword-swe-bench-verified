@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -41,9 +38,6 @@ class NoSelfUseChecker(BaseChecker):
         self._meth_could_be_func: bool | None = None
 
     def visit_name(self, node: nodes.Name) -> None:
-        """Check if the name handle an access to a class member
-        if so, register it
-        """
         if self._first_attrs and (
             node.name == self._first_attrs[-1] or not self._first_attrs[-1]
         ):
@@ -58,7 +52,6 @@ class NoSelfUseChecker(BaseChecker):
     visit_asyncfunctiondef = visit_functiondef
 
     def _check_first_arg_for_type(self, node: nodes.FunctionDef) -> None:
-        """Check the name of first argument."""
         # pylint: disable=duplicate-code
         if node.args.posonlyargs:
             first_arg = node.args.posonlyargs[0].name
@@ -67,16 +60,10 @@ class NoSelfUseChecker(BaseChecker):
         else:
             first_arg = None
         self._first_attrs.append(first_arg)
-        # static method
         if node.type == "staticmethod":
             self._first_attrs[-1] = None
 
     def leave_functiondef(self, node: nodes.FunctionDef) -> None:
-        """On method node, check if this method couldn't be a function.
-
-        ignore class, static and abstract methods, initializer,
-        methods overridden from a parent class.
-        """
         if node.is_method():
             first = self._first_attrs.pop()
             if first is None:

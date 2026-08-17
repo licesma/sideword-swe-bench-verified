@@ -1,0 +1,172 @@
+sideword/1  pylint/checkers/classes/class_checker.py  171 records  ~8360 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_CallSignature                                            lead   2L
+_signature_from_call#for:keyword in call.keywords or []/if:arg is None and isinstance(value, nodes.Name)/call:starred_kws.append lead   2L
+_signature_from_call#for:arg in call.args/if:isinstance(arg, nodes.Starred) and isinstance(arg.value, nodes.Name)/call:starred_args.append lead   2L
+_definition_equivalent_to_call                            doc    1L
+_definition_equivalent_to_call#return                     lead   1L
+_positional_parameters                                    lead   1L
+_DefaultMissing                                           doc    1L
+_has_different_parameters_default_value                   doc    7L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/try~2/if:original_default is _DEFAULT_MISSING/return lead   1L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/try~2/except:astroid.exceptions.NoDefault/if:original_default is _DEFAULT_MISSING/continue lead   1L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/try~2/except:astroid.exceptions.NoDefault/return lead   1L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/if:not isinstance(overridden_default, original_type)/return lead   1L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/if:is_same_fn is None/return lead   1L
+_has_different_parameters_default_value#for:param in chain(original.args, original.kwonlyargs)/if:not is_same_fn(original_default, overridden_default)/return lead   1L
+_has_different_parameters#for:original_param, overridden_param in zipped/assign:names lead   1L
+_has_different_keyword_only_parameters                    doc    1L
+_different_parameters                                     doc    11L
+_different_parameters#assign:original_kwonlyargs          lead   1L
+_different_parameters#if:overridden.args.vararg           lead   4L
+_different_parameters#if:original.name in PYMETHODS/call:output_messages.clear lead   5L
+_different_parameters#assign:kwarg_lost                   lead   2L
+_has_data_descriptor#for:attribute in attributes/try/except:astroid.InferenceError/return lead   1L
+_called_in_methods                                        doc    5L
+_is_attribute_property                                    doc    8L
+MSGS#key:W0212/item:"Access to a protected member %s of a client class" trail  1L
+ScopeAccessMap                                            doc    1L
+ScopeAccessMap.set_accessed                               doc    1L
+ScopeAccessMap.set_accessed#if:frame is None/return       lead   1L
+ScopeAccessMap.accessed                                   doc    1L
+ClassChecker                                              doc    9L
+ClassChecker.name                                         lead   1L
+ClassChecker.msgs                                         lead   1L
+ClassChecker.options                                      lead   1L
+ClassChecker.options#item:( "exclude-protected", { "default": ( "_asdict", "_fields", "_replace", "_source", "_make", ), "type": "csv", "metavar": "<protected access exclusions>", "help": ( "List of member names, which should be excluded " "from the protected access warning." ), }, )/item:{ "default": ( "_asdict", "_fields", "_replace", "_source", "_make", ), "type": "csv", "metavar": "<protected access exclusions>", "help": ( "List of member names, which should be excluded " "from the protected access warning." ), }/key:default/item:"_asdict" lead   1L
+ClassChecker.visit_classdef                               doc    1L
+ClassChecker._check_consistent_mro                        doc    1L
+ClassChecker._check_consistent_mro#try/except:NotImplementedError/pass lead   1L
+ClassChecker._check_proper_bases                          doc    3L
+ClassChecker._check_typing_final                          doc    1L
+ClassChecker.leave_classdef                               doc    5L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/if:isinstance(parent_scope, nodes.FunctionDef)/if:function_def.name in ( n.name for n in parent_scope.nodes_of_class(nodes.Name) ) lead   1L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/for:child in node.nodes_of_class((nodes.Name, nodes.Attribute))/if:isinstance(child, nodes.Name) and child.name == function_def.name lead   1L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/for:child in node.nodes_of_class((nodes.Name, nodes.Attribute))/if:isinstance(child, nodes.Attribute)/if:child.attrname != function_def.name or child.scope() == function_def lead   1L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/for:child in node.nodes_of_class((nodes.Name, nodes.Attribute))/if:isinstance(child, nodes.Attribute)/if:isinstance(child.expr, nodes.Name) and child.expr.name in { "self", "cls", node.name, } lead   1L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/for:child in node.nodes_of_class((nodes.Name, nodes.Attribute))/if:isinstance(child, nodes.Attribute)/if:isinstance(child.expr, nodes.Call) lead   1L
+ClassChecker._check_unused_private_functions#for:function_def in node.nodes_of_class(nodes.FunctionDef)/for:child in node.nodes_of_class((nodes.Name, nodes.Attribute))/else/while:curr != node lead   1L
+ClassChecker._check_unused_private_variables              doc    1L
+ClassChecker._check_unused_private_variables#for:assign_name in node.nodes_of_class(nodes.AssignName)/if:isinstance(assign_name.parent, nodes.Arguments)/continue trail  1L
+ClassChecker._check_unused_private_attributes#for:assign_attr in node.nodes_of_class(nodes.AssignAttr)/assign:acceptable_obj_names lead   3L
+ClassChecker._check_unused_private_attributes#for:assign_attr in node.nodes_of_class(nodes.AssignAttr)/for:attribute in node.nodes_of_class(nodes.Attribute)/if:assign_attr.expr.name in { "cls", node.name, } and attribute.expr.name in {"cls", "self", node.name}/break lead   1L
+ClassChecker._check_unused_private_attributes#for:assign_attr in node.nodes_of_class(nodes.AssignAttr)/for:attribute in node.nodes_of_class(nodes.Attribute)/if:assign_attr.expr.name in acceptable_obj_names and attribute.expr.name == "self"/break lead   2L
+ClassChecker._check_unused_private_attributes#for:assign_attr in node.nodes_of_class(nodes.AssignAttr)/for:attribute in node.nodes_of_class(nodes.Attribute)/if:assign_attr.expr.name == attribute.expr.name == node.name/break lead   1L
+ClassChecker._check_attribute_defined_outside_init#if:"attribute-defined-outside-init" in self.linter.config.ignored_checks_for_mixins and self._mixin_class_rgx.match(cnode.name) lead   1L
+ClassChecker._check_attribute_defined_outside_init#if:"attribute-defined-outside-init" in self.linter.config.ignored_checks_for_mixins and self._mixin_class_rgx.match(cnode.name)/return lead   3L
+ClassChecker._check_attribute_defined_outside_init#if:not self.linter.is_message_enabled("attribute-defined-outside-init") lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/if:attr == "__dict__" lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/assign:nodes_lst lead   2L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/if:not nodes_lst/continue trail  1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/assign:frames lead   2L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/for:parent in cnode.instance_attr_ancestors(attr) lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/for:parent in cnode.instance_attr_ancestors(attr)/for:node in parent.instance_attrs[attr] lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/for:parent in cnode.instance_attr_ancestors(attr)/if:attr_defined/break lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/for:parent in cnode.instance_attr_ancestors(attr)/else/try lead   1L
+ClassChecker._check_attribute_defined_outside_init#for:attr, nodes_lst in cnode.instance_attrs.items()/for:parent in cnode.instance_attr_ancestors(attr)/else/try/except:astroid.NotFoundError/for:node in nodes_lst/if:node.frame(future=True).name not in defining_methods/if:_called_in_methods( node.frame(future=True), cnode, defining_methods ) lead   3L
+ClassChecker.visit_functiondef                            doc    1L
+ClassChecker.visit_functiondef#if:not node.is_method()    lead   1L
+ClassChecker.visit_functiondef#assign:klass               lead   1L
+ClassChecker.visit_functiondef#call:self._check_first_arg_for_type lead   1L
+ClassChecker.visit_functiondef#for:overridden in klass.local_attr_ancestors(node.name) lead   1L
+ClassChecker.visit_functiondef#for:overridden in klass.local_attr_ancestors(node.name)/try lead   1L
+ClassChecker.visit_functiondef#for:overridden in klass.local_attr_ancestors(node.name)/try/except:KeyError/continue lead   3L
+ClassChecker.visit_functiondef#if:node.decorators/for:decorator in node.decorators.nodes/if:isinstance(decorator, nodes.Attribute) and decorator.attrname in { "getter", "setter", "deleter", }/return lead   1L
+ClassChecker.visit_functiondef#if:node.decorators/for:decorator in node.decorators.nodes/if:isinstance(decorator, nodes.Name)/if:decorator.name == "property"/return lead   2L
+ClassChecker.visit_functiondef#if:node.decorators/for:decorator in node.decorators.nodes/assign:inferred lead   1L
+ClassChecker.visit_functiondef#if:node.decorators/for:decorator in node.decorators.nodes/if:isinstance(inferred, nodes.FunctionDef)/try lead   1L
+ClassChecker.visit_functiondef#try                        lead   1L
+ClassChecker.visit_functiondef#try/for:ancestor in klass.ancestors() lead   1L
+ClassChecker._check_useless_super_delegation              doc    10L
+ClassChecker._check_useless_super_delegation#if:not function.is_method() or function.decorators/return lead   1L
+ClassChecker._check_useless_super_delegation#if:len(body) != 1/return lead   2L
+ClassChecker._check_useless_super_delegation#if:not isinstance(statement, (nodes.Expr, nodes.Return))/return lead   1L
+ClassChecker._check_useless_super_delegation#if:not isinstance(call, nodes.Call) or not isinstance(call.func, nodes.Attribute)/return lead   1L
+ClassChecker._check_useless_super_delegation#try          lead   1L
+ClassChecker._check_useless_super_delegation#if:call.func.attrname != function.name lead   1L
+ClassChecker._check_useless_super_delegation#assign:current_scope lead   2L
+ClassChecker._check_useless_super_delegation#assign:klass lead   1L
+ClassChecker._check_useless_super_delegation#for:overridden in klass.local_attr_ancestors(function.name)/try lead   1L
+ClassChecker._check_useless_super_delegation#for:overridden in klass.local_attr_ancestors(function.name)/try/except:KeyError/continue lead   3L
+ClassChecker._check_useless_super_delegation#for:overridden in klass.local_attr_ancestors(function.name)/if:not isinstance(meth_node, nodes.FunctionDef) or _has_different_parameters_default_value( meth_node.args, function.args )/return lead   2L
+ClassChecker._check_useless_super_delegation#assign:params lead   1L
+ClassChecker._check_useless_super_delegation#if:meth_node is not None/if:function.returns is not None and meth_node.returns is not None and meth_node.returns.as_string() != function.returns.as_string()/return lead   1L
+ClassChecker._check_slots#for:slots in node.igetattr("__slots__")/if:slots is astroid.Uninferable lead   1L
+ClassChecker._check_slots#for:slots in node.igetattr("__slots__")/if:isinstance(slots, nodes.Const)/call:self.add_message lead   1L
+ClassChecker._check_slots#for:slots in node.igetattr("__slots__")/if:not hasattr(slots, "itered")/continue lead   1L
+ClassChecker._check_redefined_slots                       doc    1L
+ClassChecker._check_redefined_slots#assign:ancestors_slots_names lead   1L
+ClassChecker._check_redefined_slots#assign:redefined_slots lead   1L
+ClassChecker._check_slots_elt#for:inferred in elt.infer()/assign:class_variable lead   1L
+ClassChecker._check_slots_elt#for:inferred in elt.infer()/if:class_variable/if:len(class_variable) == 1 lead   1L
+ClassChecker.leave_functiondef                            doc    5L
+ClassChecker.visit_attribute                              doc    7L
+ClassChecker.visit_attribute#if:self._uses_mandatory_method_param(node) lead   1L
+ClassChecker._check_super_without_brackets                doc    1L
+ClassChecker._check_super_without_brackets#assign:frame   lead   1L
+ClassChecker._check_invalid_class_object#if:isinstance(inferred, nodes.ClassDef) or inferred is astroid.Uninferable or inferred is None/return lead   1L
+ClassChecker._check_in_slots                              doc    3L
+ClassChecker._check_in_slots#if:any( base.locals.get("__setattr__") for base in klass.mro() if base.qname() != "builtins.object" ) lead   2L
+ClassChecker._check_in_slots#if:any(base.qname() == "typing.Generic" for base in klass.mro()) lead   2L
+ClassChecker._check_in_slots#if:any( "__slots__" not in ancestor.locals and ancestor.name != "object" for ancestor in klass.ancestors() ) lead   2L
+ClassChecker._check_in_slots#if:not any(slot.value == node.attrname for slot in slots)/if:not any(slot.value == "__dict__" for slot in slots) lead   2L
+ClassChecker._check_in_slots#if:not any(slot.value == node.attrname for slot in slots)/if:not any(slot.value == "__dict__" for slot in slots)/if:_is_attribute_property(node.attrname, klass)/return lead   2L
+ClassChecker._check_in_slots#if:not any(slot.value == node.attrname for slot in slots)/if:not any(slot.value == "__dict__" for slot in slots)/if:node.attrname in klass.locals/if:_has_data_descriptor(klass, node.attrname)/return lead   1L
+ClassChecker._check_classmethod_declaration               doc    8L
+ClassChecker._check_classmethod_declaration#assign:func   lead   1L
+ClassChecker._check_classmethod_declaration#assign:parent_class lead   1L
+ClassChecker._check_classmethod_declaration#assign:classmeth_arg lead   1L
+ClassChecker._check_protected_attribute_access            doc    11L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/assign:callee lead   2L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:utils.is_node_in_type_annotation_context(node) lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:klass is None lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:isinstance(node.expr, nodes.Call) and isinstance(node.expr.func, nodes.Name) and node.expr.func.name == "super" lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:self._is_type_self_call(node.expr) lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/assign:inside_klass lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/for:callee in parents_callee/assign:outer_klass lead   1L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:not (inside_klass or callee in klass.basenames) lead   2L
+ClassChecker._check_protected_attribute_access#if:is_attr_protected(attrname) and attrname not in self.linter.config.exclude_protected/if:not (inside_klass or callee in klass.basenames)/assign:stmt lead   5L
+ClassChecker._is_called_inside_special_method             doc    1L
+ClassChecker._is_classmethod                              doc    1L
+ClassChecker._is_inferred_instance                        doc    1L
+ClassChecker._is_class_attribute                          doc    5L
+ClassChecker._check_accessed_members                      doc    1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~1/call:node.local_attr lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~1/continue lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~2 lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~2/continue lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3 lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3/else/assign:defstmts~1 lead   1L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3/else/if:not defstmts/continue lead   2L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3/else/assign:scope lead   2L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3/else/if:len(defstmts) == 1 lead   2L
+ClassChecker._check_accessed_members#for:attr, nodes_lst in accessed.items()/try~3/else/if:len(defstmts) == 1/assign:frame lead   2L
+ClassChecker._check_first_arg_for_type                    doc    9L
+ClassChecker._check_first_arg_for_type#if:node.args.args is None lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod" lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:not node.args.args and not node.args.posonlyargs lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:metaclass lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:metaclass/if:node.type == "classmethod" lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:metaclass/if:node.type == "classmethod"/else lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:node.type == "classmethod" or node.name == "__class_getitem__" lead   1L
+ClassChecker._check_first_arg_for_type#if:node.type == "staticmethod"/elif:first != "self" lead   1L
+ClassChecker._check_bases_classes                         doc    3L
+ClassChecker._check_bases_classes#if:class_is_abstract(node) lead   1L
+ClassChecker._check_bases_classes#for:name, method in methods/if:name in node.locals lead   2L
+ClassChecker._check_bases_classes#for:name, method in methods/if:name in node.locals/continue lead   1L
+ClassChecker._check_init                                  doc    3L
+ClassChecker._check_init#for:stmt in node.nodes_of_class(nodes.Call)/if:isinstance(expr.expr, nodes.Call) and isinstance(expr.expr.func, nodes.Name) and expr.expr.func.name == "super" lead   1L
+ClassChecker._check_init#for:stmt in node.nodes_of_class(nodes.Call)/try/for:klass in expr.expr.infer()/if:klass is astroid.Uninferable post   6L
+ClassChecker._check_init#for:stmt in node.nodes_of_class(nodes.Call)/try/for:klass in expr.expr.infer()/try/call:parents_with_called_inits.add lead   1L
+ClassChecker._check_init#for:klass, method in not_called_yet.items()/if:node_frame_class(method) in parents_with_called_inits lead   2L
+ClassChecker._check_init#for:klass, method in not_called_yet.items()/if:klass.qname() in utils.TYPING_PROTOCOLS lead   1L
+ClassChecker._check_init#for:klass, method in not_called_yet.items()/for:base in klass.bases lead   1L
+ClassChecker._check_signature                             doc    1L
+ClassChecker._check_signature#if:method1.args.args is None or refmethod.args.args is None lead   1L
+ClassChecker._check_signature#if:is_attr_private(method1.name) lead   1L
+ClassChecker._check_signature#if:is_property_setter(method1) lead   2L
+ClassChecker._uses_mandatory_method_param                 doc    4L
+ClassChecker._is_mandatory_method_param                   doc    5L
+ClassChecker._is_mandatory_method_param#if:self._first_attrs/else/assign:closest_func lead   1L
+_ancestors_to_call                                        doc    3L

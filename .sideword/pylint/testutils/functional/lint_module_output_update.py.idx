@@ -1,0 +1,7 @@
+sideword/1  pylint/testutils/functional/lint_module_output_update.py  6 records  ~220 tok
+<module>                                                  lead  3L
+LintModuleOutputUpdate                                    doc   1L
+LintModuleOutputUpdate.TestDialect                        doc   1L
+LintModuleOutputUpdate._check_output_text                 doc   1L
+LintModuleOutputUpdate._check_output_text#if:not expected_output and not actual_output lead  1L
+LintModuleOutputUpdate._check_output_text#with:open(self._test_file.expected_output, "w", encoding="utf-8") lead  1L

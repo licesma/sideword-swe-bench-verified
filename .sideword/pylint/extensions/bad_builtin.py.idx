@@ -1,0 +1,5 @@
+sideword/1  pylint/extensions/bad_builtin.py  4 records  ~150 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+BUILTIN_HINTS                                             lead  1L
+BadBuiltinChecker.visit_call#if:isinstance(node.func, nodes.Name)/if:not (name in node.frame(future=True) or name in node.root()) lead  2L

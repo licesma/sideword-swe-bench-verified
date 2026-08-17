@@ -2,7 +2,7 @@ var = 1
 
 
 def foo():
-    global var  # [global-statement]
+    global var
     var = 10
     print(var)
 

@@ -1,11 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Graph manipulation utilities.
-
-(dot generation adapted from pypy/translator/tool/make_dot.py)
-"""
 
 from __future__ import annotations
 
@@ -20,7 +13,6 @@ from typing import Any
 
 
 def target_info_from_filename(filename: str) -> tuple[str, str, str]:
-    """Transforms /some/path/foo.png into ('/some/path', 'foo.png', 'png')."""
     basename = os.path.basename(filename)
     storedir = os.path.dirname(os.path.abspath(filename))
     target = os.path.splitext(filename)[-1][1:]
@@ -28,7 +20,6 @@ def target_info_from_filename(filename: str) -> tuple[str, str, str]:
 
 
 class DotBackend:
-    """Dot File back-end."""
 
     def __init__(
         self,
@@ -64,7 +55,6 @@ class DotBackend:
             self.emit("=".join(param))
 
     def get_source(self) -> str:
-        """Returns self._source."""
         if self._source is None:
             self.emit("}\n")
             self._source = "\n".join(self.lines)
@@ -76,15 +66,6 @@ class DotBackend:
     def generate(
         self, outputfile: str | None = None, mapfile: str | None = None
     ) -> str:
-        """Generates a graph file.
-
-        :param str outputfile: filename and path [defaults to graphname.png]
-        :param str mapfile: filename and path
-
-        :rtype: str
-        :return: a path to the generated file
-        :raises RuntimeError: if the executable for rendering was not found
-        """
         # pylint: disable=duplicate-code
         graphviz_extensions = ("dot", "gv")
         name = self.graphname
@@ -138,38 +119,25 @@ class DotBackend:
         return outputfile
 
     def emit(self, line: str) -> None:
-        """Adds <line> to final output."""
         self.lines.append(line)
 
     def emit_edge(self, name1: str, name2: str, **props: Any) -> None:
-        """Emit an edge from <name1> to <name2>.
-
-        For edge properties: see https://www.graphviz.org/doc/info/attrs.html
-        """
         attrs = [f'{prop}="{value}"' for prop, value in props.items()]
         n_from, n_to = normalize_node_id(name1), normalize_node_id(name2)
         self.emit(f"{n_from} -> {n_to} [{', '.join(sorted(attrs))}];")
 
     def emit_node(self, name: str, **props: Any) -> None:
-        """Emit a node with given properties.
-
-        For node properties: see https://www.graphviz.org/doc/info/attrs.html
-        """
         attrs = [f'{prop}="{value}"' for prop, value in props.items()]
         self.emit(f"{normalize_node_id(name)} [{', '.join(sorted(attrs))}];")
 
 
 def normalize_node_id(nid: str) -> str:
-    """Returns a suitable DOT node id for `nid`."""
     return f'"{nid}"'
 
 
 def get_cycles(
     graph_dict: dict[str, set[str]], vertices: list[str] | None = None
 ) -> Sequence[list[str]]:
-    """Return a list of detected cycles in a dictionary representing an ordered graph
-    (i.e. key are vertices and values is a list of destination vertices representing edges).
-    """
     if not graph_dict:
         return ()
     result: list[list[str]] = []
@@ -187,25 +155,21 @@ def _get_cycles(
     result: list[list[str]],
     vertice: str,
 ) -> None:
-    """Recursive function doing the real work for get_cycles."""
     if vertice in path:
         cycle = [vertice]
         for node in path[::-1]:
             if node == vertice:
                 break
             cycle.insert(0, node)
-        # make a canonical representation
         start_from = min(cycle)
         index = cycle.index(start_from)
         cycle = cycle[index:] + cycle[0:index]
-        # append it to result if not already in
         if cycle not in result:
             result.append(cycle)
         return
     path.append(vertice)
     try:
         for node in graph_dict[vertice]:
-            # don't check already visited nodes again
             if node not in visited:
                 _get_cycles(graph_dict, path, visited, result, node)
                 visited.add(node)

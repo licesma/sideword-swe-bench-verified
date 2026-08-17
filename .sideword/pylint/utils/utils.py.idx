@@ -1,0 +1,23 @@
+sideword/1  pylint/utils/utils.py  22 records  ~760 tok
+<module>                                                  lead   3L
+<module>#try/except:ImportError                           trail  1L
+GLOBAL_OPTION_BOOL                                        lead   1L
+normalize_text                                            doc    1L
+cmp                                                       lead   1L
+diff_string                                               doc    3L
+get_module_and_frameid                                    doc    1L
+get_rst_title                                             doc    1L
+get_rst_section                                           doc    1L
+register_plugins                                          doc    3L
+register_plugins#for:filename in os.listdir(directory)/if:extension in PY_EXTS and base != "__init__" or ( not extension and os.path.isdir(os.path.join(directory, base)) and not filename.startswith(".") )/try/except:ValueError/continue lead   1L
+get_global_option~7                                       doc    7L
+_unquote                                                  doc    5L
+_comment                                                  doc    1L
+_format_option_value                                      doc    4L
+_format_option_value#if:optdict.get("type", None) == "py_version"/elif:hasattr(value, "match") trail  1L
+_format_option_value#if:optdict.get("type", None) == "py_version"/elif:hasattr(value, "match")/assign:value lead   1L
+format_section                                            doc    1L
+_ini_format                                               doc    1L
+_ini_format#for:optname, optdict, value in options/if:value is None/else/if:re.match(r"^([\w-]+,)+[\w-]+$", str(value))/assign:value~2 lead   1L
+IsortDriver                                               doc    1L
+IsortDriver.isort5_config#arg:extra_standard_library      lead   4L

@@ -1,0 +1,6 @@
+sideword/1  pylint/checkers/dunder_methods.py  5 records  ~420 tok
+<module>                                                  lead  3L
+DunderCallChecker                                         doc   15L
+DunderCallChecker.within_dunder_def                       doc   1L
+DunderCallChecker.visit_call                              doc   1L
+DunderCallChecker.visit_call#if:isinstance(node.func, nodes.Attribute) and node.func.attrname in DUNDER_METHODS and not self.within_dunder_def(node) and not ( isinstance(node.func.expr, nodes.Call) and isinstance(node.func.expr.func, nodes.Name) and node.func.expr.func.name == "super" )/if:not (inf_expr in {None, Uninferable} or isinstance(inf_expr, Instance))/return lead  1L

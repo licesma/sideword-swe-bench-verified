@@ -1,0 +1,7 @@
+sideword/1  pylint/testutils/unittest_linter.py  6 records  ~180 tok
+<module>                                          lead  3L
+UnittestLinter                                    doc   1L
+UnittestLinter.add_message#param:node             lead  1L
+UnittestLinter.add_message                        doc   1L
+UnittestLinter.add_message#if:confidence is None  lead  1L
+UnittestLinter.add_message#if:node                lead  1L

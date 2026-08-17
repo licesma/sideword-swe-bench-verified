@@ -1,11 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Micro reports objects.
-
-A micro report is a tree of layout and content objects.
-"""
 
 from __future__ import annotations
 
@@ -42,11 +35,6 @@ class VNode:
 
 
 class BaseLayout(VNode):
-    """Base container node.
-
-    attributes
-    * children : components in this table (i.e. the table's cells)
-    """
 
     def __init__(self, children: Iterable[Text | str] = ()) -> None:
         super().__init__()
@@ -57,37 +45,27 @@ class BaseLayout(VNode):
                 self.add_text(child)
 
     def append(self, child: VNode) -> None:
-        """Add a node to children."""
         assert child not in self.parents()
         self.children.append(child)
         child.parent = self
 
     def insert(self, index: int, child: VNode) -> None:
-        """Insert a child node."""
         self.children.insert(index, child)
         child.parent = self
 
     def parents(self) -> list[BaseLayout]:
-        """Return the ancestor nodes."""
         assert self.parent is not self
         if self.parent is None:
             return []
         return [self.parent] + self.parent.parents()
 
     def add_text(self, text: str) -> None:
-        """Shortcut to add text data."""
         self.children.append(Text(text))
 
 
-# non container nodes #########################################################
 
 
 class Text(VNode):
-    """A text portion.
-
-    attributes :
-    * data : the text value as an encoded or unicode string
-    """
 
     def __init__(self, data: str, escaped: bool = True) -> None:
         super().__init__()
@@ -96,27 +74,12 @@ class Text(VNode):
 
 
 class VerbatimText(Text):
-    """A verbatim text, display the raw data.
-
-    attributes :
-    * data : the text value as an encoded or unicode string
-    """
+    pass
 
 
-# container nodes #############################################################
 
 
 class Section(BaseLayout):
-    """A section.
-
-    attributes :
-    * BaseLayout attributes
-
-    a title may also be given to the constructor, it'll be added
-    as a first element
-    a description may also be given to the constructor, it'll be added
-    as a first paragraph
-    """
 
     def __init__(
         self,
@@ -129,7 +92,7 @@ class Section(BaseLayout):
             self.insert(0, Paragraph([Text(description)]))
         if title:
             self.insert(0, Title(children=(title,)))
-        self.report_id: str = ""  # Used in ReportHandlerMixin.make_reports
+        self.report_id: str = ""
 
 
 class EvaluationSection(Section):
@@ -144,35 +107,14 @@ class EvaluationSection(Section):
 
 
 class Title(BaseLayout):
-    """A title.
-
-    attributes :
-    * BaseLayout attributes
-
-    A title must not contain a section nor a paragraph!
-    """
+    pass
 
 
 class Paragraph(BaseLayout):
-    """A simple text paragraph.
-
-    attributes :
-    * BaseLayout attributes
-
-    A paragraph must not contains a section !
-    """
+    pass
 
 
 class Table(BaseLayout):
-    """Some tabular data.
-
-    attributes :
-    * BaseLayout attributes
-    * cols : the number of columns of the table (REQUIRED)
-    * rheaders : the first row's elements are table's header
-    * cheaders : the first col's elements are table's header
-    * title : the table's optional title
-    """
 
     def __init__(
         self,

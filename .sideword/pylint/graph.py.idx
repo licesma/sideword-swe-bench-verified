@@ -1,0 +1,16 @@
+sideword/1  pylint/graph.py  15 records  ~480 tok
+<module>                                                  lead  3L
+<module>                                                  doc   4L
+target_info_from_filename                                 doc   1L
+DotBackend                                                doc   1L
+DotBackend.get_source                                     doc   1L
+DotBackend.generate                                       doc   9L
+DotBackend.emit                                           doc   1L
+DotBackend.emit_edge                                      doc   4L
+DotBackend.emit_node                                      doc   4L
+normalize_node_id                                         doc   1L
+get_cycles                                                doc   3L
+_get_cycles                                               doc   1L
+_get_cycles#if:vertice in path/assign:start_from          lead  1L
+_get_cycles#if:vertice in path/if:cycle not in result     lead  1L
+_get_cycles#try/for:node in graph_dict[vertice]/if:node not in visited lead  1L

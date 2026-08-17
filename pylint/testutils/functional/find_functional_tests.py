@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -33,7 +30,6 @@ IGNORED_PARENT_PARENT_DIRS = {
 def get_functional_test_files_from_directory(
     input_dir: Path | str,
 ) -> list[FunctionalTestFile]:
-    """Get all functional tests in the input_dir."""
     suite = []
 
     _check_functional_tests_structure(Path(input_dir))
@@ -48,15 +44,12 @@ def get_functional_test_files_from_directory(
 
 
 def _check_functional_tests_structure(directory: Path) -> None:
-    """Check if test directories follow correct file/folder structure."""
-    # Ignore underscored directories
     if Path(directory).stem.startswith("_"):
         return
 
     files: set[Path] = set()
     dirs: set[Path] = set()
 
-    # Collect all sub-directories and files in directory
     for file_or_dir in directory.iterdir():
         if file_or_dir.is_file():
             if file_or_dir.suffix == ".py" and not file_or_dir.stem.startswith("_"):
@@ -74,9 +67,8 @@ def _check_functional_tests_structure(directory: Path) -> None:
         possible_dir = file.parent / file.stem.split("_")[0]
         assert not possible_dir.exists(), f"{file} should go in {possible_dir}."
 
-        # Exclude some directories as they follow a different structure
         if (
-            not len(file.parent.stem) == 1  # First letter sub-directories
+            not len(file.parent.stem) == 1
             and file.parent.stem not in IGNORED_PARENT_DIRS
             and file.parent.parent.stem not in IGNORED_PARENT_PARENT_DIRS
         ):

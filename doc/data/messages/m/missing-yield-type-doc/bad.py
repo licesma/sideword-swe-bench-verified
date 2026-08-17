@@ -1,11 +1,4 @@
-def even_number_under(n: int):  # [missing-yield-type-doc]
-    """Prints even numbers smaller than n.
-    Args:
-        n: Upper limit of even numbers.
-
-    Yields:
-        even numbers
-    """
+def even_number_under(n: int):
     for i in range(n):
         if i % 2 == 1:
             continue

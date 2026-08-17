@@ -1,0 +1,59 @@
+sideword/1  pylint/checkers/base/basic_checker.py  58 records  ~2590 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_BasicChecker                                             doc   1L
+DEFAULT_ARGUMENT_SYMBOLS                                  lead  2L
+report_by_type_stats                                      doc   5L
+report_by_type_stats#assign:nice_stats                    lead  1L
+BasicChecker                                              doc   11L
+BasicChecker.open                                         doc   1L
+BasicChecker._check_using_constant_test#assign:except_nodes lead  2L
+BasicChecker._check_using_constant_test#if:emit/elif:isinstance(inferred, const_nodes)/assign:call_inferred lead  2L
+BasicChecker.visit_module                                 doc   1L
+BasicChecker.visit_classdef                               doc   3L
+BasicChecker.visit_expr                                   doc   1L
+BasicChecker.visit_expr#if:isinstance(expr, nodes.Const) and isinstance(expr.value, str)/assign:scope lead  4L
+BasicChecker.visit_expr#if:isinstance(expr, (nodes.Yield, nodes.Await, nodes.Call)) or (isinstance(node.parent, nodes.TryExcept) and node.parent.body == [node]) or (isinstance(expr, nodes.Const) and expr.value is Ellipsis) lead  7L
+BasicChecker._filter_vararg#for:arg in call_args          lead  2L
+BasicChecker.visit_lambda                                 doc   1L
+BasicChecker.visit_lambda#if:node.args.defaults           lead  3L
+BasicChecker.visit_lambda#if:node.args.defaults/return    lead  5L
+BasicChecker.visit_lambda#if:not isinstance(call, nodes.Call)/return lead  2L
+BasicChecker.visit_lambda#if:isinstance(node.body.func, nodes.Attribute) and isinstance( node.body.func.expr, nodes.Call )/return lead  2L
+BasicChecker.visit_lambda#if:call.keywords/assign:lambda_kwargs lead  2L
+BasicChecker.visit_lambda#if:call.keywords/if:len(lambda_kwargs) != len(call_site.keyword_arguments)/return lead  1L
+BasicChecker.visit_lambda#if:len(ordinary_args) != len(new_call_args) lead  2L
+BasicChecker.visit_functiondef                            doc   3L
+BasicChecker._check_dangerous_default                     doc   1L
+BasicChecker._check_dangerous_default#for:default in defaults/if:isinstance(value, astroid.Instance) and value.qname() in DEFAULT_ARGUMENT_SYMBOLS/if:value is default/elif:isinstance(value, astroid.Instance) or is_iterable(value)/if:is_iterable(default) lead  7L
+BasicChecker._check_dangerous_default#for:default in defaults/if:isinstance(value, astroid.Instance) and value.qname() in DEFAULT_ARGUMENT_SYMBOLS/if:value is default/else/assign:msg lead  1L
+BasicChecker.visit_return                                 doc   7L
+BasicChecker.visit_return#call:self._check_not_in_finally lead  1L
+BasicChecker.visit_continue                               doc   3L
+BasicChecker.visit_break                                  doc   7L
+BasicChecker.visit_break#call:self._check_unreachable     lead  1L
+BasicChecker.visit_break#call:self._check_not_in_finally  lead  1L
+BasicChecker.visit_raise                                  doc   3L
+BasicChecker._check_misplaced_format_function#if:not expr/assign:call_expr lead  2L
+BasicChecker.visit_call                                   doc   3L
+BasicChecker.visit_call#if:isinstance(node.func, nodes.Name)/if:not (name in node.frame(future=True) or name in node.root()) lead  2L
+BasicChecker.visit_assert                                 doc   1L
+BasicChecker.visit_dict                                   doc   1L
+BasicChecker.visit_set                                    doc   1L
+BasicChecker.visit_tryfinally                             doc   1L
+BasicChecker.leave_tryfinally                             doc   1L
+BasicChecker._check_unreachable                           doc   1L
+BasicChecker._check_unreachable#if:unreach_stmt is not None/if:isinstance(node, nodes.Return) and isinstance(unreach_stmt, nodes.Expr) and isinstance(unreach_stmt.value, nodes.Yield)/assign:unreach_stmt lead  2L
+BasicChecker._check_not_in_finally                        doc   6L
+BasicChecker._check_not_in_finally#if:not self._tryfinallys lead  1L
+BasicChecker._check_not_in_finally#assign:_parent         lead  1L
+BasicChecker._check_reversed                              doc   1L
+BasicChecker._check_reversed#try/else/if:argument is None/if:isinstance(node.args[0], nodes.Call) lead  2L
+BasicChecker._check_reversed#try/else/if:not self._py38_plus and isinstance(argument, astroid.Instance) lead  3L
+BasicChecker._check_reversed#try/else/if:hasattr(argument, "getattr")/for:methods in REVERSED_METHODS lead  1L
+BasicChecker.visit_with#assign:pairs                      lead  2L
+BasicChecker.visit_with#if:pairs/for:prev_pair, pair in zip(pairs, pairs[1:])/if:isinstance(prev_pair[1], nodes.AssignName) and ( pair[1] is None and not isinstance(pair[0], nodes.Call) )/call:self.add_message lead  4L
+BasicChecker._check_self_assigning_variable#param:self    post  1L
+BasicChecker._check_self_assigning_variable#if:isinstance(targets[0], nodes.Tuple)/if:len(targets) != 1/return lead  1L
+BasicChecker._check_self_assigning_variable#if:isinstance(targets[0], nodes.Tuple)/if:len(targets) == 1/return lead  1L
+BasicChecker._check_self_assigning_variable#for:target, lhs_name in zip(targets, rhs_names)/if:isinstance(scope, nodes.ClassDef) and target.name in scope_locals lead  2L

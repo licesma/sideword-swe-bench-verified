@@ -1,0 +1,14 @@
+sideword/1  pylint/message/message_definition_store.py  13 records  ~520 tok
+<module>                                                  lead  3L
+MessageDefinitionStore                                    doc   3L
+MessageDefinitionStore._messages_definitions              lead  3L
+MessageDefinitionStore._msgs_by_category                  lead  1L
+MessageDefinitionStore.messages                           doc   1L
+MessageDefinitionStore.register_messages_from_checker     doc   1L
+MessageDefinitionStore.register_message                   doc   1L
+MessageDefinitionStore.get_message_definitions#decorator:functools.lru_cache lead  4L
+MessageDefinitionStore.get_message_definitions            doc   6L
+MessageDefinitionStore.get_msg_display_string             doc   1L
+MessageDefinitionStore.help_message                       doc   1L
+MessageDefinitionStore.list_messages                      doc   1L
+MessageDefinitionStore.find_emittable_messages            doc   1L

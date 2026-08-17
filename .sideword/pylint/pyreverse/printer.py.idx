@@ -1,0 +1,11 @@
+sideword/1  pylint/pyreverse/printer.py  10 records  ~240 tok
+<module>              lead  3L
+<module>              doc   1L
+Printer               doc   1L
+Printer._inc_indent   doc   1L
+Printer._dec_indent   doc   1L
+Printer._open_graph   doc   1L
+Printer.emit_node     doc   4L
+Printer.emit_edge     doc   1L
+Printer.generate      doc   1L
+Printer._close_graph  doc   1L

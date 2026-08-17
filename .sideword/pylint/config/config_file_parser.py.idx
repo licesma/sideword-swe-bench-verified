@@ -1,0 +1,9 @@
+sideword/1  pylint/config/config_file_parser.py  8 records  ~290 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_ConfigurationFileParser                                  doc   1L
+_ConfigurationFileParser._parse_ini_file                  doc   1L
+_ConfigurationFileParser._parse_ini_file#with:open(file_path, encoding="utf_8_sig") lead  1L
+_ConfigurationFileParser._parse_ini_file#for:section in parser.sections()/if:"setup.cfg" in str(file_path) and not section.startswith("pylint")/if:section.lower() == "master"/call:warnings.warn lead  1L
+_ConfigurationFileParser._parse_toml_file                 doc   1L
+_ConfigurationFileParser.parse_config_file                doc   1L

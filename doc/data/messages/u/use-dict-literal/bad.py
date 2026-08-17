@@ -1,1 +1,1 @@
-empty_dict = dict()  # [use-dict-literal]
+empty_dict = dict()

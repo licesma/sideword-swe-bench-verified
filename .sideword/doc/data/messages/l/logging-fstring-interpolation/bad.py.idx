@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/l/logging-fstring-interpolation/bad.py  1 record  ~30 tok
+<module>#call:logging.error/arg:f'Python version: {sys.version}' trail  1L

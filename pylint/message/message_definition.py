@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -68,7 +65,6 @@ class MessageDefinition:
         return f"{repr(self)}:\n{self.msg} {self.description}"
 
     def may_be_emitted(self) -> bool:
-        """Return True if message may be emitted using the current interpreter."""
         if self.minversion is not None and self.minversion > sys.version_info:
             return False
         if self.maxversion is not None and self.maxversion <= sys.version_info:
@@ -76,7 +72,6 @@ class MessageDefinition:
         return True
 
     def format_help(self, checkerref: bool = False) -> str:
-        """Return the help string for the given message id."""
         desc = self.description
         if checkerref:
             desc += f" This message belongs to the {self.checker_name} checker."
@@ -104,10 +99,7 @@ class MessageDefinition:
     def check_message_definition(
         self, line: int | None, node: nodes.NodeNG | None
     ) -> None:
-        """Check MessageDefinition for possible errors."""
         if self.msgid[0] not in _SCOPE_EXEMPT:
-            # Fatal messages and reports are special, the node/scope distinction
-            # does not apply to them.
             if self.scope == WarningScope.LINE:
                 if line is None:
                     raise InvalidMessageError(
@@ -119,7 +111,6 @@ class MessageDefinition:
                         f"got line={line}, node={node}"
                     )
             elif self.scope == WarningScope.NODE:
-                # Node-based warnings may provide an override line.
                 if node is None:
                     raise InvalidMessageError(
                         f"Message {self.msgid} must provide Node, got None"

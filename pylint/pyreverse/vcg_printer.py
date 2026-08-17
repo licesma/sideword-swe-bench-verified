@@ -1,15 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Functions to generate files readable with George Sander's vcg
-(Visualization of Compiler Graphs).
-
-You can download vcg at https://rw4.cs.uni-sb.de/~sander/html/gshome.html
-Note that vcg exists as a debian package.
-See vcg's documentation for explanation about the different values that
-maybe used for the functions parameters.
-"""
 
 from __future__ import annotations
 
@@ -79,10 +68,6 @@ ATTRS_VAL = {
     "linestyles": ("continuous", "dashed", "dotted", "invisible"),
 }
 
-# meaning of possible values:
-#   O    -> string
-#   1    -> int
-#   list -> value in list
 GRAPH_ATTRS = {
     "title": 0,
     "label": 0,
@@ -176,12 +161,10 @@ ORIENTATION: dict[Layout, str] = {
     Layout.BOTTOM_TO_TOP: "bottom_to_top",
 }
 
-# Misc utilities ###############################################################
 
 
 class VCGPrinter(Printer):
     def _open_graph(self) -> None:
-        """Emit the header lines."""
         self.emit("graph:{\n")
         self._inc_indent()
         self._write_attributes(
@@ -196,7 +179,6 @@ class VCGPrinter(Printer):
             self._write_attributes(GRAPH_ATTRS, orientation=ORIENTATION[self.layout])
 
     def _close_graph(self) -> None:
-        """Emit the lines needed to properly close the graph."""
         self._dec_indent()
         self.emit("}")
 
@@ -206,10 +188,6 @@ class VCGPrinter(Printer):
         type_: NodeType,
         properties: NodeProperties | None = None,
     ) -> None:
-        """Create a new node.
-
-        Nodes can be classes, packages, participants etc.
-        """
         if properties is None:
             properties = NodeProperties(label=name)
         elif properties.label is None:
@@ -227,12 +205,10 @@ class VCGPrinter(Printer):
         fontcolor = "\f09" if properties.fontcolor == "red" else ""
         label = rf"\fb{fontcolor}{properties.label}\fn"
         if properties.attrs is None and properties.methods is None:
-            # return a compact form which only displays the classname in a box
             return label
         attrs = properties.attrs or []
         methods = properties.methods or []
         method_names = [func.name for func in methods]
-        # box width for UML like diagram
         maxlen = max(len(name) for name in [properties.label] + method_names + attrs)
         line = "_" * (maxlen + 2)
         label = rf"{label}\n\f{line}"
@@ -251,7 +227,6 @@ class VCGPrinter(Printer):
         type_: EdgeType,
         label: str | None = None,
     ) -> None:
-        """Create an edge from one node to another to display relationships."""
         self.emit(
             f'edge: {{sourcename:"{from_node}" targetname:"{to_node}"',
             force_newline=False,
@@ -266,7 +241,6 @@ class VCGPrinter(Printer):
         self.emit("}")
 
     def _write_attributes(self, attributes_dict: Mapping[str, Any], **args) -> None:
-        """Write graph, node or edge attributes."""
         for key, value in args.items():
             try:
                 _type = attributes_dict[key]

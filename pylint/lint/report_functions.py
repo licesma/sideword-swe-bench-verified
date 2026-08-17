@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -17,7 +14,6 @@ def report_total_messages_stats(
     stats: LinterStats,
     previous_stats: LinterStats | None,
 ) -> None:
-    """Make total errors / warnings report."""
     lines = ["type", "number", "previous", "difference"]
     lines += checkers.table_lines_from_stats(stats, previous_stats, "message_types")
     sect.append(Table(children=lines, cols=4, rheaders=1))
@@ -28,7 +24,6 @@ def report_messages_stats(
     stats: LinterStats,
     _: LinterStats | None,
 ) -> None:
-    """Make messages type report."""
     by_msg_stats = stats.by_msg
     in_order = sorted(
         (value, msg_id)
@@ -47,10 +42,8 @@ def report_messages_by_module_stats(
     stats: LinterStats,
     _: LinterStats | None,
 ) -> None:
-    """Make errors / warnings by modules report."""
     module_stats = stats.by_module
     if len(module_stats) == 1:
-        # don't print this report when we are analysing a single module
         raise exceptions.EmptyReportError()
     by_mod: defaultdict[str, dict[str, int | float]] = collections.defaultdict(dict)
     for m_type in ("fatal", "error", "warning", "refactor", "convention"):
@@ -74,7 +67,6 @@ def report_messages_by_module_stats(
     sorted_result.reverse()
     lines = ["module", "error", "warning", "refactor", "convention"]
     for line in sorted_result:
-        # Don't report clean modules.
         if all(entry == 0 for entry in line[:-1]):
             continue
         lines.append(line[-1])

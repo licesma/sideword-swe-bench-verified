@@ -1,0 +1,5 @@
+sideword/1  pylint/extensions/set_membership.py  4 records  ~160 tok
+<module>                                                  lead  3L
+SetMembershipChecker.__init__                             doc   1L
+SetMembershipChecker._check_in_comparison                 doc   1L
+SetMembershipChecker._check_in_comparison#if:all(isinstance(item, nodes.Const) for item in comparator.elts) lead  1L

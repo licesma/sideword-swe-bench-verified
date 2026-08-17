@@ -1,0 +1,4 @@
+sideword/1  pylint/checkers/modified_iterating_checker.py  3 records  ~140 tok
+<module>                                                  lead  3L
+ModifiedIterationChecker                                  doc   4L
+ModifiedIterationChecker._modified_iterating_check_on_node_and_children doc   1L

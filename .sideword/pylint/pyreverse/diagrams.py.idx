@@ -1,0 +1,36 @@
+sideword/1  pylint/pyreverse/diagrams.py  35 records  ~800 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+Figure                                                    doc   1L
+Relationship                                              doc   1L
+DiagramEntity                                             doc   1L
+PackageEntity                                             doc   1L
+ClassEntity                                               doc   1L
+ClassDiagram                                              doc   1L
+ClassDiagram.objects                                      lead  1L
+ClassDiagram.get_relationships#return                     lead  1L
+ClassDiagram.add_relationship                             doc   1L
+ClassDiagram.get_relationship                             doc   1L
+ClassDiagram.get_attrs                                    doc   1L
+ClassDiagram.get_methods                                  doc   1L
+ClassDiagram.add_object                                   doc   1L
+ClassDiagram.class_names                                  doc   1L
+ClassDiagram.has_node                                     doc   1L
+ClassDiagram.object_from_node                             doc   1L
+ClassDiagram.classes                                      doc   1L
+ClassDiagram.classe                                       doc   1L
+ClassDiagram.extract_relationships                        doc   1L
+ClassDiagram.extract_relationships#for:obj in self.classes()/if:is_interface(node) lead  1L
+ClassDiagram.extract_relationships#for:obj in self.classes()/for:par_node in node.ancestors(recurs=False) lead  1L
+ClassDiagram.extract_relationships#for:obj in self.classes()/for:impl_node in node.implements lead  1L
+ClassDiagram.extract_relationships#for:obj in self.classes()/for:name, values in list(node.instance_attrs_type.items()) + list( node.locals_type.items() ) lead  1L
+PackageDiagram                                            doc   1L
+PackageDiagram.modules                                    doc   1L
+PackageDiagram.module                                     doc   1L
+PackageDiagram.add_object                                 doc   1L
+PackageDiagram.get_module                                 doc   3L
+PackageDiagram.get_module#for:mod in self.modules()/assign:package lead  1L
+PackageDiagram.add_from_depend                            doc   1L
+PackageDiagram.extract_relationships                      doc   1L
+PackageDiagram.extract_relationships#for:class_obj in self.classes()/try lead  1L
+PackageDiagram.extract_relationships#for:package_obj in self.modules()/for:dep_name in package_obj.node.depends lead  1L

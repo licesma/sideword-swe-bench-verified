@@ -1,0 +1,9 @@
+sideword/1  pylint/pyreverse/mermaidjs_printer.py  8 records  ~210 tok
+<module>                       lead  3L
+<module>                       doc   1L
+MermaidJSPrinter               doc   1L
+MermaidJSPrinter._open_graph   doc   1L
+MermaidJSPrinter.emit_node     doc   4L
+MermaidJSPrinter.emit_edge     doc   1L
+MermaidJSPrinter._close_graph  doc   1L
+HTMLMermaidJSPrinter           doc   1L

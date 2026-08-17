@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/a/access-member-before-definition/bad.py  1 record  ~25 tok
+Foo.__init__#if:self.param  trail  1L

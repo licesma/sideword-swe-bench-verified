@@ -3,7 +3,7 @@ class Student:
 
     def __init__(self, name, surname):
         self.name = name
-        self.surname = surname  # [assigning-non-slot]
+        self.surname = surname
         self.setup()
 
     def setup(self):

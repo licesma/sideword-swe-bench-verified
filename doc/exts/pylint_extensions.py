@@ -1,10 +1,6 @@
 #!/usr/bin/env python
 
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Script used to generate the extensions file before building the actual documentation."""
 
 import os
 import re
@@ -22,12 +18,9 @@ from pylint.utils import get_rst_title
 
 # pylint: disable-next=unused-argument
 def builder_inited(app: Optional[Sphinx]) -> None:
-    """Output full documentation in ReST format for all extension modules."""
-    # PACKAGE/docs/exts/pylint_extensions.py --> PACKAGE/
     base_path = os.path.dirname(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     )
-    # PACKAGE/ --> PACKAGE/pylint/extensions
     ext_path = os.path.join(base_path, "pylint", "extensions")
     modules = []
     doc_files = {}
@@ -67,7 +60,6 @@ def builder_inited(app: Optional[Sphinx]) -> None:
             "pylint.extensions.docstyle\n\n"
         )
 
-        # Print checker documentation to stream
         by_checker = get_plugins_info(linter, doc_files)
         for checker, information in sorted(by_checker.items()):
             checker = information["checker"]
@@ -81,10 +73,8 @@ def get_plugins_info(linter, doc_files):
         if checker.name == MAIN_CHECKER_NAME:
             continue
         module = checker.__module__
-        # Plugins only - skip over core checkers
         if re.match("pylint.checkers", module):
             continue
-        # Find any .rst documentation associated with this plugin
         doc = ""
         doc_file = doc_files.get(module)
         if doc_file:

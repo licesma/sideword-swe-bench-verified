@@ -1,0 +1,13 @@
+sideword/1  pylint/checkers/misc.py  12 records  ~380 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+ByIdManagedMessagesChecker                                doc    1L
+ByIdManagedMessagesChecker.process_module                 doc    1L
+EncodingChecker                                           doc    6L
+EncodingChecker.name                                      lead   1L
+EncodingChecker.process_module                            doc    1L
+EncodingChecker.process_tokens                            doc    1L
+EncodingChecker.process_tokens#for:comment in comments/assign:comment_text trail  1L
+EncodingChecker.process_tokens#for:comment in comments/assign:disable_option_match lead   1L
+EncodingChecker.process_tokens#for:comment in comments/if:disable_option_match/try/try/except:PragmaParserError/pass lead   1L
+EncodingChecker.process_tokens#for:comment in comments/assign:match lead   1L

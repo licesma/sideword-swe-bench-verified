@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/t/too-many-format-args/bad.py  1 record  ~45 tok
+<module>#call:print/arg:"Today is {0}, so tomorrow will be {1}".format("Monday", "Tuesday", "Wednesday")/arg:"Monday" trail  1L

@@ -1,0 +1,7 @@
+sideword/1  pylint/__init__.py  6 records  ~430 tok
+<module>         lead  3L
+run_pylint       doc   4L
+run_epylint      doc   4L
+run_pyreverse    doc   4L
+run_symilar      doc   4L
+modify_sys_path  doc   18L

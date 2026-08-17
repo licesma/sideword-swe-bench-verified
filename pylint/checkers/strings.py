@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checker for string formatting operations."""
 
 from __future__ import annotations
 
@@ -26,8 +22,6 @@ if TYPE_CHECKING:
     from pylint.lint import PyLinter
 
 _AST_NODE_STR_TYPES = ("__builtin__.unicode", "__builtin__.str", "builtins.str")
-# Prefixes for both strings and bytes literals per
-# https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals
 _PREFIXES = {
     "r",
     "u",
@@ -201,9 +195,6 @@ OTHER_NODES = (
 
 
 def get_access_path(key, parts):
-    """Given a list of format specifiers, returns
-    the final access path (e.g. a.b.c[0][1]).
-    """
     path = []
     for is_attribute, specifier in parts:
         if is_attribute:
@@ -215,7 +206,6 @@ def get_access_path(key, parts):
 
 def arg_matches_format_type(arg_type, format_type):
     if format_type in "sr":
-        # All types can be printed with %s and %r
         return True
     if isinstance(arg_type, astroid.Instance):
         arg_type = arg_type.pytype()
@@ -224,16 +214,12 @@ def arg_matches_format_type(arg_type, format_type):
         if arg_type == "builtins.float":
             return format_type in "deEfFgGn%"
         if arg_type == "builtins.int":
-            # Integers allow all types
             return True
         return False
     return True
 
 
 class StringFormatChecker(BaseChecker):
-    """Checks string formatting operations to ensure that the format string
-    is valid and the arguments match the format string.
-    """
 
     name = "string"
     msgs = MSGS
@@ -283,14 +269,8 @@ class StringFormatChecker(BaseChecker):
             self.add_message("format-string-without-interpolation", node=node)
             return
         if required_keys and required_num_args:
-            # The format string uses both named and unnamed format
-            # specifiers.
             self.add_message("mixed-format-string", node=node)
         elif required_keys:
-            # The format string uses only named format specifiers.
-            # Check that the RHS of the % operator is a mapping object
-            # that contains precisely the set of keys required by the
-            # format string.
             if isinstance(args, nodes.Dict):
                 keys = set()
                 unknown_keys = False
@@ -304,10 +284,6 @@ class StringFormatChecker(BaseChecker):
                                 "bad-format-string-key", node=node, args=key
                             )
                     else:
-                        # One of the keys was something other than a
-                        # constant.  Since we can't tell what it is,
-                        # suppress checks for missing keys in the
-                        # dictionary.
                         unknown_keys = True
                 if not unknown_keys:
                     for key in required_keys:
@@ -339,15 +315,7 @@ class StringFormatChecker(BaseChecker):
             elif isinstance(args, (OTHER_NODES, nodes.Tuple)):
                 type_name = type(args).__name__
                 self.add_message("format-needs-mapping", node=node, args=type_name)
-            # else:
-            # The RHS of the format specifier is a name or
-            # expression.  It may be a mapping object, so
-            # there's nothing we can check.
         else:
-            # The format string uses only unnamed format specifiers.
-            # Check that the number of arguments passed to the RHS of
-            # the % operator matches the number required by the format
-            # string.
             args_elts = []
             if isinstance(args, nodes.Tuple):
                 rhs_tuple = utils.safe_infer(args)
@@ -361,8 +329,6 @@ class StringFormatChecker(BaseChecker):
             elif isinstance(args, nodes.Name):
                 inferred = utils.safe_infer(args)
                 if isinstance(inferred, nodes.Tuple):
-                    # The variable is a tuple, so we need to get the elements
-                    # from it for further inspection
                     args_elts = inferred.elts
                     num_args = len(args_elts)
                 elif isinstance(inferred, nodes.Const):
@@ -371,9 +337,6 @@ class StringFormatChecker(BaseChecker):
                 else:
                     num_args = None
             else:
-                # The RHS of the format specifier is an expression.
-                # It could be a tuple of unknown size, so
-                # there's nothing we can check.
                 num_args = None
             if num_args is not None:
                 if num_args > required_num_args:
@@ -439,16 +402,6 @@ class StringFormatChecker(BaseChecker):
             )
 
     def _check_new_format(self, node, func):
-        """Check the new string formatting."""
-        # Skip format nodes which don't have an explicit string on the
-        # left side of the format operation.
-        # We do this because our inference engine can't properly handle
-        # redefinition of the original string.
-        # Note that there may not be any left side at all, if the format method
-        # has been assigned to another variable. See issue 351. For example:
-        #
-        #    fmt = 'some string {}'.format
-        #    fmt('arg')
         if isinstance(node.func, nodes.Attribute) and not isinstance(
             node.func.expr, nodes.Const
         ):
@@ -482,7 +435,6 @@ class StringFormatChecker(BaseChecker):
             return
 
         check_args = False
-        # Consider "{[0]} {[1]}" as num_args.
         num_args += sum(1 for field in named_fields if field == "")
         if named_fields:
             for field in named_fields:
@@ -495,21 +447,14 @@ class StringFormatChecker(BaseChecker):
                     self.add_message(
                         "unused-format-string-argument", node=node, args=(field,)
                     )
-            # num_args can be 0 if manual_pos is not.
             num_args = num_args or manual_pos
             if positional_arguments or num_args:
                 empty = any(field == "" for field in named_fields)
                 if named_arguments or empty:
-                    # Verify the required number of positional arguments
-                    # only if the .format got at least one keyword argument.
-                    # This means that the format strings accepts both
-                    # positional and named fields and we should warn
-                    # when one of them is missing or is extra.
                     check_args = True
         else:
             check_args = True
         if check_args:
-            # num_args can be 0 if manual_pos is not.
             num_args = num_args or manual_pos
             if not num_args:
                 self.add_message("format-string-without-interpolation", node=node)
@@ -523,16 +468,8 @@ class StringFormatChecker(BaseChecker):
         self._check_new_format_specifiers(node, fields, named_arguments)
 
     def _check_new_format_specifiers(self, node, fields, named):
-        """Check attribute and index access in the format
-        string ("{0.a}" and "{0[a]}").
-        """
         for key, specifiers in fields:
-            # Obtain the argument. If it can't be obtained
-            # or inferred, skip this check.
             if key == "":
-                # {[0]} will have an unnamed argument, defaulting
-                # to 0. It will not be present in `named`, so use the value
-                # 0 for it.
                 key = 0
             if isinstance(key, numbers.Number):
                 try:
@@ -550,12 +487,8 @@ class StringFormatChecker(BaseChecker):
             except astroid.InferenceError:
                 continue
             if not specifiers or not argument:
-                # No need to check this key if it doesn't
-                # use attribute / item access
                 continue
             if argument.parent and isinstance(argument.parent, nodes.Arguments):
-                # Ignore any object coming from an argument,
-                # because we can't infer its value properly.
                 continue
             previous = argument
             parsed = []
@@ -571,7 +504,6 @@ class StringFormatChecker(BaseChecker):
                             hasattr(previous, "has_dynamic_getattr")
                             and previous.has_dynamic_getattr()
                         ):
-                            # Don't warn if the object has a custom __getattr__
                             break
                         path = get_access_path(key, parsed)
                         self.add_message(
@@ -597,9 +529,6 @@ class StringFormatChecker(BaseChecker):
                             break
                     else:
                         try:
-                            # Lookup __getitem__ in the current node,
-                            # but skip further checks, because we can't
-                            # retrieve the looked object
                             previous.getattr("__getitem__")
                             break
                         except astroid.NotFoundError:
@@ -614,12 +543,10 @@ class StringFormatChecker(BaseChecker):
                 try:
                     previous = next(previous.infer())
                 except astroid.InferenceError:
-                    # can't check further if we can't infer it
                     break
 
 
 class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
-    """Check string literals."""
 
     name = "string"
     msgs = {
@@ -684,17 +611,13 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
         ),
     )
 
-    # Characters that have a special meaning after a backslash in either
-    # Unicode or byte strings.
     ESCAPE_CHARACTERS = "abfnrtvx\n\r\t\\'\"01234567"
 
-    # Characters that have a special meaning after a backslash but only in
-    # Unicode strings.
     UNICODE_ESCAPE_CHARACTERS = "uUN"
 
     def __init__(self, linter):
         super().__init__(linter)
-        self.string_tokens = {}  # token position -> (token value, next token)
+        self.string_tokens = {}
 
     def process_module(self, node: nodes.Module) -> None:
         self._unicode_literals = "unicode_literals" in node.future_imports
@@ -703,13 +626,9 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
         encoding = "ascii"
         for i, (token_type, token, start, _, line) in enumerate(tokens):
             if token_type == tokenize.ENCODING:
-                # this is always the first token processed
                 encoding = token
             elif token_type == tokenize.STRING:
-                # 'token' is the whole un-parsed token; we can look at the start
-                # of it to see whether it's a raw or unicode string etc.
                 self.process_string_token(token, start[0], start[1])
-                # We figure the next token, ignoring comments & newlines:
                 j = i + 1
                 while j < len(tokens) and tokens[j].type in (
                     tokenize.NEWLINE,
@@ -719,8 +638,6 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
                     j += 1
                 next_token = tokens[j] if j < len(tokens) else None
                 if encoding != "ascii":
-                    # We convert `tokenize` character count into a byte count,
-                    # to match with astroid `.col_offset`
                     start = (start[0], len(line[: start[1]].encode(encoding)))
                 self.string_tokens[start] = (str_eval(token), next_token)
 
@@ -750,24 +667,13 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
     def check_for_consistent_string_delimiters(
         self, tokens: Iterable[tokenize.TokenInfo]
     ) -> None:
-        """Adds a message for each string using inconsistent quote delimiters.
-
-        Quote delimiters are used inconsistently if " and ' are mixed in a module's
-        shortstrings without having done so to avoid escaping an internal quote
-        character.
-
-        Args:
-          tokens: The tokens to be checked against for consistent usage.
-        """
         string_delimiters: Counter[str] = collections.Counter()
 
-        # First, figure out which quote character predominates in the module
         for tok_type, token, _, _, _ in tokens:
             if tok_type == tokenize.STRING and _is_quote_delimiter_chosen_freely(token):
                 string_delimiters[_get_quote_delimiter(token)] += 1
 
         if len(string_delimiters) > 1:
-            # Ties are broken arbitrarily
             most_common_delimiter = string_delimiters.most_common(1)[0][0]
             for tok_type, token, start, _, _ in tokens:
                 if tok_type != tokenize.STRING:
@@ -790,16 +696,11 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
             ):
                 continue
             if elt.col_offset < 0:
-                # This can happen in case of escaped newlines
                 continue
             token_index = (elt.lineno, elt.col_offset)
             if token_index not in self.string_tokens:
-                # This may happen with Latin1 encoding
-                # cf. https://github.com/PyCQA/pylint/issues/2610
                 continue
             matching_token, next_token = self.string_tokens[token_index]
-            # We detect string concatenation: the AST Const is the
-            # combination of 2 string tokens
             if matching_token != elt.value and next_token is not None:
                 if next_token.type == tokenize.STRING and (
                     next_token.start[0] == elt.lineno
@@ -822,14 +723,12 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
         if quote_char is None:
             return
 
-        prefix = token[:index].lower()  # markers like u, b, r.
+        prefix = token[:index].lower()
         after_prefix = token[index:]
-        # Chop off quotes
         quote_length = (
             3 if after_prefix[:3] == after_prefix[-3:] == 3 * quote_char else 1
         )
         string_body = after_prefix[quote_length:-quote_length]
-        # No special checks on raw strings at the moment.
         if "r" not in prefix:
             self.process_non_raw_string_token(
                 prefix,
@@ -841,34 +740,13 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
     def process_non_raw_string_token(
         self, prefix, string_body, start_row, string_start_col
     ):
-        """Check for bad escapes in a non-raw string.
-
-        prefix: lowercase string of string prefix markers ('ur').
-        string_body: the un-parsed body of the string, not including the quote
-        marks.
-        start_row: integer line number in the source.
-        string_start_col: integer col number of the string start in the source.
-        """
-        # Walk through the string; if we see a backslash then escape the next
-        # character, and skip over it.  If we see a non-escaped character,
-        # alert, and continue.
-        #
-        # Accept a backslash when it escapes a backslash, or a quote, or
-        # end-of-line, or one of the letters that introduce a special escape
-        # sequence <https://docs.python.org/reference/lexical_analysis.html>
-        #
         index = 0
         while True:
             index = string_body.find("\\", index)
             if index == -1:
                 break
-            # There must be a next character; having a backslash at the end
-            # of the string would be a SyntaxError.
             next_char = string_body[index + 1]
             match = string_body[index : index + 2]
-            # The column offset will vary depending on whether the string token
-            # is broken across lines. Calculate relative to the nearest line
-            # break or relative to the start of the token's line.
             last_newline = string_body.rfind("\n", 0, index)
             if last_newline == -1:
                 line = start_row
@@ -880,7 +758,7 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
                 if "u" in prefix:
                     pass
                 elif "b" not in prefix:
-                    pass  # unicode by default
+                    pass
                 else:
                     self.add_message(
                         "anomalous-unicode-escape-in-string",
@@ -895,9 +773,6 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
                     args=(match,),
                     col_offset=col_offset,
                 )
-            # Whether it was a valid escape or not, backslash followed by
-            # another character can always be consumed whole: the second
-            # character can never be the start of a new backslash escape.
             index += 2
 
     @only_required_for_messages("redundant-u-string-prefix")
@@ -908,7 +783,6 @@ class StringConstantChecker(BaseTokenChecker, BaseRawFileChecker):
             self._detect_u_string_prefix(node)
 
     def _detect_u_string_prefix(self, node: nodes.Const):
-        """Check whether strings include a 'u' prefix like u'String'."""
         if node.kind == "u":
             self.add_message(
                 "redundant-u-string-prefix",
@@ -923,12 +797,6 @@ def register(linter: PyLinter) -> None:
 
 
 def str_eval(token):
-    """Mostly replicate `ast.literal_eval(token)` manually to avoid any performance hit.
-
-    This supports f-strings, contrary to `ast.literal_eval`.
-    We have to support all string literal notations:
-    https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals
-    """
     if token[0:2].lower() in {"fr", "rf"}:
         token = token[2:]
     elif token[0].lower() in {"r", "u", "f"}:
@@ -939,22 +807,6 @@ def str_eval(token):
 
 
 def _is_long_string(string_token: str) -> bool:
-    """Is this string token a "longstring" (is it triple-quoted)?
-
-    Long strings are triple-quoted as defined in
-    https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals
-
-    This function only checks characters up through the open quotes.  Because it's meant
-    to be applied only to tokens that represent string literals, it doesn't bother to
-    check for close-quotes (demonstrating that the literal is a well-formed string).
-
-    Args:
-        string_token: The string token to be parsed.
-
-    Returns:
-        A boolean representing whether this token matches a longstring
-        regex.
-    """
     return bool(
         SINGLE_QUOTED_REGEX.match(string_token)
         or DOUBLE_QUOTED_REGEX.match(string_token)
@@ -962,20 +814,6 @@ def _is_long_string(string_token: str) -> bool:
 
 
 def _get_quote_delimiter(string_token: str) -> str:
-    """Returns the quote character used to delimit this token string.
-
-    This function checks whether the token is a well-formed string.
-
-    Args:
-        string_token: The token to be parsed.
-
-    Returns:
-        A string containing solely the first quote delimiter character in the
-        given string.
-
-    Raises:
-      ValueError: No quote delimiter characters are present.
-    """
     match = QUOTE_DELIMITER_REGEX.match(string_token)
     if not match:
         raise ValueError(f"string token {string_token} is not a well-formed string")
@@ -983,17 +821,6 @@ def _get_quote_delimiter(string_token: str) -> str:
 
 
 def _is_quote_delimiter_chosen_freely(string_token: str) -> bool:
-    """Was there a non-awkward option for the quote delimiter?
-
-    Args:
-        string_token: The quoted string whose delimiters are to be checked.
-
-    Returns:
-        Whether there was a choice in this token's quote character that would
-        not have involved backslash-escaping an interior quote character.  Long
-        strings are excepted from this analysis under the assumption that their
-        quote characters are set by policy.
-    """
     quote_delimiter = _get_quote_delimiter(string_token)
     unchosen_delimiter = '"' if quote_delimiter == "'" else "'"
     return bool(

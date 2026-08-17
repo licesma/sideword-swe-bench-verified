@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-builtin/bad.py  1 record  ~30 tok
+numbers#arg:map(lambda x: 2 * x, [1, 2, 3])/arg:[1, 2, 3]/item:1 trail  1L

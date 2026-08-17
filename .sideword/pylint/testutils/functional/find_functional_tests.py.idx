@@ -1,0 +1,8 @@
+sideword/1  pylint/testutils/functional/find_functional_tests.py  7 records  ~300 tok
+<module>                                                  lead    3L
+get_functional_test_files_from_directory                  doc     1L
+_check_functional_tests_structure                         doc     1L
+_check_functional_tests_structure#if:Path(directory).stem.startswith("_") lead    1L
+_check_functional_tests_structure#for:file_or_dir in directory.iterdir() lead    1L
+_check_functional_tests_structure#for:file in files/if:not len(file.parent.stem) == 1 and file.parent.stem not in IGNORED_PARENT_DIRS and file.parent.parent.stem not in IGNORED_PARENT_PARENT_DIRS lead~1  1L
+_check_functional_tests_structure#for:file in files/if:not len(file.parent.stem) == 1 and file.parent.stem not in IGNORED_PARENT_DIRS and file.parent.parent.stem not in IGNORED_PARENT_PARENT_DIRS lead~2  1L

@@ -3,4 +3,4 @@ class Base:
 
 
 class Subclass(Base):
-    __slots__ = ("a", "d")  # [redefined-slots-in-subclass]
+    __slots__ = ("a", "d")

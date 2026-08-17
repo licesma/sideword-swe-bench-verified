@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/l/logging-format-interpolation/bad.py  1 record  ~40 tok
+<module>#call:logging.error/arg:'Python version: {}'.format(sys.version)/arg:sys.version trail  1L

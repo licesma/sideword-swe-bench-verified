@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -13,7 +10,6 @@ if TYPE_CHECKING:
 
 
 class MapReduceMixin(metaclass=abc.ABCMeta):
-    """A mixin design to allow multi-process/threaded runs of a Checker."""
 
     def __init__(self) -> None:
         warnings.warn(
@@ -24,8 +20,8 @@ class MapReduceMixin(metaclass=abc.ABCMeta):
 
     @abc.abstractmethod
     def get_map_data(self) -> Any:
-        """Returns merge-able/reducible data that will be examined."""
+        pass
 
     @abc.abstractmethod
     def reduce_map_data(self, linter: PyLinter, data: list[Any]) -> None:
-        """For a given Checker, receives data for all mapped runs."""
+        pass

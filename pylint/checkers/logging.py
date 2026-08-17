@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checker for use of Python logging."""
 
 from __future__ import annotations
 
@@ -100,17 +96,6 @@ CHECKED_CONVENIENCE_FUNCTIONS = {
 
 
 def is_method_call(func, types=(), methods=()):
-    """Determines if a BoundMethod node represents a method call.
-
-    Args:
-      func (astroid.BoundMethod): The BoundMethod AST node to check.
-      types (Optional[String]): Optional sequence of caller type names to restrict check.
-      methods (Optional[String]): Optional sequence of method names to restrict check.
-
-    Returns:
-      bool: true if the node represents a method call for the given type and
-      method names, False otherwise.
-    """
     return (
         isinstance(func, astroid.BoundMethod)
         and isinstance(func.bound, astroid.Instance)
@@ -120,7 +105,6 @@ def is_method_call(func, types=(), methods=()):
 
 
 class LoggingChecker(checkers.BaseChecker):
-    """Checks use of the logging module."""
 
     name = "logging"
     msgs = MSGS
@@ -150,10 +134,6 @@ class LoggingChecker(checkers.BaseChecker):
     )
 
     def visit_module(self, _: nodes.Module) -> None:
-        """Clears any state left in this checker from last module checked."""
-        # The code being checked can just as easily "import logging as foo",
-        # so it is necessary to process the imports and store in this field
-        # what name the logging module is actually given.
         self._logging_names: set[str] = set()
         logging_mods = self.linter.config.logging_modules
 
@@ -167,7 +147,6 @@ class LoggingChecker(checkers.BaseChecker):
                 self._from_imports[parts[0]] = parts[1]
 
     def visit_importfrom(self, node: nodes.ImportFrom) -> None:
-        """Checks to see if a module uses a non-Python logging module."""
         try:
             logging_name = self._from_imports[node.modname]
             for module, as_name in node.names:
@@ -177,13 +156,11 @@ class LoggingChecker(checkers.BaseChecker):
             pass
 
     def visit_import(self, node: nodes.Import) -> None:
-        """Checks to see if this module uses Python's built-in logging."""
         for module, as_name in node.names:
             if module in self._logging_modules:
                 self._logging_names.add(as_name or module)
 
     def visit_call(self, node: nodes.Call) -> None:
-        """Checks calls to logging methods."""
 
         def is_logging_name():
             return (
@@ -215,17 +192,12 @@ class LoggingChecker(checkers.BaseChecker):
         self._check_log_method(node, name)
 
     def _check_log_method(self, node, name):
-        """Checks calls to logging.log(level, format, *format_args)."""
         if name == "log":
             if node.starargs or node.kwargs or len(node.args) < 2:
-                # Either a malformed call, star args, or double-star args. Beyond
-                # the scope of this checker.
                 return
             format_pos = 1
         elif name in CHECKED_CONVENIENCE_FUNCTIONS:
             if node.starargs or node.kwargs or not node.args:
-                # Either no args, star args, or double-star args. Beyond the
-                # scope of this checker.
                 return
             format_pos = 0
         else:
@@ -259,7 +231,6 @@ class LoggingChecker(checkers.BaseChecker):
             )
 
     def _helper_string(self, node):
-        """Create a string that lists the valid types of formatting for this node."""
         valid_types = ["lazy %"]
 
         if not self.linter.is_message_enabled(
@@ -277,11 +248,9 @@ class LoggingChecker(checkers.BaseChecker):
 
     @staticmethod
     def _is_operand_literal_str(operand):
-        """Return True if the operand in argument is a literal string."""
         return isinstance(operand, nodes.Const) and operand.name == "str"
 
     def _check_call_func(self, node: nodes.Call):
-        """Checks that function call is not format_string.format()."""
         func = utils.safe_infer(node.func)
         types = ("str", "unicode")
         methods = ("format",)
@@ -297,16 +266,8 @@ class LoggingChecker(checkers.BaseChecker):
             )
 
     def _check_format_string(self, node, format_arg):
-        """Checks that format string tokens match the supplied arguments.
-
-        Args:
-          node (nodes.NodeNG): AST node to be checked.
-          format_arg (int): Index of the format string in the node arguments.
-        """
         num_args = _count_supplied_tokens(node.args[format_arg + 1 :])
         if not num_args:
-            # If no args were supplied the string is not interpolated and can contain
-            # formatting characters - it's used verbatim. Don't check any further.
             return
 
         format_string = node.args[format_arg].value
@@ -320,8 +281,6 @@ class LoggingChecker(checkers.BaseChecker):
                         format_string
                     )
                     if keyword_args:
-                        # Keyword checking on logging strings is complicated by
-                        # special keywords - out of scope.
                         return
                 elif self._format_style == "new":
                     (
@@ -354,7 +313,6 @@ class LoggingChecker(checkers.BaseChecker):
 
 
 def is_complex_format_str(node: nodes.NodeNG) -> bool:
-    """Return whether the node represents a string with complex formatting specs."""
     inferred = utils.safe_infer(node)
     if inferred is None or not (
         isinstance(inferred, nodes.Const) and isinstance(inferred.value, str)
@@ -363,24 +321,11 @@ def is_complex_format_str(node: nodes.NodeNG) -> bool:
     try:
         parsed = list(string.Formatter().parse(inferred.value))
     except ValueError:
-        # This format string is invalid
         return False
     return any(format_spec for (_, _, format_spec, _) in parsed)
 
 
 def _count_supplied_tokens(args):
-    """Counts the number of tokens in an args list.
-
-    The Python log functions allow for special keyword arguments: func,
-    exc_info and extra. To handle these cases correctly, we only count
-    arguments that aren't keywords.
-
-    Args:
-      args (list): AST nodes that are arguments for a log format string.
-
-    Returns:
-      int: Number of AST nodes that aren't keywords.
-    """
     return sum(1 for arg in args if not isinstance(arg, nodes.Keyword))
 
 

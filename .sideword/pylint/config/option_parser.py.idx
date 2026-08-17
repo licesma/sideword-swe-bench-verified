@@ -1,0 +1,5 @@
+sideword/1  pylint/config/option_parser.py  4 records  ~130 tok
+<module>                                  lead  3L
+OptionParser.__init__#call:warnings.warn  lead  1L
+OptionParser.format_option_help#return    lead  1L
+OptionParser._match_long_opt              doc   1L

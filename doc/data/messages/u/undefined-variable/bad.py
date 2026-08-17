@@ -1,1 +1,1 @@
-print(number + 2)  # [undefined-variable]
+print(number + 2)

@@ -1,0 +1,123 @@
+sideword/1  pylint/checkers/refactoring/refactoring_checker.py  122 records  ~7270 tok
+<module>                                                  lead    3L
+CALLS_RETURNING_CONTEXT_MANAGERS#arg:( "_io.open", "codecs.open", "urllib.request.urlopen", "tempfile.NamedTemporaryFile", "tempfile.SpooledTemporaryFile", "tempfile.TemporaryDirectory", "tempfile.TemporaryFile", "zipfile.ZipFile", "zipfile.PyZipFile", "zipfile.ZipFile.open", "zipfile.PyZipFile.open", "tarfile.TarFile", "tarfile.TarFile.open", "multiprocessing.context.BaseContext.Pool", "subprocess.Popen", )/item:"_io.open" trail   1L
+_is_trailing_comma                                        doc     8L
+_is_trailing_comma#assign:left_tokens                     lead    1L
+_is_trailing_comma#for:remaining_token in left_tokens/if:remaining_token.start[0] == token.start[0]/if:remaining_token.type not in (tokenize.NEWLINE, tokenize.COMMENT) lead    2L
+_is_trailing_comma.get_curline_index_start                doc     1L
+_is_trailing_comma.get_curline_index_start#for:subindex, token in enumerate(reversed(tokens[:index]))/if:token.type == tokenize.NEWLINE lead    1L
+_is_part_of_with_items                                    doc     3L
+_will_be_released_automatically                           doc     3L
+_will_be_released_automatically#assign:callables_taking_care_of_exit/arg:( "contextlib._BaseExitStack.enter_context", "contextlib.ExitStack.enter_context", )/item:"contextlib.ExitStack.enter_context" trail   1L
+ConsiderUsingWithStack                                    doc     3L
+ConsiderUsingWithStack.get_stack_for_frame                doc     1L
+ConsiderUsingWithStack.clear_all                          doc     1L
+RefactoringChecker                                        doc     6L
+RefactoringChecker.open#assign:self._never_returning_functions lead    1L
+RefactoringChecker._is_actual_elif                        doc     7L
+RefactoringChecker._is_actual_elif#if:isinstance(node.parent, nodes.If)/if:orelse and orelse == [node] lead    1L
+RefactoringChecker._check_simplifiable_if                 doc     8L
+RefactoringChecker._check_simplifiable_if#if:self._is_actual_elif(node)/return lead    1L
+RefactoringChecker._check_simplifiable_if#assign:first_branch lead    1L
+RefactoringChecker._check_simplifiable_if#if:isinstance(first_branch, nodes.Return)/elif:isinstance(first_branch, nodes.Assign)/assign:first_branch_targets lead    1L
+RefactoringChecker._check_simplifiable_if#if:not first_branch.value.value/return lead    13L
+RefactoringChecker.process_tokens#for:index, token in enumerate(tokens) lead    1L
+RefactoringChecker.process_tokens#for:index, token in enumerate(tokens)/if:token_string == "elif"/call:self._elifs.extend lead    6L
+RefactoringChecker.leave_module#call:self._emit_consider_using_with_if_needed lead    1L
+RefactoringChecker._check_redefined_argument_from_local#if:not name_node.lineno/return lead    1L
+RefactoringChecker.visit_with#for:var, names in node.items/if:isinstance(var, nodes.Name)/for:stack in self._consider_using_with_stack/if:var.name in stack lead    2L
+RefactoringChecker._check_superfluous_else#if:not node.orelse/return lead    1L
+RefactoringChecker._check_superfluous_else#if:self._is_actual_elif(node)/return lead    1L
+RefactoringChecker._is_dict_get_block#if:not isinstance(node.test, nodes.Compare) lead    1L
+RefactoringChecker._is_dict_get_block#if:len(node.body) != 1 lead    1L
+RefactoringChecker._is_dict_get_block#assign:stmt         lead    1L
+RefactoringChecker._is_dict_get_block#assign:slice_value  lead    1L
+RefactoringChecker._is_dict_get_block#return              lead    1L
+RefactoringChecker._check_consider_using_min_max_builtin  doc     1L
+RefactoringChecker._check_consider_using_min_max_builtin#if:self._is_actual_elif(node) or node.orelse/return lead    1L
+RefactoringChecker._check_consider_using_min_max_builtin#if:not hasattr(body, "targets") or len(body.targets) != 1 lead    1L
+RefactoringChecker._check_consider_using_min_max_builtin#if:hasattr(node.test.left, "name") lead    1L
+RefactoringChecker._check_consider_using_min_max_builtin#if:right_statement_value != body_value lead    1L
+RefactoringChecker.leave_functiondef#call:self._emit_nested_blocks_message_if_needed lead    1L
+RefactoringChecker.leave_functiondef#assign:self._nested_blocks lead    1L
+RefactoringChecker.leave_functiondef#call:self._check_consistent_returns lead    1L
+RefactoringChecker.leave_functiondef#call:self._check_return_at_the_end lead    1L
+RefactoringChecker.leave_functiondef#call:self._emit_consider_using_with_if_needed lead    1L
+RefactoringChecker.leave_classdef#call:self._emit_consider_using_with_if_needed lead    1L
+RefactoringChecker._check_stop_iteration_inside_generator doc     1L
+RefactoringChecker._check_exception_inherit_from_stopiteration doc     1L
+RefactoringChecker._check_consider_using_comprehension_constructor#if:isinstance(node.func, nodes.Name) and node.args and isinstance(node.args[0], nodes.ListComp)/if:node.func.name == "dict"/if:isinstance(element, nodes.IfExp) and isinstance(element.body, (nodes.Tuple, nodes.List)) and len(element.body.elts) == 2 and isinstance(element.orelse, (nodes.Tuple, nodes.List)) and len(element.orelse.elts) == 2 lead    2L
+RefactoringChecker._check_consider_using_generator#assign:checked_call lead    2L
+RefactoringChecker._check_consider_using_generator#if:isinstance(node, nodes.Call) and node.func and isinstance(node.func, nodes.Name) and node.func.name in checked_call/if:len(node.args) == 1 and isinstance(node.args[0], nodes.ListComp) lead    2L
+RefactoringChecker._check_consider_using_generator#if:isinstance(node, nodes.Call) and node.func and isinstance(node.func, nodes.Name) and node.func.name in checked_call/if:len(node.args) == 1 and isinstance(node.args[0], nodes.ListComp)/assign:inside_comp lead    1L
+RefactoringChecker._check_quit_exit_call#if:isinstance(node.func, nodes.Name) and node.func.name in BUILTIN_EXIT_FUNCS/assign:local_scope lead    1L
+RefactoringChecker._check_raising_stopiteration_in_generator_next_call doc     7L
+RefactoringChecker._check_raising_stopiteration_in_generator_next_call#if:isinstance(node.func, nodes.Attribute)/return lead    1L
+RefactoringChecker._check_raising_stopiteration_in_generator_next_call#if:getattr(inferred, "name", "") == "next"/assign:has_sentinel_value lead    2L
+RefactoringChecker._check_nested_blocks                   doc     1L
+RefactoringChecker._check_nested_blocks#if:not isinstance(node.scope(), nodes.FunctionDef) lead    1L
+RefactoringChecker._check_nested_blocks#assign:nested_blocks lead    2L
+RefactoringChecker._check_nested_blocks#if:node.parent == node.scope()/else/for:ancestor_node in reversed(self._nested_blocks) lead    1L
+RefactoringChecker._check_nested_blocks#if:node.parent == node.scope()/else/if:isinstance(node, nodes.If) and self._is_actual_elif(node) lead    1L
+RefactoringChecker._check_nested_blocks#if:len(nested_blocks) > len(self._nested_blocks) lead    1L
+RefactoringChecker._duplicated_isinstance_types           doc     7L
+RefactoringChecker._duplicated_isinstance_types#return    lead    1L
+RefactoringChecker._check_consider_merging_isinstance     doc     1L
+RefactoringChecker._check_consider_using_in#assign:variables, values lead    1L
+RefactoringChecker._check_consider_using_in#assign:common_variables lead    1L
+RefactoringChecker._check_consider_using_in#assign:common_variable lead    1L
+RefactoringChecker._check_chained_comparison              doc     7L
+RefactoringChecker._apply_boolean_simplification_rules    doc     9L
+RefactoringChecker._simplify_boolean_operation            doc     5L
+RefactoringChecker._check_simplifiable_condition          doc     5L
+RefactoringChecker.visit_assign#call:self.visit_return/arg:node trail   1L
+RefactoringChecker._append_context_managers_to_stack#if:_is_inside_context_manager(node)/return lead    1L
+RefactoringChecker._append_context_managers_to_stack#if:isinstance(node.targets[0], (nodes.Tuple, nodes.List, nodes.Set))/if:value is None or not hasattr(value, "elts")/return lead    1L
+RefactoringChecker._append_context_managers_to_stack#for:assignee, value in zip(assignees, values)/if:varname in stack/if:astroid.are_exclusive(node, existing_node)/assign:stack[varname] lead    1L
+RefactoringChecker._append_context_managers_to_stack#for:assignee, value in zip(assignees, values)/if:varname in stack/call:self.add_message lead    1L
+RefactoringChecker._check_consider_using_with#if:_is_inside_context_manager(node) or _is_a_return_statement(node)/return lead    3L
+RefactoringChecker._check_consider_using_with#if:node in self._consider_using_with_stack.get_stack_for_frame( node.frame(future=True) ).values()/return lead    1L
+RefactoringChecker._check_consider_using_with#assign:could_be_used_in_with lead~1  1L
+RefactoringChecker._check_consider_using_with#assign:could_be_used_in_with lead~2  1L
+RefactoringChecker._check_use_list_or_dict_literal        doc     1L
+RefactoringChecker._check_consider_using_join             doc     7L
+RefactoringChecker._is_and_or_ternary                     doc     4L
+RefactoringChecker._check_consistent_returns              doc     10L
+RefactoringChecker._check_consistent_returns#assign:explicit_returns lead    1L
+RefactoringChecker._is_if_node_return_ended               doc     8L
+RefactoringChecker._is_if_node_return_ended#assign:is_if_returning lead    1L
+RefactoringChecker._is_if_node_return_ended#if:not node.orelse/if:not self._has_return_in_siblings(node) lead    3L
+RefactoringChecker._is_if_node_return_ended#assign:is_orelse_returning lead    1L
+RefactoringChecker._is_raise_node_return_ended            doc     8L
+RefactoringChecker._is_raise_node_return_ended#if:not node.exc lead    3L
+RefactoringChecker._is_raise_node_return_ended#if:not node.exc/return lead    1L
+RefactoringChecker._is_raise_node_return_ended#if:not utils.is_node_inside_try_except(node)/return lead    3L
+RefactoringChecker._is_raise_node_return_ended#if:handlers/return lead    2L
+RefactoringChecker._is_raise_node_return_ended#return     lead    1L
+RefactoringChecker._is_node_return_ended                  doc     9L
+RefactoringChecker._is_node_return_ended#if:isinstance(node, nodes.Return) lead    1L
+RefactoringChecker._is_node_return_ended#if:isinstance(node, nodes.While) lead    2L
+RefactoringChecker._is_node_return_ended#if:isinstance(node, nodes.Assert) and isinstance(node.test, nodes.Const) and not node.test.value/return lead    1L
+RefactoringChecker._is_node_return_ended#return           lead    1L
+RefactoringChecker._has_return_in_siblings                doc     1L
+RefactoringChecker._is_function_def_never_returning       doc     8L
+RefactoringChecker._check_return_at_the_end               doc     11L
+RefactoringChecker._check_return_at_the_end#if:isinstance(last, nodes.Return)/if:last.value is None lead    1L
+RefactoringChecker._check_return_at_the_end#if:isinstance(last, nodes.Return)/if:last.value is None/elif:isinstance(last.value, nodes.Const) and (last.value.value is None) lead    1L
+RefactoringChecker._check_unnecessary_dict_index_lookup   doc     1L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items" lead    4L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/assign:children lead    4L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(node, nodes.For) and ( isinstance(subscript.parent, nodes.Assign) and subscript in subscript.parent.targets or isinstance(subscript.parent, nodes.AugAssign) and subscript == subscript.parent.target )/return lead    2L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(subscript.parent, nodes.Delete)/return lead    1L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name) lead    1L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name)/if:not isinstance(node.target, nodes.Tuple) or len(node.target.elts) < 2 or value.name != node.target.elts[0].name or iterating_object_name != subscript.value.as_string()/continue lead    1L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name)/if:isinstance(node, nodes.For) and value.lookup(value.name)[1][-1].lineno > node.lineno/continue lead    4L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name)/elif:isinstance(value, nodes.Subscript) lead    1L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name)/elif:isinstance(value, nodes.Subscript)/if:isinstance(node, nodes.For) and value.value.lookup(value.value.name)[1][-1].lineno > node.lineno/continue lead    4L
+RefactoringChecker._check_unnecessary_dict_index_lookup#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "items"/for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(value, nodes.Name)/elif:isinstance(value, nodes.Subscript)/assign:inferred lead    1L
+RefactoringChecker._check_unnecessary_list_index_lookup#if:not isinstance(node.target, nodes.Tuple) or len(node.target.elts) < 2/return lead    1L
+RefactoringChecker._check_unnecessary_list_index_lookup#if:not isinstance(node.target.elts[1], nodes.AssignName)/return lead    2L
+RefactoringChecker._check_unnecessary_list_index_lookup#for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(node, nodes.For) and ( isinstance(subscript.parent, nodes.Assign) and subscript in subscript.parent.targets or isinstance(subscript.parent, nodes.AugAssign) and subscript == subscript.parent.target )/return lead    2L
+RefactoringChecker._check_unnecessary_list_index_lookup#for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(subscript.parent, nodes.Delete)/return lead    1L
+RefactoringChecker._check_unnecessary_list_index_lookup#for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(index, nodes.Name)/if:isinstance(node, nodes.For) and index.lookup(index.name)[1][-1].lineno > node.lineno/continue lead    2L
+RefactoringChecker._check_unnecessary_list_index_lookup#for:child in children/for:subscript in child.nodes_of_class(nodes.Subscript)/if:isinstance(index, nodes.Name)/if:isinstance(node, nodes.For) and index.lookup(value_variable.name)[1][-1].lineno > node.lineno/continue lead    2L

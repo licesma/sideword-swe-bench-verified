@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-open-mode/bad.py  1 record  ~20 tok
+foo#with:open(file_path, "rwx")  trail  1L

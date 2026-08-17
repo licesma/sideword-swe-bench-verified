@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Interfaces for Pylint objects."""
 
 from __future__ import annotations
 
@@ -34,7 +30,6 @@ __all__ = (
 )
 
 Confidence = namedtuple("Confidence", ["name", "description"])
-# Warning Certainties
 HIGH = Confidence("HIGH", "Warning that is not based on inference result.")
 CONTROL_FLOW = Confidence(
     "CONTROL_FLOW", "Warning based on assumptions about control flow."
@@ -50,7 +45,6 @@ CONFIDENCE_LEVEL_NAMES = [i.name for i in CONFIDENCE_LEVELS]
 
 
 class Interface:
-    """Base class for interfaces."""
 
     def __init__(self) -> None:
         warnings.warn(
@@ -72,8 +66,6 @@ def implements(
     obj: BaseChecker,
     interface: type[Interface] | tuple[type[Interface], ...],
 ) -> bool:
-    """Does the given object (maybe an instance or class) implement the interface."""
-    # TODO: 3.0: Remove deprecated function
     warnings.warn(
         "implements has been deprecated in favour of using basic "
         "inheritance patterns without using __implements__.",
@@ -86,46 +78,34 @@ def implements(
 
 
 class IChecker(Interface):
-    """Base interface, to be used only for sub interfaces definition."""
 
     def open(self) -> None:
-        """Called before visiting project (i.e. set of modules)."""
+        pass
 
     def close(self) -> None:
-        """Called after visiting project (i.e. set of modules)."""
+        pass
 
 
 class IRawChecker(IChecker):
-    """Interface for checker which need to parse the raw file."""
 
     def process_module(self, node: nodes.Module) -> None:
-        """Process a module.
-
-        The module's content is accessible via ``astroid.stream``
-        """
+        pass
 
 
 class ITokenChecker(IChecker):
-    """Interface for checkers that need access to the token list."""
 
     def process_tokens(self, tokens: list[TokenInfo]) -> None:
-        """Process a module.
-
-        Tokens is a list of all source code tokens in the file.
-        """
+        pass
 
 
 class IAstroidChecker(IChecker):
-    """Interface for checker which prefers receive events according to
-    statement type.
-    """
+    pass
 
 
 class IReporter(Interface):
-    """Reporter collect messages and display results encapsulated in a layout."""
 
     def handle_message(self, msg: Message) -> None:
-        """Handle the given message object."""
+        pass
 
     def display_reports(self, layout: Section) -> None:
-        """Display results encapsulated in the layout tree."""
+        pass

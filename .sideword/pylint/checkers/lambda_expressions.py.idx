@@ -1,0 +1,7 @@
+sideword/1  pylint/checkers/lambda_expressions.py  6 records  ~370 tok
+<module>                                                  lead  3L
+LambdaExpressionChecker                                   doc   1L
+LambdaExpressionChecker.visit_assign                      doc   1L
+LambdaExpressionChecker.visit_assign#if:isinstance(node.targets[0], nodes.AssignName) and isinstance( node.value, nodes.Lambda )/elif:isinstance(node.targets[0], nodes.Tuple) and isinstance( node.value, (nodes.Tuple, nodes.List) )/for:lhs_elem, rhs_elem in zip_longest( node.targets[0].elts, node.value.elts ) lead  4L
+LambdaExpressionChecker.visit_assign#if:isinstance(node.targets[0], nodes.AssignName) and isinstance( node.value, nodes.Lambda )/elif:isinstance(node.targets[0], nodes.Tuple) and isinstance( node.value, (nodes.Tuple, nodes.List) )/for:lhs_elem, rhs_elem in zip_longest( node.targets[0].elts, node.value.elts )/if:lhs_elem is None or rhs_elem is None/break lead  1L
+LambdaExpressionChecker.visit_call                        doc   1L

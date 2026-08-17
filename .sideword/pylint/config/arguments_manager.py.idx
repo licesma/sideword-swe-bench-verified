@@ -1,0 +1,60 @@
+sideword/1  pylint/config/arguments_manager.py  59 records  ~2160 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_ArgumentsManager                                         doc   1L
+_ArgumentsManager.__init__#with:warnings.catch_warnings() lead  2L
+_ArgumentsManager._options_providers                      lead  1L
+_ArgumentsManager._all_options                            lead  1L
+_ArgumentsManager._maxlevel                               lead  1L
+_ArgumentsManager.config~1                                doc   1L
+_ArgumentsManager.options_providers~1#call:warnings.warn  lead  1L
+_ArgumentsManager._register_options_provider              doc   1L
+_ArgumentsManager._register_options_provider#for:opt, optdict in provider.options/if:provider.name != MAIN_CHECKER_NAME and provider.__doc__ lead  1L
+_ArgumentsManager._add_arguments_to_parser                doc   1L
+_ArgumentsManager._add_parser_option                      doc   1L
+_ArgumentsManager._add_parser_option#if:isinstance(argument, _StoreArgument)/elif:isinstance(argument, _StoreOldNamesArgument)/assert:argument.kwargs["old_names"] lead  2L
+_ArgumentsManager._load_default_argument_values           doc   1L
+_ArgumentsManager._parse_configuration_file               doc   1L
+_ArgumentsManager._parse_command_line_configuration       doc   1L
+_ArgumentsManager.reset_parsers                           doc   1L
+_ArgumentsManager.cfgfile_parser                          lead  1L
+_ArgumentsManager.cmdline_parser                          lead  1L
+_ArgumentsManager.register_options_provider               doc   1L
+_ArgumentsManager.add_option_group                        doc   1L
+_ArgumentsManager.add_option_group#if:group_name in self._mygroups lead  1L
+_ArgumentsManager.add_option_group#if:group_name in self._mygroups/else/if:group_name != "DEFAULT" and group_name not in self.cfgfile_parser._sections lead  1L
+_ArgumentsManager.add_option_group#for:opt, optdict in options lead  1L
+_ArgumentsManager.add_optik_option                        doc   1L
+_ArgumentsManager.optik_option                            doc   3L
+_ArgumentsManager.optik_option#if:"default" in optdict    lead  2L
+_ArgumentsManager.optik_option#for:key in list(optdict.keys()) lead  1L
+_ArgumentsManager.generate_config                         doc   3L
+_ArgumentsManager.load_provider_defaults                  doc   1L
+_ArgumentsManager.read_config_file                        doc   5L
+_ArgumentsManager.read_config_file#if:config_file.suffix == ".toml"/else/with:open(config_file, encoding="utf_8_sig") lead  1L
+_ArgumentsManager.read_config_file#if:config_file.suffix == ".toml"/else/for:sect, values in list(parser._sections.items()) lead  1L
+_ArgumentsManager._parse_toml                             doc   4L
+_ArgumentsManager._parse_toml#for:section, values in sections_values.items()/if:not isinstance(values, dict) lead  2L
+_ArgumentsManager.load_config_file                        doc   3L
+_ArgumentsManager.load_configuration                      doc   1L
+_ArgumentsManager.load_command_line_configuration         doc   4L
+_ArgumentsManager.help                                    doc   1L
+_ArgumentsManager.cb_set_provider_option                  doc   1L
+_ArgumentsManager.cb_set_provider_option#call:warnings.warn lead  1L
+_ArgumentsManager.cb_set_provider_option#if:opt.startswith("--")/assign:opt lead  1L
+_ArgumentsManager.cb_set_provider_option#if:opt.startswith("--")/else/assign:opt lead  1L
+_ArgumentsManager.cb_set_provider_option#if:value is None lead  1L
+_ArgumentsManager.global_set_option                       doc   1L
+_ArgumentsManager.global_set_option#call:warnings.warn    lead  1L
+_ArgumentsManager._generate_config_file                   doc   1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/if:group.title == "options" lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/if:not group._group_actions lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/try lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/assign:help_msg lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/assign:value lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/if:not value lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/if:isinstance(value, re.Pattern) lead  1L
+_ArgumentsManager._generate_config_file#for:group in sorted( self._arg_parser._action_groups, key=lambda x: (x.title != "Master", x.title), )/for:action in sorted( group._group_actions, key=lambda x: x.option_strings[0][2:] )/call:group_table.add~1 lead  1L
+_ArgumentsManager._generate_config_file#call:tomllib.loads lead  1L
+_ArgumentsManager.set_option                              doc   1L
+_ArgumentsManager.set_option#if:action != "default_value" lead  1L

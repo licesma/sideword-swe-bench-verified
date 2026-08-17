@@ -1,0 +1,3 @@
+sideword/1  pylint/checkers/threading_checker.py  2 records  ~100 tok
+<module>          lead  3L
+ThreadingChecker  doc   4L

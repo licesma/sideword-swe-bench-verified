@@ -1,0 +1,214 @@
+sideword/1  pylint/checkers/variables.py  213 records  ~12240 tok
+<module>                                                  lead    3L
+<module>                                                  doc     1L
+IGNORED_ARGUMENT_NAMES                                    lead    1L
+METACLASS_NAME_TRANSFORMS                                 lead    3L
+VariableVisitConsumerAction                               doc     6L
+_is_from_future_import                                    doc     1L
+overridden_method                                         doc     1L
+overridden_method#try~2/except:KeyError/return            lead    2L
+_get_unpacking_extra_info                                 doc     3L
+_detect_global_scope                                      doc     22L
+_detect_global_scope#if:isinstance(frame, nodes.ClassDef) and scope is not def_scope and scope is utils.get_node_first_ancestor_of_type(node, nodes.FunctionDef)/return lead    2L
+_detect_global_scope#if:isinstance(frame, nodes.FunctionDef)/if:not isinstance(node.parent, (nodes.FunctionDef, nodes.Arguments)) lead    6L
+_detect_global_scope#if:isinstance(frame, nodes.FunctionDef)/elif:any( not isinstance(f, (nodes.ClassDef, nodes.Module)) for f in (frame, defframe) )/return lead    2L
+_detect_global_scope#for:current_scope in (scope, def_scope)/assign:parent_scope lead    3L
+_detect_global_scope#if:break_scopes and len(set(break_scopes)) != 1/return lead    6L
+_detect_global_scope#return                               lead    2L
+_fix_dot_imports                                          doc     7L
+_fix_dot_imports#for:name, stmts in not_consumed.items()/for:stmt in stmts/for:imports in stmt.names/if:import_module_name == "*"/assign:second_name lead    2L
+_fix_dot_imports#for:name, stmts in not_consumed.items()/for:stmt in stmts/for:imports in stmt.names/if:import_module_name == "*"/else/if:name_matches_dotted_import or name in imports/assign:second_name lead    3L
+_find_frame_imports                                       doc     5L
+_find_frame_imports#for:import_node in imports/for:import_name, import_alias in import_node.names/if:import_alias lead    2L
+_import_name_is_global#for:import_name, import_alias in stmt.names/if:import_alias lead    2L
+_assigned_locally                                         doc     1L
+MSGS#key:W0603/item:"Using the global statement"          trail   1L
+MSGS#key:W0604/item:"Using the global statement at the module level" trail   1L
+ScopeConsumer                                             doc     1L
+NamesConsumer                                             doc     1L
+NamesConsumer.consumed_uncertain                          doc     8L
+NamesConsumer.mark_as_consumed                            doc     5L
+NamesConsumer.get_next_to_consume                         doc     6L
+NamesConsumer.get_next_to_consume#if:found_nodes and isinstance(parent_node, nodes.Assign) and parent_node == found_nodes[0].parent/if:lhs.name == name trail   1L
+NamesConsumer.get_next_to_consume#if:any( isinstance(child, nodes.Nonlocal) and node.name in child.names for child in node.frame(future=True).get_children() ) lead    1L
+NamesConsumer.get_next_to_consume#if:VariablesChecker._comprehension_between_frame_and_node(node) lead    1L
+NamesConsumer.get_next_to_consume#if:found_nodes~1        lead    1L
+NamesConsumer.get_next_to_consume#if:found_nodes~2        lead    2L
+NamesConsumer.get_next_to_consume#if:found_nodes~3        lead    2L
+NamesConsumer.get_next_to_consume#if:found_nodes~4        lead    2L
+NamesConsumer._uncertain_nodes_in_except_blocks           doc     3L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/assign:closest_except_handler lead    1L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/if:closest_except_handler.parent_of(node) lead    1L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/if:try_block_returns lead    1L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/if:try_block_returns/if:isinstance(node_statement.parent, nodes.TryFinally) and node_statement in node_statement.parent.finalbody and closest_try_except.parent.parent_of(node_statement) lead    2L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/if:try_block_returns/if:isinstance(node_statement.parent, nodes.TryFinally) and node_statement in node_statement.parent.finalbody and closest_try_except.parent.parent_of(node_statement)/elif:all( NamesConsumer._defines_name_raises_or_returns(node.name, handler) for handler in closest_try_except.handlers ) lead    2L
+NamesConsumer._uncertain_nodes_in_except_blocks#for:other_node in found_nodes/call:uncertain_nodes.append lead    1L
+NamesConsumer._defines_name_raises_or_returns             doc     3L
+NamesConsumer._defines_name_raises_or_returns._define_raise_or_return#if:isinstance(stmt, nodes.If)/if:isinstance(stmt.test, nodes.NamedExpr) and stmt.test.target.name == name lead    1L
+NamesConsumer._check_loop_finishes_via_except             doc     19L
+NamesConsumer._check_loop_finishes_via_except#if:not any( else_statement is node or else_statement.parent_of(node) for else_statement in closest_loop.orelse )/return lead    1L
+NamesConsumer._check_loop_finishes_via_except#for:inner_else_statement in other_node_try_except.orelse/else/return lead    1L
+NamesConsumer._check_loop_finishes_via_except._try_in_loop_body doc     1L
+NamesConsumer._check_loop_finishes_via_except#if:not _try_in_loop_body(other_node_try_except, closest_loop)/for:ancestor in closest_loop.node_ancestors()/else/return lead    1L
+NamesConsumer._check_loop_finishes_via_except#for:loop_stmt in closest_loop.body/else/return lead    1L
+NamesConsumer._recursive_search_for_continue_before_break doc     3L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_except_blocks doc     3L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_except_blocks#for:other_node in found_nodes/if:other_node_statement is closest_except_handler lead    1L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_except_blocks#for:other_node in found_nodes/assign:( other_node_try_ancestor, other_node_try_ancestor_visited_child, ) lead    1L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_except_blocks#for:other_node in found_nodes/if:not any( closest_except_handler in other_node_try_ancestor.handlers or other_node_try_ancestor_except_handler in closest_except_handler.node_ancestors() for other_node_try_ancestor_except_handler in other_node_try_ancestor.handlers ) lead    3L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_except_blocks#for:other_node in found_nodes/call:uncertain_nodes.append lead    1L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_finally_blocks#for:other_node in found_nodes/if:child_of_other_node_try_finally_ancestor not in other_node_try_finally_ancestor.body lead    1L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_finally_blocks#for:other_node in found_nodes/if:other_node_try_finally_ancestor is not closest_try_finally_ancestor and not any( other_node_final_statement is closest_try_finally_ancestor or other_node_final_statement.parent_of( closest_try_finally_ancestor ) for other_node_final_statement in other_node_try_finally_ancestor.finalbody ) lead    4L
+NamesConsumer._uncertain_nodes_in_try_blocks_when_evaluating_finally_blocks#for:other_node in found_nodes/call:uncertain_nodes.append lead    1L
+VariablesChecker                                          doc     10L
+VariablesChecker.open                                     doc     1L
+VariablesChecker.visit_module                             doc     3L
+VariablesChecker.leave_module                             doc     1L
+VariablesChecker.leave_module#if:"__all__" in node.locals lead    1L
+VariablesChecker.leave_module#call:self._check_globals    lead    1L
+VariablesChecker.leave_module#if:not self.linter.config.init_import and node.package lead    1L
+VariablesChecker.visit_classdef                           doc     1L
+VariablesChecker.leave_classdef                           doc     1L
+VariablesChecker.leave_classdef#call:self._to_consume.pop lead    1L
+VariablesChecker.visit_lambda                             doc     1L
+VariablesChecker.leave_lambda                             doc     1L
+VariablesChecker.leave_lambda#call:self._to_consume.pop   lead    1L
+VariablesChecker.visit_generatorexp                       doc     1L
+VariablesChecker.leave_generatorexp                       doc     1L
+VariablesChecker.leave_generatorexp#call:self._to_consume.pop lead    1L
+VariablesChecker.visit_dictcomp                           doc     1L
+VariablesChecker.leave_dictcomp                           doc     1L
+VariablesChecker.leave_dictcomp#call:self._to_consume.pop lead    1L
+VariablesChecker.visit_setcomp                            doc     1L
+VariablesChecker.leave_setcomp                            doc     1L
+VariablesChecker.leave_setcomp#call:self._to_consume.pop  lead    1L
+VariablesChecker.visit_functiondef                        doc     1L
+VariablesChecker.visit_functiondef#for:name, stmt in node.items()/if:name in globs and not isinstance(stmt, nodes.Global)/if:isinstance(definition, nodes.ImportFrom) and definition.modname == FUTURE/continue lead    1L
+VariablesChecker.visit_functiondef#for:name, stmt in node.items()/if:name in globs and not isinstance(stmt, nodes.Global)/if:any( isinstance(definition.parent, nodes.If) and definition.parent.test.as_string() in TYPING_TYPE_CHECKS_GUARDS for definition in globs[name] ) lead    2L
+VariablesChecker.visit_functiondef#for:name, stmt in node.items()/if:name in globs and not isinstance(stmt, nodes.Global)/elif:utils.is_builtin(name) and not self._allowed_redefined_builtin(name) and not self._should_ignore_redefined_builtin(stmt)/call:self.add_message lead    1L
+VariablesChecker.leave_functiondef                        doc     1L
+VariablesChecker.leave_functiondef#if:utils.is_error(node) lead    1L
+VariablesChecker.leave_functiondef#assign:is_method       lead    1L
+VariablesChecker.visit_global                             doc     1L
+VariablesChecker.visit_global#for:name in node.names/try/except:astroid.NotFoundError/assign:assign_nodes lead    1L
+VariablesChecker.visit_global#for:name in node.names/for:anode in assign_nodes/if:anode.frame(future=True) is module/break lead    1L
+VariablesChecker.visit_global#for:name in node.names/for:anode in assign_nodes/if:isinstance(anode, (nodes.ClassDef, nodes.FunctionDef)) and anode.parent is module/break lead    1L
+VariablesChecker.visit_global#for:name in node.names/for:anode in assign_nodes/else/if:not_defined_locally_by_import/call:self.add_message lead    1L
+VariablesChecker.visit_name                               doc     5L
+VariablesChecker.visit_name#if:stmt.fromlineno is None/assert:not stmt.root().file.endswith(".py") lead    1L
+VariablesChecker._undefined_and_used_before_checker#assign:base_scope_type lead    1L
+VariablesChecker._undefined_and_used_before_checker#for:i in range(start_index, -1, -1)/if:self._should_node_be_skipped(node, current_consumer, i == start_index) lead    1L
+VariablesChecker._undefined_and_used_before_checker#for:i in range(start_index, -1, -1)/if:nodes_to_consume/assign:nodes_to_consume lead    4L
+VariablesChecker._undefined_and_used_before_checker#if:self._is_undefined_variable_enabled and not ( node.name in nodes.Module.scope_attrs or utils.is_builtin(node.name) or node.name in self.linter.config.additional_builtins or ( node.name == "__class__" and isinstance(frame, nodes.FunctionDef) and frame.is_method() ) ) and not utils.node_ignores_exception(node, NameError) lead    2L
+VariablesChecker._should_node_be_skipped                  doc     3L
+VariablesChecker._should_node_be_skipped#if:consumer.scope_type == "class"/if:utils.is_ancestor_name(consumer.node, node) or ( not is_start_index and self._ignore_class_scope(node) ) lead    6L
+VariablesChecker._should_node_be_skipped#if:consumer.scope_type == "class"/if:isinstance(node.parent, nodes.Keyword) and isinstance( node.parent.parent, nodes.ClassDef ) lead    1L
+VariablesChecker._should_node_be_skipped#if:consumer.scope_type == "class"/elif:consumer.scope_type == "function" and self._defined_in_function_definition( node, consumer.node )/return lead    3L
+VariablesChecker._find_assigned_names_recursive           doc     3L
+VariablesChecker._check_consumer                          doc     1L
+VariablesChecker._check_consumer#if:node.name in current_consumer.consumed lead    2L
+VariablesChecker._check_consumer#if:node.name in current_consumer.consumed/if:utils.is_func_decorator(current_consumer.node) or not isinstance( node, nodes.ComprehensionScope ) lead    2L
+VariablesChecker._check_consumer#if:not found_nodes/return lead    2L
+VariablesChecker._check_consumer#assign:is_recursive_klass lead    1L
+VariablesChecker._check_consumer#if:is_recursive_klass and utils.get_node_first_ancestor_of_type(node, nodes.Lambda) and ( not utils.is_default_argument(node) or node.scope().parent.scope() is not defframe )/return lead~1  11L
+VariablesChecker._check_consumer#if:is_recursive_klass and utils.get_node_first_ancestor_of_type(node, nodes.Lambda) and ( not utils.is_default_argument(node) or node.scope().parent.scope() is not defframe )/return lead~2  5L
+VariablesChecker._check_consumer#if:maybe_before_assign and not utils.is_defined_before(node) and not astroid.are_exclusive(stmt, defstmt, ("NameError",))/assign:defined_by_stmt lead    1L
+VariablesChecker._check_consumer#if:maybe_before_assign and not utils.is_defined_before(node) and not astroid.are_exclusive(stmt, defstmt, ("NameError",))/if:is_recursive_klass or defined_by_stmt or annotation_return or isinstance(defstmt, nodes.Delete)/if:not utils.node_ignores_exception(node, NameError)/if:not ( self._postponed_evaluation_enabled and isinstance( stmt, ( nodes.AnnAssign, nodes.FunctionDef, nodes.Arguments, ), ) and node.name in node.root().locals ) lead    1L
+VariablesChecker._check_consumer#if:maybe_before_assign and not utils.is_defined_before(node) and not astroid.are_exclusive(stmt, defstmt, ("NameError",))/if:is_recursive_klass or defined_by_stmt or annotation_return or isinstance(defstmt, nodes.Delete)/elif:base_scope_type != "lambda"/if:not ( self._postponed_evaluation_enabled and isinstance(stmt, (nodes.AnnAssign, nodes.FunctionDef)) ) lead~1  1L
+VariablesChecker._check_consumer#if:maybe_before_assign and not utils.is_defined_before(node) and not astroid.are_exclusive(stmt, defstmt, ("NameError",))/if:is_recursive_klass or defined_by_stmt or annotation_return or isinstance(defstmt, nodes.Delete)/elif:base_scope_type != "lambda"/if:not ( self._postponed_evaluation_enabled and isinstance(stmt, (nodes.AnnAssign, nodes.FunctionDef)) ) lead~2  1L
+VariablesChecker._check_consumer#if:maybe_before_assign and not utils.is_defined_before(node) and not astroid.are_exclusive(stmt, defstmt, ("NameError",))/if:is_recursive_klass or defined_by_stmt or annotation_return or isinstance(defstmt, nodes.Delete)/elif:base_scope_type == "lambda"/if:isinstance(frame, nodes.ClassDef) and node.name in frame.locals and stmt.fromlineno <= defstmt.fromlineno lead    9L
+VariablesChecker.visit_import                             doc     1L
+VariablesChecker.visit_import#if:not self._analyse_fallback_blocks and utils.is_from_fallback_block(node)/return lead    2L
+VariablesChecker.visit_import#if:utils.is_node_in_guarded_import_block(node) is True/return lead    2L
+VariablesChecker.visit_importfrom                         doc     1L
+VariablesChecker.visit_importfrom#if:not self._analyse_fallback_blocks and utils.is_from_fallback_block(node)/return lead    2L
+VariablesChecker.visit_importfrom#if:utils.is_node_in_guarded_import_block(node) is True/return lead    2L
+VariablesChecker.visit_assign                             doc     3L
+VariablesChecker.visit_listcomp                           lead    1L
+VariablesChecker.visit_listcomp                           doc     1L
+VariablesChecker.leave_listcomp                           doc     1L
+VariablesChecker.leave_listcomp#call:self._to_consume.pop lead    1L
+VariablesChecker._analyse_fallback_blocks#decorator:cached_property lead    1L
+VariablesChecker._in_lambda_or_comprehension_body         doc     1L
+VariablesChecker._in_lambda_or_comprehension_body#while:parent is not None/if:isinstance(parent, nodes.Lambda) and child is not parent.args/return lead    1L
+VariablesChecker._in_lambda_or_comprehension_body#while:parent is not None/if:isinstance(parent, nodes.Comprehension) and child is not parent.iter/return lead    1L
+VariablesChecker._in_lambda_or_comprehension_body#while:parent is not None/if:isinstance(parent, nodes.ComprehensionScope) and not ( parent.generators and child is parent.generators[0] )/return lead    2L
+VariablesChecker._is_variable_violation#param:frame       trail   1L
+VariablesChecker._is_variable_violation#if:frame is not defframe/elif:defframe.parent is None/if:node.name in defframe.scope_attrs or astroid.builtin_lookup(node.name)[1] lead    2L
+VariablesChecker._is_variable_violation#if:frame is not defframe/else/assign:forbid_lookup lead    5L
+VariablesChecker._is_variable_violation#if:frame is not defframe/else/if:not forbid_lookup and defframe.root().lookup(node.name)[1]/elif:node.name in defframe.locals lead    1L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/assign:maybe_before_assign lead    11L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/elif:isinstance(defframe, nodes.ClassDef) and isinstance( frame, nodes.FunctionDef )/if:node is frame.returns and defframe.parent_of(frame.returns) lead    2L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/elif:isinstance(defframe, nodes.ClassDef) and isinstance( frame, nodes.FunctionDef )/if:node is frame.returns and defframe.parent_of(frame.returns)/if:frame.returns.name in defframe.locals and defframe.locals[node.name][0].lineno < frame.lineno/assign:maybe_before_assign lead    2L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:maybe_before_assign and stmt.fromlineno == defstmt.fromlineno/if:isinstance(defframe, nodes.FunctionDef) and frame is defframe and defframe.parent_of(node) and stmt is not defstmt/assign:maybe_before_assign lead    2L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:maybe_before_assign and stmt.fromlineno == defstmt.fromlineno/if:isinstance(defframe, nodes.FunctionDef) and frame is defframe and defframe.parent_of(node) and stmt is not defstmt/elif:isinstance( defstmt, ( nodes.Assign, nodes.AnnAssign, nodes.AugAssign, nodes.Expr, nodes.Return, ), ) and VariablesChecker._maybe_used_and_assigned_at_once(defstmt) and frame is defframe and defframe.parent_of(node) and stmt is defstmt/assign:maybe_before_assign lead    3L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:maybe_before_assign and stmt.fromlineno == defstmt.fromlineno/if:isinstance(defframe, nodes.FunctionDef) and frame is defframe and defframe.parent_of(node) and stmt is not defstmt/elif:isinstance( defstmt, ( nodes.Assign, nodes.AnnAssign, nodes.AugAssign, nodes.Expr, nodes.Return, ), ) and VariablesChecker._maybe_used_and_assigned_at_once(defstmt) and frame is defframe and defframe.parent_of(node) and stmt is defstmt/assign:maybe_before_assign post    3L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:maybe_before_assign and stmt.fromlineno == defstmt.fromlineno/if:isinstance(defframe, nodes.FunctionDef) and frame is defframe and defframe.parent_of(node) and stmt is not defstmt/elif:isinstance( defnode, nodes.NamedExpr ) and frame is defframe and defframe.parent_of(stmt) and stmt is defstmt and ( ( defnode.lineno == node.lineno and defnode.col_offset < node.col_offset ) or (defnode.lineno < node.lineno) or ( not PY39_PLUS and defnode.lineno == node.lineno and isinstance( defstmt, ( nodes.Assign, nodes.AnnAssign, nodes.AugAssign, nodes.Return, ), ) and isinstance(defstmt.value, nodes.JoinedStr) ) )/assign:maybe_before_assign lead    3L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:isinstance(defstmt, (nodes.Import, nodes.ImportFrom)) lead    1L
+VariablesChecker._is_variable_violation#if:base_scope_type == "lambda" and isinstance(frame, nodes.ClassDef) and node.name in frame.locals/else/if:isinstance(defstmt, (nodes.Import, nodes.ImportFrom))/if:isinstance(defstmt_parent, nodes.If) and defstmt_parent.test.as_string() in TYPING_TYPE_CHECKS_GUARDS/assign:used_in_branch lead    2L
+VariablesChecker._maybe_used_and_assigned_at_once         doc     3L
+VariablesChecker._maybe_used_and_assigned_at_once#if:isinstance(defstmt.value, nodes.BaseContainer) and defstmt.value.elts/assign:value lead    3L
+VariablesChecker._is_only_type_assignment                 doc     1L
+VariablesChecker._is_only_type_assignment#while:parent is not defstmt_frame.parent/for:inner_func in parent_scope.nodes_of_class(nodes.FunctionDef) lead    1L
+VariablesChecker._is_only_type_assignment#while:parent is not defstmt_frame.parent/for:ref_node in local_refs/if:defstmt_frame == node_frame and ref_node.lineno > node.lineno lead    5L
+VariablesChecker._is_only_type_assignment#while:parent is not defstmt_frame.parent/for:ref_node in local_refs/if:not isinstance(ref_node.parent, nodes.AnnAssign) or ref_node.parent.value lead    4L
+VariablesChecker._is_first_level_self_reference           doc     3L
+VariablesChecker._is_first_level_self_reference#if:node.frame(future=True).parent == defstmt and node.statement( future=True ) == node.frame(future=True)/if:utils.is_node_in_type_annotation_context(node) lead    2L
+VariablesChecker._is_first_level_self_reference#if:node.frame(future=True).parent == defstmt and node.statement( future=True ) == node.frame(future=True)/if:isinstance(node.parent, nodes.Call) and isinstance( node.parent.parent, nodes.Arguments ) lead    1L
+VariablesChecker._is_never_evaluated                      doc     3L
+VariablesChecker._ignore_class_scope                      doc     23L
+VariablesChecker._loopvar_name#assign:astmts~1            lead    1L
+VariablesChecker._loopvar_name#assign:scope               lead    4L
+VariablesChecker._loopvar_name#if:isinstance(scope, nodes.Lambda) and any( asmt.scope().parent_of(scope) for asmt in astmts ) lead    3L
+VariablesChecker._loopvar_name#if:not astmts or ( astmts[0].parent == astmts[0].root() and astmts[0].parent.parent_of(node) ) or ( astmts[0].is_statement or not isinstance(astmts[0].parent, nodes.Module) and astmts[0].statement(future=True).parent_of(node) ) lead    7L
+VariablesChecker._loopvar_name#try                        lead    1L
+VariablesChecker._loopvar_name#try/else/if:isinstance(inferred, astroid.Instance) and inferred.qname() == BUILTIN_RANGE/return lead    1L
+VariablesChecker._loopvar_name#try/else/assign:sequences  lead    1L
+VariablesChecker._check_is_unused#if:self._is_name_ignored(stmt, name) lead    1L
+VariablesChecker._check_is_unused#if:isinstance(node, nodes.FunctionDef) and name == "__class__" and len(node.locals["__class__"]) == 1 and isinstance(node.locals["__class__"][0], nodes.ClassDef) lead    1L
+VariablesChecker._check_is_unused#if:isinstance(stmt, (nodes.Global, nodes.Import, nodes.ImportFrom)) lead    1L
+VariablesChecker._check_is_unused#if:isinstance(stmt, (nodes.Global, nodes.Import, nodes.ImportFrom))/if:global_names and _import_name_is_global(stmt, global_names) lead    1L
+VariablesChecker._check_is_unused#if:name in comprehension_target_names lead    1L
+VariablesChecker._check_is_unused#if:name in argnames     lead    1L
+VariablesChecker._check_is_unused#if:name in argnames/else/if:isinstance(stmt, (nodes.Import, nodes.ImportFrom))/if:len(stmt.names) > 1 lead    1L
+VariablesChecker._check_is_unused#if:name in argnames/else/if:utils.is_overload_stub(node) lead    1L
+VariablesChecker._check_is_unused#if:name in argnames/else/if:isinstance(stmt.parent, nodes.ExceptHandler) and any( n.name == name for n in stmt.parent.nodes_of_class(nodes.Name) ) lead    1L
+VariablesChecker._check_unused_arguments#if:is_method/if:node.type != "staticmethod" and name == argnames[0] lead    1L
+VariablesChecker._check_unused_arguments#if:is_method/assign:overridden lead    1L
+VariablesChecker._check_unused_arguments#if:any( node.name.startswith(cb) or node.name.endswith(cb) for cb in self.linter.config.callbacks ) lead    1L
+VariablesChecker._check_unused_arguments#if:utils.is_registered_in_singledispatch_function(node) lead    1L
+VariablesChecker._check_unused_arguments#if:utils.is_overload_stub(node) lead    1L
+VariablesChecker._check_unused_arguments#if:utils.is_protocol_class(klass) lead    1L
+VariablesChecker._check_late_binding_closure              doc     6L
+VariablesChecker._check_late_binding_closure#if:utils.is_default_argument(node, node_scope) lead    2L
+VariablesChecker._check_late_binding_closure#if:not isinstance(node_scope, (nodes.Lambda, nodes.FunctionDef)) or node.name in node_scope.locals lead    1L
+VariablesChecker._check_late_binding_closure#if:utils.is_comprehension(assign_scope)/else/assign:assignment_node lead    2L
+VariablesChecker._comprehension_between_frame_and_node    doc     1L
+VariablesChecker._store_type_annotation_node              doc     1L
+VariablesChecker._check_self_cls_assign                   doc     1L
+VariablesChecker._check_unpacking                         doc     3L
+VariablesChecker._check_unpacking#if:isinstance(inferred.parent, nodes.Arguments) and isinstance(node.value, nodes.Name) and node.value.name == inferred.parent.vararg/return lead    1L
+VariablesChecker._check_unpacking#assign:values           lead    1L
+VariablesChecker._check_unpacking#if:values is not None/if:len(targets) != len(values)/if:any(isinstance(target, nodes.Starred) for target in targets) lead    1L
+VariablesChecker._check_unpacking#if:values is not None/elif:not utils.is_iterable(inferred) lead    1L
+VariablesChecker._nodes_to_unpack                         doc     1L
+VariablesChecker._check_module_attrs                      doc     3L
+VariablesChecker._check_all#for:elt in getattr(assigned, "elts", ())/if:elt_name in not_consumed lead    1L
+VariablesChecker._check_all#for:elt in getattr(assigned, "elts", ())/if:elt_name not in node.locals/if:not node.package/else/if:os.path.basename(basename) == "__init__"/try/except:SyntaxError/pass lead    3L
+VariablesChecker._check_imports#for:name, stmt in local_names/for:imports in stmt.names/if:isinstance(stmt, nodes.Import) or ( isinstance(stmt, nodes.ImportFrom) and not stmt.modname )/if:isinstance(stmt, nodes.ImportFrom) and SPECIAL_OBJ.search( imported_name )/continue lead    2L
+VariablesChecker._check_imports#for:name, stmt in local_names/for:imports in stmt.names/if:isinstance(stmt, nodes.Import) or ( isinstance(stmt, nodes.ImportFrom) and not stmt.modname )/if:is_type_annotation_import/continue lead    1L
+VariablesChecker._check_imports#for:name, stmt in local_names/for:imports in stmt.names/if:isinstance(stmt, nodes.Import) or ( isinstance(stmt, nodes.ImportFrom) and not stmt.modname )/elif:isinstance(stmt, nodes.ImportFrom) and stmt.modname != FUTURE/if:SPECIAL_OBJ.search(imported_name)/continue lead    2L
+VariablesChecker._check_imports#for:name, stmt in local_names/for:imports in stmt.names/if:isinstance(stmt, nodes.Import) or ( isinstance(stmt, nodes.ImportFrom) and not stmt.modname )/elif:isinstance(stmt, nodes.ImportFrom) and stmt.modname != FUTURE/if:_is_from_future_import(stmt, name)/continue lead    2L
+VariablesChecker._check_imports#for:name, stmt in local_names/for:imports in stmt.names/if:isinstance(stmt, nodes.Import) or ( isinstance(stmt, nodes.ImportFrom) and not stmt.modname )/elif:isinstance(stmt, nodes.ImportFrom) and stmt.modname != FUTURE/if:is_type_annotation_import/continue lead    1L
+VariablesChecker._check_imports#for:module, unused_list in unused_wildcard_imports.items() lead    1L
+VariablesChecker._check_metaclasses                       doc     1L
+VariablesChecker._check_metaclasses#assign:consumed       trail   1L
+VariablesChecker._check_metaclasses#for:scope_locals, name in consumed lead    2L
+VariablesChecker._check_classdef_metaclasses#if:not klass._metaclass/return lead    1L
+VariablesChecker._check_classdef_metaclasses#assign:consumed trail   1L
+VariablesChecker._check_classdef_metaclasses#if:name/for:scope_locals, _, _, _ in self._to_consume[::-1] lead    1L
+VariablesChecker._check_classdef_metaclasses#if:name/assign:nodes_in_parent_scope lead    1L
+VariablesChecker._check_potential_index_error             doc     1L
+VariablesChecker._check_potential_index_error#if:not isinstance(inferred_slice, nodes.Const) or not isinstance( inferred_slice.value, int ) lead    1L
+VariablesChecker._check_potential_index_error#if:isinstance(node.value, (nodes.Tuple, nodes.List)) lead    1L
+VariablesChecker._check_potential_index_error#if:isinstance(node.value, (nodes.Tuple, nodes.List))/if:len(node.value.elts) < inferred_slice.value + 1 lead    1L

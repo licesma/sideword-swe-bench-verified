@@ -1,0 +1,29 @@
+sideword/1  pylint/pyreverse/diadefslib.py  28 records  ~850 tok
+<module>                                       lead   3L
+<module>                                       doc    1L
+DiaDefGenerator                                lead   1L
+DiaDefGenerator                                doc    1L
+DiaDefGenerator.__init__                       doc    1L
+DiaDefGenerator.classdiagram                   trail  1L
+DiaDefGenerator.get_title                      doc    1L
+DiaDefGenerator._set_option                    doc    1L
+DiaDefGenerator._set_option#if:option is None  lead   2L
+DiaDefGenerator._set_default_options           doc    1L
+DiaDefGenerator._get_levels                    doc    1L
+DiaDefGenerator.show_node                      doc    1L
+DiaDefGenerator.add_class                      doc    1L
+DiaDefGenerator.get_ancestors                  doc    1L
+DiaDefGenerator.get_associated                 doc    1L
+DiaDefGenerator.extract_classes                doc    1L
+DefaultDiadefGenerator                         doc    5L
+DefaultDiadefGenerator.visit_project           doc    4L
+DefaultDiadefGenerator.leave_project           doc    4L
+DefaultDiadefGenerator.visit_module            doc    4L
+DefaultDiadefGenerator.visit_classdef          doc    4L
+DefaultDiadefGenerator.visit_importfrom        doc    1L
+ClassDiadefGenerator                           doc    3L
+ClassDiadefGenerator.class_diagram             doc    1L
+DiadefsHandler                                 lead   1L
+DiadefsHandler                                 doc    1L
+DiadefsHandler.get_diadefs                     doc    10L
+DiadefsHandler.get_diadefs#assign:diagrams     lead   1L

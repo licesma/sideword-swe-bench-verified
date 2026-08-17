@@ -1,0 +1,7 @@
+sideword/1  pylint/checkers/async.py  6 records  ~400 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+AsyncChecker.visit_asyncwith#for:ctx_mgr, _ in node.items/if:isinstance(inferred, nodes.AsyncFunctionDef)/if:decorated_with(inferred, self._async_generators) lead  2L
+AsyncChecker.visit_asyncwith#for:ctx_mgr, _ in node.items/if:isinstance(inferred, nodes.AsyncFunctionDef)/elif:isinstance(inferred, astroid.bases.AsyncGenerator)/if:decorated_with(inferred.parent, self._async_generators) lead  2L
+AsyncChecker.visit_asyncwith#for:ctx_mgr, _ in node.items/if:isinstance(inferred, nodes.AsyncFunctionDef)/else/try/except:astroid.exceptions.NotFoundError/if:isinstance(inferred, astroid.Instance)/if:not checker_utils.has_known_bases(inferred) lead  2L
+AsyncChecker.visit_asyncwith#for:ctx_mgr, _ in node.items/if:isinstance(inferred, nodes.AsyncFunctionDef)/else/try/except:astroid.exceptions.NotFoundError/if:isinstance(inferred, astroid.Instance)/if:"not-async-context-manager" in self.linter.config.ignored_checks_for_mixins and self._mixin_class_rgx.match(inferred.name) lead  1L

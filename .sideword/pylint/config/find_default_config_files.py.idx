@@ -1,0 +1,5 @@
+sideword/1  pylint/config/find_default_config_files.py  4 records  ~130 tok
+<module>                          lead  3L
+find_default_config_files         doc   1L
+find_pylintrc                     doc   1L
+find_pylintrc#call:warnings.warn  lead  1L

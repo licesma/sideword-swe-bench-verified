@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Looks for overlapping exceptions."""
 
 from __future__ import annotations
 
@@ -20,11 +16,6 @@ if TYPE_CHECKING:
 
 
 class OverlappingExceptionsChecker(checkers.BaseChecker):
-    """Checks for two or more exceptions in the same exception handler
-    clause that are identical or parts of the same inheritance hierarchy.
-
-    (i.e. overlapping).
-    """
 
     name = "overlap-except"
     msgs = {
@@ -38,7 +29,6 @@ class OverlappingExceptionsChecker(checkers.BaseChecker):
 
     @utils.only_required_for_messages("overlapping-except")
     def visit_tryexcept(self, node: nodes.TryExcept) -> None:
-        """Check for empty except."""
         for handler in node.handlers:
             if handler.type is None:
                 continue

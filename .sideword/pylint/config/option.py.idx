@@ -1,0 +1,6 @@
+sideword/1  pylint/config/option.py  5 records  ~190 tok
+<module>                            lead  3L
+_validate                           doc   4L
+Option.__init__#call:warnings.warn  lead  1L
+Option.process#assign:value         lead  2L
+Option.process#return               lead  3L

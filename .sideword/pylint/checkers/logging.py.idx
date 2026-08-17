@@ -1,0 +1,22 @@
+sideword/1  pylint/checkers/logging.py  21 records  ~910 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+is_method_call                                            doc   11L
+LoggingChecker                                            doc   1L
+LoggingChecker.visit_module                               doc   1L
+LoggingChecker._logging_names                             lead  3L
+LoggingChecker.visit_importfrom                           doc   1L
+LoggingChecker.visit_import                               doc   1L
+LoggingChecker.visit_call                                 doc   1L
+LoggingChecker._check_log_method                          doc   1L
+LoggingChecker._check_log_method#if:name == "log"/if:node.starargs or node.kwargs or len(node.args) < 2/return lead  2L
+LoggingChecker._check_log_method#if:name == "log"/elif:name in CHECKED_CONVENIENCE_FUNCTIONS/if:node.starargs or node.kwargs or not node.args/return lead  2L
+LoggingChecker._helper_string                             doc   1L
+LoggingChecker._is_operand_literal_str                    doc   1L
+LoggingChecker._check_call_func                           doc   1L
+LoggingChecker._check_format_string                       doc   6L
+LoggingChecker._check_format_string#if:not num_args/return lead  2L
+LoggingChecker._check_format_string#if:isinstance(format_string, str)/try/if:self._format_style == "old"/if:keyword_args/return lead  2L
+is_complex_format_str                                     doc   1L
+is_complex_format_str#try/except:ValueError/return        lead  1L
+_count_supplied_tokens                                    doc   12L

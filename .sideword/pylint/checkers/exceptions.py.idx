@@ -1,0 +1,33 @@
+sideword/1  pylint/checkers/exceptions.py  32 records  ~1440 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_annotated_unpack_infer                                   doc   6L
+_is_raising                                               doc   1L
+BaseVisitor                                               doc   1L
+BaseVisitor.visit_default                                 doc   1L
+ExceptionRaiseRefVisitor                                  doc   1L
+ExceptionRaiseLeafVisitor                                 doc   1L
+ExceptionRaiseLeafVisitor.visit_exceptioninstance         lead  1L
+ExceptionsChecker                                         doc   1L
+ExceptionsChecker._check_misplaced_bare_raise#assign:scope lead  1L
+ExceptionsChecker._check_misplaced_bare_raise#assign:ignores lead  2L
+ExceptionsChecker._check_bad_exception_context            doc   4L
+ExceptionsChecker._check_raise_missing_from#if:node.exc is None/return lead  2L
+ExceptionsChecker._check_raise_missing_from#assign:containing_except_node lead  1L
+ExceptionsChecker._check_raise_missing_from#if:containing_except_node.name is None lead  6L
+ExceptionsChecker._check_raise_missing_from#if:containing_except_node.name is None/call:self.add_message lead  2L
+ExceptionsChecker._check_raise_missing_from#if:containing_except_node.name is None/elif:isinstance(node.exc, nodes.Call) and isinstance(node.exc.func, nodes.Name)/call:self.add_message lead  1L
+ExceptionsChecker._check_raise_missing_from#if:containing_except_node.name is None/elif:isinstance(node.exc, nodes.Name) and node.exc.name != containing_except_node.name.name/call:self.add_message lead  1L
+ExceptionsChecker._check_catching_non_exception#if:isinstance(exc, nodes.Tuple)/assign:inferred lead  1L
+ExceptionsChecker._check_catching_non_exception#if:isinstance(exc, nodes.Tuple)/if:any(node is astroid.Uninferable for node in inferred)/return lead  1L
+ExceptionsChecker._check_catching_non_exception#if:not isinstance(exc, nodes.ClassDef)/if:isinstance(exc, nodes.Const) and exc.value is None lead  3L
+ExceptionsChecker._check_catching_non_exception#if:not isinstance(exc, nodes.ClassDef)/if:isinstance(exc, nodes.Const) and exc.value is None/if:( isinstance(handler.type, nodes.Const) and handler.type.value is None ) or handler.type.parent_of(exc)/call:self.add_message lead  4L
+ExceptionsChecker._check_try_except_raise.gather_exceptions_from_handler#if:handler.type/if:isinstance(exceptions_in_handler, nodes.Tuple)/else/return lead  1L
+ExceptionsChecker._check_try_except_raise#assign:exceptions_in_bare_handler post  3L
+ExceptionsChecker._check_try_except_raise#for:handler in node.handlers/if:bare_raise/if:exceptions_in_bare_handler is None/break lead  1L
+ExceptionsChecker._check_try_except_raise#for:handler in node.handlers/if:_is_raising([handler.body[0]]) lead  1L
+ExceptionsChecker._check_try_except_raise#for:handler in node.handlers/if:_is_raising([handler.body[0]])/if:handler.body[0].exc is None lead  1L
+ExceptionsChecker.visit_binop#if:isinstance(node.parent, nodes.ExceptHandler)/assign:suggestion lead  1L
+ExceptionsChecker.visit_compare#if:isinstance(node.parent, nodes.ExceptHandler)/assign:suggestion lead  1L
+ExceptionsChecker.visit_tryexcept                         doc   1L
+ExceptionsChecker.visit_tryexcept#for:index, handler in enumerate(node.handlers)/if:handler.type is None/if:index < (nb_handlers - 1) lead  2L

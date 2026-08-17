@@ -1,0 +1,4 @@
+sideword/1  examples/custom_raw.py  3 records  ~110 tok
+MyRawChecker                 doc  3L
+MyRawChecker.process_module  doc  4L
+register                     doc  4L

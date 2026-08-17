@@ -1,0 +1,9 @@
+sideword/1  pylint/testutils/checker_test_case.py  8 records  ~410 tok
+<module>                                                  lead  3L
+CheckerTestCase                                           doc   1L
+CheckerTestCase.CHECKER_CLASS                             lead  2L
+CheckerTestCase.assertNoMessages                          doc   1L
+CheckerTestCase.assertAddsMessages                        doc   10L
+CheckerTestCase.assertAddsMessages#for:expected_msg, gotten_msg in zip(messages, got)/if:ignore_position/continue lead  1L
+CheckerTestCase.assertAddsMessages#for:expected_msg, gotten_msg in zip(messages, got)/if:PY38_PLUS and not IS_PYPY or PY39_PLUS/if:not expected_msg.end_line == gotten_msg.end_line lead  1L
+CheckerTestCase.walk                                      doc   1L

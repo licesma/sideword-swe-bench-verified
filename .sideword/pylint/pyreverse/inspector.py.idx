@@ -1,0 +1,35 @@
+sideword/1  pylint/pyreverse/inspector.py  34 records  ~1190 tok
+<module>                                                  lead  3L
+<module>                                                  doc   4L
+_iface_hdlr                                               doc   1L
+interfaces                                                doc   1L
+IdGeneratorMixIn                                          doc   1L
+IdGeneratorMixIn.init_counter                             doc   1L
+IdGeneratorMixIn.generate_id                              doc   1L
+Project                                                   doc   1L
+Linker                                                    doc   21L
+Linker.inherited_interfaces                               lead  1L
+Linker.tag                                                lead  1L
+Linker.project                                            lead  1L
+Linker.visit_project                                      doc   4L
+Linker.visit_module                                       doc   6L
+Linker.visit_classdef                                     doc   6L
+Linker.visit_classdef#for:baseobj in node.ancestors(recurs=False) lead  1L
+Linker.visit_classdef#assign:node.instance_attrs_type     lead  1L
+Linker.visit_classdef#try                                 lead  1L
+Linker.visit_functiondef                                  doc   5L
+Linker.visit_assignname                                   doc   4L
+Linker.visit_assignname#if:hasattr(node, "_handled")      lead  2L
+Linker.visit_assignname#if:node.name in node.frame(future=True)/else/assign:frame lead  2L
+Linker.visit_assignname#if:not hasattr(frame, "locals_type")/if:isinstance(frame, nodes.ClassDef) lead  3L
+Linker.handle_assignattr_type                             doc   4L
+Linker.visit_import                                       doc   4L
+Linker.visit_importfrom                                   doc   4L
+Linker.visit_importfrom#for:name in node.names/assign:fullname lead  1L
+Linker.compute_module                                     doc   1L
+Linker._imported_module                                   doc   1L
+Linker._imported_module#if:self.compute_module(context_name, mod_path)/if:not hasattr(module, "depends") lead  1L
+project_from_files                                        doc   1L
+project_from_files#assign:astroid_manager                 lead  1L
+project_from_files#for:something in files/if:ast.package and something.find("__init__") == -1 lead  1L
+project_from_files#for:something in files/if:ast.package and something.find("__init__") == -1/for:fpath in astroid.modutils.get_module_files( os.path.dirname(ast.file), black_list ) lead  1L

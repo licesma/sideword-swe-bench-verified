@@ -1,0 +1,4 @@
+sideword/1  pylint/checkers/ellipsis_checker.py  3 records  ~180 tok
+<module>                     lead  3L
+<module>                     doc   1L
+EllipsisChecker.visit_const  doc   8L

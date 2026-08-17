@@ -1,0 +1,23 @@
+sideword/1  pylint/checkers/base_checker.py  22 records  ~640 tok
+<module>                                                  lead  3L
+BaseChecker.name                                          lead  1L
+BaseChecker.options                                       lead  1L
+BaseChecker.msgs                                          lead  1L
+BaseChecker.reports                                       lead  1L
+BaseChecker.enabled                                       lead  1L
+BaseChecker.__init__                                      doc   1L
+BaseChecker.__gt__                                        doc   1L
+BaseChecker.__eq__                                        doc   1L
+BaseChecker.__hash__                                      doc   1L
+BaseChecker.__str__                                       doc   5L
+BaseChecker.get_full_documentation#if:module~1/assign:result lead  1L
+BaseChecker.get_full_documentation#if:doc/assign:result~1 lead  1L
+BaseChecker.get_full_documentation#assign:options_list    lead  1L
+BaseChecker.check_consistency                             doc   9L
+BaseChecker.create_message_definition_from_tuple#with:warnings.catch_warnings()/if:isinstance(self, (BaseTokenChecker, BaseRawFileChecker))/elif:implements(self, (IRawChecker, ITokenChecker)) lead  1L
+BaseChecker.open                                          doc   1L
+BaseChecker.close                                         doc   1L
+BaseTokenChecker                                          doc   1L
+BaseTokenChecker.process_tokens                           doc   1L
+BaseRawFileChecker                                        doc   1L
+BaseRawFileChecker.process_module                         doc   4L

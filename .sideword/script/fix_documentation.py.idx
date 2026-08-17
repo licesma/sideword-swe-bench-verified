@@ -1,0 +1,7 @@
+sideword/1  script/fix_documentation.py  6 records  ~200 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+fix_inline_code_blocks                                    doc   5L
+changelog_insert_empty_lines                              doc   1L
+main#for:file_name in args.filenames/assign:content~2     lead  1L
+main#for:file_name in args.filenames/if:original_content != content lead  1L

@@ -1,0 +1,17 @@
+sideword/1  doc/exts/pylint_options.py  16 records  ~510 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_register_all_checkers_and_extensions                     doc   1L
+_get_all_options                                          doc   1L
+_create_checker_section#for:option in sorted(options, key=lambda x: x.name)/if:option.optdict.get("hide_from_config_file") lead  1L
+_create_checker_section#for:option in sorted(options, key=lambda x: x.name)/assign:value lead  1L
+_create_checker_section#for:option in sorted(options, key=lambda x: x.name)/if:value is None lead  1L
+_create_checker_section#for:option in sorted(options, key=lambda x: x.name)/if:isinstance(value, re.Pattern) lead  1L
+_create_checker_section#for:option in sorted(options, key=lambda x: x.name)/call:checker_table.add~1 lead  1L
+_write_options_page                                       doc   1L
+build_options_page                                        doc   4L
+build_options_page#assign:linter                          lead  1L
+build_options_page#call:_write_options_page               lead  1L
+setup                                                     doc   1L
+setup#call:app.connect                                    lead  2L
+<module>#if:__name__ == "__main__"/pass                   post  2L

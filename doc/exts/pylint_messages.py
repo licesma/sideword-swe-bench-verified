@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Script used to generate the messages files."""
 
 import os
 from collections import defaultdict
@@ -53,13 +49,11 @@ tuples of (new name symbol, new name category)
 
 
 def _register_all_checkers_and_extensions(linter: PyLinter) -> None:
-    """Registers all checkers and extensions found in the default folders."""
     initialize_checkers(linter)
     initialize_extensions(linter)
 
 
 def _get_message_data(data_path: Path) -> Tuple[str, str, str, str]:
-    """Get the message data from the specified path."""
     good_code, bad_code, details, related = "", "", "", ""
 
     if not data_path.exists():
@@ -109,11 +103,6 @@ def _get_message_data(data_path: Path) -> Tuple[str, str, str, str]:
 def _get_all_messages(
     linter: PyLinter,
 ) -> Tuple[MessagesDict, OldMessagesDict]:
-    """Get all messages registered to a linter and return a dictionary indexed by message
-    type.
-
-    Also return a dictionary of old message and the new messages they can be mapped to.
-    """
     messages_dict: MessagesDict = {
         "fatal": [],
         "error": [],
@@ -171,7 +160,6 @@ def _get_all_messages(
 
 
 def _write_message_page(messages_dict: MessagesDict) -> None:
-    """Create or overwrite the file for each message."""
     for category, messages in messages_dict.items():
         category_dir = PYLINT_MESSAGES_PATH / category
         if not category_dir.exists():
@@ -217,10 +205,8 @@ def _write_message_page(messages_dict: MessagesDict) -> None:
 def _write_messages_list_page(
     messages_dict: MessagesDict, old_messages_dict: OldMessagesDict
 ) -> None:
-    """Create or overwrite the page with the list of all messages."""
     messages_file = os.path.join(PYLINT_MESSAGES_PATH, "messages_list.rst")
     with open(messages_file, "w", encoding="utf-8") as stream:
-        # Write header of file
         stream.write(
             f""".. _messages-list:
 
@@ -234,7 +220,6 @@ Pylint can emit the following messages:
 """
         )
 
-        # Iterate over tuple to keep same order
         for category in (
             "fatal",
             "error",
@@ -252,7 +237,6 @@ Pylint can emit the following messages:
                 f"   {category}/{old_message[0]}.rst\n" for old_message in old_messages
             )
 
-            # Write list per category
             stream.write(
                 f"""{get_rst_title(category.capitalize(), "-")}
 All messages in the {category} category:
@@ -275,7 +259,6 @@ All renamed messages in the {category} category:
 
 
 def _write_redirect_pages(old_messages: OldMessagesDict) -> None:
-    """Create redirect pages for old-messages."""
     for category, old_names in old_messages.items():
         category_dir = PYLINT_MESSAGES_PATH / category
         if not os.path.exists(category_dir):
@@ -303,31 +286,19 @@ def _write_redirect_pages(old_messages: OldMessagesDict) -> None:
 
 # pylint: disable-next=unused-argument
 def build_messages_pages(app: Optional[Sphinx]) -> None:
-    """Overwrite messages files by printing the documentation to a stream.
-
-    Documentation is written in ReST format.
-    """
-    # Create linter, register all checkers and extensions and get all messages
     linter = PyLinter()
     _register_all_checkers_and_extensions(linter)
     messages, old_messages = _get_all_messages(linter)
 
-    # Write message and category pages
     _write_message_page(messages)
     _write_messages_list_page(messages, old_messages)
 
-    # Write redirect pages
     _write_redirect_pages(old_messages)
 
 
 def setup(app: Sphinx) -> None:
-    """Connects the extension to the Sphinx process."""
-    # Register callback at the builder-inited Sphinx event
-    # See https://www.sphinx-doc.org/en/master/extdev/appapi.html
     app.connect("builder-inited", build_messages_pages)
 
 
 if __name__ == "__main__":
     pass
-    # Uncomment to allow running this script by your local python interpreter
-    # build_messages_pages(None)

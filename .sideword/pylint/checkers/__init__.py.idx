@@ -1,0 +1,5 @@
+sideword/1  pylint/checkers/__init__.py  4 records  ~350 tok
+<module>                lead  3L
+<module>                doc   38L
+table_lines_from_stats  doc   5L
+initialize              doc   1L

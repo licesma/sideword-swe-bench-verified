@@ -1,0 +1,13 @@
+sideword/1  pylint/utils/pragma_parser.py  12 records  ~490 tok
+<module>                                                  lead   3L
+OPTION_RGX                                                lead   3L
+ALL_KEYWORDS                                              lead   4L
+TOKEN_SPECIFICATION#item:("MESSAGE_STRING", r"[0-9A-Za-z\-\_]{2,}")/item:"MESSAGE_STRING" trail  1L
+TOKEN_SPECIFICATION#item:("ASSIGN", r"=")/item:"ASSIGN"   trail  1L
+PragmaParserError                                         doc    1L
+PragmaParserError.__init__                                doc    3L
+UnRecognizedOptionError                                   doc    1L
+InvalidPragmaError                                        doc    1L
+parse_pragma#for:mo in re.finditer(TOK_REGEX, pylint_pragma)/if:kind == "ASSIGN"/if:not assignment_required/if:action/raise:UnRecognizedOptionError lead   1L
+parse_pragma#for:mo in re.finditer(TOK_REGEX, pylint_pragma)/if:kind == "ASSIGN"/if:not assignment_required/if:previous_token/raise:UnRecognizedOptionError lead   1L
+parse_pragma#for:mo in re.finditer(TOK_REGEX, pylint_pragma)/if:kind == "ASSIGN"/if:not assignment_required/raise:InvalidPragmaError lead   1L

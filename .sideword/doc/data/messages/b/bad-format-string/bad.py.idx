@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-format-string/bad.py  1 record  ~30 tok
+<module>#call:print/arg:'{a[0] + a[1]}'.format(a=[0, 1])/arg:a/item:0 trail  1L

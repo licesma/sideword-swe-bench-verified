@@ -1,0 +1,24 @@
+sideword/1  pylint/checkers/deprecated.py  23 records  ~1080 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+DeprecatedMixin                                           doc   4L
+DeprecatedMixin.visit_call                                doc   1L
+DeprecatedMixin.visit_call#for:inferred in infer_all(node.func)/call:self.check_deprecated_method lead  1L
+DeprecatedMixin.visit_import                              doc   1L
+DeprecatedMixin.visit_import#for:name in (name for name, _ in node.names)/if:"." in name/assign:mod_name, class_name lead  1L
+DeprecatedMixin.deprecated_decorators                     doc   5L
+DeprecatedMixin.visit_decorators                          doc   1L
+DeprecatedMixin.visit_importfrom                          doc   1L
+DeprecatedMixin.deprecated_methods                        doc   5L
+DeprecatedMixin.deprecated_arguments                      doc   22L
+DeprecatedMixin.deprecated_modules                        doc   5L
+DeprecatedMixin.deprecated_classes                        doc   8L
+DeprecatedMixin.check_deprecated_module                   doc   1L
+DeprecatedMixin.check_deprecated_method                   doc   4L
+DeprecatedMixin.check_deprecated_method#if:not isinstance(inferred, ACCEPTABLE_NODES) lead  1L
+DeprecatedMixin.check_deprecated_method#if:isinstance(node.func, nodes.Attribute)/else/return lead  1L
+DeprecatedMixin.check_deprecated_method#if:hasattr(inferred.parent, "qname") and inferred.parent.qname()/assign:qnames lead  2L
+DeprecatedMixin.check_deprecated_method#for:position, arg_name in chain(*deprecated_arguments)/if:arg_name in kwargs/call:self.add_message lead  1L
+DeprecatedMixin.check_deprecated_method#for:position, arg_name in chain(*deprecated_arguments)/if:arg_name in kwargs/elif:position is not None and position < num_of_args/call:self.add_message lead  1L
+DeprecatedMixin.check_deprecated_class                    doc   1L
+DeprecatedMixin.check_deprecated_class_in_call            doc   1L

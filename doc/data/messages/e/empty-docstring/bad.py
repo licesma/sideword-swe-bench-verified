@@ -1,2 +1,2 @@
-def foo():  # [empty-docstring]
-    """"""
+def foo():
+    pass

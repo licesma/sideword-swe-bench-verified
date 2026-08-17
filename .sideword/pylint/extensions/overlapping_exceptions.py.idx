@@ -1,0 +1,5 @@
+sideword/1  pylint/extensions/overlapping_exceptions.py  4 records  ~150 tok
+<module>                                      lead  3L
+<module>                                      doc   1L
+OverlappingExceptionsChecker                  doc   5L
+OverlappingExceptionsChecker.visit_tryexcept  doc   1L

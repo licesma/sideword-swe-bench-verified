@@ -1,0 +1,8 @@
+sideword/1  pylint/extensions/emptystring.py  7 records  ~340 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+CompareToEmptyStringChecker                               doc   6L
+CompareToEmptyStringChecker.name                          lead  1L
+CompareToEmptyStringChecker.visit_compare#assign:ops~1    lead  4L
+CompareToEmptyStringChecker.visit_compare#for:ops_idx in range(len(ops) - 2)/if:utils.is_empty_str_literal(op_1) and op_2 in _operators lead  1L
+CompareToEmptyStringChecker.visit_compare#for:ops_idx in range(len(ops) - 2)/if:utils.is_empty_str_literal(op_1) and op_2 in _operators/elif:op_2 in _operators and utils.is_empty_str_literal(op_3) lead  1L

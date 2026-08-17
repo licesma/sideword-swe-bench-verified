@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/a/anomalous-unicode-escape-in-string/bad.py  1 record  ~30 tok
+<module>#call:print/arg:b"\u{0}".format("0394")/arg:"0394" trail  1L

@@ -1,2 +1,2 @@
 def foo():
-    """A dummy description."""
+    pass

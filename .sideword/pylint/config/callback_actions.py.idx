@@ -1,0 +1,24 @@
+sideword/1  pylint/config/callback_actions.py  23 records  ~600 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_CallbackAction                                           doc   1L
+_DoNothingAction                                          doc   5L
+_ExtendAction                                             doc   5L
+_AccessRunObjectAction                                    doc   1L
+_MessageHelpAction                                        doc   1L
+_ListMessagesAction                                       doc   1L
+_ListMessagesEnabledAction                                doc   1L
+_ListCheckGroupsAction                                    doc   1L
+_ListConfidenceLevelsAction                               doc   1L
+_ListExtensionsAction                                     doc   1L
+_FullDocumentationAction                                  doc   1L
+_GenerateRCFileAction                                     doc   1L
+_GenerateRCFileAction.__call__#with:warnings.catch_warnings() lead  1L
+_GenerateConfigFileAction                                 doc   1L
+_ErrorsOnlyModeAction                                     doc   9L
+_LongHelpAction                                           doc   1L
+_LongHelpAction.__call__#assign:self.run.linter._arg_parser.epilog lead  1L
+_AccessLinterObjectAction                                 doc   1L
+_DisableAction                                            doc   1L
+_EnableAction                                             doc   1L
+_OutputFormatAction                                       doc   1L

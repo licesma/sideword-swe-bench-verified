@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Basic checker for Python code."""
 
 from __future__ import annotations
 
@@ -27,7 +23,6 @@ from pylint.checkers.base.name_checker.naming_style import (
 )
 from pylint.checkers.utils import is_property_deleter, is_property_setter
 
-# Default patterns for name types that do not have styles
 DEFAULT_PATTERNS = {
     "typevar": re.compile(
         r"^_{0,2}(?:[^\W\da-z_]+|(?:[^\W\da-z_]+[^\WA-Z_]+)+T?(?<!Type))(?:_co(?:ntra)?)?$"
@@ -46,13 +41,8 @@ class TypeVarVariance(Enum):
 
 
 def _get_properties(config):
-    """Returns a tuple of property classes and names.
-
-    Property classes are fully qualified, such as 'abc.abstractproperty' and
-    property names are the actual names, such as 'abstract_property'.
-    """
     property_classes = {BUILTIN_PROPERTY}
-    property_names = set()  # Not returning 'property', it has its own check.
+    property_names = set()
     if config is not None:
         property_classes.update(config.property_classes)
         property_names.update(
@@ -62,11 +52,6 @@ def _get_properties(config):
 
 
 def _redefines_import(node):
-    """Detect that the given node (AssignName) is inside an
-    exception handler and redefines an import from the tryexcept body.
-
-    Returns True if the node redefines an import, False otherwise.
-    """
     current = node
     while current and not isinstance(current.parent, nodes.ExceptHandler):
         current = current.parent
@@ -84,28 +69,15 @@ def _redefines_import(node):
 
 
 def _determine_function_name_type(node: nodes.FunctionDef, config=None):
-    """Determine the name type whose regex the function's name should match.
-
-    :param node: A function node.
-    :param config: Configuration from which to pull additional property classes.
-    :type config: :class:`optparse.Values`
-
-    :returns: One of ('function', 'method', 'attr')
-    :rtype: str
-    """
     property_classes, property_names = _get_properties(config)
     if not node.is_method():
         return "function"
 
     if is_property_setter(node) or is_property_deleter(node):
-        # If the function is decorated using the prop_method.{setter,getter}
-        # form, treat it like an attribute as well.
         return "attr"
 
     decorators = node.decorators.nodes if node.decorators else []
     for decorator in decorators:
-        # If the function is a property (decorated with @property
-        # or @abc.abstractproperty), the name type is 'attr'.
         if isinstance(decorator, nodes.Name) or (
             isinstance(decorator, nodes.Attribute)
             and decorator.attrname in property_names
@@ -120,7 +92,6 @@ def _determine_function_name_type(node: nodes.FunctionDef, config=None):
     return "method"
 
 
-# Name categories that are always consistent with all naming conventions.
 EXEMPT_NAME_CATEGORIES = {"exempt", "ignore"}
 
 
@@ -341,8 +312,6 @@ class NameChecker(_BasicChecker):
 
     @utils.only_required_for_messages("disallowed-name", "invalid-name")
     def visit_functiondef(self, node: nodes.FunctionDef) -> None:
-        # Do not emit any warnings if the method is just an implementation
-        # of a base class method.
         confidence = interfaces.HIGH
         if node.is_method():
             if utils.overrides_a_method(node.parent.frame(future=True), node.name):
@@ -359,7 +328,6 @@ class NameChecker(_BasicChecker):
             node,
             confidence,
         )
-        # Check argument names
         args = node.args.args
         if args is not None:
             self._recursive_check_names(args)
@@ -379,21 +347,16 @@ class NameChecker(_BasicChecker):
         "typevar-name-mismatch",
     )
     def visit_assignname(self, node: nodes.AssignName) -> None:
-        """Check module level assigned names."""
         frame = node.frame(future=True)
         assign_type = node.assign_type()
 
-        # Check names defined in comprehensions
         if isinstance(assign_type, nodes.Comprehension):
             self._check_name("inlinevar", node.name, node)
 
-        # Check names defined in module scope
         elif isinstance(frame, nodes.Module):
-            # Check names defined in Assign nodes
             if isinstance(assign_type, nodes.Assign):
                 inferred_assign_type = utils.safe_infer(assign_type.value)
 
-                # Check TypeVar's assigned alone or in tuple assignment
                 if isinstance(node.parent, nodes.Assign) and self._assigns_typevar(
                     assign_type.value
                 ):
@@ -401,7 +364,6 @@ class NameChecker(_BasicChecker):
                 elif (
                     isinstance(node.parent, nodes.Tuple)
                     and isinstance(assign_type.value, nodes.Tuple)
-                    # protect against unbalanced tuple unpacking
                     and node.parent.elts.index(node) < len(assign_type.value.elts)
                     and self._assigns_typevar(
                         assign_type.value.elts[node.parent.elts.index(node)]
@@ -413,29 +375,23 @@ class NameChecker(_BasicChecker):
                         node,
                     )
 
-                # Check classes (TypeVar's are classes so they need to be excluded first)
                 elif isinstance(inferred_assign_type, nodes.ClassDef):
                     self._check_name("class", node.name, node)
 
-                # Don't emit if the name redefines an import in an ImportError except handler.
                 elif not _redefines_import(node) and isinstance(
                     inferred_assign_type, nodes.Const
                 ):
                     self._check_name("const", node.name, node)
-            # Check names defined in AnnAssign nodes
             elif isinstance(
                 assign_type, nodes.AnnAssign
             ) and utils.is_assign_name_annotated_with(node, "Final"):
                 self._check_name("const", node.name, node)
 
-        # Check names defined in function scopes
         elif isinstance(frame, nodes.FunctionDef):
-            # global introduced variable aren't in the function locals
             if node.name in frame and node.name not in frame.argnames():
                 if not _redefines_import(node):
                     self._check_name("variable", node.name, node)
 
-        # Check names defined in class scopes
         elif isinstance(frame, nodes.ClassDef):
             if not list(frame.local_attr_ancestors(node.name)):
                 for ancestor in frame.ancestors():
@@ -450,7 +406,6 @@ class NameChecker(_BasicChecker):
                     self._check_name("class_attribute", node.name, node)
 
     def _recursive_check_names(self, args):
-        """Check names in a possibly recursive list <arg>."""
         for arg in args:
             if isinstance(arg, nodes.AssignName):
                 self._check_name("argument", arg.name, arg)
@@ -472,9 +427,6 @@ class NameChecker(_BasicChecker):
         type_label = constants.HUMAN_READABLE_TYPES[node_type]
         hint = self._name_hints[node_type]
         if prevalent_group:
-            # This happens in the multi naming match case. The expected
-            # prevalent group needs to be spelled out to make the message
-            # correct.
             hint = f"the `{prevalent_group}` group in the {hint}"
         if self.linter.config.include_naming_hint:
             hint += f" ({self._name_regexps[node_type].pattern!r} pattern)"
@@ -498,7 +450,6 @@ class NameChecker(_BasicChecker):
         )
 
     def _check_name(self, node_type, name, node, confidence=interfaces.HIGH):
-        """Check for a name using the type's regexp."""
 
         def _should_exempt_from_invalid_name(node):
             if node_type == "variable":
@@ -525,13 +476,11 @@ class NameChecker(_BasicChecker):
         if match is None and not _should_exempt_from_invalid_name(node):
             self._raise_name_warning(None, node, node_type, name, confidence)
 
-        # Check TypeVar names for variance suffixes
         if node_type == "typevar":
             self._check_typevar(name, node)
 
     @staticmethod
     def _assigns_typevar(node: nodes.NodeNG | None) -> bool:
-        """Check if a node is assigning a TypeVar."""
         if isinstance(node, astroid.Call):
             inferred = utils.safe_infer(node.func)
             if (
@@ -542,7 +491,6 @@ class NameChecker(_BasicChecker):
         return False
 
     def _check_typevar(self, name: str, node: nodes.AssignName) -> None:
-        """Check for TypeVar lint violations."""
         if isinstance(node.parent, nodes.Assign):
             keywords = node.assign_type().value.keywords
             args = node.assign_type().value.args

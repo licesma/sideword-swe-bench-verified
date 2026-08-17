@@ -1,0 +1,12 @@
+sideword/1  pylint/pyreverse/vcg_printer.py  11 records  ~380 tok
+<module>                                                  lead  3L
+<module>                                                  doc   8L
+GRAPH_ATTRS                                               lead  4L
+VCGPrinter                                                lead  1L
+VCGPrinter._open_graph                                    doc   1L
+VCGPrinter._close_graph                                   doc   1L
+VCGPrinter.emit_node                                      doc   4L
+VCGPrinter._build_label_for_node#if:properties.attrs is None and properties.methods is None/return lead  1L
+VCGPrinter._build_label_for_node#assign:maxlen            lead  1L
+VCGPrinter.emit_edge                                      doc   1L
+VCGPrinter._write_attributes                              doc   1L

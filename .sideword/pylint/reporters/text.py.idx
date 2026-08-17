@@ -1,0 +1,25 @@
+sideword/1  pylint/reporters/text.py  24 records  ~840 tok
+<module>                                                  lead   3L
+<module>                                                  doc    5L
+MessageStyle                                              doc    1L
+_get_ansi_code                                            doc    8L
+colorize_ansi~2#expr:...                                  lead   1L
+colorize_ansi~3                                           doc    13L
+colorize_ansi~3#if:not isinstance(msg_style, MessageStyle) lead   1L
+colorize_ansi~3#if:msg_style.color is None and len(msg_style.style) == 0 lead   1L
+colorize_ansi~3#if:escape_code                            lead   1L
+TextReporter                                              doc    1L
+TextReporter.on_set_current_module                        doc    1L
+TextReporter.on_set_current_module#if:template == self._template lead   1L
+TextReporter.on_set_current_module#assign:self._template  lead   1L
+TextReporter.on_set_current_module#assign:arguments       lead   1L
+TextReporter.write_message                                doc    1L
+TextReporter.handle_message                               doc    1L
+TextReporter._display                                     doc    1L
+ParseableTextReporter                                     doc    5L
+VSTextReporter                                            doc    1L
+ColorizedTextReporter                                     doc    1L
+ColorizedTextReporter.COLOR_MAPPING#key:S/arg:("inverse",)/item:"inverse" trail  1L
+ColorizedTextReporter.__init__#if:color_mapping and not isinstance( list(color_mapping.values())[0], MessageStyle ) lead   1L
+ColorizedTextReporter._get_decoration                     doc    1L
+ColorizedTextReporter.handle_message                      doc    3L

@@ -1,0 +1,5 @@
+sideword/1  pylint/config/help_formatter.py  4 records  ~140 tok
+<module>                                                  lead  3L
+_HelpFormatter                                            doc   1L
+_HelpFormatter._get_help_string                           doc   1L
+_HelpFormatter._get_help_string#if:isinstance(action, _CallbackAction) lead  1L

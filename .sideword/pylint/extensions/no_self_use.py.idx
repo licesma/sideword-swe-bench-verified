@@ -1,0 +1,6 @@
+sideword/1  pylint/extensions/no_self_use.py  5 records  ~200 tok
+<module>                                                  lead  3L
+NoSelfUseChecker.visit_name                               doc   3L
+NoSelfUseChecker._check_first_arg_for_type                doc   1L
+NoSelfUseChecker._check_first_arg_for_type#if:node.type == "staticmethod" lead  1L
+NoSelfUseChecker.leave_functiondef                        doc   5L

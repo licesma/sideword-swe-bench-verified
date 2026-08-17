@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Basic Error checker from the basic checker."""
 
 from __future__ import annotations
 
@@ -18,21 +14,12 @@ from pylint.checkers.base.basic_checker import _BasicChecker
 from pylint.checkers.utils import infer_all
 from pylint.interfaces import HIGH
 
-ABC_METACLASSES = {"_py_abc.ABCMeta", "abc.ABCMeta"}  # Python 3.7+,
-# List of methods which can be redefined
+ABC_METACLASSES = {"_py_abc.ABCMeta", "abc.ABCMeta"}
 REDEFINABLE_METHODS = frozenset(("__module__",))
 TYPING_FORWARD_REF_QNAME = "typing.ForwardRef"
 
 
 def _get_break_loop_node(break_node):
-    """Returns the loop node that holds the break node in arguments.
-
-    Args:
-        break_node (astroid.Break): the break node of interest.
-
-    Returns:
-        astroid.For or astroid.While: the loop node holding the break node.
-    """
     loop_nodes = (nodes.For, nodes.While)
     parent = break_node.parent
     while not isinstance(parent, loop_nodes) or break_node in getattr(
@@ -46,14 +33,6 @@ def _get_break_loop_node(break_node):
 
 
 def _loop_exits_early(loop):
-    """Returns true if a loop may end with a break statement.
-
-    Args:
-        loop (astroid.For, astroid.While): the loop node inspected.
-
-    Returns:
-        bool: True if the loop may end with a break statement, False otherwise.
-    """
     loop_nodes = (nodes.For, nodes.While)
     definition_nodes = (nodes.FunctionDef, nodes.ClassDef)
     inner_loop_nodes = [
@@ -69,23 +48,10 @@ def _loop_exits_early(loop):
 
 
 def _has_abstract_methods(node):
-    """Determine if the given `node` has abstract methods.
-
-    The methods should be made abstract by decorating them
-    with `abc` decorators.
-    """
     return len(utils.unimplemented_abstract_methods(node)) > 0
 
 
 def redefined_by_decorator(node):
-    """Return True if the object is a method redefined via decorator.
-
-    For example:
-        @property
-        def x(self): return self._x
-        @x.setter
-        def x(self, value): self._x = value
-    """
     if node.decorators:
         for decorator in node.decorators.nodes:
             if (
@@ -223,9 +189,7 @@ class BasicErrorChecker(_BasicChecker):
         "too-many-star-expressions", "invalid-star-assignment-target"
     )
     def visit_assign(self, node: nodes.Assign) -> None:
-        # Check *a, *b = ...
         assign_target = node.targets[0]
-        # Check *a = b
         if isinstance(node.targets[0], nodes.Starred):
             self.add_message("invalid-star-assignment-target", node=node)
 
@@ -236,13 +200,9 @@ class BasicErrorChecker(_BasicChecker):
 
     @utils.only_required_for_messages("star-needs-assignment-target")
     def visit_starred(self, node: nodes.Starred) -> None:
-        """Check that a Starred expression is used in an assignment target."""
         if isinstance(node.parent, nodes.Call):
-            # f(*args) is converted to Call(args=[Starred]), so ignore
-            # them for this check.
             return
         if isinstance(node.parent, (nodes.List, nodes.Tuple, nodes.Set, nodes.Dict)):
-            # PEP 448 unpacking.
             return
 
         stmt = node.statement(future=True)
@@ -268,7 +228,6 @@ class BasicErrorChecker(_BasicChecker):
             node
         ) and not utils.is_registered_in_singledispatch_function(node):
             self._check_redefinition(node.is_method() and "method" or "function", node)
-        # checks for max returns, branch, return in __init__
         returns = node.nodes_of_class(
             nodes.Return, skip_klass=(nodes.FunctionDef, nodes.ClassDef)
         )
@@ -277,10 +236,8 @@ class BasicErrorChecker(_BasicChecker):
                 self.add_message("init-is-generator", node=node)
             else:
                 values = [r.value for r in returns]
-                # Are we returning anything but None from constructors
                 if any(v for v in values if not utils.is_none(v)):
                     self.add_message("return-in-init", node=node)
-        # Check for duplicate names by clustering args with same name for detailed report
         arg_clusters = {}
         arguments: Iterator[Any] = filter(None, [node.args.args, node.args.kwonlyargs])
         for arg in itertools.chain.from_iterable(arguments):
@@ -324,7 +281,6 @@ class BasicErrorChecker(_BasicChecker):
                 )
 
     def _check_nonlocal_and_global(self, node):
-        """Check that a name is both nonlocal and global."""
 
         def same_scope(current):
             return current.scope() is node
@@ -382,7 +338,6 @@ class BasicErrorChecker(_BasicChecker):
 
     @utils.only_required_for_messages("nonexistent-operator")
     def visit_unaryop(self, node: nodes.UnaryOp) -> None:
-        """Check use of the non-existent ++ and -- operators."""
         if (
             (node.op in "+-")
             and isinstance(node.operand, nodes.UnaryOp)
@@ -405,7 +360,6 @@ class BasicErrorChecker(_BasicChecker):
                 current_scope = current_scope.parent.scope()
                 continue
 
-            # Okay, found it.
             return
 
         if not isinstance(current_scope, nodes.FunctionDef):
@@ -418,9 +372,6 @@ class BasicErrorChecker(_BasicChecker):
 
     @utils.only_required_for_messages("abstract-class-instantiated")
     def visit_call(self, node: nodes.Call) -> None:
-        """Check instantiating abstract class with
-        abc.ABCMeta as metaclass.
-        """
         for inferred in infer_all(node.func):
             self._check_inferred_class_is_abstract(inferred, node)
 
@@ -430,13 +381,8 @@ class BasicErrorChecker(_BasicChecker):
 
         klass = utils.node_frame_class(node)
         if klass is inferred:
-            # Don't emit the warning if the class is instantiated
-            # in its own body or if the call is not an instance
-            # creation. If the class is instantiated into its own
-            # body, we're expecting that it knows what it is doing.
             return
 
-        # __init__ was called
         abstract_methods = _has_abstract_methods(inferred)
 
         if not abstract_methods:
@@ -445,8 +391,6 @@ class BasicErrorChecker(_BasicChecker):
         metaclass = inferred.metaclass()
 
         if metaclass is None:
-            # Python 3.4 has `abc.ABC`, which won't be detected
-            # by ClassNode.metaclass()
             for ancestor in inferred.ancestors():
                 if ancestor.qname() == "abc.ABC":
                     self.add_message(
@@ -466,19 +410,14 @@ class BasicErrorChecker(_BasicChecker):
             self.add_message("yield-outside-function", node=node)
 
     def _check_else_on_loop(self, node):
-        """Check that any loop with an else clause has a break statement."""
         if node.orelse and not _loop_exits_early(node):
             self.add_message(
                 "useless-else-on-loop",
                 node=node,
-                # This is not optimal, but the line previous
-                # to the first statement in the else clause
-                # will usually be the one that contains the else:.
                 line=node.orelse[0].lineno - 1,
             )
 
     def _check_in_loop(self, node, node_name):
-        """Check that a node is inside a for or while loop."""
         for parent in node.node_ancestors():
             if isinstance(parent, (nodes.For, nodes.While)):
                 if node not in parent.orelse:
@@ -496,10 +435,8 @@ class BasicErrorChecker(_BasicChecker):
         self.add_message("not-in-loop", node=node, args=node_name)
 
     def _check_redefinition(self, redeftype, node):
-        """Check for redefinition of a function / method / class name."""
         parent_frame = node.parent.frame(future=True)
 
-        # Ignore function stubs created for type information
         redefinitions = [
             i
             for i in parent_frame.locals[node.name]
@@ -510,21 +447,16 @@ class BasicErrorChecker(_BasicChecker):
             node,
         )
         if defined_self is not node and not astroid.are_exclusive(node, defined_self):
-            # Additional checks for methods which are not considered
-            # redefined, since they are already part of the base API.
             if (
                 isinstance(parent_frame, nodes.ClassDef)
                 and node.name in REDEFINABLE_METHODS
             ):
                 return
 
-            # Skip typing.overload() functions.
             if utils.is_overload_stub(node):
                 return
 
-            # Exempt functions redefined on a condition.
             if isinstance(node.parent, nodes.If):
-                # Exempt "if not <func>" cases
                 if (
                     isinstance(node.parent.test, nodes.UnaryOp)
                     and node.parent.test.op == "not"
@@ -533,7 +465,6 @@ class BasicErrorChecker(_BasicChecker):
                 ):
                     return
 
-                # Exempt "if <func> is not None" cases
                 # pylint: disable=too-many-boolean-expressions
                 if (
                     isinstance(node.parent.test, nodes.Compare)
@@ -545,7 +476,6 @@ class BasicErrorChecker(_BasicChecker):
                 ):
                     return
 
-            # Check if we have forward references for this node.
             try:
                 redefinition_index = redefinitions.index(node)
             except ValueError:

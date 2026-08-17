@@ -1,0 +1,9 @@
+sideword/1  script/bump_changelog.py  8 records  ~280 tok
+<module>                                                  lead~1  3L
+<module>                                                  lead~2  2L
+get_next_versions#if:version_type == VersionType.PATCH/return lead    1L
+get_next_versions#if:version_type == VersionType.MINOR/assert:version.endswith(".0") lead    1L
+get_next_versions#if:version_type == VersionType.MINOR/else/assert:version.endswith(".0.0") lead    1L
+do_checks#if:version_type in [VersionType.MAJOR, VersionType.MINOR] lead    1L
+do_checks#assert:content.count(wn_this_version) == 1      lead    1L
+do_checks#assert:content.count(wn_next_version) == 0      lead    1L

@@ -1,0 +1,5 @@
+sideword/1  pylint/config/exceptions.py  4 records  ~150 tok
+<module>                    lead  3L
+UnrecognizedArgumentAction  doc   3L
+_UnrecognizedOptionError    doc   1L
+ArgumentPreprocessingError  doc   1L

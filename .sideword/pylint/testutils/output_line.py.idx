@@ -1,0 +1,9 @@
+sideword/1  pylint/testutils/output_line.py  8 records  ~290 tok
+<module>                                        lead  3L
+OutputLine.from_msg                             doc   1L
+OutputLine._get_column                          doc   4L
+OutputLine._get_column#if:not PY38_PLUS/return  lead  1L
+OutputLine._get_py38_none_value                 doc   3L
+OutputLine.from_csv                             doc   3L
+OutputLine.to_csv                               doc   3L
+OutputLine._value_to_optional_int               doc   1L

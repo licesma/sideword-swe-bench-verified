@@ -1,0 +1,118 @@
+sideword/1  pylint/checkers/utils.py  117 records  ~5250 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_SPECIAL_METHODS_PARAMS                                   lead   10L
+is_inside_lambda                                          doc    1L
+get_all_elements                                          doc    1L
+is_super                                                  doc    1L
+is_error                                                  doc    1L
+SPECIAL_BUILTINS#item:"__builtins__"                      trail  1L
+is_builtin_object                                         doc    1L
+is_builtin                                                doc    1L
+is_defined_in_scope#if:isinstance(scope, nodes.If)/elif:isinstance(scope, (nodes.Lambda, nodes.FunctionDef))/if:scope.args.is_argument(varname)/if:scope.args.parent_of(var_node) lead   3L
+is_defined_before                                         doc    7L
+is_defined_before#assign:stmt                             lead   1L
+is_default_argument                                       doc    3L
+is_func_decorator                                         doc    1L
+is_ancestor_name                                          doc    3L
+is_being_called                                           doc    1L
+assign_parent                                             doc    1L
+overrides_a_method                                        doc    3L
+only_required_for_messages                                doc    9L
+check_messages                                            doc    4L
+IncompleteFormatString                                    doc    1L
+UnsupportedFormatCharacter                                doc    3L
+parse_format_string                                       doc    6L
+parse_format_string#while:i < len(format_string)/if:char == "%"/assign:key lead   1L
+parse_format_string#while:i < len(format_string)/if:char == "%"/while:char in "#0- +" lead   1L
+parse_format_string#while:i < len(format_string)/if:char == "%"/if:char == "*" lead   1L
+parse_format_string#while:i < len(format_string)/if:char == "%"/if:char == "." lead   1L
+parse_format_string#while:i < len(format_string)/if:char == "%"/if:char in "hlL" lead   1L
+parse_format_string#while:i < len(format_string)/if:char == "%"/assign:flags lead   1L
+collect_string_fields                                     doc    5L
+collect_string_fields#try/for:result in parseiterator/if:all(item is None for item in result[1:])/continue lead   1L
+collect_string_fields#try/except:ValueError/if:exc.args[0].startswith("cannot switch from manual") lead   1L
+collect_string_fields#try/except:ValueError/if:exc.args[0].startswith("cannot switch from manual")/yield~1 lead   6L
+parse_format_method_string                                doc    7L
+is_attr_protected                                         doc    3L
+node_frame_class                                          doc    5L
+get_outer_class                                           doc    1L
+is_attr_private                                           doc    3L
+get_argument_from_call                                    doc    12L
+inherit_from_std_ex                                       doc    3L
+error_of_type                                             doc    9L
+decorated_with_property                                   doc    1L
+is_property_setter                                        doc    1L
+is_property_deleter                                       doc    1L
+is_property_setter_or_deleter                             doc    1L
+_is_property_decorator#for:inferred in decorator.infer()/if:isinstance(inferred, nodes.ClassDef)/elif:isinstance(inferred, nodes.FunctionDef)/assign:returns lead   2L
+decorated_with                                            doc    1L
+decorated_with#for:decorator_node in decorators/if:isinstance(decorator_node, nodes.Call)/assign:decorator_node lead   1L
+uninferable_final_decorators                              doc    6L
+uninferable_final_decorators#for:decorator in getattr(node, "nodes", [])/if:isinstance(decorator, nodes.Attribute) lead   1L
+uninferable_final_decorators#for:decorator in getattr(node, "nodes", [])/if:isinstance(decorator, nodes.Attribute)/elif:isinstance(decorator, nodes.Name) lead   1L
+uninferable_final_decorators#for:decorator in getattr(node, "nodes", [])/if:not import_nodes lead   3L
+uninferable_final_decorators#for:decorator in getattr(node, "nodes", [])/assign:is_from_import lead   1L
+uninferable_final_decorators#for:decorator in getattr(node, "nodes", [])/assign:is_import lead   1L
+unimplemented_abstract_methods                            doc    10L
+unimplemented_abstract_methods#try/except:NotImplementedError/return lead   1L
+unimplemented_abstract_methods#try/except:astroid.ResolveError/return lead   1L
+unimplemented_abstract_methods#for:ancestor in mro/for:obj in ancestor.values()/if:isinstance(obj, nodes.AssignName)/if:not inferred/if:obj.name in visited lead   4L
+unimplemented_abstract_methods#for:ancestor in mro/for:obj in ancestor.values()/if:isinstance(inferred, nodes.FunctionDef)/assign:abstract lead   8L
+find_try_except_wrapper_node                              doc    1L
+find_except_wrapper_node_in_scope                         doc    1L
+find_except_wrapper_node_in_scope#for:current in node.node_ancestors()/if:isinstance(current, astroid.scoped_nodes.LocalsDictNodeNG)/return lead   4L
+is_from_fallback_block                                    doc    1L
+get_exception_handlers                                    doc    10L
+is_node_inside_try_except                                 doc    9L
+node_ignores_exception                                    doc    5L
+class_is_abstract                                         doc    3L
+class_is_abstract#assign:meta                             lead   1L
+class_is_abstract#for:ancestor in node.ancestors()/if:ancestor.name == "ABC" and ancestor.root().name in ABC_MODULES/return lead   1L
+_supports_protocol_method#if:isinstance(first, nodes.AssignName) lead   1L
+_supports_protocol_method#if:isinstance(first, nodes.AssignName)/if:this_assign_parent is None/return lead   1L
+_supports_protocol#if:isinstance(value, nodes.ClassDef)/assign:meta lead   1L
+_supports_protocol#if:isinstance(value, nodes.ComprehensionScope) lead   1L
+safe_infer                                                doc    5L
+safe_infer#try~2/for:inferred in infer_gen/if:inferred_type not in inferred_types/return trail  1L
+safe_infer#try~2/for:inferred in infer_gen/if:isinstance(inferred, nodes.FunctionDef) and inferred.args.args is not None and isinstance(value, nodes.FunctionDef) and value.args.args is not None and len(inferred.args.args) != len(value.args.args)/return trail  1L
+safe_infer#try~2/except:astroid.InferenceError/return     trail  1L
+has_known_bases                                           doc    1L
+node_type                                                 doc    5L
+node_type#assign:types                                    lead   2L
+is_registered_in_singledispatch_function                  doc    1L
+is_registered_in_singledispatch_function#for:decorator in decorators/if:not isinstance(decorator, nodes.Call) lead   1L
+get_node_last_lineno                                      doc    6L
+get_node_last_lineno#if:getattr(node, "finalbody", False) lead   1L
+get_node_last_lineno#if:getattr(node, "orelse", False)    lead   2L
+get_node_last_lineno#if:getattr(node, "handlers", False)  lead   1L
+get_node_last_lineno#if:getattr(node, "body", False)      lead   1L
+get_node_last_lineno#return                               lead   1L
+is_postponed_evaluation_enabled                           doc    1L
+is_class_subscriptable_pep585_with_postponed_evaluation_enabled doc    3L
+subscriptable_with_postponed_evaluation_enabled           doc    1L
+is_node_in_type_annotation_context                        doc    5L
+is_subclass_of                                            doc    6L
+is_overload_stub                                          doc    5L
+is_protocol_class                                         doc    5L
+is_protocol_class#return                                  lead   2L
+is_call_of_name                                           doc    1L
+is_test_condition                                         doc    1L
+is_classdef_type                                          doc    1L
+is_attribute_typed_annotation                             doc    3L
+is_assign_name_annotated_with                             doc    5L
+get_iterating_dictionary_name                             doc    6L
+get_iterating_dictionary_name#if:isinstance(node.iter, nodes.Call) and isinstance(node.iter.func, nodes.Attribute) and node.iter.func.attrname == "keys" lead   1L
+get_iterating_dictionary_name#if:isinstance(node.iter, (nodes.Name, nodes.Attribute)) lead   1L
+get_subscript_const_value                                 doc    6L
+get_import_name                                           doc    12L
+is_node_in_typing_guarded_import_block                    doc    1L
+is_node_in_guarded_import_block                           doc    4L
+is_reassigned_after_current                               doc    1L
+is_deleted_after_current                                  doc    1L
+is_function_body_ellipsis                                 doc    1L
+returns_bool                                              doc    1L
+get_node_first_ancestor_of_type                           doc    1L
+get_node_first_ancestor_of_type_and_its_child             doc    6L
+in_type_checking_block                                    doc    1L
+in_for_else_branch                                        doc    1L

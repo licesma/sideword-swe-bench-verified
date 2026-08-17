@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checker for spelling errors in comments and docstrings."""
 
 from __future__ import annotations
 
@@ -68,29 +64,18 @@ else:
 
 
 class WordsWithDigitsFilter(Filter):
-    """Skips words with digits."""
 
     def _skip(self, word):
         return any(char.isdigit() for char in word)
 
 
 class WordsWithUnderscores(Filter):
-    """Skips words with underscores.
-
-    They are probably function parameter names.
-    """
 
     def _skip(self, word):
         return "_" in word
 
 
 class RegExFilter(Filter):
-    """Parent class for filters using regular expressions.
-
-    This filter skips any words the match the expression
-    assigned to the class attribute ``_pattern``.
-
-    """
 
     _pattern: Pattern[str]
 
@@ -99,30 +84,14 @@ class RegExFilter(Filter):
 
 
 class CamelCasedWord(RegExFilter):
-    r"""Filter skipping over camelCasedWords.
-    This filter skips any words matching the following regular expression:
-
-           ^([a-z]\w+[A-Z]+\w+)
-
-    That is, any words that are camelCasedWords.
-    """
     _pattern = re.compile(r"^([a-z]+(\d|[A-Z])(?:\w+)?)")
 
 
 class SphinxDirectives(RegExFilter):
-    r"""Filter skipping over Sphinx Directives.
-    This filter skips any words matching the following regular expression:
-
-           ^(:([a-z]+)){1,2}:`([^`]+)(`)?
-
-    That is, for example, :class:`BaseQuery`
-    """
-    # The final ` in the pattern is optional because enchant strips it out
     _pattern = re.compile(r"^(:([a-z]+)){1,2}:`([^`]+)(`)?")
 
 
 class ForwardSlashChunker(Chunker):
-    """This chunker allows splitting words like 'before/after' into 'before' and 'after'."""
 
     def next(self):
         while True:
@@ -165,11 +134,6 @@ MYPY_IGNORE_DIRECTIVE_RULE_REGEX = re.compile(r"(\s|^)(type\: ignore\[[^\]]+\])(
 
 
 def _strip_code_flanked_in_backticks(line: str) -> str:
-    """Alter line so code flanked in back-ticks is ignored.
-
-    Pyenchant automatically strips back-ticks when parsing tokens,
-    so this cannot be done at the individual filter level.
-    """
 
     def replace_code_but_leave_surrounding_characters(match_obj) -> str:
         return match_obj.group(1) + match_obj.group(5)
@@ -180,11 +144,6 @@ def _strip_code_flanked_in_backticks(line: str) -> str:
 
 
 def _strip_mypy_ignore_directive_rule(line: str) -> str:
-    """Alter line so mypy rule name is ignored.
-
-    Pyenchant parses anything flanked by spaces as an individual token,
-    so this cannot be done at the individual filter level.
-    """
 
     def replace_rule_name_but_leave_surrounding_characters(match_obj) -> str:
         return match_obj.group(1) + match_obj.group(3)
@@ -195,7 +154,6 @@ def _strip_mypy_ignore_directive_rule(line: str) -> str:
 
 
 class SpellingChecker(BaseTokenChecker):
-    """Check spelling in comments and docstrings."""
 
     name = "spelling"
     msgs = {
@@ -293,8 +251,6 @@ class SpellingChecker(BaseTokenChecker):
         self.ignore_list = [
             w.strip() for w in self.linter.config.spelling_ignore_words.split(",")
         ]
-        # "param" appears in docstring in param description and
-        # "pylint" appears in comments in pylint pragmas.
         self.ignore_list.extend(["param", "pylint"])
 
         self.ignore_comment_directive_list = [
@@ -330,15 +286,11 @@ class SpellingChecker(BaseTokenChecker):
     def _check_spelling(self, msgid: str, line: str, line_num: int) -> None:
         original_line = line
         try:
-            # The mypy warning is caught by the except statement
             initial_space = re.search(r"^\s+", line).regs[0][1]  # type: ignore[union-attr]
         except (IndexError, AttributeError):
             initial_space = 0
         if line.strip().startswith("#") and "docstring" not in msgid:
             line = line.strip()[1:]
-            # A ``Filter`` cannot determine if the directive is at the beginning of a line,
-            #   nor determine if a colon is present or not (``pyenchant`` strips trailing colons).
-            #   So implementing this here.
             for iter_directive in self.ignore_comment_directive_list:
                 if line.startswith(" " + iter_directive):
                     line = line[(len(iter_directive) + 1) :]
@@ -354,24 +306,17 @@ class SpellingChecker(BaseTokenChecker):
             word_start_at += initial_space
             lower_cased_word = word.casefold()
 
-            # Skip words from ignore list.
             if word in self.ignore_list or lower_cased_word in self.ignore_list:
                 continue
 
-            # Strip starting u' from unicode literals and r' from raw strings.
             if word.startswith(("u'", 'u"', "r'", 'r"')) and len(word) > 2:
                 word = word[2:]
                 lower_cased_word = lower_cased_word[2:]
 
-            # If it is a known word, then continue.
             try:
                 if self.spelling_dict.check(lower_cased_word):
-                    # The lower cased version of word passed spell checking
                     continue
 
-                # If we reached this far, it means there was a spelling mistake.
-                # Let's retry with the original work because 'unicode' is a
-                # spelling mistake but 'Unicode' is not
                 if self.spelling_dict.check(word):
                     continue
             except enchant.errors.Error:
@@ -380,7 +325,6 @@ class SpellingChecker(BaseTokenChecker):
                 )
                 continue
 
-            # Store word to private dict or raise a message.
             if self.linter.config.spelling_store_unknown_words:
                 if lower_cased_word not in self.unknown_words:
                     with open(
@@ -391,13 +335,11 @@ class SpellingChecker(BaseTokenChecker):
                         f.write(f"{lower_cased_word}\n")
                     self.unknown_words.add(lower_cased_word)
             else:
-                # Present up to N suggestions.
                 suggestions = self.spelling_dict.suggest(word)
                 del suggestions[self.linter.config.max_spelling_suggestions :]
                 line_segment = line[word_start_at:]
                 match = re.search(rf"(\W|^)({word})(\W|$)", line_segment)
                 if match:
-                    # Start position of second group in regex.
                     col = match.regs[2][0]
                 else:
                     col = line_segment.index(word)
@@ -413,14 +355,11 @@ class SpellingChecker(BaseTokenChecker):
         if not self.initialized:
             return
 
-        # Process tokens and look for comments.
         for (tok_type, token, (start_row, _), _, _) in tokens:
             if tok_type == tokenize.COMMENT:
                 if start_row == 1 and token.startswith("#!/"):
-                    # Skip shebang lines
                     continue
                 if token.startswith("# pylint:"):
-                    # Skip pylint enable/disable comments
                     continue
                 self._check_spelling("wrong-spelling-in-comment", token, start_row)
 
@@ -453,13 +392,11 @@ class SpellingChecker(BaseTokenChecker):
         | nodes.ClassDef
         | nodes.Module,
     ) -> None:
-        """Check the node has any spelling errors."""
         if not node.doc_node:
             return
 
         start_line = node.lineno + 1
 
-        # Go through lines of docstring
         for idx, line in enumerate(node.doc_node.value.splitlines()):
             self._check_spelling("wrong-spelling-in-docstring", line, start_line + idx)
 

@@ -1,0 +1,5 @@
+sideword/1  pylint/checkers/mapreduce_checker.py  4 records  ~140 tok
+<module>                        lead  3L
+MapReduceMixin                  doc   1L
+MapReduceMixin.get_map_data     doc   1L
+MapReduceMixin.reduce_map_data  doc   1L

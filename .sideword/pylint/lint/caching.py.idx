@@ -1,0 +1,4 @@
+sideword/1  pylint/lint/caching.py  3 records  ~140 tok
+<module>                                  lead  3L
+_get_pdata_path#assign:underscored_name   lead  2L
+load_results#try/except:Exception/return  lead  1L

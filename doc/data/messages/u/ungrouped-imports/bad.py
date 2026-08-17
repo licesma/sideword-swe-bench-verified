@@ -1,5 +1,5 @@
 import logging
 import os
 import sys
-import logging.config  # [ungrouped-imports]
+import logging.config
 from logging.handlers import WatchedFileHandler

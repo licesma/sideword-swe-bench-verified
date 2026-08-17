@@ -1,0 +1,29 @@
+sideword/1  pylint/checkers/spelling.py  28 records  ~1240 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+WordsWithDigitsFilter                                     doc   1L
+WordsWithUnderscores                                      doc   4L
+RegExFilter                                               doc   6L
+CamelCasedWord                                            doc   7L
+SphinxDirectives                                          doc   7L
+SphinxDirectives._pattern                                 lead  1L
+ForwardSlashChunker                                       doc   1L
+_strip_code_flanked_in_backticks                          doc   5L
+_strip_mypy_ignore_directive_rule                         doc   5L
+SpellingChecker                                           doc   1L
+SpellingChecker.open#call:self.ignore_list.extend         lead  2L
+SpellingChecker._check_spelling#try/assign:initial_space  lead  1L
+SpellingChecker._check_spelling#if:line.strip().startswith("#") and "docstring" not in msgid/for:iter_directive in self.ignore_comment_directive_list lead  3L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/if:word in self.ignore_list or lower_cased_word in self.ignore_list lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/if:word.startswith(("u'", 'u"', "r'", 'r"')) and len(word) > 2 lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/try lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/try/if:self.spelling_dict.check(lower_cased_word)/continue lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/try/if:self.spelling_dict.check(word) lead  3L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/if:self.linter.config.spelling_store_unknown_words lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/if:self.linter.config.spelling_store_unknown_words/else/assign:suggestions lead  1L
+SpellingChecker._check_spelling#for:word, word_start_at in self.tokenizer(line.strip())/if:self.linter.config.spelling_store_unknown_words/else/if:match/assign:col lead  1L
+SpellingChecker.process_tokens#for:(tok_type, token, (start_row, _), _, _) in tokens lead  1L
+SpellingChecker.process_tokens#for:(tok_type, token, (start_row, _), _, _) in tokens/if:tok_type == tokenize.COMMENT/if:start_row == 1 and token.startswith("#!/")/continue lead  1L
+SpellingChecker.process_tokens#for:(tok_type, token, (start_row, _), _, _) in tokens/if:tok_type == tokenize.COMMENT/if:token.startswith("# pylint:")/continue lead  1L
+SpellingChecker._check_docstring                          doc   1L
+SpellingChecker._check_docstring#for:idx, line in enumerate(node.doc_node.value.splitlines()) lead  1L

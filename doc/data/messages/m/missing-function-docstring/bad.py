@@ -1,5 +1,5 @@
 import sys
 
 
-def print_python_version():  # [missing-function-docstring]
+def print_python_version():
     print(sys.version)

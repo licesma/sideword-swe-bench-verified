@@ -1,0 +1,10 @@
+sideword/1  pylint/checkers/base/docstring_checker.py  9 records  ~400 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+NO_REQUIRED_DOC_RGX                                       lead  1L
+_infer_dunder_doc_attribute#try                           lead  1L
+DocStringChecker.visit_functiondef#if:self.linter.config.no_docstring_rgx.match(node.name) is None/if:isinstance(node.parent.frame(future=True), nodes.ClassDef)/for:ancestor in node.parent.frame(future=True).ancestors() lead  1L
+DocStringChecker._check_docstring                         doc   1L
+DocStringChecker._check_docstring#if:docstring is None~2/if:node_type == "module" and not lines/return lead  2L
+DocStringChecker._check_docstring#if:docstring is None~2/if:node.body and isinstance(node.body[0], nodes.Expr) and isinstance(node.body[0].value, nodes.Call)/assign:func lead  1L
+DocStringChecker._check_docstring#if:docstring is None~2/if:node.body and isinstance(node.body[0], nodes.Expr) and isinstance(node.body[0].value, nodes.Call)/if:isinstance(func, astroid.BoundMethod) and isinstance( func.bound, astroid.Instance )/if:func.bound.name in {"str", "unicode", "bytes"} lead  1L

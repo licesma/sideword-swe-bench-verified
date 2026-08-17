@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checker for deprecated builtins."""
 
 from __future__ import annotations
 
@@ -17,7 +13,6 @@ if TYPE_CHECKING:
     from pylint.lint import PyLinter
 
 BAD_FUNCTIONS = ["map", "filter"]
-# Some hints regarding the use of bad builtins.
 BUILTIN_HINTS = {"map": "Using a list comprehension can be clearer."}
 BUILTIN_HINTS["filter"] = BUILTIN_HINTS["map"]
 
@@ -53,8 +48,6 @@ class BadBuiltinChecker(BaseChecker):
     def visit_call(self, node: nodes.Call) -> None:
         if isinstance(node.func, nodes.Name):
             name = node.func.name
-            # ignore the name if it's not a builtin (i.e. not defined in the
-            # locals nor globals scope)
             if not (name in node.frame(future=True) or name in node.root()):
                 if name in self.linter.config.bad_functions:
                     hint = BUILTIN_HINTS.get(name)

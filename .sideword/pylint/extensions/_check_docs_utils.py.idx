@@ -1,0 +1,25 @@
+sideword/1  pylint/extensions/_check_docs_utils.py  24 records  ~1120 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+space_indentation                                         doc   7L
+get_setters_property_name                                 doc   9L
+get_setters_property                                      doc   9L
+returns_something                                         doc   9L
+possible_exc_types                                        doc   11L
+possible_exc_types#if:isinstance(node.exc, nodes.Name)/else/if:isinstance(target, nodes.ClassDef)/elif:isinstance(target, nodes.FunctionDef)/for:ret in target.nodes_of_class(nodes.Return)/if:ret.frame(future=True) != target/continue lead  1L
+Docstring.__init__                                        lead  1L
+Docstring.matching_sections                               doc   1L
+SphinxDocstring.matching_sections                         doc   1L
+SphinxDocstring.has_property_returns#return               lead  2L
+SphinxDocstring.match_param_docs#for:match in re.finditer(self.re_param_in_docstring, self.doc)/assign:name~2 lead  1L
+EpytextDocstring                                          doc   10L
+EpytextDocstring.has_property_returns#if:self.has_property_type() lead  1L
+EpytextDocstring.has_property_returns#if:self.has_property_type()/return lead  2L
+GoogleDocstring.matching_sections                         doc   1L
+GoogleDocstring.has_property_returns#assign:first_line    lead  2L
+GoogleDocstring.match_param_docs#for:entry in entries/assign:param_name~2 lead  1L
+GoogleDocstring._is_section_header#return                 lead  2L
+GoogleDocstring._parse_section#for:line in section_match.group(2).splitlines()/if:is_first lead  2L
+GoogleDocstring._parse_section#for:line in section_match.group(2).splitlines()/if:indentation == min_indentation/if:entry lead  2L
+NumpyDocstring.match_param_docs                           doc   1L
+NumpyDocstring.match_param_docs#for:entry in entries/assign:re_only_desc lead  1L

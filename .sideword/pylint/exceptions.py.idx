@@ -1,0 +1,9 @@
+sideword/1  pylint/exceptions.py  8 records  ~230 tok
+<module>              lead  3L
+<module>              doc   1L
+InvalidMessageError   doc   1L
+UnknownMessageError   doc   1L
+EmptyReportError      doc   1L
+InvalidReporterError  doc   1L
+InvalidArgsError      doc   1L
+NoLineSuppliedError   doc   1L

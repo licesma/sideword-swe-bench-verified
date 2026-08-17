@@ -1,0 +1,12 @@
+sideword/1  pylint/utils/ast_walker.py  11 records  ~440 tok
+<module>                                                  lead  3L
+AstCallback                                               lead  6L
+ASTWalker.nbstatements                                    lead  1L
+ASTWalker.add_checker                                     doc   1L
+ASTWalker.add_checker#for:member in dir(checker)/if:member.startswith("visit_")/if:self._is_method_enabled(v_meth) lead  1L
+ASTWalker.add_checker#for:member in dir(checker)/if:member.startswith("visit_")/elif:member.startswith("leave_")/if:self._is_method_enabled(l_meth) lead  1L
+ASTWalker.add_checker#if:visit_default                    post  1L
+ASTWalker.walk                                            doc   3L
+ASTWalker.walk#assign:visit_events                        lead  4L
+ASTWalker.walk#try/for:callback in visit_events           lead  1L
+ASTWalker.walk#try/for:child in astroid.get_children()    lead  1L

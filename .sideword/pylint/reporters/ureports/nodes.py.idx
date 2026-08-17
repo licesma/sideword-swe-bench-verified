@@ -1,0 +1,17 @@
+sideword/1  pylint/reporters/ureports/nodes.py  16 records  ~520 tok
+<module>             lead   3L
+<module>             doc    4L
+BaseLayout           doc    5L
+BaseLayout.append    doc    1L
+BaseLayout.insert    doc    1L
+BaseLayout.parents   doc    1L
+BaseLayout.add_text  doc    1L
+Text                 lead   1L
+Text                 doc    5L
+VerbatimText         doc    5L
+Section              lead   1L
+Section              doc    10L
+Section.report_id    trail  1L
+Title                doc    7L
+Paragraph            doc    7L
+Table                doc    9L

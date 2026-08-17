@@ -1,0 +1,5 @@
+sideword/1  pylint/extensions/check_elif.py  4 records  ~130 tok
+<module>                          lead  3L
+ElseifUsedChecker                 doc   1L
+ElseifUsedChecker.process_tokens  doc   1L
+ElseifUsedChecker.visit_if        doc   1L

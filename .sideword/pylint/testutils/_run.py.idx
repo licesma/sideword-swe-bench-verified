@@ -1,0 +1,5 @@
+sideword/1  pylint/testutils/_run.py  4 records  ~200 tok
+<module>                      lead  3L
+<module>                      doc   4L
+_add_rcfile_default_pylintrc  doc   1L
+_Run                          doc   6L

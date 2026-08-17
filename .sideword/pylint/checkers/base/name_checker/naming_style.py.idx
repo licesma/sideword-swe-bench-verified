@@ -1,0 +1,10 @@
+sideword/1  pylint/checkers/base/name_checker/naming_style.py  9 records  ~260 tok
+<module>                                                  lead  3L
+NamingStyle                                               doc   3L
+SnakeCaseStyle                                            doc   1L
+CamelCaseStyle                                            doc   1L
+PascalCaseStyle                                           doc   1L
+UpperCaseStyle                                            doc   1L
+KNOWN_NAME_TYPES_WITH_STYLE                               lead  1L
+KNOWN_NAME_TYPES                                          lead  1L
+_create_naming_options#for:name_type in sorted(KNOWN_NAME_TYPES)/if:name_type in KNOWN_NAME_TYPES_WITH_STYLE~2 lead  1L

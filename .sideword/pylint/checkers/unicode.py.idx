@@ -1,0 +1,59 @@
+sideword/1  pylint/checkers/unicode.py  58 records  ~2490 tok
+<module>                                                  lead    3L
+<module>                                                  doc     8L
+BIDI_UNICODE                                              lead~1  3L
+BIDI_UNICODE#item:"\u202A"                                trail   1L
+BIDI_UNICODE#item:"\u202B"                                trail   1L
+BIDI_UNICODE#item:"\u202C"                                trail   1L
+BIDI_UNICODE#item:"\u202D"                                trail   1L
+BIDI_UNICODE#item:"\u202E"                                trail   1L
+BIDI_UNICODE#item:"\u2066"                                trail   1L
+BIDI_UNICODE#item:"\u2067"                                trail   1L
+BIDI_UNICODE#item:"\u2068"                                trail   1L
+BIDI_UNICODE#item:"\u2069"                                trail   1L
+BIDI_UNICODE#item:"\u200F"                                lead    3L
+BIDI_UNICODE#item:"\u200F"                                trail   1L
+BIDI_UNICODE                                              lead~2  4L
+_BadChar                                                  doc     1L
+_BadChar.description                                      doc     1L
+_BadChar.human_code                                       doc     1L
+BAD_CHARS                                                 lead    1L
+BAD_CHARS#item:_BadChar( "zero-width-space", "\u200B", "\\u200B", "E2515", "Invisible space character could hide real code execution.", )/arg:"zero-width-space" lead    2L
+BAD_CHARS#item:_BadChar( "zero-width-space", "\u200B", "\\u200B", "E2515", "Invisible space character could hide real code execution.", )/arg:"\u200B" trail   1L
+_line_length                                              doc     1L
+_map_positions_to_result                                  doc     6L
+_map_positions_to_result#for:search_for, char in search_dict.items()/if:char.unescaped == "\r" and line.endswith(new_line) lead    1L
+_map_positions_to_result#for:search_for, char in search_dict.items()/while:pos > 0/if:pos != ignore_pos/assign:col lead    1L
+BOM_SORTED_TO_CODEC#arg:(UNICODE_BOMS[codec], codec) for codec in ("utf-32le", "utf-32be", "utf-8", "utf-16le", "utf-16be") lead    1L
+_normalize_codec_name                                     doc     1L
+_remove_bom                                               doc     1L
+_encode_without_bom                                       doc     1L
+_byte_to_str_length                                       doc     1L
+_cached_encode_search                                     doc     1L
+_fix_utf16_32_line_stream                                 doc     5L
+_fix_utf16_32_line_stream#if:not codec.startswith("utf-16") and not codec.startswith("utf-32")/else/assign:content lead    1L
+_fix_utf16_32_line_stream#if:not codec.startswith("utf-16") and not codec.startswith("utf-32")/else/assign:start lead    2L
+_fix_utf16_32_line_stream#if:not codec.startswith("utf-16") and not codec.startswith("utf-32")/else/while:True/if:pos >= 0/else/if:content[start:] lead    1L
+extract_codec_from_bom                                    doc     13L
+UnicodeChecker                                            doc     18L
+UnicodeChecker.msgs#key:E2501/item:"UTF-16 and UTF-32 aren't backward compatible. Use UTF-8 instead" lead    2L
+UnicodeChecker._find_line_matches                         doc     9L
+UnicodeChecker._find_line_matches#try                     lead    2L
+UnicodeChecker._find_line_matches#try/except:UnicodeDecodeError/assign:line_search_byte lead    2L
+UnicodeChecker._find_line_matches#try/except:UnicodeDecodeError/for:char in BAD_CHARS/with:contextlib.suppress(UnicodeDecodeError) lead    1L
+UnicodeChecker._determine_codec                           doc     16L
+UnicodeChecker._determine_codec#try/assign:codec, lines   lead    3L
+UnicodeChecker._determine_codec#try/assign:codec_definition_line lead    1L
+UnicodeChecker._determine_codec#try/except:SyntaxError/call:stream.seek lead    3L
+UnicodeChecker._determine_codec#try/except:SyntaxError/try/except:ValueError/raise:e lead    2L
+UnicodeChecker._check_codec                               doc     1L
+UnicodeChecker._check_codec#if:codec != "utf-8"/call:self.add_message/arg:line lead    2L
+UnicodeChecker._check_invalid_chars                       doc     1L
+UnicodeChecker._check_invalid_chars#for:col, char in matches.items()/call:self.add_message/arg:line lead    2L
+UnicodeChecker._check_bidi_chars                          doc     1L
+UnicodeChecker._check_bidi_chars#for:dangerous in BIDI_UNICODE/if:_cached_encode_search(dangerous, codec) in line/call:self.add_message lead    4L
+UnicodeChecker._check_bidi_chars#for:dangerous in BIDI_UNICODE/if:_cached_encode_search(dangerous, codec) in line/call:self.add_message/arg:line lead    2L
+UnicodeChecker._check_bidi_chars#for:dangerous in BIDI_UNICODE/if:_cached_encode_search(dangerous, codec) in line/call:self.add_message/arg:col_offset lead    2L
+UnicodeChecker._check_bidi_chars#for:dangerous in BIDI_UNICODE/if:_cached_encode_search(dangerous, codec) in line/break lead    2L
+UnicodeChecker.process_module                             doc     1L
+UnicodeChecker.process_module#with:node.stream()/for:(lineno, line) in enumerate( _fix_utf16_32_line_stream(stream, codec), start=1 ) lead    1L

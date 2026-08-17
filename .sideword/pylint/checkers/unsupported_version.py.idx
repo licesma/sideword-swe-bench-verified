@@ -1,0 +1,8 @@
+sideword/1  pylint/checkers/unsupported_version.py  7 records  ~230 tok
+<module>                                       lead  3L
+<module>                                       doc   3L
+UnsupportedVersionChecker                      doc   3L
+UnsupportedVersionChecker.open                 doc   1L
+UnsupportedVersionChecker.visit_joinedstr      doc   1L
+UnsupportedVersionChecker.visit_decorators     doc   1L
+UnsupportedVersionChecker._check_typing_final  doc   3L

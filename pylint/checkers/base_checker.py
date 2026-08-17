@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -35,19 +32,13 @@ if TYPE_CHECKING:
 @functools.total_ordering
 class BaseChecker(_ArgumentsProvider):
 
-    # checker name (you may reuse an existing one)
     name: str = ""
-    # ordered list of options to control the checker behaviour
     options: Options = ()
-    # messages issued by this checker
     msgs: dict[str, MessageDefinitionTuple] = {}
-    # reports issued by this checker
     reports: tuple[tuple[str, str, ReportsCallable], ...] = ()
-    # mark this checker as enabled or not.
     enabled: bool = True
 
     def __init__(self, linter: PyLinter) -> None:
-        """Checker instances should have the linter as argument."""
         if getattr(self, "__implements__", None):
             warnings.warn(
                 "Using the __implements__ inheritance pattern for BaseChecker is no "
@@ -62,7 +53,6 @@ class BaseChecker(_ArgumentsProvider):
         _ArgumentsProvider.__init__(self, linter)
 
     def __gt__(self, other: Any) -> bool:
-        """Sorting of checkers."""
         if not isinstance(other, BaseChecker):
             return False
         if self.name == MAIN_CHECKER_NAME:
@@ -76,13 +66,11 @@ class BaseChecker(_ArgumentsProvider):
         return self.name > other.name
 
     def __eq__(self, other: Any) -> bool:
-        """Permit to assert Checkers are equal."""
         if not isinstance(other, BaseChecker):
             return False
         return f"{self.name}{self.msgs}" == f"{other.name}{other.msgs}"
 
     def __hash__(self) -> int:
-        """Make Checker hashable."""
         return hash(f"{self.name}{self.msgs}")
 
     def __repr__(self) -> str:
@@ -91,11 +79,6 @@ class BaseChecker(_ArgumentsProvider):
         return f"{status} '{self.name}' (responsible for '{msgs}')"
 
     def __str__(self) -> str:
-        """This might be incomplete because multiple classes inheriting BaseChecker
-        can have the same name.
-
-        See: MessageHandlerMixIn.get_full_documentation()
-        """
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=DeprecationWarning)
             return self.get_full_documentation(
@@ -113,17 +96,14 @@ class BaseChecker(_ArgumentsProvider):
         result = ""
         checker_title = f"{self.name.replace('_', ' ').title()} checker"
         if module:
-            # Provide anchor to link against
             result += f".. _{module}:\n\n"
         result += f"{get_rst_title(checker_title, '~')}\n"
         if module:
             result += f"This checker is provided by ``{module}``.\n"
         result += f"Verbatim name of the checker is ``{self.name}``.\n\n"
         if doc:
-            # Provide anchor to link against
             result += get_rst_title(f"{checker_title} Documentation", "^")
             result += f"{cleandoc(doc)}\n\n"
-        # options might be an empty generator and not be False when cast to boolean
         options_list = list(options)
         if options_list:
             result += get_rst_title(f"{checker_title} Options", "^")
@@ -162,15 +142,6 @@ class BaseChecker(_ArgumentsProvider):
         )
 
     def check_consistency(self) -> None:
-        """Check the consistency of msgid.
-
-        msg ids for a checker should be a string of len 4, where the two first
-        characters are the checker id and the two last the msg id in this
-        checker.
-
-        :raises InvalidMessageError: If the checker id in the messages are not
-        always the same.
-        """
         checker_id = None
         existing_ids = []
         for message in self.messages:
@@ -189,7 +160,6 @@ class BaseChecker(_ArgumentsProvider):
             warnings.filterwarnings("ignore", category=DeprecationWarning)
             if isinstance(self, (BaseTokenChecker, BaseRawFileChecker)):
                 default_scope = WarningScope.LINE
-            # TODO: 3.0: Remove deprecated if-statement
             elif implements(self, (IRawChecker, ITokenChecker)):
                 warnings.warn(  # pragma: no cover
                     "Checkers should subclass BaseTokenChecker or BaseRawFileChecker"
@@ -235,10 +205,10 @@ class BaseChecker(_ArgumentsProvider):
         raise InvalidMessageError(error_msg)
 
     def open(self) -> None:
-        """Called before visiting project (i.e. set of modules)."""
+        pass
 
     def close(self) -> None:
-        """Called after visiting project (i.e set of modules)."""
+        pass
 
     def get_map_data(self) -> Any:
         return None
@@ -249,21 +219,14 @@ class BaseChecker(_ArgumentsProvider):
 
 
 class BaseTokenChecker(BaseChecker):
-    """Base class for checkers that want to have access to the token stream."""
 
     @abc.abstractmethod
     def process_tokens(self, tokens: list[TokenInfo]) -> None:
-        """Should be overridden by subclasses."""
         raise NotImplementedError()
 
 
 class BaseRawFileChecker(BaseChecker):
-    """Base class for checkers which need to parse the raw file."""
 
     @abc.abstractmethod
     def process_module(self, node: nodes.Module) -> None:
-        """Process a module.
-
-        The module's content is accessible via ``astroid.stream``
-        """
         raise NotImplementedError()

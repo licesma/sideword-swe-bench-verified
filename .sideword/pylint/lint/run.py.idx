@@ -1,0 +1,15 @@
+sideword/1  pylint/lint/run.py  14 records  ~580 tok
+<module>                                                  lead  3L
+_query_cpu                                                doc   5L
+_query_cpu#if:Path("/sys/fs/cgroup/cpu/cpu.cfs_quota_us").is_file()/with:open("/sys/fs/cgroup/cpu/cpu.cfs_quota_us", encoding="utf-8")/assign:cpu_quota lead  1L
+_query_cpu#if:cpu_quota and cpu_quota != -1 and Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").is_file()/assign:avail_cpu lead  1L
+_query_cpu#if:cpu_quota and cpu_quota != -1 and Path("/sys/fs/cgroup/cpu/cpu.cfs_period_us").is_file()/elif:Path("/sys/fs/cgroup/cpu/cpu.shares").is_file()/assign:avail_cpu lead  1L
+_cpu_count                                                doc   1L
+Run                                                       doc   1L
+Run.__init__#if:"--version" in args                       lead  1L
+Run.__init__#try                                          lead  1L
+Run.__init__#if:self._rcfile is None                      lead  1L
+Run.__init__#call:linter.load_default_plugins             lead  1L
+Run.__init__#call:linter.load_plugin_modules              lead  1L
+Run.__init__#if:exit/if:linter.config.exit_zero/elif:linter.any_fail_on_issues()/call:sys.exit lead  2L
+Run.__init__#if:exit/if:linter.config.exit_zero/elif:score_value is not None/if:score_value >= linter.config.fail_under/else/call:sys.exit lead  2L

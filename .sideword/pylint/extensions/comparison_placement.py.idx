@@ -1,0 +1,6 @@
+sideword/1  pylint/extensions/comparison_placement.py  5 records  ~180 tok
+<module>                                                  lead  3L
+<module>                                                  doc   3L
+MisplacedComparisonConstantChecker                        doc   1L
+MisplacedComparisonConstantChecker.name                   lead  1L
+MisplacedComparisonConstantChecker.visit_compare#if:len(node.ops) != 1 lead  2L

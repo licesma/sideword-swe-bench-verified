@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/r/redundant-unittest-assert/bad.py  1 record  ~30 tok
+DummyTestCase.test_dummy#call:self.assertTrue/arg:"foo"  trail  1L

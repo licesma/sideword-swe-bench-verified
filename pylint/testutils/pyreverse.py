@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -17,15 +14,9 @@ else:
     from typing_extensions import TypedDict
 
 
-# This class could and should be replaced with a simple dataclass when support for Python < 3.7 is dropped.
-# A NamedTuple is not possible as some tests need to modify attributes during the test.
 class PyreverseConfig(
     argparse.Namespace
 ):  # pylint: disable=too-many-instance-attributes, too-many-arguments
-    """Holds the configuration options for Pyreverse.
-
-    The default values correspond to the defaults of the options' parser.
-    """
 
     def __init__(
         self,
@@ -72,7 +63,6 @@ class TestFileOptions(TypedDict):
 
 
 class FunctionalPyreverseTestfile(NamedTuple):
-    """Named tuple containing the test file and the expected output."""
 
     source: Path
     options: TestFileOptions
@@ -81,7 +71,6 @@ class FunctionalPyreverseTestfile(NamedTuple):
 def get_functional_test_files(
     root_directory: Path,
 ) -> list[FunctionalPyreverseTestfile]:
-    """Get all functional test files from the given directory."""
     test_files = []
     for path in root_directory.rglob("*.py"):
         config_file = path.with_suffix(".rc")

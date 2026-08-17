@@ -1,0 +1,34 @@
+sideword/1  pylint/config/option_manager_mixin.py  33 records  ~1080 tok
+<module>                                                  lead  3L
+_expand_default                                           doc   5L
+OptionsManagerMixIn                                       doc   1L
+OptionsManagerMixIn.__init__#call:warnings.warn           lead  1L
+OptionsManagerMixIn.options_providers                     lead  1L
+OptionsManagerMixIn._all_options                          lead  1L
+OptionsManagerMixIn._maxlevel                             lead  1L
+OptionsManagerMixIn.cfgfile_parser                        lead  1L
+OptionsManagerMixIn.cmdline_parser                        lead  1L
+OptionsManagerMixIn.register_options_provider             doc   1L
+OptionsManagerMixIn.add_option_group#if:group_name in self._mygroups lead  1L
+OptionsManagerMixIn.add_option_group#if:group_name in self._mygroups/else/if:group_name != "DEFAULT" and group_name not in self.cfgfile_parser._sections lead  1L
+OptionsManagerMixIn.add_option_group#for:opt, optdict in options lead  1L
+OptionsManagerMixIn.optik_option                          doc   3L
+OptionsManagerMixIn.optik_option#if:"default" in optdict  lead  2L
+OptionsManagerMixIn.optik_option#for:key in list(optdict.keys()) lead  1L
+OptionsManagerMixIn.cb_set_provider_option                doc   1L
+OptionsManagerMixIn.cb_set_provider_option#if:opt.startswith("--")/assign:opt lead  1L
+OptionsManagerMixIn.cb_set_provider_option#if:opt.startswith("--")/else/assign:opt lead  1L
+OptionsManagerMixIn.cb_set_provider_option#if:value is None lead  1L
+OptionsManagerMixIn.global_set_option                     doc   1L
+OptionsManagerMixIn.generate_config                       doc   3L
+OptionsManagerMixIn.load_provider_defaults                doc   1L
+OptionsManagerMixIn.read_config_file                      doc   3L
+OptionsManagerMixIn.read_config_file#if:config_file/if:config_file.suffix == ".toml"/else/with:open(config_file, encoding="utf_8_sig") lead  1L
+OptionsManagerMixIn.read_config_file#if:config_file/if:config_file.suffix == ".toml"/else/for:sect, values in list(parser._sections.items()) lead  1L
+OptionsManagerMixIn._parse_toml                           doc   1L
+OptionsManagerMixIn._parse_toml#for:section, values in sections_values.items()/if:not isinstance(values, dict) lead  2L
+OptionsManagerMixIn._parse_toml#for:section, values in sections_values.items()/if:not isinstance(values, dict)/call:self.add_message lead  1L
+OptionsManagerMixIn.load_config_file                      doc   3L
+OptionsManagerMixIn.load_configuration                    doc   1L
+OptionsManagerMixIn.load_command_line_configuration       doc   4L
+OptionsManagerMixIn.help                                  doc   1L

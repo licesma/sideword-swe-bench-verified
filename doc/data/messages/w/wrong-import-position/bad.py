@@ -2,6 +2,6 @@ import os
 
 home = os.environ['HOME']
 
-import sys  # [wrong-import-position]
+import sys
 
 print(f'Home directory is {home}', file=sys.stderr)

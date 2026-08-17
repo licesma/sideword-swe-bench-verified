@@ -1,0 +1,3 @@
+sideword/1  doc/data/messages/b/bad-except-order/bad.py  2 records  ~55 tok
+<module>#try/except:TypeError        trail  1L
+<module>#try/except:TypeError/raise  lead   2L

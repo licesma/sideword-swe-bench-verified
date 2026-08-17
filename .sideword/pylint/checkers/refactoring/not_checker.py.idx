@@ -1,0 +1,7 @@
+sideword/1  pylint/checkers/refactoring/not_checker.py  6 records  ~260 tok
+<module>                                                  lead  3L
+NotChecker                                                doc   5L
+NotChecker.skipped_nodes                                  lead  2L
+NotChecker.skipped_classnames                             lead  1L
+NotChecker.visit_unaryop#if:isinstance(operand, nodes.UnaryOp) and operand.op == "not"/elif:isinstance(operand, nodes.Compare)/if:len(operand.ops) > 1 lead  1L
+NotChecker.visit_unaryop#if:isinstance(operand, nodes.UnaryOp) and operand.op == "not"/elif:isinstance(operand, nodes.Compare)/assign:frame lead  1L

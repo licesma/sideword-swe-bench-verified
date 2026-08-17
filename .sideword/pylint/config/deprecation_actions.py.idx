@@ -1,0 +1,5 @@
+sideword/1  pylint/config/deprecation_actions.py  4 records  ~120 tok
+<module>         lead  3L
+<module>         doc   1L
+_OldNamesAction  doc   1L
+_NewNamesAction  doc   1L

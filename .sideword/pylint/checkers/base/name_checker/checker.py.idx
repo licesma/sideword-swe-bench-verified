@@ -1,0 +1,31 @@
+sideword/1  pylint/checkers/base/name_checker/checker.py  30 records  ~1460 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+DEFAULT_PATTERNS                                          lead   1L
+_get_properties                                           doc    5L
+_get_properties#assign:property_names                     trail  1L
+_redefines_import                                         doc    5L
+_determine_function_name_type                             doc    9L
+_determine_function_name_type#if:is_property_setter(node) or is_property_deleter(node)/return lead   2L
+_determine_function_name_type#for:decorator in decorators/if:isinstance(decorator, nodes.Name) or ( isinstance(decorator, nodes.Attribute) and decorator.attrname in property_names ) lead   2L
+EXEMPT_NAME_CATEGORIES                                    lead   1L
+NameChecker.visit_functiondef#assign:confidence           lead   2L
+NameChecker.visit_functiondef#assign:args                 lead   1L
+NameChecker.visit_assignname                              doc    1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign)/if:isinstance(node.parent, nodes.Assign) and self._assigns_typevar( assign_type.value ) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign)/if:isinstance(node.parent, nodes.Assign) and self._assigns_typevar( assign_type.value )/elif:isinstance(node.parent, nodes.Tuple) and isinstance(assign_type.value, nodes.Tuple) and node.parent.elts.index(node) < len(assign_type.value.elts) and self._assigns_typevar( assign_type.value.elts[node.parent.elts.index(node)] )/call:self._check_name lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign)/if:isinstance(node.parent, nodes.Assign) and self._assigns_typevar( assign_type.value )/elif:isinstance(inferred_assign_type, nodes.ClassDef) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign)/if:isinstance(node.parent, nodes.Assign) and self._assigns_typevar( assign_type.value )/elif:not _redefines_import(node) and isinstance( inferred_assign_type, nodes.Const ) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.Module)/if:isinstance(assign_type, nodes.Assign)/elif:isinstance( assign_type, nodes.AnnAssign ) and utils.is_assign_name_annotated_with(node, "Final") lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.FunctionDef) lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.FunctionDef)/if:node.name in frame and node.name not in frame.argnames() lead   1L
+NameChecker.visit_assignname#if:isinstance(assign_type, nodes.Comprehension)/elif:isinstance(frame, nodes.ClassDef) lead   1L
+NameChecker._recursive_check_names                        doc    1L
+NameChecker._raise_name_warning#if:prevalent_group/assign:hint lead   3L
+NameChecker._check_name                                   doc    1L
+NameChecker._check_name#if:node_type == "typevar"         lead   1L
+NameChecker._assigns_typevar                              doc    1L
+NameChecker._check_typevar                                doc    1L

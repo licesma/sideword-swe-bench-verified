@@ -1,0 +1,21 @@
+sideword/1  pylint/checkers/classes/special_methods_checker.py  20 records  ~780 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_safe_infer_call_result                                   doc    5L
+_safe_infer_call_result#try~1/except:astroid.InferenceError/return trail  1L
+_safe_infer_call_result#try~1/except:StopIteration/return trail  1L
+_safe_infer_call_result#try~2/return                      trail  1L
+_safe_infer_call_result#try~2/except:astroid.InferenceError/return trail  1L
+SpecialMethodsChecker                                     doc    3L
+SpecialMethodsChecker.visit_functiondef#if:inferred and node.name in self._protocol_map and not is_function_body_ellipsis(node) lead   1L
+SpecialMethodsChecker._check_unexpected_method_signature#if:expected_params is None/return lead   1L
+SpecialMethodsChecker._check_unexpected_method_signature#if:not node.args.args and not node.args.vararg/return lead   2L
+SpecialMethodsChecker._check_unexpected_method_signature#if:decorated_with(node, ["builtins.staticmethod"])/assign:all_args lead   1L
+SpecialMethodsChecker._check_unexpected_method_signature#assign:emit trail  1L
+SpecialMethodsChecker._check_unexpected_method_signature#if:isinstance(expected_params, tuple)/assign:emit lead   3L
+SpecialMethodsChecker._check_unexpected_method_signature#if:isinstance(expected_params, tuple)/else/assign:rest lead   4L
+SpecialMethodsChecker._is_iterator#if:node is astroid.Uninferable/return lead   1L
+SpecialMethodsChecker._is_iterator#if:isinstance(node, astroid.bases.Generator)/return lead   1L
+SpecialMethodsChecker._is_iterator#if:isinstance(node, nodes.ComprehensionScope) lead   1L
+SpecialMethodsChecker._is_iterator#if:isinstance(node, nodes.ComprehensionScope)/return lead   1L
+SpecialMethodsChecker._check_getnewargs_ex#if:not isinstance(inferred, nodes.Tuple)/return lead   1L

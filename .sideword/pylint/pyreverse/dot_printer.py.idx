@@ -1,0 +1,11 @@
+sideword/1  pylint/pyreverse/dot_printer.py  10 records  ~280 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+DotPrinter._open_graph                                    doc   1L
+DotPrinter.emit_node                                      doc   4L
+DotPrinter._build_label_for_node#if:is_interface/assign:label lead  1L
+DotPrinter._build_label_for_node#if:properties.attrs is None and properties.methods is None/return lead  1L
+DotPrinter._build_label_for_node#assign:attrs             lead  1L
+DotPrinter._build_label_for_node#assign:methods           lead  1L
+DotPrinter.emit_edge                                      doc   1L
+DotPrinter._close_graph                                   doc   1L

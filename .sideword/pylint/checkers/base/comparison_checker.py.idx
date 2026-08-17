@@ -1,0 +1,18 @@
+sideword/1  pylint/checkers/base/comparison_checker.py  17 records  ~810 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+_is_one_arg_pos_call                                      doc   1L
+ComparisonChecker                                         doc   7L
+ComparisonChecker._check_singleton_comparison             doc   1L
+ComparisonChecker._check_singleton_comparison#if:singleton in {True, False} lead  2L
+ComparisonChecker._check_singleton_comparison#if:singleton in {True, False}/assign:checking_truthiness lead  1L
+ComparisonChecker._check_literal_comparison               doc   1L
+ComparisonChecker._check_literal_comparison#if:isinstance(literal, nodes.Const)/if:isinstance(literal.value, bool) or literal.value is None/return lead  1L
+ComparisonChecker._check_logical_tautology                doc   8L
+ComparisonChecker._check_two_literals_being_compared      doc   1L
+ComparisonChecker._check_callable_comparison#assign:number_of_bare_callables lead  2L
+ComparisonChecker._check_callable_comparison#for:operand in left_operand, right_operand/if:isinstance(inferred, bare_callables) and "typing._SpecialForm" not in inferred.decoratornames() and not any(isinstance(x, nodes.Raise) for x in inferred.body) lead  2L
+ComparisonChecker.visit_compare#if:len(node.ops) != 1     lead  2L
+ComparisonChecker._check_type_x_is_y                      doc   1L
+ComparisonChecker._check_type_x_is_y#if:operator in {"is", "is not"} and _is_one_arg_pos_call(right)/if:isinstance(right_func, nodes.ClassDef) and right_func.qname() == TYPE_QNAME/assign:right_arg lead  1L
+ComparisonChecker._check_type_x_is_y#if:operator in {"is", "is not"} and _is_one_arg_pos_call(right)/if:isinstance(right_func, nodes.ClassDef) and right_func.qname() == TYPE_QNAME/if:not isinstance(right_arg, LITERAL_NODE_TYPES)/return lead  1L

@@ -1,0 +1,40 @@
+sideword/1  pylint/checkers/design_analysis.py  39 records  ~1390 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+STDLIB_CLASSES_IGNORE_ANCESTOR                            lead   1L
+_is_exempt_from_public_methods                            doc    1L
+_is_exempt_from_public_methods#for:ancestor in node.ancestors() lead   1L
+_is_exempt_from_public_methods#if:not node.decorators     lead   1L
+_count_boolean_expressions                                doc    4L
+_count_methods_in_class#for:method in node.mymethods()    lead   2L
+_get_parents_iter                                         doc    15L
+_get_parents_iter#while:to_explore/if:parent not in parents/yield lead   6L
+MisdesignChecker                                          doc    6L
+MisdesignChecker.name                                     lead   1L
+MisdesignChecker.msgs                                     lead   1L
+MisdesignChecker.options                                  lead   1L
+MisdesignChecker.open                                     doc    1L
+MisdesignChecker.visit_classdef                           doc    1L
+MisdesignChecker.leave_classdef                           doc    1L
+MisdesignChecker.leave_classdef#if:my_methods > self.linter.config.max_public_methods lead   7L
+MisdesignChecker.leave_classdef#if:node.type == "class" and self._exclude_too_few_public_methods lead   1L
+MisdesignChecker.leave_classdef#if:node.type != "class" or _is_exempt_from_public_methods(node) lead   2L
+MisdesignChecker.leave_classdef#assign:all_methods        lead   3L
+MisdesignChecker.visit_functiondef                        doc    3L
+MisdesignChecker.visit_functiondef#call:self._returns.append lead   1L
+MisdesignChecker.visit_functiondef#assign:args            lead   1L
+MisdesignChecker.visit_functiondef#assign:locnum          lead   1L
+MisdesignChecker.visit_functiondef#if:"_" in node.locals  lead   1L
+MisdesignChecker.visit_functiondef#call:self._stmts.append lead   1L
+MisdesignChecker.leave_functiondef                        doc    3L
+MisdesignChecker.leave_functiondef#assign:stmts           lead   1L
+MisdesignChecker.visit_return                             doc    1L
+MisdesignChecker.visit_return#if:not self._returns/return trail  1L
+MisdesignChecker.visit_default                            doc    3L
+MisdesignChecker.visit_tryexcept                          doc    1L
+MisdesignChecker.visit_tryfinally                         doc    1L
+MisdesignChecker.visit_if                                 doc    1L
+MisdesignChecker.visit_if#if:node.orelse and ( len(node.orelse) > 1 or not isinstance(node.orelse[0], astroid.If) ) lead   1L
+MisdesignChecker._check_boolean_expressions               doc    3L
+MisdesignChecker.visit_while                              doc    1L
+MisdesignChecker._inc_branch                              doc    1L

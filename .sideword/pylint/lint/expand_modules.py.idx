@@ -1,0 +1,9 @@
+sideword/1  pylint/lint/expand_modules.py  8 records  ~350 tok
+<module>                                                  lead  3L
+get_python_path                                           doc   5L
+_is_in_ignore_list_re                                     doc   1L
+expand_modules                                            doc   3L
+expand_modules#for:something in files_or_modules/if:os.path.exists(something)/try lead  1L
+expand_modules#for:something in files_or_modules/if:os.path.exists(something)/else/assign:modname lead  1L
+expand_modules#for:something in files_or_modules/if:os.path.exists(something)/else/try/except:(ImportError, SyntaxError)/call:errors.append lead  2L
+expand_modules#for:something in files_or_modules/try/except:ImportError/assign:is_namespace lead  1L

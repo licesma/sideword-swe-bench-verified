@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/a/await-outside-async/bad.py  1 record  ~20 tok
+main#call:asyncio.sleep  trail  1L

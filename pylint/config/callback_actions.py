@@ -1,10 +1,6 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 # pylint: disable=too-many-arguments, redefined-builtin, duplicate-code
 
-"""Callback actions for various options."""
 
 from __future__ import annotations
 
@@ -25,7 +21,6 @@ if TYPE_CHECKING:
 
 
 class _CallbackAction(argparse.Action):
-    """Custom callback action."""
 
     @abc.abstractmethod
     def __call__(
@@ -39,11 +34,6 @@ class _CallbackAction(argparse.Action):
 
 
 class _DoNothingAction(_CallbackAction):
-    """Action that just passes.
-
-    This action is used to allow pre-processing of certain options
-    without erroring when they are then processed again by argparse.
-    """
 
     def __call__(
         self,
@@ -56,11 +46,6 @@ class _DoNothingAction(_CallbackAction):
 
 
 class _ExtendAction(argparse._AppendAction):
-    """Action that adds the value to a pre-existing list.
-
-    It is directly copied from the stdlib implementation which is only available
-    on 3.8+.
-    """
 
     def __call__(
         self,
@@ -77,7 +62,6 @@ class _ExtendAction(argparse._AppendAction):
 
 
 class _AccessRunObjectAction(_CallbackAction):
-    """Action that has access to the Run object."""
 
     def __init__(
         self,
@@ -120,7 +104,6 @@ class _AccessRunObjectAction(_CallbackAction):
 
 
 class _MessageHelpAction(_CallbackAction):
-    """Display the help message of a message."""
 
     def __init__(
         self,
@@ -163,7 +146,6 @@ class _MessageHelpAction(_CallbackAction):
 
 
 class _ListMessagesAction(_AccessRunObjectAction):
-    """Display all available messages."""
 
     def __call__(
         self,
@@ -177,7 +159,6 @@ class _ListMessagesAction(_AccessRunObjectAction):
 
 
 class _ListMessagesEnabledAction(_AccessRunObjectAction):
-    """Display all enabled messages."""
 
     def __call__(
         self,
@@ -191,7 +172,6 @@ class _ListMessagesEnabledAction(_AccessRunObjectAction):
 
 
 class _ListCheckGroupsAction(_AccessRunObjectAction):
-    """Display all the check groups that pylint knows about."""
 
     def __call__(
         self,
@@ -206,7 +186,6 @@ class _ListCheckGroupsAction(_AccessRunObjectAction):
 
 
 class _ListConfidenceLevelsAction(_AccessRunObjectAction):
-    """Display all the confidence levels that pylint knows about."""
 
     def __call__(
         self,
@@ -221,7 +200,6 @@ class _ListConfidenceLevelsAction(_AccessRunObjectAction):
 
 
 class _ListExtensionsAction(_AccessRunObjectAction):
-    """Display all extensions under pylint.extensions."""
 
     def __call__(
         self,
@@ -238,7 +216,6 @@ class _ListExtensionsAction(_AccessRunObjectAction):
 
 
 class _FullDocumentationAction(_AccessRunObjectAction):
-    """Display the full documentation."""
 
     def __call__(
         self,
@@ -252,7 +229,6 @@ class _FullDocumentationAction(_AccessRunObjectAction):
 
 
 class _GenerateRCFileAction(_AccessRunObjectAction):
-    """Generate a pylintrc file."""
 
     def __call__(
         self,
@@ -261,7 +237,6 @@ class _GenerateRCFileAction(_AccessRunObjectAction):
         values: str | Sequence[Any] | None,
         option_string: str | None = "--generate-rcfile",
     ) -> None:
-        # TODO: 2.14: Deprecate this after discussion about this removal has been completed.
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=DeprecationWarning)
             self.run.linter.generate_config(skipsections=("Commands",))
@@ -269,7 +244,6 @@ class _GenerateRCFileAction(_AccessRunObjectAction):
 
 
 class _GenerateConfigFileAction(_AccessRunObjectAction):
-    """Generate a .toml format configuration file."""
 
     def __call__(
         self,
@@ -283,15 +257,6 @@ class _GenerateConfigFileAction(_AccessRunObjectAction):
 
 
 class _ErrorsOnlyModeAction(_AccessRunObjectAction):
-    """Turn on errors-only mode.
-
-    Error mode:
-        * disable all but error messages
-        * disable the 'miscellaneous' checker which can be safely deactivated in
-          debug
-        * disable reports
-        * do not save execution information
-    """
 
     def __call__(
         self,
@@ -304,7 +269,6 @@ class _ErrorsOnlyModeAction(_AccessRunObjectAction):
 
 
 class _LongHelpAction(_AccessRunObjectAction):
-    """Display the long help message."""
 
     def __call__(
         self,
@@ -315,7 +279,6 @@ class _LongHelpAction(_AccessRunObjectAction):
     ) -> None:
         formatter: _HelpFormatter = self.run.linter._arg_parser._get_formatter()  # type: ignore[assignment]
 
-        # Add extra info as epilog to the help message
         self.run.linter._arg_parser.epilog = formatter.get_long_description()
         print(self.run.linter.help())
 
@@ -323,7 +286,6 @@ class _LongHelpAction(_AccessRunObjectAction):
 
 
 class _AccessLinterObjectAction(_CallbackAction):
-    """Action that has access to the Linter object."""
 
     def __init__(
         self,
@@ -366,7 +328,6 @@ class _AccessLinterObjectAction(_CallbackAction):
 
 
 class _DisableAction(_AccessLinterObjectAction):
-    """Callback action for disabling a message."""
 
     def __call__(
         self,
@@ -386,7 +347,6 @@ class _DisableAction(_AccessLinterObjectAction):
 
 
 class _EnableAction(_AccessLinterObjectAction):
-    """Callback action for enabling a message."""
 
     def __call__(
         self,
@@ -406,7 +366,6 @@ class _EnableAction(_AccessLinterObjectAction):
 
 
 class _OutputFormatAction(_AccessLinterObjectAction):
-    """Callback action for setting the output format."""
 
     def __call__(
         self,

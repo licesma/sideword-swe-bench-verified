@@ -1,0 +1,27 @@
+sideword/1  pylint/lint/message_state_handler.py  26 records  ~1210 tok
+<module>                                                  lead   3L
+_MessageStateHandler                                      doc    1L
+_MessageStateHandler._set_one_msg_status                  doc    1L
+_MessageStateHandler._set_one_msg_status#if:scope == "module"/assert:isinstance(line, int) trail  1L
+_MessageStateHandler._get_messages_to_set                 doc    1L
+_MessageStateHandler._get_messages_to_set#assign:category_id lead   1L
+_MessageStateHandler._get_messages_to_set#if:msgid.lower() in self.linter._checkers lead   1L
+_MessageStateHandler._get_messages_to_set#if:msgid.lower().startswith("rp") lead   1L
+_MessageStateHandler._get_messages_to_set#try/assign:message_definitions lead   1L
+_MessageStateHandler._set_msg_status                      doc    1L
+_MessageStateHandler._set_msg_status#assign:self.linter.config.enable lead   1L
+_MessageStateHandler._register_by_id_managed_msg          doc    3L
+_MessageStateHandler.disable                              doc    1L
+_MessageStateHandler.disable_next                         doc    1L
+_MessageStateHandler.enable                               doc    1L
+_MessageStateHandler.disable_noerror_messages#for:msgcat, msgids in self.linter.msgs_store._msgs_by_category.items()/if:msgcat in {"E", "F"} lead   1L
+_MessageStateHandler._get_message_state_scope             doc    1L
+_MessageStateHandler._is_one_message_enabled              doc    5L
+_MessageStateHandler._is_one_message_enabled#try/except:KeyError/assign:max_line_number lead   4L
+_MessageStateHandler._is_one_message_enabled#try/except:KeyError/if:max_line_number and line > max_line_number/assign:closest_lines lead   2L
+_MessageStateHandler.is_message_enabled                   doc    10L
+_MessageStateHandler.is_message_enabled#try/except:exceptions.UnknownMessageError/assign:msgids lead   3L
+_MessageStateHandler.process_tokens                       doc    5L
+_MessageStateHandler.process_tokens#for:(tok_type, content, start, _, _) in tokens/try/for:pragma_repr in parse_pragma(match.group(2))/try/except:KeyError/call:self.linter.add_message lead   1L
+_MessageStateHandler.process_tokens#for:(tok_type, content, start, _, _) in tokens/try/for:pragma_repr in parse_pragma(match.group(2))/for:msgid in pragma_repr.messages/if:pragma_repr.action in control_pragmas lead   1L
+_MessageStateHandler.process_tokens#for:(tok_type, content, start, _, _) in tokens/try/for:pragma_repr in parse_pragma(match.group(2))/for:msgid in pragma_repr.messages/if:(pragma_repr.action, msgid) == ("disable", "all")/return post   2L

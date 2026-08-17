@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checkers for various standard library functions."""
 
 from __future__ import annotations
 
@@ -31,14 +27,13 @@ SUBPROCESS_RUN = "subprocess.run"
 OPEN_MODULE = {"_io", "pathlib"}
 DEBUG_BREAKPOINTS = ("builtins.breakpoint", "sys.breakpointhook", "pdb.set_trace")
 LRU_CACHE = {
-    "functools.lru_cache",  # Inferred for @lru_cache
-    "functools._lru_cache_wrapper.wrapper",  # Inferred for @lru_cache() on >= Python 3.8
-    "functools.lru_cache.decorating_function",  # Inferred for @lru_cache() on <= Python 3.7
+    "functools.lru_cache",
+    "functools._lru_cache_wrapper.wrapper",
+    "functools.lru_cache.decorating_function",
 }
 NON_INSTANCE_METHODS = {"builtins.staticmethod", "builtins.classmethod"}
 
 
-# For modules, see ImportsChecker
 
 DEPRECATED_ARGUMENTS = {
     (0, 0, 0): {
@@ -300,16 +295,13 @@ DEPRECATED_CLASSES = {
 
 
 def _check_mode_str(mode):
-    # check type
     if not isinstance(mode, str):
         return False
-    # check syntax
     modes = set(mode)
     _mode = "rwatb+Ux"
     creating = "x" in modes
     if modes - set(_mode) or len(mode) > len(modes):
         return False
-    # check logic
     reading = "r" in modes
     writing = "w" in modes
     appending = "a" in modes
@@ -451,8 +443,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         for since_vers, decorator_list in DEPRECATED_DECORATORS.items():
             if since_vers <= sys.version_info:
                 self._deprecated_decorators.update(decorator_list)
-        # Modules are checked by the ImportsChecker, because the list is
-        # synced with the config argument deprecated-modules
 
     def _check_bad_thread_instantiation(self, node):
         if not node.kwargs and not node.keywords and len(node.args) <= 1:
@@ -496,7 +486,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
         "forgotten-debug-statement",
     )
     def visit_call(self, node: nodes.Call) -> None:
-        """Visit a Call node."""
         self.check_deprecated_class_in_call(node)
         for inferred in utils.infer_all(node.func):
             if inferred is astroid.Uninferable:
@@ -552,7 +541,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
             self._check_lru_cache_decorators(node.decorators)
 
     def _check_lru_cache_decorators(self, decorators: nodes.Decorators) -> None:
-        """Check if instance methods are decorated with functools.lru_cache."""
         lru_cache_nodes: list[nodes.NodeNG] = []
         for d_node in decorators.nodes:
             try:
@@ -561,7 +549,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
                     if q_name in NON_INSTANCE_METHODS:
                         return
 
-                    # Check if there is a maxsize argument set to None in the call
                     if q_name in LRU_CACHE and isinstance(d_node, nodes.Call):
                         try:
                             arg = utils.get_argument_from_call(
@@ -602,7 +589,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
             )
 
     def _check_datetime(self, node):
-        """Check that a datetime was inferred, if so, emit boolean-datetime warning."""
         try:
             inferred = next(node.infer())
         except astroid.InferenceError:
@@ -616,7 +602,6 @@ class StdlibChecker(DeprecatedMixin, BaseChecker):
     def _check_open_call(
         self, node: nodes.Call, open_module: str, func_name: str
     ) -> None:
-        """Various checks for an open call."""
         mode_arg = None
         try:
             if open_module == "_io":

@@ -1,0 +1,9 @@
+sideword/1  pylint/extensions/mccabe.py  8 records  ~270 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+PathGraphingAstVisitor.visitFunctionDef#if:self.graph is not None/assign:pathnode lead  1L
+PathGraphingAstVisitor._subgraph                          doc   1L
+PathGraphingAstVisitor._subgraph#if:self.graph is None/assign:self.graph lead  1L
+PathGraphingAstVisitor._subgraph_parse                    doc   1L
+McCabeMethodChecker                                       doc   3L
+McCabeMethodChecker.visit_module                          doc   3L

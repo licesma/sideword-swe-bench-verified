@@ -4,5 +4,5 @@ class FooError:
 
 try:
     1 / 0
-except FooError:  # [catching-non-exception]
+except FooError:
     pass

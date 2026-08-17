@@ -1,0 +1,12 @@
+sideword/1  pylint/checkers/raw_metrics.py  11 records  ~270 tok
+<module>                          lead  3L
+report_raw_stats                  doc   1L
+RawMetricsChecker                 doc   9L
+RawMetricsChecker.name            lead  1L
+RawMetricsChecker.options         lead  1L
+RawMetricsChecker.msgs            lead  1L
+RawMetricsChecker.reports         lead  1L
+RawMetricsChecker.open            doc   1L
+RawMetricsChecker.process_tokens  doc   1L
+get_type                          doc   1L
+get_type#return                   lead  1L

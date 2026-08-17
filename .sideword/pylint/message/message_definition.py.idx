@@ -1,0 +1,7 @@
+sideword/1  pylint/message/message_definition.py  6 records  ~250 tok
+<module>                                                  lead  3L
+MessageDefinition.may_be_emitted                          doc   1L
+MessageDefinition.format_help                             doc   1L
+MessageDefinition.check_message_definition                doc   1L
+MessageDefinition.check_message_definition#if:self.msgid[0] not in _SCOPE_EXEMPT/if:self.scope == WarningScope.LINE lead  2L
+MessageDefinition.check_message_definition#if:self.msgid[0] not in _SCOPE_EXEMPT/if:self.scope == WarningScope.LINE/elif:self.scope == WarningScope.NODE/if:node is None lead  1L

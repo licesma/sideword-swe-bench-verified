@@ -1,0 +1,7 @@
+sideword/1  pylint/reporters/json_reporter.py  6 records  ~130 tok
+<module>                       lead  3L
+<module>                       doc   1L
+JSONReporter                   doc   1L
+JSONReporter.display_messages  doc   1L
+JSONReporter.display_reports   doc   1L
+JSONReporter._display          doc   1L

@@ -1,0 +1,57 @@
+sideword/1  pylint/checkers/strings.py  56 records  ~3270 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_PREFIXES                                                 lead   2L
+get_access_path                                           doc    3L
+arg_matches_format_type#if:format_type in "sr"/return     lead   1L
+arg_matches_format_type#if:isinstance(arg_type, astroid.Instance)/if:arg_type == "builtins.int"/return lead   1L
+StringFormatChecker                                       doc    3L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/call:self.add_message lead   2L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/elif:required_keys/if:isinstance(args, nodes.Dict) lead   4L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/elif:required_keys/if:isinstance(args, nodes.Dict)/for:k, _ in args.items/if:isinstance(k, nodes.Const)/else/assign:unknown_keys lead   4L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/elif:required_keys/if:isinstance(args, nodes.Dict)/elif:isinstance(args, (OTHER_NODES, nodes.Tuple)) post   4L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/else/assign:args_elts lead   4L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/else/if:isinstance(args, nodes.Tuple)/elif:isinstance(args, nodes.Name)/if:isinstance(inferred, nodes.Tuple)/assign:args_elts lead   2L
+StringFormatChecker.visit_binop#if:required_keys and required_num_args/else/if:isinstance(args, nodes.Tuple)/else/assign:num_args lead   3L
+StringFormatChecker._check_new_format                     doc    1L
+StringFormatChecker._check_new_format#if:isinstance(node.func, nodes.Attribute) and not isinstance( node.func.expr, nodes.Const ) lead   9L
+StringFormatChecker._check_new_format#assign:num_args     lead   1L
+StringFormatChecker._check_new_format#if:named_fields/assign:num_args lead   1L
+StringFormatChecker._check_new_format#if:named_fields/if:positional_arguments or num_args/if:named_arguments or empty/assign:check_args lead   5L
+StringFormatChecker._check_new_format#if:check_args/assign:num_args lead   1L
+StringFormatChecker._check_new_format_specifiers          doc    3L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/if:key == "" lead   2L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/if:key == ""/assign:key lead   3L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/if:not specifiers or not argument/continue lead   2L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/if:argument.parent and isinstance(argument.parent, nodes.Arguments)/continue lead   2L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/for:is_attribute, specifier in specifiers/if:is_attribute/try/except:astroid.NotFoundError/if:hasattr(previous, "has_dynamic_getattr") and previous.has_dynamic_getattr()/break lead   1L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/for:is_attribute, specifier in specifiers/if:is_attribute/else/if:hasattr(previous, "getitem")/else/try/call:previous.getattr lead   3L
+StringFormatChecker._check_new_format_specifiers#for:key, specifiers in fields/for:is_attribute, specifier in specifiers/try/except:astroid.InferenceError/break lead   1L
+StringConstantChecker                                     doc    1L
+StringConstantChecker.ESCAPE_CHARACTERS                   lead   2L
+StringConstantChecker.UNICODE_ESCAPE_CHARACTERS           lead   2L
+StringConstantChecker.string_tokens                       trail  1L
+StringConstantChecker.process_tokens#for:i, (token_type, token, start, _, line) in enumerate(tokens)/if:token_type == tokenize.ENCODING/assign:encoding lead   1L
+StringConstantChecker.process_tokens#for:i, (token_type, token, start, _, line) in enumerate(tokens)/if:token_type == tokenize.ENCODING/elif:token_type == tokenize.STRING/call:self.process_string_token lead   2L
+StringConstantChecker.process_tokens#for:i, (token_type, token, start, _, line) in enumerate(tokens)/if:token_type == tokenize.ENCODING/elif:token_type == tokenize.STRING/assign:j lead   1L
+StringConstantChecker.process_tokens#for:i, (token_type, token, start, _, line) in enumerate(tokens)/if:token_type == tokenize.ENCODING/elif:token_type == tokenize.STRING/if:encoding != "ascii"/assign:start lead   2L
+StringConstantChecker.check_for_consistent_string_delimiters doc    9L
+StringConstantChecker.check_for_consistent_string_delimiters#for:tok_type, token, _, _, _ in tokens lead   1L
+StringConstantChecker.check_for_consistent_string_delimiters#if:len(string_delimiters) > 1/assign:most_common_delimiter lead   1L
+StringConstantChecker.check_for_concatenated_strings#for:elt in elements/if:elt.col_offset < 0/continue lead   1L
+StringConstantChecker.check_for_concatenated_strings#for:elt in elements/if:token_index not in self.string_tokens/continue lead   2L
+StringConstantChecker.check_for_concatenated_strings#for:elt in elements/if:matching_token != elt.value and next_token is not None lead   2L
+StringConstantChecker.process_string_token#assign:prefix  trail  1L
+StringConstantChecker.process_string_token#assign:quote_length lead   1L
+StringConstantChecker.process_string_token#if:"r" not in prefix lead   1L
+StringConstantChecker.process_non_raw_string_token        doc    8L
+StringConstantChecker.process_non_raw_string_token#assign:index lead   8L
+StringConstantChecker.process_non_raw_string_token#while:True/assign:next_char lead   2L
+StringConstantChecker.process_non_raw_string_token#while:True/assign:last_newline lead   3L
+StringConstantChecker.process_non_raw_string_token#while:True/if:next_char in self.UNICODE_ESCAPE_CHARACTERS/if:"u" in prefix/elif:"b" not in prefix/pass trail  1L
+StringConstantChecker.process_non_raw_string_token#while:True/assign:index~2 lead   3L
+StringConstantChecker._detect_u_string_prefix             doc    1L
+str_eval                                                  doc    6L
+_is_long_string                                           doc    16L
+_get_quote_delimiter                                      doc    14L
+_is_quote_delimiter_chosen_freely                         doc    11L

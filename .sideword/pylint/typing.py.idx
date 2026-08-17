@@ -1,0 +1,9 @@
+sideword/1  pylint/typing.py  8 records  ~240 tok
+<module>               lead  3L
+<module>               doc   1L
+FileItem               doc   7L
+ModuleDescriptionDict  doc   1L
+ErrorDescriptionDict   doc   1L
+MessageLocationTuple   doc   1L
+ManagedMessage         doc   1L
+ExtraMessageOptions    doc   1L

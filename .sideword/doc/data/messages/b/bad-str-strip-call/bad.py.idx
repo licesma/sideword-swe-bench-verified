@@ -1,0 +1,5 @@
+sideword/1  doc/data/messages/b/bad-str-strip-call/bad.py  4 records  ~80 tok
+<module>#call:"Hello World".strip/arg:"Hello"        trail  1L
+<module>#call:"abcbc def bacabc".strip               lead   1L
+<module>#call:"abcbc def bacabc".strip/arg:"abcbc "  trail  1L
+<module>#call:"abcbc def bacabc".strip/arg:"abcbc "  post   1L

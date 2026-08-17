@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Arguments manager class used to handle command-line arguments and options."""
 
 from __future__ import annotations
 
@@ -58,7 +54,6 @@ ConfigProvider = Union["_ArgumentsProvider", OptionsProviderMixIn]
 
 # pylint: disable-next=too-many-instance-attributes
 class _ArgumentsManager:
-    """Arguments manager class used to handle command-line arguments and options."""
 
     def __init__(
         self, prog: str, usage: str | None = None, description: str | None = None
@@ -80,24 +75,18 @@ class _ArgumentsManager:
         self._option_dicts: dict[str, OptionDict] = {}
         """All option dictionaries that have been registered."""
 
-        # TODO: 3.0: Remove deprecated attributes introduced to keep API
-        # parity with optparse. Until '_maxlevel'
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=DeprecationWarning)
             self.reset_parsers(usage or "")
-        # list of registered options providers
         self._options_providers: list[ConfigProvider] = []
-        # dictionary associating option name to checker
         self._all_options: OrderedDict[str, ConfigProvider] = OrderedDict()
         self._short_options: dict[str, str] = {}
         self._nocallback_options: dict[ConfigProvider, str] = {}
         self._mygroups: dict[str, optparse.OptionGroup] = {}
-        # verbosity
         self._maxlevel: int = 0
 
     @property
     def config(self) -> argparse.Namespace:
-        """Namespace for all options."""
         return self._config
 
     @config.setter
@@ -106,7 +95,6 @@ class _ArgumentsManager:
 
     @property
     def options_providers(self) -> list[ConfigProvider]:
-        # TODO: 3.0: Remove deprecated attribute.
         warnings.warn(
             "options_providers has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -122,7 +110,6 @@ class _ArgumentsManager:
         self._options_providers = value
 
     def _register_options_provider(self, provider: _ArgumentsProvider) -> None:
-        """Register an options provider and load its defaults."""
         for opt, optdict in provider.options:
             self._option_dicts[opt] = optdict
             argument = _convert_option_to_argument(opt, optdict)
@@ -130,7 +117,6 @@ class _ArgumentsManager:
 
             section_desc = provider.option_groups_descs.get(section, None)
 
-            # We exclude master since its docstring comes from PyLinter
             if provider.name != MAIN_CHECKER_NAME and provider.__doc__:
                 section_desc = provider.__doc__.split("\n\n")[0]
 
@@ -141,7 +127,6 @@ class _ArgumentsManager:
     def _add_arguments_to_parser(
         self, section: str, section_desc: str | None, argument: _Argument
     ) -> None:
-        """Add an argument to the correct argument section/group."""
         try:
             section_group = self._argument_groups_dict[section]
         except KeyError:
@@ -158,7 +143,6 @@ class _ArgumentsManager:
     def _add_parser_option(
         section_group: argparse._ArgumentGroup, argument: _Argument
     ) -> None:
-        """Add an argument."""
         if isinstance(argument, _StoreArgument):
             section_group.add_argument(
                 *argument.flags,
@@ -180,8 +164,6 @@ class _ArgumentsManager:
                 metavar=argument.metavar,
                 choices=argument.choices,
             )
-            # We add the old name as hidden option to make it's default value gets loaded when
-            # argparse initializes all options from the checker
             assert argument.kwargs["old_names"]
             for old_name in argument.kwargs["old_names"]:
                 section_group.add_argument(
@@ -234,11 +216,9 @@ class _ArgumentsManager:
             raise UnrecognizedArgumentAction
 
     def _load_default_argument_values(self) -> None:
-        """Loads the default values of all registered options."""
         self.config = self._arg_parser.parse_args([], self.config)
 
     def _parse_configuration_file(self, arguments: list[str]) -> None:
-        """Parse the arguments found in a configuration file into the namespace."""
         self.config, parsed_args = self._arg_parser.parse_known_args(
             arguments, self.config
         )
@@ -252,7 +232,6 @@ class _ArgumentsManager:
     def _parse_command_line_configuration(
         self, arguments: Sequence[str] | None = None
     ) -> list[str]:
-        """Parse the arguments found on the command line into the namespace."""
         arguments = sys.argv[1:] if arguments is None else arguments
 
         self.config, parsed_args = self._arg_parser.parse_known_args(
@@ -262,17 +241,14 @@ class _ArgumentsManager:
         return parsed_args
 
     def reset_parsers(self, usage: str = "") -> None:  # pragma: no cover
-        """DEPRECATED."""
         warnings.warn(
             "reset_parsers has been deprecated. Parsers should be instantiated "
             "once during initialization and do not need to be reset.",
             DeprecationWarning,
         )
-        # configuration file parser
         self.cfgfile_parser = configparser.ConfigParser(
             inline_comment_prefixes=("#", ";")
         )
-        # command line parser
         self.cmdline_parser = OptionParser(Option, usage=usage)
         self.cmdline_parser.options_manager = self  # type: ignore[attr-defined]
         self._optik_option_attrs = set(self.cmdline_parser.option_class.ATTRS)
@@ -280,7 +256,6 @@ class _ArgumentsManager:
     def register_options_provider(
         self, provider: ConfigProvider, own_group: bool = True
     ) -> None:  # pragma: no cover
-        """DEPRECATED: Register an options provider."""
         warnings.warn(
             "register_options_provider has been deprecated. Options providers and "
             "arguments providers should be registered by initializing ArgumentsProvider. "
@@ -324,14 +299,12 @@ class _ArgumentsManager:
         options: list[tuple[str, OptionDict]],
         provider: ConfigProvider,
     ) -> None:  # pragma: no cover
-        """DEPRECATED."""
         warnings.warn(
             "add_option_group has been deprecated. Option groups should be "
             "registered by initializing ArgumentsProvider. "
             "This automatically registers the group on the ArgumentsManager.",
             DeprecationWarning,
         )
-        # add option group to the command line parser
         if group_name in self._mygroups:
             group = self._mygroups[group_name]
         else:
@@ -340,13 +313,11 @@ class _ArgumentsManager:
             )
             self.cmdline_parser.add_option_group(group)
             self._mygroups[group_name] = group
-            # add section to the config file
             if (
                 group_name != "DEFAULT"
                 and group_name not in self.cfgfile_parser._sections  # type: ignore[attr-defined]
             ):
                 self.cfgfile_parser.add_section(group_name)
-        # add provider's specific options
         for opt, optdict in options:
             if not isinstance(optdict.get("action", "store"), str):
                 optdict["action"] = "callback"
@@ -361,7 +332,6 @@ class _ArgumentsManager:
         opt: str,
         optdict: OptionDict,
     ) -> None:  # pragma: no cover
-        """DEPRECATED."""
         warnings.warn(
             "add_optik_option has been deprecated. Options should be automatically "
             "added by initializing an ArgumentsProvider.",
@@ -377,9 +347,6 @@ class _ArgumentsManager:
     def optik_option(
         self, provider: ConfigProvider, opt: str, optdict: OptionDict
     ) -> tuple[list[str], OptionDict]:  # pragma: no cover
-        """DEPRECATED: Get our personal option definition and return a suitable form for
-        use with optik/optparse.
-        """
         warnings.warn(
             "optik_option has been deprecated. Parsing of option dictionaries should be done "
             "automatically by initializing an ArgumentsProvider.",
@@ -391,8 +358,6 @@ class _ArgumentsManager:
         else:
             optdict["action"] = "callback"
             optdict["callback"] = self.cb_set_provider_option
-        # default is handled here and *must not* be given to optik if you
-        # want the whole machinery to work
         if "default" in optdict:
             if (
                 "help" in optdict
@@ -406,7 +371,6 @@ class _ArgumentsManager:
             self._short_options[optdict["short"]] = opt  # type: ignore[index]
             args.append("-" + optdict["short"])  # type: ignore[operator]
             del optdict["short"]
-        # cleanup option definition dict before giving it to optik
         for key in list(optdict.keys()):
             if key not in self._optik_option_attrs:
                 optdict.pop(key)
@@ -415,9 +379,6 @@ class _ArgumentsManager:
     def generate_config(
         self, stream: TextIO | None = None, skipsections: tuple[str, ...] = ()
     ) -> None:  # pragma: no cover
-        """DEPRECATED: Write a configuration file according to the current configuration
-        into the given stream or stdout.
-        """
         warnings.warn(
             "generate_config has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -470,7 +431,6 @@ class _ArgumentsManager:
             printed = True
 
     def load_provider_defaults(self) -> None:  # pragma: no cover
-        """DEPRECATED: Initialize configuration using default values."""
         warnings.warn(
             "load_provider_defaults has been deprecated. Parsing of option defaults should be done "
             "automatically by initializing an ArgumentsProvider.",
@@ -484,11 +444,6 @@ class _ArgumentsManager:
     def read_config_file(
         self, config_file: Path | None = None, verbose: bool = False
     ) -> None:  # pragma: no cover
-        """DEPRECATED: Read the configuration file but do not load it (i.e. dispatching
-        values to each option's provider).
-
-        :raises OSError: When the specified config file doesn't exist
-        """
         warnings.warn(
             "read_config_file has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -509,10 +464,8 @@ class _ArgumentsManager:
             except tomllib.TOMLDecodeError:
                 pass
         else:
-            # Use this encoding in order to strip the BOM marker, if any.
             with open(config_file, encoding="utf_8_sig") as fp:
                 parser.read_file(fp)
-            # normalize each section's title
             for sect, values in list(parser._sections.items()):  # type: ignore[attr-defined]
                 if sect.startswith("pylint."):
                     sect = sect[len("pylint.") :]
@@ -526,10 +479,6 @@ class _ArgumentsManager:
     def _parse_toml(
         config_file: Path, parser: configparser.ConfigParser
     ) -> None:  # pragma: no cover
-        """DEPRECATED: Parse and handle errors of a toml configuration file.
-
-        TODO: 3.0: Remove deprecated method.
-        """
         with open(config_file, mode="rb") as fp:
             content = tomllib.load(fp)
         try:
@@ -538,8 +487,6 @@ class _ArgumentsManager:
             return
         for section, values in sections_values.items():
             section_name = section.upper()
-            # TOML has rich types, convert values to
-            # strings as ConfigParser expects.
             if not isinstance(values, dict):
                 continue
             for option, value in values.items():
@@ -557,9 +504,6 @@ class _ArgumentsManager:
                     parser.set(section_name, option, value=value)
 
     def load_config_file(self) -> None:  # pragma: no cover
-        """DEPRECATED: Dispatch values previously read from a configuration file to each
-        option's provider.
-        """
         warnings.warn(
             "load_config_file has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -573,7 +517,6 @@ class _ArgumentsManager:
                     continue
 
     def load_configuration(self, **kwargs: Any) -> None:  # pragma: no cover
-        """DEPRECATED: Override configuration according to given parameters."""
         warnings.warn(
             "load_configuration has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -597,10 +540,6 @@ class _ArgumentsManager:
     def load_command_line_configuration(
         self, args: list[str] | None = None
     ) -> list[str]:  # pragma: no cover
-        """DEPRECATED: Override configuration according to command line parameters.
-
-        return additional arguments
-        """
         warnings.warn(
             "load_command_line_configuration has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
@@ -617,7 +556,6 @@ class _ArgumentsManager:
         return args
 
     def help(self, level: int | None = None) -> str:
-        """Return the usage string based on the available options."""
         if level is not None:
             warnings.warn(
                 "Supplying a 'level' argument to help() has been deprecated."
@@ -627,26 +565,19 @@ class _ArgumentsManager:
         return self._arg_parser.format_help()
 
     def cb_set_provider_option(self, option, opt, value, parser):  # pragma: no cover
-        """DEPRECATED: Optik callback for option setting."""
-        # TODO: 3.0: Remove deprecated method.
         warnings.warn(
             "cb_set_provider_option has been deprecated. It will be removed in pylint 3.0.",
             DeprecationWarning,
         )
         if opt.startswith("--"):
-            # remove -- on long option
             opt = opt[2:]
         else:
-            # short option, get its long equivalent
             opt = self._short_options[opt[1:]]
-        # trick since we can't set action='store_true' on options
         if value is None:
             value = 1
         self.set_option(opt, value)
 
     def global_set_option(self, opt: str, value: Any) -> None:  # pragma: no cover
-        """DEPRECATED: Set option on the correct option provider."""
-        # TODO: 3.0: Remove deprecated method.
         warnings.warn(
             "global_set_option has been deprecated. You can use _arguments_manager.set_option "
             "or linter.set_option to set options on the global configuration object.",
@@ -655,7 +586,6 @@ class _ArgumentsManager:
         self.set_option(opt, value)
 
     def _generate_config_file(self) -> None:
-        """Write a configuration file according to the current configuration into stdout."""
         toml_doc = tomlkit.document()
         pylint_tool_table = tomlkit.table(is_super_table=True)
         toml_doc.add(tomlkit.key(["tool", "pylint"]), pylint_tool_table)
@@ -664,11 +594,9 @@ class _ArgumentsManager:
             self._arg_parser._action_groups,
             key=lambda x: (x.title != "Master", x.title),
         ):
-            # Skip the options section with the --help option
             if group.title == "options":
                 continue
 
-            # Skip sections without options such as "positional arguments"
             if not group._group_actions:
                 continue
 
@@ -678,7 +606,6 @@ class _ArgumentsManager:
             ):
                 optname = action.option_strings[0][2:]
 
-                # We skip old name options that don't have their own optdict
                 try:
                     optdict = self._option_dicts[optname]
                 except KeyError:
@@ -687,23 +614,19 @@ class _ArgumentsManager:
                 if optdict.get("hide_from_config_file"):
                     continue
 
-                # Add help comment
                 help_msg = optdict.get("help", "")
                 assert isinstance(help_msg, str)
                 help_text = textwrap.wrap(help_msg, width=79)
                 for line in help_text:
                     group_table.add(tomlkit.comment(line))
 
-                # Get current value of option
                 value = getattr(self.config, optname.replace("-", "_"))
 
-                # Create a comment if the option has no value
                 if not value:
                     group_table.add(tomlkit.comment(f"{optname} ="))
                     group_table.add(tomlkit.nl())
                     continue
 
-                # Tomlkit doesn't support regular expressions
                 if isinstance(value, re.Pattern):
                     value = value.pattern
                 elif isinstance(value, (list, tuple)) and isinstance(
@@ -711,7 +634,6 @@ class _ArgumentsManager:
                 ):
                     value = [i.pattern for i in value]
 
-                # Add to table
                 group_table.add(optname, value)
                 group_table.add(tomlkit.nl())
 
@@ -720,7 +642,6 @@ class _ArgumentsManager:
 
         toml_string = tomlkit.dumps(toml_doc)
 
-        # Make sure the string we produce is valid toml and can be parsed
         tomllib.loads(toml_string)
 
         print(toml_string)
@@ -732,8 +653,6 @@ class _ArgumentsManager:
         action: str | None = "default_value",
         optdict: None | str | OptionDict = "default_value",
     ) -> None:
-        """Set an option on the namespace object."""
-        # TODO: 3.0: Remove deprecated arguments.
         if action != "default_value":
             warnings.warn(
                 "The 'action' argument has been deprecated. You can use set_option "

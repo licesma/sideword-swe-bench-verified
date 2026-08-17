@@ -1,0 +1,9 @@
+sideword/1  pylint/reporters/reports_handler_mix_in.py  8 records  ~280 tok
+<module>                               lead  3L
+ReportsHandlerMixIn                    doc   3L
+ReportsHandlerMixIn.report_order       doc   1L
+ReportsHandlerMixIn.register_report    doc   7L
+ReportsHandlerMixIn.enable_report      doc   1L
+ReportsHandlerMixIn.disable_report     doc   1L
+ReportsHandlerMixIn.report_is_enabled  doc   1L
+ReportsHandlerMixIn.make_reports       doc   1L

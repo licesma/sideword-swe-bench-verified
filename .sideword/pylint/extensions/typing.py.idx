@@ -1,0 +1,18 @@
+sideword/1  pylint/extensions/typing.py  17 records  ~850 tok
+<module>                                                  lead  3L
+TypingChecker                                             doc   1L
+TypingChecker.__init__                                    doc   1L
+TypingChecker._msg_postponed_eval_hint                    doc   1L
+TypingChecker._check_for_alternative_union_syntax         doc   7L
+TypingChecker._check_for_typing_alias                     doc   11L
+TypingChecker._check_for_typing_alias#if:not is_node_in_type_annotation_context(node) and isinstance( node.parent, nodes.Subscript ) lead  1L
+TypingChecker.leave_module                                doc   5L
+TypingChecker.leave_module#assign:self._found_broken_callable_location lead  1L
+TypingChecker._check_broken_noreturn                      doc   1L
+TypingChecker._check_broken_noreturn#if:not isinstance(node.parent, nodes.BaseContainer)/return lead  1L
+TypingChecker._check_broken_noreturn#for:inferred in node.infer()/if:isinstance(inferred, (nodes.FunctionDef, nodes.ClassDef)) and inferred.qname() in TYPING_NORETURN or isinstance(inferred, astroid.bases.BaseInstance) and isinstance(inferred._proxied, nodes.ClassDef) and inferred._proxied.qname() == "typing._SpecialForm" lead  1L
+TypingChecker._check_broken_noreturn#for:inferred in node.infer()/if:isinstance(inferred, (nodes.FunctionDef, nodes.ClassDef)) and inferred.qname() in TYPING_NORETURN or isinstance(inferred, astroid.bases.BaseInstance) and isinstance(inferred._proxied, nodes.ClassDef) and inferred._proxied.qname() == "typing._SpecialForm"/call:self.add_message lead  1L
+TypingChecker._check_broken_callable                      doc   1L
+TypingChecker._broken_callable_location                   doc   1L
+TypingChecker._broken_callable_location#if:not ( isinstance(node.parent, nodes.Subscript) and isinstance(node.parent.slice, nodes.Tuple) and len(node.parent.slice.elts) == 2 and isinstance(node.parent.slice.elts[0], nodes.List) ) lead  1L
+TypingChecker._broken_callable_location#assign:parent_subscript lead  1L

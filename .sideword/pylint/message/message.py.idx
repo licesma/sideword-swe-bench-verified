@@ -1,0 +1,4 @@
+sideword/1  pylint/message/message.py  3 records  ~140 tok
+<module>        lead  3L
+Message         doc   1L
+Message.format  doc   5L

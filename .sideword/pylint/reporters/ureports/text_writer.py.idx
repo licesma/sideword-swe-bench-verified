@@ -1,0 +1,12 @@
+sideword/1  pylint/reporters/ureports/text_writer.py  11 records  ~240 tok
+<module>                                  lead  3L
+<module>                                  doc   1L
+TextWriter                                doc   3L
+TextWriter.visit_section                  doc   1L
+TextWriter.visit_evaluationsection        doc   1L
+TextWriter.visit_paragraph                doc   1L
+TextWriter.visit_table                    doc   1L
+TextWriter.visit_table#assign:cols_width  lead  1L
+TextWriter.default_table                  doc   1L
+TextWriter.visit_verbatimtext             doc   1L
+TextWriter.visit_text                     doc   1L

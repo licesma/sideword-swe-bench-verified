@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -14,7 +11,6 @@ from pylint.typing import MessageLocationTuple
 
 @dataclass(unsafe_hash=True)
 class Message:  # pylint: disable=too-many-instance-attributes
-    """This class represent a message to be issued by the reporters."""
 
     msg_id: str
     symbol: str
@@ -71,9 +67,4 @@ class Message:  # pylint: disable=too-many-instance-attributes
         self.end_column = location.end_column
 
     def format(self, template: str) -> str:
-        """Format the message according to the given template.
-
-        The template format is the one of the format method :
-        cf. https://docs.python.org/2/library/string.html#formatstrings
-        """
         return template.format(**asdict(self))

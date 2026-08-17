@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-super-call/bad.py  1 record  ~25 tok
+Cat.__init__#call:super(Animal, self).__init__/arg:Animal trail  1L

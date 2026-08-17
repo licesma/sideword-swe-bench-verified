@@ -1,0 +1,26 @@
+sideword/1  pylint/constants.py  25 records  ~980 tok
+<module>                                                  lead   3L
+_SCOPE_EXEMPT                                             lead   1L
+MAIN_CHECKER_NAME                                         lead   3L
+OLD_DEFAULT_PYLINT_HOME                                   lead   1L
+DELETED_MESSAGES#item:DeletedMessage("W1601", "apply-builtin")~1 lead   2L
+DELETED_MESSAGES#item:DeletedMessage("W0312", "mixed-indentation") lead   1L
+DELETED_MESSAGES#item:DeletedMessage( "C0326", "bad-whitespace", [ ("C0323", "no-space-after-operator"), ("C0324", "no-space-after-comma"), ("C0322", "no-space-before-operator"), ], ) lead   1L
+DELETED_MESSAGES#item:DeletedMessage("C0330", "bad-continuation") lead   1L
+DELETED_MESSAGES#item:DeletedMessage("R0921", "abstract-class-not-used") lead   1L
+DELETED_MESSAGES#item:DeletedMessage("C0326", "bad-whitespace") lead   1L
+DELETED_MESSAGES#item:DeletedMessage("W0142", "star-args") lead   1L
+DELETED_MESSAGES#item:DeletedMessage("W0232", "no-init")  lead   1L
+DELETED_MESSAGES#item:DeletedMessage("W0111", "assign-to-new-keyword") lead   1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION                     lead   5L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"R0401" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"W0402" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"W1505" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"W1511" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"W1512" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"W1513" trail  1L
+INCOMPATIBLE_WITH_USELESS_SUPPRESSION#arg:[ "R0401", "W0402", "W1505", "W1511", "W1512", "W1513", "R0801", ]/item:"R0801" trail  1L
+_warn_about_old_home                                      doc    7L
+_warn_about_old_home#if:old_home.exists() and not spam_prevention_file.exists()/if:pylint_home.exists() lead   1L
+_warn_about_old_home#if:old_home.exists() and not spam_prevention_file.exists()/try lead   1L
+_get_pylint_home                                          doc    1L

@@ -1,0 +1,7 @@
+sideword/1  pylint/testutils/primer.py  6 records  ~260 tok
+<module>                                                  lead  3L
+PackageToLint                                             doc   1L
+PackageToLint.clone_directory                             doc   1L
+PackageToLint.paths_to_lint                               doc   1L
+PackageToLint.pylint_args#if:self.pylintrc is not None/assign:options lead  1L
+PackageToLint.lazy_clone                                  doc   8L

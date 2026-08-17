@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Script used to generate the options page."""
 
 from __future__ import annotations
 
@@ -40,13 +36,11 @@ PYLINT_USERGUIDE_PATH = PYLINT_BASE_PATH / "doc" / "user_guide"
 
 
 def _register_all_checkers_and_extensions(linter: PyLinter) -> None:
-    """Registers all checkers and extensions found in the default folders."""
     initialize_checkers(linter)
     initialize_extensions(linter)
 
 
 def _get_all_options(linter: PyLinter) -> OptionsDataDict:
-    """Get all options registered to a linter and return the data."""
     all_options: OptionsDataDict = defaultdict(list)
     for checker in sorted(linter.get_checkers()):
         ch_name = checker.name
@@ -82,20 +76,16 @@ def _create_checker_section(
         else:
             checker_string += f"Default:\n  ``{option.optdict.get('default')}``\n\n\n"
 
-        # Start adding the option to the toml example
         if option.optdict.get("hide_from_config_file"):
             continue
 
-        # Get current value of option
         value = getattr(linter.config, option.name.replace("-", "_"))
 
-        # Create a comment if the option has no value
         if value is None:
             checker_table.add(tomlkit.comment(f"{option.name} ="))
             checker_table.add(tomlkit.nl())
             continue
 
-        # Tomlkit doesn't support regular expressions
         if isinstance(value, re.Pattern):
             value = value.pattern
         elif (
@@ -105,7 +95,6 @@ def _create_checker_section(
         ):
             value = [i.pattern for i in value]
 
-        # Add to table
         checker_table.add(option.name, value)
         checker_table.add(tomlkit.nl())
 
@@ -132,7 +121,6 @@ def _create_checker_section(
 
 
 def _write_options_page(options: OptionsDataDict, linter: PyLinter) -> None:
-    """Create or overwrite the options page."""
     sections: list[str] = [get_rst_title("Standard Checkers:", "^")]
     found_extensions = False
 
@@ -159,28 +147,17 @@ def _write_options_page(options: OptionsDataDict, linter: PyLinter) -> None:
 
 # pylint: disable-next=unused-argument
 def build_options_page(app: Sphinx | None) -> None:
-    """Overwrite messages files by printing the documentation to a stream.
-
-    Documentation is written in ReST format.
-    """
-    # Create linter, register all checkers and extensions and get all options
     linter = PyLinter()
     _register_all_checkers_and_extensions(linter)
 
     options = _get_all_options(linter)
 
-    # Write options page
     _write_options_page(options, linter)
 
 
 def setup(app: Sphinx) -> None:
-    """Connects the extension to the Sphinx process."""
-    # Register callback at the builder-inited Sphinx event
-    # See https://www.sphinx-doc.org/en/master/extdev/appapi.html
     app.connect("builder-inited", build_options_page)
 
 
 if __name__ == "__main__":
     pass
-    # Uncomment to allow running this script by your local python interpreter
-    # build_options_page(None)

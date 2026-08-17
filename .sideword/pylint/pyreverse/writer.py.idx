@@ -1,0 +1,20 @@
+sideword/1  pylint/pyreverse/writer.py  19 records  ~440 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+DiagramWriter                                             doc    1L
+DiagramWriter.printer                                     trail  1L
+DiagramWriter.file_name                                   trail  1L
+DiagramWriter.write                                       doc    1L
+DiagramWriter.write_packages                              doc    1L
+DiagramWriter.write_packages#for:module in sorted(diagram.modules(), key=lambda x: x.title) lead   1L
+DiagramWriter.write_packages#for:rel in diagram.get_relationships("depends") lead   1L
+DiagramWriter.write_classes                               doc    1L
+DiagramWriter.write_classes#for:obj in sorted(diagram.objects, key=lambda x: x.title) lead   1L
+DiagramWriter.write_classes#for:rel in diagram.get_relationships("specialization") lead   1L
+DiagramWriter.write_classes#for:rel in diagram.get_relationships("implements") lead   1L
+DiagramWriter.write_classes#for:rel in diagram.get_relationships("association") lead   1L
+DiagramWriter.set_printer                                 doc    1L
+DiagramWriter.get_package_properties                      doc    1L
+DiagramWriter.get_class_properties                        doc    1L
+DiagramWriter.get_shape_color                             doc    1L
+DiagramWriter.save                                        doc    1L

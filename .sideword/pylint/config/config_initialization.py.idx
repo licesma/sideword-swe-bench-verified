@@ -1,0 +1,16 @@
+sideword/1  pylint/config/config_initialization.py  15 records  ~580 tok
+<module>                                                  lead  3L
+_config_initialization                                    doc   3L
+_config_initialization#call:linter.set_current_module~1   lead  2L
+_config_initialization#assign:config_file_parser          lead  1L
+_config_initialization#if:"init-hook" in config_data      lead  1L
+_config_initialization#if:"load-plugins" in config_data   lead  1L
+_config_initialization#try~2                              lead  1L
+_config_initialization#if:reporter                        lead  3L
+_config_initialization#call:linter.set_current_module~2   lead  2L
+_config_initialization#assign:parsed_args_list            lead  2L
+_config_initialization#assign:unrecognized_options        lead  1L
+_config_initialization#call:linter.set_current_module~3   lead  2L
+_config_initialization#call:linter.load_plugin_configuration lead  2L
+_config_initialization#if:not parsed_args_list            lead  2L
+_config_initialization#call:linter.enable_fail_on_messages lead  1L

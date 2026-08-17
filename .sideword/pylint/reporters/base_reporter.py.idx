@@ -1,0 +1,14 @@
+sideword/1  pylint/reporters/base_reporter.py  13 records  ~390 tok
+<module>                            lead  3L
+BaseReporter                        doc   4L
+BaseReporter.path_strip_prefix      lead  1L
+BaseReporter.handle_message         doc   1L
+BaseReporter.set_output             doc   1L
+BaseReporter.set_output#call:warn   lead  1L
+BaseReporter.writeln                doc   1L
+BaseReporter.display_reports        doc   1L
+BaseReporter._display               doc   1L
+BaseReporter.display_messages       doc   9L
+BaseReporter.on_set_current_module  lead  1L
+BaseReporter.on_set_current_module  doc   1L
+BaseReporter.on_close               doc   1L

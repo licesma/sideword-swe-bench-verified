@@ -1,0 +1,9 @@
+sideword/1  pylint/testutils/get_test_info.py  8 records  ~420 tok
+<module>                                                  lead   3L
+_get_tests_info                                           doc    10L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/assign:pyrestr lead   1L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/assign:pyrestr/arg:"_py" trail  1L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/if:pyrestr.isdigit() trail  1L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/if:pyrestr.startswith("_") and pyrestr[1:].isdigit()/if:pyrestr[1:].isdigit() and int(SYS_VERS_STR) >= int(pyrestr[1:]) lead   1L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/if:messages lead   1L
+_get_tests_info#for:fname in glob(join(input_dir, prefix + "*" + suffix))/if:messages/else/assign:outfile lead   1L

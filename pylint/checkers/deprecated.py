@@ -1,8 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-"""Checker mixin for deprecated functionality."""
 
 from __future__ import annotations
 
@@ -26,10 +22,6 @@ ACCEPTABLE_NODES = (
 
 
 class DeprecatedMixin(BaseChecker):
-    """A mixin implementing logic for checking deprecated symbols.
-
-    A class implementing mixin must define "deprecated-method" Message.
-    """
 
     msgs: Any = {
         "W1505": (
@@ -65,10 +57,8 @@ class DeprecatedMixin(BaseChecker):
         "deprecated-class",
     )
     def visit_call(self, node: nodes.Call) -> None:
-        """Called when a :class:`nodes.Call` node is visited."""
         self.check_deprecated_class_in_call(node)
         for inferred in infer_all(node.func):
-            # Calling entry point for deprecation check logic.
             self.check_deprecated_method(node, inferred)
 
     @utils.only_required_for_messages(
@@ -76,25 +66,17 @@ class DeprecatedMixin(BaseChecker):
         "deprecated-class",
     )
     def visit_import(self, node: nodes.Import) -> None:
-        """Triggered when an import statement is seen."""
         for name in (name for name, _ in node.names):
             self.check_deprecated_module(node, name)
             if "." in name:
-                # Checking deprecation for import module with class
                 mod_name, class_name = name.split(".", 1)
                 self.check_deprecated_class(node, mod_name, (class_name,))
 
     def deprecated_decorators(self) -> Iterable:
-        """Callback returning the deprecated decorators.
-
-        Returns:
-            collections.abc.Container of deprecated decorator names.
-        """
         return ()
 
     @utils.only_required_for_messages("deprecated-decorator")
     def visit_decorators(self, node: nodes.Decorators) -> None:
-        """Triggered when a decorator statement is seen."""
         children = list(node.get_children())
         if not children:
             return
@@ -111,7 +93,6 @@ class DeprecatedMixin(BaseChecker):
         "deprecated-class",
     )
     def visit_importfrom(self, node: nodes.ImportFrom) -> None:
-        """Triggered when a from statement is seen."""
         basename = node.modname
         basename = get_import_name(node, basename)
         self.check_deprecated_module(node, basename)
@@ -119,72 +100,26 @@ class DeprecatedMixin(BaseChecker):
         self.check_deprecated_class(node, basename, class_names)
 
     def deprecated_methods(self) -> Container[str]:
-        """Callback returning the deprecated methods/functions.
-
-        Returns:
-            collections.abc.Container of deprecated function/method names.
-        """
         return ()
 
     def deprecated_arguments(self, method: str) -> Iterable[tuple[int | None, str]]:
-        """Callback returning the deprecated arguments of method/function.
-
-        Args:
-            method (str): name of function/method checked for deprecated arguments
-
-        Returns:
-            collections.abc.Iterable in form:
-                ((POSITION1, PARAM1), (POSITION2: PARAM2) ...)
-            where
-                * POSITIONX - position of deprecated argument PARAMX in function definition.
-                  If argument is keyword-only, POSITIONX should be None.
-                * PARAMX - name of the deprecated argument.
-            E.g. suppose function:
-
-            .. code-block:: python
-                def bar(arg1, arg2, arg3, arg4, arg5='spam')
-
-            with deprecated arguments `arg2` and `arg4`. `deprecated_arguments` should return:
-
-            .. code-block:: python
-                ((1, 'arg2'), (3, 'arg4'))
-        """
         # pylint: disable=unused-argument
         return ()
 
     def deprecated_modules(self) -> Iterable:
-        """Callback returning the deprecated modules.
-
-        Returns:
-            collections.abc.Container of deprecated module names.
-        """
         return ()
 
     def deprecated_classes(self, module: str) -> Iterable:
-        """Callback returning the deprecated classes of module.
-
-        Args:
-            module (str): name of module checked for deprecated classes
-
-        Returns:
-            collections.abc.Container of deprecated class names.
-        """
         # pylint: disable=unused-argument
         return ()
 
     def check_deprecated_module(self, node, mod_path):
-        """Checks if the module is deprecated."""
         for mod_name in self.deprecated_modules():
             if mod_path == mod_name or mod_path.startswith(mod_name + "."):
                 self.add_message("deprecated-module", node=node, args=mod_path)
 
     def check_deprecated_method(self, node, inferred):
-        """Executes the checker for the given node.
 
-        This method should be called from the checker implementing this mixin.
-        """
-
-        # Reject nodes which aren't of interest to us.
         if not isinstance(inferred, ACCEPTABLE_NODES):
             return
 
@@ -193,12 +128,9 @@ class DeprecatedMixin(BaseChecker):
         elif isinstance(node.func, nodes.Name):
             func_name = node.func.name
         else:
-            # Not interested in other nodes.
             return
 
         if hasattr(inferred.parent, "qname") and inferred.parent.qname():
-            # Handling the situation when deprecated function is
-            # alias to existing function.
             qnames = {
                 inferred.qname(),
                 f"{inferred.parent.qname()}.{func_name}",
@@ -214,18 +146,15 @@ class DeprecatedMixin(BaseChecker):
         deprecated_arguments = (self.deprecated_arguments(qn) for qn in qnames)
         for position, arg_name in chain(*deprecated_arguments):
             if arg_name in kwargs:
-                # function was called with deprecated argument as keyword argument
                 self.add_message(
                     "deprecated-argument", node=node, args=(arg_name, func_name)
                 )
             elif position is not None and position < num_of_args:
-                # function was called with deprecated argument as positional argument
                 self.add_message(
                     "deprecated-argument", node=node, args=(arg_name, func_name)
                 )
 
     def check_deprecated_class(self, node, mod_name, class_names):
-        """Checks if the class is deprecated."""
 
         for class_name in class_names:
             if class_name in self.deprecated_classes(mod_name):
@@ -234,7 +163,6 @@ class DeprecatedMixin(BaseChecker):
                 )
 
     def check_deprecated_class_in_call(self, node):
-        """Checks if call the deprecated class."""
 
         if isinstance(node.func, nodes.Attribute) and isinstance(
             node.func.expr, nodes.Name

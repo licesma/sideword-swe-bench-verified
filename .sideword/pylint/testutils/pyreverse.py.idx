@@ -1,0 +1,6 @@
+sideword/1  pylint/testutils/pyreverse.py  5 records  ~200 tok
+<module>                     lead  3L
+PyreverseConfig              lead  2L
+PyreverseConfig              doc   4L
+FunctionalPyreverseTestfile  doc   1L
+get_functional_test_files    doc   1L

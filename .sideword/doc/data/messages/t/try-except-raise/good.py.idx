@@ -1,0 +1,3 @@
+sideword/1  doc/data/messages/t/try-except-raise/good.py  2 records  ~40 tok
+<module>#expr:1 / 0  lead  1L
+<module>#try         lead  1L

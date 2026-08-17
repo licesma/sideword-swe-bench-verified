@@ -1,0 +1,14 @@
+sideword/1  pylint/reporters/ureports/base_writer.py  13 records  ~450 tok
+<module>                                        lead  3L
+<module>                                        doc   5L
+BaseWriter                                      doc   1L
+BaseWriter.format                               doc   6L
+BaseWriter.format_children                      doc   3L
+BaseWriter.writeln                              doc   1L
+BaseWriter.write                                doc   1L
+BaseWriter.begin_format                         doc   1L
+BaseWriter.end_format                           doc   1L
+BaseWriter.get_table_content                    doc   4L
+BaseWriter.get_table_content#assign:result[-1]  lead  1L
+BaseWriter.compute_content                      doc   5L
+BaseWriter.compute_content#assign:out           lead  3L

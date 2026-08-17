@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-format-character/bad.py  1 record  ~25 tok
+<module>#call:print/arg:"%s %z" % ("hello", "world")  trail  1L

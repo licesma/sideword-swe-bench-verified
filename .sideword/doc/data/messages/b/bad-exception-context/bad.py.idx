@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/b/bad-exception-context/bad.py  1 record  ~30 tok
+divide#try/except:ZeroDivisionError/raise:ValueError  trail  1L

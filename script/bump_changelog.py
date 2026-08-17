@@ -1,9 +1,4 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
-# ORIGINAL here: https://github.com/PyCQA/astroid/blob/main/script/bump_changelog.py
-# DO NOT MODIFY DIRECTLY
 
 """This script permits to upgrade the changelog in astroid or pylint when releasing a version."""
 # pylint: disable=logging-fstring-interpolation
@@ -64,13 +59,10 @@ def get_next_version(version: str, version_type: VersionType) -> str:
 def get_next_versions(version: str, version_type: VersionType) -> list[str]:
 
     if version_type == VersionType.PATCH:
-        # "2.6.1" => ["2.6.2"]
         return [get_next_version(version, VersionType.PATCH)]
     if version_type == VersionType.MINOR:
-        # "2.6.0" => ["2.7.0", "2.6.1"]
         assert version.endswith(".0"), f"{version} does not look like a minor version"
     else:
-        # "3.0.0" => ["3.1.0", "3.0.1"]
         assert version.endswith(".0.0"), f"{version} does not look like a major version"
     next_minor_version = get_next_version(version, VersionType.MINOR)
     next_patch_version = get_next_version(version, VersionType.PATCH)
@@ -143,7 +135,6 @@ def do_checks(content, next_version, version, version_type):
     )
     wn_next_version = get_whats_new(next_version)
     wn_this_version = get_whats_new(version)
-    # There is only one field where the release date is TBA
     if version_type in [VersionType.MAJOR, VersionType.MINOR]:
         assert (
             content.count(RELEASE_DATE_TEXT) <= 1
@@ -153,11 +144,9 @@ def do_checks(content, next_version, version, version_type):
         assert (
             content.count(RELEASE_DATE_TEXT) <= 2
         ), f"There should be only two release dates 'TBA' ({version} and {next_minor_version}) {err}"
-    # There is already a release note for the version we want to release
     assert content.count(wn_this_version) == 1, NEW_VERSION_ERROR_MSG.format(
         version=version
     )
-    # There is no release notes for the next version
     assert content.count(wn_next_version) == 0, NEXT_VERSION_ERROR_MSG.format(
         version=next_version
     )

@@ -7,4 +7,4 @@ class Animal(abc.ABC):
         pass
 
 
-sheep = Animal()  # [abstract-class-instantiated]
+sheep = Animal()

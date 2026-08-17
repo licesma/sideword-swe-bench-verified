@@ -1,0 +1,5 @@
+sideword/1  pylint/testutils/decorator.py  4 records  ~160 tok
+<module>                                             lead  3L
+set_config                                           doc   5L
+set_config._wrapper._forward                         doc   1L
+set_config._wrapper._forward#call:self.checker.open  lead  1L

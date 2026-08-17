@@ -1,0 +1,8 @@
+sideword/1  pylint/pyreverse/plantuml_printer.py  7 records  ~200 tok
+<module>                      lead  3L
+<module>                      doc   1L
+PlantUmlPrinter               doc   1L
+PlantUmlPrinter._open_graph   doc   1L
+PlantUmlPrinter.emit_node     doc   4L
+PlantUmlPrinter.emit_edge     doc   1L
+PlantUmlPrinter._close_graph  doc   1L

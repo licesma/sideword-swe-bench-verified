@@ -1,0 +1,23 @@
+sideword/1  pylint/extensions/docparams.py  22 records  ~1850 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+DocstringParameterChecker                                 doc   19L
+DocstringParameterChecker.msgs#key:W9012/item:"Please document the type returned by this method." post  2L
+DocstringParameterChecker.msgs#key:W9014/item:"Please document the type yielded by this method." post  2L
+DocstringParameterChecker.visit_functiondef               doc   5L
+DocstringParameterChecker.visit_functiondef#assign:no_docstring_rgx lead  1L
+DocstringParameterChecker.visit_functiondef#assign:lines  lead  1L
+DocstringParameterChecker.check_functiondef_params#if:node.name in self.constructor_names/if:class_node is not None/assign:node_allow_no_param lead  2L
+DocstringParameterChecker.visit_raise#if:not func_node.doc_node/assign:property_ lead  2L
+DocstringParameterChecker.visit_raise#assign:found_excs_class_names lead  1L
+DocstringParameterChecker._compare_missing_args           doc   13L
+DocstringParameterChecker._compare_missing_args#assign:missing_argument_names lead  1L
+DocstringParameterChecker._compare_different_args         doc   13L
+DocstringParameterChecker._compare_different_args#assign:modified_expected_argument_names lead  1L
+DocstringParameterChecker._compare_ignored_args           doc   15L
+DocstringParameterChecker.check_arguments_in_docstring    doc   30L
+DocstringParameterChecker.check_arguments_in_docstring#if:not doc.doc lead  2L
+DocstringParameterChecker.check_arguments_in_docstring#assign:expected_argument_names lead  1L
+DocstringParameterChecker.check_arguments_in_docstring#if:not params_with_doc and not params_with_type and accept_no_param_doc lead  1L
+DocstringParameterChecker.check_arguments_in_docstring#call:self._compare_ignored_args~1 lead  3L
+DocstringParameterChecker._add_raise_message              doc   8L

@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/n/no-else-break/bad.py  1 record  ~30 tok
+next_seven_elements#for:i, item in enumerate(iterator)/if:i == 7 trail  1L

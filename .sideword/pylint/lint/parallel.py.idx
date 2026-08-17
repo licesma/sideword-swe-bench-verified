@@ -1,0 +1,15 @@
+sideword/1  pylint/lint/parallel.py  14 records  ~800 tok
+<module>                                                  lead    3L
+_worker_linter                                            lead    2L
+_worker_initialize                                        doc     5L
+_worker_initialize#call:_worker_linter.set_reporter       lead    2L
+_worker_initialize#call:_patch_sys_path                   lead    1L
+_worker_check_single_file#if:not _worker_linter           lead    1L
+_merge_mapreduce_data                                     doc     1L
+_merge_mapreduce_data#assign:collated_map_reduce_data     lead    4L
+_merge_mapreduce_data#assign:original_checkers            lead    1L
+_merge_mapreduce_data#for:checker in original_checkers/if:checker.name in collated_map_reduce_data/call:checker.reduce_map_data lead    2L
+check_parallel                                            doc     5L
+check_parallel#assign:initializer                         lead    3L
+check_parallel#with:multiprocessing.Pool( jobs, initializer=initializer, initargs=[dill.dumps(linter)] )/for:( worker_idx, module, file_path, base_name, messages, stats, msg_status, mapreduce_data, ) in pool.imap_unordered(_worker_check_single_file, files) lead~1  3L
+check_parallel#with:multiprocessing.Pool( jobs, initializer=initializer, initargs=[dill.dumps(linter)] )/for:( worker_idx, module, file_path, base_name, messages, stats, msg_status, mapreduce_data, ) in pool.imap_unordered(_worker_check_single_file, files) lead~2  1L

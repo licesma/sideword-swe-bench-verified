@@ -1,0 +1,35 @@
+sideword/1  pylint/checkers/base/basic_error_checker.py  34 records  ~1480 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+ABC_METACLASSES#item:"_py_abc.ABCMeta"                    trail  1L
+REDEFINABLE_METHODS                                       lead   1L
+_get_break_loop_node                                      doc    8L
+_loop_exits_early                                         doc    8L
+_has_abstract_methods                                     doc    5L
+redefined_by_decorator                                    doc    8L
+BasicErrorChecker.visit_assign#assign:assign_target       lead   1L
+BasicErrorChecker.visit_assign#if:isinstance(node.targets[0], nodes.Starred) lead   1L
+BasicErrorChecker.visit_starred                           doc    1L
+BasicErrorChecker.visit_starred#if:isinstance(node.parent, nodes.Call)/return lead   2L
+BasicErrorChecker.visit_starred#if:isinstance(node.parent, (nodes.List, nodes.Tuple, nodes.Set, nodes.Dict))/return lead   1L
+BasicErrorChecker.visit_functiondef#assign:returns        lead   1L
+BasicErrorChecker.visit_functiondef#if:node.is_method() and node.name == "__init__"/if:node.is_generator()/else/if:any(v for v in values if not utils.is_none(v)) lead   1L
+BasicErrorChecker.visit_functiondef#assign:arg_clusters   lead   1L
+BasicErrorChecker._check_nonlocal_and_global              doc    1L
+BasicErrorChecker.visit_unaryop                           doc    1L
+BasicErrorChecker._check_nonlocal_without_binding#while:True/return lead   1L
+BasicErrorChecker.visit_call                              doc    3L
+BasicErrorChecker._check_inferred_class_is_abstract#if:klass is inferred/return lead   4L
+BasicErrorChecker._check_inferred_class_is_abstract#assign:abstract_methods lead   1L
+BasicErrorChecker._check_inferred_class_is_abstract#if:metaclass is None/for:ancestor in inferred.ancestors() lead   2L
+BasicErrorChecker._check_else_on_loop                     doc    1L
+BasicErrorChecker._check_else_on_loop#if:node.orelse and not _loop_exits_early(node)/call:self.add_message/arg:line lead   3L
+BasicErrorChecker._check_in_loop                          doc    1L
+BasicErrorChecker._check_redefinition                     doc    1L
+BasicErrorChecker._check_redefinition#assign:redefinitions lead   1L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/if:isinstance(parent_frame, nodes.ClassDef) and node.name in REDEFINABLE_METHODS lead   2L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/if:utils.is_overload_stub(node) lead   1L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/if:isinstance(node.parent, nodes.If) lead   1L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/if:isinstance(node.parent, nodes.If)/if:isinstance(node.parent.test, nodes.UnaryOp) and node.parent.test.op == "not" and isinstance(node.parent.test.operand, nodes.Name) and node.parent.test.operand.name == node.name lead   1L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/if:isinstance(node.parent, nodes.If)/if:isinstance(node.parent.test, nodes.Compare) and isinstance(node.parent.test.left, nodes.Name) and node.parent.test.left.name == node.name and node.parent.test.ops[0][0] == "is" and isinstance(node.parent.test.ops[0][1], nodes.Const) and node.parent.test.ops[0][1].value is None lead   1L
+BasicErrorChecker._check_redefinition#if:defined_self is not node and not astroid.are_exclusive(node, defined_self)/try lead   1L

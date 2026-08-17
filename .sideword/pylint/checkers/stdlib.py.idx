@@ -1,0 +1,16 @@
+sideword/1  pylint/checkers/stdlib.py  15 records  ~420 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+LRU_CACHE#item:"functools.lru_cache"                      trail  1L
+LRU_CACHE#item:"functools._lru_cache_wrapper.wrapper"     trail  1L
+LRU_CACHE#item:"functools.lru_cache.decorating_function"  trail  1L
+DEPRECATED_ARGUMENTS                                      lead   1L
+_check_mode_str#if:not isinstance(mode, str)              lead   1L
+_check_mode_str#assign:modes                              lead   1L
+_check_mode_str#assign:reading                            lead   1L
+StdlibChecker.__init__#for:since_vers, decorator_list in DEPRECATED_DECORATORS.items() post   2L
+StdlibChecker.visit_call                                  doc    1L
+StdlibChecker._check_lru_cache_decorators                 doc    1L
+StdlibChecker._check_lru_cache_decorators#for:d_node in decorators.nodes/try/for:infered_node in d_node.infer()/if:q_name in LRU_CACHE and isinstance(d_node, nodes.Call) lead   1L
+StdlibChecker._check_datetime                             doc    1L
+StdlibChecker._check_open_call                            doc    1L

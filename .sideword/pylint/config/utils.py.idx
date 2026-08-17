@@ -1,0 +1,13 @@
+sideword/1  pylint/config/utils.py  12 records  ~260 tok
+<module>                                   lead  3L
+<module>                                   doc   1L
+_convert_option_to_argument                doc   1L
+_convert_option_to_argument#assign:flags   lead  1L
+_convert_option_to_argument#assign:action  lead  1L
+_parse_rich_type_value                     doc   1L
+_init_hook                                 doc   4L
+_set_rcfile                                doc   1L
+_set_output                                doc   1L
+_add_plugins                               doc   1L
+_enable_all_extensions                     doc   1L
+_preprocess_options                        doc   1L

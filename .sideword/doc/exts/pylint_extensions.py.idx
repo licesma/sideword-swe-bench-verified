@@ -1,0 +1,9 @@
+sideword/1  doc/exts/pylint_extensions.py  8 records  ~260 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+builder_inited                                            doc   1L
+builder_inited#assign:base_path                           lead  1L
+builder_inited#assign:ext_path                            lead  1L
+builder_inited#with:open(extensions_doc, "w", encoding="utf-8")/assign:by_checker lead  1L
+get_plugins_info#for:checker in linter.get_checkers()/if:re.match("pylint.checkers", module) lead  1L
+get_plugins_info#for:checker in linter.get_checkers()/assign:doc lead  1L

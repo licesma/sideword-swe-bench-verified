@@ -1,0 +1,4 @@
+sideword/1  pylint/extensions/redefined_loop_name.py  3 records  ~110 tok
+<module>                                                 lead  3L
+<module>                                                 doc   1L
+RedefinedLoopNameChecker.visit_for#assign:assigned_to~2  lead  1L

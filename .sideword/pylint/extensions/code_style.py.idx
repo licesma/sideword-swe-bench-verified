@@ -1,0 +1,19 @@
+sideword/1  pylint/extensions/code_style.py  18 records  ~1200 tok
+<module>                                                  lead  3L
+CodeStyleChecker                                          doc   14L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass doc   1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:not ( isinstance(node.parent, (nodes.Assign, nodes.AnnAssign)) and isinstance(node.parent.parent, nodes.Module) or isinstance(node.parent, nodes.AnnAssign) and isinstance(node.parent.target, nodes.AssignName) and utils.is_assign_name_annotated_with(node.parent.target, "Final") )/return lead  2L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, nodes.Dict) for _, dict_value in node.items ) lead  1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, nodes.Dict) for _, dict_value in node.items )/assign:keys_checked lead  1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, nodes.Dict) for _, dict_value in node.items )/assign:key_tuples lead  1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, (nodes.List, nodes.Tuple)) for _, dict_value in node.items ) lead  1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, (nodes.List, nodes.Tuple)) for _, dict_value in node.items )/assign:list_length lead  1L
+CodeStyleChecker._check_dict_consider_namedtuple_dataclass#if:len(node.items) > 1 and all( isinstance(dict_value, (nodes.List, nodes.Tuple)) for _, dict_value in node.items )/for:_, dict_value in node.items lead  1L
+CodeStyleChecker._check_consider_using_assignment_expr#assign:node_name lead  1L
+CodeStyleChecker._check_consider_using_assignment_expr#assign:prev_sibling lead  2L
+CodeStyleChecker._check_consider_using_assignment_expr#if:CodeStyleChecker._check_prev_sibling_to_if_stmt( prev_sibling, node_name.name )/if:CodeStyleChecker._check_ignore_assignment_expr_suggestion( node, node_name.name ) lead  2L
+CodeStyleChecker._check_consider_using_assignment_expr#if:CodeStyleChecker._check_prev_sibling_to_if_stmt( prev_sibling, node_name.name )/assign:test_str lead  2L
+CodeStyleChecker._check_prev_sibling_to_if_stmt           doc   4L
+CodeStyleChecker._check_ignore_assignment_expr_suggestion doc   5L
+CodeStyleChecker._check_ignore_assignment_expr_suggestion#if:isinstance(node.test, nodes.Compare)/if:len(node.orelse) == 1 and isinstance(node.orelse[0], nodes.If)/assign:next_if_node lead  1L
+CodeStyleChecker._check_ignore_assignment_expr_suggestion#if:isinstance(node.test, nodes.Compare)/if:len(node.orelse) == 1 and isinstance(node.orelse[0], nodes.If)/elif:isinstance(next_sibling, nodes.If)/assign:next_if_node lead  1L

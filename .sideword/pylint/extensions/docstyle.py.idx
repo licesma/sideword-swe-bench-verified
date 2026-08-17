@@ -1,0 +1,4 @@
+sideword/1  pylint/extensions/docstyle.py  3 records  ~130 tok
+<module>                                             lead  3L
+DocStringStyleChecker                                doc   1L
+DocStringStyleChecker._check_docstring#if:docstring  lead  2L

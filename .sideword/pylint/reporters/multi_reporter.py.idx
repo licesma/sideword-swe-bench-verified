@@ -1,0 +1,11 @@
+sideword/1  pylint/reporters/multi_reporter.py  10 records  ~340 tok
+<module>                             lead  3L
+MultiReporter                        doc   1L
+MultiReporter.name                   post  5L
+MultiReporter.out~2                  doc   5L
+MultiReporter.handle_message         doc   1L
+MultiReporter.writeln                doc   1L
+MultiReporter.display_reports        doc   1L
+MultiReporter.display_messages       doc   1L
+MultiReporter.on_set_current_module  doc   1L
+MultiReporter.on_close               doc   1L

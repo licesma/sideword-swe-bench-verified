@@ -1,0 +1,7 @@
+sideword/1  pylint/extensions/redefined_variable_type.py  6 records  ~350 tok
+<module>                                                  lead  3L
+MultipleTypesChecker                                      doc   12L
+MultipleTypesChecker._check_and_add_messages#for:name, args in assigns.items()/for:redef_node, redef_type in args[1:] lead  2L
+MultipleTypesChecker._check_and_add_messages#for:name, args in assigns.items()/for:redef_node, redef_type in args[1:]/assign:orig_parent lead  2L
+MultipleTypesChecker.visit_assign#assign:target           lead  1L
+MultipleTypesChecker.visit_assign#if:is_none(node)        lead  1L

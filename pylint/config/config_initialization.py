@@ -1,6 +1,3 @@
-# Licensed under the GPL: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-# For details: https://github.com/PyCQA/pylint/blob/main/LICENSE
-# Copyright (c) https://github.com/PyCQA/pylint/blob/main/CONTRIBUTORS.txt
 
 from __future__ import annotations
 
@@ -24,16 +21,10 @@ def _config_initialization(
     config_file: None | str | Path = None,
     verbose_mode: bool = False,
 ) -> list[str]:
-    """Parse all available options, read config files and command line arguments and
-    set options accordingly.
-    """
     config_file = Path(config_file) if config_file else None
 
-    # Set the current module to the configuration file
-    # to allow raising messages on the configuration file.
     linter.set_current_module(str(config_file) if config_file else None)
 
-    # Read the configuration file
     config_file_parser = _ConfigurationFileParser(verbose_mode, linter)
     try:
         config_data, config_args = config_file_parser.parse_config_file(
@@ -43,36 +34,25 @@ def _config_initialization(
         print(ex, file=sys.stderr)
         sys.exit(32)
 
-    # Run init hook, if present, before loading plugins
     if "init-hook" in config_data:
         exec(utils._unquote(config_data["init-hook"]))  # pylint: disable=exec-used
 
-    # Load plugins if specified in the config file
     if "load-plugins" in config_data:
         linter.load_plugin_modules(utils._splitstrip(config_data["load-plugins"]))
 
-    # First we parse any options from a configuration file
     try:
         linter._parse_configuration_file(config_args)
     except _UnrecognizedOptionError as exc:
         msg = ", ".join(exc.options)
         linter.add_message("unrecognized-option", line=0, args=msg)
 
-    # Then, if a custom reporter is provided as argument, it may be overridden
-    # by file parameters, so we re-set it here. We do this before command line
-    # parsing, so it's still overridable by command line options
     if reporter:
         linter.set_reporter(reporter)
 
-    # Set the current module to the command line
-    # to allow raising messages on it
     linter.set_current_module("Command line")
 
-    # Now we parse any options from the command line, so they can override
-    # the configuration file
     parsed_args_list = linter._parse_command_line_configuration(args_list)
 
-    # Check if there are any options that we do not recognize
     unrecognized_options: list[str] = []
     for opt in parsed_args_list:
         if opt.startswith("--"):
@@ -83,21 +63,14 @@ def _config_initialization(
         msg = ", ".join(unrecognized_options)
         linter._arg_parser.error(f"Unrecognized option found: {msg}")
 
-    # Set the current module to configuration as we don't know where
-    # the --load-plugins key is coming from
     linter.set_current_module("Command line or configuration file")
 
-    # We have loaded configuration from config file and command line. Now, we can
-    # load plugin specific configuration.
     linter.load_plugin_configuration()
 
-    # parsed_args_list should now only be a list of files/directories to lint.
-    # All other options have been removed from the list.
     if not parsed_args_list:
         print(linter.help())
         sys.exit(32)
 
-    # Now that plugins are loaded, get list of all fail_on messages, and enable them
     linter.enable_fail_on_messages()
 
     linter._parse_error_mode()

@@ -1,0 +1,7 @@
+sideword/1  pylint/lint/report_functions.py  6 records  ~190 tok
+<module>                                                  lead  3L
+report_total_messages_stats                               doc   1L
+report_messages_stats                                     doc   1L
+report_messages_by_module_stats                           doc   1L
+report_messages_by_module_stats#if:len(module_stats) == 1/raise:exceptions.EmptyReportError lead  1L
+report_messages_by_module_stats#for:line in sorted_result/if:all(entry == 0 for entry in line[:-1]) lead  1L

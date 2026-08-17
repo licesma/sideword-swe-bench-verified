@@ -1,0 +1,2 @@
+sideword/1  doc/data/messages/n/no-else-raise/bad.py  1 record  ~30 tok
+integer_sum#if:not (isinstance(a, int) and isinstance(b, int)) trail  1L

@@ -1,0 +1,58 @@
+sideword/1  pylint/checkers/imports.py  57 records  ~2100 tok
+<module>                                                  lead   3L
+<module>                                                  doc    1L
+_qualified_names                                          doc    7L
+_get_first_import                                         doc    1L
+_ignore_import_failure#if:is_node_in_guarded_import_block(node)/return lead   2L
+_make_tree_defs                                           lead   1L
+_make_tree_defs                                           doc    3L
+_repr_tree_defs                                           doc    1L
+_dependencies_graph                                       doc    1L
+_make_graph                                               doc    3L
+MSGS                                                      lead   1L
+ImportsChecker                                            doc    9L
+ImportsChecker._module_pkg                                trail  1L
+ImportsChecker.open                                       doc    1L
+ImportsChecker.open#assign:self._module_pkg               trail  1L
+ImportsChecker.preferred_modules                          lead   1L
+ImportsChecker.close                                      doc    1L
+ImportsChecker.deprecated_modules                         doc    1L
+ImportsChecker.deprecated_modules#assign:all_deprecated_modules lead   1L
+ImportsChecker.deprecated_modules#for:since_vers, mod_set in DEPRECATED_MODULES.items() lead   1L
+ImportsChecker.visit_import                               doc    1L
+ImportsChecker.visit_import#for:name in names/if:isinstance(node.parent, nodes.Module)/call:self._check_position lead   1L
+ImportsChecker.visit_importfrom                           doc    1L
+ImportsChecker.visit_importfrom#if:isinstance(node.parent, nodes.Module)/call:self._check_position lead   1L
+ImportsChecker.leave_module#assign:std_imports, ext_imports, loc_imports lead   1L
+ImportsChecker.leave_module#assign:met_import             lead   1L
+ImportsChecker.leave_module#assign:met_import             trail  1L
+ImportsChecker.leave_module#assign:met_from               trail  1L
+ImportsChecker.compute_first_non_import_node#if:self._first_non_import_node lead   4L
+ImportsChecker.compute_first_non_import_node#if:isinstance(node, nodes.Assign)/assign:valid_targets lead   2L
+ImportsChecker.visit_functiondef#if:self._first_non_import_node lead   1L
+ImportsChecker.visit_functiondef#if:not isinstance(node.parent.scope(), nodes.Module) lead   2L
+ImportsChecker._check_misplaced_future#if:basename == "__future__"/assign:prev lead   1L
+ImportsChecker._check_misplaced_future#if:basename == "__future__"/if:prev/if:not ( isinstance(prev, nodes.ImportFrom) and prev.modname == "__future__" ) lead   1L
+ImportsChecker._check_same_line_imports#assign:names      lead   1L
+ImportsChecker._check_position                            doc    4L
+ImportsChecker._check_position#if:self._first_non_import_node lead   2L
+ImportsChecker._record_import                             doc    1L
+ImportsChecker._record_import#if:isinstance(node, nodes.ImportFrom) and (node.level or 0) >= 1/assign:importedname lead   7L
+ImportsChecker._check_imports_order                       doc    4L
+ImportsChecker._check_imports_order#assign:external_imports lead   1L
+ImportsChecker._add_imported_module                       doc    1L
+ImportsChecker._add_imported_module#if:context_name == importedmodname/elif:not astroid.modutils.is_standard_module(importedmodname)/if:base != "__init__" and context_name not in self._module_pkg lead   1L
+ImportsChecker._add_imported_module#if:context_name == importedmodname/elif:not astroid.modutils.is_standard_module(importedmodname)/if:base != "__init__" and context_name not in self._module_pkg/assign:self._module_pkg[context_name] lead   2L
+ImportsChecker._add_imported_module#if:context_name == importedmodname/elif:not astroid.modutils.is_standard_module(importedmodname)/assign:dependencies_stat lead   1L
+ImportsChecker._add_imported_module#if:context_name == importedmodname/elif:not astroid.modutils.is_standard_module(importedmodname)/call:self.import_graph[context_name].add lead   1L
+ImportsChecker._check_preferred_module                    doc    1L
+ImportsChecker._check_reimport                            doc    1L
+ImportsChecker._report_external_dependencies              doc    1L
+ImportsChecker._report_dependencies_graph                 doc    1L
+ImportsChecker._filter_dependencies_graph                 doc    1L
+ImportsChecker._external_dependencies_info                doc    3L
+ImportsChecker._internal_dependencies_info                doc    3L
+ImportsChecker._check_wildcard_imports#if:node.root().package/return lead   1L
+ImportsChecker._check_toplevel                            doc    1L
+ImportsChecker._check_toplevel#if:isinstance(node.scope(), nodes.Module) lead   2L
+ImportsChecker._check_toplevel#assign:scoped_imports      lead   1L

@@ -1,0 +1,8 @@
+sideword/1  pylint/extensions/comparetozero.py  7 records  ~320 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+CompareToZeroChecker                                      doc   6L
+CompareToZeroChecker.name                                 lead  1L
+CompareToZeroChecker.visit_compare#assign:ops~1           lead  4L
+CompareToZeroChecker.visit_compare#for:ops_idx in range(len(ops) - 2)/if:_is_constant_zero(op_1) and op_2 in _operators lead  1L
+CompareToZeroChecker.visit_compare#for:ops_idx in range(len(ops) - 2)/if:_is_constant_zero(op_1) and op_2 in _operators/elif:op_2 in _operators and _is_constant_zero(op_3) lead  1L

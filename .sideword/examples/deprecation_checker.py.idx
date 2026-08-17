@@ -1,0 +1,9 @@
+sideword/1  examples/deprecation_checker.py  8 records  ~880 tok
+<module>                                                  doc     39L
+DeprecationChecker                                        doc     1L
+DeprecationChecker.name                                   lead~1  4L
+DeprecationChecker.name                                   lead~2  1L
+DeprecationChecker.deprecated_methods                     doc     5L
+DeprecationChecker.deprecated_arguments                   doc     10L
+DeprecationChecker.deprecated_arguments#if:method == "mymodule.myfunction"/return lead    3L
+DeprecationChecker.deprecated_arguments#if:method == "mymodule.MyClass.mymethod"/return lead    3L

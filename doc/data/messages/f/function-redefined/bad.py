@@ -2,5 +2,5 @@ def get_email():
     pass
 
 
-def get_email():  # [function-redefined]
+def get_email():
     pass

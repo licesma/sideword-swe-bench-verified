@@ -1,0 +1,18 @@
+sideword/1  pylint/config/arguments_provider.py  17 records  ~490 tok
+<module>                                                  lead  3L
+<module>                                                  doc   1L
+UnsupportedAction                                         doc   1L
+UnsupportedAction.__init__#call:warnings.warn             lead  1L
+_ArgumentsProvider                                        doc   1L
+_ArgumentsProvider.level~1#call:warnings.warn             lead  1L
+_ArgumentsProvider.level~2#call:warnings.warn             lead  1L
+_ArgumentsProvider.config#call:warnings.warn              lead  1L
+_ArgumentsProvider.load_defaults                          doc   1L
+_ArgumentsProvider.load_defaults#for:opt, optdict in self.options/if:action != "callback"/if:optdict is None lead  1L
+_ArgumentsProvider.option_attrname                        doc   1L
+_ArgumentsProvider.option_value                           doc   1L
+_ArgumentsProvider.set_option                             doc   1L
+_ArgumentsProvider.set_option#call:warnings.warn          lead  1L
+_ArgumentsProvider.get_option_def                         doc   4L
+_ArgumentsProvider.options_by_section                     doc   4L
+_ArgumentsProvider.options_and_values                     doc   1L
