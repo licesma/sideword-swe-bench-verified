@@ -1,15 +1,3 @@
-"""
-==========
-Lasso Demo
-==========
-
-Show how to use a lasso to select a set of points and get the indices
-of the selected points.  A callback is used to change the color of the
-selected points
-
-This is currently a proof-of-concept implementation (though it is
-usable as is).  There will be some refinement of the API.
-"""
 
 from matplotlib import colors as mcolors, path
 from matplotlib.collections import RegularPolyCollection
@@ -73,7 +61,6 @@ class LassoManager(object):
         self.lasso = Lasso(event.inaxes,
                            (event.xdata, event.ydata),
                            self.callback)
-        # acquire a lock on the widget drawing
         self.canvas.widgetlock(self.lasso)
 
 

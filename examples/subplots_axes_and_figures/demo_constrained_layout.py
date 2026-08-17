@@ -1,16 +1,3 @@
-"""
-=====================================
-Resizing axes with constrained layout
-=====================================
-
-Constrained layout attempts to resize subplots in
-a figure so that there are no overlaps between axes objects and labels
-on the axes.
-
-See :doc:`/tutorials/intermediate/constrainedlayout_guide` for more details and
-:doc:`/tutorials/intermediate/tight_layout_guide` for an alternative.
-
-"""
 
 import matplotlib.pyplot as plt
 
@@ -22,24 +9,18 @@ def example_plot(ax):
     ax.set_title('Title', fontsize=14)
 
 
-###############################################################################
-# If we don't use constrained_layout, then labels overlap the axes
 
 fig, axs = plt.subplots(nrows=2, ncols=2, constrained_layout=False)
 
 for ax in axs.flat:
     example_plot(ax)
 
-###############################################################################
-# adding ``constrained_layout=True`` automatically adjusts.
 
 fig, axs = plt.subplots(nrows=2, ncols=2, constrained_layout=True)
 
 for ax in axs.flat:
     example_plot(ax)
 
-###############################################################################
-# Below is a more complicated example using nested gridspecs.
 
 fig = plt.figure(constrained_layout=True)
 
@@ -60,14 +41,6 @@ for n in range(2):
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions and methods is shown in this example:
 
 import matplotlib
 matplotlib.gridspec.GridSpec

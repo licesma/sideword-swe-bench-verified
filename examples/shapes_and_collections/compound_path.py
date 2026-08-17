@@ -1,12 +1,3 @@
-"""
-=============
-Compound path
-=============
-
-Make a compound path -- in this case two simple polygons, a rectangle
-and a triangle.  Use ``CLOSEPOLY`` and ``MOVETO`` for the different parts of
-the compound path
-"""
 import numpy as np
 from matplotlib.path import Path
 from matplotlib.patches import PathPatch
@@ -35,15 +26,6 @@ ax.autoscale_view()
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.path

@@ -13,19 +13,8 @@ class FigureFrameWxCairo(FigureFrameWx):
 
 
 class FigureCanvasWxCairo(_FigureCanvasWxBase, FigureCanvasCairo):
-    """
-    The FigureCanvas contains the figure and does event handling.
-
-    In the wxPython backend, it is derived from wxPanel, and (usually) lives
-    inside a frame instantiated by a FigureManagerWx. The parent window
-    probably implements a wxSizer to control the displayed control size - but
-    we give a hint as to our preferred minimum size.
-    """
 
     def __init__(self, parent, id, figure):
-        # _FigureCanvasWxBase should be fixed to have the same signature as
-        # every other FigureCanvas and use cooperative inheritance, but in the
-        # meantime the following will make do.
         _FigureCanvasWxBase.__init__(self, parent, id, figure)
         FigureCanvasCairo.__init__(self, figure)
         self._renderer = RendererCairo(self.figure.dpi)

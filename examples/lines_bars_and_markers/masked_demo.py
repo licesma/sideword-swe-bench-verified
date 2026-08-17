@@ -1,13 +1,3 @@
-'''
-===========
-Masked Demo
-===========
-
-Plot lines with points masked out.
-
-This would typically be used with gappy data, to
-break the line at the data gaps.
-'''
 
 import matplotlib.pyplot as plt
 import numpy as np

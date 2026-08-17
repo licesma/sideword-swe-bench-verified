@@ -1,19 +1,8 @@
-"""
-===============
-Tricontour Demo
-===============
-
-Contour plots of unstructured triangular grids.
-"""
 import matplotlib.pyplot as plt
 import matplotlib.tri as tri
 import numpy as np
 
-###############################################################################
-# Creating a Triangulation without specifying the triangles results in the
-# Delaunay triangulation of the points.
 
-# First create the x and y coordinates of the points.
 n_angles = 48
 n_radii = 8
 min_radius = 0.25
@@ -27,16 +16,12 @@ x = (radii * np.cos(angles)).flatten()
 y = (radii * np.sin(angles)).flatten()
 z = (np.cos(radii) * np.cos(3 * angles)).flatten()
 
-# Create the Triangulation; no triangles so Delaunay triangulation created.
 triang = tri.Triangulation(x, y)
 
-# Mask off unwanted triangles.
 triang.set_mask(np.hypot(x[triang.triangles].mean(axis=1),
                          y[triang.triangles].mean(axis=1))
                 < min_radius)
 
-###############################################################################
-# pcolor plot.
 
 fig1, ax1 = plt.subplots()
 ax1.set_aspect('equal')
@@ -45,11 +30,6 @@ fig1.colorbar(tcf)
 ax1.tricontour(triang, z, colors='k')
 ax1.set_title('Contour plot of Delaunay triangulation')
 
-###############################################################################
-# You can specify your own triangulation rather than perform a Delaunay
-# triangulation of the points, where each triangle is given by the indices of
-# the three points that make up the triangle, ordered in either a clockwise or
-# anticlockwise manner.
 
 xy = np.asarray([
     [-0.101, 0.872], [-0.080, 0.883], [-0.069, 0.888], [-0.054, 0.890],
@@ -95,11 +75,6 @@ triangles = np.asarray([
     [42, 41, 40], [72, 33, 31], [32, 31, 33], [39, 38, 72], [33, 72, 38],
     [33, 38, 34], [37, 35, 38], [34, 38, 35], [35, 37, 36]])
 
-###############################################################################
-# Rather than create a Triangulation object, can simply pass x, y and triangles
-# arrays to tripcolor directly.  It would be better to use a Triangulation
-# object if the same triangulation was to be used more than once to save
-# duplicated calculations.
 
 fig2, ax2 = plt.subplots()
 ax2.set_aspect('equal')
@@ -111,15 +86,6 @@ ax2.set_ylabel('Latitude (degrees)')
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods and classes is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.tricontourf

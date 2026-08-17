@@ -1,11 +1,4 @@
-"""
-The matplotlib build options can be modified with a setup.cfg file. See
-setup.cfg.template for more information.
-"""
 
-# NOTE: This file must remain Python 2 compatible for the foreseeable future,
-# to ensure that we error out properly for people with outdated setuptools
-# and/or pip.
 import sys
 
 if sys.version_info < (3, 6):
@@ -30,9 +23,6 @@ from setuptools.command.develop import develop as DevelopCommand
 from setuptools.command.install_lib import install_lib as InstallLibCommand
 from setuptools.command.test import test as TestCommand
 
-# The setuptools version of sdist adds a setup.cfg file to the tree.
-# We don't want that, so we simply remove it, and it will fall back to
-# vanilla distutils.
 try:
     from setuptools.command import sdist
 except ImportError:
@@ -46,13 +36,10 @@ import setupext
 from setupext import (print_line, print_raw, print_message, print_status,
                       download_or_cache)
 
-# Get the version from versioneer
 import versioneer
 __version__ = versioneer.get_version()
 
 
-# These are the packages in the order we want to display them.  This
-# list may contain strings to create section headers for the display.
 mpl_packages = [
     'Building Matplotlib',
     setupext.Matplotlib(),
@@ -107,8 +94,6 @@ class BuildExtraLibraries(BuildExtCommand):
         super().finalize_options()
 
     def build_extensions(self):
-        # Remove the -Wstrict-prototypes option, it's not valid for C++.  Fixed
-        # in Py3.7 as bpo-5755.
         try:
             self.compiler.compiler_so.remove('-Wstrict-prototypes')
         except (ValueError, AttributeError):
@@ -124,8 +109,6 @@ cmdclass['build_ext'] = BuildExtraLibraries
 
 
 def _download_jquery_to(dest):
-    # Note: When bumping the jquery-ui version, also update the versions in
-    # single_figure.html and all_figures.html.
     url = "https://jqueryui.com/resources/download/jquery-ui-1.12.1.zip"
     sha = 'f8233674366ab36b2c34c577ec77a3d70cac75d2e387d8587f3836345c0f624d'
     if not os.path.exists(os.path.join(dest, "jquery-ui-1.12.1")):
@@ -140,7 +123,6 @@ def _download_jquery_to(dest):
             zf.extractall(dest)
 
 
-# Relying on versioneer's implementation detail.
 class sdist_with_jquery(cmdclass['sdist']):
     def make_release_tree(self, base_dir, files):
         super(sdist_with_jquery, self).make_release_tree(base_dir, files)
@@ -148,7 +130,6 @@ class sdist_with_jquery(cmdclass['sdist']):
             os.path.join(base_dir, "lib/matplotlib/backends/web_backend/"))
 
 
-# Affects install and bdist_wheel.
 class install_lib_with_jquery(InstallLibCommand):
     def run(self):
         super(install_lib_with_jquery, self).run()
@@ -167,32 +148,21 @@ cmdclass['install_lib'] = install_lib_with_jquery
 cmdclass['develop'] = develop_with_jquery
 
 
-# One doesn't normally see `if __name__ == '__main__'` blocks in a setup.py,
-# however, this is needed on Windows to avoid creating infinite subprocesses
-# when using multiprocessing.
 if __name__ == '__main__':
-    # These are distutils.setup parameters that the various packages add
-    # things to.
     packages = []
     namespace_packages = []
     py_modules = []
-    # Dummy extension to trigger build_ext, which will swap it out with real
-    # extensions that can depend on numpy for the build.
     ext_modules = [Extension('', [])]
     package_data = {}
     package_dir = {'': 'lib'}
     install_requires = []
     setup_requires = []
 
-    # If the user just queries for information, don't bother figuring out which
-    # packages to build or install.
     if (any('--' + opt in sys.argv for opt in
             Distribution.display_option_names + ['help']) or
             'clean' in sys.argv):
         setup_requires = []
     else:
-        # Go through all of the packages and figure out which ones we are
-        # going to build/install.
         print_line()
         print_raw("Edit setup.cfg to change the build options")
 
@@ -220,7 +190,6 @@ if __name__ == '__main__':
                     good_packages.append(package)
         print_raw('')
 
-        # Abort if any of the required packages can not be built.
         if required_failed:
             print_line()
             print_message("The following required packages can not be built: "
@@ -231,14 +200,10 @@ if __name__ == '__main__':
                     print_message(msg)
             sys.exit(1)
 
-        # Now collect all of the information we need to build all of the
-        # packages.
         for package in good_packages:
             packages.extend(package.get_packages())
             namespace_packages.extend(package.get_namespace_packages())
             py_modules.extend(package.get_py_modules())
-            # Extension modules only get added in build_ext, as numpy will have
-            # been installed (as setup_requires) at that point.
             data = package.get_package_data()
             for key, val in data.items():
                 package_data.setdefault(key, [])
@@ -246,10 +211,9 @@ if __name__ == '__main__':
             install_requires.extend(package.get_install_requires())
             setup_requires.extend(package.get_setup_requires())
 
-        # Write the default matplotlibrc file
         with open('matplotlibrc.template') as fd:
             template_lines = fd.read().splitlines(True)
-        backend_line_idx, = [  # Also asserts that there is a single such line.
+        backend_line_idx, = [
             idx for idx, line in enumerate(template_lines)
             if line.startswith('#backend ')]
         if setupext.options['backend']:
@@ -258,7 +222,6 @@ if __name__ == '__main__':
         with open('lib/matplotlib/mpl-data/matplotlibrc', 'w') as fd:
             fd.write(''.join(template_lines))
 
-    # Finally, pass this all along to distutils to do the heavy lifting.
     setup(
         name="matplotlib",
         version=__version__,
@@ -289,13 +252,9 @@ if __name__ == '__main__':
         },
 
         python_requires='>=3.6',
-        # List third-party Python packages that we require
         install_requires=install_requires,
         setup_requires=setup_requires,
 
-        # matplotlib has C/C++ extensions, so it's not zip safe.
-        # Telling setuptools this prevents it from doing an automatic
-        # check for zip safety.
         zip_safe=False,
         cmdclass=cmdclass,
     )

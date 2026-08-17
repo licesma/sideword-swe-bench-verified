@@ -1,14 +1,6 @@
-"""
-===========
-Text Layout
-===========
-
-Create text with different alignment and rotation.
-"""
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
-# build a rectangle in axes coords
 left, width = .25, .5
 bottom, height = .25, .5
 right = left + width
@@ -17,7 +9,6 @@ top = bottom + height
 fig = plt.figure()
 ax = fig.add_axes([0,0,1,1])
 
-# axes coordinates are 0,0 is bottom left and 1,1 is upper right
 p = patches.Rectangle(
     (left, bottom), width, height,
     fill=False, transform=ax.transAxes, clip_on=False
@@ -83,15 +74,6 @@ ax.text(left, top, 'rotated\nwith newlines',
 ax.set_axis_off()
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.text

@@ -1,13 +1,3 @@
-"""
-=================
-Placing Colorbars
-=================
-
-Colorbars indicate the quantitative extent of image data.  Placing in
-a figure is non-trivial because room needs to be made for them.
-
-The simplest case is just attaching a colorbar to each axes:
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -21,10 +11,6 @@ for col in range(2):
         fig.colorbar(pcm, ax=ax)
 plt.show()
 
-######################################################################
-# The first column has the same type of data in both rows, so it may
-# be desirable to combine the colorbar which we do by calling
-# `.Figure.colorbar` with a list of axes instead of a single axes.
 
 fig, axs = plt.subplots(2, 2)
 cm = ['RdBu_r', 'viridis']
@@ -36,10 +22,6 @@ for col in range(2):
     fig.colorbar(pcm, ax=axs[:, col], shrink=0.6)
 plt.show()
 
-######################################################################
-# Relatively complicated colorbar layouts are possible using this
-# paradigm.  Note that this example works far better with
-# ``constrained_layout=True``
 
 fig, axs = plt.subplots(3, 3, constrained_layout=True)
 for ax in axs.flat:

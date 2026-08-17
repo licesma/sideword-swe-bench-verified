@@ -1,13 +1,3 @@
-"""
-==================
-Quiver Simple Demo
-==================
-
-A simple example of a `~.axes.Axes.quiver` plot with a `~.axes.Axes.quiverkey`.
-
-For more advanced options refer to
-:doc:`/gallery/images_contours_and_fields/quiver_demo`.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -22,14 +12,6 @@ ax.quiverkey(q, X=0.3, Y=1.1, U=10,
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions and methods is shown in this example:
 
 import matplotlib
 matplotlib.axes.Axes.quiver

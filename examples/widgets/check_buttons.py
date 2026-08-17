@@ -1,14 +1,3 @@
-"""
-=============
-Check Buttons
-=============
-
-Turning visual elements on and off with check buttons.
-
-This program shows the use of 'Check Buttons' which is similar to
-check boxes. There are 3 different sine waves shown and we can choose which
-waves are displayed with the check buttons.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import CheckButtons
@@ -26,7 +15,6 @@ plt.subplots_adjust(left=0.2)
 
 lines = [l0, l1, l2]
 
-# Make checkbuttons with all plotted lines with correct visibility
 rax = plt.axes([0.05, 0.4, 0.1, 0.15])
 labels = [str(line.get_label()) for line in lines]
 visibility = [line.get_visible() for line in lines]

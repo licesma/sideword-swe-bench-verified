@@ -1,22 +1,3 @@
-"""
-Colorbar toolkit with two classes and a function:
-
-    :class:`ColorbarBase`
-        the base class with full colorbar drawing functionality.
-        It can be used as-is to make a colorbar for a given colormap;
-        a mappable object (e.g., image) is not needed.
-
-    :class:`Colorbar`
-        the derived class for use with images or contour plots.
-
-    :func:`make_axes`
-        a function for resizing an axes and adding a second axes
-        suitable for a colorbar
-
-The :meth:`~matplotlib.figure.Figure.colorbar` method uses :func:`make_axes`
-and :class:`Colorbar`; the :func:`~matplotlib.pyplot.colorbar` function
-is a thin wrapper over :meth:`~matplotlib.figure.Figure.colorbar`.
-"""
 
 import numpy as np
 import matplotlib as mpl
@@ -168,34 +149,17 @@ the other hand, the shortest axis has a data limits of [1,2], whose
 unconventional value is to prevent underflow when log scale is used.
 ''' % (make_axes_kw_doc, colormap_kw_doc)
 
-#docstring.interpd.update(colorbar_doc=colorbar_doc)
 
 
 class CbarAxesLocator(object):
-    """
-    CbarAxesLocator is a axes_locator for colorbar axes. It adjust the
-    position of the axes to make a room for extended ends, i.e., the
-    extended ends are located outside the axes area.
-    """
 
     def __init__(self, locator=None, extend="neither", orientation="vertical"):
-        """
-        *locator* : the bbox returned from the locator is used as a
-            initial axes location. If None, axes.bbox is used.
-
-        *extend* : same as in ColorbarBase
-        *orientation* : same as in ColorbarBase
-
-        """
         self._locator = locator
         self.extesion_fraction = 0.05
         self.extend = extend
         self.orientation = orientation
 
     def get_original_position(self, axes, renderer):
-        """
-        get the original position of the axes.
-        """
         if self._locator is None:
             bbox = axes.get_position(original=True)
         else:
@@ -203,13 +167,6 @@ class CbarAxesLocator(object):
         return bbox
 
     def get_end_vertices(self):
-        """
-        return a tuple of two vertices for the colorbar extended ends.
-        The first vertices is for the minimum end, and the second is for
-        the maximum end.
-        """
-        # Note that concatenating two vertices needs to make a
-        # vertices for the frame.
         extesion_fraction = self.extesion_fraction
 
         corx = extesion_fraction*2.
@@ -241,24 +198,15 @@ class CbarAxesLocator(object):
         return bottom, top
 
     def get_path_patch(self):
-        """
-        get the path for axes patch
-        """
         end1, end2 = self.get_end_vertices()
         verts = [] + end1 + end2 + end1[:1]
         return Path(verts)
 
     def get_path_ends(self):
-        """
-        get the paths for extended ends
-        """
         end1, end2 = self.get_end_vertices()
         return Path(end1), Path(end2)
 
     def __call__(self, axes, renderer):
-        """
-        Return the adjusted position of the axes
-        """
         bbox0 = self.get_original_position(axes, renderer)
         bbox = bbox0
 
@@ -282,38 +230,6 @@ class CbarAxesLocator(object):
 
 
 class ColorbarBase(cm.ScalarMappable):
-    '''
-    Draw a colorbar in an existing axes.
-
-    This is a base class for the :class:`Colorbar` class, which is the
-    basis for the :func:`~matplotlib.pyplot.colorbar` method and pyplot
-    function.
-
-    It is also useful by itself for showing a colormap.  If the *cmap*
-    kwarg is given but *boundaries* and *values* are left as None,
-    then the colormap will be displayed on a 0-1 scale. To show the
-    under- and over-value colors, specify the *norm* as::
-
-        colors.Normalize(clip=False)
-
-    To show the colors versus index instead of on the 0-1 scale,
-    use::
-
-        norm=colors.NoNorm.
-
-    Useful attributes:
-
-        :attr:`ax`
-            the Axes instance in which the colorbar is drawn
-
-        :attr:`lines`
-            a LineCollection if lines were drawn, otherwise None
-
-        :attr:`dividers`
-            a LineCollection if *drawedges* is True, otherwise None
-
-    Useful public methods are :meth:`set_label` and :meth:`add_lines`.
-    '''
 
     def __init__(self, ax, cmap=None,
                            norm=None,
@@ -322,7 +238,7 @@ class ColorbarBase(cm.ScalarMappable):
                            boundaries=None,
                            orientation='vertical',
                            extend='neither',
-                           spacing='uniform',  # uniform or proportional
+                           spacing='uniform',
                            ticks=None,
                            format=None,
                            drawedges=False,
@@ -344,7 +260,6 @@ class ColorbarBase(cm.ScalarMappable):
         self.drawedges = drawedges
         self.filled = filled
 
-        # artists
         self.solids = None
         self.lines = None
         self.dividers = None
@@ -358,7 +273,6 @@ class ColorbarBase(cm.ScalarMappable):
 
         if format is None:
             if isinstance(self.norm, colors.LogNorm):
-                # change both axis for proper aspect
                 self.ax.set_xscale("log")
                 self.ax.set_yscale("log")
                 self.cbar_axis.set_minor_locator(ticker.NullLocator())
@@ -368,7 +282,7 @@ class ColorbarBase(cm.ScalarMappable):
         elif isinstance(format, str):
             formatter = ticker.FormatStrFormatter(format)
         else:
-            formatter = format  # Assume it is a Formatter
+            formatter = format
 
         if formatter is None:
             formatter = self.cbar_axis.get_major_formatter()
@@ -389,10 +303,6 @@ class ColorbarBase(cm.ScalarMappable):
         self.set_label_text('')
 
     def _get_colorbar_limits(self):
-        """
-        initial limits for colorbar range. The returned min, max values
-        will be used to create colorbar solid(?) and etc.
-        """
         if self.boundaries is not None:
             C = self.boundaries
             if self.extend in ["min", "both"]:
@@ -405,9 +315,6 @@ class ColorbarBase(cm.ScalarMappable):
             return self.get_clim()
 
     def _config_axes(self):
-        '''
-        Adjust the properties of the axes to be adequate for colorbar display.
-        '''
         ax = self.ax
 
         axes_locator = CbarAxesLocator(ax.get_axes_locator(),
@@ -415,7 +322,6 @@ class ColorbarBase(cm.ScalarMappable):
                                        orientation=self.orientation)
         ax.set_axes_locator(axes_locator)
 
-        # override the get_data_ratio for the aspect works.
         def _f():
             return 1.
         ax.get_data_ratio = _f
@@ -436,11 +342,6 @@ class ColorbarBase(cm.ScalarMappable):
             ax.yaxis.set_ticks_position('right')
 
     def update_artists(self):
-        """
-        Update the colorbar associated artists, *filled* and
-        *ends*. Note that *lines* are not updated.  This needs to be
-        called whenever clim of associated image changes.
-        """
         self._process_values()
         self._add_ends()
 
@@ -459,9 +360,6 @@ class ColorbarBase(cm.ScalarMappable):
             ax.set_ylim(vmin, vmax)
 
     def _add_ends(self):
-        """
-        Create patches from extended ends and add them to the axes.
-        """
 
         del self.extension_patch1
         del self.extension_patch2
@@ -484,37 +382,21 @@ class ColorbarBase(cm.ScalarMappable):
         self.ax.add_artist(self.extension_patch2)
 
     def _set_label_text(self):
-        """
-        set label.
-        """
         self.cbar_axis.set_label_text(self._label, **self._labelkw)
 
     def set_label_text(self, label, **kw):
-        '''
-        Label the long axis of the colorbar
-        '''
         self._label = label
         self._labelkw = kw
         self._set_label_text()
 
     def _edges(self, X, Y):
-        '''
-        Return the separator line segments; helper for _add_solids.
-        '''
         N = X.shape[0]
-        # Using the non-array form of these line segments is much
-        # simpler than making them into arrays.
         if self.orientation == 'vertical':
             return [list(zip(X[i], Y[i])) for i in range(1, N-1)]
         else:
             return [list(zip(Y[i], X[i])) for i in range(1, N-1)]
 
     def _add_solids(self, X, Y, C):
-        '''
-        Draw the colors using :meth:`~matplotlib.axes.Axes.pcolormesh`;
-        optionally add separators.
-        '''
-        ## Change to pcolorfast after fixing bugs in some backends...
 
         if self.extend in ["min", "both"]:
             cc = self.to_rgba([C[0][0]])
@@ -550,9 +432,6 @@ class ColorbarBase(cm.ScalarMappable):
             self.dividers = None
 
     def add_lines(self, levels, colors, linewidths):
-        '''
-        Draw lines on the colorbar. It deletes preexisting lines.
-        '''
         X, Y = np.meshgrid([1, 2], levels)
         if self.orientation == 'vertical':
             xy = np.stack([X, Y], axis=-1)
@@ -564,9 +443,6 @@ class ColorbarBase(cm.ScalarMappable):
         self.ax.add_collection(col)
 
     def _select_locator(self, formatter):
-        '''
-        select a suitable locator
-        '''
         if self.boundaries is None:
             if isinstance(self.norm, colors.NoNorm):
                 nv = len(self._values)
@@ -586,11 +462,6 @@ class ColorbarBase(cm.ScalarMappable):
         self.cbar_axis.set_major_locator(locator)
 
     def _process_values(self, b=None):
-        '''
-        Set the :attr:`_boundaries` and :attr:`_values` attributes
-        based on the input boundaries and values.  Input boundaries
-        can be *self.boundaries* or the argument *b*.
-        '''
         if b is None:
             b = self.boundaries
         if b is not None:
@@ -614,8 +485,6 @@ class ColorbarBase(cm.ScalarMappable):
                 return
             self._boundaries = np.array(self.boundaries)
             return
-        # Neither boundaries nor values are specified;
-        # make reasonable ones based on cmap and norm.
         if isinstance(self.norm, colors.NoNorm):
             self._boundaries = (
                 self._uniform_y(self.cmap.N + 1) * self.cmap.N - 0.5)
@@ -631,10 +500,6 @@ class ColorbarBase(cm.ScalarMappable):
         self._process_values(b)
 
     def _uniform_y(self, N):
-        '''
-        Return colorbar data coordinates for *N* uniformly
-        spaced boundaries.
-        '''
         vmin, vmax = self._get_colorbar_limits()
         if isinstance(self.norm, colors.LogNorm):
             y = np.logspace(np.log10(vmin), np.log10(vmax), N)
@@ -643,12 +508,6 @@ class ColorbarBase(cm.ScalarMappable):
         return y
 
     def _mesh(self):
-        '''
-        Return X,Y, the coordinate arrays for the colorbar pcolormesh.
-        These are suitable for a vertical colorbar; swapping and
-        transposition for a horizontal colorbar are done outside
-        this function.
-        '''
         x = np.array([1.0, 2.0])
         if self.spacing == 'uniform':
             y = self._uniform_y(len(self._boundaries))
@@ -660,17 +519,11 @@ class ColorbarBase(cm.ScalarMappable):
         return X, Y
 
     def set_alpha(self, alpha):
-        """
-        set alpha value.
-        """
         self.alpha = alpha
 
 
 class Colorbar(ColorbarBase):
     def __init__(self, ax, mappable, **kw):
-        # Ensure mappable.norm.vmin, vmax are set when colorbar is called, even
-        # if mappable.draw has not yet been called. This will not change vmin,
-        # vmax if they are already set.
         mappable.autoscale_None()
 
         self.mappable = mappable
@@ -682,7 +535,6 @@ class Colorbar(ColorbarBase):
             kw['boundaries'] = CS._levels
             kw['values'] = CS.cvalues
             kw['extend'] = CS.extend
-            #kw['ticks'] = CS._levels
             kw.setdefault('ticks', ticker.FixedLocator(CS.levels, nbins=10))
             kw['filled'] = CS.filled
             ColorbarBase.__init__(self, ax, **kw)
@@ -692,28 +544,13 @@ class Colorbar(ColorbarBase):
             ColorbarBase.__init__(self, ax, **kw)
 
     def add_lines(self, CS):
-        '''
-        Add the lines from a non-filled
-        :class:`~matplotlib.contour.ContourSet` to the colorbar.
-        '''
         if not isinstance(CS, contour.ContourSet) or CS.filled:
             raise ValueError('add_lines is only for a ContourSet of lines')
         tcolors = [c[0] for c in CS.tcolors]
         tlinewidths = [t[0] for t in CS.tlinewidths]
-        # The following was an attempt to get the colorbar lines
-        # to follow subsequent changes in the contour lines,
-        # but more work is needed: specifically, a careful
-        # look at event sequences, and at how
-        # to make one object track another automatically.
-        #tcolors = [col.get_colors()[0] for col in CS.collections]
-        #tlinewidths = [col.get_linewidth()[0] for lw in CS.collections]
         ColorbarBase.add_lines(self, CS.levels, tcolors, tlinewidths)
 
     def update_bruteforce(self, mappable):
-        """
-        Update the colorbar artists to reflect the change of the
-        associated mappable.
-        """
         self.update_artists()
 
         if isinstance(mappable, contour.ContourSet):
@@ -723,27 +560,7 @@ class Colorbar(ColorbarBase):
 
 @docstring.Substitution(make_axes_kw_doc)
 def make_axes(parent, *, fraction=0.15, shrink=1.0, aspect=20, **kw):
-    '''
-    Resize and reposition a parent axes, and return a child
-    axes suitable for a colorbar
-
-    ::
-
-        cax, kw = make_axes(parent, **kw)
-
-    Keyword arguments may include the following (with defaults):
-
-        *orientation*
-            'vertical'  or 'horizontal'
-
-    %s
-
-    All but the first of these are stripped from the input kw set.
-
-    Returns (cax, kw), the child axes and the reduced kw dictionary.
-    '''
     orientation = kw.setdefault('orientation', 'vertical')
-    #pb = transforms.PBox(parent.get_position())
     pb = parent.get_position(original=True).frozen()
     if orientation == 'vertical':
         pad = kw.pop('pad', 0.05)
@@ -769,13 +586,6 @@ def make_axes(parent, *, fraction=0.15, shrink=1.0, aspect=20, **kw):
 
 @docstring.Substitution(colorbar_doc)
 def colorbar(mappable, cax=None, ax=None, **kw):
-    """
-    Create a colorbar for a ScalarMappable instance.
-
-    Documentation for the pyplot thin wrapper:
-
-    %s
-    """
     import matplotlib.pyplot as plt
     if ax is None:
         ax = plt.gca()

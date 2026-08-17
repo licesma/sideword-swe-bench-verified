@@ -32,10 +32,6 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 """
 
-# History:
-# 1.0.10: added float validator (disable "Ok" and "Apply" button when not valid)
-# 1.0.7: added support for "Apply" button
-# 1.0.6: code cleaning
 
 __version__ = '1.0.10'
 __license__ = __doc__
@@ -54,9 +50,6 @@ BLACKLIST = {"title", "label"}
 
 
 class ColorButton(QtWidgets.QPushButton):
-    """
-    Color choosing push button
-    """
     colorChanged = QtCore.Signal(QtGui.QColor)
 
     def __init__(self, parent=None):
@@ -89,19 +82,17 @@ class ColorButton(QtWidgets.QPushButton):
 
 
 def to_qcolor(color):
-    """Create a QColor from a matplotlib color"""
     qcolor = QtGui.QColor()
     try:
         rgba = mcolors.to_rgba(color)
     except ValueError:
         cbook._warn_external('Ignoring invalid color %r' % color)
-        return qcolor  # return invalid QColor
+        return qcolor
     qcolor.setRgbF(*rgba)
     return qcolor
 
 
 class ColorLayout(QtWidgets.QHBoxLayout):
-    """Color-specialized QLineEdit layout"""
     def __init__(self, color, parent=None):
         QtWidgets.QHBoxLayout.__init__(self)
         assert isinstance(color, QtGui.QColor)
@@ -117,7 +108,7 @@ class ColorLayout(QtWidgets.QHBoxLayout):
     def update_color(self):
         color = self.text()
         qcolor = to_qcolor(color)
-        self.colorbtn.color = qcolor  # defaults to black if not qcolor.isValid()
+        self.colorbtn.color = qcolor
 
     def update_text(self, color):
         self.lineedit.setText(mcolors.to_hex(color.getRgbF(), keep_alpha=True))
@@ -127,16 +118,11 @@ class ColorLayout(QtWidgets.QHBoxLayout):
 
 
 def font_is_installed(font):
-    """Check if font is installed"""
     return [fam for fam in QtGui.QFontDatabase().families()
             if str(fam) == font]
 
 
 def tuple_to_qfont(tup):
-    """
-    Create a QFont from tuple:
-        (family [string], size [int], italic [bool], bold [bool])
-    """
     if not (isinstance(tup, tuple) and len(tup) == 4
             and font_is_installed(tup[0])
             and isinstance(tup[1], Integral)
@@ -158,18 +144,15 @@ def qfont_to_tuple(font):
 
 
 class FontLayout(QtWidgets.QGridLayout):
-    """Font selection"""
     def __init__(self, value, parent=None):
         QtWidgets.QGridLayout.__init__(self)
         font = tuple_to_qfont(value)
         assert font is not None
 
-        # Font family
         self.family = QtWidgets.QFontComboBox(parent)
         self.family.setCurrentFont(font)
         self.addWidget(self.family, 0, 0, 1, -1)
 
-        # Font size
         self.size = QtWidgets.QComboBox(parent)
         self.size.setEditable(True)
         sizelist = [*range(6, 12), *range(12, 30, 2), 36, 48, 72]
@@ -181,12 +164,10 @@ class FontLayout(QtWidgets.QGridLayout):
         self.size.setCurrentIndex(sizelist.index(size))
         self.addWidget(self.size, 1, 0)
 
-        # Italic or not
         self.italic = QtWidgets.QCheckBox(self.tr("Italic"), parent)
         self.italic.setChecked(font.italic())
         self.addWidget(self.italic, 1, 1)
 
-        # Bold or not
         self.bold = QtWidgets.QCheckBox(self.tr("Bold"), parent)
         self.bold.setChecked(font.bold())
         self.addWidget(self.bold, 1, 2)
@@ -210,23 +191,6 @@ class FormWidget(QtWidgets.QWidget):
     update_buttons = QtCore.Signal()
 
     def __init__(self, data, comment="", with_margin=False, parent=None):
-        """
-        Parameters
-        ----------
-        data : list of (label, value) pairs
-            The data to be edited in the form.
-        comment : str, optional
-
-        with_margin : bool, optional, default: False
-            If False, the form elements reach to the border of the widget.
-            This is the desired behavior if the FormWidget is used as a widget
-            alongside with other widgets such as a QComboBox, which also do
-            not have a margin around them.
-            However, a margin can be desired if the FormWidget is the only
-            widget within a container, e.g. a tab in a QTabWidget.
-        parent : QWidget or None
-            The parent widget.
-        """
         QtWidgets.QWidget.__init__(self, parent)
         self.data = copy.deepcopy(data)
         self.widgets = []
@@ -238,7 +202,6 @@ class FormWidget(QtWidgets.QWidget):
             self.formlayout.addRow(QtWidgets.QLabel(" "))
 
     def get_dialog(self):
-        """Return FormDialog instance"""
         dialog = self.parent()
         while not isinstance(dialog, QtWidgets.QDialog):
             dialog = dialog.parent()
@@ -247,13 +210,11 @@ class FormWidget(QtWidgets.QWidget):
     def setup(self):
         for label, value in self.data:
             if label is None and value is None:
-                # Separator: (None, None)
                 self.formlayout.addRow(QtWidgets.QLabel(" "),
                                        QtWidgets.QLabel(" "))
                 self.widgets.append(None)
                 continue
             elif label is None:
-                # Comment
                 self.formlayout.addRow(QtWidgets.QLabel(value))
                 self.widgets.append(None)
                 continue
@@ -267,10 +228,6 @@ class FormWidget(QtWidgets.QWidget):
             elif isinstance(value, (list, tuple)):
                 if isinstance(value, tuple):
                     value = list(value)
-                # Note: get() below checks the type of value[0] in self.data so
-                # it is essential that value gets modified in-place.
-                # This means that the code is actually broken in the case where
-                # value is a tuple, but fortunately we always pass a list...
                 selindex = value.pop(0)
                 field = QtWidgets.QComboBox(self)
                 if isinstance(value[0], (list, tuple)):
@@ -323,7 +280,6 @@ class FormWidget(QtWidgets.QWidget):
         for index, (label, value) in enumerate(self.data):
             field = self.widgets[index]
             if label is None:
-                # Separator / Comment
                 continue
             elif tuple_to_qfont(value) is not None:
                 value = field.get_font()
@@ -411,14 +367,12 @@ class FormTabWidget(QtWidgets.QWidget):
 
 
 class FormDialog(QtWidgets.QDialog):
-    """Form Dialog"""
     def __init__(self, data, title="", comment="",
                  icon=None, parent=None, apply=None):
         QtWidgets.QDialog.__init__(self, parent)
 
         self.apply_callback = apply
 
-        # Form
         if isinstance(data[0][0], (list, tuple)):
             self.formwidget = FormTabWidget(data, comment=comment,
                                             parent=self)
@@ -434,7 +388,6 @@ class FormDialog(QtWidgets.QDialog):
         self.float_fields = []
         self.formwidget.setup()
 
-        # Button box
         self.bbox = bbox = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         self.formwidget.update_buttons.connect(self.update_buttons)
@@ -480,41 +433,11 @@ class FormDialog(QtWidgets.QDialog):
         self.apply_callback(self.formwidget.get())
 
     def get(self):
-        """Return form result"""
         return self.data
 
 
 def fedit(data, title="", comment="", icon=None, parent=None, apply=None):
-    """
-    Create form dialog and return result
-    (if Cancel button is pressed, return None)
 
-    data: datalist, datagroup
-    title: string
-    comment: string
-    icon: QIcon instance
-    parent: parent QWidget
-    apply: apply callback (function)
-
-    datalist: list/tuple of (field_name, field_value)
-    datagroup: list/tuple of (datalist *or* datagroup, title, comment)
-
-    -> one field for each member of a datalist
-    -> one tab for each member of a top-level datagroup
-    -> one page (of a multipage widget, each page can be selected with a combo
-       box) for each member of a datagroup inside a datagroup
-
-    Supported types for field_value:
-      - int, float, str, unicode, bool
-      - colors: in Qt-compatible text form, i.e. in hex format or name (red,...)
-                (automatically detected from a string)
-      - list/tuple:
-          * the first element will be the selected index (or value)
-          * the other elements can be couples (key, value) or only values
-    """
-
-    # Create a QApplication instance if no instance currently exists
-    # (e.g., if the module is used directly from the interpreter)
     if QtWidgets.QApplication.startingUp():
         _app = QtWidgets.QApplication([])
     dialog = FormDialog(data, title, comment, icon, parent, apply)
@@ -546,7 +469,6 @@ if __name__ == "__main__":
                 (datalist, "Category 2", "Category 2 comment"),
                 (datalist, "Category 3", "Category 3 comment"))
 
-    #--------- datalist example
     datalist = create_datalist_example()
 
     def apply_test(data):
@@ -555,11 +477,9 @@ if __name__ == "__main__":
                            comment="This is just an <b>example</b>.",
                            apply=apply_test))
 
-    #--------- datagroup example
     datagroup = create_datagroup_example()
     print("result:", fedit(datagroup, "Global title"))
 
-    #--------- datagroup inside a datagroup example
     datalist = create_datalist_example()
     datagroup = create_datagroup_example()
     print("result:", fedit(((datagroup, "Title 1", "Tab 1 comment"),

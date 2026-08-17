@@ -1,10 +1,3 @@
-"""
-=============
-Keypress Demo
-=============
-
-Show how to connect to keypress events
-"""
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
@@ -18,7 +11,6 @@ def press(event):
         xl.set_visible(not visible)
         fig.canvas.draw()
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 

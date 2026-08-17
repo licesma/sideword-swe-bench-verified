@@ -1,10 +1,3 @@
-"""
-===============
-Demo Axes Grid2
-===============
-
-Grid of images with shared xaxis and yaxis.
-"""
 import numpy as np
 
 import matplotlib.pyplot as plt
@@ -16,7 +9,6 @@ def get_demo_image():
     from matplotlib.cbook import get_sample_data
     f = get_sample_data("axes_grid/bivariate_normal.npy", asfileobj=False)
     z = np.load(f)
-    # z is a numpy array of 15x15
     return z, (-3, 4, -4, 3)
 
 
@@ -34,13 +26,11 @@ def add_inner_title(ax, title, loc, **kwargs):
 
 fig = plt.figure(figsize=(6, 6))
 
-# Prepare images
 Z, extent = get_demo_image()
 ZS = [Z[i::3, :] for i in range(3)]
 extent = extent[0], extent[1]/3., extent[2], extent[3]
 
-# *** Demo 1: colorbar at each axes ***
-grid = ImageGrid(fig, 211,  # similar to subplot(211)
+grid = ImageGrid(fig, 211,
                  nrows_ncols=(1, 3),
                  direction="row",
                  axes_pad=0.05,
@@ -64,19 +54,13 @@ for ax, im_title in zip(grid, ["Image 1", "Image 2", "Image 3"]):
 
 for ax, z in zip(grid, ZS):
     ax.cax.toggle_label(True)
-    #axis = ax.cax.axis[ax.cax.orientation]
-    #axis.label.set_text("counts s$^{-1}$")
-    #axis.label.set_size(10)
-    #axis.major_ticklabels.set_size(6)
 
-# Changing the colorbar ticks
 grid[1].cax.set_xticks([-1, 0, 1])
 grid[2].cax.set_xticks([-1, 0, 1])
 
 grid[0].set_xticks([-2, 0])
 grid[0].set_yticks([-2, 0, 2])
 
-# *** Demo 2: shared colorbar ***
 grid2 = ImageGrid(fig, 212,
                   nrows_ncols=(1, 3),
                   direction="row",
@@ -101,7 +85,6 @@ for ax, z in zip(grid2, ZS):
                    origin="lower", extent=extent,
                    interpolation="nearest")
 
-# With cbar_mode="single", cax attribute of all axes are identical.
 ax.cax.colorbar(im)
 ax.cax.toggle_label(True)
 

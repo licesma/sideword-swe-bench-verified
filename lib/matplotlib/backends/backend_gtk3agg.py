@@ -20,8 +20,6 @@ class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
         backend_agg.FigureCanvasAgg.draw(self)
 
     def on_draw_event(self, widget, ctx):
-        """GtkDrawable draw event, like expose_event in GTK 2.X.
-        """
         allocation = self.get_allocation()
         w, h = allocation.width, allocation.height
 
@@ -55,8 +53,6 @@ class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
         return False
 
     def blit(self, bbox=None):
-        # If bbox is None, blit the entire canvas to gtk. Otherwise
-        # blit only the area defined by the bbox.
         if bbox is None:
             bbox = self.figure.bbox
 
@@ -77,7 +73,6 @@ class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
         super().draw()
 
     def print_png(self, filename, *args, **kwargs):
-        # Do this so we can save the resolution of figure in the PNG file
         agg = self.switch_backends(backend_agg.FigureCanvasAgg)
         return agg.print_png(filename, *args, **kwargs)
 

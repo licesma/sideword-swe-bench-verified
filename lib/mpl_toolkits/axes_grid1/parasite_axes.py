@@ -27,8 +27,6 @@ class ParasiteAxesBase:
         martist.setp(self.get_children(), visible=False)
         self._get_lines = self._parent_axes._get_lines
 
-        # In mpl's Axes, zorders of x- and y-axis are originally set
-        # within Axes.draw().
         if self._axisbelow:
             self.xaxis.set_zorder(0.5)
             self.yaxis.set_zorder(0.5)
@@ -37,12 +35,7 @@ class ParasiteAxesBase:
             self.yaxis.set_zorder(2.5)
 
     def pick(self, mouseevent):
-        # This most likely goes to Artist.pick (depending on axes_class given
-        # to the factory), which only handles pick events registered on the
-        # axes associated with each child:
         super().pick(mouseevent)
-        # But parasite axes are additionally given pick events from their host
-        # axes (cf. HostAxesBase.pick), which we handle here:
         for a in self.get_children():
             if (hasattr(mouseevent.inaxes, "parasites")
                     and self in mouseevent.inaxes.parasites):
@@ -197,8 +190,6 @@ class HostAxesBase:
     def get_aux_axes(self, tr, viewlim_mode="equal", axes_class=None):
         parasite_axes_class = parasite_axes_auxtrans_class_factory(axes_class)
         ax2 = parasite_axes_class(self, tr, viewlim_mode)
-        # note that ax2.transData == tr + ax1.transData
-        # Anything you draw in ax2 will match the ticks and grids of ax1.
         self.parasites.append(ax2)
         ax2._remove_method = self.parasites.remove
         return ax2
@@ -244,18 +235,10 @@ class HostAxesBase:
 
     def pick(self, mouseevent):
         super().pick(mouseevent)
-        # Also pass pick events on to parasite axes and, in turn, their
-        # children (cf. ParasiteAxesBase.pick)
         for a in self.parasites:
             a.pick(mouseevent)
 
     def twinx(self, axes_class=None):
-        """
-        Create a twin of Axes with a shared x-axis but independent y-axis.
-
-        The y-axis of self will have ticks on the left and the returned axes
-        will have ticks on the right.
-        """
         if axes_class is None:
             axes_class = self._get_base_axes()
 
@@ -278,12 +261,6 @@ class HostAxesBase:
         self.axis["right"].toggle(ticklabels=False, label=False)
 
     def twiny(self, axes_class=None):
-        """
-        Create a twin of Axes with a shared y-axis but independent x-axis.
-
-        The x-axis of self will have ticks on the bottom and the returned axes
-        will have ticks on the top.
-        """
         if axes_class is None:
             axes_class = self._get_base_axes()
 
@@ -306,12 +283,6 @@ class HostAxesBase:
         self.axis["top"].toggle(ticklabels=False, label=False)
 
     def twin(self, aux_trans=None, axes_class=None):
-        """
-        Create a twin of Axes with no shared axis.
-
-        While self will have ticks on the left and bottom axis, the returned
-        axes will have ticks on the top and right axis.
-        """
         if axes_class is None:
             axes_class = self._get_base_axes()
 
@@ -374,18 +345,6 @@ SubplotHost = subplot_class_factory(HostAxes)
 
 
 def host_axes(*args, axes_class=None, figure=None, **kwargs):
-    """
-    Create axes that can act as a hosts to parasitic axes.
-
-    Parameters
-    ----------
-    figure : `matplotlib.figure.Figure`
-        Figure to which the axes will be added. Defaults to the current figure
-        `pyplot.gcf()`.
-
-    *args, **kwargs
-        Will be passed on to the underlying ``Axes`` object creation.
-    """
     import matplotlib.pyplot as plt
     host_axes_class = host_axes_class_factory(axes_class)
     if figure is None:
@@ -397,18 +356,6 @@ def host_axes(*args, axes_class=None, figure=None, **kwargs):
 
 
 def host_subplot(*args, axes_class=None, figure=None, **kwargs):
-    """
-    Create a subplot that can act as a host to parasitic axes.
-
-    Parameters
-    ----------
-    figure : `matplotlib.figure.Figure`
-        Figure to which the subplot will be added. Defaults to the current
-        figure `pyplot.gcf()`.
-
-    *args, **kwargs
-        Will be passed on to the underlying ``Axes`` object creation.
-    """
     import matplotlib.pyplot as plt
     host_subplot_class = host_subplot_class_factory(axes_class)
     if figure is None:

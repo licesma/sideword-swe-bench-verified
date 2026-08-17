@@ -1,10 +1,3 @@
-"""
-============
-Fill Between
-============
-
-Fill the area between two curves.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -20,15 +13,6 @@ ax.set_title('Fill Between')
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.fill_between

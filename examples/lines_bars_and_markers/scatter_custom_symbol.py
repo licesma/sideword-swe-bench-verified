@@ -1,15 +1,6 @@
-"""
-=====================
-Scatter Custom Symbol
-=====================
-
-Creating a custom ellipse symbol in scatter plot.
-
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
-# unit area ellipse
 rx, ry = 3., 1.
 area = rx * ry * np.pi
 theta = np.arange(0, 2 * np.pi + 0.01, 0.1)

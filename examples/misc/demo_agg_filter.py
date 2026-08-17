@@ -1,9 +1,3 @@
-"""
-===============
-Demo Agg Filter
-===============
-
-"""
 import matplotlib.pyplot as plt
 
 import numpy as np
@@ -14,7 +8,6 @@ from matplotlib.artist import Artist
 
 
 def smooth1d(x, window_len):
-    # copied from http://www.scipy.org/Cookbook/SignalSmooth
 
     s = np.r_[2*x[0] - x[window_len:1:-1], x, 2*x[-1] - x[-1:-window_len:-1]]
     w = np.hanning(window_len)
@@ -36,11 +29,10 @@ def smooth2d(A, sigma=3):
 class BaseFilter(object):
     def prepare_image(self, src_image, dpi, pad):
         ny, nx, depth = src_image.shape
-        # tgt_image = np.zeros([pad*2+ny, pad*2+nx, depth], dtype="d")
         padded_src = np.zeros([pad*2 + ny, pad*2 + nx, depth], dtype="d")
         padded_src[pad:-pad, pad:-pad, :] = src_image[:, :, :]
 
-        return padded_src  # , tgt_image
+        return padded_src
 
     def get_pad(self, dpi):
         return 0
@@ -70,7 +62,6 @@ class OffsetFilter(BaseFilter):
 
 
 class GaussianFilter(BaseFilter):
-    "simple gauss filter"
 
     def __init__(self, sigma, alpha=0.5, color=None):
         self.sigma = sigma
@@ -84,7 +75,6 @@ class GaussianFilter(BaseFilter):
         return int(self.sigma*3/72.*dpi)
 
     def process_image(self, padded_src, dpi):
-        # offsetx, offsety = int(self.offsets[0]), int(self.offsets[1])
         tgt_image = np.zeros_like(padded_src)
         aa = smooth2d(padded_src[:, :, -1]*self.alpha,
                       self.sigma/72.*dpi)
@@ -109,7 +99,6 @@ class DropShadowFilter(BaseFilter):
 
 
 class LightFilter(BaseFilter):
-    "simple gauss filter"
 
     def __init__(self, sigma, fraction=0.5):
         self.gauss_filter = GaussianFilter(sigma, alpha=1)
@@ -135,7 +124,6 @@ class LightFilter(BaseFilter):
 
 
 class GrowFilter(BaseFilter):
-    "enlarge the area"
 
     def __init__(self, pixels, color=None):
         self.pixels = pixels
@@ -156,9 +144,6 @@ class GrowFilter(BaseFilter):
 
 
 class FilteredArtistList(Artist):
-    """
-    A simple container to draw filtered artist.
-    """
 
     def __init__(self, artist_list, filter):
         self._artist_list = artist_list
@@ -175,9 +160,7 @@ class FilteredArtistList(Artist):
 
 
 def filtered_text(ax):
-    # mostly copied from contour_demo.py
 
-    # prepare image
     delta = 0.025
     x = np.arange(-3.0, 3.0, delta)
     y = np.arange(-2.0, 2.0, delta)
@@ -186,7 +169,6 @@ def filtered_text(ax):
     Z2 = np.exp(-(X - 1)**2 - (Y - 1)**2)
     Z = (Z1 - Z2) * 2
 
-    # draw
     im = ax.imshow(Z, interpolation='bilinear', origin='lower',
                    cmap=cm.gray, extent=(-3, 3, -2, 2))
     levels = np.arange(-1.2, 1.6, 0.2)
@@ -197,20 +179,16 @@ def filtered_text(ax):
 
     ax.set_aspect("auto")
 
-    # contour label
-    cl = ax.clabel(CS, levels[1::2],  # label every second level
+    cl = ax.clabel(CS, levels[1::2],
                    inline=1,
                    fmt='%1.1f',
                    fontsize=11)
 
-    # change clabel color to black
     from matplotlib.patheffects import Normal
     for t in cl:
         t.set_color("k")
-        # to force TextPath (i.e., same font in all backends)
         t.set_path_effects([Normal()])
 
-    # Add white glows to improve visibility of labels.
     white_glows = FilteredArtistList(cl, GrowFilter(3))
     ax.add_artist(white_glows)
     white_glows.set_zorder(cl[0].get_zorder() - 0.1)
@@ -220,9 +198,7 @@ def filtered_text(ax):
 
 
 def drop_shadow_line(ax):
-    # copied from examples/misc/svg_filter_line.py
 
-    # draw lines
     l1, = ax.plot([0.1, 0.5, 0.9], [0.1, 0.9, 0.5], "bo-",
                   mec="b", mfc="w", lw=5, mew=3, ms=10, label="Line 1")
     l2, = ax.plot([0.1, 0.5, 0.9], [0.5, 0.2, 0.7], "ro-",
@@ -232,24 +208,20 @@ def drop_shadow_line(ax):
 
     for l in [l1, l2]:
 
-        # draw shadows with same lines with slight offset.
 
         xx = l.get_xdata()
         yy = l.get_ydata()
         shadow, = ax.plot(xx, yy)
         shadow.update_from(l)
 
-        # offset transform
         ot = mtransforms.offset_copy(l.get_transform(), ax.figure,
                                      x=4.0, y=-6.0, units='points')
 
         shadow.set_transform(ot)
 
-        # adjust zorder of the shadow lines so that it is drawn below the
-        # original lines
         shadow.set_zorder(l.get_zorder() - 0.5)
         shadow.set_agg_filter(gauss)
-        shadow.set_rasterized(True)  # to support mixed-mode renderers
+        shadow.set_rasterized(True)
 
     ax.set_xlim(0., 1.)
     ax.set_ylim(0., 1.)
@@ -259,12 +231,11 @@ def drop_shadow_line(ax):
 
 
 def drop_shadow_patches(ax):
-    # Copied from barchart_demo.py
     N = 5
     men_means = [20, 35, 30, 35, 27]
 
-    ind = np.arange(N)  # the x locations for the groups
-    width = 0.35       # the width of the bars
+    ind = np.arange(N)
+    width = 0.35
 
     rects1 = ax.bar(ind, men_means, width, color='r', ec="w", lw=2)
 
@@ -272,7 +243,6 @@ def drop_shadow_patches(ax):
     rects2 = ax.bar(ind + width + 0.1, women_means, width,
                     color='y', ec="w", lw=2)
 
-    # gauss = GaussianFilter(1.5, offsets=(1,1), )
     gauss = DropShadowFilter(5, offsets=(1, 1), )
     shadow = FilteredArtistList(rects1 + rects2, gauss)
     ax.add_artist(shadow)
@@ -293,7 +263,7 @@ def light_filter_pie(ax):
     light_filter = LightFilter(9)
     for p in pies[0]:
         p.set_agg_filter(light_filter)
-        p.set_rasterized(True)  # to support mixed-mode renderers
+        p.set_rasterized(True)
         p.set(ec="none",
               lw=2)
 

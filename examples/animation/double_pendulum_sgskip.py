@@ -1,13 +1,3 @@
-"""
-===========================
-The double pendulum problem
-===========================
-
-This animation illustrates the double pendulum problem.
-
-Double pendulum formula translated from the C code at
-http://www.physics.usyd.edu.au/~wheat/dpend_html/solve_dpend.c
-"""
 
 from numpy import sin, cos
 import numpy as np
@@ -15,11 +5,11 @@ import matplotlib.pyplot as plt
 import scipy.integrate as integrate
 import matplotlib.animation as animation
 
-G = 9.8  # acceleration due to gravity, in m/s^2
-L1 = 1.0  # length of pendulum 1 in m
-L2 = 1.0  # length of pendulum 2 in m
-M1 = 1.0  # mass of pendulum 1 in kg
-M2 = 1.0  # mass of pendulum 2 in kg
+G = 9.8
+L1 = 1.0
+L2 = 1.0
+M1 = 1.0
+M2 = 1.0
 
 
 def derivs(state, t):
@@ -46,21 +36,16 @@ def derivs(state, t):
 
     return dydx
 
-# create a time array from 0..100 sampled at 0.05 second steps
 dt = 0.05
 t = np.arange(0, 20, dt)
 
-# th1 and th2 are the initial angles (degrees)
-# w10 and w20 are the initial angular velocities (degrees per second)
 th1 = 120.0
 w1 = 0.0
 th2 = -10.0
 w2 = 0.0
 
-# initial state
 state = np.radians([th1, w1, th2, w2])
 
-# integrate your ODE using scipy.integrate.
 y = integrate.odeint(derivs, state, t)
 
 x1 = L1*sin(y[:, 0])

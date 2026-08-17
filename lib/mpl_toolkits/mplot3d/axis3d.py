@@ -1,6 +1,3 @@
-# axis3d.py, original mplot3d version by John Porter
-# Created: 23 Sep 2005
-# Parts rewritten by Reinier Heeres <reinier@heeres.eu>
 
 import copy
 
@@ -20,7 +17,6 @@ def get_flip_min_max(coord, index, mins, maxs):
 
 
 def move_from_center(coord, centers, deltas, axmask=(True, True, True)):
-    '''Return a coordinate that is moved by "deltas" away from the center.'''
     coord = copy.copy(coord)
     for i in range(3):
         if not axmask[i]:
@@ -33,7 +29,6 @@ def move_from_center(coord, centers, deltas, axmask=(True, True, True)):
 
 
 def tick_update_position(tick, tickxs, tickys, labelpos):
-    '''Update tick line and label position and style.'''
 
     tick.label1.set_position(labelpos)
     tick.label2.set_position(labelpos)
@@ -46,15 +41,12 @@ def tick_update_position(tick, tickxs, tickys, labelpos):
 
 
 class Axis(maxis.XAxis):
-    """An Axis class for the 3D plots. """
-    # These points from the unit cube make up the x, y and z-planes
     _PLANES = (
-        (0, 3, 7, 4), (1, 2, 6, 5),     # yz planes
-        (0, 1, 5, 4), (3, 2, 6, 7),     # xz planes
-        (0, 1, 2, 3), (4, 5, 6, 7),     # xy planes
+        (0, 3, 7, 4), (1, 2, 6, 5),
+        (0, 1, 5, 4), (3, 2, 6, 7),
+        (0, 1, 2, 3), (4, 5, 6, 7),
     )
 
-    # Some properties for the axes
     _AXINFO = {
         'x': {'i': 0, 'tickdir': 1, 'juggled': (1, 0, 2),
             'color': (0.95, 0.95, 0.95, 0.5)},
@@ -66,11 +58,8 @@ class Axis(maxis.XAxis):
 
     def __init__(self, adir, v_intervalx, d_intervalx, axes, *args,
                  rotate_label=None, **kwargs):
-        # adir identifies which axes this is
         self.adir = adir
 
-        # This is a temporary member variable.
-        # Do not depend on this existing in future releases!
         self._axinfo = self._AXINFO[adir].copy()
         if rcParams['_internal.classic_mode']:
             self._axinfo.update(
@@ -107,7 +96,6 @@ class Axis(maxis.XAxis):
 
         maxis.XAxis.__init__(self, axes, *args, **kwargs)
 
-        # data and viewing intervals for this direction
         self.d_interval = d_intervalx
         self.v_interval = v_intervalx
         self.set_rotate_label(rotate_label)
@@ -119,7 +107,6 @@ class Axis(maxis.XAxis):
             color=self._axinfo['axisline']['color'],
             antialiased=True)
 
-        # Store dummy data in Polygon object
         self.pane = mpatches.Polygon(
             np.array([[0, 0], [0, 1], [1, 0], [0, 0]]),
             closed=False, alpha=0.8, facecolor='k', edgecolor='k')
@@ -131,7 +118,6 @@ class Axis(maxis.XAxis):
         self.axes._set_artist_props(self.gridlines)
         self.axes._set_artist_props(self.label)
         self.axes._set_artist_props(self.offsetText)
-        # Need to be able to place the label at the correct location
         self.label._transform = self.axes.transData
         self.offsetText._transform = self.axes.transData
 
@@ -158,7 +144,6 @@ class Axis(maxis.XAxis):
         self.stale = True
 
     def set_pane_color(self, color):
-        '''Set pane color to a RGBA tuple.'''
         self._axinfo['color'] = color
         self.pane.set_edgecolor(color)
         self.pane.set_facecolor(color)
@@ -166,10 +151,6 @@ class Axis(maxis.XAxis):
         self.stale = True
 
     def set_rotate_label(self, val):
-        '''
-        Whether to rotate the axis label: True, False or None.
-        If set to None the label will be rotated if longer than 4 chars.
-        '''
         self._rotate_label = val
         self.stale = True
 
@@ -231,10 +212,8 @@ class Axis(maxis.XAxis):
 
         mins, maxs, centers, deltas, tc, highs = self._get_coord_info(renderer)
 
-        # Determine grid lines
         minmax = np.where(highs, maxs, mins)
 
-        # Draw main axis line
         juggled = info['juggled']
         edgep1 = minmax.copy()
         edgep1[juggled[0]] = get_flip_min_max(edgep1, juggled[0], mins, maxs)
@@ -247,28 +226,18 @@ class Axis(maxis.XAxis):
         self.line.set_data((pep[0][0], pep[0][1]), (pep[1][0], pep[1][1]))
         self.line.draw(renderer)
 
-        # Grid points where the planes meet
         xyz0 = []
         for tick in ticks:
             coord = minmax.copy()
             coord[index] = tick.get_loc()
             xyz0.append(coord)
 
-        # Draw labels
         peparray = np.asanyarray(pep)
-        # The transAxes transform is used because the Text object
-        # rotates the text relative to the display coordinate system.
-        # Therefore, if we want the labels to remain parallel to the
-        # axis regardless of the aspect ratio, we need to convert the
-        # edge points of the plane to display coordinates and calculate
-        # an angle from that.
-        # TODO: Maybe Text objects should handle this themselves?
         dx, dy = (self.axes.transAxes.transform([peparray[0:2, 1]]) -
                   self.axes.transAxes.transform([peparray[0:2, 0]]))[0]
 
         lxyz = 0.5*(edgep1 + edgep2)
 
-        # A rough estimate; points are ambiguous since 3D plots rotate
         ax_scale = self.axes.bbox.size / self.figure.bbox.size
         ax_inches = np.multiply(ax_scale, self.figure.get_size_inches())
         ax_points_estimate = sum(72. * ax_inches)
@@ -289,10 +258,7 @@ class Axis(maxis.XAxis):
         self.label.set_ha(info['label']['ha'])
         self.label.draw(renderer)
 
-        # Draw Offset text
 
-        # Which of the two edge points do we want to
-        # use for locating the offset text?
         if juggled[2] == 2:
             outeredgep = edgep1
             outerindex = 0
@@ -308,65 +274,38 @@ class Axis(maxis.XAxis):
         self.offsetText.set_position((olx, oly))
         angle = art3d._norm_text_angle(np.rad2deg(np.arctan2(dy, dx)))
         self.offsetText.set_rotation(angle)
-        # Must set rotation mode to "anchor" so that
-        # the alignment point is used as the "fulcrum" for rotation.
         self.offsetText.set_rotation_mode('anchor')
 
-        #----------------------------------------------------------------------
-        # Note: the following statement for determining the proper alignment of
-        # the offset text. This was determined entirely by trial-and-error
-        # and should not be in any way considered as "the way".  There are
-        # still some edge cases where alignment is not quite right, but this
-        # seems to be more of a geometry issue (in other words, I might be
-        # using the wrong reference points).
-        #
-        # (TT, FF, TF, FT) are the shorthand for the tuple of
-        #   (centpt[info['tickdir']] <= peparray[info['tickdir'], outerindex],
-        #    centpt[index] <= peparray[index, outerindex])
-        #
-        # Three-letters (e.g., TFT, FTT) are short-hand for the array of bools
-        # from the variable 'highs'.
-        # ---------------------------------------------------------------------
         if centpt[info['tickdir']] > peparray[info['tickdir'], outerindex]:
-            # if FT and if highs has an even number of Trues
             if (centpt[index] <= peparray[index, outerindex]
                     and len(highs.nonzero()[0]) % 2 == 0):
-                # Usually, this means align right, except for the FTT case,
-                # in which offset for axis 1 and 2 are aligned left.
                 if highs.tolist() == [False, True, True] and index in (1, 2):
                     align = 'left'
                 else:
                     align = 'right'
             else:
-                # The FF case
                 align = 'left'
         else:
-            # if TF and if highs has an even number of Trues
             if (centpt[index] > peparray[index, outerindex]
                     and len(highs.nonzero()[0]) % 2 == 0):
-                # Usually mean align left, except if it is axis 2
                 if index == 2:
                     align = 'right'
                 else:
                     align = 'left'
             else:
-                # The TT case
                 align = 'right'
 
         self.offsetText.set_va('center')
         self.offsetText.set_ha(align)
         self.offsetText.draw(renderer)
 
-        # Draw grid lines
         if len(xyz0) > 0:
-            # Grid points at end of one plane
             xyz1 = copy.deepcopy(xyz0)
             newindex = (index + 1) % 3
             newval = get_flip_min_max(xyz1[0], newindex, mins, maxs)
             for i in range(len(ticks)):
                 xyz1[i][newindex] = newval
 
-            # Grid points at end of the other plane
             xyz2 = copy.deepcopy(xyz0)
             newindex = (index + 2) % 3
             newval = get_flip_min_max(xyz2[0], newindex, mins, maxs)
@@ -383,7 +322,6 @@ class Axis(maxis.XAxis):
                     [info['grid']['linestyle']] * len(lines))
                 self.gridlines.draw(renderer, project=True)
 
-        # Draw ticks
         tickdir = info['tickdir']
         tickdelta = deltas[tickdir]
         if highs[tickdir]:
@@ -393,7 +331,6 @@ class Axis(maxis.XAxis):
 
         for tick in ticks:
 
-            # Get tick line positions
             pos = copy.copy(edgep1)
             pos[index] = tick.get_loc()
             pos[tickdir] = (
@@ -407,8 +344,7 @@ class Axis(maxis.XAxis):
             x2, y2, z2 = proj3d.proj_transform(pos[0], pos[1], pos[2],
                                                renderer.M)
 
-            # Get position of label
-            default_offset = 8.  # A rough estimate
+            default_offset = 8.
             labeldeltas = (
                 (tick.get_pad() + default_offset) * deltas_per_point * deltas)
 
@@ -427,11 +363,7 @@ class Axis(maxis.XAxis):
         renderer.close_group('axis3d')
         self.stale = False
 
-    # TODO: Get this to work properly when mplot3d supports
-    #       the transforms framework.
     def get_tightbbox(self, renderer):
-        # Currently returns None so that Axis.get_tightbbox
-        # doesn't return junk info.
         return None
 
     @property
@@ -451,7 +383,6 @@ class Axis(maxis.XAxis):
         return self.set_view_interval(*minmax)
 
 
-# Use classes to look at different data limits
 
 
 class XAxis(Axis):

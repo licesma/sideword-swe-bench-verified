@@ -1,15 +1,3 @@
-"""
-Core functions and attributes for the matplotlib style library:
-
-``use``
-    Select style sheet to override the current matplotlib settings.
-``context``
-    Context manager to use a style sheet temporarily.
-``available``
-    List available style sheets.
-``library``
-    A dictionary of style names and matplotlib settings.
-"""
 
 import contextlib
 import logging
@@ -26,13 +14,11 @@ __all__ = ['use', 'context', 'available', 'library', 'reload_library']
 
 
 BASE_LIBRARY_PATH = os.path.join(mpl.get_data_path(), 'stylelib')
-# Users may want multiple library paths, so store a list of paths.
 USER_LIBRARY_PATHS = [os.path.join(mpl.get_configdir(), 'stylelib')]
 STYLE_EXTENSION = 'mplstyle'
 STYLE_FILE_PATTERN = re.compile(r'([\S]+).%s$' % STYLE_EXTENSION)
 
 
-# A list of rcParams that should not be applied from styles
 STYLE_BLACKLIST = {
     'interactive', 'backend', 'backend.qt4', 'webagg.port', 'webagg.address',
     'webagg.port_retries', 'webagg.open_in_browser', 'backend_fallback',
@@ -54,7 +40,6 @@ def _remove_blacklisted_style_params(d, warn=True):
 
 
 def is_style_file(filename):
-    """Return True if the filename looks like a style file."""
     return STYLE_FILE_PATTERN.match(filename) is not None
 
 
@@ -63,33 +48,9 @@ def _apply_style(d, warn=True):
 
 
 def use(style):
-    """Use matplotlib style settings from a style specification.
-
-    The style name of 'default' is reserved for reverting back to
-    the default style settings.
-
-    Parameters
-    ----------
-    style : str, dict, or list
-        A style specification. Valid options are:
-
-        +------+-------------------------------------------------------------+
-        | str  | The name of a style or a path/URL to a style file. For a    |
-        |      | list of available style names, see `style.available`.       |
-        +------+-------------------------------------------------------------+
-        | dict | Dictionary with valid key/value pairs for                   |
-        |      | `matplotlib.rcParams`.                                      |
-        +------+-------------------------------------------------------------+
-        | list | A list of style specifiers (str or dict) applied from first |
-        |      | to last in the list.                                        |
-        +------+-------------------------------------------------------------+
-
-
-    """
     style_alias = {'mpl20': 'default',
                    'mpl15': 'classic'}
     if isinstance(style, str) or hasattr(style, 'keys'):
-        # If name is a single str or dict, make it a single element list.
         styles = [style]
     else:
         styles = style
@@ -100,8 +61,6 @@ def use(style):
         if not isinstance(style, str):
             _apply_style(style)
         elif style == 'default':
-            # Deprecation warnings were already handled when creating
-            # rcParamsDefault, no need to reemit them here.
             with cbook._suppress_matplotlib_deprecation_warning():
                 _apply_style(rcParamsDefault, warn=False)
         elif style in library:
@@ -119,28 +78,6 @@ def use(style):
 
 @contextlib.contextmanager
 def context(style, after_reset=False):
-    """Context manager for using style settings temporarily.
-
-    Parameters
-    ----------
-    style : str, dict, or list
-        A style specification. Valid options are:
-
-        +------+-------------------------------------------------------------+
-        | str  | The name of a style or a path/URL to a style file. For a    |
-        |      | list of available style names, see `style.available`.       |
-        +------+-------------------------------------------------------------+
-        | dict | Dictionary with valid key/value pairs for                   |
-        |      | `matplotlib.rcParams`.                                      |
-        +------+-------------------------------------------------------------+
-        | list | A list of style specifiers (str or dict) applied from first |
-        |      | to last in the list.                                        |
-        +------+-------------------------------------------------------------+
-
-    after_reset : bool
-        If True, apply style after resetting settings to their defaults;
-        otherwise, apply style on top of the current settings.
-    """
     with mpl.rc_context():
         if after_reset:
             mpl.rcdefaults()
@@ -149,7 +86,6 @@ def context(style, after_reset=False):
 
 
 def load_base_library():
-    """Load style library defined in this package."""
     library = read_style_directory(BASE_LIBRARY_PATH)
     return library
 
@@ -162,7 +98,6 @@ def iter_user_libraries():
 
 
 def update_user_library(library):
-    """Update style library with user-defined rc files"""
     for stylelib_path in iter_user_libraries():
         styles = read_style_directory(stylelib_path)
         update_nested_dict(library, styles)
@@ -170,7 +105,6 @@ def update_user_library(library):
 
 
 def iter_style_files(style_dir):
-    """Yield file path and name of styles in the given directory."""
     for path in os.listdir(style_dir):
         filename = os.path.basename(path)
         if is_style_file(filename):
@@ -180,7 +114,6 @@ def iter_style_files(style_dir):
 
 
 def read_style_directory(style_dir):
-    """Return dictionary of styles defined in `style_dir`."""
     styles = dict()
     for path, name in iter_style_files(style_dir):
         with warnings.catch_warnings(record=True) as warns:
@@ -195,20 +128,11 @@ def read_style_directory(style_dir):
 
 
 def update_nested_dict(main_dict, new_dict):
-    """Update nested dict (only level of nesting) with new values.
-
-    Unlike dict.update, this assumes that the values of the parent dict are
-    dicts (or dict-like), so you shouldn't replace the nested dict if it
-    already exists. Instead you should update the sub-dict.
-    """
-    # update named styles specified by user
     for name, rc_dict in new_dict.items():
         main_dict.setdefault(name, {}).update(rc_dict)
     return main_dict
 
 
-# Load style library
-# ==================
 _base_library = load_base_library()
 
 library = None
@@ -216,7 +140,6 @@ available = []
 
 
 def reload_library():
-    """Reload style library."""
     global library
     available[:] = library = update_user_library(_base_library)
 reload_library()

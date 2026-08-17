@@ -1,11 +1,3 @@
-"""
-====================================
-Colors in the default property cycle
-====================================
-
-Display the colors from the default prop_cycle, which is obtained from the
-:doc:`rc parameters</tutorials/introductory/customizing>`.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -40,15 +32,6 @@ fig.suptitle('Colors in the default prop_cycle', fontsize='large')
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.axhline

@@ -1,11 +1,3 @@
-"""
-===========
-Coords demo
-===========
-
-An example of how to interact with the plotting canvas by connecting to move
-and click events.
-"""
 
 from matplotlib.backend_bases import MouseButton
 import matplotlib.pyplot as plt
@@ -18,10 +10,9 @@ ax.plot(t, s)
 
 
 def on_move(event):
-    # get the x and y pixel coords
     x, y = event.x, event.y
     if event.inaxes:
-        ax = event.inaxes  # the axes instance
+        ax = event.inaxes
         print('data coords %f %f' % (event.xdata, event.ydata))
 
 

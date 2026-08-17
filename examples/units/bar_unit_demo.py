@@ -1,16 +1,3 @@
-"""
-=========================
-Group barchart with units
-=========================
-
-This is the same example as
-:doc:`the barchart</gallery/lines_bars_and_markers/barchart>` in
-centimeters.
-
-.. only:: builder_html
-
-   This example requires :download:`basic_units.py <basic_units.py>`
-"""
 
 import numpy as np
 from basic_units import cm, inch
@@ -23,8 +10,8 @@ menStd = (20*cm, 30*cm, 32*cm, 10*cm, 20*cm)
 
 fig, ax = plt.subplots()
 
-ind = np.arange(N)    # the x locations for the groups
-width = 0.35         # the width of the bars
+ind = np.arange(N)
+width = 0.35
 p1 = ax.bar(ind, menMeans, width, bottom=0*cm, yerr=menStd)
 
 

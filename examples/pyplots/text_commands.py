@@ -1,10 +1,3 @@
-"""
-=============
-Text Commands
-=============
-
-Plotting text of many different kinds.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -39,15 +32,6 @@ ax.set(xlim=(0, 10), ylim=(0, 10))
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.figure.Figure.suptitle

@@ -1,16 +1,5 @@
-"""
-A module for parsing and generating `fontconfig patterns`_.
 
-.. _fontconfig patterns:
-   https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-"""
 
-# This class is defined here because it must be available in:
-#   - The old-style config framework (:file:`rcsetup.py`)
-#   - The font manager (:file:`font_manager.py`)
-
-# It probably logically belongs in :file:`font_manager.py`, but placing it
-# there would have created cyclical dependency problems.
 
 from functools import lru_cache
 import re
@@ -28,12 +17,6 @@ value_escape = re.compile(r'([%s])' % value_punc).sub
 
 
 class FontconfigPatternParser(object):
-    """
-    A simple pyparsing-based parser for `fontconfig patterns`_.
-
-    .. _fontconfig patterns:
-       https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-    """
 
     _constants = {
         'thin'           : ('weight', 'light'),
@@ -111,11 +94,6 @@ class FontconfigPatternParser(object):
         self.ParseException = ParseException
 
     def parse(self, pattern):
-        """
-        Parse the given fontconfig *pattern* and return a dictionary
-        of key/value pairs useful for initializing a
-        :class:`font_manager.FontProperties` object.
-        """
         props = self._properties = {}
         try:
             self._parser.parseString(pattern)
@@ -161,18 +139,10 @@ class FontconfigPatternParser(object):
         return []
 
 
-# `parse_fontconfig_pattern` is a bottleneck during the tests because it is
-# repeatedly called when the rcParams are reset (to validate the default
-# fonts).  In practice, the cache size doesn't grow beyond a few dozen entries
-# during the test suite.
 parse_fontconfig_pattern = lru_cache()(FontconfigPatternParser().parse)
 
 
 def generate_fontconfig_pattern(d):
-    """
-    Given a dictionary of key/value pairs, generates a fontconfig
-    pattern string.
-    """
     props = []
     for key in 'family style variant weight stretch file size'.split():
         val = getattr(d, 'get_' + key)()

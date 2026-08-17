@@ -1,21 +1,3 @@
-"""
-A module for reading dvi files output by TeX. Several limitations make
-this not (currently) useful as a general-purpose dvi preprocessor, but
-it is currently used by the pdf backend for processing usetex text.
-
-Interface::
-
-  with Dvi(filename, 72) as dvi:
-      # iterate over pages:
-      for page in dvi:
-          w, h, d = page.width, page.height, page.descent
-          for x, y, font, glyph, width in page.text:
-              fontname = font.texname
-              pointsize = font.size
-              ...
-          for x, y, height, width in page.boxes:
-              ...
-"""
 
 from collections import namedtuple
 import enum
@@ -32,81 +14,39 @@ from matplotlib import cbook, rcParams
 
 _log = logging.getLogger(__name__)
 
-# Many dvi related files are looked for by external processes, require
-# additional parsing, and are used many times per rendering, which is why they
-# are cached using lru_cache().
 
-# Dvi is a bytecode format documented in
-# http://mirrors.ctan.org/systems/knuth/dist/texware/dvitype.web
-# http://texdoc.net/texmf-dist/doc/generic/knuth/texware/dvitype.pdf
-#
-# The file consists of a preamble, some number of pages, a postamble,
-# and a finale. Different opcodes are allowed in different contexts,
-# so the Dvi object has a parser state:
-#
-#   pre:       expecting the preamble
-#   outer:     between pages (followed by a page or the postamble,
-#              also e.g. font definitions are allowed)
-#   page:      processing a page
-#   post_post: state after the postamble (our current implementation
-#              just stops reading)
-#   finale:    the finale (unimplemented in our current implementation)
 
 _dvistate = enum.Enum('DviState', 'pre outer inpage post_post finale')
 
-# The marks on a page consist of text and boxes. A page also has dimensions.
 Page = namedtuple('Page', 'text boxes height width descent')
 Text = namedtuple('Text', 'x y font glyph width')
 Box = namedtuple('Box', 'x y height width')
 
 
-# Opcode argument parsing
-#
-# Each of the following functions takes a Dvi object and delta,
-# which is the difference between the opcode and the minimum opcode
-# with the same meaning. Dvi opcodes often encode the number of
-# argument bytes in this delta.
 
 def _arg_raw(dvi, delta):
-    """Return *delta* without reading anything more from the dvi file"""
     return delta
 
 
 def _arg(bytes, signed, dvi, _):
-    """Read *bytes* bytes, returning the bytes interpreted as a
-    signed integer if *signed* is true, unsigned otherwise."""
     return dvi._arg(bytes, signed)
 
 
 def _arg_slen(dvi, delta):
-    """Signed, length *delta*
-
-    Read *delta* bytes, returning None if *delta* is zero, and
-    the bytes interpreted as a signed integer otherwise."""
     if delta == 0:
         return None
     return dvi._arg(delta, True)
 
 
 def _arg_slen1(dvi, delta):
-    """Signed, length *delta*+1
-
-    Read *delta*+1 bytes, returning the bytes interpreted as signed."""
     return dvi._arg(delta+1, True)
 
 
 def _arg_ulen1(dvi, delta):
-    """Unsigned length *delta*+1
-
-    Read *delta*+1 bytes, returning the bytes interpreted as unsigned."""
     return dvi._arg(delta+1, False)
 
 
 def _arg_olen1(dvi, delta):
-    """Optionally signed, length *delta*+1
-
-    Read *delta*+1 bytes, returning the bytes interpreted as
-    unsigned integer for 0<=*delta*<3 and signed if *delta*==3."""
     return dvi._arg(delta + 1, delta == 3)
 
 
@@ -121,36 +61,6 @@ _arg_mapping = dict(raw=_arg_raw,
 
 
 def _dispatch(table, min, max=None, state=None, args=('raw',)):
-    """Decorator for dispatch by opcode. Sets the values in *table*
-    from *min* to *max* to this method, adds a check that the Dvi state
-    matches *state* if not None, reads arguments from the file according
-    to *args*.
-
-    *table*
-        the dispatch table to be filled in
-
-    *min*
-        minimum opcode for calling this function
-
-    *max*
-        maximum opcode for calling this function, None if only *min* is allowed
-
-    *state*
-        state of the Dvi object in which these opcodes are allowed
-
-    *args*
-        sequence of argument specifications:
-
-        ``'raw'``: opcode minus minimum
-        ``'u1'``: read one unsigned byte
-        ``'u4'``: read four bytes, treat as an unsigned number
-        ``'s4'``: read four bytes, treat as a signed number
-        ``'slen'``: read (opcode - minimum) bytes, treat as signed
-        ``'slen1'``: read (opcode - minimum + 1) bytes, treat as signed
-        ``'ulen1'``: read (opcode - minimum + 1) bytes, treat as unsigned
-        ``'olen1'``: read (opcode - minimum + 1) bytes, treat as unsigned
-                     if under four bytes, signed if four bytes
-    """
     def decorate(method):
         get_args = [_arg_mapping[x] for x in args]
 
@@ -183,17 +93,10 @@ class Dvi(object):
         ...     for page in dvi:
         ...         print(''.join(chr(t.glyph) for t in page.text))
     """
-    # dispatch table
     _dtable = [None] * 256
     _dispatch = partial(_dispatch, _dtable)
 
     def __init__(self, filename, dpi):
-        """
-        Read the data from the file named *filename* and convert
-        TeX's internal units to units of *dpi* per inch.
-        *dpi* only sets the units and does not limit the resolution.
-        Use None to return TeX's internal units.
-        """
         _log.debug('Dvi: %s', filename)
         self.file = open(filename, 'rb')
         self.dpi = dpi
@@ -213,55 +116,27 @@ class Dvi(object):
         return None
 
     def __enter__(self):
-        """
-        Context manager enter method, does nothing.
-        """
         return self
 
     def __exit__(self, etype, evalue, etrace):
-        """
-        Context manager exit method, closes the underlying file if it is open.
-        """
         self.close()
 
     def __iter__(self):
-        """
-        Iterate through the pages of the file.
-
-        Yields
-        ------
-        Page
-            Details of all the text and box objects on the page.
-            The Page tuple contains lists of Text and Box tuples and
-            the page dimensions, and the Text and Box tuples contain
-            coordinates transformed into a standard Cartesian
-            coordinate system at the dpi value given when initializing.
-            The coordinates are floating point numbers, but otherwise
-            precision is not lost and coordinate values are not clipped to
-            integers.
-        """
         while self._read():
             yield self._output()
 
     def close(self):
-        """
-        Close the underlying file if it is open.
-        """
         if not self.file.closed:
             self.file.close()
 
     def _output(self):
-        """
-        Output the text and boxes belonging to the most recent page.
-        page = dvi._output()
-        """
         minx, miny, maxx, maxy = np.inf, np.inf, -np.inf, -np.inf
         maxy_pure = -np.inf
         for elt in self.text + self.boxes:
             if isinstance(elt, Box):
                 x, y, h, w = elt
-                e = 0           # zero depth
-            else:               # glyph
+                e = 0
+            else:
                 x, y, font, g, w = elt
                 h, e = font._height_depth_of(g)
             minx = min(minx, x)
@@ -271,12 +146,10 @@ class Dvi(object):
             maxy_pure = max(maxy_pure, y)
 
         if self.dpi is None:
-            # special case for ease of debugging: output raw dvi coordinates
             return Page(text=self.text, boxes=self.boxes,
                         width=maxx-minx, height=maxy_pure-miny,
                         descent=maxy-maxy_pure)
 
-        # convert from TeX's "scaled points" to dpi units
         d = self.dpi / (72.27 * 2**16)
         if self.baseline is None:
             descent = (maxy - maxy_pure) * d
@@ -292,24 +165,16 @@ class Dvi(object):
                     height=(maxy_pure-miny)*d, descent=descent)
 
     def _read(self):
-        """
-        Read one page from the file. Return True if successful,
-        False if there were no more pages.
-        """
         while True:
             byte = self.file.read(1)[0]
             self._dtable[byte](self, byte)
-            if byte == 140:                         # end of page
+            if byte == 140:
                 return True
-            if self.state is _dvistate.post_post:   # end of file
+            if self.state is _dvistate.post_post:
                 self.close()
                 return False
 
     def _arg(self, nbytes, signed=False):
-        """
-        Read and return an integer argument *nbytes* long.
-        Signedness is determined by the *signed* keyword.
-        """
         str = self.file.read(nbytes)
         value = str[0]
         if signed and value >= 0x80:
@@ -372,8 +237,8 @@ class Dvi(object):
         self.state = _dvistate.inpage
         self.h, self.v, self.w, self.x, self.y, self.z = 0, 0, 0, 0, 0, 0
         self.stack = []
-        self.text = []          # list of Text objects
-        self.boxes = []         # list of Box objects
+        self.text = []
+        self.boxes = []
 
     @_dispatch(140, state=_dvistate.inpage)
     def _eop(self, _):
@@ -460,22 +325,13 @@ class Dvi(object):
             raise ValueError("Unknown dvi format %d" % i)
         if num != 25400000 or den != 7227 * 2**16:
             raise ValueError("nonstandard units in dvi file")
-            # meaning: TeX always uses those exact values, so it
-            # should be enough for us to support those
-            # (There are 72.27 pt to an inch so 7227 pt =
-            # 7227 * 2**16 sp to 100 in. The numerator is multiplied
-            # by 10^5 to get units of 10**-7 meters.)
         if mag != 1000:
             raise ValueError("nonstandard magnification in dvi file")
-            # meaning: LaTeX seems to frown on setting \mag, so
-            # I think we can assume this is constant
         self.state = _dvistate.outer
 
     @_dispatch(248, state=_dvistate.outer)
     def _post(self, _):
         self.state = _dvistate.post_post
-        # TODO: actually read the postamble and finale?
-        # currently post_post just triggers closing the file
 
     @_dispatch(249)
     def _post_post(self, _):
@@ -487,43 +343,6 @@ class Dvi(object):
 
 
 class DviFont(object):
-    """
-    Encapsulation of a font that a DVI file can refer to.
-
-    This class holds a font's texname and size, supports comparison,
-    and knows the widths of glyphs in the same units as the AFM file.
-    There are also internal attributes (for use by dviread.py) that
-    are *not* used for comparison.
-
-    The size is in Adobe points (converted from TeX points).
-
-    Parameters
-    ----------
-
-    scale : float
-        Factor by which the font is scaled from its natural size.
-    tfm : Tfm
-        TeX font metrics for this font
-    texname : bytes
-       Name of the font as used internally by TeX and friends, as an
-       ASCII bytestring. This is usually very different from any external
-       font names, and :class:`dviread.PsfontsMap` can be used to find
-       the external name of the font.
-    vf : Vf
-       A TeX "virtual font" file, or None if this font is not virtual.
-
-    Attributes
-    ----------
-
-    texname : bytes
-    size : float
-       Size of the font in Adobe points, converted from the slightly
-       smaller TeX points.
-    widths : list
-       Widths of glyphs in glyph-space units, typically 1/1000ths of
-       the point size.
-
-    """
     __slots__ = ('texname', 'size', 'widths', '_scale', '_vf', '_tfm')
 
     def __init__(self, scale, tfm, texname, vf):
@@ -553,7 +372,6 @@ class DviFont(object):
         return "<{}: {}>".format(type(self).__name__, self.texname)
 
     def _width_of(self, char):
-        """Width of char in dvi units."""
         width = self._tfm.width.get(char, None)
         if width is not None:
             return _mul2012(width, self._scale)
@@ -561,7 +379,6 @@ class DviFont(object):
         return 0
 
     def _height_depth_of(self, char):
-        """Height and depth of char in dvi units."""
         result = []
         for metric, name in ((self._tfm.height, "height"),
                              (self._tfm.depth, "depth")):
@@ -576,26 +393,6 @@ class DviFont(object):
 
 
 class Vf(Dvi):
-    r"""
-    A virtual font (\*.vf file) containing subroutines for dvi files.
-
-    Usage::
-
-      vf = Vf(filename)
-      glyph = vf[code]
-      glyph.text, glyph.boxes, glyph.width
-
-    Parameters
-    ----------
-    filename : string or bytestring
-
-    Notes
-    -----
-    The virtual font format is a derivative of dvi:
-    http://mirrors.ctan.org/info/knuth/virtual-fonts
-    This class reuses some of the machinery of `Dvi`
-    but replaces the `_read` loop and dispatch mechanism.
-    """
 
     def __init__(self, filename):
         Dvi.__init__(self, filename, 0)
@@ -610,21 +407,15 @@ class Vf(Dvi):
         return self._chars[code]
 
     def _read(self):
-        """
-        Read one page from the file. Return True if successful,
-        False if there were no more pages.
-        """
         packet_char, packet_ends = None, None
         packet_len, packet_width = None, None
         while True:
             byte = self.file.read(1)[0]
-            # If we are in a packet, execute the dvi instructions
             if self.state is _dvistate.inpage:
                 byte_at = self.file.tell()-1
                 if byte_at == packet_ends:
                     self._finalize_packet(packet_char, packet_width)
                     packet_len, packet_char, packet_width = None, None, None
-                    # fall through to out-of-packet code
                 elif byte_at > packet_ends:
                     raise ValueError("Packet length mismatch in vf file")
                 else:
@@ -634,13 +425,12 @@ class Vf(Dvi):
                     Dvi._dtable[byte](self, byte)
                     continue
 
-            # We are outside a packet
-            if byte < 242:          # a short packet (length given by byte)
+            if byte < 242:
                 packet_len = byte
                 packet_char, packet_width = self._arg(1), self._arg(3)
                 packet_ends = self._init_packet(byte)
                 self.state = _dvistate.inpage
-            elif byte == 242:       # a long packet
+            elif byte == 242:
                 packet_len, packet_char, packet_width = \
                             [self._arg(x) for x in (4, 4, 4)]
                 self._init_packet(packet_len)
@@ -650,12 +440,12 @@ class Vf(Dvi):
                 self._fnt_def_real(k, c, s, d, a, l)
                 if self._first_font is None:
                     self._first_font = k
-            elif byte == 247:       # preamble
+            elif byte == 247:
                 i, k = self._arg(1), self._arg(1)
                 x = self.file.read(k)
                 cs, ds = self._arg(4), self._arg(4)
                 self._pre(i, x, cs, ds)
-            elif byte == 248:       # postamble (just some number of 248s)
+            elif byte == 248:
                 break
             else:
                 raise ValueError("unknown vf opcode %d" % byte)
@@ -682,11 +472,9 @@ class Vf(Dvi):
         if len(x):
             _log.debug('vf file comment: %s', x)
         self.state = _dvistate.outer
-        # cs = checksum, ds = design size
 
 
 def _fix2comp(num):
-    """Convert from two's complement to negative."""
     assert 0 <= num < 2**32
     if num & 2**31:
         return num - 2**32
@@ -695,32 +483,10 @@ def _fix2comp(num):
 
 
 def _mul2012(num1, num2):
-    """Multiply two numbers in 20.12 fixed point format."""
-    # Separated into a function because >> has surprising precedence
     return (num1*num2) >> 20
 
 
 class Tfm(object):
-    """
-    A TeX Font Metric file.
-
-    This implementation covers only the bare minimum needed by the Dvi class.
-
-    Parameters
-    ----------
-    filename : string or bytestring
-
-    Attributes
-    ----------
-    checksum : int
-       Used for verifying against the dvi file.
-    design_size : int
-       Design size of the font (unknown units)
-    width, height, depth : dict
-       Dimensions of each character, need to be scaled by the factor
-       specified in the dvi file. These are dicts because indexing may
-       not start from 0.
-    """
     __slots__ = ('checksum', 'design_size', 'width', 'height', 'depth')
 
     def __init__(self, filename):
@@ -734,7 +500,6 @@ class Tfm(object):
             header2 = file.read(4*lh)
             self.checksum, self.design_size = \
                 struct.unpack('!2I', header2[:8])
-            # there is also encoding information etc.
             char_info = file.read(4*(ec-bc+1))
             widths = file.read(4*nw)
             heights = file.read(4*nh)
@@ -803,9 +568,6 @@ class PsfontsMap(object):
     """
     __slots__ = ('_font', '_filename')
 
-    # Create a filename -> PsfontsMap cache, so that calling
-    # `PsfontsMap(filename)` with the same filename a second time immediately
-    # returns the same object.
     @lru_cache()
     def __new__(cls, filename):
         self = object.__new__(cls)
@@ -840,24 +602,6 @@ class PsfontsMap(object):
         return result._replace(filename=fn, encoding=enc)
 
     def _parse(self, file):
-        """
-        Parse the font mapping file.
-
-        The format is, AFAIK: texname fontname [effects and filenames]
-        Effects are PostScript snippets like ".177 SlantFont",
-        filenames begin with one or two less-than signs. A filename
-        ending in enc is an encoding file, other filenames are font
-        files. This can be overridden with a left bracket: <[foobar
-        indicates an encoding file named foobar.
-
-        There is some difference between <foo.pfb and <<bar.pfb in
-        subsetting, but I have no example of << in my TeX installation.
-        """
-        # If the map file specifies multiple encodings for a font, we
-        # follow pdfTeX in choosing the last one specified. Such
-        # entries are probably mistakes but they have occurred.
-        # http://tex.stackexchange.com/questions/10826/
-        # http://article.gmane.org/gmane.comp.tex.pdftex/4914
 
         empty_re = re.compile(br'%|\s*$')
         word_re = re.compile(
@@ -882,23 +626,16 @@ class PsfontsMap(object):
             effects, encoding, filename = b'', None, None
             words = word_re.finditer(line)
 
-            # The named groups are mutually exclusive and are
-            # referenced below at an estimated order of probability of
-            # occurrence based on looking at my copy of pdftex.map.
-            # The font names are probably unquoted:
             w = next(words)
             texname = w.group('eff2') or w.group('eff1')
             w = next(words)
             psname = w.group('eff2') or w.group('eff1')
 
             for w in words:
-                # Any effects are almost always quoted:
                 eff = w.group('eff1') or w.group('eff2')
                 if eff:
                     effects = eff
                     continue
-                # Encoding files usually have the .enc suffix
-                # and almost never need quoting:
                 enc = (w.group('enc4') or w.group('enc3') or
                        w.group('enc2') or w.group('enc1'))
                 if enc:
@@ -907,7 +644,6 @@ class PsfontsMap(object):
                                    texname, psname)
                     encoding = enc
                     continue
-                # File names are probably unquoted:
                 filename = w.group('file2') or w.group('file1')
 
             effects_dict = {}
@@ -924,25 +660,6 @@ class PsfontsMap(object):
 
 
 class Encoding(object):
-    r"""
-    Parses a \*.enc file referenced from a psfonts.map style file.
-    The format this class understands is a very limited subset of
-    PostScript.
-
-    Usage (subject to change)::
-
-      for name in Encoding(filename):
-          whatever(name)
-
-    Parameters
-    ----------
-    filename : string or bytestring
-
-    Attributes
-    ----------
-    encoding : list
-        List of character names
-    """
     __slots__ = ('encoding',)
 
     def __init__(self, filename):
@@ -971,27 +688,7 @@ class Encoding(object):
         return re.findall(br'/([^][{}<>\s]+)', data)
 
 
-# Note: this function should ultimately replace the Encoding class, which
-# appears to be mostly broken: because it uses b''.join(), there is no
-# whitespace left between glyph names (only slashes) so the final re.findall
-# returns a single string with all glyph names.  However this does not appear
-# to bother backend_pdf, so that needs to be investigated more.  (The fixed
-# version below is necessary for textpath/backend_svg, though.)
 def _parse_enc(path):
-    r"""
-    Parses a \*.enc file referenced from a psfonts.map style file.
-    The format this class understands is a very limited subset of PostScript.
-
-    Parameters
-    ----------
-    path : os.PathLike
-
-    Returns
-    -------
-    encoding : list
-        The nth entry of the list is the PostScript glyph name of the nth
-        glyph.
-    """
     with open(path, encoding="ascii") as file:
         no_comments = "\n".join(line.split("%")[0].rstrip() for line in file)
     array = re.search(r"(?s)\[(.*)\]", no_comments).group(1)
@@ -1005,41 +702,13 @@ def _parse_enc(path):
 
 @lru_cache()
 def find_tex_file(filename, format=None):
-    """
-    Find a file in the texmf tree.
 
-    Calls :program:`kpsewhich` which is an interface to the kpathsea
-    library [1]_. Most existing TeX distributions on Unix-like systems use
-    kpathsea. It is also available as part of MikTeX, a popular
-    distribution on Windows.
-
-    *If the file is not found, an empty string is returned*.
-
-    Parameters
-    ----------
-    filename : string or bytestring
-    format : string or bytestring
-        Used as the value of the `--format` option to :program:`kpsewhich`.
-        Could be e.g. 'tfm' or 'vf' to limit the search to that type of files.
-
-    References
-    ----------
-
-    .. [1] `Kpathsea documentation <http://www.tug.org/kpathsea/>`_
-        The library that :program:`kpsewhich` is part of.
-    """
-
-    # we expect these to always be ascii encoded, but use utf-8
-    # out of caution
     if isinstance(filename, bytes):
         filename = filename.decode('utf-8', errors='replace')
     if isinstance(format, bytes):
         format = format.decode('utf-8', errors='replace')
 
     if os.name == 'nt':
-        # On Windows only, kpathsea can use utf-8 for cmd args and output.
-        # The `command_line_encoding` environment variable is set to force it
-        # to always use utf-8 encoding. See mpl issue #11848 for more info.
         kwargs = dict(env=dict(os.environ, command_line_encoding='utf-8'))
     else:
         kwargs = {}

@@ -1,10 +1,4 @@
 #!/usr/bin/env python
-#
-# This builds a html page of all images from the image comparison tests
-# and opens that page in the browser.
-#
-#   $ python tools/visualize_tests.py
-#
 
 import argparse
 import os
@@ -46,9 +40,6 @@ linked_image_template = '<a href="{0}"><img src="{0}"></a>'
 
 
 def run(show_browser=True):
-    """
-    Build a website for visual comparison
-    """
     image_dir = "result_images"
     _subdirs = (name
                 for name in os.listdir(image_dir)
@@ -58,7 +49,6 @@ def run(show_browser=True):
     body_sections = []
     for subdir in sorted(_subdirs):
         if subdir == "test_compare_images":
-            # These are the images which test the image comparison functions.
             continue
 
         pictures = defaultdict(dict)
@@ -68,7 +58,6 @@ def run(show_browser=True):
             fn, fext = os.path.splitext(file)
             if fext != ".png":
                 continue
-            # Always use / for URLs.
             if "-failed-diff" in fn:
                 pictures[fn[:-12]]["f"] = "/".join((subdir, file))
             elif "-expected" in fn:
@@ -82,15 +71,12 @@ def run(show_browser=True):
             actual_image = test.get('c', '')
 
             if 'f' in test:
-                # A real failure in the image generation, resulting in
-                # different images.
                 status = " (failed)"
                 failed = '<a href="{0}">diff</a>'.format(test['f'])
                 current = linked_image_template.format(actual_image)
                 failed_rows.append(row_template.format(name, "", current,
                                                        expected_image, failed))
             elif 'c' not in test:
-                # A failure in the test, resulting in no current image
                 status = " (failed)"
                 failed = '--'
                 current = '(Failure in test, no image produced)'

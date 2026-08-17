@@ -1,15 +1,7 @@
-"""
-===============
-Axis Equal Demo
-===============
-
-How to set and adjust plots with equal axis ratios.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Plot circle of radius 3.
 
 an = np.linspace(0, 2 * np.pi, 100)
 fig, axs = plt.subplots(2, 2)

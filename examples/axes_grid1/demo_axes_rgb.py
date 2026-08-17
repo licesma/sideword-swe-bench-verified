@@ -1,10 +1,3 @@
-"""
-=============
-Demo Axes RGB
-=============
-
-RGBAxes to show RGB composite images.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -15,7 +8,6 @@ def get_demo_image():
     from matplotlib.cbook import get_sample_data
     f = get_sample_data("axes_grid/bivariate_normal.npy", asfileobj=False)
     z = np.load(f)
-    # z is a numpy array of 15x15
     return z, (-3, 4, -4, 3)
 
 

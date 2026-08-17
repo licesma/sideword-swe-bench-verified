@@ -1,22 +1,7 @@
-"""
-=========================================
-Tick formatting using the ScalarFormatter
-=========================================
-
-The example shows use of ScalarFormatter with different settings.
-
-Example 1 : Default
-
-Example 2 : With no Numerical Offset
-
-Example 3 : With Mathtext
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import ScalarFormatter
 
-###############################################################################
-# Example 1
 
 x = np.arange(0, 1, .01)
 fig, [[ax1, ax2], [ax3, ax4]] = plt.subplots(2, 2, figsize=(6, 6))
@@ -42,8 +27,6 @@ ax4.yaxis.set_major_formatter(ScalarFormatter())
 
 fig.subplots_adjust(wspace=0.7, hspace=0.6)
 
-###############################################################################
-# Example 2
 
 x = np.arange(0, 1, .01)
 fig, [[ax1, ax2], [ax3, ax4]] = plt.subplots(2, 2, figsize=(6, 6))
@@ -69,8 +52,6 @@ ax4.yaxis.set_major_formatter(ScalarFormatter(useOffset=False))
 
 fig.subplots_adjust(wspace=0.7, hspace=0.6)
 
-###############################################################################
-# Example 3
 
 x = np.arange(0, 1, .01)
 fig, [[ax1, ax2], [ax3, ax4]] = plt.subplots(2, 2, figsize=(6, 6))

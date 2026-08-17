@@ -1,9 +1,3 @@
-"""
-==================
-Embedding in wx #5
-==================
-
-"""
 
 import wx
 import wx.lib.agw.aui as aui
@@ -43,10 +37,6 @@ class PlotNotebook(wx.Panel):
 
 
 def demo():
-    # alternatively you could use
-    #app = wx.App()
-    # InspectableApp is a great debug tool, see:
-    # http://wiki.wxpython.org/Widget%20Inspection%20Tool
     app = wit.InspectableApp()
     frame = wx.Frame(None, -1, 'Plotter')
     plotter = PlotNotebook(frame)

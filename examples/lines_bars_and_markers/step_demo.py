@@ -1,16 +1,3 @@
-"""
-=========
-Step Demo
-=========
-
-This example demonstrates the use of `.pyplot.step` for piece-wise constant
-curves. In particular, it illustrates the effect of the parameter *where*
-on the step position.
-
-The circular markers created with `.pyplot.plot` show the actual data
-positions so that it's easier to see the effect of *where*.
-
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -29,15 +16,6 @@ plt.plot(x, y, 'C2o', alpha=0.5)
 plt.legend(title='Parameter where:')
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.step

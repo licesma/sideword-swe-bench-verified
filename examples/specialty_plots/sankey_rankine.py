@@ -1,10 +1,3 @@
-"""
-===================
-Rankine power cycle
-===================
-
-Demonstrate the Sankey class with a practical example of a Rankine power cycle.
-"""
 
 import matplotlib.pyplot as plt
 
@@ -18,7 +11,7 @@ ax = fig.add_subplot(1, 1, 1, xticks=[], yticks=[],
 Hdot = [260.431, 35.078, 180.794, 221.115, 22.700,
         142.361, 10.193, 10.210, 43.670, 44.312,
         68.631, 10.758, 10.758, 0.017, 0.642,
-        232.121, 44.559, 100.613, 132.168]  # MW
+        232.121, 44.559, 100.613, 132.168]
 sankey = Sankey(ax=ax, format='%.3G', unit=' MW', gap=0.5, scale=1.0/Hdot[0])
 sankey.add(patchlabel='\n\nPump 1', rotation=90, facecolor='#37c959',
            flows=[Hdot[13], Hdot[6], -Hdot[7]],
@@ -76,22 +69,10 @@ for diagram in diagrams:
     diagram.text.set_fontsize('10')
     for text in diagram.texts:
         text.set_fontsize('10')
-# Notice that the explicit connections are handled automatically, but the
-# implicit ones currently are not.  The lengths of the paths and the trunks
-# must be adjusted manually, and that is a bit tricky.
 
 plt.show()
 
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.sankey

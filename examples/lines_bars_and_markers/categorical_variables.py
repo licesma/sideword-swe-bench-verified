@@ -1,14 +1,3 @@
-"""
-==============================
-Plotting categorical variables
-==============================
-
-How to use categorical variables in Matplotlib.
-
-Many times you want to create a plot that uses categorical variables
-in Matplotlib. Matplotlib allows you to pass categorical variables directly to
-many plotting functions, which we demonstrate below.
-"""
 import matplotlib.pyplot as plt
 
 data = {'apples': 10, 'oranges': 15, 'lemons': 5, 'limes': 20}
@@ -22,8 +11,6 @@ axs[2].plot(names, values)
 fig.suptitle('Categorical Plotting')
 
 
-###############################################################################
-# This works on both axes:
 
 cat = ["bored", "happy", "bored", "bored", "happy", "bored"]
 dog = ["happy", "happy", "happy", "happy", "bored", "bored"]

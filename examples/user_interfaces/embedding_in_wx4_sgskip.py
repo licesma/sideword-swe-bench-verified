@@ -1,10 +1,3 @@
-"""
-==================
-Embedding in wx #4
-==================
-
-An example of how to use wx or wxagg in an application with a custom toolbar.
-"""
 
 from matplotlib.backends.backend_wxagg import FigureCanvasWxAgg as FigureCanvas
 from matplotlib.backends.backend_wxagg import NavigationToolbar2WxAgg as NavigationToolbar
@@ -17,29 +10,21 @@ import wx
 
 
 class MyNavigationToolbar(NavigationToolbar):
-    """Extend the default wx toolbar with your own event handlers."""
 
     def __init__(self, canvas, cankill):
         NavigationToolbar.__init__(self, canvas)
 
-        # for simplicity I'm going to reuse a bitmap from wx, you'll
-        # probably want to add your own.
         tool = self.AddTool(wx.ID_ANY, 'Click me', _load_bitmap('back.png'),
                             'Activate custom contol')
         self.Bind(wx.EVT_TOOL, self._on_custom, id=tool.GetId())
 
     def _on_custom(self, evt):
-        # add some text to the axes in a random location in axes (0,1)
-        # coords) with a random color
 
-        # get the axes
         ax = self.canvas.figure.axes[0]
 
-        # generate a random location can color
         x, y = np.random.rand(2)
         rgb = np.random.rand(3)
 
-        # add the text and draw
         ax.text(x, y, 'You clicked me',
                 transform=ax.transAxes,
                 color=rgb)
@@ -66,11 +51,8 @@ class CanvasFrame(wx.Frame):
 
         self.toolbar = MyNavigationToolbar(self.canvas, True)
         self.toolbar.Realize()
-        # By adding toolbar in sizer, we are able to put it at the bottom
-        # of the frame - so appearance is closer to GTK version.
         self.sizer.Add(self.toolbar, 0, wx.LEFT | wx.EXPAND)
 
-        # update the axes menu on the toolbar
         self.toolbar.update()
         self.SetSizer(self.sizer)
         self.Fit()
@@ -78,7 +60,6 @@ class CanvasFrame(wx.Frame):
 
 class App(wx.App):
     def OnInit(self):
-        'Create the main window and insert the custom frame'
         frame = CanvasFrame()
         frame.Show(True)
 

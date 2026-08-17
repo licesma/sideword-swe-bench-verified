@@ -1,18 +1,3 @@
-"""
-The OffsetBox is a simple container artist. The child artist are meant
-to be drawn at a relative position to its parent.  The [VH]Packer,
-DrawingArea and TextArea are derived from the OffsetBox.
-
-The [VH]Packer automatically adjust the relative positions of their
-children, which should be instances of the OffsetBox. This is used to
-align similar artists together, e.g., in legend.
-
-The DrawingArea can contain any Artist as a child. The
-DrawingArea has a fixed width and height. The position of children
-relative to the parent is fixed.  The TextArea is contains a single
-Text instance. The width and height of the TextArea instance is the
-width and height of the its child text.
-"""
 
 import numpy as np
 
@@ -32,31 +17,15 @@ from matplotlib.transforms import Bbox, BboxBase, TransformedBbox
 DEBUG = False
 
 
-# for debugging use
 def bbox_artist(*args, **kwargs):
     if DEBUG:
         mbbox_artist(*args, **kwargs)
 
-# _get_packed_offsets() and _get_aligned_offsets() are coded assuming
-# that we are packing boxes horizontally. But same function will be
-# used with vertical packing.
 
 
 def _get_packed_offsets(wd_list, total, sep, mode="fixed"):
-    """
-    Given a list of (width, xdescent) of each boxes, calculate the
-    total width and the x-offset positions of each items according to
-    *mode*. xdescent is analogous to the usual descent, but along the
-    x-direction. xdescent values are currently ignored.
-
-    *wd_list* : list of (width, xdescent) of boxes to be packed.
-    *sep* : spacing between boxes
-    *total* : Intended total length. None if not used.
-    *mode* : packing mode. 'fixed', 'expand', or 'equal'.
-    """
 
     w_list, d_list = zip(*wd_list)
-    # d_list is currently not used.
 
     if mode == "fixed":
         offsets_ = np.cumsum([0] + [w + sep for w in w_list])
@@ -66,8 +35,6 @@ def _get_packed_offsets(wd_list, total, sep, mode="fixed"):
         return total, offsets
 
     elif mode == "expand":
-        # This is a bit of a hack to avoid a TypeError when *total*
-        # is None and used in conjugation with tight layout.
         if total is None:
             total = 1
         if len(w_list) > 1:
@@ -92,18 +59,6 @@ def _get_packed_offsets(wd_list, total, sep, mode="fixed"):
 
 
 def _get_aligned_offsets(hd_list, height, align="baseline"):
-    """
-    Given a list of (height, descent) of each boxes, align the boxes
-    with *align* and calculate the y-offsets of each boxes.
-    total width and the offset positions of each items according to
-    *mode*. xdescent is analogous to the usual descent, but along the
-    x-direction. xdescent values are currently ignored.
-
-    *hd_list* : list of (width, xdescent) of boxes to be aligned.
-    *sep* : spacing between boxes
-    *height* : Intended total length. None if not used.
-    *align* : align mode. 'baseline', 'top', 'bottom', or 'center'.
-    """
 
     if height is None:
         height = max(h for h, d in hd_list)
@@ -129,35 +84,22 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
 
 
 class OffsetBox(martist.Artist):
-    """
-    The OffsetBox is a simple container artist. The child artist are meant
-    to be drawn at a relative position to its parent.
-    """
     def __init__(self, *args, **kwargs):
 
         super().__init__(*args, **kwargs)
 
-        # Clipping has not been implemented in the OffesetBox family, so
-        # disable the clip flag for consistency. It can always be turned back
-        # on to zero effect.
         self.set_clip_on(False)
 
         self._children = []
         self._offset = (0, 0)
 
     def set_figure(self, fig):
-        """
-        Set the figure
-
-        accepts a class:`~matplotlib.figure.Figure` instance
-        """
         martist.Artist.set_figure(self, fig)
         for c in self.get_children():
             c.set_figure(fig)
 
     @martist.Artist.axes.setter
     def axes(self, ax):
-        # TODO deal with this better
         martist.Artist.axes.fset(self, ax)
         for c in self.get_children():
             if c is not None:
@@ -171,84 +113,41 @@ class OffsetBox(martist.Artist):
         return False, {}
 
     def set_offset(self, xy):
-        """
-        Set the offset.
-
-        Parameters
-        ----------
-        xy : (float, float) or callable
-            The (x,y) coordinates of the offset in display units.
-            A callable must have the signature::
-
-                def offset(width, height, xdescent, ydescent, renderer) \
--> (float, float)
-        """
         self._offset = xy
         self.stale = True
 
     def get_offset(self, width, height, xdescent, ydescent, renderer):
-        """
-        Get the offset
-
-        accepts extent of the box
-        """
         return (self._offset(width, height, xdescent, ydescent, renderer)
                 if callable(self._offset)
                 else self._offset)
 
     def set_width(self, width):
-        """
-        Set the width
-
-        accepts float
-        """
         self.width = width
         self.stale = True
 
     def set_height(self, height):
-        """
-        Set the height
-
-        accepts float
-        """
         self.height = height
         self.stale = True
 
     def get_visible_children(self):
-        """
-        Return a list of visible artists it contains.
-        """
         return [c for c in self._children if c.get_visible()]
 
     def get_children(self):
-        """
-        Return a list of artists it contains.
-        """
         return self._children
 
     def get_extent_offsets(self, renderer):
         raise Exception("")
 
     def get_extent(self, renderer):
-        """
-        Return with, height, xdescent, ydescent of box
-        """
         w, h, xd, yd, offsets = self.get_extent_offsets(renderer)
         return w, h, xd, yd
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         w, h, xd, yd, offsets = self.get_extent_offsets(renderer)
         px, py = self.get_offset(w, h, xd, yd, renderer)
         return mtransforms.Bbox.from_bounds(px - xd, py - yd, w, h)
 
     def draw(self, renderer):
-        """
-        Update the location of children if necessary and draw them
-        to the given *renderer*.
-        """
 
         width, height, xdescent, ydescent, offsets = self.get_extent_offsets(
                                                         renderer)
@@ -267,34 +166,6 @@ class PackerBase(OffsetBox):
     def __init__(self, pad=None, sep=None, width=None, height=None,
                  align=None, mode=None,
                  children=None):
-        """
-        Parameters
-        ----------
-        pad : float, optional
-            Boundary pad.
-
-        sep : float, optional
-            Spacing between items.
-
-        width : float, optional
-
-        height : float, optional
-           Width and height of the container box, calculated if
-           `None`.
-
-        align : str, optional
-            Alignment of boxes. Can be one of ``top``, ``bottom``,
-            ``left``, ``right``, ``center`` and ``baseline``
-
-        mode : str, optional
-            Packing mode.
-
-        Notes
-        -----
-        *pad* and *sep* need to given in points and will be scale with
-        the renderer dpi, while *width* and *height* need to be in
-        pixels.
-        """
         super().__init__()
 
         self.height = height
@@ -308,47 +179,12 @@ class PackerBase(OffsetBox):
 
 
 class VPacker(PackerBase):
-    """
-    The VPacker has its children packed vertically. It automatically
-    adjust the relative positions of children in the drawing time.
-    """
     def __init__(self, pad=None, sep=None, width=None, height=None,
                  align="baseline", mode="fixed",
                  children=None):
-        """
-        Parameters
-        ----------
-        pad : float, optional
-            Boundary pad.
-
-        sep : float, optional
-            Spacing between items.
-
-        width : float, optional
-
-        height : float, optional
-
-            width and height of the container box, calculated if
-            `None`.
-
-        align : str, optional
-            Alignment of boxes.
-
-        mode : str, optional
-            Packing mode.
-
-        Notes
-        -----
-        *pad* and *sep* need to given in points and will be scale with
-        the renderer dpi, while *width* and *height* need to be in
-        pixels.
-        """
         super().__init__(pad, sep, width, height, align, mode, children)
 
     def get_extent_offsets(self, renderer):
-        """
-        update offset of childrens and return the extents of the box
-        """
 
         dpicor = renderer.points_to_pixels(1.)
         pad = self.pad * dpicor
@@ -384,46 +220,12 @@ class VPacker(PackerBase):
 
 
 class HPacker(PackerBase):
-    """
-    The HPacker has its children packed horizontally. It automatically
-    adjusts the relative positions of children at draw time.
-    """
     def __init__(self, pad=None, sep=None, width=None, height=None,
                  align="baseline", mode="fixed",
                  children=None):
-        """
-        Parameters
-        ----------
-        pad : float, optional
-            Boundary pad.
-
-        sep : float, optional
-            Spacing between items.
-
-        width : float, optional
-
-        height : float, optional
-           Width and height of the container box, calculated if
-           `None`.
-
-        align : str
-           Alignment of boxes.
-
-        mode : str
-           Packing mode.
-
-        Notes
-        -----
-        *pad* and *sep* need to given in points and will be scale with
-        the renderer dpi, while *width* and *height* need to be in
-        pixels.
-        """
         super().__init__(pad, sep, width, height, align, mode, children)
 
     def get_extent_offsets(self, renderer):
-        """
-        update offset of children and return the extents of the box
-        """
         dpicor = renderer.points_to_pixels(1.)
         pad = self.pad * dpicor
         sep = self.sep * dpicor
@@ -439,7 +241,7 @@ class HPacker(PackerBase):
             ydescent = max(yd for w, h, xd, yd in whd_list)
             height = height_descent + ydescent
         else:
-            height = self.height - 2 * pad  # width w/o pad
+            height = self.height - 2 * pad
 
         hd_list = [(h, yd) for w, h, xd, yd in whd_list]
         height, ydescent, yoffsets = _get_aligned_offsets(hd_list,
@@ -463,14 +265,6 @@ class HPacker(PackerBase):
 
 class PaddedBox(OffsetBox):
     def __init__(self, child, pad=None, draw_frame=False, patch_attrs=None):
-        """
-        *pad* : boundary pad
-
-        .. note::
-          *pad* need to given in points and will be
-          scale with the renderer dpi, while *width* and *height*
-          need to be in pixels.
-        """
 
         super().__init__()
 
@@ -480,7 +274,7 @@ class PaddedBox(OffsetBox):
         self.patch = FancyBboxPatch(
             xy=(0.0, 0.0), width=1., height=1.,
             facecolor='w', edgecolor='k',
-            mutation_scale=1,  # self.prop.get_size_in_points(),
+            mutation_scale=1,
             snap=True
             )
 
@@ -492,9 +286,6 @@ class PaddedBox(OffsetBox):
         self._drawFrame = draw_frame
 
     def get_extent_offsets(self, renderer):
-        """
-        update offset of childrens and return the extents of the box
-        """
 
         dpicor = renderer.points_to_pixels(1.)
         pad = self.pad * dpicor
@@ -506,10 +297,6 @@ class PaddedBox(OffsetBox):
                [(0, 0)]
 
     def draw(self, renderer):
-        """
-        Update the location of children if necessary and draw them
-        to the given *renderer*.
-        """
 
         width, height, xdescent, ydescent, offsets = self.get_extent_offsets(
                                                         renderer)
@@ -524,7 +311,6 @@ class PaddedBox(OffsetBox):
         for c in self.get_visible_children():
             c.draw(renderer)
 
-        #bbox_artist(self, renderer, fill=False, props=dict(pad=0.))
         self.stale = False
 
     def update_frame(self, bbox, fontsize=None):
@@ -536,7 +322,6 @@ class PaddedBox(OffsetBox):
         self.stale = True
 
     def draw_frame(self, renderer):
-        # update the location and size of the legend
         bbox = self.get_window_extent(renderer)
         self.update_frame(bbox)
 
@@ -545,20 +330,9 @@ class PaddedBox(OffsetBox):
 
 
 class DrawingArea(OffsetBox):
-    """
-    The DrawingArea can contain any Artist as a child. The DrawingArea
-    has a fixed width and height. The position of children relative to
-    the parent is fixed. The children can be clipped at the
-    boundaries of the parent.
-    """
 
     def __init__(self, width, height, xdescent=0.,
                  ydescent=0., clip=False):
-        """
-        *width*, *height* : width and height of the container box.
-        *xdescent*, *ydescent* : descent of the box in x- and y-direction.
-        *clip* : Whether to clip the children
-        """
 
         super().__init__()
 
@@ -576,10 +350,6 @@ class DrawingArea(OffsetBox):
 
     @property
     def clip_children(self):
-        """
-        If the children of this DrawingArea should be clipped
-        by DrawingArea bounding box.
-        """
         return self._clip_children
 
     @clip_children.setter
@@ -588,27 +358,12 @@ class DrawingArea(OffsetBox):
         self.stale = True
 
     def get_transform(self):
-        """
-        Return the :class:`~matplotlib.transforms.Transform` applied
-        to the children
-        """
         return self.dpi_transform + self.offset_transform
 
     def set_transform(self, t):
-        """
-        set_transform is ignored.
-        """
         pass
 
     def set_offset(self, xy):
-        """
-        Set the offset of the container.
-
-        Parameters
-        ----------
-        xy : (float, float)
-            The (x,y) coordinates of the offset in display units.
-        """
         self._offset = xy
 
         self.offset_transform.clear()
@@ -616,31 +371,21 @@ class DrawingArea(OffsetBox):
         self.stale = True
 
     def get_offset(self):
-        """
-        return offset of the container.
-        """
         return self._offset
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         w, h, xd, yd = self.get_extent(renderer)
-        ox, oy = self.get_offset()  # w, h, xd, yd)
+        ox, oy = self.get_offset()
 
         return mtransforms.Bbox.from_bounds(ox - xd, oy - yd, w, h)
 
     def get_extent(self, renderer):
-        """
-        Return with, height, xdescent, ydescent of box
-        """
 
         dpi_cor = renderer.points_to_pixels(1.)
         return self.width * dpi_cor, self.height * dpi_cor, \
                self.xdescent * dpi_cor, self.ydescent * dpi_cor
 
     def add_artist(self, a):
-        'Add any :class:`~matplotlib.artist.Artist` to the container box'
         self._children.append(a)
         if not a.is_transform_set():
             a.set_transform(self.get_transform())
@@ -651,17 +396,11 @@ class DrawingArea(OffsetBox):
             a.set_figure(fig)
 
     def draw(self, renderer):
-        """
-        Draw the children
-        """
 
         dpi_cor = renderer.points_to_pixels(1.)
         self.dpi_transform.clear()
         self.dpi_transform.scale(dpi_cor, dpi_cor)
 
-        # At this point the DrawingArea has a transform
-        # to the display space so the path created is
-        # good for clipping children
         tpath = mtransforms.TransformedPath(
             mpath.Path([[0, 0], [0, self.height],
                         [self.width, self.height],
@@ -677,34 +416,11 @@ class DrawingArea(OffsetBox):
 
 
 class TextArea(OffsetBox):
-    """
-    The TextArea is contains a single Text instance. The text is
-    placed at (0,0) with baseline+left alignment. The width and height
-    of the TextArea instance is the width and height of the its child
-    text.
-    """
     def __init__(self, s,
                  textprops=None,
                  multilinebaseline=None,
                  minimumdescent=True,
                  ):
-        """
-        Parameters
-        ----------
-        s : str
-            a string to be displayed.
-
-        textprops : dictionary, optional, default: None
-            Dictionary of keyword parameters to be passed to the
-            `~matplotlib.text.Text` instance contained inside TextArea.
-
-        multilinebaseline : bool, optional
-            If `True`, baseline for multiline text is adjusted so that it is
-            (approximately) center-aligned with singleline text.
-
-        minimumdescent : bool, optional
-            If `True`, the box has a minimum descent of "p".
-        """
         if textprops is None:
             textprops = {}
 
@@ -728,61 +444,30 @@ class TextArea(OffsetBox):
         self._minimumdescent = minimumdescent
 
     def set_text(self, s):
-        "Set the text of this area as a string."
         self._text.set_text(s)
         self.stale = True
 
     def get_text(self):
-        "Returns the string representation of this area's text"
         return self._text.get_text()
 
     def set_multilinebaseline(self, t):
-        """
-        Set multilinebaseline .
-
-        If True, baseline for multiline text is adjusted so that it is
-        (approximately) center-aligned with single-line text.
-        """
         self._multilinebaseline = t
         self.stale = True
 
     def get_multilinebaseline(self):
-        """
-        get multilinebaseline .
-        """
         return self._multilinebaseline
 
     def set_minimumdescent(self, t):
-        """
-        Set minimumdescent .
-
-        If True, extent of the single line text is adjusted so that
-        it has minimum descent of "p"
-        """
         self._minimumdescent = t
         self.stale = True
 
     def get_minimumdescent(self):
-        """
-        get minimumdescent.
-        """
         return self._minimumdescent
 
     def set_transform(self, t):
-        """
-        set_transform is ignored.
-        """
         pass
 
     def set_offset(self, xy):
-        """
-        Set the offset of the container.
-
-        Parameters
-        ----------
-        xy : (float, float)
-            The (x,y) coordinates of the offset in display units.
-        """
         self._offset = xy
 
         self.offset_transform.clear()
@@ -790,17 +475,11 @@ class TextArea(OffsetBox):
         self.stale = True
 
     def get_offset(self):
-        """
-        return offset of the container.
-        """
         return self._offset
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         w, h, xd, yd = self.get_extent(renderer)
-        ox, oy = self.get_offset()  # w, h, xd, yd)
+        ox, oy = self.get_offset()
         return mtransforms.Bbox.from_bounds(ox - xd, oy - yd, w, h)
 
     def get_extent(self, renderer):
@@ -817,25 +496,18 @@ class TextArea(OffsetBox):
             self._baseline_transform.translate(0, d - d_new)
             d = d_new
 
-        else:  # single line
+        else:
 
             h_d = max(h_ - d_, h - d)
 
             if self.get_minimumdescent():
-                ## to have a minimum descent, #i.e., "l" and "p" have same
-                ## descents.
                 d = max(d, d_)
-            #else:
-            #    d = d
 
             h = h_d + d
 
         return w, h, 0., d
 
     def draw(self, renderer):
-        """
-        Draw the children
-        """
 
         self._text.draw(renderer)
 
@@ -844,19 +516,6 @@ class TextArea(OffsetBox):
 
 
 class AuxTransformBox(OffsetBox):
-    """
-    Offset Box with the aux_transform. Its children will be
-    transformed with the aux_transform first then will be
-    offseted. The absolute coordinate of the aux_transform is meaning
-    as it will be automatically adjust so that the left-lower corner
-    of the bounding box of children will be set to (0,0) before the
-    offset transform.
-
-    It is similar to drawing area, except that the extent of the box
-    is not predetermined but calculated from the window extent of its
-    children. Furthermore, the extent of the children will be
-    calculated in the transformed coordinate.
-    """
     def __init__(self, aux_transform):
         self.aux_transform = aux_transform
         OffsetBox.__init__(self)
@@ -865,42 +524,23 @@ class AuxTransformBox(OffsetBox):
         self.offset_transform.clear()
         self.offset_transform.translate(0, 0)
 
-        # ref_offset_transform is used to make the offset_transform is
-        # always reference to the lower-left corner of the bbox of its
-        # children.
         self.ref_offset_transform = mtransforms.Affine2D()
         self.ref_offset_transform.clear()
 
     def add_artist(self, a):
-        'Add any :class:`~matplotlib.artist.Artist` to the container box'
         self._children.append(a)
         a.set_transform(self.get_transform())
         self.stale = True
 
     def get_transform(self):
-        """
-        Return the :class:`~matplotlib.transforms.Transform` applied
-        to the children
-        """
         return self.aux_transform + \
                self.ref_offset_transform + \
                self.offset_transform
 
     def set_transform(self, t):
-        """
-        set_transform is ignored.
-        """
         pass
 
     def set_offset(self, xy):
-        """
-        Set the offset of the container.
-
-        Parameters
-        ----------
-        xy : (float, float)
-            The (x,y) coordinates of the offset in display units.
-        """
         self._offset = xy
 
         self.offset_transform.clear()
@@ -908,43 +548,30 @@ class AuxTransformBox(OffsetBox):
         self.stale = True
 
     def get_offset(self):
-        """
-        return offset of the container.
-        """
         return self._offset
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         w, h, xd, yd = self.get_extent(renderer)
-        ox, oy = self.get_offset()  # w, h, xd, yd)
+        ox, oy = self.get_offset()
         return mtransforms.Bbox.from_bounds(ox - xd, oy - yd, w, h)
 
     def get_extent(self, renderer):
 
-        # clear the offset transforms
-        _off = self.offset_transform.to_values()  # to be restored later
+        _off = self.offset_transform.to_values()
         self.ref_offset_transform.clear()
         self.offset_transform.clear()
 
-        # calculate the extent
         bboxes = [c.get_window_extent(renderer) for c in self._children]
         ub = mtransforms.Bbox.union(bboxes)
 
-        # adjust ref_offset_transform
         self.ref_offset_transform.translate(-ub.x0, -ub.y0)
 
-        # restor offset transform
         mtx = self.offset_transform.matrix_from_values(*_off)
         self.offset_transform.set_matrix(mtx)
 
         return ub.width, ub.height, 0., 0.
 
     def draw(self, renderer):
-        """
-        Draw the children
-        """
 
         for c in self._children:
             c.draw(renderer)
@@ -954,16 +581,8 @@ class AuxTransformBox(OffsetBox):
 
 
 class AnchoredOffsetbox(OffsetBox):
-    """
-    An offset box placed according to the legend location
-    loc. AnchoredOffsetbox has a single child. When multiple children
-    is needed, use other OffsetBox class to enclose them.  By default,
-    the offset box is anchored against its parent axes. You may
-    explicitly specify the bbox_to_anchor.
-    """
-    zorder = 5  # zorder of the legend
+    zorder = 5
 
-    # Location codes
     codes = {'upper right': 1,
              'upper left': 2,
              'lower left': 3,
@@ -982,37 +601,6 @@ class AnchoredOffsetbox(OffsetBox):
                  bbox_to_anchor=None,
                  bbox_transform=None,
                  **kwargs):
-        """
-        loc is a string or an integer specifying the legend location.
-        The valid location codes are::
-
-        'upper right'  : 1,
-        'upper left'   : 2,
-        'lower left'   : 3,
-        'lower right'  : 4,
-        'right'        : 5, (same as 'center right', for back-compatibility)
-        'center left'  : 6,
-        'center right' : 7,
-        'lower center' : 8,
-        'upper center' : 9,
-        'center'       : 10,
-
-        pad : pad around the child for drawing a frame. given in
-          fraction of fontsize.
-
-        borderpad : pad between offsetbox frame and the bbox_to_anchor,
-
-        child : OffsetBox instance that will be anchored.
-
-        prop : font property. This is only used as a reference for paddings.
-
-        frameon : draw a frame box if True.
-
-        bbox_to_anchor : bbox to anchor. Use self.axes.bbox if None.
-
-        bbox_transform : with which the bbox_to_anchor will be transformed.
-
-        """
         super().__init__(**kwargs)
 
         self.set_bbox_to_anchor(bbox_to_anchor, bbox_transform)
@@ -1049,25 +637,18 @@ class AnchoredOffsetbox(OffsetBox):
         self._drawFrame = frameon
 
     def set_child(self, child):
-        "set the child to be anchored"
         self._child = child
         if child is not None:
             child.axes = self.axes
         self.stale = True
 
     def get_child(self):
-        "return the child"
         return self._child
 
     def get_children(self):
-        "return the list of children"
         return [self._child]
 
     def get_extent(self, renderer):
-        """
-        return the extent of the artist. The extent of the child
-        added with the pad is returned
-        """
         w, h, xd, yd = self.get_child().get_extent(renderer)
         fontsize = renderer.points_to_pixels(self.prop.get_size_in_points())
         pad = self.pad * fontsize
@@ -1075,9 +656,6 @@ class AnchoredOffsetbox(OffsetBox):
         return w + 2 * pad, h + 2 * pad, xd + pad, yd + pad
 
     def get_bbox_to_anchor(self):
-        """
-        return the bbox that the legend will be anchored
-        """
         if self._bbox_to_anchor is None:
             return self.axes.bbox
         else:
@@ -1089,14 +667,6 @@ class AnchoredOffsetbox(OffsetBox):
                                        transform)
 
     def set_bbox_to_anchor(self, bbox, transform=None):
-        """
-        set the bbox that the child will be anchored.
-
-        *bbox* can be a Bbox instance, a list of [left, bottom, width,
-        height], or a list of [left, bottom] where the width and
-        height will be assumed to be zero. The bbox will be
-        transformed to display coordinate by the given transform.
-        """
         if bbox is None or isinstance(bbox, BboxBase):
             self._bbox_to_anchor = bbox
         else:
@@ -1114,19 +684,12 @@ class AnchoredOffsetbox(OffsetBox):
         self.stale = True
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         self._update_offset_func(renderer)
         w, h, xd, yd = self.get_extent(renderer)
         ox, oy = self.get_offset(w, h, xd, yd, renderer)
         return Bbox.from_bounds(ox - xd, oy - yd, w, h)
 
     def _update_offset_func(self, renderer, fontsize=None):
-        """
-        Update the offset func which depends on the dpi of the
-        renderer (because of the padding).
-        """
         if fontsize is None:
             fontsize = renderer.points_to_pixels(
                             self.prop.get_size_in_points())
@@ -1152,7 +715,6 @@ class AnchoredOffsetbox(OffsetBox):
             self.patch.set_mutation_scale(fontsize)
 
     def draw(self, renderer):
-        "draw the artist"
 
         if not self.get_visible():
             return
@@ -1161,7 +723,6 @@ class AnchoredOffsetbox(OffsetBox):
         self._update_offset_func(renderer, fontsize)
 
         if self._drawFrame:
-            # update the location and size of the legend
             bbox = self.get_window_extent(renderer)
             self.update_frame(bbox, fontsize)
             self.patch.draw(renderer)
@@ -1175,11 +736,7 @@ class AnchoredOffsetbox(OffsetBox):
         self.stale = False
 
     def _get_anchored_bbox(self, loc, bbox, parentbbox, borderpad):
-        """
-        return the position of the bbox anchored at the parentbbox
-        with the loc code, with the borderpad.
-        """
-        assert loc in range(1, 11)  # called only internally
+        assert loc in range(1, 11)
 
         BEST, UR, UL, LL, LR, R, CL, CR, LC, UC, C = range(11)
 
@@ -1202,36 +759,8 @@ class AnchoredOffsetbox(OffsetBox):
 
 
 class AnchoredText(AnchoredOffsetbox):
-    """
-    AnchoredOffsetbox with Text.
-    """
 
     def __init__(self, s, loc, pad=0.4, borderpad=0.5, prop=None, **kwargs):
-        """
-        Parameters
-        ----------
-        s : string
-            Text.
-
-        loc : str
-            Location code.
-
-        pad : float, optional
-            Pad between the text and the frame as fraction of the font
-            size.
-
-        borderpad : float, optional
-            Pad between the frame and the axes (or *bbox_to_anchor*).
-
-        prop : dictionary, optional, default: None
-            Dictionary of keyword parameters to be passed to the
-            `~matplotlib.text.Text` instance contained inside AnchoredText.
-
-        Notes
-        -----
-        Other keyword parameters of `AnchoredOffsetbox` are also
-        allowed.
-        """
 
         if prop is None:
             prop = {}
@@ -1298,43 +827,22 @@ class OffsetImage(OffsetBox):
     def get_zoom(self):
         return self._zoom
 
-#     def set_axes(self, axes):
-#         self.image.set_axes(axes)
-#         martist.Artist.set_axes(self, axes)
 
-#     def set_offset(self, xy):
-#         """
-#         Set the offset of the container.
-#
-#         Parameters
-#         ----------
-#         xy : (float, float)
-#             The (x,y) coordinates of the offset in display units.
-#         """
-#         self._offset = xy
 
-#         self.offset_transform.clear()
-#         self.offset_transform.translate(xy[0], xy[1])
 
     def get_offset(self):
-        """
-        return offset of the container.
-        """
         return self._offset
 
     def get_children(self):
         return [self.image]
 
     def get_window_extent(self, renderer):
-        '''
-        get the bounding box in display space.
-        '''
         w, h, xd, yd = self.get_extent(renderer)
         ox, oy = self.get_offset()
         return mtransforms.Bbox.from_bounds(ox - xd, oy - yd, w, h)
 
     def get_extent(self, renderer):
-        if self._dpi_cor:  # True, do correction
+        if self._dpi_cor:
             dpi_cor = renderer.points_to_pixels(1.)
         else:
             dpi_cor = 1.
@@ -1347,18 +855,11 @@ class OffsetImage(OffsetBox):
         return w, h, 0, 0
 
     def draw(self, renderer):
-        """
-        Draw the children
-        """
         self.image.draw(renderer)
-        # bbox_artist(self, renderer, fill=False, props=dict(pad=0.))
         self.stale = False
 
 
 class AnnotationBbox(martist.Artist, _AnnotationBase):
-    """
-    Annotation-like class, but with offsetbox instead of Text.
-    """
     zorder = 3
 
     def __str__(self):
@@ -1369,29 +870,13 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
                  xybox=None,
                  xycoords='data',
                  boxcoords=None,
-                 frameon=True, pad=0.4,  # BboxPatch
+                 frameon=True, pad=0.4,
                  annotation_clip=None,
                  box_alignment=(0.5, 0.5),
                  bboxprops=None,
                  arrowprops=None,
                  fontsize=None,
                  **kwargs):
-        """
-        *offsetbox* : OffsetBox instance
-
-        *xycoords* : same as Annotation but can be a tuple of two
-           strings which are interpreted as x and y coordinates.
-
-        *boxcoords* : similar to textcoords as Annotation but can be a
-           tuple of two strings which are interpreted as x and y
-           coordinates.
-
-        *box_alignment* : a tuple of two floats for a vertical and
-           horizontal alignment of the offset box w.r.t. the *boxcoords*.
-           The lower-left corner is (0.0) and upper-right corner is (1.1).
-
-        other parameters are identical to that of Annotation.
-        """
 
         martist.Artist.__init__(self, **kwargs)
         _AnnotationBase.__init__(self,
@@ -1425,7 +910,6 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
 
         self._box_alignment = box_alignment
 
-        # frame
         self.patch = FancyBboxPatch(
             xy=(0.0, 0.0), width=1., height=1.,
             facecolor='w', edgecolor='k',
@@ -1457,11 +941,7 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
 
     def contains(self, event):
         t, tinfo = self.offsetbox.contains(event)
-        #if self.arrow_patch is not None:
-        #    a,ainfo=self.arrow_patch.contains(event)
-        #    t = t or a
 
-        # self.arrow_patch is currently not checked as this can be a line - JJ
 
         return t, tinfo
 
@@ -1479,9 +959,6 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
         martist.Artist.set_figure(self, fig)
 
     def set_fontsize(self, s=None):
-        """
-        set fontsize in points
-        """
         if s is None:
             s = rcParams["legend.fontsize"]
 
@@ -1489,15 +966,9 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
         self.stale = True
 
     def get_fontsize(self, s=None):
-        """
-        return fontsize in points
-        """
         return self.prop.get_size_in_points()
 
     def update_positions(self, renderer):
-        """
-        Update the pixel positions of the annotated point and the text.
-        """
         xy_pixel = self._get_position_xy(renderer)
         self._update_position_xybox(renderer, xy_pixel)
 
@@ -1508,10 +979,6 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
             self.arrow_patch.set_mutation_scale(mutation_scale)
 
     def _update_position_xybox(self, renderer, xy_pixel):
-        """
-        Update the pixel positions of the annotation text and the arrow
-        patch.
-        """
 
         x, y = self.xybox
         if isinstance(self.boxcoords, tuple):
@@ -1527,9 +994,7 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
         _fw, _fh = self._box_alignment
         self.offsetbox.set_offset((ox0 - _fw * w + xd, oy0 - _fh * h + yd))
 
-        # update patch position
         bbox = self.offsetbox.get_window_extent(renderer)
-        #self.offsetbox.set_offset((ox0-_fw*w, oy0-_fh*h))
         self.patch.set_bounds(bbox.x0, bbox.y0,
                               bbox.width, bbox.height)
 
@@ -1540,21 +1005,12 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
         if self.arrowprops:
             d = self.arrowprops.copy()
 
-            # Use FancyArrowPatch if self.arrowprops has "arrowstyle" key.
 
-            # adjust the starting point of the arrow relative to
-            # the textbox.
-            # TODO : Rotation needs to be accounted.
             relpos = self._arrow_relpos
 
             ox0 = bbox.x0 + bbox.width * relpos[0]
             oy0 = bbox.y0 + bbox.height * relpos[1]
 
-            # The arrow will be drawn from (ox0, oy0) to (ox1,
-            # oy1). It will be first clipped by patchA and patchB.
-            # Then it will be shrunk by shrinkA and shrinkB
-            # (in points). If patch A is not set, self.bbox_patch
-            # is used.
 
             self.arrow_patch.set_positions((ox0, oy0), (ox1, oy1))
             fs = self.prop.get_size_in_points()
@@ -1566,9 +1022,6 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
             self.arrow_patch.set_patchA(patchA)
 
     def draw(self, renderer):
-        """
-        Draw the :class:`Annotation` object to the given *renderer*.
-        """
 
         if renderer is not None:
             self._renderer = renderer
@@ -1595,37 +1048,6 @@ class AnnotationBbox(martist.Artist, _AnnotationBase):
 
 
 class DraggableBase(object):
-    """
-    Helper base class for a draggable artist (legend, offsetbox).
-
-    Derived classes must override the following methods::
-
-        def save_offset(self):
-            '''
-            Called when the object is picked for dragging; should save the
-            reference position of the artist.
-            '''
-
-        def update_offset(self, dx, dy):
-            '''
-            Called during the dragging; (*dx*, *dy*) is the pixel offset from
-            the point where the mouse drag started.
-            '''
-
-    Optionally, you may override the following methods::
-
-        def artist_picker(self, artist, evt):
-            '''The picker method that will be used.'''
-            return self.ref_artist.contains(evt)
-
-        def finalize_offset(self):
-            '''Called when the mouse is released.'''
-
-    In the current implementation of `DraggableLegend` and
-    `DraggableAnnotation`, `update_offset` places the artists in display
-    coordinates, and `finalize_offset` recalculates their position in axes
-    coordinate and set a relevant attribute.
-    """
 
     def __init__(self, ref_artist, use_blit=False):
         self.ref_artist = ref_artist
@@ -1694,7 +1116,6 @@ class DraggableBase(object):
             return True
 
     def disconnect(self):
-        """Disconnect the callbacks."""
         for cid in self.cids:
             self.canvas.mpl_disconnect(cid)
         try:

@@ -1,15 +1,9 @@
-"""
-Contains a classes for generating hatch patterns.
-"""
 
 import numpy as np
 from matplotlib.path import Path
 
 
 class HatchPatternBase(object):
-    """
-    The base class for a hatch pattern.
-    """
     pass
 
 
@@ -187,11 +181,6 @@ _hatch_types = [
 
 
 def get_path(hatchpattern, density=6):
-    """
-    Given a hatch specifier, *hatchpattern*, generates Path to render
-    the hatch in a unit square.  *density* is the number of lines per
-    unit square.
-    """
     density = int(density)
 
     patterns = [hatch_type(hatchpattern, density)

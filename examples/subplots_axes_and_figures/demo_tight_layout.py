@@ -1,16 +1,3 @@
-"""
-===============================
-Resizing axes with tight layout
-===============================
-
-`~.figure.Figure.tight_layout` attempts to resize subplots in
-a figure so that there are no overlaps between axes objects and labels
-on the axes.
-
-See :doc:`/tutorials/intermediate/tight_layout_guide` for more details and
-:doc:`/tutorials/intermediate/constrainedlayout_guide` for an alternative.
-
-"""
 
 import matplotlib.pyplot as plt
 import itertools
@@ -27,13 +14,11 @@ def example_plot(ax):
     ax.set_title('Title', fontsize=next(fontsizes))
 
 
-###############################################################################
 
 fig, ax = plt.subplots()
 example_plot(ax)
 plt.tight_layout()
 
-###############################################################################
 
 fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(nrows=2, ncols=2)
 example_plot(ax1)
@@ -42,21 +27,18 @@ example_plot(ax3)
 example_plot(ax4)
 plt.tight_layout()
 
-###############################################################################
 
 fig, (ax1, ax2) = plt.subplots(nrows=2, ncols=1)
 example_plot(ax1)
 example_plot(ax2)
 plt.tight_layout()
 
-###############################################################################
 
 fig, (ax1, ax2) = plt.subplots(nrows=1, ncols=2)
 example_plot(ax1)
 example_plot(ax2)
 plt.tight_layout()
 
-###############################################################################
 
 fig, axes = plt.subplots(nrows=3, ncols=3)
 for row in axes:
@@ -64,7 +46,6 @@ for row in axes:
         example_plot(ax)
 plt.tight_layout()
 
-###############################################################################
 
 fig = plt.figure()
 
@@ -78,7 +59,6 @@ example_plot(ax3)
 
 plt.tight_layout()
 
-###############################################################################
 
 fig = plt.figure()
 
@@ -96,7 +76,6 @@ plt.tight_layout()
 
 plt.show()
 
-###############################################################################
 
 fig = plt.figure()
 
@@ -119,13 +98,9 @@ example_plot(ax4)
 example_plot(ax5)
 
 with warnings.catch_warnings():
-    # gs2.tight_layout cannot handle the subplots from the first gridspec
-    # (gs1), so it will raise a warning. We are going to match the gridspecs
-    # manually so we can filter the warning away.
     warnings.simplefilter("ignore", UserWarning)
     gs2.tight_layout(fig, rect=[0.45, None, None, None])
 
-# now match the top and bottom of two gridspecs.
 top = min(gs1.top, gs2.top)
 bottom = max(gs1.bottom, gs2.bottom)
 
@@ -134,14 +109,6 @@ gs2.update(top=top, bottom=bottom)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions and methods is shown in this example:
 
 import matplotlib
 matplotlib.pyplot.tight_layout

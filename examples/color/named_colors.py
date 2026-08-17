@@ -1,18 +1,3 @@
-"""
-====================
-List of named colors
-====================
-
-This plots a list of the named colors supported in matplotlib. Note that
-:ref:`xkcd colors <xkcd-colors>` are supported as well, but are not listed here
-for brevity.
-
-For more information on colors in matplotlib see
-
-* the :doc:`/tutorials/colors/colors` tutorial;
-* the `matplotlib.colors` API;
-* the :doc:`/gallery/color/color_demo`.
-"""
 
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -26,7 +11,6 @@ def plot_colortable(colors, title, sort_colors=True, emptycols=0):
     margin = 12
     topmargin = 40
 
-    # Sort colors by hue, saturation, value and name.
     if sort_colors is True:
         by_hsv = sorted((tuple(mcolors.rgb_to_hsv(mcolors.to_rgb(color))),
                          name)
@@ -79,22 +63,10 @@ plot_colortable(mcolors.TABLEAU_COLORS, "Tableau Palette",
 #sphinx_gallery_thumbnail_number = 3
 plot_colortable(mcolors.CSS4_COLORS, "CSS Colors")
 
-# Optionally plot the XKCD colors (Caution: will produce large figure)
-#xkcd_fig = plot_colortable(mcolors.XKCD_COLORS, "XKCD Colors")
-#xkcd_fig.savefig("XKCD_Colors.png")
 
 plt.show()
 
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.colors

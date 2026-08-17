@@ -1,25 +1,4 @@
-"""
-==========================
-Join styles and cap styles
-==========================
 
-This example demonstrates the available join styles and cap styles.
-
-Both are used in `.Line2D` and various ``Collections`` from
-`matplotlib.collections` as well as some functions that create these, e.g.
-`~matplotlib.pyplot.plot`.
-
-"""
-
-#############################################################################
-#
-# Join styles
-# """""""""""
-#
-# Join styles define how the connection between two line segments is drawn.
-#
-# See the respective ``solid_joinstyle``, ``dash_joinstyle`` or ``joinstyle``
-# parameters.
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -52,15 +31,6 @@ ax.yaxis.set_visible(False)
 plt.show()
 
 
-#############################################################################
-#
-# Cap styles
-# """"""""""
-#
-# Cap styles define how the the end of a line is drawn.
-#
-# See the respective ``solid_capstyle``, ``dash_capstyle`` or ``capstyle``
-# parameters.
 
 fig, ax = plt.subplots(figsize=(8, 2))
 ax.set_title('Cap style')
@@ -79,15 +49,6 @@ ax.xaxis.set_visible(False)
 ax.yaxis.set_visible(False)
 
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.axes.Axes.plot

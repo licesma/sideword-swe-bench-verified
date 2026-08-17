@@ -1,23 +1,7 @@
-"""
-============
-Data Browser
-============
-
-Connecting data between multiple canvases.
-
-This example covers how to interact data with multiple canvases. This
-let's you select and highlight a point on one axis, and generating the
-data of that point on the other axis.
-"""
 import numpy as np
 
 
 class PointBrowser(object):
-    """
-    Click on a point to select and highlight it -- the data that
-    generated the point will be shown in the lower axes.  Use the 'n'
-    and 'p' keys to browse through the next and previous points
-    """
 
     def __init__(self):
         self.lastind = 0
@@ -50,7 +34,6 @@ class PointBrowser(object):
         if not N:
             return True
 
-        # the click locations
         x = event.mouseevent.xdata
         y = event.mouseevent.ydata
 
@@ -82,7 +65,6 @@ class PointBrowser(object):
 
 if __name__ == '__main__':
     import matplotlib.pyplot as plt
-    # Fixing random state for reproducibility
     np.random.seed(19680801)
 
     X = np.random.rand(100, 200)
@@ -91,7 +73,7 @@ if __name__ == '__main__':
 
     fig, (ax, ax2) = plt.subplots(2, 1)
     ax.set_title('click on point to plot time series')
-    line, = ax.plot(xs, ys, 'o', picker=5)  # 5 points tolerance
+    line, = ax.plot(xs, ys, 'o', picker=5)
 
     browser = PointBrowser()
 

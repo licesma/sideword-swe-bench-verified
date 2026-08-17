@@ -21,8 +21,6 @@ from .qt_compat import (
 
 backend_version = __version__
 
-# SPECIAL_KEYS are keys that do *not* return their unicode name
-# instead they have manually specified names
 SPECIAL_KEYS = {QtCore.Qt.Key_Control: 'control',
                 QtCore.Qt.Key_Shift: 'shift',
                 QtCore.Qt.Key_Alt: 'alt',
@@ -58,8 +56,6 @@ SPECIAL_KEYS = {QtCore.Qt.Key_Control: 'control',
                 QtCore.Qt.Key_SysReq: 'sysreq',
                 QtCore.Qt.Key_Clear: 'clear', }
 
-# define which modifier keys are collected on keyboard events.
-# elements are (mpl names, Modifier Flag, Qt Key) tuples
 SUPER = 0
 ALT = 1
 CTRL = 2
@@ -71,9 +67,7 @@ MODIFIER_KEYS = [('super', QtCore.Qt.MetaModifier, QtCore.Qt.Key_Meta),
                  ]
 
 if sys.platform == 'darwin':
-    # in OSX, the control and super (aka cmd/apple) keys are switched, so
-    # switch them back.
-    SPECIAL_KEYS.update({QtCore.Qt.Key_Control: 'cmd',  # cmd/apple key
+    SPECIAL_KEYS.update({QtCore.Qt.Key_Control: 'cmd',
                          QtCore.Qt.Key_Meta: 'control',
                          })
     MODIFIER_KEYS[0] = ('cmd', QtCore.Qt.ControlModifier,
@@ -91,20 +85,15 @@ cursord = {
     }
 
 
-# make place holder
 qApp = None
 
 
 def _create_qApp():
-    """
-    Only one qApp can exist at a time, so check before creating one.
-    """
     global qApp
 
     if qApp is None:
         app = QtWidgets.QApplication.instance()
         if app is None:
-            # check for DISPLAY env variable on X11 build of Qt
             if is_pyqt5():
                 try:
                     from PyQt5 import QtX11Extras
@@ -121,7 +110,7 @@ def _create_qApp():
             try:
                 QtWidgets.QApplication.setAttribute(
                     QtCore.Qt.AA_EnableHighDpiScaling)
-            except AttributeError:  # Attribute only exists for Qt>=5.6.
+            except AttributeError:
                 pass
             qApp = QtWidgets.QApplication([b"matplotlib"])
             qApp.lastWindowClosed.connect(qApp.quit)
@@ -136,23 +125,12 @@ def _create_qApp():
 
 
 def _allow_super_init(__init__):
-    """
-    Decorator for ``__init__`` to allow ``super().__init__`` on PyQt4/PySide2.
-    """
 
     if QT_API == "PyQt5":
 
         return __init__
 
     else:
-        # To work around lack of cooperative inheritance in PyQt4, PySide,
-        # and PySide2, when calling FigureCanvasQT.__init__, we temporarily
-        # patch QWidget.__init__ by a cooperative version, that first calls
-        # QWidget.__init__ with no additional arguments, and then finds the
-        # next class in the MRO with an __init__ that does support cooperative
-        # inheritance (i.e., not defined by the PyQt4, PySide, PySide2, sip
-        # or Shiboken packages), and manually call its `__init__`, once again
-        # passing the additional arguments.
 
         qwidget_init = QtWidgets.QWidget.__init__
 
@@ -175,28 +153,10 @@ def _allow_super_init(__init__):
 
 
 class TimerQT(TimerBase):
-    '''
-    Subclass of :class:`backend_bases.TimerBase` that uses Qt timer events.
-
-    Attributes
-    ----------
-    interval : int
-        The time between timer events in milliseconds. Default is 1000 ms.
-    single_shot : bool
-        Boolean flag indicating whether this timer should
-        operate as single shot (run once and then stop). Defaults to False.
-    callbacks : list
-        Stores list of (func, args) tuples that will be called upon timer
-        events. This list can be manipulated directly, or the functions
-        `add_callback` and `remove_callback` can be used.
-
-    '''
 
     def __init__(self, *args, **kwargs):
         TimerBase.__init__(self, *args, **kwargs)
 
-        # Create a new timer and connect the timeout() signal to the
-        # _on_timer method.
         self._timer = QtCore.QTimer()
         self._timer.timeout.connect(self._on_timer)
         self._timer_set_interval()
@@ -216,7 +176,6 @@ class TimerQT(TimerBase):
 
 class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
 
-    # map Qt button codes to MouseEvent's ones:
     buttond = {QtCore.Qt.LeftButton: MouseButton.LEFT,
                QtCore.Qt.MidButton: MouseButton.MIDDLE,
                QtCore.Qt.RightButton: MouseButton.RIGHT,
@@ -230,17 +189,8 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         super().__init__(figure=figure)
 
         self.figure = figure
-        # We don't want to scale up the figure DPI more than once.
-        # Note, we don't handle a signal for changing DPI yet.
         figure._original_dpi = figure.dpi
         self._update_figure_dpi()
-        # In cases with mixed resolution displays, we need to be careful if the
-        # dpi_ratio changes - in this case we need to resize the canvas
-        # accordingly. We could watch for screenChanged events from Qt, but
-        # the issue is that we can't guarantee this will be emitted *before*
-        # the first paintEvent for the canvas, so instead we keep track of the
-        # dpi_ratio value here and in paintEvent we resize the canvas if
-        # needed.
         self._dpi_ratio_prev = None
 
         self._draw_pending = False
@@ -250,7 +200,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         self.setAttribute(QtCore.Qt.WA_OpaquePaintEvent)
         self.setMouseTracking(True)
         self.resize(*self.get_width_height())
-        # Key auto-repeat enabled by default
         self._keyautorepeat = True
 
         palette = QtGui.QPalette(QtCore.Qt.white)
@@ -262,30 +211,17 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
 
     @property
     def _dpi_ratio(self):
-        # Not available on Qt4 or some older Qt5.
         try:
-            # self.devicePixelRatio() returns 0 in rare cases
             return self.devicePixelRatio() or 1
         except AttributeError:
             return 1
 
     def _update_dpi(self):
-        # As described in __init__ above, we need to be careful in cases with
-        # mixed resolution displays if dpi_ratio is changing between painting
-        # events.
-        # Return whether we triggered a resizeEvent (and thus a paintEvent)
-        # from within this function.
         if self._dpi_ratio != self._dpi_ratio_prev:
-            # We need to update the figure DPI.
             self._update_figure_dpi()
             self._dpi_ratio_prev = self._dpi_ratio
-            # The easiest way to resize the canvas is to emit a resizeEvent
-            # since we implement all the logic for resizing the canvas for
-            # that event.
             event = QtGui.QResizeEvent(self.size(), self.size())
             self.resizeEvent(event)
-            # resizeEvent triggers a paintEvent itself, so we exit this one
-            # (after making sure that the event is immediately handled).
             return True
         return False
 
@@ -297,7 +233,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         try:
             x, y = self.mouseEventCoords(event.pos())
         except AttributeError:
-            # the event from PyQt4 does not include the position
             x = y = None
         FigureCanvasBase.enter_notify_event(self, guiEvent=event, xy=(x, y))
 
@@ -306,18 +241,8 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         FigureCanvasBase.leave_notify_event(self, guiEvent=event)
 
     def mouseEventCoords(self, pos):
-        """Calculate mouse coordinates in physical pixels
-
-        Qt5 use logical pixels, but the figure is scaled to physical
-        pixels for rendering.   Transform to physical pixels so that
-        all of the down-stream transforms work as expected.
-
-        Also, the origin is different and needs to be corrected.
-
-        """
         dpi_ratio = self._dpi_ratio
         x = pos.x()
-        # flip y so y=0 is bottom of canvas
         y = self.figure.bbox.height / dpi_ratio - pos.y()
         return x * dpi_ratio, y * dpi_ratio
 
@@ -350,7 +275,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
     if is_pyqt5():
         def wheelEvent(self, event):
             x, y = self.mouseEventCoords(event)
-            # from QWheelEvent::delta doc
             if event.pixelDelta().x() == 0 and event.pixelDelta().y() == 0:
                 steps = event.angleDelta().y() / 120
             else:
@@ -361,9 +285,7 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
     else:
         def wheelEvent(self, event):
             x = event.x()
-            # flipy so y=0 is bottom of canvas
             y = self.figure.bbox.height - event.y()
-            # from QWheelEvent::delta doc
             steps = event.delta() / 120
             if event.orientation() == QtCore.Qt.Vertical:
                 FigureCanvasBase.scroll_event(
@@ -382,9 +304,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
     @cbook.deprecated("3.0", alternative="event.guiEvent.isAutoRepeat")
     @property
     def keyAutoRepeat(self):
-        """
-        If True, enable auto-repeat for key events.
-        """
         return self._keyautorepeat
 
     @keyAutoRepeat.setter
@@ -392,8 +311,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         self._keyautorepeat = bool(val)
 
     def resizeEvent(self, event):
-        # _dpi_ratio_prev will be set the first time the canvas is painted, and
-        # the rendered buffer is useless before anyways.
         if self._dpi_ratio_prev is None:
             return
         w = event.size().width() * self._dpi_ratio
@@ -402,9 +319,7 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         winch = w / dpival
         hinch = h / dpival
         self.figure.set_size_inches(winch, hinch, forward=False)
-        # pass back into Qt to let it finish
         QtWidgets.QWidget.resizeEvent(self, event)
-        # emit our resize events
         FigureCanvasBase.resize_event(self)
 
     def sizeHint(self):
@@ -419,30 +334,18 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
             return None
 
         event_key = event.key()
-        event_mods = int(event.modifiers())  # actually a bitmask
+        event_mods = int(event.modifiers())
 
-        # get names of the pressed modifier keys
-        # bit twiddling to pick out modifier keys from event_mods bitmask,
-        # if event_key is a MODIFIER, it should not be duplicated in mods
         mods = [name for name, mod_key, qt_key in MODIFIER_KEYS
                 if event_key != qt_key and (event_mods & mod_key) == mod_key]
         try:
-            # for certain keys (enter, left, backspace, etc) use a word for the
-            # key, rather than unicode
             key = SPECIAL_KEYS[event_key]
         except KeyError:
-            # unicode defines code points up to 0x0010ffff
-            # QT will use Key_Codes larger than that for keyboard keys that are
-            # are not unicode characters (like multimedia keys)
-            # skip these
-            # if you really want them, you should add them to SPECIAL_KEYS
             MAX_UNICODE = 0x10ffff
             if event_key > MAX_UNICODE:
                 return None
 
             key = chr(event_key)
-            # qt delivers capitalized letters.  fix capitalization
-            # note that capslock is ignored
             if 'shift' in mods:
                 mods.remove('shift')
             else:
@@ -452,15 +355,12 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         return '+'.join(mods + [key])
 
     def new_timer(self, *args, **kwargs):
-        # docstring inherited
         return TimerQT(*args, **kwargs)
 
     def flush_events(self):
-        # docstring inherited
         qApp.processEvents()
 
     def start_event_loop(self, timeout=0):
-        # docstring inherited
         if hasattr(self, "_event_loop") and self._event_loop.isRunning():
             raise RuntimeError("Event loop already running")
         self._event_loop = event_loop = QtCore.QEventLoop()
@@ -469,15 +369,10 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         event_loop.exec_()
 
     def stop_event_loop(self, event=None):
-        # docstring inherited
         if hasattr(self, "_event_loop"):
             self._event_loop.quit()
 
     def draw(self):
-        """Render the figure, and queue a request for a Qt draw.
-        """
-        # The renderer draw is done here; delaying causes problems with code
-        # that uses the result of the draw() to update plot elements.
         if self._is_drawing:
             return
         with cbook._setattr_cm(self, _is_drawing=True):
@@ -485,13 +380,6 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         self.update()
 
     def draw_idle(self):
-        """Queue redraw of the Agg buffer and request Qt paintEvent.
-        """
-        # The Agg draw needs to be handled by the same thread matplotlib
-        # modifies the scene graph from. Post Agg draw request to the
-        # current event loop in order to ensure thread affinity and to
-        # accumulate multiple draw requests from event handling.
-        # TODO: queued signal connection might be safer than singleShot
         if not (self._draw_pending or self._is_drawing):
             self._draw_pending = True
             QtCore.QTimer.singleShot(0, self._draw_idle)
@@ -504,14 +392,11 @@ class FigureCanvasQT(QtWidgets.QWidget, FigureCanvasBase):
         try:
             self.draw()
         except Exception:
-            # Uncaught exceptions are fatal for PyQt5, so catch them instead.
             traceback.print_exc()
         finally:
             self._draw_pending = False
 
     def drawRectangle(self, rect):
-        # Draw the zoom rectangle to the QPainter.  _draw_rect_callback needs
-        # to be called at the end of paintEvent.
         if rect is not None:
             def _draw_rect_callback(painter):
                 pen = QtGui.QPen(QtCore.Qt.black, 1 / self._dpi_ratio,
@@ -534,19 +419,6 @@ class MainWindow(QtWidgets.QMainWindow):
 
 
 class FigureManagerQT(FigureManagerBase):
-    """
-    Attributes
-    ----------
-    canvas : `FigureCanvas`
-        The FigureCanvas instance
-    num : int or str
-        The Figure number
-    toolbar : qt.QToolBar
-        The qt.QToolBar
-    window : qt.QMainWindow
-        The qt.QMainWindow
-
-    """
 
     def __init__(self, canvas, num):
         FigureManagerBase.__init__(self, canvas, num)
@@ -560,13 +432,6 @@ class FigureManagerQT(FigureManagerBase):
                              'images', 'matplotlib.svg')
         self.window.setWindowIcon(QtGui.QIcon(image))
 
-        # Give the keyboard focus to the figure instead of the
-        # manager; StrongFocus accepts both tab and click to focus and
-        # will enable the canvas to process event w/o clicking.
-        # ClickFocus only takes the focus is the window has been
-        # clicked
-        # on. http://qt-project.org/doc/qt-4.8/qt.html#FocusPolicy-enum or
-        # http://doc.qt.digia.com/qt/qt.html#FocusPolicy-enum
         self.canvas.setFocusPolicy(QtCore.Qt.StrongFocus)
         self.canvas.setFocus()
 
@@ -585,7 +450,6 @@ class FigureManagerQT(FigureManagerBase):
         if self.toolbar is not None:
             self.window.addToolBar(self.toolbar)
             if not self.toolmanager:
-                # add text label to status bar
                 statusbar_label = QtWidgets.QLabel()
                 self.window.statusBar().addWidget(statusbar_label)
                 self.toolbar.message.connect(statusbar_label.setText)
@@ -593,8 +457,6 @@ class FigureManagerQT(FigureManagerBase):
         else:
             tbs_height = 0
 
-        # resize the main window so it will display the canvas with the
-        # requested size:
         cs = canvas.sizeHint()
         sbs = self.window.statusBar().sizeHint()
         height = cs.height() + tbs_height + sbs.height()
@@ -622,13 +484,8 @@ class FigureManagerQT(FigureManagerBase):
             Gcf.destroy(self.num)
         except AttributeError:
             pass
-            # It seems that when the python session is killed,
-            # Gcf can get destroyed before the Gcf.destroy
-            # line is run, leading to a useless AttributeError.
 
     def _get_toolbar(self, canvas, parent):
-        # must be inited after the window, drawingArea and figure
-        # attrs are set
         if matplotlib.rcParams['toolbar'] == 'toolbar2':
             toolbar = NavigationToolbar2QT(canvas, parent, False)
         elif matplotlib.rcParams['toolbar'] == 'toolmanager':
@@ -645,8 +502,6 @@ class FigureManagerQT(FigureManagerBase):
         return toolmanager
 
     def resize(self, width, height):
-        # these are Qt methods so they return sizes in 'virtual' pixels
-        # so we do not need to worry about dpi scaling here.
         extra_width = self.window.width() - self.canvas.width()
         extra_height = self.window.height() - self.canvas.height()
         self.window.resize(width+extra_width, height+extra_height)
@@ -657,7 +512,6 @@ class FigureManagerQT(FigureManagerBase):
         self.window.raise_()
 
     def destroy(self, *args):
-        # check for qApp first, as PySide deletes it in its atexit handler
         if QtWidgets.QApplication.instance() is None:
             return
         if self.window._destroying:
@@ -678,7 +532,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
     message = QtCore.Signal(str)
 
     def __init__(self, canvas, parent, coordinates=True):
-        """ coordinates: should we show the coordinates on the right? """
         self.canvas = canvas
         self.parent = parent
         self.coordinates = coordinates
@@ -715,9 +568,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
                                        'Customize', self.edit_parameters)
                     a.setToolTip('Edit axis, curve and image parameters')
 
-        # Add the x,y location widget at the right side of the toolbar
-        # The stretch factor is 1 which means any resizing of the toolbar
-        # will resize this label instead of the buttons.
         if self.coordinates:
             self.locLabel = QtWidgets.QLabel("", self)
             self.locLabel.setAlignment(
@@ -728,9 +578,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
             labelAction = self.addWidget(self.locLabel)
             labelAction.setVisible(True)
 
-        # Esthetic adjustments - we need to set these explicitly in PyQt5
-        # otherwise the layout looks different - but we don't want to set it if
-        # not using HiDPI icons otherwise they look worse than before.
         if is_pyqt5() and self.canvas._dpi_ratio > 1:
             self.setIconSize(QtCore.QSize(24, 24))
             self.layout().setSpacing(12)
@@ -746,9 +593,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
         return None
 
     if is_pyqt5():
-        # For some reason, self.setMinimumHeight doesn't seem to carry over to
-        # the actual sizeHint, so override it instead in order to make the
-        # aesthetic adjustments noted above.
         def sizeHint(self):
             size = super().sizeHint()
             size.setHeight(max(48, size.height()))
@@ -773,7 +617,7 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
                 title for title in titles if titles.count(title) > 1]
             for i, ax in enumerate(axes):
                 if titles[i] in duplicate_titles:
-                    titles[i] += f" (id: {id(ax):#x})"  # Deduplicate titles.
+                    titles[i] += f" (id: {id(ax):#x})"
             item, ok = QtWidgets.QInputDialog.getItem(
                 self.parent, 'Customize', 'Select axes:', titles, 0, False)
             if not ok:
@@ -782,7 +626,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
         figureoptions.figure_edit(ax, self)
 
     def _update_buttons_checked(self):
-        # sync button checkstates to match active mode
         self._actions['pan'].setChecked(self._active == 'PAN')
         self._actions['zoom'].setChecked(self._active == 'ZOOM')
 
@@ -841,7 +684,6 @@ class NavigationToolbar2QT(NavigationToolbar2, QtWidgets.QToolBar):
                                          "Choose a filename to save to",
                                          start, filters, selectedFilter)
         if fname:
-            # Save dir for next time, unless empty str (i.e., use cwd).
             if startpath != "":
                 matplotlib.rcParams['savefig.directory'] = (
                     os.path.dirname(fname))
@@ -877,8 +719,6 @@ class SubplotToolQt(UiSubplotTool):
         self._defaults = {attr: vars(self._figure.subplotpars)[attr]
                           for attr in self._attrs}
 
-        # Set values after setting the range callbacks, but before setting up
-        # the redraw callbacks.
         self._reset()
 
         for attr in self._attrs:
@@ -890,8 +730,6 @@ class SubplotToolQt(UiSubplotTool):
             self._widgets[action].clicked.connect(method)
 
     def _export_values(self):
-        # Explicitly round to 3 decimals (which is also the spinbox precision)
-        # to avoid numbers of the form 0.100...001.
         dialog = QtWidgets.QDialog()
         layout = QtWidgets.QVBoxLayout()
         dialog.setLayout(layout)
@@ -901,8 +739,6 @@ class SubplotToolQt(UiSubplotTool):
         text.setPlainText(
             ",\n".join("{}={:.3}".format(attr, self._widgets[attr].value())
                        for attr in self._attrs))
-        # Adjust the height of the text widget to fit the whole text, plus
-        # some padding.
         size = text.maximumSize()
         size.setHeight(
             QtGui.QFontMetrics(text.document().defaultFont())
@@ -1061,11 +897,7 @@ def error_msg_qt(msg, parent=None):
 
 @cbook.deprecated("3.0")
 def exception_handler(type, value, tb):
-    """Handle uncaught exceptions
-    It does not catch SystemExit
-    """
     msg = ''
-    # get the filename attribute if available (for IOError)
     if hasattr(value, 'filename') and value.filename is not None:
         msg = value.filename + ': '
     if hasattr(value, 'strerror') and value.strerror is not None:
@@ -1090,10 +922,8 @@ class _BackendQT5(_Backend):
     @staticmethod
     def mainloop():
         old_signal = signal.getsignal(signal.SIGINT)
-        # allow SIGINT exceptions to close the plot window.
         signal.signal(signal.SIGINT, signal.SIG_DFL)
         try:
             qApp.exec_()
         finally:
-            # reset the SIGINT exception handler
             signal.signal(signal.SIGINT, old_signal)

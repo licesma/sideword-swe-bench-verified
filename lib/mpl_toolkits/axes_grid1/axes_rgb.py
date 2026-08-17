@@ -5,12 +5,6 @@ from .mpl_axes import Axes
 
 
 def make_rgb_axes(ax, pad=0.01, axes_class=None, add_all=True):
-    """
-    Parameters
-    ----------
-    pad : float
-        Fraction of the axes height.
-    """
 
     divider = make_axes_locatable(ax)
 
@@ -72,48 +66,7 @@ def imshow_rgb(ax, r, g, b, **kwargs):
 
 
 class RGBAxesBase(object):
-    """base class for a 4-panel imshow (RGB, R, G, B)
-
-    Layout:
-    +---------------+-----+
-    |               |  R  |
-    +               +-----+
-    |      RGB      |  G  |
-    +               +-----+
-    |               |  B  |
-    +---------------+-----+
-
-    Attributes
-    ----------
-    _defaultAxesClass : matplotlib.axes.Axes
-        defaults to 'Axes' in RGBAxes child class.
-        No default in abstract base class
-    RGB : _defaultAxesClass
-        The axes object for the three-channel imshow
-    R : _defaultAxesClass
-        The axes object for the red channel imshow
-    G : _defaultAxesClass
-        The axes object for the green channel imshow
-    B : _defaultAxesClass
-        The axes object for the blue channel imshow
-    """
     def __init__(self, *args, pad=0, add_all=True, **kwargs):
-        """
-        Parameters
-        ----------
-        pad : float
-            fraction of the axes height to put as padding.
-            defaults to 0.0
-        add_all : bool
-            True: Add the {rgb, r, g, b} axes to the figure
-            defaults to True.
-        axes_class : matplotlib.axes.Axes
-
-        *args
-            Unpacked into axes_class() init for RGB
-        **kwargs
-            Unpacked into axes_class() init for RGB, R, G, B axes
-        """
         try:
             axes_class = kwargs.pop("axes_class", self._defaultAxesClass)
         except AttributeError:
@@ -158,45 +111,16 @@ class RGBAxesBase(object):
         self._config_axes()
 
     def _config_axes(self, line_color='w', marker_edge_color='w'):
-        """Set the line color and ticks for the axes
-
-        Parameters
-        ----------
-        line_color : any matplotlib color
-        marker_edge_color : any matplotlib color
-        """
         for ax1 in [self.RGB, self.R, self.G, self.B]:
             ax1.axis[:].line.set_color(line_color)
             ax1.axis[:].major_ticks.set_markeredgecolor(marker_edge_color)
 
     def add_RGB_to_figure(self):
-        """Add the red, green and blue axes to the RGB composite's axes figure
-        """
         self.RGB.get_figure().add_axes(self.R)
         self.RGB.get_figure().add_axes(self.G)
         self.RGB.get_figure().add_axes(self.B)
 
     def imshow_rgb(self, r, g, b, **kwargs):
-        """Create the four images {rgb, r, g, b}
-
-        Parameters
-        ----------
-        r : array-like
-            The red array
-        g : array-like
-            The green array
-        b : array-like
-            The blue array
-        kwargs : imshow kwargs
-            kwargs get unpacked into the imshow calls for the four images
-
-        Returns
-        -------
-        rgb : matplotlib.image.AxesImage
-        r : matplotlib.image.AxesImage
-        g : matplotlib.image.AxesImage
-        b : matplotlib.image.AxesImage
-        """
         if not (r.shape == g.shape == b.shape):
             raise ValueError('Input shapes do not match.'
                              '\nr.shape = {}'

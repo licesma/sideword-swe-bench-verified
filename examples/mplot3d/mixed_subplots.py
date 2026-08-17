@@ -1,11 +1,3 @@
-"""
-=================================
-2D and 3D *Axes* in same *Figure*
-=================================
-
-This example shows a how to plot a 2D and 3D plot on the same figure.
-"""
-# This import registers the 3D projection, but is otherwise unused.
 from mpl_toolkits.mplot3d import Axes3D  # noqa: F401 unused import
 
 import matplotlib.pyplot as plt
@@ -16,11 +8,9 @@ def f(t):
     return np.cos(2*np.pi*t) * np.exp(-t)
 
 
-# Set up a figure twice as tall as it is wide
 fig = plt.figure(figsize=plt.figaspect(2.))
 fig.suptitle('A tale of 2 subplots')
 
-# First subplot
 ax = fig.add_subplot(2, 1, 1)
 
 t1 = np.arange(0.0, 5.0, 0.1)
@@ -32,7 +22,6 @@ ax.plot(t1, f(t1), 'bo',
 ax.grid(True)
 ax.set_ylabel('Damped oscillation')
 
-# Second subplot
 ax = fig.add_subplot(2, 1, 2, projection='3d')
 
 X = np.arange(-5, 5, 0.25)

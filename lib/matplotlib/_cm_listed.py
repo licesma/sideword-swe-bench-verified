@@ -1811,6 +1811,5 @@ for (name, data) in (('magma', _magma_data),
                      ('twilight_shifted', _twilight_shifted_data)):
 
     cmaps[name] = ListedColormap(data, name=name)
-    # generate reversed colormap
     name = name + '_r'
     cmaps[name] = ListedColormap(list(reversed(data)), name=name)

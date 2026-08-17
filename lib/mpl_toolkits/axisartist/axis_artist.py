@@ -1,89 +1,4 @@
-"""
-axis_artist.py module provides axis-related artists. They are
 
-* axis line
-* tick lines
-* tick labels
-* axis label
-* grid lines
-
-The main artist classes are `AxisArtist` and `GridlinesCollection`. While
-`GridlinesCollection` is responsible for drawing grid lines, `AxisArtist`
-is responsible for all other artists. `AxisArtist` has attributes that are
-associated with each type of artists:
-
-* line: axis line
-* major_ticks: major tick lines
-* major_ticklabels: major tick labels
-* minor_ticks: minor tick lines
-* minor_ticklabels: minor tick labels
-* label: axis label
-
-Typically, the `AxisArtist` associated with an axes will be accessed with the
-*axis* dictionary of the axes, i.e., the `AxisArtist` for the bottom axis is ::
-
-  ax.axis["bottom"]
-
-where *ax* is an instance of `mpl_toolkits.axislines.Axes`.  Thus,
-``ax.axis["bottom"].line`` is an artist associated with the axis line, and
-``ax.axis["bottom"].major_ticks`` is an artist associated with the major tick
-lines.
-
-You can change the colors, fonts, line widths, etc. of these artists
-by calling suitable set method. For example, to change the color of the major
-ticks of the bottom axis to red, use ::
-
-  ax.axis["bottom"].major_ticks.set_color("r")
-
-However, things like the locations of ticks, and their ticklabels need to be
-changed from the side of the grid_helper.
-
-axis_direction
---------------
-
-`AxisArtist`, `AxisLabel`, `TickLabels` have an *axis_direction* attribute,
-which adjusts the location, angle, etc.,. The *axis_direction* must be one of
-"left", "right", "bottom", "top", and follows the Matplotlib convention for
-rectangular axis.
-
-For example, for the *bottom* axis (the left and right is relative to the
-direction of the increasing coordinate),
-
-* ticklabels and axislabel are on the right
-* ticklabels and axislabel have text angle of 0
-* ticklabels are baseline, center-aligned
-* axislabel is top, center-aligned
-
-The text angles are actually relative to (90 + angle of the direction to the
-ticklabel), which gives 0 for bottom axis.
-
-=================== ====== ======== ====== ========
-Parameter           left   bottom   right  top
-=================== ====== ======== ====== ========
-ticklabels location left   right    right  left
-axislabel location  left   right    right  left
-ticklabels angle    90     0        -90    180
-axislabel angle     180    0        0      180
-ticklabel va        center baseline center baseline
-axislabel va        center top      center bottom
-ticklabel ha        right  center   right  center
-axislabel ha        right  center   right  center
-=================== ====== ======== ====== ========
-
-Ticks are by default direct opposite side of the ticklabels. To make ticks to
-the same side of the ticklabels, ::
-
-  ax.axis["bottom"].major_ticks.set_ticks_out(True)
-
-The following attributes can be customized (use the ``set_xxx`` methods):
-
-* `Ticks`: ticksize, tick_out
-* `TickLabels`: pad
-* `AxisLabel`: pad
-"""
-
-# FIXME :
-# angles are given in data coordinate - need to convert it to canvas coordinate
 
 
 import numpy as np
@@ -169,7 +84,6 @@ class AttributeCopier(object):
 
     def get_ref_artist(self):
         raise RuntimeError("get_ref_artist must overridden")
-    #return self._ref_artist
 
     def get_attribute_from_ref_artist(self, attr_name, default_value):
         get_attr_method_name = "get_"+attr_name
@@ -187,15 +101,6 @@ class AttributeCopier(object):
 
 
 class Ticks(Line2D, AttributeCopier):
-    """
-    Ticks are derived from Line2D, and note that ticks themselves
-    are markers. Thus, you should use set_mec, set_mew, etc.
-
-    To change the tick size (length), you need to use
-    set_ticksize. To change the direction of the ticks (ticks are
-    in opposite direction of ticklabels by default), use
-    set_tick_out(False).
-    """
 
     def __init__(self, ticksize, tick_out=False, *, axis=None, **kwargs):
         self._ticksize = ticksize
@@ -230,27 +135,15 @@ class Ticks(Line2D, AttributeCopier):
         return self.get_attribute_from_ref_artist("markeredgewidth", .5)
 
     def set_tick_out(self, b):
-        """
-        set True if tick need to be rotated by 180 degree.
-        """
         self._tick_out = b
 
     def get_tick_out(self):
-        """
-        Return True if the tick will be rotated by 180 degree.
-        """
         return self._tick_out
 
     def set_ticksize(self, ticksize):
-        """
-        set length of the ticks in points.
-        """
         self._ticksize = ticksize
 
     def get_ticksize(self):
-        """
-        Return length of the ticks in points.
-        """
         return self._ticksize
 
     def set_locs_angles(self, locs_angles):
@@ -265,7 +158,7 @@ class Ticks(Line2D, AttributeCopier):
         if not self.get_visible():
             return
 
-        self._update(renderer)  # update the tick
+        self._update(renderer)
 
         size = self._ticksize
         path_trans = self.get_transform()
@@ -298,11 +191,6 @@ class Ticks(Line2D, AttributeCopier):
 
 
 class LabelBase(mtext.Text):
-    """
-    A base class for AxisLabel and TickLabels. The position and angle
-    of the text are calculated by to offset_ref_angle,
-    text_ref_angle, and offset_radius attributes.
-    """
 
     def __init__(self, *args, **kwargs):
         self.locs_angles_labels = []
@@ -324,7 +212,7 @@ class LabelBase(mtext.Text):
         if self._text_follow_ref_angle:
             return self._get_ref_angle()+90
         else:
-            return 0  # self.get_ref_angle()
+            return 0
 
     def _get_offset_ref_angle(self):
         return self._get_ref_angle()
@@ -349,7 +237,6 @@ class LabelBase(mtext.Text):
 
         self._update(renderer)
 
-        # save original and adjust some properties
         tr = self.get_transform()
         angle_orig = self.get_rotation()
 
@@ -367,14 +254,12 @@ class LabelBase(mtext.Text):
         super().draw(renderer)
         offset_tr.clear()
 
-        # restore original properties
         self.set_transform(tr)
         self.set_rotation(angle_orig)
 
     def get_window_extent(self, renderer):
         self._update(renderer)
 
-        # save original and adjust some properties
         tr = self.get_transform()
         angle_orig = self.get_rotation()
 
@@ -394,7 +279,6 @@ class LabelBase(mtext.Text):
 
         offset_tr.clear()
 
-        # restore original properties
         self.set_transform(tr)
         self.set_rotation(angle_orig)
 
@@ -402,13 +286,6 @@ class LabelBase(mtext.Text):
 
 
 class AxisLabel(LabelBase, AttributeCopier):
-    """
-    Axis Label. Derived from Text. The position of the text is updated
-    in the fly, so changing text position has no effect. Otherwise, the
-    properties can be changed as a normal Text.
-
-    To change the pad between ticklabels and axis label, use set_pad.
-    """
 
     def __init__(self, *args, axis_direction="bottom", axis=None, **kwargs):
 
@@ -421,31 +298,15 @@ class AxisLabel(LabelBase, AttributeCopier):
         self._extra_pad = 0
 
     def set_pad(self, pad):
-        """
-        Set the pad in points. Note that the actual pad will be the
-        sum of the internal pad and the external pad (that are set
-        automatically by the AxisArtist), and it only set the internal
-        pad
-        """
         self._pad = pad
 
     def get_pad(self):
-        """
-        return pad in points. See set_pad for more details.
-        """
         return self._pad
 
     def _set_external_pad(self, p):
-        """
-        Set external pad IN PIXELS. This is intended to be set by the
-        AxisArtist, bot by user..
-        """
         self._extra_pad = p
 
     def _get_external_pad(self):
-        """
-        Get external pad.
-        """
         return self._extra_pad
 
     def get_ref_artist(self):
@@ -478,24 +339,6 @@ class AxisLabel(LabelBase, AttributeCopier):
         self.set_rotation(self._default_angles[d])
 
     def set_axis_direction(self, d):
-        """
-        Adjust the text angle and text alignment of axis label
-        according to the matplotlib convention.
-
-
-        =====================    ========== ========= ========== ==========
-        property                 left       bottom    right      top
-        =====================    ========== ========= ========== ==========
-        axislabel angle          180        0         0          180
-        axislabel va             center     top       center     bottom
-        axislabel ha             right      center    right      center
-        =====================    ========== ========= ========== ==========
-
-        Note that the text angles are actually relative to (90 + angle
-        of the direction to the ticklabel), which gives 0 for bottom
-        axis.
-
-        """
         cbook._check_in_list(["left", "right", "top", "bottom"], d=d)
         self.set_default_alignment(d)
         self.set_default_angle(d)
@@ -526,46 +369,17 @@ class AxisLabel(LabelBase, AttributeCopier):
         return bb
 
 
-class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
-    """
-    Tick Labels. While derived from Text, this single artist draws all
-    ticklabels. As in AxisLabel, the position of the text is updated
-    in the fly, so changing text position has no effect. Otherwise,
-    the properties can be changed as a normal Text. Unlike the
-    ticklabels of the mainline matplotlib, properties of single
-    ticklabel alone cannot modified.
-
-    To change the pad between ticks and ticklabels, use set_pad.
-    """
+class TickLabels(AxisLabel, AttributeCopier):
 
     def __init__(self, *, axis_direction="bottom", **kwargs):
         AxisLabel.__init__(self, **kwargs)
         self.set_axis_direction(axis_direction)
         self._axislabel_pad = 0
 
-    # attribute copier
     def get_ref_artist(self):
         return self._axis.get_ticklabels()[0]
 
     def set_axis_direction(self, label_direction):
-        """
-        Adjust the text angle and text alignment of ticklabels
-        according to the matplotlib convention.
-
-        The *label_direction* must be one of [left, right, bottom, top].
-
-        =====================    ========== ========= ========== ==========
-        property                 left       bottom    right      top
-        =====================    ========== ========= ========== ==========
-        ticklabels angle         90         0         -90        180
-        ticklabel va             center     baseline  center     baseline
-        ticklabel ha             right      center    right      center
-        =====================    ========== ========= ========== ==========
-
-        Note that the text angles are actually relative to (90 + angle
-        of the direction to the ticklabel), which gives 0 for bottom
-        axis.
-        """
         cbook._check_in_list(["left", "right", "top", "bottom"],
                              label_direction=label_direction)
         self._axis_direction = label_direction
@@ -577,13 +391,6 @@ class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
         self.set_axis_direction(label_direction)
 
     def _get_ticklabels_offsets(self, renderer, label_direction):
-        """
-        Calculates the ticklabel offsets from the tick and their total heights.
-
-        The offset only takes account the offset due to the vertical alignment
-        of the ticklabels: if axis direction is bottom and va is 'top', it will
-        return 0; if va is 'baseline', it will return (height-descent).
-        """
         whd_list = self.get_texts_widths_heights_descents(renderer)
 
         if not whd_list:
@@ -627,9 +434,6 @@ class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
                 r = max_descent
                 pad = max_ascent + max_descent
 
-        # r : offset
-        # pad : total height of the ticklabels. This will be used to
-        # calculate the pad for the axislabel.
         return r, pad
 
     _default_alignments = dict(left=("center", "right"),
@@ -657,13 +461,12 @@ class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
         for (x, y), a, l in self._locs_angles_labels:
             if not l.strip():
                 continue
-            self._set_ref_angle(a)  # + add_angle
+            self._set_ref_angle(a)
             self.set_x(x)
             self.set_y(y)
             self.set_text(l)
             LabelBase.draw(self, renderer)
 
-        # the value saved will be used to draw axislabel.
         self._axislabel_pad = total_width + pad
 
     def set_locs_angles_labels(self, locs_angles_labels):
@@ -685,22 +488,18 @@ class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
         self._set_offset_radius(r+pad)
 
         for (x, y), a, l in self._locs_angles_labels:
-            self._set_ref_angle(a)  # + add_angle
+            self._set_ref_angle(a)
             self.set_x(x)
             self.set_y(y)
             self.set_text(l)
             bb = LabelBase.get_window_extent(self, renderer)
             bboxes.append(bb)
 
-        # the value saved will be used to draw axislabel.
         self._axislabel_pad = total_width + pad
 
         return bboxes
 
     def get_texts_widths_heights_descents(self, renderer):
-        """
-        return a list of width, height, descent for ticklabels.
-        """
         whd_list = []
         for (x, y), a, l in self._locs_angles_labels:
             if not l.strip():
@@ -714,10 +513,6 @@ class TickLabels(AxisLabel, AttributeCopier):  # mtext.Text
 
 class GridlinesCollection(LineCollection):
     def __init__(self, *args, which="major", axis="both", **kwargs):
-        """
-        *which* : "major" or "minor"
-        *axis* : "both", "x" or "y"
-        """
         self._which = which
         self._axis = axis
         super().__init__(*args, **kwargs)
@@ -744,10 +539,6 @@ class GridlinesCollection(LineCollection):
 
 
 class AxisArtist(martist.Artist):
-    """
-    An artist which draws axis (a line along which the n-th axes coord
-    is constant) line, ticks, ticklabels, and axis label.
-    """
 
     ZORDER = 2.5
 
@@ -764,11 +555,6 @@ class AxisArtist(martist.Artist):
                  offset=None,
                  axis_direction="bottom",
                  **kwargs):
-        """
-        *axes* : axes
-        *helper* : an AxisArtistHelper instance.
-        """
-        #axes is also used to follow the axis attribute (tick color, etc).
 
         super().__init__(**kwargs)
 
@@ -807,40 +593,13 @@ class AxisArtist(martist.Artist):
 
         self._rotate_label_along_line = False
 
-        # axis direction
         self._tick_add_angle = 180.
         self._ticklabel_add_angle = 0.
         self._axislabel_add_angle = 0.
         self.set_axis_direction(axis_direction)
 
-    # axis direction
 
     def set_axis_direction(self, axis_direction):
-        """
-        Adjust the direction, text angle, text alignment of
-        ticklabels, labels following the matplotlib convention for
-        the rectangle axes.
-
-        The *axis_direction* must be one of [left, right, bottom, top].
-
-        =====================    ========== ========= ========== ==========
-        property                 left       bottom    right      top
-        =====================    ========== ========= ========== ==========
-        ticklabels location      "-"        "+"       "+"        "-"
-        axislabel location       "-"        "+"       "+"        "-"
-        ticklabels angle         90         0         -90        180
-        ticklabel va             center     baseline  center     baseline
-        ticklabel ha             right      center    right      center
-        axislabel angle          180        0         0          180
-        axislabel va             center     top       center     bottom
-        axislabel ha             right      center    right      center
-        =====================    ========== ========= ========== ==========
-
-        Note that the direction "+" and "-" are relative to the direction of
-        the increasing coordinate. Also, the text angles are actually
-        relative to (90 + angle of the direction to the ticklabel),
-        which gives 0 for bottom axis.
-        """
         cbook._check_in_list(["left", "right", "top", "bottom"],
                              axis_direction=axis_direction)
         self._axis_direction = axis_direction
@@ -854,16 +613,6 @@ class AxisArtist(martist.Artist):
         self.label.set_axis_direction(axis_direction)
 
     def set_ticklabel_direction(self, tick_direction):
-        r"""
-        Adjust the direction of the ticklabel.
-
-        Note that the *label_direction*\s '+' and '-' are relative to the
-        direction of the increasing coordinate.
-
-        Parameters
-        ----------
-        tick_direction : {"+", "-"}
-        """
         cbook._check_in_list(["+", "-"], tick_direction=tick_direction)
         self._ticklabel_add_angle = {"+": 0, "-": 180}[tick_direction]
 
@@ -873,16 +622,6 @@ class AxisArtist(martist.Artist):
         self.minor_ticklabels.invert_axis_direction()
 
     def set_axislabel_direction(self, label_direction):
-        r"""
-        Adjust the direction of the axislabel.
-
-        Note that the *label_direction*\s '+' and '-' are relative to the
-        direction of the increasing coordinate.
-
-        Parameters
-        ----------
-        tick_direction : {"+", "-"}
-        """
         cbook._check_in_list(["+", "-"], label_direction=label_direction)
         self._axislabel_add_angle = {"+": 0, "-": 180}[label_direction]
 
@@ -890,27 +629,9 @@ class AxisArtist(martist.Artist):
         return self.axes.transAxes + self.offset_transform
 
     def get_helper(self):
-        """
-        Return axis artist helper instance.
-        """
         return self._axis_artist_helper
 
     def set_axisline_style(self, axisline_style=None, **kwargs):
-        """
-        Set the axisline style.
-
-        *axisline_style* can be a string with axisline style name with optional
-         comma-separated attributes. Alternatively, the attrs can
-         be provided as keywords.
-
-         set_axisline_style("->,size=1.5")
-         set_axisline_style("->", size=1.5)
-
-        Old attrs simply are forgotten.
-
-        Without argument (or with arrowstyle=None), return
-        available styles as a list of strings.
-        """
 
         if axisline_style is None:
             return AxislineStyle.pprint_styles()
@@ -923,15 +644,9 @@ class AxisArtist(martist.Artist):
         self._init_line()
 
     def get_axisline_style(self):
-        """
-        return the current axisline style.
-        """
         return self._axisline_style
 
     def _init_line(self):
-        """
-        Initialize the *line* artist that is responsible to draw the axis line.
-        """
         tran = (self._axis_artist_helper.get_line_transform(self.axes)
                 + self.offset_transform)
 
@@ -995,12 +710,6 @@ class AxisArtist(martist.Artist):
         self.minor_ticklabels.set_pad(minor_tick_pad)
 
     def _get_tick_info(self, tick_iter):
-        """
-        Returns a pair of:
-
-        - list of locs and angles for ticks
-        - list of locs, angles and labels for ticklabels.
-        """
         ticks_loc_angle = []
         ticklabels_loc_angle_label = []
 
@@ -1017,8 +726,6 @@ class AxisArtist(martist.Artist):
         return ticks_loc_angle, ticklabels_loc_angle_label
 
     def _update_ticks(self, renderer):
-        # set extra pad for major and minor ticklabels: use ticksize of
-        # majorticks even for minor ticks. not clear what is best.
 
         dpi_cor = renderer.points_to_pixels(1.)
         if self.major_ticks.get_visible() and self.major_ticks.get_tick_out():
@@ -1039,7 +746,6 @@ class AxisArtist(martist.Artist):
         self.major_ticks.set_locs_angles(tick_loc_angle)
         self.major_ticklabels.set_locs_angles_labels(ticklabel_loc_angle_label)
 
-        # minor ticks
         tick_loc_angle, ticklabel_loc_angle_label = \
             self._get_tick_info(minortick_iter)
 
@@ -1065,8 +771,6 @@ class AxisArtist(martist.Artist):
         return extents
 
     def _draw_ticks2(self, renderer):
-        # set extra pad for major and minor ticklabels: use ticksize of
-        # majorticks even for minor ticks. not clear what is best.
 
         dpi_cor = renderer.points_to_pixels(1.)
         if self.major_ticks.get_visible() and self.major_ticks.get_tick_out():
@@ -1090,7 +794,6 @@ class AxisArtist(martist.Artist):
         self.major_ticks.draw(renderer)
         self.major_ticklabels.draw(renderer)
 
-        # minor ticks
         tick_loc_angle, ticklabel_loc_angle_label = \
             self._get_tick_info(minortick_iter)
 
@@ -1257,7 +960,6 @@ class AxisArtist(martist.Artist):
 
     @martist.allow_rasterization
     def draw(self, renderer):
-        'Draw the axis lines, tick lines and labels'
 
         if not self.get_visible():
             return
@@ -1276,21 +978,6 @@ class AxisArtist(martist.Artist):
         renderer.close_group(__name__)
 
     def toggle(self, all=None, ticks=None, ticklabels=None, label=None):
-        """
-        Toggle visibility of ticks, ticklabels, and (axis) label.
-        To turn all off, ::
-
-          axis.toggle(all=False)
-
-        To turn all off but ticks on ::
-
-          axis.toggle(all=False, ticks=True)
-
-        To turn all on but (axis) label off ::
-
-          axis.toggle(all=True, label=False))
-
-        """
         if all:
             _ticks, _ticklabels, _label = True, True, True
         elif all is not None:

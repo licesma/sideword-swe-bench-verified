@@ -12,20 +12,8 @@ class FigureFrameWxAgg(FigureFrameWx):
 
 
 class FigureCanvasWxAgg(FigureCanvasAgg, _FigureCanvasWxBase):
-    """
-    The FigureCanvas contains the figure and does event handling.
-
-    In the wxPython backend, it is derived from wxPanel, and (usually)
-    lives inside a frame instantiated by a FigureManagerWx. The parent
-    window probably implements a wxSizer to control the displayed
-    control size - but we give a hint as to our preferred minimum
-    size.
-    """
 
     def draw(self, drawDC=None):
-        """
-        Render the figure using agg.
-        """
         FigureCanvasAgg.draw(self)
 
         self.bitmap = _convert_agg_to_wx_bitmap(self.get_renderer(), None)
@@ -33,10 +21,6 @@ class FigureCanvasWxAgg(FigureCanvasAgg, _FigureCanvasWxBase):
         self.gui_repaint(drawDC=drawDC, origin='WXAgg')
 
     def blit(self, bbox=None):
-        """
-        Transfer the region of the agg buffer defined by bbox to the display.
-        If bbox is None, the entire buffer is transferred.
-        """
         if bbox is None:
             self.bitmap = _convert_agg_to_wx_bitmap(self.get_renderer(), None)
             self.gui_repaint()
@@ -63,17 +47,10 @@ class FigureCanvasWxAgg(FigureCanvasAgg, _FigureCanvasWxBase):
 
 
 def _convert_agg_to_wx_bitmap(agg, bbox):
-    """
-    Convert the region of the agg buffer bounded by bbox to a wx.Bitmap.  If
-    bbox is None, the entire buffer is converted.
-    Note: agg must be a backend_agg.RendererAgg instance.
-    """
     if bbox is None:
-        # agg => rgba buffer -> bitmap
         return wx.Bitmap.FromBufferRGBA(int(agg.width), int(agg.height),
                                         agg.buffer_rgba())
     else:
-        # agg => rgba buffer -> bitmap => clipped bitmap
         l, b, width, height = bbox.bounds
         r = l + width
         t = b + height

@@ -10,7 +10,6 @@ from .mpl_axes import Axes
 
 
 def _extend_axes_pad(value):
-    # Check whether a list/tuple/array or scalar has been passed
     ret = value
     if not hasattr(ret, "__getitem__"):
         ret = (value, value)
@@ -20,10 +19,6 @@ def _extend_axes_pad(value):
 def _tick_only(ax, bottom_on, left_on):
     bottom_off = not bottom_on
     left_off = not left_on
-    # [l.set_visible(bottom_off) for l in ax.get_xticklabels()]
-    # [l.set_visible(left_off) for l in ax.get_yticklabels()]
-    # ax.xaxis.label.set_visible(bottom_off)
-    # ax.yaxis.label.set_visible(left_off)
     ax.axis["bottom"].toggle(ticklabels=bottom_off, label=bottom_off)
     ax.axis["left"].toggle(ticklabels=left_off, label=left_off)
 
@@ -63,7 +58,6 @@ class CbarAxesBase(object):
         return cb
 
     def _config_axes(self):
-        """Make an axes patch and outline."""
         ax = self
         ax.set_navigate(False)
 
@@ -71,32 +65,14 @@ class CbarAxesBase(object):
         b = self._default_label_on
         ax.axis[self.orientation].toggle(all=b)
 
-        # for axis in ax.axis.values():
-        #     axis.major_ticks.set_visible(False)
-        #     axis.minor_ticks.set_visible(False)
-        #     axis.major_ticklabels.set_visible(False)
-        #     axis.minor_ticklabels.set_visible(False)
-        #     axis.label.set_visible(False)
 
-        # axis = ax.axis[self.orientation]
-        # axis.major_ticks.set_visible(True)
-        # axis.minor_ticks.set_visible(True)
 
-        #axis.major_ticklabels.set_size(
-        #    int(axis.major_ticklabels.get_size()*.9))
-        #axis.major_tick_pad = 3
 
-        # axis.major_ticklabels.set_visible(b)
-        # axis.minor_ticklabels.set_visible(b)
-        # axis.label.set_visible(b)
 
     def toggle_label(self, b):
         self._default_label_on = b
         axis = self.axis[self.orientation]
         axis.toggle(ticklabels=b, label=b)
-        #axis.major_ticklabels.set_visible(b)
-        #axis.minor_ticklabels.set_visible(b)
-        #axis.label.set_visible(b)
 
 
 class CbarAxes(CbarAxesBase, Axes):
@@ -112,14 +88,6 @@ class CbarAxes(CbarAxesBase, Axes):
 
 
 class Grid(object):
-    """
-    A class that creates a grid of Axes. In matplotlib, the axes
-    location (and size) is specified in the normalized figure
-    coordinates. This may not be ideal for images that needs to be
-    displayed with a given aspect ratio.  For example, displaying
-    images of a same size with some fixed padding between them cannot
-    be easily done in matplotlib. AxesGrid is used in such case.
-    """
 
     _defaultAxesClass = Axes
 
@@ -133,37 +101,9 @@ class Grid(object):
                  share_all=False,
                  share_x=True,
                  share_y=True,
-                 #aspect=True,
                  label_mode="L",
                  axes_class=None,
                  ):
-        """
-        Parameters
-        ----------
-        fig : `.Figure`
-            The parent figure.
-        rect : (float, float, float, float) or int
-            The axes position, as a ``(left, bottom, width, height)`` tuple or
-            as a three-digit subplot position code (e.g., "121").
-        direction : {"row", "column"}, default: "row"
-        axes_pad : float or (float, float), default: 0.02
-            Padding or (horizontal padding, vertical padding) between axes, in
-            inches.
-        add_all : bool, default: True
-        share_all : bool, default: False
-        share_x : bool, default: True
-        share_y : bool, default: True
-        label_mode : {"L", "1", "all"}, default: "L"
-            Determines which axes will get tick labels:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-
-        axes_class : a type that is a subclass of `matplotlib.axes.Axes`, \
-default: None
-        """
         self._nrows, self._ncols = nrows_ncols
 
         if ngrids is None:
@@ -215,7 +155,6 @@ default: None
 
         rect = self._divider.get_position()
 
-        # reference axes
         self._column_refax = [None for _ in range(self._ncols)]
         self._row_refax = [None for _ in range(self._nrows)]
         self._refax = None
@@ -278,7 +217,6 @@ default: None
         h_ax_pos = []
 
         for _ in self._column_refax:
-            #if h: h.append(Size.Fixed(self._axes_pad))
             if h:
                 h.append(self._horiz_pad_size)
 
@@ -291,7 +229,6 @@ default: None
 
         v_ax_pos = []
         for _ in self._row_refax[::-1]:
-            #if v: v.append(Size.Fixed(self._axes_pad))
             if v:
                 v.append(self._vert_pad_size)
 
@@ -316,7 +253,6 @@ default: None
 
         return col, row
 
-    # Good to propagate __len__ if we have __getitem__
     def __len__(self):
         return len(self.axes_all)
 
@@ -324,76 +260,37 @@ default: None
         return self.axes_all[i]
 
     def get_geometry(self):
-        """
-        Return the number of rows and columns of the grid as (nrows, ncols).
-        """
         return self._nrows, self._ncols
 
     def set_axes_pad(self, axes_pad):
-        """
-        Set the padding between the axes.
-
-        Parameters
-        ----------
-        axes_pad : (float, float)
-            The padding (horizontal pad, vertical pad) in inches.
-        """
         self._axes_pad = axes_pad
 
-        # These two lines actually differ from ones in _init_axes_pad
         self._horiz_pad_size.fixed_size = axes_pad[0]
         self._vert_pad_size.fixed_size = axes_pad[1]
 
     def get_axes_pad(self):
-        """
-        Return the axes padding.
-
-        Returns
-        -------
-        hpad, vpad
-            Padding (horizontal pad, vertical pad) in inches.
-        """
         return self._axes_pad
 
     def set_aspect(self, aspect):
-        """Set the aspect of the SubplotDivider."""
         self._divider.set_aspect(aspect)
 
     def get_aspect(self):
-        """Return the aspect of the SubplotDivider."""
         return self._divider.get_aspect()
 
     def set_label_mode(self, mode):
-        """
-        Define which axes have tick labels.
-
-        Parameters
-        ----------
-        mode : {"L", "1", "all"}
-            The label mode:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-        """
         if mode == "all":
             for ax in self.axes_all:
                 _tick_only(ax, False, False)
         elif mode == "L":
-            # left-most axes
             for ax in self.axes_column[0][:-1]:
                 _tick_only(ax, bottom_on=True, left_on=False)
-            # lower-left axes
             ax = self.axes_column[0][-1]
             _tick_only(ax, bottom_on=False, left_on=False)
 
             for col in self.axes_column[1:]:
-                # axes with no labels
                 for ax in col[:-1]:
                     _tick_only(ax, bottom_on=True, left_on=True)
 
-                # bottom
                 ax = col[-1]
                 _tick_only(ax, bottom_on=False, left_on=True)
 
@@ -416,23 +313,11 @@ default: None
     def get_vsize_hsize(self):
 
         return self._divider.get_vsize_hsize()
-#         from axes_size import AddList
 
-#         vsize = AddList(self._divider.get_vertical())
-#         hsize = AddList(self._divider.get_horizontal())
 
-#         return vsize, hsize
 
 
 class ImageGrid(Grid):
-    """
-    A class that creates a grid of Axes. In matplotlib, the axes
-    location (and size) is specified in the normalized figure
-    coordinates. This may not be ideal for images that needs to be
-    displayed with a given aspect ratio.  For example, displaying
-    images of a same size with some fixed padding between them cannot
-    be easily done in matplotlib. ImageGrid is used in such case.
-    """
 
     _defaultCbarAxesClass = CbarAxes
 
@@ -453,39 +338,6 @@ class ImageGrid(Grid):
                  cbar_set_cax=True,
                  axes_class=None,
                  ):
-        """
-        Parameters
-        ----------
-        fig : `.Figure`
-            The parent figure.
-        rect : (float, float, float, float) or int
-            The axes position, as a ``(left, bottom, width, height)`` tuple or
-            as a three-digit subplot position code (e.g., "121").
-        direction : {"row", "column"}, default: "row"
-        axes_pad : float or (float, float), default: 0.02
-            Padding or (horizontal padding, vertical padding) between axes, in
-            inches.
-        add_all : bool, default: True
-        share_all : bool, default: False
-        aspect : bool, default: True
-        label_mode : {"L", "1", "all"}, default: "L"
-            Determines which axes will get tick labels:
-
-            - "L": All axes on the left column get vertical tick labels;
-              all axes on the bottom row get horizontal tick labels.
-            - "1": Only the bottom left axes is labelled.
-            - "all": all axes are labelled.
-
-        cbar_mode : {"each", "single", "edge", None }, default: None
-        cbar_location : {"left", "right", "bottom", "top"}, default: "right"
-        cbar_pad : float, default: None
-        cbar_size : size specification (see `.Size.from_any`), default: "5%"
-        cbar_set_cax : bool, default: True
-            If True, each axes in the grid has a *cax* attribute that is bound
-            to associated *cbar_axes*.
-        axes_class : a type that is a subclass of `matplotlib.axes.Axes`, \
-default: None
-        """
         self._nrows, self._ncols = nrows_ncols
 
         if ngrids is None:
@@ -502,7 +354,6 @@ default: None
         self._colorbar_mode = cbar_mode
         self._colorbar_location = cbar_location
         if cbar_pad is None:
-            # horizontal or vertical arrangement?
             if cbar_location in ("left", "right"):
                 self._colorbar_pad = axes_pad[0]
             else:
@@ -553,7 +404,6 @@ default: None
 
         rect = self._divider.get_position()
 
-        # reference axes
         self._column_refax = [None for _ in range(self._ncols)]
         self._row_refax = [None for _ in range(self._nrows)]
         self._refax = None
@@ -627,13 +477,11 @@ default: None
         if (self._colorbar_mode == "single" and
              self._colorbar_location in ('left', 'bottom')):
             if self._colorbar_location == "left":
-                #sz = Size.Fraction(Size.AxesX(self.axes_llc), self._nrows)
                 sz = Size.Fraction(self._nrows, Size.AxesX(self.axes_llc))
                 h.append(Size.from_any(self._colorbar_size, sz))
                 h.append(Size.from_any(self._colorbar_pad, sz))
                 locator = self._divider.new_locator(nx=0, ny=0, ny1=-1)
             elif self._colorbar_location == "bottom":
-                #sz = Size.Fraction(Size.AxesY(self.axes_llc), self._ncols)
                 sz = Size.Fraction(self._ncols, Size.AxesY(self.axes_llc))
                 v.append(Size.from_any(self._colorbar_size, sz))
                 v.append(Size.from_any(self._colorbar_pad, sz))
@@ -645,7 +493,7 @@ default: None
 
         for col, ax in enumerate(self.axes_row[0]):
             if h:
-                h.append(self._horiz_pad_size)  # Size.Fixed(self._axes_pad))
+                h.append(self._horiz_pad_size)
 
             if ax:
                 sz = Size.AxesX(ax, aspect="axes", ref_ax=self.axes_all[0])
@@ -676,7 +524,7 @@ default: None
         v_cb_pos = []
         for row, ax in enumerate(self.axes_column[0][::-1]):
             if v:
-                v.append(self._vert_pad_size)  # Size.Fixed(self._axes_pad))
+                v.append(self._vert_pad_size)
 
             if ax:
                 sz = Size.AxesY(ax, aspect="axes", ref_ax=self.axes_all[0])
@@ -704,8 +552,6 @@ default: None
 
         for i in range(self.ngrids):
             col, row = self._get_col_row(i)
-            #locator = self._divider.new_locator(nx=4*col,
-            #                                    ny=2*(self._nrows - row - 1))
             locator = self._divider.new_locator(nx=h_ax_pos[col],
                                                 ny=v_ax_pos[self._nrows-1-row])
             self.axes_all[i].set_axes_locator(locator)
@@ -736,13 +582,11 @@ default: None
 
         if self._colorbar_mode == "single":
             if self._colorbar_location == "right":
-                #sz = Size.Fraction(Size.AxesX(self.axes_llc), self._nrows)
                 sz = Size.Fraction(self._nrows, Size.AxesX(self.axes_llc))
                 h.append(Size.from_any(self._colorbar_pad, sz))
                 h.append(Size.from_any(self._colorbar_size, sz))
                 locator = self._divider.new_locator(nx=-2, ny=0, ny1=-1)
             elif self._colorbar_location == "top":
-                #sz = Size.Fraction(Size.AxesY(self.axes_llc), self._ncols)
                 sz = Size.Fraction(self._ncols, Size.AxesY(self.axes_llc))
                 v.append(Size.from_any(self._colorbar_pad, sz))
                 v.append(Size.from_any(self._colorbar_size, sz))

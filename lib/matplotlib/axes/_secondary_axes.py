@@ -28,24 +28,8 @@ from matplotlib.scale import Log10Transform
 
 
 def _make_secondary_locator(rect, parent):
-    """
-    Helper function to locate the secondary axes.
-
-    A locator gets used in `Axes.set_aspect` to override the default
-    locations...  It is a function that takes an axes object and
-    a renderer and tells `set_aspect` where it is to be placed.
-
-    This locator make the transform be in axes-relative co-coordinates
-    because that is how we specify the "location" of the secondary axes.
-
-    Here *rect* is a rectangle [l, b, w, h] that specifies the
-    location for the axes in the transform given by *trans* on the
-    *parent*.
-    """
     _rect = mtransforms.Bbox.from_bounds(*rect)
     def secondary_locator(ax, renderer):
-        # delay evaluating transform until draw time because the
-        # parent transform may have changed (i.e. if window reesized)
         bb = mtransforms.TransformedBbox(_rect, parent.transAxes)
         tr = parent.figure.transFigure.inverted()
         bb = mtransforms.TransformedBbox(bb, tr)
@@ -55,17 +39,9 @@ def _make_secondary_locator(rect, parent):
 
 
 class SecondaryAxis(_AxesBase):
-    """
-    General class to hold a Secondary_X/Yaxis.
-    """
 
     def __init__(self, parent, orientation,
                   location, functions, **kwargs):
-        """
-        See `.secondary_xaxis` and `.secondary_yaxis` for the doc string.
-        While there is no need for this to be private, it should really be
-        called by those higher level functions.
-        """
 
         self._functions = functions
         self._parent = parent
@@ -82,14 +58,12 @@ class SecondaryAxis(_AxesBase):
             self._axis = self.yaxis
             self._locstrings = ['right', 'left']
             self._otherstrings = ['top', 'bottom']
-        # this gets positioned w/o constrained_layout so exclude:
         self._layoutbox = None
         self._poslayoutbox = None
 
         self.set_location(location)
         self.set_functions(functions)
 
-        # styling:
         if self._orientation == 'x':
             otheraxis = self.yaxis
         else:
@@ -104,25 +78,12 @@ class SecondaryAxis(_AxesBase):
             self.spines[st].set_visible(True)
 
         if self._pos < 0.5:
-            # flip the location strings...
             self._locstrings = self._locstrings[::-1]
         self.set_alignment(self._locstrings[0])
 
     def set_alignment(self, align):
-        """
-        Set if axes spine and labels are drawn at top or bottom (or left/right)
-        of the axes.
-
-        Parameters
-        ----------
-        align :: string
-            either 'top' or 'bottom' for orientation='x' or
-            'left' or 'right' for orientation='y' axis
-
-        """
         if align in self._locstrings:
             if align == self._locstrings[1]:
-                # need to change the orientation.
                 self._locstrings = self._locstrings[::-1]
             elif align != self._locstrings[0]:
                 raise ValueError('"{}" is not a valid axis orientation, '
@@ -135,21 +96,7 @@ class SecondaryAxis(_AxesBase):
             self._axis.set_label_position(align)
 
     def set_location(self, location):
-        """
-        Set the vertical or horizontal location of the axes in
-        parent-normalized co-ordinates.
 
-        Parameters
-        ----------
-        location : string or scalar
-            The position to put the secondary axis.  Strings can be 'top' or
-            'bottom' for orientation='x' and 'right' or 'left' for
-            orientation='y', scalar can be a float indicating the relative
-            position on the parent axes to put the new axes, 0.0 being the
-            bottom (or left) and 1.0 being the top (or right).
-        """
-
-        # This puts the rectangle into figure-relative coordinates.
         if isinstance(location, str):
             if location in ['top', 'right']:
                 self._pos = 1.
@@ -170,10 +117,6 @@ class SecondaryAxis(_AxesBase):
 
         secondary_locator = _make_secondary_locator(bounds, self._parent)
 
-        # this locator lets the axes move in the parent axes coordinates.
-        # so it never needs to know where the parent is explicitly in
-        # figure co-ordinates.
-        # it gets called in `ax.apply_aspect() (of all places)
         self.set_axes_locator(secondary_locator)
 
     def apply_aspect(self, position=None):
@@ -181,41 +124,12 @@ class SecondaryAxis(_AxesBase):
         super().apply_aspect(position)
 
     def set_ticks(self, ticks, minor=False):
-        """
-        Set the x ticks with list of *ticks*
-
-        Parameters
-        ----------
-        ticks : list
-            List of x-axis tick locations.
-
-        minor : bool, optional
-            If ``False`` sets major ticks, if ``True`` sets minor ticks.
-            Default is ``False``.
-        """
         ret = self._axis.set_ticks(ticks, minor=minor)
         self.stale = True
         self._ticks_set = True
         return ret
 
     def set_functions(self, functions):
-        """
-        Set how the secondary axis converts limits from the parent axes.
-
-        Parameters
-        ----------
-        functions : 2-tuple of func, or `Transform` with an inverse.
-            Transform between the parent axis values and the secondary axis
-            values.
-
-            If supplied as a 2-tuple of functions, the first function is
-            the forward transform function and the second is the inverse
-            transform.
-
-            If a transform is supplied, then the transform must have an
-            inverse.
-
-        """
 
         if self._orientation == 'x':
             set_scale = self.set_xscale
@@ -223,9 +137,6 @@ class SecondaryAxis(_AxesBase):
         else:
             set_scale = self.set_yscale
             parent_scale = self._parent.get_yscale()
-        # we need to use a modified scale so the scale can receive the
-        # transform.  Only types supported are linear and log10 for now.
-        # Probably possible to add other transforms as a todo...
         if parent_scale == 'log':
             defscale = 'functionlog'
         else:
@@ -233,8 +144,6 @@ class SecondaryAxis(_AxesBase):
 
         if (isinstance(functions, tuple) and len(functions) == 2 and
             callable(functions[0]) and callable(functions[1])):
-            # make an arbitrary convert from a two-tuple of functions
-            # forward and inverse.
             self._functions = functions
         elif functions is None:
             self._functions = (lambda x: x, lambda x: x)
@@ -246,25 +155,12 @@ class SecondaryAxis(_AxesBase):
         set_scale(defscale, functions=self._functions)
 
     def draw(self, renderer=None, inframe=False):
-        """
-        Draw the secondary axes.
-
-        Consults the parent axes for its limits and converts them
-        using the converter specified by
-        `~.axes._secondary_axes.set_functions` (or *functions*
-        parameter when axes initialized.)
-
-        """
 
         self._set_lims()
-        # this sets the scale in case the parent has set its scale.
         self._set_scale()
         super().draw(renderer=renderer, inframe=inframe)
 
     def _set_scale(self):
-        """
-        Check if parent has set its scale
-        """
 
         if self._orientation == 'x':
             pscale = self._parent.xaxis.get_scale()
@@ -282,16 +178,10 @@ class SecondaryAxis(_AxesBase):
 
         set_scale(defscale, functions=self._functions)
 
-        # OK, set_scale sets the locators, but if we've called
-        # axsecond.set_ticks, we want to keep those.
         if self._ticks_set:
             self._axis.set_major_locator(FixedLocator(ticks))
 
     def _set_lims(self):
-        """
-        Set the limits based on parent limits and the convert method
-        between the parent and this secondary axes
-        """
         if self._orientation == 'x':
             lims = self._parent.get_xlim()
             set_lim = self.set_xlim
@@ -304,21 +194,10 @@ class SecondaryAxis(_AxesBase):
         lims = self._functions[0](np.array(lims))
         neworder = lims[0] < lims[1]
         if neworder != order:
-            # flip because the transform will take care of the flipping..
             lims = lims[::-1]
         set_lim(lims)
 
     def get_tightbbox(self, renderer, call_axes_locator=True):
-        """
-        Return the tight bounding box of the axes.
-        The dimension of the Bbox in canvas coordinate.
-
-        If *call_axes_locator* is *False*, it does not call the
-        _axes_locator attribute, which is necessary to get the correct
-        bounding box. ``call_axes_locator==False`` can be used if the
-        caller is only intereted in the relative size of the tightbbox
-        compared to the axes bbox.
-        """
 
         bb = []
 
@@ -347,69 +226,19 @@ class SecondaryAxis(_AxesBase):
         return _bbox
 
     def set_aspect(self, *args, **kwargs):
-        """
-        Secondary axes cannot set the aspect ratio, so calling this just
-        sets a warning.
-        """
         cbook._warn_external("Secondary axes can't set the aspect ratio")
 
     def set_xlabel(self, xlabel, fontdict=None, labelpad=None, **kwargs):
-        """
-        Set the label for the x-axis.
-
-        Parameters
-        ----------
-        xlabel : str
-            The label text.
-
-        labelpad : scalar, optional, default: None
-            Spacing in points between the label and the x-axis.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Text` properties
-            `.Text` properties control the appearance of the label.
-
-        See also
-        --------
-        text : for information on how override and the optional args work
-        """
         if labelpad is not None:
             self.xaxis.labelpad = labelpad
         return self.xaxis.set_label_text(xlabel, fontdict, **kwargs)
 
     def set_ylabel(self, ylabel, fontdict=None, labelpad=None, **kwargs):
-        """
-        Set the label for the x-axis.
-
-        Parameters
-        ----------
-        ylabel : str
-            The label text.
-
-        labelpad : scalar, optional, default: None
-            Spacing in points between the label and the x-axis.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Text` properties
-            `.Text` properties control the appearance of the label.
-
-        See also
-        --------
-        text : for information on how override and the optional args work
-        """
         if labelpad is not None:
             self.yaxis.labelpad = labelpad
         return self.yaxis.set_label_text(ylabel, fontdict, **kwargs)
 
     def set_color(self, color):
-        """
-        Change the color of the secondary axes and all decorators
-        Parameters
-        ----------
-        color : Matplotlib color
-        """
 
         if self._orientation == 'x':
             self.tick_params(axis='x', colors=color)

@@ -1,15 +1,3 @@
-"""
-==============
-Secondary Axis
-==============
-
-Sometimes we want as secondary axis on a plot, for instance to convert
-radians to degrees on the same plot.  We can do this by making a child
-axes with only one axis visible via `.Axes.axes.secondary_xaxis` and
-`.Axes.axes.secondary_yaxis`.  This secondary axis can have a different scale
-than the main axis by providing both a forward and an inverse conversion
-function in a tuple to the ``functions`` kwarg:
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -39,14 +27,6 @@ secax = ax.secondary_xaxis('top', functions=(deg2rad, rad2deg))
 secax.set_xlabel('angle [rad]')
 plt.show()
 
-###########################################################################
-# Here is the case of converting from wavenumber to wavelength in a
-# log-log scale.
-#
-# .. note ::
-#
-#   In this case, the xscale of the parent is logarithmic, so the child is
-#   made logarithmic as well.
 
 fig, ax = plt.subplots(constrained_layout=True)
 x = np.arange(0.02, 1, 0.02)
@@ -69,11 +49,6 @@ secax = ax.secondary_xaxis('top', functions=(forward, inverse))
 secax.set_xlabel('period [s]')
 plt.show()
 
-###########################################################################
-# Sometime we want to relate the axes in a transform that is ad-hoc from
-# the data, and is derived empirically.  In that case we can set the
-# forward and inverse transforms functions to be linear interpolations from the
-# one data set to the other.
 
 fig, ax = plt.subplots(constrained_layout=True)
 xdata = np.arange(1, 11, 0.4)
@@ -81,8 +56,6 @@ ydata = np.random.randn(len(xdata))
 ax.plot(xdata, ydata, label='Plotted data')
 
 xold = np.arange(0, 11, 0.2)
-# fake data set relating x co-ordinate to another data-derived co-ordinate.
-# xnew must be monotonic, so we sort...
 xnew = np.sort(10 * np.exp(-xold / 4) + np.random.randn(len(xold)) / 3)
 
 ax.plot(xold[3:], xnew[3:], label='Transform data')
@@ -103,9 +76,6 @@ secax.set_xlabel('$X_{other}$')
 
 plt.show()
 
-###########################################################################
-# A final example translates np.datetime64 to yearday on the x axis and
-# from Celsius to Farenheit on the y axis:
 
 
 dates = [datetime.datetime(2018, 1, 1) + datetime.timedelta(hours=k * 6)
@@ -119,17 +89,11 @@ plt.xticks(rotation=70)
 
 
 def date2yday(x):
-    """
-    x is in matplotlib datenums, so they are floats.
-    """
     y = x - mdates.date2num(datetime.datetime(2018, 1, 1))
     return y
 
 
 def yday2date(x):
-    """
-    return a matplotlib datenum (x is days since start of year)
-    """
     y = x + mdates.date2num(datetime.datetime(2018, 1, 1))
     return y
 
@@ -149,14 +113,6 @@ secaxy.set_ylabel(r'$T\ [^oF]$')
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions and methods is shown in this example:
 
 import matplotlib
 

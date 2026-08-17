@@ -25,19 +25,16 @@ from matplotlib._pylab_helpers import Gcf
 _log = logging.getLogger(__name__)
 
 
-###############################################################################
 
 
 @cbook.deprecated("3.0")
 def get_texcommand():
-    """Get chosen TeX system from rc."""
     texsystem_options = ["xelatex", "lualatex", "pdflatex"]
     texsystem = rcParams["pgf.texsystem"]
     return texsystem if texsystem in texsystem_options else "xelatex"
 
 
 def get_fontspec():
-    """Build fontspec preamble from rc."""
     latex_fontspec = []
     texcommand = rcParams["pgf.texsystem"]
 
@@ -48,8 +45,6 @@ def get_fontspec():
         families = ["serif", "sans\\-serif", "monospace"]
         commands = ["setmainfont", "setsansfont", "setmonofont"]
         for family, command in zip(families, commands):
-            # 1) Forward slashes also work on Windows, so don't mess with
-            # backslashes.  2) The dirname needs to include a separator.
             path = pathlib.Path(fm.findfont(family))
             latex_fontspec.append(r"\%s{%s}[Path=%s]" % (
                 command, path.name, path.parent.as_posix() + "/"))
@@ -58,21 +53,14 @@ def get_fontspec():
 
 
 def get_preamble():
-    """Get LaTeX preamble from rc."""
     return rcParams["pgf.preamble"]
 
-###############################################################################
 
-# This almost made me cry!!!
-# In the end, it's better to use only one unit for all coordinates, since the
-# arithmetic in latex seems to produce inaccurate conversions.
 latex_pt_to_in = 1. / 72.27
 latex_in_to_pt = 1. / latex_pt_to_in
 mpl_pt_to_in = 1. / 72.
 mpl_in_to_pt = 1. / mpl_pt_to_in
 
-###############################################################################
-# helper functions
 
 NO_ESCAPE = r"(?<!\\)(?:\\\\)*"
 re_mathsep = re.compile(NO_ESCAPE + r"\$")
@@ -83,23 +71,14 @@ repl_mathdefault = lambda m: m.group(0)[:-len(m.group(1))]
 
 
 def common_texification(text):
-    """
-    Do some necessary and/or useful substitutions for texts to be included in
-    LaTeX documents.
-    """
 
-    # Sometimes, matplotlib adds the unknown command \mathdefault.
-    # Not using \mathnormal instead since this looks odd for the latex cm font.
     text = re_mathdefault.sub(repl_mathdefault, text)
 
-    # split text into normaltext and inline math parts
     parts = re_mathsep.split(text)
     for i, s in enumerate(parts):
         if not i % 2:
-            # textmode replacements
             s = re_escapetext.sub(repl_escapetext, s)
         else:
-            # mathmode replacements
             s = r"\(\displaystyle %s\)" % s
         parts[i] = s
 
@@ -107,14 +86,11 @@ def common_texification(text):
 
 
 def writeln(fh, line):
-    # every line of a file included with \\input must be terminated with %
-    # if not, latex will create additional vertical spaces for some reason
     fh.write(line)
     fh.write("%\n")
 
 
 def _font_properties_str(prop):
-    # translate font properties to latex commands, return as string
     commands = []
 
     families = {"serif": r"\rmfamily", "sans": r"\sffamily",
@@ -126,7 +102,7 @@ def _font_properties_str(prop):
           and rcParams["pgf.texsystem"] != "pdflatex"):
         commands.append(r"\setmainfont{%s}\rmfamily" % family)
     else:
-        pass  # print warning?
+        pass
 
     size = prop.get_size_in_points()
     commands.append(r"\fontsize{%f}{%f}" % (size, size * 1.2))
@@ -144,7 +120,6 @@ def _font_properties_str(prop):
 
 
 def make_pdf_to_png_converter():
-    """Returns a function that converts a pdf file to a png file."""
     if shutil.which("pdftocairo"):
         def cairo_convert(pdffile, pngfile, dpi):
             cmd = ["pdftocairo", "-singlefile", "-png", "-r", "%d" % dpi,
@@ -184,7 +159,6 @@ class LatexManagerFactory:
         latex_header = LatexManager._build_latex_header()
         prev = LatexManagerFactory.previous_instance
 
-        # Check if the previous instance of LatexManager can be reused.
         if (prev and prev.latex_header == latex_header
                 and prev.texcommand == texcommand):
             _log.debug("reusing LatexManager")
@@ -197,44 +171,30 @@ class LatexManagerFactory:
 
 
 class LatexManager:
-    """
-    The LatexManager opens an instance of the LaTeX application for
-    determining the metrics of text elements. The LaTeX environment can be
-    modified by setting fonts and/or a custom preamble in the rc parameters.
-    """
     _unclean_instances = weakref.WeakSet()
 
     @staticmethod
     def _build_latex_header():
         latex_preamble = get_preamble()
         latex_fontspec = get_fontspec()
-        # Create LaTeX header with some content, else LaTeX will load some math
-        # fonts later when we don't expect the additional output on stdout.
-        # TODO: is this sufficient?
         latex_header = [
             r"\documentclass{minimal}",
-            # Include TeX program name as a comment for cache invalidation.
-            # TeX does not allow this to be the first line.
             r"% !TeX program = {}".format(rcParams["pgf.texsystem"]),
             latex_preamble,
             latex_fontspec,
             r"\begin{document}",
-            r"text $math \mu$",  # force latex to load fonts now
+            r"text $math \mu$",
             r"\typeout{pgf_backend_query_start}",
         ]
         return "\n".join(latex_header)
 
     @classmethod
     def _get_cached_or_new(cls):
-        """
-        Return the previous LatexManager if the header and tex system did not
-        change, or a new instance otherwise.
-        """
         return cls._get_cached_or_new_impl(cls._build_latex_header())
 
     @classmethod
     @functools.lru_cache(1)
-    def _get_cached_or_new_impl(cls, header):  # Helper for _get_cached_or_new.
+    def _get_cached_or_new_impl(cls, header):
         return cls()
 
     @staticmethod
@@ -264,15 +224,12 @@ class LatexManager:
         return self._expect("\n*")
 
     def __init__(self):
-        # store references for __del__
         self._os_path = os.path
         self._shutil = shutil
 
-        # create a tmp directory for running latex, remember to cleanup
         self.tmpdir = tempfile.mkdtemp(prefix="mpl_pgf_lm_")
         LatexManager._unclean_instances.add(self)
 
-        # test the LaTeX setup to ensure a clean startup of the subprocess
         self.texcommand = rcParams["pgf.texsystem"]
         self.latex_header = LatexManager._build_latex_header()
         latex_end = "\n\\makeatletter\n\\@@end\n"
@@ -293,19 +250,15 @@ class LatexManager:
             raise LatexError("LaTeX returned an error, probably missing font "
                              "or error in preamble:\n%s" % stdout)
 
-        # open LaTeX process for real work
         latex = subprocess.Popen([self.texcommand, "-halt-on-error"],
                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  cwd=self.tmpdir)
         self.latex = latex
         self.latex_stdin_utf8 = codecs.getwriter("utf8")(self.latex.stdin)
-        # write header with 'pgf_backend_query_start' token
         self._stdin_writeln(self._build_latex_header())
-        # read all lines until our 'pgf_backend_query_start' token appears
         self._expect("*pgf_backend_query_start")
         self._expect_prompt()
 
-        # cache for strings already processed
         self.str_cache = {}
 
     def _cleanup(self):
@@ -328,20 +281,13 @@ class LatexManager:
         self._cleanup()
 
     def get_width_height_descent(self, text, prop):
-        """
-        Get the width, total height and descent for a text typeset by the
-        current LaTeX environment.
-        """
 
-        # apply font properties and define textbox
         prop_cmds = _font_properties_str(prop)
         textbox = "\\sbox0{%s %s}" % (prop_cmds, text)
 
-        # check cache
         if textbox in self.str_cache:
             return self.str_cache[textbox]
 
-        # send textbox to LaTeX and wait for prompt
         self._stdin_writeln(textbox)
         try:
             self._expect_prompt()
@@ -349,16 +295,13 @@ class LatexManager:
             raise ValueError("Error processing '{}'\nLaTeX Output:\n{}"
                              .format(text, e.latex_output))
 
-        # typeout width, height and text offset of the last textbox
         self._stdin_writeln(r"\typeout{\the\wd0,\the\ht0,\the\dp0}")
-        # read answer from latex and advance to the next prompt
         try:
             answer = self._expect_prompt()
         except LatexError as e:
             raise ValueError("Error processing '{}'\nLaTeX Output:\n{}"
                              .format(text, e.latex_output))
 
-        # parse metrics from the answer string
         try:
             width, height, offset = answer.splitlines()[0].split(",")
         except Exception:
@@ -366,8 +309,6 @@ class LatexManager:
                              .format(text, answer))
         w, h, o = float(width[:-2]), float(height[:-2]), float(offset[:-2])
 
-        # the height returned from LaTeX goes from base to top.
-        # the height matplotlib expects goes from bottom to top.
         self.str_cache[textbox] = (w, h + o, o)
         return w, h + o, o
 
@@ -375,17 +316,6 @@ class LatexManager:
 class RendererPgf(RendererBase):
 
     def __init__(self, figure, fh, dummy=False):
-        """
-        Creates a new PGF renderer that translates any drawing instruction
-        into text commands to be interpreted in a latex pgfpicture environment.
-
-        Attributes
-        ----------
-        figure : `matplotlib.figure.Figure`
-            Matplotlib figure to initialize height, width and dpi from.
-        fh : file-like
-            File handle for the output of the drawing commands.
-        """
 
         RendererBase.__init__(self)
         self.dpi = figure.dpi
@@ -393,17 +323,14 @@ class RendererPgf(RendererBase):
         self.figure = figure
         self.image_counter = 0
 
-        # get LatexManager instance
         self.latexManager = LatexManager._get_cached_or_new()
 
         if dummy:
-            # dummy==True deactivate all methods
             nop = lambda *args, **kwargs: None
             for m in RendererPgf.__dict__:
                 if m.startswith("draw_"):
                     self.__dict__[m] = nop
         else:
-            # if fh does not belong to a filename, deactivate draw_image
             if not hasattr(fh, 'name') or not os.path.exists(fh.name):
                 cbook._warn_external("streamed pgf-code does not support "
                                      "raster graphics, consider using the "
@@ -412,18 +339,14 @@ class RendererPgf(RendererBase):
 
     def draw_markers(self, gc, marker_path, marker_trans, path, trans,
                      rgbFace=None):
-        # docstring inherited
 
         writeln(self.fh, r"\begin{pgfscope}")
 
-        # convert from display units to in
         f = 1. / self.dpi
 
-        # set style and clip
         self._print_pgf_clip(gc)
         self._print_pgf_path_styles(gc, rgbFace)
 
-        # build marker definition
         bl, tr = marker_path.get_extents(marker_trans).get_points()
         coords = bl[0] * f, bl[1] * f, tr[0] * f, tr[1] * f
         writeln(self.fh,
@@ -434,7 +357,6 @@ class RendererPgf(RendererBase):
                             fill=rgbFace is not None)
         writeln(self.fh, r"}")
 
-        # draw marker for each vertex
         for point, code in path.iter_segments(trans, simplify=False):
             x, y = point[0] * f, point[1] * f
             writeln(self.fh, r"\begin{pgfscope}")
@@ -445,9 +367,7 @@ class RendererPgf(RendererBase):
         writeln(self.fh, r"\end{pgfscope}")
 
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         writeln(self.fh, r"\begin{pgfscope}")
-        # draw the path
         self._print_pgf_clip(gc)
         self._print_pgf_path_styles(gc, rgbFace)
         self._print_pgf_path(gc, path, transform, rgbFace)
@@ -455,17 +375,14 @@ class RendererPgf(RendererBase):
                             fill=rgbFace is not None)
         writeln(self.fh, r"\end{pgfscope}")
 
-        # if present, draw pattern on top
         if gc.get_hatch():
             writeln(self.fh, r"\begin{pgfscope}")
             self._print_pgf_path_styles(gc, rgbFace)
 
-            # combine clip and path for clipping
             self._print_pgf_clip(gc)
             self._print_pgf_path(gc, path, transform, rgbFace)
             writeln(self.fh, r"\pgfusepath{clip}")
 
-            # build pattern definition
             writeln(self.fh,
                     r"\pgfsys@defobject{currentpattern}"
                     r"{\pgfqpoint{0in}{0in}}{\pgfqpoint{1in}{1in}}{")
@@ -479,7 +396,6 @@ class RendererPgf(RendererBase):
             self._pgf_path_draw(stroke=True)
             writeln(self.fh, r"\end{pgfscope}")
             writeln(self.fh, r"}")
-            # repeat pattern, filling the bounding rect of the path
             f = 1. / self.dpi
             (xmin, ymin), (xmax, ymax) = \
                 path.get_extents(transform).get_points()
@@ -499,7 +415,6 @@ class RendererPgf(RendererBase):
 
     def _print_pgf_clip(self, gc):
         f = 1. / self.dpi
-        # check for clip box
         bbox = gc.get_clip_rectangle()
         if bbox:
             p1, p2 = bbox.get_points()
@@ -511,26 +426,22 @@ class RendererPgf(RendererBase):
                     % coords)
             writeln(self.fh, r"\pgfusepath{clip}")
 
-        # check for clip path
         clippath, clippath_trans = gc.get_clip_path()
         if clippath is not None:
             self._print_pgf_path(gc, clippath, clippath_trans)
             writeln(self.fh, r"\pgfusepath{clip}")
 
     def _print_pgf_path_styles(self, gc, rgbFace):
-        # cap style
         capstyles = {"butt": r"\pgfsetbuttcap",
                      "round": r"\pgfsetroundcap",
                      "projecting": r"\pgfsetrectcap"}
         writeln(self.fh, capstyles[gc.get_capstyle()])
 
-        # join style
         joinstyles = {"miter": r"\pgfsetmiterjoin",
                       "round": r"\pgfsetroundjoin",
                       "bevel": r"\pgfsetbeveljoin"}
         writeln(self.fh, joinstyles[gc.get_joinstyle()])
 
-        # filling
         has_fill = rgbFace is not None
 
         if gc.get_forced_alpha():
@@ -547,7 +458,6 @@ class RendererPgf(RendererBase):
         if has_fill and fillopacity != 1.0:
             writeln(self.fh, r"\pgfsetfillopacity{%f}" % fillopacity)
 
-        # linewidth and color
         lw = gc.get_linewidth() * mpl_pt_to_in * latex_in_to_pt
         stroke_rgba = gc.get_rgb()
         writeln(self.fh, r"\pgfsetlinewidth{%fpt}" % lw)
@@ -558,7 +468,6 @@ class RendererPgf(RendererBase):
         if strokeopacity != 1.0:
             writeln(self.fh, r"\pgfsetstrokeopacity{%f}" % strokeopacity)
 
-        # line style
         dash_offset, dash_list = gc.get_dashes()
         if dash_list is None:
             writeln(self.fh, r"\pgfsetdash{}{0pt}")
@@ -570,14 +479,12 @@ class RendererPgf(RendererBase):
 
     def _print_pgf_path(self, gc, path, transform, rgbFace=None):
         f = 1. / self.dpi
-        # check for clip box / ignore clip for filled paths
         bbox = gc.get_clip_rectangle() if gc else None
         if bbox and (rgbFace is None):
             p1, p2 = bbox.get_points()
             clip = (p1[0], p1[1], p2[0], p2[1])
         else:
             clip = None
-        # build path
         for points, code in path.iter_segments(transform, clip=clip):
             if code == Path.MOVETO:
                 x, y = tuple(points)
@@ -617,31 +524,26 @@ class RendererPgf(RendererBase):
         writeln(self.fh, r"\pgfusepath{%s}" % ",".join(actions))
 
     def option_scale_image(self):
-        # docstring inherited
         return True
 
     def option_image_nocomposite(self):
-        # docstring inherited
         return not rcParams['image.composite_image']
 
     def draw_image(self, gc, x, y, im, transform=None):
-        # docstring inherited
 
         h, w = im.shape[:2]
         if w == 0 or h == 0:
             return
 
-        # save the images to png files
         path = os.path.dirname(self.fh.name)
         fname = os.path.splitext(os.path.basename(self.fh.name))[0]
         fname_img = "%s-img%d.png" % (fname, self.image_counter)
         self.image_counter += 1
         _png.write_png(im[::-1], os.path.join(path, fname_img))
 
-        # reference the image in the pgf picture
         writeln(self.fh, r"\begin{pgfscope}")
         self._print_pgf_clip(gc)
-        f = 1. / self.dpi  # from display coords to inch
+        f = 1. / self.dpi
         if transform is None:
             writeln(self.fh,
                     r"\pgfsys@transformshift{%fin}{%fin}" % (x * f, y * f))
@@ -652,8 +554,8 @@ class RendererPgf(RendererBase):
                     r"\pgfsys@transformcm{%f}{%f}{%f}{%f}{%fin}{%fin}" %
                     (tr1 * f, tr2 * f, tr3 * f, tr4 * f,
                      (tr5 + x) * f, (tr6 + y) * f))
-            w = h = 1  # scale is already included in the transform
-        interp = str(transform is None).lower()  # interpolation in PDF reader
+            w = h = 1
+        interp = str(transform is None).lower()
         writeln(self.fh,
                 r"\pgftext[left,bottom]"
                 r"{\pgfimage[interpolate=%s,width=%fin,height=%fin]{%s}}" %
@@ -661,13 +563,10 @@ class RendererPgf(RendererBase):
         writeln(self.fh, r"\end{pgfscope}")
 
     def draw_tex(self, gc, x, y, s, prop, angle, ismath="TeX!", mtext=None):
-        # docstring inherited
         self.draw_text(gc, x, y, s, prop, angle, ismath, mtext)
 
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
-        # prepare string for tex
         s = common_texification(s)
         prop_cmds = _font_properties_str(prop)
         s = r"%s %s" % (prop_cmds, s)
@@ -690,8 +589,6 @@ class RendererPgf(RendererBase):
                 (angle == 0 or
                  mtext.get_rotation_mode() == "anchor") and
                 mtext.get_verticalalignment() != "center_baseline"):
-            # if text anchoring can be supported, get the original coordinates
-            # and add alignment information
             pos = mtext.get_unitless_position()
             x, y = mtext.get_transform().transform_point(pos)
             text_args.append("x=%fin" % (x * f))
@@ -703,7 +600,6 @@ class RendererPgf(RendererBase):
             text_args.append(halign[mtext.get_horizontalalignment()])
             text_args.append(valign[mtext.get_verticalalignment()])
         else:
-            # if not, use the text layout provided by matplotlib
             text_args.append("x=%fin" % (x * f))
             text_args.append("y=%fin" % (y * f))
             text_args.append("left")
@@ -716,40 +612,29 @@ class RendererPgf(RendererBase):
         writeln(self.fh, r"\end{pgfscope}")
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
 
-        # check if the math is supposed to be displaystyled
         s = common_texification(s)
 
-        # get text metrics in units of latex pt, convert to display units
         w, h, d = self.latexManager.get_width_height_descent(s, prop)
-        # TODO: this should be latex_pt_to_in instead of mpl_pt_to_in
-        # but having a little bit more space around the text looks better,
-        # plus the bounding box reported by LaTeX is VERY narrow
         f = mpl_pt_to_in * self.dpi
         return w * f, h * f, d * f
 
     def flipy(self):
-        # docstring inherited
         return False
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.figure.get_figwidth(), self.figure.get_figheight()
 
     def points_to_pixels(self, points):
-        # docstring inherited
         return points * mpl_pt_to_in * self.dpi
 
     def new_gc(self):
-        # docstring inherited
         return GraphicsContextPgf()
 
 
 class GraphicsContextPgf(GraphicsContextBase):
     pass
 
-########################################################################
 
 
 class TmpDirCleaner:
@@ -800,7 +685,6 @@ class FigureCanvasPgf(FigureCanvasBase):
 %%
 """
 
-        # append the preamble used by the backend as a comment for debugging
         header_info_preamble = ["%% Matplotlib used the following preamble"]
         for line in get_preamble().splitlines():
             header_info_preamble.append("%%   " + line)
@@ -809,11 +693,9 @@ class FigureCanvasPgf(FigureCanvasBase):
         header_info_preamble.append("%%")
         header_info_preamble = "\n".join(header_info_preamble)
 
-        # get figure size in inch
         w, h = self.figure.get_figwidth(), self.figure.get_figheight()
         dpi = self.figure.get_dpi()
 
-        # create pgfpicture environment and write the pgf code
         fh.write(header_text)
         fh.write(header_info_preamble)
         fh.write("\n")
@@ -829,16 +711,11 @@ class FigureCanvasPgf(FigureCanvasBase):
                                      bbox_inches_restore=bbox_inches_restore)
         self.figure.draw(renderer)
 
-        # end the pgfpicture environment
         writeln(fh, r"\end{pgfpicture}")
         writeln(fh, r"\makeatother")
         writeln(fh, r"\endgroup")
 
     def print_pgf(self, fname_or_fh, *args, **kwargs):
-        """
-        Output pgf commands for drawing the figure so it can be included and
-        rendered in latex documents.
-        """
         if kwargs.get("dryrun", False):
             self._print_pgf_to_fh(None, *args, **kwargs)
             return
@@ -851,13 +728,11 @@ class FigureCanvasPgf(FigureCanvasBase):
         w, h = self.figure.get_figwidth(), self.figure.get_figheight()
 
         try:
-            # create temporary directory for compiling the figure
             tmpdir = tempfile.mkdtemp(prefix="mpl_pgf_")
             fname_pgf = os.path.join(tmpdir, "figure.pgf")
             fname_tex = os.path.join(tmpdir, "figure.tex")
             fname_pdf = os.path.join(tmpdir, "figure.pdf")
 
-            # print figure to pgf and compile it with latex
             self.print_pgf(fname_pgf, *args, **kwargs)
 
             latex_preamble = get_preamble()
@@ -880,7 +755,6 @@ class FigureCanvasPgf(FigureCanvasBase):
                 [texcommand, "-interaction=nonstopmode", "-halt-on-error",
                  "figure.tex"], _log, cwd=tmpdir)
 
-            # copy file contents to target
             with open(fname_pdf, "rb") as fh_src:
                 shutil.copyfileobj(fh_src, fh)
         finally:
@@ -890,7 +764,6 @@ class FigureCanvasPgf(FigureCanvasBase):
                 TmpDirCleaner.add(tmpdir)
 
     def print_pdf(self, fname_or_fh, *args, **kwargs):
-        """Use LaTeX to compile a Pgf generated figure to PDF."""
         if kwargs.get("dryrun", False):
             self._print_pgf_to_fh(None, *args, **kwargs)
             return
@@ -901,14 +774,11 @@ class FigureCanvasPgf(FigureCanvasBase):
         converter = make_pdf_to_png_converter()
 
         try:
-            # create temporary directory for pdf creation and png conversion
             tmpdir = tempfile.mkdtemp(prefix="mpl_pgf_")
             fname_pdf = os.path.join(tmpdir, "figure.pdf")
             fname_png = os.path.join(tmpdir, "figure.png")
-            # create pdf and try to convert it to png
             self.print_pdf(fname_pdf, *args, **kwargs)
             converter(fname_pdf, fname_png, dpi=self.figure.dpi)
-            # copy file contents to target
             with open(fname_png, "rb") as fh_src:
                 shutil.copyfileobj(fh_src, fh)
         finally:
@@ -918,7 +788,6 @@ class FigureCanvasPgf(FigureCanvasBase):
                 TmpDirCleaner.add(tmpdir)
 
     def print_png(self, fname_or_fh, *args, **kwargs):
-        """Use LaTeX to compile a pgf figure to pdf and convert it to png."""
         if kwargs.get("dryrun", False):
             self._print_pgf_to_fh(None, *args, **kwargs)
             return
@@ -976,35 +845,11 @@ class PdfPages:
     )
 
     def __init__(self, filename, *, keep_empty=True, metadata=None):
-        """
-        Create a new PdfPages object.
-
-        Parameters
-        ----------
-
-        filename : str
-            Plots using :meth:`PdfPages.savefig` will be written to a file at
-            this location. Any older file with the same name is overwritten.
-        keep_empty : bool, optional
-            If set to False, then empty pdf files will be deleted automatically
-            when closed.
-        metadata : dictionary, optional
-            Information dictionary object (see PDF reference section 10.2.1
-            'Document Information Dictionary'), e.g.:
-            `{'Creator': 'My software', 'Author': 'Me',
-            'Title': 'Awesome fig'}`
-
-            The standard keys are `'Title'`, `'Author'`, `'Subject'`,
-            `'Keywords'`, `'Producer'`, `'Creator'` and `'Trapped'`.
-            Values have been predefined for `'Creator'` and `'Producer'`.
-            They can be removed by setting them to the empty string.
-        """
         self._outputfile = filename
         self._n_figures = 0
         self.keep_empty = keep_empty
         self.metadata = metadata or {}
 
-        # create temporary directory for compiling the figure
         self._tmpdir = tempfile.mkdtemp(prefix="mpl_pgf_pdfpages_")
         self._basename = 'pdf_pages'
         self._fname_tex = os.path.join(self._tmpdir, self._basename + ".tex")
@@ -1064,10 +909,6 @@ class PdfPages:
         self.close()
 
     def close(self):
-        """
-        Finalize this object, running LaTeX in a temporary directory
-        and moving the final pdf file to `filename`.
-        """
         self._file.write(rb'\end{document}\n')
         self._file.close()
 
@@ -1088,25 +929,9 @@ class PdfPages:
             [texcommand, "-interaction=nonstopmode", "-halt-on-error",
              os.path.basename(self._fname_tex)],
             _log, cwd=self._tmpdir)
-        # copy file contents to target
         shutil.copyfile(self._fname_pdf, self._outputfile)
 
     def savefig(self, figure=None, **kwargs):
-        """
-        Saves a :class:`~matplotlib.figure.Figure` to this file as a new page.
-
-        Any other keyword arguments are passed to
-        :meth:`~matplotlib.figure.Figure.savefig`.
-
-        Parameters
-        ----------
-
-        figure : :class:`~matplotlib.figure.Figure` or int, optional
-            Specifies what figure is saved to file. If not specified, the
-            active figure is saved. If a :class:`~matplotlib.figure.Figure`
-            instance is provided, this figure is saved. If an int is specified,
-            the figure instance to save is looked up by number.
-        """
         if not isinstance(figure, Figure):
             if figure is None:
                 manager = Gcf.get_active()
@@ -1124,9 +949,6 @@ class PdfPages:
             if self._n_figures == 0:
                 self._write_header(width, height)
             else:
-                # \pdfpagewidth and \pdfpageheight exist on pdftex, xetex, and
-                # luatex<0.85; they were renamed to \pagewidth and \pageheight
-                # on luatex>=0.85.
                 self._file.write(
                     br'\newpage'
                     br'\ifdefined\pdfpagewidth\pdfpagewidth'
@@ -1142,7 +964,4 @@ class PdfPages:
             figure.canvas = orig_canvas
 
     def get_pagecount(self):
-        """
-        Returns the current number of pages in the multipage pdf file.
-        """
         return self._n_figures

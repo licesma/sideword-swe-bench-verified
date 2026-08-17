@@ -1,16 +1,3 @@
-"""
-==================
-Colormap reference
-==================
-
-Reference for colormaps included with Matplotlib.
-
-A reversed version of each of these colormaps is available by appending
-``_r`` to the name, e.g., ``viridis_r``.
-
-See :doc:`/tutorials/colors/colormaps` for an in-depth discussion about
-colormaps, including colorblind-friendliness.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -45,7 +32,6 @@ gradient = np.vstack((gradient, gradient))
 
 
 def plot_color_gradients(cmap_category, cmap_list):
-    # Create figure and adjust figure height to number of colormaps
     nrows = len(cmap_list)
     figh = 0.35 + 0.15 + (nrows + (nrows-1)*0.1)*0.22
     fig, axes = plt.subplots(nrows=nrows, figsize=(6.4, figh))
@@ -58,7 +44,6 @@ def plot_color_gradients(cmap_category, cmap_list):
         ax.text(-.01, .5, name, va='center', ha='right', fontsize=10,
                 transform=ax.transAxes)
 
-    # Turn off *all* ticks & spines, not just the ones with colormaps.
     for ax in axes:
         ax.set_axis_off()
 
@@ -68,15 +53,6 @@ for cmap_category, cmap_list in cmaps:
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.colors

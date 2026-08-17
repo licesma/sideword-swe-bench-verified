@@ -1,4 +1,3 @@
-# Skip deprecated members
 
 def skip_deprecated(app, what, name, obj, skip, options):
     if skip:

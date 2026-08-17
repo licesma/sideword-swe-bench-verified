@@ -1,11 +1,3 @@
-"""
-===========
-MathText WX
-===========
-
-Demonstrates how to convert mathtext to a wx.Bitmap for display in various
-controls on wxPython.
-"""
 
 import matplotlib
 matplotlib.use("WxAgg")
@@ -19,8 +11,6 @@ import wx
 IS_GTK = 'wxGTK' in wx.PlatformInfo
 IS_WIN = 'wxMSW' in wx.PlatformInfo
 
-############################################################
-# This is where the "magic" happens.
 from matplotlib.mathtext import MathTextParser
 mathtext_parser = MathTextParser("Bitmap")
 
@@ -30,7 +20,6 @@ def mathtext_to_wxbitmap(s):
     return wx.Bitmap.FromBufferRGBA(
         ftimage.get_width(), ftimage.get_height(),
         ftimage.as_rgba_str())
-############################################################
 
 functions = [
     (r'$\sin(2 \pi x)$', lambda x: np.sin(2*np.pi*x)),
@@ -54,18 +43,16 @@ class CanvasFrame(wx.Frame):
         self.sizer = wx.BoxSizer(wx.VERTICAL)
         self.add_buttonbar()
         self.sizer.Add(self.canvas, 1, wx.LEFT | wx.TOP | wx.GROW)
-        self.add_toolbar()  # comment this out for no toolbar
+        self.add_toolbar()
 
         menuBar = wx.MenuBar()
 
-        # File Menu
         menu = wx.Menu()
         m_exit = menu.Append(wx.ID_EXIT, "E&xit\tAlt-X", "Exit this simple sample")
         menuBar.Append(menu, "&File")
         self.Bind(wx.EVT_MENU, self.OnClose, m_exit)
 
         if IS_GTK or IS_WIN:
-            # Equation Menu
             menu = wx.Menu()
             for i, (mt, func) in enumerate(functions):
                 bm = mathtext_to_wxbitmap(mt)
@@ -94,13 +81,9 @@ class CanvasFrame(wx.Frame):
         self.button_bar.SetSizer(self.button_bar_sizer)
 
     def add_toolbar(self):
-        """Copied verbatim from embedding_wx2.py"""
         self.toolbar = NavigationToolbar2Wx(self.canvas)
         self.toolbar.Realize()
-        # By adding toolbar in sizer, we are able to put it at the bottom
-        # of the frame - so appearance is closer to GTK version.
         self.sizer.Add(self.toolbar, 0, wx.LEFT | wx.EXPAND)
-        # update the axes menu on the toolbar
         self.toolbar.update()
 
     def OnChangePlot(self, event):

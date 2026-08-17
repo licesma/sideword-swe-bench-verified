@@ -1,18 +1,3 @@
-"""
-Support for plotting vector fields.
-
-Presently this contains Quiver and Barb. Quiver plots an arrow in the
-direction of the vector, with the size of the arrow related to the
-magnitude of the vector.
-
-Barbs are like quiver in that they point along a vector, but
-the magnitude of the vector is given schematically by the presence of barbs
-or flags on the barb.
-
-This will also become a home for things such as standard
-deviation ellipses, which can and will be derived very easily from
-the Quiver code.
-"""
 
 import math
 import weakref
@@ -253,7 +238,6 @@ middle of the arrow+label key object.
 
 
 class QuiverKey(martist.Artist):
-    """ Labelled arrow for use as a quiver plot scale key."""
     halign = {'N': 'center', 'S': 'center', 'E': 'left', 'W': 'right'}
     valign = {'N': 'bottom', 'S': 'top', 'E': 'center', 'W': 'center'}
     pivot = {'N': 'middle', 'S': 'middle', 'E': 'tip', 'W': 'tail'}
@@ -274,17 +258,13 @@ class QuiverKey(martist.Artist):
         self._labelsep_inches = labelsep
         self.labelsep = (self._labelsep_inches * Q.ax.figure.dpi)
 
-        # try to prevent closure over the real self
         weak_self = weakref.ref(self)
 
         def on_dpi_change(fig):
             self_weakref = weak_self()
             if self_weakref is not None:
                 self_weakref.labelsep = (self_weakref._labelsep_inches*fig.dpi)
-                self_weakref._initialized = False  # simple brute force update
-                                                   # works because _init is
-                                                   # called at the start of
-                                                   # draw.
+                self_weakref._initialized = False
 
         self._cid = Q.ax.figure.callbacks.connect('dpi_changed',
                                                   on_dpi_change)
@@ -294,9 +274,8 @@ class QuiverKey(martist.Artist):
         self.fontproperties = fontproperties or dict()
         self.kw = kw
         _fp = self.fontproperties
-        # boxprops = dict(facecolor='red')
         self.text = mtext.Text(
-                        text=label,  # bbox=boxprops,
+                        text=label,
                         horizontalalignment=self.halign[self.labelpos],
                         verticalalignment=self.valign[self.labelpos],
                         fontproperties=font_manager.FontProperties(**_fp))
@@ -307,24 +286,19 @@ class QuiverKey(martist.Artist):
         self.zorder = Q.zorder + 0.1
 
     def remove(self):
-        """
-        Overload the remove method
-        """
         self.Q.ax.figure.callbacks.disconnect(self._cid)
         self._cid = None
-        # pass the remove call up the stack
         martist.Artist.remove(self)
 
     __init__.__doc__ = _quiverkey_doc
 
     def _init(self):
-        if True:  # not self._initialized:
+        if True:
             if not self.Q._initialized:
                 self.Q._init()
             self._set_transform()
             _pivot = self.Q.pivot
             self.Q.pivot = self.pivot[self.labelpos]
-            # Hack: save and restore the Umask
             _mask = self.Q.Umask
             self.Q.Umask = ma.nomask
             u = self.U * np.cos(np.radians(self.angle))
@@ -390,8 +364,6 @@ class QuiverKey(martist.Artist):
         self.text.set_figure(fig)
 
     def contains(self, mouseevent):
-        # Maybe the dictionary should allow one to
-        # distinguish between a text hit and a vector hit.
         if (self.text.contains(mouseevent)[0] or
                 self.vector.contains(mouseevent)[0]):
             return True, {}
@@ -400,15 +372,10 @@ class QuiverKey(martist.Artist):
     quiverkey_doc = _quiverkey_doc
 
 
-# This is a helper function that parses out the various combination of
-# arguments for doing colored vector plots.  Pulling it out here
-# allows both Quiver and Barbs to use it
 def _parse_args(*args):
     X = Y = U = V = C = None
     args = list(args)
 
-    # The use of atleast_1d allows for handling scalar arguments while also
-    # keeping masked arrays
     if len(args) == 3 or len(args) == 5:
         C = np.atleast_1d(args.pop(-1))
     V = np.atleast_1d(args.pop(-1))
@@ -418,7 +385,7 @@ def _parse_args(*args):
         nr, nc = 1, U.shape[0]
     else:
         nr, nc = U.shape
-    if len(args) == 2:  # remaining after removing U,V,C
+    if len(args) == 2:
         X, Y = [np.array(a).ravel() for a in args]
         if len(X) == nc and len(Y) == nr:
             X, Y = [a.ravel() for a in np.meshgrid(X, Y)]
@@ -435,22 +402,6 @@ def _check_consistent_shapes(*arrays):
 
 
 class Quiver(mcollections.PolyCollection):
-    """
-    Specialized PolyCollection for arrows.
-
-    The only API method is set_UVC(), which can be used
-    to change the size, orientation, and color of the
-    arrows; their locations are fixed when the class is
-    instantiated.  Possibly this method will be useful
-    in animations.
-
-    Much of the work in this class is done in the draw()
-    method so that as much information as possible is available
-    about the plot.  In subsequent draw() calls, recalculation
-    is limited to things that might have changed, so there
-    should be no performance penalty from putting the calculations
-    in the draw() method.
-    """
 
     _PIVOT_VALS = ('tail', 'middle', 'tip')
 
@@ -459,12 +410,6 @@ class Quiver(mcollections.PolyCollection):
                  scale=None, headwidth=3, headlength=5, headaxislength=4.5,
                  minshaft=1, minlength=1, units='width', scale_units=None,
                  angles='uv', width=None, color='k', pivot='tail', **kw):
-        """
-        The constructor takes one required argument, an Axes
-        instance, followed by the args and kwargs described
-        by the following pyplot interface documentation:
-        %s
-        """
         self.ax = ax
         X, Y, U, V, C = _parse_args(*args)
         self.X = X
@@ -498,18 +443,13 @@ class Quiver(mcollections.PolyCollection):
         self.set_UVC(U, V, C)
         self._initialized = False
 
-        # try to prevent closure over the real self
         weak_self = weakref.ref(self)
 
         def on_dpi_change(fig):
             self_weakref = weak_self()
             if self_weakref is not None:
-                self_weakref._new_UV = True  # vertices depend on width, span
-                                             # which in turn depend on dpi
-                self_weakref._initialized = False  # simple brute force update
-                                                   # works because _init is
-                                                   # called at the start of
-                                                   # draw.
+                self_weakref._new_UV = True
+                self_weakref._initialized = False
 
         self._cid = self.ax.figure.callbacks.connect('dpi_changed',
                                                      on_dpi_change)
@@ -530,23 +470,12 @@ class Quiver(mcollections.PolyCollection):
         return None
 
     def remove(self):
-        """
-        Overload the remove method
-        """
-        # disconnect the call back
         self.ax.figure.callbacks.disconnect(self._cid)
         self._cid = None
-        # pass the remove call up the stack
         mcollections.PolyCollection.remove(self)
 
     def _init(self):
-        """
-        Initialization delayed until first draw;
-        allow time for axes setup.
-        """
-        # It seems that there are not enough event notifications
-        # available to have this work on an as-needed basis at present.
-        if True:  # not self._initialized:
+        if True:
             trans = self._set_transform()
             ax = self.ax
             sx, sy = trans.inverted().transform_point(
@@ -556,7 +485,6 @@ class Quiver(mcollections.PolyCollection):
                 sn = np.clip(math.sqrt(self.N), 8, 25)
                 self.width = 0.06 * self.span / sn
 
-            # _make_verts sets self.scale if not already specified
             if not self._initialized and self.scale is None:
                 self._make_verts(self.U, self.V, self.angles)
 
@@ -581,8 +509,6 @@ class Quiver(mcollections.PolyCollection):
         self.stale = False
 
     def set_UVC(self, U, V, C=None):
-        # We need to ensure we have a copy, not a reference
-        # to an array that might change before draw().
         U = ma.masked_invalid(U, copy=True).ravel()
         V = ma.masked_invalid(V, copy=True).ravel()
         mask = ma.mask_or(U.mask, V.mask, copy=False, shrink=True)
@@ -602,9 +528,6 @@ class Quiver(mcollections.PolyCollection):
         self.stale = True
 
     def _dots_per_unit(self, units):
-        """
-        Return a scale factor for converting from units to pixels
-        """
         ax = self.ax
         if units in ('x', 'y', 'xy'):
             if units == 'x':
@@ -613,7 +536,7 @@ class Quiver(mcollections.PolyCollection):
             elif units == 'y':
                 dx0 = ax.viewLim.height
                 dx1 = ax.bbox.height
-            else:  # 'xy' is assumed
+            else:
                 dxx0 = ax.viewLim.width
                 dxx1 = ax.bbox.width
                 dyy0 = ax.viewLim.height
@@ -635,12 +558,8 @@ class Quiver(mcollections.PolyCollection):
         return dx
 
     def _set_transform(self):
-        """
-        Sets the PolygonCollection transform to go
-        from arrow width units to pixels.
-        """
         dx = self._dots_per_unit(self.units)
-        self._trans_scale = dx  # pixels per arrow width unit
+        self._trans_scale = dx
         trans = transforms.Affine2D().scale(dx)
         self.set_transform(trans)
         return trans
@@ -658,14 +577,8 @@ class Quiver(mcollections.PolyCollection):
         uv = (U + V * 1j)
         str_angles = angles if isinstance(angles, str) else ''
         if str_angles == 'xy' and self.scale_units == 'xy':
-            # Here eps is 1 so that if we get U, V by diffing
-            # the X, Y arrays, the vectors will connect the
-            # points, regardless of the axis scaling (including log).
             angles, lengths = self._angles_lengths(U, V, eps=1)
         elif str_angles == 'xy' or self.scale_units == 'xy':
-            # Calculate eps based on the extents of the plot
-            # so that we don't end up with roundoff error from
-            # adding a small number to a large.
             eps = np.abs(self.ax.dataLim.extents).max() * 0.001
             angles, lengths = self._angles_lengths(U, V, eps=eps)
         if str_angles and self.scale_units == 'xy':
@@ -678,8 +591,6 @@ class Quiver(mcollections.PolyCollection):
                 amean = a[~self.Umask].mean()
             else:
                 amean = a.mean()
-            # crude auto-scaling
-            # scale is typical arrow length as a multiple of the arrow width
             scale = 1.8 * amean * sn / self.span
         if self.scale_units is None:
             if self.scale is None:
@@ -701,37 +612,26 @@ class Quiver(mcollections.PolyCollection):
             theta = np.angle(uv)
         else:
             theta = ma.masked_invalid(np.deg2rad(angles)).filled(0)
-        theta = theta.reshape((-1, 1))  # for broadcasting
+        theta = theta.reshape((-1, 1))
         xy = (X + Y * 1j) * np.exp(1j * theta) * self.width
         XY = np.stack((xy.real, xy.imag), axis=2)
         if self.Umask is not ma.nomask:
             XY = ma.array(XY)
             XY[self.Umask] = ma.masked
-            # This might be handled more efficiently with nans, given
-            # that nans will end up in the paths anyway.
 
         return XY
 
     def _h_arrows(self, length):
-        """ length is in arrow width units """
-        # It might be possible to streamline the code
-        # and speed it up a bit by using complex (x,y)
-        # instead of separate arrays; but any gain would be slight.
         minsh = self.minshaft * self.headlength
         N = len(length)
         length = length.reshape(N, 1)
-        # This number is chosen based on when pixel values overflow in Agg
-        # causing rendering errors
-        # length = np.minimum(length, 2 ** 16)
         np.clip(length, 0, 2 ** 16, out=length)
-        # x, y: normal horizontal arrow
         x = np.array([0, -self.headaxislength,
                       -self.headlength, 0],
                      np.float64)
         x = x + np.array([0, 1, 1, 1]) * length
         y = 0.5 * np.array([1, 1, self.headwidth, 0], np.float64)
         y = np.repeat(y[np.newaxis, :], N, axis=0)
-        # x0, y0: arrow without shaft, for short vectors
         x0 = np.array([0, minsh - self.headaxislength,
                        minsh - self.headlength, minsh], np.float64)
         y0 = 0.5 * np.array([1, 1, self.headwidth, 0], np.float64)
@@ -746,22 +646,18 @@ class Quiver(mcollections.PolyCollection):
         X0 = shrink * X0[np.newaxis, :]
         Y0 = shrink * Y0[np.newaxis, :]
         short = np.repeat(length < minsh, 8, axis=1)
-        # Now select X0, Y0 if short, otherwise X, Y
         np.copyto(X, X0, where=short)
         np.copyto(Y, Y0, where=short)
         if self.pivot == 'middle':
             X -= 0.5 * X[:, 3, np.newaxis]
         elif self.pivot == 'tip':
-            X = X - X[:, 3, np.newaxis]   # numpy bug? using -= does not
-                                          # work here unless we multiply
-                                          # by a float first, as with 'mid'.
+            X = X - X[:, 3, np.newaxis]
         elif self.pivot != 'tail':
             raise ValueError(("Quiver.pivot must have value in {{'middle', "
                               "'tip', 'tail'}} not {0}").format(self.pivot))
 
         tooshort = length < self.minlength
         if tooshort.any():
-            # Use a heptagonal dot:
             th = np.arange(0, 8, 1, np.float64) * (np.pi / 3.0)
             x1 = np.cos(th) * self.minlength * 0.5
             y1 = np.sin(th) * self.minlength * 0.5
@@ -770,7 +666,6 @@ class Quiver(mcollections.PolyCollection):
             tooshort = np.repeat(tooshort, 8, 1)
             np.copyto(X, X1, where=tooshort)
             np.copyto(Y, Y1, where=tooshort)
-        # Mask handling is deferred to the caller, _make_verts.
         return X, Y
 
     quiver_doc = _quiver_doc
@@ -918,33 +813,11 @@ docstring.interpd.update(barbs_doc=_barbs_doc)
 
 
 class Barbs(mcollections.PolyCollection):
-    '''
-    Specialized PolyCollection for barbs.
-
-    The only API method is :meth:`set_UVC`, which can be used to
-    change the size, orientation, and color of the arrows.  Locations
-    are changed using the :meth:`set_offsets` collection method.
-    Possibly this method will be useful in animations.
-
-    There is one internal function :meth:`_find_tails` which finds
-    exactly what should be put on the barb given the vector magnitude.
-    From there :meth:`_make_barbs` is used to find the vertices of the
-    polygon to represent the barb based on this information.
-    '''
-    # This may be an abuse of polygons here to render what is essentially maybe
-    # 1 triangle and a series of lines.  It works fine as far as I can tell
-    # however.
     @docstring.interpd
     def __init__(self, ax, *args,
                  pivot='tip', length=7, barbcolor=None, flagcolor=None,
                  sizes=None, fill_empty=False, barb_increments=None,
                  rounding=True, flip_barb=False, **kw):
-        """
-        The constructor takes one required argument, an Axes
-        instance, followed by the args and kwargs described
-        by the following pyplot interface documentation:
-        %(barbs_doc)s
-        """
         self.sizes = sizes or dict()
         self.fill_empty = fill_empty
         self.barb_increments = barb_increments or dict()
@@ -956,10 +829,6 @@ class Barbs(mcollections.PolyCollection):
         barbcolor = barbcolor
         flagcolor = flagcolor
 
-        # Flagcolor and barbcolor provide convenience parameters for
-        # setting the facecolor and edgecolor, respectively, of the barb
-        # polygon.  We also work here to make the flag the same color as the
-        # rest of the barb by default
 
         if None in (barbcolor, flagcolor):
             kw['edgecolors'] = 'face'
@@ -968,25 +837,20 @@ class Barbs(mcollections.PolyCollection):
             elif barbcolor:
                 kw['facecolors'] = barbcolor
             else:
-                # Set to facecolor passed in or default to black
                 kw.setdefault('facecolors', 'k')
         else:
             kw['edgecolors'] = barbcolor
             kw['facecolors'] = flagcolor
 
-        # Explicitly set a line width if we're not given one, otherwise
-        # polygons are not outlined and we get no barbs
         if 'linewidth' not in kw and 'lw' not in kw:
             kw['linewidth'] = 1
 
-        # Parse out the data arrays from the various configurations supported
         x, y, u, v, c = _parse_args(*args)
         self.x = x
         self.y = y
         xy = np.column_stack((x, y))
 
-        # Make a collection
-        barb_size = self._length ** 2 / 4  # Empirically determined
+        barb_size = self._length ** 2 / 4
         mcollections.PolyCollection.__init__(self, [], (barb_size,),
                                              offsets=xy,
                                              transOffset=transform, **kw)
@@ -995,23 +859,7 @@ class Barbs(mcollections.PolyCollection):
         self.set_UVC(u, v, c)
 
     def _find_tails(self, mag, rounding=True, half=5, full=10, flag=50):
-        '''
-        Find how many of each of the tail pieces is necessary.  Flag
-        specifies the increment for a flag, barb for a full barb, and half for
-        half a barb. Mag should be the magnitude of a vector (i.e., >= 0).
 
-        This returns a tuple of:
-
-            (*number of flags*, *number of barbs*, *half_flag*, *empty_flag*)
-
-        *half_flag* is a boolean whether half of a barb is needed,
-        since there should only ever be one half on a given
-        barb. *empty_flag* flag is an array of flags to easily tell if
-        a barb is empty (too low to plot any barbs/flags.
-        '''
-
-        # If rounding, round to the nearest multiple of half, the smallest
-        # increment
         if rounding:
             mag = half * (mag / half + 0.5).astype(int)
 
@@ -1028,59 +876,12 @@ class Barbs(mcollections.PolyCollection):
 
     def _make_barbs(self, u, v, nflags, nbarbs, half_barb, empty_flag, length,
                     pivot, sizes, fill_empty, flip):
-        '''
-        This function actually creates the wind barbs.  *u* and *v*
-        are components of the vector in the *x* and *y* directions,
-        respectively.
 
-        *nflags*, *nbarbs*, and *half_barb*, empty_flag* are,
-        *respectively, the number of flags, number of barbs, flag for
-        *half a barb, and flag for empty barb, ostensibly obtained
-        *from :meth:`_find_tails`.
-
-        *length* is the length of the barb staff in points.
-
-        *pivot* specifies the point on the barb around which the
-        entire barb should be rotated.  Right now, valid options are
-        'tip' and 'middle'. Can also be a number, which shifts the start
-        of the barb that many points from the origin.
-
-        *sizes* is a dictionary of coefficients specifying the ratio
-        of a given feature to the length of the barb. These features
-        include:
-
-            - *spacing*: space between features (flags, full/half
-               barbs)
-
-            - *height*: distance from shaft of top of a flag or full
-               barb
-
-            - *width* - width of a flag, twice the width of a full barb
-
-            - *emptybarb* - radius of the circle used for low
-               magnitudes
-
-        *fill_empty* specifies whether the circle representing an
-        empty barb should be filled or not (this changes the drawing
-        of the polygon).
-
-        *flip* is a flag indicating whether the features should be flipped to
-        the other side of the barb (useful for winds in the southern
-        hemisphere).
-
-        This function returns list of arrays of vertices, defining a polygon
-        for each of the wind barbs.  These polygons have been rotated to
-        properly align with the vector direction.
-        '''
-
-        # These control the spacing and size of barb elements relative to the
-        # length of the shaft
         spacing = length * sizes.get('spacing', 0.125)
         full_height = length * sizes.get('height', 0.4)
         full_width = length * sizes.get('width', 0.25)
         empty_rad = length * sizes.get('emptybarb', 0.15)
 
-        # Controls y point where to pivot the barb.
         pivot_points = dict(tip=0.0, middle=-length / 2.)
 
         endx = 0.0
@@ -1089,45 +890,26 @@ class Barbs(mcollections.PolyCollection):
         except ValueError:
             endy = pivot_points[pivot.lower()]
 
-        # Get the appropriate angle for the vector components.  The offset is
-        # due to the way the barb is initially drawn, going down the y-axis.
-        # This makes sense in a meteorological mode of thinking since there 0
-        # degrees corresponds to north (the y-axis traditionally)
         angles = -(ma.arctan2(v, u) + np.pi / 2)
 
-        # Used for low magnitude.  We just get the vertices, so if we make it
-        # out here, it can be reused.  The center set here should put the
-        # center of the circle at the location(offset), rather than at the
-        # same point as the barb pivot; this seems more sensible.
         circ = CirclePolygon((0, 0), radius=empty_rad).get_verts()
         if fill_empty:
             empty_barb = circ
         else:
-            # If we don't want the empty one filled, we make a degenerate
-            # polygon that wraps back over itself
             empty_barb = np.concatenate((circ, circ[::-1]))
 
         barb_list = []
         for index, angle in np.ndenumerate(angles):
-            # If the vector magnitude is too weak to draw anything, plot an
-            # empty circle instead
             if empty_flag[index]:
-                # We can skip the transform since the circle has no preferred
-                # orientation
                 barb_list.append(empty_barb)
                 continue
 
             poly_verts = [(endx, endy)]
             offset = length
 
-            # Handle if this barb should be flipped
             barb_height = -full_height if flip[index] else full_height
 
-            # Add vertices for each flag
             for i in range(nflags[index]):
-                # The spacing that works for the barbs is a little to much for
-                # the flags, but this only occurs when we have more than 1
-                # flag.
                 if offset != length:
                     offset += spacing / 2.
                 poly_verts.extend(
@@ -1137,9 +919,6 @@ class Barbs(mcollections.PolyCollection):
 
                 offset -= full_width + spacing
 
-            # Add vertices for each barb.  These really are lines, but works
-            # great adding 3 vertices that basically pull the polygon out and
-            # back down the line
             for i in range(nbarbs[index]):
                 poly_verts.extend(
                     [(endx, endy + offset),
@@ -1148,11 +927,7 @@ class Barbs(mcollections.PolyCollection):
 
                 offset -= spacing
 
-            # Add the vertices for half a barb, if needed
             if half_barb[index]:
-                # If the half barb is the first on the staff, traditionally it
-                # is offset from the end to make it easy to distinguish from a
-                # barb with a full one
                 if offset == length:
                     poly_verts.append((endx, endy + offset))
                     offset -= 1.5 * spacing
@@ -1161,9 +936,6 @@ class Barbs(mcollections.PolyCollection):
                      (endx + barb_height / 2, endy + offset + full_width / 4),
                      (endx, endy + offset)])
 
-            # Rotate the barb according the angle. Making the barb first and
-            # then rotating it made the math for drawing the barb really easy.
-            # Also, the transform framework makes doing the rotation simple.
             poly_verts = transforms.Affine2D().rotate(-angle).transform(
                 poly_verts)
             barb_list.append(poly_verts)
@@ -1174,9 +946,6 @@ class Barbs(mcollections.PolyCollection):
         self.u = ma.masked_invalid(U, copy=False).ravel()
         self.v = ma.masked_invalid(V, copy=False).ravel()
 
-        # Flip needs to have the same number of entries as everything else.
-        # Use broadcast_to to avoid a bloated array of identical values.
-        # (can't rely on actual broadcasting)
         if len(self.flip) == 1:
             flip = np.broadcast_to(self.flip, self.u.shape)
         else:
@@ -1198,31 +967,20 @@ class Barbs(mcollections.PolyCollection):
                                                        self.rounding,
                                                        **self.barb_increments)
 
-        # Get the vertices for each of the barbs
 
         plot_barbs = self._make_barbs(u, v, flags, barbs, halves, empty,
                                       self._length, self._pivot, self.sizes,
                                       self.fill_empty, flip)
         self.set_verts(plot_barbs)
 
-        # Set the color array
         if C is not None:
             self.set_array(c)
 
-        # Update the offsets in case the masked data changed
         xy = np.column_stack((x, y))
         self._offsets = xy
         self.stale = True
 
     def set_offsets(self, xy):
-        """
-        Set the offsets for the barb polygons.  This saves the offsets passed
-        in and masks them as appropriate for the existing U/V data.
-
-        Parameters
-        ----------
-        xy : sequence of pairs of floats
-        """
         self.x = xy[:, 0]
         self.y = xy[:, 1]
         x, y, u, v = cbook.delete_masked_points(

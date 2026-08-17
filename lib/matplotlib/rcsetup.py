@@ -1,18 +1,3 @@
-"""
-The rcsetup module contains the default values and the validation code for
-customization using matplotlib's rc settings.
-
-Each rc setting is assigned a default value and a function used to validate
-any attempted changes to that setting. The default values and validation
-functions are defined in the rcsetup module, and are used to construct the
-rcParams global object which stores the settings and is referenced throughout
-matplotlib.
-
-These default values should be consistent with the default matplotlibrc file
-that actually reflects the values given here. Any additions or deletions to the
-parameter set listed here should also be visited to the
-:file:`matplotlibrc.template` in matplotlib's root source directory.
-"""
 from collections.abc import Iterable, Mapping
 from functools import reduce
 import operator
@@ -24,12 +9,9 @@ from matplotlib.cbook import ls_mapper
 from matplotlib.fontconfig_pattern import parse_fontconfig_pattern
 from matplotlib.colors import is_color_like
 
-# Don't let the original cycler collide with our validating cycler
 from cycler import Cycler, cycler as ccycler
 
 
-# The capitalized forms are needed for ipython at present; this may
-# change for later versions.
 interactive_bk = ['GTK3Agg', 'GTK3Cairo',
                   'MacOSX',
                   'nbAgg',
@@ -44,7 +26,6 @@ all_backends = interactive_bk + non_interactive_bk
 
 class ValidateInStrings(object):
     def __init__(self, key, valid, ignorecase=False):
-        'valid is a list of legal strings'
         self.key = key
         self.ignorecase = ignorecase
 
@@ -72,21 +53,11 @@ def _listify_validator(scalar_validator, allow_stringlist=False):
                         if v.strip()]
             except Exception:
                 if allow_stringlist:
-                    # Sometimes, a list of colors might be a single string
-                    # of single-letter colornames. So give that a shot.
                     return [scalar_validator(v.strip())
                             for v in s if v.strip()]
                 else:
                     raise
-        # We should allow any generic sequence type, including generators,
-        # Numpy ndarrays, and pandas data structures.  However, unordered
-        # sequences, such as sets, should be allowed but discouraged unless the
-        # user desires pseudorandom behavior.
         elif isinstance(s, Iterable) and not isinstance(s, Mapping):
-            # The condition on this list comprehension will preserve the
-            # behavior of filtering out any empty strings (behavior was
-            # from the original validate_stringlist()), while allowing
-            # any non-string/text scalar values such as numbers and arrays.
             return [scalar_validator(v) for v in s
                     if not isinstance(v, str) or v]
         else:
@@ -94,7 +65,7 @@ def _listify_validator(scalar_validator, allow_stringlist=False):
                              "iterable".format(s))
     try:
         f.__name__ = "{}list".format(scalar_validator.__name__)
-    except AttributeError:  # class instance.
+    except AttributeError:
         f.__name__ = "{}List".format(type(scalar_validator).__name__)
     f.__doc__ = scalar_validator.__doc__
     return f
@@ -106,7 +77,6 @@ validate_anylist = _listify_validator(validate_any)
 
 
 def validate_path_exists(s):
-    """If s is a path, return s, else False"""
     if s is None:
         return None
     if os.path.exists(s):
@@ -116,7 +86,6 @@ def validate_path_exists(s):
 
 
 def validate_bool(b):
-    """Convert b to a boolean or raise"""
     if isinstance(b, str):
         b = b.lower()
     if b in ('t', 'y', 'yes', 'on', 'true', '1', 1, True):
@@ -128,7 +97,6 @@ def validate_bool(b):
 
 
 def validate_bool_maybe_none(b):
-    """Convert b to a boolean or raise."""
     if isinstance(b, str):
         b = b.lower()
     if b is None or b == 'none':
@@ -142,7 +110,6 @@ def validate_bool_maybe_none(b):
 
 
 def validate_float(s):
-    """Convert s to float or raise."""
     try:
         return float(s)
     except ValueError:
@@ -151,12 +118,6 @@ validate_floatlist = _listify_validator(validate_float)
 
 
 def validate_float_or_None(s):
-    """Convert s to float, None or raise."""
-    # values directly from the rc file can only be strings,
-    # so we need to recognize the string "None" and convert
-    # it into the object. We will be case-sensitive here to
-    # avoid confusion between string values of 'none', which
-    # can be a valid string value for some other parameters.
     if s is None or s == 'None':
         return None
     try:
@@ -166,7 +127,6 @@ def validate_float_or_None(s):
 
 
 def validate_string_or_None(s):
-    """Convert s to string or raise."""
     if s is None:
         return None
     try:
@@ -202,7 +162,6 @@ def validate_axisbelow(s):
 
 
 def validate_dpi(s):
-    """Confirm s is string 'figure' or convert s to float or raise."""
     if s == 'figure':
         return s
     try:
@@ -213,7 +172,6 @@ def validate_dpi(s):
 
 
 def validate_int(s):
-    """Convert s to int or raise."""
     try:
         return int(s)
     except ValueError:
@@ -221,7 +179,6 @@ def validate_int(s):
 
 
 def validate_int_or_None(s):
-    """Return None if s is None or return ``int(s)``, otherwise raise."""
     if s == 'None':
         s = None
     if s is None:
@@ -233,10 +190,6 @@ def validate_int_or_None(s):
 
 
 def validate_fonttype(s):
-    """
-    Confirm that this is a Postscript or PDF font type that we know how to
-    convert to.
-    """
     fonttypes = {'type3':    3,
                  'truetype': 42}
     try:
@@ -302,7 +255,6 @@ class validate_nseq_float(object):
         self.allow_none = allow_none
 
     def __call__(self, s):
-        """Return a list of *n* floats or raise."""
         if isinstance(s, str):
             s = [x.strip() for x in s.split(',')]
             err_msg = _str_err_msg
@@ -326,7 +278,6 @@ class validate_nseq_int(object):
         self.n = n
 
     def __call__(self, s):
-        """Return a list of *n* ints or raise."""
         if isinstance(s, str):
             s = [x.strip() for x in s.split(',')]
             err_msg = _str_err_msg
@@ -343,7 +294,6 @@ class validate_nseq_int(object):
 
 
 def validate_color_or_inherit(s):
-    """Return a valid color arg."""
     if s == 'inherit':
         return s
     return validate_color(s)
@@ -356,8 +306,6 @@ def validate_color_or_auto(s):
 
 
 def validate_color_for_prop_cycle(s):
-    # Special-case the N-th color cycle syntax, this obviously can not
-    # go in the color cycle.
     if isinstance(s, bytes):
         match = re.match(b'^C[0-9]$', s)
         if match is not None:
@@ -372,7 +320,6 @@ def validate_color_for_prop_cycle(s):
 
 
 def validate_color(s):
-    """Return a valid color arg."""
     try:
         if s.lower() == 'none':
             return 'none'
@@ -388,11 +335,9 @@ def validate_color(s):
     if is_color_like(s):
         return s
 
-    # If it is still valid, it must be a tuple.
     colorarg = s
     msg = ''
     if s.find(',') >= 0:
-        # get rid of grouping symbols
         stmp = ''.join([c for c in s if c.isdigit() or c == '.' or c == ','])
         vals = stmp.split(',')
         if len(vals) not in [3, 4]:
@@ -415,7 +360,6 @@ validate_colorlist.__doc__ = 'return a list of colorspecs'
 
 def validate_string(s):
     if isinstance(s, str):
-        # Always leave str as str and unicode as unicode
         return s
     else:
         return str(s)
@@ -515,8 +459,6 @@ def validate_whiskers(s):
 
 
 def update_savefig_format(value):
-    # The old savefig.extension could also have a value of "auto", but
-    # the new savefig.format does not.  We need to fix this here.
     value = validate_string(value)
     if value == 'auto':
         value = 'png'
@@ -566,24 +508,8 @@ _validate_negative_linestyle = ValidateInStrings('negative_linestyle',
 
 
 def validate_markevery(s):
-    """
-    Validate the markevery property of a Line2D object.
-
-    Parameters
-    ----------
-    s : None, int, float, slice, length-2 tuple of ints,
-        length-2 tuple of floats, list of ints
-
-    Returns
-    -------
-    s : None, int, float, slice, length-2 tuple of ints,
-        length-2 tuple of floats, list of ints
-
-    """
-    # Validate s against type slice
     if isinstance(s, slice):
         return s
-    # Validate s against type tuple
     if isinstance(s, tuple):
         tupMaxLength = 2
         tupType = type(s[0])
@@ -600,12 +526,10 @@ def validate_markevery(s):
                             "float")
         if tupType is not float and tupType is not int:
             raise TypeError("'markevery' tuple contains an invalid type")
-    # Validate s against type list
     elif isinstance(s, list):
         if not all(isinstance(e, int) for e in s):
             raise TypeError("'markevery' list must have all elements of "
                             "type int")
-    # Validate s against type float int and None
     elif not isinstance(s, (float, int)):
         if s is not None:
             raise TypeError("'markevery' is of an invalid type")
@@ -672,7 +596,6 @@ def validate_bbox(s):
             return None
         raise ValueError("bbox should be 'tight' or 'standard'")
     elif s is not None:
-        # Backwards compatibility. None is equivalent to 'standard'.
         raise ValueError("bbox should be 'tight' or 'standard'")
     return s
 
@@ -692,9 +615,6 @@ def validate_sketch(s):
 
 
 class ValidateInterval(object):
-    """
-    Value must be in interval
-    """
     def __init__(self, vmin, vmax, closedmin=True, closedmax=True):
         self.vmin = vmin
         self.vmax = vmax
@@ -727,12 +647,6 @@ validate_grid_axis = ValidateInStrings('axes.grid.axis', ['x', 'y', 'both'])
 
 
 def validate_hatch(s):
-    """
-    Validate a hatch pattern.
-    A hatch pattern string can have any sequence of the following
-    characters: ``\\ / | - + * . x o O``.
-
-    """
     if not isinstance(s, str):
         raise ValueError("Hatch pattern must be a string")
     unknown = set(s) - {'\\', '/', '|', '-', '+', '*', '.', 'x', 'o', 'O'}
@@ -856,31 +770,14 @@ def cycler(*args, **kwargs):
         if validator is None:
             raise TypeError("Unknown artist property: %s" % prop)
         vals = validator(vals)
-        # We will normalize the property names as well to reduce
-        # the amount of alias handling code elsewhere.
         validated.append((norm_prop, vals))
 
     return reduce(operator.add, (ccycler(k, v) for k, v in validated))
 
 
 def validate_cycler(s):
-    """Return a Cycler object from a string repr or the object itself."""
     if isinstance(s, str):
         try:
-            # TODO: We might want to rethink this...
-            # While I think I have it quite locked down,
-            # it is execution of arbitrary code without
-            # sanitation.
-            # Combine this with the possibility that rcparams
-            # might come from the internet (future plans), this
-            # could be downright dangerous.
-            # I locked it down by only having the 'cycler()' function
-            # available.
-            # UPDATE: Partly plugging a security hole.
-            # I really should have read this:
-            # http://nedbatchelder.com/blog/201206/eval_really_is_dangerous.html
-            # We should replace this eval with a combo of PyParsing and
-            # ast.literal_eval()
             if '.__' in s.replace(' ', ''):
                 raise ValueError("'%s' seems to have dunder methods. Raising"
                                  " an exception for your safety")
@@ -888,8 +785,6 @@ def validate_cycler(s):
         except BaseException as e:
             raise ValueError("'%s' is not a valid cycler construction: %s" %
                              (s, e))
-    # Should make sure what comes from the above eval()
-    # is a Cycler object.
     if isinstance(s, Cycler):
         cycler_inst = s
     else:
@@ -899,8 +794,6 @@ def validate_cycler(s):
     if unknowns:
         raise ValueError("Unknown artist properties: %s" % unknowns)
 
-    # Not a full validation, but it'll at least normalize property names
-    # A fuller validation would require v0.10 of cycler.
     checker = set()
     for prop in cycler_inst.keys:
         norm_prop = _prop_aliases.get(prop, prop)
@@ -913,11 +806,8 @@ def validate_cycler(s):
                                                                     prop))
         checker.update([norm_prop])
 
-    # This is just an extra-careful check, just in case there is some
-    # edge-case I haven't thought of.
     assert len(checker) == len(cycler_inst.keys)
 
-    # Now, it should be safe to mutate this cycler
     for prop in cycler_inst.keys:
         norm_prop = _prop_aliases.get(prop, prop)
         cycler_inst.change_key(prop, norm_prop)
@@ -945,16 +835,9 @@ def validate_hist_bins(s):
 
 
 def validate_animation_writer_path(p):
-    # Make sure it's a string and then figure out if the animations
-    # are already loaded and reset the writers (which will validate
-    # the path on next call)
     if not isinstance(p, str):
         raise ValueError("path must be a (unicode) string")
     from sys import modules
-    # set dirty, so that the next call to the registry will re-evaluate
-    # the state.
-    # only set dirty if already loaded. If not loaded, the load will
-    # trigger the checks.
     if "matplotlib.animation" in modules:
         modules["matplotlib.animation"].writers.set_dirty()
     return p
@@ -971,8 +854,6 @@ def validate_webagg_address(s):
     raise ValueError("'webagg.address' is not a valid IP address")
 
 
-# A validator dedicated to the named line styles, based on the items in
-# ls_mapper, and a list of possible strings read from Line2D.set_linestyle
 _validate_named_linestyle = ValidateInStrings(
     'linestyle',
     [*ls_mapper.keys(), *ls_mapper.values(), 'None', 'none', ' ', ''],
@@ -980,20 +861,9 @@ _validate_named_linestyle = ValidateInStrings(
 
 
 def _validate_linestyle(ls):
-    """
-    A validator for all possible line styles, the named ones *and*
-    the on-off ink sequences.
-    """
-    # Look first for a valid named line style, like '--' or 'solid' Also
-    # includes bytes(-arrays) here (they all fail _validate_named_linestyle);
-    # otherwise, if *ls* is of even-length, it will be passed to the instance
-    # of validate_nseq_float, which will return an absurd on-off ink
-    # sequence...
     if isinstance(ls, (str, bytes, bytearray)):
         return _validate_named_linestyle(ls)
 
-    # Look for an on-off ink sequence (in points) *of even length*.
-    # Offset is set to None.
     try:
         if len(ls) % 2 != 0:
             raise ValueError("the linestyle sequence {!r} is not of even "
@@ -1002,13 +872,10 @@ def _validate_linestyle(ls):
         return (None, validate_nseq_float()(ls))
 
     except (ValueError, TypeError):
-        # TypeError can be raised inside the instance of validate_nseq_float,
-        # by wrong types passed to float(), like NoneType.
         raise ValueError("linestyle {!r} is not a valid on-off ink "
                          "sequence.".format(ls))
 
 
-# a map from key -> value, converter
 defaultParams = {
     'backend':           [_auto_backend_sentinel, validate_backend],
     'backend_fallback':  [True, validate_bool],
@@ -1017,25 +884,22 @@ defaultParams = {
     'webagg.open_in_browser': [True, validate_bool],
     'webagg.port_retries': [50, validate_int],
     'toolbar':           ['toolbar2', validate_toolbar],
-    'datapath':          [None, validate_path_exists],  # handled by
-                                                        # _get_data_path_cached
+    'datapath':          [None, validate_path_exists],
     'interactive':       [False, validate_bool],
     'timezone':          ['UTC', validate_string],
 
-    # the verbosity setting
     'verbose.level': ['silent', _validate_verbose],
     'verbose.fileo': ['sys.stdout', validate_string],
 
-    # line props
-    'lines.linewidth':       [1.5, validate_float],  # line width in points
-    'lines.linestyle':       ['-', _validate_linestyle],  # solid line
-    'lines.color':           ['C0', validate_color],  # first color in color cycle
-    'lines.marker':          ['None', validate_string],  # marker name
-    'lines.markerfacecolor': ['auto', validate_color_or_auto],  # default color
-    'lines.markeredgecolor': ['auto', validate_color_or_auto],  # default color
+    'lines.linewidth':       [1.5, validate_float],
+    'lines.linestyle':       ['-', _validate_linestyle],
+    'lines.color':           ['C0', validate_color],
+    'lines.marker':          ['None', validate_string],
+    'lines.markerfacecolor': ['auto', validate_color_or_auto],
+    'lines.markeredgecolor': ['auto', validate_color_or_auto],
     'lines.markeredgewidth': [1.0, validate_float],
-    'lines.markersize':      [6, validate_float],    # markersize, in points
-    'lines.antialiased':     [True, validate_bool],  # antialiased (no jaggies)
+    'lines.markersize':      [6, validate_float],
+    'lines.antialiased':     [True, validate_bool],
     'lines.dash_joinstyle':  ['round', validate_joinstyle],
     'lines.solid_joinstyle': ['round', validate_joinstyle],
     'lines.dash_capstyle':   ['butt', validate_capstyle],
@@ -1046,24 +910,19 @@ defaultParams = {
     'lines.dotted_pattern':  [[1, 1.65], validate_nseq_float(allow_none=True)],
     'lines.scale_dashes':  [True, validate_bool],
 
-    # marker props
     'markers.fillstyle': ['full', validate_fillstyle],
 
-    ## patch props
-    'patch.linewidth':   [1.0, validate_float],     # line width in points
+    'patch.linewidth':   [1.0, validate_float],
     'patch.edgecolor':   ['black', validate_color],
     'patch.force_edgecolor': [False, validate_bool],
-    'patch.facecolor':   ['C0', validate_color],    # first color in cycle
-    'patch.antialiased': [True, validate_bool],     # antialiased (no jaggies)
+    'patch.facecolor':   ['C0', validate_color],
+    'patch.antialiased': [True, validate_bool],
 
-    ## hatch props
     'hatch.color': ['black', validate_color],
     'hatch.linewidth': [1.0, validate_float],
 
-    ## Histogram properties
     'hist.bins': [10, validate_hist_bins],
 
-    ## Boxplot properties
     'boxplot.notch': [False, validate_bool],
     'boxplot.vertical': [True, validate_bool],
     'boxplot.whiskers': [1.5, validate_whiskers],
@@ -1108,13 +967,12 @@ defaultParams = {
     'boxplot.meanprops.linestyle': ['--', _validate_linestyle],
     'boxplot.meanprops.linewidth': [1.0, validate_float],
 
-    ## font props
-    'font.family':     [['sans-serif'], validate_stringlist],  # used by text object
+    'font.family':     [['sans-serif'], validate_stringlist],
     'font.style':      ['normal', validate_string],
     'font.variant':    ['normal', validate_string],
     'font.stretch':    ['normal', validate_string],
     'font.weight':     ['normal', validate_string],
-    'font.size':       [10, validate_float],      # Base font size in points
+    'font.size':       [10, validate_float],
     'font.serif':      [['DejaVu Serif', 'Bitstream Vera Serif',
                          'Computer Modern Roman',
                          'New Century Schoolbook', 'Century Schoolbook L',
@@ -1139,7 +997,6 @@ defaultParams = {
                          'Courier', 'Fixed', 'Terminal', 'monospace'],
                         validate_stringlist],
 
-    # text props
     'text.color':          ['black', validate_color],
     'text.usetex':         [False, validate_bool],
     'text.latex.unicode':  [True, validate_bool],
@@ -1159,92 +1016,69 @@ defaultParams = {
     'mathtext.default':        ['it', validate_mathtext_default],
     'mathtext.fallback_to_cm': [True, validate_bool],
 
-    'image.aspect':        ['equal', validate_aspect],  # equal, auto, a number
+    'image.aspect':        ['equal', validate_aspect],
     'image.interpolation': ['nearest', validate_string],
-    'image.cmap':          ['viridis', validate_string],  # gray, jet, etc.
-    'image.lut':           [256, validate_int],  # lookup table
+    'image.cmap':          ['viridis', validate_string],
+    'image.lut':           [256, validate_int],
     'image.origin':        ['upper',
                             ValidateInStrings('image.origin', ['upper', 'lower'])],
     'image.resample':      [True, validate_bool],
-    # Specify whether vector graphics backends will combine all images on a
-    # set of axes into a single composite image
     'image.composite_image': [True, validate_bool],
 
-    # contour props
     'contour.negative_linestyle': ['dashed', _validate_linestyle],
     'contour.corner_mask':        [True, validate_bool],
 
-    # errorbar props
     'errorbar.capsize':      [0, validate_float],
 
-    # axes props
     'axes.axisbelow':        ['line', validate_axisbelow],
-    'axes.facecolor':        ['white', validate_color],  # background color
-    'axes.edgecolor':        ['black', validate_color],  # edge color
-    'axes.linewidth':        [0.8, validate_float],  # edge linewidth
+    'axes.facecolor':        ['white', validate_color],
+    'axes.edgecolor':        ['black', validate_color],
+    'axes.linewidth':        [0.8, validate_float],
 
-    'axes.spines.left':      [True, validate_bool],  # Set visibility of axes
-    'axes.spines.right':     [True, validate_bool],  # 'spines', the lines
-    'axes.spines.bottom':    [True, validate_bool],  # around the chart
-    'axes.spines.top':       [True, validate_bool],  # denoting data boundary
+    'axes.spines.left':      [True, validate_bool],
+    'axes.spines.right':     [True, validate_bool],
+    'axes.spines.bottom':    [True, validate_bool],
+    'axes.spines.top':       [True, validate_bool],
 
-    'axes.titlesize':        ['large', validate_fontsize],  # fontsize of the
-                                                            # axes title
-    'axes.titleweight':      ['normal', validate_string],  # font weight of axes title
-    'axes.titlepad':         [6.0, validate_float],  # pad from axes top to title in points
-    'axes.grid':             [False, validate_bool],   # display grid or not
-    'axes.grid.which':       ['major', validate_axis_locator],  # set whether the gid are by
-                                                                # default draw on 'major'
-                                                                # 'minor' or 'both' kind of
-                                                                # axis locator
-    'axes.grid.axis':        ['both', validate_grid_axis],  # grid type:
-                                                            # 'x', 'y', or 'both'
-    'axes.labelsize':        ['medium', validate_fontsize],  # fontsize of the
-                                                             # x any y labels
-    'axes.labelpad':         [4.0, validate_float],  # space between label and axis
-    'axes.labelweight':      ['normal', validate_string],  # fontsize of the x any y labels
-    'axes.labelcolor':       ['black', validate_color],    # color of axis label
+    'axes.titlesize':        ['large', validate_fontsize],
+    'axes.titleweight':      ['normal', validate_string],
+    'axes.titlepad':         [6.0, validate_float],
+    'axes.grid':             [False, validate_bool],
+    'axes.grid.which':       ['major', validate_axis_locator],
+    'axes.grid.axis':        ['both', validate_grid_axis],
+    'axes.labelsize':        ['medium', validate_fontsize],
+    'axes.labelpad':         [4.0, validate_float],
+    'axes.labelweight':      ['normal', validate_string],
+    'axes.labelcolor':       ['black', validate_color],
     'axes.formatter.limits': [[-7, 7], validate_nseq_int(2)],
-                               # use scientific notation if log10
-                               # of the axis range is smaller than the
-                               # first or larger than the second
     'axes.formatter.use_locale': [False, validate_bool],
-                               # Use the current locale to format ticks
     'axes.formatter.use_mathtext': [False, validate_bool],
-    'axes.formatter.min_exponent': [0, validate_int],  # minimum exponent to format in scientific notation
+    'axes.formatter.min_exponent': [0, validate_int],
     'axes.formatter.useoffset': [True, validate_bool],
     'axes.formatter.offset_threshold': [4, validate_int],
     'axes.unicode_minus': [True, validate_bool],
-    # This entry can be either a cycler object or a
-    # string repr of a cycler-object, which gets eval()'ed
-    # to create the object.
     'axes.prop_cycle': [
         ccycler('color',
                 ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728',
                  '#9467bd', '#8c564b', '#e377c2', '#7f7f7f',
                  '#bcbd22', '#17becf']),
         validate_cycler],
-    # If 'data', axes limits are set close to the data.
-    # If 'round_numbers' axes limits are set to the nearest round numbers.
     'axes.autolimit_mode': [
         'data',
         ValidateInStrings('autolimit_mode', ['data', 'round_numbers'])],
     'axes.xmargin': [0.05, ValidateInterval(0, 1,
                                             closedmin=True,
-                                            closedmax=True)],  # margin added to xaxis
+                                            closedmax=True)],
     'axes.ymargin': [0.05, ValidateInterval(0, 1,
                                             closedmin=True,
-                                            closedmax=True)],  # margin added to yaxis
+                                            closedmax=True)],
 
-    'polaraxes.grid': [True, validate_bool],  # display polar grid or
-                                                     # not
-    'axes3d.grid': [True, validate_bool],  # display 3d grid
+    'polaraxes.grid': [True, validate_bool],
+    'axes3d.grid': [True, validate_bool],
 
-    # scatter props
     'scatter.marker': ['o', validate_string],
     'scatter.edgecolors': ['face', validate_string],
 
-    # TODO validate that these are valid datetime format strings
     'date.autoformatter.year': ['%Y', validate_string],
     'date.autoformatter.month': ['%Y-%m', validate_string],
     'date.autoformatter.day': ['%Y-%m-%d', validate_string],
@@ -1253,98 +1087,79 @@ defaultParams = {
     'date.autoformatter.second': ['%H:%M:%S', validate_string],
     'date.autoformatter.microsecond': ['%M:%S.%f', validate_string],
 
-    #legend properties
     'legend.fancybox': [True, validate_bool],
     'legend.loc': ['best', validate_legend_loc],
-    # the number of points in the legend line
     'legend.numpoints': [1, validate_int],
-    # the number of points in the legend line for scatter
     'legend.scatterpoints': [1, validate_int],
     'legend.fontsize': ['medium', validate_fontsize],
     'legend.title_fontsize': [None, validate_fontsize_None],
-     # the relative size of legend markers vs. original
     'legend.markerscale': [1.0, validate_float],
     'legend.shadow': [False, validate_bool],
-     # whether or not to draw a frame around legend
     'legend.frameon': [True, validate_bool],
-     # alpha value of the legend frame
     'legend.framealpha': [0.8, validate_float_or_None],
 
-    ## the following dimensions are in fraction of the font size
-    'legend.borderpad': [0.4, validate_float],  # units are fontsize
-    # the vertical space between the legend entries
+    'legend.borderpad': [0.4, validate_float],
     'legend.labelspacing': [0.5, validate_float],
-    # the length of the legend lines
     'legend.handlelength': [2., validate_float],
-    # the length of the legend lines
     'legend.handleheight': [0.7, validate_float],
-    # the space between the legend line and legend text
     'legend.handletextpad': [.8, validate_float],
-    # the border between the axes and legend edge
     'legend.borderaxespad': [0.5, validate_float],
-    # the border between the axes and legend edge
     'legend.columnspacing': [2., validate_float],
     'legend.facecolor': ['inherit', validate_color_or_inherit],
     'legend.edgecolor': ['0.8', validate_color_or_inherit],
 
-    # tick properties
-    'xtick.top':         [False, validate_bool],   # draw ticks on the top side
-    'xtick.bottom':      [True, validate_bool],   # draw ticks on the bottom side
-    'xtick.labeltop':    [False, validate_bool],  # draw label on the top
-    'xtick.labelbottom': [True, validate_bool],  # draw label on the bottom
-    'xtick.major.size':  [3.5, validate_float],    # major xtick size in points
-    'xtick.minor.size':  [2, validate_float],    # minor xtick size in points
-    'xtick.major.width': [0.8, validate_float],  # major xtick width in points
-    'xtick.minor.width': [0.6, validate_float],  # minor xtick width in points
-    'xtick.major.pad':   [3.5, validate_float],    # distance to label in points
-    'xtick.minor.pad':   [3.4, validate_float],    # distance to label in points
-    'xtick.color':       ['black', validate_color],  # color of the xtick labels
-    'xtick.minor.visible':   [False, validate_bool],    # visibility of the x axis minor ticks
-    'xtick.minor.top':   [True, validate_bool],  # draw x axis top minor ticks
-    'xtick.minor.bottom':    [True, validate_bool],    # draw x axis bottom minor ticks
-    'xtick.major.top':   [True, validate_bool],  # draw x axis top major ticks
-    'xtick.major.bottom':    [True, validate_bool],    # draw x axis bottom major ticks
+    'xtick.top':         [False, validate_bool],
+    'xtick.bottom':      [True, validate_bool],
+    'xtick.labeltop':    [False, validate_bool],
+    'xtick.labelbottom': [True, validate_bool],
+    'xtick.major.size':  [3.5, validate_float],
+    'xtick.minor.size':  [2, validate_float],
+    'xtick.major.width': [0.8, validate_float],
+    'xtick.minor.width': [0.6, validate_float],
+    'xtick.major.pad':   [3.5, validate_float],
+    'xtick.minor.pad':   [3.4, validate_float],
+    'xtick.color':       ['black', validate_color],
+    'xtick.minor.visible':   [False, validate_bool],
+    'xtick.minor.top':   [True, validate_bool],
+    'xtick.minor.bottom':    [True, validate_bool],
+    'xtick.major.top':   [True, validate_bool],
+    'xtick.major.bottom':    [True, validate_bool],
 
-    # fontsize of the xtick labels
     'xtick.labelsize':   ['medium', validate_fontsize],
-    'xtick.direction':   ['out', validate_string],            # direction of xticks
+    'xtick.direction':   ['out', validate_string],
     'xtick.alignment': ["center", _validate_alignment],
 
-    'ytick.left':        [True, validate_bool],  # draw ticks on the left side
-    'ytick.right':       [False, validate_bool],  # draw ticks on the right side
-    'ytick.labelleft':   [True, validate_bool],  # draw tick labels on the left side
-    'ytick.labelright':  [False, validate_bool],  # draw tick labels on the right side
-    'ytick.major.size':  [3.5, validate_float],     # major ytick size in points
-    'ytick.minor.size':  [2, validate_float],     # minor ytick size in points
-    'ytick.major.width': [0.8, validate_float],   # major ytick width in points
-    'ytick.minor.width': [0.6, validate_float],   # minor ytick width in points
-    'ytick.major.pad':   [3.5, validate_float],     # distance to label in points
-    'ytick.minor.pad':   [3.4, validate_float],     # distance to label in points
-    'ytick.color':       ['black', validate_color],   # color of the ytick labels
-    'ytick.minor.visible':   [False, validate_bool],    # visibility of the y axis minor ticks
-    'ytick.minor.left':   [True, validate_bool],  # draw y axis left minor ticks
-    'ytick.minor.right':    [True, validate_bool],    # draw y axis right minor ticks
-    'ytick.major.left':   [True, validate_bool],  # draw y axis left major ticks
-    'ytick.major.right':    [True, validate_bool],    # draw y axis right major ticks
+    'ytick.left':        [True, validate_bool],
+    'ytick.right':       [False, validate_bool],
+    'ytick.labelleft':   [True, validate_bool],
+    'ytick.labelright':  [False, validate_bool],
+    'ytick.major.size':  [3.5, validate_float],
+    'ytick.minor.size':  [2, validate_float],
+    'ytick.major.width': [0.8, validate_float],
+    'ytick.minor.width': [0.6, validate_float],
+    'ytick.major.pad':   [3.5, validate_float],
+    'ytick.minor.pad':   [3.4, validate_float],
+    'ytick.color':       ['black', validate_color],
+    'ytick.minor.visible':   [False, validate_bool],
+    'ytick.minor.left':   [True, validate_bool],
+    'ytick.minor.right':    [True, validate_bool],
+    'ytick.major.left':   [True, validate_bool],
+    'ytick.major.right':    [True, validate_bool],
 
-    # fontsize of the ytick labels
     'ytick.labelsize':   ['medium', validate_fontsize],
-    'ytick.direction':   ['out', validate_string],            # direction of yticks
+    'ytick.direction':   ['out', validate_string],
     'ytick.alignment': ["center_baseline", _validate_alignment],
 
-    'grid.color':        ['#b0b0b0', validate_color],  # grid color
-    'grid.linestyle':    ['-', _validate_linestyle],  # solid
-    'grid.linewidth':    [0.8, validate_float],     # in points
+    'grid.color':        ['#b0b0b0', validate_color],
+    'grid.linestyle':    ['-', _validate_linestyle],
+    'grid.linewidth':    [0.8, validate_float],
     'grid.alpha':        [1.0, validate_float],
 
-    ## figure props
-    # figure title
     'figure.titlesize':   ['large', validate_fontsize],
     'figure.titleweight': ['normal', validate_string],
 
-    # figure size in inches: width by height
     'figure.figsize':    [[6.4, 4.8], validate_nseq_float(2)],
-    'figure.dpi':        [100, validate_float],  # DPI
+    'figure.dpi':        [100, validate_float],
     'figure.facecolor':  ['white', validate_color],
     'figure.edgecolor':  ['white', validate_color],
     'figure.frameon':    [True, validate_bool],
@@ -1364,68 +1179,47 @@ defaultParams = {
     'figure.subplot.hspace': [0.2, ValidateInterval(0, 1, closedmin=True,
                                                      closedmax=False)],
 
-    # do constrained_layout.
     'figure.constrained_layout.use': [False, validate_bool],
-    # wspace and hspace are fraction of adjacent subplots to use
-    # for space.  Much smaller than above because we don't need
-    # room for the text.
     'figure.constrained_layout.hspace': [0.02, ValidateInterval(
             0, 1, closedmin=True, closedmax=False)],
     'figure.constrained_layout.wspace': [0.02, ValidateInterval(
             0, 1, closedmin=True, closedmax=False)],
-    # This is a buffer around the axes in inches.  This is 3pts.
     'figure.constrained_layout.h_pad': [0.04167, validate_float],
     'figure.constrained_layout.w_pad': [0.04167, validate_float],
 
-    ## Saving figure's properties
-    'savefig.dpi':         ['figure', validate_dpi],  # DPI
+    'savefig.dpi':         ['figure', validate_dpi],
     'savefig.facecolor':   ['white', validate_color],
     'savefig.edgecolor':   ['white', validate_color],
     'savefig.frameon':     [True, validate_bool],
     'savefig.orientation': ['portrait', validate_orientation],
     'savefig.jpeg_quality': [95, validate_int],
-    # value checked by backend at runtime
     'savefig.format':     ['png', update_savefig_format],
-    # options are 'tight', or 'standard'. 'standard' validates to None.
     'savefig.bbox':       ['standard', validate_bbox],
     'savefig.pad_inches': [0.1, validate_float],
-    # default directory in savefig dialog box
     'savefig.directory': ['~', validate_string],
     'savefig.transparent': [False, validate_bool],
 
-    # Maintain shell focus for TkAgg
     'tk.window_focus':  [False, validate_bool],
 
-    # Set the papersize/type
     'ps.papersize':     ['letter', validate_ps_papersize],
     'ps.useafm':        [False, validate_bool],
-    # use ghostscript or xpdf to distill ps output
     'ps.usedistiller':  [False, validate_ps_distiller],
-    'ps.distiller.res': [6000, validate_int],     # dpi
-    'ps.fonttype':      [3, validate_fonttype],  # 3 (Type3) or 42 (Truetype)
-    # compression level from 0 to 9; 0 to disable
+    'ps.distiller.res': [6000, validate_int],
+    'ps.fonttype':      [3, validate_fonttype],
     'pdf.compression':  [6, validate_int],
-    # ignore any color-setting commands from the frontend
     'pdf.inheritcolor': [False, validate_bool],
-    # use only the 14 PDF core fonts embedded in every PDF viewing application
     'pdf.use14corefonts': [False, validate_bool],
-    'pdf.fonttype':     [3, validate_fonttype],  # 3 (Type3) or 42 (Truetype)
+    'pdf.fonttype':     [3, validate_fonttype],
 
-    'pgf.debug':     [False, validate_bool],  # output debug information
-    # choose latex application for creating pdf files (xelatex/lualatex)
+    'pgf.debug':     [False, validate_bool],
     'pgf.texsystem': ['xelatex', validate_pgf_texsystem],
-    # use matplotlib rc settings for font configuration
     'pgf.rcfonts':   [True, validate_bool],
-    # provide a custom preamble for the latex process
     'pgf.preamble':  ['', _validate_tex_preamble],
 
-    # write raster image data directly into the svg file
     'svg.image_inline':     [True, validate_bool],
-    # True to save all characters as paths in the SVG
     'svg.fonttype':         ['path', validate_svg_fonttype],
     'svg.hashsalt':         [None, validate_string_or_None],
 
-    # set this when you want to generate hardcopy docstring
     'docstring.hardcopy': [False, validate_bool],
 
     'path.simplify': [True, validate_bool],
@@ -1433,9 +1227,8 @@ defaultParams = {
     'path.snap': [True, validate_bool],
     'path.sketch': [None, validate_sketch],
     'path.effects': [[], validate_any],
-    'agg.path.chunksize': [0, validate_int],       # 0 to disable chunking;
+    'agg.path.chunksize': [0, validate_int],
 
-    # key-mappings (multi-character mappings should be a list/tuple)
     'keymap.fullscreen':   [['f', 'ctrl+f'], validate_stringlist],
     'keymap.home':         [['h', 'r', 'home'], validate_stringlist],
     'keymap.back':         [['left', 'c', 'backspace', 'MouseButton.BACK'],
@@ -1455,37 +1248,21 @@ defaultParams = {
     'keymap.help':         [['f1'], validate_stringlist],
     'keymap.copy':         [['ctrl+c', 'cmd+c'], validate_stringlist],
 
-    # sample data
     'examples.directory': ['', validate_string],
 
-    # Animation settings
     'animation.html':         ['none', validate_movie_html_fmt],
-    # Limit, in MB, of size of base64 encoded animation in HTML
-    # (i.e. IPython notebook)
     'animation.embed_limit':  [20, validate_float],
     'animation.writer':       ['ffmpeg', validate_movie_writer],
     'animation.codec':        ['h264', validate_string],
     'animation.bitrate':      [-1, validate_int],
-    # Controls image format when frames are written to disk
     'animation.frame_format': ['png', validate_movie_frame_fmt],
-    # Additional arguments for HTML writer
     'animation.html_args':    [[], validate_stringlist],
-    # Path to ffmpeg binary. If just binary name, subprocess uses $PATH.
     'animation.ffmpeg_path':  ['ffmpeg', validate_animation_writer_path],
-    # Additional arguments for ffmpeg movie writer (using pipes)
     'animation.ffmpeg_args':   [[], validate_stringlist],
-    # Path to AVConv binary. If just binary name, subprocess uses $PATH.
     'animation.avconv_path':   ['avconv', validate_animation_writer_path],
-    # Additional arguments for avconv movie writer (using pipes)
     'animation.avconv_args':   [[], validate_stringlist],
-     # Path to convert binary. If just binary name, subprocess uses $PATH.
     'animation.convert_path':  ['convert', validate_animation_writer_path],
-     # Additional arguments for convert movie writer (using pipes)
     'animation.convert_args':  [[], validate_stringlist],
 
-    # Classic (pre 2.0) compatibility mode
-    # This is used for things that are hard to make backward compatible
-    # with a sane rcParam alone.  This does *not* turn on classic mode
-    # altogether.  For that use `matplotlib.style.use('classic')`.
     '_internal.classic_mode': [False, validate_bool]
 }

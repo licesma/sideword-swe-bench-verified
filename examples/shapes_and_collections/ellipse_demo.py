@@ -1,12 +1,3 @@
-"""
-============
-Ellipse Demo
-============
-
-Draw many ellipses. Here individual ellipses are drawn. Compare this
-to the :doc:`Ellipse collection example
-</gallery/shapes_and_collections/ellipse_collection>`.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Ellipse
@@ -30,19 +21,12 @@ ax.set_ylim(0, 10)
 
 plt.show()
 
-#############################################################################
-# ===============
-# Ellipse Rotated
-# ===============
-#
-# Draw many ellipses with different angles.
-#
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Ellipse
 
-delta = 45.0  # degrees
+delta = 45.0
 
 angles = np.arange(0, 360 + delta, delta)
 ells = [Ellipse((1, 1), 4, 2, a) for a in angles]
@@ -59,15 +43,6 @@ plt.ylim(-1, 3)
 
 plt.show()
 
-#############################################################################
-#
-# ------------
-#
-# References
-# """"""""""
-#
-# The use of the following functions, methods, classes and modules is shown
-# in this example:
 
 import matplotlib
 matplotlib.patches

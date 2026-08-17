@@ -1,11 +1,6 @@
-"""
-An experimental support for curvilinear grid.
-"""
 
 import functools
 
-# TODO :
-# see if tick_iterator method can be simplified by reusing the parent method.
 
 import numpy as np
 
@@ -21,12 +16,8 @@ class FloatingAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper)
 class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
 
     def __init__(self, grid_helper, side, nth_coord_ticks=None):
-        """
-        nth_coord = along which coordinate value varies.
-         nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-        """
 
-        value, nth_coord = grid_helper.get_data_boundary(side)  # return v= 0 , nth=1, extremes of the other coordinate.
+        value, nth_coord = grid_helper.get_data_boundary(side)
         super().__init__(grid_helper, nth_coord, value, axis_direction=side)
         if nth_coord_ticks is None:
             nth_coord_ticks = nth_coord
@@ -69,10 +60,9 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
             return None, None
 
     def get_tick_transform(self, axes):
-        return IdentityTransform()  # axes.transData
+        return IdentityTransform()
 
     def get_tick_iterators(self, axes):
-        """tick_loc, tick_angle, tick_label, (optionally) tick_label"""
 
         grid_finder = self.grid_helper.grid_finder
 
@@ -110,7 +100,6 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
             x2, y2 = x2y2.transpose()
             return x2, y2
 
-        # find angles
         if self.nth_coord == 0:
             xx0 = np.full_like(yy0, self.value)
 
@@ -148,9 +137,9 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
             labels = [l for l, m in zip(labels, mask) if m]
 
         def f1():
-            dd = np.arctan2(yy1b-yy1a, xx1b-xx1a)  # angle normal
-            dd2 = np.arctan2(yy2b-yy2a, xx2b-xx2a)  # angle tangent
-            mm = ((yy1b-yy1a)==0.) & ((xx1b-xx1a)==0.)  # mask where dd1 is not defined
+            dd = np.arctan2(yy1b-yy1a, xx1b-xx1a)
+            dd2 = np.arctan2(yy2b-yy2a, xx2b-xx2a)
+            mm = ((yy1b-yy1a)==0.) & ((xx1b-xx1a)==0.)
             dd[mm] = dd2[mm] + np.pi / 2
 
             trans_tick = self.get_tick_transform(axes)
@@ -188,13 +177,6 @@ class ExtremeFinderFixed(ExtremeFinderSimple):
         self._extremes = extremes
 
     def __call__(self, transform_xy, x1, y1, x2, y2):
-        """
-        get extreme values.
-
-        x1, y1, x2, y2 in image coordinates (0-based)
-        nx, ny : number of division in each axis
-        """
-        #lon_min, lon_max, lat_min, lat_max = self._extremes
         return self._extremes
 
 
@@ -205,15 +187,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
                  grid_locator2=None,
                  tick_formatter1=None,
                  tick_formatter2=None):
-        """
-        aux_trans : a transform from the source (curved) coordinate to
-        target (rectilinear) coordinate. An instance of MPL's Transform
-        (inverse transform should be defined) or a tuple of two callable
-        objects which defines the transform and its inverse. The callables
-        need take two arguments of array of source coordinates and
-        should return two target coordinates:
-        e.g., *x2, y2 = trans(x1, y1)*
-        """
 
         self._old_values = None
 
@@ -227,25 +200,9 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
                          tick_formatter1=tick_formatter1,
                          tick_formatter2=tick_formatter2)
 
-    # def update_grid_finder(self, aux_trans=None, **kw):
-    #     if aux_trans is not None:
-    #         self.grid_finder.update_transform(aux_trans)
-    #     self.grid_finder.update(**kw)
-    #     self.invalidate()
 
-    # def _update(self, x1, x2, y1, y2):
-    #     "bbox in 0-based image coordinates"
-    #     # update wcsgrid
-    #     if self.valid() and self._old_values == (x1, x2, y1, y2):
-    #         return
-    #     self._update_grid(x1, y1, x2, y2)
-    #     self._old_values = (x1, x2, y1, y2)
-    #     self._force_update = False
 
     def get_data_boundary(self, side):
-        """
-        return v= 0 , nth=1
-        """
         lon1, lon2, lat1, lat2 = self._extremes
         return dict(left=(lon1, 0),
                     right=(lon2, 0),
@@ -273,30 +230,13 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
 
         return axisline
 
-    # new_floating_axis will inherit the grid_helper's extremes.
 
-    # def new_floating_axis(self, nth_coord,
-    #                       value,
-    #                       axes=None,
-    #                       axis_direction="bottom"
-    #                       ):
 
-    #     axis = super(GridHelperCurveLinear,
-    #                  self).new_floating_axis(nth_coord,
-    #                                          value, axes=axes,
-    #                                          axis_direction=axis_direction)
 
-    #     # set extreme values of the axis helper
-    #     if nth_coord == 1:
-    #         axis.get_helper().set_extremes(*self._extremes[:2])
-    #     elif nth_coord == 0:
-    #         axis.get_helper().set_extremes(*self._extremes[2:])
 
-    #     return axis
 
     def _update_grid(self, x1, y1, x2, y2):
 
-        # self.grid_info = self.grid_finder.get_grid_info(x1, y1, x2, y2)
 
         if self.grid_info is None:
             self.grid_info = dict()
@@ -313,7 +253,7 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
                   grid_finder.grid_locator1(lon_min, lon_max)
         lat_levs, lat_n, lat_factor = \
                   grid_finder.grid_locator2(lat_min, lat_max)
-        grid_info["extremes"] = lon_min, lon_max, lat_min, lat_max  # extremes
+        grid_info["extremes"] = lon_min, lon_max, lat_min, lat_max
 
         grid_info["lon_info"] = lon_levs, lon_n, lon_factor
         grid_info["lat_info"] = lat_levs, lat_n, lat_factor
@@ -348,7 +288,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
         lon_lines, lat_lines = grid_finder._get_raw_grid_lines(extremes[:2],
                                                                extremes[2:],
                                                                *extremes)
-        # lon_min, lon_max, lat_min, lat_max)
 
         grid_info["lon_lines0"] = lon_lines
         grid_info["lat_lines0"] = lat_lines
@@ -365,9 +304,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
         return grid_lines
 
     def get_boundary(self):
-        """
-        return Nx2 array of x,y coordinate of the boundary
-        """
         x0, x1, y0, y1 = self._extremes
         tr = self._aux_trans
 
@@ -400,17 +336,6 @@ class FloatingAxesBase(object):
         self.adjust_axes_lim()
 
     def _gen_axes_patch(self):
-        """
-        Returns the patch used to draw the background of the axes.  It
-        is also used as the clipping path for any data elements on the
-        axes.
-
-        In the standard axes, this is a rectangle, but in other
-        projections it may not be.
-
-        .. note::
-            Intended to be overridden by new projection types.
-        """
         import matplotlib.patches as mpatches
         grid_helper = self.get_grid_helper()
         t = grid_helper.get_boundary()
@@ -418,7 +343,6 @@ class FloatingAxesBase(object):
 
     def cla(self):
         self._axes_class_floating.cla(self)
-        # HostAxes.cla(self)
         self.patch.set_transform(self.transData)
 
         patch = self._axes_class_floating._gen_axes_patch(self)

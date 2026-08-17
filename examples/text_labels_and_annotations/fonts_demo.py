@@ -1,19 +1,9 @@
-"""
-==================================
-Fonts demo (object-oriented style)
-==================================
-
-Set font properties using setters.
-
-See :doc:`fonts_demo_kw` to achieve the same effect using kwargs.
-"""
 
 from matplotlib.font_manager import FontProperties
 import matplotlib.pyplot as plt
 
 font0 = FontProperties()
 alignment = {'horizontalalignment': 'center', 'verticalalignment': 'baseline'}
-# Show family options
 
 families = ['serif', 'sans-serif', 'cursive', 'fantasy', 'monospace']
 
@@ -29,7 +19,6 @@ for k, family in enumerate(families):
     font.set_family(family)
     t = plt.figtext(0.1, yp[k], family, fontproperties=font, **alignment)
 
-# Show style options
 
 styles = ['normal', 'italic', 'oblique']
 
@@ -41,7 +30,6 @@ for k, style in enumerate(styles):
     font.set_style(style)
     t = plt.figtext(0.3, yp[k], style, fontproperties=font, **alignment)
 
-# Show variant options
 
 variants = ['normal', 'small-caps']
 
@@ -53,7 +41,6 @@ for k, variant in enumerate(variants):
     font.set_variant(variant)
     t = plt.figtext(0.5, yp[k], variant, fontproperties=font, **alignment)
 
-# Show weight options
 
 weights = ['light', 'normal', 'medium', 'semibold', 'bold', 'heavy', 'black']
 
@@ -64,7 +51,6 @@ for k, weight in enumerate(weights):
     font.set_weight(weight)
     t = plt.figtext(0.7, yp[k], weight, fontproperties=font, **alignment)
 
-# Show size options
 
 sizes = ['xx-small', 'x-small', 'small', 'medium', 'large',
          'x-large', 'xx-large']
@@ -76,7 +62,6 @@ for k, size in enumerate(sizes):
     font.set_size(size)
     t = plt.figtext(0.9, yp[k], size, fontproperties=font, **alignment)
 
-# Show bold italic
 
 font = font0.copy()
 font.set_style('italic')

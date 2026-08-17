@@ -1,32 +1,3 @@
-r"""
-This module supports embedded TeX expressions in matplotlib via dvipng
-and dvips for the raster and postscript backends.  The tex and
-dvipng/dvips information is cached in ~/.matplotlib/tex.cache for reuse between
-sessions
-
-Requirements:
-
-* latex
-* \*Agg backends: dvipng>=1.6
-* PS backend: psfrag, dvips, and Ghostscript>=8.60
-
-Backends:
-
-* \*Agg
-* PS
-* PDF
-
-For raster output, you can get RGBA numpy arrays from TeX expressions
-as follows::
-
-  texmanager = TexManager()
-  s = ('\TeX\ is Number '
-       '$\displaystyle\sum_{n=1}^\infty\frac{-e^{i\pi}}{2^n}$!')
-  Z = texmanager.get_rgba(s, fontsize=12, dpi=80, rgb=(1,0,0))
-
-To enable tex rendering of all text in your matplotlib figure, set
-:rc:`text.usetex` to True.
-"""
 
 import copy
 import functools
@@ -47,22 +18,14 @@ _log = logging.getLogger(__name__)
 
 
 class TexManager(object):
-    """
-    Convert strings to dvi files using TeX, caching the results to a directory.
-
-    Repeated calls to this constructor always return the same instance.
-    """
 
     cachedir = mpl.get_cachedir()
     if cachedir is not None:
         texcache = os.path.join(cachedir, 'tex.cache')
         Path(texcache).mkdir(parents=True, exist_ok=True)
     else:
-        # Should only happen in a restricted environment (such as Google App
-        # Engine). Deal with this gracefully by not creating a cache directory.
         texcache = None
 
-    # Caches.
     rgba_arrayd = {}
     grey_arrayd = {}
 
@@ -96,7 +59,7 @@ class TexManager(object):
         ('text.latex.preamble', 'text.latex.unicode', 'text.latex.preview',
          'font.family') + tuple('font.' + n for n in font_families))
 
-    @functools.lru_cache()  # Always return the same instance.
+    @functools.lru_cache()
     def __new__(cls):
         self = object.__new__(cls)
         self._reinit()
@@ -137,15 +100,10 @@ class TexManager(object):
                           'family in rcParams. Using default.', font_family)
                 setattr(self, font_family_attr, self.font_info[font_family])
             fontconfig.append(getattr(self, font_family_attr)[0])
-        # Add a hash of the latex preamble to self._fontconfig so that the
-        # correct png is selected for strings rendered with same font and dpi
-        # even if the latex preamble changes within the session
         preamble_bytes = self.get_custom_preamble().encode('utf-8')
         fontconfig.append(hashlib.md5(preamble_bytes).hexdigest())
         self._fontconfig = ''.join(fontconfig)
 
-        # The following packages and commands need to be included in the latex
-        # file's preamble:
         cmd = [self.serif[1], self.sans_serif[1], self.monospace[1]]
         if self.font_family == 'cursive':
             cmd.append(self.cursive[1])
@@ -153,16 +111,12 @@ class TexManager(object):
             [r'\usepackage{type1cm}'] + cmd + [r'\usepackage{textcomp}'])
 
     def get_basefile(self, tex, fontsize, dpi=None):
-        """
-        Return a filename based on a hash of the string, fontsize, and dpi.
-        """
         s = ''.join([tex, self.get_font_config(), '%f' % fontsize,
                      self.get_custom_preamble(), str(dpi or '')])
         return os.path.join(
             self.texcache, hashlib.md5(s.encode('utf-8')).hexdigest())
 
     def get_font_config(self):
-        """Reinitializes self if relevant rcParams on have changed."""
         if self._rc_cache is None:
             self._rc_cache = dict.fromkeys(self._rc_cache_keys)
         changed = [par for par in self._rc_cache_keys
@@ -172,7 +126,6 @@ class TexManager(object):
             for k in changed:
                 _log.debug('%-20s: %-10s -> %-10s',
                            k, self._rc_cache[k], rcParams[k])
-                # deepcopy may not be necessary, but feels more future-proof
                 self._rc_cache[k] = copy.deepcopy(rcParams[k])
             _log.debug('RE-INIT\nold fontconfig: %s', self._fontconfig)
             self._reinit()
@@ -180,21 +133,12 @@ class TexManager(object):
         return self._fontconfig
 
     def get_font_preamble(self):
-        """
-        Return a string containing font configuration for the tex preamble.
-        """
         return self._font_preamble
 
     def get_custom_preamble(self):
-        """Return a string containing user additions to the tex preamble."""
         return rcParams['text.latex.preamble']
 
     def make_tex(self, tex, fontsize):
-        """
-        Generate a tex file to render the tex string at a specific font size.
-
-        Return the file name.
-        """
         basefile = self.get_basefile(tex, fontsize)
         texfile = '%s.tex' % basefile
         custom_preamble = self.get_custom_preamble()
@@ -238,14 +182,6 @@ class TexManager(object):
         r"MatplotlibBox:\(([\d.]+)pt\+([\d.]+)pt\)x([\d.]+)pt")
 
     def make_tex_preview(self, tex, fontsize):
-        """
-        Generate a tex file to render the tex string at a specific font size.
-
-        It uses the preview.sty to determine the dimension (width, height,
-        descent) of the output.
-
-        Return the file name.
-        """
         basefile = self.get_basefile(tex, fontsize)
         texfile = '%s.tex' % basefile
         custom_preamble = self.get_custom_preamble()
@@ -260,8 +196,6 @@ class TexManager(object):
         else:
             unicode_preamble = ''
 
-        # newbox, setbox, immediate, etc. are used to find the box
-        # extent of the rendered text.
 
         s = r"""
 \documentclass{article}
@@ -319,11 +253,6 @@ class TexManager(object):
         return report
 
     def make_dvi(self, tex, fontsize):
-        """
-        Generate a dvi file containing latex's layout of tex string.
-
-        Return the file name.
-        """
 
         if rcParams['text.latex.preview']:
             return self.make_dvi_preview(tex, fontsize)
@@ -346,14 +275,6 @@ class TexManager(object):
         return dvifile
 
     def make_dvi_preview(self, tex, fontsize):
-        """
-        Generate a dvi file containing latex's layout of tex string.
-
-        It calls make_tex_preview() method and store the size information
-        (width, height, descent) in a separate file.
-
-        Return the file name.
-        """
         basefile = self.get_basefile(tex, fontsize)
         dvifile = '%s.dvi' % basefile
         baselinefile = '%s.baseline' % basefile
@@ -364,8 +285,6 @@ class TexManager(object):
                 ["latex", "-interaction=nonstopmode", "--halt-on-error",
                  texfile], tex)
 
-            # find the box extent information in the latex output
-            # file and store them in ".baseline" file
             m = TexManager._re_vbox.search(report.decode("utf-8"))
             with open(basefile + '.baseline', "w") as fh:
                 fh.write(" ".join(m.groups()))
@@ -380,14 +299,8 @@ class TexManager(object):
         return dvifile
 
     def make_png(self, tex, fontsize, dpi):
-        """
-        Generate a png file containing latex's rendering of tex string.
-
-        Return the file name.
-        """
         basefile = self.get_basefile(tex, fontsize, dpi)
         pngfile = '%s.png' % basefile
-        # see get_rgba for a discussion of the background
         if not os.path.exists(pngfile):
             dvifile = self.make_dvi(tex, fontsize)
             self._run_checked_subprocess(
@@ -396,7 +309,6 @@ class TexManager(object):
         return pngfile
 
     def get_grey(self, tex, fontsize=None, dpi=None):
-        """Return the alpha channel."""
         from matplotlib import _png
         key = tex, self.get_font_config(), fontsize, dpi
         alpha = self.grey_arrayd.get(key)
@@ -407,7 +319,6 @@ class TexManager(object):
         return alpha
 
     def get_rgba(self, tex, fontsize=None, dpi=None, rgb=(0, 0, 0)):
-        """Return latex's rendering of the tex string as an rgba array."""
         if not fontsize:
             fontsize = rcParams['font.size']
         if not dpi:
@@ -424,14 +335,12 @@ class TexManager(object):
         return Z
 
     def get_text_width_height_descent(self, tex, fontsize, renderer=None):
-        """Return width, height and descent of the text."""
         if tex.strip() == '':
             return 0, 0, 0
 
         dpi_fraction = renderer.points_to_pixels(1.) if renderer else 1
 
         if rcParams['text.latex.preview']:
-            # use preview.sty
             basefile = self.get_basefile(tex, fontsize)
             baselinefile = '%s.baseline' % basefile
 
@@ -444,9 +353,7 @@ class TexManager(object):
             return width, height + depth, depth
 
         else:
-            # use dviread. It sometimes returns a wrong descent.
             dvifile = self.make_dvi(tex, fontsize)
             with dviread.Dvi(dvifile, 72 * dpi_fraction) as dvi:
                 page, = dvi
-            # A total height (including the descent) needs to be returned.
             return page.width, page.height + page.descent, page.descent

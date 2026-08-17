@@ -1,10 +1,3 @@
-"""
-===========
-Symlog Demo
-===========
-
-Example use of symlog (symmetric log) axis scaling.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -17,7 +10,7 @@ plt.plot(x, y)
 plt.xscale('symlog')
 plt.ylabel('symlogx')
 plt.grid(True)
-plt.gca().xaxis.grid(True, which='minor')  # minor grid on too
+plt.gca().xaxis.grid(True, which='minor')
 
 plt.subplot(312)
 plt.plot(y, x)

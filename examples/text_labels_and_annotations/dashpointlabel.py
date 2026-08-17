@@ -1,23 +1,14 @@
-"""
-===============
-Dashpoint Label
-===============
-
-"""
 
 import warnings
 
 import matplotlib.pyplot as plt
 
-warnings.simplefilter("ignore")  # Ignore deprecation of withdash.
+warnings.simplefilter("ignore")
 
 DATA = ((1, 3),
         (2, 4),
         (3, 1),
         (4, 2))
-# dash_style =
-#     direction, length, (text)rotation, dashrotation, push
-# (The parameters are varied to show their effects, not for visual appeal).
 dash_style = (
     (0, 20, -15, 30, 10),
     (1, 30, 0, 15, 10),

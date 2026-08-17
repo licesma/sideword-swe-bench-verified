@@ -1,25 +1,3 @@
-"""
-The legend module defines the Legend class, which is responsible for
-drawing legends associated with axes and/or figures.
-
-.. important::
-
-    It is unlikely that you would ever create a Legend instance
-    manually.  Most users would normally create a legend via the
-    :meth:`~matplotlib.axes.Axes.legend` function. For more details on legends
-    there is also a :doc:`legend guide </tutorials/intermediate/legend_guide>`.
-
-The Legend class can be considered as a container of legend handles and
-legend texts. Creation of corresponding legend handles from the plot elements
-in the axes or figures (e.g., lines, patches, etc.) are specified by the
-handler map, which defines the mapping between the plot elements and the
-legend handlers to be used (the default legend handlers are defined in the
-:mod:`~matplotlib.legend_handler` module).  Note that not all kinds of
-artist are supported by the legend yet by default but it is possible to
-extend the legend handler's capabilities to support arbitrary objects. See
-the :doc:`legend guide </tutorials/intermediate/legend_guide>` for more
-information.
-"""
 
 import logging
 
@@ -48,20 +26,6 @@ from . import legend_handler
 
 class DraggableLegend(DraggableOffsetBox):
     def __init__(self, legend, use_blit=False, update="loc"):
-        """
-        Wrapper around a `.Legend` to support mouse dragging.
-
-        Parameters
-        ----------
-        legend : `.Legend`
-            The `.Legend` instance to wrap.
-        use_blit : bool, optional
-            Use blitting for faster image composition. For details see
-            :ref:`func-animation`.
-        update : {'loc', 'bbox'}, optional
-            If "loc", update the *loc* parameter of the legend upon finalizing.
-            If "bbox", update the *bbox_to_anchor* parameter.
-        """
         self.legend = legend
 
         if update in ["loc", "bbox"]:
@@ -90,8 +54,6 @@ class DraggableLegend(DraggableOffsetBox):
     def _update_loc(self, loc_in_canvas):
         bbox = self.legend.get_bbox_to_anchor()
 
-        # if bbox has zero width or height, the transformation is
-        # ill-defined. Fall back to the defaul bbox_to_anchor.
         if bbox.width == 0 or bbox.height == 0:
             self.legend.set_bbox_to_anchor(None)
             bbox = self.legend.get_bbox_to_anchor()
@@ -319,11 +281,7 @@ docstring.interpd.update(_legend_kw_doc=_legend_kw_doc)
 
 
 class Legend(Artist):
-    """
-    Place a legend on the axes at location loc.
-
-    """
-    codes = {'best':         0,  # only implemented for axes legends
+    codes = {'best':         0,
              'upper right':  1,
              'upper left':   2,
              'lower left':   3,
@@ -344,78 +302,38 @@ class Legend(Artist):
     @docstring.dedent_interpd
     def __init__(self, parent, handles, labels,
                  loc=None,
-                 numpoints=None,    # the number of points in the legend line
-                 markerscale=None,  # the relative size of legend markers
-                                    # vs. original
-                 markerfirst=True,  # controls ordering (left-to-right) of
-                                    # legend marker and label
-                 scatterpoints=None,    # number of scatter points
+                 numpoints=None,
+                 markerscale=None,
+                 markerfirst=True,
+                 scatterpoints=None,
                  scatteryoffsets=None,
-                 prop=None,          # properties for the legend texts
-                 fontsize=None,        # keyword to set font size directly
+                 prop=None,
+                 fontsize=None,
 
-                 # spacing & pad defined as a fraction of the font-size
-                 borderpad=None,      # the whitespace inside the legend border
-                 labelspacing=None,   # the vertical space between the legend
-                                      # entries
-                 handlelength=None,   # the length of the legend handles
-                 handleheight=None,   # the height of the legend handles
-                 handletextpad=None,  # the pad between the legend handle
-                                      # and text
-                 borderaxespad=None,  # the pad between the axes and legend
-                                      # border
-                 columnspacing=None,  # spacing between columns
+                 borderpad=None,
+                 labelspacing=None,
+                 handlelength=None,
+                 handleheight=None,
+                 handletextpad=None,
+                 borderaxespad=None,
+                 columnspacing=None,
 
-                 ncol=1,     # number of columns
-                 mode=None,  # mode for horizontal distribution of columns.
-                             # None, "expand"
+                 ncol=1,
+                 mode=None,
 
-                 fancybox=None,  # True use a fancy box, false use a rounded
-                                 # box, none use rc
+                 fancybox=None,
                  shadow=None,
-                 title=None,  # set a title for the legend
-                 title_fontsize=None,  # set to ax.fontsize if None
-                 framealpha=None,  # set frame alpha
-                 edgecolor=None,  # frame patch edgecolor
-                 facecolor=None,  # frame patch facecolor
+                 title=None,
+                 title_fontsize=None,
+                 framealpha=None,
+                 edgecolor=None,
+                 facecolor=None,
 
-                 bbox_to_anchor=None,  # bbox that the legend will be anchored.
-                 bbox_transform=None,  # transform for the bbox
-                 frameon=None,  # draw frame
+                 bbox_to_anchor=None,
+                 bbox_transform=None,
+                 frameon=None,
                  handler_map=None,
                  ):
-        """
-        Parameters
-        ----------
-        parent : `~matplotlib.axes.Axes` or `.Figure`
-            The artist that contains the legend.
-
-        handles : sequence of `.Artist`
-            A list of Artists (lines, patches) to be added to the legend.
-
-        labels : sequence of strings
-            A list of labels to show next to the artists. The length of handles
-            and labels should be the same. If they are not, they are truncated
-            to the smaller of both lengths.
-
-        Other Parameters
-        ----------------
-
-        %(_legend_kw_doc)s
-
-        Notes
-        -----
-
-        Users can specify any arbitrary location for the legend using the
-        *bbox_to_anchor* keyword argument. bbox_to_anchor can be an instance
-        of BboxBase(or its derivatives) or a tuple of 2 or 4 floats.
-        See :meth:`set_bbox_to_anchor` for more detail.
-
-        The legend location can be specified by setting *loc* with a tuple of
-        2 floats, which is interpreted as the lower-left corner of the legend
-        in the normalized axes coordinate.
-        """
-        # local import only to avoid circularity
         from matplotlib.axes import Axes
         from matplotlib.figure import Figure
 
@@ -439,8 +357,6 @@ class Legend(Artist):
         self.legendHandles = []
         self._legend_title_box = None
 
-        #: A dictionary with the extra handler mappings for this Legend
-        #: instance.
         self._custom_handler_map = handler_map
 
         locals_view = locals()
@@ -454,7 +370,6 @@ class Legend(Artist):
                 value = locals_view[name]
             setattr(self, name, value)
         del locals_view
-        # trim handles and labels if illegal label...
         _lab, _hand = [], []
         for label, handle in zip(labels, handles):
             if isinstance(label, str) and label.startswith('_'):
@@ -474,7 +389,6 @@ class Legend(Artist):
         if self.numpoints <= 0:
             raise ValueError("numpoints must be > 0; it was %d" % numpoints)
 
-        # introduce y-offset for handles of the scatter plot
         if scatteryoffsets is None:
             self._scatteryoffsets = np.array([3. / 8., 4. / 8., 2.5 / 8.])
         else:
@@ -483,9 +397,6 @@ class Legend(Artist):
         self._scatteryoffsets = np.tile(self._scatteryoffsets,
                                         reps)[:self.scatterpoints]
 
-        # _legend_box is an OffsetBox instance that contains all
-        # legend items and will be initialized from _init_legend_box()
-        # method.
         self._legend_box = None
 
         if isinstance(parent, Axes):
@@ -532,8 +443,6 @@ class Legend(Artist):
         self._mode = mode
         self.set_bbox_to_anchor(bbox_to_anchor, bbox_transform)
 
-        # We use FancyBboxPatch to draw a legend frame. The location
-        # and size of the box will be updated during the drawing time.
 
         if facecolor is None:
             facecolor = rcParams["legend.facecolor"]
@@ -553,9 +462,6 @@ class Legend(Artist):
             snap=True
             )
 
-        # The width and height of the legendPatch will be set (in the
-        # draw()) to the length that includes the padding. Thus we set
-        # pad=0 here.
         if fancybox is None:
             fancybox = rcParams["legend.fancybox"]
 
@@ -571,11 +477,8 @@ class Legend(Artist):
         if frameon is None:
             self._drawFrame = rcParams["legend.frameon"]
 
-        # init with null renderer
         self._init_legend_box(handles, labels, markerfirst)
 
-        # If shadow is activated use framealpha if not
-        # explicitly passed. See Issue 8943
         if framealpha is None:
             if shadow:
                 self.get_frame().set_alpha(1)
@@ -586,9 +489,8 @@ class Legend(Artist):
 
         tmp = self._loc_used_default
         self._set_loc(loc)
-        self._loc_used_default = tmp  # ignore changes done by _set_loc
+        self._loc_used_default = tmp
 
-        # figure out title fontsize:
         if title_fontsize is None:
             title_fontsize = rcParams['legend.title_fontsize']
         tprop = FontProperties(size=title_fontsize)
@@ -596,20 +498,13 @@ class Legend(Artist):
         self._draggable = None
 
     def _set_artist_props(self, a):
-        """
-        Set the boilerplate props for artists added to axes.
-        """
         a.set_figure(self.figure)
         if self.isaxes:
-            # a.set_axes(self.axes)
             a.axes = self.axes
 
         a.set_transform(self.get_transform())
 
     def _set_loc(self, loc):
-        # find_offset function will be provided to _legend_box and
-        # _legend_box will draw itself at the location of the return
-        # value of the find_offset.
         self._loc_used_default = False
         self._loc_real = loc
         self.stale = True
@@ -621,16 +516,15 @@ class Legend(Artist):
     _loc = property(_get_loc, _set_loc)
 
     def _findoffset(self, width, height, xdescent, ydescent, renderer):
-        "Helper function to locate the legend."
 
-        if self._loc == 0:  # "best".
+        if self._loc == 0:
             x, y = self._find_best_position(width, height, renderer)
-        elif self._loc in Legend.codes.values():  # Fixed location.
+        elif self._loc in Legend.codes.values():
             bbox = Bbox.from_bounds(0, 0, width, height)
             x, y = self._get_anchored_bbox(self._loc, bbox,
                                            self.get_bbox_to_anchor(),
                                            renderer)
-        else:  # Axes or figure coordinates.
+        else:
             fx, fy = self._loc
             bbox = self.get_bbox_to_anchor()
             x, y = bbox.x0 + bbox.width * fx, bbox.y0 + bbox.height * fy
@@ -639,7 +533,6 @@ class Legend(Artist):
 
     @allow_rasterization
     def draw(self, renderer):
-        "Draw everything that belongs to the legend."
         if not self.get_visible():
             return
 
@@ -647,14 +540,10 @@ class Legend(Artist):
 
         fontsize = renderer.points_to_pixels(self._fontsize)
 
-        # if mode == fill, set the width of the legend_box to the
-        # width of the parent (minus pads)
         if self._mode in ["expand"]:
             pad = 2 * (self.borderaxespad + self.borderpad) * fontsize
             self._legend_box.set_width(self.get_bbox_to_anchor().width - pad)
 
-        # update the location and size of the legend. This needs to
-        # be done in any case to clip the figure right.
         bbox = self._legend_box.get_window_extent(renderer)
         self.legendPatch.set_bounds(bbox.x0, bbox.y0,
                                     bbox.width, bbox.height)
@@ -673,17 +562,11 @@ class Legend(Artist):
         self.stale = False
 
     def _approx_text_height(self, renderer=None):
-        """
-        Return the approximate height of the text. This is used to place
-        the legend handle.
-        """
         if renderer is None:
             return self._fontsize
         else:
             return renderer.points_to_pixels(self._fontsize)
 
-    # _default_handler_map defines the default mapping between plot
-    # elements and the legend handlers.
 
     _default_handler_map = {
         StemContainer: legend_handler.HandlerStem(),
@@ -700,34 +583,20 @@ class Legend(Artist):
         PolyCollection: legend_handler.HandlerPolyCollection()
         }
 
-    # (get|set|update)_default_handler_maps are public interfaces to
-    # modify the default handler map.
 
     @classmethod
     def get_default_handler_map(cls):
-        """
-        A class method that returns the default handler map.
-        """
         return cls._default_handler_map
 
     @classmethod
     def set_default_handler_map(cls, handler_map):
-        """
-        A class method to set the default handler map.
-        """
         cls._default_handler_map = handler_map
 
     @classmethod
     def update_default_handler_map(cls, handler_map):
-        """
-        A class method to update the default handler map.
-        """
         cls._default_handler_map.update(handler_map)
 
     def get_legend_handler_map(self):
-        """
-        Return the handler map.
-        """
 
         default_handler_map = self.get_default_handler_map()
 
@@ -740,22 +609,9 @@ class Legend(Artist):
 
     @staticmethod
     def get_legend_handler(legend_handler_map, orig_handle):
-        """
-        Return a legend handler from *legend_handler_map* that
-        corresponds to *orig_handler*.
-
-        *legend_handler_map* should be a dictionary object (that is
-        returned by the get_legend_handler_map method).
-
-        It first checks if the *orig_handle* itself is a key in the
-        *legend_handler_map* and return the associated value.
-        Otherwise, it checks for each of the classes in its
-        method-resolution-order. If no matching key is found, it
-        returns ``None``.
-        """
         try:
             return legend_handler_map[orig_handle]
-        except (TypeError, KeyError):  # TypeError if unhashable.
+        except (TypeError, KeyError):
             pass
         for handle_type in type(orig_handle).mro():
             try:
@@ -765,25 +621,12 @@ class Legend(Artist):
         return None
 
     def _init_legend_box(self, handles, labels, markerfirst=True):
-        """
-        Initialize the legend_box. The legend_box is an instance of
-        the OffsetBox, which is packed with legend handles and
-        texts. Once packed, their location is calculated during the
-        drawing time.
-        """
 
         fontsize = self._fontsize
 
-        # legend_box is a HPacker, horizontally packed with
-        # columns. Each column is a VPacker, vertically packed with
-        # legend items. Each legend item is HPacker packed with
-        # legend handleBox and labelBox. handleBox is an instance of
-        # offsetbox.DrawingArea which contains legend handle. labelBox
-        # is an instance of offsetbox.TextArea which contains legend
-        # text.
 
-        text_list = []  # the list of text instances
-        handle_list = []  # the list of text instances
+        text_list = []
+        handle_list = []
         handles_and_labels = []
 
         label_prop = dict(verticalalignment='baseline',
@@ -791,19 +634,9 @@ class Legend(Artist):
                           fontproperties=self.prop,
                           )
 
-        # The approximate height and descent of text. These values are
-        # only used for plotting the legend handle.
         descent = 0.35 * self._approx_text_height() * (self.handleheight - 0.7)
-        # 0.35 and 0.7 are just heuristic numbers and may need to be improved.
         height = self._approx_text_height() * self.handleheight - descent
-        # each handle needs to be drawn inside a box of (x, y, w, h) =
-        # (0, -descent, width, height).  And their coordinates should
-        # be given in the display coordinates.
 
-        # The transformation of each handle will be automatically set
-        # to self.get_transform(). If the artist does not use its
-        # default transform (e.g., Collections), you need to
-        # manually set their transform to the self.get_transform().
         legend_handler_map = self.get_legend_handler_map()
 
         for orig_handle, lab in zip(handles, labels):
@@ -815,8 +648,6 @@ class Legend(Artist):
                     "http://matplotlib.org/users/legend_guide.html"
                     "#creating-artists-specifically-for-adding-to-the-legend-"
                     "aka-proxy-artists".format(orig_handle))
-                # We don't have a handle for this artist, so we just defer
-                # to None.
                 handle_list.append(None)
             else:
                 textbox = TextArea(lab, textprops=label_prop,
@@ -827,20 +658,14 @@ class Legend(Artist):
                                         xdescent=0., ydescent=descent)
 
                 text_list.append(textbox._text)
-                # Create the artist for the legend which represents the
-                # original artist/handle.
                 handle_list.append(handler.legend_artist(self, orig_handle,
                                                          fontsize, handlebox))
                 handles_and_labels.append((handlebox, textbox))
 
         if handles_and_labels:
-            # We calculate number of rows in each column. The first
-            # (num_largecol) columns will have (nrows+1) rows, and remaining
-            # (num_smallcol) columns will have (nrows) rows.
             ncol = min(self._ncol, len(handles_and_labels))
             nrows, num_largecol = divmod(len(handles_and_labels), ncol)
             num_smallcol = ncol - num_largecol
-            # starting index of each column and number of rows in it.
             rows_per_col = [nrows + 1] * num_largecol + [nrows] * num_smallcol
             start_idxs = np.concatenate([[0], np.cumsum(rows_per_col)[:-1]])
             cols = zip(start_idxs, rows_per_col)
@@ -849,19 +674,16 @@ class Legend(Artist):
 
         columnbox = []
         for i0, di in cols:
-            # pack handleBox and labelBox into itemBox
             itemBoxes = [HPacker(pad=0,
                                  sep=self.handletextpad * fontsize,
                                  children=[h, t] if markerfirst else [t, h],
                                  align="baseline")
                          for h, t in handles_and_labels[i0:i0 + di]]
-            # minimumdescent=False for the text of the last row of the column
             if markerfirst:
                 itemBoxes[-1].get_children()[1].set_minimumdescent(False)
             else:
                 itemBoxes[-1].get_children()[0].set_minimumdescent(False)
 
-            # pack columnBox
             alignment = "baseline" if markerfirst else "right"
             columnbox.append(VPacker(pad=0,
                                      sep=self.labelspacing * fontsize,
@@ -885,19 +707,6 @@ class Legend(Artist):
         self.legendHandles = handle_list
 
     def _auto_legend_data(self):
-        """
-        Returns list of vertices and extents covered by the plot.
-
-        Returns a two long list.
-
-        First element is a list of (x, y) vertices (in
-        display-coordinates) covered by all the lines and line
-        collections, in the legend's handles.
-
-        Second element is a list of bounding boxes for all the patches in
-        the legend's handles.
-        """
-        # should always hold because function is only called internally
         assert self.isaxes
 
         ax = self.parent
@@ -937,17 +746,9 @@ class Legend(Artist):
         return [vertices, bboxes, lines, offsets]
 
     def draw_frame(self, b):
-        '''
-        Set draw frame to b.
-
-        Parameters
-        ----------
-        b : bool
-        '''
         self.set_frame_on(b)
 
     def get_children(self):
-        'Return a list of child artists.'
         children = []
         if self._legend_box:
             children.append(self._legend_box)
@@ -956,30 +757,20 @@ class Legend(Artist):
         return children
 
     def get_frame(self):
-        '''
-        Return the `~.patches.Rectangle` instances used to frame the legend.
-        '''
         return self.legendPatch
 
     def get_lines(self):
-        'Return a list of `~.lines.Line2D` instances in the legend.'
         return [h for h in self.legendHandles if isinstance(h, Line2D)]
 
     def get_patches(self):
-        'Return a list of `~.patches.Patch` instances in the legend.'
         return silent_list('Patch',
                            [h for h in self.legendHandles
                             if isinstance(h, Patch)])
 
     def get_texts(self):
-        'Return a list of `~.text.Text` instances in the legend.'
         return silent_list('Text', self.texts)
 
     def set_title(self, title, prop=None):
-        """
-        Set the legend title. Fontproperties can be optionally set
-        with *prop* parameter.
-        """
         self._legend_title_box._text.set_text(title)
         if title:
             self._legend_title_box._text.set_visible(True)
@@ -996,65 +787,30 @@ class Legend(Artist):
         self.stale = True
 
     def get_title(self):
-        'Return the `.Text` instance for the legend title.'
         return self._legend_title_box._text
 
     def get_window_extent(self, renderer=None):
-        'Return extent of the legend.'
         if renderer is None:
             renderer = self.figure._cachedRenderer
         return self._legend_box.get_window_extent(renderer=renderer)
 
     def get_tightbbox(self, renderer):
-        """
-        Like `.Legend.get_window_extent`, but uses the box for the legend.
-
-        Parameters
-        ----------
-        renderer : `.RendererBase` instance
-            renderer that will be used to draw the figures (i.e.
-            ``fig.canvas.get_renderer()``)
-
-        Returns
-        -------
-        `.BboxBase` : containing the bounding box in figure pixel co-ordinates.
-        """
         return self._legend_box.get_window_extent(renderer)
 
     def get_frame_on(self):
-        """Get whether the legend box patch is drawn."""
         return self._drawFrame
 
     def set_frame_on(self, b):
-        """
-        Set whether the legend box patch is drawn.
-
-        Parameters
-        ----------
-        b : bool
-        """
         self._drawFrame = b
         self.stale = True
 
     def get_bbox_to_anchor(self):
-        """Return the bbox that the legend will be anchored to."""
         if self._bbox_to_anchor is None:
             return self.parent.bbox
         else:
             return self._bbox_to_anchor
 
     def set_bbox_to_anchor(self, bbox, transform=None):
-        """
-        Set the bbox that the legend will be anchored to.
-
-        *bbox* can be
-
-        - A `.BboxBase` instance
-        - A tuple of ``(left, bottom, width, height)`` in the given transform
-          (normalized axes coordinate if None)
-        - A tuple of ``(left, bottom)`` where the width and height will be
-          assumed to be zero.
-        """
         if bbox is None:
             self._bbox_to_anchor = None
             return
@@ -1079,19 +835,7 @@ class Legend(Artist):
         self.stale = True
 
     def _get_anchored_bbox(self, loc, bbox, parentbbox, renderer):
-        """
-        Place the *bbox* inside the *parentbbox* according to a given
-        location code. Return the (x,y) coordinate of the bbox.
-
-        - loc: a location code in range(1, 11).
-          This corresponds to the possible values for self._loc, excluding
-          "best".
-
-        - bbox: bbox to be placed, display coordinate units.
-        - parentbbox: a parent box which will contain the bbox. In
-            display coordinates.
-        """
-        assert loc in range(1, 11)  # called only internally
+        assert loc in range(1, 11)
 
         BEST, UR, UL, LL, LR, R, CL, CR, LC, UC, C = range(11)
 
@@ -1114,18 +858,10 @@ class Legend(Artist):
         return anchored_box.x0, anchored_box.y0
 
     def _find_best_position(self, width, height, renderer, consider=None):
-        """
-        Determine the best location to place the legend.
-
-        *consider* is a list of ``(x, y)`` pairs to consider as a potential
-        lower-left corner of the legend. All are display coords.
-        """
-        # should always hold because function is only called internally
         assert self.isaxes
 
         verts, bboxes, lines, offsets = self._auto_legend_data()
         if self._loc_used_default and verts.shape[0] > 200000:
-            # this size results in a 3+ second render time on a good machine
             cbook._warn_external(
                 'Creating legend with loc="best" can be slow with large '
                 'amounts of data.'
@@ -1142,9 +878,6 @@ class Legend(Artist):
         for idx, (l, b) in enumerate(consider):
             legendBox = Bbox.from_bounds(l, b, width, height)
             badness = 0
-            # XXX TODO: If markers are present, it would be good to
-            # take them into account when checking vertex overlaps in
-            # the next line.
             badness = (legendBox.count_contains(verts)
                        + legendBox.count_contains(offsets)
                        + legendBox.count_overlaps(bboxes)
@@ -1152,7 +885,6 @@ class Legend(Artist):
                              for line in lines))
             if badness == 0:
                 return l, b
-            # Include the index to favor lower codes in case of a tie.
             candidates.append((badness, idx, (l, b)))
 
         _, _, (l, b) = min(candidates)
@@ -1162,27 +894,6 @@ class Legend(Artist):
         return self.legendPatch.contains(event)
 
     def set_draggable(self, state, use_blit=False, update='loc'):
-        """
-        Enable or disable mouse dragging support of the legend.
-
-        Parameters
-        ----------
-        state : bool
-            Whether mouse dragging is enabled.
-        use_blit : bool, optional
-            Use blitting for faster image composition. For details see
-            :ref:`func-animation`.
-        update : {'loc', 'bbox'}, optional
-            The legend parameter to be changed when dragged:
-
-            - 'loc': update the *loc* parameter of the legend
-            - 'bbox': update the *bbox_to_anchor* parameter of the legend
-
-        Returns
-        -------
-        If *state* is ``True`` this returns the `~.DraggableLegend` helper
-        instance. Otherwise this returns ``None``.
-        """
         if state:
             if self._draggable is None:
                 self._draggable = DraggableLegend(self,
@@ -1195,23 +906,14 @@ class Legend(Artist):
         return self._draggable
 
     def get_draggable(self):
-        """Return ``True`` if the legend is draggable, ``False`` otherwise."""
         return self._draggable is not None
 
 
-# Helper functions to parse legend arguments for both `figure.legend` and
-# `axes.legend`:
 def _get_legend_handles(axs, legend_handler_map=None):
-    """
-    Return a generator of artists that can be used as handles in
-    a legend.
-
-    """
     handles_original = []
     for ax in axs:
         handles_original += (ax.lines + ax.patches +
                              ax.collections + ax.containers)
-        # support parasite axes:
         if hasattr(ax, 'parasites'):
             for axx in ax.parasites:
                 handles_original += (axx.lines + axx.patches +
@@ -1232,10 +934,6 @@ def _get_legend_handles(axs, legend_handler_map=None):
 
 
 def _get_legend_handles_labels(axs, legend_handler_map=None):
-    """
-    Return handles and labels for legend, internal method.
-
-    """
     handles = []
     labels = []
 
@@ -1248,12 +946,6 @@ def _get_legend_handles_labels(axs, legend_handler_map=None):
 
 
 def _parse_legend_args(axs, *args, handles=None, labels=None, **kwargs):
-    """
-    Get the handles and labels from the calls to either ``figure.legend``
-    or ``axes.legend``.
-
-    ``axs`` is a list of axes (to get legend artists from)
-    """
     log = logging.getLogger(__name__)
 
     handlers = kwargs.get('handler_map', {}) or {}
@@ -1263,7 +955,6 @@ def _parse_legend_args(axs, *args, handles=None, labels=None, **kwargs):
         cbook._warn_external("You have mixed positional and keyword "
                              "arguments, some input may be discarded.")
 
-    # if got both handles and labels as kwargs, make same length
     if handles and labels:
         handles, labels = zip(*zip(handles, labels))
 
@@ -1271,25 +962,19 @@ def _parse_legend_args(axs, *args, handles=None, labels=None, **kwargs):
         labels = [handle.get_label() for handle in handles]
 
     elif labels is not None and handles is None:
-        # Get as many handles as there are labels.
         handles = [handle for handle, label
                    in zip(_get_legend_handles(axs, handlers), labels)]
 
-    # No arguments - automatically detect labels and handles.
     elif len(args) == 0:
         handles, labels = _get_legend_handles_labels(axs, handlers)
         if not handles:
             log.warning('No handles with labels found to put in legend.')
 
-    # One argument. User defined labels - automatic handle detection.
     elif len(args) == 1:
         labels, = args
-        # Get as many handles as there are labels.
         handles = [handle for handle, label
                    in zip(_get_legend_handles(axs, handlers), labels)]
 
-    # Two arguments:
-    #   * user defined handles and labels
     elif len(args) >= 2:
         handles, labels = args[:2]
         extra_args = args[2:]

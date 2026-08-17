@@ -1,19 +1,3 @@
-"""
-
-Conventions:
-
-"constrain_x" means to constrain the variable with either
-another kiwisolver variable, or a float.  i.e. `constrain_width(0.2)`
-will set a constraint that the width has to be 0.2 and this constraint is
-permanent - i.e. it will not be removed if it becomes obsolete.
-
-"edit_x" means to set x to a value (just a float), and that this value can
-change.  So `edit_width(0.2)` will set width to be 0.2, but `edit_width(0.3)`
-will allow it to change to 0.3 later.  Note that these values are still just
-"suggestions" in `kiwisolver` parlance, and could be over-ridden by
-other constrains.
-
-"""
 
 import itertools
 import kiwisolver as kiwi
@@ -24,7 +8,6 @@ import numpy as np
 _log = logging.getLogger(__name__)
 
 
-# renderers can be complicated
 def get_renderer(fig):
     if fig._cachedRenderer:
         renderer = fig._cachedRenderer
@@ -33,8 +16,6 @@ def get_renderer(fig):
         if canvas and hasattr(canvas, "get_renderer"):
             renderer = canvas.get_renderer()
         else:
-            # not sure if this can happen
-            # seems to with PDF...
             _log.info("constrained_layout : falling back to Agg renderer")
             from matplotlib.backends.backend_agg import FigureCanvasAgg
             canvas = FigureCanvasAgg(fig)
@@ -44,9 +25,6 @@ def get_renderer(fig):
 
 
 class LayoutBox(object):
-    """
-    Basic rectangle representation using kiwi solver variables
-    """
 
     def __init__(self, parent=None, name='', tightwidth=False,
                  tightheight=False, artist=None,
@@ -62,17 +40,11 @@ class LayoutBox(object):
         else:
             self.solver = parent.solver
             self.constrained_layout_called = None
-            # parent wants to know about this child!
             parent.add_child(self)
-        # keep track of artist associated w/ this layout.  Can be none
         self.artist = artist
-        # keep track if this box is supposed to be a pos that is constrained
-        # by the parent.
         self.pos = pos
-        # keep track of whether we need to match this subplot up with others.
         self.subplot = subplot
 
-        # we need the str below for Py 2 which complains the string is unicode
         self.top = Variable(str(sn + 'top'))
         self.bottom = Variable(str(sn + 'bottom'))
         self.left = Variable(str(sn + 'left'))
@@ -87,13 +59,10 @@ class LayoutBox(object):
         self.min_height = Variable(str(sn + 'min_height'))
         self.pref_width = Variable(str(sn + 'pref_width'))
         self.pref_height = Variable(str(sn + 'pref_height'))
-        # margins are only used for axes-position layout boxes.  maybe should
-        # be a separate subclass:
         self.left_margin = Variable(str(sn + 'left_margin'))
         self.right_margin = Variable(str(sn + 'right_margin'))
         self.bottom_margin = Variable(str(sn + 'bottom_margin'))
         self.top_margin = Variable(str(sn + 'top_margin'))
-        # mins
         self.left_margin_min = Variable(str(sn + 'left_margin_min'))
         self.right_margin_min = Variable(str(sn + 'right_margin_min'))
         self.bottom_margin_min = Variable(str(sn + 'bottom_margin_min'))
@@ -112,20 +81,8 @@ class LayoutBox(object):
         self.w_pad = w_pad
 
     def constrain_margins(self):
-        """
-        Only do this for pos.  This sets a variable distance
-        margin between the position of the axes and the outer edge of
-        the axes.
-
-        Margins are variable because they change with the figure size.
-
-        Margin minimums are set to make room for axes decorations.  However,
-        the margins can be larger if we are mathicng the position size to
-        other axes.
-        """
         sol = self.solver
 
-        # left
         if not sol.hasEditVariable(self.left_margin_min):
             sol.addEditVariable(self.left_margin_min, 'strong')
             sol.suggestValue(self.left_margin_min, 0.0001)
@@ -134,7 +91,6 @@ class LayoutBox(object):
         c = (self.left_margin >= self.left_margin_min)
         self.solver.addConstraint(c | 'strong')
 
-        # right
         if not sol.hasEditVariable(self.right_margin_min):
             sol.addEditVariable(self.right_margin_min, 'strong')
             sol.suggestValue(self.right_margin_min, 0.0001)
@@ -142,7 +98,6 @@ class LayoutBox(object):
         self.solver.addConstraint(c | 'required')
         c = (self.right_margin >= self.right_margin_min)
         self.solver.addConstraint(c | 'required')
-        # bottom
         if not sol.hasEditVariable(self.bottom_margin_min):
             sol.addEditVariable(self.bottom_margin_min, 'strong')
             sol.suggestValue(self.bottom_margin_min, 0.0001)
@@ -150,7 +105,6 @@ class LayoutBox(object):
         self.solver.addConstraint(c | 'required')
         c = (self.bottom_margin >= self.bottom_margin_min)
         self.solver.addConstraint(c | 'required')
-        # top
         if not sol.hasEditVariable(self.top_margin_min):
             sol.addEditVariable(self.top_margin_min, 'strong')
             sol.suggestValue(self.top_margin_min, 0.0001)
@@ -170,16 +124,12 @@ class LayoutBox(object):
 
     def add_constraints(self):
         sol = self.solver
-        # never let width and height go negative.
         for i in [self.min_width, self.min_height]:
             sol.addEditVariable(i, 1e9)
             sol.suggestValue(i, 0.0)
-        # define relation ships between things thing width and right and left
         self.hard_constraints()
-        # self.soft_constraints()
         if self.parent:
             self.parent_constrain()
-        # sol.updateVariables()
 
     def parent_constrain(self):
         parent = self.parent
@@ -223,8 +173,6 @@ class LayoutBox(object):
             sol.addConstraint(i | 150000)
 
     def set_parent(self, parent):
-        ''' replace the parent of this with the new parent
-        '''
         self.parent = parent
         self.parent_constrain()
 
@@ -235,12 +183,8 @@ class LayoutBox(object):
               self.top == top]
         for c in hc:
             self.solver.addConstraint(c | strength)
-        # self.solver.updateVariables()
 
     def constrain_same(self, other, strength='strong'):
-        """
-        Make the layoutbox have same position as other layoutbox
-        """
         hc = [self.left == other.left,
               self.right == other.right,
               self.bottom == other.bottom,
@@ -281,19 +225,9 @@ class LayoutBox(object):
                 self.width.value(), self.height.value())
 
     def update_variables(self):
-        '''
-        Update *all* the variables that are part of the solver this LayoutBox
-        is created with
-        '''
         self.solver.updateVariables()
 
     def edit_height(self, height, strength='strong'):
-        '''
-        Set the height of the layout box.
-
-        This is done as an editable variable so that the value can change
-        due to resizing.
-        '''
         sol = self.solver
         for i in [self.height]:
             if not sol.hasEditVariable(i):
@@ -301,10 +235,6 @@ class LayoutBox(object):
         sol.suggestValue(self.height, height)
 
     def constrain_height(self, height, strength='strong'):
-        '''
-        Constrain the height of the layout box.  height is
-        either a float or a layoutbox.height.
-        '''
         c = (self.height == height)
         self.solver.addConstraint(c | strength)
 
@@ -320,10 +250,6 @@ class LayoutBox(object):
         sol.suggestValue(self.width, width)
 
     def constrain_width(self, width, strength='strong'):
-        '''
-        Constrain the width of the layout box.  `width` is
-        either a float or a layoutbox.width.
-        '''
         c = (self.width == width)
         self.solver.addConstraint(c | strength)
 
@@ -348,26 +274,14 @@ class LayoutBox(object):
         self.solver.addConstraint(c | strength)
 
     def _is_subplotspec_layoutbox(self):
-        '''
-        Helper to check if this layoutbox is the layoutbox of a
-        subplotspec
-        '''
         name = (self.name).split('.')[-1]
         return name[:2] == 'ss'
 
     def _is_gridspec_layoutbox(self):
-        '''
-        Helper to check if this layoutbox is the layoutbox of a
-        gridspec
-        '''
         name = (self.name).split('.')[-1]
         return name[:8] == 'gridspec'
 
     def find_child_subplots(self):
-        '''
-        Find children of this layout box that are subplots.  We want to line
-        poss up, and this is an easy way to find them all.
-        '''
         if self.subplot:
             subplots = [self]
         else:
@@ -378,23 +292,12 @@ class LayoutBox(object):
 
     def layout_from_subplotspec(self, subspec,
                                 name='', artist=None, pos=False):
-        '''  Make a layout box from a subplotspec. The layout box is
-        constrained to be a fraction of the width/height of the parent,
-        and be a fraction of the parent width/height from the left/bottom
-        of the parent.  Therefore the parent can move around and the
-        layout for the subplot spec should move with it.
-
-        The parent is *usually* the gridspec that made the subplotspec.??
-        '''
         lb = LayoutBox(parent=self, name=name, artist=artist, pos=pos)
         gs = subspec.get_gridspec()
         nrows, ncols = gs.get_geometry()
         parent = self.parent
 
-        # OK, now, we want to set the position of this subplotspec
-        # based on its subplotspec parameters.  The new gridspec will inherit.
 
-        # from gridspec.  prob should be new method in gridspec
         left = 0.0
         right = 1.0
         bottom = 0.0
@@ -404,7 +307,6 @@ class LayoutBox(object):
         hspace = 0.
         wspace = 0.
 
-        # calculate accumulated heights of columns
         cellH = totHeight / (nrows + hspace * (nrows - 1))
         sepH = hspace*cellH
 
@@ -419,7 +321,6 @@ class LayoutBox(object):
         cellHs = np.add.accumulate(np.ravel(
                 list(zip(sepHeights, cellHeights))))
 
-        # calculate accumulated widths of rows
         cellW = totWidth/(ncols + wspace * (ncols - 1))
         sepW = wspace*cellW
 
@@ -456,8 +357,6 @@ class LayoutBox(object):
             figLeft = min(figLeft, figLeft2)
             figTop = max(figTop, figTop2)
             figRight = max(figRight, figRight2)
-        # These are numbers relative to 0,0,1,1.  Need to constrain
-        # relative to parent.
 
         width = figRight - figLeft
         height = figTop - figBottom
@@ -478,12 +377,7 @@ class LayoutBox(object):
                '(right: %1.3f)  (top: %1.3f) ') % args
 
 
-# Utility functions that act on layoutboxes...
 def hstack(boxes, padding=0, strength='strong'):
-    '''
-    Stack LayoutBox instances from left to right.
-    `padding` is in figure-relative units.
-    '''
 
     for i in range(1, len(boxes)):
         c = (boxes[i-1].right + padding <= boxes[i].left)
@@ -491,9 +385,6 @@ def hstack(boxes, padding=0, strength='strong'):
 
 
 def hpack(boxes, padding=0, strength='strong'):
-    '''
-    Stack LayoutBox instances from left to right.
-    '''
 
     for i in range(1, len(boxes)):
         c = (boxes[i-1].right + padding == boxes[i].left)
@@ -501,9 +392,6 @@ def hpack(boxes, padding=0, strength='strong'):
 
 
 def vstack(boxes, padding=0, strength='strong'):
-    '''
-    Stack LayoutBox instances from top to bottom
-    '''
 
     for i in range(1, len(boxes)):
         c = (boxes[i-1].bottom - padding >= boxes[i].top)
@@ -511,9 +399,6 @@ def vstack(boxes, padding=0, strength='strong'):
 
 
 def vpack(boxes, padding=0, strength='strong'):
-    '''
-    Stack LayoutBox instances from top to bottom
-    '''
 
     for i in range(1, len(boxes)):
         c = (boxes[i-1].bottom - padding >= boxes[i].top)
@@ -521,9 +406,6 @@ def vpack(boxes, padding=0, strength='strong'):
 
 
 def match_heights(boxes, height_ratios=None, strength='medium'):
-    '''
-    Stack LayoutBox instances from top to bottom
-    '''
 
     if height_ratios is None:
         height_ratios = np.ones(len(boxes))
@@ -534,9 +416,6 @@ def match_heights(boxes, height_ratios=None, strength='medium'):
 
 
 def match_widths(boxes, width_ratios=None, strength='medium'):
-    '''
-    Stack LayoutBox instances from top to bottom
-    '''
 
     if width_ratios is None:
         width_ratios = np.ones(len(boxes))
@@ -634,9 +513,6 @@ _layoutboxobjnum = itertools.count()
 
 
 def seq_id():
-    '''
-    Generate a short sequential id for layoutbox objects...
-    '''
 
     global _layoutboxobjnum
 
@@ -644,22 +520,14 @@ def seq_id():
 
 
 def print_children(lb):
-    '''
-    Print the children of the layoutbox
-    '''
     print(lb)
     for child in lb.children:
         print_children(child)
 
 
 def nonetree(lb):
-    '''
-    Make all elements in this tree none...  This signals not to do any more
-    layout.
-    '''
     if lb is not None:
         if lb.parent is None:
-            # Clear the solver.  Hopefully this garbage collects.
             lb.solver.reset()
             nonechildren(lb)
         else:
@@ -674,9 +542,6 @@ def nonechildren(lb):
 
 
 def print_tree(lb):
-    '''
-    Print the tree of layoutboxes
-    '''
 
     if lb.parent is None:
         print('LayoutBox Tree\n')
@@ -688,9 +553,6 @@ def print_tree(lb):
 
 
 def plot_children(fig, box, level=0, printit=True):
-    '''
-    Simple plotting to show where boxes are
-    '''
     import matplotlib
     import matplotlib.pyplot as plt
 
@@ -711,9 +573,9 @@ def plot_children(fig, box, level=0, printit=True):
             print(child)
         ax.add_patch(
             patches.Rectangle(
-                (child.left.value(), child.bottom.value()),   # (x,y)
-                child.width.value(),          # width
-                child.height.value(),          # height
+                (child.left.value(), child.bottom.value()),
+                child.width.value(),
+                child.height.value(),
                 fc='none',
                 alpha=0.8,
                 ec=colors[level]
