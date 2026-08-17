@@ -1,7 +1,3 @@
-"""Interactive figures in the IPython notebook."""
-# Note: There is a notebook in
-# lib/matplotlib/backends/web_backend/nbagg_uat.ipynb to help verify
-# that changes made maintain expected behaviour.
 
 from base64 import b64encode
 import io
@@ -22,11 +18,6 @@ from .backend_webagg_core import (  # noqa: F401 # pylint: disable=W0611
 
 
 def connection_info():
-    """
-    Return a string showing the figure and connection status for the backend.
-
-    This is intended as a diagnostic tool, and not for general use.
-    """
     result = [
         '{fig} - {socket}'.format(
             fig=(manager.canvas.figure.get_label()
@@ -39,7 +30,7 @@ def connection_info():
     return '\n'.join(result)
 
 
-_FONT_AWESOME_CLASSES = {  # font-awesome 4 names
+_FONT_AWESOME_CLASSES = {
     'home': 'fa fa-home',
     'back': 'fa fa-arrow-left',
     'forward': 'fa fa-arrow-right',
@@ -52,7 +43,6 @@ _FONT_AWESOME_CLASSES = {  # font-awesome 4 names
 
 class NavigationIPy(NavigationToolbar2WebAgg):
 
-    # Use the standard toolbar items + download button
     toolitems = [(text, tooltip_text,
                   _FONT_AWESOME_CLASSES[image_file], name_of_method)
                  for text, tooltip_text, image_file, name_of_method
@@ -84,9 +74,6 @@ class FigureManagerNbAgg(FigureManagerWebAgg):
         return manager
 
     def display_js(self):
-        # XXX How to do this just once? It has to deal with multiple
-        # browser instances using the same kernel (require.js - but the
-        # file isn't static?).
         display(Javascript(FigureManagerNbAgg.get_javascript()))
 
     def show(self):
@@ -96,10 +83,6 @@ class FigureManagerNbAgg(FigureManagerWebAgg):
         else:
             self.canvas.draw_idle()
         self._shown = True
-        # plt.figure adds an event which makes the figure in focus the active
-        # one. Disable this behaviour, as it results in figures being put as
-        # the active figure after they have been shown, even in non-interactive
-        # mode.
         if hasattr(self, '_cidgcf'):
             self.canvas.mpl_disconnect(self._cidgcf)
         if not is_interactive():
@@ -107,10 +90,6 @@ class FigureManagerNbAgg(FigureManagerWebAgg):
             Gcf.figs.pop(self.num, None)
 
     def reshow(self):
-        """
-        A special method to re-show the figure in the notebook.
-
-        """
         self._shown = False
         self.show()
 
@@ -138,13 +117,11 @@ class FigureManagerNbAgg(FigureManagerWebAgg):
 
     def destroy(self):
         self._send_event('close')
-        # need to copy comms as callbacks will modify this list
         for comm in list(self.web_sockets):
             comm.on_close()
         self.clearup_closed()
 
     def clearup_closed(self):
-        """Clear up any closed Comms."""
         self.web_sockets = {socket for socket in self.web_sockets
                             if socket.is_open()}
 
@@ -161,21 +138,10 @@ class FigureCanvasNbAgg(FigureCanvasWebAggCore):
 
 
 class CommSocket:
-    """
-    Manages the Comm connection between IPython and the browser (client).
-
-    Comms are 2 way, with the CommSocket being able to publish a message
-    via the send_json method, and handle a message with on_message. On the
-    JS side figure.send_message and figure.ws.onmessage do the sending and
-    receiving respectively.
-
-    """
     def __init__(self, manager):
         self.supports_binary = None
         self.manager = manager
         self.uuid = str(uuid.uuid4())
-        # Publish an output area with a unique ID. The javascript can then
-        # hook into this area.
         display(HTML("<div id=%r></div>" % self.uuid))
         try:
             self.comm = Comm('matplotlib', data={'id': self.uuid})
@@ -199,13 +165,10 @@ class CommSocket:
         return not (self._ext_close or self.comm._closed)
 
     def on_close(self):
-        # When the socket is closed, deregister the websocket with
-        # the FigureManager.
         if self.is_open():
             try:
                 self.comm.close()
             except KeyError:
-                # apparently already cleaned it up?
                 pass
 
     def send_json(self, content):
@@ -215,18 +178,12 @@ class CommSocket:
         if self.supports_binary:
             self.comm.send({'blob': 'image/png'}, buffers=[blob])
         else:
-            # The comm is ASCII, so we send the image in base64 encoded data
-            # URL form.
             data = b64encode(blob).decode('ascii')
             data_uri = "data:image/png;base64,{0}".format(data)
             self.comm.send({'data': data_uri})
 
     def on_message(self, message):
-        # The 'supports_binary' message is relevant to the
-        # websocket itself.  The other messages get passed along
-        # to matplotlib as-is.
 
-        # Every message has a "type" and a "figure_id".
         message = json.loads(message['content']['data'])
         if message['type'] == 'closing':
             self.on_close()

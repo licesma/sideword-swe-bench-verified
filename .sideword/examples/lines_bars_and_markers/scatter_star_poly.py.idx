@@ -1,0 +1,9 @@
+sideword/1  examples/lines_bars_and_markers/scatter_star_poly.py  8 records  ~160 tok
+<module>                         doc   9L
+<module>#call:np.random.seed     lead  1L
+<module>#call:axs[0, 0].scatter  lead  1L
+<module>#call:axs[0, 1].scatter  lead  1L
+verts                            lead  1L
+<module>#call:axs[1, 0].scatter  lead  1L
+<module>#call:axs[1, 1].scatter  lead  1L
+<module>#call:axs[1, 2].scatter  lead  1L

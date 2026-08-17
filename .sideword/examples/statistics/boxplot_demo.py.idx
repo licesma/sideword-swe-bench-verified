@@ -1,0 +1,28 @@
+sideword/1  examples/statistics/boxplot_demo.py  27 records  ~950 tok
+<module>                                               doc    13L
+<module>#call:np.random.seed                           lead   1L
+spread                                                 lead   1L
+<module>#call:axs[0, 0].boxplot                        lead   1L
+<module>#call:axs[0, 1].boxplot                        lead   1L
+<module>#call:axs[0, 2].boxplot                        lead   1L
+<module>#call:axs[1, 0].boxplot                        lead   1L
+<module>#call:axs[1, 1].boxplot                        lead   1L
+<module>#call:axs[1, 2].boxplot                        lead   1L
+<module>#assign:spread~2                               lead   1L
+<module>#assign:data~2                                 lead   4L
+<module>#assign:fig, ax~1                              lead   1L
+random_dists                                           lead   6L
+bootstrap_indices                                      lead   2L
+<module>#call:ax1.yaxis.grid                           lead   2L
+<module>#call:ax1.set/arg:axisbelow                    trail  1L
+box_colors                                             lead   1L
+<module>#for:i in range(num_boxes)/call:ax1.add_patch  lead   1L
+med                                                    lead   1L
+<module>#for:i in range(num_boxes)/call:ax1.plot       lead   2L
+<module>#call:ax1.set_xlim                             lead   1L
+pos                                                    lead   4L
+<module>#call:fig.text~1                               lead   1L
+fake_bootstrapper                                      lead   3L
+fake_bootstrapper                                      doc    6L
+x                                                      lead   2L
+<module>                                               post   9L

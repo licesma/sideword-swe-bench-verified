@@ -1,0 +1,12 @@
+sideword/1  examples/axes_grid1/scatter_hist_locatable_axes.py  11 records  ~430 tok
+<module>                                      doc   16L
+<module>#call:np.random.seed                  lead  1L
+x                                             lead  1L
+<module>#call:ax.scatter                      lead  1L
+<module>#call:ax.set_aspect                   lead  1L
+divider                                       lead  1L
+ax_histx                                      lead  1L
+<module>#call:ax_histx.xaxis.set_tick_params  lead  1L
+binwidth                                      lead  1L
+<module>#call:ax_histx.set_yticks             lead  3L
+<module>                                      post  11L

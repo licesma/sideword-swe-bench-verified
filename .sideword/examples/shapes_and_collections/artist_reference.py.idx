@@ -1,0 +1,14 @@
+sideword/1  examples/shapes_and_collections/artist_reference.py  13 records  ~420 tok
+<module>              doc    12L
+label#assign:y        trail  1L
+grid                  lead   1L
+circle                lead   1L
+rect                  lead   1L
+wedge                 lead   1L
+polygon               lead   1L
+ellipse               lead   1L
+arrow                 lead   1L
+Path                  lead   1L
+fancybox              lead   1L
+<module>#assign:x, y  lead   1L
+<module>              post   25L

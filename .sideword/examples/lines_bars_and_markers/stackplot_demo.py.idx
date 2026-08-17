@@ -1,0 +1,7 @@
+sideword/1  examples/lines_bars_and_markers/stackplot_demo.py  6 records  ~250 tok
+<module>                      doc     5L
+<module>                      lead    7L
+year                          lead    2L
+<module>#call:np.random.seed  lead~1  6L
+<module>#call:np.random.seed  lead~2  1L
+gaussian_mixture              doc     1L

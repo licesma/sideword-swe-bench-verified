@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/texmanager.py  21 records  ~1080 tok
+<module>                                                  doc    21L
+_usepackage_if_not_loaded                                 doc    8L
+TexManager                                                doc    5L
+TexManager._font_preambles#key:monospace                  lead   3L
+TexManager.__new__#decorator:functools.lru_cache          trail  1L
+TexManager.get_font_config#assign:preambles               lead   3L
+TexManager._get_font_family_and_reduced                   doc    1L
+TexManager._get_font_preamble_and_command#assign:cmd      lead   2L
+TexManager.get_basefile                                   doc    3L
+TexManager.get_font_preamble                              doc    3L
+TexManager.get_custom_preamble                            doc    1L
+TexManager._get_tex_source                                doc    1L
+TexManager.make_tex                                       doc    5L
+TexManager.make_dvi                                       doc    5L
+TexManager.make_dvi#if:not os.path.exists(dvifile)/assign:cwd lead   9L
+TexManager.make_png                                       doc    5L
+TexManager.make_png#if:not os.path.exists(pngfile)        lead   1L
+TexManager.make_png#if:not os.path.exists(pngfile)/if:getattr(mpl, "_called_from_pytest", False) and mpl._get_executable_info("dvipng").raw_version != "1.16" lead   4L
+TexManager.get_grey                                       doc    1L
+TexManager.get_text_width_height_descent                  doc    1L
+TexManager.get_text_width_height_descent#return           lead   1L

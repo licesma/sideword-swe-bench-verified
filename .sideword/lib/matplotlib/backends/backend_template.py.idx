@@ -1,0 +1,24 @@
+sideword/1  lib/matplotlib/backends/backend_template.py  23 records  ~1790 tok
+<module>                                         doc     30L
+RendererTemplate                                 doc     7L
+RendererTemplate.draw_image                      lead~1  3L
+RendererTemplate.draw_image                      lead~2  3L
+RendererTemplate.draw_image                      lead~3  3L
+RendererTemplate.draw_image                      lead~4  5L
+RendererTemplate.draw_image                      lead~5  3L
+RendererTemplate.draw_image                      lead~6  4L
+RendererTemplate.flipy#return                    lead    1L
+RendererTemplate.get_canvas_width_height#return  lead    1L
+RendererTemplate.new_gc#return                   lead    1L
+RendererTemplate.points_to_pixels#return         lead    1L
+RendererTemplate.points_to_pixels#return         post    4L
+GraphicsContextTemplate                          doc     19L
+FigureManagerTemplate                            lead    6L
+FigureManagerTemplate                            doc     7L
+FigureCanvasTemplate                             doc     15L
+FigureCanvasTemplate.manager_class               lead    3L
+FigureCanvasTemplate.draw                        doc     8L
+FigureCanvasTemplate.filetypes                   lead~1  2L
+FigureCanvasTemplate.filetypes                   lead~2  2L
+FigureCanvasTemplate.print_foo                   doc     9L
+FigureCanvas                                     lead    5L

@@ -1,0 +1,4 @@
+sideword/1  examples/pyplots/axline.py  3 records  ~300 tok
+<module>                                    doc   12L
+<module>#for:pos in np.linspace(-2, 1, 10)  lead  5L
+<module>                                    post  10L

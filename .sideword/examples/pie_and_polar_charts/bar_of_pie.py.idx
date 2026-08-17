@@ -1,0 +1,11 @@
+sideword/1  examples/pie_and_polar_charts/bar_of_pie.py  10 records  ~330 tok
+<module>                                                  doc   11L
+<module>#assign:fig, (ax1, ax2)                           lead  1L
+overall_ratios                                            lead  1L
+angle                                                     lead  1L
+age_ratios                                                lead  1L
+<module>#for:j, (height, label) in enumerate(reversed([*zip(age_ratios, age_labels)])) lead  1L
+<module>#assign:theta1, theta2                            lead  1L
+x                                                         lead  1L
+<module>#assign:x~2                                       lead  1L
+<module>                                                  post  10L

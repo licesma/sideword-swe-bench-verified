@@ -1,0 +1,10 @@
+sideword/1  examples/images_contours_and_fields/barb_demo.py  9 records  ~320 tok
+<module>                        doc    7L
+<module>#call:axs1[0, 0].barbs  lead   1L
+<module>#call:axs1[0, 1].barbs  lead   2L
+<module>#call:axs1[1, 0].barbs  lead   2L
+<module>#call:axs1[1, 1].barbs  lead   1L
+masked_u                        lead   1L
+<module>#assign:masked_u[4]~1   trail  1L
+<module>#assign:fig2, ax2       lead   3L
+<module>                        post   8L

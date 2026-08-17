@@ -1,0 +1,9 @@
+sideword/1  examples/images_contours_and_fields/image_antialiasing.py  8 records  ~970 tok
+<module>                                                  doc   26L
+N                                                         lead  2L
+<module>#assign:a[:int(N / 2), :][R[:int(N / 2), :] < 0.4] lead  1L
+<module>#assign:a~2                                       post  19L
+<module>#assign:fig, ax~1                                 lead  8L
+<module>#assign:fig, ax~2                                 lead  2L
+<module>#assign:fig, axs~2                                lead  4L
+<module>                                                  post  8L

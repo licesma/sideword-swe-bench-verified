@@ -1,0 +1,8 @@
+sideword/1  examples/subplots_axes_and_figures/auto_subplots_adjust.py  7 records  ~760 tok
+<module>                                                  doc    41L
+on_draw#for:label in ax.get_yticklabels()/assign:bbox_px  lead   1L
+on_draw#for:label in ax.get_yticklabels()/assign:bbox_fig lead   2L
+on_draw#assign:bbox                                       lead   1L
+on_draw#if:fig.subplotpars.left < bbox.width/call:fig.subplots_adjust lead   1L
+on_draw#if:fig.subplotpars.left < bbox.width/call:fig.subplots_adjust/arg:left trail  1L
+<module>                                                  post   15L

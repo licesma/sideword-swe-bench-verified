@@ -1,10 +1,3 @@
-"""
-===========================================
-Embedding in GTK3 with a navigation toolbar
-===========================================
-
-Demonstrate NavigationToolbar with GTK3 accessed via pygobject.
-"""
 
 import gi
 gi.require_version('Gtk', '3.0')
@@ -31,11 +24,9 @@ ax.plot(t, s)
 vbox = Gtk.VBox()
 win.add(vbox)
 
-# Add canvas to vbox
-canvas = FigureCanvas(fig)  # a Gtk.DrawingArea
+canvas = FigureCanvas(fig)
 vbox.pack_start(canvas, True, True, 0)
 
-# Create toolbar
 toolbar = NavigationToolbar(canvas)
 vbox.pack_start(toolbar, False, False, 0)
 

@@ -1,0 +1,42 @@
+sideword/1  lib/matplotlib/_type1font.py  41 records  ~2270 tok
+<module>                                                  doc    22L
+_Token                                                    doc    12L
+_Token.endpos                                             doc    1L
+_Token.is_keyword                                         doc    1L
+_Token.is_slash_name                                      doc    1L
+_Token.is_delim                                           doc    1L
+_Token.is_number                                          doc    1L
+_tokenize                                                 doc    14L
+_tokenize#while:pos < len(text)/if:match/elif:text[pos] == '('/assign:start lead   5L
+_tokenize#while:pos < len(text)/if:match/elif:text[pos] == '('/while:depth/if:match.group() == '('/else trail  1L
+_tokenize#while:pos < len(text)/if:match/elif:text[pos] == '('/while:depth/if:match.group() == '('/else/if:char in r'\()nrtbf'/else/if:octal/else/pass trail  1L
+_expression                                               doc    16L
+Type1Font                                                 doc    23L
+Type1Font.__slots__#item:'parts'                          post   7L
+Type1Font.__init__                                        doc    9L
+Type1Font._read                                           doc    1L
+Type1Font._read#while:rawdata/if:type == 1                trail  1L
+Type1Font._read#while:rawdata/if:type == 1/elif:type == 2 trail  1L
+Type1Font._read#while:rawdata/if:type == 1/elif:type == 3 trail  1L
+Type1Font._split                                          doc    8L
+Type1Font._split#assign:idx~1                             lead   1L
+Type1Font._split#assign:idx~3                             lead   2L
+Type1Font._split#if:zeros/call:_log.info                  lead   2L
+Type1Font._split#assign:idx1                              lead   4L
+Type1Font._split#assign:idx1                              trail  1L
+Type1Font._decrypt                                        doc    11L
+Type1Font._encrypt                                        doc    14L
+Type1Font._parse                                          doc    5L
+Type1Font._parse#assign:prop                              lead   1L
+Type1Font._parse#while:True/try~1                         lead   2L
+Type1Font._parse#while:True/if:token.is_delim()~1/call:_expression lead   1L
+Type1Font._parse#while:True/if:key in ('Subrs', 'CharStrings', 'Encoding', 'OtherSubrs') lead   1L
+Type1Font._parse#while:True/if:isinstance(token, _KeywordToken)/continue lead   3L
+Type1Font._parse#while:True/try~3                         lead   1L
+Type1Font._parse#while:True/if:kw.is_keyword('def', self._abbr['ND'], self._abbr['NP']) lead   1L
+Type1Font._parse#while:True/if:value == '{noaccess def}'  lead   1L
+Type1Font._parse#if:'FontName' not in prop                lead   1L
+Type1Font._parse#assign:ndiscard                          lead   1L
+Type1Font._parse_charstrings#while:True/call:next/arg:tokens trail  1L
+Type1Font._parse_encoding#assign:encoding                 lead   3L
+Type1Font.transform                                       doc    19L

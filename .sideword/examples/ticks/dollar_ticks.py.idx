@@ -1,0 +1,5 @@
+sideword/1  examples/ticks/dollar_ticks.py  4 records  ~200 tok
+<module>                                    doc   9L
+<module>#call:np.random.seed                lead  1L
+<module>#call:ax.yaxis.set_major_formatter  lead  1L
+<module>                                    post  12L

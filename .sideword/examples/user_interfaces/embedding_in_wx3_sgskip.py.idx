@@ -1,0 +1,17 @@
+sideword/1  examples/user_interfaces/embedding_in_wx3_sgskip.py  16 records  ~490 tok
+<module>                                           doc     22L
+ERR_TOL                                            trail   1L
+PlotPanel.toolbar#arg:self.canvas                  trail   1L
+PlotPanel.__init__#assign:sizer                    lead    1L
+PlotPanel.__init__#call:sizer.Add~1                lead    1L
+PlotPanel.__init__#call:sizer.Add~2                lead    1L
+PlotPanel.init_plot_data#call:self.toolbar.update  trail   1L
+PlotPanel.GetToolBar#return                        lead    2L
+MyApp.frame                                        lead    1L
+MyApp.OnInit#assign:plot_container                 lead~1  1L
+MyApp.OnInit#assign:plot_container                 lead~2  2L
+MyApp.plotpanel                                    lead    1L
+MyApp.OnInit#call:sizer.Add                        lead    1L
+MyApp.OnInit#assign:whiz_button                    lead    1L
+MyApp.OnInit#assign:bang_button                    lead    1L
+MyApp.OnInit#call:self.frame.Show                  lead    1L

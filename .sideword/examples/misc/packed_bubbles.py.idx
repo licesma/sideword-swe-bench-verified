@@ -1,0 +1,14 @@
+sideword/1  examples/misc/packed_bubbles.py  13 records  ~780 tok
+<module>                                                  doc   12L
+BubbleChart.__init__                                      doc   14L
+BubbleChart.__init__#assign:length                        lead  1L
+BubbleChart.collapse                                      doc   8L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/assign:dir_vec~1 lead  2L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/assign:dir_vec~2 lead  1L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/assign:new_point lead  1L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/if:not self.check_collisions(new_bubble, rest_bub) lead  1L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/if:not self.check_collisions(new_bubble, rest_bub)/else/for:colliding in self.collides_with(new_bubble, rest_bub) lead  2L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/if:not self.check_collisions(new_bubble, rest_bub)/else/for:colliding in self.collides_with(new_bubble, rest_bub)/assign:dir_vec~1 lead  1L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/if:not self.check_collisions(new_bubble, rest_bub)/else/for:colliding in self.collides_with(new_bubble, rest_bub)/assign:orth lead  1L
+BubbleChart.collapse#for:_i in range(n_iterations)/for:i in range(len(self.bubbles))/if:not self.check_collisions(new_bubble, rest_bub)/else/for:colliding in self.collides_with(new_bubble, rest_bub)/assign:new_point1 lead  1L
+BubbleChart.plot                                          doc   11L

@@ -1,0 +1,21 @@
+---
+style: plain
+---
+
+## <module> {doc}
+
+=============================
+2D and 3D axes in same figure
+=============================
+
+This example shows a how to plot a 2D and a 3D plot on the same figure.
+
+
+## fig {lead}
+Set up a figure twice as tall as it is wide
+
+## ax {lead}
+First subplot
+
+## <module>#assign:ax~2 {lead}
+Second subplot

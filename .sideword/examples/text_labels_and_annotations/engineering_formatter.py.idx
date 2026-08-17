@@ -1,0 +1,8 @@
+sideword/1  examples/text_labels_and_annotations/engineering_formatter.py  7 records  ~200 tok
+<module>                         doc    7L
+prng                             lead   1L
+xs                               lead   2L
+<module>#assign:fig, (ax0, ax1)  lead   1L
+<module>#call:ax0.set_title      lead   1L
+<module>#call:ax1.set_title      lead   2L
+formatter1#arg:places            trail  1L

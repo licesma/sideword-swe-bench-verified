@@ -1,0 +1,7 @@
+sideword/1  lib/matplotlib/_blocking_input.py  6 records  ~300 tok
+blocking_input_loop                                       doc    19L
+blocking_input_loop#if:figure.canvas.manager/call:figure.show trail  1L
+blocking_input_loop#assign:cids                           lead   1L
+blocking_input_loop#try/call:figure.canvas.start_event_loop/arg:timeout trail  1L
+blocking_input_loop#try/finally                           trail  1L
+blocking_input_loop#try/finally/for:cid in cids           lead   1L

@@ -1,0 +1,35 @@
+sideword/1  tutorials/text/annotations.py  34 records  ~4960 tok
+<module>                                            doc    16L
+<module>                                            lead   9L
+<module>#assign:fig, ax~2                           lead   40L
+fig                                                 lead   31L
+<module>#call:ax.annotate~3/arg:xy/item:thistheta   trail  1L
+<module>#call:ax.annotate~3/arg:xytext/item:0.05~1  trail  1L
+<module>#assign:fig, ax~3                           lead   10L
+<module>#assign:fig, ax~4                           lead   16L
+<module>#import:matplotlib.path                     lead   44L
+custom_box_style                                    doc    11L
+custom_box_style#assign:mypad                       lead   1L
+custom_box_style#assign:width                       lead   1L
+custom_box_style#assign:x0, y0                      lead   1L
+custom_box_style#return                             lead   1L
+<module>#assign:fig, ax~6                           lead   13L
+<module>#assign:fig, ax~7                           lead   72L
+<module>#assign:fig, ax~8                           lead   3L
+<module>#assign:fig, ax~9                           lead   5L
+<module>#import:matplotlib.offsetbox~1              lead   9L
+<module>#import:matplotlib.patches~1                lead   17L
+<module>#import:matplotlib.patches~2                lead   12L
+el#arg:(0, 0)/item:0~1                              trail  1L
+<module>#import:matplotlib.offsetbox~2              lead   5L
+<module>#assign:fig, (ax1, ax2)~1                   lead   18L
+<module>#assign:fig, (ax1, ax2)~2                   lead   6L
+<module>#assign:fig, ax~14                          lead   3L
+an2#arg:xy/item:1                                   trail  1L
+<module>#assign:fig, ax~15                          lead   10L
+<module>#assign:fig, (ax1, ax2)~3                   lead   3L
+<module>#assign:fig, ax~16                          lead   4L
+<module>#import:matplotlib.text                     lead   4L
+<module>#assign:an2~4/arg:va                        lead   1L
+<module>#import:matplotlib.patches~3                lead   9L
+<module>                                            post   21L

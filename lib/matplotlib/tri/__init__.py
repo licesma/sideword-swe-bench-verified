@@ -1,6 +1,3 @@
-"""
-Unstructured triangular grid functions.
-"""
 
 from ._triangulation import Triangulation
 from ._tricontour import TriContourSet, tricontour, tricontourf

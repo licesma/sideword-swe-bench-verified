@@ -1,0 +1,30 @@
+sideword/1  lib/matplotlib/axes/_secondary_axes.py  29 records  ~1250 tok
+SecondaryAxis                                             doc    3L
+SecondaryAxis.__init__                                    doc    5L
+SecondaryAxis.__init__#if:self._orientation == 'x'/else   trail  1L
+SecondaryAxis._parentscale                                post   1L
+SecondaryAxis.__init__#assign:otheraxis                   lead   1L
+SecondaryAxis.__init__#if:self._pos < 0.5/assign:self._locstrings lead   1L
+SecondaryAxis.set_alignment                               doc    10L
+SecondaryAxis.set_alignment#if:align == self._locstrings[1] trail  1L
+SecondaryAxis.set_location                                doc    13L
+SecondaryAxis.set_location#if:isinstance(location, str)   lead   1L
+SecondaryAxis.set_location#if:self._orientation == 'x'/assign:bounds lead   2L
+SecondaryAxis.set_location#if:self._orientation == 'x'/else trail  1L
+SecondaryAxis.set_location#call:self.set_axes_locator     lead   4L
+SecondaryAxis.apply_aspect#call:self._set_lims            lead   1L
+SecondaryAxis.set_functions                               doc    16L
+SecondaryAxis.set_functions#if:isinstance(functions, tuple) and len(functions) == 2 and callable(functions[0]) and callable(functions[1])/assign:self._functions lead   2L
+SecondaryAxis.draw                                        doc    8L
+SecondaryAxis.draw#call:self._set_scale                   lead   1L
+SecondaryAxis._set_scale                                  doc    3L
+SecondaryAxis._set_scale#if:self._orientation == 'x'/else trail  1L
+SecondaryAxis._set_scale#call:set_scale                   lead   1L
+SecondaryAxis._set_scale#if:self._ticks_set~2             lead   2L
+SecondaryAxis._set_scale#assign:self._parentscale         lead   1L
+SecondaryAxis._set_lims                                   doc    4L
+SecondaryAxis._set_lims#if:self._orientation == 'x'/else  trail  1L
+SecondaryAxis._set_lims#if:neworder != order/assign:lims  lead   1L
+SecondaryAxis.set_aspect                                  doc    4L
+SecondaryAxis.set_color                                   doc    7L
+SecondaryAxis.set_color#if:self._orientation == 'x'/else  trail  1L

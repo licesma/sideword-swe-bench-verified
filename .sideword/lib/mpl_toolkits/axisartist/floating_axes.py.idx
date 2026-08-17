@@ -1,0 +1,23 @@
+sideword/1  lib/mpl_toolkits/axisartist/floating_axes.py  22 records  ~750 tok
+<module>                                                  doc     3L
+<module>#import:functools                                 lead    2L
+FixedAxisArtistHelper.__init__                            doc     4L
+FixedAxisArtistHelper.get_tick_iterators                  doc     1L
+FixedAxisArtistHelper.get_tick_iterators#assign:mm        trail   1L
+ExtremeFinderFixed.__init__                               lead    1L
+ExtremeFinderFixed.__init__                               doc     8L
+ExtremeFinderFixed.__call__#return                        lead    1L
+GridHelperCurveLinear._extremes                           lead    1L
+GridHelperCurveLinear.get_data_boundary                   doc     3L
+GridHelperCurveLinear.new_fixed_axis#assign:helper        lead    2L
+GridHelperCurveLinear.new_fixed_axis#call:axisline.line.set_clip_on lead    1L
+GridHelperCurveLinear._update_grid                        lead~1  1L
+GridHelperCurveLinear._update_grid                        lead~2  5L
+GridHelperCurveLinear._update_grid                        lead~3  4L
+GridHelperCurveLinear._update_grid                        lead~4  5L
+GridHelperCurveLinear._update_grid                        lead~5  1L
+GridHelperCurveLinear._update_grid#assign:grid_info["extremes"]/item:lon_min trail   1L
+GridHelperCurveLinear._update_grid#assign:lon_lines, lat_lines~2/arg:*extremes lead    1L
+FloatingAxesBase._gen_axes_patch#assign:(x0, _), (x1, _), (y0, _), (y1, _) lead    2L
+FloatingAxesBase.clear#assign:orig_patch                  lead    2L
+FloatingAxesBase.adjust_axes_lim#assign:bbox~1/arg:self.patch.get_transform() - self.transData lead    1L

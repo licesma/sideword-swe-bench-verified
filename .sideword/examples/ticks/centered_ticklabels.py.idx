@@ -1,0 +1,7 @@
+sideword/1  examples/ticks/centered_ticklabels.py  6 records  ~260 tok
+<module>                                              doc    18L
+r                                                     lead   1L
+<module>#assign:r~2                                   trail  1L
+<module>#call:ax.xaxis.set_minor_locator              lead   1L
+<module>#call:ax.tick_params                          lead   1L
+<module>#for:label in ax.get_xticklabels(minor=True)  lead   1L

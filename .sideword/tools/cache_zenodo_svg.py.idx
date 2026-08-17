@@ -1,0 +1,6 @@
+sideword/1  tools/cache_zenodo_svg.py  5 records  ~180 tok
+download_or_cache                                         doc    15L
+download_or_cache#if:cache_dir is not None~1              trail  1L
+download_or_cache#if:cache_dir is not None~2              trail  1L
+_get_xdg_cache_dir                                        doc    6L
+_get_xdg_cache_dir#if:not cache_dir/if:cache_dir.startswith("~/") trail  1L

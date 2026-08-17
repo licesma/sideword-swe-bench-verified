@@ -1,0 +1,11 @@
+sideword/1  examples/misc/svg_filter_pie.py  10 records  ~300 tok
+<module>                                          doc     11L
+fig                                               lead    1L
+pies                                              lead    2L
+<module>#for:w in pies[0]~1/call:w.set_gid        lead    1L
+<module>#for:w in pies[0]~1/call:w.set_edgecolor  lead    1L
+s                                                 lead    1L
+f                                                 lead    1L
+filter_def                                        lead~1  2L
+filter_def                                        lead~2  3L
+<module>#call:tree.insert                         lead    1L

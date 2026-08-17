@@ -1,0 +1,5 @@
+sideword/1  examples/userdemo/pgf_fonts.py  4 records  ~130 tok
+<module>                                                  doc    5L
+<module>#call:plt.rcParams.update/arg:{ "font.family": "serif", "font.serif": [], "font.cursive": ["Comic Neue", "Comic Sans MS"], }/key:font.serif lead   1L
+<module>#call:plt.rcParams.update/arg:{ "font.family": "serif", "font.serif": [], "font.cursive": ["Comic Neue", "Comic Sans MS"], }/key:font.cursive lead   1L
+<module>#call:ax.text~3/arg:2.5                           trail  1L

@@ -1,0 +1,9 @@
+sideword/1  examples/images_contours_and_fields/plot_streamplot.py  8 records  ~320 tok
+<module>                         doc   16L
+<module>#call:axs[0].streamplot  lead  1L
+strm                             lead  1L
+lw                               lead  1L
+seed_points                      lead  1L
+<module>#call:axs[3].plot        lead  1L
+mask                             lead  1L
+<module>#call:plt.show           post  9L

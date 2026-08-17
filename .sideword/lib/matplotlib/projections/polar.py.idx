@@ -1,0 +1,119 @@
+sideword/1  lib/matplotlib/projections/polar.py  118 records  ~5660 tok
+PolarTransform                                            doc    15L
+PolarTransform.__init__                                   doc    11L
+PolarTransform._get_rorigin#return                        lead   1L
+PolarTransform.transform_non_affine#assign:theta, r       lead   1L
+PolarTransform.transform_non_affine#if:self._apply_theta_transforms and self._axis is not None lead   2L
+PolarTransform.transform_path_non_affine#if:not len(path) or path._interpolation_steps == 1 lead   1L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/if:t == last_t trail  1L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/if:t == last_t/elif:r == last_r trail  1L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/if:t == last_t/elif:r == last_r/assign:last_td, td lead   3L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/if:t == last_t/elif:r == last_r/if:last_td <= td/else/while:last_td - td > 360 lead   2L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/if:t == last_t/else trail  1L
+PolarTransform.transform_path_non_affine#for:trs, c in path.iter_segments()/if:c == Path.LINETO/else trail  1L
+PolarTransform.inverted#return                            lead   1L
+PolarAffine                                               doc    14L
+PolarAffine.__init__                                      doc    10L
+PolarAffine.get_matrix#if:self._invalid                   lead   1L
+InvertedPolarTransform                                    doc    4L
+InvertedPolarTransform.__init__                           doc    11L
+InvertedPolarTransform.transform_non_affine#assign:x, y   lead   1L
+InvertedPolarTransform.transform_non_affine#if:self._apply_theta_transforms and self._axis is not None lead   2L
+InvertedPolarTransform.inverted#return                    lead   1L
+ThetaFormatter                                            doc    4L
+ThetaFormatter.__call__#return                            lead   4L
+ThetaLocator                                              doc    7L
+ThetaTick                                                 doc    12L
+ThetaTick._apply_params#assign:trans~1                    lead   1L
+ThetaTick.update_position#if:marker in (mmarkers.TICKUP, '|')~1/else/assign:trans lead   1L
+ThetaTick.update_position#if:marker in (mmarkers.TICKUP, '|')~2/else/assign:trans lead   1L
+ThetaTick.update_position#assign:pad                      lead   2L
+ThetaAxis                                                 doc    6L
+ThetaAxis.axis_name                                       trail  1L
+ThetaAxis.clear#call:super().clear                        lead   1L
+ThetaAxis._set_scale#call:self.get_major_locator().set_params lead   3L
+ThetaAxis._copy_tick_props                                doc    1L
+ThetaAxis._copy_tick_props#assign:trans~1                 lead   1L
+RadialLocator                                             doc    7L
+RadialLocator.__call__#if:self._axes                      lead   1L
+RadialLocator._zero_in_bounds                             doc    4L
+RadialLocator.nonsingular#if:self._zero_in_bounds() and (vmin, vmax) == (-np.inf, np.inf) lead   1L
+RadialLocator.nonsingular#if:self._zero_in_bounds() and (vmin, vmax) == (-np.inf, np.inf)/return lead   1L
+RadialLocator.view_limits#if:self._zero_in_bounds() and vmax > vmin/assign:vmin lead   1L
+_ThetaShift                                               doc    15L
+RadialTick                                                doc    9L
+RadialTick._determine_anchor#if:mode == 'auto'            lead   2L
+RadialTick.update_position#assign:text_angle~1            trail  1L
+RadialTick.update_position#if:marker == mmarkers.TICKLEFT~1/else/assign:trans lead   1L
+RadialTick.update_position#assign:text_angle~2            trail  1L
+RadialTick.update_position#if:marker == mmarkers.TICKLEFT~2/else/assign:trans lead   1L
+RadialAxis                                                doc    6L
+RadialAxis.axis_name                                      trail  1L
+RadialAxis.clear#call:super().clear                       lead   1L
+_is_full_circle_deg                                       doc    5L
+_is_full_circle_rad                                       doc    5L
+_WedgeBbox                                                doc    12L
+_WedgeBbox.get_points#if:self._invalid                    lead   1L
+_WedgeBbox.get_points#if:self._invalid/assign:points[:, 0] lead   1L
+_WedgeBbox.get_points#if:self._invalid/assign:points[:, 1]~1 lead   1L
+_WedgeBbox.get_points#if:self._invalid/assign:rscale      lead   1L
+_WedgeBbox.get_points#if:self._invalid/assign:wedge       lead   1L
+_WedgeBbox.get_points#if:self._invalid/assign:w, h        lead   1L
+PolarAxes                                                 doc    5L
+PolarAxes._default_theta_offset                           lead   1L
+PolarAxes.clear#call:super().clear                        lead   1L
+PolarAxes.xaxis                                           lead   1L
+PolarAxes.yaxis#arg:self                                  post   3L
+PolarAxes._originViewLim                                  lead   2L
+PolarAxes._direction                                      lead   1L
+PolarAxes._realViewLim                                    lead   2L
+PolarAxes.transScale                                      lead   2L
+PolarAxes.axesLim                                         lead   3L
+PolarAxes.transWedge                                      lead   1L
+PolarAxes.transAxes                                       lead   1L
+PolarAxes.transProjection                                 lead   2L
+PolarAxes._set_lim_and_transforms#call:self.transProjection.set_children lead   1L
+PolarAxes.transProjectionAffine                           lead   2L
+PolarAxes.transData                                       lead   11L
+PolarAxes._xaxis_transform                                lead   3L
+PolarAxes._set_lim_and_transforms#assign:flipr_transform  lead   2L
+PolarAxes._yaxis_transform                                lead   3L
+PolarAxes._r_label_position                               lead   1L
+PolarAxes.draw#if:isinstance(self.patch, mpatches.Wedge)/assign:center lead   2L
+PolarAxes.draw#assign:start                               lead   2L
+PolarAxes.set_thetamax                                    doc    1L
+PolarAxes.get_thetamax                                    doc    1L
+PolarAxes.set_thetamin                                    doc    1L
+PolarAxes.get_thetamin                                    doc    1L
+PolarAxes.set_thetalim                                    doc    15L
+PolarAxes.set_thetalim#assign:orig_lim                    trail  1L
+PolarAxes.set_thetalim#if:abs(new_max - new_min) > 2 * np.pi lead   2L
+PolarAxes.set_thetalim#if:abs(new_max - new_min) > 2 * np.pi/call:self.set_xlim/arg:orig_lim trail  1L
+PolarAxes.set_theta_offset                                doc    3L
+PolarAxes.get_theta_offset                                doc    3L
+PolarAxes.set_theta_zero_location                         doc    14L
+PolarAxes.set_theta_direction                             doc    9L
+PolarAxes.get_theta_direction                             doc    9L
+PolarAxes.set_rmax                                        doc    7L
+PolarAxes.get_rmax                                        doc    6L
+PolarAxes.set_rmin                                        doc    7L
+PolarAxes.get_rmin                                        doc    6L
+PolarAxes.set_rorigin                                     doc    7L
+PolarAxes.get_rorigin                                     doc    5L
+PolarAxes.set_rlim                                        doc    10L
+PolarAxes.get_rlabel_position                             doc    6L
+PolarAxes.set_rlabel_position                             doc    8L
+PolarAxes.set_thetagrids                                  doc    36L
+PolarAxes.set_thetagrids#assign:angles~1                  lead   1L
+PolarAxes.set_rgrids                                      doc    38L
+PolarAxes.set_rgrids#assign:radii~1                       lead   1L
+PolarAxes.format_coord#assign:screen_xy                   lead   1L
+PolarAxes.format_coord.format_sig                         lead   3L
+PolarAxes.format_coord.format_sig#assign:prec             lead   1L
+PolarAxes.get_data_ratio                                  doc    4L
+PolarAxes.can_zoom                                        lead   1L
+PolarAxes.can_zoom                                        doc    5L
+PolarAxes.can_pan                                         doc    7L
+PolarAxes.drag_pan#if:p.mode == 'drag_r_labels'/assign:dt lead   1L
+PolarAxes.drag_pan#if:p.mode == 'drag_r_labels'/elif:p.mode == 'zoom'/assign:scale lead   1L
+<module>#assign:PolarAxes.PolarTransform                  lead   6L

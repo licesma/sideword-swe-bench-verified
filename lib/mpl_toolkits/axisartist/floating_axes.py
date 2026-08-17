@@ -1,9 +1,4 @@
-"""
-An experimental support for curvilinear grid.
-"""
 
-# TODO :
-# see if tick_iterator method can be simplified by reusing the parent method.
 
 import functools
 
@@ -29,10 +24,6 @@ class FloatingAxisArtistHelper(
 class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
 
     def __init__(self, grid_helper, side, nth_coord_ticks=None):
-        """
-        nth_coord = along which coordinate value varies.
-         nth_coord = 0 ->  x axis, nth_coord = 1 -> y axis
-        """
         value, nth_coord = grid_helper.get_data_boundary(side)
         super().__init__(grid_helper, nth_coord, value, axis_direction=side)
         if nth_coord_ticks is None:
@@ -48,7 +39,6 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
         self._grid_info = self.grid_helper._grid_info
 
     def get_tick_iterators(self, axes):
-        """tick_loc, tick_angle, tick_label, (optionally) tick_label"""
 
         grid_finder = self.grid_helper.grid_finder
 
@@ -84,7 +74,7 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
 
         angle_normal = np.arctan2(dyy1, dxx1)
         angle_tangent = np.arctan2(dyy2, dxx2)
-        mm = (dyy1 == 0) & (dxx1 == 0)  # points with degenerate normal
+        mm = (dyy1 == 0) & (dxx1 == 0)
         angle_normal[mm] = angle_tangent[mm] + np.pi / 2
 
         tick_to_axes = self.get_tick_transform(axes) - axes.transAxes
@@ -111,21 +101,11 @@ class FixedAxisArtistHelper(grid_helper_curvelinear.FloatingAxisArtistHelper):
 
 
 class ExtremeFinderFixed(ExtremeFinderSimple):
-    # docstring inherited
 
     def __init__(self, extremes):
-        """
-        This subclass always returns the same bounding box.
-
-        Parameters
-        ----------
-        extremes : (float, float, float, float)
-            The bounding box that this helper always returns.
-        """
         self._extremes = extremes
 
     def __call__(self, transform_xy, x1, y1, x2, y2):
-        # docstring inherited
         return self._extremes
 
 
@@ -136,7 +116,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
                  grid_locator2=None,
                  tick_formatter1=None,
                  tick_formatter2=None):
-        # docstring inherited
         self._extremes = extremes
         extreme_finder = ExtremeFinderFixed(extremes)
         super().__init__(aux_trans,
@@ -147,9 +126,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
                          tick_formatter2=tick_formatter2)
 
     def get_data_boundary(self, side):
-        """
-        Return v=0, nth=1.
-        """
         lon1, lon2, lat1, lat2 = self._extremes
         return dict(left=(lon1, 0),
                     right=(lon2, 0),
@@ -165,36 +141,17 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
             axes = self.axes
         if axis_direction is None:
             axis_direction = loc
-        # This is not the same as the FixedAxisArtistHelper class used by
-        # grid_helper_curvelinear.GridHelperCurveLinear.new_fixed_axis!
         helper = FixedAxisArtistHelper(
             self, loc, nth_coord_ticks=nth_coord)
         axisline = AxisArtist(axes, helper, axis_direction=axis_direction)
-        # Perhaps should be moved to the base class?
         axisline.line.set_clip_on(True)
         axisline.line.set_clip_box(axisline.axes.bbox)
         return axisline
 
-    # new_floating_axis will inherit the grid_helper's extremes.
 
-    # def new_floating_axis(self, nth_coord,
-    #                       value,
-    #                       axes=None,
-    #                       axis_direction="bottom"
-    #                       ):
 
-    #     axis = super(GridHelperCurveLinear,
-    #                  self).new_floating_axis(nth_coord,
-    #                                          value, axes=axes,
-    #                                          axis_direction=axis_direction)
 
-    #     # set extreme values of the axis helper
-    #     if nth_coord == 1:
-    #         axis.get_helper().set_extremes(*self._extremes[:2])
-    #     elif nth_coord == 0:
-    #         axis.get_helper().set_extremes(*self._extremes[2:])
 
-    #     return axis
 
     def _update_grid(self, x1, y1, x2, y2):
         if self._grid_info is None:
@@ -208,7 +165,7 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
 
         lon_min, lon_max = sorted(extremes[:2])
         lat_min, lat_max = sorted(extremes[2:])
-        grid_info["extremes"] = lon_min, lon_max, lat_min, lat_max  # extremes
+        grid_info["extremes"] = lon_min, lon_max, lat_min, lat_max
 
         lon_levs, lon_n, lon_factor = \
             grid_finder.grid_locator1(lon_min, lon_max)
@@ -237,7 +194,6 @@ class GridHelperCurveLinear(grid_helper_curvelinear.GridHelperCurveLinear):
         grid_info["lat_lines"] = lat_lines
 
         lon_lines, lat_lines = grid_finder._get_raw_grid_lines(
-            # lon_min, lon_max, lat_min, lat_max)
             extremes[:2], extremes[2:], *extremes)
 
         grid_info["lon_lines0"] = lon_lines
@@ -261,8 +217,6 @@ class FloatingAxesBase:
         self.adjust_axes_lim()
 
     def _gen_axes_patch(self):
-        # docstring inherited
-        # Using a public API to access _extremes.
         (x0, _), (x1, _), (y0, _), (y1, _) = map(
             self.get_grid_helper().get_data_boundary,
             ["left", "right", "bottom", "top"])
@@ -275,8 +229,6 @@ class FloatingAxesBase:
         self.patch.set_transform(
             self.get_grid_helper().grid_finder.get_transform()
             + self.transData)
-        # The original patch is not in the draw tree; it is only used for
-        # clipping purposes.
         orig_patch = super()._gen_axes_patch()
         orig_patch.set_figure(self.figure)
         orig_patch.set_transform(self.transAxes)
@@ -285,7 +237,6 @@ class FloatingAxesBase:
 
     def adjust_axes_lim(self):
         bbox = self.patch.get_path().get_extents(
-            # First transform to pixel coords, then to parent data coords.
             self.patch.get_transform() - self.transData)
         bbox = bbox.expanded(1.02, 1.02)
         self.set_xlim(bbox.xmin, bbox.xmax)

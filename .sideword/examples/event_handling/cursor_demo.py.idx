@@ -1,0 +1,15 @@
+sideword/1  examples/event_handling/cursor_demo.py  14 records  ~820 tok
+<module>                                                  doc    26L
+Cursor                                                    doc    3L
+Cursor.text                                               lead   1L
+Cursor.on_mouse_move#if:not event.inaxes/else/call:self.horizontal_line.set_ydata lead   1L
+BlittedCursor                                             lead   12L
+BlittedCursor                                             doc    3L
+BlittedCursor.text                                        lead   1L
+BlittedCursor.create_new_background#if:self._creating_background/return lead   1L
+BlittedCursor.on_mouse_move#if:not event.inaxes/else/assign:x, y lead   1L
+SnappingCursor                                            lead   11L
+SnappingCursor                                            doc    6L
+SnappingCursor.text                                       lead   1L
+SnappingCursor.on_mouse_move#if:not event.inaxes/else/if:index == self._last_index/return trail  1L
+SnappingCursor.on_mouse_move#if:not event.inaxes/else/call:self.horizontal_line.set_ydata lead   1L

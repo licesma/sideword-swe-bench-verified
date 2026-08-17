@@ -1,0 +1,13 @@
+sideword/1  examples/subplots_axes_and_figures/demo_tight_layout.py  12 records  ~540 tok
+<module>                                                  doc   12L
+<module>#assign:fig, ax                                   lead  1L
+<module>#assign:fig, ((ax1, ax2), (ax3, ax4))             lead  1L
+<module>#assign:fig, (ax1, ax2)~1                         lead  1L
+<module>#assign:fig, (ax1, ax2)~2                         lead  1L
+<module>#assign:fig, axs                                  lead  1L
+<module>#call:plt.figure~1                                lead  1L
+<module>#call:plt.figure~2                                lead  1L
+fig                                                       lead  1L
+<module>#with:warnings.catch_warnings()/call:warnings.simplefilter lead  3L
+top                                                       lead  1L
+<module>                                                  post  12L

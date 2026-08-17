@@ -1,11 +1,3 @@
-"""
-===============
-Pyplot Mathtext
-===============
-
-Use mathematical expressions in text labels. For an overview over MathText
-see :doc:`/tutorials/text/mathtext`.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 t = np.arange(0.0, 2.0, 0.01)
@@ -20,11 +12,3 @@ plt.xlabel('Time [s]')
 plt.ylabel('Voltage [mV]')
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.text` / `matplotlib.pyplot.text`

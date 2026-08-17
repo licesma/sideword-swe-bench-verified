@@ -1,0 +1,5 @@
+sideword/1  examples/axes_grid1/demo_colorbar_of_inset_axes.py  4 records  ~65 tok
+<module>        doc    5L
+cax             lead   1L
+cax#arg:width   trail  1L
+cax#arg:height  trail  1L

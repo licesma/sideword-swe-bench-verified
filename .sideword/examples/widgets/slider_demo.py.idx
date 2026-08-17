@@ -1,0 +1,12 @@
+sideword/1  examples/widgets/slider_demo.py  11 records  ~340 tok
+<module>                              doc   14L
+f                                     lead  1L
+init_amplitude                        lead  1L
+<module>#assign:fig, ax               lead  1L
+<module>#call:fig.subplots_adjust     lead  1L
+axfreq                                lead  1L
+axamp                                 lead  1L
+update                                lead  1L
+<module>#call:freq_slider.on_changed  lead  1L
+resetax                               lead  1L
+<module>                              post  9L

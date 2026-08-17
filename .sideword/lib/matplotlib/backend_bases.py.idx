@@ -1,0 +1,296 @@
+sideword/1  lib/matplotlib/backend_bases.py  295 records  ~20420 tok
+<module>                                                  doc     26L
+_safe_pyplot_import                                       doc     4L
+_safe_pyplot_import#try/except:ImportError                trail   1L
+_safe_pyplot_import#try/except:ImportError/if:current_framework is None/raise trail   1L
+_safe_pyplot_import#try/except:ImportError/import:matplotlib.pyplot trail   1L
+register_backend                                          doc     12L
+get_registered_canvas_class                               doc     4L
+RendererBase                                              doc     19L
+RendererBase.open_group                                   doc     5L
+RendererBase.close_group                                  doc     5L
+RendererBase.draw_path                                    doc     1L
+RendererBase.draw_markers                                 doc     16L
+RendererBase.draw_path_collection                         doc     23L
+RendererBase.draw_path_collection#for:xo, yo, path_id, gc0, rgbFace in self._iter_collection( gc, list(path_ids), offsets, offset_trans, facecolors, edgecolors, linewidths, linestyles, antialiaseds, urls, offset_position)/if:xo != 0 or yo != 0 lead    2L
+RendererBase.draw_path_collection#for:xo, yo, path_id, gc0, rgbFace in self._iter_collection( gc, list(path_ids), offsets, offset_trans, facecolors, edgecolors, linewidths, linestyles, antialiaseds, urls, offset_position)/if:xo != 0 or yo != 0/assign:transform lead    3L
+RendererBase.draw_quad_mesh                               doc     6L
+RendererBase.draw_gouraud_triangle                        doc     14L
+RendererBase.draw_gouraud_triangles                       doc     12L
+RendererBase._iter_collection_raw_paths                   doc     13L
+RendererBase._iter_collection_uses_per_path               doc     8L
+RendererBase._iter_collection                             doc     22L
+RendererBase._iter_collection.cycle_or_default#return     lead    1L
+RendererBase.get_image_magnification                      doc     5L
+RendererBase.draw_image                                   doc     29L
+RendererBase.option_image_nocomposite                     doc     7L
+RendererBase.option_scale_image                           doc     4L
+RendererBase.draw_tex                                     doc     20L
+RendererBase.draw_text                                    doc     35L
+RendererBase._get_text_path_transform                     doc     18L
+RendererBase._draw_text_as_path                           doc     18L
+RendererBase.get_text_width_height_descent                doc     5L
+RendererBase.get_text_width_height_descent#if:ismath == 'TeX'/return lead    1L
+RendererBase.get_text_width_height_descent#if:ismath/return trail   1L
+RendererBase.get_text_width_height_descent#call:font.set_text lead    1L
+RendererBase.get_text_width_height_descent#assign:w       trail   1L
+RendererBase.flipy                                        doc     5L
+RendererBase.get_canvas_width_height                      doc     1L
+RendererBase.get_texmanager                               doc     1L
+RendererBase.new_gc                                       doc     1L
+RendererBase.points_to_pixels                             doc     18L
+RendererBase.start_rasterizing                            doc     5L
+RendererBase.stop_rasterizing                             doc     6L
+RendererBase.start_filter                                 doc     5L
+RendererBase.stop_filter                                  doc     7L
+RendererBase._draw_disabled                               doc     7L
+GraphicsContextBase                                       doc     1L
+GraphicsContextBase._forced_alpha                         trail   1L
+GraphicsContextBase._antialiased                          trail   1L
+GraphicsContextBase.copy_properties                       doc     1L
+GraphicsContextBase.restore                               doc     4L
+GraphicsContextBase.get_alpha                             doc     4L
+GraphicsContextBase.get_antialiased                       doc     1L
+GraphicsContextBase.get_capstyle                          doc     1L
+GraphicsContextBase.get_clip_rectangle                    doc     3L
+GraphicsContextBase.get_clip_path                         doc     5L
+GraphicsContextBase.get_dashes                            doc     7L
+GraphicsContextBase.get_forced_alpha                      doc     4L
+GraphicsContextBase.get_joinstyle                         doc     1L
+GraphicsContextBase.get_linewidth                         doc     1L
+GraphicsContextBase.get_rgb                               doc     1L
+GraphicsContextBase.get_url                               doc     1L
+GraphicsContextBase.get_gid                               doc     1L
+GraphicsContextBase.get_snap                              doc     8L
+GraphicsContextBase.set_alpha                             doc     8L
+GraphicsContextBase.set_antialiased                       doc     1L
+GraphicsContextBase.set_antialiased#assign:self._antialiased lead    1L
+GraphicsContextBase.set_capstyle                          doc     7L
+GraphicsContextBase.set_clip_rectangle                    doc     1L
+GraphicsContextBase.set_clip_path                         doc     1L
+GraphicsContextBase.set_dashes                            doc     19L
+GraphicsContextBase.set_foreground                        doc     10L
+GraphicsContextBase.set_joinstyle                         doc     7L
+GraphicsContextBase.set_linewidth                         doc     1L
+GraphicsContextBase.set_url                               doc     1L
+GraphicsContextBase.set_gid                               doc     1L
+GraphicsContextBase.set_snap                              doc     8L
+GraphicsContextBase.set_hatch                             doc     1L
+GraphicsContextBase.get_hatch                             doc     1L
+GraphicsContextBase.get_hatch_path                        doc     1L
+GraphicsContextBase.get_hatch_color                       doc     1L
+GraphicsContextBase.set_hatch_color                       doc     1L
+GraphicsContextBase.get_hatch_linewidth                   doc     1L
+GraphicsContextBase.get_sketch_params                     doc     17L
+GraphicsContextBase.set_sketch_params                     doc     14L
+TimerBase                                                 doc     24L
+TimerBase.__init__                                        doc     12L
+TimerBase.__init__#assign:self.interval                   lead    1L
+TimerBase.__del__                                         doc     1L
+TimerBase.start                                           doc     9L
+TimerBase.stop                                            doc     1L
+TimerBase.interval~1                                      doc     1L
+TimerBase.interval~2#assign:interval                      lead    2L
+TimerBase.single_shot~1                                   doc     1L
+TimerBase.add_callback                                    doc     7L
+TimerBase.remove_callback                                 doc     9L
+TimerBase._timer_set_interval                             doc     1L
+TimerBase._timer_set_single_shot                          doc     1L
+TimerBase._on_timer                                       doc     5L
+TimerBase._on_timer#for:func, args, kwargs in self.callbacks/if:ret == 0 lead    5L
+Event                                                     doc     15L
+Event._process                                            doc     1L
+DrawEvent                                                 doc     21L
+ResizeEvent                                               doc     13L
+CloseEvent                                                doc     1L
+LocationEvent                                             doc     18L
+LocationEvent.lastevent                                   trail   1L
+LocationEvent.x                                           lead    1L
+LocationEvent.y                                           lead    1L
+LocationEvent.inaxes                                      trail   1L
+LocationEvent.xdata                                       trail   1L
+LocationEvent.ydata                                       trail   1L
+LocationEvent.__init__#if:x is None or y is None/return   lead    1L
+MouseEvent                                                doc     50L
+PickEvent                                                 doc     37L
+KeyEvent                                                  doc     30L
+_key_handler                                              lead    1L
+_key_handler#if:event.name == "key_press_event"           lead    1L
+_mouse_handler                                            lead    1L
+_mouse_handler#if:event.name == "button_press_event"      lead    1L
+_mouse_handler#if:event.name == "motion_notify_event"     lead    1L
+_mouse_handler#if:event.name == "motion_notify_event"/if:last_axes != event.inaxes/if:last_axes is not None/try/except:Exception/pass trail   1L
+_get_renderer                                             doc     6L
+_get_renderer#param:figure                                post    2L
+_get_renderer#with:cbook._setattr_cm(figure, draw=_draw), ExitStack()/if:print_method is None/assign:print_method lead    2L
+_no_output_draw#call:figure.draw_without_rendering        lead    2L
+_is_non_interactive_terminal_ipython                      doc     8L
+FigureCanvasBase                                          doc     8L
+FigureCanvasBase.required_interactive_framework           lead    2L
+FigureCanvasBase.manager_class                            lead    5L
+FigureCanvasBase.supports_blit                            doc     1L
+FigureCanvasBase._button                                  trail   1L
+FigureCanvasBase._key                                     trail   1L
+FigureCanvasBase.mouse_grabber                            trail   1L
+FigureCanvasBase.toolbar                                  trail   1L
+FigureCanvasBase.__init__#assign:figure._original_dpi     lead    1L
+FigureCanvasBase.__init__#call:super().__init__           trail   1L
+FigureCanvasBase._fix_ipython_backend2gui#if:sys.modules.get("IPython") is None lead    4L
+FigureCanvasBase._fix_ipython_backend2gui#if:not hasattr(pt, "backend2gui") or not hasattr(ip, "enable_matplotlib")/return lead    2L
+FigureCanvasBase.new_manager                              doc     9L
+FigureCanvasBase.is_saving                                doc     4L
+FigureCanvasBase.blit                                     doc     1L
+FigureCanvasBase.resize                                   doc     6L
+FigureCanvasBase.resize#if:hasattr(super(), "resize")     lead    2L
+FigureCanvasBase.draw_event                               doc     1L
+FigureCanvasBase.resize_event                             doc     3L
+FigureCanvasBase.close_event                              doc     3L
+FigureCanvasBase.close_event#try/except:(TypeError, AttributeError)/pass post    5L
+FigureCanvasBase.key_press_event                          doc     3L
+FigureCanvasBase.key_release_event                        doc     3L
+FigureCanvasBase.pick_event                               doc     9L
+FigureCanvasBase.scroll_event                             doc     10L
+FigureCanvasBase.button_press_event                       doc     10L
+FigureCanvasBase.button_release_event                     doc     18L
+FigureCanvasBase.motion_notify_event#decorator:_api.deprecated lead    1L
+FigureCanvasBase.motion_notify_event                      doc     18L
+FigureCanvasBase.leave_notify_event                       doc     11L
+FigureCanvasBase.enter_notify_event                       doc     13L
+FigureCanvasBase.inaxes                                   doc     14L
+FigureCanvasBase.grab_mouse                               doc     6L
+FigureCanvasBase.release_mouse                            doc     6L
+FigureCanvasBase.set_cursor                               doc     16L
+FigureCanvasBase.draw                                     doc     8L
+FigureCanvasBase.draw_idle                                doc     12L
+FigureCanvasBase.device_pixel_ratio                       doc     9L
+FigureCanvasBase._set_device_pixel_ratio                  doc     26L
+FigureCanvasBase._set_device_pixel_ratio#assign:dpi       lead    4L
+FigureCanvasBase.get_width_height                         doc     20L
+FigureCanvasBase.get_supported_filetypes                  doc     1L
+FigureCanvasBase.get_supported_filetypes_grouped          doc     6L
+FigureCanvasBase._switch_canvas_and_return_print_method   doc     21L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:backend is not None/assign:canvas_class lead    1L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:backend is not None/elif:hasattr(self, f"print_{fmt}")/assign:canvas lead    1L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:backend is not None/elif:hasattr(self, f"print_{fmt}")/assign:canvas_class trail   1L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:backend is not None/else/assign:canvas_class lead    1L
+FigureCanvasBase._switch_canvas_and_return_print_method#assign:mod lead    1L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:mod.startswith(("matplotlib.", "mpl_toolkits."))/assign:optional_kws lead    1L
+FigureCanvasBase._switch_canvas_and_return_print_method#if:mod.startswith(("matplotlib.", "mpl_toolkits."))/else trail   1L
+FigureCanvasBase.print_figure                             doc     49L
+FigureCanvasBase.print_figure#if:format is None/if:isinstance(filename, os.PathLike) lead    1L
+FigureCanvasBase.print_figure#with:cbook._setattr_cm(self, manager=None), self._switch_canvas_and_return_print_method(format, backend) as print_method, cbook._setattr_cm(self.figure, dpi=dpi), cbook._setattr_cm(self.figure.canvas, _device_pixel_ratio=1), cbook._setattr_cm(self.figure.canvas, _is_saving=True), ExitStack() lead    1L
+FigureCanvasBase.print_figure#with:cbook._setattr_cm(self, manager=None), self._switch_canvas_and_return_print_method(format, backend) as print_method, cbook._setattr_cm(self.figure, dpi=dpi), cbook._setattr_cm(self.figure.canvas, _device_pixel_ratio=1), cbook._setattr_cm(self.figure.canvas, _is_saving=True), ExitStack()/if:self.figure.get_layout_engine() is not None or bbox_inches == "tight"/assign:renderer lead    3L
+FigureCanvasBase.print_figure#with:cbook._setattr_cm(self, manager=None), self._switch_canvas_and_return_print_method(format, backend) as print_method, cbook._setattr_cm(self.figure, dpi=dpi), cbook._setattr_cm(self.figure.canvas, _device_pixel_ratio=1), cbook._setattr_cm(self.figure.canvas, _is_saving=True), ExitStack()/if:bbox_inches/assign:restore_bbox lead    1L
+FigureCanvasBase.print_figure#with:cbook._setattr_cm(self, manager=None), self._switch_canvas_and_return_print_method(format, backend) as print_method, cbook._setattr_cm(self.figure, dpi=dpi), cbook._setattr_cm(self.figure.canvas, _device_pixel_ratio=1), cbook._setattr_cm(self.figure.canvas, _is_saving=True), ExitStack()/call:stack.enter_context lead    1L
+FigureCanvasBase.print_figure#with:cbook._setattr_cm(self, manager=None), self._switch_canvas_and_return_print_method(format, backend) as print_method, cbook._setattr_cm(self.figure, dpi=dpi), cbook._setattr_cm(self.figure.canvas, _device_pixel_ratio=1), cbook._setattr_cm(self.figure.canvas, _is_saving=True), ExitStack()/try/with:cbook._setattr_cm(self.figure, dpi=dpi) lead    2L
+FigureCanvasBase.get_default_filetype                     doc     7L
+FigureCanvasBase.get_default_filename                     doc     4L
+FigureCanvasBase.switch_backends                          doc     8L
+FigureCanvasBase.mpl_connect                              doc     59L
+FigureCanvasBase.mpl_disconnect                           doc     11L
+FigureCanvasBase._timer_cls                               lead    2L
+FigureCanvasBase.flush_events                             doc     5L
+FigureCanvasBase.start_event_loop                         doc     17L
+FigureCanvasBase.stop_event_loop                          doc     6L
+key_press_handler                                         doc     17L
+key_press_handler#param:event                             post    1L
+key_press_handler#assign:fullscreen_keys                  lead    1L
+key_press_handler#if:event.key in fullscreen_keys         lead    1L
+key_press_handler#if:event.key in quit_keys               lead    1L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys lead    1L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys/elif:event.key in back_keys lead    2L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys/elif:event.key in forward_keys lead    1L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys/elif:event.key in pan_keys lead    1L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys/elif:event.key in zoom_keys lead    1L
+key_press_handler#if:toolbar is not None/if:event.key in home_keys/elif:event.key in save_keys lead    1L
+key_press_handler._get_uniform_gridstate                  lead    1L
+key_press_handler._get_uniform_gridstate#if:all(tick.gridline.get_visible() for tick in ticks) lead    2L
+key_press_handler#if:event.key in grid_keys and None not in [_get_uniform_gridstate(ax.xaxis.minorTicks), _get_uniform_gridstate(ax.yaxis.minorTicks)] lead    4L
+key_press_handler#assign:ax                               post    1L
+key_press_handler#if:event.key in grid_keys and None not in [_get_uniform_gridstate(ax.xaxis.minorTicks), _get_uniform_gridstate(ax.yaxis.minorTicks)]/try/except:ValueError/pass lead    1L
+key_press_handler#if:event.key in grid_keys and None not in [_get_uniform_gridstate(ax.xaxis.minorTicks), _get_uniform_gridstate(ax.yaxis.minorTicks)]/try/else/call:ax.grid~1 lead    1L
+key_press_handler#if:event.key in grid_minor_keys and None not in [_get_uniform_gridstate(ax.xaxis.majorTicks), _get_uniform_gridstate(ax.yaxis.majorTicks)] lead    1L
+key_press_handler#if:event.key in grid_keys and None not in [_get_uniform_gridstate(ax.xaxis.minorTicks), _get_uniform_gridstate(ax.yaxis.minorTicks)]/try/else/call:canvas.draw_idle post    1L
+key_press_handler#if:event.key in grid_minor_keys and None not in [_get_uniform_gridstate(ax.xaxis.majorTicks), _get_uniform_gridstate(ax.yaxis.majorTicks)]/try/except:ValueError/pass lead    1L
+key_press_handler#if:event.key in grid_minor_keys and None not in [_get_uniform_gridstate(ax.xaxis.majorTicks), _get_uniform_gridstate(ax.yaxis.majorTicks)]/elif:event.key in toggle_yscale_keys lead    1L
+key_press_handler#if:event.key in grid_minor_keys and None not in [_get_uniform_gridstate(ax.xaxis.majorTicks), _get_uniform_gridstate(ax.yaxis.majorTicks)]/elif:event.key in toggle_xscale_keys lead    1L
+button_press_handler                                      doc     6L
+NonGuiException                                           doc     1L
+FigureManagerBase                                         doc     57L
+FigureManagerBase.__init__#assign:canvas.manager          trail   1L
+FigureManagerBase.__init__.notify_axes_change#if:self.toolmanager is None and self.toolbar is not None lead    1L
+FigureManagerBase.create_with_canvas                      doc     6L
+FigureManagerBase.start_main_loop                         doc     9L
+FigureManagerBase.pyplot_show                             doc     15L
+FigureManagerBase.pyplot_show#for:manager in managers/try/call:manager.show trail   1L
+FigureManagerBase.pyplot_show#if:block is None/assign:ipython_pylab lead    3L
+FigureManagerBase.show                                    doc     6L
+FigureManagerBase.show#if:sys.platform == "linux" and not os.environ.get("DISPLAY") lead    1L
+FigureManagerBase.show#if:sys.platform == "linux" and not os.environ.get("DISPLAY")/return lead    4L
+FigureManagerBase.resize                                  doc     1L
+FigureManagerBase.get_window_title                        doc     4L
+FigureManagerBase.set_window_title                        doc     5L
+NavigationToolbar2                                        doc     30L
+NavigationToolbar2.toolitems                              lead    7L
+NavigationToolbar2._last_cursor                           lead    1L
+NavigationToolbar2.mode                                   trail   1L
+NavigationToolbar2.set_message                            doc     1L
+NavigationToolbar2.draw_rubberband                        doc     5L
+NavigationToolbar2.remove_rubberband                      doc     1L
+NavigationToolbar2.home                                   doc     7L
+NavigationToolbar2.back                                   doc     7L
+NavigationToolbar2.forward                                doc     7L
+NavigationToolbar2._update_cursor                         doc     3L
+NavigationToolbar2._wait_cursor_for_draw_cm               doc     9L
+NavigationToolbar2.pan                                    doc     5L
+NavigationToolbar2.press_pan                              doc     1L
+NavigationToolbar2.press_pan#if:self._nav_stack() is None/call:self.push_current trail   1L
+NavigationToolbar2.drag_pan                               doc     1L
+NavigationToolbar2.drag_pan#for:ax in self._pan_info.axes/call:ax.drag_pan lead    2L
+NavigationToolbar2.release_pan                            doc     1L
+NavigationToolbar2.press_zoom                             doc     1L
+NavigationToolbar2.press_zoom#if:self._nav_stack() is None/call:self.push_current trail   1L
+NavigationToolbar2.press_zoom#if:hasattr(axes[0], "_colorbar") lead    3L
+NavigationToolbar2.drag_zoom                              doc     1L
+NavigationToolbar2.drag_zoom#if:self._zoom_info.cbar == "horizontal" lead    1L
+NavigationToolbar2.release_zoom                           doc     1L
+NavigationToolbar2.release_zoom#call:self.canvas.mpl_disconnect lead    2L
+NavigationToolbar2.release_zoom#if:self._zoom_info.cbar == "horizontal" lead    2L
+NavigationToolbar2.release_zoom#if:(abs(event.x - start_x) < 5 and key != "y") or (abs(event.y - start_y) < 5 and key != "x") lead    2L
+NavigationToolbar2.release_zoom#for:i, ax in enumerate(self._zoom_info.axes)/assign:twinx lead    2L
+NavigationToolbar2.push_current                           doc     1L
+NavigationToolbar2.push_current#call:self._nav_stack.push/arg:WeakKeyDictionary( {ax: (ax._get_view(), (ax.get_position(True).frozen(), ax.get_position().frozen())) for ax in self.canvas.figure.axes})/arg:{ax: (ax._get_view(), (ax.get_position(True).frozen(), ax.get_position().frozen())) for ax in self.canvas.figure.axes} lead    1L
+NavigationToolbar2._update_view                           doc     4L
+NavigationToolbar2._update_view#assign:items              lead    2L
+NavigationToolbar2._update_view#for:ax, (view, (pos_orig, pos_active)) in items/call:ax._set_position~1 lead    1L
+NavigationToolbar2.configure_subplots#import:matplotlib.figure lead    1L
+NavigationToolbar2.configure_subplots#with:mpl.rc_context({"toolbar": "none"}) trail   1L
+NavigationToolbar2.save_figure                            doc     1L
+NavigationToolbar2.update                                 doc     1L
+NavigationToolbar2.set_history_buttons                    doc     1L
+ToolContainerBase                                         doc     8L
+ToolContainerBase._tool_toggled_cbk                       doc     5L
+ToolContainerBase.add_tool                                doc     12L
+ToolContainerBase.add_tool#if:toggle/if:tool.toggled      lead    1L
+ToolContainerBase._get_image_filename                     doc     1L
+ToolContainerBase.trigger_tool                            doc     8L
+ToolContainerBase.add_toolitem                            doc     27L
+ToolContainerBase.toggle_toolitem                         doc     10L
+ToolContainerBase.remove_toolitem                         doc     12L
+ToolContainerBase.set_message                             doc     8L
+_Backend.backend_version                                  lead~1  5L
+_Backend.backend_version                                  lead~2  1L
+_Backend.FigureCanvas                                     lead    1L
+_Backend.FigureManager                                    lead    1L
+_Backend.mainloop                                         lead    3L
+_Backend.new_figure_manager#decorator:classmethod         lead    2L
+_Backend.new_figure_manager                               doc     1L
+_Backend.new_figure_manager#import:matplotlib.figure      lead    1L
+_Backend.new_figure_manager_given_figure                  doc     1L
+_Backend.draw_if_interactive#assign:backend_is_interactive lead    1L
+_Backend.show                                             doc     7L
+_Backend.show#for:manager in managers/try/call:manager.show trail   1L
+_Backend.show#if:block is None/assign:ipython_pylab       lead    3L
+_Backend.export#decorator:staticmethod                    lead    1L
+_Backend.export.Show                                      lead    1L
+ShowBase                                                  doc     5L

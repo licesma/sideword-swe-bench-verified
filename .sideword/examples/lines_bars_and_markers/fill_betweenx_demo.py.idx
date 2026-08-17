@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/fill_betweenx_demo.py  4 records  ~230 tok
+<module>                        doc   8L
+<module>#assign:fig, [ax, ax1]  lead  7L
+<module>#assign:x2~2            lead  1L
+<module>#call:plt.show          lead  4L

@@ -1,0 +1,6 @@
+sideword/1  examples/widgets/polygon_selector_simple.py  5 records  ~200 tok
+<module>                        doc   7L
+<module>#assign:fig, ax         lead  3L
+<module>#assign:selector.verts  lead  1L
+<module>#assign:fig2, ax2       lead  3L
+<module>                        post  8L

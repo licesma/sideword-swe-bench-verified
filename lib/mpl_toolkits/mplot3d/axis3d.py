@@ -1,6 +1,3 @@
-# axis3d.py, original mplot3d version by John Porter
-# Created: 23 Sep 2005
-# Parts rewritten by Reinier Heeres <reinier@heeres.eu>
 
 import inspect
 
@@ -15,30 +12,20 @@ from . import art3d, proj3d
 
 @_api.deprecated("3.6", alternative="a vendored copy of _move_from_center")
 def move_from_center(coord, centers, deltas, axmask=(True, True, True)):
-    """
-    For each coordinate where *axmask* is True, move *coord* away from
-    *centers* by *deltas*.
-    """
     return _move_from_center(coord, centers, deltas, axmask=axmask)
 
 
 def _move_from_center(coord, centers, deltas, axmask=(True, True, True)):
-    """
-    For each coordinate where *axmask* is True, move *coord* away from
-    *centers* by *deltas*.
-    """
     coord = np.asarray(coord)
     return coord + axmask * np.copysign(1, coord - centers) * deltas
 
 
 @_api.deprecated("3.6", alternative="a vendored copy of _tick_update_position")
 def tick_update_position(tick, tickxs, tickys, labelpos):
-    """Update tick line and label position and style."""
     _tick_update_position(tick, tickxs, tickys, labelpos)
 
 
 def _tick_update_position(tick, tickxs, tickys, labelpos):
-    """Update tick line and label position and style."""
 
     tick.label1.set_position(labelpos)
     tick.label2.set_position(labelpos)
@@ -51,15 +38,12 @@ def _tick_update_position(tick, tickxs, tickys, labelpos):
 
 
 class Axis(maxis.XAxis):
-    """An Axis class for the 3D plots."""
-    # These points from the unit cube make up the x, y and z-planes
     _PLANES = (
-        (0, 3, 7, 4), (1, 2, 6, 5),  # yz planes
-        (0, 1, 5, 4), (3, 2, 6, 7),  # xz planes
-        (0, 1, 2, 3), (4, 5, 6, 7),  # xy planes
+        (0, 3, 7, 4), (1, 2, 6, 5),
+        (0, 1, 5, 4), (3, 2, 6, 7),
+        (0, 1, 2, 3), (4, 5, 6, 7),
     )
 
-    # Some properties for the axes
     _AXINFO = {
         'x': {'i': 0, 'tickdir': 1, 'juggled': (1, 0, 2)},
         'y': {'i': 1, 'tickdir': 0, 'juggled': (0, 1, 2)},
@@ -91,10 +75,7 @@ class Axis(maxis.XAxis):
 
         name = self.axis_name
 
-        # This is a temporary member variable.
-        # Do not depend on this existing in future releases!
         self._axinfo = self._AXINFO[name].copy()
-        # Common parts
         self._axinfo.update({
             'label': {'va': 'center', 'ha': 'center',
                       'rotation_mode': 'anchor'},
@@ -116,8 +97,8 @@ class Axis(maxis.XAxis):
             })
             self._axinfo['tick'].update({
                 'linewidth': {
-                    True: mpl.rcParams['lines.linewidth'],  # major
-                    False: mpl.rcParams['lines.linewidth'],  # minor
+                    True: mpl.rcParams['lines.linewidth'],
+                    False: mpl.rcParams['lines.linewidth'],
                 }
             })
         else:
@@ -134,10 +115,10 @@ class Axis(maxis.XAxis):
             })
             self._axinfo['tick'].update({
                 'linewidth': {
-                    True: (  # major
+                    True: (
                         mpl.rcParams['xtick.major.width'] if name in 'xz'
                         else mpl.rcParams['ytick.major.width']),
-                    False: (  # minor
+                    False: (
                         mpl.rcParams['xtick.minor.width'] if name in 'xz'
                         else mpl.rcParams['ytick.minor.width']),
                 }
@@ -145,13 +126,12 @@ class Axis(maxis.XAxis):
 
         super().__init__(axes, *args, **kwargs)
 
-        # data and viewing intervals for this direction
         if "d_intervalx" in params:
             self.set_data_interval(*params["d_intervalx"])
         if "v_intervalx" in params:
             self.set_view_interval(*params["v_intervalx"])
         self.set_rotate_label(rotate_label)
-        self._init3d()  # Inline after init3d deprecation elapses.
+        self._init3d()
 
     __init__.__signature__ = inspect.signature(_new_init)
     adir = _api.deprecated("3.6", pending=True)(
@@ -164,7 +144,6 @@ class Axis(maxis.XAxis):
             color=self._axinfo['axisline']['color'],
             antialiased=True)
 
-        # Store dummy data in Polygon object
         self.pane = mpatches.Polygon([[0, 0], [0, 1]], closed=False)
         self.set_pane_color(self._axinfo['color'])
 
@@ -174,12 +153,11 @@ class Axis(maxis.XAxis):
         self.axes._set_artist_props(self.gridlines)
         self.axes._set_artist_props(self.label)
         self.axes._set_artist_props(self.offsetText)
-        # Need to be able to place the label at the correct location
         self.label._transform = self.axes.transData
         self.offsetText._transform = self.axes.transData
 
     @_api.deprecated("3.6", pending=True)
-    def init3d(self):  # After deprecation elapses, inline _init3d to __init__.
+    def init3d(self):
         self._init3d()
 
     def get_major_ticks(self, numticks=None):
@@ -200,7 +178,6 @@ class Axis(maxis.XAxis):
 
     @_api.deprecated("3.6")
     def set_pane_pos(self, xys):
-        """Set pane position."""
         self._set_pane_pos(xys)
 
     def _set_pane_pos(self, xys):
@@ -210,16 +187,6 @@ class Axis(maxis.XAxis):
         self.stale = True
 
     def set_pane_color(self, color, alpha=None):
-        """
-        Set pane color.
-
-        Parameters
-        ----------
-        color : color
-            Color for axis pane.
-        alpha : float, optional
-            Alpha value for axis pane. If None, base it on *color*.
-        """
         color = mcolors.to_rgba(color, alpha)
         self._axinfo['color'] = color
         self.pane.set_edgecolor(color)
@@ -228,10 +195,6 @@ class Axis(maxis.XAxis):
         self.stale = True
 
     def set_rotate_label(self, val):
-        """
-        Whether to rotate the axis label: True, False or None.
-        If set to None the label will be rotated if longer than 4 chars.
-        """
         self._rotate_label = val
         self.stale = True
 
@@ -248,20 +211,15 @@ class Axis(maxis.XAxis):
             self.axes.get_zbound(),
         ]).T
 
-        # Get the mean value for each bound:
         centers = 0.5 * (maxs + mins)
 
-        # Add a small offset between min/max point and the edge of the
-        # plot:
         deltas = (maxs - mins) / 12
         mins -= 0.25 * deltas
         maxs += 0.25 * deltas
 
-        # Project the bounds along the current position of the cube:
         bounds = mins[0], maxs[0], mins[1], maxs[1], mins[2], maxs[2]
         bounds_proj = self.axes._tunit_cube(bounds, self.axes.M)
 
-        # Determine which one of the parallel planes are higher up:
         means_z0 = np.zeros(3)
         means_z1 = np.zeros(3)
         for i in range(3):
@@ -269,24 +227,19 @@ class Axis(maxis.XAxis):
             means_z1[i] = np.mean(bounds_proj[self._PLANES[2 * i + 1], 2])
         highs = means_z0 < means_z1
 
-        # Special handling for edge-on views
         equals = np.abs(means_z0 - means_z1) <= np.finfo(float).eps
         if np.sum(equals) == 2:
             vertical = np.where(~equals)[0][0]
-            if vertical == 2:  # looking at XY plane
+            if vertical == 2:
                 highs = np.array([True, True, highs[2]])
-            elif vertical == 1:  # looking at XZ plane
+            elif vertical == 1:
                 highs = np.array([True, highs[1], False])
-            elif vertical == 0:  # looking at YZ plane
+            elif vertical == 0:
                 highs = np.array([highs[0], False, False])
 
         return mins, maxs, centers, deltas, bounds_proj, highs
 
     def _get_axis_line_edge_points(self, minmax, maxmin):
-        """Get the edge points for the black bolded axis line."""
-        # When changing vertical axis some of the axes has to be
-        # moved to the other plane so it looks the same as if the z-axis
-        # was the vertical axis.
         mb = [minmax, maxmin]
         mb_rev = mb[::-1]
         mm = [[mb, mb_rev, mb_rev], [mb_rev, mb_rev, mb], [mb, mb, mb]]
@@ -302,33 +255,15 @@ class Axis(maxis.XAxis):
         return edge_point_0, edge_point_1
 
     def _get_tickdir(self):
-        """
-        Get the direction of the tick.
-
-        Returns
-        -------
-        tickdir : int
-            Index which indicates which coordinate the tick line will
-            align with.
-        """
-        # TODO: Move somewhere else where it's triggered less:
         tickdirs_base = [v["tickdir"] for v in self._AXINFO.values()]
         info_i = [v["i"] for v in self._AXINFO.values()]
 
         i = self._axinfo["i"]
         j = self.axes._vertical_axis - 2
-        # tickdir = [[1, 2, 1], [2, 2, 0], [1, 0, 0]][i]
         tickdir = np.roll(info_i, -j)[np.roll(tickdirs_base, j)][i]
         return tickdir
 
     def draw_pane(self, renderer):
-        """
-        Draw pane.
-
-        Parameters
-        ----------
-        renderer : `~matplotlib.backend_bases.RendererBase` subclass
-        """
         renderer.open_group('pane3d', gid=self.get_gid())
 
         mins, maxs, centers, deltas, tc, highs = self._get_coord_info(renderer)
@@ -352,7 +287,6 @@ class Axis(maxis.XAxis):
 
         ticks = self._update_ticks()
 
-        # Get general axis information:
         info = self._axinfo
         index = info["i"]
         juggled = info["juggled"]
@@ -362,30 +296,18 @@ class Axis(maxis.XAxis):
         minmax = np.where(highs, maxs, mins)
         maxmin = np.where(~highs, maxs, mins)
 
-        # Create edge points for the black bolded axis line:
         edgep1, edgep2 = self._get_axis_line_edge_points(minmax, maxmin)
 
-        # Project the edge points along the current position and
-        # create the line:
         pep = proj3d.proj_trans_points([edgep1, edgep2], self.axes.M)
         pep = np.asarray(pep)
         self.line.set_data(pep[0], pep[1])
         self.line.draw(renderer)
 
-        # Draw labels
-        # The transAxes transform is used because the Text object
-        # rotates the text relative to the display coordinate system.
-        # Therefore, if we want the labels to remain parallel to the
-        # axis regardless of the aspect ratio, we need to convert the
-        # edge points of the plane to display coordinates and calculate
-        # an angle from that.
-        # TODO: Maybe Text objects should handle this themselves?
         dx, dy = (self.axes.transAxes.transform([pep[0:2, 1]]) -
                   self.axes.transAxes.transform([pep[0:2, 0]]))[0]
 
         lxyz = 0.5 * (edgep1 + edgep2)
 
-        # A rough estimate; points are ambiguous since 3D plots rotate
         reltoinches = self.figure.dpi_scale_trans.inverted()
         ax_inches = reltoinches.transform(self.axes.bbox.size)
         ax_points_estimate = sum(72. * ax_inches)
@@ -406,10 +328,7 @@ class Axis(maxis.XAxis):
         self.label.set_rotation_mode(info['label']['rotation_mode'])
         self.label.draw(renderer)
 
-        # Draw Offset text
 
-        # Which of the two edge points do we want to
-        # use for locating the offset text?
         if juggled[2] == 2:
             outeredgep = edgep1
             outerindex = 0
@@ -423,47 +342,23 @@ class Axis(maxis.XAxis):
         self.offsetText.set_position((olx, oly))
         angle = art3d._norm_text_angle(np.rad2deg(np.arctan2(dy, dx)))
         self.offsetText.set_rotation(angle)
-        # Must set rotation mode to "anchor" so that
-        # the alignment point is used as the "fulcrum" for rotation.
         self.offsetText.set_rotation_mode('anchor')
 
-        # ----------------------------------------------------------------------
-        # Note: the following statement for determining the proper alignment of
-        # the offset text. This was determined entirely by trial-and-error
-        # and should not be in any way considered as "the way".  There are
-        # still some edge cases where alignment is not quite right, but this
-        # seems to be more of a geometry issue (in other words, I might be
-        # using the wrong reference points).
-        #
-        # (TT, FF, TF, FT) are the shorthand for the tuple of
-        #   (centpt[info['tickdir']] <= pep[info['tickdir'], outerindex],
-        #    centpt[index] <= pep[index, outerindex])
-        #
-        # Three-letters (e.g., TFT, FTT) are short-hand for the array of bools
-        # from the variable 'highs'.
-        # ---------------------------------------------------------------------
         centpt = proj3d.proj_transform(*centers, self.axes.M)
         if centpt[info['tickdir']] > pep[info['tickdir'], outerindex]:
-            # if FT and if highs has an even number of Trues
             if (centpt[index] <= pep[index, outerindex]
                     and np.count_nonzero(highs) % 2 == 0):
-                # Usually, this means align right, except for the FTT case,
-                # in which offset for axis 1 and 2 are aligned left.
                 if highs.tolist() == [False, True, True] and index in (1, 2):
                     align = 'left'
                 else:
                     align = 'right'
             else:
-                # The FF case
                 align = 'left'
         else:
-            # if TF and if highs has an even number of Trues
             if (centpt[index] > pep[index, outerindex]
                     and np.count_nonzero(highs) % 2 == 0):
-                # Usually mean align left, except if it is axis 2
                 align = 'right' if index == 2 else 'left'
             else:
-                # The TT case
                 align = 'right'
 
         self.offsetText.set_va('center')
@@ -471,14 +366,9 @@ class Axis(maxis.XAxis):
         self.offsetText.draw(renderer)
 
         if self.axes._draw_grid and len(ticks):
-            # Grid points where the planes meet
             xyz0 = np.tile(minmax, (len(ticks), 1))
             xyz0[:, index] = [tick.get_loc() for tick in ticks]
 
-            # Grid lines go from the end of one plane through the plane
-            # intersection (at xyz0) to the end of the other plane.  The first
-            # point (0) differs along dimension index-2 and the last (2) along
-            # dimension index-1.
             lines = np.stack([xyz0, xyz0, xyz0], axis=1)
             lines[:, 0, index - 2] = maxmin[index - 2]
             lines[:, 2, index - 1] = maxmin[index - 1]
@@ -490,7 +380,6 @@ class Axis(maxis.XAxis):
             self.gridlines.do_3d_projection()
             self.gridlines.draw(renderer)
 
-        # Draw ticks:
         tickdir = self._get_tickdir()
         tickdelta = deltas[tickdir] if highs[tickdir] else -deltas[tickdir]
 
@@ -502,10 +391,9 @@ class Axis(maxis.XAxis):
         out_tickdir = edgep1_tickdir + tick_out
         in_tickdir = edgep1_tickdir - tick_in
 
-        default_label_offset = 8.  # A rough estimate
+        default_label_offset = 8.
         points = deltas_per_point * deltas
         for tick in ticks:
-            # Get tick line positions
             pos = edgep1.copy()
             pos[index] = tick.get_loc()
             pos[tickdir] = out_tickdir
@@ -513,7 +401,6 @@ class Axis(maxis.XAxis):
             pos[tickdir] = in_tickdir
             x2, y2, z2 = proj3d.proj_transform(*pos, self.axes.M)
 
-            # Get position of label
             labeldeltas = (tick.get_pad() + default_label_offset) * points
 
             pos[tickdir] = edgep1_tickdir
@@ -527,19 +414,9 @@ class Axis(maxis.XAxis):
         renderer.close_group('axis3d')
         self.stale = False
 
-    # TODO: Get this to work (more) properly when mplot3d supports the
-    #       transforms framework.
     def get_tightbbox(self, renderer=None, *, for_layout_only=False):
-        # docstring inherited
         if not self.get_visible():
             return
-        # We have to directly access the internal data structures
-        # (and hope they are up to date) because at draw time we
-        # shift the ticks and their labels around in (x, y) space
-        # based on the projection, the current view port, and their
-        # position in 3D space.  If we extend the transforms framework
-        # into 3D we would not need to do this different book keeping
-        # than we do in the normal axis
         major_locs = self.get_majorticklocs()
         minor_locs = self.get_minorticklocs()
 
@@ -555,8 +432,6 @@ class Axis(maxis.XAxis):
             try:
                 loc_t = self.get_transform().transform(tick.get_loc())
             except AssertionError:
-                # Transform.transform doesn't allow masked values but
-                # some scales might make them, so we need this try/except.
                 pass
             else:
                 if mtransforms._interval_contains_close(interval_t, loc_t):

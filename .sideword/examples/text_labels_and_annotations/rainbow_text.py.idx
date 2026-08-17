@@ -1,0 +1,5 @@
+sideword/1  examples/text_labels_and_annotations/rainbow_text.py  4 records  ~360 tok
+<module>                                                  doc   24L
+rainbow_text                                              doc   19L
+rainbow_text#for:s, c in zip(strings, colors)/call:text.draw lead  1L
+rainbow_text#for:s, c in zip(strings, colors)/assign:ex~2 lead  2L

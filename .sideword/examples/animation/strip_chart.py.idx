@@ -1,0 +1,7 @@
+sideword/1  examples/animation/strip_chart.py  6 records  ~160 tok
+<module>                                            doc    9L
+Scope.update#if:lastt >= self.tdata[0] + self.maxt  trail  1L
+Scope.update#assign:t                               lead   2L
+emitter                                             doc    1L
+<module>#call:np.random.seed                        lead   1L
+ani                                                 lead   1L

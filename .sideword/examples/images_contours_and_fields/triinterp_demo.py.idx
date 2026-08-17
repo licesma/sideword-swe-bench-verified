@@ -1,0 +1,10 @@
+sideword/1  examples/images_contours_and_fields/triinterp_demo.py  9 records  ~310 tok
+<module>                          doc   7L
+x                                 lead  1L
+z                                 lead  1L
+<module>#assign:fig, axs          lead  1L
+<module>#call:axs[0].tricontourf  lead  1L
+<module>#call:axs[1].contourf     lead  1L
+<module>#call:axs[2].contourf     lead  1L
+<module>#call:axs[3].contourf     lead  1L
+<module>                          post  15L

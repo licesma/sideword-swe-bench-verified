@@ -1,0 +1,25 @@
+sideword/1  lib/mpl_toolkits/axisartist/grid_helper_curvelinear.py  24 records  ~820 tok
+<module>                                                  doc    3L
+_value_and_jacobian                                       doc    5L
+_value_and_jacobian#assign:eps                            trail  1L
+_value_and_jacobian#assign:xlo, xhi                       lead   2L
+FixedAxisArtistHelper                                     doc    3L
+FixedAxisArtistHelper.__init__                            doc    4L
+FixedAxisArtistHelper.get_tick_iterators                  doc    1L
+FixedAxisArtistHelper.get_tick_iterators#if:v1 > v2       trail  1L
+FloatingAxisArtistHelper.__init__                         doc    4L
+FloatingAxisArtistHelper._line_num_points                 trail  1L
+FloatingAxisArtistHelper.update_lim#assign:e_min, e_max   trail  1L
+FloatingAxisArtistHelper.get_axislabel_transform#return   trail  1L
+FloatingAxisArtistHelper.get_tick_transform#return        trail  1L
+FloatingAxisArtistHelper.get_tick_iterators               doc    1L
+FloatingAxisArtistHelper.get_tick_iterators#if:self.nth_coord == 0 lead   1L
+FloatingAxisArtistHelper.get_tick_iterators#assign:mm     trail  1L
+GridHelperCurveLinear.__init__                            doc    10L
+GridHelperCurveLinear._old_limits                         trail  1L
+GridHelperCurveLinear.new_fixed_axis#return               lead   2L
+GridHelperCurveLinear.new_floating_axis#return            lead   2L
+GridHelperCurveLinear.get_tick_iterator#assign:angle_tangent lead   1L
+GridHelperCurveLinear.get_tick_iterator#assign:lon_or_lat lead   1L
+GridHelperCurveLinear.get_tick_iterator#if:not minor      trail  1L
+GridHelperCurveLinear.get_tick_iterator#if:not minor/else/for:(xy, a), l in zip( self._grid_info[lon_or_lat]["tick_locs"][axis_side], self._grid_info[lon_or_lat]["tick_labels"][axis_side]) post   2L

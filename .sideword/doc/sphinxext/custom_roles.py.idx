@@ -1,0 +1,7 @@
+sideword/1  doc/sphinxext/custom_roles.py  6 records  ~240 tok
+QueryReference                                            doc   7L
+QueryReference.to_query_string                            doc   1L
+visit_query_reference_node                                doc   5L
+depart_query_reference_node                               doc   3L
+rcparam_role#assign:title                                 lead  2L
+rcparam_role#if:text in rcParamsDefault and text != "backend" lead  2L

@@ -1,9 +1,3 @@
-"""
-================
-Parasite Simple2
-================
-
-"""
 import matplotlib.transforms as mtransforms
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1.parasite_axes import HostAxes
@@ -18,7 +12,6 @@ fig = plt.figure()
 
 ax_kms = fig.add_subplot(axes_class=HostAxes, aspect=1)
 
-# angular proper motion("/yr) to linear velocity(km/s) at distance=2.3kpc
 pm_to_kms = 1./206265.*2300*3.085e18/3.15e7/1.e5
 
 aux_trans = mtransforms.Affine2D().scale(pm_to_kms, 1.)
@@ -39,6 +32,5 @@ ax_pm.axis["right"].major_ticklabels.set_visible(False)
 
 ax_kms.set_xlim(950, 3700)
 ax_kms.set_ylim(950, 3100)
-# xlim and ylim of ax_pms will be automatically adjusted.
 
 plt.show()

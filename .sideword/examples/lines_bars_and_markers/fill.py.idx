@@ -1,0 +1,10 @@
+sideword/1  examples/lines_bars_and_markers/fill.py  9 records  ~440 tok
+<module>                                                  doc    13L
+koch_snowflake                                            doc    10L
+koch_snowflake._koch_snowflake_complex#if:order == 0/assign:angles lead   1L
+koch_snowflake._koch_snowflake_complex#if:order == 0/else/assign:p1/arg:order - 1 trail  1L
+koch_snowflake._koch_snowflake_complex#if:order == 0/else/assign:p2/arg:p1 trail  1L
+koch_snowflake._koch_snowflake_complex#if:order == 0/else/assign:dp trail  1L
+<module>#assign:x, y~1                                    lead   2L
+<module>#assign:x, y~2                                    lead   4L
+<module>                                                  post   9L

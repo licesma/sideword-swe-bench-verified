@@ -1,10 +1,3 @@
-"""
-=============================
-Animated scatter saved as GIF
-=============================
-
-Output generate via `matplotlib.animation.Animation.to_jshtml`.
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
@@ -23,10 +16,5 @@ def animate(i):
 ani = animation.FuncAnimation(fig, animate, repeat=True,
                                     frames=len(x) - 1, interval=50)
 
-# To save the animation using Pillow as a gif
-# writer = animation.PillowWriter(fps=15,
-#                                 metadata=dict(artist='Me'),
-#                                 bitrate=1800)
-# ani.save('scatter.gif', writer=writer)
 
 plt.show()

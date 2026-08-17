@@ -1,0 +1,23 @@
+sideword/1  lib/mpl_toolkits/axisartist/grid_finder.py  22 records  ~1070 tok
+_find_line_box_crossings                                  doc    21L
+_find_line_box_crossings#for:sl in [slice(None), slice(None, None, -1)]/assign:us, vs trail  1L
+ExtremeFinderSimple                                       doc    3L
+ExtremeFinderSimple.__init__                              doc    6L
+ExtremeFinderSimple.__call__                              doc    18L
+ExtremeFinderSimple._add_pad                              doc    1L
+_User2DTransform                                          doc    1L
+_User2DTransform.__init__                                 doc    7L
+_User2DTransform.__init__#call:super().__init__           lead   2L
+_User2DTransform.transform_non_affine#return              lead   1L
+_User2DTransform.inverted#return                          lead   1L
+GridFinder.__init__                                       doc    8L
+GridFinder.get_grid_info                                  doc    4L
+GridFinder.get_grid_info#assign:lon_min, lon_max, lat_min, lat_max lead   2L
+GridFinder._get_raw_grid_lines#assign:lons_i/arg:lon_min  trail  1L
+GridFinder.update_transform                               trail  1L
+MaxNLocator.__init__#call:super().__init__                lead   1L
+MaxNLocator.__call__#return/item:np.array(locs)/arg:locs  trail  1L
+FixedLocator.__call__#return/item:len(locs)/arg:locs      trail  1L
+FormatterPrettyPrint                                      lead   1L
+DictFormatter.__init__                                    doc    4L
+DictFormatter.__call__                                    doc    3L

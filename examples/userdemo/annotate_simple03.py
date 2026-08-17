@@ -1,9 +1,3 @@
-"""
-=================
-Annotate Simple03
-=================
-
-"""
 import matplotlib.pyplot as plt
 
 

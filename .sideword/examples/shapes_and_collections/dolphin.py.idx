@@ -1,0 +1,5 @@
+sideword/1  examples/shapes_and_collections/dolphin.py  4 records  ~300 tok
+<module>                      doc   9L
+<module>#call:np.random.seed  lead  1L
+dolphin                       lead  6L
+<module>                      post  16L

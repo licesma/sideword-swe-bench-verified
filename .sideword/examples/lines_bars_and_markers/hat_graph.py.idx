@@ -1,0 +1,9 @@
+sideword/1  examples/lines_bars_and_markers/hat_graph.py  8 records  ~390 tok
+<module>                                                  doc    9L
+hat_graph                                                 doc    16L
+hat_graph.label_bars                                      doc    1L
+hat_graph.label_bars#for:height, rect in zip(heights, rects)/call:ax.annotate/arg:xytext/item:0 trail  1L
+hat_graph#assign:spacing                                  trail  1L
+xlabels                                                   lead   2L
+<module>#call:ax.set_xlabel                               lead   1L
+<module>#call:plt.show                                    post   9L

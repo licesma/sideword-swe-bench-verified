@@ -1,0 +1,5 @@
+sideword/1  examples/lines_bars_and_markers/broken_barh.py  4 records  ~90 tok
+<module>                                          doc    7L
+<module>#assign:fig, ax                           lead   1L
+<module>#call:ax.set_yticks/arg:[15, 25]/item:15  trail  1L
+<module>#call:ax.grid/arg:True                    trail  1L

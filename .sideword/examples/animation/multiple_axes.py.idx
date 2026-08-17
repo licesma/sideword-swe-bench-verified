@@ -1,0 +1,7 @@
+sideword/1  examples/animation/multiple_axes.py  6 records  ~220 tok
+<module>               doc    12L
+x                      lead   1L
+<module>#assign:sine,  lead   1L
+con                    lead   1L
+ani#arg:blit           trail  1L
+<module>               post   9L

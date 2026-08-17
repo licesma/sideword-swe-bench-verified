@@ -1,0 +1,10 @@
+sideword/1  lib/matplotlib/_fontconfig_pattern.py  9 records  ~380 tok
+<module>                                                  doc    6L
+<module>#import:functools                                 lead   3L
+_make_fontconfig_parser#decorator:lru_cache               trail  1L
+_make_fontconfig_parser#assign:prop                       lead   1L
+parse_fontconfig_pattern#decorator:lru_cache              lead   4L
+parse_fontconfig_pattern                                  doc    4L
+parse_fontconfig_pattern#try/except:ParseException/raise:ValueError lead   1L
+generate_fontconfig_pattern                               doc    1L
+generate_fontconfig_pattern#return                        lead   2L

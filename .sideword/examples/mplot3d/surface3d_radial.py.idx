@@ -1,0 +1,6 @@
+sideword/1  examples/mplot3d/surface3d_radial.py  5 records  ~160 tok
+<module>                       doc   11L
+r                              lead  1L
+<module>#assign:X, Y           lead  1L
+<module>#call:ax.plot_surface  lead  1L
+<module>#call:ax.set_zlim      lead  1L

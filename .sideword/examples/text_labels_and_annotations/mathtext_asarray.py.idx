@@ -1,0 +1,6 @@
+sideword/1  examples/text_labels_and_annotations/mathtext_asarray.py  5 records  ~290 tok
+<module>                      doc   5L
+text_to_rgba#assign:fig       lead  7L
+<module>#call:fig.figimage~1  lead  1L
+<module>#call:fig.text~1      lead  3L
+<module>                      post  11L

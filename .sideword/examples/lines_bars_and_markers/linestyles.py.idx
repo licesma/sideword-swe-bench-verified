@@ -1,0 +1,7 @@
+sideword/1  examples/lines_bars_and_markers/linestyles.py  6 records  ~330 tok
+<module>                                                  doc    17L
+linestyle_str#item:('solid', 'solid')/item:'solid'~1      trail  1L
+linestyle_str#item:('dotted', 'dotted')/item:'dotted'~1   trail  1L
+linestyle_str#item:('dashed', 'dashed')/item:'dashed'~1   trail  1L
+linestyle_str#item:('dashdot', 'dashdot')/item:'dashdot'~1 trail  1L
+plot_linestyles#for:i, (name, linestyle) in enumerate(linestyles)~2 lead   2L

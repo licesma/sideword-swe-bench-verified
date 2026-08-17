@@ -1,23 +1,9 @@
-"""
-===========================
-Stackplots and streamgraphs
-===========================
-"""
 
-##############################################################################
-# Stackplots
-# ----------
-#
-# Stackplots draw multiple datasets as vertically stacked areas. This is
-# useful when the individual data values and additionally their cumulative
-# value are of interest.
 
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# data from United Nations World Population Prospects (Revision 2019)
-# https://population.un.org/wpp/, license: CC BY 3.0 IGO
 year = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2018]
 population_by_continent = {
     'africa': [228, 284, 365, 477, 631, 814, 1044, 1275],
@@ -37,20 +23,12 @@ ax.set_ylabel('Number of people (millions)')
 
 plt.show()
 
-##############################################################################
-# Streamgraphs
-# ------------
-#
-# Using the *baseline* parameter, you can turn an ordinary stacked area plot
-# with baseline 0 into a stream graph.
 
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
 def gaussian_mixture(x, n=5):
-    """Return a random mixture of *n* Gaussians, evaluated at positions *x*."""
     def add_random_gaussian(a):
         amplitude = 1 / (.1 + np.random.random())
         dx = x[-1] - x[0]

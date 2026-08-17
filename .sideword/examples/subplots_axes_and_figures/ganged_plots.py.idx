@@ -1,0 +1,4 @@
+sideword/1  examples/subplots_axes_and_figures/ganged_plots.py  3 records  ~160 tok
+<module>                           doc   13L
+<module>#call:fig.subplots_adjust  lead  1L
+<module>#call:axs[0].plot          lead  1L

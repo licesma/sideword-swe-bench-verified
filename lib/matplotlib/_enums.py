@@ -1,21 +1,9 @@
-"""
-Enums representing sets of strings that Matplotlib uses as input parameters.
-
-Matplotlib often uses simple data types like strings or tuples to define a
-concept; e.g. the line capstyle can be specified as one of 'butt', 'round',
-or 'projecting'. The classes in this module are used internally and serve to
-document these concepts formally.
-
-As an end-user you will not use these classes directly, but only the values
-they define.
-"""
 
 from enum import Enum, auto
 from matplotlib import _docstring
 
 
 class _AutoStringNameEnum(Enum):
-    """Automate the ``name = 'name'`` part of making a (str, Enum)."""
 
     def _generate_next_value_(name, start, count, last_values):
         return name
@@ -85,7 +73,6 @@ class JoinStyle(str, _AutoStringNameEnum):
 
     @staticmethod
     def demo():
-        """Demonstrate how each JoinStyle looks for various join angles."""
         import numpy as np
         import matplotlib.pyplot as plt
 
@@ -157,7 +144,6 @@ class CapStyle(str, _AutoStringNameEnum):
 
     @staticmethod
     def demo():
-        """Demonstrate how each CapStyle looks for a thick line segment."""
         import matplotlib.pyplot as plt
 
         fig = plt.figure(figsize=(4, 1.2))

@@ -1,0 +1,209 @@
+sideword/1  lib/matplotlib/axis.py  208 records  ~9830 tok
+<module>                                                  doc    3L
+_line_inspector                                           lead   2L
+Tick                                                      doc    21L
+Tick.__init__#param:size                                  trail  1L
+Tick.__init__#param:gridOn                                trail  1L
+Tick.__init__#param:kwargs                                trail  1L
+Tick.__init__                                             doc    5L
+Tick.__init__#if:labelcolor == 'inherit'/assign:labelcolor lead   1L
+Tick.__init__#if:grid_alpha is None and not mcolors._has_alpha_channel(grid_color)/assign:grid_alpha lead   5L
+Tick._apply_tickdir                                       doc    1L
+Tick._apply_tickdir#if:tickdir is None                    lead   4L
+Tick.get_tick_padding                                     doc    1L
+Tick.set_clip_path#call:super().set_clip_path             lead   1L
+Tick.contains                                             doc    6L
+Tick.set_pad                                              doc    7L
+Tick.get_pad                                              doc    1L
+Tick._get_text1                                           doc    1L
+Tick._get_text2                                           doc    1L
+Tick._get_tick1line                                       doc    1L
+Tick._get_tick2line                                       doc    1L
+Tick._get_gridline                                        doc    1L
+Tick.get_loc                                              doc    1L
+Tick.set_label1                                           doc    7L
+Tick.set_label2                                           doc    7L
+Tick.set_url                                              doc    7L
+Tick.get_view_interval                                    doc    3L
+Tick._apply_params#if:any(k in kwargs for k in ['size', 'width', 'pad', 'tickdir'])/assign:self._width lead   2L
+Tick._apply_params#if:any(k in kwargs for k in ['size', 'width', 'pad', 'tickdir'])/call:self._apply_tickdir lead   2L
+Tick._apply_params#if:any(k in kwargs for k in ['size', 'width', 'pad', 'tickdir'])/assign:trans~1 lead   1L
+Tick.update_position                                      doc    1L
+XTick                                                     doc    4L
+XTick.__init__#assign:ax                                  lead   1L
+XTick.__init__#assign:trans, va, ha~1                     lead   1L
+XTick._apply_tickdir#call:super()._apply_tickdir          lead   1L
+XTick.update_position                                     doc    1L
+XTick.get_view_interval#return                            lead   1L
+YTick                                                     doc    4L
+YTick.__init__#assign:ax                                  lead   1L
+YTick.__init__#assign:trans, va, ha~1                     lead   1L
+YTick._apply_tickdir#call:super()._apply_tickdir          lead   1L
+YTick.update_position                                     doc    1L
+YTick.get_view_interval#return                            lead   1L
+Ticker                                                    doc    10L
+_LazyTickList                                             doc    6L
+_LazyTickList.__get__#if:instance is None/else/if:self._major lead   5L
+Axis                                                      doc    29L
+Axis._tick_class                                          lead   2L
+Axis.__init__                                             doc    9L
+Axis._major_tick_kw                                       lead   1L
+Axis.majorTicks                                           lead   3L
+Axis.set_label_coords                                     doc    11L
+Axis.get_scale                                            doc    1L
+Axis._set_axes_scale                                      lead   1L
+Axis._set_axes_scale                                      doc    25L
+Axis._set_axes_scale#assign:name,                         trail  1L
+Axis._set_axes_scale#if:old_default_lims != new_default_lims/call:self.axes.autoscale_view lead   2L
+Axis._get_autoscale_on                                    doc    1L
+Axis._set_autoscale_on                                    doc    8L
+Axis.clear                                                doc    12L
+Axis.clear#assign:self.callbacks                          lead   1L
+Axis.clear#assign:self._major_tick_kw['gridOn']           lead   1L
+Axis.reset_ticks                                          doc    5L
+Axis.reset_ticks#try~1                                    lead   1L
+Axis.set_tick_params                                      doc    12L
+Axis.set_tick_params#if:reset                             lead   2L
+Axis.set_tick_params#if:reset/else/if:'label1On' in kwtrans or 'label2On' in kwtrans lead   1L
+Axis._translate_tick_params                               doc    14L
+Axis._translate_tick_params#assign:allowed_keys           lead   1L
+Axis._translate_tick_params#assign:keymap/key:length      lead   1L
+Axis._translate_tick_params#for:key in kw_                lead   1L
+Axis.get_view_interval                                    doc    1L
+Axis.set_view_interval                                    doc    12L
+Axis.get_data_interval                                    doc    1L
+Axis.set_data_interval                                    doc    11L
+Axis.get_inverted                                         doc    7L
+Axis.set_inverted                                         doc    7L
+Axis.set_inverted#call:self._set_lim                      lead   1L
+Axis.set_default_intervals                                doc    4L
+Axis.set_default_intervals                                post   8L
+Axis._set_lim                                             doc    17L
+Axis._set_lim#assign:name,                                trail  1L
+Axis._set_lim#if:v0 is None or v1 is None/assign:old0, old1 lead   2L
+Axis._set_lim#if:self.get_scale() == 'log' and (v0 <= 0 or v1 <= 0)/assign:old0, old1 lead   2L
+Axis._set_lim#assign:reverse/arg:v0 > v1                  trail  1L
+Axis._set_lim#for:ax in self.axes._shared_axes[name].get_siblings(self.axes) lead   1L
+Axis._set_lim#if:emit/for:other in self.axes._shared_axes[name].get_siblings(self.axes) lead   1L
+Axis.get_ticklabel_extents                                doc    1L
+Axis._update_ticks                                        doc    4L
+Axis._update_ticks#for:tick in ticks/try/except:AssertionError/pass lead   2L
+Axis._get_ticklabel_bboxes                                doc    1L
+Axis.get_tightbbox                                        doc    9L
+Axis.get_tightbbox#assign:tlb1, tlb2                      lead   1L
+Axis.get_tightbbox#if:self.label.get_visible()            lead   1L
+Axis.get_tightbbox#if:self.label.get_visible()/if:for_layout_only lead   3L
+Axis.draw#param:self                                      post   1L
+Axis.draw#call:self._update_label_position                lead   3L
+Axis.get_gridlines                                        doc    1L
+Axis.get_label                                            doc    1L
+Axis.get_offset_text                                      doc    1L
+Axis.get_pickradius                                       doc    1L
+Axis.get_majorticklabels                                  doc    1L
+Axis.get_minorticklabels                                  doc    1L
+Axis.get_ticklabels                                       doc    17L
+Axis.get_majorticklines                                   doc    1L
+Axis.get_minorticklines                                   doc    1L
+Axis.get_ticklines                                        doc    1L
+Axis.get_majorticklocs                                    doc    1L
+Axis.get_minorticklocs                                    doc    1L
+Axis.get_minorticklocs#assign:minor_locs                  lead   1L
+Axis.get_minorticklocs#if:self.remove_overlapping_locs/assign:tol lead   2L
+Axis.get_ticklocs                                         doc    16L
+Axis.get_ticks_direction                                  doc    13L
+Axis._get_tick                                            doc    1L
+Axis._get_tick_label_size                                 doc    6L
+Axis._copy_tick_props                                     doc    1L
+Axis.get_label_text                                       doc    1L
+Axis.get_major_locator                                    doc    1L
+Axis.get_minor_locator                                    doc    1L
+Axis.get_major_formatter                                  doc    1L
+Axis.get_minor_formatter                                  doc    1L
+Axis.get_major_ticks                                      doc    1L
+Axis.get_major_ticks#while:len(self.majorTicks) < numticks/assign:tick lead   1L
+Axis.get_minor_ticks                                      doc    1L
+Axis.get_minor_ticks#while:len(self.minorTicks) < numticks/assign:tick lead   1L
+Axis.grid                                                 doc    20L
+Axis.grid#if:kwargs/if:visible is None/elif:not visible   trail  1L
+Axis.update_units                                         doc    5L
+Axis._update_axisinfo                                     doc    4L
+Axis.have_units                                           doc    3L
+Axis._have_units_and_converter                            doc    3L
+Axis.convert_units#if:munits._is_natively_supported(x)    lead   1L
+Axis.set_units                                            doc    11L
+Axis.get_units                                            doc    1L
+Axis.set_label_text                                       doc    12L
+Axis.set_major_formatter                                  doc    23L
+Axis.set_minor_formatter                                  doc    11L
+Axis._set_formatter#if:isinstance(formatter, str)/elif:callable(formatter) and not isinstance(formatter, mticker.TickHelper) lead   2L
+Axis.set_major_locator                                    doc    7L
+Axis.set_minor_locator                                    doc    7L
+Axis.set_pickradius                                       doc    9L
+Axis._format_with_dict#decorator:staticmethod             lead   1L
+Axis.set_ticklabels                                       doc    43L
+Axis.set_ticklabels#if:isinstance(locator, mticker.FixedLocator)/if:len(locator.locs) != len(labels) and len(labels) != 0 lead   2L
+Axis.set_ticklabels#for:pos, (loc, tick) in enumerate(zip(locs, ticks))/call:tick.label1.set_text lead   1L
+Axis.set_ticklabels#for:pos, (loc, tick) in enumerate(zip(locs, ticks))/call:tick.label2.set_text lead   1L
+Axis.set_ticklabels#for:pos, (loc, tick) in enumerate(zip(locs, ticks))/if:tick.label1.get_visible() lead   1L
+Axis._set_tick_locations#param:self                       post   1L
+Axis._set_tick_locations#assign:ticks                     lead   1L
+Axis._set_tick_locations#assign:locator/arg:ticks         trail  1L
+Axis._set_tick_locations#if:len(ticks)/for:axis in shared/call:axis.set_view_interval lead   1L
+Axis.set_ticks                                            doc    33L
+Axis._get_tick_boxes_siblings                             doc    6L
+Axis._get_tick_boxes_siblings#assign:axis_names           lead   1L
+Axis._get_tick_boxes_siblings#for:ax in grouper.get_siblings(self.axes) lead   1L
+Axis._update_label_position                               doc    4L
+Axis._update_offset_text_position                         doc    4L
+Axis.axis_date                                            doc    8L
+Axis.axis_date#if:isinstance(tz, str)                     lead   3L
+Axis.get_tick_space                                       doc    1L
+Axis.get_tick_space#raise:NotImplementedError             lead   1L
+Axis._get_ticks_position                                  doc    13L
+Axis.get_label_position                                   doc    3L
+Axis.set_label_position                                   doc    7L
+_make_getset_interval                                     doc    4L
+_make_getset_interval.getter#return                       lead   1L
+_make_getset_interval.setter#if:ignore                    lead   1L
+XAxis.axis_name                                           trail  1L
+XAxis._init                                               doc    4L
+XAxis._init#call:self.label.set                           lead   2L
+XAxis.contains                                            doc    1L
+XAxis.set_label_position                                  doc    7L
+XAxis._update_label_position                              doc    4L
+XAxis._update_label_position#assign:bboxes, bboxes2       lead   2L
+XAxis._update_label_position#if:self.label_position == 'bottom'/try/except:KeyError/assign:spinebbox lead   1L
+XAxis._update_label_position#if:self.label_position == 'bottom'/else/try/except:KeyError/assign:spinebbox lead   1L
+XAxis._update_offset_text_position                        doc    4L
+XAxis.get_text_heights                                    doc    4L
+XAxis.get_text_heights#assign:pad_pixels                  lead   1L
+XAxis.set_ticks_position                                  doc    12L
+XAxis.tick_top                                            doc    3L
+XAxis.tick_top#call:self.set_tick_params                  lead   1L
+XAxis.tick_bottom                                         doc    3L
+XAxis.tick_bottom#call:self.set_tick_params               lead   1L
+XAxis.get_ticks_position                                  doc    3L
+XAxis.set_default_intervals#if:not self.axes.dataLim.mutatedx() and not self.axes.viewLim.mutatedx() lead   3L
+XAxis.get_tick_space#assign:size                          lead   2L
+YAxis.axis_name                                           trail  1L
+YAxis._init                                               doc    4L
+YAxis._init#call:self.label.set                           lead   2L
+YAxis._init#call:self.offsetText.set                      lead   1L
+YAxis.contains#assign:inside, info                        lead   1L
+YAxis.set_label_position                                  doc    7L
+YAxis._update_label_position                              doc    4L
+YAxis._update_label_position#assign:bboxes, bboxes2       lead   2L
+YAxis._update_label_position#if:self.label_position == 'left'/try/except:KeyError/assign:spinebbox lead   1L
+YAxis._update_label_position#if:self.label_position == 'left'/else/try/except:KeyError/assign:spinebbox lead   1L
+YAxis._update_offset_text_position                        doc    4L
+YAxis._update_offset_text_position#if:'outline' in self.axes.spines/assign:bbox lead   1L
+YAxis.set_offset_position                                 doc    5L
+YAxis.get_text_widths#assign:pad_pixels                   lead   1L
+YAxis.set_ticks_position                                  doc    12L
+YAxis.tick_right                                          doc    3L
+YAxis.tick_right#call:self.set_tick_params                lead   2L
+YAxis.tick_left                                           doc    3L
+YAxis.tick_left#call:self.set_tick_params                 lead   2L
+YAxis.get_ticks_position                                  doc    3L
+YAxis.set_default_intervals#if:not self.axes.dataLim.mutatedy() and not self.axes.viewLim.mutatedy() lead   3L
+YAxis.get_tick_space#assign:size                          lead   1L

@@ -1,0 +1,62 @@
+sideword/1  lib/matplotlib/backends/backend_svg.py  61 records  ~3020 tok
+escape_cdata#decorator:_api.deprecated                    lead~1  8L
+escape_cdata#decorator:_api.deprecated                    lead~2  27L
+_short_float_fmt                                          doc     4L
+XMLWriter                                                 doc     5L
+XMLWriter.__open                                          trail   1L
+XMLWriter.__flush#if:self.__open                          lead    1L
+XMLWriter.start                                           doc     18L
+XMLWriter.comment                                         doc     8L
+XMLWriter.data                                            doc     8L
+XMLWriter.end                                             doc     10L
+XMLWriter.close                                           doc     9L
+XMLWriter.element                                         doc     5L
+XMLWriter.flush                                           doc     1L
+XMLWriter.flush#pass                                      trail   1L
+RendererSVG.image_dpi                                     trail   1L
+RendererSVG._write_metadata#if:metadata is None           lead    3L
+RendererSVG._write_metadata#assign:date                   lead    1L
+RendererSVG._write_metadata#if:date is not None/elif:'Date' not in metadata/assign:date lead    3L
+RendererSVG._write_metadata#for:key in ['Title', 'Coverage', 'Date', 'Description', 'Format', 'Identifier', 'Language', 'Relation', 'Source'] lead    1L
+RendererSVG._write_metadata#for:key in ['Creator', 'Contributor', 'Publisher', 'Rights'] lead    1L
+RendererSVG._write_metadata#for:key in ['Creator', 'Contributor', 'Publisher', 'Rights']/assign:mid lead    1L
+RendererSVG._write_metadata#assign:keywords               lead    1L
+RendererSVG._write_metadata#if:keywords is not None/assign:mid lead    1L
+RendererSVG._get_hatch                                    doc     3L
+RendererSVG._get_style_dict                               doc     1L
+RendererSVG.open_group#if:gid                             lead    1L
+RendererSVG.close_group#call:self.writer.end              lead    1L
+RendererSVG.option_image_nocomposite#return               lead    1L
+RendererSVG.draw_path#assign:trans_and_flip               lead    1L
+RendererSVG.draw_markers#param:self                       post    1L
+RendererSVG.draw_path_collection#assign:len_path          lead    5L
+RendererSVG.draw_gouraud_triangle#call:self._draw_gouraud_triangle lead    1L
+RendererSVG._draw_gouraud_triangle#param:self             post    10L
+RendererSVG._draw_gouraud_triangle#if:not self._has_gouraud/call:writer.start~2 lead    1L
+RendererSVG._draw_gouraud_triangle#if:avg_color[-1] == 0/return lead    1L
+RendererSVG._draw_gouraud_triangle#assign:dpath~1         lead    1L
+RendererSVG.option_scale_image#return                     lead    1L
+RendererSVG.draw_image#param:self                         post    1L
+RendererSVG.draw_image#if:clip_attrs~1/call:self.writer.start lead    2L
+RendererSVG._update_glyph_map_defs                        doc     4L
+RendererSVG._update_glyph_map_defs#if:glyph_map_new/for:char_id, (vertices, codes) in glyph_map_new.items()/assign:path_data lead    1L
+RendererSVG._draw_text_as_path#assign:writer              lead    1L
+RendererSVG._draw_text_as_text._expand_family_entry#if:fn in fm.font_family_aliases lead    1L
+RendererSVG._draw_text_as_text._expand_family_entry#if:fn in fm.font_family_aliases/for:name in fm.FontManager._expand_aliases(fn) lead    2L
+RendererSVG._draw_text_as_text._expand_family_entry#yield lead    2L
+RendererSVG._draw_text_as_text._get_all_quoted_names#return lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/call:font_parts.extend/arg:[ f'{_short_float_fmt(prop.get_size())}px', ", ".join(dict.fromkeys(_get_all_quoted_names(prop))) ]/item:", ".join(dict.fromkeys(_get_all_quoted_names(prop))) lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:transform lead~1  2L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:transform lead~2  1L
+RendererSVG._draw_text_as_text#if:not ismath/if:mtext and (angle == 0 or mtext.get_rotation_mode() == "anchor")/assign:angle_rad lead    3L
+RendererSVG._draw_text_as_text#if:not ismath/else/call:writer.start~1 lead    2L
+RendererSVG._draw_text_as_text#if:not ismath/else/assign:spans lead    1L
+RendererSVG._draw_text_as_text#if:not ismath/else/for:font, fontsize, thetext, new_x, new_y in glyphs/call:font_parts.extend/arg:[ f'{_short_float_fmt(fontsize)}px', f'{entry.name!r}', ]/item:f'{entry.name!r}' trail   1L
+RendererSVG._draw_text_as_text#if:not ismath/else/for:font, fontsize, thetext, new_x, new_y in glyphs/if:thetext == 32/assign:thetext trail   1L
+RendererSVG._draw_text_as_text#if:not ismath/else/for:style, chars in spans.items()/if:len({y for x, y, t in chars}) == 1 trail   1L
+RendererSVG.draw_text#param:self                          post    1L
+RendererSVG.draw_text#if:clip_attrs~1/call:self.writer.start lead    2L
+RendererSVG.flipy#return                                  lead    1L
+RendererSVG.get_canvas_width_height#return                lead    1L
+RendererSVG.get_text_width_height_descent#return          lead    1L
+FigureCanvasSVG.print_svg                                 doc     31L

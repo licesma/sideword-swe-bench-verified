@@ -11,7 +11,6 @@ class FigureCanvasGTK3Cairo(FigureCanvasCairo, FigureCanvasGTK3):
               else nullcontext()):
             self._renderer.set_context(ctx)
             scale = self.device_pixel_ratio
-            # Scale physical drawing to logical size.
             ctx.scale(1 / scale, 1 / scale)
             allocation = self.get_allocation()
             Gtk.render_background(

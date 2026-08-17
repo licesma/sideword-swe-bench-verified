@@ -1,0 +1,18 @@
+sideword/1  examples/event_handling/poly_editor.py  17 records  ~620 tok
+<module>                                                  doc    16L
+dist_point_to_segment                                     doc    4L
+dist_point_to_segment#assign:p1                           lead   1L
+PolygonInteractor                                         doc    14L
+PolygonInteractor.epsilon                                 trail  1L
+PolygonInteractor._ind                                    trail  1L
+PolygonInteractor.on_draw#call:self.ax.draw_artist~2/arg:self.line post   2L
+PolygonInteractor.poly_changed                            doc    1L
+PolygonInteractor.poly_changed#assign:vis                 lead   1L
+PolygonInteractor.poly_changed#call:self.line.set_visible/arg:vis trail  1L
+PolygonInteractor.get_ind_under_point                     doc    4L
+PolygonInteractor.get_ind_under_point#assign:xy           lead   1L
+PolygonInteractor.on_button_press                         doc    1L
+PolygonInteractor.on_button_release                       doc    1L
+PolygonInteractor.on_key_press                            doc    1L
+PolygonInteractor.on_key_press#if:event.key == 't'/elif:event.key == 'i'/assign:p/item:event.x trail  1L
+PolygonInteractor.on_mouse_move                           doc    1L

@@ -1,0 +1,11 @@
+sideword/1  examples/images_contours_and_fields/pcolor_demo.py  10 records  ~540 tok
+<module>                      doc     10L
+<module>#call:np.random.seed  lead    1L
+Z                             lead    3L
+<module>#assign:dx, dy        lead~1  9L
+<module>#assign:dx, dy        lead~2  1L
+<module>#assign:y, x          lead    1L
+<module>#assign:z~2           lead    2L
+N                             lead    5L
+Z1                            lead    3L
+<module>                      post    13L

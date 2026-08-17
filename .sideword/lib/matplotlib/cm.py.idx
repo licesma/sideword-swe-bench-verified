@@ -1,0 +1,59 @@
+sideword/1  lib/matplotlib/cm.py  58 records  ~4030 tok
+<module>                                                  doc    16L
+_gen_cmap_registry                                        doc    4L
+_gen_cmap_registry#for:name, spec in datad.items()/assign:cmap_d[name] lead   1L
+_gen_cmap_registry#for:cmap in list(cmap_d.values())      lead   1L
+ColormapRegistry                                          doc    18L
+ColormapRegistry._allow_override_builtin                  lead   1L
+ColormapRegistry.__call__                                 doc    7L
+ColormapRegistry.register                                 doc    24L
+ColormapRegistry.register#if:name in self/if:not force/raise:ValueError lead   2L
+ColormapRegistry.register#if:name in self/if:not force/elif:name in self._builtin_cmaps and not self._allow_override_builtin/raise:ValueError lead   2L
+ColormapRegistry.register#if:name in self/call:_api.warn_external lead   1L
+ColormapRegistry.unregister                               doc    26L
+ColormapRegistry.get_cmap                                 doc    15L
+ColormapRegistry.get_cmap#if:cmap is None                 lead   1L
+ColormapRegistry.get_cmap#if:isinstance(cmap, colors.Colormap) lead   1L
+ColormapRegistry.get_cmap#if:isinstance(cmap, str)/return lead   1L
+_colormaps                                                lead   3L
+register_cmap                                             doc    27L
+register_cmap#assign:_colormaps._allow_override_builtin~1 lead   3L
+_get_cmap                                                 doc    17L
+get_cmap                                                  lead   2L
+unregister_cmap                                           doc    31L
+_auto_norm_from_scale                                     doc    15L
+_auto_norm_from_scale#try                                 lead   2L
+ScalarMappable                                            doc    6L
+ScalarMappable.__init__                                   doc    13L
+ScalarMappable._norm                                      trail  1L
+ScalarMappable.__init__#call:self.set_norm/arg:norm       trail  1L
+ScalarMappable.cmap                                       trail  1L
+ScalarMappable.__init__#call:self.set_cmap/arg:cmap       trail  1L
+ScalarMappable.colorbar                                   lead   1L
+ScalarMappable._scale_norm                                doc    9L
+ScalarMappable._scale_norm#call:self.autoscale_None       lead   2L
+ScalarMappable.to_rgba                                    doc    29L
+ScalarMappable.to_rgba#try                                lead   1L
+ScalarMappable.to_rgba#try/except:AttributeError/pass     lead   1L
+ScalarMappable.to_rgba#assign:x                           lead   1L
+ScalarMappable.set_array                                  doc    11L
+ScalarMappable.get_array                                  doc    6L
+ScalarMappable.get_cmap                                   doc    1L
+ScalarMappable.get_clim                                   doc    3L
+ScalarMappable.set_clim                                   doc    13L
+ScalarMappable.set_clim#if:vmax is None                   lead   2L
+ScalarMappable.get_alpha                                  doc    6L
+ScalarMappable.get_alpha#return                           lead   1L
+ScalarMappable.set_cmap                                   doc    7L
+ScalarMappable.set_cmap#if:not in_init/call:self.changed  trail  1L
+ScalarMappable.norm~2#if:norm is self.norm/return         lead   1L
+ScalarMappable.norm~2#if:not in_init~1                    lead   1L
+ScalarMappable.set_norm                                   doc    13L
+ScalarMappable.autoscale                                  doc    4L
+ScalarMappable.autoscale#call:self.norm.autoscale         lead   2L
+ScalarMappable.autoscale_None                             doc    4L
+ScalarMappable.autoscale_None#call:self.norm.autoscale_None lead   2L
+ScalarMappable.changed                                    doc    4L
+<module>#call:mpl._docstring.interpd.update               lead   1L
+_ensure_cmap                                              doc    18L
+_ensure_cmap#call:_api.check_in_list                      lead   2L

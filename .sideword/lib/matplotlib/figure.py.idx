@@ -1,0 +1,198 @@
+sideword/1  lib/matplotlib/figure.py  197 records  ~21410 tok
+<module>                                                  doc     15L
+_AxesStack                                                doc     7L
+_AxesStack._axes                                          trail   1L
+_AxesStack.as_list                                        doc     1L
+_AxesStack.as_list#return/item:*self._axes                trail   1L
+_AxesStack.remove                                         doc     1L
+_AxesStack.bubble                                         doc     1L
+_AxesStack.add                                            doc     1L
+_AxesStack.current                                        doc     1L
+SubplotParams                                             doc     3L
+SubplotParams.__init__                                    doc     24L
+SubplotParams.update                                      doc     3L
+FigureBase                                                doc     4L
+FigureBase.__init__#del:self._axes                        lead    4L
+FigureBase._align_label_groups                            lead    3L
+FigureBase._localaxes                                     trail   1L
+FigureBase._get_draw_artists                              doc     1L
+FigureBase.autofmt_xdate                                  doc     19L
+FigureBase.get_children                                   doc     1L
+FigureBase.contains                                       doc     7L
+FigureBase.get_window_extent#return                       lead    1L
+FigureBase._suplabels                                     doc     39L
+FigureBase.suptitle#assign:info                           lead    1L
+FigureBase.supxlabel#assign:info                          lead    1L
+FigureBase.supylabel#assign:info                          lead    1L
+FigureBase.get_edgecolor                                  doc     1L
+FigureBase.get_facecolor                                  doc     1L
+FigureBase.get_frameon                                    doc     5L
+FigureBase.set_linewidth                                  doc     7L
+FigureBase.get_linewidth                                  doc     3L
+FigureBase.set_edgecolor                                  doc     7L
+FigureBase.set_facecolor                                  doc     7L
+FigureBase.set_frameon                                    doc     9L
+FigureBase.add_artist                                     doc     21L
+FigureBase.add_axes                                       doc     83L
+FigureBase.add_axes#if:isinstance(args[0], Axes)/else/assign:a lead    1L
+FigureBase.add_subplot                                    doc     99L
+FigureBase.add_subplot#if:'figure' in kwargs/raise:_api.kwarg_error lead    2L
+FigureBase.add_subplot#if:len(args) == 1 and isinstance(args[0], mpl.axes._base._AxesBase) and args[0].get_subplotspec()/else/if:len(args) == 1 and isinstance(args[0], Integral) and 100 <= args[0] <= 999 lead    3L
+FigureBase._add_axes_internal                             doc     1L
+FigureBase._add_axes_internal#assign:ax._projection_init  lead    1L
+FigureBase.subplots                                       doc     116L
+FigureBase.delaxes                                        doc     3L
+FigureBase.delaxes._reset_locators_and_formatters#call:axis.get_major_formatter().set_axis lead    3L
+FigureBase.delaxes#for:name in ax._axis_names             lead    1L
+FigureBase.delaxes#call:_break_share_link                 lead    1L
+FigureBase.clear                                          doc     9L
+FigureBase.clear#for:subfig in self.subfigs               lead    1L
+FigureBase.clear#for:ax in tuple(self.axes)               trail   1L
+FigureBase.clear#for:ax in tuple(self.axes)/call:self.delaxes/arg:ax trail   1L
+FigureBase.clf                                            lead    1L
+FigureBase.clf                                            doc     13L
+FigureBase.legend#decorator:_docstring.dedent_interpd     lead    6L
+FigureBase.legend                                         doc     109L
+FigureBase.legend#if:len(extra_args)                      lead    1L
+FigureBase.legend#if:len(extra_args)/pass                 lead    8L
+FigureBase.legend#assign:l                                lead    1L
+FigureBase.text                                           doc     34L
+FigureBase.colorbar                                       doc     66L
+FigureBase.colorbar#if:cax is None                        lead    1L
+FigureBase.colorbar#assign:NON_COLORBAR_KEYS              lead    1L
+FigureBase.subplots_adjust                                doc     27L
+FigureBase.align_xlabels                                  doc     40L
+FigureBase.align_xlabels#for:ax in axs/assign:pos         trail   1L
+FigureBase.align_xlabels#for:ax in axs/for:axc in axs     lead    5L
+FigureBase.align_xlabels#for:ax in axs/for:axc in axs/if:axc.xaxis.get_label_position() == pos/if:pos == 'top' and rowspan.start == rowspanc.start or pos == 'bottom' and rowspan.stop == rowspanc.stop/call:self._align_label_groups['x'].join lead    1L
+FigureBase.align_ylabels                                  doc     39L
+FigureBase.align_ylabels#for:ax in axs/assign:pos         trail   1L
+FigureBase.align_ylabels#for:ax in axs/for:axc in axs     lead    5L
+FigureBase.align_ylabels#for:ax in axs/for:axc in axs/if:axc.yaxis.get_label_position() == pos/if:pos == 'left' and colspan.start == colspanc.start or pos == 'right' and colspan.stop == colspanc.stop/call:self._align_label_groups['y'].join lead    1L
+FigureBase.align_labels                                   doc     20L
+FigureBase.add_gridspec                                   doc     37L
+FigureBase.add_gridspec#assign:_/arg:'figure'             trail   1L
+FigureBase.subfigures                                     doc     32L
+FigureBase.subfigures#if:squeeze/return                   lead    2L
+FigureBase.subfigures#if:squeeze/else/return              lead    1L
+FigureBase.add_subfigure                                  doc     22L
+FigureBase.sca                                            doc     1L
+FigureBase.gca                                            doc     9L
+FigureBase._gci#assign:ax                                 lead~1  1L
+FigureBase._gci                                           doc     15L
+FigureBase._gci#assign:ax                                 lead~2  1L
+FigureBase._gci#for:ax in reversed(self.axes)             lead    3L
+FigureBase._process_projection_requirements               doc     7L
+FigureBase.get_tightbbox                                  doc     25L
+FigureBase.get_tightbbox#for:ax in self.axes/if:ax.get_visible()/try lead    2L
+FigureBase.get_tightbbox#if:len(bb) == 0/if:isfigure/else/assign:bb lead    1L
+FigureBase.get_tightbbox#if:isfigure/assign:_bbox         lead    1L
+FigureBase._normalize_grid_string#if:'\n' not in layout/return lead    1L
+FigureBase._normalize_grid_string#if:'\n' not in layout/else/assign:layout lead    1L
+FigureBase.subplot_mosaic                                 doc     106L
+FigureBase.subplot_mosaic#if:isinstance(mosaic, str)      lead    1L
+FigureBase.subplot_mosaic#call:_api.check_isinstance      lead    1L
+FigureBase.subplot_mosaic._make_array                     doc     13L
+FigureBase.subplot_mosaic._identify_keys_and_nested       doc     13L
+FigureBase.subplot_mosaic._identify_keys_and_nested#assign:unique_ids lead    1L
+FigureBase.subplot_mosaic._do_layout                      doc     18L
+FigureBase.subplot_mosaic._do_layout#assign:this_level    lead    7L
+FigureBase.subplot_mosaic._do_layout#for:name in unique_ids lead    1L
+FigureBase.subplot_mosaic._do_layout#for:name in unique_ids/assign:indx lead    1L
+FigureBase.subplot_mosaic._do_layout#for:name in unique_ids/assign:slc lead    1L
+FigureBase.subplot_mosaic._do_layout#for:name in unique_ids/if:(mosaic[slc] != name).any() lead    1L
+FigureBase.subplot_mosaic._do_layout#for:name in unique_ids/assign:this_level[(start_row, start_col)] lead    1L
+FigureBase.subplot_mosaic._do_layout#for:(j, k), nested_mosaic in nested.items() lead    2L
+FigureBase.subplot_mosaic._do_layout#for:key in sorted(this_level) lead    2L
+FigureBase.subplot_mosaic._do_layout#for:key in sorted(this_level)/if:method == 'axes' lead    3L
+FigureBase.subplot_mosaic._do_layout#for:key in sorted(this_level)/if:method == 'axes'/if:name in output lead    1L
+FigureBase.subplot_mosaic._do_layout#for:key in sorted(this_level)/if:method == 'axes'/elif:method == 'nested'/assign:rows, cols lead    1L
+SubFigure                                                 doc     16L
+SubFigure.__init__                                        doc     30L
+SubFigure._axstack                                        lead    1L
+SubFigure.patch#arg:in_layout                             lead    1L
+SubFigure.get_dpi                                         doc     3L
+SubFigure.set_dpi                                         doc     7L
+SubFigure._redo_transform_rel_fig                         doc     9L
+SubFigure._redo_transform_rel_fig#assign:gs               lead    1L
+SubFigure.get_constrained_layout                          doc     5L
+SubFigure.get_constrained_layout_pads                     doc     13L
+SubFigure.axes                                            doc     11L
+SubFigure.draw#param:self                                 post    1L
+SubFigure.draw#if:not self.get_visible()                  lead    1L
+Figure                                                    doc     13L
+Figure.callbacks                                          lead    2L
+Figure.__init__#param:subplotpars                         trail   1L
+Figure.__init__#param:tight_layout                        trail   1L
+Figure.__init__#param:constrained_layout                  trail   1L
+Figure.__init__                                           doc     80L
+Figure.__init__#if:layout is not None/else/call:self.set_layout_engine lead    1L
+Figure._canvas_callbacks                                  lead    3L
+Figure._dpi                                               lead    1L
+Figure.patch#arg:in_layout                                lead    1L
+Figure.__init__#call:FigureCanvasBase/arg:self            trail   1L
+Figure._axstack                                           trail   1L
+Figure._check_layout_engines_compat                       doc     6L
+Figure._check_layout_engines_compat#for:ax in self.axes   lead    2L
+Figure._check_layout_engines_compat#for:ax in self.axes/if:hasattr(ax, '_colorbar')/return lead    1L
+Figure.set_layout_engine                                  doc     29L
+Figure._repr_html_                                        lead    3L
+Figure._repr_html_#if:'WebAgg' in type(self.canvas).__name__ lead    2L
+Figure.show                                               doc     33L
+Figure.axes                                               doc     10L
+Figure._set_dpi                                           doc     8L
+Figure._set_dpi#if:dpi == self._dpi/return                lead    1L
+Figure.get_tight_layout                                   doc     1L
+Figure.set_tight_layout                                   doc     16L
+Figure.get_constrained_layout                             doc     5L
+Figure.set_constrained_layout                             doc     19L
+Figure.set_constrained_layout_pads                        doc     27L
+Figure.get_constrained_layout_pads                        doc     14L
+Figure.set_canvas                                         doc     7L
+Figure.figimage                                           doc     69L
+Figure.set_size_inches                                    doc     29L
+Figure.set_size_inches#if:h is None                       trail   1L
+Figure.get_size_inches                                    doc     18L
+Figure.get_figwidth                                       doc     1L
+Figure.get_figheight                                      doc     1L
+Figure.get_dpi                                            doc     1L
+Figure.set_dpi                                            doc     7L
+Figure.set_figwidth                                       doc     14L
+Figure.set_figheight                                      doc     14L
+Figure.clear#call:super().clear                           lead    1L
+Figure.clear#assign:toolbar                               lead    2L
+Figure.draw#param:self                                    post    1L
+Figure.draw#if:not self.get_visible()                     lead    1L
+Figure.draw#try/if:self.axes and self.get_layout_engine() is not None/try/except:ValueError/pass post    1L
+Figure.draw_without_rendering                             doc     4L
+Figure.draw_artist                                        doc     3L
+Figure.__getstate__#call:state.pop                        lead    3L
+Figure.__getstate__#assign:state["_dpi"]                  lead    1L
+Figure.__getstate__#assign:state['__mpl_version__']       lead    1L
+Figure.__getstate__#import:matplotlib                     lead    1L
+Figure.__setstate__#call:FigureCanvasBase                 lead    1L
+Figure.__setstate__#call:FigureCanvasBase/arg:self        trail   1L
+Figure.__setstate__#if:restore_to_pylab/import:matplotlib.pyplot lead    1L
+Figure.add_axobserver                                     doc     1L
+Figure.add_axobserver#call:self._axobservers.connect      lead    2L
+Figure.savefig                                            doc     109L
+Figure.ginput                                             doc     45L
+Figure.ginput.handler#if:is_button and event.button == mouse_stop or is_key and event.key in ["escape", "enter"] lead    3L
+Figure.ginput.handler#if:is_button and event.button == mouse_stop or is_key and event.key in ["escape", "enter"]/elif:is_button and event.button == mouse_pop or is_key and event.key in ["backspace", "delete"] lead    1L
+Figure.ginput.handler#if:is_button and event.button == mouse_stop or is_key and event.key in ["escape", "enter"]/elif:is_button and event.button == mouse_add or is_key and event.key is not None lead    1L
+Figure.ginput.handler#if:is_button and event.button == mouse_stop or is_key and event.key in ["escape", "enter"]/elif:is_button and event.button == mouse_pop or is_key and event.key in ["backspace", "delete"]/if:clicks post    1L
+Figure.ginput#for:mark in marks                           lead    1L
+Figure.waitforbuttonpress                                 doc     7L
+Figure.execute_constrained_layout                         doc     9L
+Figure.tight_layout                                       doc     24L
+Figure.tight_layout#assign:engine                         lead    3L
+figaspect                                                 doc     46L
+figaspect#assign:figsize_min                              lead    2L
+figaspect#assign:figsize_min/arg:(4.0, 2.0)/item:4.0      trail   1L
+figaspect#assign:figsize_max/arg:(16.0, 16.0)/item:16.0~1 trail   1L
+figaspect#if:isarray                                      lead    1L
+figaspect#assign:fig_height                               lead    1L
+figaspect#assign:newsize~1                                lead    1L
+figaspect#assign:newsize~2                                lead    1L
+figaspect#assign:newsize~3                                lead    1L
+figaspect#assign:newsize~4                                lead    2L

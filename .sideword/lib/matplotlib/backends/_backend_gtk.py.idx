@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/backends/_backend_gtk.py  21 records  ~930 tok
+<module>                                                  doc    3L
+<module>#import:gi.repository                             lead   2L
+_application                                              trail  1L
+_shutdown_application#for:win in app.get_windows()        lead   2L
+_shutdown_application#assign:app._created_by_matplotlib   lead   4L
+_create_application#if:_application is None/if:app is None or getattr(app, '_created_by_matplotlib', False)/if:not mpl._c_internal_utils.display_is_valid() lead   2L
+_create_application#if:_application is None/if:app is None or getattr(app, '_created_by_matplotlib', False)/call:_application.connect~1 lead   2L
+TimerGTK                                                  doc    1L
+TimerGTK._timer_start#call:self._timer_stop               lead   2L
+TimerGTK._timer_set_interval#if:self._timer is not None   lead   1L
+TimerGTK._on_timer#if:self.callbacks and not self._single lead   2L
+_FigureManagerGTK                                         doc    14L
+_FigureManagerGTK.__init__#assign:w, h                    lead   1L
+_FigureManagerGTK.destroy#if:self._destroying/return      lead   4L
+_FigureManagerGTK.start_main_loop#try/call:_application.run trail  1L
+_FigureManagerGTK.start_main_loop#try/except:KeyboardInterrupt/assign:context lead   2L
+_FigureManagerGTK.start_main_loop#try/finally/assign:_application lead   1L
+_FigureManagerGTK.show#call:self.window.show              lead   1L
+_FigureManagerGTK.show#if:mpl.rcParams["figure.raise_window"]/if:getattr(self.window, meth_name)()/else/call:_api.warn_external lead   4L
+_FigureManagerGTK.resize#if:self._gtk_ver >= 4 or canvas_size.width == canvas_size.height == 1/call:self.window.set_default_size lead   4L
+_NavigationToolbar2GTK.set_message                        lead   3L

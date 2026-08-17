@@ -1,15 +1,3 @@
-"""
-=====
-Decay
-=====
-
-This example showcases:
-
-- using a generator to drive an animation,
-- changing axes limits during an animation.
-
-Output generate via `matplotlib.animation.Animation.to_jshtml`.
-"""
 
 import itertools
 
@@ -39,7 +27,6 @@ xdata, ydata = [], []
 
 
 def run(data):
-    # update the data
     t, y = data
     xdata.append(t)
     ydata.append(y)
@@ -52,7 +39,6 @@ def run(data):
 
     return line,
 
-# Only save last 100 frames, but run forever
 ani = animation.FuncAnimation(fig, run, data_gen, interval=100, init_func=init,
                               save_count=100)
 plt.show()

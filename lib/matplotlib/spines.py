@@ -12,45 +12,11 @@ import matplotlib.path as mpath
 
 
 class Spine(mpatches.Patch):
-    """
-    An axis spine -- the line noting the data area boundaries.
-
-    Spines are the lines connecting the axis tick marks and noting the
-    boundaries of the data area. They can be placed at arbitrary
-    positions. See `~.Spine.set_position` for more information.
-
-    The default position is ``('outward', 0)``.
-
-    Spines are subclasses of `.Patch`, and inherit much of their behavior.
-
-    Spines draw a line, a circle, or an arc depending on if
-    `~.Spine.set_patch_line`, `~.Spine.set_patch_circle`, or
-    `~.Spine.set_patch_arc` has been called. Line-like is the default.
-
-    For examples see :ref:`spines_examples`.
-    """
     def __str__(self):
         return "Spine"
 
     @_docstring.dedent_interpd
     def __init__(self, axes, spine_type, path, **kwargs):
-        """
-        Parameters
-        ----------
-        axes : `~matplotlib.axes.Axes`
-            The `~.axes.Axes` instance containing the spine.
-        spine_type : str
-            The spine type.
-        path : `~matplotlib.path.Path`
-            The `.Path` instance used to draw the spine.
-
-        Other Parameters
-        ----------------
-        **kwargs
-            Valid keyword arguments are:
-
-            %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
         self.axes = axes
         self.set_figure(self.axes.figure)
@@ -62,31 +28,19 @@ class Spine(mpatches.Patch):
         self.axis = None
 
         self.set_zorder(2.5)
-        self.set_transform(self.axes.transData)  # default transform
+        self.set_transform(self.axes.transData)
 
-        self._bounds = None  # default bounds
+        self._bounds = None
 
-        # Defer initial position determination. (Not much support for
-        # non-rectangular axes is currently implemented, and this lets
-        # them pass through the spines machinery without errors.)
         self._position = None
         _api.check_isinstance(mpath.Path, path=path)
         self._path = path
 
-        # To support drawing both linear and circular spines, this
-        # class implements Patch behavior three ways. If
-        # self._patch_type == 'line', behave like a mpatches.PathPatch
-        # instance. If self._patch_type == 'circle', behave like a
-        # mpatches.Ellipse instance. If self._patch_type == 'arc', behave like
-        # a mpatches.Arc instance.
         self._patch_type = 'line'
 
-        # Behavior copied from mpatches.Ellipse:
-        # Note: This cannot be calculated until this is added to an Axes
         self._patch_transform = mtransforms.IdentityTransform()
 
     def set_patch_arc(self, center, radius, theta1, theta2):
-        """Set the spine to be arc-like."""
         self._patch_type = 'arc'
         self._center = center
         self._width = radius * 2
@@ -94,35 +48,22 @@ class Spine(mpatches.Patch):
         self._theta1 = theta1
         self._theta2 = theta2
         self._path = mpath.Path.arc(theta1, theta2)
-        # arc drawn on axes transform
         self.set_transform(self.axes.transAxes)
         self.stale = True
 
     def set_patch_circle(self, center, radius):
-        """Set the spine to be circular."""
         self._patch_type = 'circle'
         self._center = center
         self._width = radius * 2
         self._height = radius * 2
-        # circle drawn on axes transform
         self.set_transform(self.axes.transAxes)
         self.stale = True
 
     def set_patch_line(self):
-        """Set the spine to be linear."""
         self._patch_type = 'line'
         self.stale = True
 
-    # Behavior copied from mpatches.Ellipse:
     def _recompute_transform(self):
-        """
-        Notes
-        -----
-        This cannot be called until after this has been added to an Axes,
-        otherwise unit conversion will fail. This makes it very important to
-        call the accessor method and not directly access the transformation
-        member variable.
-        """
         assert self._patch_type in ('arc', 'circle')
         center = (self.convert_xunits(self._center[0]),
                   self.convert_yunits(self._center[1]))
@@ -140,16 +81,6 @@ class Spine(mpatches.Patch):
             return super().get_patch_transform()
 
     def get_window_extent(self, renderer=None):
-        """
-        Return the window extent of the spines in display space, including
-        padding for ticks (but not their labels)
-
-        See Also
-        --------
-        matplotlib.axes.Axes.get_tightbbox
-        matplotlib.axes.Axes.get_window_extent
-        """
-        # make sure the location is updated so that transforms etc are correct:
         self._adjust_location()
         bb = super().get_window_extent(renderer=renderer)
         if self.axis is None or not self.axis.get_visible():
@@ -201,31 +132,21 @@ class Spine(mpatches.Patch):
 
     def _ensure_position_is_set(self):
         if self._position is None:
-            # default position
-            self._position = ('outward', 0.0)  # in points
+            self._position = ('outward', 0.0)
             self.set_position(self._position)
 
     def register_axis(self, axis):
-        """
-        Register an axis.
-
-        An axis should be registered with its corresponding spine from
-        the Axes instance. This allows the spine to clear any axis
-        properties when needed.
-        """
         self.axis = axis
         if self.axis is not None:
             self.axis.clear()
         self.stale = True
 
     def clear(self):
-        """Clear the current spine."""
-        self._position = None  # clear position
+        self._position = None
         if self.axis is not None:
             self.axis.clear()
 
     def _adjust_location(self):
-        """Automatically set spine bounds to the view interval."""
 
         if self.spine_type == 'circle':
             return
@@ -290,27 +211,7 @@ class Spine(mpatches.Patch):
         return ret
 
     def set_position(self, position):
-        """
-        Set the position of the spine.
-
-        Spine position is specified by a 2 tuple of (position type,
-        amount). The position types are:
-
-        * 'outward': place the spine out from the data area by the specified
-          number of points. (Negative values place the spine inwards.)
-        * 'axes': place the spine at the specified Axes coordinate (0 to 1).
-        * 'data': place the spine at the specified data coordinate.
-
-        Additionally, shorthand notations define a special positions:
-
-        * 'center' -> ``('axes', 0.5)``
-        * 'zero' -> ``('data', 0.0)``
-
-        Examples
-        --------
-        :doc:`/gallery/spines/spine_placement_demo`
-        """
-        if position in ('center', 'zero'):  # special positions
+        if position in ('center', 'zero'):
             pass
         else:
             if len(position) != 2:
@@ -325,12 +226,10 @@ class Spine(mpatches.Patch):
         self.stale = True
 
     def get_position(self):
-        """Return the spine position."""
         self._ensure_position_is_set()
         return self._position
 
     def get_spine_transform(self):
-        """Return the spine transform."""
         self._ensure_position_is_set()
 
         position = self._position
@@ -351,31 +250,25 @@ class Spine(mpatches.Patch):
             raise ValueError(f'unknown spine spine_type: {self.spine_type!r}')
 
         if position_type == 'outward':
-            if amount == 0:  # short circuit commonest case
+            if amount == 0:
                 return base_transform
             else:
                 offset_vec = {'left': (-1, 0), 'right': (1, 0),
                               'bottom': (0, -1), 'top': (0, 1),
                               }[self.spine_type]
-                # calculate x and y offset in dots
                 offset_dots = amount * np.array(offset_vec) / 72
                 return (base_transform
                         + mtransforms.ScaledTranslation(
                             *offset_dots, self.figure.dpi_scale_trans))
         elif position_type == 'axes':
             if self.spine_type in ['left', 'right']:
-                # keep y unchanged, fix x at amount
                 return (mtransforms.Affine2D.from_values(0, 0, 0, 1, amount, 0)
                         + base_transform)
             elif self.spine_type in ['bottom', 'top']:
-                # keep x unchanged, fix y at amount
                 return (mtransforms.Affine2D.from_values(1, 0, 0, 0, 0, amount)
                         + base_transform)
         elif position_type == 'data':
             if self.spine_type in ('right', 'top'):
-                # The right and top spines have a default position of 1 in
-                # axes coordinates.  When specifying the position in data
-                # coordinates, we need to calculate the position relative to 0.
                 amount -= 1
             if self.spine_type in ('left', 'right'):
                 return mtransforms.blended_transform_factory(
@@ -389,22 +282,6 @@ class Spine(mpatches.Patch):
                     + self.axes.transData)
 
     def set_bounds(self, low=None, high=None):
-        """
-        Set the spine bounds.
-
-        Parameters
-        ----------
-        low : float or None, optional
-            The lower spine bound. Passing *None* leaves the limit unchanged.
-
-            The bounds may also be passed as the tuple (*low*, *high*) as the
-            first positional argument.
-
-            .. ACCEPTS: (low: float, high: float)
-
-        high : float or None, optional
-            The higher spine bound. Passing *None* leaves the limit unchanged.
-        """
         if self.spine_type == 'circle':
             raise ValueError(
                 'set_bounds() method incompatible with circular spines')
@@ -419,13 +296,10 @@ class Spine(mpatches.Patch):
         self.stale = True
 
     def get_bounds(self):
-        """Get the bounds of the spine."""
         return self._bounds
 
     @classmethod
     def linear_spine(cls, axes, spine_type, **kwargs):
-        """Create and return a linear `Spine`."""
-        # all values of 0.999 get replaced upon call to set_bounds()
         if spine_type == 'left':
             path = mpath.Path([(0.0, 0.999), (0.0, 0.999)])
         elif spine_type == 'right':
@@ -444,7 +318,6 @@ class Spine(mpatches.Patch):
     @classmethod
     def arc_spine(cls, axes, spine_type, center, radius, theta1, theta2,
                   **kwargs):
-        """Create and return an arc `Spine`."""
         path = mpath.Path.arc(theta1, theta2)
         result = cls(axes, spine_type, path, **kwargs)
         result.set_patch_arc(center, radius, theta1, theta2)
@@ -452,7 +325,6 @@ class Spine(mpatches.Patch):
 
     @classmethod
     def circular_spine(cls, axes, center, radius, **kwargs):
-        """Create and return a circular `Spine`."""
         path = mpath.Path.unit_circle()
         spine_type = 'circle'
         result = cls(axes, spine_type, path, **kwargs)
@@ -460,33 +332,11 @@ class Spine(mpatches.Patch):
         return result
 
     def set_color(self, c):
-        """
-        Set the edgecolor.
-
-        Parameters
-        ----------
-        c : color
-
-        Notes
-        -----
-        This method does not modify the facecolor (which defaults to "none"),
-        unlike the `.Patch.set_color` method defined in the parent class.  Use
-        `.Patch.set_facecolor` to set the facecolor.
-        """
         self.set_edgecolor(c)
         self.stale = True
 
 
 class SpinesProxy:
-    """
-    A proxy to broadcast ``set_*`` method calls to all contained `.Spines`.
-
-    The proxy cannot be used for any other operations on its members.
-
-    The supported methods are determined dynamically based on the contained
-    spines. If not all spines support a given method, it's executed only on
-    the subset of spines that support it.
-    """
     def __init__(self, spine_dict):
         self._spine_dict = spine_dict
 
@@ -513,28 +363,6 @@ class SpinesProxy:
 
 
 class Spines(MutableMapping):
-    r"""
-    The container of all `.Spine`\s in an Axes.
-
-    The interface is dict-like mapping names (e.g. 'left') to `.Spine` objects.
-    Additionally, it implements some pandas.Series-like features like accessing
-    elements by attribute::
-
-        spines['top'].set_visible(False)
-        spines.top.set_visible(False)
-
-    Multiple spines can be addressed simultaneously by passing a list::
-
-        spines[['top', 'right']].set_visible(False)
-
-    Use an open slice to address all spines::
-
-        spines[:].set_visible(False)
-
-    The latter two indexing methods will return a `SpinesProxy` that broadcasts
-    all ``set_*`` calls to its members, but cannot be used for any other
-    operation.
-    """
     def __init__(self, **kwargs):
         self._dict = kwargs
 
@@ -574,11 +402,9 @@ class Spines(MutableMapping):
         return self._dict[key]
 
     def __setitem__(self, key, value):
-        # TODO: Do we want to deprecate adding spines?
         self._dict[key] = value
 
     def __delitem__(self, key):
-        # TODO: Do we want to deprecate deleting spines?
         del self._dict[key]
 
     def __iter__(self):

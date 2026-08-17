@@ -1,0 +1,71 @@
+sideword/1  lib/matplotlib/backends/_backend_tk.py  70 records  ~3470 tok
+_blit_tcl_name                                            lead    1L
+TK_PHOTO_COMPOSITE_OVERLAY                                trail   1L
+TK_PHOTO_COMPOSITE_SET                                    trail   1L
+_blit                                                     doc     6L
+blit                                                      doc     15L
+blit#assign:args                                          lead~1  4L
+blit#assign:args                                          lead~2  2L
+blit#assign:argsid                                        lead    2L
+TimerTk                                                   doc     1L
+TimerTk._on_timer#if:not self._single and self._timer     lead    4L
+TimerTk._on_timer#if:not self._single and self._timer/if:self._interval > 0/else/assign:self._timer lead    4L
+FigureCanvasTk.__init__#for:name in "<Button-4>", "<Button-5>" lead    1L
+FigureCanvasTk.__init__#assign:root                       lead    4L
+FigureCanvasTk.__init__.filter_destroy                    lead    2L
+FigureCanvasTk._update_device_pixel_ratio#assign:ratio    lead    3L
+FigureCanvasTk._update_device_pixel_ratio#if:self._set_device_pixel_ratio(ratio)/assign:w, h lead    3L
+FigureCanvasTk.resize#assign:dpival                       lead    1L
+FigureCanvasTk.draw_idle#if:self._idle_draw_id            lead    1L
+FigureCanvasTk.get_tk_widget                              doc     6L
+FigureCanvasTk._event_mpl_coords#return                   lead    2L
+FigureCanvasTk._event_mpl_coords#return/item:self.figure.bbox.height - self._tkcanvas.canvasy(event.y) lead    1L
+FigureCanvasTk.button_press_event#call:self._tkcanvas.focus_set lead    1L
+FigureCanvasTk.button_press_event#if:sys.platform == 'darwin' trail   1L
+FigureCanvasTk.button_release_event#if:sys.platform == 'darwin' trail   1L
+FigureCanvasTk.scroll_event_windows                       doc     1L
+FigureCanvasTk.scroll_event_windows#assign:w              lead    1L
+FigureCanvasTk._mpl_modifiers#assign:modifiers            lead    8L
+FigureCanvasTk._get_key#if:key is not None/if:"shift" in mods and unikey lead    1L
+FigureCanvasTk.new_timer#return                           lead    1L
+FigureCanvasTk.flush_events#call:self._tkcanvas.update    lead    1L
+FigureCanvasTk.start_event_loop#if:timeout > 0            lead    1L
+FigureCanvasTk.stop_event_loop#if:self._event_loop_id     lead    1L
+FigureManagerTk                                           doc     12L
+FigureManagerTk.__init__#call:self.canvas._tkcanvas.pack  lead    2L
+FigureManagerTk.__init__#assign:window_frame              lead    3L
+FigureManagerTk.create_with_canvas#with:_restore_foreground_window_at_end() lead    1L
+FigureManagerTk.create_with_canvas#with:_restore_foreground_window_at_end()/assign:icon_fname lead    6L
+FigureManagerTk.create_with_canvas#with:_restore_foreground_window_at_end()/try/except:Exception/call:_log.info lead    1L
+FigureManagerTk.resize#assign:max_size                    trail   1L
+FigureManagerTk.destroy.delayed_destroy                   lead    5L
+FigureManagerTk.destroy#if:cbook._get_running_interactive_framework() == "tk"/call:self.window.after_idle lead    1L
+NavigationToolbar2Tk.__init__                             doc     13L
+NavigationToolbar2Tk.__init__#for:text, tooltip_text, image_file, callback in self.toolitems/if:text is None/call:self._Spacer lead    1L
+NavigationToolbar2Tk.__init__#assign:label                lead    4L
+NavigationToolbar2Tk._rescale                             doc     9L
+NavigationToolbar2Tk._rescale#for:widget in self.winfo_children()/if:isinstance(widget, (tk.Button, tk.Checkbutton))/if:hasattr(widget, '_image_file')/call:NavigationToolbar2Tk._set_image_for_button lead    1L
+NavigationToolbar2Tk._rescale#for:widget in self.winfo_children()/if:isinstance(widget, (tk.Button, tk.Checkbutton))/if:hasattr(widget, '_image_file')/else/pass lead    1L
+NavigationToolbar2Tk._rescale#for:widget in self.winfo_children()/if:isinstance(widget, (tk.Button, tk.Checkbutton))/elif:isinstance(widget, tk.Label)/pass trail   1L
+NavigationToolbar2Tk._update_buttons_checked#for:text, mode in [('Zoom', _Mode.ZOOM), ('Pan', _Mode.PAN)] lead    1L
+NavigationToolbar2Tk._update_buttons_checked#for:text, mode in [('Zoom', _Mode.ZOOM), ('Pan', _Mode.PAN)]/if:text in self._buttons/if:self.mode == mode/call:self._buttons[text].select trail   1L
+NavigationToolbar2Tk.draw_rubberband#if:self.canvas._rubberband_rect_white lead    1L
+NavigationToolbar2Tk._set_image_for_button                doc     5L
+NavigationToolbar2Tk._set_image_for_button#assign:path_regular lead    2L
+NavigationToolbar2Tk._set_image_for_button._get_color     lead    1L
+NavigationToolbar2Tk._set_image_for_button._get_color#return lead    1L
+NavigationToolbar2Tk._set_image_for_button#with:Image.open(path_large if (size > 24 and path_large.exists()) else path_regular) lead    1L
+NavigationToolbar2Tk._set_image_for_button#with:Image.open(path_large if (size > 24 and path_large.exists()) else path_regular)/assign:foreground lead    1L
+NavigationToolbar2Tk._set_image_for_button#if:_is_dark("background")/assign:image_kwargs lead    4L
+NavigationToolbar2Tk._set_image_for_button#if:isinstance(button, tk.Checkbutton) and button.cget("selectcolor") != "" lead    3L
+NavigationToolbar2Tk._set_image_for_button#if:isinstance(button, tk.Checkbutton) and button.cget("selectcolor") != ""/if:self._windowingsystem != "x11"/else/assign:r1, g1, b1 lead    3L
+NavigationToolbar2Tk._Button#if:not toggle/else/assign:var lead    5L
+NavigationToolbar2Tk._Button#if:image_file is not None/call:NavigationToolbar2Tk._set_image_for_button lead    1L
+NavigationToolbar2Tk._Spacer#assign:s                     lead    1L
+NavigationToolbar2Tk.save_figure#assign:default_filetype_name lead    2L
+NavigationToolbar2Tk.save_figure#assign:defaultextension  lead    5L
+NavigationToolbar2Tk.save_figure#if:initialdir != ""      lead    1L
+NavigationToolbar2Tk.save_figure#try/call:self.canvas.figure.savefig lead    1L
+ToolTip                                                   doc     4L
+ToolTip.showtip                                           doc     1L
+ToolTip.showtip#try/call:tw.tk.call                       lead    1L

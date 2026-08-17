@@ -1,0 +1,66 @@
+sideword/1  setupext.py  65 records  ~2650 tok
+_get_xdg_cache_dir                                        doc     5L
+_get_xdg_cache_dir#if:not cache_dir/if:cache_dir.startswith('~/') trail   1L
+_get_hash                                                 doc     1L
+get_from_cache_or_download                                doc     15L
+get_from_cache_or_download#if:cache_dir is not None~1     trail   1L
+get_from_cache_or_download#with:urllib.request.urlopen( urllib.request.Request(url, headers={"User-Agent": ""}), context=_get_ssl_context()) lead    3L
+get_from_cache_or_download#if:cache_dir is not None~2     trail   1L
+get_and_extract_tarball                                   doc     14L
+get_and_extract_tarball#if:not toplevel.exists()          trail   1L
+_freetype_hashes                                          lead    1L
+TESTING_VERSION_OF_FREETYPE                               lead    3L
+LOCAL_FREETYPE_VERSION                                    lead    2L
+LOCAL_QHULL_VERSION                                       lead    1L
+mplsetup_cfg                                              lead    1L
+print_raw#pass                                            trail   1L
+get_pkg_config#decorator:functools.lru_cache              trail   1L
+get_pkg_config                                            doc     3L
+pkg_config_setup_extension                                doc     1L
+pkg_config_setup_extension#assign:pkg_config              lead    1L
+pkg_config_setup_extension#if:cmd is not None/try/assign:cflags lead    4L
+pkg_config_setup_extension#if:sys.platform == 'win32'     lead~1  1L
+pkg_config_setup_extension#if:sys.platform == 'win32'     lead~2  2L
+pkg_config_setup_extension#if:sys.platform == 'win32'/assign:conda_env_path lead    1L
+pkg_config_setup_extension#if:sys.platform == 'win32'/assign:conda_env_path trail   1L
+pkg_config_setup_extension#call:ext.libraries.extend      lead    1L
+Skipped                                                   doc     4L
+SetupPackage.check                                        doc     8L
+SetupPackage.get_package_data                             doc     5L
+SetupPackage.get_extensions                               doc     5L
+SetupPackage.do_custom_build                              doc     5L
+OptionalPackage.check                                     doc     5L
+OptionalPackage.check#if:config.getboolean("packages", self.name, fallback=self.default_config)/else trail   1L
+_pkg_data_helper                                          doc     1L
+Matplotlib.get_package_data#return/key:matplotlib/item:'*.dll' trail   1L
+Matplotlib.get_extensions#assign:ext~1                    lead    1L
+Matplotlib.get_extensions#assign:ext~2                    lead    1L
+Matplotlib.get_extensions#assign:ext~3                    lead    1L
+Matplotlib.get_extensions#assign:ext~4                    lead    1L
+Matplotlib.get_extensions#assign:ext~5                    lead    1L
+Matplotlib.get_extensions#assign:ext~6                    lead    1L
+Matplotlib.get_extensions#assign:ext~7                    lead    1L
+Matplotlib.get_extensions#assign:ext~7/arg:libraries      lead    1L
+Matplotlib.get_extensions#assign:ext~8                    lead    1L
+Matplotlib.get_extensions#assign:ext~9                    lead    1L
+add_numpy_flags#call:ext.define_macros.extend/arg:[ ('PY_ARRAY_UNIQUE_SYMBOL', 'MPL_' + ext.name.replace('.', '_') + '_ARRAY_API'), ('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'), ('__STDC_FORMAT_MACROS', 1), ]/item:('PY_ARRAY_UNIQUE_SYMBOL', 'MPL_' + ext.name.replace('.', '_') + '_ARRAY_API') lead    2L
+add_numpy_flags#call:ext.define_macros.extend/arg:[ ('PY_ARRAY_UNIQUE_SYMBOL', 'MPL_' + ext.name.replace('.', '_') + '_ARRAY_API'), ('NPY_NO_DEPRECATED_API', 'NPY_1_7_API_VERSION'), ('__STDC_FORMAT_MACROS', 1), ]/item:('__STDC_FORMAT_MACROS', 1) lead    1L
+add_libagg_flags#call:ext.include_dirs.insert             lead    2L
+add_libagg_flags_and_sources#call:ext.include_dirs.insert lead    2L
+get_ccompiler                                             doc     11L
+FreeType.add_flags#call:ext.sources.insert                lead    3L
+FreeType.add_flags#if:options.get('system_freetype')/call:pkg_config_setup_extension/arg:ext lead    3L
+FreeType.add_flags#if:options.get('system_freetype')/else/call:ext.include_dirs.insert lead    2L
+FreeType.do_custom_build#if:options.get('system_freetype') lead    1L
+FreeType.do_custom_build#if:(src_path / 'objs' / '.libs' / libfreetype).is_file()/return trail   1L
+FreeType.do_custom_build#if:sys.platform != 'win32'       trail   1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/if:host is not None trail   1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else  trail   1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/call:(sln_path.parent / "Directory.Build.props").write_text lead    1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/call:(sln_path.parent / "Directory.Build.props").write_text/arg:"<?xml version='1.0' encoding='utf-8'?>" "<Project>" "<PropertyGroup>" "<WindowsTargetPlatformVersion>$(" "[Microsoft.Build.Utilities.ToolLocationHelper]" "::GetLatestSDKTargetPlatformVersion('Windows', '10.0')" ")</WindowsTargetPlatformVersion>" "</PropertyGroup>" "</Project>" lead    1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/with:open(base_path / vc / "freetype.vcxproj", 'r+b') lead    4L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/with:TemporaryDirectory() lead    6L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/assign:msbuild_config lead    1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/call:(src_path / "objs" / ".libs").mkdir lead    1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/assign:lib_paths lead    1L
+FreeType.do_custom_build#if:sys.platform != 'win32'/else/assign:lib_path, lead    1L

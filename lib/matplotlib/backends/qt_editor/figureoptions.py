@@ -1,9 +1,5 @@
-# Copyright © 2009 Pierre Raybaut
-# Licensed under the terms of the MIT License
-# see the Matplotlib licenses directory for a copy of the license
 
 
-"""Module that provides a GUI-based editor for Matplotlib's figure options."""
 
 from itertools import chain
 from matplotlib import cbook, cm, colors as mcolors, markers, image as mimage
@@ -28,15 +24,11 @@ MARKERS = markers.MarkerStyle.markers
 
 
 def figure_edit(axes, parent=None):
-    """Edit matplotlib figure options"""
-    sep = (None, None)  # separator
+    sep = (None, None)
 
-    # Get / General
     def convert_limits(lim, converter):
-        """Convert axis limits for correct input editors."""
         if isinstance(converter, DateConverter):
             return map(num2date, lim)
-        # Cast to builtin floats as they have nicer reprs.
         return map(float, lim)
 
     axis_map = axes._axis_map
@@ -64,7 +56,6 @@ def figure_edit(axes, parent=None):
         ('(Re-)Generate automatic legend', False),
     ]
 
-    # Save the converter and unit data
     axis_converter = {
         name: axis.converter
         for name, axis in axis_map.items()
@@ -74,7 +65,6 @@ def figure_edit(axes, parent=None):
         for name, axis in axis_map.items()
     }
 
-    # Get / Curves
     labeled_lines = []
     for line in axes.get_lines():
         label = line.get_label()
@@ -84,28 +74,11 @@ def figure_edit(axes, parent=None):
     curves = []
 
     def prepare_data(d, init):
-        """
-        Prepare entry for FormLayout.
-
-        *d* is a mapping of shorthands to style names (a single style may
-        have multiple shorthands, in particular the shorthands `None`,
-        `"None"`, `"none"` and `""` are synonyms); *init* is one shorthand
-        of the initial style.
-
-        This function returns an list suitable for initializing a
-        FormLayout combobox, namely `[initial_name, (shorthand,
-        style_name), (shorthand, style_name), ...]`.
-        """
         if init not in d:
             d = {**d, init: str(init)}
-        # Drop duplicate shorthands from dict (by overwriting them during
-        # the dict comprehension).
         name2short = {name: short for short, name in d.items()}
-        # Convert back to {shorthand: name}.
         short2name = {short: name for name, short in name2short.items()}
-        # Find the kept shorthand for the style specified by init.
         canonical_init = name2short[d[init]]
-        # Sort by representation and prepend the initial value.
         return ([canonical_init] +
                 sorted(short2name.items(),
                        key=lambda short_and_name: short_and_name[1]))
@@ -135,10 +108,8 @@ def figure_edit(axes, parent=None):
             ('Face color (RGBA)', fc),
             ('Edge color (RGBA)', ec)]
         curves.append([curvedata, label, ""])
-    # Is there a curve displayed?
     has_curve = bool(curves)
 
-    # Get ScalarMappables.
     labeled_mappables = []
     for mappable in [*axes.images, *axes.collections]:
         label = mappable.get_label()
@@ -158,14 +129,13 @@ def figure_edit(axes, parent=None):
             ('Min. value', low),
             ('Max. value', high),
         ]
-        if hasattr(mappable, "get_interpolation"):  # Images.
+        if hasattr(mappable, "get_interpolation"):
             interpolations = [
                 (name, name) for name in sorted(mimage.interpolations_names)]
             mappabledata.append((
                 'Interpolation',
                 [mappable.get_interpolation(), *interpolations]))
         mappables.append([mappabledata, label, ""])
-    # Is there a scalarmappable displayed?
     has_sm = bool(mappables)
 
     datalist = [(general, "Axes", "")]
@@ -175,7 +145,6 @@ def figure_edit(axes, parent=None):
         datalist.append((mappables, "Images, etc.", ""))
 
     def apply_callback(data):
-        """A callback to apply changes."""
         orig_limits = {
             name: getattr(axes, f"get_{name}lim")()
             for name in axis_map
@@ -202,11 +171,9 @@ def figure_edit(axes, parent=None):
             axis._set_lim(axis_min, axis_max, auto=False)
             axis.set_label_text(axis_label)
 
-            # Restore the unit data
             axis.converter = axis_converter[name]
             axis.set_units(axis_units[name])
 
-        # Set / Curves
         for index, curve in enumerate(curves):
             line = labeled_lines[index][1]
             (label, linestyle, drawstyle, linewidth, color, marker, markersize,
@@ -224,7 +191,6 @@ def figure_edit(axes, parent=None):
                 line.set_markerfacecolor(markerfacecolor)
                 line.set_markeredgecolor(markeredgecolor)
 
-        # Set ScalarMappables.
         for index, mappable_settings in enumerate(mappables):
             mappable = labeled_mappables[index][1]
             if len(mappable_settings) == 5:
@@ -236,7 +202,6 @@ def figure_edit(axes, parent=None):
             mappable.set_cmap(cm.get_cmap(cmap))
             mappable.set_clim(*sorted([low, high]))
 
-        # re-generate legend, if checkbox is checked
         if generate_legend:
             draggable = None
             ncols = 1
@@ -248,7 +213,6 @@ def figure_edit(axes, parent=None):
             if new_legend:
                 new_legend.set_draggable(draggable)
 
-        # Redraw
         figure = axes.get_figure()
         figure.canvas.draw()
         for name in axis_map:

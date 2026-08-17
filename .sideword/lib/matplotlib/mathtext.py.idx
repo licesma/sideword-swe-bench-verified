@@ -1,0 +1,16 @@
+sideword/1  lib/matplotlib/mathtext.py  15 records  ~980 tok
+<module>                                              doc    16L
+MathtextBackend                                       doc    15L
+MathtextBackend.set_canvas_size                       doc    1L
+MathtextBackend.render_glyph                          doc    4L
+MathtextBackend.render_rect_filled                    doc    3L
+MathtextBackend.get_results                           doc    4L
+MathtextBackend.get_hinting_type                      doc    4L
+MathtextBackendAgg                                    doc    4L
+MathtextBackendPath                                   doc    4L
+MathTextParser                                        lead   2L
+MathTextParser.__init__                               doc    9L
+MathTextParser.parse                                  doc    11L
+MathTextParser.parse#assign:prop                      lead   3L
+MathTextParser._parse_cached#if:self._parser is None  trail  1L
+math_to_image                                         doc    21L

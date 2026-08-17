@@ -1,0 +1,5 @@
+sideword/1  examples/pyplots/pyplot_text.py  4 records  ~160 tok
+<module>                          doc   6L
+<module>#call:np.random.seed      lead  1L
+<module>#assign:n, bins, patches  lead  1L
+<module>                          post  13L

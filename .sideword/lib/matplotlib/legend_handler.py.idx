@@ -1,0 +1,51 @@
+sideword/1  lib/matplotlib/legend_handler.py  50 records  ~2760 tok
+<module>                                                  doc   28L
+HandlerBase                                               doc   15L
+HandlerBase.__init__                                      doc   12L
+HandlerBase.legend_artist                                 doc   19L
+HandlerBase.legend_artist#for:a in artists                lead  1L
+HandlerBase.legend_artist#return                          lead  1L
+HandlerBase.create_artists                                doc   20L
+HandlerNpoints                                            doc   3L
+HandlerNpoints.__init__                                   doc   10L
+HandlerNpoints.get_xdata#if:numpoints > 1/assign:pad      lead  1L
+HandlerNpointsYoffsets                                    doc   4L
+HandlerNpointsYoffsets.__init__                           doc   11L
+HandlerLine2DCompound                                     doc   4L
+HandlerLine2DCompound.create_artists#assign:xdata, xdata_marker lead  1L
+HandlerLine2DCompound.create_artists#assign:legline._legmarker lead  3L
+HandlerLine2D                                             doc   8L
+HandlerLine2D.create_artists#assign:xdata, xdata_marker   lead  1L
+HandlerLine2D.create_artists#if:self.get_numpoints(legend) == 1/assign:xdata lead  3L
+HandlerPatch                                              doc   3L
+HandlerPatch.__init__                                     doc   17L
+HandlerPatch.create_artists#assign:p                      lead  1L
+HandlerStepPatch                                          doc   3L
+HandlerStepPatch._create_line#assign:legline              lead  1L
+HandlerStepPatch._create_line#call:legline.set_drawstyle  lead  1L
+HandlerStepPatch.create_artists#if:orig_handle.get_fill() or (orig_handle.get_hatch() is not None) lead  1L
+HandlerLineCollection                                     doc   3L
+HandlerLineCollection.create_artists#assign:xdata, xdata_marker lead  1L
+HandlerRegularPolyCollection                              doc   1L
+HandlerRegularPolyCollection.update_prop#call:legend_handle.set_clip_box lead  1L
+HandlerRegularPolyCollection.create_artists#assign:xdata, xdata_marker lead  1L
+HandlerPathCollection                                     doc   1L
+HandlerCircleCollection                                   doc   1L
+HandlerErrorbar                                           doc   1L
+HandlerErrorbar.create_artists#assign:plotlines, caplines, barlinecols lead  1L
+HandlerErrorbar.create_artists#if:plotlines is None       lead  2L
+HandlerStem                                               doc   3L
+HandlerStem.__init__                                      doc   15L
+HandlerStem.create_artists#assign:markerline, stemlines, baseline lead  1L
+HandlerStem.create_artists#assign:using_linecoll          lead  3L
+HandlerStem.create_artists#if:using_linecoll/with:cbook._setattr_cm( self, _update_prop_func=self._copy_collection_props) lead  2L
+HandlerStem._copy_collection_props                        doc   4L
+HandlerTuple                                              doc   3L
+HandlerTuple.__init__                                     doc   11L
+HandlerTuple.create_artists#assign:handler_map            lead  1L
+HandlerPolyCollection                                     doc   4L
+HandlerPolyCollection._update_prop#assign:legend_handle._facecolor lead  2L
+HandlerPolyCollection._update_prop#assign:legend_handle._hatch_color lead  1L
+HandlerPolyCollection._update_prop#call:legend_handle.set_linewidth lead  1L
+HandlerPolyCollection._update_prop#call:legend_handle.set_figure/arg:orig_handle.get_figure() post  1L
+HandlerPolyCollection.create_artists#assign:p             lead  1L

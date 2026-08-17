@@ -1,9 +1,3 @@
-"""
-================
-Axes Zoom Effect
-================
-
-"""
 
 import matplotlib.pyplot as plt
 
@@ -40,21 +34,6 @@ def connect_bbox(bbox1, bbox2,
 
 
 def zoom_effect01(ax1, ax2, xmin, xmax, **kwargs):
-    """
-    Connect *ax1* and *ax2*. The *xmin*-to-*xmax* range in both axes will
-    be marked.
-
-    Parameters
-    ----------
-    ax1
-        The main axes.
-    ax2
-        The zoomed axes.
-    xmin, xmax
-        The limits of the colored area in both plot axes.
-    **kwargs
-        Arguments passed to the patch constructor.
-    """
 
     bbox = Bbox.from_extents(xmin, 0, xmax, 1)
 
@@ -78,13 +57,6 @@ def zoom_effect01(ax1, ax2, xmin, xmax, **kwargs):
 
 
 def zoom_effect02(ax1, ax2, **kwargs):
-    """
-    ax1 : the main axes
-    ax1 : the zoomed axes
-
-    Similar to zoom_effect01.  The xmin & xmax will be taken from the
-    ax1.viewLim.
-    """
 
     tt = ax1.transScale + (ax1.transLimits + ax2.transAxes)
     trans = blended_transform_factory(ax2.transData, tt)

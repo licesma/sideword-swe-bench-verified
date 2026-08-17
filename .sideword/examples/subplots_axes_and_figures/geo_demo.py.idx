@@ -1,0 +1,6 @@
+sideword/1  examples/subplots_axes_and_figures/geo_demo.py  5 records  ~180 tok
+<module>                    doc   10L
+<module>#call:plt.figure~1  lead  1L
+<module>#call:plt.figure~2  lead  1L
+<module>#call:plt.figure~3  lead  1L
+<module>#call:plt.figure~4  lead  1L

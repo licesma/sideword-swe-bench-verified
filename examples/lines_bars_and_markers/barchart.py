@@ -1,13 +1,4 @@
-"""
-=============================
-Grouped bar chart with labels
-=============================
 
-This example shows a how to create a grouped bar chart and how to annotate
-bars with labels.
-"""
-
-# data from https://allisonhorst.github.io/palmerpenguins/
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,8 +10,8 @@ penguin_means = {
     'Flipper Length': (189.95, 195.82, 217.19),
 }
 
-x = np.arange(len(species))  # the label locations
-width = 0.25  # the width of the bars
+x = np.arange(len(species))
+width = 0.25
 multiplier = 0
 
 fig, ax = plt.subplots(constrained_layout=True)
@@ -31,7 +22,6 @@ for attribute, measurement in penguin_means.items():
     ax.bar_label(rects, padding=3)
     multiplier += 1
 
-# Add some text for labels, title and custom x-axis tick labels, etc.
 ax.set_ylabel('Length (mm)')
 ax.set_title('Penguin attributes by species')
 ax.set_xticks(x + width, species)
@@ -40,12 +30,3 @@ ax.set_ylim(0, 250)
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.bar` / `matplotlib.pyplot.bar`
-#    - `matplotlib.axes.Axes.bar_label` / `matplotlib.pyplot.bar_label`

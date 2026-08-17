@@ -1,0 +1,4 @@
+sideword/1  examples/lines_bars_and_markers/step_demo.py  3 records  ~260 tok
+<module>                  doc   18L
+<module>#call:plt.plot~4  lead  3L
+<module>                  post  9L

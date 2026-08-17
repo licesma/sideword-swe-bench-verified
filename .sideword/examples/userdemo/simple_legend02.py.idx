@@ -1,0 +1,5 @@
+sideword/1  examples/userdemo/simple_legend02.py  4 records  ~80 tok
+<module>                     doc   6L
+first_legend                 lead  1L
+<module>#call:ax.add_artist  lead  1L
+<module>#call:ax.legend      lead  1L

@@ -1,0 +1,9 @@
+sideword/1  examples/axes_grid1/inset_locator_demo2.py  8 records  ~300 tok
+<module>                                                  doc   13L
+get_demo_image#return                                     lead  1L
+<module>#call:ax.set_aspect                               lead  1L
+<module>#call:axins.yaxis.get_major_locator().set_params  lead  1L
+<module>#assign:Z, extent                                 lead  2L
+<module>#assign:x1, x2, y1, y2                            lead  1L
+<module>#call:axins2.yaxis.get_major_locator().set_params lead  1L
+<module>#call:mark_inset                                  lead  2L

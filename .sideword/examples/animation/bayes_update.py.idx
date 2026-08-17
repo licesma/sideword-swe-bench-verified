@@ -1,0 +1,7 @@
+sideword/1  examples/animation/bayes_update.py  6 records  ~230 tok
+<module>                                             doc   12L
+UpdateDist.__init__#call:self.ax.set_xlim            lead  1L
+UpdateDist.__init__#call:self.ax.axvline             lead  2L
+UpdateDist.__call__#if:i == 0                        lead  2L
+UpdateDist.__call__#if:np.random.rand() < self.prob  lead  1L
+<module>#call:np.random.seed                         lead  1L

@@ -1,0 +1,43 @@
+sideword/1  lib/matplotlib/streamplot.py  42 records  ~2580 tok
+<module>                                                  doc    4L
+streamplot                                                doc    68L
+streamplot#if:transform is None                           lead   1L
+streamplot#if:use_multicolor_lines~1/assign:line_colors/item:[] trail  1L
+streamplot#if:u.shape != grid.shape or v.shape != grid.shape lead   1L
+streamplot#if:start_points is None/else/for:xs, ys in sp2~1 lead   1L
+streamplot#if:start_points is None/else/assign:sp2[:, 0]  lead   3L
+streamplot#if:start_points is None/else/for:xs, ys in sp2~2/assign:xg lead   4L
+streamplot#for:t in trajectories/assign:tx, ty            lead   1L
+streamplot#for:t in trajectories/assign:s                 lead   1L
+streamplot#for:p in arrows                                lead   1L
+DomainMap                                                 lead   2L
+DomainMap                                                 doc    17L
+DomainMap.x_grid2mask                                     lead   1L
+DomainMap.grid2mask                                       doc    1L
+Grid                                                      doc    1L
+Grid.__init__#if:np.ndim(y) == 1/elif:np.ndim(y) == 2/assign:yt/arg:y trail  1L
+Grid.within_grid                                          doc    1L
+Grid.within_grid#return                                   lead   2L
+StreamMask                                                doc    8L
+StreamMask._start_trajectory                              doc    1L
+StreamMask._undo_trajectory                               doc    1L
+StreamMask._update_trajectory                             doc    5L
+_get_integrator                                           lead   2L
+_get_integrator#assign:u, v                               lead   1L
+_get_integrator#assign:u_ax                               lead   1L
+_get_integrator.integrate                                 doc    10L
+_get_integrator.integrate#if:stotal > minlength/else      trail  1L
+_integrate_rk12                                           doc    22L
+_integrate_rk12#assign:maxerror                           lead   3L
+_integrate_rk12#assign:maxds                              lead   6L
+_integrate_rk12#while:True/try/assign:k1x, k1y            lead   3L
+_integrate_rk12#while:True/try/except:OutOfBounds/if:xyf_traj lead   3L
+_integrate_rk12#while:True/assign:error                   lead   1L
+_integrate_rk12#while:True/if:error < maxerror            lead   1L
+_integrate_rk12#while:True/if:error == 0                  lead   1L
+_euler_step                                               doc    1L
+interpgrid                                                lead   2L
+interpgrid                                                doc    1L
+interpgrid#if:isinstance(xi, np.ndarray)/assign:xn        lead   1L
+interpgrid#if:isinstance(xi, np.ndarray)/else/if:x == (Nx - 1) lead   1L
+_gen_starting_points                                      doc    7L

@@ -1,0 +1,8 @@
+sideword/1  lib/matplotlib/tri/_trifinder.py  7 records  ~630 tok
+TriFinder                                      doc   10L
+TrapezoidMapTriFinder                          doc   11L
+TrapezoidMapTriFinder.__call__                 doc   10L
+TrapezoidMapTriFinder.__call__#assign:indices  lead  1L
+TrapezoidMapTriFinder._get_tree_stats          doc   13L
+TrapezoidMapTriFinder._initialize              doc   4L
+TrapezoidMapTriFinder._print_tree              doc   4L

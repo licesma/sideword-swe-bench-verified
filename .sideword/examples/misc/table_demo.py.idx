@@ -1,0 +1,8 @@
+sideword/1  examples/misc/table_demo.py  7 records  ~150 tok
+<module>                           doc   7L
+colors                             lead  1L
+y_offset                           lead  1L
+cell_text                          lead  1L
+<module>#assign:colors~2           lead  1L
+the_table                          lead  1L
+<module>#call:plt.subplots_adjust  lead  1L

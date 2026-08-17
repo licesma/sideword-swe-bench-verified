@@ -1,0 +1,6 @@
+sideword/1  lib/matplotlib/container.py  5 records  ~690 tok
+Container               doc  6L
+BarContainer            doc  24L
+ErrorbarContainer       doc  23L
+StemContainer           doc  17L
+StemContainer.__init__  doc  9L

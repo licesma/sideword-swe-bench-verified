@@ -1,0 +1,19 @@
+sideword/1  examples/style_sheets/style_sheets_reference.py  18 records  ~530 tok
+<module>                                                  doc    10L
+<module>#call:np.random.seed                              lead   1L
+plot_scatter                                              doc    1L
+plot_colored_lines                                        doc    1L
+plot_bar_graphs                                           doc    1L
+plot_colored_circles                                      doc    7L
+plot_colored_circles#call:plt.title                       lead   1L
+plot_colored_circles#call:ax.set_aspect/arg:'equal'       trail  1L
+plot_image_and_patch                                      doc    1L
+plot_image_and_patch#call:ax.set_xticks                   lead   1L
+plot_histograms                                           doc    1L
+plot_histograms#call:ax.annotate                          lead   1L
+plot_figure                                               doc    1L
+plot_figure#assign:prng                                   lead   2L
+plot_figure#assign:background_color                       lead   2L
+plot_figure#assign:rec                                    lead   1L
+style_list                                                lead   5L
+<module>#if:__name__ == "__main__"/for:style_label in style_list lead   1L

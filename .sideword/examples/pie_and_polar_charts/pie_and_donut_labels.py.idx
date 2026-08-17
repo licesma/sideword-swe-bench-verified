@@ -1,0 +1,6 @@
+sideword/1  examples/pie_and_polar_charts/pie_and_donut_labels.py  5 records  ~830 tok
+<module>                   doc   10L
+<module>#import:numpy      lead  18L
+<module>#assign:fig, ax~2  lead  22L
+<module>#call:plt.show~2   post  4L
+<module>                   post  9L

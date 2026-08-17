@@ -1,0 +1,4 @@
+sideword/1  examples/ticks/date_demo_convert.py  3 records  ~120 tok
+<module>                                  doc   6L
+<module>#call:ax.set_xlim                 lead  3L
+<module>#call:ax.xaxis.set_major_locator  lead  2L

@@ -1,0 +1,11 @@
+sideword/1  examples/specialty_plots/mri_with_eeg.py  10 records  ~170 tok
+<module>                                             doc    8L
+<module>#with:cbook.get_sample_data('s1045.ima.gz')  lead   1L
+ax0                                                  lead   1L
+ax1                                                  lead   1L
+<module>#assign:im~2/arg:im                          trail  1L
+<module>#assign:im~3                                 trail  1L
+<module>#assign:n_samples, n_rows                    lead   1L
+ticklocs                                             lead   1L
+dr                                                   trail  1L
+<module>#call:ax2.set_yticks                         lead   1L

@@ -1,0 +1,6 @@
+sideword/1  examples/showcase/xkcd.py  5 records  ~140 tok
+<module>                               doc   7L
+<module>#with:plt.xkcd()~1             lead  1L
+fig                                    lead  2L
+<module>#with:plt.xkcd()~2             lead  1L
+<module>#with:plt.xkcd()~2/assign:fig  lead  2L

@@ -1,0 +1,10 @@
+sideword/1  examples/user_interfaces/canvasagg.py  9 records  ~550 tok
+<module>                              doc   25L
+canvas                                lead  3L
+ax                                    lead  1L
+<module>#call:fig.savefig             lead  2L
+<module>#call:canvas.draw             lead  2L
+im                                    lead  1L
+<module>#call:im.save                 lead  1L
+<module>#call:im.save/arg:"test.bmp"  post  2L
+<module>                              post  12L

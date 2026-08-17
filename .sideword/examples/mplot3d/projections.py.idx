@@ -1,0 +1,9 @@
+sideword/1  examples/mplot3d/projections.py  8 records  ~350 tok
+<module>                                        doc    29L
+<module>#assign:X, Y, Z                         lead   1L
+<module>#for:ax in axs                          lead   1L
+<module>#call:axs[0].set_proj_type              lead   1L
+<module>#call:axs[0].set_proj_type/arg:'ortho'  trail  1L
+<module>#call:axs[1].set_proj_type              lead   1L
+<module>#call:axs[1].set_proj_type/arg:'persp'  trail  1L
+<module>#call:axs[2].set_proj_type/arg:'persp'  trail  1L

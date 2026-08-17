@@ -1,0 +1,45 @@
+sideword/1  lib/matplotlib/_layoutgrid.py  44 records  ~2030 tok
+<module>                                                  doc   17L
+LayoutGrid                                                doc   3L
+LayoutGrid.__init__#if:not isinstance(parent, LayoutGrid)/assign:self.parent lead  2L
+LayoutGrid.artists                                        lead  1L
+LayoutGrid.__init__#for:todo in ['left', 'right', 'leftcb', 'rightcb']~1 lead  1L
+LayoutGrid.__init__#for:todo in ['left', 'right', 'leftcb', 'rightcb']~1/assign:self.margin_vals[todo] lead  2L
+LayoutGrid.widths                                         lead  3L
+LayoutGrid.__init__#call:self.reset_margins               lead  2L
+LayoutGrid.reset_margins                                  doc   5L
+LayoutGrid.add_constraints#call:self.hard_constraints     lead  1L
+LayoutGrid.add_constraints#call:self.parent_constraints   lead  1L
+LayoutGrid.add_constraints#call:self.grid_constraints     lead  2L
+LayoutGrid.hard_constraints                               doc   4L
+LayoutGrid.add_child#assign:self.children[np.ix_(np.atleast_1d(i), np.atleast_1d(j))] lead  1L
+LayoutGrid.parent_constraints#assign:parent               lead  4L
+LayoutGrid.parent_constraints#if:not isinstance(parent, LayoutGrid)/assign:hc lead  1L
+LayoutGrid.parent_constraints#if:not isinstance(parent, LayoutGrid)/assign:hc/item:self.tops[0] == parent[1] + parent[3] lead  1L
+LayoutGrid.parent_constraints#if:not isinstance(parent, LayoutGrid)/else/if:self.parent_inner/assign:left~1 lead  2L
+LayoutGrid.parent_constraints#if:not isinstance(parent, LayoutGrid)/else/assign:hc/item:self.tops[0] == top lead  1L
+LayoutGrid.grid_constraints#param:self                    post  2L
+LayoutGrid.grid_constraints#assign:w~1                    lead  1L
+LayoutGrid.grid_constraints#for:i in range(1, self.ncols) lead  1L
+LayoutGrid.grid_constraints#for:i in range(1, self.ncols)/assign:c~2 lead  1L
+LayoutGrid.grid_constraints#assign:h~1                    lead  1L
+LayoutGrid.grid_constraints#for:i in range(1, self.nrows) lead  1L
+LayoutGrid.grid_constraints#for:i in range(1, self.nrows)/assign:c~2 lead  1L
+LayoutGrid.edit_margin                                    lead  3L
+LayoutGrid.edit_margin                                    doc   15L
+LayoutGrid.edit_margin_min                                doc   16L
+LayoutGrid.edit_margins                                   doc   11L
+LayoutGrid.edit_all_margins_min                           doc   14L
+LayoutGrid.edit_outer_margin_mins                         doc   12L
+LayoutGrid.edit_outer_margin_mins#call:self.edit_margin_min~5 lead  1L
+LayoutGrid.get_margins                                    doc   1L
+LayoutGrid.get_outer_bbox                                 doc   4L
+LayoutGrid.get_inner_bbox                                 doc   4L
+LayoutGrid.get_bbox_for_cb                                doc   4L
+LayoutGrid.get_left_margin_bbox                           doc   4L
+LayoutGrid.get_bottom_margin_bbox                         doc   4L
+LayoutGrid.get_right_margin_bbox                          doc   4L
+LayoutGrid.get_top_margin_bbox                            doc   4L
+LayoutGrid.update_variables                               doc   3L
+seq_id                                                    doc   1L
+plot_children                                             doc   1L

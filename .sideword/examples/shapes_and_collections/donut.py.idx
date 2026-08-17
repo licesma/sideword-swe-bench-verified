@@ -1,0 +1,8 @@
+sideword/1  examples/shapes_and_collections/donut.py  7 records  ~310 tok
+<module>                                                  doc   8L
+vertices                                                  lead  2L
+<module>#for:i, (inside, outside) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1)))/assign:vertices[:, 0] lead  1L
+all_codes                                                 lead  2L
+path                                                      lead  1L
+patch                                                     lead  1L
+<module>                                                  post  18L

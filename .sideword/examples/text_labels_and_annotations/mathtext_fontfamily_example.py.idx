@@ -1,0 +1,8 @@
+sideword/1  examples/text_labels_and_annotations/mathtext_fontfamily_example.py  7 records  ~200 tok
+<module>                    doc   12L
+<module>#call:ax.plot       lead  1L
+msg                         lead  1L
+<module>#call:ax.text~1     lead  1L
+<module>#call:ax.text~2     lead  1L
+<module>#call:ax.set_title  lead  2L
+<module>#call:plt.show      lead  1L

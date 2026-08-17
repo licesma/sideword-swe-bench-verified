@@ -1,0 +1,10 @@
+sideword/1  examples/subplots_axes_and_figures/figure_size_units.py  9 records  ~620 tok
+<module>                      doc    10L
+<module>#call:plt.subplots~1  lead   4L
+cm                            lead   8L
+cm                            trail  1L
+px                            lead   8L
+px                            trail  1L
+<module>#call:plt.subplots~4  lead   8L
+<module>#call:plt.show~4      post   6L
+<module>                      post   10L

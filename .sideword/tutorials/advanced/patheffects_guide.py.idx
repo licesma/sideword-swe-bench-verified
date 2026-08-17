@@ -1,0 +1,6 @@
+sideword/1  tutorials/advanced/patheffects_guide.py  5 records  ~890 tok
+<module>                                  doc   20L
+<module>#import:matplotlib.patheffects~2  lead  13L
+<module>#assign:fig~2                     lead  12L
+<module>#assign:fig~3                     lead  23L
+<module>                                  post  9L

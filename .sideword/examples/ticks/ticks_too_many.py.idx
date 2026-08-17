@@ -1,0 +1,7 @@
+sideword/1  examples/ticks/ticks_too_many.py  6 records  ~440 tok
+<module>                           doc   15L
+<module>#import:matplotlib.pyplot  lead  3L
+<module>#assign:x~2                lead  1L
+<module>#assign:fig, ax~2          lead  5L
+<module>#assign:fig, ax~3          lead  6L
+<module>#assign:x~5                lead  1L

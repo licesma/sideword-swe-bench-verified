@@ -1,0 +1,43 @@
+sideword/1  lib/matplotlib/spines.py  42 records  ~2050 tok
+Spine                                                     doc    17L
+Spine.__init__                                            doc    17L
+Spine.__init__#call:self.set_transform/arg:self.axes.transData trail  1L
+Spine._bounds                                             trail  1L
+Spine._position                                           lead   3L
+Spine._patch_type                                         lead   6L
+Spine._patch_transform                                    lead   2L
+Spine.set_patch_arc                                       doc    1L
+Spine.set_patch_arc#call:self.set_transform               lead   1L
+Spine.set_patch_circle                                    doc    1L
+Spine.set_patch_circle#call:self.set_transform            lead   1L
+Spine.set_patch_line                                      doc    1L
+Spine._recompute_transform                                lead   1L
+Spine._recompute_transform                                doc    8L
+Spine.get_window_extent                                   doc    9L
+Spine.get_window_extent#call:self._adjust_location        lead   1L
+Spine._ensure_position_is_set#if:self._position is None/assign:self._position lead   1L
+Spine._ensure_position_is_set#if:self._position is None/assign:self._position/item:'outward' trail  1L
+Spine.register_axis                                       doc    7L
+Spine.clear                                               doc    1L
+Spine.clear#assign:self._position                         trail  1L
+Spine._adjust_location                                    doc    1L
+Spine.set_position                                        doc    20L
+Spine.set_position#if:position in ('center', 'zero')      trail  1L
+Spine.get_position                                        doc    1L
+Spine.get_spine_transform                                 doc    1L
+Spine.get_spine_transform#if:position_type == 'outward'/if:amount == 0 trail  1L
+Spine.get_spine_transform#if:position_type == 'outward'/if:amount == 0/else/assign:offset_dots lead   1L
+Spine.get_spine_transform#if:position_type == 'outward'/elif:position_type == 'axes'/if:self.spine_type in ['left', 'right']/return lead   1L
+Spine.get_spine_transform#if:position_type == 'outward'/elif:position_type == 'axes'/if:self.spine_type in ['left', 'right']/elif:self.spine_type in ['bottom', 'top']/return lead   1L
+Spine.get_spine_transform#if:position_type == 'outward'/elif:position_type == 'data'/if:self.spine_type in ('right', 'top')/assign:amount lead   3L
+Spine.set_bounds                                          doc    16L
+Spine.get_bounds                                          doc    1L
+Spine.linear_spine                                        doc    1L
+Spine.linear_spine#if:spine_type == 'left'                lead   1L
+Spine.arc_spine                                           doc    1L
+Spine.circular_spine                                      doc    1L
+Spine.set_color                                           doc    13L
+SpinesProxy                                               doc    9L
+Spines                                                    doc    22L
+Spines.__setitem__#assign:self._dict[key]                 lead   1L
+Spines.__delitem__#del:self._dict[key]                    lead   1L

@@ -1,0 +1,4 @@
+sideword/1  examples/user_interfaces/embedding_in_gtk4_sgskip.py  3 records  ~90 tok
+<module>                           doc    8L
+on_activate#assign:sw              lead   1L
+on_activate#assign:canvas/arg:fig  trail  1L

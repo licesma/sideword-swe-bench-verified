@@ -1,0 +1,67 @@
+sideword/1  lib/matplotlib/sankey.py  66 records  ~4380 tok
+<module>                                                  doc    3L
+RIGHT                                                     lead   1L
+DOWN                                                      lead   1L
+Sankey                                                    doc    10L
+Sankey.__init__                                           doc    79L
+Sankey.__init__#if:gap < 0                                lead   1L
+Sankey.__init__#if:ax is None                             lead   1L
+Sankey.ax                                                 lead   1L
+Sankey.extent                                             lead   1L
+Sankey.__init__#if:len(kwargs)                            lead   1L
+Sankey._arc                                               doc    16L
+Sankey._arc#assign:ARC_CODES                              lead   3L
+Sankey._arc#assign:ARC_VERTICES                           lead   2L
+Sankey._arc#assign:ARC_VERTICES/arg:[[1.00000000e+00, 0.00000000e+00], [1.00000000e+00, 2.65114773e-01], [8.94571235e-01, 5.19642327e-01], [7.07106781e-01, 7.07106781e-01], [5.19642327e-01, 8.94571235e-01], [2.65114773e-01, 1.00000000e+00], [0.00000000e+00, 1.00000000e+00]]/item:[0.00000000e+00, 1.00000000e+00] lead   2L
+Sankey._arc#if:quadrant in (0, 2)/if:cw/else/assign:vertices/item:: trail  1L
+Sankey._arc#if:quadrant in (0, 2)/else                    trail  1L
+Sankey._arc#if:quadrant in (0, 2)/else/if:cw              lead   1L
+Sankey._arc#if:quadrant in (0, 2)/else/if:cw/assign:vertices lead   1L
+Sankey._arc#if:quadrant > 1/assign:radius                 trail  1L
+Sankey._add_input                                         doc    3L
+Sankey._add_input#if:angle is None/else/assign:x, y       trail  1L
+Sankey._add_input#if:angle is None/else/if:angle == RIGHT/else trail  1L
+Sankey._add_input#if:angle is None/else/if:angle == RIGHT/else/if:self.radius lead   1L
+Sankey._add_output                                        doc    5L
+Sankey._add_output#if:angle is None/else/assign:x, y      trail  1L
+Sankey._add_output#if:angle is None/else/if:angle == RIGHT/else trail  1L
+Sankey._add_output#if:angle is None/else/if:angle == RIGHT/else/if:self.radius lead   1L
+Sankey._revert                                            doc    4L
+Sankey._revert#return                                     post   6L
+Sankey.add                                                doc    82L
+Sankey.add#assign:flows                                   lead   1L
+Sankey.add#assign:n                                       trail  1L
+Sankey.add#if:rotation is None/else/assign:rotation       lead   1L
+Sankey.add#assign:are_inputs                              lead   1L
+Sankey.add#assign:angles                                  lead   1L
+Sankey.add#for:i, (orient, is_input) in enumerate(zip(orientations, are_inputs))/if:orient == 1/if:is_input/elif:is_input is False/assign:angles[i] lead   1L
+Sankey.add#if:np.iterable(pathlengths)                    lead   1L
+Sankey.add#if:np.iterable(pathlengths)/else               trail  1L
+Sankey.add#if:np.iterable(pathlengths)/else/for:i, (angle, is_input, flow) in enumerate(zip(angles, are_inputs, scaled_flows)) lead   2L
+Sankey.add#if:np.iterable(pathlengths)/else/for:i, (angle, is_input, flow) in enumerate(zip(angles, are_inputs, scaled_flows))/if:angle == DOWN and is_input/elif:angle == UP and is_input is False/assign:urlength trail  1L
+Sankey.add#if:np.iterable(pathlengths)/else/for:i, (angle, is_input, flow) in enumerate(reversed(list(zip( angles, are_inputs, scaled_flows)))) lead   2L
+Sankey.add#if:np.iterable(pathlengths)/else/assign:has_left_input lead   2L
+Sankey.add#if:np.iterable(pathlengths)/else/assign:has_right_output lead   2L
+Sankey.add#assign:urpath                                  lead   2L
+Sankey.add#assign:urpath/item:(Path.MOVETO, [(self.gap - trunklength / 2.0), gain / 2.0])/item:[(self.gap - trunklength / 2.0), gain / 2.0]/item:self.gap - trunklength / 2.0 trail  1L
+Sankey.add#assign:llpath/item:(Path.LINETO, [(trunklength / 2.0 - self.gap), loss / 2.0])/item:[(trunklength / 2.0 - self.gap), loss / 2.0]/item:trunklength / 2.0 - self.gap trail  1L
+Sankey.add#assign:lrpath/item:(Path.LINETO, [(trunklength / 2.0 - self.gap), loss / 2.0])/item:[(trunklength / 2.0 - self.gap), loss / 2.0]/item:trunklength / 2.0 - self.gap trail  1L
+Sankey.add#assign:ulpath/item:(Path.LINETO, [self.gap - trunklength / 2.0, gain / 2.0])/item:[self.gap - trunklength / 2.0, gain / 2.0]/item:self.gap - trunklength / 2.0 trail  1L
+Sankey.add#assign:tips                                    lead   1L
+Sankey.add#for:i, (angle, is_input, spec) in enumerate(zip( angles, are_inputs, list(zip(scaled_flows, pathlengths))))~1 lead   1L
+Sankey.add#for:i, (angle, is_input, spec) in enumerate(reversed(list(zip( angles, are_inputs, list(zip(scaled_flows, pathlengths))))))~1 lead   1L
+Sankey.add#assign:has_left_input                          lead   1L
+Sankey.add#for:i, (angle, is_input, spec) in enumerate(reversed(list(zip( angles, are_inputs, list(zip(scaled_flows, pathlengths))))))~2/if:angle == RIGHT and is_input/if:not has_left_input/if:llpath[-1][1][0] > ulpath[-1][1][0] lead   2L
+Sankey.add#assign:has_right_output                        lead   1L
+Sankey.add#for:i, (angle, is_input, spec) in enumerate(zip( angles, are_inputs, list(zip(scaled_flows, pathlengths))))~2/if:angle == RIGHT and is_input is False/if:not has_right_output/if:urpath[-1][1][0] < lrpath[-1][1][0] lead   2L
+Sankey.add#if:not has_left_input                          lead   1L
+Sankey.add#assign:path                                    lead   1L
+Sankey.add#assign:codes, vertices                         lead   1L
+Sankey.add#if:prior is None/if:rotation != 0              trail  1L
+Sankey.add#assign:texts                                   lead   1L
+Sankey.add#for:number, angle, label, location in zip(flows, angles, labels, label_locations) post   3L
+Sankey.add#assign:self.extent                             lead   1L
+Sankey.add#assign:self.extent                             post   2L
+Sankey.add#call:self.diagrams.append                      lead   1L
+Sankey.add#return                                         lead   1L
+Sankey.finish                                             doc    38L

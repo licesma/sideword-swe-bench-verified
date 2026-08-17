@@ -1,0 +1,4 @@
+sideword/1  plot_types/arrays/contour.py  3 records  ~55 tok
+<module>                 doc   7L
+<module>#assign:X, Y     lead  1L
+<module>#assign:fig, ax  lead  1L

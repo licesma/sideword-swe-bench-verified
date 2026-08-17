@@ -1,0 +1,24 @@
+sideword/1  examples/ticks/date_concise_formatter.py  23 records  ~1160 tok
+<module>                                                  doc    17L
+base                                                      lead   2L
+<module>#for:nn, ax in enumerate(axs)~1/for:label in ax.get_xticklabels() lead   1L
+<module>#assign:fig, axs~2                                lead   5L
+<module>#import:matplotlib.units                          lead   4L
+<module>#assign:fig, axs~4                                lead   24L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%y' trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%b' trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%d' trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%H:%M'~1 trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%H:%M'~2 trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.formats/item:'%S.%f' trail  1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.zero_formats lead   1L
+<module>#for:nn, ax in enumerate(axs)~4/assign:formatter.zero_formats[3] lead   2L
+<module>#import:datetime~2                                lead   7L
+formats#item:'%y'                                         trail  1L
+formats#item:'%b'                                         trail  1L
+formats#item:'%d'                                         trail  1L
+formats#item:'%H:%M'~1                                    trail  1L
+formats#item:'%H:%M'~2                                    trail  1L
+formats#item:'%S.%f'                                      trail  1L
+zero_formats                                              lead   1L
+<module>#assign:zero_formats[3]                           lead   1L

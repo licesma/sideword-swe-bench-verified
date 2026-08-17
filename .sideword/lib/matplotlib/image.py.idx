@@ -1,0 +1,159 @@
+sideword/1  lib/matplotlib/image.py  158 records  ~9520 tok
+<module>                                                  doc     4L
+<module>#import:matplotlib~3                              lead    1L
+<module>#import:matplotlib._image                         lead    2L
+_interpd_                                                 lead    1L
+_interpd_#key:antialiased                                 trail   1L
+_interpd_#key:none                                        trail   1L
+composite_images                                          doc     25L
+_draw_list_compositing_images                             doc     8L
+_draw_list_compositing_images#assign:not_composite        lead    1L
+_draw_list_compositing_images#if:not_composite or not has_images/else/assign:image_group lead    1L
+_resample                                                 doc     6L
+_resample#assign:msg                                      lead    3L
+_resample#assign:interpolation                            lead    3L
+_resample#if:interpolation == 'antialiased'/assign:pos    lead    2L
+_resample#assign:out/arg:out_shape + data.shape[2:]       trail   1L
+_rgb_to_rgba                                              doc     4L
+_ImageBase                                                doc     14L
+_ImageBase.__getstate__#return                            lead    1L
+_ImageBase.get_size                                       doc     1L
+_ImageBase.set_alpha                                      doc     7L
+_ImageBase._get_scalar_alpha                              doc     9L
+_ImageBase.changed                                        doc     3L
+_ImageBase._make_image                                    doc     28L
+_ImageBase._make_image#if:self.origin == 'upper'/assign:t0 lead    3L
+_ImageBase._make_image#if:t.is_affine and round_to_pixel_border and (out_width_base % 1.0 != 0.0 or out_height_base % 1.0 != 0.0) lead    3L
+_ImageBase._make_image#if:not unsampled/if:not (A.ndim == 2 or A.ndim == 3 and A.shape[-1] in (3, 4))/raise:ValueError post    4L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:a_min~1 lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:a_min is np.ma.masked trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:A.dtype.kind == 'f' trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:A.dtype.kind == 'f'/else trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:A.dtype.kind == 'f'/else/assign:da lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:A_scaled~1 lead~1  5L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:A_scaled~1 lead~2  1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/call:self.norm.autoscale_None lead    4L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:offset lead    6L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:vmin, vmax lead    3L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:a_min~2 lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:A_resampled~1 lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/del:A_scaled trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:A_resampled~2 lead    4L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:isinstance(self.norm, mcolors.NoNorm) lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:mask lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:out_alpha lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/del:mask trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:out_mask lead    6L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:alpha lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:resampled_masked lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/assign:s_vmin, s_vmax lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/if:isinstance(self.norm, mcolors.LogNorm) and s_vmin <= 0/assign:s_vmin lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/with:self.norm.callbacks.blocked(), cbook._setattr_cm(self.norm, vmin=s_vmin, vmax=s_vmax) lead    2L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/else/if:A.ndim == 2 trail   1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/else/assign:output_alpha lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/else/assign:output lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2 and self._interpolation_stage != 'rgba'/else/assign:output[..., 3] trail   1L
+_ImageBase._make_image#if:not unsampled/assign:output     lead    2L
+_ImageBase._make_image#if:not unsampled/assign:output/arg:output post    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2    lead    1L
+_ImageBase._make_image#if:not unsampled/if:A.ndim == 2/assign:alpha_channel[:] lead    1L
+_ImageBase._make_image#if:not unsampled/else/assign:subset lead    1L
+_ImageBase.make_image                                     doc     17L
+_ImageBase._check_unsampled_image                         doc     5L
+_ImageBase.draw#if:not self.get_visible()                 lead    1L
+_ImageBase.draw#if:self.get_array().size == 0             lead    1L
+_ImageBase.draw#assign:gc                                 lead    1L
+_ImageBase.draw#if:renderer.option_scale_image() and self._check_unsampled_image() and self.get_transform().is_affine lead    1L
+_ImageBase.contains                                       doc     1L
+_ImageBase.contains#if:self.axes is not mouseevent.inaxes lead    5L
+_ImageBase.contains#assign:trans                          lead    4L
+_ImageBase.write_png                                      doc     1L
+_ImageBase.set_data                                       doc     9L
+_ImageBase.set_data#if:isinstance(A, PIL.Image.Image)/assign:A/arg:A trail   1L
+_ImageBase.set_data#if:self._A.ndim == 3 and self._A.shape[-1] == 1/assign:self._A lead    1L
+_ImageBase.set_data#if:self._A.ndim == 3/assign:high      lead    4L
+_ImageBase.set_data#if:self._A.ndim == 3/if:self._A.dtype != np.uint8 and np.issubdtype(self._A.dtype, np.integer) lead    1L
+_ImageBase.set_array                                      doc     7L
+_ImageBase.set_array#call:self.set_data                   lead    2L
+_ImageBase.get_interpolation                              doc     8L
+_ImageBase.set_interpolation                              doc     14L
+_ImageBase.set_interpolation_stage                        doc     9L
+_ImageBase.set_interpolation_stage#if:s is None/assign:s  trail   1L
+_ImageBase.can_composite                                  doc     1L
+_ImageBase.set_resample                                   doc     8L
+_ImageBase.get_resample                                   doc     1L
+_ImageBase.set_filternorm                                 doc     9L
+_ImageBase.get_filternorm                                 doc     1L
+_ImageBase.set_filterrad                                  doc     8L
+_ImageBase.get_filterrad                                  doc     1L
+AxesImage                                                 doc     46L
+AxesImage.make_image#assign:trans                         lead    1L
+AxesImage.make_image#assign:x1, x2, y1, y2                lead    1L
+AxesImage._check_unsampled_image                          doc     1L
+AxesImage.set_extent                                      doc     20L
+AxesImage.get_extent                                      doc     1L
+AxesImage.get_cursor_data                                 doc     8L
+AxesImage.get_cursor_data#if:not (0 <= i < arr.shape[0]) or not (0 <= j < arr.shape[1]) lead    1L
+NonUniformImage.mouseover                                 trail   1L
+NonUniformImage.__init__                                  doc     8L
+NonUniformImage._check_unsampled_image                    doc     1L
+NonUniformImage.make_image#if:self._A is None             lead    1L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/assign:im lead    3L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else trail   1L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else/assign:x_int lead    1L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else/assign:x_frac/arg:np.divide(x_pix - self._Ax[x_int], np.diff(self._Ax)[x_int], dtype=np.float32)/arg:dtype trail   1L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else/for:chan in range(4)/assign:ac/item::~1 trail   1L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else/for:chan in range(4)/assign:buf~1 lead    2L
+NonUniformImage.make_image#if:self._interpolation == "nearest"/else/for:chan in range(4)/assign:im[:, :, chan] trail   1L
+NonUniformImage.set_data                                  doc     12L
+NonUniformImage.set_interpolation                         doc     6L
+PcolorImage                                               doc     6L
+PcolorImage.__init__                                      doc     24L
+PcolorImage.make_image#if:self._A is None                 lead    1L
+PcolorImage.make_image#assign:im                          lead    1L
+PcolorImage.set_data                                      doc     17L
+PcolorImage.set_data#if:x[-1] < x[0]                      lead    1L
+PcolorImage.get_cursor_data#assign:x, y                   lead    1L
+FigureImage                                               doc     1L
+FigureImage.__init__                                      doc     6L
+FigureImage.get_extent                                    doc     1L
+FigureImage.make_image#assign:fac                         lead    1L
+FigureImage.make_image#assign:bbox                        lead    3L
+FigureImage.set_data                                      doc     1L
+BboxImage                                                 doc     1L
+BboxImage.__init__                                        doc     6L
+BboxImage.contains                                        doc     1L
+BboxImage.contains#if:not self.get_visible()              trail   1L
+BboxImage.make_image#assign:width, height                 lead    1L
+imread                                                    doc     37L
+imread#import:urllib                                      lead    1L
+imread#if:format is None/if:isinstance(fname, str)/if:len(parsed.scheme) > 1 lead    2L
+imread#if:format is None/if:isinstance(fname, str)/elif:hasattr(fname, 'geturl') trail   1L
+imread#if:format is None/if:isinstance(fname, str)/elif:hasattr(fname, 'geturl')/assign:ext lead    5L
+imread#if:isinstance(fname, str) and len(parse.urlparse(fname).scheme) > 1/raise:ValueError lead    1L
+imsave                                                    doc     48L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/if:pil_kwargs is not None lead    1L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:origin is None lead    2L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:isinstance(arr, memoryview) and arr.format == "B" and arr.ndim == 3 and arr.shape[-1] == 4/assign:rgba lead    4L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:pil_kwargs is None/else/assign:pil_kwargs lead    1L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:format == "png"/if:"pnginfo" in pil_kwargs lead    2L
+imsave#if:format in ["pdf", "ps", "eps", "svg"]/else/if:format in ["jpg", "jpeg"]/assign:format trail   1L
+pil_to_array                                              doc     15L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/return lead    1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/elif:pilImage.mode.startswith('I;16')/assign:raw lead    1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/else trail   1L
+pil_to_array#if:pilImage.mode in ['RGBA', 'RGBX', 'RGB', 'L']/else/return/arg:pilImage trail   1L
+_pil_png_to_float_array                                   doc     1L
+_pil_png_to_float_array#assign:mode                       lead    5L
+_pil_png_to_float_array#if:rawmode == "1"                 trail   1L
+_pil_png_to_float_array#if:rawmode == "L;2"               trail   1L
+_pil_png_to_float_array#if:rawmode == "L;4"               trail   1L
+_pil_png_to_float_array#if:rawmode == "L"                 trail   1L
+_pil_png_to_float_array#if:rawmode == "I;16B"             trail   1L
+_pil_png_to_float_array#if:mode == "RGB"                  trail   1L
+_pil_png_to_float_array#if:mode == "P"                    trail   1L
+_pil_png_to_float_array#if:mode == "LA"                   trail   1L
+_pil_png_to_float_array#if:mode == "RGBA"                 trail   1L
+thumbnail                                                 doc     36L
+thumbnail#assign:dpi                                      lead    1L
+thumbnail#if:preview/import:matplotlib.pyplot             lead    1L

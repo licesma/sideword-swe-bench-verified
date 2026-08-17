@@ -1,6 +1,3 @@
-"""
-Common functionality between the PDF and PS backends.
-"""
 
 from io import BytesIO
 import functools
@@ -20,26 +17,11 @@ def _cached_get_afm_from_fname(fname):
 
 
 def get_glyphs_subset(fontfile, characters):
-    """
-    Subset a TTF font
-
-    Reads the named fontfile and restricts the font to the characters.
-    Returns a serialization of the subset font as file-like object.
-
-    Parameters
-    ----------
-    symbol : str
-        Path to the font file
-    characters : str
-        Continuous set of characters to include in subset
-    """
 
     options = subset.Options(glyph_names=True, recommended_glyphs=True)
 
-    # prevent subsetting FontForge Timestamp and other tables
     options.drop_tables += ['FFTM', 'PfEd', 'BDF']
 
-    # if fontfile is a ttc, specify font number
     if fontfile.endswith(".ttc"):
         options.font_number = 0
 
@@ -53,31 +35,20 @@ def get_glyphs_subset(fontfile, characters):
 
 
 class CharacterTracker:
-    """
-    Helper for font subsetting by the pdf and ps backends.
-
-    Maintains a mapping of font paths to the set of character codepoints that
-    are being used from that font.
-    """
 
     def __init__(self):
         self.used = {}
 
     def track(self, font, s):
-        """Record that string *s* is being typeset using font *font*."""
         char_to_font = font._get_fontmap(s)
         for _c, _f in char_to_font.items():
             self.used.setdefault(_f.fname, set()).add(ord(_c))
 
     def track_glyph(self, font, glyph):
-        """Record that codepoint *glyph* is being typeset using font *font*."""
         self.used.setdefault(font.fname, set()).add(glyph)
 
 
 class RendererPDFPSBase(RendererBase):
-    # The following attributes must be defined by the subclasses:
-    # - _afm_font_dir
-    # - _use_afm_rc_name
 
     def __init__(self, width, height):
         super().__init__()
@@ -85,24 +56,18 @@ class RendererPDFPSBase(RendererBase):
         self.height = height
 
     def flipy(self):
-        # docstring inherited
-        return False  # y increases from bottom to top.
+        return False
 
     def option_scale_image(self):
-        # docstring inherited
-        return True  # PDF and PS support arbitrary image scaling.
+        return True
 
     def option_image_nocomposite(self):
-        # docstring inherited
-        # Decide whether to composite image based on rcParam value.
         return not mpl.rcParams["image.composite_image"]
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.width * 72.0, self.height * 72.0
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
         if ismath == "TeX":
             return super().get_text_width_height_descent(s, prop, ismath)
         elif ismath:

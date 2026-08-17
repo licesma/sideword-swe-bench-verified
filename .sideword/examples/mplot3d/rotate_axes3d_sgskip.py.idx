@@ -1,0 +1,8 @@
+sideword/1  examples/mplot3d/rotate_axes3d_sgskip.py  7 records  ~230 tok
+<module>                                                  doc   12L
+<module>#assign:X, Y, Z                                   lead  1L
+<module>#call:ax.set_xlabel                               lead  1L
+<module>#for:angle in range(0, 360*4 + 1)                 lead  1L
+angle_norm                                                lead  1L
+<module>#for:angle in range(0, 360*4 + 1)/assign:elev     lead  1L
+<module>#for:angle in range(0, 360*4 + 1)/call:ax.view_init lead  1L

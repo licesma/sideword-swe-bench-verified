@@ -1,0 +1,8 @@
+sideword/1  tutorials/introductory/animation_tutorial.py  7 records  ~2400 tok
+<module>                     doc   11L
+<module>#assign:fig, ax~1    lead  74L
+update#assign:x              lead  1L
+update#assign:data           lead  1L
+update#call:line2.set_xdata  lead  1L
+<module>#assign:fig, ax~2    lead  13L
+<module>                     post  88L

@@ -1,7 +1,6 @@
 from . import _base
 from ._axes import *
 
-# Backcompat.
 from ._axes import Axes as Subplot
 
 

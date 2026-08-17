@@ -1,0 +1,12 @@
+sideword/1  examples/text_labels_and_annotations/demo_text_path.py  11 records  ~410 tok
+<module>                                                  doc   9L
+PathClippedImagePatch                                     doc   6L
+PathClippedImagePatch.set_facecolor                       doc   1L
+PathClippedImagePatch.draw#call:self.bbox_image.set_clip_path lead  1L
+arr                                                       lead  1L
+offsetbox                                                 lead  1L
+ao                                                        lead  1L
+<module>#if:__name__ == "__main__"/for:usetex, ypos, string in [ (False, 0.25, r"textpath supports mathtext"), (True, 0.05, r"textpath supports \TeX"), ] lead  1L
+<module>#if:__name__ == "__main__"/assign:arr~2           lead  1L
+<module>#if:__name__ == "__main__"/for:usetex, xpos, string in [ (False, 0.25, r"$\left[\sum_{n=1}^\infty\frac{-e^{i\pi}}{2^n}\right]$!"), (True, 0.75, r"$\displaystyle\left[\sum_{n=1}^\infty" r"\frac{-e^{i\pi}}{2^n}\right]$!"), ]/assign:offsetbox lead  1L
+<module>#if:__name__ == "__main__"/for:usetex, xpos, string in [ (False, 0.25, r"$\left[\sum_{n=1}^\infty\frac{-e^{i\pi}}{2^n}\right]$!"), (True, 0.75, r"$\displaystyle\left[\sum_{n=1}^\infty" r"\frac{-e^{i\pi}}{2^n}\right]$!"), ]/assign:ab lead  1L

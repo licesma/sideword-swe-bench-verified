@@ -1,0 +1,8 @@
+sideword/1  examples/axes_grid1/demo_fixed_size_axes.py  7 records  ~200 tok
+<module>                                             doc   5L
+fig                                                  lead  1L
+h                                                    lead  2L
+divider#arg:(0, 0, 1, 1)/item:0~1                    post  1L
+<module>#assign:fig~2                                lead  1L
+<module>#assign:h~2                                  lead  2L
+<module>#assign:divider~2/arg:(0, 0, 1, 1)/item:0~1  post  1L

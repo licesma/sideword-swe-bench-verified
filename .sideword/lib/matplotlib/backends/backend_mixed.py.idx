@@ -1,0 +1,12 @@
+sideword/1  lib/matplotlib/backends/backend_mixed.py  11 records  ~710 tok
+MixedModeRenderer                                         doc    7L
+MixedModeRenderer.__init__                                doc    21L
+MixedModeRenderer.figure                                  lead   3L
+MixedModeRenderer.__getattr__#return                      lead   6L
+MixedModeRenderer.start_rasterizing                       doc    4L
+MixedModeRenderer.start_rasterizing#assign:self.figure.dpi lead   1L
+MixedModeRenderer.start_rasterizing#if:self._bbox_inches_restore trail  1L
+MixedModeRenderer.stop_rasterizing                        doc    5L
+MixedModeRenderer.stop_rasterizing#if:cropped_img.size/call:self._renderer.draw_image lead   3L
+MixedModeRenderer.stop_rasterizing#assign:self.figure.dpi lead   1L
+MixedModeRenderer.stop_rasterizing#if:self._bbox_inches_restore trail  1L

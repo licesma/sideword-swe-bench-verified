@@ -1,0 +1,4 @@
+sideword/1  examples/widgets/mouse_cursor.py  3 records  ~150 tok
+<module>                                        doc   9L
+hover#if:fig.canvas.widgetlock.locked()/return  lead  1L
+<module>                                        post  8L

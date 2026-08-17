@@ -1,19 +1,3 @@
-"""
-=====================
-Interactive functions
-=====================
-
-This provides examples of uses of interactive functions, such as ginput,
-waitforbuttonpress and manual clabel placement.
-
-.. note::
-    This example exercises the interactive capabilities of Matplotlib, and this
-    will not appear in the static documentation. Please run this code on your
-    machine to see the interactivity.
-
-    You can copy and paste individual parts, or download the entire example
-    using the link at the bottom of the page.
-"""
 
 import time
 
@@ -26,8 +10,6 @@ def tellme(s):
     plt.title(s, fontsize=16)
     plt.draw()
 
-##################################################
-# Define a triangle by clicking three points
 
 
 plt.figure()
@@ -45,7 +27,7 @@ while True:
         pts = np.asarray(plt.ginput(3, timeout=-1))
         if len(pts) < 3:
             tellme('Too few points, starting over')
-            time.sleep(1)  # Wait a second
+            time.sleep(1)
 
     ph = plt.fill(pts[:, 0], pts[:, 1], 'r', lw=2)
 
@@ -54,16 +36,11 @@ while True:
     if plt.waitforbuttonpress():
         break
 
-    # Get rid of fill
     for p in ph:
         p.remove()
 
 
-##################################################
-# Now contour according to distance from triangle
-# corners - just an example
 
-# Define a nice function of distance from individual pts
 def f(x, y, pts):
     z = np.zeros_like(x)
     for p in pts:
@@ -79,8 +56,6 @@ CS = plt.contour(X, Y, Z, 20)
 tellme('Use mouse to select contour label locations, middle button to finish')
 CL = plt.clabel(CS, manual=True)
 
-##################################################
-# Now do a zoom
 
 tellme('Now do a nested zoom, click to begin')
 plt.waitforbuttonpress()

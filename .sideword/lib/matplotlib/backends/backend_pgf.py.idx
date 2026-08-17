@@ -1,0 +1,100 @@
+sideword/1  lib/matplotlib/backends/backend_pgf.py  99 records  ~3560 tok
+__getattr__#decorator:_api.caching_module_getattr         lead    3L
+get_fontspec                                              doc     1L
+get_preamble                                              doc     1L
+_get_preamble                                             doc     1L
+_get_preamble#if:mpl.rcParams["pgf.texsystem"] != "pdflatex"/if:mpl.rcParams["pgf.rcfonts"]/for:family, command in zip(families, commands)/assign:path lead    2L
+_get_preamble#call:preamble.append/arg:mpl.texmanager._usepackage_if_not_loaded( "underscore", option="strings")/arg:"underscore" trail   1L
+latex_pt_to_in                                            lead    2L
+_replace_escapetext#arg:"\\\\"                            lead    1L
+_replace_mathdefault#arg:""                               lead    1L
+_tex_escape                                               doc     10L
+_tex_escape#assign:text~1                                 lead    2L
+_tex_escape#assign:parts                                  lead    1L
+_tex_escape#for:i, s in enumerate(parts)/if:not i % 2/assign:s lead    1L
+_tex_escape#for:i, s in enumerate(parts)/if:not i % 2/else/assign:s lead    1L
+_writeln#call:fh.write~1                                  lead    2L
+_escape_and_apply_props                                   doc     4L
+_metadata_to_str                                          doc     1L
+make_pdf_to_png_converter                                 doc     1L
+LatexManager                                              doc     5L
+LatexManager._build_latex_header#assign:latex_header/item:rf"% !TeX program = {mpl.rcParams['pgf.texsystem']}" lead    2L
+LatexManager._build_latex_header#assign:latex_header/item:r"\usepackage{graphicx}" lead    1L
+LatexManager._get_cached_or_new                           doc     4L
+LatexManager._get_cached_or_new_impl                      trail   1L
+LatexManager._tmpdir                                      lead    1L
+LatexManager.__init__#try                                 lead    1L
+LatexManager.__init__#assign:self.latex                   trail   1L
+LatexManager.__init__#assign:self._get_box_metrics        lead    1L
+LatexManager._setup_latex_process#assign:self.latex       lead    4L
+LatexManager._setup_latex_process#call:self._stdin_writeln lead    1L
+LatexManager._setup_latex_process#if:expect_reply         trail   1L
+LatexManager.get_width_height_descent                     doc     4L
+LatexManager._get_box_metrics                             doc     4L
+LatexManager._get_box_metrics#call:self._stdin_writeln    lead~1  1L
+LatexManager._get_box_metrics#call:self._stdin_writeln    lead~2  1L
+LatexManager._get_box_metrics#try~1/except:LatexError/raise:ValueError lead    2L
+LatexManager._get_box_metrics#try~2/assign:width, height, offset lead    2L
+LatexManager._get_box_metrics#return                      lead    2L
+_get_image_inclusion_command#call:man._stdin_writeln/arg:r"\includegraphics[interpolate=true]{%s}" % cbook._get_data_path("images/matplotlib.png").as_posix() lead    1L
+_get_image_inclusion_command#try/except:LatexError/call:LatexManager._get_cached_or_new_impl.cache_clear lead    1L
+RendererPgf.__init__                                      doc     11L
+RendererPgf.draw_markers#param:rgbFace                    post    1L
+RendererPgf.draw_markers#assign:f                         lead    1L
+RendererPgf.draw_markers#call:self._print_pgf_clip        lead    1L
+RendererPgf.draw_markers#assign:bl, tr                    lead    1L
+RendererPgf.draw_markers#assign:maxcoord                  trail   1L
+RendererPgf.draw_markers#for:point, code in path.iter_segments(trans, simplify=False, clip=clip) lead    1L
+RendererPgf.draw_path#call:_writeln~1                     lead    1L
+RendererPgf.draw_path#call:self._print_pgf_clip           lead    1L
+RendererPgf.draw_path#if:gc.get_hatch()                   lead    1L
+RendererPgf.draw_path#if:gc.get_hatch()/call:self._print_pgf_clip lead    1L
+RendererPgf.draw_path#if:gc.get_hatch()/call:_writeln~3   lead    1L
+RendererPgf.draw_path#if:gc.get_hatch()/assign:f          lead    1L
+RendererPgf._print_pgf_clip#assign:bbox                   lead    1L
+RendererPgf._print_pgf_clip#assign:clippath, clippath_trans lead    1L
+RendererPgf._print_pgf_path_styles#assign:capstyles       lead    1L
+RendererPgf._print_pgf_path_styles#assign:joinstyles      lead    1L
+RendererPgf._print_pgf_path_styles#assign:has_fill        lead    1L
+RendererPgf._print_pgf_path_styles#assign:lw              lead    1L
+RendererPgf._print_pgf_path_styles#assign:dash_offset, dash_list lead    1L
+RendererPgf._print_pgf_path#assign:bbox                   lead    1L
+RendererPgf._print_pgf_path#assign:maxcoord               trail   1L
+RendererPgf._print_pgf_path#for:points, code in path.iter_segments(transform, clip=clip) lead    1L
+RendererPgf._print_pgf_path#assign:sketch_params          lead    1L
+RendererPgf._print_pgf_path#if:sketch_params is not None/assign:scale, length, randomness lead    7L
+RendererPgf._print_pgf_path#if:sketch_params is not None/if:scale is not None/assign:length lead    1L
+RendererPgf._print_pgf_path#if:sketch_params is not None/if:scale is not None/call:_writeln~1 lead    1L
+RendererPgf.option_scale_image#return                     lead    1L
+RendererPgf.option_image_nocomposite#return               lead    1L
+RendererPgf.draw_image#param:self                         post    1L
+RendererPgf.draw_image#assign:path                        lead    1L
+RendererPgf.draw_image#call:_writeln~1                    lead    1L
+RendererPgf.draw_image#assign:f                           trail   1L
+RendererPgf.draw_image#if:transform is None/else/assign:w trail   1L
+RendererPgf.draw_image#assign:interp/arg:transform is None trail   1L
+RendererPgf.draw_tex#call:self.draw_text                  lead    1L
+RendererPgf.draw_text#param:self                          post    1L
+RendererPgf.draw_text#assign:s~1                          lead    1L
+RendererPgf.draw_text#if:mtext and ( (angle == 0 or mtext.get_rotation_mode() == "anchor") and mtext.get_verticalalignment() != "center_baseline")/assign:pos lead    2L
+RendererPgf.draw_text#if:mtext and ( (angle == 0 or mtext.get_rotation_mode() == "anchor") and mtext.get_verticalalignment() != "center_baseline")/else/call:text_args.append lead    1L
+RendererPgf.get_text_width_height_descent#assign:w, h, d  lead    2L
+RendererPgf.get_text_width_height_descent#assign:f        lead    3L
+RendererPgf.flipy#return                                  lead    1L
+RendererPgf.get_canvas_width_height#return                lead    1L
+RendererPgf.points_to_pixels#return                       lead    1L
+FigureCanvasPgf._print_pgf_to_fh#assign:header_info_preamble~1 lead    1L
+FigureCanvasPgf._print_pgf_to_fh#assign:w, h              lead    1L
+FigureCanvasPgf._print_pgf_to_fh#call:fh.write~1          lead    1L
+FigureCanvasPgf._print_pgf_to_fh#call:_writeln~6          lead    1L
+FigureCanvasPgf.print_pgf                                 doc     4L
+FigureCanvasPgf.print_pdf                                 doc     1L
+FigureCanvasPgf.print_pdf#with:TemporaryDirectory()       lead    1L
+FigureCanvasPgf.print_pdf#with:TemporaryDirectory()/with:(tmppath / "figure.pdf").open("rb") as orig, cbook.open_file_cm(fname_or_fh, "wb")/call:shutil.copyfileobj/arg:orig trail   1L
+FigureCanvasPgf.print_png                                 doc     1L
+FigureCanvasPgf.print_png#with:TemporaryDirectory()/with:png_path.open("rb") as orig, cbook.open_file_cm(fname_or_fh, "wb")/call:shutil.copyfileobj/arg:orig trail   1L
+PdfPages.__init__                                         doc     26L
+PdfPages.close                                            doc     4L
+PdfPages.savefig                                          doc     10L
+PdfPages.savefig#try/if:self._n_figures == 0/else/call:self._file.write lead    3L
+PdfPages.get_pagecount                                    doc     1L

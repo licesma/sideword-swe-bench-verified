@@ -1,0 +1,5 @@
+sideword/1  examples/scales/symlog_demo.py  4 records  ~210 tok
+<module>                                doc    7L
+<module>#call:ax0.xaxis.grid/arg:which  trail  1L
+<module>#call:plt.show                  post   5L
+<module>                                post   7L

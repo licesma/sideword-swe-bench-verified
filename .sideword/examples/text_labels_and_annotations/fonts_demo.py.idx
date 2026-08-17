@@ -1,0 +1,8 @@
+sideword/1  examples/text_labels_and_annotations/fonts_demo.py  7 records  ~130 tok
+<module>                  doc   9L
+<module>#call:fig.text~1  lead  1L
+styles                    lead  1L
+variants                  lead  1L
+weights                   lead  1L
+sizes                     lead  1L
+<module>#assign:font~1    lead  1L

@@ -1,0 +1,6 @@
+sideword/1  examples/axes_grid1/simple_anchored_artists.py  5 records  ~200 tok
+<module>      doc  10L
+draw_text     doc  4L
+draw_circle   doc  3L
+draw_ellipse  doc  3L
+draw_sizebar  doc  4L

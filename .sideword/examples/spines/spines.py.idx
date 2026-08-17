@@ -1,0 +1,7 @@
+sideword/1  examples/spines/spines.py  6 records  ~250 tok
+<module>                                    doc   17L
+<module>#assign:fig, (ax0, ax1, ax2)        lead  1L
+<module>#call:ax1.spines.right.set_visible  lead  1L
+<module>#call:ax2.spines.bottom.set_bounds  lead  1L
+<module>#call:ax2.spines.right.set_visible  lead  1L
+<module>                                    post  7L

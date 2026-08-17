@@ -16,12 +16,8 @@ except ImportError as err:
     raise ImportError("The GTK3 backends require PyGObject") from err
 
 try:
-    # :raises ValueError: If module/version is already loaded, already
-    # required, or unavailable.
     gi.require_version("Gtk", "3.0")
 except ValueError as e:
-    # in this case we want to re-raise as ImportError so the
-    # auto-backend selection logic correctly skips.
     raise ImportError from e
 
 from gi.repository import Gio, GLib, GObject, Gtk, Gdk
@@ -35,7 +31,7 @@ from ._backend_gtk import (  # noqa: F401 # pylint: disable=W0611
 _log = logging.getLogger(__name__)
 
 
-@_api.caching_module_getattr  # module-level deprecations
+@_api.caching_module_getattr
 class __getattr__:
     icon_filename = _api.deprecated("3.6", obj_type="")(property(
         lambda self:
@@ -55,8 +51,6 @@ def _mpl_to_gtk_cursor(mpl_cursor):
 class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
     required_interactive_framework = "gtk3"
     manager_class = _api.classproperty(lambda cls: FigureManagerGTK3)
-    # Setting this as a static constant prevents
-    # this resulting expression from leaking
     event_mask = (Gdk.EventMask.BUTTON_PRESS_MASK
                   | Gdk.EventMask.BUTTON_RELEASE_MASK
                   | Gdk.EventMask.EXPOSURE_MASK
@@ -102,7 +96,6 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         CloseEvent("close_event", self)._process()
 
     def set_cursor(self, cursor):
-        # docstring inherited
         window = self.get_property("window")
         if window is not None:
             window.set_cursor(_mpl_to_gtk_cursor(cursor))
@@ -110,16 +103,6 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
             context.iteration(True)
 
     def _mpl_coords(self, event=None):
-        """
-        Convert the position of a GTK event, or of the current cursor position
-        if *event* is None, to Matplotlib coordinates.
-
-        GTK use logical pixels, but the figure is scaled to physical pixels for
-        rendering.  Transform to physical pixels so that all of the down-stream
-        transforms work as expected.
-
-        Also, the origin is different and needs to be corrected.
-        """
         if event is None:
             window = self.get_window()
             t, x, y, state = window.get_device_position(
@@ -127,7 +110,6 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         else:
             x, y = event.x, event.y
         x = x * self.device_pixel_ratio
-        # flip y so y=0 is bottom of canvas
         y = self.figure.bbox.height - y * self.device_pixel_ratio
         return x, y
 
@@ -137,39 +119,39 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
                    *self._mpl_coords(event), step=step,
                    modifiers=self._mpl_modifiers(event.state),
                    guiEvent=event)._process()
-        return False  # finish event propagation?
+        return False
 
     def button_press_event(self, widget, event):
         MouseEvent("button_press_event", self,
                    *self._mpl_coords(event), event.button,
                    modifiers=self._mpl_modifiers(event.state),
                    guiEvent=event)._process()
-        return False  # finish event propagation?
+        return False
 
     def button_release_event(self, widget, event):
         MouseEvent("button_release_event", self,
                    *self._mpl_coords(event), event.button,
                    modifiers=self._mpl_modifiers(event.state),
                    guiEvent=event)._process()
-        return False  # finish event propagation?
+        return False
 
     def key_press_event(self, widget, event):
         KeyEvent("key_press_event", self,
                  self._get_key(event), *self._mpl_coords(),
                  guiEvent=event)._process()
-        return True  # stop event propagation
+        return True
 
     def key_release_event(self, widget, event):
         KeyEvent("key_release_event", self,
                  self._get_key(event), *self._mpl_coords(),
                  guiEvent=event)._process()
-        return True  # stop event propagation
+        return True
 
     def motion_notify_event(self, widget, event):
         MouseEvent("motion_notify_event", self, *self._mpl_coords(event),
                    modifiers=self._mpl_modifiers(event.state),
                    guiEvent=event)._process()
-        return False  # finish event propagation?
+        return False
 
     def enter_notify_event(self, widget, event):
         gtk_mods = Gdk.Keymap.get_for_display(
@@ -214,12 +196,7 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         return "+".join([*mods, key])
 
     def _update_device_pixel_ratio(self, *args, **kwargs):
-        # We need to be careful in cases with mixed resolution displays if
-        # device_pixel_ratio changes.
         if self._set_device_pixel_ratio(self.get_scale_factor()):
-            # The easiest way to resize the canvas is to emit a resize event
-            # since we implement all the logic for resizing the canvas for that
-            # event.
             self.queue_resize()
             self.queue_draw()
 
@@ -229,15 +206,13 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         w = event.width * self.device_pixel_ratio
         h = event.height * self.device_pixel_ratio
         if w < 3 or h < 3:
-            return  # empty fig
-        # resize the figure (in inches)
+            return
         dpi = self.figure.dpi
         self.figure.set_size_inches(w / dpi, h / dpi, forward=False)
-        return False  # finish event propagation?
+        return False
 
     def _draw_rubberband(self, rect):
         self._rubberband_rect = rect
-        # TODO: Only update the rubberband area.
         self.queue_draw()
 
     def _post_draw(self, widget, ctx):
@@ -249,8 +224,6 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         x1 = x0 + w
         y1 = y0 + h
 
-        # Draw the lines from x0, y0 towards x1, y1 so that the
-        # dashes don't "jump" when moving the zoom box.
         ctx.move_to(x0, y0)
         ctx.line_to(x0, y1)
         ctx.move_to(x0, y0)
@@ -271,16 +244,13 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         ctx.stroke()
 
     def on_draw_event(self, widget, ctx):
-        # to be overwritten by GTK3Agg or GTK3Cairo
         pass
 
     def draw(self):
-        # docstring inherited
         if self.is_drawable():
             self.queue_draw()
 
     def draw_idle(self):
-        # docstring inherited
         if self._idle_draw_id != 0:
             return
         def idle_draw(*args):
@@ -292,7 +262,6 @@ class FigureCanvasGTK3(_FigureCanvasGTK, Gtk.DrawingArea):
         self._idle_draw_id = GLib.idle_add(idle_draw)
 
     def flush_events(self):
-        # docstring inherited
         context = GLib.MainContext.default()
         while context.pending():
             context.iteration(True)
@@ -321,22 +290,17 @@ class NavigationToolbar2GTK3(_NavigationToolbar2GTK, Gtk.Toolbar):
                 Gtk.ToolButton())
             button.set_label(text)
             button.set_icon_widget(image)
-            # Save the handler id, so that we can block it as needed.
             button._signal_handler = button.connect(
                 'clicked', getattr(self, callback))
             button.set_tooltip_text(tooltip_text)
             self.insert(button, -1)
 
-        # This filler item ensures the toolbar is always at least two text
-        # lines high. Otherwise the canvas gets redrawn as the mouse hovers
-        # over images because those use two-line messages which resize the
-        # toolbar.
         toolitem = Gtk.ToolItem()
         self.insert(toolitem, -1)
         label = Gtk.Label()
         label.set_markup(
             '<small>\N{NO-BREAK SPACE}\n\N{NO-BREAK SPACE}</small>')
-        toolitem.set_expand(True)  # Push real message to the right.
+        toolitem.set_expand(True)
         toolitem.add(label)
 
         toolitem = Gtk.ToolItem()
@@ -382,12 +346,11 @@ class NavigationToolbar2GTK3(_NavigationToolbar2GTK, Gtk.Toolbar):
 
         response = dialog.run()
         fname = dialog.get_filename()
-        ff = dialog.get_filter()  # Doesn't autoadjust to filename :/
+        ff = dialog.get_filter()
         fmt = self.canvas.get_supported_filetypes_grouped()[ff.get_name()][0]
         dialog.destroy()
         if response != Gtk.ResponseType.OK:
             return
-        # Save dir for next time, unless empty str (which means use cwd).
         if mpl.rcParams['savefig.directory']:
             mpl.rcParams['savefig.directory'] = os.path.dirname(fname)
         try:
@@ -491,11 +454,6 @@ class SaveFigureGTK3(backend_tools.SaveFigureBase):
 @backend_tools._register_tool_class(FigureCanvasGTK3)
 class HelpGTK3(backend_tools.ToolHelpBase):
     def _normalize_shortcut(self, key):
-        """
-        Convert Matplotlib key presses to GTK+ accelerator identifiers.
-
-        Related to `FigureCanvasGTK3._get_key`.
-        """
         special = {
             'backspace': 'BackSpace',
             'pagedown': 'Page_Down',
@@ -517,12 +475,6 @@ class HelpGTK3(backend_tools.ToolHelpBase):
         return ''.join(mods) + key
 
     def _is_valid_shortcut(self, key):
-        """
-        Check for a valid shortcut to be displayed.
-
-        - GTK will never send 'cmd+' (see `FigureCanvasGTK3._get_key`).
-        - The shortcut window only shows keyboard shortcuts, not mouse buttons.
-        """
         return 'cmd+' not in key and not key.startswith('MouseButton.')
 
     def _show_shortcuts_window(self):
@@ -532,13 +484,8 @@ class HelpGTK3(backend_tools.ToolHelpBase):
             if not tool.description:
                 continue
 
-            # Putting everything in a separate group allows GTK to
-            # automatically split them into separate columns/pages, which is
-            # useful because we have lots of shortcuts, some with many keys
-            # that are very wide.
             group = Gtk.ShortcutsGroup()
             section.add(group)
-            # A hack to remove the title since we have no group naming.
             group.forall(lambda widget, data: widget.set_visible(False), None)
 
             shortcut = Gtk.ShortcutsShortcut(
@@ -554,7 +501,7 @@ class HelpGTK3(backend_tools.ToolHelpBase):
             title='Help',
             modal=True,
             transient_for=self._figure.canvas.get_toplevel())
-        section.show()  # Must be done explicitly before add!
+        section.show()
         window.add(section)
 
         window.show_all()
@@ -586,7 +533,7 @@ class ToolCopyToClipboardGTK3(backend_tools.ToolCopyToClipboardBase):
 
 @_api.deprecated("3.6")
 def error_msg_gtk(msg, parent=None):
-    if parent is not None:  # find the toplevel Gtk.Window
+    if parent is not None:
         parent = parent.get_toplevel()
         if not parent.is_toplevel():
             parent = None

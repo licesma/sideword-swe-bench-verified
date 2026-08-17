@@ -1,0 +1,22 @@
+sideword/1  lib/matplotlib/tri/_triangulation.py  21 records  ~1310 tok
+Triangulation                                             doc    33L
+Triangulation.__init__#if:triangles is None/assign:self.triangles, self._neighbors lead   2L
+Triangulation.__init__#if:triangles is None/else/try      lead   2L
+Triangulation._cpp_triangulation                          lead   1L
+Triangulation._trifinder                                  lead   1L
+Triangulation.calculate_plane_coefficients                doc    7L
+Triangulation.edges                                       doc    8L
+Triangulation.get_cpp_triangulation                       doc    4L
+Triangulation.get_cpp_triangulation#if:self._cpp_triangulation is None/assign:self._cpp_triangulation/arg:self.x lead   1L
+Triangulation.get_masked_triangles                        doc    3L
+Triangulation.get_from_args_and_kwargs                    doc    10L
+Triangulation._extract_triangulation_params#assign:triangles lead   1L
+Triangulation._extract_triangulation_params#if:triangles is not None and from_args/assign:args trail  1L
+Triangulation._extract_triangulation_params#assign:mask   lead   1L
+Triangulation.get_trifinder                               doc    5L
+Triangulation.get_trifinder#if:self._trifinder is None/import:matplotlib.tri._trifinder lead   1L
+Triangulation.neighbors                                   doc    9L
+Triangulation.set_mask                                    doc    7L
+Triangulation.set_mask#if:self._cpp_triangulation is not None lead   1L
+Triangulation.set_mask#assign:self._edges                 lead   1L
+Triangulation.set_mask#if:self._trifinder is not None     lead   1L

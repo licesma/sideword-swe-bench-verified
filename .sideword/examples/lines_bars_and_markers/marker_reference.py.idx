@@ -1,0 +1,13 @@
+sideword/1  examples/lines_bars_and_markers/marker_reference.py  12 records  ~820 tok
+<module>                                                  doc   20L
+<module>#assign:fig, axs~1                                lead  4L
+unfilled_markers                                          lead  1L
+<module>#assign:fig, axs~2                                lead  3L
+<module>#assign:fig, ax~1                                 lead  9L
+<module>#assign:fig, ax~2                                 lead  8L
+<module>#for:y, marker in enumerate(markers)/call:ax.text lead  1L
+<module>#import:matplotlib.path                           lead  7L
+cut_star                                                  lead  1L
+common_style                                              lead  7L
+<module>#import:matplotlib.markers~2                      lead  6L
+<module>#assign:fig, ax~6                                 lead  2L

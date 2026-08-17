@@ -1,0 +1,83 @@
+sideword/1  lib/matplotlib/backends/backend_ps.py  82 records  ~3330 tok
+<module>                                                  doc     3L
+__getattr__.ps_backend_helper                             lead    1L
+quote_ps_string                                           doc     3L
+_move_path_to_path_or_stream                              doc     5L
+_font_to_ps_type3                                         doc     16L
+_font_to_ps_type3#for:glyph_id in glyph_ids/call:entries.append/arg:"/%(name)s{%(bbox)s sc\n" % { "name": font.get_glyph_name(glyph_id), "bbox": " ".join(map(str, [g.horiAdvance, 0, *g.bbox])), } + _path.convert_to_string( Path(v * 64, c), None, None, False, None, 0, [b"m", b"l", b"", b"c", b""], True).decode("ascii") + "ce} _d" lead~1  2L
+_font_to_ps_type3#for:glyph_id in glyph_ids/call:entries.append/arg:"/%(name)s{%(bbox)s sc\n" % { "name": font.get_glyph_name(glyph_id), "bbox": " ".join(map(str, [g.horiAdvance, 0, *g.bbox])), } + _path.convert_to_string( Path(v * 64, c), None, None, False, None, 0, [b"m", b"l", b"", b"c", b""], True).decode("ascii") + "ce} _d" lead~2  4L
+_font_to_ps_type42                                        doc     12L
+_font_to_ps_type42#try/assign:font                        lead    1L
+_font_to_ps_type42#try/with:TemporaryDirectory()/call:convert_ttf_to_ps lead    1L
+_log_if_debug_on                                          doc     4L
+RendererPS                                                doc     4L
+RendererPS.__init__#call:super().__init__                 lead    3L
+RendererPS.color                                          lead    1L
+RendererPS._is_transparent#if:rgb_or_rgba is None/return  trail   1L
+RendererPS._is_transparent#if:rgb_or_rgba is None/else    trail   1L
+RendererPS._linejoin_cmd#assign:linejoin                  lead    1L
+RendererPS._linecap_cmd#assign:linecap                    lead    1L
+RendererPS.get_image_magnification                        doc     5L
+RendererPS.draw_image#param:self                          post    1L
+RendererPS.draw_image#assign:data/item:::-1               trail   1L
+RendererPS.draw_image#assign:hexdata/arg:"\n"             trail   1L
+RendererPS.draw_path#assign:clip                          lead    1L
+RendererPS.draw_markers#param:self                        post    1L
+RendererPS.draw_markers#assign:ps_cmd                     lead~1  1L
+RendererPS.draw_markers#assign:ps_cmd                     lead~2  1L
+RendererPS.draw_path_collection#assign:len_path           lead    5L
+RendererPS.draw_tex#if:self._is_transparent(gc.get_rgb()) lead    1L
+RendererPS.draw_tex#if:self._is_transparent(gc.get_rgb())/return trail   1L
+RendererPS.draw_tex#assign:pos                            lead    1L
+RendererPS.draw_text#param:self                           post    1L
+RendererPS.draw_text#if:self._is_transparent(gc.get_rgb())/return trail   1L
+RendererPS.draw_text#assign:stream                        trail   1L
+RendererPS.draw_text#if:mpl.rcParams['ps.useafm']/assign:last_name trail   1L
+RendererPS.draw_mathtext                                  doc     1L
+RendererPS.draw_gouraud_triangles#assign:hexdata/arg:"\n" trail   1L
+RendererPS._draw_ps                                       doc     8L
+FigureCanvasPS._print_ps#assign:self.figure.dpi           trail   1L
+FigureCanvasPS._print_ps#assign:source_date_epoch         lead    1L
+FigureCanvasPS._print_figure                              doc     7L
+FigureCanvasPS._print_figure#assign:width, height         lead    1L
+FigureCanvasPS._print_figure#if:mpl.rcParams['ps.usedistiller']~1/if:width > paper_width or height > paper_height lead    1L
+FigureCanvasPS._print_figure#assign:xo                    lead    1L
+FigureCanvasPS._print_figure#assign:ps_renderer           lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#if:is_eps  lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#if:not mpl.rcParams['ps.useafm']~2/for:font_path, chars in ps_renderer._character_tracker.used.items()/if:len(chars) > 255 lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#if:not mpl.rcParams['ps.useafm']~2/for:font_path, chars in ps_renderer._character_tracker.used.items()/if:fonttype == 3/else trail   1L
+FigureCanvasPS._print_figure.print_figure_impl#call:print~11 lead    1L
+FigureCanvasPS._print_figure.print_figure_impl#call:print~12 lead    1L
+FigureCanvasPS._print_figure#if:mpl.rcParams['ps.usedistiller']~2/with:TemporaryDirectory() lead    2L
+FigureCanvasPS._print_figure#if:mpl.rcParams['ps.usedistiller']~2/else trail   1L
+FigureCanvasPS._print_figure_tex                          doc     7L
+FigureCanvasPS._print_figure_tex#assign:ps_renderer       lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory() lead    1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/if:orientation is _Orientation.landscape trail   1L
+FigureCanvasPS._print_figure_tex#with:TemporaryDirectory()/if:is_eps lead    3L
+_convert_psfrags                                          doc     7L
+_convert_psfrags#with:mpl.rc_context({ "text.latex.preamble": mpl.rcParams["text.latex.preamble"] + mpl.texmanager._usepackage_if_not_loaded("color") + mpl.texmanager._usepackage_if_not_loaded("graphicx") + mpl.texmanager._usepackage_if_not_loaded("psfrag") + r"\geometry{papersize={%(width)sin,%(height)sin},margin=0in}" % {"width": paper_width, "height": paper_height} })/assign:dvifile/arg:fontsize trail   1L
+_convert_psfrags#with:open(tmppath)                       lead    7L
+gs_distill                                                doc     5L
+gs_distill#if:eps~2                                       lead    3L
+gs_distill#if:eps~2/call:pstoeps                          lead    2L
+xpdf_distill                                              doc     6L
+xpdf_distill#call:mpl._get_executable_info~1/arg:"gs"     trail   1L
+xpdf_distill#with:TemporaryDirectory()/call:cbook._check_and_log_subprocess~1 lead    2L
+get_bbox_header                                           doc     4L
+pstoeps                                                   doc     5L
+pstoeps#if:bbox                                           lead    1L
+pstoeps#with:open(epsfile, 'wb') as epsh, open(tmpfile, 'rb')/for:line in tmph~1 lead    1L
+pstoeps#with:open(epsfile, 'wb') as epsh, open(tmpfile, 'rb')/for:line in tmph~2 lead    3L
+psDefs                                                    lead~1  9L
+psDefs                                                    lead~2  2L
+psDefs#item:"/_d { bind def } bind def"                   lead    4L
+psDefs#item:"/m { moveto } _d"                            lead    1L
+psDefs#item:"/l { lineto } _d"                            lead    1L
+psDefs#item:"/r { rlineto } _d"                           lead    1L
+psDefs#item:"/c { curveto } _d"                           lead    1L
+psDefs#item:"/cl { closepath } _d"                        lead    1L
+psDefs#item:"/ce { closepath eofill } _d"                 lead    1L
+psDefs#item:"""/box { m 1 index 0 r 0 exch r neg 0 r cl } _d""" lead    1L
+psDefs#item:"""/clipbox { box clip newpath } _d"""        lead    1L
+psDefs#item:"/sc { setcachedevice } _d"                   lead    1L

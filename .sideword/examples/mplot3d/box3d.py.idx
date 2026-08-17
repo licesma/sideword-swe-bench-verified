@@ -1,0 +1,13 @@
+sideword/1  examples/mplot3d/box3d.py  12 records  ~220 tok
+<module>                    doc   12L
+<module>#assign:Nx, Ny, Nz  lead  1L
+data                        lead  1L
+fig                         lead  1L
+_                           lead  1L
+C                           post  1L
+<module>#assign:xmin, xmax  lead  1L
+edges_kw                    lead  1L
+<module>#call:ax.set~2      lead  1L
+<module>#call:ax.view_init  lead  1L
+<module>#call:fig.colorbar  lead  1L
+<module>#call:plt.show      lead  1L

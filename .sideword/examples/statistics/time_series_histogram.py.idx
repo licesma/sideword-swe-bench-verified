@@ -1,0 +1,15 @@
+sideword/1  examples/statistics/time_series_histogram.py  14 records  ~730 tok
+<module>                         doc     25L
+num_series                       lead    1L
+SNR                              trail   1L
+Y                                lead    1L
+num_signal                       lead    1L
+phi                              trail   1L
+<module>#assign:Y[-num_signal:]  lead~1  1L
+<module>#assign:Y[-num_signal:]  lead~2  1L
+tic                              lead    4L
+<module>#assign:tic~2            lead    2L
+num_fine                         lead    1L
+cmap                             lead    3L
+<module>#assign:pcm~2            lead    1L
+<module>                         post    9L

@@ -1,0 +1,14 @@
+sideword/1  examples/showcase/firefox.py  13 records  ~260 tok
+<module>                                                  doc    7L
+firefox                                                   lead   1L
+svg_parse#assign:cmd_values/arg:"([A-Za-z])"              trail  1L
+svg_parse#for:cmd, values in zip(cmd_values[::2], cmd_values[1::2])/assign:points~1 lead   2L
+svg_parse#for:cmd, values in zip(cmd_values[::2], cmd_values[1::2])/assign:points~1 trail  1L
+<module>#assign:codes, verts                              lead   1L
+fig#arg:figsize/item:5~1                                  trail  1L
+ax#arg:xlim/item:xmin                                     trail  1L
+ax#arg:ylim/item:ymax                                     trail  1L
+ax#arg:xticks                                             trail  1L
+<module>#call:ax.add_patch~1                              lead   1L
+<module>#call:ax.add_patch~2                              lead   1L
+<module>#call:plt.show                                    trail  1L

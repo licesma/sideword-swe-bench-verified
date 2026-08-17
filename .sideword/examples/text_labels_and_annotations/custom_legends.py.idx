@@ -1,0 +1,6 @@
+sideword/1  examples/text_labels_and_annotations/custom_legends.py  5 records  ~330 tok
+<module>                            doc   20L
+<module>#call:np.random.seed        lead  1L
+<module>#import:matplotlib.lines~1  lead  4L
+<module>#import:matplotlib.patches  lead  3L
+<module>#assign:fig, ax~3           lead  1L

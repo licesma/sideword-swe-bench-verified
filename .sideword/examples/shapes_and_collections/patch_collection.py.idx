@@ -1,0 +1,10 @@
+sideword/1  examples/shapes_and_collections/patch_collection.py  9 records  ~340 tok
+<module>                                                  doc    7L
+<module>#call:np.random.seed                              lead   1L
+resolution                                                trail  1L
+<module>#assign:patches~2                                 lead   1L
+<module>#assign:patches~2/item:Wedge((.3, .7), .1, 0, 360)/arg:(.3, .7)/item:.3 trail  1L
+<module>#assign:patches~2/item:Wedge((.7, .8), .2, 0, 360, width=0.05)/arg:(.7, .8)/item:.7 trail  1L
+<module>#assign:patches~2/item:Wedge((.8, .3), .2, 0, 45)/arg:(.8, .3)/item:.8 trail  1L
+<module>#assign:patches~2/item:Wedge((.8, .3), .2, 45, 90, width=0.10)/arg:(.8, .3)/item:.8 trail  1L
+<module>                                                  post   15L
