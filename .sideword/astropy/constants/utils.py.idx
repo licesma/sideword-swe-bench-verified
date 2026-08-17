@@ -1,0 +1,5 @@
+sideword/1  astropy/constants/utils.py  4 records  ~350 tok
+<module>#import:itertools  lead  1L
+<module>                   doc   1L
+_get_c                     doc   21L
+_set_c                     doc   25L

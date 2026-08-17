@@ -1,0 +1,52 @@
+sideword/1  astropy/visualization/stretch.py  51 records  ~3110 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+_logn                                                     doc    1L
+_logn#if:out is None                                      lead   1L
+_prepare                                                  doc    4L
+BaseStretch                                               doc    5L
+BaseStretch.__call__                                      doc    20L
+BaseStretch.inverse                                       doc    1L
+LinearStretch                                             doc    15L
+LinearStretch.inverse                                     doc    1L
+SqrtStretch                                               doc    8L
+SqrtStretch.__call__                                      doc    28L
+SqrtStretch.__call__#if:replace_invalid/assign:values[idx] lead   2L
+SqrtStretch.inverse                                       doc    1L
+PowerStretch                                              doc    14L
+PowerStretch.__call__                                     doc    28L
+PowerStretch.__call__#if:replace_invalid/assign:values[idx] lead   2L
+PowerStretch.inverse                                      doc    1L
+PowerDistStretch                                          doc    15L
+PowerDistStretch.__init__#if:a < 0 or a == 1              trail  1L
+PowerDistStretch.inverse                                  doc    1L
+InvertedPowerDistStretch                                  doc    16L
+InvertedPowerDistStretch.__init__#if:a < 0 or a == 1      trail  1L
+InvertedPowerDistStretch.inverse                          doc    1L
+SquaredStretch                                            doc    8L
+SquaredStretch.inverse                                    doc    1L
+LogStretch                                                doc    14L
+LogStretch.__init__#if:a <= 0                             trail  1L
+LogStretch.__call__                                       doc    28L
+LogStretch.__call__#if:replace_invalid/assign:values[idx] lead   2L
+LogStretch.inverse                                        doc    1L
+InvertedLogStretch                                        doc    15L
+InvertedLogStretch.__init__#if:a <= 0                     trail  1L
+InvertedLogStretch.inverse                                doc    1L
+AsinhStretch                                              doc    17L
+AsinhStretch.inverse                                      doc    1L
+SinhStretch                                               doc    15L
+SinhStretch.inverse                                       doc    1L
+HistEqStretch                                             doc    11L
+HistEqStretch.data                                        lead   1L
+HistEqStretch.__init__#if:values is None                  lead   1L
+HistEqStretch.inverse                                     doc    1L
+InvertedHistEqStretch                                     doc    11L
+InvertedHistEqStretch.inverse                             doc    1L
+ContrastBiasStretch                                       doc    18L
+ContrastBiasStretch.__call__#assign:values                lead   2L
+ContrastBiasStretch.inverse                               doc    1L
+InvertedContrastBiasStretch                               doc    13L
+InvertedContrastBiasStretch.__call__#assign:values        lead   2L
+InvertedContrastBiasStretch.inverse                       doc    1L
+CompositeStretch                                          doc    10L

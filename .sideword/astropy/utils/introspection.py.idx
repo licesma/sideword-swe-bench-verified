@@ -1,0 +1,18 @@
+sideword/1  astropy/utils/introspection.py  17 records  ~1100 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+packages_distributions                                    doc    4L
+resolve_name#if:len(parts) == 1/assign:cursor             lead   1L
+minversion#if:module_version is None/try/except:metadata.PackageNotFoundError/assign:dist_names lead   4L
+_get_module_from_frame                                    doc    8L
+_get_module_from_frame#if:"__file__" in frm.f_globals and "__name__" in frm.f_globals lead   3L
+_get_module_from_frame#if:"__file__" in frm.f_globals and "__name__" in frm.f_globals/if:filename[-4:].lower() in (".pyc", ".pyo") lead   3L
+_get_module_from_frame#if:"__file__" in frm.f_globals and "__name__" in frm.f_globals/if:filename.lower() in inspect.modulesbyfile lead   2L
+_get_module_from_frame#return                             lead   3L
+find_mod_objs                                             doc    33L
+find_mod_objs#assign:ismodule                             lead   1L
+find_mod_objs#assign:fqnames                              lead   1L
+isinstancemethod                                          lead   2L
+_isinstancemethod#assign:name                             lead   4L
+_isinstancemethod#for:basecls in cls.mro()                trail  1L
+_isinstancemethod#raise:AttributeError                    lead   2L

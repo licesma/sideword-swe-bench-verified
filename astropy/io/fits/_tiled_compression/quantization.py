@@ -1,6 +1,3 @@
-"""
-This file contains the code for Quantizing / Dequantizing floats.
-"""
 import numpy as np
 
 from astropy.io.fits._tiled_compression._compression import (
@@ -27,44 +24,21 @@ class QuantizationFailedException(Exception):
 
 
 class Quantize:
-    """
-    Quantization of floating-point data following the FITS standard.
-    """
 
     def __init__(
         self, *, row: int, dither_method: int, quantize_level: int, bitpix: int
     ):
         super().__init__()
         self.row = row
-        # TODO: pass dither method as a string instead of int?
         self.quantize_level = quantize_level
         self.dither_method = dither_method
         self.bitpix = bitpix
 
-    # NOTE: below we use decode_quantized and encode_quantized instead of
-    # decode and encode as we need to break with the numcodec API and take/return
-    # scale and zero in addition to quantized value. We should figure out how
-    # to properly use the numcodec API for this use case.
 
     def decode_quantized(self, buf, scale, zero):
-        """
-        Unquantize data.
-
-        Parameters
-        ----------
-        buf : bytes or array_like
-            The buffer to unquantize.
-
-        Returns
-        -------
-        np.ndarray
-            The unquantized buffer.
-        """
         qbytes = np.asarray(buf)
         qbytes = qbytes.astype(qbytes.dtype.newbyteorder("="))
-        # TODO: figure out if we need to support null checking
         if self.dither_method == -1:
-            # For NO_DITHER we should just use the scale and zero directly
             return qbytes * scale + zero
         if self.bitpix == -32:
             ubytes = unquantize_float_c(
@@ -97,22 +71,8 @@ class Quantize:
         return np.frombuffer(ubytes, dtype=BITPIX2DTYPE[self.bitpix]).data
 
     def encode_quantized(self, buf):
-        """
-        Quantize data.
-
-        Parameters
-        ----------
-        buf : bytes or array_like
-            The buffer to quantize.
-
-        Returns
-        -------
-        np.ndarray
-            A buffer with quantized data.
-        """
         uarray = np.asarray(buf)
         uarray = uarray.astype(uarray.dtype.newbyteorder("="))
-        # TODO: figure out if we need to support null checking
         if uarray.dtype.itemsize == 4:
             qbytes, status, scale, zero = quantize_float_c(
                 uarray.tobytes(),

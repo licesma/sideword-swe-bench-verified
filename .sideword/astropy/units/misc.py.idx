@@ -1,0 +1,14 @@
+sideword/1  astropy/units/misc.py  13 records  ~410 tok
+<module>                                       lead  1L
+<module>                                       doc   4L
+<module>#call:set_enabled_units                lead  1L
+<module>#call:def_unit~1                       lead  2L
+<module>#call:def_unit~2                       lead  2L
+<module>#call:def_unit~4                       lead  2L
+<module>#call:def_unit~5                       lead  4L
+<module>#call:def_unit~6                       lead  2L
+<module>#call:def_unit~8                       lead  1L
+<module>#call:def_unit~9                       lead  2L
+<module>#del:UnitBase                          lead  2L
+<module>#if:__doc__ is not None                lead  2L
+<module>#if:__doc__ is not None/import:.utils  lead  2L

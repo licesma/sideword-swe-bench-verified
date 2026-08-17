@@ -1,0 +1,9 @@
+sideword/1  astropy/utils/parsing.py  8 records  ~650 tok
+<module>                                      lead  1L
+<module>                                      doc   3L
+_patch_get_caller_module_dict                 doc   7L
+_patch_get_caller_module_dict.wrapper#return  lead  1L
+lex                                           doc   24L
+ThreadSafeParser                              doc   4L
+ThreadSafeParser.parse                        doc   1L
+yacc                                          doc   21L

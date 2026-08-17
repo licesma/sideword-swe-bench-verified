@@ -1,6 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""Mathematical models."""
 # pylint: disable=line-too-long, too-many-lines, too-many-arguments, invalid-name
 import warnings
 
@@ -56,9 +54,6 @@ __all__ = [
 TWOPI = 2 * np.pi
 FLOAT_EPSILON = float(np.finfo(np.float32).tiny)
 
-# Note that we define this here rather than using the value defined in
-# astropy.stats to avoid importing astropy.stats every time astropy.modeling
-# is loaded.
 GAUSSIAN_SIGMA_TO_FWHM = 2.0 * np.sqrt(2.0 * np.log(2.0))
 
 
@@ -152,8 +147,6 @@ class Gaussian1D(Fittable1DModel):
     )
     mean = Parameter(default=0, description="Position of peak (Gaussian)")
 
-    # Ensure stddev makes sense if its bounds are not explicitly set.
-    # stddev must be non-zero and positive.
     stddev = Parameter(
         default=1,
         bounds=(FLOAT_EPSILON, None),
@@ -205,21 +198,14 @@ class Gaussian1D(Fittable1DModel):
 
     @property
     def fwhm(self):
-        """Gaussian full width at half maximum."""
         return self.stddev * GAUSSIAN_SIGMA_TO_FWHM
 
     @staticmethod
     def evaluate(x, amplitude, mean, stddev):
-        """
-        Gaussian1D model function.
-        """
         return amplitude * np.exp(-0.5 * (x - mean) ** 2 / stddev**2)
 
     @staticmethod
     def fit_deriv(x, amplitude, mean, stddev):
-        """
-        Gaussian1D model function derivatives.
-        """
         d_amplitude = np.exp(-0.5 / stddev**2 * (x - mean) ** 2)
         d_mean = amplitude * d_amplitude * (x - mean) / stddev**2
         d_stddev = amplitude * d_amplitude * (x - mean) ** 2 / stddev**3
@@ -240,90 +226,6 @@ class Gaussian1D(Fittable1DModel):
 
 
 class Gaussian2D(Fittable2DModel):
-    r"""
-    Two dimensional Gaussian model.
-
-    Parameters
-    ----------
-    amplitude : float or `~astropy.units.Quantity`.
-        Amplitude (peak value) of the Gaussian.
-    x_mean : float or `~astropy.units.Quantity`.
-        Mean of the Gaussian in x.
-    y_mean : float or `~astropy.units.Quantity`.
-        Mean of the Gaussian in y.
-    x_stddev : float or `~astropy.units.Quantity` or None.
-        Standard deviation of the Gaussian in x before rotating by theta. Must
-        be None if a covariance matrix (``cov_matrix``) is provided. If no
-        ``cov_matrix`` is given, ``None`` means the default value (1).
-    y_stddev : float or `~astropy.units.Quantity` or None.
-        Standard deviation of the Gaussian in y before rotating by theta. Must
-        be None if a covariance matrix (``cov_matrix``) is provided. If no
-        ``cov_matrix`` is given, ``None`` means the default value (1).
-    theta : float or `~astropy.units.Quantity`, optional.
-        The rotation angle as an angular quantity
-        (`~astropy.units.Quantity` or `~astropy.coordinates.Angle`)
-        or a value in radians (as a float). The rotation angle
-        increases counterclockwise. Must be `None` if a covariance matrix
-        (``cov_matrix``) is provided. If no ``cov_matrix`` is given,
-        `None` means the default value (0).
-    cov_matrix : ndarray, optional
-        A 2x2 covariance matrix. If specified, overrides the ``x_stddev``,
-        ``y_stddev``, and ``theta`` defaults.
-
-    Notes
-    -----
-    Either all or none of input ``x, y``, ``[x,y]_mean`` and ``[x,y]_stddev``
-    must be provided consistently with compatible units or as unitless numbers.
-
-    Model formula:
-
-        .. math::
-
-            f(x, y) = A e^{-a\left(x - x_{0}\right)^{2}  -b\left(x - x_{0}\right)
-            \left(y - y_{0}\right)  -c\left(y - y_{0}\right)^{2}}
-
-    Using the following definitions:
-
-        .. math::
-            a = \left(\frac{\cos^{2}{\left (\theta \right )}}{2 \sigma_{x}^{2}} +
-            \frac{\sin^{2}{\left (\theta \right )}}{2 \sigma_{y}^{2}}\right)
-
-            b = \left(\frac{\sin{\left (2 \theta \right )}}{2 \sigma_{x}^{2}} -
-            \frac{\sin{\left (2 \theta \right )}}{2 \sigma_{y}^{2}}\right)
-
-            c = \left(\frac{\sin^{2}{\left (\theta \right )}}{2 \sigma_{x}^{2}} +
-            \frac{\cos^{2}{\left (\theta \right )}}{2 \sigma_{y}^{2}}\right)
-
-    If using a ``cov_matrix``, the model is of the form:
-        .. math::
-            f(x, y) = A e^{-0.5 \left(
-                    \vec{x} - \vec{x}_{0}\right)^{T} \Sigma^{-1} \left(\vec{x} - \vec{x}_{0}
-                \right)}
-
-    where :math:`\vec{x} = [x, y]`, :math:`\vec{x}_{0} = [x_{0}, y_{0}]`,
-    and :math:`\Sigma` is the covariance matrix:
-
-        .. math::
-            \Sigma = \left(\begin{array}{ccc}
-            \sigma_x^2               & \rho \sigma_x \sigma_y \\
-            \rho \sigma_x \sigma_y   & \sigma_y^2
-            \end{array}\right)
-
-    :math:`\rho` is the correlation between ``x`` and ``y``, which should
-    be between -1 and +1.  Positive correlation corresponds to a
-    ``theta`` in the range 0 to 90 degrees.  Negative correlation
-    corresponds to a ``theta`` in the range of 0 to -90 degrees.
-
-    See [1]_ for more details about the 2D Gaussian function.
-
-    See Also
-    --------
-    Gaussian1D, Box2D, Moffat2D
-
-    References
-    ----------
-    .. [1] https://en.wikipedia.org/wiki/Gaussian_function
-    """
 
     amplitude = Parameter(default=1, description="Amplitude of the Gaussian")
     x_mean = Parameter(
@@ -370,7 +272,6 @@ class Gaussian2D(Fittable2DModel):
                 raise InputParameterError(
                     "Cannot specify both cov_matrix and x/y_stddev/theta"
                 )
-            # Compute principle coordinate system transformation
             cov_matrix = np.array(cov_matrix)
 
             if cov_matrix.shape != (2, 2):
@@ -381,10 +282,6 @@ class Gaussian2D(Fittable2DModel):
             y_vec = eig_vecs[:, 0]
             theta = np.arctan2(y_vec[1], y_vec[0])
 
-        # Ensure stddev makes sense if its bounds are not explicitly set.
-        # stddev must be non-zero and positive.
-        # TODO: Investigate why setting this in Parameter above causes
-        #       convolution tests to hang.
         kwargs.setdefault("bounds", {})
         kwargs["bounds"].setdefault("x_stddev", (FLOAT_EPSILON, None))
         kwargs["bounds"].setdefault("y_stddev", (FLOAT_EPSILON, None))
@@ -401,12 +298,10 @@ class Gaussian2D(Fittable2DModel):
 
     @property
     def x_fwhm(self):
-        """Gaussian full width at half maximum in X."""
         return self.x_stddev * GAUSSIAN_SIGMA_TO_FWHM
 
     @property
     def y_fwhm(self):
-        """Gaussian full width at half maximum in Y."""
         return self.y_stddev * GAUSSIAN_SIGMA_TO_FWHM
 
     def bounding_box(self, factor=5.5):
@@ -463,7 +358,6 @@ class Gaussian2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_mean, y_mean, x_stddev, y_stddev, theta):
-        """Two dimensional Gaussian function."""
         cost2 = np.cos(theta) ** 2
         sint2 = np.sin(theta) ** 2
         sin2t = np.sin(2.0 * theta)
@@ -480,7 +374,6 @@ class Gaussian2D(Fittable2DModel):
 
     @staticmethod
     def fit_deriv(x, y, amplitude, x_mean, y_mean, x_stddev, y_stddev, theta):
-        """Two dimensional Gaussian function derivative with respect to parameters."""
         cost = np.cos(theta)
         sint = np.sin(theta)
         cost2 = np.cos(theta) ** 2
@@ -541,9 +434,6 @@ class Gaussian2D(Fittable2DModel):
         return {self.inputs[0]: x_unit, self.inputs[1]: y_unit}
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -557,14 +447,6 @@ class Gaussian2D(Fittable2DModel):
 
 
 class Shift(Fittable1DModel):
-    """
-    Shift a coordinate.
-
-    Parameters
-    ----------
-    offset : float
-        Offset to add to a coordinate.
-    """
 
     offset = Parameter(default=0, description="Offset to add to a model")
     linear = True
@@ -579,7 +461,6 @@ class Shift(Fittable1DModel):
 
     @property
     def inverse(self):
-        """One dimensional inverse Shift model function."""
         inv = self.copy()
         inv.offset *= -1
 
@@ -596,17 +477,14 @@ class Shift(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, offset):
-        """One dimensional Shift model function."""
         return x + offset
 
     @staticmethod
     def sum_of_implicit_terms(x):
-        """Evaluate the implicit term (x) of one dimensional Shift model."""
         return x
 
     @staticmethod
     def fit_deriv(x, *params):
-        """One dimensional Shift model derivative with respect to parameter."""
         d_offset = np.ones_like(x)
         return [d_offset]
 
@@ -615,20 +493,6 @@ class Shift(Fittable1DModel):
 
 
 class Scale(Fittable1DModel):
-    """
-    Multiply a model by a dimensionless factor.
-
-    Parameters
-    ----------
-    factor : float
-        Factor by which to scale a coordinate.
-
-    Notes
-    -----
-    If ``factor`` is a `~astropy.units.Quantity` then the units will be
-    stripped before the scaling operation.
-
-    """
 
     factor = Parameter(default=1, description="Factor by which to scale a model")
     linear = True
@@ -647,7 +511,6 @@ class Scale(Fittable1DModel):
 
     @property
     def inverse(self):
-        """One dimensional inverse Scale model function."""
         inv = self.copy()
         inv.factor = 1 / self.factor
 
@@ -664,7 +527,6 @@ class Scale(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, factor):
-        """One dimensional Scale model function."""
         if isinstance(factor, u.Quantity):
             factor = factor.value
 
@@ -672,7 +534,6 @@ class Scale(Fittable1DModel):
 
     @staticmethod
     def fit_deriv(x, *params):
-        """One dimensional Scale model derivative with respect to parameter."""
         d_factor = x
         return [d_factor]
 
@@ -681,14 +542,6 @@ class Scale(Fittable1DModel):
 
 
 class Multiply(Fittable1DModel):
-    """
-    Multiply a model by a quantity or number.
-
-    Parameters
-    ----------
-    factor : float
-        Factor by which to multiply a coordinate.
-    """
 
     factor = Parameter(default=1, description="Factor by which to multiply a model")
     linear = True
@@ -698,7 +551,6 @@ class Multiply(Fittable1DModel):
 
     @property
     def inverse(self):
-        """One dimensional inverse multiply model function."""
         inv = self.copy()
         inv.factor = 1 / self.factor
 
@@ -715,12 +567,10 @@ class Multiply(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, factor):
-        """One dimensional multiply model function."""
         return factor * x
 
     @staticmethod
     def fit_deriv(x, *params):
-        """One dimensional multiply model derivative with respect to parameter."""
         d_factor = x
         return [d_factor]
 
@@ -729,20 +579,6 @@ class Multiply(Fittable1DModel):
 
 
 class RedshiftScaleFactor(Fittable1DModel):
-    """
-    One dimensional redshift scale factor model.
-
-    Parameters
-    ----------
-    z : float
-        Redshift value.
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = x (1 + z)
-    """
 
     z = Parameter(description="Redshift", default=0)
 
@@ -750,18 +586,15 @@ class RedshiftScaleFactor(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, z):
-        """One dimensional RedshiftScaleFactor model function."""
         return (1 + z) * x
 
     @staticmethod
     def fit_deriv(x, z):
-        """One dimensional RedshiftScaleFactor model derivative."""
         d_z = x
         return [d_z]
 
     @property
     def inverse(self):
-        """Inverse RedshiftScaleFactor model."""
         inv = self.copy()
         inv.z = 1.0 / (1.0 + self.z) - 1.0
 
@@ -778,68 +611,6 @@ class RedshiftScaleFactor(Fittable1DModel):
 
 
 class Sersic1D(Fittable1DModel):
-    r"""
-    One dimensional Sersic surface brightness profile.
-
-    Parameters
-    ----------
-    amplitude : float
-        Surface brightness at r_eff.
-    r_eff : float
-        Effective (half-light) radius
-    n : float
-        Sersic Index.
-
-    See Also
-    --------
-    Gaussian1D, Moffat1D, Lorentz1D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        I(r)=I_e\exp\left\{-b_n\left[\left(\frac{r}{r_{e}}\right)^{(1/n)}-1\right]\right\}
-
-    The constant :math:`b_n` is defined such that :math:`r_e` contains half the total
-    luminosity, and can be solved for numerically.
-
-    .. math::
-
-        \Gamma(2n) = 2\gamma (b_n,2n)
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        from astropy.modeling.models import Sersic1D
-        import matplotlib.pyplot as plt
-
-        plt.figure()
-        plt.subplot(111, xscale='log', yscale='log')
-        s1 = Sersic1D(amplitude=1, r_eff=5)
-        r=np.arange(0, 100, .01)
-
-        for n in range(1, 10):
-             s1.n = n
-             plt.plot(r, s1(r), color=str(float(n) / 15))
-
-        plt.axis([1e-1, 30, 1e-2, 1e3])
-        plt.xlabel('log Radius')
-        plt.ylabel('log Surface Brightness')
-        plt.text(.25, 1.5, 'n=1')
-        plt.text(.25, 300, 'n=10')
-        plt.xticks([])
-        plt.yticks([])
-        plt.show()
-
-    References
-    ----------
-    .. [1] http://ned.ipac.caltech.edu/level5/March05/Graham/Graham2.html
-    """
 
     amplitude = Parameter(default=1, description="Surface brightness at r_eff")
     r_eff = Parameter(default=1, description="Effective (half-light) radius")
@@ -848,7 +619,6 @@ class Sersic1D(Fittable1DModel):
 
     @classmethod
     def evaluate(cls, r, amplitude, r_eff, n):
-        """One dimensional Sersic profile function."""
         if cls._gammaincinv is None:
             from scipy.special import gammaincinv
 
@@ -872,18 +642,6 @@ class Sersic1D(Fittable1DModel):
 
 
 class _Trigonometric1D(Fittable1DModel):
-    """
-    Base class for one dimensional trigonometric and inverse trigonometric models.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude
-    frequency : float
-        Oscillation frequency
-    phase : float
-        Oscillation phase
-    """
 
     amplitude = Parameter(default=1, description="Oscillation amplitude")
     frequency = Parameter(default=1, description="Oscillation frequency")
@@ -903,59 +661,9 @@ class _Trigonometric1D(Fittable1DModel):
 
 
 class Sine1D(_Trigonometric1D):
-    """
-    One dimensional Sine model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude
-    frequency : float
-        Oscillation frequency
-    phase : float
-        Oscillation phase
-
-    See Also
-    --------
-    ArcSine1D, Cosine1D, Tangent1D, Const1D, Linear1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = A \\sin(2 \\pi f x + 2 \\pi p)
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Sine1D
-
-        plt.figure()
-        s1 = Sine1D(amplitude=1, frequency=.25)
-        r=np.arange(0, 10, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([0, 10, -5, 5])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional Sine model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
         argument = TWOPI * (frequency * x + phase)
         if isinstance(argument, Quantity):
             argument = argument.value
@@ -963,7 +671,6 @@ class Sine1D(_Trigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional Sine model derivative."""
         d_amplitude = np.sin(TWOPI * frequency * x + TWOPI * phase)
         d_frequency = (
             TWOPI * x * amplitude * np.cos(TWOPI * frequency * x + TWOPI * phase)
@@ -973,66 +680,15 @@ class Sine1D(_Trigonometric1D):
 
     @property
     def inverse(self):
-        """One dimensional inverse of Sine."""
         return ArcSine1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
 
 class Cosine1D(_Trigonometric1D):
-    """
-    One dimensional Cosine model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude
-    frequency : float
-        Oscillation frequency
-    phase : float
-        Oscillation phase
-
-    See Also
-    --------
-    ArcCosine1D, Sine1D, Tangent1D, Const1D, Linear1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = A \\cos(2 \\pi f x + 2 \\pi p)
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Cosine1D
-
-        plt.figure()
-        s1 = Cosine1D(amplitude=1, frequency=.25)
-        r=np.arange(0, 10, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([0, 10, -5, 5])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional Cosine model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
         argument = TWOPI * (frequency * x + phase)
         if isinstance(argument, Quantity):
             argument = argument.value
@@ -1040,7 +696,6 @@ class Cosine1D(_Trigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional Cosine model derivative."""
         d_amplitude = np.cos(TWOPI * frequency * x + TWOPI * phase)
         d_frequency = -(
             TWOPI * x * amplitude * np.sin(TWOPI * frequency * x + TWOPI * phase)
@@ -1050,75 +705,15 @@ class Cosine1D(_Trigonometric1D):
 
     @property
     def inverse(self):
-        """One dimensional inverse of Cosine."""
         return ArcCosine1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
 
 class Tangent1D(_Trigonometric1D):
-    """
-    One dimensional Tangent model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude
-    frequency : float
-        Oscillation frequency
-    phase : float
-        Oscillation phase
-
-    See Also
-    --------
-    Sine1D, Cosine1D, Const1D, Linear1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = A \\tan(2 \\pi f x + 2 \\pi p)
-
-    Note that the tangent function is undefined for inputs of the form
-    pi/2 + n*pi for all integers n. Thus thus the default bounding box
-    has been restricted to:
-
-        .. math:: [(-1/4 - p)/f, (1/4 - p)/f]
-
-    which is the smallest interval for the tangent function to be continuous
-    on.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Tangent1D
-
-        plt.figure()
-        s1 = Tangent1D(amplitude=1, frequency=.25)
-        r=np.arange(0, 10, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([0, 10, -5, 5])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional Tangent model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
         argument = TWOPI * (frequency * x + phase)
         if isinstance(argument, Quantity):
             argument = argument.value
@@ -1126,7 +721,6 @@ class Tangent1D(_Trigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional Tangent model derivative."""
         sec = 1 / (np.cos(TWOPI * frequency * x + TWOPI * phase)) ** 2
 
         d_amplitude = np.tan(TWOPI * frequency * x + TWOPI * phase)
@@ -1136,16 +730,11 @@ class Tangent1D(_Trigonometric1D):
 
     @property
     def inverse(self):
-        """One dimensional inverse of Tangent."""
         return ArcTangent1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits,
-        ``(x_low, x_high)``.
-        """
         bbox = [
             (-1 / 4 - self.phase) / self.frequency,
             (1 / 4 - self.phase) / self.frequency,
@@ -1158,9 +747,6 @@ class Tangent1D(_Trigonometric1D):
 
 
 class _InverseTrigonometric1D(_Trigonometric1D):
-    """
-    Base class for one dimensional inverse trigonometric models.
-    """
 
     @property
     def input_units(self):
@@ -1176,66 +762,9 @@ class _InverseTrigonometric1D(_Trigonometric1D):
 
 
 class ArcSine1D(_InverseTrigonometric1D):
-    """
-    One dimensional ArcSine model returning values between -pi/2 and pi/2
-    only.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude for corresponding Sine
-    frequency : float
-        Oscillation frequency for corresponding Sine
-    phase : float
-        Oscillation phase for corresponding Sine
-
-    See Also
-    --------
-    Sine1D, ArcCosine1D, ArcTangent1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = ((arcsin(x / A) / 2pi) - p) / f
-
-    The arcsin function being used for this model will only accept inputs
-    in [-A, A]; otherwise, a runtime warning will be thrown and the result
-    will be NaN. To avoid this, the bounding_box has been properly set to
-    accommodate this; therefore, it is recommended that this model always
-    be evaluated with the ``with_bounding_box=True`` option.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import ArcSine1D
-
-        plt.figure()
-        s1 = ArcSine1D(amplitude=1, frequency=.25)
-        r=np.arange(-1, 1, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([-1, 1, -np.pi/2, np.pi/2])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional ArcSine model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
 
         argument = x / amplitude
         if isinstance(argument, Quantity):
@@ -1246,7 +775,6 @@ class ArcSine1D(_InverseTrigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional ArcSine model derivative."""
         d_amplitude = -x / (
             TWOPI * frequency * amplitude**2 * np.sqrt(1 - (x / amplitude) ** 2)
         )
@@ -1255,81 +783,19 @@ class ArcSine1D(_InverseTrigonometric1D):
         return [d_amplitude, d_frequency, d_phase]
 
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits,
-        ``(x_low, x_high)``.
-        """
         return -1 * self.amplitude, 1 * self.amplitude
 
     @property
     def inverse(self):
-        """One dimensional inverse of ArcSine."""
         return Sine1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
 
 class ArcCosine1D(_InverseTrigonometric1D):
-    """
-    One dimensional ArcCosine returning values between 0 and pi only.
-
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude for corresponding Cosine
-    frequency : float
-        Oscillation frequency for corresponding Cosine
-    phase : float
-        Oscillation phase for corresponding Cosine
-
-    See Also
-    --------
-    Cosine1D, ArcSine1D, ArcTangent1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = ((arccos(x / A) / 2pi) - p) / f
-
-    The arccos function being used for this model will only accept inputs
-    in [-A, A]; otherwise, a runtime warning will be thrown and the result
-    will be NaN. To avoid this, the bounding_box has been properly set to
-    accommodate this; therefore, it is recommended that this model always
-    be evaluated with the ``with_bounding_box=True`` option.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import ArcCosine1D
-
-        plt.figure()
-        s1 = ArcCosine1D(amplitude=1, frequency=.25)
-        r=np.arange(-1, 1, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([-1, 1, 0, np.pi])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional ArcCosine model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
 
         argument = x / amplitude
         if isinstance(argument, Quantity):
@@ -1340,7 +806,6 @@ class ArcCosine1D(_InverseTrigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional ArcCosine model derivative."""
         d_amplitude = x / (
             TWOPI * frequency * amplitude**2 * np.sqrt(1 - (x / amplitude) ** 2)
         )
@@ -1349,75 +814,19 @@ class ArcCosine1D(_InverseTrigonometric1D):
         return [d_amplitude, d_frequency, d_phase]
 
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits,
-        ``(x_low, x_high)``.
-        """
         return -1 * self.amplitude, 1 * self.amplitude
 
     @property
     def inverse(self):
-        """One dimensional inverse of ArcCosine."""
         return Cosine1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
 
 class ArcTangent1D(_InverseTrigonometric1D):
-    """
-    One dimensional ArcTangent model returning values between -pi/2 and
-    pi/2 only.
-
-    Parameters
-    ----------
-    amplitude : float
-        Oscillation amplitude for corresponding Tangent
-    frequency : float
-        Oscillation frequency for corresponding Tangent
-    phase : float
-        Oscillation phase for corresponding Tangent
-
-    See Also
-    --------
-    Tangent1D, ArcSine1D, ArcCosine1D
-
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = ((arctan(x / A) / 2pi) - p) / f
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import ArcTangent1D
-
-        plt.figure()
-        s1 = ArcTangent1D(amplitude=1, frequency=.25)
-        r=np.arange(-10, 10, .01)
-
-        for amplitude in range(1,4):
-             s1.amplitude = amplitude
-             plt.plot(r, s1(r), color=str(0.25 * amplitude), lw=2)
-
-        plt.axis([-10, 10, -np.pi/2, np.pi/2])
-        plt.show()
-    """
 
     @staticmethod
     def evaluate(x, amplitude, frequency, phase):
-        """One dimensional ArcTangent model function."""
-        # Note: If frequency and x are quantities, they should normally have
-        # inverse units, so that argument ends up being dimensionless. However,
-        # np.sin of a dimensionless quantity will crash, so we remove the
-        # quantity-ness from argument in this case (another option would be to
-        # multiply by * u.rad but this would be slower overall).
 
         argument = x / amplitude
         if isinstance(argument, Quantity):
@@ -1428,7 +837,6 @@ class ArcTangent1D(_InverseTrigonometric1D):
 
     @staticmethod
     def fit_deriv(x, amplitude, frequency, phase):
-        """One dimensional ArcTangent model derivative."""
         d_amplitude = -x / (
             TWOPI * frequency * amplitude**2 * (1 + (x / amplitude) ** 2)
         )
@@ -1438,34 +846,12 @@ class ArcTangent1D(_InverseTrigonometric1D):
 
     @property
     def inverse(self):
-        """One dimensional inverse of ArcTangent."""
         return Tangent1D(
             amplitude=self.amplitude, frequency=self.frequency, phase=self.phase
         )
 
 
 class Linear1D(Fittable1DModel):
-    """
-    One dimensional Line model.
-
-    Parameters
-    ----------
-    slope : float
-        Slope of the straight line
-
-    intercept : float
-        Intercept of the straight line
-
-    See Also
-    --------
-    Const1D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = a x + b
-    """
 
     slope = Parameter(default=1, description="Slope of the straight line")
     intercept = Parameter(default=0, description="Intercept of the straight line")
@@ -1473,12 +859,10 @@ class Linear1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, slope, intercept):
-        """One dimensional Line model function."""
         return slope * x + intercept
 
     @staticmethod
     def fit_deriv(x, *params):
-        """One dimensional Line model derivative with respect to parameters."""
         d_slope = x
         d_intercept = np.ones_like(x)
         return [d_slope, d_intercept]
@@ -1503,26 +887,6 @@ class Linear1D(Fittable1DModel):
 
 
 class Planar2D(Fittable2DModel):
-    """
-    Two dimensional Plane model.
-
-    Parameters
-    ----------
-    slope_x : float
-        Slope of the plane in X
-
-    slope_y : float
-        Slope of the plane in Y
-
-    intercept : float
-        Z-intercept of the plane
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x, y) = a x + b y + c
-    """
 
     slope_x = Parameter(default=1, description="Slope of the plane in X")
     slope_y = Parameter(default=1, description="Slope of the plane in Y")
@@ -1531,12 +895,10 @@ class Planar2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, slope_x, slope_y, intercept):
-        """Two dimensional Plane model function."""
         return slope_x * x + slope_y * y + intercept
 
     @staticmethod
     def fit_deriv(x, y, *params):
-        """Two dimensional Plane model derivative with respect to parameters."""
         d_slope_x = x
         d_slope_y = y
         d_intercept = np.ones_like(x)
@@ -1551,57 +913,6 @@ class Planar2D(Fittable2DModel):
 
 
 class Lorentz1D(Fittable1DModel):
-    """
-    One dimensional Lorentzian model.
-
-    Parameters
-    ----------
-    amplitude : float or `~astropy.units.Quantity`.
-        Peak value - for a normalized profile (integrating to 1),
-        set amplitude = 2 / (np.pi * fwhm)
-    x_0 : float or `~astropy.units.Quantity`.
-        Position of the peak
-    fwhm : float or `~astropy.units.Quantity`.
-        Full width at half maximum (FWHM)
-
-    See Also
-    --------
-    Gaussian1D, Box1D, RickerWavelet1D
-
-    Notes
-    -----
-    Either all or none of input ``x``, position ``x_0`` and ``fwhm`` must be provided
-    consistently with compatible units or as unitless numbers.
-
-    Model formula:
-
-    .. math::
-
-        f(x) = \\frac{A \\gamma^{2}}{\\gamma^{2} + \\left(x - x_{0}\\right)^{2}}
-
-    where :math:`\\gamma` is half of given FWHM.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Lorentz1D
-
-        plt.figure()
-        s1 = Lorentz1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -1, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Peak value")
     x_0 = Parameter(default=0, description="Position of the peak")
@@ -1609,12 +920,10 @@ class Lorentz1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, amplitude, x_0, fwhm):
-        """One dimensional Lorentzian model function."""
         return amplitude * ((fwhm / 2.0) ** 2) / ((x - x_0) ** 2 + (fwhm / 2.0) ** 2)
 
     @staticmethod
     def fit_deriv(x, amplitude, x_0, fwhm):
-        """One dimensional Lorentzian model derivative with respect to parameters."""
         d_amplitude = fwhm**2 / (fwhm**2 + (x - x_0) ** 2)
         d_x_0 = (
             amplitude * d_amplitude * (2 * x - 2 * x_0) / (fwhm**2 + (x - x_0) ** 2)
@@ -1623,18 +932,6 @@ class Lorentz1D(Fittable1DModel):
         return [d_amplitude, d_x_0, d_fwhm]
 
     def bounding_box(self, factor=25):
-        """Tuple defining the default ``bounding_box`` limits,
-        ``(x_low, x_high)``.
-
-        Parameters
-        ----------
-        factor : float
-            The multiple of FWHM used to define the limits.
-            Default is chosen to include most (99%) of the
-            area under the curve, while still showing the
-            central feature of interest.
-
-        """
         x0 = self.x_0
         dx = factor * self.fwhm
 
@@ -1655,55 +952,6 @@ class Lorentz1D(Fittable1DModel):
 
 
 class Voigt1D(Fittable1DModel):
-    """
-    One dimensional model for the Voigt profile.
-
-    Parameters
-    ----------
-    x_0 : float or `~astropy.units.Quantity`
-        Position of the peak
-    amplitude_L : float or `~astropy.units.Quantity`.
-        The Lorentzian amplitude (peak of the associated Lorentz function)
-        - for a normalized profile (integrating to 1), set
-        amplitude_L = 2 / (np.pi * fwhm_L)
-    fwhm_L : float or `~astropy.units.Quantity`
-        The Lorentzian full width at half maximum
-    fwhm_G : float or `~astropy.units.Quantity`.
-        The Gaussian full width at half maximum
-    method : str, optional
-        Algorithm for computing the complex error function; one of
-        'Humlicek2' (default, fast and generally more accurate than ``rtol=3.e-5``) or
-        'Scipy', alternatively 'wofz' (requires ``scipy``, almost as fast and
-        reference in accuracy).
-
-    See Also
-    --------
-    Gaussian1D, Lorentz1D
-
-    Notes
-    -----
-    Either all or none of input ``x``, position ``x_0`` and the ``fwhm_*`` must be provided
-    consistently with compatible units or as unitless numbers.
-    Voigt function is calculated as real part of the complex error function computed from either
-    Humlicek's rational approximations (JQSRT 21:309, 1979; 27:437, 1982) following
-    Schreier 2018 (MNRAS 479, 3068; and ``hum2zpf16m`` from his cpfX.py module); or
-    `~scipy.special.wofz` (implementing 'Faddeeva.cc').
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        from astropy.modeling.models import Voigt1D
-        import matplotlib.pyplot as plt
-
-        plt.figure()
-        x = np.arange(0, 10, 0.01)
-        v1 = Voigt1D(x_0=5, amplitude_L=10, fwhm_L=0.5, fwhm_G=0.9)
-        plt.plot(x, v1(x))
-        plt.show()
-    """
 
     x_0 = Parameter(default=0, description="Position of the peak")
     amplitude_L = Parameter(default=1, description="The Lorentzian amplitude")
@@ -1761,9 +1009,6 @@ class Voigt1D(Fittable1DModel):
         )
 
     def _wrap_wofz(self, z):
-        """Call complex error (Faddeeva) function w(z) implemented by algorithm `method`;
-        cache results for consecutive calls from `evaluate`, `fit_deriv`.
-        """
         if z.shape == self._last_z.shape and np.allclose(
             z, self._last_z, rtol=1.0e-14, atol=1.0e-15
         ):
@@ -1777,22 +1022,14 @@ class Voigt1D(Fittable1DModel):
         return self._last_w
 
     def evaluate(self, x, x_0, amplitude_L, fwhm_L, fwhm_G):
-        """One dimensional Voigt function scaled to Lorentz peak amplitude."""
         z = np.atleast_1d(2 * (x - x_0) + 1j * fwhm_L) * self.sqrt_ln2 / fwhm_G
-        # The normalised Voigt profile is w.real * self.sqrt_ln2 / (self.sqrt_pi * fwhm_G) * 2 ;
-        # for the legacy definition we multiply with np.pi * fwhm_L / 2 * amplitude_L
         return self._wrap_wofz(z).real * self.sqrt_ln2pi / fwhm_G * fwhm_L * amplitude_L
 
     def fit_deriv(self, x, x_0, amplitude_L, fwhm_L, fwhm_G):
-        """
-        Derivative of the one dimensional Voigt function with respect to parameters.
-        """
         s = self.sqrt_ln2 / fwhm_G
         z = np.atleast_1d(2 * (x - x_0) + 1j * fwhm_L) * s
-        # V * constant from McLean implementation (== their Voigt function)
         w = self._wrap_wofz(z) * s * fwhm_L * amplitude_L * self.sqrt_pi
 
-        # Schreier (2018) Eq. 6 == (dvdx + 1j * dvdy) / (sqrt(pi) * fwhm_L * amplitude_L)
         dwdz = -2 * z * w + 2j * s * fwhm_L * amplitude_L
 
         return [
@@ -1818,17 +1055,6 @@ class Voigt1D(Fittable1DModel):
 
     @staticmethod
     def _hum2zpf16c(z, s=10.0):
-        """Complex error function w(z = x + iy) combining Humlicek's rational approximations.
-
-        |x| + y > 10:  Humlicek (JQSRT, 1982) rational approximation for region II;
-        else:          Humlicek (JQSRT, 1979) rational approximation with n=16 and delta=y0=1.35
-
-        Version using a mask and np.place;
-        single complex argument version of Franz Schreier's cpfX.hum2zpf16m.
-        Originally licensed under a 3-clause BSD style license - see
-        https://atmos.eoc.dlr.de/tools/lbl4IR/cpfX.py
-        """
-        # Optimized (single fraction) Humlicek region I rational approximation for n=16, delta=1.35
 
         # fmt: off
         AA = np.array(
@@ -1842,7 +1068,7 @@ class Voigt1D(Fittable1DModel):
                 +45.94499030751872,  -34.59751573708725j,
                 -0.7616559377907136,  0.5641895835476449j,
             ]
-        )  # 1j/sqrt(pi) to the 12. digit
+        )
 
         bb = np.array(
             [
@@ -1865,26 +1091,16 @@ class Voigt1D(Fittable1DModel):
         w = 1j * (z * (zz * sqrt_piinv - 1.410474)) / (0.75 + zz * (zz - 3.0))
 
         if np.any(z.imag < s):
-            mask = abs(z.real) + z.imag < s  # returns true for interior points
+            mask = abs(z.real) + z.imag < s
 
-            # returns small complex array covering only the interior region
             Z = z[np.where(mask)] + 1.35j
             ZZ = Z * Z
 
             # fmt: off
-            # Recursive algorithms for the polynomials in Z with coefficients AA, bb
-            # numer = 0.0
-            # for A in AA[::-1]:
-            #     numer = numer * Z + A
-            # Explicitly unrolled above loop for speed
             numer = (((((((((((((((AA[15]*Z + AA[14])*Z + AA[13])*Z + AA[12])*Z + AA[11])*Z +
                                AA[10])*Z + AA[9])*Z + AA[8])*Z + AA[7])*Z + AA[6])*Z +
                           AA[5])*Z + AA[4])*Z+AA[3])*Z + AA[2])*Z + AA[1])*Z + AA[0])
 
-            # denom = 0.0
-            # for b in bb[::-1]:
-            #     denom = denom * ZZ + b
-            # Explicitly unrolled above loop for speed
             denom = (((((((ZZ + bb[7])*ZZ + bb[6])*ZZ + bb[5])*ZZ+bb[4])*ZZ + bb[3])*ZZ +
                       bb[2])*ZZ + bb[1])*ZZ + bb[0]
             # fmt: on
@@ -1895,45 +1111,6 @@ class Voigt1D(Fittable1DModel):
 
 
 class Const1D(Fittable1DModel):
-    """
-    One dimensional Constant model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Value of the constant function
-
-    See Also
-    --------
-    Const2D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x) = A
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Const1D
-
-        plt.figure()
-        s1 = Const1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -1, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(
         default=1, description="Value of the constant function", mag=True
@@ -1942,14 +1119,10 @@ class Const1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, amplitude):
-        """One dimensional Constant model function."""
         if amplitude.size == 1:
-            # This is slightly faster than using ones_like and multiplying
             x = np.empty_like(amplitude, shape=x.shape, dtype=x.dtype)
             x.fill(amplitude.item())
         else:
-            # This case is less likely but could occur if the amplitude
-            # parameter is given an array-like value
             x = amplitude * np.ones_like(x, subok=False)
 
         if isinstance(amplitude, Quantity):
@@ -1958,7 +1131,6 @@ class Const1D(Fittable1DModel):
 
     @staticmethod
     def fit_deriv(x, amplitude):
-        """One dimensional Constant model derivative with respect to parameters."""
         d_amplitude = np.ones_like(x)
         return [d_amplitude]
 
@@ -1971,24 +1143,6 @@ class Const1D(Fittable1DModel):
 
 
 class Const2D(Fittable2DModel):
-    """
-    Two dimensional Constant model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Value of the constant function
-
-    See Also
-    --------
-    Const1D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(x, y) = A
-    """
 
     amplitude = Parameter(
         default=1, description="Value of the constant function", mag=True
@@ -1997,14 +1151,10 @@ class Const2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude):
-        """Two dimensional Constant model function."""
         if amplitude.size == 1:
-            # This is slightly faster than using ones_like and multiplying
             x = np.empty_like(amplitude, shape=x.shape, dtype=x.dtype)
             x.fill(amplitude.item())
         else:
-            # This case is less likely but could occur if the amplitude
-            # parameter is given an array-like value
             x = amplitude * np.ones_like(x, subok=False)
 
         if isinstance(amplitude, Quantity):
@@ -2020,75 +1170,6 @@ class Const2D(Fittable2DModel):
 
 
 class Ellipse2D(Fittable2DModel):
-    """
-    A 2D Ellipse model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Value of the ellipse.
-
-    x_0 : float
-        x position of the center of the disk.
-
-    y_0 : float
-        y position of the center of the disk.
-
-    a : float
-        The length of the semimajor axis.
-
-    b : float
-        The length of the semiminor axis.
-
-    theta : float or `~astropy.units.Quantity`, optional
-        The rotation angle as an angular quantity
-        (`~astropy.units.Quantity` or `~astropy.coordinates.Angle`)
-        or a value in radians (as a float). The rotation angle
-        increases counterclockwise from the positive x axis.
-
-    See Also
-    --------
-    Disk2D, Box2D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        f(x, y) = \\left \\{
-                    \\begin{array}{ll}
-                      \\mathrm{amplitude} & : \\left[\\frac{(x - x_0) \\cos
-                        \\theta + (y - y_0) \\sin \\theta}{a}\\right]^2 +
-                        \\left[\\frac{-(x - x_0) \\sin \\theta + (y - y_0)
-                        \\cos \\theta}{b}\\right]^2  \\leq 1 \\\\
-                      0 & : \\mathrm{otherwise}
-                    \\end{array}
-                  \\right.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        from astropy.modeling.models import Ellipse2D
-        from astropy.coordinates import Angle
-        import matplotlib.pyplot as plt
-        import matplotlib.patches as mpatches
-        x0, y0 = 25, 25
-        a, b = 20, 10
-        theta = Angle(30, 'deg')
-        e = Ellipse2D(amplitude=100., x_0=x0, y_0=y0, a=a, b=b,
-                      theta=theta.radian)
-        y, x = np.mgrid[0:50, 0:50]
-        fig, ax = plt.subplots(1, 1)
-        ax.imshow(e(x, y), origin='lower', interpolation='none', cmap='Greys_r')
-        e2 = mpatches.Ellipse((x0, y0), 2*a, 2*b, theta.degree, edgecolor='red',
-                              facecolor='none')
-        ax.add_patch(e2)
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Value of the ellipse", mag=True)
     x_0 = Parameter(default=0, description="X position of the center of the disk.")
@@ -2104,7 +1185,6 @@ class Ellipse2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, a, b, theta):
-        """Two dimensional Ellipse model function."""
         xx = x - x_0
         yy = y - y_0
         cost = np.cos(theta)
@@ -2120,11 +1200,6 @@ class Ellipse2D(Fittable2DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits.
-
-        ``((y_low, y_high), (x_low, x_high))``
-        """
         a = self.a
         b = self.b
         theta = self.theta
@@ -2142,9 +1217,6 @@ class Ellipse2D(Fittable2DModel):
         }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -2158,37 +1230,6 @@ class Ellipse2D(Fittable2DModel):
 
 
 class Disk2D(Fittable2DModel):
-    """
-    Two dimensional radial symmetric Disk model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Value of the disk function
-    x_0 : float
-        x position center of the disk
-    y_0 : float
-        y position center of the disk
-    R_0 : float
-        Radius of the disk
-
-    See Also
-    --------
-    Box2D, TrapezoidDisk2D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math::
-
-            f(r) = \\left \\{
-                     \\begin{array}{ll}
-                       A & : r \\leq R_0 \\\\
-                       0 & : r > R_0
-                     \\end{array}
-                   \\right.
-    """
 
     amplitude = Parameter(default=1, description="Value of disk function", mag=True)
     x_0 = Parameter(default=0, description="X position of center of the disk")
@@ -2197,7 +1238,6 @@ class Disk2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, R_0):
-        """Two dimensional Disk model function."""
         rr = (x - x_0) ** 2 + (y - y_0) ** 2
         result = np.select([rr <= R_0**2], [amplitude])
 
@@ -2207,11 +1247,6 @@ class Disk2D(Fittable2DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits.
-
-        ``((y_low, y_high), (x_low, x_high))``
-        """
         return (
             (self.y_0 - self.R_0, self.y_0 + self.R_0),
             (self.x_0 - self.R_0, self.x_0 + self.R_0),
@@ -2227,9 +1262,6 @@ class Disk2D(Fittable2DModel):
         return {self.inputs[0]: x_unit, self.inputs[1]: y_unit}
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -2241,43 +1273,6 @@ class Disk2D(Fittable2DModel):
 
 
 class Ring2D(Fittable2DModel):
-    """
-    Two dimensional radial symmetric Ring model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Value of the disk function
-    x_0 : float
-        x position center of the disk
-    y_0 : float
-        y position center of the disk
-    r_in : float
-        Inner radius of the ring
-    width : float
-        Width of the ring.
-    r_out : float
-        Outer Radius of the ring. Can be specified instead of width.
-
-    See Also
-    --------
-    Disk2D, TrapezoidDisk2D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math::
-
-            f(r) = \\left \\{
-                     \\begin{array}{ll}
-                       A & : r_{in} \\leq r \\leq r_{out} \\\\
-                       0 & : \\text{else}
-                     \\end{array}
-                   \\right.
-
-    Where :math:`r_{out} = r_{in} + r_{width}`.
-    """
 
     amplitude = Parameter(default=1, description="Value of the disk function", mag=True)
     x_0 = Parameter(default=0, description="X position of center of disc")
@@ -2322,7 +1317,6 @@ class Ring2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, r_in, width):
-        """Two dimensional Ring model function."""
         rr = (x - x_0) ** 2 + (y - y_0) ** 2
         r_range = np.logical_and(rr >= r_in**2, rr <= (r_in + width) ** 2)
         result = np.select([r_range], [amplitude])
@@ -2333,11 +1327,6 @@ class Ring2D(Fittable2DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box``.
-
-        ``((y_low, y_high), (x_low, x_high))``
-        """
         dr = self.r_in + self.width
 
         return ((self.y_0 - dr, self.y_0 + dr), (self.x_0 - dr, self.x_0 + dr))
@@ -2352,9 +1341,6 @@ class Ring2D(Fittable2DModel):
         }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -2367,57 +1353,6 @@ class Ring2D(Fittable2DModel):
 
 
 class Box1D(Fittable1DModel):
-    """
-    One dimensional Box model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude A
-    x_0 : float
-        Position of the center of the box function
-    width : float
-        Width of the box
-
-    See Also
-    --------
-    Box2D, TrapezoidDisk2D
-
-    Notes
-    -----
-    Model formula:
-
-      .. math::
-
-            f(x) = \\left \\{
-                     \\begin{array}{ll}
-                       A & : x_0 - w/2 \\leq x \\leq x_0 + w/2 \\\\
-                       0 & : \\text{else}
-                     \\end{array}
-                   \\right.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Box1D
-
-        plt.figure()
-        s1 = Box1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            s1.width = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -1, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Amplitude A", mag=True)
     x_0 = Parameter(default=0, description="Position of center of box function")
@@ -2425,17 +1360,11 @@ class Box1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, amplitude, x_0, width):
-        """One dimensional Box model function."""
         inside = np.logical_and(x >= x_0 - width / 2.0, x <= x_0 + width / 2.0)
         return np.select([inside], [amplitude], 0)
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits.
-
-        ``(x_low, x_high))``
-        """
         dx = self.width / 2
 
         return (self.x_0 - dx, self.x_0 + dx)
@@ -2461,41 +1390,6 @@ class Box1D(Fittable1DModel):
 
 
 class Box2D(Fittable2DModel):
-    """
-    Two dimensional Box model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude
-    x_0 : float
-        x position of the center of the box function
-    x_width : float
-        Width in x direction of the box
-    y_0 : float
-        y position of the center of the box function
-    y_width : float
-        Width in y direction of the box
-
-    See Also
-    --------
-    Box1D, Gaussian2D, Moffat2D
-
-    Notes
-    -----
-    Model formula:
-
-      .. math::
-
-            f(x, y) = \\left \\{
-                     \\begin{array}{ll}
-            A : & x_0 - w_x/2 \\leq x \\leq x_0 + w_x/2 \\text{ and} \\\\
-                & y_0 - w_y/2 \\leq y \\leq y_0 + w_y/2 \\\\
-            0 : & \\text{else}
-                     \\end{array}
-                   \\right.
-
-    """
 
     amplitude = Parameter(default=1, description="Amplitude", mag=True)
     x_0 = Parameter(
@@ -2509,7 +1403,6 @@ class Box2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, x_width, y_width):
-        """Two dimensional Box model function."""
         x_range = np.logical_and(x >= x_0 - x_width / 2.0, x <= x_0 + x_width / 2.0)
         y_range = np.logical_and(y >= y_0 - y_width / 2.0, y <= y_0 + y_width / 2.0)
 
@@ -2521,11 +1414,6 @@ class Box2D(Fittable2DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box``.
-
-        ``((y_low, y_high), (x_low, x_high))``
-        """
         dx = self.x_width / 2
         dy = self.y_width / 2
 
@@ -2551,46 +1439,6 @@ class Box2D(Fittable2DModel):
 
 
 class Trapezoid1D(Fittable1DModel):
-    """
-    One dimensional Trapezoid model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude of the trapezoid
-    x_0 : float
-        Center position of the trapezoid
-    width : float
-        Width of the constant part of the trapezoid.
-    slope : float
-        Slope of the tails of the trapezoid
-
-    See Also
-    --------
-    Box1D, Gaussian1D, Moffat1D
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Trapezoid1D
-
-        plt.figure()
-        s1 = Trapezoid1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            s1.width = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -1, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Amplitude of the trapezoid")
     x_0 = Parameter(default=0, description="Center position of the trapezoid")
@@ -2599,15 +1447,11 @@ class Trapezoid1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, amplitude, x_0, width, slope):
-        """One dimensional Trapezoid model function."""
-        # Compute the four points where the trapezoid changes slope
-        # x1 <= x2 <= x3 <= x4
         x2 = x_0 - width / 2.0
         x3 = x_0 + width / 2.0
         x1 = x2 - amplitude / slope
         x4 = x3 + amplitude / slope
 
-        # Compute model values in pieces between the change points
         range_a = np.logical_and(x >= x1, x < x2)
         range_b = np.logical_and(x >= x2, x < x3)
         range_c = np.logical_and(x >= x3, x < x4)
@@ -2622,11 +1466,6 @@ class Trapezoid1D(Fittable1DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits.
-
-        ``(x_low, x_high))``
-        """
         dx = self.width / 2 + self.amplitude / self.slope
 
         return (self.x_0 - dx, self.x_0 + dx)
@@ -2647,26 +1486,6 @@ class Trapezoid1D(Fittable1DModel):
 
 
 class TrapezoidDisk2D(Fittable2DModel):
-    """
-    Two dimensional circular Trapezoid model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude of the trapezoid
-    x_0 : float
-        x position of the center of the trapezoid
-    y_0 : float
-        y position of the center of the trapezoid
-    R_0 : float
-        Radius of the constant part of the trapezoid.
-    slope : float
-        Slope of the tails of the trapezoid in x direction.
-
-    See Also
-    --------
-    Disk2D, Box2D
-    """
 
     amplitude = Parameter(default=1, description="Amplitude of the trapezoid")
     x_0 = Parameter(default=0, description="X position of the center of the trapezoid")
@@ -2678,7 +1497,6 @@ class TrapezoidDisk2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, R_0, slope):
-        """Two dimensional Trapezoid Disk model function."""
         r = np.sqrt((x - x_0) ** 2 + (y - y_0) ** 2)
         range_1 = r <= R_0
         range_2 = np.logical_and(r > R_0, r <= R_0 + amplitude / slope)
@@ -2692,11 +1510,6 @@ class TrapezoidDisk2D(Fittable2DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box``.
-
-        ``((y_low, y_high), (x_low, x_high))``
-        """
         dr = self.R_0 + self.amplitude / self.slope
 
         return ((self.y_0 - dr, self.y_0 + dr), (self.x_0 - dr, self.x_0 + dr))
@@ -2712,9 +1525,6 @@ class TrapezoidDisk2D(Fittable2DModel):
         return {self.inputs[0]: x_unit, self.inputs[1]: y_unit}
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit["x"] != inputs_unit["y"]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -2727,59 +1537,6 @@ class TrapezoidDisk2D(Fittable2DModel):
 
 
 class RickerWavelet1D(Fittable1DModel):
-    """
-    One dimensional Ricker Wavelet model (sometimes known as a "Mexican Hat"
-    model).
-
-    .. note::
-
-        See https://github.com/astropy/astropy/pull/9445 for discussions
-        related to renaming of this model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude
-    x_0 : float
-        Position of the peak
-    sigma : float
-        Width of the Ricker wavelet
-
-    See Also
-    --------
-    RickerWavelet2D, Box1D, Gaussian1D, Trapezoid1D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        f(x) = {A \\left(1 - \\frac{\\left(x - x_{0}\\right)^{2}}{\\sigma^{2}}\\right)
-        e^{- \\frac{\\left(x - x_{0}\\right)^{2}}{2 \\sigma^{2}}}}
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import RickerWavelet1D
-
-        plt.figure()
-        s1 = RickerWavelet1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            s1.width = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -2, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Amplitude (peak) value")
     x_0 = Parameter(default=0, description="Position of the peak")
@@ -2787,20 +1544,10 @@ class RickerWavelet1D(Fittable1DModel):
 
     @staticmethod
     def evaluate(x, amplitude, x_0, sigma):
-        """One dimensional Ricker Wavelet model function."""
         xx_ww = (x - x_0) ** 2 / (2 * sigma**2)
         return amplitude * (1 - 2 * xx_ww) * np.exp(-xx_ww)
 
     def bounding_box(self, factor=10.0):
-        """Tuple defining the default ``bounding_box`` limits,
-        ``(x_low, x_high)``.
-
-        Parameters
-        ----------
-        factor : float
-            The multiple of sigma used to define the limits.
-
-        """
         x0 = self.x_0
         dx = factor * self.sigma
 
@@ -2821,41 +1568,6 @@ class RickerWavelet1D(Fittable1DModel):
 
 
 class RickerWavelet2D(Fittable2DModel):
-    """
-    Two dimensional Ricker Wavelet model (sometimes known as a "Mexican Hat"
-    model).
-
-    .. note::
-
-        See https://github.com/astropy/astropy/pull/9445 for discussions
-        related to renaming of this model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude
-    x_0 : float
-        x position of the peak
-    y_0 : float
-        y position of the peak
-    sigma : float
-        Width of the Ricker wavelet
-
-    See Also
-    --------
-    RickerWavelet1D, Gaussian2D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        f(x, y) = A \\left(1 - \\frac{\\left(x - x_{0}\\right)^{2}
-        + \\left(y - y_{0}\\right)^{2}}{\\sigma^{2}}\\right)
-        e^{\\frac{- \\left(x - x_{0}\\right)^{2}
-        - \\left(y - y_{0}\\right)^{2}}{2 \\sigma^{2}}}
-    """
 
     amplitude = Parameter(default=1, description="Amplitude (peak) value")
     x_0 = Parameter(default=0, description="X position of the peak")
@@ -2864,7 +1576,6 @@ class RickerWavelet2D(Fittable2DModel):
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, sigma):
-        """Two dimensional Ricker Wavelet model function."""
         rr_ww = ((x - x_0) ** 2 + (y - y_0) ** 2) / (2 * sigma**2)
         return amplitude * (1 - rr_ww) * np.exp(-rr_ww)
 
@@ -2878,9 +1589,6 @@ class RickerWavelet2D(Fittable2DModel):
         }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -2892,49 +1600,6 @@ class RickerWavelet2D(Fittable2DModel):
 
 
 class AiryDisk2D(Fittable2DModel):
-    """
-    Two dimensional Airy disk model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude of the Airy function.
-    x_0 : float
-        x position of the maximum of the Airy function.
-    y_0 : float
-        y position of the maximum of the Airy function.
-    radius : float
-        The radius of the Airy disk (radius of the first zero).
-
-    See Also
-    --------
-    Box2D, TrapezoidDisk2D, Gaussian2D
-
-    Notes
-    -----
-    Model formula:
-
-        .. math:: f(r) = A \\left[
-                \\frac{2 J_1(\\frac{\\pi r}{R/R_z})}{\\frac{\\pi r}{R/R_z}}
-            \\right]^2
-
-    Where :math:`J_1` is the first order Bessel function of the first
-    kind, :math:`r` is radial distance from the maximum of the Airy
-    function (:math:`r = \\sqrt{(x - x_0)^2 + (y - y_0)^2}`), :math:`R`
-    is the input ``radius`` parameter, and :math:`R_z =
-    1.2196698912665045`).
-
-    For an optical system, the radius of the first zero represents the
-    limiting angular resolution and is approximately 1.22 * lambda / D,
-    where lambda is the wavelength of the light and D is the diameter of
-    the aperture.
-
-    See [1]_ for more details about the Airy disk.
-
-    References
-    ----------
-    .. [1] https://en.wikipedia.org/wiki/Airy_disk
-    """
 
     amplitude = Parameter(
         default=1, description="Amplitude (peak value) of the Airy function"
@@ -2950,7 +1615,6 @@ class AiryDisk2D(Fittable2DModel):
 
     @classmethod
     def evaluate(cls, x, y, amplitude, x_0, y_0, radius):
-        """Two dimensional Airy model function."""
         if cls._rz is None:
             from scipy.special import j1, jn_zeros
 
@@ -2960,17 +1624,13 @@ class AiryDisk2D(Fittable2DModel):
         r = np.sqrt((x - x_0) ** 2 + (y - y_0) ** 2) / (radius / cls._rz)
 
         if isinstance(r, Quantity):
-            # scipy function cannot handle Quantity, so turn into array.
             r = r.to_value(u.dimensionless_unscaled)
 
-        # Since r can be zero, we have to take care to treat that case
-        # separately so as not to raise a numpy warning
         z = np.ones(r.shape)
         rt = np.pi * r[r > 0]
         z[r > 0] = (2.0 * cls._j1(rt) / rt) ** 2
 
         if isinstance(amplitude, Quantity):
-            # make z quantity too, otherwise in-place multiplication fails.
             z = Quantity(z, u.dimensionless_unscaled, copy=False, subok=True)
 
         z *= amplitude
@@ -2986,9 +1646,6 @@ class AiryDisk2D(Fittable2DModel):
         }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -3000,54 +1657,6 @@ class AiryDisk2D(Fittable2DModel):
 
 
 class Moffat1D(Fittable1DModel):
-    """
-    One dimensional Moffat model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude of the model.
-    x_0 : float
-        x position of the maximum of the Moffat model.
-    gamma : float
-        Core width of the Moffat model.
-    alpha : float
-        Power index of the Moffat model.
-
-    See Also
-    --------
-    Gaussian1D, Box1D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        f(x) = A \\left(1 + \\frac{\\left(x - x_{0}\\right)^{2}}{\\gamma^{2}}\\right)^{- \\alpha}
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-
-        from astropy.modeling.models import Moffat1D
-
-        plt.figure()
-        s1 = Moffat1D()
-        r = np.arange(-5, 5, .01)
-
-        for factor in range(1, 4):
-            s1.amplitude = factor
-            s1.width = factor
-            plt.plot(r, s1(r), color=str(0.25 * factor), lw=2)
-
-        plt.axis([-5, 5, -1, 4])
-        plt.show()
-    """
 
     amplitude = Parameter(default=1, description="Amplitude of the model")
     x_0 = Parameter(default=0, description="X position of maximum of Moffat model")
@@ -3056,22 +1665,14 @@ class Moffat1D(Fittable1DModel):
 
     @property
     def fwhm(self):
-        """
-        Moffat full width at half maximum.
-        Derivation of the formula is available in
-        `this notebook by Yoonsoo Bach
-        <https://nbviewer.jupyter.org/github/ysbach/AO_2017/blob/master/04_Ground_Based_Concept.ipynb#1.2.-Moffat>`_.
-        """
         return 2.0 * np.abs(self.gamma) * np.sqrt(2.0 ** (1.0 / self.alpha) - 1.0)
 
     @staticmethod
     def evaluate(x, amplitude, x_0, gamma, alpha):
-        """One dimensional Moffat model function."""
         return amplitude * (1 + ((x - x_0) / gamma) ** 2) ** (-alpha)
 
     @staticmethod
     def fit_deriv(x, amplitude, x_0, gamma, alpha):
-        """One dimensional Moffat model derivative with respect to parameters."""
         fac = 1 + (x - x_0) ** 2 / gamma**2
         d_A = fac ** (-alpha)
         d_x_0 = 2 * amplitude * alpha * (x - x_0) * d_A / (fac * gamma**2)
@@ -3094,35 +1695,6 @@ class Moffat1D(Fittable1DModel):
 
 
 class Moffat2D(Fittable2DModel):
-    """
-    Two dimensional Moffat model.
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude of the model.
-    x_0 : float
-        x position of the maximum of the Moffat model.
-    y_0 : float
-        y position of the maximum of the Moffat model.
-    gamma : float
-        Core width of the Moffat model.
-    alpha : float
-        Power index of the Moffat model.
-
-    See Also
-    --------
-    Gaussian2D, Box2D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        f(x, y) = A \\left(1 + \\frac{\\left(x - x_{0}\\right)^{2} +
-        \\left(y - y_{0}\\right)^{2}}{\\gamma^{2}}\\right)^{- \\alpha}
-    """
 
     amplitude = Parameter(default=1, description="Amplitude (peak value) of the model")
     x_0 = Parameter(
@@ -3136,23 +1708,15 @@ class Moffat2D(Fittable2DModel):
 
     @property
     def fwhm(self):
-        """
-        Moffat full width at half maximum.
-        Derivation of the formula is available in
-        `this notebook by Yoonsoo Bach
-        <https://nbviewer.jupyter.org/github/ysbach/AO_2017/blob/master/04_Ground_Based_Concept.ipynb#1.2.-Moffat>`_.
-        """
         return 2.0 * np.abs(self.gamma) * np.sqrt(2.0 ** (1.0 / self.alpha) - 1.0)
 
     @staticmethod
     def evaluate(x, y, amplitude, x_0, y_0, gamma, alpha):
-        """Two dimensional Moffat model function."""
         rr_gg = ((x - x_0) ** 2 + (y - y_0) ** 2) / gamma**2
         return amplitude * (1 + rr_gg) ** (-alpha)
 
     @staticmethod
     def fit_deriv(x, y, amplitude, x_0, y_0, gamma, alpha):
-        """Two dimensional Moffat model derivative with respect to parameters."""
         rr_gg = ((x - x_0) ** 2 + (y - y_0) ** 2) / gamma**2
         d_A = (1 + rr_gg) ** (-alpha)
         d_x_0 = 2 * amplitude * alpha * d_A * (x - x_0) / (gamma**2 * (1 + rr_gg))
@@ -3172,9 +1736,6 @@ class Moffat2D(Fittable2DModel):
             }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -3186,81 +1747,6 @@ class Moffat2D(Fittable2DModel):
 
 
 class Sersic2D(Fittable2DModel):
-    r"""
-    Two dimensional Sersic surface brightness profile.
-
-    Parameters
-    ----------
-    amplitude : float
-        Surface brightness at r_eff.
-    r_eff : float
-        Effective (half-light) radius
-    n : float
-        Sersic Index.
-    x_0 : float, optional
-        x position of the center.
-    y_0 : float, optional
-        y position of the center.
-    ellip : float, optional
-        Ellipticity.
-    theta : float or `~astropy.units.Quantity`, optional
-        The rotation angle as an angular quantity
-        (`~astropy.units.Quantity` or `~astropy.coordinates.Angle`)
-        or a value in radians (as a float). The rotation angle
-        increases counterclockwise from the positive x axis.
-
-    See Also
-    --------
-    Gaussian2D, Moffat2D
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        I(x,y) = I(r) = I_e\exp\left\{
-                -b_n\left[\left(\frac{r}{r_{e}}\right)^{(1/n)}-1\right]
-            \right\}
-
-    The constant :math:`b_n` is defined such that :math:`r_e` contains half the total
-    luminosity, and can be solved for numerically.
-
-    .. math::
-
-        \Gamma(2n) = 2\gamma (2n,b_n)
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        from astropy.modeling.models import Sersic2D
-        import matplotlib.pyplot as plt
-
-        x,y = np.meshgrid(np.arange(100), np.arange(100))
-
-        mod = Sersic2D(amplitude = 1, r_eff = 25, n=4, x_0=50, y_0=50,
-                       ellip=.5, theta=-1)
-        img = mod(x, y)
-        log_img = np.log10(img)
-
-
-        plt.figure()
-        plt.imshow(log_img, origin='lower', interpolation='nearest',
-                   vmin=-1, vmax=2)
-        plt.xlabel('x')
-        plt.ylabel('y')
-        cbar = plt.colorbar()
-        cbar.set_label('Log Brightness', rotation=270, labelpad=25)
-        cbar.set_ticks([-1, 0, 1, 2])
-        plt.show()
-
-    References
-    ----------
-    .. [1] http://ned.ipac.caltech.edu/level5/March05/Graham/Graham2.html
-    """
 
     amplitude = Parameter(default=1, description="Surface brightness at r_eff")
     r_eff = Parameter(default=1, description="Effective (half-light) radius")
@@ -3278,7 +1764,6 @@ class Sersic2D(Fittable2DModel):
 
     @classmethod
     def evaluate(cls, x, y, amplitude, r_eff, n, x_0, y_0, ellip, theta):
-        """Two dimensional Sersic profile function."""
         if cls._gammaincinv is None:
             from scipy.special import gammaincinv
 
@@ -3303,9 +1788,6 @@ class Sersic2D(Fittable2DModel):
         }
 
     def _parameter_units_for_data_units(self, inputs_unit, outputs_unit):
-        # Note that here we need to make sure that x and y are in the same
-        # units otherwise this can lead to issues since rotation is not well
-        # defined.
         if inputs_unit[self.inputs[0]] != inputs_unit[self.inputs[1]]:
             raise UnitsError("Units of 'x' and 'y' inputs should match")
         return {
@@ -3318,63 +1800,6 @@ class Sersic2D(Fittable2DModel):
 
 
 class KingProjectedAnalytic1D(Fittable1DModel):
-    """
-    Projected (surface density) analytic King Model.
-
-
-    Parameters
-    ----------
-    amplitude : float
-        Amplitude or scaling factor.
-    r_core : float
-        Core radius (f(r_c) ~ 0.5 f_0)
-    r_tide : float
-        Tidal radius.
-
-
-    Notes
-    -----
-    This model approximates a King model with an analytic function. The derivation of this
-    equation can be found in King '62 (equation 14). This is just an approximation of the
-    full model and the parameters derived from this model should be taken with caution.
-    It usually works for models with a concentration (c = log10(r_t/r_c) parameter < 2.
-
-    Model formula:
-
-    .. math::
-
-        f(x) = A r_c^2  \\left(\\frac{1}{\\sqrt{(x^2 + r_c^2)}} -
-        \\frac{1}{\\sqrt{(r_t^2 + r_c^2)}}\\right)^2
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        from astropy.modeling.models import KingProjectedAnalytic1D
-        import matplotlib.pyplot as plt
-
-        plt.figure()
-        rt_list = [1, 2, 5, 10, 20]
-        for rt in rt_list:
-            r = np.linspace(0.1, rt, 100)
-
-            mod = KingProjectedAnalytic1D(amplitude = 1, r_core = 1., r_tide = rt)
-            sig = mod(r)
-
-
-            plt.loglog(r, sig/sig[0], label=f"c ~ {mod.concentration:0.2f}")
-
-        plt.xlabel("r")
-        plt.ylabel(r"$\\sigma/\\sigma_0$")
-        plt.legend()
-        plt.show()
-
-    References
-    ----------
-    .. [1] https://ui.adsabs.harvard.edu/abs/1962AJ.....67..471K
-    """
 
     amplitude = Parameter(
         default=1,
@@ -3390,7 +1815,6 @@ class KingProjectedAnalytic1D(Fittable1DModel):
 
     @property
     def concentration(self):
-        """Concentration parameter of the king model."""
         return np.log10(np.abs(self.r_tide / self.r_core))
 
     @staticmethod
@@ -3402,23 +1826,16 @@ class KingProjectedAnalytic1D(Fittable1DModel):
 
     @staticmethod
     def _filter(x, r_tide, result):
-        """Set invalid r values to 0"""
         bounds = (x >= r_tide) | (x < 0)
         result[bounds] = result[bounds] * 0.0
 
     def evaluate(self, x, amplitude, r_core, r_tide):
-        """
-        Analytic King model function.
-        """
         result = amplitude * r_core**2 * self._core_func(x, r_core, r_tide) ** 2
         self._filter(x, r_tide, result)
 
         return result
 
     def fit_deriv(self, x, amplitude, r_core, r_tide):
-        """
-        Analytic King model function derivatives.
-        """
         d_amplitude = r_core**2 * self._core_func(x, r_core, r_tide) ** 2
         self._filter(x, r_tide, d_amplitude)
 
@@ -3441,13 +1858,6 @@ class KingProjectedAnalytic1D(Fittable1DModel):
 
     @property
     def bounding_box(self):
-        """
-        Tuple defining the default ``bounding_box`` limits.
-
-        The model is not defined for r > r_tide.
-
-        ``(r_low, r_high)``
-        """
         return (0 * self.r_tide, 1 * self.r_tide)
 
     @property
@@ -3465,18 +1875,6 @@ class KingProjectedAnalytic1D(Fittable1DModel):
 
 
 class Logarithmic1D(Fittable1DModel):
-    """
-    One dimensional logarithmic model.
-
-    Parameters
-    ----------
-    amplitude : float, optional
-    tau : float, optional
-
-    See Also
-    --------
-    Exponential1D, Gaussian1D
-    """
 
     amplitude = Parameter(default=1)
     tau = Parameter(default=1)
@@ -3516,18 +1914,6 @@ class Logarithmic1D(Fittable1DModel):
 
 
 class Exponential1D(Fittable1DModel):
-    """
-    One dimensional exponential model.
-
-    Parameters
-    ----------
-    amplitude : float, optional
-    tau : float, optional
-
-    See Also
-    --------
-    Logarithmic1D, Gaussian1D
-    """
 
     amplitude = Parameter(default=1)
     tau = Parameter(default=1)
@@ -3538,7 +1924,6 @@ class Exponential1D(Fittable1DModel):
 
     @staticmethod
     def fit_deriv(x, amplitude, tau):
-        """Derivative with respect to parameters."""
         d_amplitude = np.exp(x / tau)
         d_tau = -amplitude * (x / tau**2) * np.exp(x / tau)
         return [d_amplitude, d_tau]
@@ -3551,7 +1936,6 @@ class Exponential1D(Fittable1DModel):
 
     @tau.validator
     def tau(self, val):
-        """tau cannot be 0."""
         if np.all(val == 0):
             raise ValueError("0 is not an allowed value for tau")
 

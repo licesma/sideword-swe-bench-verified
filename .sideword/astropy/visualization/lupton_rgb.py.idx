@@ -1,0 +1,25 @@
+sideword/1  astropy/visualization/lupton_rgb.py  24 records  ~1860 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+compute_intensity                                         doc    19L
+compute_intensity#return                                  lead   1L
+Mapping                                                   doc    10L
+Mapping.make_rgb_image                                    doc    17L
+Mapping.intensity                                         doc    20L
+Mapping.map_intensity_to_uint8                            doc    17L
+Mapping._convert_images_to_uint8                          doc    3L
+Mapping._convert_images_to_uint8#assign:image_r           trail  1L
+Mapping._convert_images_to_uint8#for:c in image_rgb/with:np.errstate(invalid="ignore")/assign:c[c < 0] trail  1L
+Mapping._convert_images_to_uint8#assign:r0, g0, b0        lead   1L
+Mapping._convert_images_to_uint8#with:np.errstate(invalid="ignore", divide="ignore") lead   1L
+LinearMapping                                             doc    13L
+LinearMapping.map_intensity_to_uint8#with:np.errstate(invalid="ignore", divide="ignore") lead   1L
+AsinhMapping                                              doc    18L
+AsinhMapping.__init__#assign:epsilon                      lead   1L
+AsinhMapping.__init__#assign:frac                         trail  1L
+AsinhMapping.map_intensity_to_uint8#with:np.errstate(invalid="ignore", divide="ignore") lead   1L
+AsinhZScaleMapping                                        doc    24L
+AsinhZScaleMapping.__init__#if:pedestal is not None/assign:image/arg:image trail  1L
+AsinhZScaleMapping.__init__#if:pedestal is not None/for:i, im in enumerate(image)/if:pedestal[i] != 0.0/assign:image[i] trail  1L
+AsinhZScaleMapping.__init__#assign:stretch                lead   1L
+make_lupton_rgb                                           doc    30L

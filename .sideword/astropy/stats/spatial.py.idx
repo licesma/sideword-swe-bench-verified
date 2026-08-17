@@ -1,0 +1,11 @@
+sideword/1  astropy/stats/spatial.py  10 records  ~920 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+RipleysKEstimator.poisson                                 doc   14L
+RipleysKEstimator.Lfunction                               doc   4L
+RipleysKEstimator.Hfunction                               doc   4L
+RipleysKEstimator.evaluate                                doc   48L
+RipleysKEstimator.evaluate#if:mode == "none"/elif:mode == "translation" lead  1L
+RipleysKEstimator.evaluate#if:mode == "none"/elif:mode == "ohser" lead  1L
+RipleysKEstimator.evaluate#if:mode == "none"/elif:mode == "var-width" lead  1L
+RipleysKEstimator.evaluate#if:mode == "none"/elif:mode == "ripley" lead  1L

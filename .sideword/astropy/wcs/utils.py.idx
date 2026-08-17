@@ -1,0 +1,72 @@
+sideword/1  astropy/wcs/utils.py  71 records  ~5540 tok
+<module>                                                  lead   1L
+add_stokes_axis_to_wcs                                    doc    17L
+_wcs_to_celestial_frame_builtin#import:astropy.coordinates lead   1L
+_wcs_to_celestial_frame_builtin#import:astropy.time       lead   1L
+_wcs_to_celestial_frame_builtin#if:radesys == "" and xcoord == "RA--" and ycoord == "DEC-" lead   1L
+_wcs_to_celestial_frame_builtin#if:radesys == "FK4"/else/if:xcoord == "GLON" and ycoord == "GLAT"/elif:xcoord == "TLON" and ycoord == "TLAT"/assign:frame lead   2L
+_celestial_frame_to_wcs_builtin#import:astropy.coordinates lead   1L
+_celestial_frame_to_wcs_builtin#assign:wcs                lead   1L
+custom_frame_mappings                                     lead   1L
+proj_plane_pixel_scales                                   doc    40L
+proj_plane_pixel_area                                     doc    53L
+is_proj_plane_distorted                                   doc    44L
+_is_cd_orthogonal#assign:I                                lead   2L
+non_celestial_pixel_scales                                doc    14L
+_has_distortion                                           doc    3L
+skycoord_to_pixel                                         lead   2L
+skycoord_to_pixel                                         doc    24L
+skycoord_to_pixel#assign:wcs                              lead   1L
+skycoord_to_pixel#assign:frame                            lead   1L
+skycoord_to_pixel#assign:xw_unit                          lead   1L
+skycoord_to_pixel#assign:coords                           lead   1L
+skycoord_to_pixel#try                                     lead   5L
+skycoord_to_pixel#if:mode == "all"                        lead   1L
+pixel_to_skycoord                                         doc    29L
+pixel_to_skycoord#import:astropy.coordinates              lead   1L
+pixel_to_skycoord#if:cls is None                          lead   3L
+pixel_to_skycoord#assign:wcs                              lead   1L
+pixel_to_skycoord#assign:frame                            lead   1L
+pixel_to_skycoord#assign:lon_unit                         lead   1L
+pixel_to_skycoord#if:mode == "all"                        lead   1L
+pixel_to_skycoord#assign:lon                              lead   1L
+pixel_to_skycoord#assign:data                             lead   1L
+_unique_with_order_preserved                              doc    4L
+_pixel_to_world_correlation_matrix                        doc    8L
+_pixel_to_world_correlation_matrix#param:wcs              post   2L
+_pixel_to_world_correlation_matrix#assign:all_components  lead   1L
+_pixel_to_pixel_correlation_matrix                        doc    9L
+_pixel_to_pixel_correlation_matrix#assign:unique_match    lead   1L
+_pixel_to_pixel_correlation_matrix#if:unique_match/assign:matrix2 lead   2L
+_split_matrix                                             doc    16L
+pixel_to_pixel                                            doc    19L
+pixel_to_pixel#if:np.isscalar(inputs[0])                  lead   1L
+pixel_to_pixel#assign:original_shape                      lead   1L
+local_partial_pixel_derivatives                           doc    15L
+local_partial_pixel_derivatives#assign:pixel_ref          lead   1L
+local_partial_pixel_derivatives#assign:derivatives        lead   1L
+_linear_wcs_fit                                           doc    14L
+_linear_wcs_fit#assign:lon_resids~2                       lead   1L
+_sip_fit                                                  doc    13L
+_sip_fit#import:astropy.modeling.models/item:SIP          trail  1L
+_sip_fit#assign:crpix                                     lead   1L
+_sip_fit#assign:w_obj.wcs.cd                              lead   1L
+_sip_fit#assign:x, y~1                                    lead   1L
+fit_wcs_from_points                                       doc    58L
+fit_wcs_from_points#import:astropy.coordinates/item:SkyCoord trail  1L
+fit_wcs_from_points#if:(type(proj_point) != type(world_coords)) and (proj_point != "center") lead   1L
+fit_wcs_from_points#if:type(projection) == str/assign:wcs lead   1L
+fit_wcs_from_points#if:type(projection) == str/else       trail  1L
+fit_wcs_from_points#if:type(projection) == str/else/assign:wcs.cdelt/item:1.0~1 trail  1L
+fit_wcs_from_points#if:wcs.wcs.has_pc()                   lead   1L
+fit_wcs_from_points#assign:xpmin, xpmax, ypmin, ypmax     lead   1L
+fit_wcs_from_points#assign:wcs.pixel_shape                lead   1L
+fit_wcs_from_points#assign:close                          lead   1L
+fit_wcs_from_points#if:use_center_as_proj_point           trail  1L
+fit_wcs_from_points#if:use_center_as_proj_point/else      trail  1L
+fit_wcs_from_points#if:xpmin == xpmax                     lead   4L
+fit_wcs_from_points#if:sip_degree                         lead   1L
+fit_wcs_from_points#if:sip_degree/assign:wcs.wcs.cd       lead   1L
+obsgeo_to_frame                                           doc    35L
+obsgeo_to_frame#if:np.all(obsgeo[:3] == 0) or np.any(~np.isfinite(obsgeo[:3])) lead   1L
+obsgeo_to_frame#if:np.all(obsgeo[:3] == 0) or np.any(~np.isfinite(obsgeo[:3]))/else lead   1L

@@ -1,0 +1,6 @@
+sideword/1  examples/io/create-mef.py  5 records  ~350 tok
+<module>                          doc   15L
+new_hdul                          lead  5L
+<module>#call:new_hdul.writeto~1  lead  2L
+hdu1                              lead  7L
+<module>#call:os.remove           lead  2L

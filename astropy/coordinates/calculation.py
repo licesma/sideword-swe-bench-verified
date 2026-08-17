@@ -1,14 +1,11 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
-# Standard library
 import re
 import textwrap
 import warnings
 from datetime import datetime
 from urllib.request import Request, urlopen
 
-# Third-party
 from astropy import time as atime
 from astropy.utils.console import _color_text, color_print
 
@@ -26,7 +23,6 @@ class CelestialError(ValueError):
 
 
 def get_sign(dt):
-    """ """
     if (int(dt.month) == 12 and int(dt.day) >= 22) or (
         int(dt.month) == 1 and int(dt.day) <= 19
     ):
@@ -93,8 +89,6 @@ _VALID_SIGNS = [
     "scorpio",
     "sagittarius",
 ]
-# Some of the constellation names map to different astrological "sign names".
-# Astrologers really needs to talk to the IAU...
 _CONST_TO_SIGNS = {"capricornus": "capricorn", "scorpius": "scorpio"}
 
 _ZODIAC = (
@@ -113,37 +107,11 @@ _ZODIAC = (
 )
 
 
-# https://stackoverflow.com/questions/12791871/chinese-zodiac-python-program
 def _get_zodiac(yr):
     return _ZODIAC[(yr - _ZODIAC[0][0]) % 12][1]
 
 
 def horoscope(birthday, corrected=True, chinese=False):
-    """
-    Enter your birthday as an `astropy.time.Time` object and
-    receive a mystical horoscope about things to come.
-
-    Parameters
-    ----------
-    birthday : `astropy.time.Time` or str
-        Your birthday as a `datetime.datetime` or `astropy.time.Time` object
-        or "YYYY-MM-DD"string.
-    corrected : bool
-        Whether to account for the precession of the Earth instead of using the
-        ancient Greek dates for the signs.  After all, you do want your *real*
-        horoscope, not a cheap inaccurate approximation, right?
-
-    chinese : bool
-        Chinese annual zodiac wisdom instead of Western one.
-
-    Returns
-    -------
-    Infinite wisdom, condensed into astrologically precise prose.
-
-    Notes
-    -----
-    This function was implemented on April 1.  Take note of that date.
-    """
     from bs4 import BeautifulSoup
 
     today = datetime.now()
@@ -162,8 +130,6 @@ def horoscope(birthday, corrected=True, chinese=False):
         birthday = datetime.strptime(birthday, "%Y-%m-%d")
 
     if chinese:
-        # TODO: Make this more accurate by using the actual date, not just year
-        # Might need third-party tool like https://pypi.org/project/lunardate
         zodiac_sign = _get_zodiac(birthday.year)
         url = (
             "https://www.horoscope.com/us/horoscopes/yearly/"
@@ -176,7 +142,6 @@ def horoscope(birthday, corrected=True, chinese=False):
             with urlopen(res) as f:
                 try:
                     doc = BeautifulSoup(f, "html.parser")
-                    # TODO: Also include Love, Family & Friends, Work, Money, More?
                     item = doc.find(id="overview")
                     desc = item.getText()
                 except Exception:
@@ -189,7 +154,7 @@ def horoscope(birthday, corrected=True, chinese=False):
 
         if corrected:
             with warnings.catch_warnings():
-                warnings.simplefilter("ignore")  # Ignore ErfaWarning
+                warnings.simplefilter("ignore")
                 zodiac_sign = get_sun(birthday).get_constellation().lower()
             zodiac_sign = _CONST_TO_SIGNS.get(zodiac_sign, zodiac_sign)
             if zodiac_sign not in _VALID_SIGNS:

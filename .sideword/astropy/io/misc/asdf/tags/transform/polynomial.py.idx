@@ -1,0 +1,10 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/polynomial.py  9 records  ~360 tok
+<module>#import:numpy                                     lead  1L
+ShiftType.assert_equal#call:TransformType.assert_equal    lead  1L
+ScaleType.assert_equal#call:TransformType.assert_equal    lead  1L
+MultiplyType.assert_equal#call:TransformType.assert_equal lead  1L
+PolynomialTypeBase.to_tree_transform#if:cls.version >= PolynomialTypeBase.DOMAIN_WINDOW_MIN_VERSION/if:ndim == 1 lead  3L
+PolynomialTypeBase.assert_equal#call:TransformType.assert_equal lead  1L
+PolynomialTypeBase.assert_equal#if:cls.version > PolynomialTypeBase.DOMAIN_WINDOW_MIN_VERSION/if:isinstance(a, modeling.models.Polynomial1D) lead  2L
+OrthoPolynomialType.assert_equal#call:TransformType.assert_equal lead  2L
+Linear1DType.assert_equal#call:TransformType.assert_equal lead  1L

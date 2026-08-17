@@ -1,0 +1,11 @@
+sideword/1  astropy/units/format/base.py  10 records  ~620 tok
+<module>#import:.                                     lead  1L
+Base                                                  doc   3L
+Base.__new__#return                                   lead  3L
+Base.__init_subclass__#if:"name" not in cls.__dict__  lead  2L
+Base.format_exponential_notation                      doc   16L
+Base._format_unit_power                               doc   5L
+Base.to_string                                        doc   23L
+Base.to_string#if:unit.scale == 1                     lead  3L
+Base.to_string#if:len(unit.bases)                     lead  2L
+Base.parse                                            doc   3L

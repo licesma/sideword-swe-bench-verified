@@ -1,0 +1,11 @@
+sideword/1  astropy/io/votable/xmlutil.py  10 records  ~460 tok
+<module>                        lead  1L
+<module>                        doc   3L
+<module>#import:astropy.logger  lead  1L
+<module>#import:.exceptions     lead  1L
+check_id                        doc   7L
+fix_id                          doc   6L
+check_token                     doc   5L
+check_mime_content_type         doc   6L
+check_anyuri                    doc   6L
+validate_schema                 doc   22L

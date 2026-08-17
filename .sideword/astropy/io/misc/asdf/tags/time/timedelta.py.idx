@@ -1,0 +1,4 @@
+sideword/1  astropy/io/misc/asdf/tags/time/timedelta.py  3 records  ~50 tok
+<module>#import:functools  lead   1L
+allclose_jd2               trail  1L
+allclose_sec               trail  1L

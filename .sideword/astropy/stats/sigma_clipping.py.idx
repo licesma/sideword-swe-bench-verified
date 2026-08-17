@@ -1,0 +1,38 @@
+sideword/1  astropy/stats/sigma_clipping.py  37 records  ~2940 tok
+<module>                                                  lead   1L
+_move_tuple_axes_first                                    doc    5L
+_move_tuple_axes_first#assign:naxis                       lead   1L
+_move_tuple_axes_first#assign:axis                        lead   1L
+_move_tuple_axes_first#assign:destination                 lead   1L
+_move_tuple_axes_first#assign:array_new~1                 lead   2L
+_move_tuple_axes_first#assign:array_new~2                 lead   2L
+_nanmean                                                  doc    1L
+_nanmedian                                                doc    1L
+_nanstd                                                   doc    1L
+_nanmadstd                                                doc    1L
+SigmaClip.__init__#if:self.grow                           lead   2L
+SigmaClip._compute_bounds#with:warnings.catch_warnings()  lead   2L
+SigmaClip._sigmaclip_fast                                 doc    3L
+SigmaClip._sigmaclip_fast#if:not isiterable(axis)/else/assign:axis~1 lead   3L
+SigmaClip._sigmaclip_fast#if:transposed_shape is not None/assign:mask~1 lead   1L
+SigmaClip._sigmaclip_noaxis                               doc    6L
+SigmaClip._sigmaclip_noaxis#if:isinstance(filtered_data, np.ma.MaskedArray) lead   1L
+SigmaClip._sigmaclip_noaxis#assign:good_mask              lead   1L
+SigmaClip._sigmaclip_noaxis#if:masked/assign:filtered_data lead   1L
+SigmaClip._sigmaclip_noaxis#if:masked/with:np.errstate(invalid="ignore") lead   2L
+SigmaClip._sigmaclip_withaxis                             doc    6L
+SigmaClip._sigmaclip_withaxis#assign:filtered_data        lead   1L
+SigmaClip._sigmaclip_withaxis#assign:filtered_data/arg:float trail  1L
+SigmaClip._sigmaclip_withaxis#assign:bad_mask             lead   1L
+SigmaClip._sigmaclip_withaxis#if:isinstance(filtered_data, np.ma.MaskedArray) lead   1L
+SigmaClip._sigmaclip_withaxis#if:axis is not None/if:not isiterable(axis) lead   1L
+SigmaClip._sigmaclip_withaxis#if:axis is not None/assign:mshape lead   2L
+SigmaClip._sigmaclip_withaxis#if:self.grow/assign:cenidx  lead   3L
+SigmaClip._sigmaclip_withaxis#if:self.grow/if:axis is not None/for:n, dim in enumerate(indices)/if:n not in axis lead   3L
+SigmaClip._sigmaclip_withaxis#while:nchanged != 0 and (iteration < self.maxiters)/with:np.errstate(invalid="ignore")/assign:new_mask lead   4L
+SigmaClip._sigmaclip_withaxis#if:masked/if:copy           lead   1L
+SigmaClip._sigmaclip_withaxis#if:masked/if:copy/else/with:np.errstate(invalid="ignore") lead   1L
+SigmaClip.__call__                                        doc    58L
+SigmaClip.__call__#if:self.cenfunc in ("mean", "median") and self.stdfunc in ("std", "mad_std") and axis is not None and not self.grow lead   2L
+SigmaClip.__call__#if:axis is None and not self.grow      lead   4L
+sigma_clipped_stats                                       doc    95L

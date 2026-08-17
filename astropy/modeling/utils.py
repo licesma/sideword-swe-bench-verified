@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module provides utility functions for the models package.
-"""
 import warnings
 
 # pylint: disable=invalid-name
@@ -130,10 +126,6 @@ class AliasDict(MutableMapping):
             del self._store[key]
 
     def __iter__(self):
-        """
-        First iterates over keys from the parent dict (if the aliased keys are
-        present in the parent), followed by any keys in the local store.
-        """
         for key, alias in self._aliases.items():
             if alias in self._parent:
                 yield key
@@ -145,7 +137,6 @@ class AliasDict(MutableMapping):
         return len(list(iter(self)))
 
     def __repr__(self):
-        # repr() just like any other dict--this should look transparent
         store_copy = self._store_type()
         for key, alias in self._aliases.items():
             if alias in self._parent:
@@ -182,18 +173,6 @@ def make_binary_operator_eval(oper, f, g):
 
 
 def poly_map_domain(oldx, domain, window):
-    """
-    Map domain into window by shifting and scaling.
-
-    Parameters
-    ----------
-    oldx : array
-          original coordinates
-    domain : list or tuple of length 2
-          function domain
-    window : list or tuple of length 2
-          range into which to map the domain
-    """
     domain = np.array(domain, dtype=np.float64)
     window = np.array(window, dtype=np.float64)
     if domain.shape != (2,) or window.shape != (2,):
@@ -213,17 +192,6 @@ def _validate_domain_window(value):
 
 @deprecated("5.3", alternative="math.comb")
 def comb(N, k):
-    """
-    The number of combinations of N things taken k at a time.
-
-    Parameters
-    ----------
-    N : int, array
-        Number of things.
-    k : int, array
-        Number of elements taken.
-
-    """
     if (k > N) or (N < 0) or (k < 0):
         return 0
     val = 1
@@ -233,22 +201,11 @@ def comb(N, k):
 
 
 def array_repr_oneline(array):
-    """
-    Represents a multi-dimensional Numpy array flattened onto a single line.
-    """
     r = np.array2string(array, separator=", ", suppress_small=True)
     return " ".join(line.strip() for line in r.splitlines())
 
 
 def combine_labels(left, right):
-    """
-    For use with the join operator &: Combine left input/output labels with
-    right input/output labels.
-
-    If none of the labels conflict then this just returns a sum of tuples.
-    However if *any* of the labels conflict, this appends '0' to the left-hand
-    labels and '1' to the right-hand labels so there is no ambiguity).
-    """
     if set(left).intersection(right):
         left = tuple(label + "0" for label in left)
         right = tuple(label + "1" for label in right)
@@ -257,57 +214,7 @@ def combine_labels(left, right):
 
 
 def ellipse_extent(a, b, theta):
-    """
-    Calculates the half size of a box encapsulating a rotated 2D
-    ellipse.
-
-    Parameters
-    ----------
-    a : float or `~astropy.units.Quantity`
-        The ellipse semimajor axis.
-    b : float or `~astropy.units.Quantity`
-        The ellipse semiminor axis.
-    theta : float or `~astropy.units.Quantity` ['angle']
-        The rotation angle as an angular quantity
-        (`~astropy.units.Quantity` or `~astropy.coordinates.Angle`) or
-        a value in radians (as a float). The rotation angle increases
-        counterclockwise.
-
-    Returns
-    -------
-    offsets : tuple
-        The absolute value of the offset distances from the ellipse center that
-        define its bounding box region, ``(dx, dy)``.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-        from astropy.modeling.models import Ellipse2D
-        from astropy.modeling.utils import ellipse_extent, render_model
-
-        amplitude = 1
-        x0 = 50
-        y0 = 50
-        a = 30
-        b = 10
-        theta = np.pi / 4
-
-        model = Ellipse2D(amplitude, x0, y0, a, b, theta)
-        dx, dy = ellipse_extent(a, b, theta)
-        limits = [x0 - dx, x0 + dx, y0 - dy, y0 + dy]
-        model.bounding_box = limits
-
-        image = render_model(model)
-
-        plt.imshow(image, cmap='binary', interpolation='nearest', alpha=.5,
-                  extent = limits)
-        plt.show()
-    """
-    from .parameters import Parameter  # prevent circular import
+    from .parameters import Parameter
 
     if isinstance(theta, Parameter):
         if theta.quantity is None:
@@ -327,19 +234,6 @@ def ellipse_extent(a, b, theta):
 
 
 def get_inputs_and_params(func):
-    """
-    Given a callable, determine the input variables and the
-    parameters.
-
-    Parameters
-    ----------
-    func : callable
-
-    Returns
-    -------
-    inputs, params : tuple
-        Each entry is a list of inspect.Parameter objects
-    """
     sig = signature(func)
 
     inputs = []
@@ -356,9 +250,6 @@ def get_inputs_and_params(func):
 
 
 def _combine_equivalency_dict(keys, eq1=None, eq2=None):
-    # Given two dictionaries that give equivalencies for a set of keys, for
-    # example input value names, return a dictionary that includes all the
-    # equivalencies
     eq = {}
     for key in keys:
         eq[key] = []
@@ -370,24 +261,18 @@ def _combine_equivalency_dict(keys, eq1=None, eq2=None):
 
 
 def _to_radian(value):
-    """Convert ``value`` to radian."""
     if isinstance(value, u.Quantity):
         return value.to(u.rad)
     return np.deg2rad(value)
 
 
 def _to_orig_unit(value, raw_unit=None, orig_unit=None):
-    """Convert value with ``raw_unit`` to ``orig_unit``."""
     if raw_unit is not None:
         return (value * raw_unit).to(orig_unit)
     return np.rad2deg(value)
 
 
 class _ConstraintsDict(UserDict):
-    """
-    Wrapper around UserDict to allow updating the constraints
-    on a Parameter when the dictionary is updated.
-    """
 
     def __init__(self, model, constraint_type):
         self._model = model
@@ -405,25 +290,6 @@ class _ConstraintsDict(UserDict):
 
 
 class _SpecialOperatorsDict(UserDict):
-    """
-    Wrapper around UserDict to allow for better tracking of the Special
-    Operators for CompoundModels. This dictionary is structured so that
-    one cannot inadvertently overwrite an existing special operator.
-
-    Parameters
-    ----------
-    unique_id: int
-        the last used unique_id for a SPECIAL OPERATOR
-    special_operators: dict
-        a dictionary containing the special_operators
-
-    Notes
-    -----
-    Direct setting of operators (`dict[key] = value`) into the
-    dictionary has been deprecated in favor of the `.add(name, value)`
-    method, so that unique dictionary keys can be generated and tracked
-    consistently.
-    """
 
     def __init__(self, unique_id=0, special_operators={}):
         super().__init__(special_operators)
@@ -453,22 +319,6 @@ class _SpecialOperatorsDict(UserDict):
         return self._unique_id
 
     def add(self, operator_name, operator):
-        """
-        Adds a special operator to the dictionary, and then returns the
-        unique key that the operator is stored under for later reference.
-
-        Parameters
-        ----------
-        operator_name: str
-            the name for the operator
-        operator: function
-            the actual operator function which will be used
-
-        Returns
-        -------
-        the unique operator key for the dictionary
-            `(operator_name, unique_id)`
-        """
         key = (operator_name, self._get_unique_id())
 
         self._set_value(key, operator)

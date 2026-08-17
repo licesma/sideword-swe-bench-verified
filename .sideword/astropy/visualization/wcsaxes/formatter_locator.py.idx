@@ -1,0 +1,24 @@
+sideword/1  astropy/visualization/wcsaxes/formatter_locator.py  23 records  ~1300 tok
+<module>                                                  lead    1L
+<module>#import:re                                        lead    6L
+CUSTOM_UNITS                                              lead    2L
+BaseFormatterLocator                                      doc     3L
+AngleFormatterLocator                                     doc     3L
+AngleFormatterLocator.locator#if:self.values is not None/return lead    1L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:value_min == value_max lead    5L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/assign:spacing_value lead    1L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/assign:dv lead~1  1L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/assign:dv lead~2  1L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/if:self.format is not None and dv < self.base_spacing/assign:spacing_value lead    2L
+AngleFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/if:self.format is not None and dv < self.base_spacing/else/if:self.decimal lead    1L
+AngleFormatterLocator.locator#if:self.values is not None/else/assign:values lead    2L
+AngleFormatterLocator.formatter#if:len(values) > 0/if:self.format is None/if:decimal/assign:spacing lead    12L
+AngleFormatterLocator.formatter#if:len(values) > 0/if:decimal/else/if:unit == u.degree/else/if:format == "ascii"/else/assign:sep lead    3L
+ScalarFormatterLocator                                    doc     3L
+ScalarFormatterLocator.locator#if:self.values is not None/return lead    1L
+ScalarFormatterLocator.locator#if:self.values is not None/else/if:value_min == value_max lead    3L
+ScalarFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/assign:spacing lead    1L
+ScalarFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/assign:dv lead~1  1L
+ScalarFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/assign:dv lead~2  1L
+ScalarFormatterLocator.locator#if:self.values is not None/else/if:self.spacing is not None/elif:self.number is not None/if:self.format is not None and (not self.format.startswith("%")) and dv < self.base_spacing/assign:spacing lead    2L
+ScalarFormatterLocator.locator#if:self.values is not None/else/assign:values lead    2L

@@ -1,0 +1,42 @@
+sideword/1  astropy/coordinates/spectral_coordinate.py  41 records  ~4090 tok
+DEFAULT_DISTANCE                                          lead   1L
+__doctest_skip__                                          lead   1L
+_apply_relativistic_doppler_shift                         doc    12L
+_apply_relativistic_doppler_shift#assign:squantity        lead   2L
+_apply_relativistic_doppler_shift#if:squantity.unit.is_equivalent(u.m) trail  1L
+_apply_relativistic_doppler_shift#if:squantity.unit.is_equivalent(u.m)/elif:squantity.unit.is_equivalent(KMS) trail  1L
+update_differentials_to_match                             doc    9L
+update_differentials_to_match#if:"obstime" in velocity_reference.frame_attributes and hasattr( original, "obstime" ) lead   2L
+update_differentials_to_match#assign:original_icrs        lead   3L
+attach_zero_velocities                                    doc    3L
+SpectralCoord                                             doc    39L
+SpectralCoord.__new__#if:target is not None and observer is not None lead   7L
+SpectralCoord.__new__#if:redshift is not None             lead   2L
+SpectralCoord.__new__#if:redshift is not None/if:not redshift.unit.is_equivalent(u.one) lead   4L
+SpectralCoord.__new__#if:observer is None                 lead   2L
+SpectralCoord.__new__#if:observer is None or target is None lead   3L
+SpectralCoord._validate_coordinate                        doc    15L
+SpectralCoord._validate_coordinate#with:np.errstate(all="ignore") lead   5L
+SpectralCoord._validate_coordinate#if:"s" not in coord.data.differentials lead   3L
+SpectralCoord.replicate                                   doc    40L
+SpectralCoord.replicate#if:copy                           lead   1L
+SpectralCoord.replicate#if:(self.observer is None or self.target is None) and radial_velocity is None and redshift is None lead   2L
+SpectralCoord.quantity                                    doc    10L
+SpectralCoord.observer~1                                  doc    11L
+SpectralCoord.observer~2#if:self._target is not None      lead   1L
+SpectralCoord.target~1                                    doc    11L
+SpectralCoord.target~2#if:self._observer is not None      lead   1L
+SpectralCoord.radial_velocity                             doc    14L
+SpectralCoord.redshift                                    doc    9L
+SpectralCoord._calculate_radial_velocity                  doc    18L
+SpectralCoord._calculate_radial_velocity#assign:observer_icrs lead   2L
+SpectralCoord._normalized_position_vector                 doc    15L
+SpectralCoord._normalized_position_vector#assign:dp_norm[dp_norm == 0] lead   1L
+SpectralCoord.with_observer_stationary_relative_to        doc    32L
+SpectralCoord.with_observer_stationary_relative_to#if:isinstance(frame, SkyCoord) lead   1L
+SpectralCoord.with_observer_stationary_relative_to#if:isinstance(frame, BaseCoordinateFrame)/if:frame.data.differentials/if:velocity is not None post   1L
+SpectralCoord.with_observer_stationary_relative_to#assign:init_obs_vel lead   1L
+SpectralCoord.with_observer_stationary_relative_to#assign:new_data lead   1L
+SpectralCoord.with_radial_velocity_shift                  doc    20L
+SpectralCoord.with_radial_velocity_shift#if:target_shift is None lead   2L
+SpectralCoord.to_rest                                     doc    3L

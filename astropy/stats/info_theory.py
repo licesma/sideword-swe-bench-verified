@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains simple functions for model selection.
-"""
 
 import numpy as np
 
@@ -117,8 +113,6 @@ def bayesian_info_criterion(log_likelihood, n_params, n_samples):
     return n_params * np.log(n_samples) - 2.0 * log_likelihood
 
 
-# NOTE: bic_t - bic_g doctest is skipped because it produced slightly
-# different result in arm64 and big-endian s390x CI jobs.
 def bayesian_info_criterion_lsq(ssr, n_params, n_samples):
     r"""
     Computes the Bayesian Information Criterion (BIC) assuming that the
@@ -300,7 +294,6 @@ def akaike_info_criterion(log_likelihood, n_params, n_samples):
     .. [6] Liddle, A. R. How many cosmological parameters? 2008.
        <https://arxiv.org/pdf/astro-ph/0401198v3.pdf>
     """
-    # Correction in case of small number of observations
     if n_samples / float(n_params) >= 40.0:
         aic = 2.0 * (n_params - log_likelihood)
     else:

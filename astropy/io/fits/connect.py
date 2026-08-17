@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import os
@@ -24,7 +23,6 @@ from .hdu.hdulist import FITS_SIGNATURE
 from .hdu.hdulist import fitsopen as fits_open
 from .util import first
 
-# Keywords to remove for all tables that are read in
 REMOVE_KEYWORDS = [
     "XTENSION",
     "BITPIX",
@@ -37,7 +35,6 @@ REMOVE_KEYWORDS = [
     "THEAP",
 ]
 
-# Column-specific keywords regex
 COLUMN_KEYWORD_REGEXP = "(" + "|".join(KEYWORD_NAMES) + ")[0-9]+"
 
 
@@ -46,19 +43,6 @@ def is_column_keyword(keyword):
 
 
 def is_fits(origin, filepath, fileobj, *args, **kwargs):
-    """
-    Determine whether `origin` is a FITS file.
-
-    Parameters
-    ----------
-    origin : str or readable file-like
-        Path or file object containing a potential FITS file.
-
-    Returns
-    -------
-    is_fits : bool
-        Returns `True` if the given file is a FITS file.
-    """
     if fileobj is not None:
         pos = fileobj.tell()
         sig = fileobj.read(30)
@@ -72,20 +56,12 @@ def is_fits(origin, filepath, fileobj, *args, **kwargs):
 
 
 def _decode_mixins(tbl):
-    """Decode a Table ``tbl`` that has astropy Columns + appropriate meta-data into
-    the corresponding table with mixin columns (as appropriate).
-    """
-    # If available read in __serialized_columns__ meta info which is stored
-    # in FITS COMMENTS between two sentinels.
     try:
         i0 = tbl.meta["comments"].index("--BEGIN-ASTROPY-SERIALIZED-COLUMNS--")
         i1 = tbl.meta["comments"].index("--END-ASTROPY-SERIALIZED-COLUMNS--")
     except (ValueError, KeyError):
         return tbl
 
-    # The YAML data are split into COMMENT cards, with lines longer than 70
-    # characters being split with a continuation character \ (backslash).
-    # Strip the backslashes and join together.
     continuation_line = False
     lines = []
     for line in tbl.meta["comments"][i0 + 1 : i1]:
@@ -101,18 +77,13 @@ def _decode_mixins(tbl):
 
     info = meta.get_header_from_yaml(lines)
 
-    # Add serialized column information to table meta for use in constructing mixins
     tbl.meta["__serialized_columns__"] = info["meta"]["__serialized_columns__"]
 
-    # Use the `datatype` attribute info to update column attributes that are
-    # NOT already handled via standard FITS column keys (name, dtype, unit).
     for col in info["datatype"]:
         for attr in ["description", "meta"]:
             if attr in col:
                 setattr(tbl[col["name"]].info, attr, col[attr])
 
-    # Construct new table with mixins, using tbl.meta['__serialized_columns__']
-    # as guidance.
     tbl = serialize._construct_mixins_from_columns(tbl)
 
     return tbl
@@ -127,62 +98,7 @@ def read_table_fits(
     unit_parse_strict="warn",
     mask_invalid=True,
 ):
-    """
-    Read a Table object from an FITS file.
-
-    If the ``astropy_native`` argument is ``True``, then input FITS columns
-    which are representations of an astropy core object will be converted to
-    that class and stored in the ``Table`` as "mixin columns".  Currently this
-    is limited to FITS columns which adhere to the FITS Time standard, in which
-    case they will be converted to a `~astropy.time.Time` column in the output
-    table.
-
-    Parameters
-    ----------
-    input : str or file-like or compatible `astropy.io.fits` HDU object
-        If a string, the filename to read the table from. If a file object, or
-        a compatible HDU object, the object to extract the table from. The
-        following `astropy.io.fits` HDU objects can be used as input:
-        - :class:`~astropy.io.fits.hdu.table.TableHDU`
-        - :class:`~astropy.io.fits.hdu.table.BinTableHDU`
-        - :class:`~astropy.io.fits.hdu.table.GroupsHDU`
-        - :class:`~astropy.io.fits.hdu.hdulist.HDUList`
-    hdu : int or str, optional
-        The HDU to read the table from.
-    astropy_native : bool, optional
-        Read in FITS columns as native astropy objects where possible instead
-        of standard Table Column objects. Default is False.
-    memmap : bool, optional
-        Whether to use memory mapping, which accesses data on disk as needed. If
-        you are only accessing part of the data, this is often more efficient.
-        If you want to access all the values in the table, and you are able to
-        fit the table in memory, you may be better off leaving memory mapping
-        off. However, if your table would not fit in memory, you should set this
-        to `True`.
-        When set to `True` then ``mask_invalid`` is set to `False` since the
-        masking would cause loading the full data array.
-    character_as_bytes : bool, optional
-        If `True`, string columns are stored as Numpy byte arrays (dtype ``S``)
-        and are converted on-the-fly to unicode strings when accessing
-        individual elements. If you need to use Numpy unicode arrays (dtype
-        ``U``) internally, you should set this to `False`, but note that this
-        will use more memory. If set to `False`, string columns will not be
-        memory-mapped even if ``memmap`` is `True`.
-    unit_parse_strict : str, optional
-        Behaviour when encountering invalid column units in the FITS header.
-        Default is "warn", which will emit a ``UnitsWarning`` and create a
-        :class:`~astropy.units.core.UnrecognizedUnit`.
-        Values are the ones allowed by the ``parse_strict`` argument of
-        :class:`~astropy.units.core.Unit`: ``raise``, ``warn`` and ``silent``.
-    mask_invalid : bool, optional
-        By default the code masks NaNs in float columns and empty strings in
-        string columns. Set this parameter to `False` to avoid the performance
-        penalty of doing this masking step. The masking is always deactivated
-        when using ``memmap=True`` (see above).
-
-    """
     if isinstance(input, HDUList):
-        # Parse all table objects
         tables = dict()
         for ihdu, hdu_item in enumerate(input):
             if isinstance(hdu_item, (TableHDU, BinTableHDU, GroupsHDU)):
@@ -198,8 +114,6 @@ def read_table_fits(
                 )
                 hdu = first(tables)
 
-            # hdu might not be an integer, so we first need to convert it
-            # to the correct HDU index
             hdu = input.index_of(hdu)
 
             if hdu in tables:
@@ -236,8 +150,6 @@ def read_table_fits(
 
     else:
         if memmap:
-            # using memmap is not compatible with masking invalid value by
-            # default so we deactivate the masking
             mask_invalid = False
 
         hdulist = fits_open(input, character_as_bytes=character_as_bytes, memmap=memmap)
@@ -253,24 +165,14 @@ def read_table_fits(
         finally:
             hdulist.close()
 
-    # In the loop below we access the data using data[col.name] rather than
-    # col.array to make sure that the data is scaled correctly if needed.
     data = table.data
 
     columns = []
     for col in data.columns:
-        # Check if column is masked. Here, we make a guess based on the
-        # presence of FITS mask values. For integer columns, this is simply
-        # the null header, for float and complex, the presence of NaN, and for
-        # string, empty strings.
-        # Since Multi-element columns with dtypes such as '2f8' have a subdtype,
-        # we should look up the type of column on that.
         masked = mask = False
         coltype = col.dtype.subdtype[0].type if col.dtype.subdtype else col.dtype.type
         if col.null is not None:
             mask = data[col.name] == col.null
-            # Return a MaskedColumn even if no elements are masked so
-            # we roundtrip better.
             masked = True
         elif mask_invalid and issubclass(coltype, np.inexact):
             mask = np.isnan(data[col.name])
@@ -284,33 +186,27 @@ def read_table_fits(
         else:
             column = Column(data=data[col.name], name=col.name, copy=False)
 
-        # Copy over units
         if col.unit is not None:
             column.unit = u.Unit(
                 col.unit, format="fits", parse_strict=unit_parse_strict
             )
 
-        # Copy over display format
         if col.disp is not None:
             column.format = _fortran_to_python_format(col.disp)
 
         columns.append(column)
 
-    # Create Table object
     t = Table(columns, copy=False)
 
-    # TODO: deal properly with unsigned integers
 
     hdr = table.header
     if astropy_native:
-        # Avoid circular imports, and also only import if necessary.
         from .fitstime import fits_to_time
 
         hdr = fits_to_time(hdr, t)
 
     for key, value, comment in hdr.cards:
         if key in ["COMMENT", "HISTORY"]:
-            # Convert to io.ascii format
             if key == "COMMENT":
                 key = "comments"
 
@@ -319,7 +215,7 @@ def read_table_fits(
             else:
                 t.meta[key] = [value]
 
-        elif key in t.meta:  # key is duplicate
+        elif key in t.meta:
             if isinstance(t.meta[key], list):
                 t.meta[key].append(value)
             else:
@@ -331,22 +227,13 @@ def read_table_fits(
         else:
             t.meta[key] = value
 
-    # TODO: implement masking
 
-    # Decode any mixin columns that have been stored as standard Columns.
     t = _decode_mixins(t)
 
     return t
 
 
 def _encode_mixins(tbl):
-    """Encode a Table ``tbl`` that may have mixin columns to a Table with only
-    astropy Columns + appropriate meta-data to allow subsequent decoding.
-    """
-    # Determine if information will be lost without serializing meta.  This is hardcoded
-    # to the set difference between column info attributes and what FITS can store
-    # natively (name, dtype, unit).  See _get_col_attributes() in table/meta.py for where
-    # this comes from.
     info_lost = any(
         any(
             getattr(col.info, attr, None) not in (None, {})
@@ -355,36 +242,19 @@ def _encode_mixins(tbl):
         for col in tbl.itercols()
     )
 
-    # Convert the table to one with no mixins, only Column objects.  This adds
-    # meta data which is extracted with meta.get_yaml_from_table.  This ignores
-    # Time-subclass columns and leave them in the table so that the downstream
-    # FITS Time handling does the right thing.
 
     with serialize_context_as("fits"):
         encode_tbl = serialize.represent_mixins_as_columns(tbl, exclude_classes=(Time,))
 
-    # If the encoded table is unchanged then there were no mixins.  But if there
-    # is column metadata (format, description, meta) that would be lost, then
-    # still go through the serialized columns machinery.
     if encode_tbl is tbl and not info_lost:
         return tbl
 
-    # Copy the meta dict if it was not copied by represent_mixins_as_columns.
-    # We will modify .meta['comments'] below and we do not want to see these
-    # comments in the input table.
     if encode_tbl is tbl:
         meta_copy = deepcopy(tbl.meta)
         encode_tbl = Table(tbl.columns, meta=meta_copy, copy=False)
 
-    # Get the YAML serialization of information describing the table columns.
-    # This is re-using ECSV code that combined existing table.meta with with
-    # the extra __serialized_columns__ key.  For FITS the table.meta is handled
-    # by the native FITS connect code, so don't include that in the YAML
-    # output.
     ser_col = "__serialized_columns__"
 
-    # encode_tbl might not have a __serialized_columns__ key if there were no mixins,
-    # but machinery below expects it to be available, so just make an empty dict.
     encode_tbl.meta.setdefault(ser_col, {})
 
     tbl_meta_copy = encode_tbl.meta.copy()
@@ -403,7 +273,6 @@ def _encode_mixins(tbl):
         if len(line) == 0:
             lines = [""]
         else:
-            # Split line into 70 character chunks for COMMENT cards
             idxs = list(range(0, len(line) + 70, 70))
             lines = [line[i0:i1] + "\\" for i0, i1 in zip(idxs[:-1], idxs[1:])]
             lines[-1] = lines[-1][:-1]
@@ -415,26 +284,10 @@ def _encode_mixins(tbl):
 
 
 def write_table_fits(input, output, overwrite=False, append=False):
-    """
-    Write a Table object to a FITS file.
-
-    Parameters
-    ----------
-    input : Table
-        The table to write out.
-    output : str
-        The filename to write the table to.
-    overwrite : bool
-        Whether to overwrite any existing file without warning.
-    append : bool
-        Whether to append the table to an existing file
-    """
-    # Encode any mixin columns into standard Columns.
     input = _encode_mixins(input)
 
     table_hdu = table_to_hdu(input, character_as_bytes=True)
 
-    # Check if output file already exists
     if isinstance(output, str) and os.path.exists(output):
         if overwrite:
             os.remove(output)
@@ -442,7 +295,6 @@ def write_table_fits(input, output, overwrite=False, append=False):
             raise OSError(NOT_OVERWRITING_MSG.format(output))
 
     if append:
-        # verify=False stops it reading and checking the existing file.
         fits_append(output, table_hdu.data, table_hdu.header, verify=False)
     else:
         table_hdu.writeto(output)

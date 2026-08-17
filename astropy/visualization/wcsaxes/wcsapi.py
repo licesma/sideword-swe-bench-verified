@@ -1,4 +1,3 @@
-# Functions/classes for WCSAxes related to APE14 WCSes
 
 import numpy as np
 
@@ -105,8 +104,6 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
         coord_meta["format_unit"].append(format_unit)
         coord_meta["unit"].append(axis_unit)
 
-        # For FITS-WCS, for backward-compatibility, we need to make sure that we
-        # provide aliases based on CTYPE for the name.
         if is_fits_wcs:
             name = []
             if isinstance(wcs, WCS):
@@ -142,7 +139,6 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
     coord_meta["default_axislabel_position"] = [""] * wcs.world_n_dim
     coord_meta["default_ticklabel_position"] = [""] * wcs.world_n_dim
     coord_meta["default_ticks_position"] = [""] * wcs.world_n_dim
-    # If the world axis has a name use it, else display the world axis physical type.
     fallback_labels = [
         name[0] if isinstance(name, (list, tuple)) else name
         for name in coord_meta["name"]
@@ -168,9 +164,6 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
     if frame_class is RectangularFrame:
         for i, spine_name in enumerate("bltr"):
             pos = np.nonzero(m[:, i % 2])[0]
-            # If all the axes we have are correlated with each other and we
-            # have inverted the axes, then we need to reverse the index so we
-            # put the 'y' on the left.
             if inv_all_corr[i % 2]:
                 pos = pos[::-1]
 
@@ -181,9 +174,6 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
                 coord_meta["default_ticks_position"][index] = spine_name
                 m[pos[0], :] = 0
 
-        # In the special and common case where the frame is rectangular and
-        # we are dealing with 2-d WCS (after slicing), we show all ticks on
-        # all axes for backward-compatibility.
         if len(world_map) == 2:
             for index in world_map:
                 coord_meta["default_ticks_position"][index] = "bltr"
@@ -197,11 +187,8 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
             )
         )[:, 0]
         for i, spine_name in enumerate("bt"):
-            # Here we are iterating over the correlated axes in world axis order.
-            # We want to sort the correlated axes by their partial derivatives,
-            # so we put the most rapidly changing world axis on the bottom.
             pos = np.nonzero(m[:, 0])[0]
-            order = np.argsort(derivs[pos])[::-1]  # Sort largest to smallest
+            order = np.argsort(derivs[pos])[::-1]
             pos = pos[order]
             if len(pos) > 0:
                 index = world_map[pos[0]]
@@ -210,9 +197,6 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
                 coord_meta["default_ticks_position"][index] = spine_name
                 m[pos[0], :] = 0
 
-        # In the special and common case where the frame is rectangular and
-        # we are dealing with 2-d WCS (after slicing), we show all ticks on
-        # all axes for backward-compatibility.
         if len(world_map) == 1:
             for index in world_map:
                 coord_meta["default_ticks_position"][index] = "bt"
@@ -245,17 +229,11 @@ def transform_coord_meta_from_wcs(wcs, frame_class, slices=None):
 
 
 def apply_slices(wcs, slices):
-    """
-    Take the input WCS and slices and return a sliced WCS for the transform and
-    a mapping of world axes in the sliced WCS to the input WCS.
-    """
     if isinstance(wcs, SlicedLowLevelWCS):
         world_keep = list(wcs._world_keep)
     else:
         world_keep = list(range(wcs.world_n_dim))
 
-    # world_map is the index of the world axis in the input WCS for a given
-    # axis in the transform_wcs
     world_map = list(range(wcs.world_n_dim))
     transform_wcs = wcs
     invert_xy = False
@@ -281,9 +259,6 @@ def wcsapi_to_celestial_frame(wcs):
 
 
 class WCSWorld2PixelTransform(CurvedTransform):
-    """
-    WCS transformation from world to pixel coordinates.
-    """
 
     has_inverse = True
     frame_in = None
@@ -311,7 +286,6 @@ class WCSWorld2PixelTransform(CurvedTransform):
         return self.wcs.world_n_dim
 
     def transform(self, world):
-        # Convert to a list of arrays
         world = list(world.T)
 
         if len(world) != self.wcs.world_n_dim:
@@ -334,16 +308,10 @@ class WCSWorld2PixelTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform.
-        """
         return WCSPixel2WorldTransform(self.wcs, invert_xy=self.invert_xy)
 
 
 class WCSPixel2WorldTransform(CurvedTransform):
-    """
-    WCS transformation from pixel to world coordinates.
-    """
 
     has_inverse = True
 
@@ -370,7 +338,6 @@ class WCSPixel2WorldTransform(CurvedTransform):
         return self.wcs.world_n_dim
 
     def transform(self, pixel):
-        # Convert to a list of arrays
         pixel = list(pixel.T)
 
         if len(pixel) != self.wcs.pixel_n_dim:
@@ -396,7 +363,4 @@ class WCSPixel2WorldTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform.
-        """
         return WCSWorld2PixelTransform(self.wcs, invert_xy=self.invert_xy)

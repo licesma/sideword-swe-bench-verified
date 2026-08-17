@@ -1,0 +1,12 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/implementations/main.py  11 records  ~1030 tok
+<module>                                    doc   6L
+available_methods#try                       lead  1L
+_get_frequency_grid                         doc   14L
+validate_method                             doc   4L
+validate_method#if:method == "auto"         lead  1L
+lombscargle                                 doc   58L
+lombscargle#assign:output_shape             lead  1L
+lombscargle#assign:args                     lead  1L
+lombscargle#if:method == "scipy"            lead  1L
+lombscargle#if:method.startswith("fast")    lead  1L
+lombscargle#if:not method.endswith("chi2")  lead  1L

@@ -1,0 +1,11 @@
+sideword/1  astropy/utils/xml/iterparser.py  10 records  ~960 tok
+<module>                         lead  1L
+<module>                         doc   3L
+<module>#import:contextlib       lead  1L
+<module>#import:astropy.utils    lead  1L
+_convert_to_fd_or_read_function  doc   39L
+_slow_iterparse                  lead  2L
+get_xml_iterator                 doc   35L
+get_xml_encoding                 doc   14L
+get_xml_encoding#return          lead  1L
+xml_readlines                    doc   15L

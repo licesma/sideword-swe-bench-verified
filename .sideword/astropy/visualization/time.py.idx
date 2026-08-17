@@ -1,0 +1,23 @@
+sideword/1  astropy/visualization/time.py  22 records  ~1070 tok
+<module>                                                  lead    1L
+time_support.AstropyTimeLocator.__init__                  lead    2L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS lead    1L
+time_support.AstropyTimeLocator.tick_values#param:self    post    2L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366 trail   1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/assign:tmin lead~1  2L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/assign:tmin lead~2  3L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/assign:ymin lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/if:ymax > ymin + 1 trail   1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/if:ymax > ymin + 1/assign:ystep lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/if:ymax > ymin + 1/assign:times lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/if:ymax > ymin + 1/else trail   1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/if:ymax > ymin + 1/else/assign:times lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/assign:values lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/elif:vrange > 1 trail   1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/else/assign:dv~1 lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/else/assign:dv~2 lead    1L
+time_support.AstropyTimeLocator.tick_values#if:self._converter.format in YMDHMS_FORMATS/if:( self._converter.format != "yday" and vrange > 31 ) or vrange > 366/else/assign:imin lead    1L
+time_support.AstropyTimeLocator.tick_values#assign:values lead    1L
+time_support.MplTimeConverter._original_converter         lead    2L
+time_support.MplTimeConverter.convert                     doc     3L
+time_support.MplTimeConverter.axisinfo                    doc     3L

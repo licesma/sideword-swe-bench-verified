@@ -1,0 +1,54 @@
+sideword/1  astropy/nddata/mixins/ndarithmetic.py  53 records  ~4280 tok
+<module>                                                  lead    2L
+_arit_doc                                                 lead~1  1L
+_arit_doc                                                 lead~2  1L
+NDArithmeticMixin._arithmetic                             doc     58L
+NDArithmeticMixin._arithmetic#assign:kwds2                lead    2L
+NDArithmeticMixin._arithmetic#if:compare_wcs is None      lead    1L
+NDArithmeticMixin._arithmetic#assign:use_masked_arith     lead    3L
+NDArithmeticMixin._arithmetic#if:use_masked_arith/if:not operation_ignores_mask lead    2L
+NDArithmeticMixin._arithmetic#if:use_masked_arith/if:not operation_ignores_mask/if:self.unit is not None and not hasattr(self.data, "unit") lead    2L
+NDArithmeticMixin._arithmetic#if:use_masked_arith/if:not operation_ignores_mask/else lead    2L
+NDArithmeticMixin._arithmetic#if:use_masked_arith/if:not hasattr(result, "mask") lead    2L
+NDArithmeticMixin._arithmetic#if:use_masked_arith/else/assign:result lead    2L
+NDArithmeticMixin._arithmetic#if:not hasattr(result, "unit") and hasattr(self, "unit") lead    1L
+NDArithmeticMixin._arithmetic#if:propagate_uncertainties is None lead    1L
+NDArithmeticMixin._arithmetic#if:self.psf is not None or (operand is not None and operand.psf is not None) lead    1L
+NDArithmeticMixin._arithmetic#if:handle_mask is None/elif:hasattr(result, "mask")/assign:kwargs["mask"] lead    2L
+NDArithmeticMixin._arithmetic#return                      lead    1L
+NDArithmeticMixin._arithmetic_data                        doc     22L
+NDArithmeticMixin._arithmetic_data#if:self.unit is None   lead    1L
+NDArithmeticMixin._arithmetic_uncertainty                 doc     28L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is not None and not isinstance( self.uncertainty, NDUncertainty ) lead    2L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None ) lead    4L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None )/return lead    1L
+NDArithmeticMixin.uncertainty                             lead    2L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None )/elif:self.uncertainty is None/assign:self.uncertainty~2 lead    1L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None )/elif:operand is not None and operand.uncertainty is None/assign:operand.uncertainty~1 lead    1L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None )/else/assign:axis_kwarg lead~1  1L
+NDArithmeticMixin._arithmetic_uncertainty#if:self.uncertainty is None and ( not hasattr(operand, "uncertainty") or operand.uncertainty is None )/else/assign:axis_kwarg lead~2  1L
+NDArithmeticMixin._arithmetic_mask                        doc     29L
+NDArithmeticMixin._arithmetic_mask#if:( self.mask is None and operand is not None and operand.mask is None ) or handle_mask is None lead    1L
+NDArithmeticMixin._arithmetic_mask#if:( self.mask is None and operand is not None and operand.mask is None ) or handle_mask is None/elif:self.mask is None and operand is not None/return lead    1L
+NDArithmeticMixin._arithmetic_mask#if:( self.mask is None and operand is not None and operand.mask is None ) or handle_mask is None/else/return lead    1L
+NDArithmeticMixin._arithmetic_wcs                         doc     34L
+NDArithmeticMixin._arithmetic_wcs#param:self              post    3L
+NDArithmeticMixin._arithmetic_wcs#if:not compare_wcs(self.wcs, operand.wcs, **kwds) lead    2L
+NDArithmeticMixin._arithmetic_meta                        doc     24L
+NDArithmeticMixin._arithmetic_meta#return                 lead    1L
+NDArithmeticMixin.min#assign:propagate_uncertainties      lead    1L
+NDArithmeticMixin.max#assign:propagate_uncertainties      lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic             doc     31L
+NDArithmeticMixin._prepare_then_do_arithmetic#param:self_or_cls post    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/assign:cls lead    2L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/if:operand2 is None/assign:operand2 lead    3L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/if:operand2 is None/else/assign:operand lead    3L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/else/assign:cls lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/else/if:operand2 is None lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:isinstance(self_or_cls, NDArithmeticMixin)/else/assign:operand lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:operand2 is not None and not issubclass( operand2.__class__, NDArithmeticMixin ) lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:operand2 is not None and not issubclass( operand2.__class__, NDArithmeticMixin )/assign:operand2 lead    4L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:operand2 is not None and not issubclass( operand2.__class__, NDArithmeticMixin )/assign:result, init_kwds lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:operand2 is not None and not issubclass( operand2.__class__, NDArithmeticMixin )/elif:issubclass(operand2.__class__, NDArithmeticMixin)/assign:result, init_kwds lead    1L
+NDArithmeticMixin._prepare_then_do_arithmetic#if:operand2 is not None and not issubclass( operand2.__class__, NDArithmeticMixin )/else/assign:result, init_kwds lead    2L
+NDArithmeticMixin._prepare_then_do_arithmetic#return      lead    1L

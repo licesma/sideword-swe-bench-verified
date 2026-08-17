@@ -1,0 +1,7 @@
+sideword/1  astropy/cosmology/io/utils.py  6 records  ~290 tok
+<module>                                           lead   1L
+convert_parameter_to_column                        doc    13L
+convert_parameter_to_column#assign:shape           trail  1L
+convert_parameter_to_column#assign:col/arg:dtype   trail  1L
+convert_parameter_to_model_parameter               doc    15L
+convert_parameter_to_model_parameter#assign:attrs  lead   1L

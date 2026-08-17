@@ -1,0 +1,10 @@
+sideword/1  astropy/io/fits/_tiled_compression/quantization.py  9 records  ~380 tok
+<module>                                                  doc   3L
+Quantize                                                  doc   3L
+Quantize.quantize_level                                   lead  1L
+Quantize.decode_quantized                                 lead  4L
+Quantize.decode_quantized                                 doc   13L
+Quantize.decode_quantized#if:self.dither_method == -1     lead  1L
+Quantize.decode_quantized#if:self.dither_method == -1/return lead  1L
+Quantize.encode_quantized                                 doc   13L
+Quantize.encode_quantized#if:uarray.dtype.itemsize == 4   lead  1L

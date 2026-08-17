@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""This module implements the base CCDData class."""
 
 import itertools
 
@@ -25,39 +23,16 @@ _known_uncertainties = (StdDevUncertainty, VarianceUncertainty, InverseVariance)
 _unc_name_to_cls = {cls.__name__: cls for cls in _known_uncertainties}
 _unc_cls_to_name = {cls: cls.__name__ for cls in _known_uncertainties}
 
-# Global value which can turn on/off the unit requirements when creating a
-# CCDData. Should be used with care because several functions actually break
-# if the unit is None!
 _config_ccd_requires_unit = True
 
 
 def _arithmetic(op):
-    """Decorator factory which temporarily disables the need for a unit when
-    creating a new CCDData instance. The final result must have a unit.
-
-    Parameters
-    ----------
-    op : function
-        The function to apply. Supported are:
-
-        - ``np.add``
-        - ``np.subtract``
-        - ``np.multiply``
-        - ``np.true_divide``
-
-    Notes
-    -----
-    Should only be used on CCDData ``add``, ``subtract``, ``divide`` or
-    ``multiply`` because only these methods from NDArithmeticMixin are
-    overwritten.
-    """
 
     def decorator(func):
         def inner(self, operand, operand2=None, **kwargs):
             global _config_ccd_requires_unit
             _config_ccd_requires_unit = False
             result = self._prepare_then_do_arithmetic(op, operand, operand2, **kwargs)
-            # Wrap it again as CCDData so it checks the final unit.
             _config_ccd_requires_unit = True
             return result.__class__(result)
 
@@ -203,16 +178,10 @@ class CCDData(NDDataArray):
                 raise TypeError("the wcs must be a WCS instance.")
             self._wcs = llwcs
 
-        # Check if a unit is set. This can be temporarily disabled by the
-        # _CCDDataUnit contextmanager.
         if _config_ccd_requires_unit and self.unit is None:
             raise ValueError("a unit for CCDData must be specified.")
 
     def _slice_wcs(self, item):
-        """
-        Override the WCS slicing behaviour so that the wcs attribute continues
-        to be an `astropy.wcs.WCS`.
-        """
         if self.wcs is None:
             return None
 
@@ -303,62 +272,9 @@ class CCDData(NDDataArray):
         as_image_hdu=False,
         hdu_psf="PSFIMAGE",
     ):
-        """Creates an HDUList object from a CCDData object.
-
-        Parameters
-        ----------
-        hdu_mask, hdu_uncertainty, hdu_flags, hdu_psf : str or None, optional
-            If it is a string append this attribute to the HDUList as
-            `~astropy.io.fits.ImageHDU` with the string as extension name.
-            Flags are not supported at this time. If ``None`` this attribute
-            is not appended.
-            Default is ``'MASK'`` for mask, ``'UNCERT'`` for uncertainty,
-            ``'PSFIMAGE'`` for psf, and `None` for flags.
-
-        wcs_relax : bool
-            Value of the ``relax`` parameter to use in converting the WCS to a
-            FITS header using `~astropy.wcs.WCS.to_header`. The common
-            ``CTYPE`` ``RA---TAN-SIP`` and ``DEC--TAN-SIP`` requires
-            ``relax=True`` for the ``-SIP`` part of the ``CTYPE`` to be
-            preserved.
-
-        key_uncertainty_type : str, optional
-            The header key name for the class name of the uncertainty (if any)
-            that is used to store the uncertainty type in the uncertainty hdu.
-            Default is ``UTYPE``.
-
-            .. versionadded:: 3.1
-
-        as_image_hdu : bool
-            If this option is `True`, the first item of the returned
-            `~astropy.io.fits.HDUList` is a `~astropy.io.fits.ImageHDU`, instead
-            of the default `~astropy.io.fits.PrimaryHDU`.
-
-        Raises
-        ------
-        ValueError
-            - If ``self.mask`` is set but not a `numpy.ndarray`.
-            - If ``self.uncertainty`` is set but not a astropy uncertainty type.
-            - If ``self.uncertainty`` is set but has another unit then
-              ``self.data``.
-
-        NotImplementedError
-            Saving flags is not supported.
-
-        Returns
-        -------
-        hdulist : `~astropy.io.fits.HDUList`
-        """
         if isinstance(self.header, fits.Header):
-            # Copy here so that we can modify the HDU header by adding WCS
-            # information without changing the header of the CCDData object.
             header = self.header.copy()
         else:
-            # Because _insert_in_metadata_fits_safe is written as a method
-            # we need to create a dummy CCDData instance to hold the FITS
-            # header we are constructing. This probably indicates that
-            # _insert_in_metadata_fits_safe should be rewritten in a more
-            # sensible way...
             dummy_ccd = CCDData([1], meta=fits.Header(), unit="adu")
             for k, v in self.header.items():
                 dummy_ccd._insert_in_metadata_fits_safe(k, v)
@@ -366,18 +282,6 @@ class CCDData(NDDataArray):
         if self.unit is not u.dimensionless_unscaled:
             header["bunit"] = self.unit.to_string()
         if self.wcs:
-            # Simply extending the FITS header with the WCS can lead to
-            # duplicates of the WCS keywords; iterating over the WCS
-            # header should be safer.
-            #
-            # Turns out if I had read the io.fits.Header.extend docs more
-            # carefully, I would have realized that the keywords exist to
-            # avoid duplicates and preserve, as much as possible, the
-            # structure of the commentary cards.
-            #
-            # Note that until astropy/astropy#3967 is closed, the extend
-            # will fail if there are comment cards in the WCS header but
-            # not header.
             wcs_header = self.wcs.to_header(relax=wcs_relax)
             header.extend(wcs_header, useblanks=False, update=True)
 
@@ -387,19 +291,13 @@ class CCDData(NDDataArray):
             hdus = [fits.PrimaryHDU(self.data, header)]
 
         if hdu_mask and self.mask is not None:
-            # Always assuming that the mask is a np.ndarray (check that it has
-            # a 'shape').
             if not hasattr(self.mask, "shape"):
                 raise ValueError("only a numpy.ndarray mask can be saved.")
 
-            # Convert boolean mask to uint since io.fits cannot handle bool.
             hduMask = fits.ImageHDU(self.mask.astype(np.uint8), name=hdu_mask)
             hdus.append(hduMask)
 
         if hdu_uncertainty and self.uncertainty is not None:
-            # We need to save some kind of information which uncertainty was
-            # used so that loading the HDUList can infer the uncertainty type.
-            # No idea how this can be done so only allow StdDevUncertainty.
             uncertainty_cls = self.uncertainty.__class__
             if uncertainty_cls not in _known_uncertainties:
                 raise ValueError(
@@ -410,10 +308,6 @@ class CCDData(NDDataArray):
             hdr_uncertainty = fits.Header()
             hdr_uncertainty[key_uncertainty_type] = uncertainty_name
 
-            # Assuming uncertainty is an StdDevUncertainty save just the array
-            # this might be problematic if the Uncertainty has a unit differing
-            # from the data so abort for different units. This is important for
-            # astropy > 1.2
             if hasattr(self.uncertainty, "unit") and self.uncertainty.unit is not None:
                 if not _uncertainty_unit_equivalent_to_parent(
                     uncertainty_cls, self.uncertainty.unit, self.unit
@@ -435,7 +329,6 @@ class CCDData(NDDataArray):
             )
 
         if hdu_psf and self.psf is not None:
-            # The PSF is an image, so write it as a separate ImageHDU.
             hdu_psf = fits.ImageHDU(self.psf, name=hdu_psf)
             hdus.append(hdu_psf)
 
@@ -444,9 +337,6 @@ class CCDData(NDDataArray):
         return hdulist
 
     def copy(self):
-        """
-        Return a copy of the CCDData object.
-        """
         return self.__class__(self, copy=True)
 
     add = _arithmetic(np.add)(NDDataArray.add)
@@ -455,28 +345,6 @@ class CCDData(NDDataArray):
     divide = _arithmetic(np.true_divide)(NDDataArray.divide)
 
     def _insert_in_metadata_fits_safe(self, key, value):
-        """
-        Insert key/value pair into metadata in a way that FITS can serialize.
-
-        Parameters
-        ----------
-        key : str
-            Key to be inserted in dictionary.
-
-        value : str or None
-            Value to be inserted.
-
-        Notes
-        -----
-        This addresses a shortcoming of the FITS standard. There are length
-        restrictions on both the ``key`` (8 characters) and ``value`` (72
-        characters) in the FITS standard. There is a convention for handling
-        long keywords and a convention for handling long values, but the
-        two conventions cannot be used at the same time.
-
-        This addresses that case by checking the length of the ``key`` and
-        ``value`` and, if necessary, shortening the key.
-        """
         if len(key) > 8 and len(value) > 72:
             short_name = key[:8]
             self.meta[f"HIERARCH {key.upper()}"] = (
@@ -487,7 +355,6 @@ class CCDData(NDDataArray):
         else:
             self.meta[key] = value
 
-    # A dictionary mapping "known" invalid fits unit
     known_invalid_fits_unit_strings = {
         "ELECTRONS/S": u.electron / u.s,
         "ELECTRONS": u.electron,
@@ -495,71 +362,36 @@ class CCDData(NDDataArray):
     }
 
 
-# These need to be importable by the tests...
 _KEEP_THESE_KEYWORDS_IN_HEADER = ["JD-OBS", "MJD-OBS", "DATE-OBS"]
 _PCs = {"PC1_1", "PC1_2", "PC2_1", "PC2_2"}
 _CDs = {"CD1_1", "CD1_2", "CD2_1", "CD2_2"}
 
 
 def _generate_wcs_and_update_header(hdr):
-    """
-    Generate a WCS object from a header and remove the WCS-specific
-    keywords from the header.
-
-    Parameters
-    ----------
-    hdr : astropy.io.fits.header or other dict-like
-
-    Returns
-    -------
-    new_header, wcs
-    """
-    # Try constructing a WCS object.
     try:
         wcs = WCS(hdr)
     except Exception as exc:
-        # Normally WCS only raises Warnings and doesn't fail but in rare
-        # cases (malformed header) it could fail...
         log.info(
             "An exception happened while extracting WCS information from "
             "the Header.\n{}: {}".format(type(exc).__name__, str(exc))
         )
         return hdr, None
-    # Test for success by checking to see if the wcs ctype has a non-empty
-    # value, return None for wcs if ctype is empty.
     if not wcs.wcs.ctype[0]:
         return (hdr, None)
 
     new_hdr = hdr.copy()
-    # If the keywords below are in the header they are also added to WCS.
-    # It seems like they should *not* be removed from the header, though.
 
     wcs_header = wcs.to_header(relax=True)
     for k in wcs_header:
         if k not in _KEEP_THESE_KEYWORDS_IN_HEADER:
             new_hdr.remove(k, ignore_missing=True)
 
-    # Check that this does not result in an inconsistent header WCS if the WCS
-    # is converted back to a header.
 
     if (_PCs & set(wcs_header)) and (_CDs & set(new_hdr)):
-        # The PCi_j representation is used by the astropy.wcs object,
-        # so CDi_j keywords were not removed from new_hdr. Remove them now.
         for cd in _CDs:
             new_hdr.remove(cd, ignore_missing=True)
 
-    # The other case -- CD in the header produced by astropy.wcs -- should
-    # never happen based on [1], which computes the matrix in PC form.
-    # [1]: https://github.com/astropy/astropy/blob/1cf277926d3598dd672dd528504767c37531e8c9/cextern/wcslib/C/wcshdr.c#L596
-    #
-    # The test test_ccddata.test_wcs_keyword_removal_for_wcs_test_files() does
-    # check for the possibility that both PC and CD are present in the result
-    # so if the implementation of to_header changes in wcslib in the future
-    # then the tests should catch it, and then this code will need to be
-    # updated.
 
-    # We need to check for any SIP coefficients that got left behind if the
-    # header has SIP.
     if wcs.sip is not None:
         keyword = "{}_{}_{}"
         polynomials = ["A", "B", "AP", "BP"]
@@ -582,62 +414,6 @@ def fits_ccddata_reader(
     hdu_psf="PSFIMAGE",
     **kwd,
 ):
-    """
-    Generate a CCDData object from a FITS file.
-
-    Parameters
-    ----------
-    filename : str
-        Name of fits file.
-
-    hdu : int, str, tuple of (str, int), optional
-        Index or other identifier of the Header Data Unit of the FITS
-        file from which CCDData should be initialized. If zero and
-        no data in the primary HDU, it will search for the first
-        extension HDU with data. The header will be added to the primary HDU.
-        Default is ``0``.
-
-    unit : `~astropy.units.Unit`, optional
-        Units of the image data. If this argument is provided and there is a
-        unit for the image in the FITS header (the keyword ``BUNIT`` is used
-        as the unit, if present), this argument is used for the unit.
-        Default is ``None``.
-
-    hdu_uncertainty : str or None, optional
-        FITS extension from which the uncertainty should be initialized. If the
-        extension does not exist the uncertainty of the CCDData is ``None``.
-        Default is ``'UNCERT'``.
-
-    hdu_mask : str or None, optional
-        FITS extension from which the mask should be initialized. If the
-        extension does not exist the mask of the CCDData is ``None``.
-        Default is ``'MASK'``.
-
-    hdu_flags : str or None, optional
-        Currently not implemented.
-        Default is ``None``.
-
-    key_uncertainty_type : str, optional
-        The header key name where the class name of the uncertainty  is stored
-        in the hdu of the uncertainty (if any).
-        Default is ``UTYPE``.
-
-        .. versionadded:: 3.1
-
-    hdu_psf : str or None, optional
-        FITS extension from which the psf image should be initialized. If the
-        extension does not exist the psf of the CCDData is `None`.
-
-    kwd :
-        Any additional keyword parameters are passed through to the FITS reader
-        in :mod:`astropy.io.fits`; see Notes for additional discussion.
-
-    Notes
-    -----
-    FITS files that contained scaled data (e.g. unsigned integer images) will
-    be scaled and the keywords used to manage scaled data in
-    :mod:`astropy.io.fits` are disabled.
-    """
     unsupport_open_keywords = {
         "do_not_scale_image_data": "Image data must be scaled.",
         "scale_back": "Scale information is not preserved.",
@@ -652,16 +428,12 @@ def fits_ccddata_reader(
         if hdu_uncertainty is not None and hdu_uncertainty in hdus:
             unc_hdu = hdus[hdu_uncertainty]
             stored_unc_name = unc_hdu.header.get(key_uncertainty_type, "None")
-            # For compatibility reasons the default is standard deviation
-            # uncertainty because files could have been created before the
-            # uncertainty type was stored in the header.
             unc_type = _unc_name_to_cls.get(stored_unc_name, StdDevUncertainty)
             uncertainty = unc_type(unc_hdu.data)
         else:
             uncertainty = None
 
         if hdu_mask is not None and hdu_mask in hdus:
-            # Mask is saved as uint but we want it to be boolean.
             mask = hdus[hdu_mask].data.astype(np.bool_)
         else:
             mask = None
@@ -674,8 +446,6 @@ def fits_ccddata_reader(
         else:
             psf = None
 
-        # search for the first instance with data if
-        # the primary header is empty.
         if hdu == 0 and hdus[hdu].data is None:
             for i in range(len(hdus)):
                 if (
@@ -684,8 +454,6 @@ def fits_ccddata_reader(
                 ):
                     hdu = i
                     comb_hdr = hdus[hdu].header.copy()
-                    # Add header values from the primary header that aren't
-                    # present in the extension header.
                     comb_hdr.extend(hdr, unique=True)
                     hdr = comb_hdr
                     log.info(f"first HDU with data is extension {hdu}.")
@@ -693,8 +461,6 @@ def fits_ccddata_reader(
 
         if "bunit" in hdr:
             fits_unit_string = hdr["bunit"]
-            # patch to handle FITS files using ADU for the unit instead of the
-            # standard version of 'adu'
             if fits_unit_string.strip().lower() == "adu":
                 fits_unit_string = fits_unit_string.lower()
         else:
@@ -702,8 +468,6 @@ def fits_ccddata_reader(
 
         if fits_unit_string:
             if unit is None:
-                # Convert the BUNIT header keyword to a unit and if that's not
-                # possible raise a meaningful error message.
                 try:
                     kifus = CCDData.known_invalid_fits_unit_strings
                     if fits_unit_string in kifus:
@@ -749,52 +513,6 @@ def fits_ccddata_writer(
     hdu_psf="PSFIMAGE",
     **kwd,
 ):
-    """
-    Write CCDData object to FITS file.
-
-    Parameters
-    ----------
-    ccd_data : CCDData
-        Object to write.
-
-    filename : str
-        Name of file.
-
-    hdu_mask, hdu_uncertainty, hdu_flags, hdu_psf : str or None, optional
-        If it is a string append this attribute to the HDUList as
-        `~astropy.io.fits.ImageHDU` with the string as extension name.
-        Flags are not supported at this time. If ``None`` this attribute
-        is not appended.
-        Default is ``'MASK'`` for mask, ``'UNCERT'`` for uncertainty,
-        ``'PSFIMAGE'`` for psf, and `None` for flags.
-
-    key_uncertainty_type : str, optional
-        The header key name for the class name of the uncertainty (if any)
-        that is used to store the uncertainty type in the uncertainty hdu.
-        Default is ``UTYPE``.
-
-        .. versionadded:: 3.1
-
-    as_image_hdu : bool
-        If this option is `True`, the first item of the returned
-        `~astropy.io.fits.HDUList` is a `~astropy.io.fits.ImageHDU`, instead of
-        the default `~astropy.io.fits.PrimaryHDU`.
-
-    kwd :
-        All additional keywords are passed to :py:mod:`astropy.io.fits`
-
-    Raises
-    ------
-    ValueError
-        - If ``self.mask`` is set but not a `numpy.ndarray`.
-        - If ``self.uncertainty`` is set but not a
-          `~astropy.nddata.StdDevUncertainty`.
-        - If ``self.uncertainty`` is set but has another unit then
-          ``self.data``.
-
-    NotImplementedError
-        Saving flags is not supported.
-    """
     hdu = ccd_data.to_hdu(
         hdu_mask=hdu_mask,
         hdu_uncertainty=hdu_uncertainty,

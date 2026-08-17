@@ -1,0 +1,40 @@
+sideword/1  astropy/utils/shapes.py  39 records  ~2730 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+NDArrayShapeMethods                                       doc    19L
+NDArrayShapeMethods.__getitem__                           lead   6L
+NDArrayShapeMethods.copy                                  doc    4L
+NDArrayShapeMethods.reshape                               doc    9L
+NDArrayShapeMethods.ravel                                 doc    7L
+NDArrayShapeMethods.flatten                               doc    4L
+NDArrayShapeMethods.transpose                             doc    5L
+NDArrayShapeMethods.T                                     doc    5L
+NDArrayShapeMethods.swapaxes                              doc    6L
+NDArrayShapeMethods.diagonal                              doc    5L
+NDArrayShapeMethods.squeeze                               doc    5L
+NDArrayShapeMethods.take                                  doc    5L
+ShapedLikeNDArray                                         doc    18L
+ShapedLikeNDArray.shape#decorator:property                lead   6L
+ShapedLikeNDArray.shape                                   doc    1L
+ShapedLikeNDArray._apply                                  doc    18L
+ShapedLikeNDArray.ndim                                    doc    1L
+ShapedLikeNDArray.size                                    doc    1L
+ShapedLikeNDArray.__bool__                                doc    1L
+ShapedLikeNDArray.__iter__.self_iter                      lead   3L
+ShapedLikeNDArray._APPLICABLE_FUNCTIONS                   lead   1L
+ShapedLikeNDArray._METHOD_FUNCTIONS                       lead   3L
+ShapedLikeNDArray#assign:_METHOD_FUNCTIONS[np.copy]       lead   1L
+ShapedLikeNDArray.__array_function__                      lead   8L
+ShapedLikeNDArray.__array_function__                      doc    1L
+ShapedLikeNDArray.__array_function__#if:function in self._APPLICABLE_FUNCTIONS/if:function is np.broadcast_to/call:kwargs.setdefault lead   2L
+ShapedLikeNDArray.__array_function__#if:self is args[0] and function in self._METHOD_FUNCTIONS lead   2L
+ShapedLikeNDArray.__array_function__#if:self is args[0] and function in self._METHOD_FUNCTIONS/if:method is not None/if:callable(method)/else/return lead   1L
+ShapedLikeNDArray.__array_function__#return               lead   2L
+check_broadcast                                           doc    17L
+check_broadcast#for:dims in zip_longest(*reversed_shapes, fillvalue=1)/for:idx, dim in enumerate(dims)/if:max_dim == 1/assign:max_dim lead   1L
+unbroadcast                                               doc    7L
+unbroadcast#assign:first_not_unity                        lead   1L
+simplify_basic_index                                      doc    18L
+simplify_basic_index#if:not isinstance(basic_index, (tuple, list)) trail  1L
+simplify_basic_index#if:Ellipsis in new_index/assign:e_ind lead   1L
+simplify_basic_index#for:i in range(ndim)/if:i < len(new_index)/if:isinstance(slc, slice)/if:indices[1] == -1 lead   3L

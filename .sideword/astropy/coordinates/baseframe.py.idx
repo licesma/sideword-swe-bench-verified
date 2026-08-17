@@ -1,0 +1,144 @@
+sideword/1  astropy/coordinates/baseframe.py  143 records  ~10810 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+<module>#import:copy                                      lead   1L
+<module>#import:numpy                                     lead   1L
+<module>#import:astropy.utils.decorators                  lead   1L
+frame_transform_graph                                     lead   1L
+_get_repr_cls                                             doc    3L
+_get_diff_cls                                             doc    6L
+_get_repr_classes                                         doc    18L
+_get_repr_classes#for:name, differential_type in differentials.items()/if:differential_type == "base"/assign:differential_type lead   1L
+RepresentationMapping                                     doc    9L
+RepresentationMapping.__new__#return                      lead   1L
+BaseCoordinateFrame                                       doc    37L
+BaseCoordinateFrame.frame_specific_representation_info    lead   2L
+BaseCoordinateFrame.frame_attributes                      post   1L
+BaseCoordinateFrame.__init_subclass__#assign:default_repr lead   1L
+BaseCoordinateFrame.__init_subclass__#if:default_repr is None or isinstance(default_repr, property) lead   3L
+BaseCoordinateFrame.__init_subclass__#call:cls._create_readonly_property~1 lead   4L
+BaseCoordinateFrame.__init_subclass__#assign:frame_attrs  lead   9L
+BaseCoordinateFrame.__init_subclass__#if:not hasattr(cls, "name") lead   1L
+BaseCoordinateFrame.__init_subclass__#if:not hasattr(cls, "name")/elif:BaseCoordinateFrame not in cls.__bases__ and cls.name in [ getattr(base, "name", None) for base in cls.__bases__ ]/assign:cls.name lead   3L
+BaseCoordinateFrame.__init_subclass__#assign:cls._frame_class_cache lead   3L
+BaseCoordinateFrame.__init_subclass__#call:cls.get_frame_attr_defaults lead   2L
+BaseCoordinateFrame._data#arg:args                        trail  1L
+BaseCoordinateFrame.__init__#assign:values                lead   1L
+BaseCoordinateFrame.__init__#assign:values                post   3L
+BaseCoordinateFrame.__init__#for:fnm, fdefault in self.get_frame_attr_defaults().items()/if:fnm in kwargs/assign:values[fnm] lead   2L
+BaseCoordinateFrame.__init__#if:self._data is None        lead   2L
+BaseCoordinateFrame.__init__#if:self._data is None/assign:shapes lead   3L
+BaseCoordinateFrame.__init__#if:self._data is None/if:shapes/if:len(shapes) > 1/for:fnm in shapes lead   3L
+BaseCoordinateFrame.__init__#if:self._data is not None    lead   1L
+BaseCoordinateFrame.__init__#if:self._data is not None/if:"s" in self._data.differentials lead   3L
+BaseCoordinateFrame.__init__#if:self._data is not None/if:"s" in self._data.differentials/assign:key lead   1L
+BaseCoordinateFrame.__init__#if:self._data is not None/assign:self.cache["representation"][key] lead   1L
+BaseCoordinateFrame._infer_representation#if:inspect.isclass(differential_type) and issubclass( differential_type, r.BaseDifferential )/assign:differential_type lead   2L
+BaseCoordinateFrame._infer_representation#if:inspect.isclass(differential_type) and issubclass( differential_type, r.BaseDifferential )/elif:isinstance(differential_type, str)/assign:diff_cls lead   2L
+BaseCoordinateFrame._infer_representation#if:inspect.isclass(differential_type) and issubclass( differential_type, r.BaseDifferential )/elif:differential_type is None/if:representation_type == self.default_representation/else/assign:differential_type/key:s trail  1L
+BaseCoordinateFrame._infer_data#assign:representation_data lead   1L
+BaseCoordinateFrame._infer_data#assign:args/arg:args      trail  1L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/assign:representation_data/arg:0 trail  1L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/assign:repr_kwargs lead   2L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/for:nmkw, nmrep in self.representation_component_names.items()/if:len(args) > 0/assign:repr_kwargs[nmrep] lead   1L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/if:repr_kwargs lead   1L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/if:repr_kwargs/if:repr_kwargs.get("distance", True) is None lead   4L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/if:repr_kwargs/try/except:TypeError/try lead   4L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/assign:differential_cls lead   3L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/for:nmkw, nmrep in diff_component_names.items()/if:len(args) > 0/assign:diff_kwargs[nmrep] lead   1L
+BaseCoordinateFrame._infer_data#if:args and (isinstance(args[0], r.BaseRepresentation) or args[0] is None)/else/if:diff_kwargs/try/except:TypeError/assign:msg~1 lead   4L
+BaseCoordinateFrame._infer_data#if:differential_data/for:comp in representation_data.components lead   4L
+BaseCoordinateFrame._infer_repr_info#if:repr_info is None lead   10L
+BaseCoordinateFrame._infer_repr_info#for:cls_or_name in tuple(repr_info.keys()) lead   6L
+BaseCoordinateFrame._infer_repr_info#for:cls_or_name in tuple(repr_info.keys())/if:isinstance(cls_or_name, str)/assign:_cls lead   2L
+BaseCoordinateFrame._infer_repr_info#call:repr_info.setdefault~1 lead   1L
+BaseCoordinateFrame._infer_repr_info#call:repr_info.setdefault~5 lead   4L
+BaseCoordinateFrame.cache                                 doc    18L
+BaseCoordinateFrame.data                                  doc    5L
+BaseCoordinateFrame.has_data                              doc    3L
+BaseCoordinateFrame.__len__                               lead   2L
+BaseCoordinateFrame.get_frame_attr_defaults               doc    1L
+BaseCoordinateFrame.get_frame_attr_names                  doc    1L
+BaseCoordinateFrame.get_representation_cls                doc    14L
+BaseCoordinateFrame.set_representation_cls                doc    12L
+BaseCoordinateFrame.differential_type~1                   doc    7L
+BaseCoordinateFrame._get_representation_info#param:cls    post   5L
+BaseCoordinateFrame._get_representation_info#if:cls._frame_class_cache.get("last_reprdiff_hash", None) != r.get_reprdiff_cls_hash()/for:( repr_diff_cls, mappings, ) in cls._frame_specific_representation_info.items()/assign:nms lead   3L
+BaseCoordinateFrame._get_representation_info#if:cls._frame_class_cache.get("last_reprdiff_hash", None) != r.get_reprdiff_cls_hash()/for:( repr_diff_cls, mappings, ) in cls._frame_specific_representation_info.items()/for:i, c in enumerate(repr_diff_cls.attr_classes.keys())/if:c in comptomap/if:not ( isinstance(mapp.defaultunit, str) and mapp.defaultunit == "recommended" ) lead   2L
+BaseCoordinateFrame._get_representation_info#if:cls._frame_class_cache.get("last_reprdiff_hash", None) != r.get_reprdiff_cls_hash()/for:( repr_diff_cls, mappings, ) in cls._frame_specific_representation_info.items()/for:i, c in enumerate(repr_diff_cls.attr_classes.keys())/if:c in comptomap/if:not ( isinstance(mapp.defaultunit, str) and mapp.defaultunit == "recommended" )/assign:uns[i] post   1L
+BaseCoordinateFrame._get_representation_info#if:cls._frame_class_cache.get("last_reprdiff_hash", None) != r.get_reprdiff_cls_hash()/for:( repr_diff_cls, mappings, ) in cls._frame_specific_representation_info.items()/assign:repr_attrs[repr_diff_cls]["names"] lead   1L
+BaseCoordinateFrame.representation_info                   doc    4L
+BaseCoordinateFrame._replicate                            doc    16L
+BaseCoordinateFrame._replicate#if:inspect.isclass(data)   lead   3L
+BaseCoordinateFrame.replicate                             doc    26L
+BaseCoordinateFrame.replicate_without_data                doc    26L
+BaseCoordinateFrame.realize_frame                         doc    20L
+BaseCoordinateFrame.represent_as#if:isinstance(s, bool)   lead   4L
+BaseCoordinateFrame.represent_as#assign:repr_classes      lead   3L
+BaseCoordinateFrame.represent_as#if:"s" in self.data.differentials lead   1L
+BaseCoordinateFrame.represent_as#if:"s" in self.data.differentials/if:s == "base" and ( self.data.differentials["s"].__class__ in representation_cls._compatible_differentials ) lead   3L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~1/if:isinstance(self.data, r.UnitSphericalRepresentation) and issubclass(representation_cls, r.CartesianRepresentation) and not isinstance( self.data.differentials["s"], ( r.UnitSphericalDifferential, r.UnitSphericalCosLatDifferential, r.RadialDifferential, ), ) lead   3L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~1/assign:data lead   1L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~1/assign:diff trail  1L
+BaseCoordinateFrame.represent_as#if:not cached_repr/assign:new_attrs lead   2L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~2/assign:data_diff lead   1L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~2/assign:new_attrs lead   2L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~2/if:new_attrs and in_frame_units/for:comp, new_attr_unit in zip(diff.components, new_attrs["units"])/if:isinstance( data_diff, ( r.UnitSphericalDifferential, r.UnitSphericalCosLatDifferential, ), ) and comp not in data_diff.__class__.attr_classes lead   6L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~2/if:new_attrs and in_frame_units/for:comp, new_attr_unit in zip(diff.components, new_attrs["units"])/if:new_attr_unit and hasattr(diff, comp) lead   5L
+BaseCoordinateFrame.represent_as#if:not cached_repr/if:differential_cls~2/if:new_attrs and in_frame_units/call:data._differentials.update lead   9L
+BaseCoordinateFrame.transform_to                          doc    20L
+BaseCoordinateFrame.transform_to#if:inspect.isclass(new_frame)/assign:new_frame lead   1L
+BaseCoordinateFrame.transform_to#if:hasattr(new_frame, "_sky_coord_frame")/assign:new_frame lead   2L
+BaseCoordinateFrame.transform_to#if:trans is None/if:new_frame is self.__class__/return lead   1L
+BaseCoordinateFrame.is_transformable_to                   doc    31L
+BaseCoordinateFrame.is_frame_attr_default                 doc    16L
+BaseCoordinateFrame._frameattr_equiv                      doc    14L
+BaseCoordinateFrame._frameattr_equiv#if:left_fattr is right_fattr/return lead   1L
+BaseCoordinateFrame._frameattr_equiv#if:left_fattr is right_fattr/elif:left_fattr is None or right_fattr is None/return lead   1L
+BaseCoordinateFrame._frameattr_equiv#if:left_is_repr and right_is_repr/if:getattr(left_fattr, "differentials", False) or getattr( right_fattr, "differentials", False ) lead   1L
+BaseCoordinateFrame._frameattr_equiv#if:left_is_repr and right_is_repr/if:isinstance(right_fattr, left_fattr.__class__)/return lead   1L
+BaseCoordinateFrame._frameattr_equiv#if:left_is_repr and right_is_repr/if:isinstance(right_fattr, left_fattr.__class__)/else/return lead   1L
+BaseCoordinateFrame._frameattr_equiv#if:left_is_coord and right_is_coord/if:left_fattr.is_equivalent_frame(right_fattr) lead   1L
+BaseCoordinateFrame.is_equivalent_frame                   doc    22L
+BaseCoordinateFrame._data_repr                            doc    1L
+BaseCoordinateFrame._data_repr#if:self.representation_type/assign:part1, _, remainder lead   1L
+BaseCoordinateFrame._data_repr#if:self.representation_type/if:remainder != ""/assign:invnames lead   1L
+BaseCoordinateFrame._data_repr#if:self.representation_type/if:remainder != ""/assign:data_repr lead   1L
+BaseCoordinateFrame._data_repr#if:data_repr.startswith("<" + data.__class__.__name__)/assign:data_repr lead   2L
+BaseCoordinateFrame._frame_attrs_repr                     doc    3L
+BaseCoordinateFrame._frame_attrs_repr#for:attribute_name in self.frame_attributes/if:hasattr(attr, "_astropy_repr_in_frame") lead   3L
+BaseCoordinateFrame._apply                                doc    24L
+BaseCoordinateFrame._apply#for:attr in self.frame_attributes/if:attr in self._attr_names_with_defaults/else/if:getattr(value, "shape", ())/elif:method == "copy" or method == "flatten"/assign:value lead   3L
+BaseCoordinateFrame.__setitem__#if:self._data._differentials/if:self._data._differentials.keys() != value._data._differentials.keys() lead   2L
+BaseCoordinateFrame.__setitem__#assign:self._data[item]   lead   1L
+BaseCoordinateFrame.__setitem__#call:self.cache.clear     lead   2L
+BaseCoordinateFrame.__dir__                               doc    6L
+BaseCoordinateFrame.__getattr__                           doc    7L
+BaseCoordinateFrame.__getattr__#if:attr.startswith("_")   lead   5L
+BaseCoordinateFrame.__getattr__#if:attr.startswith("_")/return/arg:attr trail  1L
+BaseCoordinateFrame.__getattr__#if:attr in repr_names/if:self._data is None/expr:self.data trail  1L
+BaseCoordinateFrame.__getattr__#if:attr in repr_names/if:self._data is None/expr:self.data post   1L
+BaseCoordinateFrame.__getattr__#if:attr in diff_names/if:self._data is None/expr:self.data trail  1L
+BaseCoordinateFrame.__getattr__#if:attr in diff_names/assign:rep lead   4L
+BaseCoordinateFrame.__getattr__#return/arg:attr           trail  1L
+BaseCoordinateFrame.__setattr__#if:not attr.startswith("_") lead   1L
+BaseCoordinateFrame.__eq__                                doc    5L
+BaseCoordinateFrame.__eq__#if:self._data is None and value._data is None/return lead   1L
+BaseCoordinateFrame.separation                            doc    29L
+BaseCoordinateFrame.separation#assign:sep                 lead   1L
+BaseCoordinateFrame.separation_3d                         doc    19L
+BaseCoordinateFrame.separation_3d#assign:other_in_self_system lead   1L
+BaseCoordinateFrame.separation_3d#assign:self_car         lead   2L
+BaseCoordinateFrame.cartesian                             doc    4L
+BaseCoordinateFrame.cartesian#return                      lead   2L
+BaseCoordinateFrame.cylindrical                           doc    4L
+BaseCoordinateFrame.cylindrical#return                    lead   2L
+BaseCoordinateFrame.spherical                             doc    4L
+BaseCoordinateFrame.spherical#return                      lead   2L
+BaseCoordinateFrame.sphericalcoslat                       doc    5L
+BaseCoordinateFrame.sphericalcoslat#return                lead   2L
+BaseCoordinateFrame.velocity                              doc    6L
+BaseCoordinateFrame.proper_motion                         doc    8L
+BaseCoordinateFrame.radial_velocity                       doc    4L
+GenericFrame                                              doc    11L
+GenericFrame.name                                         trail  1L

@@ -1,0 +1,16 @@
+sideword/1  .pyinstaller/run_astropy_tests.py  15 records  ~650 tok
+<module>#if:len(sys.argv) == 3 and sys.argv[1] == "--astropy-root"/else/if:len(sys.argv) > 1 lead  4L
+pos                                                       lead  4L
+<module>#for:root, dirnames, files in os.walk(os.path.join(ROOT, "astropy"))/for:dirname in dirnames lead  1L
+<module>#for:root, dirnames, files in os.walk(os.path.join(ROOT, "astropy"))/for:dirname in dirnames/if:dirname == "tests" and not root.endswith("astropy") lead  2L
+init_filename                                             lead  3L
+<module>#for:root, dirnames, files in os.walk(os.path.join(ROOT, "astropy"))/for:file in files lead  1L
+<module>#with:open(os.path.join("astropy_tests", "__init__.py"), "w") lead  1L
+<module>#call:os.remove~1                                 lead  1L
+<module>#call:shutil.rmtree                               lead  3L
+<module>#call:os.remove~5                                 lead  1L
+<module>#call:os.remove~7                                 lead  2L
+<module>#call:shutil.copy2                                lead  1L
+<module>#call:matplotlib.use                              lead  2L
+SKIP_TESTS                                                lead  3L
+<module>#call:sys.exit                                    lead  1L

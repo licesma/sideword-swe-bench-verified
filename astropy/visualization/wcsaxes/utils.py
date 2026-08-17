@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import numpy as np
@@ -15,7 +14,6 @@ __all__ = [
 
 
 def select_step_degree(dv):
-    # Modified from axis_artist, supports astropy.units
 
     if dv > 1.0 * u.arcsec:
         degree_limits_ = [1.5, 3, 7, 13, 20, 40, 70, 120, 270, 520]
@@ -107,7 +105,6 @@ def get_coord_meta(frame):
     names = list(frame.representation_component_names.keys())
     coord_meta["name"] = names[:2]
 
-    # Add dummy data to the frame to determine the longitude wrap angle and the units
     frame = frame.realize_frame(UnitSphericalRepresentation(0 * u.deg, 0 * u.deg))
     coord_meta["wrap"] = (frame.spherical.lon.wrap_angle, None)
     coord_meta["unit"] = (frame.spherical.lon.unit, frame.spherical.lat.unit)
@@ -116,22 +113,6 @@ def get_coord_meta(frame):
 
 
 def transform_contour_set_inplace(cset, transform):
-    """
-    Transform a contour set in-place using a specified
-    :class:`matplotlib.transform.Transform`.
-
-    Using transforms with the native Matplotlib contour/contourf can be slow if
-    the transforms have a non-negligible overhead (which is the case for
-    WCS/SkyCoord transforms) since the transform is called for each individual
-    contour line. It is more efficient to stack all the contour lines together
-    temporarily and transform them in one go.
-    """
-    # The contours are represented as paths grouped into levels. Each can have
-    # one or more paths. The approach we take here is to stack the vertices of
-    # all paths and transform them in one go. The pos_level list helps us keep
-    # track of where the set of segments for each overall contour level ends.
-    # The pos_segments list helps us keep track of where each segmnt ends for
-    # each contour level.
     all_paths = []
     pos_level = []
     pos_segments = []
@@ -141,30 +122,22 @@ def transform_contour_set_inplace(cset, transform):
         if len(paths) == 0:
             continue
         all_paths.append(paths)
-        # The last item in pos isn't needed for np.split and in fact causes
-        # issues if we keep it because it will cause an extra empty array to be
-        # returned.
         pos = np.cumsum([len(x) for x in paths])
         pos_segments.append(pos[:-1])
         pos_level.append(pos[-1])
 
-    # As above the last item isn't needed
     pos_level = np.cumsum(pos_level)[:-1]
 
-    # Stack all the segments into a single (n, 2) array
     vertices = [path.vertices for paths in all_paths for path in paths]
     if len(vertices) > 0:
         vertices = np.concatenate(vertices)
     else:
         return
 
-    # Transform all coordinates in one go
     vertices = transform.transform(vertices)
 
-    # Split up into levels again
     vertices = np.split(vertices, pos_level)
 
-    # Now re-populate the segments in the line collections
     for ilevel, vert in enumerate(vertices):
         vert = np.split(vert, pos_segments[ilevel])
         for iseg, ivert in enumerate(vert):

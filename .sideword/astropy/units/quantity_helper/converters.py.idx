@@ -1,0 +1,32 @@
+sideword/1  astropy/units/quantity_helper/converters.py  31 records  ~2470 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+UfuncHelpers                                              doc    7L
+UfuncHelpers.UNSUPPORTED                                  trail  1L
+UfuncHelpers.register_module                              doc    13L
+UfuncHelpers.import_module                                doc    7L
+UfuncHelpers.__missing__                                  doc    5L
+UfuncHelpers.__missing__#with:self._lock/if:ufunc in self lead   1L
+UfuncHelpers.__missing__#with:self._lock/for:module, module_info in list(self.modules.items())/if:ufunc.__name__ in module_info["names"]/try lead   8L
+UfuncHelpers.__setitem__#with:self._lock                  lead   4L
+can_have_arbitrary_unit                                   doc    14L
+converters_and_unit                                       doc    26L
+converters_and_unit#assign:ufunc_helper                   lead   4L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/assign:units lead   3L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/assign:converters, result_unit lead   1L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/if:any(converter is False for converter in converters)/try lead   6L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/if:any(converter is False for converter in converters)/try/for:i, converter in enumerate(converters) lead   2L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/if:any(converter is False for converter in converters)/try/except:TypeError/raise:TypeError lead   2L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/if:result_unit is False lead   4L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/if:result_unit is False/if:units[0] is None or units[0] == dimensionless_unscaled/else/try/except:ValueError/try lead   2L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/else trail  1L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/else/if:method == "at" and nin <= 2/call:converters.insert lead   1L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/else/if:method == "at" and nin <= 2/elif:method in {"reduce", "accumulate", "reduceat"} and nin == 2/if:method == "reduceat"/assign:converters lead   1L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/else/if:unit is not None and result_unit is None lead   1L
+converters_and_unit#if:method == "__call__" or (method == "outer" and function.nin == 2)/else/if:converters[0] is not None or ( unit is not None and unit is not result_unit and (not result_unit.is_equivalent(unit) or result_unit.to(unit) != 1.0) )/raise:UnitsError lead   3L
+check_output                                              doc    26L
+check_output#if:output is None                            lead   2L
+check_output#if:hasattr(output, "__quantity_subclass__")/if:unit is None lead   2L
+check_output#if:hasattr(output, "__quantity_subclass__")/if:inputs and not output.dtype.names lead   5L
+check_output#if:hasattr(output, "__quantity_subclass__")/return lead   2L
+check_output#if:hasattr(output, "__quantity_subclass__")/else/if:not (unit is None or unit is dimensionless_unscaled) lead   1L

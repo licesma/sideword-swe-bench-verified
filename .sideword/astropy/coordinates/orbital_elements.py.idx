@@ -1,0 +1,13 @@
+sideword/1  astropy/coordinates/orbital_elements.py  12 records  ~420 tok
+<module>                         lead  1L
+<module>                         doc   5L
+_MOON_L_R                        lead  2L
+_MOON_B                          lead  2L
+_MOON_B#item:(0, 0, 1, -3, 777)  lead  1L
+calc_moon                        doc   20L
+calc_moon#assign:T               lead  3L
+calc_moon#assign:Lc              lead  1L
+calc_moon#assign:suml~3          lead  1L
+calc_moon#assign:jd1, jd2        lead  1L
+calc_moon#assign:lon             lead  1L
+calc_moon#assign:ecliptic_coo    lead  1L

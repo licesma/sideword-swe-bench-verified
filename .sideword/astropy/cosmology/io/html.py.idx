@@ -1,0 +1,16 @@
+sideword/1  astropy/cosmology/io/html.py  15 records  ~1310 tok
+_FORMAT_TABLE                                             lead   2L
+read_html_table                                           doc    44L
+read_html_table#assign:format                             lead   1L
+read_html_table#with:u.add_enabled_units(cu)              lead   1L
+read_html_table#with:u.add_enabled_units(cu)              trail  1L
+read_html_table#if:latex_names                            lead   3L
+read_html_table#return                                    lead   1L
+write_html_table                                          doc    39L
+write_html_table#assign:format                            lead   1L
+write_html_table#assign:table                             lead   1L
+write_html_table#for:name, col in table.columns.items()/call:table.replace_column lead   1L
+write_html_table#if:latex_names                           lead   1L
+write_html_table#call:table.write                         lead   1L
+html_identify                                             doc    20L
+<module>#call:readwrite_registry.register_reader          lead   2L

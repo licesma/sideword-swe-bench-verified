@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import os
 import sys
@@ -14,8 +13,6 @@ if not sys.platform.startswith("win"):
 
 
 def get_extensions():
-    # Add '-Rpass-missed=.*' to ``extra_compile_args`` when compiling with clang
-    # to report missed optimizations
     sources = [
         os.path.join(C_CONVOLVE_PKGDIR, "_convolve.pyx"),
         os.path.join(C_CONVOLVE_PKGDIR, "src", "convolve.c"),

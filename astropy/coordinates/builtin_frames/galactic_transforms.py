@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy.coordinates.baseframe import frame_transform_graph
 from astropy.coordinates.matrix_utilities import matrix_transpose, rotation_matrix
@@ -10,11 +9,8 @@ from .galactic import Galactic
 from .utils import EQUINOX_B1950, EQUINOX_J2000
 
 
-# Galactic to/from FK4/FK5 ----------------------->
-# can't be static because the equinox is needed
 @frame_transform_graph.transform(DynamicMatrixTransform, FK5, Galactic)
 def fk5_to_gal(fk5coord, galframe):
-    # need precess to J2000 first
     return (
         rotation_matrix(180 - Galactic._lon0_J2000.degree, "z")
         @ rotation_matrix(90 - Galactic._ngp_J2000.dec.degree, "y")

@@ -1,0 +1,43 @@
+sideword/1  astropy/cosmology/parameter.py  42 records  ~1450 tok
+<module>                                                  lead   1L
+Parameter.__init__#assign:self._attr_name                 lead   3L
+Parameter._format_spec#arg:fmt                            trail  1L
+Parameter._unit                                           lead   1L
+Parameter._fvalidate_in                                   lead   1L
+Parameter._fvalidate_in                                   trail  1L
+Parameter._attr_name                                      lead   1L
+Parameter.name                                            doc    1L
+Parameter.unit                                            doc    1L
+Parameter.equivalencies                                   doc    1L
+Parameter.derived                                         doc    1L
+Parameter.__get__                                         lead   2L
+Parameter.__get__#if:cosmology is None                    lead   1L
+Parameter.__get__#return                                  lead   1L
+Parameter.__set__                                         doc    1L
+Parameter.__set__#if:hasattr(cosmology, self._attr_name_private) lead   1L
+Parameter.__set__#assign:value                            lead   1L
+Parameter.__set__#if:hasattr(value, "setflags")           lead   1L
+Parameter.__set__#call:setattr                            lead   1L
+Parameter.fvalidate#decorator:property                    lead   2L
+Parameter.fvalidate                                       doc    1L
+Parameter.validator                                       doc    13L
+Parameter.validate                                        doc    14L
+Parameter.register_validator                              doc    15L
+Parameter.register_validator#if:fvalidate is not None     lead   1L
+Parameter.register_validator.register                     lead   1L
+Parameter.register_validator.register                     doc    11L
+Parameter._get_init_arguments                             lead   1L
+Parameter._get_init_arguments                             doc    13L
+Parameter._get_init_arguments#assign:kw                   lead   1L
+Parameter._get_init_arguments#assign:kw/key:fvalidate     lead   2L
+Parameter._get_init_arguments#if:self._format_spec        lead   2L
+Parameter.clone#assign:kwargs                             lead   1L
+Parameter.clone#assign:cloned                             lead   1L
+Parameter.clone#assign:cloned._attr_name                  lead   2L
+Parameter.__eq__#return                                   lead   3L
+Parameter.__repr__                                        doc    5L
+_validate_with_unit#decorator:Parameter.register_validator lead   2L
+_validate_with_unit                                       doc    4L
+_validate_to_float                                        doc    1L
+_validate_to_scalar                                       doc    0L
+_validate_non_negative                                    doc    1L

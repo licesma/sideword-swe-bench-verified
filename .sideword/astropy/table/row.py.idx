@@ -1,0 +1,10 @@
+sideword/1  astropy/table/row.py  9 records  ~460 tok
+<module>                                                  lead  1L
+Row.__init__#assign:index                                 lead  1L
+Row._index                                                lead  1L
+Row.__getitem__#try/assign:out                            lead  3L
+Row.__getitem__#try/except:(KeyError, TypeError)/if:self._table._is_list_or_tuple_of_str(item)/else/assign:out lead  1L
+Row.__eq__#if:self._table.masked/raise:ValueError         lead  3L
+Row.__array__                                             doc   7L
+Row.as_void                                               doc   12L
+Row._base_repr_                                           doc   3L

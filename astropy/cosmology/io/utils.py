@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 
@@ -22,25 +21,12 @@ FULLQUALNAME_SUBSTITUTIONS = {
 
 
 def convert_parameter_to_column(parameter, value, meta=None):
-    """Convert a |Cosmology| Parameter to a Table |Column|.
-
-    Parameters
-    ----------
-    parameter : `astropy.cosmology.parameter.Parameter`
-    value : Any
-    meta : dict or None, optional
-        Information from the Cosmology's metadata.
-
-    Returns
-    -------
-    `astropy.table.Column`
-    """
-    shape = (1,) + np.shape(value)  # minimum of 1d
+    shape = (1,) + np.shape(value)
 
     col = Column(
         data=np.reshape(value, shape),
         name=parameter.name,
-        dtype=None,  # inferred from the data
+        dtype=None,
         description=parameter.__doc__,
         format=None,
         meta=meta,
@@ -50,22 +36,6 @@ def convert_parameter_to_column(parameter, value, meta=None):
 
 
 def convert_parameter_to_model_parameter(parameter, value, meta=None):
-    """Convert a Cosmology Parameter to a Model Parameter.
-
-    Parameters
-    ----------
-    parameter : `astropy.cosmology.parameter.Parameter`
-    value : Any
-    meta : dict or None, optional
-        Information from the Cosmology's metadata.
-        This function will use any of: 'getter', 'setter', 'fixed', 'tied',
-        'min', 'max', 'bounds', 'prior', 'posterior'.
-
-    Returns
-    -------
-    `astropy.modeling.Parameter`
-    """
-    # Get from meta information relevant to Model
     attrs = (
         "getter",
         "setter",

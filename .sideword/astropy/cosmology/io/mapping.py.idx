@@ -1,0 +1,26 @@
+sideword/1  astropy/cosmology/io/mapping.py  25 records  ~690 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+__all__                                                   trail  1L
+from_mapping#assign:params/arg:map                        trail  1L
+from_mapping#if:cosmology is None                         lead   3L
+from_mapping#if:cosmology is None/else/call:params.pop/arg:"cosmology" trail  1L
+from_mapping#if:isinstance(cosmology, str)                lead   1L
+from_mapping#assign:ba                                    lead   1L
+from_mapping#assign:ba                                    trail  1L
+from_mapping#call:ba.apply_defaults                       trail  1L
+from_mapping#for:k in cosmology._init_signature.parameters.keys()/if:k in params trail  1L
+from_mapping#assign:lastp                                 lead   2L
+from_mapping#if:lastp.kind == 4                           trail  1L
+from_mapping#if:lastp.kind == 4/elif:move_to_meta         trail  1L
+from_mapping#if:lastp.kind == 4/elif:move_to_meta/assign:meta trail  1L
+from_mapping#if:lastp.kind == 4/elif:params               post   1L
+to_mapping#assign:m["cosmology"]                          lead   1L
+to_mapping#assign:m["name"]                               trail  1L
+to_mapping#assign:meta/arg:cosmology.meta                 trail  1L
+to_mapping#if:move_from_meta/call:meta.pop~1              lead   3L
+to_mapping#call:m.update                                  lead   1L
+to_mapping#if:not move_from_meta                          lead   1L
+to_mapping#if:not move_from_meta/assign:m["meta"]         trail  1L
+mapping_identify                                          doc    6L
+<module>#call:convert_registry.register_reader            lead   2L

@@ -1,0 +1,33 @@
+sideword/1  astropy/units/function/logarithmic.py  32 records  ~1480 tok
+<module>#import:numbers                                   lead    1L
+LogUnit                                                   doc     16L
+LogUnit._default_function_unit#decorator:property         lead    1L
+LogUnit.from_physical                                     doc     3L
+LogUnit.to_physical                                       doc     3L
+LogUnit._add_and_adjust_physical_unit                     lead~1  1L
+LogUnit._add_and_adjust_physical_unit                     lead~2  2L
+LogUnit._add_and_adjust_physical_unit                     doc     12L
+LogUnit._add_and_adjust_physical_unit#try                 lead    3L
+LogUnit._add_and_adjust_physical_unit#try/except:AttributeError/return lead    1L
+LogUnit.__add__#return                                    lead    2L
+LogUnit.__rsub__#return                                   lead    2L
+MagUnit                                                   doc     12L
+DexUnit                                                   doc     12L
+DexUnit.to_string#if:format == "cds"/if:self.physical_unit == dimensionless_unscaled/return trail   1L
+DecibelUnit                                               doc     12L
+LogQuantity._unit_class                                   lead    1L
+LogQuantity.__add__                                       lead    1L
+LogQuantity.__add__#assign:new_unit                       lead    3L
+LogQuantity.__add__#assign:result                         lead    1L
+LogQuantity.__iadd__#assign:function_view~1               lead    1L
+LogQuantity.__sub__#assign:new_unit                       lead    1L
+LogQuantity.__sub__#assign:result                         lead    1L
+LogQuantity.__rsub__#assign:result~2                      lead    2L
+LogQuantity.__isub__#assign:function_view~1               lead    1L
+LogQuantity.__mul__#if:isinstance(other, numbers.Number)  lead    1L
+LogQuantity.__mul__#if:isinstance(other, numbers.Number)/assign:new_physical_unit lead    2L
+LogQuantity.__truediv__#if:isinstance(other, numbers.Number) lead    1L
+LogQuantity.__truediv__#if:isinstance(other, numbers.Number)/assign:new_physical_unit lead    2L
+LogQuantity.__pow__#try                                   lead    1L
+LogQuantity.__ilshift__#try~2/except:UnitConversionError/try lead    1L
+LogQuantity.var                                           lead    3L

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import functools
 
@@ -20,42 +19,23 @@ __all__ = [
     "delay_doc_updates",
 ]
 
-# make a default global-state registry  (not publicly scoped, but often accessed)
-# this is for backward compatibility when ``io.registry`` was a file.
 default_registry = UnifiedIORegistry()
-# also need to expose the enclosed registries
 _identifiers = default_registry._identifiers
 _readers = default_registry._readers
 _writers = default_registry._writers
 
 
 def _make_io_func(method_name):
-    """Makes a function for a method on UnifiedIORegistry.
-
-    .. todo::
-
-        Make kwarg "registry" not hidden.
-
-    Returns
-    -------
-    wrapper : callable
-        Signature matches method on UnifiedIORegistry.
-        Accepts (hidden) kwarg "registry". default is ``default_registry``.
-    """
 
     @functools.wraps(getattr(default_registry, method_name))
     def wrapper(*args, registry=None, **kwargs):
-        # written this way in case ever controlled by ScienceState
         if registry is None:
             registry = default_registry
-        # get and call bound method from registry instance
         return getattr(registry, method_name)(*args, **kwargs)
 
     return wrapper
 
 
-# =============================================================================
-# JIT function creation and lookup (PEP 562)
 
 
 def __dir__():

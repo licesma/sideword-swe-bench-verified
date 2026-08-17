@@ -1,6 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# Copied from astropy/convolution/setup_package.py
 
 import os
 
@@ -15,8 +13,6 @@ SRC_FILES = [
 
 
 def get_extensions():
-    # Add '-Rpass-missed=.*' to ``extra_compile_args`` when compiling with clang
-    # to report missed optimizations
     _time_ext = Extension(
         name="astropy.time._parse_times",
         sources=SRC_FILES,

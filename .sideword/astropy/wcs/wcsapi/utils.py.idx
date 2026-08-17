@@ -1,0 +1,10 @@
+sideword/1  astropy/wcs/wcsapi/utils.py  9 records  ~180 tok
+<module>                               lead    1L
+deserialize_class                      doc     3L
+wcs_info_str#param:wcs                 post    1L
+wcs_info_str#assign:array_shape        lead    1L
+wcs_info_str#assign:pixel_dim_width~1  lead    1L
+wcs_info_str#assign:world_dim_width    lead~1  1L
+wcs_info_str#assign:world_dim_width    lead~2  1L
+wcs_info_str#assign:pixel_dim_width~2  lead    1L
+wcs_info_str#return                    lead    1L

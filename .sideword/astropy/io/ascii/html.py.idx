@@ -1,0 +1,43 @@
+sideword/1  astropy/io/ascii/html.py  42 records  ~1460 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+SoupString                                                doc    3L
+ListWriter                                                doc    3L
+identify_table                                            doc    4L
+identify_table#if:soup is None or soup.name != "table"/return trail  1L
+identify_table#return                                     lead   1L
+HTMLInputter                                              doc    6L
+HTMLInputter.process_lines                                doc    4L
+HTMLInputter.process_lines#if:"parser" not in self.html/with:warnings.catch_warnings()/call:warnings.filterwarnings lead   1L
+HTMLInputter.process_lines#if:"parser" not in self.html/else trail  1L
+HTMLInputter.process_lines#for:i, possible_table in enumerate(tables)/if:identify_table(possible_table, self.html, i + 1)/assign:table trail  1L
+HTMLInputter.process_lines#assign:soup_list               lead   1L
+HTMLSplitter                                              doc    3L
+HTMLSplitter.__call__                                     doc    3L
+HTMLSplitter.__call__#for:line in lines/if:header_elements/yield lead   1L
+HTMLOutputter                                             doc    7L
+HTMLOutputter.__call__                                    doc    3L
+HTMLOutputter.__call__#while:col_num < len(cols)/if:hasattr(col, "colspan")/assign:span_cols lead   1L
+HTMLHeader.start_line                                     doc    3L
+HTMLHeader._set_cols_from_names                           doc    3L
+HTMLHeader._set_cols_from_names#for:name in self.names/if:isinstance(name, tuple)/for:i in range(1, int(name[1]))/call:self.cols.append lead   1L
+HTMLData.start_line                                       doc    3L
+HTMLData.end_line                                         doc    3L
+HTML.max_ndim                                             trail  1L
+HTML.__init__                                             doc    3L
+HTML.read                                                 doc    3L
+HTML.write                                                doc    3L
+HTML.write#call:self._check_multidim_table                lead   1L
+HTML.write#assign:raw_html_cols                           lead   1L
+HTML.write#if:isinstance(raw_html_cols, str)/assign:raw_html_cols/item:raw_html_cols trail  1L
+HTML.write#assign:raw_html_clean_kwargs                   lead   1L
+HTML.write#assign:w                                       lead   1L
+HTML.write#with:w.tag("html")/with:w.tag("head")/with:w.tag("meta", attrib={"charset": "utf-8"}) lead   1L
+HTML.write#with:w.tag("html")/with:w.tag("head")/if:"jsfiles" in self.html/for:filename in self.html["jsfiles"]/with:w.tag("script", src=filename)/call:w.data lead   1L
+HTML.write#with:w.tag("html")/with:w.tag("body")/with:w.tag("table", id=html_table_id, attrib=attrib)/with:w.tag("thead")/with:w.tag("tr")/for:col in cols/if:len(col.shape) > 1 and self.html["multicol"]/call:w.start lead   1L
+HTML.write#with:w.tag("html")/with:w.tag("body")/with:w.tag("table", id=html_table_id, attrib=attrib)/with:w.tag("thead")/assign:new_cols lead   5L
+HTML.write#with:w.tag("html")/with:w.tag("body")/with:w.tag("table", id=html_table_id, attrib=attrib)/with:w.tag("thead")/for:col, col_escaped in zip(cols, cols_escaped)/if:len(col.shape) > 1 and self.html["multicol"]/for:i in range(span)/assign:new_col lead   1L
+HTML.write#with:w.tag("html")/with:w.tag("body")/with:w.tag("table", id=html_table_id, attrib=attrib)/for:row in zip(*col_str_iters)/with:w.tag("tr")/for:el, col_escaped in zip(row, new_cols_escaped)/assign:method lead   1L
+HTML.write#return                                         lead   1L
+HTML.fill_values                                          doc    3L
+HTML.fill_values#assign:is_masked_column                  lead   1L

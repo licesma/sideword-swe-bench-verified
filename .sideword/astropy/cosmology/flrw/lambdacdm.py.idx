@@ -1,0 +1,34 @@
+sideword/1  astropy/cosmology/flrw/lambdacdm.py  33 records  ~3450 tok
+<module>                                                  lead   1L
+LambdaCDM.__init__#if:self._Tcmb0.value == 0              lead   2L
+LambdaCDM._optimize_flat_norad                            doc    1L
+LambdaCDM._optimize_flat_norad#if:self._Om0 == 0          lead   4L
+LambdaCDM.w                                               doc    20L
+LambdaCDM.de_density_scale                                doc    18L
+LambdaCDM._elliptic_comoving_distance_z1z2                doc    26L
+LambdaCDM._elliptic_comoving_distance_z1z2#if:self._Om0 == 0 or self._Ode0 == 0 or self._Ok0 == 0 lead   2L
+LambdaCDM._elliptic_comoving_distance_z1z2#if:(b < 0) or (2 < b)/elif:(0 < b) and (b < 2) and self._Om0 > self._Ode0 lead   2L
+LambdaCDM._dS_comoving_distance_z1z2                      doc    20L
+LambdaCDM._EdS_comoving_distance_z1z2                     doc    21L
+LambdaCDM._hypergeometric_comoving_distance_z1z2          doc    26L
+LambdaCDM._hypergeometric_comoving_distance_z1z2#assign:prefactor lead   1L
+LambdaCDM._T_hypergeometric                               doc    19L
+LambdaCDM._dS_age                                         doc    14L
+LambdaCDM._EdS_age                                        doc    20L
+LambdaCDM._flat_age                                       doc    20L
+LambdaCDM._flat_age#assign:prefactor                      lead   2L
+LambdaCDM._EdS_lookback_time                              doc    19L
+LambdaCDM._dS_lookback_time                               doc    24L
+LambdaCDM._flat_lookback_time                             doc    19L
+LambdaCDM.efunc                                           doc    14L
+LambdaCDM.efunc#assign:Or                                 lead   2L
+LambdaCDM.efunc#assign:zp1                                trail  1L
+LambdaCDM.inv_efunc                                       doc    14L
+LambdaCDM.inv_efunc#assign:zp1                            trail  1L
+FlatLambdaCDM.__init__#if:self._Tcmb0.value == 0          lead   2L
+FlatLambdaCDM.__init__#if:self._Tcmb0.value == 0/call:self._optimize_flat_norad lead   3L
+FlatLambdaCDM.efunc                                       doc    14L
+FlatLambdaCDM.efunc#assign:Or                             lead   2L
+FlatLambdaCDM.efunc#assign:zp1                            trail  1L
+FlatLambdaCDM.inv_efunc                                   doc    14L
+FlatLambdaCDM.inv_efunc#assign:zp1                        trail  1L

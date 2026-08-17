@@ -1,0 +1,8 @@
+sideword/1  astropy/io/registry/compat.py  7 records  ~250 tok
+<module>                                   lead  1L
+default_registry                           lead  2L
+_identifiers                               lead  1L
+_make_io_func                              doc   12L
+_make_io_func.wrapper#if:registry is None  lead  1L
+_make_io_func.wrapper#return               lead  1L
+__dir__                                    lead  2L

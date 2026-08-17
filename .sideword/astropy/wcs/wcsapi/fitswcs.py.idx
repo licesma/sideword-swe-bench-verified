@@ -1,0 +1,61 @@
+sideword/1  astropy/wcs/wcsapi/fitswcs.py  60 records  ~2820 tok
+<module>                                                  lead    4L
+<module>#assign:VELOCITY_FRAMES["GALACTOC"]               lead~1  6L
+<module>#assign:VELOCITY_FRAMES["GALACTOC"]               lead~2  10L
+<module>#assign:VELOCITY_FRAMES["LOCALGRP"]               lead    11L
+<module>#assign:VELOCITY_FRAMES["CMBDIPOL"]               lead    9L
+CTYPE_TO_UCD1                                             lead~1  1L
+CTYPE_TO_UCD1#key:RA                                      lead    1L
+CTYPE_TO_UCD1#key:FREQ                                    lead    1L
+CTYPE_TO_UCD1#key:FREQ                                    trail   1L
+CTYPE_TO_UCD1#key:ENER                                    trail   1L
+CTYPE_TO_UCD1#key:WAVN                                    trail   1L
+CTYPE_TO_UCD1#key:WAVE                                    trail   1L
+CTYPE_TO_UCD1#key:VRAD                                    trail   1L
+CTYPE_TO_UCD1#key:VOPT                                    trail   1L
+CTYPE_TO_UCD1#key:ZOPT                                    trail   1L
+CTYPE_TO_UCD1#key:AWAV                                    trail   1L
+CTYPE_TO_UCD1#key:VELO                                    trail   1L
+CTYPE_TO_UCD1#key:BETA                                    trail   1L
+CTYPE_TO_UCD1#key:STOKES                                  trail   1L
+CTYPE_TO_UCD1#key:TIME                                    lead    1L
+CTYPE_TO_UCD1#key:DIST                                    lead    1L
+CTYPE_TO_UCD1                                             lead~2  1L
+CTYPE_TO_UCD1_CUSTOM                                      lead    2L
+FITSWCSAPIMixin                                           doc     4L
+FITSWCSAPIMixin.world_axis_physical_types#for:ctype in self.wcs.ctype lead    1L
+FITSWCSAPIMixin.axis_correlation_matrix#if:self.has_distortion lead    3L
+FITSWCSAPIMixin.axis_correlation_matrix#assign:matrix     lead    2L
+FITSWCSAPIMixin.axis_correlation_matrix#assign:celestial  lead    4L
+FITSWCSAPIMixin.world_to_pixel_values#import:astropy.wcs.wcs lead    1L
+FITSWCSAPIMixin.world_to_pixel_values#try/except:NoConvergence/assign:pixel lead    2L
+FITSWCSAPIMixin._get_components_and_classes#param:self    post    4L
+FITSWCSAPIMixin._get_components_and_classes#assign:wcs_hash lead    4L
+FITSWCSAPIMixin._get_components_and_classes#if:getattr(self, "_components_and_classes_cache", None) is not None lead    1L
+FITSWCSAPIMixin._get_components_and_classes#import:astropy.coordinates lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_celestial lead    2L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_celestial/try/except:ValueError/assign:celestial_frame lead    2L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/assign:ispec lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:np.isnan(self.wcs.obsgeo[0]) lead~1  1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:np.isnan(self.wcs.obsgeo[0]) lead~2  3L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:np.isnan(self.wcs.obsgeo[0])/else/assign:tscale lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:self.has_celestial and celestial_frame is not None lead~1  1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:self.has_celestial and celestial_frame is not None lead~2  5L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:self.has_celestial and celestial_frame is not None/assign:target~1 lead~1  1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:self.has_celestial and celestial_frame is not None/assign:target~1 lead~2  1L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:observer is not None lead    4L
+FITSWCSAPIMixin._get_components_and_classes#if:self.has_spectral/if:ctype == "ZOPT" lead    3L
+FITSWCSAPIMixin._get_components_and_classes.redshift_from_spectralcoord#if:observer is None or spectralcoord.observer is None or spectralcoord.target is None lead    2L
+FITSWCSAPIMixin._get_components_and_classes.beta_from_spectralcoord#assign:doppler_equiv lead    2L
+FITSWCSAPIMixin._get_components_and_classes.value_from_spectralcoord#if:observer is None or spectralcoord.observer is None or spectralcoord.target is None lead    2L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types lead    2L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/assign:reference_time_delta lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/assign:scale lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/if:"(" in scale lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/if:scale == "gps" lead    2L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/assign:trefpos lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/if:trefpos.startswith("topocent")/if:np.any(np.isnan(self.wcs.obsgeo[:3])) lead    1L
+FITSWCSAPIMixin._get_components_and_classes#if:"time" in self.world_axis_physical_types/for:i in range(self.naxis)/if:self.world_axis_physical_types[i] == "time"/if:trefpos.startswith("topocent")/else/call:warnings.warn lead    1L
+FITSWCSAPIMixin._get_components_and_classes#for:i in range(self.naxis) lead    2L
+FITSWCSAPIMixin._get_components_and_classes#assign:self._components_and_classes_cache lead    1L

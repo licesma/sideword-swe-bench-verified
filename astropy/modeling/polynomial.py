@@ -1,8 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains models representing polynomials and polynomial series.
-
-"""
 # pylint: disable=invalid-name
 from math import comb
 
@@ -32,16 +27,7 @@ __all__ = [
 
 
 class PolynomialBase(FittableModel):
-    """
-    Base class for all polynomial-like models with an arbitrary number of
-    parameters in the form of coefficients.
 
-    In this case Parameter instances are returned through the class's
-    ``__getattr__`` rather than through class descriptors.
-    """
-
-    # Default _param_names list; this will be filled in by the implementation's
-    # __init__
     _param_names = ()
 
     linear = True
@@ -49,28 +35,10 @@ class PolynomialBase(FittableModel):
 
     @property
     def param_names(self):
-        """Coefficient names generated based on the model's polynomial degree
-        and number of dimensions.
-
-        Subclasses should implement this to return parameter names in the
-        desired format.
-
-        On most `Model` classes this is a class attribute, but for polynomial
-        models it is an instance attribute since each polynomial model instance
-        can have different parameters depending on the degree of the polynomial
-        and the number of dimensions, for example.
-        """
         return self._param_names
 
 
 class PolynomialModel(PolynomialBase):
-    """
-    Base class for polynomial models.
-
-    Its main purpose is to determine how many coefficients are needed
-    based on the polynomial order and dimension and to provide their
-    default values, names and ordering.
-    """
 
     def __init__(
         self, degree, n_models=None, model_set_axis=None, name=None, meta=None, **params
@@ -99,17 +67,11 @@ class PolynomialModel(PolynomialBase):
 
     @property
     def degree(self):
-        """Degree of polynomial."""
         return self._degree
 
     def get_num_coeff(self, ndim):
-        """
-        Return the number of coefficients in one parameter set.
-        """
         if self.degree < 0:
             raise ValueError("Degree of polynomial must be positive or null")
-        # deg+1 is used to account for the difference between iraf using
-        # degree and numpy using exact degree
         if ndim != 1:
             nmixed = comb(self.degree, ndim)
         else:
@@ -144,9 +106,6 @@ class PolynomialModel(PolynomialBase):
 
 
 class _PolyDomainWindow1D(PolynomialModel):
-    """
-    This class sets ``domain`` and ``window`` of 1D polynomials.
-    """
 
     def __init__(
         self,
@@ -182,10 +141,6 @@ class _PolyDomainWindow1D(PolynomialModel):
         self._domain = _validate_domain_window(val)
 
     def _set_default_domain_window(self, domain, window):
-        """
-        This method sets the ``domain`` and ``window`` attributes on 1D subclasses.
-
-        """
         self._default_domain_window = {"domain": None, "window": (-1, 1)}
         self.window = window or (-1, 1)
         self.domain = domain
@@ -205,32 +160,6 @@ class _PolyDomainWindow1D(PolynomialModel):
 
 
 class OrthoPolynomialBase(PolynomialBase):
-    """
-    This is a base class for the 2D Chebyshev and Legendre models.
-
-    The polynomials implemented here require a maximum degree in x and y.
-
-    For explanation of ``x_domain``, ``y_domain``, ```x_window`` and ```y_window``
-    see :ref:`Notes regarding usage of domain and window <astropy:domain-window-note>`.
-
-
-    Parameters
-    ----------
-    x_degree : int
-        degree in x
-    y_degree : int
-        degree in y
-    x_domain : tuple or None, optional
-        domain of the x independent variable
-    x_window : tuple or None, optional
-        range of the x independent variable
-    y_domain : tuple or None, optional
-        domain of the y independent variable
-    y_window : tuple or None, optional
-        range of the y independent variable
-    **params : dict
-        {keyword: value} pairs, representing {parameter_name: value}
-    """
 
     n_inputs = 2
     n_outputs = 1
@@ -252,7 +181,6 @@ class OrthoPolynomialBase(PolynomialBase):
         self.x_degree = x_degree
         self.y_degree = y_degree
         self._order = self.get_num_coeff()
-        # Set the ``x/y_domain`` and ``x/y_wndow`` attributes in subclasses.
         self._default_domain_window = {
             "x_window": (-1, 1),
             "y_window": (-1, 1),
@@ -343,22 +271,12 @@ class OrthoPolynomialBase(PolynomialBase):
         )
 
     def get_num_coeff(self):
-        """
-        Determine how many coefficients are needed.
-
-        Returns
-        -------
-        numc : int
-            number of coefficients
-        """
         if self.x_degree < 0 or self.y_degree < 0:
             raise ValueError("Degree of polynomial must be positive or null")
 
         return (self.x_degree + 1) * (self.y_degree + 1)
 
     def _invlex(self):
-        # TODO: This is a very slow way to do this; fix it and related methods
-        # like _alpha
         c = []
         xvar = np.arange(self.x_degree + 1)
         yvar = np.arange(self.y_degree + 1)
@@ -428,11 +346,6 @@ class OrthoPolynomialBase(PolynomialBase):
         return tuple(names)
 
     def _fcache(self, x, y):
-        """
-        Computation and store the individual functions.
-
-        To be implemented by subclasses"
-        """
         raise NotImplementedError("Subclasses should implement this")
 
     def evaluate(self, x, y, *coeffs):
@@ -455,40 +368,6 @@ class OrthoPolynomialBase(PolynomialBase):
 
 
 class Chebyshev1D(_PolyDomainWindow1D):
-    r"""
-    Univariate Chebyshev series.
-
-    It is defined as:
-
-    .. math::
-
-        P(x) = \sum_{i=0}^{i=n}C_{i} * T_{i}(x)
-
-    where ``T_i(x)`` is the corresponding Chebyshev polynomial of the 1st kind.
-
-    For explanation of ```domain``, and ``window`` see
-    :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    degree : int
-        degree of the series
-    domain : tuple or None, optional
-    window : tuple or None, optional
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window.
-    **params : dict
-        keyword : value pairs, representing parameter_name: value
-
-    Notes
-    -----
-    This model does not support the use of units/quantities, because each term
-    in the sum of Chebyshev polynomials is a polynomial in x - since the
-    coefficients within each Chebyshev polynomial are fixed, we can't use
-    quantities for x since the units would not be compatible. For example, the
-    third Chebyshev polynomial (T2) is 2x^2-1, but if x was specified with
-    units, 2x^2 and -1 would have incompatible units.
-    """
 
     n_inputs = 1
     n_outputs = 1
@@ -518,21 +397,6 @@ class Chebyshev1D(_PolyDomainWindow1D):
         )
 
     def fit_deriv(self, x, *params):
-        """
-        Computes the Vandermonde matrix.
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         v = np.empty((self.degree + 1,) + x.shape, dtype=x.dtype)
         v[0] = 1
@@ -557,7 +421,6 @@ class Chebyshev1D(_PolyDomainWindow1D):
 
     @staticmethod
     def clenshaw(x, coeffs):
-        """Evaluates the polynomial using Clenshaw's algorithm."""
         if len(coeffs) == 1:
             c0 = coeffs[0]
             c1 = 0
@@ -576,40 +439,6 @@ class Chebyshev1D(_PolyDomainWindow1D):
 
 
 class Hermite1D(_PolyDomainWindow1D):
-    r"""
-    Univariate Hermite series.
-
-    It is defined as:
-
-    .. math::
-
-        P(x) = \sum_{i=0}^{i=n}C_{i} * H_{i}(x)
-
-    where ``H_i(x)`` is the corresponding Hermite polynomial ("Physicist's kind").
-
-    For explanation of ``domain``, and ``window`` see
-    :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    degree : int
-        degree of the series
-    domain : tuple or None, optional
-    window : tuple or None, optional
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    **params : dict
-        keyword : value pairs, representing parameter_name: value
-
-    Notes
-    -----
-    This model does not support the use of units/quantities, because each term
-    in the sum of Hermite polynomials is a polynomial in x - since the
-    coefficients within each Hermite polynomial are fixed, we can't use
-    quantities for x since the units would not be compatible. For example, the
-    third Hermite polynomial (H2) is 4x^2-2, but if x was specified with units,
-    4x^2 and -2 would have incompatible units.
-    """
 
     n_inputs = 1
     n_outputs = 1
@@ -639,21 +468,6 @@ class Hermite1D(_PolyDomainWindow1D):
         )
 
     def fit_deriv(self, x, *params):
-        """
-        Computes the Vandermonde matrix.
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         v = np.empty((self.degree + 1,) + x.shape, dtype=x.dtype)
         v[0] = 1
@@ -698,48 +512,6 @@ class Hermite1D(_PolyDomainWindow1D):
 
 
 class Hermite2D(OrthoPolynomialBase):
-    r"""
-    Bivariate Hermite series.
-
-    It is defined as
-
-    .. math:: P_{nm}(x,y) = \sum_{n,m=0}^{n=d,m=d}C_{nm} H_n(x) H_m(y)
-
-    where ``H_n(x)`` and ``H_m(y)`` are Hermite polynomials.
-
-    For explanation of ``x_domain``, ``y_domain``, ``x_window`` and ``y_window``
-    see :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    x_degree : int
-        degree in x
-    y_degree : int
-        degree in y
-    x_domain : tuple or None, optional
-        domain of the x independent variable
-    y_domain : tuple or None, optional
-        domain of the y independent variable
-    x_window : tuple or None, optional
-        range of the x independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    y_window : tuple or None, optional
-        range of the y independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-
-    Notes
-    -----
-    This model does not support the use of units/quantities, because each term
-    in the sum of Hermite polynomials is a polynomial in x and/or y - since the
-    coefficients within each Hermite polynomial are fixed, we can't use
-    quantities for x and/or y since the units would not be compatible. For
-    example, the third Hermite polynomial (H2) is 4x^2-2, but if x was
-    specified with units, 4x^2 and -2 would have incompatible units.
-    """
 
     _separable = False
 
@@ -772,10 +544,6 @@ class Hermite2D(OrthoPolynomialBase):
         )
 
     def _fcache(self, x, y):
-        """
-        Calculate the individual Hermite functions once and store them in a
-        dictionary to be reused.
-        """
         x_terms = self.x_degree + 1
         y_terms = self.y_degree + 1
         kfunc = {}
@@ -790,29 +558,6 @@ class Hermite2D(OrthoPolynomialBase):
         return kfunc
 
     def fit_deriv(self, x, y, *params):
-        """
-        Derivatives with respect to the coefficients.
-
-        This is an array with Hermite polynomials:
-
-        .. math::
-
-            H_{x_0}H_{y_0}, H_{x_1}H_{y_0}...H_{x_n}H_{y_0}...H_{x_n}H_{y_m}
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        y : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         if x.shape != y.shape:
             raise ValueError("x and y must have the same shape")
 
@@ -830,9 +575,6 @@ class Hermite2D(OrthoPolynomialBase):
         return v.T
 
     def _hermderiv1d(self, x, deg):
-        """
-        Derivative of 1D Hermite series.
-        """
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         d = np.empty((deg + 1, len(x)), dtype=x.dtype)
         d[0] = x * 0 + 1
@@ -845,41 +587,6 @@ class Hermite2D(OrthoPolynomialBase):
 
 
 class Legendre1D(_PolyDomainWindow1D):
-    r"""
-    Univariate Legendre series.
-
-    It is defined as:
-
-    .. math::
-
-        P(x) = \sum_{i=0}^{i=n}C_{i} * L_{i}(x)
-
-    where ``L_i(x)`` is the corresponding Legendre polynomial.
-
-    For explanation of ``domain``, and ``window`` see
-    :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    degree : int
-        degree of the series
-    domain : tuple or None, optional
-    window : tuple or None, optional
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-
-
-    Notes
-    -----
-    This model does not support the use of units/quantities, because each term
-    in the sum of Legendre polynomials is a polynomial in x - since the
-    coefficients within each Legendre polynomial are fixed, we can't use
-    quantities for x since the units would not be compatible. For example, the
-    third Legendre polynomial (P2) is 1.5x^2-0.5, but if x was specified with
-    units, 1.5x^2 and -0.5 would have incompatible units.
-    """
 
     n_inputs = 1
     n_outputs = 1
@@ -921,21 +628,6 @@ class Legendre1D(_PolyDomainWindow1D):
         return self.clenshaw(x, coeffs)
 
     def fit_deriv(self, x, *params):
-        """
-        Computes the Vandermonde matrix.
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         v = np.empty((self.degree + 1,) + x.shape, dtype=x.dtype)
         v[0] = 1
@@ -966,31 +658,6 @@ class Legendre1D(_PolyDomainWindow1D):
 
 
 class Polynomial1D(_PolyDomainWindow1D):
-    r"""
-    1D Polynomial model.
-
-    It is defined as:
-
-    .. math::
-
-        P = \sum_{i=0}^{i=n}C_{i} * x^{i}
-
-    For explanation of ``domain``, and ``window`` see
-    :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    degree : int
-        degree of the series
-    domain : tuple or None, optional
-        If None, it is set to (-1, 1)
-    window : tuple or None, optional
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-
-    """
 
     n_inputs = 1
     n_outputs = 1
@@ -1019,8 +686,6 @@ class Polynomial1D(_PolyDomainWindow1D):
             **params,
         )
 
-        # Set domain separately because it's different from
-        # the orthogonal polynomials.
         self._default_domain_window = {
             "domain": (-1, 1),
             "window": (-1, 1),
@@ -1040,21 +705,6 @@ class Polynomial1D(_PolyDomainWindow1D):
         return self.horner(x, coeffs)
 
     def fit_deriv(self, x, *params):
-        """
-        Computes the Vandermonde matrix.
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         v = np.empty((self.degree + 1,) + x.shape, dtype=float)
         v[0] = 1
         if self.degree > 0:
@@ -1091,43 +741,6 @@ class Polynomial1D(_PolyDomainWindow1D):
 
 
 class Polynomial2D(PolynomialModel):
-    r"""
-    2D Polynomial  model.
-
-    Represents a general polynomial of degree n:
-
-    .. math::
-
-        P(x,y) = c_{00} + c_{10}x + ...+ c_{n0}x^n + c_{01}y + ...+ c_{0n}y^n
-        + c_{11}xy + c_{12}xy^2 + ... + c_{1(n-1)}xy^{n-1}+ ... + c_{(n-1)1}x^{n-1}y
-
-    For explanation of ``x_domain``, ``y_domain``, ``x_window`` and ``y_window``
-    see :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    degree : int
-        Polynomial degree: largest sum of exponents (:math:`i + j`) of
-        variables in each monomial term of the form :math:`x^i y^j`. The
-        number of terms in a 2D polynomial of degree ``n`` is given by binomial
-        coefficient :math:`C(n + 2, 2) = (n + 2)! / (2!\,n!) = (n + 1)(n + 2) / 2`.
-    x_domain : tuple or None, optional
-        domain of the x independent variable
-        If None, it is set to (-1, 1)
-    y_domain : tuple or None, optional
-        domain of the y independent variable
-        If None, it is set to (-1, 1)
-    x_window : tuple or None, optional
-        range of the x independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the x_domain to x_window
-    y_window : tuple or None, optional
-        range of the y independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the y_domain to y_window
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-    """
 
     n_inputs = 2
     n_outputs = 1
@@ -1182,9 +795,6 @@ class Polynomial2D(PolynomialModel):
         invcoeff = self.invlex_coeff(coeffs)
         result = self.multivariate_horner(x, y, invcoeff)
 
-        # Special case for degree==0 to ensure that the shape of the output is
-        # still as expected by the broadcasting rules, even though the x and y
-        # inputs are not used in the evaluation
         if self.degree == 0:
             output_shape = check_broadcast(np.shape(coeffs[0]), x.shape)
             if output_shape:
@@ -1219,23 +829,6 @@ class Polynomial2D(PolynomialModel):
         )
 
     def fit_deriv(self, x, y, *params):
-        """
-        Computes the Vandermonde matrix.
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        y : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         if x.ndim == 2:
             x = x.flatten()
         if y.ndim == 2:
@@ -1270,15 +863,6 @@ class Polynomial2D(PolynomialModel):
         return invlex_coeffs[::-1]
 
     def multivariate_horner(self, x, y, coeffs):
-        """
-        Multivariate Horner's scheme.
-
-        Parameters
-        ----------
-        x, y : array
-        coeffs : array
-            Coefficients in inverse lexical order.
-        """
         alpha = self._invlex()
         r0 = coeffs[0]
         r1 = r0 * 0.0
@@ -1353,49 +937,6 @@ class Polynomial2D(PolynomialModel):
 
 
 class Chebyshev2D(OrthoPolynomialBase):
-    r"""
-    Bivariate Chebyshev series..
-
-    It is defined as
-
-    .. math:: P_{nm}(x,y) = \sum_{n,m=0}^{n=d,m=d}C_{nm}  T_n(x ) T_m(y)
-
-    where ``T_n(x)`` and ``T_m(y)`` are Chebyshev polynomials of the first kind.
-
-    For explanation of ``x_domain``, ``y_domain``, ``x_window`` and ``y_window``
-    see :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    x_degree : int
-        degree in x
-    y_degree : int
-        degree in y
-    x_domain : tuple or None, optional
-        domain of the x independent variable
-    y_domain : tuple or None, optional
-        domain of the y independent variable
-    x_window : tuple or None, optional
-        range of the x independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    y_window : tuple or None, optional
-        range of the y independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-
-    Notes
-    -----
-    This model does not support the use of units/quantities, because each term
-    in the sum of Chebyshev polynomials is a polynomial in x and/or y - since
-    the coefficients within each Chebyshev polynomial are fixed, we can't use
-    quantities for x and/or y since the units would not be compatible. For
-    example, the third Chebyshev polynomial (T2) is 2x^2-1, but if x was
-    specified with units, 2x^2 and -1 would have incompatible units.
-    """
 
     _separable = False
 
@@ -1428,10 +969,6 @@ class Chebyshev2D(OrthoPolynomialBase):
         )
 
     def _fcache(self, x, y):
-        """
-        Calculate the individual Chebyshev functions once and store them in a
-        dictionary to be reused.
-        """
         x_terms = self.x_degree + 1
         y_terms = self.y_degree + 1
         kfunc = {}
@@ -1446,29 +983,6 @@ class Chebyshev2D(OrthoPolynomialBase):
         return kfunc
 
     def fit_deriv(self, x, y, *params):
-        """
-        Derivatives with respect to the coefficients.
-
-        This is an array with Chebyshev polynomials:
-
-        .. math::
-
-            T_{x_0}T_{y_0}, T_{x_1}T_{y_0}...T_{x_n}T_{y_0}...T_{x_n}T_{y_m}
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        y : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         if x.shape != y.shape:
             raise ValueError("x and y must have the same shape")
 
@@ -1486,9 +1000,6 @@ class Chebyshev2D(OrthoPolynomialBase):
         return v.T
 
     def _chebderiv1d(self, x, deg):
-        """
-        Derivative of 1D Chebyshev series.
-        """
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         d = np.empty((deg + 1, len(x)), dtype=x.dtype)
         d[0] = x * 0 + 1
@@ -1501,56 +1012,6 @@ class Chebyshev2D(OrthoPolynomialBase):
 
 
 class Legendre2D(OrthoPolynomialBase):
-    r"""
-    Bivariate Legendre series.
-
-    Defined as:
-
-    .. math:: P_{n_m}(x,y) = \sum_{n,m=0}^{n=d,m=d}C_{nm}  L_n(x ) L_m(y)
-
-    where ``L_n(x)`` and ``L_m(y)`` are Legendre polynomials.
-
-    For explanation of ``x_domain``, ``y_domain``, ``x_window`` and ``y_window``
-    see :ref:`Notes regarding usage of domain and window <domain-window-note>`.
-
-    Parameters
-    ----------
-    x_degree : int
-        degree in x
-    y_degree : int
-        degree in y
-    x_domain : tuple or None, optional
-        domain of the x independent variable
-    y_domain : tuple or None, optional
-        domain of the y independent variable
-    x_window : tuple or None, optional
-        range of the x independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    y_window : tuple or None, optional
-        range of the y independent variable
-        If None, it is set to (-1, 1)
-        Fitters will remap the domain to this window
-    **params : dict
-        keyword: value pairs, representing parameter_name: value
-
-    Notes
-    -----
-    Model formula:
-
-    .. math::
-
-        P(x) = \sum_{i=0}^{i=n}C_{i} * L_{i}(x)
-
-    where ``L_{i}`` is the corresponding Legendre polynomial.
-
-    This model does not support the use of units/quantities, because each term
-    in the sum of Legendre polynomials is a polynomial in x - since the
-    coefficients within each Legendre polynomial are fixed, we can't use
-    quantities for x since the units would not be compatible. For example, the
-    third Legendre polynomial (P2) is 1.5x^2-0.5, but if x was specified with
-    units, 1.5x^2 and -0.5 would have incompatible units.
-    """
 
     _separable = False
 
@@ -1583,10 +1044,6 @@ class Legendre2D(OrthoPolynomialBase):
         )
 
     def _fcache(self, x, y):
-        """
-        Calculate the individual Legendre functions once and store them in a
-        dictionary to be reused.
-        """
         x_terms = self.x_degree + 1
         y_terms = self.y_degree + 1
         kfunc = {}
@@ -1606,26 +1063,6 @@ class Legendre2D(OrthoPolynomialBase):
         return kfunc
 
     def fit_deriv(self, x, y, *params):
-        """Derivatives with respect to the coefficients.
-
-        This is an array with Legendre polynomials:
-
-        Lx0Ly0  Lx1Ly0...LxnLy0...LxnLym
-
-        Parameters
-        ----------
-        x : ndarray
-            input
-        y : ndarray
-            input
-        *params
-            throw-away parameter list returned by non-linear fitters
-
-        Returns
-        -------
-        result : ndarray
-            The Vandermonde matrix
-        """
         if x.shape != y.shape:
             raise ValueError("x and y must have the same shape")
         x = x.flatten()
@@ -1642,7 +1079,6 @@ class Legendre2D(OrthoPolynomialBase):
         return v.T
 
     def _legendderiv1d(self, x, deg):
-        """Derivative of 1D Legendre polynomial."""
         x = np.array(x, dtype=float, copy=False, ndmin=1)
         d = np.empty((deg + 1,) + x.shape, dtype=x.dtype)
         d[0] = x * 0 + 1
@@ -1654,12 +1090,6 @@ class Legendre2D(OrthoPolynomialBase):
 
 
 class _SIP1D(PolynomialBase):
-    """
-    This implements the Simple Imaging Polynomial Model (SIP) in 1D.
-
-    It's unlikely it will be used in 1D so this class is private
-    and SIP should be used instead.
-    """
 
     n_inputs = 2
     n_outputs = 1
@@ -1707,20 +1137,14 @@ class _SIP1D(PolynomialBase):
         )
 
     def evaluate(self, x, y, *coeffs):
-        # TODO: Rewrite this so that it uses a simpler method of determining
-        # the matrix based on the number of given coefficients.
         mcoef = self._coeff_matrix(self.coeff_prefix, coeffs)
         return self._eval_sip(x, y, mcoef)
 
     def get_num_coeff(self, ndim):
-        """
-        Return the number of coefficients in one param set.
-        """
         if self.order < 2 or self.order > 9:
             raise ValueError("Degree of polynomial must be 2< deg < 9")
 
         nmixed = comb(self.order, ndim)
-        # remove 3 terms because SIP deg >= 2
         numc = self.order * ndim + nmixed - 2
         return numc
 
@@ -1767,38 +1191,6 @@ class _SIP1D(PolynomialBase):
 
 
 class SIP(Model):
-    """
-    Simple Imaging Polynomial (SIP) model.
-
-    The SIP convention is used to represent distortions in FITS image headers.
-    See [1]_ for a description of the SIP convention.
-
-    Parameters
-    ----------
-    crpix : list or (2,) ndarray
-        CRPIX values
-    a_order : int
-        SIP polynomial order for first axis
-    b_order : int
-        SIP order for second axis
-    a_coeff : dict
-        SIP coefficients for first axis
-    b_coeff : dict
-        SIP coefficients for the second axis
-    ap_order : int
-        order for the inverse transformation (AP coefficients)
-    bp_order : int
-        order for the inverse transformation (BP coefficients)
-    ap_coeff : dict
-        coefficients for the inverse transform
-    bp_coeff : dict
-        coefficients for the inverse transform
-
-    References
-    ----------
-    .. [1] `David Shupe, et al, ADASS, ASP Conference Series, Vol. 347, 2005
-        <https://ui.adsabs.harvard.edu/abs/2005ASPC..347..491S>`_
-    """
 
     n_inputs = 2
     n_outputs = 2
@@ -1884,21 +1276,6 @@ class SIP(Model):
 
 
 class InverseSIP(Model):
-    """
-    Inverse Simple Imaging Polynomial.
-
-    Parameters
-    ----------
-    ap_order : int
-        order for the inverse transformation (AP coefficients)
-    bp_order : int
-        order for the inverse transformation (BP coefficients)
-    ap_coeff : dict
-        coefficients for the inverse transform
-    bp_coeff : dict
-        coefficients for the inverse transform
-
-    """
 
     n_inputs = 2
     n_outputs = 2
@@ -1921,7 +1298,6 @@ class InverseSIP(Model):
         self._ap_coeff = ap_coeff
         self._bp_coeff = bp_coeff
 
-        # define the 0th term in order to use Polynomial2D
         ap_coeff.setdefault("AP_0_0", 0)
         bp_coeff.setdefault("BP_0_0", 0)
 

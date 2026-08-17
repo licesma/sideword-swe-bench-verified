@@ -1,0 +1,5 @@
+sideword/1  astropy/units/format/__init__.py  4 records  ~190 tok
+<module>             lead  1L
+<module>             doc   3L
+<module>#import:sys  lead  3L
+get_format           doc   14L

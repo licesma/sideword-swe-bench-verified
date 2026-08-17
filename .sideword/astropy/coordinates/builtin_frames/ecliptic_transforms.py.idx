@@ -1,0 +1,30 @@
+sideword/1  astropy/coordinates/builtin_frames/ecliptic_transforms.py  29 records  ~980 tok
+<module>#import:erfa                                      lead  1L
+<module>                                                  doc   3L
+_mean_ecliptic_rotation_matrix#return                     lead  3L
+_true_ecliptic_rotation_matrix#assign:jd1, jd2            lead  5L
+_true_ecliptic_rotation_matrix#assign:gamb, phib, psib, epsa lead  5L
+_true_ecliptic_rotation_matrix#assign:dpsi, deps          lead  1L
+_true_ecliptic_rotation_matrix#assign:rnpb                lead  1L
+_true_ecliptic_rotation_matrix#assign:obl                 lead  1L
+_obliquity_only_rotation_matrix#return                    lead  6L
+gcrs_to_geoecliptic#decorator:frame_transform_graph.transform lead  1L
+gcrs_to_geoecliptic#assign:gcrs_coo2                      lead  1L
+geoecliptic_to_gcrs#return                                lead  1L
+icrs_to_helioecliptic#assign:ssb_from_sun                 lead  1L
+icrs_to_helioecliptic#assign:rmat                         lead  1L
+helioecliptic_to_icrs#assign:rmat                         lead  1L
+helioecliptic_to_icrs#assign:sun_from_ssb                 lead  1L
+gcrs_to_true_geoecliptic#decorator:frame_transform_graph.transform lead  1L
+gcrs_to_true_geoecliptic#assign:gcrs_coo2                 lead  1L
+true_geoecliptic_to_gcrs#return                           lead  1L
+icrs_to_true_helioecliptic#assign:ssb_from_sun            lead  1L
+icrs_to_true_helioecliptic#assign:rmat                    lead  1L
+true_helioecliptic_to_icrs#assign:rmat                    lead  1L
+true_helioecliptic_to_icrs#assign:sun_from_ssb            lead  1L
+ecliptic_to_iau76_icrs#decorator:frame_transform_graph.transform lead  1L
+ecliptic_to_iau76_icrs#assign:rmat                        lead  1L
+ecliptic_to_iau76_icrs#assign:sun_from_ssb                lead  1L
+icrs_to_iau76_ecliptic#assign:ssb_from_sun                lead  1L
+icrs_to_iau76_ecliptic#assign:rmat                        lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead  1L

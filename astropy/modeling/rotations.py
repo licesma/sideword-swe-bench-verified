@@ -1,21 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""Implements rotations, including spherical rotations as defined in WCS Paper II [1]_.
-
-`RotateNative2Celestial` and `RotateCelestial2Native` follow the convention in
-WCS Paper II to rotate to/from a native sphere and the celestial sphere.
-
-The implementation uses `EulerAngleRotation`. The model parameters are
-three angles: the longitude (``lon``) and latitude (``lat``) of the fiducial point
-in the celestial system (``CRVAL`` keywords in FITS), and the longitude of the celestial
-pole in the native system (``lon_pole``). The Euler angles are ``lon+90``, ``90-lat``
-and ``-(lon_pole-90)``.
-
-
-References
-----------
-.. [1] Calabretta, M.R., Greisen, E.W., 2002, A&A, 395, 1077 (Paper II)
-"""
 # pylint: disable=invalid-name, too-many-arguments, no-member
 
 import math
@@ -116,18 +99,12 @@ class RotationSequence3D(Model):
 
     @property
     def inverse(self):
-        """Inverse rotation."""
         angles = self.angles.value[::-1] * -1
         return self.__class__(angles, axes_order=self.axes_order[::-1])
 
     def evaluate(self, x, y, z, angles):
-        """
-        Apply the rotation to a set of 3D Cartesian coordinates.
-        """
         if x.shape != y.shape or x.shape != z.shape:
             raise ValueError("Expected input arrays to have the same shape")
-        # Note: If the original shape was () (an array scalar) convert to a
-        # 1-element 1-D array on output for consistency with most other models
         orig_shape = x.shape or (1,)
         inarr = np.array([x.flatten(), y.flatten(), z.flatten()])
         result = np.dot(_create_matrix(angles[0], self.axes_order), inarr)
@@ -137,19 +114,6 @@ class RotationSequence3D(Model):
 
 
 class SphericalRotationSequence(RotationSequence3D):
-    """
-    Perform a sequence of rotations about arbitrary number of axes
-    in spherical coordinates.
-
-    Parameters
-    ----------
-    angles : list
-        A sequence of angles (in deg).
-    axes_order : str
-        A sequence of characters ('x', 'y', or 'z') corresponding to the
-        axis of rotation and matching the order in ``angles``.
-
-    """
 
     def __init__(self, angles, axes_order, name=None, **kwargs):
         self._n_inputs = 2
@@ -174,9 +138,6 @@ class SphericalRotationSequence(RotationSequence3D):
 
 
 class _EulerRotation:
-    """
-    Base class which does the actual computation.
-    """
 
     _separable = False
 
@@ -201,32 +162,14 @@ class _EulerRotation:
 
     @property
     def input_units(self):
-        """Input units."""
         return {self.inputs[0]: u.deg, self.inputs[1]: u.deg}
 
     @property
     def return_units(self):
-        """Output units."""
         return {self.outputs[0]: u.deg, self.outputs[1]: u.deg}
 
 
 class EulerAngleRotation(_EulerRotation, Model):
-    """
-    Implements Euler angle intrinsic rotations.
-
-    Rotates one coordinate system into another (fixed) coordinate system.
-    All coordinate systems are right-handed. The sign of the angles is
-    determined by the right-hand rule..
-
-    Parameters
-    ----------
-    phi, theta, psi : float or `~astropy.units.Quantity` ['angle']
-        "proper" Euler angles in deg.
-        If floats, they should be in deg.
-    axes_order : str
-        A 3 character string, a combination of 'x', 'y' and 'z',
-        where each character denotes an axis in 3D space.
-    """
 
     n_inputs = 2
     n_outputs = 2
@@ -288,9 +231,6 @@ class EulerAngleRotation(_EulerRotation, Model):
 
 
 class _SkyRotation(_EulerRotation, Model):
-    """
-    Base class for RotateNative2Celestial and RotateCelestial2Native.
-    """
 
     lon = Parameter(
         default=0, getter=_to_orig_unit, setter=_to_radian, description="Latitude"
@@ -325,36 +265,16 @@ class _SkyRotation(_EulerRotation, Model):
 
 
 class RotateNative2Celestial(_SkyRotation):
-    """
-    Transform from Native to Celestial Spherical Coordinates.
-
-    Parameters
-    ----------
-    lon : float or `~astropy.units.Quantity` ['angle']
-        Celestial longitude of the fiducial point.
-    lat : float or `~astropy.units.Quantity` ['angle']
-        Celestial latitude of the fiducial point.
-    lon_pole : float or `~astropy.units.Quantity` ['angle']
-        Longitude of the celestial pole in the native system.
-
-    Notes
-    -----
-    If ``lon``, ``lat`` and ``lon_pole`` are numerical values they
-    should be in units of deg. Inputs are angles on the native sphere.
-    Outputs are angles on the celestial sphere.
-    """
 
     n_inputs = 2
     n_outputs = 2
 
     @property
     def input_units(self):
-        """Input units."""
         return {self.inputs[0]: u.deg, self.inputs[1]: u.deg}
 
     @property
     def return_units(self):
-        """Output units."""
         return {self.outputs[0]: u.deg, self.outputs[1]: u.deg}
 
     def __init__(self, lon, lat, lon_pole, **kwargs):
@@ -363,29 +283,10 @@ class RotateNative2Celestial(_SkyRotation):
         self.outputs = ("alpha_C", "delta_C")
 
     def evaluate(self, phi_N, theta_N, lon, lat, lon_pole):
-        """
-        Parameters
-        ----------
-        phi_N, theta_N : float or `~astropy.units.Quantity` ['angle']
-            Angles in the Native coordinate system.
-            it is assumed that numerical only inputs are in degrees.
-            If float, assumed in degrees.
-        lon, lat, lon_pole : float or `~astropy.units.Quantity` ['angle']
-            Parameter values when the model was initialized.
-            If float, assumed in degrees.
-
-        Returns
-        -------
-        alpha_C, delta_C : float or `~astropy.units.Quantity` ['angle']
-            Angles on the Celestial sphere.
-            If float, in degrees.
-        """
-        # The values are in radians since they have already been through the setter.
         if isinstance(lon, u.Quantity):
             lon = lon.value
             lat = lat.value
             lon_pole = lon_pole.value
-        # Convert to Euler angles
         phi = lon_pole - np.pi / 2
         theta = -(np.pi / 2 - lat)
         psi = -(np.pi / 2 + lon)
@@ -394,74 +295,33 @@ class RotateNative2Celestial(_SkyRotation):
 
     @property
     def inverse(self):
-        # convert to angles on the celestial sphere
         return RotateCelestial2Native(self.lon, self.lat, self.lon_pole)
 
 
 class RotateCelestial2Native(_SkyRotation):
-    """
-    Transform from Celestial to Native Spherical Coordinates.
-
-    Parameters
-    ----------
-    lon : float or `~astropy.units.Quantity` ['angle']
-        Celestial longitude of the fiducial point.
-    lat : float or `~astropy.units.Quantity` ['angle']
-        Celestial latitude of the fiducial point.
-    lon_pole : float or `~astropy.units.Quantity` ['angle']
-        Longitude of the celestial pole in the native system.
-
-    Notes
-    -----
-    If ``lon``, ``lat`` and ``lon_pole`` are numerical values they should be
-    in units of deg. Inputs are angles on the celestial sphere.
-    Outputs are angles on the native sphere.
-    """
 
     n_inputs = 2
     n_outputs = 2
 
     @property
     def input_units(self):
-        """Input units."""
         return {self.inputs[0]: u.deg, self.inputs[1]: u.deg}
 
     @property
     def return_units(self):
-        """Output units."""
         return {self.outputs[0]: u.deg, self.outputs[1]: u.deg}
 
     def __init__(self, lon, lat, lon_pole, **kwargs):
         super().__init__(lon, lat, lon_pole, **kwargs)
 
-        # Inputs are angles on the celestial sphere
         self.inputs = ("alpha_C", "delta_C")
-        # Outputs are angles on the native sphere
         self.outputs = ("phi_N", "theta_N")
 
     def evaluate(self, alpha_C, delta_C, lon, lat, lon_pole):
-        """
-        Parameters
-        ----------
-        alpha_C, delta_C : float or `~astropy.units.Quantity` ['angle']
-            Angles in the Celestial coordinate frame.
-            If float, assumed in degrees.
-        lon, lat, lon_pole : float or `~astropy.units.Quantity` ['angle']
-            Parameter values when the model was initialized.
-            If float, assumed in degrees.
-
-        Returns
-        -------
-        phi_N, theta_N : float or `~astropy.units.Quantity` ['angle']
-            Angles on the Native sphere.
-            If float, in degrees.
-
-        """
         if isinstance(lon, u.Quantity):
             lon = lon.value
             lat = lat.value
             lon_pole = lon_pole.value
-        # Convert to Euler angles
         phi = np.pi / 2 + lon
         theta = np.pi / 2 - lat
         psi = -(lon_pole - np.pi / 2)
@@ -475,16 +335,6 @@ class RotateCelestial2Native(_SkyRotation):
 
 
 class Rotation2D(Model):
-    """
-    Perform a 2D rotation given an angle.
-
-    Positive angles represent a counter-clockwise rotation and vice-versa.
-
-    Parameters
-    ----------
-    angle : float or `~astropy.units.Quantity` ['angle']
-        Angle of rotation (if float it should be in deg).
-    """
 
     n_inputs = 2
     n_outputs = 2
@@ -505,27 +355,13 @@ class Rotation2D(Model):
 
     @property
     def inverse(self):
-        """Inverse rotation."""
         return self.__class__(angle=-self.angle)
 
     @classmethod
     def evaluate(cls, x, y, angle):
-        """
-        Rotate (x, y) about ``angle``.
-
-        Parameters
-        ----------
-        x, y : array-like
-            Input quantities
-        angle : float or `~astropy.units.Quantity` ['angle']
-            Angle of rotations.
-            If float, assumed in degrees.
-
-        """
         if x.shape != y.shape:
             raise ValueError("Expected input arrays to have the same shape")
 
-        # If one argument has units, enforce they both have units and they are compatible.
         x_unit = getattr(x, "unit", None)
         y_unit = getattr(y, "unit", None)
         has_units = x_unit is not None and y_unit is not None
@@ -536,8 +372,6 @@ class Rotation2D(Model):
             else:
                 raise u.UnitsError("x and y must have compatible units")
 
-        # Note: If the original shape was () (an array scalar) convert to a
-        # 1-element 1-D array on output for consistency with most other models
         orig_shape = x.shape or (1,)
         inarr = np.array([x.flatten(), y.flatten()])
         if isinstance(angle, u.Quantity):

@@ -1,0 +1,8 @@
+sideword/1  astropy/io/ascii/docs.py  7 records  ~280 tok
+READ_KWARG_TYPES                          lead   5L
+READ_KWARG_TYPES#key:guess                lead   1L
+READ_KWARG_TYPES#key:delimiter            lead   4L
+READ_KWARG_TYPES#key:data_start/item:int  trail  1L
+READ_KWARG_TYPES#key:names                lead   2L
+WRITE_KWARG_TYPES                         lead   5L
+WRITE_KWARG_TYPES#key:format              lead   2L

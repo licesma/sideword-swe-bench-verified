@@ -1,0 +1,13 @@
+sideword/1  astropy/coordinates/earth_orientation.py  12 records  ~1100 tok
+<module>                                               lead  1L
+<module>                                               doc   7L
+eccentricity                                           doc   18L
+mean_lon_of_perigee                                    doc   19L
+obliquity                                              doc   27L
+precession_matrix_Capitaine                            doc   19L
+precession_matrix_Capitaine#assign:fromepoch_to_J2000  lead  1L
+_precession_matrix_besselian                           doc   6L
+_precession_matrix_besselian#assign:t1                 lead  1L
+nutation_components2000B                               doc   17L
+nutation_matrix                                        doc   21L
+nutation_matrix#return                                 lead  1L

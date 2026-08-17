@@ -1,0 +1,14 @@
+sideword/1  astropy/wcs/wcsapi/wrappers/sliced_wcs.py  13 records  ~600 tok
+sanitize_slices                                           doc    5L
+sanitize_slices#if:not isinstance(slices, (tuple, list))  trail  1L
+sanitize_slices#if:Ellipsis in slices/assign:e_ind        lead   1L
+combine_slices                                            doc    5L
+SlicedLowLevelWCS                                         doc    16L
+SlicedLowLevelWCS._wcs                                    lead   2L
+SlicedLowLevelWCS._pixel_keep                             lead   2L
+SlicedLowLevelWCS._world_keep                             lead   1L
+SlicedLowLevelWCS.dropped_world_dimensions                doc    3L
+SlicedLowLevelWCS.pixel_to_world_values#if:isinstance(world_arrays, np.ndarray) and not world_arrays.shape lead   1L
+SlicedLowLevelWCS.pixel_to_world_values#if:self._wcs.world_n_dim > 1/assign:world_arrays lead   1L
+SlicedLowLevelWCS.pixel_to_world_values#if:self._wcs.world_n_dim > 1/if:self.world_n_dim == 1 lead   1L
+SlicedLowLevelWCS.world_to_pixel_values#if:isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape lead   1L

@@ -1,0 +1,30 @@
+sideword/1  astropy/coordinates/builtin_frames/icrs_cirs_transforms.py  29 records  ~1490 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+icrs_to_cirs#decorator:frame_transform_graph.transform    lead  1L
+icrs_to_cirs#assign:astrom                                lead  1L
+icrs_to_cirs#if:icrs_coo.data.get_name() == "unitspherical" or icrs_coo.data.to_cartesian().x.unit == u.one/assign:srepr lead  1L
+icrs_to_cirs#if:icrs_coo.data.get_name() == "unitspherical" or icrs_coo.data.to_cartesian().x.unit == u.one/else/assign:astrom_eb lead  4L
+cirs_to_icrs#assign:astrom                                lead  2L
+cirs_to_icrs#if:cirs_coo.data.get_name() == "unitspherical" or cirs_coo.data.to_cartesian().x.unit == u.one/assign:newrep lead  2L
+cirs_to_icrs#if:cirs_coo.data.get_name() == "unitspherical" or cirs_coo.data.to_cartesian().x.unit == u.one/assign:newrep post  2L
+cirs_to_icrs#if:cirs_coo.data.get_name() == "unitspherical" or cirs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep lead  2L
+icrs_to_gcrs#decorator:frame_transform_graph.transform    lead  1L
+icrs_to_gcrs#assign:astrom                                lead  1L
+icrs_to_gcrs#if:icrs_coo.data.get_name() == "unitspherical" or icrs_coo.data.to_cartesian().x.unit == u.one/assign:srepr lead  1L
+icrs_to_gcrs#if:icrs_coo.data.get_name() == "unitspherical" or icrs_coo.data.to_cartesian().x.unit == u.one/else/assign:astrom_eb lead  4L
+gcrs_to_icrs#assign:astrom                                lead  2L
+gcrs_to_icrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep lead  2L
+gcrs_to_icrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep post  2L
+gcrs_to_icrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep lead  2L
+gcrs_to_hcrs#if:np.any(gcrs_coo.obstime != hcrs_frame.obstime)/assign:frameattrs lead  2L
+gcrs_to_hcrs#assign:astrom                                lead  2L
+gcrs_to_hcrs#assign:i_ra                                  lead  1L
+gcrs_to_hcrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep lead  2L
+gcrs_to_hcrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/assign:newrep/arg:lat post  3L
+gcrs_to_hcrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:intermedrep lead  2L
+gcrs_to_hcrs#if:gcrs_coo.data.get_name() == "unitspherical" or gcrs_coo.data.to_cartesian().x.unit == u.one/else/assign:eh~1 lead  5L
+hcrs_to_icrs#if:isinstance(hcrs_coo.data, UnitSphericalRepresentation) lead  1L
+icrs_to_hcrs#if:isinstance(icrs_coo.data, UnitSphericalRepresentation) lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead  1L
+<module>#call:frame_transform_graph._add_merged_transform~2 lead  6L

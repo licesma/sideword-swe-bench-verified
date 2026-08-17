@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from numpy.testing import assert_array_equal
 
@@ -21,7 +20,6 @@ class TabularType(TransformType):
         dim = lookup_table.ndim
         fill_value = node.pop("fill_value", None)
         if dim == 1:
-            # The copy is necessary because the array is memory mapped.
             points = (node["points"][0][:],)
             model = modeling.models.Tabular1D(
                 points=points,

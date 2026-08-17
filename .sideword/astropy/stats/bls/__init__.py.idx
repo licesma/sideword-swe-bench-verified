@@ -1,0 +1,5 @@
+sideword/1  astropy/stats/bls/__init__.py  4 records  ~240 tok
+<module>                  lead  1L
+<module>#import:warnings  lead  6L
+BoxLeastSquares           doc   6L
+BoxLeastSquaresResults    doc   6L

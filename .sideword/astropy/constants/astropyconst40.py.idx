@@ -1,0 +1,8 @@
+sideword/1  astropy/constants/astropyconst40.py  7 records  ~180 tok
+<module>#import:warnings                 lead  1L
+<module>                                 doc   5L
+<module>#with:warnings.catch_warnings()  lead  2L
+M_sun                                    lead  1L
+M_jup                                    lead  1L
+M_earth                                  lead  1L
+<module>#del:warnings                    lead  1L

@@ -1,0 +1,8 @@
+sideword/1  astropy/utils/codegen.py  7 records  ~450 tok
+<module>                                                  lead  1L
+<module>                                                  doc   1L
+make_function_with_signature                              doc   22L
+make_function_with_signature#for:item in itertools.chain(args, iter_kwargs) lead  1L
+make_function_with_signature#for:idx, item in enumerate(key_args) lead  1L
+make_function_with_signature#assign:lineno                lead  3L
+make_function_with_signature#assign:template              lead  2L

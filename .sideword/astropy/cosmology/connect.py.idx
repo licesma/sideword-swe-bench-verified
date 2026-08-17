@@ -1,0 +1,10 @@
+sideword/1  astropy/cosmology/connect.py  9 records  ~370 tok
+<module>                                                  lead   1L
+readwrite_registry                                        lead   2L
+CosmologyRead.__call__#if:self._cls is not Cosmology      lead   3L
+CosmologyRead.__call__#if:self._cls is not Cosmology/call:kwargs.setdefault/arg:"cosmology" trail  1L
+CosmologyRead.__call__#if:self._cls is not Cosmology/assign:valid lead   2L
+convert_registry                                          lead   3L
+CosmologyFromFormat.__call__#if:self._cls is not Cosmology lead   3L
+CosmologyFromFormat.__call__#if:self._cls is not Cosmology/call:kwargs.setdefault/arg:"cosmology" trail  1L
+CosmologyFromFormat.__call__#if:self._cls is not Cosmology/assign:valid lead   2L

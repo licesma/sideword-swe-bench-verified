@@ -1,0 +1,6 @@
+sideword/1  astropy/table/mixins/registry.py  5 records  ~500 tok
+<module>                lead  5L
+_handlers               lead  2L
+register_mixin_handler  doc   22L
+get_mixin_handler       doc   13L
+dask_handler            lead  3L

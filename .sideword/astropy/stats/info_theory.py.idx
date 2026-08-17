@@ -1,0 +1,5 @@
+sideword/1  astropy/stats/info_theory.py  4 records  ~120 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+bayesian_info_criterion_lsq                               lead  2L
+akaike_info_criterion#if:n_samples / float(n_params) >= 40.0 lead  1L

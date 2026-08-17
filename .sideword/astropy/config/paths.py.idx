@@ -1,0 +1,24 @@
+sideword/1  astropy/config/paths.py  23 records  ~1610 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+_find_home                                                doc    10L
+_find_home#try/except:Exception/if:os.name == "posix"     lead   1L
+_find_home#try/except:Exception/if:os.name == "posix"/elif:os.name == "nt" trail  1L
+_find_home#try/except:Exception/if:os.name == "posix"/elif:os.name == "nt"/if:"MSYSTEM" in os.environ and os.environ.get("HOME")/assign:homedir lead   2L
+_find_home#try/except:Exception/if:os.name == "posix"/elif:os.name == "nt"/if:"MSYSTEM" in os.environ and os.environ.get("HOME")/elif:"HOMEDRIVE" in os.environ and "HOMEPATH" in os.environ lead   1L
+_find_home#try/except:Exception/if:os.name == "posix"/elif:os.name == "nt"/if:"MSYSTEM" in os.environ and os.environ.get("HOME")/elif:"USERPROFILE" in os.environ lead   1L
+_find_home#try/except:Exception/if:os.name == "posix"/elif:os.name == "nt"/if:"MSYSTEM" in os.environ and os.environ.get("HOME")/else/try/except:Exception/if:"HOME" in os.environ lead   1L
+_find_home#try/except:Exception/if:os.name == "posix"/else/if:"HOME" in os.environ lead   1L
+get_config_dir                                            doc    22L
+get_config_dir#assign:linkto                              lead   1L
+get_config_dir#if:set_temp_config._temp_path is not None  lead   1L
+get_config_dir#assign:xch                                 lead   1L
+get_cache_dir                                             doc    22L
+get_cache_dir#assign:linkto                               lead   1L
+get_cache_dir#if:set_temp_cache._temp_path is not None    lead   1L
+get_cache_dir#assign:xch                                  lead   1L
+_SetTempPath.__call__                                     doc    1L
+set_temp_config                                           doc    24L
+set_temp_config.__enter__#import:.configuration           lead   4L
+set_temp_cache                                            doc    26L
+_find_or_create_root_dir#if:not os.path.exists(maindir)/if:not os.path.exists(innerdir) lead   1L

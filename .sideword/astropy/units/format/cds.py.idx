@@ -1,0 +1,12 @@
+sideword/1  astropy/units/format/cds.py  11 records  ~470 tok
+<module>                                        lead~1  1L
+<module>                                        lead~2  9L
+<module>                                        doc     1L
+CDS                                             doc     8L
+CDS._make_lexer.t_UFLOAT                        lead    2L
+CDS._make_lexer.t_X                             trail   1L
+CDS._make_lexer.t_DIMENSIONLESS#assign:t.value  lead    1L
+CDS._make_lexer.t_error                         lead    1L
+CDS._make_parser                                doc     7L
+CDS.parse#try                                   lead    2L
+CDS.to_string#assign:unit                       lead    1L

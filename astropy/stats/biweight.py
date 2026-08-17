@@ -1,8 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains functions for computing robust statistics using
-Tukey's biweight function.
-"""
 
 import numpy as np
 
@@ -121,14 +116,10 @@ def biweight_location(data, c=6.0, M=None, axis=None, *, ignore_nan=False):
     if axis is not None:
         M = np.expand_dims(M, axis=axis)
 
-    # set up the differences
     d = data - M
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=axis, ignore_nan=ignore_nan)
 
-    # mad = 0 means data is constant or mostly constant
-    # mad = np.nan means data contains NaNs and ignore_nan=False
     if axis is None and (mad == 0.0 or np.isnan(mad)):
         return M
 
@@ -138,16 +129,11 @@ def biweight_location(data, c=6.0, M=None, axis=None, *, ignore_nan=False):
     with np.errstate(divide="ignore", invalid="ignore"):
         u = d / (c * mad)
 
-    # now remove the outlier points
-    # ignore RuntimeWarnings for comparisons with NaN data values
     with np.errstate(invalid="ignore"):
         mask = np.abs(u) >= 1
     u = (1 - u**2) ** 2
     u[mask] = 0
 
-    # If mad == 0 along the specified ``axis`` in the input data, return
-    # the median value along that axis.
-    # Ignore RuntimeWarnings for divide by zero
     with np.errstate(divide="ignore", invalid="ignore"):
         value = M.squeeze() + (sum_func(d * u, axis=axis) / sum_func(u, axis=axis))
         if np.isscalar(value):
@@ -155,7 +141,7 @@ def biweight_location(data, c=6.0, M=None, axis=None, *, ignore_nan=False):
 
         where_func = np.where
         if isinstance(data, np.ma.MaskedArray):
-            where_func = np.ma.where  # return MaskedArray
+            where_func = np.ma.where
         return where_func(mad.squeeze() == 0, M.squeeze(), value)
 
 
@@ -398,36 +384,29 @@ def biweight_midvariance(
     if axis is not None:
         M = np.expand_dims(M, axis=axis)
 
-    # set up the differences
     d = data - M
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=axis, ignore_nan=ignore_nan)
 
     if axis is None:
-        # data is constant or mostly constant OR
-        # data contains NaNs and ignore_nan=False
         if mad == 0.0 or np.isnan(mad):
-            return mad**2  # variance units
+            return mad**2
     else:
         mad = np.expand_dims(mad, axis=axis)
 
     with np.errstate(divide="ignore", invalid="ignore"):
         u = d / (c * mad)
 
-    # now remove the outlier points
-    # ignore RuntimeWarnings for comparisons with NaN data values
     with np.errstate(invalid="ignore"):
         mask = np.abs(u) < 1
     if isinstance(mask, np.ma.MaskedArray):
-        mask = mask.filled(fill_value=False)  # exclude masked data values
+        mask = mask.filled(fill_value=False)
 
     u = u**2
 
     if modify_sample_size:
         n = sum_func(mask, axis=axis)
     else:
-        # set good values to 1, bad values to 0
         include_mask = np.ones(data.shape)
         if isinstance(data, np.ma.MaskedArray):
             include_mask[data.mask] = 0
@@ -442,9 +421,6 @@ def biweight_midvariance(
     f2[~mask] = 0.0
     f2 = np.abs(np.sum(f2, axis=axis)) ** 2
 
-    # If mad == 0 along the specified ``axis`` in the input data, return
-    # 0.0 along that axis.
-    # Ignore RuntimeWarnings for divide by zero.
     with np.errstate(divide="ignore", invalid="ignore"):
         value = n * f1 / f2
         if np.isscalar(value):
@@ -452,7 +428,7 @@ def biweight_midvariance(
 
         where_func = np.where
         if isinstance(data, np.ma.MaskedArray):
-            where_func = np.ma.where  # return MaskedArray
+            where_func = np.ma.where
         return where_func(mad.squeeze() == 0, 0.0, value)
 
 
@@ -616,30 +592,24 @@ def biweight_midcovariance(data, c=9.0, M=None, modify_sample_size=False):
     """
     data = np.asanyarray(data).astype(np.float64)
 
-    # ensure data is 2D
     if data.ndim == 1:
         data = data[np.newaxis, :]
     if data.ndim != 2:
         raise ValueError("The input array must be 2D or 1D.")
 
-    # estimate location if not given
     if M is None:
         M = np.median(data, axis=1)
     M = np.asanyarray(M)
     if M.ndim > 1:
         raise ValueError("M must be a scalar or 1D array.")
 
-    # set up the differences
     d = (data.T - M).T
 
-    # set up the weighting
     mad = median_absolute_deviation(data, axis=1)
 
     with np.errstate(divide="ignore", invalid="ignore"):
         u = (d.T / (c * mad)).T
 
-    # now remove the outlier points
-    # ignore RuntimeWarnings for comparisons with NaN data values
     with np.errstate(invalid="ignore"):
         mask = np.abs(u) < 1
     u = u**2

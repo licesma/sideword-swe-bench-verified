@@ -1,0 +1,26 @@
+sideword/1  astropy/io/registry/core.py  25 records  ~1770 tok
+<module>                                                  lead   1L
+PATH_TYPES#item:str                                       trail  1L
+_expand_user_in_args#if:len(args) and isinstance(args[0], PATH_TYPES) lead   2L
+UnifiedInputRegistry                                      lead   1L
+UnifiedInputRegistry.__init__#call:super().__init__       trail  1L
+UnifiedInputRegistry.register_reader                      lead   2L
+UnifiedInputRegistry.register_reader                      doc    21L
+UnifiedInputRegistry.unregister_reader                    doc    10L
+UnifiedInputRegistry.get_reader                           doc    15L
+UnifiedInputRegistry.read                                 doc    19L
+UnifiedInputRegistry.read#try/assign:args                 lead   1L
+UnifiedInputRegistry.read#try/if:format is None/if:len(args)/if:isinstance(args[0], PATH_TYPES) and not os.path.isdir(args[0])/if:isinstance(args[0], os.PathLike) lead   1L
+UnifiedInputRegistry.read#try/if:not isinstance(data, cls)/try lead   3L
+UnifiedOutputRegistry                                     lead   1L
+UnifiedOutputRegistry                                     doc    4L
+UnifiedOutputRegistry.register_writer                     lead   2L
+UnifiedOutputRegistry.register_writer                     doc    21L
+UnifiedOutputRegistry.unregister_writer                   doc    10L
+UnifiedOutputRegistry.get_writer                          doc    15L
+UnifiedOutputRegistry.write                               doc    20L
+UnifiedOutputRegistry.write#assign:args                   lead   1L
+UnifiedOutputRegistry.write#if:format is None/if:len(args)/if:isinstance(args[0], PATH_TYPES)/if:isinstance(args[0], os.PathLike) lead   1L
+UnifiedIORegistry                                         lead   1L
+UnifiedIORegistry                                         doc    4L
+UnifiedIORegistry.get_formats                             doc    19L

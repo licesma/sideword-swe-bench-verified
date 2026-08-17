@@ -1,0 +1,131 @@
+sideword/1  astropy/io/fits/fitsrec.py  130 records  ~7720 tok
+<module>                                                  lead   1L
+FITS_record                                               doc    8L
+FITS_record.__init__                                      doc    14L
+FITS_record.__repr__                                      doc    3L
+FITS_record.field                                         doc    3L
+FITS_record.setfield                                      doc    3L
+FITS_rec                                                  doc    8L
+FITS_rec.__new__                                          doc    3L
+FITS_rec.__new__#if:input.dtype.subdtype is None          lead   1L
+FITS_rec.__reduce__                                       doc    5L
+FITS_rec.__reduce__#assign:column_state                   lead   1L
+FITS_rec.__reduce__#for:attrs in [ "_converted", "_heapoffset", "_heapsize", "_nfields", "_gap", "_uint", "parnames", "_coldefs", ]/with:suppress(AttributeError)/if:attrs == "_coldefs" lead   2L
+FITS_rec.__array_finalize__#if:isinstance(obj, FITS_rec) and obj.dtype == self.dtype/elif:self.dtype.fields is not None/assign:self._nfields lead   2L
+FITS_rec.__array_finalize__#if:isinstance(obj, FITS_rec) and obj.dtype == self.dtype/elif:self.dtype.fields is not None/for:col in self._coldefs lead   4L
+FITS_rec._init                                            doc    1L
+FITS_rec.from_columns                                     doc    31L
+FITS_rec.from_columns#for:column in columns               lead   1L
+FITS_rec.from_columns#del:columns._arrays                 lead   2L
+FITS_rec.from_columns#if:nrows == 0                       lead   1L
+FITS_rec.from_columns#assign:data._coldefs                lead   7L
+FITS_rec.from_columns#if:fill                             lead   3L
+FITS_rec.from_columns#for:idx, column in enumerate(columns) lead   2L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/assign:arr lead   6L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:not n lead   3L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:not n/continue lead   2L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/if:inarr.shape[-1] == recformat.repeat lead   1L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:recformat[-2:] == FITS2NUMPY["L"] and inarr.dtype == bool lead   2L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:recformat[-2:] == FITS2NUMPY["L"] and inarr.dtype == bool/assign:field[:] lead   3L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:recformat[-2:] == FITS2NUMPY["L"] and inarr.dtype == bool/assign:converted lead   2L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:recformat[-2:] == FITS2NUMPY["L"] and inarr.dtype == bool/assign:inarr lead   2L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:columns[idx]._physical_values and columns[idx]._pseudo_unsigned_ints/assign:bzero lead   1L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:columns[idx]._physical_values and columns[idx]._pseudo_unsigned_ints/if:n < nrows/assign:field[n:] lead   1L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:isinstance(columns, _AsciiColDefs)/if:fitsformat._pseudo_logical lead   3L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:isinstance(columns, _AsciiColDefs)/if:fitsformat._pseudo_logical/assign:outarr lead   4L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:isinstance(recformat, _FormatX)/elif:isinstance(columns, _AsciiColDefs)/if:fitsformat._pseudo_logical/elif:arr.dtype.kind not in ("S", "U")/call:data._cache_field lead   3L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:inarr.shape != outarr.shape/if:outarr.ndim > 1 lead   4L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:inarr.shape != outarr.shape/if:outarr.ndim > 1/assign:inarr_rowsize lead   1L
+FITS_rec.from_columns#for:idx, column in enumerate(columns)/if:inarr.shape != outarr.shape/if:outarr.ndim > 1/else/assign:outarr[:n] lead   3L
+FITS_rec.from_columns#for:idx in range(len(columns))      lead   4L
+FITS_rec.__repr__#return                                  lead   2L
+FITS_rec.__getattribute__#try                             lead   6L
+FITS_rec.__getattribute__#if:self._coldefs is not None and attr in self.columns.names lead   2L
+FITS_rec.__getattribute__#return                          lead   1L
+FITS_rec.__getitem__#assign:out~1                         lead   3L
+FITS_rec.__getitem__#if:type(out) is not np.recarray/return lead   2L
+FITS_rec.__getitem__#assign:out~2                         lead   1L
+FITS_rec.__getitem__#for:idx, name in enumerate(self._coldefs.names)/call:arrays.append lead   3L
+FITS_rec.__getitem__#for:idx, name in enumerate(self._coldefs.names)/if:name in self._converted lead   3L
+FITS_rec.copy                                             doc    9L
+FITS_rec.columns                                          doc    1L
+FITS_rec._coldefs~1#return                                lead   16L
+FITS_rec.__del__#try/except:(AttributeError, TypeError)   lead   1L
+FITS_rec.names                                            doc    1L
+FITS_rec.formats                                          doc    1L
+FITS_rec._raw_itemsize                                    doc    7L
+FITS_rec._raw_itemsize#if:_has_unicode_fields(self)/else/return lead   1L
+FITS_rec.field                                            doc    3L
+FITS_rec.field#assign:column                              lead   2L
+FITS_rec.field#assign:base                                lead   3L
+FITS_rec.field#assign:field                               lead   3L
+FITS_rec.field#if:name not in self._converted/if:isinstance(recformat, _FormatP) and self._load_variable_length_data lead   2L
+FITS_rec.field#if:name not in self._converted/if:isinstance(recformat, _FormatP) and self._load_variable_length_data/assign:converted lead   1L
+FITS_rec.field#if:name not in self._converted/if:isinstance(recformat, _FormatP) and self._load_variable_length_data/else/assign:converted lead   2L
+FITS_rec.field#if:name not in self._converted/call:self._cache_field lead   4L
+FITS_rec._cache_field                                     doc    7L
+FITS_rec._update_column_attribute_changed                 doc    7L
+FITS_rec._update_column_attribute_changed#if:hasattr(self, method_name)/call:getattr(self, method_name) lead   2L
+FITS_rec._update_column_name                              doc    1L
+FITS_rec._update_column_name#assign:dtype.names           lead   1L
+FITS_rec._convert_x                                       doc    3L
+FITS_rec._convert_p                                       doc    3L
+FITS_rec._convert_p#for:idx in range(len(self))/if:recformat.dtype == "a"/else/if:column.dim and len(vla_shape) > 1/if:vla_shape[0] == 1 lead   1L
+FITS_rec._convert_p#for:idx in range(len(self))/if:recformat.dtype == "a"/else/assign:dummy[idx]~2 lead   9L
+FITS_rec._convert_ascii                                   doc    4L
+FITS_rec._convert_ascii#assign:nullval                    lead   1L
+FITS_rec._convert_ascii#assign:dummy~1                    lead   4L
+FITS_rec._convert_ascii#assign:dummy~3                    lead   3L
+FITS_rec._convert_ascii#if:nullval != b""                 lead   1L
+FITS_rec._convert_other                                   doc    5L
+FITS_rec._convert_other#if:isinstance(recformat, _FormatX)/return lead   1L
+FITS_rec._convert_other#if:not _str and isinstance(self._coldefs, _AsciiColDefs) lead   7L
+FITS_rec._convert_other#if:dim                            lead   2L
+FITS_rec._convert_other#if:dim/if:field.ndim > 1          lead   2L
+FITS_rec._convert_other#if:dim/if:dim == actual_shape/assign:dim lead   2L
+FITS_rec._convert_other#if:dim/if:dim == actual_shape/else/if:_str/elif:len(field.shape) == 1/assign:actual_nitems lead   1L
+FITS_rec._convert_other#if:not column.ascii and column.format.p_format lead   6L
+FITS_rec._convert_other#if:not column.ascii and column.format.p_format/else/assign:format_code lead   4L
+FITS_rec._convert_other#if:_number and (_scale or _zero) and not column._physical_values/if:self._uint lead   3L
+FITS_rec._convert_other#if:_number and (_scale or _zero) and not column._physical_values/if:_zero/if:self._uint and format_code == "K"/assign:test_overflow lead   1L
+FITS_rec._convert_other#if:_number and (_scale or _zero) and not column._physical_values/assign:column._physical_values lead   1L
+FITS_rec._convert_other#if:dim and not isinstance(recformat, _FormatP)/assign:nitems lead   1L
+FITS_rec._get_heap_data                                   doc    5L
+FITS_rec._get_raw_data                                    doc    15L
+FITS_rec._get_raw_data#while:hasattr(base, "base") and base.base is not None/if:hasattr(base, "_heapoffset") lead   2L
+FITS_rec._get_raw_data#while:hasattr(base, "base") and base.base is not None/if:hasattr(base, "_heapoffset")/else lead   1L
+FITS_rec._get_scale_factors                               doc    1L
+FITS_rec._get_scale_factors#assign:_str                   lead   2L
+FITS_rec._get_scale_factors#if:not _scale                 lead   1L
+FITS_rec._get_scale_factors#assign:dim                    lead   2L
+FITS_rec._scale_back                                      doc    10L
+FITS_rec._scale_back#assign:heapsize                      lead   1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:isinstance(recformat, _FormatP) lead   2L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:isinstance(recformat, _FormatP)/assign:dtype lead   4L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:isinstance(recformat, _FormatP)/if:update_heap_pointers and name in self._converted/assign:raw_field[:] lead   2L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:isinstance(recformat, _FormatP)/if:update_heap_pointers and name in self._converted/assign:raw_field[:] trail  1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:isinstance(recformat, _FormatP)/if:heapsize >= 2**31 lead   3L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str lead   1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/if:_number and (_scale or _zero) and column._physical_values/assign:column._physical_values lead   3L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/if:isinstance(self._coldefs, _AsciiColDefs) lead   1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/if:isinstance(self._coldefs, _AsciiColDefs)/elif:isinstance(raw_field, chararray.chararray) lead   1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/if:isinstance(self._coldefs, _AsciiColDefs)/else lead   1L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/if:isinstance(self._coldefs, _AsciiColDefs)/else/if:raw_field.shape == dummy.shape/else/assign:raw_field[:] lead   3L
+FITS_rec._scale_back#for:indx, name in enumerate(self.dtype.names)/if:_number or _str/elif:_bool and name in self._converted lead   1L
+FITS_rec._scale_back#assign:self._heapsize                lead   1L
+FITS_rec._scale_back_strings#param:self                   post   15L
+FITS_rec._scale_back_strings#if:input_field.dtype.kind == "U" and output_field.dtype.kind == "S" lead   2L
+FITS_rec._scale_back_strings#if:input_field.dtype.kind == "U" and output_field.dtype.kind == "S"/else/assign:input_field lead   2L
+FITS_rec._scale_back_strings#call:_rstrip_inplace         lead   3L
+FITS_rec._scale_back_ascii                                doc    7L
+FITS_rec._scale_back_ascii#assign:end                     lead   2L
+FITS_rec._scale_back_ascii#if:"A" in format               lead   3L
+FITS_rec._scale_back_ascii#assign:trailing_decimal        lead   3L
+FITS_rec._scale_back_ascii#for:jdx, value in enumerate(input_field) lead   2L
+FITS_rec._scale_back_ascii#for:jdx, value in enumerate(input_field)/if:trailing_decimal and value[0] == " "/assign:value lead   2L
+FITS_rec._scale_back_ascii#if:"D" in format               lead   1L
+FITS_rec.tolist#param:self                                post   1L
+_get_recarray_field                                       doc    5L
+_get_recarray_field#assign:field                          lead   3L
+_ascii_encode                                             doc    13L
+_has_unicode_fields                                       doc    3L

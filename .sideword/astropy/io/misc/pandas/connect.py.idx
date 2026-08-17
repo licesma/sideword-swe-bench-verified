@@ -1,0 +1,19 @@
+sideword/1  astropy/io/misc/pandas/connect.py  18 records  ~480 tok
+<module>                                                  lead   2L
+PANDAS_FMTS                                               lead   3L
+PANDAS_FMTS#key:fwf/key:read                              trail  1L
+_IMPORTS                                                  lead   1L
+import_html_libs                                          doc    4L
+import_html_libs#returns                                  post   2L
+_pandas_read                                              doc    1L
+_pandas_read#assign:pandas_fmt                            trail  1L
+_pandas_read#assign:read_kwargs                           lead   1L
+_pandas_read#if:pandas_fmt == "html" and "flavor" not in kwargs lead   4L
+_pandas_read#if:pandas_fmt == "html"                      lead   1L
+_pandas_write                                             doc    1L
+_pandas_write#assign:pandas_fmt                           trail  1L
+_pandas_write#assign:write_kwargs                         lead   1L
+_pandas_write#if:not overwrite/try                        trail  1L
+_pandas_write#if:not overwrite/try/except:TypeError       trail  1L
+_pandas_write#if:not overwrite/try/else/if:exists         trail  1L
+fmt                                                       trail  1L

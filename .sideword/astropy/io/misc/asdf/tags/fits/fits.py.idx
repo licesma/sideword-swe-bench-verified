@@ -1,0 +1,4 @@
+sideword/1  astropy/io/misc/asdf/tags/fits/fits.py  3 records  ~220 tok
+<module>#import:numpy.testing  lead  1L
+AstropyFitsType                doc   5L
+AsdfFitsType                   doc   9L

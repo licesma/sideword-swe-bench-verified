@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from astropy.coordinates import representation as r
 from astropy.coordinates.baseframe import (
@@ -35,11 +34,6 @@ doc_components = """
 
 @format_doc(base_doc, components=doc_components, footer="")
 class BaseRADecFrame(BaseCoordinateFrame):
-    """
-    A base class that defines default representation info for frames that
-    represent longitude and latitude as Right Ascension and Declination
-    following typical "equatorial" conventions.
-    """
 
     frame_specific_representation_info = {
         r.SphericalRepresentation: [

@@ -1,0 +1,57 @@
+sideword/1  astropy/config/configuration.py  56 records  ~4010 tok
+<module>                                                  lead   1L
+<module>                                                  doc    9L
+InvalidConfigurationItemWarning                           doc    4L
+ConfigurationMissingWarning#decorator:deprecated          lead   2L
+ConfigurationMissingWarning                               doc    5L
+ConfigurationDefaultMissingError                          lead   1L
+ConfigurationDefaultMissingError                          doc    3L
+ConfigurationDefaultMissingWarning                        lead   1L
+ConfigurationDefaultMissingWarning                        doc    3L
+ConfigurationChangedWarning                               doc    3L
+ConfigNamespace                                           doc    17L
+ConfigNamespace.values                                    doc    1L
+ConfigNamespace.items                                     doc    1L
+ConfigNamespace.reload                                    doc    9L
+ConfigNamespace.reset                                     doc    9L
+ConfigItem                                                doc    49L
+ConfigItem._validator                                     lead   2L
+ConfigItem.__init__#if:cfgtype is None                    lead   1L
+ConfigItem.__init__#if:cfgtype is None/if:isiterable(defaultvalue) and not isinstance(defaultvalue, str)/assign:dvstr lead   1L
+ConfigItem.set                                            doc    16L
+ConfigItem.set_temp                                       doc    19L
+ConfigItem.reload                                         doc    9L
+ConfigItem.reload#while:cobj.parent is not cobj           lead   1L
+ConfigItem.__call__                                       doc    14L
+ConfigItem._validate_val                                  doc    5L
+ConfigItem._validate_val#return                           lead   3L
+_cfgobjs                                                  lead   2L
+get_config_filename                                       doc    4L
+_override_config_file                                     lead   3L
+get_config                                                doc    32L
+get_config#if:rootname is None/if:_autopkg/else/assign:rootname trail  1L
+get_config#if:cobj is None or reload/try/if:_override_config_file is not None lead   1L
+get_config#if:cobj is None or reload/try/except:OSError/assign:cobj lead   1L
+get_config#if:cobj is None or reload/assign:_cfgobjs[pkgname] lead   2L
+get_config#if:secname                                     trail  1L
+generate_config                                           doc    13L
+generate_config#with:verbosity(), warnings.catch_warnings()/for:mod in pkgutil.walk_packages( path=package.__path__, prefix=package.__name__ + "." )/if:mod.module_finder.path.endswith(("test", "tests")) or mod.name.endswith( "setup_package" )/continue lead   1L
+generate_config#with:verbosity(), warnings.catch_warnings()/for:mod in pkgutil.walk_packages( path=package.__path__, prefix=package.__name__ + "." )/if:mod.name.split(".")[-1].startswith("_")/continue lead   1L
+generate_config#with:contextlib.ExitStack()/if:isinstance(filename, (str, os.PathLike))/else/assign:fp lead   1L
+generate_config#with:contextlib.ExitStack()/assign:subclasses lead   1L
+generate_config#with:contextlib.ExitStack()/for:conf in sorted(subclasses, key=lambda x: x.__module__)/if:mod.split(".")[0] != pkgname lead   2L
+generate_config#with:contextlib.ExitStack()/for:conf in sorted(subclasses, key=lambda x: x.__module__)/if:mod in processed lead   2L
+generate_config#with:contextlib.ExitStack()/for:conf in sorted(subclasses, key=lambda x: x.__module__)/for:item in conf().values()/if:print_module/if:item.module != pkgname lead   2L
+reload_config                                             doc    17L
+reload_config#while:sec.parent is not sec                 lead   1L
+is_unedited_config_file                                   doc    5L
+is_unedited_config_file#return                            lead   1L
+update_default_config#decorator:deprecated                lead   4L
+update_default_config                                     doc    31L
+update_default_config#if:not path.isfile(default_cfgfn)/return lead   3L
+update_default_config#if:version and "dev" not in version and cfgfn is not None lead   2L
+update_default_config#if:doupdate or needs_template/if:needs_template/if:not identical and not doupdate lead   3L
+create_config_file                                        doc    20L
+create_config_file#import:astropy.logger                  lead   1L
+create_config_file#assign:template_content~1              lead   1L
+create_config_file#if:cfgfn is not None and path.exists(cfgfn) lead   1L

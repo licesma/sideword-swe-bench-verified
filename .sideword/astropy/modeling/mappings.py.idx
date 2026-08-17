@@ -1,0 +1,9 @@
+sideword/1  astropy/modeling/mappings.py  8 records  ~280 tok
+<module>                                        doc    4L
+Mapping.linear                                  trail  1L
+Mapping.mapping                                 doc    1L
+Mapping.inverse                                 doc    9L
+Identity.linear                                 trail  1L
+Identity.inverse                                doc    5L
+UnitsMapping._input_units_strict                lead   1L
+UnitsMapping.__init__#call:self._rebuild_units  lead   2L

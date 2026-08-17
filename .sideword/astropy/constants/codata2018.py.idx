@@ -1,0 +1,6 @@
+sideword/1  astropy/constants/codata2018.py  5 records  ~190 tok
+<module>#import:math  lead  1L
+<module>              doc   4L
+CODATA2018            lead  2L
+b_wien                lead  3L
+e_esu                 lead  3L

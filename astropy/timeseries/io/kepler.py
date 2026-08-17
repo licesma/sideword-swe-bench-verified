@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import warnings
 
 import numpy as np
@@ -40,7 +39,6 @@ def kepler_fits_reader(filename, unit_parse_strict="warn"):
         Data converted into a TimeSeries.
     """
     hdulist = fits.open(filename)
-    # Get the lightcurve HDU
     telescope = hdulist[0].header["telescop"].lower()
 
     if telescope == "tess":
@@ -59,7 +57,6 @@ def kepler_fits_reader(filename, unit_parse_strict="warn"):
             " yet implemented"
         )
 
-    # Check time scale
     if hdu.header["TIMESYS"] != "TDB":
         raise NotImplementedError(
             f"Support for {hdu.header['TIMESYS']} time scale not yet implemented in"
@@ -68,32 +65,25 @@ def kepler_fits_reader(filename, unit_parse_strict="warn"):
 
     tab = Table.read(hdu, format="fits", unit_parse_strict=unit_parse_strict)
 
-    # Some KEPLER files have a T column instead of TIME.
     if "T" in tab.colnames:
         tab.rename_column("T", "TIME")
 
     for colname in tab.colnames:
         unit = tab[colname].unit
-        # Make masks nan for any column which will turn into a Quantity
-        # later. TODO: remove once we support Masked Quantities properly?
         if unit and isinstance(tab[colname], MaskedColumn):
             tab[colname] = tab[colname].filled(np.nan)
-        # Fix units
         if unit == "e-/s":
             tab[colname].unit = "electron/s"
         if unit == "pixels":
             tab[colname].unit = "pixel"
 
-        # Rename columns to lowercase
         tab.rename_column(colname, colname.lower())
 
-    # Filter out NaN rows
     nans = np.isnan(tab["time"].data)
     if np.any(nans):
         warnings.warn(f"Ignoring {np.sum(nans)} rows with NaN times")
     tab = tab[~nans]
 
-    # Time column is dependent on source and we correct it here
     reference_date = Time(
         hdu.header["BJDREFI"],
         hdu.header["BJDREFF"],
@@ -103,7 +93,6 @@ def kepler_fits_reader(filename, unit_parse_strict="warn"):
     time = reference_date + TimeDelta(tab["time"].data, format="jd")
     time.format = "isot"
 
-    # Remove original time column
     tab.remove_column("time")
 
     hdulist.close()

@@ -1,0 +1,7 @@
+sideword/1  astropy/io/misc/asdf/tags/coordinates/frames.py  6 records  ~220 tok
+<module>#import:glob                                      lead  1L
+_get_frames                                               doc   4L
+_get_frames#for:fpath in files/if:frame not in ["baseframe", "icrs"] lead  3L
+BaseCoordType                                             doc   5L
+BaseCoordType._tag_to_frame                               doc   3L
+ICRSType                                                  doc   3L

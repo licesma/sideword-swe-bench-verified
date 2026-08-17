@@ -1,0 +1,25 @@
+sideword/1  astropy/io/ascii/basic.py  24 records  ~990 tok
+<module>                                              lead   1L
+<module>                                              doc    9L
+BasicHeader                                           doc    6L
+BasicData                                             doc    6L
+NoHeaderHeader                                        doc    6L
+NoHeaderData                                          doc    5L
+CommentedHeaderHeader                                 doc    4L
+CommentedHeaderHeader.process_lines                   doc    4L
+CommentedHeader.read                                  doc    4L
+CommentedHeader.read#if:"comments" in out.meta        lead   2L
+CommentedHeader.write_header                          doc    3L
+TabHeaderSplitter                                     doc    1L
+TabDataSplitter                                       doc    3L
+TabHeader                                             doc    3L
+TabData                                               doc    3L
+CsvSplitter                                           doc    3L
+CsvHeader                                             doc    3L
+CsvData                                               doc    3L
+Csv.inconsistent_handler                              doc    19L
+RdbHeader                                             doc    3L
+RdbHeader.get_cols                                    doc    18L
+RdbHeader.get_cols#assign:header_lines/arg:lines      trail  1L
+RdbHeader.write#for:col in self.cols/assign:rdb_type  lead   1L
+RdbData                                               doc    3L

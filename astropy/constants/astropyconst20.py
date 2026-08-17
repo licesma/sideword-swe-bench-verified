@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants for Astropy v2.0.
-See :mod:`astropy.constants` for a complete listing of constants defined
-in Astropy.
-"""
 import warnings
 
 from astropy.utils import find_current_module
@@ -16,12 +10,9 @@ iaudata = iau2015
 
 _utils._set_c(codata, iaudata, find_current_module())
 
-# Overwrite the following for consistency.
-# https://github.com/astropy/astropy/issues/8920
 with warnings.catch_warnings():
     warnings.filterwarnings("ignore", "Constant .*already has a definition")
 
-    # Solar mass (derived from mass parameter and gravitational constant)
     M_sun = iau2015.IAU2015(
         "M_sun",
         "Solar mass",
@@ -35,7 +26,6 @@ with warnings.catch_warnings():
         system="si",
     )
 
-    # Jupiter mass (derived from mass parameter and gravitational constant)
     M_jup = iau2015.IAU2015(
         "M_jup",
         "Jupiter mass",
@@ -49,7 +39,6 @@ with warnings.catch_warnings():
         system="si",
     )
 
-    # Earth mass (derived from mass parameter and gravitational constant)
     M_earth = iau2015.IAU2015(
         "M_earth",
         "Earth mass",
@@ -63,7 +52,6 @@ with warnings.catch_warnings():
         system="si",
     )
 
-# Clean up namespace
 del warnings
 del find_current_module
 del _utils

@@ -1,0 +1,5 @@
+sideword/1  astropy/nddata/mixins/ndio.py  4 records  ~130 tok
+<module>                                                 lead  2L
+NDDataRead.__init__#call:super().__init__/arg:instance   post  1L
+NDDataWrite.__init__#call:super().__init__/arg:instance  post  1L
+NDIOMixin                                                doc   5L

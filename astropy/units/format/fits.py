@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handles the "FITS" unit format.
-"""
 
 
 import copy
@@ -14,19 +10,11 @@ from . import core, generic, utils
 
 
 class Fits(generic.Generic):
-    """
-    The FITS standard unit format.
-
-    This supports the format defined in the Units section of the `FITS
-    Standard <https://fits.gsfc.nasa.gov/fits_standard.html>`_.
-    """
 
     @staticmethod
     def _generate_unit_names():
         from astropy import units as u
 
-        # add some units up-front for which we don't want to use prefixes
-        # and that have different names from the astropy default.
         names = {
             "Celsius": u.deg_C,
             "deg C": u.deg_C,
@@ -107,7 +95,6 @@ class Fits(generic.Generic):
 
     @classmethod
     def to_string(cls, unit, fraction=False):
-        # Remove units that aren't known to the format
         unit = utils.decompose_to_known_units(unit, cls._get_unit_name)
 
         parts = []
@@ -121,10 +108,6 @@ class Fits(generic.Generic):
                 f"{unit.scale:e}."
             )
         elif unit.scale != 1.0:
-            # We could override format_exponential_notation to set the
-            # scale factor but that would give the wrong impression that
-            # all values in FITS are set that way.  So, instead do it
-            # here, and use a unity-scale unit for the rest.
             parts.append(f"10**{int(base)}")
             unit = core.CompositeUnit(1, unit.bases, unit.powers)
 

@@ -1,0 +1,31 @@
+sideword/1  astropy/units/decorators.py  30 records  ~1810 tok
+<module>                                                  lead   1L
+_get_allowed_units                                        doc    4L
+_get_allowed_units#for:target in targets/try/except:(TypeError, ValueError)/try/except:(TypeError, ValueError, KeyError) trail  1L
+_validate_arg_value                                       doc    4L
+_validate_arg_value#if:dimensionless_unscaled in allowed_units and not strict_dimensionless and not hasattr(arg, "unit") lead   2L
+_validate_arg_value#for:allowed_unit in allowed_units/try/except:AttributeError trail  1L
+_parse_annotation#try                                     lead   1L
+_parse_annotation#try/except:(TypeError, ValueError)/try/except:(TypeError, ValueError, KeyError) trail  1L
+_parse_annotation#assign:origin                           lead   1L
+_parse_annotation#if:origin is T.Union/elif:origin is not T.Annotated trail  1L
+_parse_annotation#assign:cls, *annotations                lead   1L
+_parse_annotation#assign:unit, *rest                      lead   1L
+QuantityInput.as_decorator                                doc    69L
+QuantityInput.__call__#assign:wrapped_signature           lead   1L
+QuantityInput.__call__.wrapper#decorator:wraps            lead   1L
+QuantityInput.__call__.wrapper#assign:bound_args          lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values() lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.kind in ( inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL, ) lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.name not in bound_args.arguments and param.default is not param.empty lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/assign:arg lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.name in self.decorator_kwargs lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.name in self.decorator_kwargs/else/assign:targets~2 lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:targets is inspect.Parameter.empty lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:arg is None and param.default is None lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:isinstance(targets, str) or not isinstance(targets, Sequence) lead   4L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:isinstance(targets, str) or not isinstance(targets, Sequence)/elif:None in targets or NoneType in targets lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:is_annotation lead   3L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/call:_validate_arg_value lead   2L
+QuantityInput.__call__.wrapper#with:add_enabled_equivalencies(self.equivalencies) lead   1L
+QuantityInput.__call__.wrapper#assign:ra                  lead   1L

@@ -1,0 +1,6 @@
+sideword/1  astropy/units/__init__.py  5 records  ~250 tok
+<module>                         lead  1L
+<module>                         doc   9L
+<module>#import:.core~1          lead  5L
+<module>#call:set_enabled_units  lead  2L
+__getattr__                      lead  1L

@@ -1,0 +1,106 @@
+sideword/1  astropy/utils/masked/core.py  105 records  ~5880 tok
+<module>#import:builtins                                  lead   1L
+<module>                                                  doc    16L
+Masked                                                    doc    16L
+Masked.__new__#if:cls is Masked/if:not kwargs and len(args) == 1 and isinstance(args[0], type) lead   1L
+Masked.__new__#if:cls is Masked/if:not kwargs and len(args) == 1 and isinstance(args[0], type)/return lead   1L
+Masked.__new__#if:cls is Masked/else/return               lead   1L
+Masked.__init_subclass__                                  doc    16L
+Masked.from_unmasked#decorator:classmethod                lead   3L
+Masked.from_unmasked                                      doc    1L
+Masked._get_masked_cls                                    doc    7L
+Masked._get_masked_cls#if:masked_cls is None/for:mro_item in data_cls.__mro__ lead   6L
+Masked._get_masked_cls#if:masked_cls is None/for:mro_item in data_cls.__mro__/else/return lead   4L
+Masked._get_masked_cls#if:masked_cls is None/assign:masked_cls lead   2L
+Masked._get_data_and_mask                                 doc    23L
+Masked._get_mask                                          doc    5L
+Masked._mask                                              lead   1L
+Masked._set_mask#if:ma.shape != self.shape/elif:ma is mask/assign:self._mask lead   2L
+Masked.unmasked#decorator:property                        lead   2L
+Masked.unmasked                                           doc    6L
+Masked.filled                                             doc    11L
+Masked._apply#if:callable(method)                         lead   2L
+MaskedInfoBase.__init__#if:bound                          lead   2L
+MaskedInfoBase.serialize_method                           lead   1L
+MaskedNDArrayInfo                                         doc    3L
+MaskedNDArrayInfo.attr_names                              lead   7L
+MaskedNDArrayInfo._represent_as_dict_primary_data         lead   3L
+MaskedNDArrayInfo._represent_as_dict#assign:method        lead   2L
+MaskedNDArrayInfo._represent_as_dict#if:method == "data_mask"/if:np.any(masked_array.mask)/assign:out["mask"] lead   1L
+MaskedNDArrayInfo._construct_from_dict#call:map.setdefault lead   4L
+MaskedArraySubclassInfo                                   doc    1L
+MaskedArraySubclassInfo._represent_as_dict                lead   2L
+MaskedArraySubclassInfo._represent_as_dict#assign:out     lead   3L
+_comparison_method                                        doc    6L
+MaskedIterator                                            doc    18L
+MaskedIterator.__getitem__#if:not isinstance(out, np.ndarray) lead   2L
+MaskedIterator.__next__                                   doc    3L
+MaskedNDArray.__new__                                     doc    1L
+MaskedNDArray.__init_subclass__#if:"__new__" not in cls.__dict__ lead   2L
+MaskedNDArray.__init_subclass__.__new__                   doc    1L
+MaskedNDArray.__init_subclass__.__new__#assign:self       lead   1L
+MaskedNDArray.from_unmasked#decorator:classmethod         lead   1L
+MaskedNDArray.from_unmasked#assign:data                   lead   2L
+MaskedNDArray._get_masked_cls#if:data_cls is np.ndarray   lead   1L
+MaskedNDArray._get_masked_cls#if:data_cls is np.ndarray/elif:data_cls is None trail  1L
+MaskedNDArray.flat                                        doc    7L
+MaskedNDArray._baseclass                                  doc    6L
+MaskedNDArray.view                                        doc    4L
+MaskedNDArray.__array_finalize__#if:obj is None or obj.__class__ is np.ndarray lead   1L
+MaskedNDArray.__array_finalize__#assign:super_array_finalize lead   2L
+MaskedNDArray.__array_finalize__#if:self._mask is None/call:self._set_mask lead   2L
+MaskedNDArray.shape~1                                     doc    14L
+MaskedNDArray.shape~1#return                              lead   1L
+MaskedNDArray.shape~2#try                                 lead   2L
+MaskedNDArray.shape~2#try/except:Exception/if:"could not broadcast" in exc.args[0] lead   5L
+MaskedNDArray.__eq__#assign:other                         lead   2L
+MaskedNDArray.__ne__#assign:other                         lead   2L
+MaskedNDArray._combine_masks                              doc    15L
+MaskedNDArray.__array_ufunc__#if:out is not None/for:d, m in zip(out_unmasked, out_masks)/if:m is None/if:d is not None lead   1L
+MaskedNDArray.__array_ufunc__#assign:where                lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/if:"axes" in kwargs lead   6L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/if:ufunc is np.matmul/assign:unmasked lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/if:ufunc is np.matmul/else/assign:in_sig, out_sig lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/if:ufunc is np.matmul/else/for:sig, mask in zip(in_sig, masks)/if:mask is not None/if:sig/assign:mask lead   4L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/if:ufunc is np.matmul/else/for:os in out_sig/if:os/assign:result_mask lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method == "__call__"/assign:mask lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method == "__call__"/if:where_mask is not None lead   1L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method == "outer"/assign:m0, m1 lead   1L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method in {"reduce", "accumulate"}/assign:mask lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method in {"reduce", "accumulate"}/if:mask is not False/if:method == "reduce" lead   3L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method in {"reduce", "accumulate"}/if:mask is not False/if:method == "reduce"/if:where_unmasked is not True/assign:mask lead   2L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method in {"reduce", "accumulate"}/if:mask is not False/if:method == "reduce"/else/assign:axis lead   1L
+MaskedNDArray.__array_ufunc__#if:ufunc.signature/elif:method in {"reduce", "accumulate"}/if:mask is not False/elif:out is None/return lead   4L
+MaskedNDArray.__array_ufunc__#if:result is None/return    lead   1L
+MaskedNDArray.__array_function__#if:function in MASKED_SAFE_FUNCTIONS lead   2L
+MaskedNDArray.__array_function__#if:function in MASKED_SAFE_FUNCTIONS/else/return lead   1L
+MaskedNDArray._not_implemented_or_raise#if:any(issubclass(t, np.ndarray) and not issubclass(t, Masked) for t in types) lead   5L
+MaskedNDArray._masked_result#if:out is None/return        lead   4L
+MaskedNDArray._masked_result#assert:isinstance(out, Masked) lead   1L
+MaskedNDArray._masked_result#if:out._mask is not mask     lead   2L
+MaskedNDArray._reduce_defaults                            lead   2L
+MaskedNDArray._reduce_defaults                            doc    7L
+MaskedNDArray.trace#assign:diagonal                       lead   2L
+MaskedNDArray.choose#return                               lead   1L
+MaskedNDArray.argmin~1#assign:at_min                      lead   2L
+MaskedNDArray.argmin~2#assign:at_min                      lead   2L
+MaskedNDArray.argsort                                     doc    26L
+MaskedNDArray.argsort#if:self.dtype.names/if:order is None lead   1L
+MaskedNDArray.sort                                        doc    1L
+MaskedNDArray.sort#assign:indices                         lead   1L
+MaskedNDArray.argpartition#return                         lead   1L
+MaskedNDArray.partition#return                            lead   1L
+MaskedNDArray.clip                                        doc    5L
+MaskedNDArray.clip#assign:dmin, mmin                      lead   1L
+MaskedNDArray.clip#if:mmin is None and mmax is None/return lead   1L
+MaskedNDArray.mean#assign:is_float16_result               lead   3L
+MaskedNDArray.mean#assign:n~2                             lead   1L
+MaskedNDArray.mean#assign:result.unmasked[neq0]           lead   1L
+MaskedNDArray.var#assign:n~1                              lead   1L
+MaskedNDArray.var#if:dtype is None and issubclass(self.dtype.type, (np.integer, np.bool_)) lead   1L
+MaskedNDArray.var#assign:x~2                              trail  1L
+MaskedNDArray.__bool__#assign:result                      lead   1L
+MaskedNDArray.__str__                                     lead   2L
+MaskedRecarray.__array_finalize__                         lead   1L
+MaskedRecarray.__array_finalize__#call:super().__array_finalize__ lead   2L
+MaskedRecarray.getfield                                   lead   2L

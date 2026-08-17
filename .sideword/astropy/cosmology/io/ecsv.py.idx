@@ -1,0 +1,7 @@
+sideword/1  astropy/cosmology/io/ecsv.py  6 records  ~690 tok
+<module>                                          lead  1L
+read_ecsv                                         doc   33L
+read_ecsv#return                                  lead  1L
+write_ecsv                                        doc   24L
+ecsv_identify                                     doc   6L
+<module>#call:readwrite_registry.register_reader  lead  2L

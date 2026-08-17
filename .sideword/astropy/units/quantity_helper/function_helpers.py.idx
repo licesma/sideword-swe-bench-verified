@@ -1,0 +1,65 @@
+sideword/1  astropy/units/quantity_helper/function_helpers.py  64 records  ~3040 tok
+<module>                                                  lead   3L
+<module>                                                  doc    32L
+ARRAY_FUNCTION_ENABLED                                    lead   3L
+<module>#assign:SUBCLASS_SAFE_FUNCTIONS~2/item:np.round_  trail  1L
+<module>#assign:SUBCLASS_SAFE_FUNCTIONS~3                 lead   4L
+<module>#assign:UNSUPPORTED_FUNCTIONS~3                   lead   1L
+IGNORED_FUNCTIONS#item:np.save                            lead   1L
+IGNORED_FUNCTIONS#item:np.poly                            lead   1L
+IGNORED_FUNCTIONS#item:rfn.rec_join                       lead   1L
+<module>#if:NUMPY_LT_1_23/assign:IGNORED_FUNCTIONS/item:np.asscalar lead   1L
+FunctionAssigner.__call__                                 doc    10L
+like_helper#decorator:function_helper                     lead   9L
+_as_quantity                                              doc    1L
+_as_quantity#try/except:Exception/raise:NotImplementedError lead   1L
+_as_quantities                                            doc    1L
+_as_quantities#try/return                                 lead   1L
+_as_quantities#try/except:Exception/raise:NotImplementedError lead   1L
+_quantities2arrays                                        doc    5L
+_quantities2arrays#assign:q                               lead   1L
+_quantities2arrays#if:not unit_from_first and ( q.unit is q._default_unit and not hasattr(args[0], "unit") ) lead   2L
+_quantities2arrays#if:not unit_from_first and ( q.unit is q._default_unit and not hasattr(args[0], "unit") )/for:arg in args[1:] lead   4L
+_quantities2arrays#if:not unit_from_first and ( q.unit is q._default_unit and not hasattr(args[0], "unit") )/for:arg in args[1:]/if:not trial.unit.is_equivalent(q.unit)/assign:q lead   1L
+_quantities2arrays#try                                    lead   3L
+_iterable_helper                                          doc    1L
+_iterable_helper#if:out is not None/if:isinstance(out, Quantity)/else/raise:NotImplementedError lead   2L
+median#if:out is not None/assign:a                        lead   1L
+concatenate#assign:arrays, kwargs, unit, out              lead   2L
+block#assign:(arrays, list_ndim, result_ndim, final_size) lead   7L
+block#assign:arrays, unit                                 lead   1L
+block#assign:dtype                                        lead   1L
+piecewise#assign:n2                                       lead   2L
+piecewise#if:np.isscalar(condlist) or ( not isinstance(condlist[0], (list, np.ndarray)) and x.ndim != 0 ) lead   1L
+piecewise#if:n == n2 - 1                                  trail  1L
+pad#for:key in "constant_values", "end_values"            lead   1L
+close#assign:atol                                         lead   1L
+_check_bins#if:check.ndim > 0/elif:isinstance(bins, Quantity)/raise:NotImplementedError lead   1L
+histogram_bin_edges#assign:a                              lead   1L
+histogram2d#try/except:TypeError/if:isinstance(bins, Quantity) lead   1L
+histogramdd#try~1/assign:_, D                             lead   1L
+histogramdd#try~1/except:(AttributeError, ValueError)/assign:sample~1 lead   1L
+histogramdd#try~2/except:TypeError/import:astropy.units   lead   1L
+logspace#assign:stop                                      lead   1L
+geomspace#assign:(stop, start), unit                      lead   1L
+setcheckop#assign:(ar2, ar1), unit                        lead   2L
+apply_over_axes#assign:val                                lead   4L
+apply_over_axes#return                                    lead   2L
+array_repr#assign:cls_name                                lead   3L
+array_str#assign:no_unit                                  lead   3L
+array2string#assign:formatter                             lead   7L
+array2string#if:formatter is None/else/import:numpy.core.arrayprint lead   1L
+array2string#if:formatter is None/else/with:np.printoptions(formatter=formatter)/try/except:Exception/pass lead   2L
+array2string#if:formatter is None/else/with:np.printoptions(formatter=formatter)/try/else/if:"numpy" in ff.__module__ lead   2L
+diag#return                                               lead   2L
+structured_to_unstructured#decorator:function_helper      lead   1L
+structured_to_unstructured                                doc    5L
+_build_structured_unit                                    doc    11L
+_izip_units_flat                                          doc    11L
+_izip_units_flat#assign:units                             lead   1L
+_izip_units_flat#for:v in units.values()                  lead   1L
+merge_arrays                                              doc    6L
+merge_arrays#if:asrecarray/raise:ValueError               lead   1L
+merge_arrays#if:usemask/raise:ValueError                  lead   1L
+merge_arrays#if:isinstance(seqarrays, Quantity)           lead   1L
+merge_arrays#assign:seqarrays                             lead   1L

@@ -1,0 +1,22 @@
+sideword/1  astropy/timeseries/downsample.py  21 records  ~1560 tok
+<module>                                                  lead  1L
+reduceat                                                  doc   4L
+_to_relative_longdouble#return                            lead  8L
+aggregate_downsample                                      doc   46L
+aggregate_downsample#assign:ts_sorted                     lead  1L
+aggregate_downsample#if:time_bin_start is None            lead  1L
+aggregate_downsample#if:time_bin_start.isscalar~1         lead  2L
+aggregate_downsample#if:time_bin_size is None and time_bin_end is None/if:time_bin_start.isscalar/if:n_bins is None/else/assign:time_bin_size lead  1L
+aggregate_downsample#if:time_bin_start.isscalar~2/if:time_bin_size is not None/if:time_bin_size.isscalar/if:n_bins is None lead  1L
+aggregate_downsample#if:time_bin_start.isscalar~2/if:time_bin_size is not None/elif:time_bin_end is not None/if:not time_bin_end.isscalar/assign:scalar_start_time lead  1L
+aggregate_downsample#if:time_bin_end is not None          lead  1L
+aggregate_downsample#assign:bin_start                     lead  1L
+aggregate_downsample#if:n_bins is None or not time_bin_start.isscalar lead  2L
+aggregate_downsample#assign:rel_base                      lead  5L
+aggregate_downsample#assign:noncontiguous_bins_indices    lead  6L
+aggregate_downsample#assign:indices                       lead  2L
+aggregate_downsample#if:len(indices) and np.all(rel_bin_start[1:] >= rel_bin_end[:-1]) lead  1L
+aggregate_downsample#if:len(indices)                      lead  1L
+aggregate_downsample#assign:unique_indices                lead  2L
+aggregate_downsample#assign:subset                        lead  1L
+aggregate_downsample#for:colname in subset.colnames/if:not isinstance(values, (np.ndarray, u.Quantity)) lead  1L

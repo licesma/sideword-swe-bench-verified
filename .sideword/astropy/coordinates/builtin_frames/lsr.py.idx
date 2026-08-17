@@ -1,0 +1,18 @@
+sideword/1  astropy/coordinates/builtin_frames/lsr.py  17 records  ~1500 tok
+<module>                                                  lead    1L
+J2000                                                     lead    1L
+LSR                                                       doc     23L
+LSR.v_bary                                                lead    1L
+doc_components_gal                                        lead    1L
+GalacticLSR                                               doc     24L
+GalacticLSR.v_bary                                        lead    1L
+LSRK                                                      lead~1  1L
+LSRK                                                      lead~2  6L
+LSRK                                                      doc     14L
+V_OFFSET_LSRK                                             lead    6L
+LSRD                                                      lead~1  1L
+LSRD                                                      lead~2  6L
+LSRD                                                      doc     15L
+V_OFFSET_LSRD                                             lead    5L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead~1  1L
+<module>#call:frame_transform_graph._add_merged_transform~1 lead~2  1L

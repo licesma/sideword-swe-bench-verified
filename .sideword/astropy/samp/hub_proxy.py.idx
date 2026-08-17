@@ -1,0 +1,24 @@
+sideword/1  astropy/samp/hub_proxy.py  23 records  ~710 tok
+<module>                                                  lead  1L
+SAMPHubProxy                                              doc   4L
+SAMPHubProxy.is_connected                                 doc   3L
+SAMPHubProxy.connect                                      doc   17L
+SAMPHubProxy.connect#try/except:xmlrpc.ProtocolError/if:p.errcode == 401 lead  1L
+SAMPHubProxy.disconnect                                   doc   3L
+SAMPHubProxy._samp_hub                                    doc   4L
+SAMPHubProxy.ping                                         doc   3L
+SAMPHubProxy.set_xmlrpc_callback                          doc   3L
+SAMPHubProxy.register                                     doc   3L
+SAMPHubProxy.unregister                                   doc   3L
+SAMPHubProxy.declare_metadata                             doc   3L
+SAMPHubProxy.get_metadata                                 doc   3L
+SAMPHubProxy.declare_subscriptions                        doc   3L
+SAMPHubProxy.get_subscriptions                            doc   3L
+SAMPHubProxy.get_registered_clients                       doc   3L
+SAMPHubProxy.get_subscribed_clients                       doc   3L
+SAMPHubProxy.notify                                       doc   3L
+SAMPHubProxy.notify_all                                   doc   3L
+SAMPHubProxy.call                                         doc   3L
+SAMPHubProxy.call_all                                     doc   3L
+SAMPHubProxy.call_and_wait                                doc   3L
+SAMPHubProxy.reply                                        doc   3L

@@ -1,0 +1,75 @@
+sideword/1  astropy/table/index.py  74 records  ~4450 tok
+<module>                                                  lead   1L
+<module>                                                  doc    30L
+QueryError                                                doc    3L
+Index                                                     doc    18L
+Index.__init__#import:astropy.time                        lead   1L
+Index.engine                                              lead   1L
+Index.__init__#assign:self.engine                         lead   1L
+Index.__init__#if:columns is None                         trail  1L
+Index.__init__#if:columns is None/else/assign:new_columns lead   1L
+Index.__init__#if:columns is None/else/assign:table       lead   1L
+Index.__init__#if:columns is None/else/try/except:TypeError trail  1L
+Index.__len__                                             doc    3L
+Index.replace_col                                         doc    10L
+Index.reload                                              doc    3L
+Index.col_position                                        doc    8L
+Index.insert_row                                          doc    12L
+Index.insert_row#for:i, col in enumerate(columns)/try/except:ValueError trail  1L
+Index.insert_row#if:pos < num_rows/call:self.data.shift_right lead   1L
+Index.get_row_specifier                                   doc    8L
+Index.get_row_specifier#if:isinstance(row_specifier, (int, np.integer))/return lead   1L
+Index.remove_rows                                         doc    8L
+Index.remove_rows#for:row in self.get_row_specifier(row_specifier) lead   2L
+Index.remove_rows#for:row in reversed(sorted(rows))       lead   2L
+Index.remove_row                                          doc    10L
+Index.remove_row#if:not self.data.remove(tuple(col[row] for col in self.columns), row) lead   1L
+Index.remove_row#if:reorder                               lead   1L
+Index.find                                                doc    8L
+Index.same_prefix                                         doc    8L
+Index.same_prefix_range                                   doc    15L
+Index.same_prefix_range#assign:lower                      lead   2L
+Index.range                                               doc    15L
+Index.replace                                             doc    12L
+Index.replace_rows                                        doc    12L
+Index.sort                                                doc    4L
+Index.sorted_data                                         doc    4L
+Index.__getitem__                                         doc    13L
+Index.__deepcopy__                                        doc    12L
+Index.__deepcopy__#assign:index                           lead   1L
+Index.__deepcopy__#assign:index.columns                   trail  1L
+SlicedIndex                                               doc    19L
+SlicedIndex.__init__#if:isinstance(index_slice, tuple)/elif:isinstance(index_slice, slice) trail  1L
+SlicedIndex.stop                                          doc    4L
+SlicedIndex.__getitem__                                   doc    8L
+SlicedIndex.__getitem__#if:self.length <= 0/return        lead   1L
+SlicedIndex.sliced_coords                                 doc    13L
+SlicedIndex.orig_coords                                   doc    14L
+SlicedIndex.get_index_or_copy#if:not self.original/assign:self.index lead   1L
+SlicedIndex.get_slice                                     doc    10L
+get_index                                                 doc    19L
+get_index_by_names                                        doc    11L
+_IndexModeContext                                         doc    8L
+_IndexModeContext.__init__                                doc    18L
+_IndexModeContext._orig_classes                           lead   1L
+_IndexModeContext._get_copy_on_getitem_shim               doc    12L
+TableIndices                                              doc    9L
+TableIndices.__getitem__                                  doc    8L
+TableIndices.__getitem__#if:isinstance(item, (list, tuple))/raise:IndexError lead   1L
+TableLoc                                                  doc    9L
+TableLoc._get_rows                                        doc    3L
+TableLoc._get_rows#if:isinstance(item, slice)/assign:start lead   1L
+TableLoc._get_rows#if:isinstance(item, slice)/else/if:not isinstance(item, (list, np.ndarray)) trail  1L
+TableLoc._get_rows#if:isinstance(item, slice)/else/assign:rows lead   1L
+TableLoc.__getitem__                                      doc    12L
+TableLoc.__getitem__#if:len(rows) == 0                    trail  1L
+TableLoc.__getitem__#if:len(rows) == 0/elif:len(rows) == 1 trail  1L
+TableLoc.__setitem__                                      doc    15L
+TableLoc.__setitem__#if:len(rows) == 0                    trail  1L
+TableLoc.__setitem__#if:len(rows) == 0/elif:len(rows) == 1 trail  1L
+TableLoc.__setitem__#if:len(rows) == 0/else               trail  1L
+TableLocIndices.__getitem__                               doc    12L
+TableLocIndices.__getitem__#if:len(rows) == 0             trail  1L
+TableLocIndices.__getitem__#if:len(rows) == 0/elif:len(rows) == 1 trail  1L
+TableILoc                                                 doc    9L
+TableILoc.__getitem__#if:len(table_slice) == 0            trail  1L

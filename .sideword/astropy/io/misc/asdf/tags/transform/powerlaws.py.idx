@@ -1,0 +1,7 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/powerlaws.py  6 records  ~200 tok
+<module>#import:numpy.testing                             lead  1L
+PowerLaw1DType.assert_equal#call:TransformType.assert_equal lead  1L
+BrokenPowerLaw1DType.assert_equal#call:TransformType.assert_equal lead  1L
+SmoothlyBrokenPowerLaw1DType.assert_equal#call:TransformType.assert_equal lead  1L
+ExponentialCutoffPowerLaw1DType.assert_equal#call:TransformType.assert_equal lead  1L
+LogParabola1DType.assert_equal#call:TransformType.assert_equal lead  1L

@@ -1,0 +1,40 @@
+sideword/1  astropy/coordinates/angles.py  39 records  ~3150 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+hms_tuple                                                 lead   1L
+Angle.__new__#if:not isinstance(angle, u.Quantity)/if:isinstance(angle, tuple)/elif:isinstance(angle, str)/if:angle_unit is not unit/assign:angle lead   1L
+Angle._tuple_to_float                                     doc    4L
+Angle._tuple_to_float#if:unit == u.hourangle              lead   1L
+Angle.hour                                                doc    3L
+Angle.hms                                                 doc    1L
+Angle.dms                                                 doc    1L
+Angle.signed_dms                                          doc    8L
+Angle.to_string                                           doc    69L
+Angle.to_string#assign:separators["latex_inline"]         lead   2L
+Angle.to_string#assign:separators[None]                   lead   1L
+Angle.to_string#if:not decimal and (unit_is_deg := unit == u.degree or unit == u.hourangle) lead   2L
+Angle.to_string#if:not decimal and (unit_is_deg := unit == u.degree or unit == u.hourangle)/if:sep == "fromunit" lead   1L
+Angle.to_string#if:not decimal and (unit_is_deg := unit == u.degree or unit == u.hourangle)/else/if:not (decimal and format is None) lead   2L
+Angle.to_string#if:not decimal and (unit_is_deg := unit == u.degree or unit == u.hourangle)/else/if:not (decimal and format is None)/if:format == "latex" or format == "latex_inline"/if:"^" in unit_string lead   1L
+Angle.to_string#if:not decimal and (unit_is_deg := unit == u.degree or unit == u.hourangle)/else/if:not (decimal and format is None)/if:format == "latex" or format == "latex_inline"/elif:len(unit_string) > 1/assign:unit_string lead   3L
+Angle.to_string.do_format#if:not np.isnan(val)            lead   2L
+Angle._wrap_at                                            doc    4L
+Angle._wrap_at#assign:a360                                lead   3L
+Angle._wrap_at#with:np.errstate(invalid="ignore")         lead   3L
+Angle._wrap_at#if:np.any(valid)/assign:self_angle[self_angle >= wrap_angle] lead   1L
+Angle.wrap_at#assign:wrap_angle/arg:wrap_angle            trail  1L
+_no_angle_subclass                                        doc    5L
+Latitude                                                  doc    45L
+Latitude.__new__#if:isinstance(angle, Longitude)          lead   1L
+Latitude._validate_angles                                 doc    3L
+Latitude._validate_angles#if:angles is None               lead   5L
+Latitude._validate_angles#if:angles.unit is u.deg         lead   2L
+Latitude._validate_angles#assign:angles_view              lead   5L
+Latitude.__setitem__#if:isinstance(value, Longitude)      lead   1L
+Latitude.__setitem__#if:value is not np.ma.masked         lead   1L
+Latitude.__array_ufunc__                                  lead   1L
+Longitude                                                 doc    52L
+Longitude.__new__#if:isinstance(angle, Latitude)          lead   1L
+Longitude.__new__#assign:self.wrap_angle                  trail  1L
+Longitude.__setitem__#if:isinstance(value, Latitude)      lead   1L
+Longitude.__array_ufunc__                                 lead   1L

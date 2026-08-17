@@ -1,0 +1,31 @@
+sideword/1  astropy/timeseries/periodograms/lombscargle/_statistics.py  30 records  ~2360 tok
+<module>                                                  doc    7L
+_gamma#return                                             lead   1L
+pdf_single                                                doc    31L
+fap_single                                                doc    32L
+inv_fap_single                                            doc    33L
+inv_fap_single#with:np.errstate(divide="ignore")          lead   1L
+cdf_single                                                doc    31L
+tau_davies                                                doc    1L
+tau_davies#assign:NH                                      trail  1L
+tau_davies#assign:NK                                      trail  1L
+tau_davies#assign:Teff/arg:4 * np.pi * Dt                 trail  1L
+tau_davies#if:normalization == "psd"/return               lead   1L
+tau_davies#if:normalization == "psd"/elif:normalization == "standard"/return lead   1L
+tau_davies#if:normalization == "psd"/elif:normalization == "model"/return lead   1L
+tau_davies#if:normalization == "psd"/elif:normalization == "log"/return lead   1L
+fap_naive                                                 doc    1L
+fap_naive#with:np.errstate(divide="ignore")               lead   3L
+inv_fap_naive                                             doc    1L
+inv_fap_naive#with:np.errstate(divide="ignore")           lead   2L
+fap_davies                                                doc    4L
+inv_fap_davies                                            doc    1L
+fap_baluev                                                doc    4L
+fap_baluev#return                                         lead   2L
+inv_fap_baluev                                            doc    1L
+_bootstrap_max                                            doc    1L
+_bootstrap_max#for:_ in range(n_bootstrap)/assign:s/arg:len(y)~1/arg:y trail  1L
+fap_bootstrap                                             doc    1L
+inv_fap_bootstrap                                         doc    1L
+false_alarm_probability                                   doc    40L
+false_alarm_level                                         doc    41L

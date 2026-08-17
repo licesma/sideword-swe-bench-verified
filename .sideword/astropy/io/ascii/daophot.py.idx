@@ -1,0 +1,44 @@
+sideword/1  astropy/io/ascii/daophot.py  43 records  ~1700 tok
+<module>                                                  lead    1L
+<module>                                                  doc     8L
+DaophotHeader                                             doc     3L
+DaophotHeader.re_format                                   lead    1L
+DaophotHeader.parse_col_defs                              doc     10L
+DaophotHeader.parse_col_defs#assign:stripper              lead    1L
+DaophotHeader.parse_col_defs#if:self.data.is_multiline    lead    2L
+DaophotHeader.parse_col_defs#if:self.data.is_multiline/assign:last_names, last_units, last_formats lead    2L
+DaophotHeader.parse_col_defs#if:self.data.is_multiline/for:i in np.arange(1, N_multiline + 1).astype("U2")/assign:extended_names lead    1L
+DaophotHeader.parse_col_defs#if:self.data.is_multiline/for:i in np.arange(1, N_multiline + 1).astype("U2")/if:i == "1" trail   1L
+DaophotHeader.parse_col_defs#assign:get_col_width         lead    1L
+DaophotHeader.parse_col_defs#assign:row_widths            lead    1L
+DaophotHeader.parse_col_defs#for:w, r in zip(col_widths, row_short) lead    1L
+DaophotHeader.parse_col_defs#assign:coldef_dict~2         lead    1L
+DaophotHeader.update_meta                                 doc     4L
+DaophotHeader.update_meta#assign:Nlines                   lead    1L
+DaophotHeader.update_meta#if:Nlines > 0/assign:get_line_id lead    3L
+DaophotHeader.update_meta#if:Nlines > 0/assign:gid, groups lead    2L
+DaophotHeader.update_meta#if:Nlines > 0/assign:grouped_lines, gix lead    1L
+DaophotHeader.update_meta#if:Nlines > 0/assign:grouped_lines_dict lead    1L
+DaophotHeader.update_meta#if:Nlines > 0/if:"#K" in grouped_lines_dict lead    1L
+DaophotHeader.extract_keyword_line                        doc     3L
+DaophotHeader.get_cols                                    doc     15L
+DaophotHeader.get_cols#call:self._set_cols_from_names     lead    1L
+DaophotHeader.get_cols#assign:coldefs                     lead    1L
+DaophotHeader.get_cols#assign:col_width                   lead    1L
+DaophotHeader.get_cols#call:self.data.fill_values.append  lead    1L
+DaophotData.get_data_lines#if:self.is_multiline           lead    2L
+DaophotData.get_data_lines#if:self.is_multiline/assign:aplist lead    2L
+DaophotData.get_data_lines#call:core.BaseData.get_data_lines lead    1L
+DaophotInputter.search_multiline                          doc     5L
+DaophotInputter.search_multiline#param:self               post    5L
+DaophotInputter.search_multiline#assign:data_start        lead    1L
+DaophotInputter.search_multiline#if:data_start is None    lead    3L
+DaophotInputter.search_multiline#assign:first_special     lead    2L
+DaophotInputter.search_multiline#if:first_special is None trail   1L
+DaophotInputter.search_multiline#assign:last_special      lead    1L
+DaophotInputter.search_multiline#assign:last_special/arg:special[data_start + first_special : depth] post    1L
+DaophotInputter.search_multiline#assign:markers           lead~1  3L
+DaophotInputter.search_multiline#assign:markers           lead~2  1L
+DaophotInputter.search_multiline#assign:multiline_block   lead    1L
+DaophotInputter.process_lines#assign:self.data.header.lines lead    1L
+Daophot.__init__#assign:self.inputter.data                lead    1L

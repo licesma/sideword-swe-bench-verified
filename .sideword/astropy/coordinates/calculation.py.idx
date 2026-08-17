@@ -1,0 +1,11 @@
+sideword/1  astropy/coordinates/calculation.py  10 records  ~440 tok
+<module>                                                  lead   1L
+<module>#import:re                                        lead   1L
+<module>#import:astropy                                   lead   1L
+get_sign                                                  doc    1L
+_CONST_TO_SIGNS                                           lead   2L
+_get_zodiac                                               lead   1L
+horoscope                                                 doc    25L
+horoscope#if:chinese/assign:zodiac_sign                   lead   2L
+horoscope#if:chinese/try/with:urlopen(res)/try/assign:item lead   1L
+horoscope#if:chinese/else/if:corrected/with:warnings.catch_warnings()/call:warnings.simplefilter/arg:"ignore" trail  1L

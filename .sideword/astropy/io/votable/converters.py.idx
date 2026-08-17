@@ -1,0 +1,57 @@
+sideword/1  astropy/io/votable/converters.py  56 records  ~2670 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+<module>#import:re                                        lead   1L
+<module>#import:numpy~1                                   lead   1L
+<module>#import:astropy.utils.xml.writer                  lead   1L
+<module>#import:.exceptions                               lead   1L
+_make_masked_array                                        doc    6L
+_make_masked_array#if:len(data)                           lead   1L
+bitarray_to_bool                                          doc    17L
+bool_to_bitarray                                          doc    15L
+Converter                                                 doc    18L
+Converter.supports_empty_values                           doc    3L
+Converter.parse                                           doc    16L
+Converter.parse_scalar                                    doc    18L
+Converter.output                                          doc    18L
+Converter.binparse                                        doc    18L
+Converter.binoutput                                       doc    20L
+Char                                                      doc    5L
+Char.parse#try                                            lead   1L
+Char.output#try                                           lead   3L
+Char.output#try/if:isinstance(value, str)/else/assign:value lead   1L
+Char.output#try/finally/if:isinstance(value, bytes)/assign:value lead   1L
+UnicodeChar                                               doc    5L
+Array                                                     doc    3L
+VarArray                                                  doc    3L
+ArrayVarArray                                             doc    4L
+ScalarVarArray                                            doc    3L
+NumericArray                                              doc    3L
+NumericArray.output#if:mask.size <= 1/else                trail  1L
+Numeric                                                   doc    3L
+FloatingPoint                                             doc    3L
+FloatingPoint._parse_permissive#try/except:ValueError/if:value.strip() != "" lead   2L
+FloatingPoint.output#call:vo_raise                        lead   1L
+Double                                                    doc    4L
+Float                                                     doc    3L
+Integer                                                   doc    3L
+UnsignedByte                                              doc    3L
+Short                                                     doc    3L
+Int                                                       doc    3L
+Long                                                      doc    3L
+ComplexArrayVarArray                                      doc    3L
+ComplexVarArray                                           doc    3L
+ComplexArray                                              doc    3L
+Complex                                                   doc    3L
+FloatComplex                                              doc    4L
+DoubleComplex                                             doc    4L
+BitArray                                                  doc    3L
+Bit                                                       doc    3L
+BooleanArray                                              doc    3L
+Boolean                                                   doc    3L
+get_converter                                             doc    17L
+get_converter#if:field.datatype not in ("char", "unicodeChar") and arraysize is not None lead   2L
+numpy_to_votable_dtype                                    doc    16L
+table_column_to_votable_datatype                          doc    34L
+table_column_to_votable_datatype#if:column.dtype.char == "O"/return lead   1L
+table_column_to_votable_datatype#assign:result            lead   2L
