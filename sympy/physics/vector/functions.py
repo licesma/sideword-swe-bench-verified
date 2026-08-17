@@ -85,16 +85,12 @@ def express(expr, frame, frame2=None, variables=False):
         return expr
 
     if isinstance(expr, Vector):
-        #Given expr is a Vector
         if variables:
-            #If variables attribute is True, substitute
-            #the coordinate variables in the Vector
             frame_list = [x[-1] for x in expr.args]
             subs_dict = {}
             for f in frame_list:
                 subs_dict.update(f.variable_map(frame))
             expr = expr.subs(subs_dict)
-        #Re-express in this frame
         outvec = Vector([])
         for i, v in enumerate(expr.args):
             if v[1] != frame:
@@ -120,10 +116,8 @@ def express(expr, frame, frame2=None, variables=False):
 
     else:
         if variables:
-            #Given expr is a scalar field
             frame_set = set([])
             expr = sympify(expr)
-            #Subsitute all the coordinate variables
             for x in expr.free_symbols:
                 if isinstance(x, CoordinateSym)and x.frame != frame:
                     frame_set.add(x.frame)
@@ -254,10 +248,8 @@ def kinematic_equations(speeds, coords, rot_type, rot_order=''):
 
     """
 
-    # Code below is checking and sanitizing input
     approved_orders = ('123', '231', '312', '132', '213', '321', '121', '131',
                        '212', '232', '313', '323', '1', '2', '3', '')
-    # make sure XYZ => 123 and rot_type is in lower case
     rot_order = translate(str(rot_order), 'XYZxyz', '123123')
     rot_type = rot_type.lower()
 
@@ -272,7 +264,6 @@ def kinematic_equations(speeds, coords, rot_type, rot_order=''):
             raise ValueError('Not an acceptable rotation order')
         if len(coords) != 3:
             raise ValueError('Need 3 coordinates for body or space')
-        # Actual hard-coded kinematic differential equations
         w1, w2, w3 = speeds
         if w1 == w2 == w3 == 0:
             return [S.Zero]*3
@@ -359,7 +350,6 @@ def kinematic_equations(speeds, coords, rot_type, rot_order=''):
             raise ValueError('Cannot have rotation order for quaternion')
         if len(coords) != 4:
             raise ValueError('Need 4 coordinates for quaternion')
-        # Actual hard-coded kinematic differential equations
         e0, e1, e2, e3 = coords
         w = Matrix(speeds + [0])
         E = Matrix([[e0, -e3, e2, e1], [e3, e0, -e1, e2], [-e2, e1, e0, e3],
@@ -438,54 +428,32 @@ def get_motion_params(frame, **kwargs):
 
     """
 
-    ##Helper functions
 
     def _process_vector_differential(vectdiff, condition, \
                                      variable, ordinate, frame):
-        """
-        Helper function for get_motion methods. Finds derivative of vectdiff wrt
-        variable, and its integral using the specified boundary condition at
-        value of variable = ordinate.
-        Returns a tuple of - (derivative, function and integral) wrt vectdiff
 
-        """
-
-        #Make sure boundary condition is independent of 'variable'
         if condition != 0:
             condition = express(condition, frame, variables=True)
-        #Special case of vectdiff == 0
         if vectdiff == Vector(0):
             return (0, 0, condition)
-        #Express vectdiff completely in condition's frame to give vectdiff1
         vectdiff1 = express(vectdiff, frame)
-        #Find derivative of vectdiff
         vectdiff2 = time_derivative(vectdiff, frame)
-        #Integrate and use boundary condition
         vectdiff0 = Vector(0)
         lims = (variable, ordinate, variable)
         for dim in frame:
             function1 = vectdiff1.dot(dim)
             abscissa = dim.dot(condition).subs({variable : ordinate})
-            # Indefinite integral of 'function1' wrt 'variable', using
-            # the given initial condition (ordinate, abscissa).
             vectdiff0 += (integrate(function1, lims) + abscissa) * dim
-        #Return tuple
         return (vectdiff2, vectdiff, vectdiff0)
 
-    ##Function body
 
     _check_frame(frame)
-    #Decide mode of operation based on user's input
     if 'acceleration' in kwargs:
         mode = 2
     elif 'velocity' in kwargs:
         mode = 1
     else:
         mode = 0
-    #All the possible parameters in kwargs
-    #Not all are required for every case
-    #If not specified, set to default values(may or may not be used in
-    #calculations)
     conditions = ['acceleration', 'velocity', 'position',
                   'timevalue', 'timevalue1', 'timevalue2']
     for i, x in enumerate(conditions):

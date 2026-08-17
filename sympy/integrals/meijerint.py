@@ -1,30 +1,3 @@
-"""
-Integrate functions by rewriting them as Meijer G-functions.
-
-There are three user-visible functions that can be used by other parts of the
-sympy library to solve various integration problems:
-
-- meijerint_indefinite
-- meijerint_definite
-- meijerint_inversion
-
-They can be used to compute, respectively, indefinite integrals, definite
-integrals over intervals of the real line, and inverse laplace-type integrals
-(from c-I*oo to c+I*oo). See the respective docstrings for details.
-
-The main references for this are:
-
-[L] Luke, Y. L. (1969), The Special Functions and Their Approximations,
-    Volume 1
-
-[R] Kelly B. Roach.  Meijer G Function Representations.
-    In: Proceedings of the 1997 International Symposium on Symbolic and
-    Algebraic Computation, pages 205-211, New York, 1997. ACM.
-
-[P] A. P. Prudnikov, Yu. A. Brychkov and O. I. Marichev (1990).
-    Integrals and Series: More Special Functions, Vol. 3,.
-    Gordon and Breach Science Publisher
-"""
 from __future__ import print_function, division
 
 from sympy.core import oo, S, pi, Expr
@@ -49,13 +22,10 @@ from sympy.utilities.iterables import multiset_partitions, ordered
 from sympy.utilities.misc import debug as _debug
 from sympy.utilities import default_sort_key
 
-# keep this at top for easy reference
 z = Dummy('z')
 
 
 def _has(res, *f):
-    # return True if res has f; in the case of Piecewise
-    # only return True if *all* pieces have f
     res = piecewise_fold(res)
     if getattr(res, 'is_Piecewise', False):
         return all(_has(i, *f) for i in res.args)
@@ -63,7 +33,6 @@ def _has(res, *f):
 
 
 def _create_lookup_table(table):
-    """ Add formulae for the function -> meijerg lookup table. """
     def wild(n):
         return Wild(n, exclude=[z])
     p, q, a, b, c = list(map(wild, 'pqabc'))
@@ -83,7 +52,6 @@ def _create_lookup_table(table):
                 (a, meijerg([], [1], [0], [], z))]
     table[()] = [(a, constant(a), True, True)]
 
-    # [P], Section 8.
 
     from sympy import unpolarify, Function, Not
 
@@ -95,10 +63,8 @@ def _create_lookup_table(table):
             if arg.is_Integer is True:
                 return arg <= 0
 
-    # Section 8.4.2
     from sympy import (gamma, pi, cos, exp, re, sin, sinc, sqrt, sinh, cosh,
                        factorial, log, erf, erfc, erfi, polar_lift)
-    # TODO this needs more polar_lift (c/f entry for exp)
     add(Heaviside(t - b)*(t - b)**(a - 1), [a], [], [], [0], t/b,
         gamma(a)*b**(a - 1), And(b > 0))
     add(Heaviside(b - t)*(b - t)**(a - 1), [], [a], [0], [], t/b,
@@ -114,12 +80,10 @@ def _create_lookup_table(table):
     add((t**a - b**a)/(t - b), [0, a], [], [0, a], [], t/b,
         b**(a - 1)*sin(a*pi)/pi)
 
-    # 12
     def A1(r, sign, nu):
         return pi**(-S(1)/2)*(-sign*nu/2)**(1 - 2*r)
 
     def tmpadd(r, sgn):
-        # XXX the a**2 is bad for matching
         add((sqrt(a**2 + t) + sgn*a)**b/(a**2 + t)**r,
             [(1 + b)/2, 1 - 2*r + b/2], [],
             [(b - sgn*b)/2], [(b + sgn*b)/2], t/a**2,
@@ -129,7 +93,6 @@ def _create_lookup_table(table):
     tmpadd(S(1)/2, 1)
     tmpadd(S(1)/2, -1)
 
-    # 13
     def tmpadd(r, sgn):
         add((sqrt(a + p*z**q) + sgn*sqrt(p)*z**(q/2))**b/(a + p*z**q)**r,
             [1 - r + sgn*b/2], [1 - r - sgn*b/2], [0, S(1)/2], [],
@@ -138,25 +101,17 @@ def _create_lookup_table(table):
     tmpadd(0, -1)
     tmpadd(S(1)/2, 1)
     tmpadd(S(1)/2, -1)
-    # (those after look obscure)
 
-    # Section 8.4.3
     add(exp(polar_lift(-1)*t), [], [], [0], [])
 
-    # TODO can do sin^n, sinh^n by expansion ... where?
-    # 8.4.4 (hyperbolic functions)
     add(sinh(t), [], [1], [S(1)/2], [1, 0], t**2/4, pi**(S(3)/2))
     add(cosh(t), [], [S(1)/2], [0], [S(1)/2, S(1)/2], t**2/4, pi**(S(3)/2))
 
-    # Section 8.4.5
-    # TODO can do t + a. but can also do by expansion... (XXX not really)
     add(sin(t), [], [], [S(1)/2], [0], t**2/4, sqrt(pi))
     add(cos(t), [], [], [0], [S(1)/2], t**2/4, sqrt(pi))
 
-    # Section 8.4.6 (sinc function)
     add(sinc(t), [], [], [0], [S(-1)/2], t**2/4, sqrt(pi)/2)
 
-    # Section 8.5.5
     def make_log1(subs):
         N = subs[n]
         return [((-1)**N*factorial(N),
@@ -166,9 +121,6 @@ def _create_lookup_table(table):
         N = subs[n]
         return [(factorial(N),
                  meijerg([1]*(N + 1), [], [], [0]*(N + 1), t))]
-    # TODO these only hold for positive p, and can be made more general
-    #      but who uses log(x)*Heaviside(a-x) anyway ...
-    # TODO also it would be nice to derive them recursively ...
     addi(log(t)**n*Heaviside(1 - t), make_log1, True)
     addi(log(t)**n*Heaviside(t - 1), make_log2, True)
 
@@ -181,111 +133,54 @@ def _create_lookup_table(table):
     addi(log(abs(t - a)), constant(log(abs(a))) +
          [(pi, meijerg([1, 1], [S(1)/2], [1], [0, S(1)/2], t/a))],
          True)
-    # TODO log(x)/(x+a) and log(x)/(x-1) can also be done. should they
-    #      be derivable?
-    # TODO further formulae in this section seem obscure
 
-    # Sections 8.4.9-10
-    # TODO
 
-    # Section 8.4.11
     from sympy import Ei, I, expint, Si, Ci, Shi, Chi, fresnels, fresnelc
     addi(Ei(t),
          constant(-I*pi) + [(S(-1), meijerg([], [1], [0, 0], [],
                   t*polar_lift(-1)))],
          True)
 
-    # Section 8.4.12
     add(Si(t), [1], [], [S(1)/2], [0, 0], t**2/4, sqrt(pi)/2)
     add(Ci(t), [], [1], [0, 0], [S(1)/2], t**2/4, -sqrt(pi)/2)
 
-    # Section 8.4.13
     add(Shi(t), [S(1)/2], [], [0], [S(-1)/2, S(-1)/2], polar_lift(-1)*t**2/4,
         t*sqrt(pi)/4)
     add(Chi(t), [], [S(1)/2, 1], [0, 0], [S(1)/2, S(1)/2], t**2/4, -
         pi**S('3/2')/2)
 
-    # generalized exponential integral
     add(expint(a, t), [], [a], [a - 1, 0], [], t)
 
-    # Section 8.4.14
     add(erf(t), [1], [], [S(1)/2], [0], t**2, 1/sqrt(pi))
-    # TODO exp(-x)*erf(I*x) does not work
     add(erfc(t), [], [1], [0, S(1)/2], [], t**2, 1/sqrt(pi))
-    # This formula for erfi(z) yields a wrong(?) minus sign
-    #add(erfi(t), [1], [], [S(1)/2], [0], -t**2, I/sqrt(pi))
     add(erfi(t), [S(1)/2], [], [0], [-S(1)/2], -t**2, t/sqrt(pi))
 
-    # Fresnel Integrals
     add(fresnels(t), [1], [], [S(3)/4], [0, S(1)/4], pi**2*t**4/16, S(1)/2)
     add(fresnelc(t), [1], [], [S(1)/4], [0, S(3)/4], pi**2*t**4/16, S(1)/2)
 
-    ##### bessel-type functions #####
     from sympy import besselj, bessely, besseli, besselk
 
-    # Section 8.4.19
     add(besselj(a, t), [], [], [a/2], [-a/2], t**2/4)
 
-    # all of the following are derivable
-    #add(sin(t)*besselj(a, t), [S(1)/4, S(3)/4], [], [(1+a)/2],
-    #    [-a/2, a/2, (1-a)/2], t**2, 1/sqrt(2))
-    #add(cos(t)*besselj(a, t), [S(1)/4, S(3)/4], [], [a/2],
-    #    [-a/2, (1+a)/2, (1-a)/2], t**2, 1/sqrt(2))
-    #add(besselj(a, t)**2, [S(1)/2], [], [a], [-a, 0], t**2, 1/sqrt(pi))
-    #add(besselj(a, t)*besselj(b, t), [0, S(1)/2], [], [(a + b)/2],
-    #    [-(a+b)/2, (a - b)/2, (b - a)/2], t**2, 1/sqrt(pi))
 
-    # Section 8.4.20
     add(bessely(a, t), [], [-(a + 1)/2], [a/2, -a/2], [-(a + 1)/2], t**2/4)
 
-    # TODO all of the following should be derivable
-    #add(sin(t)*bessely(a, t), [S(1)/4, S(3)/4], [(1 - a - 1)/2],
-    #    [(1 + a)/2, (1 - a)/2], [(1 - a - 1)/2, (1 - 1 - a)/2, (1 - 1 + a)/2],
-    #    t**2, 1/sqrt(2))
-    #add(cos(t)*bessely(a, t), [S(1)/4, S(3)/4], [(0 - a - 1)/2],
-    #    [(0 + a)/2, (0 - a)/2], [(0 - a - 1)/2, (1 - 0 - a)/2, (1 - 0 + a)/2],
-    #    t**2, 1/sqrt(2))
-    #add(besselj(a, t)*bessely(b, t), [0, S(1)/2], [(a - b - 1)/2],
-    #    [(a + b)/2, (a - b)/2], [(a - b - 1)/2, -(a + b)/2, (b - a)/2],
-    #    t**2, 1/sqrt(pi))
-    #addi(bessely(a, t)**2,
-    #     [(2/sqrt(pi), meijerg([], [S(1)/2, S(1)/2 - a], [0, a, -a],
-    #                           [S(1)/2 - a], t**2)),
-    #      (1/sqrt(pi), meijerg([S(1)/2], [], [a], [-a, 0], t**2))],
-    #     True)
-    #addi(bessely(a, t)*bessely(b, t),
-    #     [(2/sqrt(pi), meijerg([], [0, S(1)/2, (1 - a - b)/2],
-    #                           [(a + b)/2, (a - b)/2, (b - a)/2, -(a + b)/2],
-    #                           [(1 - a - b)/2], t**2)),
-    #      (1/sqrt(pi), meijerg([0, S(1)/2], [], [(a + b)/2],
-    #                           [-(a + b)/2, (a - b)/2, (b - a)/2], t**2))],
-    #     True)
 
-    # Section 8.4.21 ?
-    # Section 8.4.22
     add(besseli(a, t), [], [(1 + a)/2], [a/2], [-a/2, (1 + a)/2], t**2/4, pi)
-    # TODO many more formulas. should all be derivable
 
-    # Section 8.4.23
     add(besselk(a, t), [], [], [a/2, -a/2], [], t**2/4, S(1)/2)
-    # TODO many more formulas. should all be derivable
 
-    # Complete elliptic integrals K(z) and E(z)
     from sympy import elliptic_k, elliptic_e
     add(elliptic_k(t), [S.Half, S.Half], [], [0], [0], -t, S.Half)
     add(elliptic_e(t), [S.Half, 3*S.Half], [], [0], [0], -t, -S.Half/2)
 
 
-####################################################################
-# First some helper functions.
-####################################################################
 
 from sympy.utilities.timeutils import timethis
 timeit = timethis('meijerg')
 
 
 def _mytype(f, x):
-    """ Create a hashable entity describing the type of f. """
     if x not in f.free_symbols:
         return ()
     elif f.is_Function:
@@ -300,9 +195,6 @@ def _mytype(f, x):
 
 
 class _CoeffExpValueError(ValueError):
-    """
-    Exception raised by _get_coeff_exp, for internal use only.
-    """
     pass
 
 
@@ -368,7 +260,6 @@ def _exponents(expr, x):
 
 
 def _functions(expr, x):
-    """ Find the types of functions in expr, to estimate the complexity. """
     from sympy import Function
     return set(e.func for e in expr.atoms(Function) if x in e.free_symbols)
 
@@ -444,13 +335,6 @@ def _split_mul(f, x):
 
 
 def _mul_args(f):
-    """
-    Return a list ``L`` such that Mul(*L) == f.
-
-    If f is not a Mul or Pow, L=[f].
-    If f=g**n for an integer n, L=[g]*n.
-    If f is a Mul, L comes from applying _mul_args to all factors of f.
-    """
     args = Mul.make_args(f)
     gs = []
     for g in args:
@@ -492,12 +376,7 @@ def _mul_as_two_parts(f):
 
 
 def _inflate_g(g, n):
-    """ Return C, h such that h is a G function of argument z**n and
-        g = C*h. """
-    # TODO should this be a method of meijerg?
-    # See: [L, page 150, equation (5)]
     def inflate(params, n):
-        """ (a1, .., ak) -> (a1/n, (a1+1)/n, ..., (ak + n-1)/n) """
         res = []
         for a in params:
             for i in range(n):
@@ -512,32 +391,16 @@ def _inflate_g(g, n):
 
 
 def _flip_g(g):
-    """ Turn the G function into one of inverse argument
-        (i.e. G(1/x) -> G'(x)) """
-    # See [L], section 5.2
     def tr(l):
         return [1 - a for a in l]
     return meijerg(tr(g.bm), tr(g.bother), tr(g.an), tr(g.aother), 1/g.argument)
 
 
 def _inflate_fox_h(g, a):
-    r"""
-    Let d denote the integrand in the definition of the G function ``g``.
-    Consider the function H which is defined in the same way, but with
-    integrand d/Gamma(a*s) (contour conventions as usual).
-
-    If a is rational, the function H can be written as C*G, for a constant C
-    and a G-function G.
-
-    This function returns C, G.
-    """
     if a < 0:
         return _inflate_fox_h(_flip_g(g), -a)
     p = S(a.p)
     q = S(a.q)
-    # We use the substitution s->qs, i.e. inflate g by q. We are left with an
-    # extra factor of Gamma(p*s), for which we use Gauss' multiplication
-    # theorem.
     D, g = _inflate_g(g, q)
     z = g.argument
     D /= (2*pi)**((1 - p)/2)*p**(-S(1)/2)
@@ -549,11 +412,6 @@ _dummies = {}
 
 
 def _dummy(name, token, expr, **kwargs):
-    """
-    Return a dummy. This will return the same dummy if the same token+name is
-    requested more than once, and it is not already in expr.
-    This is for being cache-friendly.
-    """
     d = _dummy_(name, token, **kwargs)
     if d in expr.free_symbols:
         return Dummy(name, **kwargs)
@@ -561,10 +419,6 @@ def _dummy(name, token, expr, **kwargs):
 
 
 def _dummy_(name, token, **kwargs):
-    """
-    Return a dummy associated to name and token. Same effect as declaring
-    it globally.
-    """
     global _dummies
     if not (name, token) in _dummies:
         _dummies[(name, token)] = Dummy(name, **kwargs)
@@ -572,8 +426,6 @@ def _dummy_(name, token, **kwargs):
 
 
 def _is_analytic(f, x):
-    """ Check if f(x), when expressed using G functions on the positive reals,
-        will in fact agree with the G functions almost everywhere """
     from sympy import Heaviside, Abs
     return not any(x in expr.free_symbols for expr in f.atoms(Heaviside, Abs))
 
@@ -604,8 +456,6 @@ def _condsimp(cond):
     p, q, r = symbols('p q r', cls=Wild)
     rules = [
         (Or(p < q, Eq(p, q)), p <= q),
-        # The next two obviously are instances of a general pattern, but it is
-        # easier to spell out the few cases we care about.
         (And(abs(arg(p)) <= pi, abs(arg(p) - 2*pi) <= pi),
          Eq(arg(p) - pi, 0)),
         (And(abs(2*arg(p) + pi) <= pi, abs(2*arg(p) - pi) <= pi),
@@ -656,7 +506,6 @@ def _condsimp(cond):
                 cond = cond.func(*newargs)
                 change = True
                 break
-    # final tweak
 
     def repl_eq(orig):
         if orig.lhs == 0:
@@ -680,22 +529,13 @@ def _condsimp(cond):
 
 
 def _eval_cond(cond):
-    """ Re-evaluate the conditions. """
     if isinstance(cond, bool):
         return cond
     return _condsimp(cond.doit())
 
-####################################################################
-# Now the "backbone" functions to do actual integration.
-####################################################################
 
 
 def _my_principal_branch(expr, period, full_pb=False):
-    """ Bring expr nearer to its principal branch by removing superfluous
-        factors.
-        This function does *not* guarantee to yield the principal branch,
-        to avoid introducing opaque principal_branch() objects,
-        unless full_pb=True. """
     from sympy import principal_branch
     res = principal_branch(expr, period)
     if not full_pb:
@@ -704,19 +544,12 @@ def _my_principal_branch(expr, period, full_pb=False):
 
 
 def _rewrite_saxena_1(fac, po, g, x):
-    """
-    Rewrite the integral fac*po*g dx, from zero to infinity, as
-    integral fac*G, where G has argument a*x. Note po=x**s.
-    Return fac, G.
-    """
     _, s = _get_coeff_exp(po, x)
     a, b = _get_coeff_exp(g.argument, x)
     period = g.get_period()
     a = _my_principal_branch(a, period)
 
-    # We substitute t = x**b.
     C = fac/(abs(b)*a**((s + 1)/b - 1))
-    # Absorb a factor of (at)**((1 + s)/b - 1).
 
     def tr(l):
         return [a + (1 + s)/b - 1 for a in l]
@@ -725,17 +558,6 @@ def _rewrite_saxena_1(fac, po, g, x):
 
 
 def _check_antecedents_1(g, x, helper=False):
-    r"""
-    Return a condition under which the mellin transform of g exists.
-    Any power of x has already been absorbed into the G function,
-    so this is just int_0^\infty g dx.
-
-    See [L, section 5.6.1]. (Note that s=1.)
-
-    If ``helper`` is True, only check if the MT exists at infinity, i.e. if
-    int_1^\infty g dx exists.
-    """
-    # NOTE if you update these conditions, please update the documentation as well
     from sympy import Eq, Not, ceiling, Ne, re, unbranched_argument as arg
     delta = g.delta
     eta, _ = _get_coeff_exp(g.argument, x)
@@ -776,7 +598,6 @@ def _check_antecedents_1(g, x, helper=False):
 
     conds = []
 
-    # case 1
     case1 = []
     tmp1 = [1 <= n, p < q, 1 <= m]
     tmp2 = [1 <= p, 1 <= m, Eq(q, p + 1), Not(And(Eq(n, 0), Eq(m, p + 1)))]
@@ -792,7 +613,6 @@ def _check_antecedents_1(g, x, helper=False):
     conds += case1
     debug('  case 1:', case1)
 
-    # case 2
     extra = [cond_3]
     if helper:
         extra = []
@@ -801,7 +621,6 @@ def _check_antecedents_1(g, x, helper=False):
     conds += case2
     debug('  case 2:', case2)
 
-    # case 3
     extra = [cond_3, cond_4]
     if helper:
         extra = []
@@ -811,11 +630,7 @@ def _check_antecedents_1(g, x, helper=False):
     conds += case3
     debug('  case 3:', case3)
 
-    # TODO altered cases 4-7
 
-    # extra case from wofram functions site:
-    # (reproduced verbatim from Prudnikov, section 2.24.2)
-    # http://functions.wolfram.com/HypergeometricFunctions/MeijerG/21/02/01/
     case_extra = []
     case_extra += [Eq(p, q), Eq(delta, 0), Eq(arg(eta), 0), Ne(eta, 0)]
     if not helper:
@@ -835,8 +650,6 @@ def _check_antecedents_1(g, x, helper=False):
     conds += [case_extra_2]
     debug('  second extra case:', [case_extra_2])
 
-    # TODO This leaves only one case from the three listed by Prudnikov.
-    #      Investigate if these indeed cover everything; if so, remove the rest.
 
     return Or(*conds)
 
@@ -852,11 +665,9 @@ def _int0oo_1(g, x):
     >>> _int0oo_1(meijerg([a], [b], [c], [d], x*y), x)
     gamma(-a)*gamma(c + 1)/(y*gamma(-d)*gamma(b + 1))
     """
-    # See [L, section 5.6.1]. Note that s=1.
     from sympy import gamma, gammasimp, unpolarify
     eta, _ = _get_coeff_exp(g.argument, x)
     res = 1/eta
-    # XXX TODO we should reduce order first
     for b in g.bm:
         res *= gamma(b + 1)
     for a in g.an:
@@ -922,8 +733,6 @@ def _rewrite_saxena(fac, po, g1, g2, x, full_pb=False):
     a1, b = _get_coeff_exp(g1.argument, x)
     a2, _ = _get_coeff_exp(g2.argument, x)
 
-    # arbitrarily tack on the x**s part to g1
-    # TODO should we try both?
     exp = (s + 1)/b - 1
     fac = fac/(abs(b) * a1**exp)
 
@@ -936,20 +745,9 @@ def _rewrite_saxena(fac, po, g1, g2, x, full_pb=False):
 
 
 def _check_antecedents(g1, g2, x):
-    """ Return a condition under which the integral theorem applies. """
     from sympy import re, Eq, Ne, cos, I, exp, sin, sign, unpolarify
     from sympy import arg as arg_, unbranched_argument as arg
-    #  Yes, this is madness.
-    # XXX TODO this is a testing *nightmare*
-    # NOTE if you update these conditions, please update the documentation as well
 
-    # The following conditions are found in
-    # [P], Section 2.24.1
-    #
-    # They are also reproduced (verbatim!) at
-    # http://functions.wolfram.com/HypergeometricFunctions/MeijerG/21/02/03/
-    #
-    # Note: k=l=r=alpha=1
     sigma, _ = _get_coeff_exp(g1.argument, x)
     omega, _ = _get_coeff_exp(g2.argument, x)
     s, t, u, v = S([len(g1.bm), len(g1.an), len(g1.ap), len(g1.bq)])
@@ -994,17 +792,6 @@ def _check_antecedents(g1, g2, x):
     c12 = (abs(arg(omega)) < cstar*pi)
     c13 = Eq(abs(arg(omega)), cstar*pi)
 
-    # The following condition is *not* implemented as stated on the wolfram
-    # function site. In the book of Prudnikov there is an additional part
-    # (the And involving re()). However, I only have this book in russian, and
-    # I don't read any russian. The following condition is what other people
-    # have told me it means.
-    # Worryingly, it is different from the condition implemented in REDUCE.
-    # The REDUCE implementation:
-    #   https://reduce-algebra.svn.sourceforge.net/svnroot/reduce-algebra/trunk/packages/defint/definta.red
-    #   (search for tst14)
-    # The Wolfram alpha version:
-    #   http://functions.wolfram.com/HypergeometricFunctions/MeijerG/21/02/03/03/0014/
     z0 = exp(-(bstar + cstar)*pi*I)
     zos = unpolarify(z0*omega/sigma)
     zso = unpolarify(z0*sigma/omega)
@@ -1014,15 +801,6 @@ def _check_antecedents(g1, g2, x):
                      re(mu + rho + q - p) < 1))
     else:
         def _cond(z):
-            '''Returns True if abs(arg(1-z)) < pi, avoiding arg(0).
-
-            Note: if `z` is 1 then arg is NaN. This raises a
-            TypeError on `NaN < pi`. Previously this gave `False` so
-            this behavior has been hardcoded here but someone should
-            check if this NaN is more serious! This NaN is triggered by
-            test_meijerint() in test_meijerint.py:
-            `meijerint_definite(exp(x), x, 0, I)`
-            '''
             return z != 1 and abs(arg_(1 - z)) < pi
 
         c14 = And(Eq(phi, 0), bstar - 1 + cstar <= 0,
@@ -1033,13 +811,6 @@ def _check_antecedents(g1, g2, x):
                   Or(And(Ne(zso, 1), _cond(zso)),
                      And(re(mu + rho + q - p) < 1, Eq(zso, 1))))
 
-        # Since r=k=l=1, in our case there is c14_alt which is the same as calling
-        # us with (g1, g2) = (g2, g1). The conditions below enumerate all cases
-        # (i.e. we don't have to try arguments reversed by hand), and indeed try
-        # all symmetric cases. (i.e. whenever there is a condition involving c14,
-        # there is also a dual condition which is exactly what we would get when g1,
-        # g2 were interchanged, *but c14 was unaltered*).
-        # Hence the following seems correct:
         c14 = Or(c14, c14_alt)
 
     '''
@@ -1053,7 +824,6 @@ def _check_antecedents(g1, g2, x):
     try:
         lambda_c = (q - p)*abs(omega)**(1/(q - p))*cos(psi) \
             + (v - u)*abs(sigma)**(1/(v - u))*cos(theta)
-        # the TypeError might be raised here, e.g. if lambda_c is NaN
         if _eval_cond(lambda_c > 0) != False:
             c15 = (lambda_c > 0)
         else:
@@ -1079,85 +849,78 @@ def _check_antecedents(g1, g2, x):
                     (c12, 12), (c13, 13), (c14, 14), (c15, 15)]:
         _debug('  c%s:' % i, cond)
 
-    # We will return Or(*conds)
     conds = []
 
     def pr(count):
         _debug('  case %s:' % count, conds[-1])
     conds += [And(m*n*s*t != 0, bstar.is_positive is True, cstar.is_positive is True, c1, c2, c3, c10,
-                  c12)]  # 1
+                  c12)]
     pr(1)
     conds += [And(Eq(u, v), Eq(bstar, 0), cstar.is_positive is True, sigma.is_positive is True, re(rho) < 1,
-                  c1, c2, c3, c12)]  # 2
+                  c1, c2, c3, c12)]
     pr(2)
     conds += [And(Eq(p, q), Eq(cstar, 0), bstar.is_positive is True, omega.is_positive is True, re(mu) < 1,
-                  c1, c2, c3, c10)]  # 3
+                  c1, c2, c3, c10)]
     pr(3)
     conds += [And(Eq(p, q), Eq(u, v), Eq(bstar, 0), Eq(cstar, 0),
                   sigma.is_positive is True, omega.is_positive is True, re(mu) < 1, re(rho) < 1,
-                  Ne(sigma, omega), c1, c2, c3)]  # 4
+                  Ne(sigma, omega), c1, c2, c3)]
     pr(4)
     conds += [And(Eq(p, q), Eq(u, v), Eq(bstar, 0), Eq(cstar, 0),
                   sigma.is_positive is True, omega.is_positive is True, re(mu + rho) < 1,
-                  Ne(omega, sigma), c1, c2, c3)]  # 5
+                  Ne(omega, sigma), c1, c2, c3)]
     pr(5)
     conds += [And(p > q, s.is_positive is True, bstar.is_positive is True, cstar >= 0,
-                  c1, c2, c3, c5, c10, c13)]  # 6
+                  c1, c2, c3, c5, c10, c13)]
     pr(6)
     conds += [And(p < q, t.is_positive is True, bstar.is_positive is True, cstar >= 0,
-                  c1, c2, c3, c4, c10, c13)]  # 7
+                  c1, c2, c3, c4, c10, c13)]
     pr(7)
     conds += [And(u > v, m.is_positive is True, cstar.is_positive is True, bstar >= 0,
-                  c1, c2, c3, c7, c11, c12)]  # 8
+                  c1, c2, c3, c7, c11, c12)]
     pr(8)
     conds += [And(u < v, n.is_positive is True, cstar.is_positive is True, bstar >= 0,
-                  c1, c2, c3, c6, c11, c12)]  # 9
+                  c1, c2, c3, c6, c11, c12)]
     pr(9)
     conds += [And(p > q, Eq(u, v), Eq(bstar, 0), cstar >= 0, sigma.is_positive is True,
-                  re(rho) < 1, c1, c2, c3, c5, c13)]  # 10
+                  re(rho) < 1, c1, c2, c3, c5, c13)]
     pr(10)
     conds += [And(p < q, Eq(u, v), Eq(bstar, 0), cstar >= 0, sigma.is_positive is True,
-                  re(rho) < 1, c1, c2, c3, c4, c13)]  # 11
+                  re(rho) < 1, c1, c2, c3, c4, c13)]
     pr(11)
     conds += [And(Eq(p, q), u > v, bstar >= 0, Eq(cstar, 0), omega.is_positive is True,
-                  re(mu) < 1, c1, c2, c3, c7, c11)]  # 12
+                  re(mu) < 1, c1, c2, c3, c7, c11)]
     pr(12)
     conds += [And(Eq(p, q), u < v, bstar >= 0, Eq(cstar, 0), omega.is_positive is True,
-                  re(mu) < 1, c1, c2, c3, c6, c11)]  # 13
+                  re(mu) < 1, c1, c2, c3, c6, c11)]
     pr(13)
     conds += [And(p < q, u > v, bstar >= 0, cstar >= 0,
-                  c1, c2, c3, c4, c7, c11, c13)]  # 14
+                  c1, c2, c3, c4, c7, c11, c13)]
     pr(14)
     conds += [And(p > q, u < v, bstar >= 0, cstar >= 0,
-                  c1, c2, c3, c5, c6, c11, c13)]  # 15
+                  c1, c2, c3, c5, c6, c11, c13)]
     pr(15)
     conds += [And(p > q, u > v, bstar >= 0, cstar >= 0,
-                  c1, c2, c3, c5, c7, c8, c11, c13, c14)]  # 16
+                  c1, c2, c3, c5, c7, c8, c11, c13, c14)]
     pr(16)
     conds += [And(p < q, u < v, bstar >= 0, cstar >= 0,
-                  c1, c2, c3, c4, c6, c9, c11, c13, c14)]  # 17
+                  c1, c2, c3, c4, c6, c9, c11, c13, c14)]
     pr(17)
-    conds += [And(Eq(t, 0), s.is_positive is True, bstar.is_positive is True, phi.is_positive is True, c1, c2, c10)]  # 18
+    conds += [And(Eq(t, 0), s.is_positive is True, bstar.is_positive is True, phi.is_positive is True, c1, c2, c10)]
     pr(18)
-    conds += [And(Eq(s, 0), t.is_positive is True, bstar.is_positive is True, phi.is_negative is True, c1, c3, c10)]  # 19
+    conds += [And(Eq(s, 0), t.is_positive is True, bstar.is_positive is True, phi.is_negative is True, c1, c3, c10)]
     pr(19)
-    conds += [And(Eq(n, 0), m.is_positive is True, cstar.is_positive is True, phi.is_negative is True, c1, c2, c12)]  # 20
+    conds += [And(Eq(n, 0), m.is_positive is True, cstar.is_positive is True, phi.is_negative is True, c1, c2, c12)]
     pr(20)
-    conds += [And(Eq(m, 0), n.is_positive is True, cstar.is_positive is True, phi.is_positive is True, c1, c3, c12)]  # 21
+    conds += [And(Eq(m, 0), n.is_positive is True, cstar.is_positive is True, phi.is_positive is True, c1, c3, c12)]
     pr(21)
     conds += [And(Eq(s*t, 0), bstar.is_positive is True, cstar.is_positive is True,
-                  c1, c2, c3, c10, c12)]  # 22
+                  c1, c2, c3, c10, c12)]
     pr(22)
     conds += [And(Eq(m*n, 0), bstar.is_positive is True, cstar.is_positive is True,
-                  c1, c2, c3, c10, c12)]  # 23
+                  c1, c2, c3, c10, c12)]
     pr(23)
 
-    # The following case is from [Luke1969]. As far as I can tell, it is *not*
-    # covered by Prudnikov's.
-    # Let G1 and G2 be the two G-functions. Suppose the integral exists from
-    # 0 to a > 0 (this is easy the easy part), that G1 is exponential decay at
-    # infinity, and that the mellin transform of G2 exists.
-    # Then the integral exists.
     mt1_exists = _check_antecedents_1(g1, x, helper=True)
     mt2_exists = _check_antecedents_1(g2, x, helper=True)
     conds += [And(mt2_exists, Eq(t, 0), u < s, bstar.is_positive is True, c10, c1, c2, c3)]
@@ -1169,74 +932,70 @@ def _check_antecedents(g1, g2, x):
     conds += [And(mt1_exists, Eq(m, 0), q < n, cstar.is_positive is True, c12, c1, c2, c3)]
     pr('E4')
 
-    # Let's short-circuit if this worked ...
-    # the rest is corner-cases and terrible to read.
     r = Or(*conds)
     if _eval_cond(r) != False:
         return r
 
     conds += [And(m + n > p, Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True, cstar.is_negative is True,
                   abs(arg(omega)) < (m + n - p + 1)*pi,
-                  c1, c2, c10, c14, c15)]  # 24
+                  c1, c2, c10, c14, c15)]
     pr(24)
     conds += [And(m + n > q, Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True, cstar.is_negative is True,
                   abs(arg(omega)) < (m + n - q + 1)*pi,
-                  c1, c3, c10, c14, c15)]  # 25
+                  c1, c3, c10, c14, c15)]
     pr(25)
     conds += [And(Eq(p, q - 1), Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True,
                   cstar >= 0, cstar*pi < abs(arg(omega)),
-                  c1, c2, c10, c14, c15)]  # 26
+                  c1, c2, c10, c14, c15)]
     pr(26)
     conds += [And(Eq(p, q + 1), Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True,
                   cstar >= 0, cstar*pi < abs(arg(omega)),
-                  c1, c3, c10, c14, c15)]  # 27
+                  c1, c3, c10, c14, c15)]
     pr(27)
     conds += [And(p < q - 1, Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True,
                   cstar >= 0, cstar*pi < abs(arg(omega)),
                   abs(arg(omega)) < (m + n - p + 1)*pi,
-                  c1, c2, c10, c14, c15)]  # 28
+                  c1, c2, c10, c14, c15)]
     pr(28)
     conds += [And(
         p > q + 1, Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True, cstar >= 0,
                   cstar*pi < abs(arg(omega)),
                   abs(arg(omega)) < (m + n - q + 1)*pi,
-                  c1, c3, c10, c14, c15)]  # 29
+                  c1, c3, c10, c14, c15)]
     pr(29)
     conds += [And(Eq(n, 0), Eq(phi, 0), s + t > 0, m.is_positive is True, cstar.is_positive is True, bstar.is_negative is True,
                   abs(arg(sigma)) < (s + t - u + 1)*pi,
-                  c1, c2, c12, c14, c15)]  # 30
+                  c1, c2, c12, c14, c15)]
     pr(30)
     conds += [And(Eq(m, 0), Eq(phi, 0), s + t > v, n.is_positive is True, cstar.is_positive is True, bstar.is_negative is True,
                   abs(arg(sigma)) < (s + t - v + 1)*pi,
-                  c1, c3, c12, c14, c15)]  # 31
+                  c1, c3, c12, c14, c15)]
     pr(31)
     conds += [And(Eq(n, 0), Eq(phi, 0), Eq(u, v - 1), m.is_positive is True, cstar.is_positive is True,
                   bstar >= 0, bstar*pi < abs(arg(sigma)),
                   abs(arg(sigma)) < (bstar + 1)*pi,
-                  c1, c2, c12, c14, c15)]  # 32
+                  c1, c2, c12, c14, c15)]
     pr(32)
     conds += [And(Eq(m, 0), Eq(phi, 0), Eq(u, v + 1), n.is_positive is True, cstar.is_positive is True,
                   bstar >= 0, bstar*pi < abs(arg(sigma)),
                   abs(arg(sigma)) < (bstar + 1)*pi,
-                  c1, c3, c12, c14, c15)]  # 33
+                  c1, c3, c12, c14, c15)]
     pr(33)
     conds += [And(
         Eq(n, 0), Eq(phi, 0), u < v - 1, m.is_positive is True, cstar.is_positive is True, bstar >= 0,
         bstar*pi < abs(arg(sigma)),
         abs(arg(sigma)) < (s + t - u + 1)*pi,
-        c1, c2, c12, c14, c15)]  # 34
+        c1, c2, c12, c14, c15)]
     pr(34)
     conds += [And(
         Eq(m, 0), Eq(phi, 0), u > v + 1, n.is_positive is True, cstar.is_positive is True, bstar >= 0,
         bstar*pi < abs(arg(sigma)),
         abs(arg(sigma)) < (s + t - v + 1)*pi,
-        c1, c3, c12, c14, c15)]  # 35
+        c1, c3, c12, c14, c15)]
     pr(35)
 
     return Or(*conds)
 
-    # NOTE An alternative, but as far as I can tell weaker, set of conditions
-    #      can be found in [L, section 5.6.2].
 
 
 def _int0oo(g1, g2, x):
@@ -1252,7 +1011,6 @@ def _int0oo(g1, g2, x):
     >>> _int0oo(g1, g2, t)
     4*meijerg(((1/2, 0), ()), ((m/2,), (-m/2,)), s**(-2))/s**2
     """
-    # See: [L, section 5.6.2, equation (1)]
     eta, _ = _get_coeff_exp(g1.argument, x)
     omega, _ = _get_coeff_exp(g2.argument, x)
 
@@ -1266,7 +1024,6 @@ def _int0oo(g1, g2, x):
 
 
 def _rewrite_inversion(fac, po, g, x):
-    """ Absorb ``po`` == x**s into g. """
     _, s = _get_coeff_exp(po, x)
     a, b = _get_coeff_exp(g.argument, x)
 
@@ -1277,14 +1034,12 @@ def _rewrite_inversion(fac, po, g, x):
 
 
 def _check_antecedents_inversion(g, x):
-    """ Check antecedents for the laplace inversion integral. """
     from sympy import re, im, Or, And, Eq, exp, I, Add, nan, Ne
     _debug('Checking antecedents for inversion:')
     z = g.argument
     _, e = _get_coeff_exp(z, x)
     if e < 0:
         _debug('  Flipping G.')
-        # We want to assume that argument gets large as |x| -> oo
         return _check_antecedents_inversion(_flip_g(g), x)
 
     def statement_half(a, b, c, z, plus):
@@ -1306,12 +1061,9 @@ def _check_antecedents_inversion(g, x):
         return Or(*conds)
 
     def statement(a, b, c, z):
-        """ Provide a convergence statement for z**a * exp(b*z**c),
-             c/f sphinx docs. """
         return And(statement_half(a, b, c, z, True),
                    statement_half(a, b, c, z, False))
 
-    # Notations from [L], section 5.7-10
     m, n, p, q = S([len(g.bm), len(g.an), len(g.ap), len(g.bq)])
     tau = m + n - p
     nu = q - m - n
@@ -1329,26 +1081,17 @@ def _check_antecedents_inversion(g, x):
         m, n, p, q, tau, nu, rho, sigma))
     _debug('  epsilon=%s, theta=%s, delta=%s' % (epsilon, theta, delta))
 
-    # First check if the computation is valid.
     if not (g.delta >= e/2 or (p >= 1 and p >= q)):
         _debug('  Computation not valid for these parameters.')
         return False
 
-    # Now check if the inversion integral exists.
 
-    # Test "condition A"
     for a in g.an:
         for b in g.bm:
             if (a - b).is_integer and a > b:
                 _debug('  Not a valid G function.')
                 return False
 
-    # There are two cases. If p >= q, we can directly use a slater expansion
-    # like [L], 5.2 (11). Note in particular that the asymptotics of such an
-    # expansion even hold when some of the parameters differ by integers, i.e.
-    # the formula itself would not be valid! (b/c G functions are cts. in their
-    # parameters)
-    # When p < q, we need to use the theorems of [L], 5.10.
 
     if p >= q:
         _debug('  Using asymptotic Slater expansion.')
@@ -1366,49 +1109,33 @@ def _check_antecedents_inversion(g, x):
     def Hm(z):
         return statement_half(theta, -sigma, 1/sigma, z, False)
 
-    # [L], section 5.10
     conds = []
-    # Theorem 1 -- p < q from test above
     conds += [And(1 <= n, 1 <= m, rho*pi - delta >= pi/2, delta > 0,
                   E(z*exp(I*pi*(nu + 1))))]
-    # Theorem 2, statements (2) and (3)
     conds += [And(p + 1 <= m, m + 1 <= q, delta > 0, delta < pi/2, n == 0,
                   (m - p + 1)*pi - delta >= pi/2,
                   Hp(z*exp(I*pi*(q - m))), Hm(z*exp(-I*pi*(q - m))))]
-    # Theorem 2, statement (5)  -- p < q from test above
     conds += [And(m == q, n == 0, delta > 0,
                   (sigma + epsilon)*pi - delta >= pi/2, H(z))]
-    # Theorem 3, statements (6) and (7)
     conds += [And(Or(And(p <= q - 2, 1 <= tau, tau <= sigma/2),
                      And(p + 1 <= m + n, m + n <= (p + q)/2)),
                   delta > 0, delta < pi/2, (tau + 1)*pi - delta >= pi/2,
                   Hp(z*exp(I*pi*nu)), Hm(z*exp(-I*pi*nu)))]
-    # Theorem 4, statements (10) and (11)  -- p < q from test above
     conds += [And(1 <= m, rho > 0, delta > 0, delta + rho*pi < pi/2,
                   (tau + epsilon)*pi - delta >= pi/2,
                   Hp(z*exp(I*pi*nu)), Hm(z*exp(-I*pi*nu)))]
-    # Trivial case
     conds += [m == 0]
 
-    # TODO
-    # Theorem 5 is quite general
-    # Theorem 6 contains special cases for q=p+1
 
     return Or(*conds)
 
 
 def _int_inversion(g, x, t):
-    """
-    Compute the laplace inversion integral, assuming the formula applies.
-    """
     b, a = _get_coeff_exp(g.argument, x)
     C, g = _inflate_fox_h(meijerg(g.an, g.aother, g.bm, g.bother, b/t**a), -a)
     return C/t*g
 
 
-####################################################################
-# Finally, the real meat.
-####################################################################
 
 _lookup_table = None
 
@@ -1416,14 +1143,6 @@ _lookup_table = None
 @cacheit
 @timeit
 def _rewrite_single(f, x, recursive=True):
-    """
-    Try to rewrite f as a sum of single G functions of the form
-    C*x**s*G(a*x**b), where b is a rational number and C is independent of x.
-    We guarantee that result.argument.as_coeff_mul(x) returns (a, (x**b,))
-    or (a, ()).
-    Returns a list of tuples (C, s, G) and a condition cond.
-    Returns None on failure.
-    """
     from sympy import polarify, unpolarify, oo, zoo, Tuple
     global _lookup_table
     if not _lookup_table:
@@ -1474,9 +1193,6 @@ def _rewrite_single(f, x, recursive=True):
                         g = g.subs(subs).subs(z, x)
                     except ValueError:
                         continue
-                    # NOTE these substitutions can in principle introduce oo,
-                    #      zoo and other absurdities. It shouldn't matter,
-                    #      but better be safe.
                     if Tuple(*(r1 + (g,))).has(oo, zoo, -oo):
                         continue
                     g = meijerg(g.an, g.aother, g.bm, g.bother,
@@ -1485,7 +1201,6 @@ def _rewrite_single(f, x, recursive=True):
                 if res:
                     return res, cond
 
-    # try recursive mellin transform
     if not recursive:
         return None
     _debug('Trying recursive Mellin transform method.')
@@ -1495,10 +1210,6 @@ def _rewrite_single(f, x, recursive=True):
     from sympy import oo, nan, zoo, simplify, cancel
 
     def my_imt(F, s, x, strip):
-        """ Calling simplify() all the time is slow and not helpful, since
-            most of the time it only factors things in a way that has to be
-            un-done anyway. But sometimes it can remove apparent poles. """
-        # XXX should this be in inverse_mellin_transform?
         try:
             return inverse_mellin_transform(F, s, x, strip,
                                             as_meijerg=True, needeval=True)
@@ -1508,7 +1219,6 @@ def _rewrite_single(f, x, recursive=True):
                 as_meijerg=True, needeval=True)
     f = f_
     s = _dummy('s', 'rewrite-single', f)
-    # to avoid infinite recursion, we have to force the two g functions case
 
     def my_integrator(f, x):
         from sympy import Integral, hyperexpand
@@ -1526,9 +1236,6 @@ def _rewrite_single(f, x, recursive=True):
     except IntegralTransformError:
         g = None
     if g is None:
-        # We try to find an expression by analytic continuation.
-        # (also if the dummy is already in the expression, there is no point in
-        #  putting in another one)
         a = _dummy_('a', 'rewrite-single')
         if a not in f.free_symbols and _is_analytic(f, x):
             try:
@@ -1558,13 +1265,6 @@ def _rewrite_single(f, x, recursive=True):
 
 
 def _rewrite1(f, x, recursive=True):
-    """
-    Try to rewrite f using a (sum of) single G functions with argument a*x**b.
-    Return fac, po, g such that f = fac*po*g, fac is independent of x
-    and po = x**s.
-    Here g is a result from _rewrite_single.
-    Return None on failure.
-    """
     fac, po, g = _split_mul(f, x)
     g = _rewrite_single(g, x, recursive)
     if g:
@@ -1572,13 +1272,6 @@ def _rewrite1(f, x, recursive=True):
 
 
 def _rewrite2(f, x):
-    """
-    Try to rewrite f as a product of two G functions of arguments a*x**b.
-    Return fac, po, g1, g2 such that f = fac*po*g1*g2, where fac is
-    independent of x and po is x**s.
-    Here g1 and g2 are results of _rewrite_single.
-    Returns None on failure.
-    """
     fac, po, g = _split_mul(f, x)
     if any(_rewrite_single(expr, x, False) is None for expr in _mul_args(g)):
         return None
@@ -1639,13 +1332,11 @@ def meijerint_indefinite(f, x):
 
 
 def _meijerint_indefinite_1(f, x):
-    """ Helper that does not attempt any substitution. """
     from sympy import Integral, piecewise_fold, nan, zoo
     _debug('Trying to compute the indefinite integral of', f, 'wrt', x)
 
     gs = _rewrite1(f, x)
     if gs is None:
-        # Note: the code that calls us will do expand() and try again
         return None
 
     fac, po, gl, cond = gs
@@ -1656,18 +1347,9 @@ def _meijerint_indefinite_1(f, x):
         _, c = _get_coeff_exp(po, x)
         c += s
 
-        # we do a substitution t=a*x**b, get integrand fac*t**rho*g
         fac_ = fac * C / (b*a**((1 + c)/b))
         rho = (c + 1)/b - 1
 
-        # we now use t**rho*G(params, t) = G(params + rho, t)
-        # [L, page 150, equation (4)]
-        # and integral G(params, t) dt = G(1, params+1, 0, t)
-        #   (or a similar expression with 1 and 0 exchanged ... pick the one
-        #    which yields a well-defined function)
-        # [R, section 5]
-        # (Note that this dummy will immediately go away again, so we
-        #  can safely pass S(1) for ``expr``.)
         t = _dummy('t', 'meijerint-indefinite', S(1))
 
         def tr(p):
@@ -1678,15 +1360,11 @@ def _meijerint_indefinite_1(f, x):
         else:
             r = meijerg(
                 tr(g.an) + [1], tr(g.aother), tr(g.bm), tr(g.bother) + [0], t)
-        # The antiderivative is most often expected to be defined
-        # in the neighborhood of  x = 0.
         place = 0
         if b < 0 or f.subs(x, 0).has(nan, zoo):
             place = None
         r = hyperexpand(r.subs(t, a*x**b), place=place)
 
-        # now substitute back
-        # Note: we really do want the powers of x to combine.
         res += powdenest(fac_*r, polar=True)
 
     def _clean(res):
@@ -1749,13 +1427,6 @@ def meijerint_definite(f, x, a, b):
     (presumably) several times. This means that calling meijerint_definite
     can be very costly.
     """
-    # This consists of three steps:
-    # 1) Change the integration limits to 0, oo
-    # 2) Rewrite in terms of G functions
-    # 3) Evaluate the integral
-    #
-    # There are usually several ways of doing this, and we want to try all.
-    # This function does (1), calls _meijerint_definite_2 for step (2).
     from sympy import arg, exp, I, And, DiracDelta, SingularityFunction
     _debug('Integrating', f, 'wrt %s from %s to %s.' % (x, a, b))
 
@@ -1769,7 +1440,6 @@ def meijerint_definite(f, x, a, b):
 
     f_, x_, a_, b_ = f, x, a, b
 
-    # Let's use a dummy in case any of the boundaries has x.
     d = Dummy('x')
     f = f.subs(x, d)
     x = d
@@ -1782,7 +1452,6 @@ def meijerint_definite(f, x, a, b):
         return meijerint_definite(f.subs(x, -x), x, -b, -a)
 
     elif a == -oo:
-        # Integrating -oo to oo. We need to find a place to split the integral.
         _debug('  Integrating -oo to +oo.')
         innermost = _find_splitting_points(f, x)
         _debug('  Sensible splitting points:', innermost)
@@ -1813,7 +1482,6 @@ def meijerint_definite(f, x, a, b):
         return -res[0], res[1]
 
     elif (a, b) == (0, oo):
-        # This is a common case - try it directly first.
         res = _meijerint_definite_2(f, x)
         if res:
             if _has(res[0], meijerg):
@@ -1866,7 +1534,6 @@ def meijerint_definite(f, x, a, b):
 
 
 def _guess_expansion(f, x):
-    """ Try to guess sensible rewritings for integrand f(x). """
     from sympy import expand_trig
     from sympy.functions.elementary.trigonometric import TrigonometricFunction
     res = [(f, 'original integrand')]
@@ -1899,21 +1566,7 @@ def _guess_expansion(f, x):
 
 
 def _meijerint_definite_2(f, x):
-    """
-    Try to integrate f dx from zero to infinty.
 
-    The body of this function computes various 'simplifications'
-    f1, f2, ... of f (e.g. by calling expand_mul(), trigexpand()
-    - see _guess_expansion) and calls _meijerint_definite_3 with each of
-    these in succession.
-    If _meijerint_definite_3 succeeds with any of the simplified functions,
-    returns this result.
-    """
-    # This function does preparation for (2), calls
-    # _meijerint_definite_3 for (2) and (3) combined.
-
-    # use a positive dummy - we integrate from 0 to oo
-    # XXX if a nonnegative symbol is used there will be test failures
     dummy = _dummy('x', 'meijerint-definite2', f, positive=True)
     f = f.subs(x, dummy)
     x = dummy
@@ -1929,12 +1582,6 @@ def _meijerint_definite_2(f, x):
 
 
 def _meijerint_definite_3(f, x):
-    """
-    Try to integrate f dx from zero to infinity.
-
-    This function calls _meijerint_definite_4 to try to compute the
-    integral. If this fails, it tries using linearity.
-    """
     res = _meijerint_definite_4(f, x)
     if res and res[1] != False:
         return res
@@ -1959,18 +1606,7 @@ def _my_unpolarify(f):
 
 @timeit
 def _meijerint_definite_4(f, x, only_double=False):
-    """
-    Try to integrate f dx from zero to infinity.
-
-    This function tries to apply the integration theorems found in literature,
-    i.e. it tries to rewrite f as either one or a product of two G-functions.
-
-    The parameter ``only_double`` is used internally in the recursive algorithm
-    to disable trying to rewrite f as a single G-function.
-    """
-    # This function does (2) and (3)
     _debug('Integrating', f)
-    # Try single G function.
     if not only_double:
         gs = _rewrite1(f, x, recursive=False)
         if gs is not None:
@@ -1992,7 +1628,6 @@ def _meijerint_definite_4(f, x, only_double=False):
                 _debug('Result before branch substitutions is:', res)
                 return _my_unpolarify(hyperexpand(res)), cond
 
-    # Try two G functions.
     gs = _rewrite2(f, x)
     if gs is not None:
         for full_pb in [False, True]:
@@ -2045,15 +1680,12 @@ def meijerint_inversion(f, x, t):
     from sympy import I, Integral, exp, expand, log, Add, Mul, Heaviside
     f_ = f
     t_ = t
-    t = Dummy('t', polar=True)  # We don't want sqrt(t**2) = abs(t) etc
+    t = Dummy('t', polar=True)
     f = f.subs(t_, t)
     _debug('Laplace-inverting', f)
     if not _is_analytic(f, x):
         _debug('But expression is not analytic.')
         return None
-    # Exponentials correspond to shifts; we filter them out and then
-    # shift the result later.  If we are given an Add this will not
-    # work, but the calling code will take care of that.
     shift = S.Zero
 
     if f.is_Mul:
@@ -2108,7 +1740,6 @@ def meijerint_inversion(f, x, t):
             return None
         res = f*DiracDelta(t + shift)
         _debug('Result is a delta function, possibly conditional:', res, cond)
-        # cond is True or Eq
         return Piecewise((res.subs(t, t_), cond))
 
     gs = _rewrite1(f, x)

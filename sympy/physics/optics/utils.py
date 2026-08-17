@@ -1,17 +1,3 @@
-"""
-**Contains**
-
-* refraction_angle
-* fresnel_coefficients
-* deviation
-* brewster_angle
-* critical_angle
-* lens_makers_formula
-* mirror_formula
-* lens_formula
-* hyperfocal_distance
-* transverse_magnification
-"""
 
 from __future__ import division
 
@@ -94,7 +80,6 @@ def refraction_angle(incident, medium1, medium2, normal=None, plane=None):
     Ray3D(Point3D(0, 0, 0), Point3D(n1/n2, n1/n2, -sqrt(3)*sqrt(-2*n1**2/(3*n2**2) + 1)))
 
     """
-    # A flag to check whether to return Ray3D or not
     return_ray = False
 
     if plane is not None and normal is not None:
@@ -111,14 +96,9 @@ def refraction_angle(incident, medium1, medium2, normal=None, plane=None):
     else:
         _incident = incident
 
-    # If plane is provided, get direction ratios of the normal
-    # to the plane from the plane else go with `normal` param.
     if plane is not None:
         if not isinstance(plane, Plane):
             raise TypeError("plane should be an instance of geometry.plane.Plane")
-        # If we have the plane, we can get the intersection
-        # point of incident ray and the plane and thus return
-        # an instance of Ray3D.
         if isinstance(incident, Ray3D):
             return_ray = True
             intersection_pt = plane.intersection(incident)[0]
@@ -155,20 +135,16 @@ def refraction_angle(incident, medium1, medium2, normal=None, plane=None):
     else:
         n2 = sympify(medium2)
 
-    eta = n1/n2  # Relative index of refraction
-    # Calculating magnitude of the vectors
+    eta = n1/n2
     mag_incident = sqrt(sum([i**2 for i in _incident]))
     mag_normal = sqrt(sum([i**2 for i in _normal]))
-    # Converting vectors to unit vectors by dividing
-    # them with their magnitudes
     _incident /= mag_incident
     _normal /= mag_normal
-    c1 = -_incident.dot(_normal)  # cos(angle_of_incidence)
-    cs2 = 1 - eta**2*(1 - c1**2)  # cos(angle_of_refraction)**2
-    if cs2.is_negative:  # This is the case of total internal reflection(TIR).
+    c1 = -_incident.dot(_normal)
+    cs2 = 1 - eta**2*(1 - c1**2)
+    if cs2.is_negative:
         return 0
     drs = eta*_incident + (eta*c1 - sqrt(cs2))*_normal
-    # Multiplying unit vector by its magnitude
     drs = drs*mag_incident
     if not return_ray:
         return drs

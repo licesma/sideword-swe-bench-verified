@@ -1,4 +1,3 @@
-"""Tools for constructing domains for expressions. """
 
 from __future__ import print_function, division
 
@@ -11,7 +10,6 @@ from sympy.utilities import public
 
 
 def _construct_simple(coeffs, opt):
-    """Handle simple domains, e.g.: ZZ, QQ, RR and algebraic domains. """
     result, rationals, reals, algebraics = {}, False, False, False
 
     if opt.extension is True:
@@ -19,7 +17,6 @@ def _construct_simple(coeffs, opt):
     else:
         is_algebraic = lambda coeff: False
 
-    # XXX: add support for a + b*I coefficients
     for coeff in coeffs:
         if coeff.is_Rational:
             if not coeff.is_Integer:
@@ -28,24 +25,19 @@ def _construct_simple(coeffs, opt):
             if not algebraics:
                 reals = True
             else:
-                # there are both reals and algebraics -> EX
                 return False
         elif is_algebraic(coeff):
             if not reals:
                 algebraics = True
             else:
-                # there are both algebraics and reals -> EX
                 return False
         else:
-            # this is a composite domain, e.g. ZZ[X], EX
             return None
 
     if algebraics:
         domain, result = _construct_algebraic(coeffs, opt)
     else:
         if reals:
-            # Use the maximum precision of all coefficients for the RR's
-            # precision
             max_prec = max([c._prec for c in coeffs])
             domain = RealField(prec=max_prec)
         else:
@@ -63,7 +55,6 @@ def _construct_simple(coeffs, opt):
 
 
 def _construct_algebraic(coeffs, opt):
-    """We know that coefficients are algebraic so construct the extension. """
     from sympy.polys.numberfields import primitive_element
 
     result, exts = [], set([])
@@ -106,7 +97,6 @@ def _construct_algebraic(coeffs, opt):
 
 
 def _construct_composite(coeffs, opt):
-    """Handle composite domains, e.g.: ZZ[X], QQ[X], ZZ(X), QQ(X). """
     numers, denoms = [], []
 
     for coeff in coeffs:
@@ -115,13 +105,13 @@ def _construct_composite(coeffs, opt):
         numers.append(numer)
         denoms.append(denom)
 
-    polys, gens = parallel_dict_from_basic(numers + denoms)  # XXX: sorting
+    polys, gens = parallel_dict_from_basic(numers + denoms)
     if not gens:
         return None
 
     if opt.composite is None:
         if any(gen.is_number and gen.is_algebraic for gen in gens):
-            return None # generators are number-like so lets better use EX
+            return None
 
         all_symbols = set([])
 
@@ -129,7 +119,7 @@ def _construct_composite(coeffs, opt):
             symbols = gen.free_symbols
 
             if all_symbols & symbols:
-                return None # there could be algebraic relations between generators
+                return None
             else:
                 all_symbols |= symbols
 
@@ -208,7 +198,6 @@ def _construct_composite(coeffs, opt):
 
 
 def _construct_expression(coeffs, opt):
-    """The last resort case, i.e. use the expression domain. """
     domain, result = EX, []
 
     for coeff in coeffs:
@@ -219,7 +208,6 @@ def _construct_expression(coeffs, opt):
 
 @public
 def construct_domain(obj, **args):
-    """Construct a minimal domain for the list of coefficients. """
     opt = build_options(args)
 
     if hasattr(obj, '__iter__'):

@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""Pretty print example
-
-Demonstrates pretty printing.
-"""
 
 from sympy import Symbol, pprint, sin, cos, exp, sqrt, MatrixSymbol, KroneckerProduct
 
@@ -17,7 +13,7 @@ def main():
     c = MatrixSymbol("c", 1, 1)
 
     pprint( x**x )
-    print('\n')  # separate with two blank likes
+    print('\n')
 
     pprint(x**2 + y + x)
     print('\n')

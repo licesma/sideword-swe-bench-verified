@@ -111,10 +111,7 @@ class ConditionSet(Set):
     ConditionSet(_x, (_x < y) & (_x + x < 2), Integers)
     """
     def __new__(cls, sym, condition, base_set=S.UniversalSet):
-        # nonlinsolve uses ConditionSet to return an unsolved system
-        # of equations (see _return_conditionset in solveset) so until
-        # that is changed we do minimal checking of the args
-        if isinstance(sym, (Tuple, tuple)):  # unsolved eqns syntax
+        if isinstance(sym, (Tuple, tuple)):
             sym = Tuple(*sym)
             condition = FiniteSet(*condition)
             return Basic.__new__(cls, sym, condition, base_set)
@@ -149,7 +146,6 @@ class ConditionSet(Set):
                 condition = And(condition.xreplace({sym: s}), c)
                 sym = s
             else:
-                # user will have to use cls.sym to get symbol
                 dum = Symbol('lambda')
                 if dum in condition.free_symbols or \
                         dum in c.free_symbols:
@@ -181,26 +177,15 @@ class ConditionSet(Set):
 
     def _eval_subs(self, old, new):
         if not isinstance(self.sym, Expr):
-            # Don't do anything with the equation set syntax;
-            # that should go away, eventually.
             return self
         sym, cond, base = self.args
         if old == sym:
-            # we try to be as lenient as possible to allow
-            # the dummy symbol to be changed
             base = base.subs(old, new)
             if isinstance(new, Symbol):
-                # if the assumptions don't match, the cond
-                # might evaluate or change
                 if (new.assumptions0 == old.assumptions0 or
                         len(new.assumptions0) == 1 and
                         old.is_commutative == new.is_commutative):
                     if base != self.base_set:
-                        # it will be aggravating to have the dummy
-                        # symbol change if you are trying to target
-                        # the base set so if the base set is changed
-                        # leave the dummy symbol alone -- a second
-                        # subs will be needed to change the dummy
                         return self.func(sym, cond, base)
                     else:
                         return self.func(new, cond.subs(old, new), base)
@@ -210,9 +195,6 @@ class ConditionSet(Set):
                     assumptions or one having a single assumption
                     having the same commutativity.
                 '''))
-            # don't target cond: it is there to tell how
-            # the base set should be filtered and if new is not in
-            # the base set then this substitution is ignored
             return self.func(sym, cond, base)
         cond = self.condition.subs(old, new)
         base = self.base_set.subs(old, new)
@@ -224,15 +206,11 @@ class ConditionSet(Set):
         if not isinstance(other, self.func):
             return False
         if isinstance(self.sym, Symbol) != isinstance(other.sym, Symbol):
-            # this test won't be necessary when unsolved equations
-            # syntax is removed
             return False
         if symbol:
             raise ValueError('symbol arg not supported for ConditionSet')
         o = other
         if isinstance(self.sym, Symbol) and isinstance(other.sym, Symbol):
-            # this code will not need to be in an if-block when
-            # the unsolved equations syntax is removed
             o = other.func(self.sym,
                 other.condition.subs(other.sym, self.sym),
                 other.base_set)

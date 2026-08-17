@@ -1,12 +1,3 @@
-"""
-This module implements sums and products containing the Kronecker Delta function.
-
-References
-==========
-
-- http://mathworld.wolfram.com/KroneckerDelta.html
-
-"""
 from __future__ import print_function, division
 from sympy.core import Add, Mul, S, Dummy
 from sympy.core.cache import cacheit
@@ -17,9 +8,6 @@ from sympy.sets import Interval
 
 @cacheit
 def _expand_delta(expr, index):
-    """
-    Expand the first Add containing a simple KroneckerDelta.
-    """
     if not expr.is_Mul:
         return expr
     delta = None
@@ -85,11 +73,6 @@ def _extract_delta(expr, index):
 
 @cacheit
 def _has_simple_delta(expr, index):
-    """
-    Returns True if ``expr`` is an expression that contains a KroneckerDelta
-    that is simple in the index ``index``, meaning that this KroneckerDelta
-    is nonzero for a single value of the index ``index``.
-    """
     if expr.has(KroneckerDelta):
         if _is_simple_delta(expr, index):
             return True
@@ -102,10 +85,6 @@ def _has_simple_delta(expr, index):
 
 @cacheit
 def _is_simple_delta(delta, index):
-    """
-    Returns True if ``delta`` is a KroneckerDelta and is nonzero for a single
-    value of the index ``index``.
-    """
     if isinstance(delta, KroneckerDelta) and delta.has(index):
         p = (delta.args[0] - delta.args[1]).as_poly(index)
         if p:
@@ -115,9 +94,6 @@ def _is_simple_delta(delta, index):
 
 @cacheit
 def _remove_multiple_delta(expr):
-    """
-    Evaluate products of KroneckerDelta's.
-    """
     from sympy.solvers import solve
     if expr.is_Add:
         return expr.func(*list(map(_remove_multiple_delta, expr.args)))
@@ -146,9 +122,6 @@ def _remove_multiple_delta(expr):
 
 @cacheit
 def _simplify_delta(expr):
-    """
-    Rewrite a KroneckerDelta's indices in its simplest form.
-    """
     from sympy.solvers import solve
     if isinstance(expr, KroneckerDelta):
         try:
@@ -163,16 +136,6 @@ def _simplify_delta(expr):
 
 @cacheit
 def deltaproduct(f, limit):
-    """
-    Handle products containing a KroneckerDelta.
-
-    See Also
-    ========
-
-    deltasummation
-    sympy.functions.special.tensor_functions.KroneckerDelta
-    sympy.concrete.products.product
-    """
     from sympy.concrete.products import product
 
     if ((limit[2] - limit[1]) < 0) == True:
@@ -182,7 +145,6 @@ def deltaproduct(f, limit):
         return product(f, limit)
 
     if f.is_Add:
-        # Identify the term in the Add that has a simple KroneckerDelta
         delta = None
         terms = []
         for arg in sorted(f.args, key=default_sort_key):
@@ -307,7 +269,6 @@ def deltasummation(f, limit, no_piecewise=False):
         return piecewise_fold(
             g.func(*[deltasummation(h, limit, no_piecewise) for h in g.args]))
 
-    # try to extract a simple KroneckerDelta term
     delta, expr = _extract_delta(g, x)
 
     if not delta:

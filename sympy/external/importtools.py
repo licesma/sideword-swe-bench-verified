@@ -1,21 +1,14 @@
-"""Tools to assist importing optional external modules."""
 
 from __future__ import print_function, division
 import sys
 from distutils.version import LooseVersion
 
-# Override these in the module to change the default warning behavior.
-# For example, you might set both to False before running the tests so that
-# warnings are not printed to the console, or set both to True for debugging.
 
-WARN_NOT_INSTALLED = None  # Default is False
-WARN_OLD_VERSION = None  # Default is True
+WARN_NOT_INSTALLED = None
+WARN_OLD_VERSION = None
 
 
 def __sympy_debug():
-    # helper function from sympy/__init__.py
-    # We don't just import SYMPY_DEBUG from that file because we don't want to
-    # import all of sympy just to use this module.
     import os
     debug_str = os.getenv('SYMPY_DEBUG', 'False')
     if debug_str in ('True', 'False'):
@@ -106,8 +99,6 @@ def import_module(module, min_module_version=None, min_python_version=None,
     ... __import__kwargs={'fromlist':['pyplot']}, catch=(RuntimeError,))
 
     """
-    # keyword argument overrides default, and global variable overrides
-    # keyword argument.
     warn_old_version = (WARN_OLD_VERSION if WARN_OLD_VERSION is not None
         else warn_old_version or True)
     warn_not_installed = (WARN_NOT_INSTALLED if WARN_NOT_INSTALLED is not None
@@ -115,7 +106,6 @@ def import_module(module, min_module_version=None, min_python_version=None,
 
     import warnings
 
-    # Check Python first so we don't waste time importing a module we can't use
     if min_python_version:
         if sys.version_info < min_python_version:
             if warn_old_version:
@@ -125,17 +115,12 @@ def import_module(module, min_module_version=None, min_python_version=None,
                     UserWarning, stacklevel=2)
             return
 
-    # PyPy 1.6 has rudimentary NumPy support and importing it produces errors, so skip it
     if module == 'numpy' and '__pypy__' in sys.builtin_module_names:
         return
 
     try:
         mod = __import__(module, **__import__kwargs)
 
-        ## there's something funny about imports with matplotlib and py3k. doing
-        ##    from matplotlib import collections
-        ## gives python's stdlib collections module. explicitly re-importing
-        ## the module fixes this.
         from_list = __import__kwargs.get('fromlist', tuple())
         for submod in from_list:
             if submod == 'collections' and mod.__name__ == 'matplotlib':
@@ -158,15 +143,12 @@ def import_module(module, min_module_version=None, min_python_version=None,
             modversion = modversion(*module_version_attr_call_args)
         if LooseVersion(modversion) < LooseVersion(min_module_version):
             if warn_old_version:
-                # Attempt to create a pretty string version of the version
                 from ..core.compatibility import string_types
                 if isinstance(min_module_version, string_types):
                     verstr = min_module_version
                 elif isinstance(min_module_version, (tuple, list)):
                     verstr = '.'.join(map(str, min_module_version))
                 else:
-                    # Either don't know what this is.  Hopefully
-                    # it's something that has a nice str version, like an int.
                     verstr = str(min_module_version)
                 warnings.warn("%s version is too old to use "
                     "(%s or newer required)" % (module, verstr),

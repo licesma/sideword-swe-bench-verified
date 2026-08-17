@@ -25,12 +25,6 @@ class TypeE(Standard_Cartan):
         return 8
 
     def basic_root(self, i, j):
-        """
-        This is a method just to generate roots
-        with a -1 in the ith position and a 1
-        in the jth position.
-
-        """
 
         root = [0]*8
         root[i] = -1
@@ -214,9 +208,6 @@ class TypeE(Standard_Cartan):
 
 
     def roots(self):
-        """
-        Returns the total number of roots of E_n
-        """
 
         n = self.n
         if n == 6:
@@ -265,9 +256,6 @@ class TypeE(Standard_Cartan):
 
 
     def basis(self):
-        """
-        Returns the number of independent generators of E_n
-        """
 
         n = self.n
         if n == 6:

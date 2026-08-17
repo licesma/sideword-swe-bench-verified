@@ -8,13 +8,9 @@ from sympy.core.relational import Gt, Lt, Ge, Le
 from sympy.core.symbol import Symbol
 
 
-###############################################################################
-######################### FLOOR and CEILING FUNCTIONS #########################
-###############################################################################
 
 
 class RoundFunction(Function):
-    """The base class for rounding functions."""
 
     @classmethod
     def eval(cls, arg):
@@ -31,10 +27,8 @@ class RoundFunction(Function):
         if v is not None:
             return v
 
-        # Integral, numerical, symbolic part
         ipart = npart = spart = S.Zero
 
-        # Extract integral (or complex integral) terms
         terms = Add.make_args(arg)
 
         for t in terms:
@@ -48,7 +42,6 @@ class RoundFunction(Function):
         if not (npart or spart):
             return ipart
 
-        # Evaluate npart numerically if independent of spart
         if npart and (
             not spart or
             npart.is_real and (spart.is_imaginary or (S.ImaginaryUnit*spart).is_real) or
@@ -317,8 +310,6 @@ class frac(Function):
         terms = Add.make_args(arg)
         real, imag = S.Zero, S.Zero
         for t in terms:
-            # Two checks are needed for complex arguments
-            # see issue-7649 for details
             if t.is_imaginary or (S.ImaginaryUnit*t).is_real:
                 i = im(t)
                 if not i.has(S.ImaginaryUnit):

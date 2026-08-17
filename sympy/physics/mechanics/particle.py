@@ -54,7 +54,6 @@ class Particle(object):
 
     @property
     def mass(self):
-        """Mass of the particle."""
         return self._mass
 
     @mass.setter
@@ -63,7 +62,6 @@ class Particle(object):
 
     @property
     def point(self):
-        """Point of the particle."""
         return self._point
 
     @point.setter

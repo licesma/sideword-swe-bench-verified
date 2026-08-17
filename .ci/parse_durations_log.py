@@ -30,15 +30,12 @@ def read_log():
 
 
 def main(ref_timing, limits=(10, .1)):
-    """
-    parses durations.log (made by generate_durations_log.sh)
-    """
     groupings = [defaultdict(list) for _ in range(len(limits))]
     accumul_n = [0 for _ in range(len(limits))]
     accumul_t = [0.0 for _ in range(len(limits))]
     for test_id, dur in read_log():
         if test_id.startswith('sympy/utilities/tests/test_code_quality.py'):
-            continue # white-listed (worth running since it catches many errors)
+            continue
         for idx, lim in enumerate(limits):
             if dur/ref_timing >= lim:
                 fname, tname = test_id.split('::')

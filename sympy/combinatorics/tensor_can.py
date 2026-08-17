@@ -57,7 +57,6 @@ def dummy_sgs(dummies, sym, n):
     if len(dummies) > n:
         raise ValueError("List too large")
     res = []
-    # exchange of contravariant and covariant indices
     if sym is not None:
         for j in dummies[::2]:
             a = list(range(n + 2))
@@ -66,7 +65,6 @@ def dummy_sgs(dummies, sym, n):
                 a[n + 1] = n
             a[j], a[j + 1] = a[j + 1], a[j]
             res.append(a)
-    # rename dummy indices
     for j in dummies[:-3:2]:
         a = list(range(n + 2))
         a[j:j + 4] = a[j + 2], a[j + 3], a[j], a[j + 1]
@@ -105,11 +103,6 @@ def _min_dummies(dummies, sym, indices):
 
 
 def _trace_S(s, j, b, S_cosets):
-    """
-    Return the representative h satisfying s[h[b]] == j
-
-    If there is not such a representative return None
-    """
     for h in S_cosets[b]:
         if s[h[b]] == j:
             return h
@@ -117,11 +110,6 @@ def _trace_S(s, j, b, S_cosets):
 
 
 def _trace_D(gj, p_i, Dxtrav):
-    """
-    Return the representative h satisfying h[gj] == p_i
-
-    If there is not such a representative return None
-    """
     for h in Dxtrav:
         if h[gj] == p_i:
             return h
@@ -129,9 +117,6 @@ def _trace_D(gj, p_i, Dxtrav):
 
 
 def _dumx_remove(dumx, dumx_flat, p0):
-    """
-    remove p0 from dumx
-    """
     res = []
     for dx in dumx:
         if p0 not in dx:
@@ -413,13 +398,10 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
     sgensx = [h._array_form for h in sgens]
     if b_S:
         S_transversals = transversal2coset(size, b_S, S_transversals)
-    # strong generating set for D
     dsgsx = []
     for i in range(num_types):
         dsgsx.extend(dummy_sgs(dumx[i], sym[i], num_dummies))
     idn = list(range(size))
-    # TAB = list of entries (s, d, h) where h = _af_rmuln(d,g,s)
-    # for short, in the following d*g*s means _af_rmuln(d,g,s)
     TAB = [(idn, idn, g)]
     for i in range(size - 2):
         b = i
@@ -429,7 +411,6 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
             deltab = _orbit(size, sgensx1, b)
         else:
             deltab = {b}
-        # p1 = min(IMAGES) = min(Union D_p*h*deltab for h in TAB)
         if all_metrics_with_sym:
             md = _min_dummies(dumx, sym, indices)
         else:
@@ -442,15 +423,11 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
             if dsgsx else None
         if Dxtrav:
             Dxtrav = [_af_invert(x) for x in Dxtrav]
-        # compute the orbit of p_i
         for ii in range(num_types):
             if p_i in dumx[ii]:
-                # the orbit is made by all the indices in dum[ii]
                 if sym[ii] is not None:
                     deltap = dumx[ii]
                 else:
-                    # the orbit is made by all the even indices if p_i
-                    # is even, by all the odd indices if p_i is odd
                     p_i_index = dumx[ii].index(p_i) % 2
                     deltap = dumx[ii][p_i_index::2]
                 break
@@ -462,27 +439,13 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
             if min([md[h[x]] for x in deltab]) != p_i:
                 continue
             deltab1 = [x for x in deltab if md[h[x]] == p_i]
-            # NEXT = s*deltab1 intersection (d*g)**-1*deltap
             dg = _af_rmul(d, g)
             dginv = _af_invert(dg)
             sdeltab = [s[x] for x in deltab1]
             gdeltap = [dginv[x] for x in deltap]
             NEXT = [x for x in sdeltab if x in gdeltap]
-            # d, s satisfy
-            # d*g*s*base[i-1] = p_{i-1}; using the stabilizers
-            # d*g*s*S_{base[0],...,base[i-1]}*base[i-1] =
-            # D_{p_0,...,p_{i-1}}*p_{i-1}
-            # so that to find d1, s1 satisfying d1*g*s1*b = p_i
-            # one can look for dx in D_{p_0,...,p_{i-1}} and
-            # sx in S_{base[0],...,base[i-1]}
-            # d1 = dx*d; s1 = s*sx
-            # d1*g*s1*b = dx*d*g*s*sx*b = p_i
             for j in NEXT:
                 if testb:
-                    # solve s1*b = j with s1 = s*sx for some element sx
-                    # of the stabilizer of ..., base[i-1]
-                    # sx*b = s**-1*j; sx = _trace_S(s, j,...)
-                    # s1 = s*trace_S(s**-1*j,...)
                     s1 = _trace_S(s, j, b, S_transversals)
                     if not s1:
                         continue
@@ -490,13 +453,6 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
                         s1 = [s[ix] for ix in s1]
                 else:
                     s1 = s
-                # assert s1[b] == j  # invariant
-                # solve d1*g*j = p_i with d1 = dx*d for some element dg
-                # of the stabilizer of ..., p_{i-1}
-                # dx**-1*p_i = d*g*j; dx**-1 = trace_D(d*g*j,...)
-                # d1 = trace_D(d*g*j,...)**-1*d
-                # to save an inversion in the inner loop; notice we did
-                # Dxtrav = [perm_af_invert(x) for x in Dxtrav] out of the loop
                 if Dxtrav:
                     d1 = _trace_D(dg[j], p_i, Dxtrav)
                     if not d1:
@@ -505,14 +461,11 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
                     if p_i != dg[j]:
                         continue
                     d1 = idn
-                assert d1[dg[j]] == p_i  # invariant
+                assert d1[dg[j]] == p_i
                 d1 = [d1[ix] for ix in d]
                 h1 = [d1[g[ix]] for ix in s1]
-                # assert h1[b] == p_i  # invariant
                 TAB1.append((s1, d1, h1))
 
-        # if TAB contains equal permutations, keep only one of them;
-        # if TAB contains equal permutations up to the sign, return 0
         TAB1.sort(key=lambda x: x[-1])
         prev = [0] * size
         while TAB1:
@@ -524,7 +477,6 @@ def double_coset_can_rep(dummies, sym, b_S, sgens, S_transversals, g):
                 TAB.append((s, d, h))
             prev = h
 
-        # stabilize the SGS
         sgensx = [h for h in sgensx if h[b] == b]
         if b in b_S:
             b_S.remove(b)
@@ -592,8 +544,6 @@ def canonical_free(base, gens, g, num_free):
     h = g
     for i, transv in enumerate(transversals):
         h_i = [size]*num_free
-        # find the element s in transversals[i] such that
-        # _af_rmul(h, s) has its free elements with the lowest position in h
         s = None
         for sk in transv.values():
             h1 = _af_rmul(h, sk)
@@ -773,9 +723,6 @@ def canonicalize(g, dummies, msym, *v):
     v1 = []
     for i in range(len(v)):
         base_i, gens_i, n_i, sym_i = v[i]
-        # check that the BSGS is minimal;
-        # this property is used in double_coset_can_rep;
-        # if it is not minimal use canonicalize_naive
         if not _is_minimal_bsgs(base_i, gens_i):
             mbsgs = get_minimal_bsgs(base_i, gens_i)
             if not mbsgs:
@@ -795,7 +742,6 @@ def canonicalize(g, dummies, msym, *v):
     if flat_dummies and flat_dummies != list(range(flat_dummies[0], flat_dummies[-1] + 1)):
         raise ValueError('dummies is not valid')
 
-    # slot symmetry of the tensor
     size1, sbase, sgens = gens_products(*v1)
     if size != size1:
         raise ValueError(
@@ -803,38 +749,27 @@ def canonicalize(g, dummies, msym, *v):
     free = [i for i in range(size - 2) if i not in flat_dummies]
     num_free = len(free)
 
-    # g1 minimal tensor under slot symmetry
     g1 = canonical_free(sbase, sgens, g, num_free)
     if not flat_dummies:
         return g1
-    # save the sign of g1
     sign = 0 if g1[-1] == size - 1 else 1
 
-    # the free indices are kept fixed.
-    # Determine free_i, the list of slots of tensors which are fixed
-    # since they are occupied by free indices, which are fixed.
     start = 0
     for i in range(len(v)):
         free_i = []
         base_i, gens_i, n_i, sym_i = v[i]
         len_tens = gens_i[0].size - 2
-        # for each component tensor get a list od fixed islots
         for j in range(n_i):
-            # get the elements corresponding to the component tensor
             h = g1[start:(start + len_tens)]
             fr = []
-            # get the positions of the fixed elements in h
             for k in free:
                 if k in h:
                     fr.append(h.index(k))
             free_i.append(fr)
             start += len_tens
         v1[i] = (base_i, gens_i, free_i, sym_i)
-    # BSGS of the tensor with fixed free indices
-    # if tensor_gens fails in gens_product, use canonicalize_naive
     size, sbase, sgens = gens_products(*v1)
 
-    # reduce the permutations getting rid of the free indices
     pos_free = [g1.index(x) for x in range(num_free)]
     size_red = size - num_free
     g1_red = [x - num_free for x in g1 if x in flat_dummies]
@@ -852,7 +787,6 @@ def canonicalize(g, dummies, msym, *v):
         dummies_red, msym, sbase_red, sgens_red, transv_red, g1_red)
     if g2 == 0:
         return 0
-    # lift to the case with the free indices
     g3 = _lift_sgens(size, pos_free, free, g2)
     return g3
 
@@ -968,9 +902,6 @@ riemann_bsgs = [0, 2], [Permutation(0, 1)(4, 5), Permutation(2, 3)(4, 5),
 
 
 def get_transversals(base, gens):
-    """
-    Return transversals for the group with BSGS base, gens
-    """
     if not base:
         return []
     stabs = _distribute_gens_by_base(base, gens)
@@ -1072,9 +1003,6 @@ def tensor_gens(base, gens, list_free_indices, sym=0):
 
     """
     def _get_bsgs(G, base, gens, free_indices):
-        """
-        return the BSGS for G.pointwise_stabilizer(free_indices)
-        """
         if not free_indices:
             return base[:], gens[:]
         else:
@@ -1082,24 +1010,17 @@ def tensor_gens(base, gens, list_free_indices, sym=0):
             base, sgs = H.schreier_sims_incremental()
             return base, sgs
 
-    # if not base there is no slot symmetry for the component tensors
-    # if list_free_indices.count([]) < 2 there is no commutation symmetry
-    # so there is no resulting slot symmetry
     if not base and list_free_indices.count([]) < 2:
         n = len(list_free_indices)
         size = gens[0].size
         size = n * (gens[0].size - 2) + 2
         return size, [], [_af_new(list(range(size)))]
 
-    # if any(list_free_indices) one needs to compute the pointwise
-    # stabilizer, so G is needed
     if any(list_free_indices):
         G = PermutationGroup(gens)
     else:
         G = None
 
-    # no_free list of lists of indices for component tensors without fixed
-    # indices
     no_free = []
     size = gens[0].size
     id_af = list(range(size))
@@ -1116,19 +1037,11 @@ def tensor_gens(base, gens, list_free_indices, sym=0):
         size += num_indices
     nr = size - 2
     res_gens = [h for h in res_gens if h._array_form != id_af]
-    # if sym there are no commuting tensors stop here
     if sym is None or not no_free:
         if not res_gens:
             res_gens = [_af_new(id_af)]
         return size, res_base, res_gens
 
-    # if the component tensors have moinimal BSGS, so is their direct
-    # product P; the slot symmetry group is S = P*C, where C is the group
-    # to (anti)commute the component tensors with no free indices
-    # a stabilizer has the property S_i = P_i*C_i;
-    # the BSGS of P*C has SGS_P + SGS_C and the base is
-    # the ordered union of the bases of P and C.
-    # If P has minimal BSGS, so has S with this base.
     base_comm = []
     for i in range(len(no_free) - 1):
         ind1 = no_free[i]
@@ -1144,7 +1057,6 @@ def tensor_gens(base, gens, list_free_indices, sym=0):
             a.extend([nr + 1, nr])
         res_gens.append(_af_new(a))
     res_base = list(res_base)
-    # each base is ordered; order the union of the two bases
     for i in base_comm:
         if i not in res_base:
             res_base.append(i)

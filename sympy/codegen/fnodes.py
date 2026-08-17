@@ -1,9 +1,3 @@
-"""
-AST nodes specific to Fortran.
-
-The functions defined in this module allows the user to express functions such as ``dsign``
-as a SymPy function for symbolic manipulation.
-"""
 
 from sympy.codegen.ast import (
     Attribute, CodeBlock, FunctionCall, Node, none, String,
@@ -22,7 +16,7 @@ from sympy.utilities.iterables import iterable
 
 
 pure = Attribute('pure')
-elemental = Attribute('elemental')  # (all elemental procedures are also pure)
+elemental = Attribute('elemental')
 
 intent_in = Attribute('intent_in')
 intent_out = Attribute('intent_out')
@@ -272,7 +266,7 @@ class Extent(Basic):
             low, high = args
             return Basic.__new__(cls, sympify(low), sympify(high))
         elif len(args) == 0 or (len(args) == 1 and args[0] in (':', None)):
-            return Basic.__new__(cls)  # assumed shape
+            return Basic.__new__(cls)
         else:
             raise ValueError("Expected 0 or 2 args (or one argument == None or ':')")
 
@@ -281,7 +275,7 @@ class Extent(Basic):
             return ':'
         return '%d:%d' % self.args
 
-assumed_extent = Extent() # or Extent(':'), Extent(None)
+assumed_extent = Extent()
 
 
 def dimension(*args):
@@ -477,14 +471,6 @@ def size(array, dim=None, kind=None):
 
 
 def reshape(source, shape, pad=None, order=None):
-    """ Creates an AST node for a function call to Fortran's "reshape(...)"
-
-    Parameters
-    ==========
-
-    source : Symbol or String
-    shape : ArrayExpr
-    """
     return FunctionCall(
         'reshape',
         [_printable(source), _printable(shape)] +
@@ -578,27 +564,22 @@ class F95Function(FFunction):
 
 
 class isign(FFunction):
-    """ Fortran sign intrinsic for integer arguments. """
     nargs = 2
 
 
 class dsign(FFunction):
-    """ Fortran sign intrinsic for double precision arguments. """
     nargs = 2
 
 
 class cmplx(FFunction):
-    """ Fortran complex conversion function. """
-    nargs = 2  # may be extended to (2, 3) at a later point
+    nargs = 2
 
 
 class kind(FFunction):
-    """ Fortran kind function. """
     nargs = 1
 
 
 class merge(F95Function):
-    """ Fortran merge function """
     nargs = 3
 
 
@@ -615,13 +596,11 @@ class _literal(Float):
 
 
 class literal_sp(_literal):
-    """ Fortran single precision real literal """
     _token = 'e'
     _decimals = 9
 
 
 class literal_dp(_literal):
-    """ Fortran double precision real literal """
     _token = 'd'
     _decimals = 17
 

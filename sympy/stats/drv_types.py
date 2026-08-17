@@ -1,15 +1,3 @@
-"""
-Discrete Random Variables - Prebuilt variable types
-
-Contains
-========
-Geometric
-Poisson
-Logarithmic
-NegativeBinomial
-YuleSimon
-Zeta
-"""
 
 from __future__ import print_function, division
 
@@ -34,8 +22,6 @@ def rv(symbol, cls, *args):
     return pspace.value
 
 
-#-------------------------------------------------------------------------------
-# Geometric distribution ------------------------------------------------------------
 
 class GeometricDistribution(SingleDiscreteDistribution):
     _argnames = ('p',)
@@ -105,8 +91,6 @@ def Geometric(name, p):
     return rv(name, GeometricDistribution, p)
 
 
-#-------------------------------------------------------------------------------
-# Logarithmic distribution ------------------------------------------------------------
 
 class LogarithmicDistribution(SingleDiscreteDistribution):
     _argnames = ('p',)
@@ -130,7 +114,6 @@ class LogarithmicDistribution(SingleDiscreteDistribution):
         return log(1 - p * exp(t)) / log(1 - p)
 
     def sample(self):
-        ### TODO
         raise NotImplementedError("Sampling of %s is not implemented" % density(self))
 
 
@@ -183,8 +166,6 @@ def Logarithmic(name, p):
     return rv(name, LogarithmicDistribution, p)
 
 
-#-------------------------------------------------------------------------------
-# Negative binomial distribution ------------------------------------------------------------
 
 class NegativeBinomialDistribution(SingleDiscreteDistribution):
     _argnames = ('r', 'p')
@@ -214,7 +195,6 @@ class NegativeBinomialDistribution(SingleDiscreteDistribution):
         return ((1 - p) / (1 - p * exp(t)))**r
 
     def sample(self):
-        ### TODO
         raise NotImplementedError("Sampling of %s is not implemented" % density(self))
 
 
@@ -269,8 +249,6 @@ def NegativeBinomial(name, r, p):
     return rv(name, NegativeBinomialDistribution, r, p)
 
 
-#-------------------------------------------------------------------------------
-# Poisson distribution ------------------------------------------------------------
 
 class PoissonDistribution(SingleDiscreteDistribution):
     _argnames = ('lamda',)
@@ -360,8 +338,6 @@ def Poisson(name, lamda):
     return rv(name, PoissonDistribution, lamda)
 
 
-#-------------------------------------------------------------------------------
-# Yule-Simon distribution ------------------------------------------------------------
 
 class YuleSimonDistribution(SingleDiscreteDistribution):
     _argnames = ('rho',)
@@ -387,7 +363,6 @@ class YuleSimonDistribution(SingleDiscreteDistribution):
         return rho * hyper((1, 1), (rho + 2,), exp(t)) * exp(t) / (rho + 1)
 
     def sample(self):
-        ### TODO
         raise NotImplementedError("Sampling of %s is not implemented" % density(self))
 
 
@@ -439,8 +414,6 @@ def YuleSimon(name, rho):
     return rv(name, YuleSimonDistribution, rho)
 
 
-#-------------------------------------------------------------------------------
-# Zeta distribution ------------------------------------------------------------
 
 class ZetaDistribution(SingleDiscreteDistribution):
     _argnames = ('s',)
@@ -461,7 +434,6 @@ class ZetaDistribution(SingleDiscreteDistribution):
         return polylog(self.s, exp(t)) / zeta(self.s)
 
     def sample(self):
-        ### TODO
         raise NotImplementedError("Sampling of %s is not implemented" % density(self))
 
 

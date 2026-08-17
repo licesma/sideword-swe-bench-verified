@@ -1,4 +1,3 @@
-"""Arithmetics for dense recursive polynomials in ``K[x]`` or ``K[X]``. """
 
 from __future__ import print_function, division
 
@@ -772,9 +771,6 @@ def dup_mul(f, g, K):
 
         return dup_strip(h)
     else:
-        # Use Karatsuba's algorithm (divide and conquer), see e.g.:
-        # Joris van der Hoeven, Relax But Don't Be Too Lazy,
-        # J. Symbolic Computation, 11 (2002), section 3.1.1.
         n2 = n//2
 
         fl, gl = dup_slice(f, 0, n2, K), dup_slice(g, 0, n2, K)

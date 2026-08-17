@@ -8,13 +8,9 @@ from sympy.core.cache import cacheit
 
 
 class Point(Basic):
-    """
-    Represents a point in 3-D space.
-    """
 
     def __new__(cls, name, position=Vector.zero, parent_point=None):
         name = str(name)
-        # Check the args first
         if not isinstance(position, Vector):
             raise TypeError(
                 "position should be an instance of Vector, not %s" % type(
@@ -24,13 +20,11 @@ class Point(Basic):
             raise TypeError(
                 "parent_point should be an instance of Point, not %s" % type(
                     parent_point))
-        # Super class construction
         if parent_point is None:
             obj = super(Point, cls).__new__(cls, Symbol(name), position)
         else:
             obj = super(Point, cls).__new__(cls, Symbol(name),
                                             position, parent_point)
-        # Decide the object parameters
         obj._name = name
         obj._pos = position
         if parent_point is None:
@@ -39,7 +33,6 @@ class Point(Basic):
         else:
             obj._parent = parent_point
             obj._root = parent_point._root
-        # Return object
         return obj
 
     @cacheit
@@ -73,14 +66,12 @@ class Point(Basic):
                             "is not a Point or CoordSys3D")
         if isinstance(other, CoordSys3D):
             other = other.origin
-        # Handle special cases
         if other == self:
             return Vector.zero
         elif other == self._parent:
             return self._pos
         elif other._parent == self:
             return -1 * other._pos
-        # Else, use point tree to calculate position
         rootindex, path = _path(self, other)
         result = Vector.zero
         i = -1
@@ -144,9 +135,7 @@ class Point(Basic):
 
         """
 
-        # Determine the position vector
         pos_vect = self.position_wrt(coordinate_system.origin)
-        # Express it in the given coordinate system
         return tuple(pos_vect.to_matrix(coordinate_system))
 
     def __str__(self, printer=None):

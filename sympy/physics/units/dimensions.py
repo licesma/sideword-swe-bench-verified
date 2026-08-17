@@ -1,14 +1,3 @@
-"""
-Definition of physical dimensions.
-
-Unit systems will be constructed on top of these dimensions.
-
-Most of the examples in the doc use MKS system and are presented from the
-computer point of view: from a human point, adding length to time is not legal
-in MKS but it is in natural system; for a computer in natural system there is
-no time dimension (but a velocity dimension instead) - in the basis - so the
-question of adding time to length has no meaning.
-"""
 
 from __future__ import division
 
@@ -71,7 +60,6 @@ class Dimension(Expr):
 
     is_commutative = True
     is_number = False
-    # make sqrt(M**2) --> M
     is_positive = True
     is_real = True
 
@@ -116,9 +104,6 @@ class Dimension(Expr):
         return False
 
     def __str__(self):
-        """
-        Display the string representation of the dimension.
-        """
         if self.symbol is None:
             return "Dimension(%s)" % (self.name)
         else:
@@ -143,7 +128,6 @@ class Dimension(Expr):
         name = self.name
         if name in dimsys_default.dimensional_dependencies:
             raise IndexError("already in dependencies dict")
-        # Horrible code:
         d = dict(dimsys_default.dimensional_dependencies)
         d[name] = Dict({name: 1})
         dimsys_default._args = (dimsys_default.args[:2] + (Dict(d),))
@@ -163,13 +147,9 @@ class Dimension(Expr):
         return self + other
 
     def __sub__(self, other):
-        # there is no notion of ordering (or magnitude) among dimension,
-        # subtraction is equivalent to addition when the operation is legal
         return self + other
 
     def __rsub__(self, other):
-        # there is no notion of ordering (or magnitude) among dimension,
-        # subtraction is equivalent to addition when the operation is legal
         return self + other
 
     def __pow__(self, other):
@@ -186,7 +166,7 @@ class Dimension(Expr):
                 other = Dimension(Quantity.get_dimensional_expr(other))
             if isinstance(other, Dimension):
                 return Dimension(self.name*other.name)
-            if not other.free_symbols: # other.is_number cannot be used
+            if not other.free_symbols:
                 return self
             return super(Dimension, self).__mul__(other)
         return self
@@ -234,11 +214,6 @@ class Dimension(Expr):
 
     @property
     def is_dimensionless(self, dimensional_dependencies=None):
-        """
-        Check if the dimension object really has a dimension.
-
-        A dimension should have at least one component with non-zero power.
-        """
         if self.name == 1:
             return True
         if dimensional_dependencies is None:
@@ -251,13 +226,6 @@ class Dimension(Expr):
         return dimensional_dependencies.get_dimensional_dependencies(self) == {}
 
     def has_integer_powers(self, dim_sys):
-        """
-        Check if the dimension object has only integer powers.
-
-        All the dimension powers should be integers, but rational powers may
-        appear in intermediate steps. This method may be used to check that the
-        final result is well-defined.
-        """
 
         for dpow in dim_sys.get_dimensional_dependencies(self).values():
             if not isinstance(dpow, (int, Integer)):
@@ -266,20 +234,16 @@ class Dimension(Expr):
         return True
 
 
-# base dimensions (MKS)
 length = Dimension(name="length", symbol="L")
 mass = Dimension(name="mass", symbol="M")
 time = Dimension(name="time", symbol="T")
 
-# base dimensions (MKSA not in MKS)
 current = Dimension(name='current', symbol='I')
 
-# other base dimensions:
 temperature = Dimension("temperature", "T")
 amount_of_substance = Dimension("amount_of_substance")
 luminous_intensity = Dimension("luminous_intensity")
 
-# derived dimensions (MKS)
 velocity = Dimension(name="velocity")
 acceleration = Dimension(name="acceleration")
 momentum = Dimension(name="momentum")
@@ -291,7 +255,6 @@ frequency = Dimension(name="frequency", symbol="f")
 action = Dimension(name="action", symbol="A")
 volume = Dimension("volume")
 
-# derived dimensions (MKSA not in MKS)
 voltage = Dimension(name='voltage', symbol='U')
 impedance = Dimension(name='impedance', symbol='Z')
 conductance = Dimension(name='conductance', symbol='G')
@@ -301,29 +264,11 @@ charge = Dimension(name='charge', symbol='Q')
 magnetic_density = Dimension(name='magnetic_density', symbol='B')
 magnetic_flux = Dimension(name='magnetic_flux')
 
-# Dimensions in information theory:
 information = Dimension(name='information')
 
-# Create dimensions according the the base units in MKSA.
-# For other unit systems, they can be derived by transforming the base
-# dimensional dependency dictionary.
 
 
 class DimensionSystem(Basic):
-    r"""
-    DimensionSystem represents a coherent set of dimensions.
-
-    The constructor takes three parameters:
-
-    - base dimensions;
-    - derived dimensions: these are defined in terms of the base dimensions
-      (for example velocity is defined from the division of length by time);
-    - dependency of dimensions: how the derived dimensions depend
-      on the base dimensions.
-
-    Optionally either the ``derived_dims`` or the ``dimensional_dependencies``
-    may be omitted.
-    """
 
     def __new__(cls, base_dims, derived_dims=[], dimensional_dependencies={}, name=None, descr=None):
         dimensional_dependencies = dict(dimensional_dependencies)
@@ -375,7 +320,6 @@ class DimensionSystem(Basic):
         def parse_dict(d):
             return Dict({parse_dim_name(i): j for i, j in d.items()})
 
-        # Make sure everything is a SymPy type:
         dimensional_dependencies = {parse_dim_name(i): parse_dict(j) for i, j in
                                     dimensional_dependencies.items()}
 
@@ -383,7 +327,6 @@ class DimensionSystem(Basic):
             if dim in base_dims:
                 raise ValueError("Dimension %s both in base and derived" % dim)
             if dim.name not in dimensional_dependencies:
-                # TODO: should this raise a warning?
                 dimensional_dependencies[dim] = Dict({dim.name: 1})
 
         base_dims.sort(key=default_sort_key)
@@ -477,16 +420,6 @@ class DimensionSystem(Basic):
 
     @staticmethod
     def sort_dims(dims):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Sort dimensions given in argument using their str function.
-
-        This function will ensure that we get always the same tuple for a given
-        set of dimensions.
-        """
         SymPyDeprecationWarning(
             deprecated_since_version="1.2",
             issue=13336,
@@ -496,13 +429,6 @@ class DimensionSystem(Basic):
         return tuple(sorted(dims, key=str))
 
     def __getitem__(self, key):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Shortcut to the get_dim method, using key access.
-        """
         SymPyDeprecationWarning(
             deprecated_since_version="1.2",
             issue=13336,
@@ -510,19 +436,11 @@ class DimensionSystem(Basic):
             useinstead="the dimension definition",
         ).warn()
         d = self.get_dim(key)
-        #TODO: really want to raise an error?
         if d is None:
             raise KeyError(key)
         return d
 
     def __call__(self, unit):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Wrapper to the method print_dim_base
-        """
         SymPyDeprecationWarning(
             deprecated_since_version="1.2",
             issue=13336,
@@ -532,24 +450,12 @@ class DimensionSystem(Basic):
         return self.print_dim_base(unit)
 
     def is_dimensionless(self, dimension):
-        """
-        Check if the dimension object really has a dimension.
-
-        A dimension should have at least one component with non-zero power.
-        """
         if dimension.name == 1:
             return True
         return self.get_dimensional_dependencies(dimension) == {}
 
     @property
     def list_can_dims(self):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        List all canonical dimension names.
-        """
         dimset = set([])
         for i in self.base_dims:
             dimset.update(set(dimsys_default.get_dimensional_dependencies(i).keys()))
@@ -557,53 +463,18 @@ class DimensionSystem(Basic):
 
     @property
     def inv_can_transf_matrix(self):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Compute the inverse transformation matrix from the base to the
-        canonical dimension basis.
-
-        It corresponds to the matrix where columns are the vector of base
-        dimensions in canonical basis.
-
-        This matrix will almost never be used because dimensions are always
-        defined with respect to the canonical basis, so no work has to be done
-        to get them in this basis. Nonetheless if this matrix is not square
-        (or not invertible) it means that we have chosen a bad basis.
-        """
         matrix = reduce(lambda x, y: x.row_join(y),
                         [self.dim_can_vector(d) for d in self.base_dims])
         return matrix
 
     @property
     def can_transf_matrix(self):
-        """
-        Useless method, kept for compatibility with previous versions.
 
-        DO NOT USE.
-
-        Return the canonical transformation matrix from the canonical to the
-        base dimension basis.
-
-        It is the inverse of the matrix computed with inv_can_transf_matrix().
-        """
-
-        #TODO: the inversion will fail if the system is inconsistent, for
-        #      example if the matrix is not a square
         return reduce(lambda x, y: x.row_join(y),
                       [self.dim_can_vector(d) for d in sorted(self.base_dims, key=str)]
                       ).inv()
 
     def dim_can_vector(self, dim):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Dimensional representation in terms of the canonical base dimensions.
-        """
 
         vec = []
         for d in self.list_can_dims:
@@ -611,20 +482,9 @@ class DimensionSystem(Basic):
         return Matrix(vec)
 
     def dim_vector(self, dim):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-
-        Vector representation in terms of the base dimensions.
-        """
         return self.can_transf_matrix * Matrix(self.dim_can_vector(dim))
 
     def print_dim_base(self, dim):
-        """
-        Give the string expression of a dimension in term of the basis symbols.
-        """
         dims = self.dim_vector(dim)
         symbols = [i.symbol if i.symbol is not None else i.name for i in self.base_dims]
         res = S.One
@@ -634,40 +494,19 @@ class DimensionSystem(Basic):
 
     @property
     def dim(self):
-        """
-        Useless method, kept for compatibility with previous versions.
-
-        DO NOT USE.
-
-        Give the dimension of the system.
-
-        That is return the number of dimensions forming the basis.
-        """
         return len(self.base_dims)
 
     @property
     def is_consistent(self):
-        """
-        Useless method, kept for compatibility with previous versions.
 
-        DO NOT USE.
-
-        Check if the system is well defined.
-        """
-
-        # not enough or too many base dimensions compared to independent
-        # dimensions
-        # in vector language: the set of vectors do not form a basis
         return self.inv_can_transf_matrix.is_square
 
 
 dimsys_MKS = DimensionSystem([
-    # Dimensional dependencies for MKS base dimensions
     length,
     mass,
     time,
 ], dimensional_dependencies=dict(
-    # Dimensional dependencies for derived dimensions
     velocity=dict(length=1, time=-1),
     acceleration=dict(length=1, time=-2),
     momentum=dict(mass=1, length=1, time=-1),
@@ -681,10 +520,8 @@ dimsys_MKS = DimensionSystem([
 ))
 
 dimsys_MKSA = dimsys_MKS.extend([
-    # Dimensional dependencies for base dimensions (MKSA not in MKS)
     current,
 ], new_dim_deps=dict(
-    # Dimensional dependencies for derived dimensions
     voltage=dict(mass=1, length=2, current=-1, time=-3),
     impedance=dict(mass=1, length=2, current=-2, time=-3),
     conductance=dict(mass=-1, length=-2, current=2, time=3),
@@ -697,7 +534,6 @@ dimsys_MKSA = dimsys_MKS.extend([
 
 dimsys_SI = dimsys_MKSA.extend(
     [
-        # Dimensional dependencies for other base dimensions:
         temperature,
         amount_of_substance,
         luminous_intensity,

@@ -14,20 +14,9 @@ def _rewrite_hyperbolics_as_exp(expr):
         for h in expr.atoms(HyperbolicFunction)})
 
 
-###############################################################################
-########################### HYPERBOLIC FUNCTIONS ##############################
-###############################################################################
 
 
 class HyperbolicFunction(Function):
-    """
-    Base class for hyperbolic functions.
-
-    See Also
-    ========
-
-    sinh, cosh, tanh, coth
-    """
 
     unbranched = True
 
@@ -66,30 +55,14 @@ def _peeloff_ipi(arg):
 
 
 class sinh(HyperbolicFunction):
-    r"""
-    The hyperbolic sine function, `\frac{e^x - e^{-x}}{2}`.
-
-    * sinh(x) -> Returns the hyperbolic sine of x
-
-    See Also
-    ========
-
-    cosh, tanh, asinh
-    """
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return cosh(self.args[0])
         else:
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return asinh
 
     @classmethod
@@ -144,9 +117,6 @@ class sinh(HyperbolicFunction):
     @staticmethod
     @cacheit
     def taylor_term(n, x, *previous_terms):
-        """
-        Returns the next term in the Taylor series expansion.
-        """
         if n < 0 or n % 2 == 0:
             return S.Zero
         else:
@@ -162,9 +132,6 @@ class sinh(HyperbolicFunction):
         return self.func(self.args[0].conjugate())
 
     def as_real_imag(self, deep=True, **hints):
-        """
-        Returns this function as a complex coordinate.
-        """
         from sympy import cos, sin
         if self.args[0].is_real:
             if deep:
@@ -188,7 +155,7 @@ class sinh(HyperbolicFunction):
         else:
             arg = self.args[0]
         x = None
-        if arg.is_Add: # TODO, implement more if deep stuff here
+        if arg.is_Add:
             x, y = arg.as_two_terms()
         else:
             coeff, terms = arg.as_coeff_Mul(rational=True)
@@ -244,16 +211,6 @@ class sinh(HyperbolicFunction):
 
 
 class cosh(HyperbolicFunction):
-    r"""
-    The hyperbolic cosine function, `\frac{e^x + e^{-x}}{2}`.
-
-    * cosh(x) -> Returns the hyperbolic cosine of x
-
-    See Also
-    ========
-
-    sinh, tanh, acosh
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -349,7 +306,7 @@ class cosh(HyperbolicFunction):
         else:
             arg = self.args[0]
         x = None
-        if arg.is_Add: # TODO, implement more if deep stuff here
+        if arg.is_Add:
             x, y = arg.as_two_terms()
         else:
             coeff, terms = arg.as_coeff_Mul(rational=True)
@@ -397,16 +354,6 @@ class cosh(HyperbolicFunction):
 
 
 class tanh(HyperbolicFunction):
-    r"""
-    The hyperbolic tangent function, `\frac{\sinh(x)}{\cosh(x)}`.
-
-    * tanh(x) -> Returns the hyperbolic tangent of x
-
-    See Also
-    ========
-
-    sinh, cosh, atanh
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -415,9 +362,6 @@ class tanh(HyperbolicFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return atanh
 
     @classmethod
@@ -456,7 +400,7 @@ class tanh(HyperbolicFunction):
                     tanhm = tanh(m)
                     if tanhm is S.ComplexInfinity:
                         return coth(x)
-                    else: # tanhm == 0
+                    else:
                         return tanh(x)
 
             if arg.func == asinh:
@@ -552,11 +496,6 @@ class tanh(HyperbolicFunction):
 
 
 class coth(HyperbolicFunction):
-    r"""
-    The hyperbolic cotangent function, `\frac{\cosh(x)}{\sinh(x)}`.
-
-    * coth(x) -> Returns the hyperbolic cotangent of x
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -565,9 +504,6 @@ class coth(HyperbolicFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return acoth
 
     @classmethod
@@ -606,7 +542,7 @@ class coth(HyperbolicFunction):
                     cothm = coth(m)
                     if cothm is S.ComplexInfinity:
                         return coth(x)
-                    else: # cothm == 0
+                    else:
                         return tanh(x)
 
             if arg.func == asinh:
@@ -693,9 +629,7 @@ class coth(HyperbolicFunction):
 
 
 class ReciprocalHyperbolicFunction(HyperbolicFunction):
-    """Base class for reciprocal functions of hyperbolic functions. """
 
-    #To be defined in class
     _reciprocal_of = None
     _is_even = None
     _is_odd = None
@@ -714,19 +648,14 @@ class ReciprocalHyperbolicFunction(HyperbolicFunction):
         return 1/t if t is not None else t
 
     def _call_reciprocal(self, method_name, *args, **kwargs):
-        # Calls method_name on _reciprocal_of
         o = self._reciprocal_of(self.args[0])
         return getattr(o, method_name)(*args, **kwargs)
 
     def _calculate_reciprocal(self, method_name, *args, **kwargs):
-        # If calling method_name on _reciprocal_of returns a value != None
-        # then return the reciprocal of that value
         t = self._call_reciprocal(method_name, *args, **kwargs)
         return 1/t if t is not None else t
 
     def _rewrite_reciprocal(self, method_name, arg):
-        # Special handling for rewrite functions. If reciprocal rewrite returns
-        # unmodified expression, then return None
         t = self._call_reciprocal(method_name, arg)
         if t is not None and t != self._reciprocal_of(arg):
             return 1/t
@@ -764,24 +693,11 @@ class ReciprocalHyperbolicFunction(HyperbolicFunction):
 
 
 class csch(ReciprocalHyperbolicFunction):
-    r"""
-    The hyperbolic cosecant function, `\frac{2}{e^x - e^{-x}}`
-
-    * csch(x) -> Returns the hyperbolic cosecant of x
-
-    See Also
-    ========
-
-    sinh, cosh, tanh, sech, asinh, acosh
-    """
 
     _reciprocal_of = sinh
     _is_odd = True
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function
-        """
         if argindex == 1:
             return -coth(self.args[0]) * csch(self.args[0])
         else:
@@ -790,9 +706,6 @@ class csch(ReciprocalHyperbolicFunction):
     @staticmethod
     @cacheit
     def taylor_term(n, x, *previous_terms):
-        """
-        Returns the next term in the Taylor series expansion
-        """
         from sympy import bernoulli
         if n == 0:
             return 1/sympify(x)
@@ -823,16 +736,6 @@ class csch(ReciprocalHyperbolicFunction):
 
 
 class sech(ReciprocalHyperbolicFunction):
-    r"""
-    The hyperbolic secant function, `\frac{2}{e^x + e^{-x}}`
-
-    * sech(x) -> Returns the hyperbolic secant of x
-
-    See Also
-    ========
-
-    sinh, cosh, tanh, coth, csch, asinh, acosh
-    """
 
     _reciprocal_of = cosh
     _is_even = True
@@ -866,27 +769,13 @@ class sech(ReciprocalHyperbolicFunction):
 
 
 
-###############################################################################
-############################# HYPERBOLIC INVERSES #############################
-###############################################################################
 
 class InverseHyperbolicFunction(Function):
-    """Base class for inverse hyperbolic functions."""
 
     pass
 
 
 class asinh(InverseHyperbolicFunction):
-    """
-    The inverse hyperbolic sine function.
-
-    * asinh(x) -> Returns the inverse hyperbolic sine of x
-
-    See Also
-    ========
-
-    acosh, atanh, sinh
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -955,23 +844,10 @@ class asinh(InverseHyperbolicFunction):
         return log(x + sqrt(x**2 + 1))
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return sinh
 
 
 class acosh(InverseHyperbolicFunction):
-    """
-    The inverse hyperbolic cosine function.
-
-    * acosh(x) -> Returns the inverse hyperbolic cosine of x
-
-    See Also
-    ========
-
-    asinh, atanh, cosh
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -1064,23 +940,10 @@ class acosh(InverseHyperbolicFunction):
         return log(x + sqrt(x + 1) * sqrt(x - 1))
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return cosh
 
 
 class atanh(InverseHyperbolicFunction):
-    """
-    The inverse hyperbolic tangent function.
-
-    * atanh(x) -> Returns the inverse hyperbolic tangent of x
-
-    See Also
-    ========
-
-    asinh, acosh, tanh
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -1143,18 +1006,10 @@ class atanh(InverseHyperbolicFunction):
         return (log(1 + x) - log(1 - x)) / 2
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return tanh
 
 
 class acoth(InverseHyperbolicFunction):
-    """
-    The inverse hyperbolic cotangent function.
-
-    * acoth(x) -> Returns the inverse hyperbolic cotangent of x
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -1218,9 +1073,6 @@ class acoth(InverseHyperbolicFunction):
         return (log(1 + 1/x) - log(1 - 1/x)) / 2
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return coth
 
 
@@ -1343,9 +1195,6 @@ class asech(InverseHyperbolicFunction):
                 return -1 * R / F * x**n / 4
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return sech
 
     def _eval_rewrite_as_log(self, arg, **kwargs):
@@ -1437,9 +1286,6 @@ class acsch(InverseHyperbolicFunction):
             return -cls(-arg)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return csch
 
     def _eval_rewrite_as_log(self, arg, **kwargs):

@@ -1,6 +1,3 @@
-"""
-Several methods to simplify expressions involving unit objects.
-"""
 
 from __future__ import division
 
@@ -15,16 +12,6 @@ from sympy.utilities.iterables import sift
 
 
 def dim_simplify(expr):
-    """
-    NOTE: this function could be deprecated in the future.
-
-    Simplify expression by recursively evaluating the dimension arguments.
-
-    This function proceeds to a very rough dimensional analysis. It tries to
-    simplify expression with dimensions, and it deletes all what multiplies a
-    dimension without being a dimension. This is necessary to avoid strange
-    behavior when Add(L, L) be transformed into Mul(2, L).
-    """
     SymPyDeprecationWarning(
         deprecated_since_version="1.2",
         feature="dimensional simplification function",
@@ -148,12 +135,9 @@ def quantity_simplify(expr):
     if expr.is_Atom or not expr.has(Prefix, Quantity):
         return expr
 
-    # replace all prefixes with numerical values
     p = expr.atoms(Prefix)
     expr = expr.xreplace({p: p.scale_factor for p in p})
 
-    # replace all quantities of given dimension with a canonical
-    # quantity, chosen from those in the expression
     d = sift(expr.atoms(Quantity), lambda i: i.dimension)
     for k in d:
         if len(d[k]) == 1:
@@ -166,15 +150,7 @@ def quantity_simplify(expr):
 
 
 def check_dimensions(expr):
-    """Return expr if there are not unitless values added to
-    dimensional quantities, else raise a ValueError."""
     from sympy.solvers.solveset import _term_factors
-    # the case of adding a number to a dimensional quantity
-    # is ignored for the sake of SymPy core routines, so this
-    # function will raise an error now if such an addend is
-    # found.
-    # Also, when doing substitutions, multiplicative constants
-    # might be introduced, so remove those now
     adds = expr.atoms(Add)
     DIM_OF = dimsys_default.get_dimensional_dependencies
     for a in adds:
@@ -199,8 +175,6 @@ def check_dimensions(expr):
                     raise ValueError(
                         "addends have incompatible dimensions")
 
-    # clear multiplicative constants on Dimensions which may be
-    # left after substitution
     reps = {}
     for m in expr.atoms(Mul):
         if any(isinstance(i, Dimension) for i in m.args):

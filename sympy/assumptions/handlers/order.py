@@ -1,6 +1,3 @@
-"""
-AskHandlers related to order relations: positive, negative, etc.
-"""
 from __future__ import print_function, division
 
 from sympy.assumptions import Q, ask
@@ -32,10 +29,6 @@ class AskNegativeHandler(CommonHandler):
     @staticmethod
     def _number(expr, assumptions):
         r, i = expr.as_real_imag()
-        # If the imaginary part can symbolically be shown to be zero then
-        # we just evaluate the real part; otherwise we evaluate the imaginary
-        # part to see if it actually evaluates to zero and if it does then
-        # we make the comparison between the real part and zero.
         if not i:
             r = r.evalf(2)
             if r._prec != 1:
@@ -56,10 +49,6 @@ class AskNegativeHandler(CommonHandler):
 
     @staticmethod
     def Add(expr, assumptions):
-        """
-        Positive + Positive -> Positive,
-        Negative + Negative -> Negative
-        """
         if expr.is_number:
             return AskNegativeHandler._number(expr, assumptions)
 
@@ -96,11 +85,6 @@ class AskNegativeHandler(CommonHandler):
 
     @staticmethod
     def Pow(expr, assumptions):
-        """
-        Real ** Even -> NonNegative
-        Real ** Odd  -> same_as_base
-        NonNegative ** Positive -> NonNegative
-        """
         if expr.is_number:
             return AskNegativeHandler._number(expr, assumptions)
         if ask(Q.real(expr.base), assumptions):
@@ -137,10 +121,6 @@ class AskNonNegativeHandler(CommonHandler):
 
 
 class AskNonZeroHandler(CommonHandler):
-    """
-    Handler for key 'zero'
-    Test that an expression is not identically zero
-    """
 
     @staticmethod
     def Expr(expr, assumptions):
@@ -151,7 +131,6 @@ class AskNonZeroHandler(CommonHandler):
         if ask(Q.real(expr)) is False:
             return False
         if expr.is_number:
-            # if there are no symbols just evalf
             i = expr.evalf(2)
             def nonz(i):
                 if i._prec != 1:
@@ -196,7 +175,6 @@ class AskZeroHandler(CommonHandler):
 
     @staticmethod
     def Mul(expr, assumptions):
-        # TODO: This should be deducible from the nonzero handler
         return fuzzy_or(ask(Q.zero(arg), assumptions) for arg in expr.args)
 
 class AskNonPositiveHandler(CommonHandler):
@@ -215,10 +193,6 @@ class AskNonPositiveHandler(CommonHandler):
                 return notpositive
 
 class AskPositiveHandler(CommonHandler):
-    """
-    Handler for key 'positive'
-    Test that an expression is greater (strict) than zero
-    """
 
     @staticmethod
     def Expr(expr, assumptions):
@@ -227,10 +201,6 @@ class AskPositiveHandler(CommonHandler):
     @staticmethod
     def _number(expr, assumptions):
         r, i = expr.as_real_imag()
-        # If the imaginary part can symbolically be shown to be zero then
-        # we just evaluate the real part; otherwise we evaluate the imaginary
-        # part to see if it actually evaluates to zero and if it does then
-        # we make the comparison between the real part and zero.
         if not i:
             r = r.evalf(2)
             if r._prec != 1:

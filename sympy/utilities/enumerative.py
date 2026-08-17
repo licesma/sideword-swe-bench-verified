@@ -93,59 +93,28 @@ time that would be spent skipping over zeros.
 """
 
 class PartComponent(object):
-    """Internal class used in support of the multiset partitions
-    enumerators and the associated visitor functions.
-
-    Represents one component of one part of the current partition.
-
-    A stack of these, plus an auxiliary frame array, f, represents a
-    partition of the multiset.
-
-    Knuth's pseudocode makes c, u, and v separate arrays.
-    """
 
     __slots__ = ('c', 'u', 'v')
 
     def __init__(self):
-        self.c = 0   # Component number
-        self.u = 0   # The as yet unpartitioned amount in component c
-                     # *before* it is allocated by this triple
-        self.v = 0   # Amount of c component in the current part
-                     # (v<=u).  An invariant of the representation is
-                     # that the next higher triple for this component
-                     # (if there is one) will have a value of u-v in
-                     # its u attribute.
+        self.c = 0
+        self.u = 0
+        self.v = 0
 
     def __repr__(self):
-        "for debug/algorithm animation purposes"
         return 'c:%d u:%d v:%d' % (self.c, self.u, self.v)
 
     def __eq__(self, other):
-        """Define  value oriented equality, which is useful for testers"""
         return (isinstance(other, self.__class__) and
                 self.c == other.c and
                 self.u == other.u and
                 self.v == other.v)
 
     def __ne__(self, other):
-        """Defined for consistency with __eq__"""
         return not self == other
 
 
-# This function tries to be a faithful implementation of algorithm
-# 7.1.2.5M in Volume 4A, Combinatoral Algorithms, Part 1, of The Art
-# of Computer Programming, by Donald Knuth.  This includes using
-# (mostly) the same variable names, etc.  This makes for rather
-# low-level Python.
 
-# Changes from Knuth's pseudocode include
-# - use PartComponent struct/object instead of 3 arrays
-# - make the function a generator
-# - map (with some difficulty) the GOTOs to Python control structures.
-# - Knuth uses 1-based numbering for components, this code is 0-based
-# - renamed variable l to lpart.
-# - flag variable x takes on values True/False instead of 1/0
-#
 def multiset_partitions_taocp(multiplicities):
     """Enumerates partitions of a multiset.
 
@@ -212,40 +181,27 @@ def multiset_partitions_taocp(multiplicities):
 
     """
 
-    # Important variables.
-    # m is the number of components, i.e., number of distinct elements
     m = len(multiplicities)
-    # n is the cardinality, total number of elements whether or not distinct
     n = sum(multiplicities)
 
-    # The main data structure, f segments pstack into parts.  See
-    # list_visitor() for example code indicating how this internal
-    # state corresponds to a partition.
 
-    # Note: allocation of space for stack is conservative.  Knuth's
-    # exercise 7.2.1.5.68 gives some indication of how to tighten this
-    # bound, but this is not implemented.
     pstack = [PartComponent() for i in range(n * m + 1)]
     f = [0] * (n + 1)
 
-    # Step M1 in Knuth (Initialize)
-    # Initial state - entire multiset in one part.
     for j in range(m):
         ps = pstack[j]
         ps.c = j
         ps.u = multiplicities[j]
         ps.v = multiplicities[j]
 
-    # Other variables
     f[0] = 0
     a = 0
     lpart = 0
     f[1] = m
-    b = m  # in general, current stack frame is from a to b - 1
+    b = m
 
     while True:
         while True:
-            # Step M2 (Subtract v from u)
             j = a
             k = b
             x = False
@@ -258,50 +214,39 @@ def multiset_partitions_taocp(multiplicities):
                     pstack[k].v = min(pstack[j].v, pstack[k].u)
                     x = pstack[k].u < pstack[j].v
                     k = k + 1
-                else:  # x is True
+                else:
                     pstack[k].c = pstack[j].c
                     pstack[k].v = pstack[k].u
                     k = k + 1
                 j = j + 1
-                # Note: x is True iff v has changed
 
-            # Step M3 (Push if nonzero.)
             if k > b:
                 a = b
                 b = k
                 lpart = lpart + 1
                 f[lpart + 1] = b
-                # Return to M2
             else:
-                break  # Continue to M4
+                break
 
-        # M4  Visit a partition
         state = [f, lpart, pstack]
         yield state
 
-        # M5 (Decrease v)
         while True:
             j = b-1
             while (pstack[j].v == 0):
                 j = j - 1
             if j == a and pstack[j].v == 1:
-                # M6 (Backtrack)
                 if lpart == 0:
                     return
                 lpart = lpart - 1
                 b = a
                 a = f[lpart]
-                # Return to M5
             else:
                 pstack[j].v = pstack[j].v - 1
                 for k in range(j + 1, b):
                     pstack[k].v = pstack[k].u
-                break  # GOTO M2
+                break
 
-# --------------- Visitor functions for multiset partitions ---------------
-# A visitor takes the partition state generated by
-# multiset_partitions_taocp or other enumerator, and produces useful
-# output (such as the actual partition).
 
 
 def factoring_visitor(state, primes):
@@ -416,16 +361,11 @@ class MultisetPartitionTraverser():
 
     def __init__(self):
         self.debug = False
-        # TRACING variables.  These are useful for gathering
-        # statistics on the algorithm itself, but have no particular
-        # benefit to a user of the code.
         self.k1 = 0
         self.k2 = 0
         self.p1 = 0
 
     def db_trace(self, msg):
-        """Useful for usderstanding/debugging the algorithms.  Not
-        generally activated in end-user code."""
         if self.debug:
             letters = 'abcdefghijklmnopqrstuvwxyz'
             state = [self.f, self.lpart, self.pstack]
@@ -433,26 +373,15 @@ class MultisetPartitionTraverser():
                   ["".join(part) for part in list_visitor(state, letters)],
                   animation_visitor(state))
 
-    #
-    # Helper methods for enumeration
-    #
     def _initialize_enumeration(self, multiplicities):
-        """Allocates and initializes the partition stack.
-
-        This is called from the enumeration/counting routines, so
-        there is no need to call it separately."""
 
         num_components = len(multiplicities)
-        # cardinality is the total number of elements, whether or not distinct
         cardinality = sum(multiplicities)
 
-        # pstack is the partition stack, which is segmented by
-        # f into parts.
         self.pstack = [PartComponent() for i in
                        range(num_components * cardinality + 1)]
         self.f = [0] * (cardinality + 1)
 
-        # Initial state - entire multiset in one part.
         for j in range(num_components):
             ps = self.pstack[j]
             ps.c = j
@@ -463,111 +392,31 @@ class MultisetPartitionTraverser():
         self.f[1] = num_components
         self.lpart = 0
 
-    # The decrement_part() method corresponds to step M5 in Knuth's
-    # algorithm.  This is the base version for enum_all().  Modified
-    # versions of this method are needed if we want to restrict
-    # sizes of the partitions produced.
     def decrement_part(self, part):
-        """Decrements part (a subrange of pstack), if possible, returning
-        True iff the part was successfully decremented.
-
-        If you think of the v values in the part as a multi-digit
-        integer (least significant digit on the right) this is
-        basically decrementing that integer, but with the extra
-        constraint that the leftmost digit cannot be decremented to 0.
-
-        Parameters
-        ==========
-
-        part
-           The part, represented as a list of PartComponent objects,
-           which is to be decremented.
-
-        """
         plen = len(part)
         for j in range(plen - 1, -1, -1):
             if j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0:
-                # found val to decrement
                 part[j].v -= 1
-                # Reset trailing parts back to maximum
                 for k in range(j + 1, plen):
                     part[k].v = part[k].u
                 return True
         return False
 
-    # Version to allow number of parts to be bounded from above.
-    # Corresponds to (a modified) step M5.
     def decrement_part_small(self, part, ub):
-        """Decrements part (a subrange of pstack), if possible, returning
-        True iff the part was successfully decremented.
-
-        Parameters
-        ==========
-
-        part
-            part to be decremented (topmost part on the stack)
-
-        ub
-            the maximum number of parts allowed in a partition
-            returned by the calling traversal.
-
-        Notes
-        =====
-
-        The goal of this modification of the ordinary decrement method
-        is to fail (meaning that the subtree rooted at this part is to
-        be skipped) when it can be proved that this part can only have
-        child partitions which are larger than allowed by ``ub``. If a
-        decision is made to fail, it must be accurate, otherwise the
-        enumeration will miss some partitions.  But, it is OK not to
-        capture all the possible failures -- if a part is passed that
-        shouldn't be, the resulting too-large partitions are filtered
-        by the enumeration one level up.  However, as is usual in
-        constrained enumerations, failing early is advantageous.
-
-        The tests used by this method catch the most common cases,
-        although this implementation is by no means the last word on
-        this problem.  The tests include:
-
-        1) ``lpart`` must be less than ``ub`` by at least 2.  This is because
-           once a part has been decremented, the partition
-           will gain at least one child in the spread step.
-
-        2) If the leading component of the part is about to be
-           decremented, check for how many parts will be added in
-           order to use up the unallocated multiplicity in that
-           leading component, and fail if this number is greater than
-           allowed by ``ub``.  (See code for the exact expression.)  This
-           test is given in the answer to Knuth's problem 7.2.1.5.69.
-
-        3) If there is *exactly* enough room to expand the leading
-           component by the above test, check the next component (if
-           it exists) once decrementing has finished.  If this has
-           ``v == 0``, this next component will push the expansion over the
-           limit by 1, so fail.
-        """
         if self.lpart >= ub - 1:
-            self.p1 += 1  # increment to keep track of usefulness of tests
+            self.p1 += 1
             return False
         plen = len(part)
         for j in range(plen - 1, -1, -1):
-            # Knuth's mod, (answer to problem 7.2.1.5.69)
             if j == 0 and (part[0].v - 1)*(ub - self.lpart) < part[0].u:
                 self.k1 += 1
                 return False
 
             if j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0:
-                # found val to decrement
                 part[j].v -= 1
-                # Reset trailing parts back to maximum
                 for k in range(j + 1, plen):
                     part[k].v = part[k].u
 
-                # Have now decremented part, but are we doomed to
-                # failure when it is expanded?  Check one oddball case
-                # that turns out to be surprisingly common - exactly
-                # enough room to expand the leading component, but no
-                # room for the second component, which has v=0.
                 if (plen > 1 and part[1].v == 0 and
                     (part[0].u - part[0].v) ==
                         ((ub - self.lpart - 1) * part[0].v)):
@@ -578,45 +427,11 @@ class MultisetPartitionTraverser():
         return False
 
     def decrement_part_large(self, part, amt, lb):
-        """Decrements part, while respecting size constraint.
-
-        A part can have no children which are of sufficient size (as
-        indicated by ``lb``) unless that part has sufficient
-        unallocated multiplicity.  When enforcing the size constraint,
-        this method will decrement the part (if necessary) by an
-        amount needed to ensure sufficient unallocated multiplicity.
-
-        Returns True iff the part was successfully decremented.
-
-        Parameters
-        ==========
-
-        part
-            part to be decremented (topmost part on the stack)
-
-        amt
-            Can only take values 0 or 1.  A value of 1 means that the
-            part must be decremented, and then the size constraint is
-            enforced.  A value of 0 means just to enforce the ``lb``
-            size constraint.
-
-        lb
-            The partitions produced by the calling enumeration must
-            have more parts than this value.
-
-        """
 
         if amt == 1:
-            # In this case we always need to increment, *before*
-            # enforcing the "sufficient unallocated multiplicity"
-            # constraint.  Easiest for this is just to call the
-            # regular decrement method.
             if not self.decrement_part(part):
                 return False
 
-        # Next, perform any needed additional decrementing to respect
-        # "sufficient unallocated multiplicity" (or fail if this is
-        # not possible).
         min_unalloc = lb - self.lpart
         if min_unalloc <= 0:
             return True
@@ -635,7 +450,7 @@ class MultisetPartitionTraverser():
                     part[0].v -= deficit
                     return True
                 else:
-                    return False  # This shouldn't happen, due to above check
+                    return False
             else:
                 if part[i].v >= deficit:
                     part[i].v -= deficit
@@ -645,73 +460,25 @@ class MultisetPartitionTraverser():
                     part[i].v = 0
 
     def decrement_part_range(self, part, lb, ub):
-        """Decrements part (a subrange of pstack), if possible, returning
-        True iff the part was successfully decremented.
 
-        Parameters
-        ==========
-
-         part
-            part to be decremented (topmost part on the stack)
-
-        ub
-            the maximum number of parts allowed in a partition
-            returned by the calling traversal.
-
-        lb
-            The partitions produced by the calling enumeration must
-            have more parts than this value.
-
-        Notes
-        =====
-
-        Combines the constraints of _small and _large decrement
-        methods.  If returns success, part has been decremented at
-        least once, but perhaps by quite a bit more if needed to meet
-        the lb constraint.
-        """
-
-        # Constraint in the range case is just enforcing both the
-        # constraints from _small and _large cases.  Note the 0 as the
-        # second argument to the _large call -- this is the signal to
-        # decrement only as needed to for constraint enforcement.  The
-        # short circuiting and left-to-right order of the 'and'
-        # operator is important for this to work correctly.
         return self.decrement_part_small(part, ub) and \
             self.decrement_part_large(part, 0, lb)
 
     def spread_part_multiplicity(self):
-        """Returns True if a new part has been created, and
-        adjusts pstack, f and lpart as needed.
+        j = self.f[self.lpart]
+        k = self.f[self.lpart + 1]
+        base = k
 
-        Notes
-        =====
-
-        Spreads unallocated multiplicity from the current top part
-        into a new part created above the current on the stack.  This
-        new part is constrained to be less than or equal to the old in
-        terms of the part ordering.
-
-        This call does nothing (and returns False) if the current top
-        part has no unallocated multiplicity.
-
-        """
-        j = self.f[self.lpart]  # base of current top part
-        k = self.f[self.lpart + 1]  # ub of current; potential base of next
-        base = k  # save for later comparison
-
-        changed = False  # Set to true when the new part (so far) is
-                         # strictly less than (as opposed to less than
-                         # or equal) to the old.
+        changed = False
         for j in range(self.f[self.lpart], self.f[self.lpart + 1]):
             self.pstack[k].u = self.pstack[j].u - self.pstack[j].v
             if self.pstack[k].u == 0:
                 changed = True
             else:
                 self.pstack[k].c = self.pstack[j].c
-                if changed:  # Put all available multiplicity in this part
+                if changed:
                     self.pstack[k].v = self.pstack[k].u
-                else:  # Still maintaining ordering constraint
+                else:
                     if self.pstack[k].u < self.pstack[j].v:
                         self.pstack[k].v = self.pstack[k].u
                         changed = True
@@ -719,20 +486,14 @@ class MultisetPartitionTraverser():
                         self.pstack[k].v = self.pstack[j].v
                 k = k + 1
         if k > base:
-            # Adjust for the new part on stack
             self.lpart = self.lpart + 1
             self.f[self.lpart + 1] = k
             return True
         return False
 
     def top_part(self):
-        """Return current top part on the stack, as a slice of pstack.
-
-        """
         return self.pstack[self.f[self.lpart]:self.f[self.lpart + 1]]
 
-    # Same interface and functionality as multiset_partitions_taocp(),
-    # but some might find this refactored version easier to follow.
     def enum_all(self, multiplicities):
         """Enumerate the partitions of a multiset.
 
@@ -769,13 +530,10 @@ class MultisetPartitionTraverser():
             while self.spread_part_multiplicity():
                 pass
 
-            # M4  Visit a partition
             state = [self.f, self.lpart, self.pstack]
             yield state
 
-            # M5 (Decrease v)
             while not self.decrement_part(self.top_part()):
-                # M6 (Backtrack)
                 if self.lpart == 0:
                     return
                 self.lpart -= 1
@@ -818,8 +576,6 @@ class MultisetPartitionTraverser():
 
         """
 
-        # Keep track of iterations which do not yield a partition.
-        # Clearly, we would like to keep this number small.
         self.discarded = 0
         if ub <= 0:
             return
@@ -835,15 +591,12 @@ class MultisetPartitionTraverser():
                     self.lpart = ub - 2
                     break
 
-            # M4  Visit a partition
             if good_partition:
                 state = [self.f, self.lpart, self.pstack]
                 yield state
 
-            # M5 (Decrease v)
             while not self.decrement_part_small(self.top_part(), ub):
                 self.db_trace("Failed decrement, going to backtrack")
-                # M6 (Backtrack)
                 if self.lpart == 0:
                     return
                 self.lpart -= 1
@@ -894,19 +647,15 @@ class MultisetPartitionTraverser():
             good_partition = True
             while self.spread_part_multiplicity():
                 if not self.decrement_part_large(self.top_part(), 0, lb):
-                    # Failure here should be rare/impossible
                     self.discarded += 1
                     good_partition = False
                     break
 
-            # M4  Visit a partition
             if good_partition:
                 state = [self.f, self.lpart, self.pstack]
                 yield state
 
-            # M5 (Decrease v)
             while not self.decrement_part_large(self.top_part(), 1, lb):
-                # M6 (Backtrack)
                 if self.lpart == 0:
                     return
                 self.lpart -= 1
@@ -934,8 +683,6 @@ class MultisetPartitionTraverser():
         [['a', 'b'], ['a', 'b']]]
 
         """
-        # combine the constraints of the _large and _small
-        # enumerations.
         self.discarded = 0
         if ub <= 0 or lb >= sum(multiplicities):
             return
@@ -946,7 +693,6 @@ class MultisetPartitionTraverser():
             while self.spread_part_multiplicity():
                 self.db_trace("spread 1")
                 if not self.decrement_part_large(self.top_part(), 0, lb):
-                    # Failure here - possible in range case?
                     self.db_trace("  Discarding (large cons)")
                     self.discarded += 1
                     good_partition = False
@@ -958,15 +704,12 @@ class MultisetPartitionTraverser():
                     self.lpart = ub - 2
                     break
 
-            # M4  Visit a partition
             if good_partition:
                 state = [self.f, self.lpart, self.pstack]
                 yield state
 
-            # M5 (Decrease v)
             while not self.decrement_part_range(self.top_part(), lb, ub):
                 self.db_trace("Failed decrement, going to backtrack")
-                # M6 (Backtrack)
                 if self.lpart == 0:
                     return
                 self.lpart -= 1
@@ -974,32 +717,15 @@ class MultisetPartitionTraverser():
             self.db_trace("decrement ok, about to expand")
 
     def count_partitions_slow(self, multiplicities):
-        """Returns the number of partitions of a multiset whose elements
-        have the multiplicities given in ``multiplicities``.
-
-        Primarily for comparison purposes.  It follows the same path as
-        enumerate, and counts, rather than generates, the partitions.
-
-        See Also
-        ========
-
-        count_partitions
-            Has the same calling interface, but is much faster.
-
-        """
-        # number of partitions so far in the enumeration
         self.pcount = 0
         self._initialize_enumeration(multiplicities)
         while True:
             while self.spread_part_multiplicity():
                 pass
 
-            # M4  Visit (count) a partition
             self.pcount += 1
 
-            # M5 (Decrease v)
             while not self.decrement_part(self.top_part()):
-                # M6 (Backtrack)
                 if self.lpart == 0:
                     return self.pcount
                 self.lpart -= 1
@@ -1074,18 +800,10 @@ class MultisetPartitionTraverser():
         memoizing with a histogram of counts rather than a single
         count, and combining the histograms.
         """
-        # number of partitions so far in the enumeration
         self.pcount = 0
-        # dp_stack is list of lists of (part_key, start_count) pairs
         self.dp_stack = []
 
-        # dp_map is map part_key-> count, where count represents the
-        # number of multiset which are descendants of a part with this
-        # key, **or any of its decrements**
 
-        # Thus, when we find a part in the map, we add its count
-        # value to the running total, cut off the enumeration, and
-        # backtrack
 
         if not hasattr(self, 'dp_map'):
             self.dp_map = {}
@@ -1097,12 +815,6 @@ class MultisetPartitionTraverser():
             while self.spread_part_multiplicity():
                 pkey = part_key(self.top_part())
                 if pkey in self.dp_map:
-                    # Already have a cached value for the count of the
-                    # subtree rooted at this part.  Add it to the
-                    # running counter, and break out of the spread
-                    # loop.  The -1 below is to compensate for the
-                    # leaf that this code path would otherwise find,
-                    # and which gets incremented for below.
 
                     self.pcount += (self.dp_map[pkey] - 1)
                     self.lpart -= 1
@@ -1110,42 +822,20 @@ class MultisetPartitionTraverser():
                 else:
                     self.dp_stack.append([(pkey, self.pcount), ])
 
-            # M4  count a leaf partition
             self.pcount += 1
 
-            # M5 (Decrease v)
             while not self.decrement_part(self.top_part()):
-                # M6 (Backtrack)
                 for key, oldcount in self.dp_stack.pop():
                     self.dp_map[key] = self.pcount - oldcount
                 if self.lpart == 0:
                     return self.pcount
                 self.lpart -= 1
 
-            # At this point have successfully decremented the part on
-            # the stack and it does not appear in the cache.  It needs
-            # to be added to the list at the top of dp_stack
             pkey = part_key(self.top_part())
             self.dp_stack[-1].append((pkey, self.pcount),)
 
 
 def part_key(part):
-    """Helper for MultisetPartitionTraverser.count_partitions that
-    creates a key for ``part``, that only includes information which can
-    affect the count for that part.  (Any irrelevant information just
-    reduces the effectiveness of dynamic programming.)
-
-    Notes
-    =====
-
-    This member function is a candidate for future exploration. There
-    are likely symmetries that can be exploited to coalesce some
-    ``part_key`` values, and thereby save space and improve
-    performance.
-
-    """
-    # The component number is irrelevant for counting partitions, so
-    # leave it out of the memo key.
     rval = []
     for ps in part:
         rval.append(ps.u)

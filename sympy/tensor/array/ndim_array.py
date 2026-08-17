@@ -78,7 +78,6 @@ class NDimArray(object):
             raise ValueError('Wrong number of array axes')
 
         real_index = 0
-        # check if input index can exist in current indexing
         for i in range(self._rank):
             if index[i] >= self.shape[i]:
                 raise ValueError('Index ' + str(index) + ' out of border')
@@ -95,7 +94,6 @@ class NDimArray(object):
         return tuple(index)
 
     def _check_symbolic_index(self, index):
-        # Check if any index is symbolic:
         tuple_index = (index if isinstance(index, tuple) else (index,))
         if any([(isinstance(i, Expr) and (not i.is_number)) for i in tuple_index]):
             for i, nth_dim in zip(tuple_index, self.shape):
@@ -133,23 +131,18 @@ class NDimArray(object):
         if shape is None and iterable is None:
             shape = ()
             iterable = ()
-        # Construction from another `NDimArray`:
         elif shape is None and isinstance(iterable, NDimArray):
             shape = iterable.shape
             iterable = list(iterable)
-        # Construct N-dim array from an iterable (numpy arrays included):
         elif shape is None and isinstance(iterable, Iterable):
             iterable, shape = cls._scan_iterable_shape(iterable)
 
-        # Construct N-dim array from a Matrix:
         elif shape is None and isinstance(iterable, MatrixBase):
             shape = iterable.shape
 
-        # Construct N-dim array from another N-dim array:
         elif shape is None and isinstance(iterable, NDimArray):
             shape = iterable.shape
 
-        # Construct NDimArray(iterable, shape)
         elif shape is not None:
             pass
 
@@ -234,11 +227,9 @@ class NDimArray(object):
         return s._visit_eval_derivative_array(self)
 
     def _visit_eval_derivative_scalar(self, base):
-        # Types are (base: scalar, self: array)
         return self.applyfunc(lambda x: base.diff(x))
 
     def _visit_eval_derivative_array(self, base):
-        # Types are (base: array/matrix, self: array)
         from sympy import derive_by_array
         return derive_by_array(base, self)
 
@@ -286,7 +277,7 @@ class NDimArray(object):
                 return "["+", ".join([str(self[e]) for e in range(i, j)])+"]"
 
             sh //= shape_left[0]
-            return "[" + ", ".join([f(sh, shape_left[1:], i+e*sh, i+(e+1)*sh) for e in range(shape_left[0])]) + "]" # + "\n"*len(shape_left)
+            return "[" + ", ".join([f(sh, shape_left[1:], i+e*sh, i+(e+1)*sh) for e in range(shape_left[0])]) + "]"
 
         if self.rank() == 0:
             return self[()].__str__()
@@ -296,19 +287,7 @@ class NDimArray(object):
     def __repr__(self):
         return self.__str__()
 
-    # We don't define _repr_png_ here because it would add a large amount of
-    # data to any notebook containing SymPy expressions, without adding
-    # anything useful to the notebook. It can still enabled manually, e.g.,
-    # for the qtconsole, with init_printing().
     def _repr_latex_(self):
-        """
-        IPython/Jupyter LaTeX printing
-
-        To change the behavior of this (e.g., pass in some settings to LaTeX),
-        use init_printing(). init_printing() will also enable LaTeX printing
-        for built in numeric types like ints and container types that contain
-        SymPy objects, like lists and dictionaries of expressions.
-        """
         from sympy.printing.latex import latex
         s = latex(self, mode='plain')
         return "$\\displaystyle %s$" % s
@@ -464,7 +443,6 @@ class NDimArray(object):
             value = type(self)(value)
         sl_factors, eindices = self._get_slice_data_for_array_access(index)
         slice_offsets = [min(i) if isinstance(i, list) else None for i in sl_factors]
-        # TODO: add checks for dimensions for `value`?
         return value, eindices, slice_offsets
 
     @classmethod

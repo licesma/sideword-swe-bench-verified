@@ -1,17 +1,13 @@
 from __future__ import print_function, division
 from .pycode import (
     PythonCodePrinter,
-    MpmathPrinter,  # MpmathPrinter is imported for backward compatibility
-    NumPyPrinter  # NumPyPrinter is imported for backward compatibility
+    MpmathPrinter,
+    NumPyPrinter
 )
 from sympy.utilities import default_sort_key
 
 
 class LambdaPrinter(PythonCodePrinter):
-    """
-    This printer converts expressions into strings that can be used by
-    lambdify.
-    """
     printmethod = "_lambdacode"
 
 
@@ -55,11 +51,7 @@ class LambdaPrinter(PythonCodePrinter):
         return str(expr)
 
 
-# numexpr works by altering the string passed to numexpr.evaluate
-# rather than by populating a namespace.  Thus a special printer...
 class NumExprPrinter(LambdaPrinter):
-    # key, value pairs correspond to sympy name and numexpr name
-    # functions not appearing in this dict will raise a TypeError
     printmethod = "_numexprcode"
 
     _numexpr_functions = {
@@ -93,7 +85,6 @@ class NumExprPrinter(LambdaPrinter):
         return '1j'
 
     def _print_seq(self, seq, delimiter=', '):
-        # simplified _print_seq taken from pretty.py
         s = [self._print(item) for item in seq]
         if s:
             return delimiter.join(s)
@@ -105,7 +96,6 @@ class NumExprPrinter(LambdaPrinter):
 
         nstr = self._numexpr_functions.get(func_name, None)
         if nstr is None:
-            # check for implemented_function
             if hasattr(e, '_imp_'):
                 return "(%s)" % self._print(e._imp_(*e.args))
             else:
@@ -117,7 +107,6 @@ class NumExprPrinter(LambdaPrinter):
         raise TypeError("numexpr cannot be used with %s" %
                         expr.__class__.__name__)
 
-    # blacklist all Matrix printing
     _print_SparseMatrix = \
     _print_MutableSparseMatrix = \
     _print_ImmutableSparseMatrix = \
@@ -127,7 +116,6 @@ class NumExprPrinter(LambdaPrinter):
     _print_ImmutableMatrix = \
     _print_ImmutableDenseMatrix = \
     blacklisted
-    # blacklist some python expressions
     _print_list = \
     _print_tuple = \
     _print_Tuple = \
@@ -144,7 +132,4 @@ for k in NumExprPrinter._numexpr_functions:
     setattr(NumExprPrinter, '_print_%s' % k, NumExprPrinter._print_Function)
 
 def lambdarepr(expr, **settings):
-    """
-    Returns a string usable for lambdifying.
-    """
     return LambdaPrinter(settings).doprint(expr)

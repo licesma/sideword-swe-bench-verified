@@ -1,4 +1,3 @@
-"""Useful utilities for higher level polynomial classes. """
 
 from __future__ import print_function, division
 
@@ -27,26 +26,13 @@ _re_gen = re.compile(r"^(.+?)(\d*)$")
 
 
 def _nsort(roots, separated=False):
-    """Sort the numerical roots putting the real roots first, then sorting
-    according to real and imaginary parts. If ``separated`` is True, then
-    the real and imaginary roots will be returned in two lists, respectively.
-
-    This routine tries to avoid issue 6137 by separating the roots into real
-    and imaginary parts before evaluation. In addition, the sorting will raise
-    an error if any computation cannot be done with precision.
-    """
     if not all(r.is_number for r in roots):
         raise NotImplementedError
-    # see issue 6137:
-    # get the real part of the evaluated real and imaginary parts of each root
     key = [[i.n(2).as_real_imag()[0] for i in r.as_real_imag()] for r in roots]
-    # make sure the parts were computed with precision
     if any(i._prec == 1 for k in key for i in k):
         raise NotImplementedError("could not compute root with precision")
-    # insert a key to indicate if the root has an imaginary part
     key = [(1 if i else 0, r, i) for r, i in key]
     key = sorted(zip(key, roots))
-    # return the real and imaginary roots separately if desired
     if separated:
         r = []
         i = []
@@ -61,7 +47,6 @@ def _nsort(roots, separated=False):
 
 
 def _sort_gens(gens, **args):
-    """Sort generators in a reasonably intelligent way. """
     opt = build_options(args)
 
     gens_order, wrt = {}, None
@@ -109,7 +94,6 @@ def _sort_gens(gens, **args):
 
 
 def _unify_gens(f_gens, g_gens):
-    """Unify generators in a reasonably intelligent way. """
     f_gens = list(f_gens)
     g_gens = list(g_gens)
 
@@ -146,7 +130,6 @@ def _unify_gens(f_gens, g_gens):
 
 
 def _analyze_gens(gens):
-    """Support for passing generators as `*gens` and `[gens]`. """
     if len(gens) == 1 and hasattr(gens[0], '__iter__'):
         return tuple(gens[0])
     else:
@@ -154,7 +137,6 @@ def _analyze_gens(gens):
 
 
 def _sort_factors(factors, **args):
-    """Sort low-level factors in increasing 'complexity' order. """
     def order_if_multiple_key(factor):
         (f, n) = factor
         return (len(f), n, f)
@@ -169,12 +151,10 @@ def _sort_factors(factors, **args):
 
 
 def _not_a_coeff(expr):
-    """Do not treat NaN and infinities as valid polynomial coefficients. """
     return expr in [S.NaN, S.Infinity, S.NegativeInfinity, S.ComplexInfinity]
 
 
 def _parallel_dict_from_expr_if_gens(exprs, opt):
-    """Transform expressions into a multinomial form given generators. """
     k, indices = len(opt.gens), {}
 
     for i, g in enumerate(opt.gens):
@@ -225,7 +205,6 @@ def _parallel_dict_from_expr_if_gens(exprs, opt):
 
 
 def _parallel_dict_from_expr_no_gens(exprs, opt):
-    """Transform expressions into a multinomial form and figure out generators. """
     if opt.domain is not None:
         def _is_coeff(factor):
             return factor in opt.domain
@@ -299,25 +278,21 @@ def _parallel_dict_from_expr_no_gens(exprs, opt):
 
 
 def _dict_from_expr_if_gens(expr, opt):
-    """Transform an expression into a multinomial form given generators. """
     (poly,), gens = _parallel_dict_from_expr_if_gens((expr,), opt)
     return poly, gens
 
 
 def _dict_from_expr_no_gens(expr, opt):
-    """Transform an expression into a multinomial form and figure out generators. """
     (poly,), gens = _parallel_dict_from_expr_no_gens((expr,), opt)
     return poly, gens
 
 
 def parallel_dict_from_expr(exprs, **args):
-    """Transform expressions into a multinomial form. """
     reps, opt = _parallel_dict_from_expr(exprs, build_options(args))
     return reps, opt.gens
 
 
 def _parallel_dict_from_expr(exprs, opt):
-    """Transform expressions into a multinomial form. """
     if opt.expand is not False:
         exprs = [ expr.expand() for expr in exprs ]
 
@@ -333,13 +308,11 @@ def _parallel_dict_from_expr(exprs, opt):
 
 
 def dict_from_expr(expr, **args):
-    """Transform an expression into a multinomial form. """
     rep, opt = _dict_from_expr(expr, build_options(args))
     return rep, opt.gens
 
 
 def _dict_from_expr(expr, opt):
-    """Transform an expression into a multinomial form. """
     if expr.is_commutative is False:
         raise PolynomialError('non-commutative expressions are not supported')
 
@@ -351,7 +324,6 @@ def _dict_from_expr(expr, opt):
         if not isinstance(expr, Expr):
             raise PolynomialError('expression must be of type Expr')
         expr = expr.expand()
-        # TODO: Integrate this into expand() itself
         while any(_is_expandable_pow(i) or i.is_Mul and
             any(_is_expandable_pow(j) for j in i.args) for i in
                 Add.make_args(expr)):
@@ -369,7 +341,6 @@ def _dict_from_expr(expr, opt):
 
 
 def expr_from_dict(rep, *gens):
-    """Convert a multinomial form into an expression. """
     result = []
 
     for monom, coeff in rep.items():
@@ -388,7 +359,6 @@ basic_from_dict = expr_from_dict
 
 
 def _dict_reorder(rep, gens, new_gens):
-    """Reorder levels using dict representation. """
     gens = list(gens)
 
     monoms = rep.keys()
@@ -459,17 +429,14 @@ class PicklableWithSlots(object):
 
     def __getstate__(self, cls=None):
         if cls is None:
-            # This is the case for the instance that gets pickled
             cls = self.__class__
 
         d = {}
 
-        # Get all data that should be stored from super classes
         for c in cls.__bases__:
             if hasattr(c, "__getstate__"):
                 d.update(c.__getstate__(self, c))
 
-        # Get all information that should be stored from cls and return the dict
         for name in cls.__slots__:
             if hasattr(self, name):
                 d[name] = getattr(self, name)
@@ -477,9 +444,8 @@ class PicklableWithSlots(object):
         return d
 
     def __setstate__(self, d):
-        # All values that were pickled are now assigned to a fresh instance
         for name, value in d.items():
             try:
                 setattr(self, name, value)
-            except AttributeError:    # This is needed in cases like Rational :> Half
+            except AttributeError:
                 pass

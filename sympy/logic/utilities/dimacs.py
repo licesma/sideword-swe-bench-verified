@@ -1,8 +1,3 @@
-"""For reading in DIMACS file format
-
-www.cs.ubc.ca/~hoos/SATLIB/Benchmarks/SAT/satformat.ps
-
-"""
 
 from __future__ import print_function, division
 
@@ -37,7 +32,6 @@ def load(s):
     while len(lines) > 0:
         line = lines.pop(0)
 
-        # Only deal with lines that aren't comments
         if not pComment.match(line):
             m = pStats.match(line)
 
@@ -65,7 +59,6 @@ def load(s):
 
 
 def load_file(location):
-    """Loads a boolean expression from a file."""
     with open(location) as f:
         s = f.read()
 

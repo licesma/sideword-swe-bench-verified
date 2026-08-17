@@ -4,7 +4,6 @@ from sympy.printing.pycode import PythonCodePrinter
 
 
 def render_as_module(content):
-    """ Renders python code as a module (with the required imports) """
     printer = PythonCodePrinter()
     pystr = printer.doprint(content)
     if printer._settings['fully_qualified_modules']:

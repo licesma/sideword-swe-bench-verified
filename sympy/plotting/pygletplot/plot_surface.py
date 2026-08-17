@@ -31,10 +31,10 @@ class PlotSurface(PlotModeBase):
             column = list()
             for v in self.v_set:
                 try:
-                    _e = evaluate(u, v)  # calculate vertex
+                    _e = evaluate(u, v)
                 except ZeroDivisionError:
                     _e = None
-                if _e is not None:  # update bounding box
+                if _e is not None:
                     for axis in range(3):
                         b[axis][0] = min([b[axis][0], _e[axis]])
                         b[axis][1] = max([b[axis][1], _e[axis]])

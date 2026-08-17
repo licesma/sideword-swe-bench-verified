@@ -1,4 +1,3 @@
-"""The commutator: [A,B] = A*B - B*A."""
 
 from __future__ import print_function, division
 
@@ -13,9 +12,6 @@ __all__ = [
     'Commutator'
 ]
 
-#-----------------------------------------------------------------------------
-# Commutator
-#-----------------------------------------------------------------------------
 
 
 class Commutator(Expr):
@@ -105,15 +101,12 @@ class Commutator(Expr):
         if a.is_commutative or b.is_commutative:
             return S.Zero
 
-        # [xA,yB]  ->  xy*[A,B]
         ca, nca = a.args_cnc()
         cb, ncb = b.args_cnc()
         c_part = ca + cb
         if c_part:
             return Mul(Mul(*c_part), cls(Mul._from_args(nca), Mul._from_args(ncb)))
 
-        # Canonical ordering of arguments
-        # The Commutator [A, B] is in canonical form if A < B.
         if a.compare(b) == 1:
             return S.NegativeOne*cls(b, a)
 
@@ -122,7 +115,6 @@ class Commutator(Expr):
         B = self.args[1]
 
         if isinstance(A, Add):
-            # [A + B, C]  ->  [A, C] + [B, C]
             sargs = []
             for term in A.args:
                 comm = Commutator(term, B)
@@ -131,7 +123,6 @@ class Commutator(Expr):
                 sargs.append(comm)
             return Add(*sargs)
         elif isinstance(B, Add):
-            # [A, B + C]  ->  [A, B] + [A, C]
             sargs = []
             for term in B.args:
                 comm = Commutator(A, term)
@@ -140,7 +131,6 @@ class Commutator(Expr):
                 sargs.append(comm)
             return Add(*sargs)
         elif isinstance(A, Mul):
-            # [A*B, C] -> A*[B, C] + [A, C]*B
             a = A.args[0]
             b = Mul(*A.args[1:])
             c = B
@@ -154,7 +144,6 @@ class Commutator(Expr):
             second = Mul(comm2, b)
             return Add(first, second)
         elif isinstance(B, Mul):
-            # [A, B*C] -> [A, B]*C + B*[A, C]
             a = A
             b = B.args[0]
             c = Mul(*B.args[1:])
@@ -168,11 +157,9 @@ class Commutator(Expr):
             second = Mul(b, comm2)
             return Add(first, second)
 
-        # No changes, so return self
         return self
 
     def doit(self, **hints):
-        """ Evaluate commutator """
         A = self.args[0]
         B = self.args[1]
         if isinstance(A, Operator) and isinstance(B, Operator):

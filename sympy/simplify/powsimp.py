@@ -123,10 +123,7 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
     if not expr.is_Mul:
         return expr
 
-    # handle the Mul
     if combine in ('exp', 'all'):
-        # Collect base/exp data, while maintaining order in the
-        # non-commutative parts of the product
         c_powers = defaultdict(list)
         nc_part = []
         newexpr = []
@@ -142,13 +139,9 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                 if deep:
                     b, e = [recurse(i) for i in [b, e]]
                 if b.is_Pow or isinstance(b, exp):
-                    # don't let smthg like sqrt(x**a) split into x**a, 1/2
-                    # or else it will be joined as x**(a/2) later
                     b, e = b**e, S.One
                 c_powers[b].append(e)
             else:
-                # This is the logic that combines exponents for equal,
-                # but non-commutative bases: A**x*A**y == A**(x+y).
                 if nc_part:
                     b1, e1 = nc_part[-1].as_base_exp()
                     b2, e2 = term.as_base_exp()
@@ -158,11 +151,7 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                         continue
                 nc_part.append(term)
 
-        # add up exponents of common bases
         for b, e in ordered(iter(c_powers.items())):
-            # allow 2**x/4 -> 2**(x - 2); don't do this when b and e are
-            # Numbers since autoevaluation will undo it, e.g.
-            # 2**(1/3)/4 -> 2**(1/3 - 2) -> 2**(1/3)/4
             if (b and b.is_Rational and not all(ei.is_Number for ei in e) and \
                     coeff is not S.One and
                     b not in (S.One, S.NegativeOne)):
@@ -177,12 +166,10 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
             else:
                 c_powers[coeff] = S.One
 
-        # convert to plain dictionary
         c_powers = dict(c_powers)
 
-        # check for base and inverted base pairs
         be = list(c_powers.items())
-        skip = set()  # skip if we already saw them
+        skip = set()
         for b, e in be:
             if b in skip:
                 continue
@@ -198,7 +185,6 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                         e = c_powers.pop(binv)
                         c_powers[b] -= e
 
-        # check for base and negated base pairs
         be = list(c_powers.items())
         _n = S.NegativeOne
         for i, (b, e) in enumerate(be):
@@ -210,31 +196,14 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                     else:
                         c_powers[_n] = e
 
-        # filter c_powers and convert to a list
         c_powers = [(b, e) for b, e in c_powers.items() if e]
 
-        # ==============================================================
-        # check for Mul bases of Rational powers that can be combined with
-        # separated bases, e.g. x*sqrt(x*y)*sqrt(x*sqrt(x*y)) ->
-        # (x*sqrt(x*y))**(3/2)
-        # ---------------- helper functions
 
         def ratq(x):
-            '''Return Rational part of x's exponent as it appears in the bkey.
-            '''
             return bkey(x)[0][1]
 
         def bkey(b, e=None):
-            '''Return (b**s, c.q), c.p where e -> c*s. If e is not given then
-            it will be taken by using as_base_exp() on the input b.
-            e.g.
-                x**3/2 -> (x, 2), 3
-                x**y -> (x**y, 1), 1
-                x**(2*y/3) -> (x**y, 3), 2
-                exp(x/2) -> (exp(a), 2), 1
-
-            '''
-            if e is not None:  # coming from c_powers or from below
+            if e is not None:
                 if e.is_Integer:
                     return (b, S.One), e
                 elif e.is_Rational:
@@ -251,12 +220,6 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                 return bkey(*b.as_base_exp())
 
         def update(b):
-            '''Decide what to do with base, b. If its exponent is now an
-            integer multiple of the Rational denominator, then remove it
-            and put the factors of its base in the common_b dictionary or
-            update the existing bases if necessary. If it has been zeroed
-            out, simply remove the base.
-            '''
             newe, r = divmod(common_b[b], b[1])
             if not r:
                 common_b.pop(b)
@@ -268,9 +231,7 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                         common_b[b] += e
                         if b[1] != 1:
                             bases.append(b)
-        # ---------------- end of helper functions
 
-        # assemble a dictionary of the factors having a Rational power
         common_b = {}
         done = []
         bases = []
@@ -282,30 +243,28 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                 common_b[b] = e
             if b[1] != 1 and b[0].is_Mul:
                 bases.append(b)
-        bases.sort(key=default_sort_key)  # this makes tie-breaking canonical
-        bases.sort(key=measure, reverse=True)  # handle longest first
+        bases.sort(key=default_sort_key)
+        bases.sort(key=measure, reverse=True)
         for base in bases:
-            if base not in common_b:  # it may have been removed already
+            if base not in common_b:
                 continue
             b, exponent = base
-            last = False  # True when no factor of base is a radical
-            qlcm = 1  # the lcm of the radical denominators
+            last = False
+            qlcm = 1
             while True:
                 bstart = b
                 qstart = qlcm
 
-                bb = []  # list of factors
-                ee = []  # (factor's expo. and it's current value in common_b)
+                bb = []
+                ee = []
                 for bi in Mul.make_args(b):
                     bib, bie = bkey(bi)
                     if bib not in common_b or common_b[bib] < bie:
-                        ee = bb = []  # failed
+                        ee = bb = []
                         break
                     ee.append([bie, common_b[bib]])
                     bb.append(bib)
                 if ee:
-                    # find the number of integral extractions possible
-                    # e.g. [(1, 2), (2, 2)] -> min(2/1, 2/2) -> 1
                     min1 = ee[0][1]//ee[0][0]
                     for i in range(1, len(ee)):
                         rat = ee[i][1]//ee[i][0]
@@ -313,42 +272,26 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                             break
                         min1 = min(min1, rat)
                     else:
-                        # update base factor counts
-                        # e.g. if ee = [(2, 5), (3, 6)] then min1 = 2
-                        # and the new base counts will be 5-2*2 and 6-2*3
                         for i in range(len(bb)):
                             common_b[bb[i]] -= min1*ee[i][0]
                             update(bb[i])
-                        # update the count of the base
-                        # e.g. x**2*y*sqrt(x*sqrt(y)) the count of x*sqrt(y)
-                        # will increase by 4 to give bkey (x*sqrt(y), 2, 5)
                         common_b[base] += min1*qstart*exponent
-                if (last  # no more radicals in base
-                    or len(common_b) == 1  # nothing left to join with
-                    or all(k[1] == 1 for k in common_b)  # no rad's in common_b
+                if (last
+                    or len(common_b) == 1
+                    or all(k[1] == 1 for k in common_b)
                         ):
                     break
-                # see what we can exponentiate base by to remove any radicals
-                # so we know what to search for
-                # e.g. if base were x**(1/2)*y**(1/3) then we should
-                # exponentiate by 6 and look for powers of x and y in the ratio
-                # of 2 to 3
                 qlcm = lcm([ratq(bi) for bi in Mul.make_args(bstart)])
                 if qlcm == 1:
-                    break  # we are done
+                    break
                 b = bstart**qlcm
                 qlcm *= qstart
                 if all(ratq(bi) == 1 for bi in Mul.make_args(b)):
-                    last = True  # we are going to be done after this next pass
-            # this base no longer can find anything to join with and
-            # since it was longer than any other we are done with it
+                    last = True
             b, q = base
             done.append((b, common_b.pop(base)*Rational(1, q)))
 
-        # update c_powers and get ready to continue with powsimp
         c_powers = done
-        # there may be terms still in common_b that were bases that were
-        # identified as needing processing, so remove those, too
         for (b, q), e in common_b.items():
             if (b.is_Pow or isinstance(b, exp)) and \
                     q is not S.One and not b.exp.is_Rational:
@@ -359,10 +302,8 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
             c_powers.append((b, e))
         check = len(c_powers)
         c_powers = dict(c_powers)
-        assert len(c_powers) == check  # there should have been no duplicates
-        # ==============================================================
+        assert len(c_powers) == check
 
-        # rebuild the expression
         newexpr = expr.func(*(newexpr + [Pow(b, e) for b, e in c_powers.items()]))
         if combine == 'exp':
             return expr.func(newexpr, expr.func(*nc_part))
@@ -372,8 +313,6 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
 
     elif combine == 'base':
 
-        # Build c_powers and nc_part.  These must both be lists not
-        # dicts because exp's are not combined.
         c_powers = []
         nc_part = []
         for term in expr.args:
@@ -382,8 +321,6 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
             else:
                 nc_part.append(term)
 
-        # Pull out numerical coefficients from exponent if assumptions allow
-        # e.g., 2**(2*x) => 4**x
         for i in range(len(c_powers)):
             b, e = c_powers[i]
             if not (all(x.is_nonnegative for x in b.as_numer_denom()) or e.is_integer or force or b.is_polar):
@@ -392,9 +329,6 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
             if exp_c is not S.One and exp_t is not S.One:
                 c_powers[i] = [Pow(b, exp_c), exp_t]
 
-        # Combine bases whenever they have the same exponent and
-        # assumptions allow
-        # first gather the potential bases under the common exponent
         c_exp = defaultdict(list)
         for b, e in c_powers:
             if deep:
@@ -402,19 +336,16 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
             c_exp[e].append(b)
         del c_powers
 
-        # Merge back in the results of the above to form a new product
         c_powers = defaultdict(list)
         for e in c_exp:
             bases = c_exp[e]
 
-            # calculate the new base for e
 
             if len(bases) == 1:
                 new_base = bases[0]
             elif e.is_integer or force:
                 new_base = expr.func(*bases)
             else:
-                # see which ones can be joined
                 unk = []
                 nonneg = []
                 neg = []
@@ -425,16 +356,13 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                         nonneg.append(bi)
                     elif bi.is_polar:
                         nonneg.append(
-                            bi)  # polar can be treated like non-negative
+                            bi)
                     else:
                         unk.append(bi)
                 if len(unk) == 1 and not neg or len(neg) == 1 and not unk:
-                    # a single neg or a single unk can join the rest
                     nonneg.extend(unk + neg)
                     unk = neg = []
                 elif neg:
-                    # their negative signs cancel in groups of 2*q if we know
-                    # that e = p/q else we have to treat them as unknown
                     israt = False
                     if e.is_Rational:
                         israt = True
@@ -450,17 +378,11 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
                         neg = []
                     del israt
 
-                # these shouldn't be joined
                 for b in unk:
                     c_powers[b].append(e)
-                # here is a new joined base
                 new_base = expr.func(*(nonneg + neg))
-                # if there are positive parts they will just get separated
-                # again unless some change is made
 
                 def _terms(e):
-                    # return the number of terms of this expression
-                    # when multiplied out -- assuming no joining of terms
                     if e.is_Add:
                         return sum([_terms(ai) for ai in e.args])
                     if e.is_Mul:
@@ -472,10 +394,8 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
 
             c_powers[new_base].append(e)
 
-        # break out the powers from c_powers now
         c_part = [Pow(b, ei) for b, e in c_powers.items() for ei in e]
 
-        # we're done
         return expr.func(*(c_part + nc_part))
 
     else:
@@ -588,12 +508,6 @@ _y = Dummy('y')
 
 
 def _denest_pow(eq):
-    """
-    Denest powers.
-
-    This is a helper function for powdenest that performs the actual
-    transformation.
-    """
     from sympy.simplify.simplify import logcombine
 
     b, e = eq.as_base_exp()
@@ -603,7 +517,6 @@ def _denest_pow(eq):
             eq = new
             b, e = new.as_base_exp()
 
-    # denest exp with log terms in exponent
     if b is S.Exp1 and e.is_Mul:
         logs = []
         other = []
@@ -621,10 +534,7 @@ def _denest_pow(eq):
                             b.is_positive):
         return eq
 
-    # denest eq which is either pos**e or Pow**e or Mul**e or
-    # Mul(b1**e1, b2**e2)
 
-    # handle polar numbers specially
     polars, nonpolars = [], []
     for bb in Mul.make_args(b):
         if bb.is_polar:
@@ -638,7 +548,6 @@ def _denest_pow(eq):
             *powdenest(Mul(*nonpolars)**e)
 
     if b.is_Integer:
-        # use log to see if there is a power here
         logb = expand_log(log(b))
         if logb.is_Mul:
             c, logb = logb.args
@@ -646,17 +555,9 @@ def _denest_pow(eq):
             base = logb.args[0]
             return Pow(base, e)
 
-    # if b is not a Mul or any factor is an atom then there is nothing to do
     if not b.is_Mul or any(s.is_Atom for s in Mul.make_args(b)):
         return eq
 
-    # let log handle the case of the base of the argument being a Mul, e.g.
-    # sqrt(x**(2*i)*y**(6*i)) -> x**i*y**(3**i) if x and y are positive; we
-    # will take the log, expand it, and then factor out the common powers that
-    # now appear as coefficient. We do this manually since terms_gcd pulls out
-    # fractions, terms_gcd(x+x*y/2) -> x*(y + 2)/2 and we don't want the 1/2;
-    # gcd won't pull out numerators from a fraction: gcd(3*x, 9*x/2) -> x but
-    # we want 3*x. Neither work with noncommutatives.
 
     def nc_gcd(aa, bb):
         a, b = [i.as_coeff_Mul() for i in [aa, bb]]
@@ -672,7 +573,6 @@ def _denest_pow(eq):
             cg, rg = g.as_coeff_Mul()
             glogb = _keep_coeff(cg, rg*Add(*[a/g for a in args]))
 
-    # now put the log back together again
     if isinstance(glogb, log) or not glogb.is_Mul:
         if glogb.args[0].is_Pow or isinstance(glogb.args[0], exp):
             glogb = _denest_pow(glogb.args[0])
@@ -680,7 +580,6 @@ def _denest_pow(eq):
                 return Pow(glogb.base, glogb.exp*e)
         return eq
 
-    # the log(b) was a Mul so join any adds with logcombine
     add = []
     other = []
     for a in glogb.args:

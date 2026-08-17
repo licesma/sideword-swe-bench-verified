@@ -89,7 +89,6 @@ def AlternatingGroup(n):
     [1] Armstrong, M. "Groups and Symmetry"
 
     """
-    # small cases are special
     if n in (1, 2):
         return PermutationGroup([Permutation([0])])
 
@@ -204,7 +203,6 @@ def DihedralGroup(n):
     [1] https://en.wikipedia.org/wiki/Dihedral_group
 
     """
-    # small cases are special
     if n == 1:
         return PermutationGroup([Permutation([1, 0])])
     if n == 2:
@@ -218,7 +216,6 @@ def DihedralGroup(n):
     a.reverse()
     gen2 = _af_new(a)
     G = PermutationGroup([gen1, gen2])
-    # if n is a power of 2, group is nilpotent
     if n & (n-1) == 0:
         G._is_nilpotent = True
     else:

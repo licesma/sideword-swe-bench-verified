@@ -156,9 +156,6 @@ class DiagonalOf(MatrixExpr):
 
 
 class DiagonalizeVector(MatrixExpr):
-    """
-    Turn a vector into a diagonal matrix.
-    """
     def __new__(cls, vector):
         obj = MatrixExpr.__new__(cls, vector)
         shape = vector.shape

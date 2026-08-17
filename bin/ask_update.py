@@ -1,15 +1,6 @@
 #!/usr/bin/env python
 
-""" Update the ask_generated.py file
 
-This must be run each time known_facts is changed
-
-Should be run from sympy root directory
-
-$ python bin/ask_update.py
-"""
-
-# hook in-tree SymPy into Python path, if possible
 import os
 import sys
 

@@ -108,7 +108,6 @@ def separatevars(expr, symbols=[], dict=False, force=False):
 def _separatevars(expr, force):
     if len(expr.free_symbols) == 1:
         return expr
-    # don't destroy a Mul since much of the work may already be done
     if expr.is_Mul:
         args = list(expr.args)
         changed = False
@@ -119,11 +118,9 @@ def _separatevars(expr, force):
             expr = expr.func(*args)
         return expr
 
-    # get a Pow ready for expansion
     if expr.is_Pow:
         expr = Pow(separatevars(expr.base, force=force), expr.exp)
 
-    # First try other expansion methods
     expr = expr.expand(mul=False, multinomial=False, force=force)
 
     _expr, reps = posify(expr) if force else (expr, {})
@@ -132,16 +129,14 @@ def _separatevars(expr, force):
     if not expr.is_Add:
         return expr
 
-    # Find any common coefficients to pull out
     args = list(expr.args)
     commonc = args[0].args_cnc(cset=True, warn=False)[0]
     for i in args[1:]:
         commonc &= i.args_cnc(cset=True, warn=False)[0]
     commonc = Mul(*commonc)
-    commonc = commonc.as_coeff_Mul()[1]  # ignore constants
+    commonc = commonc.as_coeff_Mul()[1]
     commonc_set = commonc.args_cnc(cset=True, warn=False)[0]
 
-    # remove them
     for i, a in enumerate(args):
         c, nc = a.args_cnc(cset=True, warn=False)
         c = c - commonc_set
@@ -179,12 +174,10 @@ def _separatevars_dict(expr, symbols):
         if len(intersection) > 1:
             return None
         if len(intersection) == 0:
-            # There are no symbols, so it is part of the coefficient
             ret['coeff'].append(i)
         else:
             ret[intersection.pop()].append(i)
 
-    # rebuild
     for k, v in ret.items():
         ret[k] = Mul(*v)
 
@@ -258,32 +251,6 @@ def posify(eq):
 
 
 def hypersimp(f, k):
-    """Given combinatorial term f(k) simplify its consecutive term ratio
-       i.e. f(k+1)/f(k).  The input term can be composed of functions and
-       integer sequences which have equivalent representation in terms
-       of gamma special function.
-
-       The algorithm performs three basic steps:
-
-       1. Rewrite all functions in terms of gamma, if possible.
-
-       2. Rewrite all occurrences of gamma in terms of products
-          of gamma and rising factorial with integer,  absolute
-          constant exponent.
-
-       3. Perform simplification of nested fractions, powers
-          and if the resulting expression is a quotient of
-          polynomials, reduce their total degree.
-
-       If f(k) is hypergeometric then as result we arrive with a
-       quotient of polynomials of minimal degree. Otherwise None
-       is returned.
-
-       For more information on the implemented algorithm refer to:
-
-       1. W. Koepf, Algorithms for m-fold Hypergeometric Summation,
-          Journal of Symbolic Computation (1995) 20, 399-417
-    """
     f = sympify(f)
 
     g = f.subs(k, k + 1) / f
@@ -299,15 +266,6 @@ def hypersimp(f, k):
 
 
 def hypersimilar(f, g, k):
-    """Returns True if 'f' and 'g' are hyper-similar.
-
-       Similarity in hypergeometric sense means that a quotient of
-       f(k) and g(k) is a rational function in k.  This procedure
-       is useful in solving recurrence relations.
-
-       For more information see hypersimp().
-
-    """
     f, g = list(map(sympify, (f, g)))
 
     h = (f/g).rewrite(gamma)
@@ -523,12 +481,12 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
     from sympy.functions.special.bessel import BesselBase
     from sympy import Sum, Product
 
-    if not isinstance(expr, Basic) or not expr.args:  # XXX: temporary hack
+    if not isinstance(expr, Basic) or not expr.args:
         return expr
 
     if inverse and expr.has(Function):
         expr = inversecombine(expr)
-        if not expr.args:  # simplified to atomic
+        if not expr.args:
             return expr
 
     if not isinstance(expr, (Add, Mul, Pow, ExpBase)):
@@ -538,18 +496,12 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
     if not expr.is_commutative:
         expr = nc_simplify(expr)
 
-    # TODO: Apply different strategies, considering expression pattern:
-    # is it a purely rational function? Is there any trigonometric function?...
-    # See also https://github.com/sympy/sympy/pull/185.
 
     def shorter(*choices):
-        '''Return the choice that has the fewest ops. In case of a tie,
-        the expression listed first is selected.'''
         if not has_variety(choices):
             return choices[0]
         return min(choices, key=measure)
 
-    # rationalize Floats
     floats = False
     if rational is not False and expr.has(Float):
         floats = True
@@ -558,19 +510,18 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
     expr = bottom_up(expr, lambda w: getattr(w, 'normal', lambda: w)())
     expr = Mul(*powsimp(expr).as_content_primitive())
     _e = cancel(expr)
-    expr1 = shorter(_e, _mexpand(_e).cancel())  # issue 6829
+    expr1 = shorter(_e, _mexpand(_e).cancel())
     expr2 = shorter(together(expr, deep=True), together(expr1, deep=True))
 
     if ratio is S.Infinity:
         expr = expr2
     else:
         expr = shorter(expr2, expr1, expr)
-    if not isinstance(expr, Basic):  # XXX: temporary hack
+    if not isinstance(expr, Basic):
         return expr
 
     expr = factor_terms(expr, sign=False)
 
-    # hyperexpand automatically only works on hypergeometric terms
     expr = hyperexpand(expr)
 
     expr = piecewise_fold(expr)
@@ -585,8 +536,6 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
         expr = shorter(expand_log(expr, deep=True), logcombine(expr))
 
     if expr.has(CombinatorialFunction, gamma):
-        # expression with gamma functions or non-integer arguments is
-        # automatically passed to gammasimp
         expr = combsimp(expr)
 
     if expr.has(Sum):
@@ -607,7 +556,6 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
     if short.has(TrigonometricFunction, HyperbolicFunction, ExpBase):
         short = exptrigsimp(short)
 
-    # get rid of hollow 2-arg Mul factorization
     hollow_mul = Transform(
         lambda x: Mul(*x.args),
         lambda x:
@@ -632,7 +580,6 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
     if measure(expr) > ratio*measure(original_expr):
         expr = original_expr
 
-    # restore floats
     if floats and rational is None:
         expr = nfloat(expr, exponent=False)
 
@@ -640,13 +587,12 @@ def simplify(expr, ratio=1.7, measure=count_ops, rational=False, inverse=False):
 
 
 def sum_simplify(s):
-    """Main function for Sum simplification"""
     from sympy.concrete.summations import Sum
     from sympy.core.function import expand
 
     terms = Add.make_args(expand(s))
-    s_t = [] # Sum Terms
-    o_t = [] # Other Terms
+    s_t = []
+    o_t = []
 
     for term in terms:
         if isinstance(term, Mul):
@@ -665,13 +611,10 @@ def sum_simplify(s):
                 else:
                     other = other * mul_term
             if len(sum_terms):
-                #some simplification may have happened
-                #use if so
                 s_t.append(Mul(*sum_terms) * other)
             else:
                 o_t.append(other)
         elif isinstance(term, Sum):
-            #as above, we need to turn this into an add list
             r = term._eval_simplify()
             s_t.extend(Add.make_args(r))
         else:
@@ -683,11 +626,6 @@ def sum_simplify(s):
     return result
 
 def sum_combine(s_t):
-    """Helper function for Sum simplification
-
-       Attempts to simplify a list of sums, by combining limits / sum function's
-       returns the simplified sum
-    """
     from sympy.concrete.summations import Sum
 
 
@@ -712,28 +650,17 @@ def sum_combine(s_t):
     return result
 
 def factor_sum(self, limits=None, radical=False, clear=False, fraction=False, sign=True):
-    """Helper function for Sum simplification
-
-       if limits is specified, "self" is the inner part of a sum
-
-       Returns the sum with constant factors brought outside
-    """
     from sympy.core.exprtools import factor_terms
     from sympy.concrete.summations import Sum
 
     result = self.function if limits is None else self
     limits = self.limits if limits is None else limits
-    #avoid any confusion w/ as_independent
     if result == 0:
         return S.Zero
 
-    #get the summation variables
     sum_vars = set([limit.args[0] for limit in limits])
 
-    #finally we try to factor out any common terms
-    #and remove the from the sum if independent
     retv = factor_terms(result, radical=radical, clear=clear, fraction=fraction, sign=sign)
-    #avoid doing anything bad
     if not result.is_commutative:
         return Sum(result, *limits)
 
@@ -744,13 +671,9 @@ def factor_sum(self, limits=None, radical=False, clear=False, fraction=False, si
         return i * Sum(d, *limits)
 
 def sum_add(self, other, method=0):
-    """Helper function for Sum simplification"""
     from sympy.concrete.summations import Sum
     from sympy import Mul
 
-    #we know this is something in terms of a constant * a sum
-    #so we temporarily put the constants inside for simplification
-    #then simplify the result
     def __refactor(val):
         args = Mul.make_args(val)
         sumv = next(x for x in args if isinstance(x, Sum))
@@ -791,12 +714,11 @@ def sum_add(self, other, method=0):
 
 
 def product_simplify(s):
-    """Main function for Product simplification"""
     from sympy.concrete.products import Product
 
     terms = Mul.make_args(s)
-    p_t = [] # Product Terms
-    o_t = [] # Other Terms
+    p_t = []
+    o_t = []
 
     for term in terms:
         if isinstance(term, Product):
@@ -825,7 +747,6 @@ def product_simplify(s):
 
 
 def product_mul(self, other, method=0):
-    """Helper function for Product simplification"""
     from sympy.concrete.products import Product
 
     if type(self) == type(other):
@@ -852,10 +773,6 @@ def product_mul(self, other, method=0):
 
 
 def _nthroot_solve(p, n, prec):
-    """
-     helper function for ``nthroot``
-     It denests ``p**Rational(1, n)`` using its minimal polynomial
-    """
     from sympy.polys.numberfields import _minimal_polynomial_sq
     from sympy.solvers import solve
     while n % 2 == 0:
@@ -927,13 +844,10 @@ def logcombine(expr, force=False):
             return rv
 
         def gooda(a):
-            # bool to tell whether the leading ``a`` in ``a*log(x)``
-            # could appear as log(x**a)
-            return (a is not S.NegativeOne and  # -1 *could* go, but we disallow
+            return (a is not S.NegativeOne and
                 (a.is_real or force and a.is_real is not False))
 
         def goodlog(l):
-            # bool to tell whether log ``l``'s argument can combine with others
             a = l.args[0]
             return a.is_positive or force and a.is_nonpositive is not False
 
@@ -966,21 +880,11 @@ def logcombine(expr, force=False):
                 else:
                     other.append(a)
 
-        # if there is only one log in other, put it with the
-        # good logs
         if len(other) == 1 and isinstance(other[0], log):
             log1[()].append(([], other.pop()))
-        # if there is only one log at each coefficient and none have
-        # an exponent to place inside the log then there is nothing to do
         if not logs and all(len(log1[k]) == 1 and log1[k][0] == [] for k in log1):
             return rv
 
-        # collapse multi-logs as far as possible in a canonical way
-        # TODO: see if x*log(a)+x*log(a)*log(b) -> x*log(a)*(1+log(b))?
-        # -- in this case, it's unambiguous, but if it were were a log(c) in
-        # each term then it's arbitrary whether they are grouped by log(a) or
-        # by log(c). So for now, just leave this alone; it's probably better to
-        # let the user decide
         for o, e, l in logs:
             l = list(ordered(l))
             e = log(l.pop(0).args[0]**Mul(*e))
@@ -988,24 +892,20 @@ def logcombine(expr, force=False):
                 li = l.pop(0)
                 e = log(li.args[0]**e)
             c, l = Mul(*o), e
-            if isinstance(l, log):  # it should be, but check to be sure
+            if isinstance(l, log):
                 log1[(c,)].append(([], l))
             else:
                 other.append(c*l)
 
-        # logs that have the same coefficient can multiply
         for k in list(log1.keys()):
             log1[Mul(*k)] = log(logcombine(Mul(*[
                 l.args[0]**Mul(*c) for c, l in log1.pop(k)]),
                 force=force), evaluate=False)
 
-        # logs that have oppositely signed coefficients can divide
         for k in ordered(list(log1.keys())):
-            if not k in log1:  # already popped as -k
+            if not k in log1:
                 continue
             if -k in log1:
-                # figure out which has the minus sign; the one with
-                # more op counts should be the one
                 num, den = k, -k
                 if num.count_ops() > den.count_ops():
                     num, den = den, num
@@ -1078,10 +978,6 @@ def walk(e, *target):
 
 
 def bottom_up(rv, F, atoms=False, nonbasic=False):
-    """Apply ``F`` to all expressions in an expression tree from the
-    bottom up. If ``atoms`` is True, apply ``F`` even if there are no args;
-    if ``nonbasic`` is True, try to apply ``F`` to non-Basic objects.
-    """
     args = getattr(rv, 'args', None)
     if args is not None:
         if args:
@@ -1125,10 +1021,6 @@ def besselsimp(expr):
     >>> besselsimp(z*besseli(0, z) + z*(besseli(2, z))/2 + besseli(1, z))
     3*z*besseli(0, z)/2
     """
-    # TODO
-    # - better algorithm?
-    # - simplify (cos(pi*b)*besselj(b,z) - besselj(-b,z))/sin(pi*b) ...
-    # - use contiguity relations?
 
     def replacer(fro, to, factors):
         factors = set(factors)
@@ -1313,15 +1205,10 @@ def nsimplify(expr, constants=(), tolerance=None, full=False, rational=None,
     if rational or expr.free_symbols:
         return _real_to_rational(expr, tolerance, rational_conversion)
 
-    # SymPy's default tolerance for Rationals is 15; other numbers may have
-    # lower tolerances set, so use them to pick the largest tolerance if None
-    # was given
     if tolerance is None:
         tolerance = 10**-min([15] +
              [mpmath.libmp.libmpf.prec_to_dps(n._prec)
              for n in expr.atoms(Float)])
-    # XXX should prec be set independent of tolerance or should it be computed
-    # from tolerance?
     prec = 30
     bprec = int(prec*3.33)
 
@@ -1336,7 +1223,6 @@ def nsimplify(expr, constants=(), tolerance=None, full=False, rational=None,
     exprval = expr.evalf(prec, chop=True)
     re, im = exprval.as_real_imag()
 
-    # safety check to make sure that this evaluated to a number
     if not (re.is_Number and im.is_Number):
         return expr
 
@@ -1344,7 +1230,6 @@ def nsimplify(expr, constants=(), tolerance=None, full=False, rational=None,
         orig = mpmath.mp.dps
         xv = x._to_mpmath(bprec)
         try:
-            # We'll be happy with low precision if a simple fraction
             if not (tolerance or full):
                 mpmath.mp.dps = 15
                 rat = mpmath.pslq([xv, 1])
@@ -1358,14 +1243,12 @@ def nsimplify(expr, constants=(), tolerance=None, full=False, rational=None,
             if full:
                 newexpr = newexpr[0]
             expr = sympify(newexpr)
-            if x and not expr:  # don't let x become 0
+            if x and not expr:
                 raise ValueError
             if expr.is_finite is False and not xv in [mpmath.inf, mpmath.ninf]:
                 raise ValueError
             return expr
         finally:
-            # even though there are returns above, this is executed
-            # before leaving
             mpmath.mp.dps = orig
     try:
         if re:
@@ -1378,8 +1261,6 @@ def nsimplify(expr, constants=(), tolerance=None, full=False, rational=None,
         return expr
 
     rv = re + im*S.ImaginaryUnit
-    # if there was a change or rational is explicitly not wanted
-    # return the value, else return the Rational representation
     if rv != expr or rational is False:
         return rv
     return _real_to_rational(expr, rational_conversion=rational_conversion)
@@ -1432,7 +1313,6 @@ def _real_to_rational(expr, tolerance=None, rational_conversion='base10'):
                 raise ValueError("rational_conversion must be 'base10' or 'exact'")
 
             r = nsimplify(fl, rational=False)
-            # e.g. log(3).n() -> log(3) instead of a Rational
             if fl and not r:
                 r = Rational(fl)
             elif not r.is_Rational:
@@ -1548,17 +1428,7 @@ def nc_simplify(expr, deep=True):
     else:
         _Add, _Mul, _Pow, _Symbol = Add, Mul, Pow, Symbol
 
-    # =========== Auxiliary functions ========================
     def _overlaps(args):
-        # Calculate a list of lists m such that m[i][j] contains the lengths
-        # of all possible overlaps between args[:i+1] and args[i+1+j:].
-        # An overlap is a suffix of the prefix that matches a prefix
-        # of the suffix.
-        # For example, let expr=c*a*b*a*b*a*b*a*b. Then m[3][0] contains
-        # the lengths of overlaps of c*a*b*a*b with a*b*a*b. The overlaps
-        # are a*b*a*b, a*b and the empty word so that m[3][0]=[4,2,0].
-        # All overlaps rather than only the longest one are recorded
-        # because this information helps calculate other overlap lengths.
         m = [[([1, 0] if a == args[0] else [0]) for a in args[1:]]]
         for i in range(1, len(args)):
             overlaps = []
@@ -1574,12 +1444,7 @@ def nc_simplify(expr, deep=True):
         return m
 
     def _reduce_inverses(_args):
-        # replace consecutive negative powers by an inverse
-        # of a product of positive powers, e.g. a**-1*b**-1*c
-        # will simplify to (a*b)**-1*c;
-        # return that new args list and the number of negative
-        # powers in it (inv_tot)
-        inv_tot = 0 # total number of inverses
+        inv_tot = 0
         inverses = []
         args = []
         for arg in _args:
@@ -1600,9 +1465,6 @@ def nc_simplify(expr, deep=True):
         return inv_tot, tuple(args)
 
     def get_score(s):
-        # compute the number of arguments of s
-        # (including in nested expressions) overall
-        # but ignore exponents
         if isinstance(s, _Pow):
             return get_score(s.args[0])
         elif isinstance(s, (_Add, _Mul)):
@@ -1610,12 +1472,9 @@ def nc_simplify(expr, deep=True):
         return 1
 
     def compare(s, alt_s):
-        # compare two possible simplifications and return a
-        # "better" one
         if s != alt_s and get_score(alt_s) < get_score(s):
             return alt_s
         return s
-    # ========================================================
 
     if not isinstance(expr, (_Add, _Mul, _Pow)) or expr.is_commutative:
         return expr
@@ -1628,16 +1487,12 @@ def nc_simplify(expr, deep=True):
     elif isinstance(expr, _Add):
         return _Add(*[nc_simplify(a, deep=deep) for a in args]).doit()
     else:
-        # get the non-commutative part
         c_args, args = expr.args_cnc()
         com_coeff = Mul(*c_args)
         if com_coeff != 1:
             return com_coeff*nc_simplify(expr/com_coeff, deep=deep)
 
     inv_tot, args = _reduce_inverses(args)
-    # if most arguments are negative, work with the inverse
-    # of the expression, e.g. a**-1*b*a**-1*c**-1 will become
-    # (c*a*b**-1*a)**-1 at the end so can work with c*a*b**-1*a
     invert = False
     if inv_tot > len(args)/2:
         invert = True
@@ -1648,49 +1503,31 @@ def nc_simplify(expr, deep=True):
 
     m = _overlaps(args)
 
-    # simps will be {subterm: end} where `end` is the ending
-    # index of a sequence of repetitions of subterm;
-    # this is for not wasting time with subterms that are part
-    # of longer, already considered sequences
     simps = {}
 
     post = 1
     pre = 1
 
-    # the simplification coefficient is the number of
-    # arguments by which contracting a given sequence
-    # would reduce the word; e.g. in a*b*a*b*c*a*b*c,
-    # contracting a*b*a*b to (a*b)**2 removes 3 arguments
-    # while a*b*c*a*b*c to (a*b*c)**2 removes 6. It's
-    # better to contract the latter so simplification
-    # with a maximum simplification coefficient will be chosen
     max_simp_coeff = 0
-    simp = None # information about future simplification
+    simp = None
 
     for i in range(1, len(args)):
         simp_coeff = 0
-        l = 0 # length of a subterm
-        p = 0 # the power of a subterm
+        l = 0
+        p = 0
         if i < len(args) - 1:
             rep = m[i][0]
-        start = i # starting index of the repeated sequence
-        end = i+1 # ending index of the repeated sequence
+        start = i
+        end = i+1
         if i == len(args)-1 or rep == [0]:
-            # no subterm is repeated at this stage, at least as
-            # far as the arguments are concerned - there may be
-            # a repetition if powers are taken into account
             if (isinstance(args[i], _Pow) and
                             not isinstance(args[i].args[0], _Symbol)):
                 subterm = args[i].args[0].args
                 l = len(subterm)
                 if args[i-l:i] == subterm:
-                    # e.g. a*b in a*b*(a*b)**2 is not repeated
-                    # in args (= [a, b, (a*b)**2]) but it
-                    # can be matched here
                     p += 1
                     start -= l
                 if args[i+1:i+1+l] == subterm:
-                    # e.g. a*b in (a*b)**2*a*b
                     p += 1
                     end += l
             if p:
@@ -1698,32 +1535,25 @@ def nc_simplify(expr, deep=True):
             else:
                 continue
         else:
-            l = rep[0] # length of the longest repeated subterm at this point
+            l = rep[0]
             start -= l - 1
             subterm = args[start:end]
             p = 2
             end += l
 
         if subterm in simps and simps[subterm] >= start:
-            # the subterm is part of a sequence that
-            # has already been considered
             continue
 
-        # count how many times it's repeated
         while end < len(args):
             if l in m[end-1][0]:
                 p += 1
                 end += l
             elif isinstance(args[end], _Pow) and args[end].args[0].args == subterm:
-                # for cases like a*b*a*b*(a*b)**2*a*b
                 p += args[end].args[1]
                 end += 1
             else:
                 break
 
-        # see if another match can be made, e.g.
-        # for b*a**2 in b*a**2*b*a**3 or a*b in
-        # a**2*b*a*b
 
         pre_exp = 0
         pre_arg = 1
@@ -1761,15 +1591,6 @@ def nc_simplify(expr, deep=True):
                 end += l
                 p += 1
 
-        # Consider a*b*a**2*b*a**2*b*a:
-        # b*a**2 is explicitly repeated, but note
-        # that in this case a*b*a is also repeated
-        # so there are two possible simplifications:
-        # a*(b*a**2)**3*a**-1 or (a*b*a)**3
-        # The latter is obviously simpler.
-        # But in a*b*a**2*b**2*a**2 the simplifications are
-        # a*(b*a**2)**2 and (a*b*a)**3*a in which case
-        # it's better to stick with the shorter subterm
         if post_exp and exp % 2 == 0 and start > 0:
             exp = exp/2
             _pre_exp = 1
@@ -1809,8 +1630,6 @@ def nc_simplify(expr, deep=True):
         post = post*nc_simplify(_Mul(*args[simp[3]:]), deep=deep)
         simp = pre*subterm*post
         if pre != 1 or post != 1:
-            # new simplifications may be possible but no need
-            # to recurse over arguments
             simp = nc_simplify(simp, deep=False)
     else:
         simp = _Mul(*args)
@@ -1818,7 +1637,6 @@ def nc_simplify(expr, deep=True):
     if invert:
         simp = _Pow(simp, -1)
 
-    # see if factor_nc(expr) is simplified better
     if not isinstance(expr, MatrixExpr):
         f_expr = factor_nc(expr)
         if f_expr != expr:

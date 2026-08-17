@@ -1,10 +1,4 @@
 #!/usr/bin/env python
-"""
-A tool to help keep .mailmap up-to-date with the
-current git authors.
-
-See also bin/authors_update.py
-"""
 
 import codecs
 import sys
@@ -27,7 +21,6 @@ def yellow(text):
 def blue(text):
     return "\033[34m%s\033[0m" % text
 
-# put sympy on the path
 mailmap_update_path = os.path.abspath(__file__)
 mailmap_update_dir = os.path.dirname(mailmap_update_path)
 sympy_top = os.path.split(mailmap_update_dir)[0]
@@ -38,7 +31,6 @@ if os.path.isdir(sympy_dir):
 from sympy.utilities.misc import filldedent
 from sympy.utilities.iterables import sift
 
-# check git version
 minimal = '1.8.4.2'
 git_ver = run(['git', '--version'], stdout=PIPE, encoding='utf-8').stdout[12:]
 if LooseVersion(git_ver) < LooseVersion(minimal):
@@ -52,11 +44,9 @@ def author_name(line):
 sysexit = 0
 print(blue("checking git authors..."))
 
-# read git authors
 git_command = ['git', 'log', '--format=%aN <%aE>']
 git_people = sorted(set(run(git_command, stdout=PIPE, encoding='utf-8').stdout.strip().split("\n")))
 
-# check for ambiguous emails
 
 dups = defaultdict(list)
 near_dups = defaultdict(list)
@@ -77,14 +67,10 @@ if multi:
             print('\t%s' % e)
     sysexit = 1
 
-# warn for nearly ambiguous email addresses
 dups = near_dups
-# some may have been real dups, so disregard those
-# for which all email addresses were the same
 multi = [k for k in dups if len(dups[k]) > 1 and
     len(set([i for i, _ in dups[k]])) > 1]
 if multi:
-    # not fatal but make it red
     print()
     print(red(filldedent("""
         Ambiguous email address warning: git treats the
@@ -97,7 +83,6 @@ if multi:
         for _, e in sorted(dups[k]):
             print('\t%s' % e)
 
-# warn for ambiguous names
 dups = defaultdict(list)
 for i in git_people:
     dups[author_name(i)].append(i)
@@ -118,16 +103,12 @@ if multi:
 print()
 print(blue("checking .mailmap..."))
 
-# put entries in order -- this will help the user
-# to see if there are already existing entries for an author
 file = codecs.open(os.path.realpath(os.path.join(
         __file__, os.path.pardir, os.path.pardir, ".mailmap")),
         "r", "utf-8").read()
 blankline = not file or file.endswith('\n')
 lines = file.splitlines()
 def key(line):
-    # return lower case first address on line or
-    # raise an error if not an entry
     if '#' in line:
         line = line.split('#')[0]
     L, R = line.count("<"), line.count(">")
@@ -143,10 +124,6 @@ for i, line in enumerate(lines):
 
 out = []
 for k in who:
-    # put long entries before short since if they match, the
-    # short entries will be ignored. The ORDER MATTERS
-    # so don't re-order the lines for a given address.
-    # Other tidying up could be done but we won't do that here.
     def short_entry(line):
         if line.count('<') == 2:
             if line.split('>', 1)[1].split('<')[0].strip():
@@ -155,7 +132,7 @@ for k in who:
     if len(who[k]) == 1:
         line = who[k][0]
         if not line.strip():
-            continue  # ignore blank lines
+            continue
         out.append(line)
     else:
         uniq = list(OrderedDict.fromkeys(who[k]))
@@ -164,7 +141,6 @@ for k in who:
         out.extend(short)
 
 if out != lines or not blankline:
-    # write lines
     with codecs.open(os.path.realpath(os.path.join(
             __file__, os.path.pardir, os.path.pardir, ".mailmap")),
             "w", "utf-8") as fd:

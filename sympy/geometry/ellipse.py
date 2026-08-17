@@ -1,10 +1,3 @@
-"""Elliptical geometrical entities.
-
-Contains
-* Ellipse
-* Circle
-
-"""
 
 from __future__ import division, print_function
 
@@ -113,7 +106,6 @@ class Ellipse(GeometrySet):
         return False
 
     def __eq__(self, o):
-        """Is the other GeometryEntity the same as this ellipse?"""
         return isinstance(o, Ellipse) and (self.center == o.center and
                                            self.hradius == o.hradius and
                                            self.vradius == o.vradius)
@@ -156,16 +148,6 @@ class Ellipse(GeometrySet):
         return GeometryEntity.__new__(cls, center, hradius, vradius, **kwargs)
 
     def _svg(self, scale_factor=1., fill_color="#66cc99"):
-        """Returns SVG ellipse element for the Ellipse.
-
-        Parameters
-        ==========
-
-        scale_factor : float
-            Multiplication factor for the SVG stroke-width.  Default is 1.
-        fill_color : str, optional
-            Hex string for fill color. Default is "#66cc99".
-        """
 
         from sympy.core.evalf import N
 
@@ -272,10 +254,6 @@ class Ellipse(GeometrySet):
 
     @property
     def bounds(self):
-        """Return a tuple (xmin, ymin, xmax, ymax) representing the bounding
-        rectangle for the geometric figure.
-
-        """
 
         h, v = self.hradius, self.vradius
         return (self.center.x - h, self.center.y - v, self.center.x + h, self.center.y + v)
@@ -321,10 +299,8 @@ class Ellipse(GeometrySet):
 
         """
         if self.eccentricity == 1:
-            # degenerate
             return 4*self.major
         elif self.eccentricity == 0:
-            # circle
             return 2*pi*self.hradius
         else:
             return 4*self.major*elliptic_e(self.eccentricity**2)
@@ -392,10 +368,6 @@ class Ellipse(GeometrySet):
             return False
 
         if len(self.foci) == 2:
-            # if the combined distance from the foci to p (h1 + h2) is less
-            # than the combined distance from the foci to the minor axis
-            # (which is the same as the major axis length) then p is inside
-            # the ellipse
             h1, h2 = [f.distance(p) for f in self.foci]
             test = 2*self.major - (h1 + h2)
         else:
@@ -546,14 +518,10 @@ class Ellipse(GeometrySet):
         if hr == vr:
             return (c, c)
 
-        # calculate focus distance manually, since focus_distance calls this
-        # routine
         fd = sqrt(self.major**2 - self.minor**2)
         if hr == self.minor:
-            # foci on the y-axis
             return (c + Point(0, -fd), c + Point(0, fd))
         elif hr == self.major:
-            # foci on the x-axis
             return (c + Point(-fd, 0), c + Point(fd, 0))
 
     @property
@@ -661,7 +629,6 @@ class Ellipse(GeometrySet):
         >>> e.intersection(Ellipse(Point(-1, 0), 3, 4))
         [Point2D(-17/5, -12/5), Point2D(-17/5, 12/5), Point2D(7/5, -12/5), Point2D(7/5, 12/5)]
         """
-        # TODO: Replace solve with nonlinsolve, when nonlinsolve will be able to solve in real domain
         x = Dummy('x', real=True)
         y = Dummy('y', real=True)
 
@@ -897,9 +864,6 @@ class Ellipse(GeometrySet):
         """
         p = Point(p, dim=2)
 
-        # XXX change True to something like self.angle == 0 if the arbitrarily
-        # rotated ellipse is introduced.
-        # https://github.com/sympy/sympy/issues/2815)
         if True:
             rv = []
             if p.x == self.center.x:
@@ -907,12 +871,8 @@ class Ellipse(GeometrySet):
             if p.y == self.center.y:
                 rv.append(Line(self.center, slope=0))
             if rv:
-                # at these special orientations of p either 1 or 2 normals
-                # exist and we are done
                 return rv
 
-        # find the 4 normal points and construct lines through them with
-        # the corresponding slope
         x, y = Dummy('x', real=True), Dummy('y', real=True)
         eq = self.equation(x, y)
         dydx = idiff(eq, y, x)
@@ -920,15 +880,12 @@ class Ellipse(GeometrySet):
         slope = Line(p, (x, y)).slope
         seq = slope - norm
 
-        # TODO: Replace solve with solveset, when this line is tested
         yis = solve(seq, y)[0]
         xeq = eq.subs(y, yis).as_numer_denom()[0].expand()
         if len(xeq.free_symbols) == 1:
             try:
-                # this is so much faster, it's worth a try
                 xsol = Poly(xeq, x).real_roots()
             except (DomainError, PolynomialError, NotImplementedError):
-                # TODO: Replace solve with solveset, when these lines are tested
                 xsol = _nsort(solve(xeq, x), separated=True)[0]
             points = [Point(i, solve(eq.subs(x, i), y)[0]) for i in xsol]
         else:
@@ -1094,13 +1051,10 @@ class Ellipse(GeometrySet):
         from sympy import sin, cos, Rational
         t = _symbol('t', real=True)
         x, y = self.arbitrary_point(t).args
-        # get a random value in [-1, 1) corresponding to cos(t)
-        # and confirm that it will test as being in the ellipse
         if seed is not None:
             rng = random.Random(seed)
         else:
             rng = random
-        # simplify this now or else the Float will turn s into a Float
         r = Rational(rng.random())
         c = 2*r - 1
         s = sqrt(1 - c**2)
@@ -1171,7 +1125,6 @@ class Ellipse(GeometrySet):
             return super(Ellipse, self).rotate(angle, pt)
         if (2*angle/S.Pi).is_integer:
             return self.func(self.center.rotate(angle, pt), self.vradius, self.hradius)
-        # XXX see https://github.com/sympy/sympy/issues/2815 for general ellipes
         raise NotImplementedError('Only rotations of pi/2 are currently supported for Ellipse.')
 
     def scale(self, x=1, y=1, pt=None):
@@ -1254,24 +1207,18 @@ class Ellipse(GeometrySet):
                 test = self.radius - Point.distance(self.center, p)
             if test.is_number and test.is_positive:
                 return []
-            # else p is outside the ellipse or we can't tell. In case of the
-            # latter, the solutions returned will only be valid if
-            # the point is not inside the ellipse; if it is, nan will result.
             x, y = Dummy('x'), Dummy('y')
             eq = self.equation(x, y)
             dydx = idiff(eq, y, x)
             slope = Line(p, Point(x, y)).slope
 
-            # TODO: Replace solve with solveset, when this line is tested
             tangent_points = solve([slope - dydx, eq], [x, y])
 
-            # handle horizontal and vertical tangent lines
             if len(tangent_points) == 1:
                 assert tangent_points[0][
                            0] == p.x or tangent_points[0][1] == p.y
                 return [Line(p, p + Point(1, 0)), Line(p, p + Point(0, 1))]
 
-            # others
             return [Line(p, tangent_points[0]), Line(p, tangent_points[1])]
 
     @property
@@ -1341,7 +1288,6 @@ class Ellipse(GeometrySet):
         if point is None:
             return I_xx, I_yy, I_xy
 
-        # parallel axis theorem
         I_xx = I_xx + self.area*((point[1] - self.center.y)**2)
         I_yy = I_yy + self.area*((point[0] - self.center.x)**2)
         I_xy = I_xy + self.area*(point[0] - self.center.x)*(point[1] - self.center.y)
@@ -1451,10 +1397,8 @@ class Circle(Ellipse):
                 c = t.circumcenter
                 r = t.circumradius
             elif len(args) == 2:
-                # Assume (center, radius) pair
                 c = Point(args[0], dim=2, evaluate=evaluate)
                 r = args[1]
-                # this will prohibit imaginary radius
                 try:
                     r = Point(r, 0, evaluate=evaluate).x
                 except:

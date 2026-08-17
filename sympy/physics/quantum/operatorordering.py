@@ -1,4 +1,3 @@
-"""Functions for reordering operator expressions."""
 
 import warnings
 
@@ -15,11 +14,6 @@ __all__ = [
 
 
 def _expand_powers(factors):
-    """
-    Helper function for normal_ordered_form and normal_order: Expand a
-    power expression to a multiplication expression so that that the
-    expression can be handled by the normal ordering functions.
-    """
 
     new_factors = []
     for factor in factors.args:
@@ -36,13 +30,6 @@ def _expand_powers(factors):
 
 def _normal_ordered_form_factor(product, independent=False, recursive_limit=10,
                                 _recursive_depth=0):
-    """
-    Helper function for normal_ordered_form_factor: Write multiplication
-    expression with bosonic or fermionic operators on normally ordered form,
-    using the bosonic and fermionic commutation relations. The resulting
-    operator expression is equivalent to the argument, but will in general be
-    a sum of operator products instead of a simple product.
-    """
 
     factors = _expand_powers(product)
 
@@ -51,7 +38,6 @@ def _normal_ordered_form_factor(product, independent=False, recursive_limit=10,
     while n < len(factors) - 1:
 
         if isinstance(factors[n], BosonOp):
-            # boson
             if not isinstance(factors[n + 1], BosonOp):
                 new_factors.append(factors[n])
 
@@ -84,7 +70,6 @@ def _normal_ordered_form_factor(product, independent=False, recursive_limit=10,
                     n += 1
 
         elif isinstance(factors[n], FermionOp):
-            # fermion
             if not isinstance(factors[n + 1], FermionOp):
                 new_factors.append(factors[n])
 
@@ -145,11 +130,6 @@ def _normal_ordered_form_factor(product, independent=False, recursive_limit=10,
 
 def _normal_ordered_form_terms(expr, independent=False, recursive_limit=10,
                                _recursive_depth=0):
-    """
-    Helper function for normal_ordered_form: loop through each term in an
-    addition expression and call _normal_ordered_form_factor to perform the
-    factor to an normally ordered expression.
-    """
 
     new_terms = []
     for term in expr.args:
@@ -209,11 +189,6 @@ def normal_ordered_form(expr, independent=False, recursive_limit=10,
 
 
 def _normal_order_factor(product, recursive_limit=10, _recursive_depth=0):
-    """
-    Helper function for normal_order: Normal order a multiplication expression
-    with bosonic or fermionic operators. In general the resulting operator
-    expression will not be equivalent to original product.
-    """
 
     factors = _expand_powers(product)
 
@@ -223,7 +198,6 @@ def _normal_order_factor(product, recursive_limit=10, _recursive_depth=0):
 
         if (isinstance(factors[n], BosonOp) and
                 factors[n].is_annihilation):
-            # boson
             if not isinstance(factors[n + 1], BosonOp):
                 new_factors.append(factors[n])
             else:
@@ -238,7 +212,6 @@ def _normal_order_factor(product, recursive_limit=10, _recursive_depth=0):
 
         elif (isinstance(factors[n], FermionOp) and
               factors[n].is_annihilation):
-            # fermion
             if not isinstance(factors[n + 1], FermionOp):
                 new_factors.append(factors[n])
             else:
@@ -269,11 +242,6 @@ def _normal_order_factor(product, recursive_limit=10, _recursive_depth=0):
 
 
 def _normal_order_terms(expr, recursive_limit=10, _recursive_depth=0):
-    """
-    Helper function for normal_order: look through each term in an addition
-    expression and call _normal_order_factor to perform the normal ordering
-    on the factors.
-    """
 
     new_terms = []
     for term in expr.args:

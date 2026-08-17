@@ -1,4 +1,3 @@
-"""Functions for generating interesting polynomials, e.g. for benchmarking. """
 
 from __future__ import print_function, division
 
@@ -24,17 +23,6 @@ from sympy.utilities import subsets, public
 
 @public
 def swinnerton_dyer_poly(n, x=None, polys=False):
-    """Generates n-th Swinnerton-Dyer polynomial in `x`.
-
-    Parameters
-    ----------
-    n : int
-        `n` decides the order of polynomial
-    x : optional
-    polys : bool, optional
-        ``polys=True`` returns an expression, otherwise
-        (default) returns an expression.
-    """
     from .numberfields import minimal_polynomial
     if n <= 0:
         raise ValueError(
@@ -65,17 +53,6 @@ def swinnerton_dyer_poly(n, x=None, polys=False):
 
 @public
 def cyclotomic_poly(n, x=None, polys=False):
-    """Generates cyclotomic polynomial of order `n` in `x`.
-
-    Parameters
-    ----------
-    n : int
-        `n` decides the order of polynomial
-    x : optional
-    polys : bool, optional
-        ``polys=True`` returns an expression, otherwise
-        (default) returns an expression.
-    """
     if n <= 0:
         raise ValueError(
             "can't generate cyclotomic polynomial of order %s" % n)
@@ -92,12 +69,6 @@ def cyclotomic_poly(n, x=None, polys=False):
 
 @public
 def symmetric_poly(n, *gens, **args):
-    """Generates symmetric polynomial of order `n`.
-
-    Returns a Poly object when ``polys=True``, otherwise
-    (default) returns an expression.
-    """
-    # TODO: use an explicit keyword argument when Python 2 support is dropped
     gens = _analyze_gens(gens)
 
     if n < 0 or n > len(gens) or not gens:
@@ -115,26 +86,6 @@ def symmetric_poly(n, *gens, **args):
 
 @public
 def random_poly(x, n, inf, sup, domain=ZZ, polys=False):
-    """Generates a polynomial of degree ``n`` with coefficients in
-    ``[inf, sup]``.
-
-    Parameters
-    ----------
-    x
-        `x` is the independent term of polynomial
-    n : int
-        `n` decides the order of polynomial
-    inf
-        Lower limit of range in which coefficients lie
-    sup
-        Upper limit of range in which coefficients lie
-    domain : optional
-         Decides what ring the coefficients are supposed
-         to belong. Default is set to Integers.
-    polys : bool, optional
-        ``polys=True`` returns an expression, otherwise
-        (default) returns an expression.
-    """
     poly = Poly(dup_random(n, inf, sup, domain), x, domain=domain)
 
     return poly if polys else poly.as_expr()
@@ -142,7 +93,6 @@ def random_poly(x, n, inf, sup, domain=ZZ, polys=False):
 
 @public
 def interpolating_poly(n, x, X='x', Y='y'):
-    """Construct Lagrange interpolating polynomial for ``n`` data points. """
     if isinstance(X, string_types):
         X = symbols("%s:%s" % (X, n))
 
@@ -161,7 +111,6 @@ def interpolating_poly(n, x, X='x', Y='y'):
 
 
 def fateman_poly_F_1(n):
-    """Fateman's GCD benchmark: trivial GCD """
     Y = [Symbol('y_' + str(i)) for i in range(n + 1)]
 
     y_0, y_1 = Y[0], Y[1]
@@ -178,7 +127,6 @@ def fateman_poly_F_1(n):
 
 
 def dmp_fateman_poly_F_1(n, K):
-    """Fateman's GCD benchmark: trivial GCD """
     u = [K(1), K(0)]
 
     for i in range(n):
@@ -208,7 +156,6 @@ def dmp_fateman_poly_F_1(n, K):
 
 
 def fateman_poly_F_2(n):
-    """Fateman's GCD benchmark: linearly dense quartic inputs """
     Y = [Symbol('y_' + str(i)) for i in range(n + 1)]
 
     y_0 = Y[0]
@@ -224,7 +171,6 @@ def fateman_poly_F_2(n):
 
 
 def dmp_fateman_poly_F_2(n, K):
-    """Fateman's GCD benchmark: linearly dense quartic inputs """
     u = [K(1), K(0)]
 
     for i in range(n - 1):
@@ -245,7 +191,6 @@ def dmp_fateman_poly_F_2(n, K):
 
 
 def fateman_poly_F_3(n):
-    """Fateman's GCD benchmark: sparse inputs (deg f ~ vars f) """
     Y = [Symbol('y_' + str(i)) for i in range(n + 1)]
 
     y_0 = Y[0]
@@ -261,7 +206,6 @@ def fateman_poly_F_3(n):
 
 
 def dmp_fateman_poly_F_3(n, K):
-    """Fateman's GCD benchmark: sparse inputs (deg f ~ vars f) """
     u = dup_from_raw_dict({n + 1: K.one}, K)
 
     for i in range(0, n - 1):
@@ -279,7 +223,6 @@ def dmp_fateman_poly_F_3(n, K):
 
     return dmp_mul(f, h, n, K), dmp_mul(g, h, n, K), h
 
-# A few useful polynomials from Wang's paper ('78).
 
 from sympy.polys.rings import ring
 

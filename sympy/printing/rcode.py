@@ -1,12 +1,3 @@
-"""
-R code printer
-
-The RCodePrinter converts single sympy expressions into single R expressions,
-using the functions defined in math.h where possible.
-
-
-
-"""
 
 from __future__ import print_function, division
 
@@ -16,10 +7,7 @@ from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.precedence import precedence, PRECEDENCE
 from sympy.sets.fancysets import Range
 
-# dictionary mapping sympy function to (argument_conditions, C_function).
-# Used in RCodePrinter._print_Function(self)
 known_functions = {
-    #"Abs": [(lambda x: not x.is_integer, "fabs")],
     "Abs": "abs",
     "sin": "sin",
     "cos": "cos",
@@ -49,8 +37,6 @@ known_functions = {
     "beta": "beta",
 }
 
-# These are the core reserved words in the R language. Taken from:
-# https://cran.r-project.org/doc/manuals/r-release/R-lang.html#Reserved-words
 
 reserved_words = ['if',
                   'else',
@@ -75,7 +61,6 @@ reserved_words = ['if',
 
 
 class RCodePrinter(CodePrinter):
-    """A printer to convert python expressions to strings of R code"""
     printmethod = "_rcode"
     language = "R"
 
@@ -127,13 +112,10 @@ class RCodePrinter(CodePrinter):
         return ((i, j) for i in range(rows) for j in range(cols))
 
     def _get_loop_opening_ending(self, indices):
-        """Returns a tuple (open_lines, close_lines) containing lists of codelines
-        """
         open_lines = []
         close_lines = []
         loopstart = "for (%(var)s in %(start)s:%(end)s){"
         for i in indices:
-            # R arrays start at 1 and end at dimension
             open_lines.append(loopstart % {
                 'var': self._print(i.label),
                 'start': self._print(i.lower+1),
@@ -182,22 +164,7 @@ class RCodePrinter(CodePrinter):
         from sympy.tensor.indexed import IndexedBase
         lhs = expr.lhs
         rhs = expr.rhs
-        # We special case assignments that take multiple lines
-        #if isinstance(expr.rhs, Piecewise):
-        #    from sympy.functions.elementary.piecewise import Piecewise
-        #    # Here we modify Piecewise so each expression is now
-        #    # an Assignment, and then continue on the print.
-        #    expressions = []
-        #    conditions = []
-        #    for (e, c) in rhs.args:
-        #        expressions.append(Assignment(lhs, e))
-        #        conditions.append(c)
-        #    temp = Piecewise(*zip(expressions, conditions))
-        #    return self._print(temp)
-        #elif isinstance(lhs, MatrixSymbol):
         if isinstance(lhs, MatrixSymbol):
-            # Here we form an Assignment for each element in the array,
-            # printing each one.
             lines = []
             for (i, j) in self._traverse_matrix_indices(lhs):
                 temp = Assignment(lhs[i, j], rhs[i, j])
@@ -206,8 +173,6 @@ class RCodePrinter(CodePrinter):
             return "\n".join(lines)
         elif self._settings["contract"] and (lhs.has(IndexedBase) or
                 rhs.has(IndexedBase)):
-            # Here we check if there is looping to be done, and if so
-            # print the required loops.
             return self._doprint_loops(rhs, lhs)
         else:
             lhs_code = self._print(lhs)
@@ -215,8 +180,6 @@ class RCodePrinter(CodePrinter):
             return self._get_statement("%s = %s" % (lhs_code, rhs_code))
 
     def _print_Piecewise(self, expr):
-        # This method is called only for inline if constructs
-        # Top level piecewise is handled in doprint()
         if expr.args[-1].cond == True:
             last_line = "%s" % self._print(expr.args[-1].expr)
         else:
@@ -275,7 +238,6 @@ class RCodePrinter(CodePrinter):
 
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
 
         if isinstance(code, string_types):
             code_lines = self.indent_code(code.splitlines(True))
@@ -414,5 +376,4 @@ def rcode(expr, assign_to=None, **settings):
 
 
 def print_rcode(expr, **settings):
-    """Prints R representation of the given expression."""
     print(rcode(expr, **settings))

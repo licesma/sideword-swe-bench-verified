@@ -6,11 +6,6 @@ from sympy.stats.joint_rv import (JointDistribution, JointPSpace,
     JointDistributionHandmade, MarginalDistribution)
 from sympy.stats.rv import _value_check, random_symbols
 
-# __all__ = ['MultivariateNormal',
-# 'MultivariateLaplace',
-# 'MultivariateT',
-# 'NormalGamma'
-# ]
 
 def multivariate_rv(cls, sym, *args):
     args = list(map(sympify, args))
@@ -47,7 +42,6 @@ def JointRV(symbol, pdf, _set=None):
     >>> density(N1)(1, 2)
     exp(-2)/(2*pi)
     """
-    #TODO: Add support for sets provided by the user
     symbol = sympify(symbol)
     syms = list(i for i in pdf.free_symbols if isinstance(i, Indexed)
         and i.base == IndexedBase(symbol))
@@ -62,8 +56,6 @@ def JointRV(symbol, pdf, _set=None):
         return JointPSpace(symbol, dist).value
     return jrv
 
-#-------------------------------------------------------------------------------
-# Multivariate Normal distribution ---------------------------------------------------------
 
 class MultivariateNormalDistribution(JointDistribution):
     _argnames = ['mu', 'sigma']
@@ -78,7 +70,6 @@ class MultivariateNormalDistribution(JointDistribution):
     def check(self, mu, sigma):
         _value_check(len(mu) == len(sigma.col(0)),
             "Size of the mean vector and covariance matrix are incorrect.")
-        #check if covariance matrix is positive definite or not.
         _value_check(all([Gt(i, 0) != False for i in sigma.eigenvals().keys()]),
             "The covariance matrix must be positive definite. ")
 
@@ -104,8 +95,6 @@ class MultivariateNormalDistribution(JointDistribution):
             -S(1)/2*(_mu - sym).transpose()*(_sigma.inv()*\
                 (_mu - sym)))[0])
 
-#-------------------------------------------------------------------------------
-# Multivariate Laplace distribution ---------------------------------------------------------
 
 class MultivariateLaplaceDistribution(JointDistribution):
     _argnames = ['mu', 'sigma']
@@ -119,7 +108,6 @@ class MultivariateLaplaceDistribution(JointDistribution):
     def check(self, mu, sigma):
         _value_check(len(mu) == len(sigma.col(0)),
             "Size of the mean vector and covariance matrix are incorrect.")
-        #check if covariance matrix is positive definite or not.
         _value_check(all([Gt(i, 0) != False for i in sigma.eigenvals().keys()]),
             "The covariance matrix must be positive definite. ")
 
@@ -139,8 +127,6 @@ class MultivariateLaplaceDistribution(JointDistribution):
         *exp((args_T*sigma_inv*mu)[0])
 
 
-#-------------------------------------------------------------------------------
-# Multivariate StudentT distribution ---------------------------------------------------------
 
 class MultivariateTDistribution(JointDistribution):
     _argnames = ['mu', 'shape_mat', 'dof']
@@ -154,7 +140,6 @@ class MultivariateTDistribution(JointDistribution):
     def check(self, mu, sigma, v):
         _value_check(len(mu) == len(sigma.col(0)),
             "Size of the location vector and shape matrix are incorrect.")
-        #check if covariance matrix is positive definite or not.
         _value_check(all([Gt(i, 0) != False for i in sigma.eigenvals().keys()]),
             "The shape matrix must be positive definite. ")
 
@@ -170,27 +155,9 @@ class MultivariateTDistribution(JointDistribution):
         *(1 + 1/v*(x.transpose()*sigma_inv*x)[0])**((-v - k)/2)
 
 def MultivariateT(syms, mu, sigma, v):
-    """
-    Creates a joint random variable with multivariate T-distribution.
-
-    Parameters
-    ==========
-
-    syms: list/tuple/set of symbols for identifying each component
-    mu: A list/tuple/set consisting of k means,represents a k
-        dimensional location vector
-    sigma: The shape matrix for the distribution
-
-    Returns
-    =======
-
-    A random symbol
-    """
     return multivariate_rv(MultivariateTDistribution, syms, mu, sigma, v)
 
 
-#-------------------------------------------------------------------------------
-# Multivariate Normal Gamma distribution ---------------------------------------------------------
 
 class NormalGammaDistribution(JointDistribution):
 
@@ -222,34 +189,13 @@ class NormalGammaDistribution(JointDistribution):
         if len(indices) == 2:
             return self.pdf(*sym)
         if indices[0] == 0:
-            #For marginal over `x`, return non-standardized Student-T's
-            #distribution
             x = sym[0]
             v, mu, sigma = self.alpha - S(1)/2, self.mu, \
                 S(self.beta)/(self.lamda * self.alpha)
             return Lambda(sym, gamma((v + 1)/2)/(gamma(v/2)*sqrt(pi*v)*sigma)*\
                 (1 + 1/v*((x - mu)/sigma)**2)**((-v -1)/2))
-        #For marginal over `tau`, return Gamma distribution as per construction
         from sympy.stats.crv_types import GammaDistribution
         return Lambda(sym, GammaDistribution(self.alpha, self.beta)(sym[0]))
 
 def NormalGamma(syms, mu, lamda, alpha, beta):
-    """
-    Creates a bivariate joint random variable with multivariate Normal gamma
-    distribution.
-
-    Parameters
-    ==========
-
-    syms: list/tuple/set of two symbols for identifying each component
-    mu: A real number, as the mean of the normal distribution
-    alpha: a positive integer
-    beta: a positive integer
-    lamda: a positive integer
-
-    Returns
-    =======
-
-    A random symbol
-    """
     return multivariate_rv(NormalGammaDistribution, syms, mu, lamda, alpha, beta)

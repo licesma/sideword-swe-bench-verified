@@ -1,11 +1,3 @@
-"""Logic expressions handling
-
-NOTE
-----
-
-at present this is mainly needed for facts.py , feel free however to improve
-this stuff for general purpose.
-"""
 from __future__ import print_function, division
 
 from sympy.core.compatibility import range, string_types
@@ -140,7 +132,7 @@ def fuzzy_and(args):
         ai = fuzzy_bool(ai)
         if ai is False:
             return False
-        if rv:  # this will stop updating if a None is ever trapped
+        if rv:
             rv = ai
     return rv
 
@@ -190,8 +182,6 @@ def fuzzy_or(args):
 
 
 class Logic(object):
-    """Logical expression"""
-    # {} 'op' -> LogicClass
     op_2class = {}
 
     def __new__(cls, *args):
@@ -239,16 +229,9 @@ class Logic(object):
 
     @staticmethod
     def fromstring(text):
-        """Logic from string with space around & and | but none after !.
-
-           e.g.
-
-           !a & b | c
-        """
-        lexpr = None  # current logical expression
-        schedop = None  # scheduled operation
+        lexpr = None
+        schedop = None
         for term in text.split():
-            # operation symbol
             if term in '&|':
                 if schedop is not None:
                     raise ValueError(
@@ -265,26 +248,22 @@ class Logic(object):
                     raise ValueError('do not include space after "!"')
                 term = Not(term[1:])
 
-            # already scheduled operation, e.g. '&'
             if schedop:
                 lexpr = Logic.op_2class[schedop](lexpr, term)
                 schedop = None
                 continue
 
-            # this should be atom
             if lexpr is not None:
                 raise ValueError(
                     'missing op between "%s" and "%s"' % (lexpr, term))
 
             lexpr = term
 
-        # let's check that we ended up in correct state
         if schedop is not None:
             raise ValueError('premature end-of-expression in "%s"' % text)
         if lexpr is None:
             raise ValueError('"%s" is empty' % text)
 
-        # everything looks good now
         return lexpr
 
 
@@ -296,7 +275,7 @@ class AndOr_Base(Logic):
             if a == cls.op_x_notx:
                 return a
             elif a == (not cls.op_x_notx):
-                continue    # skip this argument
+                continue
             bargs.append(a)
 
         args = sorted(set(cls.flatten(bargs)), key=hash)
@@ -314,7 +293,6 @@ class AndOr_Base(Logic):
 
     @classmethod
     def flatten(cls, args):
-        # quick-n-dirty flattening for And and Or
         args_queue = list(args)
         res = []
 
@@ -337,13 +315,10 @@ class And(AndOr_Base):
     op_x_notx = False
 
     def _eval_propagate_not(self):
-        # !(a&b&c ...) == !a | !b | !c ...
         return Or(*[Not(a) for a in self.args])
 
-    # (a|b|...) & c == (a&c) | (b&c) | ...
     def expand(self):
 
-        # first locate Or
         for i in range(len(self.args)):
             arg = self.args[i]
             if isinstance(arg, Or):
@@ -364,7 +339,6 @@ class Or(AndOr_Base):
     op_x_notx = True
 
     def _eval_propagate_not(self):
-        # !(a|b|c ...) == !a & !b & !c ...
         return And(*[Not(a) for a in self.args])
 
 
@@ -380,7 +354,6 @@ class Not(Logic):
             return arg.args[0]
 
         elif isinstance(arg, Logic):
-            # XXX this is a hack to expand right from the beginning
             arg = arg._eval_propagate_not()
             return arg
 

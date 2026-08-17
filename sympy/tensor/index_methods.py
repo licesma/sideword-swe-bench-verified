@@ -1,14 +1,3 @@
-"""Module with functions operating on IndexedBase, Indexed and Idx objects
-
-    - Check shape conformance
-    - Determine indices in resulting expression
-
-    etc.
-
-    Methods in this module could be implemented by calling methods on Expr
-    objects instead.  When things stabilize this could be a useful
-    refactoring.
-"""
 
 from __future__ import print_function, division
 
@@ -148,7 +137,6 @@ def _get_indices_Pow(expr):
 
     inds = binds | einds
 
-    # FIXME: symmetries from power needs to check special cases, else nothing
     symmetries = {}
 
     return inds, symmetries
@@ -184,7 +172,6 @@ def _get_indices_Add(expr):
     inds = list(map(get_indices, expr.args))
     inds, syms = list(zip(*inds))
 
-    # allow broadcast of scalars
     non_scalars = [x for x in inds if x != set()]
     if not non_scalars:
         return set(), {}
@@ -194,7 +181,6 @@ def _get_indices_Add(expr):
     if not reduce(lambda x, y: x != y or y, syms):
         symmetries = syms[0]
     else:
-        # FIXME: search for symmetries
         symmetries = {}
 
     return non_scalars[0], symmetries
@@ -252,9 +238,7 @@ def get_indices(expr):
        for all contractions that should be held separate.
 
     """
-    # We call ourself recursively to determine indices of sub expressions.
 
-    # break recursion
     if isinstance(expr, Indexed):
         c = expr.indices
         inds, dummies = _remove_repeated(c)
@@ -267,7 +251,6 @@ def get_indices(expr):
         return set(), {}
 
 
-    # recurse via specialized functions
     else:
         if expr.is_Mul:
             return _get_indices_Mul(expr)
@@ -277,19 +260,14 @@ def get_indices(expr):
             return _get_indices_Pow(expr)
 
         elif isinstance(expr, Piecewise):
-            # FIXME:  No support for Piecewise yet
             return set(), {}
         elif isinstance(expr, Function):
-            # Support ufunc like behaviour by returning indices from arguments.
-            # Functions do not interpret repeated indices across argumnts
-            # as summation
             ind0 = set()
             for arg in expr.args:
                 ind, sym = get_indices(arg)
                 ind0 |= ind
             return ind0, sym
 
-        # this test is expensive, so it should be at the end
         elif not expr.has(Indexed):
             return set(), {}
         raise NotImplementedError(
@@ -396,7 +374,6 @@ def get_contraction_structure(expr):
 
     """
 
-    # We call ourself recursively to inspect sub expressions.
 
     if isinstance(expr, Indexed):
         junk, key = _remove_repeated(expr.indices)
@@ -406,7 +383,6 @@ def get_contraction_structure(expr):
     elif expr.is_Mul:
         junk, junk, key = _get_indices_Mul(expr, return_dummies=True)
         result = {key or None: {expr}}
-        # recurse on every factor
         nested = []
         for fac in expr.args:
             facd = get_contraction_structure(fac)
@@ -416,8 +392,6 @@ def get_contraction_structure(expr):
             result[expr] = nested
         return result
     elif expr.is_Pow or isinstance(expr, exp):
-        # recurse in base and exp separately.  If either has internal
-        # contractions we must include ourselves as a key in the returned dict
         b, e = expr.as_base_exp()
         dbase = get_contraction_structure(b)
         dexp = get_contraction_structure(e)
@@ -431,13 +405,8 @@ def get_contraction_structure(expr):
             result[expr] = dicts
         return result
     elif expr.is_Add:
-        # Note: we just collect all terms with identical summation indices, We
-        # do nothing to identify equivalent terms here, as this would require
-        # substitutions or pattern matching in expressions of unknown
-        # complexity.
         result = {}
         for term in expr.args:
-            # recurse on every term
             d = get_contraction_structure(term)
             for key in d:
                 if key in result:
@@ -447,12 +416,8 @@ def get_contraction_structure(expr):
         return result
 
     elif isinstance(expr, Piecewise):
-        # FIXME:  No support for Piecewise yet
         return {None: expr}
     elif isinstance(expr, Function):
-        # Collect non-trivial contraction structures in each argument
-        # We do not report repeated indices in separate arguments as a
-        # contraction
         deeplist = []
         for arg in expr.args:
             deep = get_contraction_structure(arg)
@@ -463,7 +428,6 @@ def get_contraction_structure(expr):
             d[expr] = deeplist
         return d
 
-    # this test is expensive, so it should be at the end
     elif not expr.has(Indexed):
         return {None: {expr}}
     raise NotImplementedError(

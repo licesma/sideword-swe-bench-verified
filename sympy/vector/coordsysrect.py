@@ -24,45 +24,9 @@ def CoordSysCartesian(*args, **kwargs):
 
 
 class CoordSys3D(Basic):
-    """
-    Represents a coordinate system in 3-D space.
-    """
 
     def __new__(cls, name, transformation=None, parent=None, location=None,
                 rotation_matrix=None, vector_names=None, variable_names=None):
-        """
-        The orientation/location parameters are necessary if this system
-        is being defined at a certain orientation or location wrt another.
-
-        Parameters
-        ==========
-
-        name : str
-            The name of the new CoordSys3D instance.
-
-        transformation : Lambda, Tuple, str
-            Transformation defined by transformation equations or chosen
-            from predefined ones.
-
-        location : Vector
-            The position vector of the new system's origin wrt the parent
-            instance.
-
-        rotation_matrix : SymPy ImmutableMatrix
-            The rotation matrix of the new coordinate system with respect
-            to the parent. In other words, the output of
-            new_system.rotation_matrix(parent).
-
-        parent : CoordSys3D
-            The coordinate system wrt which the orientation/location
-            (or both) is being defined.
-
-        vector_names, variable_names : iterable(optional)
-            Iterables of 3 strings each, with custom names for base
-            vectors and base scalars of the new system respectively.
-            Used for simple str printing.
-
-        """
 
         name = str(name)
         Vector = sympy.vector.Vector
@@ -95,8 +59,6 @@ class CoordSys3D(Basic):
                 raise TypeError("transformation: "
                                 "wrong type {0}".format(type(transformation)))
 
-        # If orientation information has been provided, store
-        # the rotation matrix accordingly
         if rotation_matrix is None:
             rotation_matrix = ImmutableDenseMatrix(eye(3))
         else:
@@ -105,8 +67,6 @@ class CoordSys3D(Basic):
                                 "Matrix instance")
             rotation_matrix = rotation_matrix.as_immutable()
 
-        # If location information is not given, adjust the default
-        # location as Vector.zero
         if parent is not None:
             if not isinstance(parent, CoordSys3D):
                 raise TypeError("parent should be a " +
@@ -116,8 +76,6 @@ class CoordSys3D(Basic):
             else:
                 if not isinstance(location, Vector):
                     raise TypeError("location should be a Vector")
-                # Check that location does not contain base
-                # scalars
                 for x in location.free_symbols:
                     if isinstance(x, BaseScalar):
                         raise ValueError("location should not contain" +
@@ -178,15 +136,6 @@ class CoordSys3D(Basic):
         if vector_names is None:
             vector_names = ["i", "j", "k"]
 
-        # All systems that are defined as 'roots' are unequal, unless
-        # they have the same name.
-        # Systems defined at same orientation/position wrt the same
-        # 'parent' are equal, irrespective of the name.
-        # This is true even if the same orientation is provided via
-        # different methods like Axis/Body/Space/Quaternion.
-        # However, coincident systems may be seen as unequal if
-        # positioned/oriented wrt different parents, even though
-        # they may actually be 'coincident' wrt the root system.
         if parent is not None:
             obj = super(CoordSys3D, cls).__new__(
                 cls, Symbol(name), transformation, parent)
@@ -194,7 +143,6 @@ class CoordSys3D(Basic):
             obj = super(CoordSys3D, cls).__new__(
                 cls, Symbol(name), transformation)
         obj._name = name
-        # Initialize the base vectors
 
         _check_strings('vector_names', vector_names)
         vector_names = list(vector_names)
@@ -210,7 +158,6 @@ class CoordSys3D(Basic):
 
         obj._base_vectors = (v1, v2, v3)
 
-        # Initialize the base scalars
 
         _check_strings('variable_names', vector_names)
         variable_names = list(variable_names)
@@ -240,7 +187,6 @@ class CoordSys3D(Basic):
         setattr(obj, vector_names[1], v2)
         setattr(obj, vector_names[2], v3)
 
-        # Assign params
         obj._parent = parent
         if obj._parent is not None:
             obj._root = obj._parent._root
@@ -250,7 +196,6 @@ class CoordSys3D(Basic):
         obj._parent_rotation_matrix = rotation_matrix
         obj._origin = origin
 
-        # Return the instance
         return obj
 
     def __str__(self, printer=None):
@@ -264,18 +209,6 @@ class CoordSys3D(Basic):
 
     @staticmethod
     def _check_orthogonality(equations):
-        """
-        Helper method for _connect_to_cartesian. It checks if
-        set of transformation equations create orthogonal curvilinear
-        coordinate system
-
-        Parameters
-        ==========
-
-        equations : Lambda
-            Lambda of transformation equations
-
-        """
 
         x1, x2, x3 = symbols("x1, x2, x3", cls=Dummy)
         equations = equations(x1, x2, x3)
@@ -299,17 +232,6 @@ class CoordSys3D(Basic):
 
     @staticmethod
     def _set_inv_trans_equations(curv_coord_name):
-        """
-        Store information about inverse transformation equations for
-        pre-defined coordinate systems.
-
-        Parameters
-        ==========
-
-        curv_coord_name : str
-            Name of coordinate system
-
-        """
         if curv_coord_name == 'cartesian':
             return lambda x, y, z: (x, y, z)
 
@@ -329,11 +251,6 @@ class CoordSys3D(Basic):
                          'Type of coordinate system is defined')
 
     def _calculate_inv_trans_equations(self):
-        """
-        Helper method for set_coordinate_type. It calculates inverse
-        transformation equations for given transformations equations.
-
-        """
         x1, x2, x3 = symbols("x1, x2, x3", cls=Dummy, reals=True)
         x, y, z = symbols("x, y, z", cls=Dummy)
 
@@ -351,17 +268,6 @@ class CoordSys3D(Basic):
 
     @staticmethod
     def _get_lame_coeff(curv_coord_name):
-        """
-        Store information about Lame coefficients for pre-defined
-        coordinate systems.
-
-        Parameters
-        ==========
-
-        curv_coord_name : str
-            Name of coordinate system
-
-        """
         if isinstance(curv_coord_name, string_types):
             if curv_coord_name == 'cartesian':
                 return lambda x, y, z: (S.One, S.One, S.One)
@@ -375,17 +281,6 @@ class CoordSys3D(Basic):
 
     @staticmethod
     def _calculate_lame_coeff(equations):
-        """
-        It calculates Lame coefficients
-        for given transformations equations.
-
-        Parameters
-        ==========
-
-        equations : Lambda
-            Lambda of transformation equations.
-
-        """
         return lambda x1, x2, x3: (
                           sqrt(diff(equations(x1, x2, x3)[0], x1)**2 +
                                diff(equations(x1, x2, x3)[1], x1)**2 +
@@ -399,24 +294,10 @@ class CoordSys3D(Basic):
                       )
 
     def _inverse_rotation_matrix(self):
-        """
-        Returns inverse rotation matrix.
-        """
         return simplify(self._parent_rotation_matrix**-1)
 
     @staticmethod
     def _get_transformation_lambdas(curv_coord_name):
-        """
-        Store information about transformation equations for pre-defined
-        coordinate systems.
-
-        Parameters
-        ==========
-
-        curv_coord_name : str
-            Name of coordinate system
-
-        """
         if isinstance(curv_coord_name, string_types):
             if curv_coord_name == 'cartesian':
                 return lambda x, y, z: (x, y, z)
@@ -437,19 +318,6 @@ class CoordSys3D(Basic):
 
     @classmethod
     def _rotation_trans_equations(cls, matrix, equations):
-        """
-        Returns the transformation equations obtained from rotation matrix.
-
-        Parameters
-        ==========
-
-        matrix : Matrix
-            Rotation matrix
-
-        equations : tuple
-            Transformation equations
-
-        """
         return tuple(matrix * Matrix(equations))
 
     @property
@@ -526,14 +394,12 @@ class CoordSys3D(Basic):
         if not isinstance(other, CoordSys3D):
             raise TypeError(str(other) +
                             " is not a CoordSys3D")
-        # Handle special cases
         if other == self:
             return eye(3)
         elif other == self._parent:
             return self._parent_rotation_matrix
         elif other._parent == self:
             return other._parent_rotation_matrix.T
-        # Else, use tree to calculate position
         rootindex, path = _path(self, other)
         result = eye(3)
         i = -1
@@ -724,11 +590,6 @@ class CoordSys3D(Basic):
                 final_matrix = orienters.rotation_matrix(self)
             else:
                 final_matrix = orienters.rotation_matrix()
-            # TODO: trigsimp is needed here so that the matrix becomes
-            # canonical (scalar_map also calls trigsimp; without this, you can
-            # end up with the same CoordinateSystem that compares differently
-            # due to a differently formatted matrix). However, this is
-            # probably not so good for performance.
             final_matrix = trigsimp(final_matrix)
         else:
             final_matrix = Matrix(eye(3))
@@ -1023,7 +884,6 @@ class CoordSys3D(Basic):
                  parent=None, vector_names=None, variable_names=None,
                  latex_vects=None, pretty_vects=None, latex_scalars=None,
                  pretty_scalars=None, transformation=None):
-        # Dummy initializer for setting docstring
         pass
 
     __init__.__doc__ = __new__.__doc__

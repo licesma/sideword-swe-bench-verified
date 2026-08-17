@@ -5,10 +5,6 @@ from sympy.integrals.rubi.parsetools.parse import (parse_full_form, downvalues_r
     permanent_variable_replacement)
 
 def generate_rules_from_downvalues():
-    '''
-    This function generate rules and saves in file. For more details,
-    see `sympy/integrals/rubi/parsetools/rubi_parsing_guide.md` in `parsetools`.
-    '''
     cons_dict = {}
     cons_index =0
     index = 0
@@ -31,12 +27,11 @@ def generate_rules_from_downvalues():
             fullform =myfile.read().replace('\n', '')
         for i in temporary_variable_replacement:
             fullform = fullform.replace(i, temporary_variable_replacement[i])
-        # Permanently rename these variables
         for i in permanent_variable_replacement:
             fullform = fullform.replace(i, permanent_variable_replacement[i])
 
         rules = []
-        for i in parse_full_form(fullform): # separate all rules
+        for i in parse_full_form(fullform):
             if i[0] == 'RuleDelayed':
                 rules.append(i)
         parsed = downvalues_rules(rules, header, cons_dict, cons_index, index)
@@ -44,7 +39,6 @@ def generate_rules_from_downvalues():
         cons_index = parsed[1]
         cons += parsed[2]
         index = parsed[3]
-        # Replace temporary variables by actual values
         for i in temporary_variable_replacement:
             cons = cons.replace(temporary_variable_replacement[i], i)
             result = result.replace(temporary_variable_replacement[i], i)

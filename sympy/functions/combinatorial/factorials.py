@@ -14,21 +14,15 @@ from math import sqrt as _sqrt
 
 
 class CombinatorialFunction(Function):
-    """Base class for combinatorial functions. """
 
     def _eval_simplify(self, ratio, measure, rational, inverse):
         from sympy.simplify.combsimp import combsimp
-        # combinatorial function with non-integer arguments is
-        # automatically passed to gammasimp
         expr = combsimp(self)
         if measure(expr) <= ratio*measure(self):
             return expr
         return self
 
 
-###############################################################################
-######################## FACTORIAL and MULTI-FACTORIAL ########################
-###############################################################################
 
 
 class factorial(CombinatorialFunction):
@@ -161,7 +155,6 @@ class factorial(CombinatorialFunction):
                                 cls._small_factorials.append(result)
                         result = cls._small_factorials[n-1]
 
-                    # GMPY factorial is faster, use it when available
                     elif HAS_GMPY:
                         from sympy.core.compatibility import gmpy
                         result = gmpy.fac(n)
@@ -175,13 +168,9 @@ class factorial(CombinatorialFunction):
     def _facmod(self, n, q):
         res, N = 1, int(_sqrt(n))
 
-        # Exponent of prime p in n! is e_p(n) = [n/p] + [n/p**2] + ...
-        # for p > sqrt(n), e_p(n) < sqrt(n), the primes with [n/p] = m,
-        # occur consecutively and are grouped together in pw[m] for
-        # simultaneous exponentiation at a later stage
         pw = [1]*N
 
-        m = 2 # to initialize the if condition below
+        m = 2
         for prime in sieve.primerange(2, n + 1):
             if m > 1:
                 m, y = 0, n // prime
@@ -212,10 +201,6 @@ class factorial(CombinatorialFunction):
             else:
                 isprime = aq.is_prime
                 if d == 1:
-                    # Apply Wilson's theorem (if a natural number n > 1
-                    # is a prime number, then (n-1)! = -1 mod n) and
-                    # its inverse (if n > 4 is a composite number, then
-                    # (n-1)! = 0 mod n)
                     if isprime:
                         return -1 % q
                     elif isprime is False and (aq - 6).is_nonnegative:
@@ -391,15 +376,12 @@ class factorial2(CombinatorialFunction):
 
     @classmethod
     def eval(cls, arg):
-        # TODO: extend this to complex numbers?
 
         if arg.is_Number:
             if not arg.is_Integer:
                 raise ValueError("argument must be nonnegative integer "
                                     "or negative odd integer")
 
-            # This implementation is faster than the recursive one
-            # It also avoids "maximum recursion depth exceeded" runtime error
             if arg.is_nonnegative:
                 if arg.is_even:
                     k = arg / 2
@@ -414,7 +396,6 @@ class factorial2(CombinatorialFunction):
 
 
     def _eval_is_even(self):
-        # Double factorial is even for every positive even input
         n = self.args[0]
         if n.is_integer:
             if n.is_odd:
@@ -426,8 +407,6 @@ class factorial2(CombinatorialFunction):
                     return False
 
     def _eval_is_integer(self):
-        # Double factorial is an integer for every nonnegative input, and for
-        # -1 and -3
         n = self.args[0]
         if n.is_integer:
             if (n + 1).is_nonnegative:
@@ -436,8 +415,6 @@ class factorial2(CombinatorialFunction):
                 return (n + 3).is_nonnegative
 
     def _eval_is_odd(self):
-        # Double factorial is odd for every odd input not smaller than -3, and
-        # for 0
         n = self.args[0]
         if n.is_odd:
             return (n + 3).is_nonnegative
@@ -448,9 +425,6 @@ class factorial2(CombinatorialFunction):
                 return True
 
     def _eval_is_positive(self):
-        # Double factorial is positive for every nonnegative input, and for
-        # every odd negative input which is of the form -1-4k for an
-        # nonnegative integer k
         n = self.args[0]
         if n.is_integer:
             if (n + 1).is_nonnegative:
@@ -464,9 +438,6 @@ class factorial2(CombinatorialFunction):
                 (sqrt(2/pi), Eq(Mod(n, 2), 1)))
 
 
-###############################################################################
-######################## RISING and FALLING FACTORIALS ########################
-###############################################################################
 
 
 class RisingFactorial(CombinatorialFunction):
@@ -739,9 +710,6 @@ class FallingFactorial(CombinatorialFunction):
 rf = RisingFactorial
 ff = FallingFactorial
 
-###############################################################################
-########################### BINOMIAL COEFFICIENTS #############################
-###############################################################################
 
 
 class binomial(CombinatorialFunction):
@@ -825,12 +793,10 @@ class binomial(CombinatorialFunction):
     def fdiff(self, argindex=1):
         from sympy import polygamma
         if argindex == 1:
-            # http://functions.wolfram.com/GammaBetaErf/Binomial/20/01/01/
             n, k = self.args
             return binomial(n, k)*(polygamma(0, n + 1) - \
                 polygamma(0, n - k + 1))
         elif argindex == 2:
-            # http://functions.wolfram.com/GammaBetaErf/Binomial/20/01/02/
             n, k = self.args
             return binomial(n, k)*(polygamma(0, n - k + 1) - \
                 polygamma(0, k + 1))
@@ -839,7 +805,6 @@ class binomial(CombinatorialFunction):
 
     @classmethod
     def _eval(self, n, k):
-        # n.is_Number and k.is_Integer and k != 1 and n != k
 
         if k.is_Integer:
             if n.is_Integer and n >= 0:
@@ -885,7 +850,6 @@ class binomial(CombinatorialFunction):
                 res = cls._eval(n, k)
                 return res.expand(basic=True) if res else res
         elif n_nonneg is False and n_isint:
-            # a special case when binomial evaluates to complex infinity
             return S.ComplexInfinity
         elif k.is_number:
             from sympy import gamma
@@ -901,14 +865,12 @@ class binomial(CombinatorialFunction):
             n, k = map(int, (n, k))
             aq, res = abs(q), 1
 
-            # handle negative integers k or n
             if k < 0:
                 return 0
             if n < 0:
                 n = -n + k - 1
                 res = -1 if k%2 else 1
 
-            # non negative integers k and n
             if k > n:
                 return 0
 
@@ -916,14 +878,12 @@ class binomial(CombinatorialFunction):
             aq = int(aq)
             if isprime:
                 if aq < n:
-                    # use Lucas Theorem
                     N, K = n, k
                     while N or K:
                         res = res*binomial(N % aq, K % aq) % aq
                         N, K = N // aq, K // aq
 
                 else:
-                    # use Factorial Modulo
                     d = n - k
                     if k > d:
                         k, d = d, k
@@ -941,12 +901,6 @@ class binomial(CombinatorialFunction):
                     res %= aq
 
             else:
-                # Binomial Factorization is performed by calculating the
-                # exponents of primes <= n in `n! /(k! (n - k)!)`,
-                # for non-negative integers n and k. As the exponent of
-                # prime in n! is e_p(n) = [n/p] + [n/p**2] + ...
-                # the exponent of prime in binomial(n, k) would be
-                # e_p(n) - e_p(k) - e_p(n - k)
                 M = int(_sqrt(n))
                 for prime in sieve.primerange(2, n + 1):
                     if prime > n - k:
@@ -972,11 +926,6 @@ class binomial(CombinatorialFunction):
             return Integer(res % q)
 
     def _eval_expand_func(self, **hints):
-        """
-        Function to expand binomial(n, k) when m is positive integer
-        Also,
-        n is self.args[0] and k is self.args[1] while using binomial(n, k)
-        """
         n = self.args[0]
         if n.is_Number:
             return binomial(*self.args)

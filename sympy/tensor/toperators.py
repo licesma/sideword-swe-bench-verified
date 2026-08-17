@@ -32,12 +32,10 @@ class PartialDerivative(TensExpr):
 
     def __new__(cls, expr, *variables):
 
-        # Flatten:
         if isinstance(expr, PartialDerivative):
             variables = expr.variables + variables
             expr = expr.expr
 
-        # TODO: check that all variables have rank 1.
 
         args, indices, free, dum = TensMul._tensMul_contract_indices([expr] +
             list(variables), replace_indices=True)
@@ -78,7 +76,6 @@ class PartialDerivative(TensExpr):
             array = derive_by_array(array, var_array)
             array = array.as_mutable()
             varindex = var_indices[0]
-            # Remove coefficients of base vector:
             coeff_index = [0] + [slice(None) for i in range(len(indices))]
             for i, coeff in enumerate(coeff_array):
                 coeff_index[0] = i

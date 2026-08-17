@@ -26,7 +26,6 @@ __doctest_requires__ = {('llvm_callable'): ['llvmlite']}
 
 
 class LLVMJitPrinter(Printer):
-    '''Convert expressions to LLVM IR'''
     def __init__(self, module, builder, fn, *args, **kwargs):
         self.func_arg_map = kwargs.pop("func_arg_map", {})
         if not llvmlite:
@@ -36,7 +35,7 @@ class LLVMJitPrinter(Printer):
         self.module = module
         self.builder = builder
         self.fn = fn
-        self.ext_fn = {}  # keep track of wrappers to external functions
+        self.ext_fn = {}
         self.tmp_var = {}
 
     def _add_tmp_var(self, name, value):
@@ -51,7 +50,6 @@ class LLVMJitPrinter(Printer):
     def _print_Symbol(self, s):
         val = self.tmp_var.get(s)
         if not val:
-            # look up parameter with name s
             val = self.func_arg_map.get(s)
         if not val:
             raise LookupError("Symbol not found: %s" % s)
@@ -93,8 +91,6 @@ class LLVMJitPrinter(Printer):
             e = self.builder.fadd(e, node)
         return e
 
-    # TODO - assumes all called functions take one double precision argument.
-    #        Should have a list of math library functions to validate this.
     def _print_Function(self, expr):
         name = expr.func.__name__
         e0 = self._print(expr.args[0])
@@ -110,8 +106,6 @@ class LLVMJitPrinter(Printer):
                         % type(expr))
 
 
-# Used when parameters are passed by array.  Often used in callbacks to
-# handle a variable number of parameters.
 class LLVMJitCallbackPrinter(LLVMJitPrinter):
     def __init__(self, *args, **kwargs):
         super(LLVMJitCallbackPrinter, self).__init__(*args, **kwargs)
@@ -139,11 +133,8 @@ class LLVMJitCallbackPrinter(LLVMJitPrinter):
         return value
 
 
-# ensure lifetime of the execution engine persists (else call to compiled
-#   function will seg fault)
 exe_engines = []
 
-# ensure names for generated functions are unique
 link_names = set()
 current_link_suffix = 0
 
@@ -156,7 +147,7 @@ class LLVMJitCode(object):
         self.fn = None
         self.llvm_arg_types = []
         self.llvm_ret_type = self.fp_type
-        self.param_dict = {}  # map symbol name to LLVM function argument
+        self.param_dict = {}
         self.link_name = ''
 
     def _from_ctype(self, ctype):
@@ -174,13 +165,11 @@ class LLVMJitCode(object):
         print("Unhandled ctype = %s" % str(ctype))
 
     def _create_args(self, func_args):
-        """Create types for function arguments"""
         self.llvm_ret_type = self._from_ctype(self.signature.ret_type)
         self.llvm_arg_types = \
             [self._from_ctype(a) for a in self.signature.arg_ctypes]
 
     def _create_function_base(self):
-        """Create function with name and type signature"""
         global link_names, current_link_suffix
         default_link_name = 'jit_func'
         current_link_suffix += 1
@@ -191,13 +180,11 @@ class LLVMJitCode(object):
         self.fn = ll.Function(self.module, fn_type, name=self.link_name)
 
     def _create_param_dict(self, func_args):
-        """Mapping of symbolic values to function arguments"""
         for i, a in enumerate(func_args):
             self.fn.args[i].name = str(a)
             self.param_dict[a] = self.fn.args[i]
 
     def _create_function(self, expr):
-        """Create function body and return LLVM IR"""
         bb_entry = self.fn.append_basic_block('entry')
         builder = ll.IRBuilder(bb_entry)
 
@@ -211,17 +198,12 @@ class LLVMJitCode(object):
         return strmod
 
     def _wrap_return(self, lj, vals):
-        # Return a single double if there is one return value,
-        #  else return a tuple of doubles.
 
-        # Don't wrap return value in this case
         if self.signature.ret_type == ctypes.c_double:
             return vals[0]
 
-        # Use this instead of a real PyObject*
         void_ptr = ll.PointerType(ll.IntType(32))
 
-        # Create a wrapped double: PyObject* PyFloat_FromDouble(double v)
         wrap_type = ll.FunctionType(void_ptr, [self.fp_type])
         wrap_fn = ll.Function(lj.module, wrap_type, "PyFloat_FromDouble")
 
@@ -229,9 +211,7 @@ class LLVMJitCode(object):
         if len(vals) == 1:
             final_val = wrapped_vals[0]
         else:
-            # Create a tuple: PyObject* PyTuple_Pack(Py_ssize_t n, ...)
 
-            # This should be Py_ssize_t
             tuple_arg_types = [ll.IntType(32)]
 
             tuple_arg_types.extend([void_ptr]*len(vals))
@@ -247,7 +227,6 @@ class LLVMJitCode(object):
 
     def _convert_expr(self, lj, expr):
         try:
-            # Match CSE return data structure.
             if len(expr) == 2:
                 tmp_exprs = expr[0]
                 final_exprs = expr[1]
@@ -303,7 +282,6 @@ class LLVMJitCodeCallback(LLVMJitCode):
                                       i)
 
     def _create_function(self, expr):
-        """Create function body and return LLVM IR"""
         bb_entry = self.fn.append_basic_block('entry')
         builder = ll.IRBuilder(bb_entry)
 
@@ -319,7 +297,7 @@ class LLVMJitCodeCallback(LLVMJitCode):
                 index = ll.Constant(ll.IntType(32), i)
                 output_array_ptr = builder.gep(output_fp_ptr, [index])
                 builder.store(val, output_array_ptr)
-            builder.ret(ll.Constant(ll.IntType(32), 0))  # return success
+            builder.ret(ll.Constant(ll.IntType(32), 0))
         else:
             lj.builder.ret(self._wrap_return(lj, ret))
 
@@ -332,16 +310,12 @@ class CodeSignature(object):
         self.ret_type = ret_type
         self.arg_ctypes = []
 
-        # Input argument array element index
         self.input_arg = 0
 
-        # For the case output value is referenced through a parameter rather
-        # than the return value
         self.ret_arg = None
 
 
 def _llvm_jit_code(args, expr, signature, callback_type):
-    """Create a native code function from a Sympy expression"""
     if callback_type is None:
         jit = LLVMJitCode(signature)
     else:

@@ -1,4 +1,3 @@
-"""Sparse rational function fields. """
 
 from __future__ import print_function, division
 
@@ -27,19 +26,16 @@ from sympy.utilities.magic import pollute
 
 @public
 def field(symbols, domain, order=lex):
-    """Construct new rational function field returning (field, x1, ..., xn). """
     _field = FracField(symbols, domain, order)
     return (_field,) + _field.gens
 
 @public
 def xfield(symbols, domain, order=lex):
-    """Construct new rational function field returning (field, (x1, ..., xn)). """
     _field = FracField(symbols, domain, order)
     return (_field, _field.gens)
 
 @public
 def vfield(symbols, domain, order=lex):
-    """Construct new rational function field and inject generators into global namespace. """
     _field = FracField(symbols, domain, order)
     pollute([ sym.name for sym in _field.symbols ], _field.gens)
     return _field
@@ -82,8 +78,6 @@ def sfield(exprs, *symbols, **options):
     reps, opt = _parallel_dict_from_expr(numdens, opt)
 
     if opt.domain is None:
-        # NOTE: this is inefficient because construct_domain() automatically
-        # performs conversion to the target domain. It shouldn't do this.
         coeffs = sum([list(rep.values()) for rep in reps], [])
         opt.domain, _ = construct_domain(coeffs, opt=opt)
 
@@ -100,7 +94,6 @@ def sfield(exprs, *symbols, **options):
 _field_cache = {}
 
 class FracField(DefaultPrinting):
-    """Multivariate distributed rational function field. """
 
     def __new__(cls, symbols, domain, order=lex):
         from sympy.polys.rings import PolyRing
@@ -141,7 +134,6 @@ class FracField(DefaultPrinting):
         return obj
 
     def _gens(self):
-        """Return a list of polynomial generators. """
         return tuple([ self.dtype(gen) for gen in self.ring.gens ])
 
     def __getnewargs__(self):
@@ -223,7 +215,6 @@ class FracField(DefaultPrinting):
                 return reduce(mul, list(map(_rebuild, expr.args)))
             elif expr.is_Pow or isinstance(expr, (ExpBase, Exp1)):
                 b, e = expr.as_base_exp()
-                # look for bg**eg whose integer power may be b**e
                 for gen, (bg, eg) in powers:
                     if bg == b and Mod(e, eg) == 0:
                         return mapping.get(gen)**int(e/eg)
@@ -258,7 +249,6 @@ class FracField(DefaultPrinting):
         return PolyRing(self.symbols, self.domain, self.order)
 
 class FracElement(DomainElement, DefaultPrinting, CantSympify):
-    """Element of multivariate distributed rational function field. """
 
     def __init__(self, numer, denom=None):
         if denom is None:
@@ -341,11 +331,9 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
         return f1._cmp(f2, ge)
 
     def __pos__(f):
-        """Negate all coefficients in ``f``. """
         return f.raw_new(f.numer, f.denom)
 
     def __neg__(f):
-        """Negate all coefficients in ``f``. """
         return f.raw_new(-f.numer, f.denom)
 
     def _extract_ground(self, element):
@@ -369,7 +357,6 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
             return 1, element, None
 
     def __add__(f, g):
-        """Add rational functions ``f`` and ``g``. """
         field = f.field
 
         if not g:
@@ -413,7 +400,6 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
             return f.new(f.numer*g_denom + f.denom*g_numer, f.denom*g_denom)
 
     def __sub__(f, g):
-        """Subtract rational functions ``f`` and ``g``. """
         field = f.field
 
         if not g:
@@ -464,7 +450,6 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
             return f.new(-f.numer*g_denom + f.denom*g_numer, f.denom*g_denom)
 
     def __mul__(f, g):
-        """Multiply rational functions ``f`` and ``g``. """
         field = f.field
 
         if not f or not g:
@@ -503,7 +488,6 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
             return f.new(f.numer*g_numer, f.denom*g_denom)
 
     def __truediv__(f, g):
-        """Computes quotient of fractions ``f`` and ``g``. """
         field = f.field
 
         if not g:
@@ -555,7 +539,6 @@ class FracElement(DomainElement, DefaultPrinting, CantSympify):
     __rdiv__ = __rtruediv__
 
     def __pow__(f, n):
-        """Raise ``f`` to a non-negative power ``n``. """
         if n >= 0:
             return f.raw_new(f.numer**n, f.denom**n)
         elif not f:

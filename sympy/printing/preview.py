@@ -116,9 +116,6 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
         if output == "png":
             viewer = "pyglet"
         else:
-            # sorted in order from most pretty to most ugly
-            # very discussable, but indeed 'gv' looks awful :)
-            # TODO add candidates for windows to list
             candidates = {
                 "dvi": [ "evince", "okular", "kdvi", "xdvi" ],
                 "ps": [ "evince", "okular", "gsview", "gv" ],
@@ -197,12 +194,10 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
             raise RuntimeError("latex program is not installed")
 
         try:
-            # Avoid showing a cmd.exe window when running this
-            # on Windows
             if os.name == 'nt':
-                creation_flag = 0x08000000 # CREATE_NO_WINDOW
+                creation_flag = 0x08000000
             else:
-                creation_flag = 0 # Default value
+                creation_flag = 0
             check_output(['latex', '-halt-on-error', '-interaction=nonstopmode',
                           'texput.tex'],
                          cwd=workdir,
@@ -244,12 +239,10 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
                 raise SystemError("Invalid output format: %s" % output)
 
             try:
-                # Avoid showing a cmd.exe window when running this
-                # on Windows
                 if os.name == 'nt':
-                    creation_flag = 0x08000000 # CREATE_NO_WINDOW
+                    creation_flag = 0x08000000
                 else:
-                    creation_flag = 0 # Default value
+                    creation_flag = 0
                 check_output(cmd, cwd=workdir, stderr=STDOUT,
                              creationflags=creation_flag)
             except CalledProcessError as e:
@@ -328,12 +321,10 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
             win.close()
         else:
             try:
-                # Avoid showing a cmd.exe window when running this
-                # on Windows
                 if os.name == 'nt':
-                    creation_flag = 0x08000000 # CREATE_NO_WINDOW
+                    creation_flag = 0x08000000
                 else:
-                    creation_flag = 0 # Default value
+                    creation_flag = 0
                 check_output([viewer, src], cwd=workdir, stderr=STDOUT,
                              creationflags=creation_flag)
             except CalledProcessError as e:
@@ -342,7 +333,7 @@ def preview(expr, output='png', viewer=None, euler=True, packages=(),
                     (viewer, src, e.output))
     finally:
         try:
-            shutil.rmtree(workdir) # delete directory
+            shutil.rmtree(workdir)
         except OSError as e:
-            if e.errno != 2: # code 2 - no such file or directory
+            if e.errno != 2:
                 raise

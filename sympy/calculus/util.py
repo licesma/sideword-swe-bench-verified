@@ -162,7 +162,6 @@ def function_range(f, symbol, domain):
 
     period = periodicity(f, symbol)
     if period is S.Zero:
-        # the expression is constant wrt symbol
         return FiniteSet(f.expand())
 
     if period is not None:
@@ -274,9 +273,6 @@ def not_empty_in(finset_intersection, *syms):
     Union(Interval.Lopen(-2, -1), Interval(2, oo))
     """
 
-    # TODO: handle piecewise defined functions
-    # TODO: handle transcendental functions
-    # TODO: handle multivariate functions
     if len(syms) == 0:
         raise ValueError("One or more symbols must be given in syms.")
 
@@ -306,7 +302,6 @@ def not_empty_in(finset_intersection, *syms):
                                   (syms,))
 
     def elm_domain(expr, intrvl):
-        """ Finds the domain of an expression in any given interval """
         from sympy.solvers.solveset import solveset
 
         _start = intrvl.start
@@ -330,7 +325,6 @@ def not_empty_in(finset_intersection, *syms):
         else:
             _domain2 = solveset(expr >= _start, symb, domain=S.Reals)
 
-        # domain in the interval
         expr_with_sing = Intersection(_domain1, _domain2)
         expr_domain = Complement(expr_with_sing, _singularities)
         return expr_domain
@@ -422,7 +416,6 @@ def periodicity(f, symbol, check=False):
     symbol = temp
 
     def _check(orig_f, period):
-        '''Return the checked period or raise an error.'''
         new_f = orig_f.subs(symbol, symbol + period)
         if new_f.equals(orig_f):
             return period
@@ -457,24 +450,15 @@ def periodicity(f, symbol, check=False):
     if isinstance(f, Abs):
         arg = f.args[0]
         if isinstance(arg, (sec, csc, cos)):
-            # all but tan and cot might have a
-            # a period that is half as large
-            # so recast as sin
             arg = sin(arg.args[0])
         period = periodicity(arg, symbol)
         if period is not None and isinstance(arg, sin):
-            # the argument of Abs was a trigonometric other than
-            # cot or tan; test to see if the half-period
-            # is valid. Abs(arg) has behaviour equivalent to
-            # orig_f, so use that for test:
             orig_f = Abs(arg)
             try:
                 return _check(orig_f, period/2)
             except NotImplementedError as err:
                 if check:
                     raise NotImplementedError(err)
-            # else let new orig_f and period be
-            # checked below
 
     if isinstance(f, exp):
         if im(f) != 0:
@@ -519,7 +503,6 @@ def periodicity(f, symbol, check=False):
             period = n
         elif isinstance(a, TrigonometricFunction):
             period = periodicity(a, symbol)
-        #check if 'f' is linear in 'symbol'
         elif (a.is_polynomial(symbol) and degree(a, symbol) == 1 and
             symbol not in n.free_symbols):
                 period = Abs(n / a.diff(symbol))
@@ -532,7 +515,7 @@ def periodicity(f, symbol, check=False):
             for index, g in enumerate(reversed(g_s)):
                 start_index = num_of_gs - 1 - index
                 g = compogen(g_s[start_index:], symbol)
-                if g != orig_f and g != f: # Fix for issue 12620
+                if g != orig_f and g != f:
                     period = periodicity(g, symbol)
                     if period is not None:
                         break
@@ -546,30 +529,6 @@ def periodicity(f, symbol, check=False):
 
 
 def _periodicity(args, symbol):
-    """
-    Helper for `periodicity` to find the period of a list of simpler
-    functions.
-    It uses the `lcim` method to find the least common period of
-    all the functions.
-
-    Parameters
-    ==========
-
-    args : Tuple of Symbol
-        All the symbols present in a function.
-
-    symbol : Symbol
-        The symbol over which the function is to be evaluated.
-
-    Returns
-    =======
-
-    period
-        The least common period of the function for all the symbols
-        of the function.
-        None if for at least one of the symbols the function is aperiodic
-
-    """
     periods = []
     for f in args:
         period = periodicity(f, symbol)
@@ -868,12 +827,10 @@ class AccumulationBounds(AtomicExpr):
         max = _sympify(max)
 
         inftys = [S.Infinity, S.NegativeInfinity]
-        # Only allow real intervals (use symbols with 'is_real=True').
         if not (min.is_real or min in inftys) \
            or not (max.is_real or max in inftys):
             raise ValueError("Only real AccumulationBounds are supported")
 
-        # Make sure that the created AccumBounds object will be valid.
         if max.is_comparable and min.is_comparable:
             if max < min:
                 raise ValueError(
@@ -884,7 +841,6 @@ class AccumulationBounds(AtomicExpr):
 
         return Basic.__new__(cls, min, max)
 
-    # setting the operation priority
     _op_priority = 11.0
 
     @property
@@ -1063,9 +1019,6 @@ class AccumulationBounds(AtomicExpr):
                         if other.max.is_zero:
                             return AccumBounds(self.max / other.min, oo)
                         if other.max.is_positive:
-                            # the actual answer is a Union of AccumBounds,
-                            # Union(AccumBounds(-oo, self.max/other.max),
-                            #       AccumBounds(self.max/other.min, oo))
                             return AccumBounds(-oo, oo)
 
                     if other.min.is_zero and other.max.is_positive:
@@ -1076,9 +1029,6 @@ class AccumulationBounds(AtomicExpr):
                         if other.max.is_zero:
                             return AccumBounds(-oo, self.min / other.min)
                         if other.max.is_positive:
-                            # the actual answer is a Union of AccumBounds,
-                            # Union(AccumBounds(-oo, self.min/other.min),
-                            #       AccumBounds(self.min/other.max, oo))
                             return AccumBounds(-oo, oo)
 
                     if other.min.is_zero and other.max.is_positive:
@@ -1442,9 +1392,6 @@ class AccumulationBounds(AtomicExpr):
                 return self
 
     def union(self, other):
-        # TODO : Devise a better method for Union of AccumBounds
-        # this method is not actually correct and
-        # can be made better
         if not isinstance(other, AccumBounds):
             raise TypeError(
                 "Input must be AccumulationBounds or FiniteSet object")
@@ -1456,5 +1403,4 @@ class AccumulationBounds(AtomicExpr):
             return AccumBounds(other.min, Max(self.max, other.max))
 
 
-# setting an alias for AccumulationBounds
 AccumBounds = AccumulationBounds

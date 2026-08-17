@@ -1,4 +1,3 @@
-"""Finitely Presented Groups and its algorithms. """
 
 from __future__ import print_function, division
 from sympy import S
@@ -26,7 +25,6 @@ def xfp_group(fr_grp, relators=[]):
     _fp_group = FpGroup(fr_grp, relators)
     return (_fp_group, _fp_group._generators)
 
-# Does not work. Both symbols and pollute are undefined. Never tested.
 @public
 def vfp_group(fr_grpm, relators):
     _fp_group = FpGroup(symbols, relators)
@@ -35,22 +33,12 @@ def vfp_group(fr_grpm, relators):
 
 
 def _parse_relators(rels):
-    """Parse the passed relators."""
     return rels
 
 
-###############################################################################
-#                           FINITELY PRESENTED GROUPS                         #
-###############################################################################
 
 
 class FpGroup(DefaultPrinting):
-    """
-    The FpGroup would take a FreeGroup and a list/tuple of relators, the
-    relators would be specified in such a way that each of them be equal to the
-    identity of the provided free group.
-
-    """
     is_group = True
     is_FpGroup = True
     is_PermutationGroup = False
@@ -62,10 +50,7 @@ class FpGroup(DefaultPrinting):
         self.generators = self._generators()
         self.dtype = type("FpGroupElement", (FpGroupElement,), {"group": self})
 
-        # CosetTable instance on identity subgroup
         self._coset_table = None
-        # returns whether coset table on identity subgroup
-        # has been standardized
         self._is_standardized = False
 
         self._order = None
@@ -79,31 +64,13 @@ class FpGroup(DefaultPrinting):
         return self.free_group.generators
 
     def make_confluent(self):
-        '''
-        Try to make the group's rewriting system confluent
-
-        '''
         self._rewriting_system.make_confluent()
         return
 
     def reduce(self, word):
-        '''
-        Return the reduced form of `word` in `self` according to the group's
-        rewriting system. If it's confluent, the reduced form is the unique normal
-        form of the word in the group.
-
-        '''
         return self._rewriting_system.reduce(word)
 
     def equals(self, word1, word2):
-        '''
-        Compare `word1` and `word2` for equality in the group
-        using the group's rewriting system. If the system is
-        confluent, the returned answer is necessarily correct.
-        (If it isn't, `False` could be returned in some cases
-        where in fact `word1 == word2`)
-
-        '''
         if self.reduce(word1*word2**-1) == self.identity:
             return True
         elif self._rewriting_system.is_confluent:
@@ -157,20 +124,6 @@ class FpGroup(DefaultPrinting):
 
     def coset_enumeration(self, H, strategy="relator_based", max_cosets=None,
                                                         draft=None, incomplete=False):
-        """
-        Return an instance of ``coset table``, when Todd-Coxeter algorithm is
-        run over the ``self`` with ``H`` as subgroup, using ``strategy``
-        argument as strategy. The returned coset table is compressed but not
-        standardized.
-
-        An instance of `CosetTable` for `fp_grp` can be passed as the keyword
-        argument `draft` in which case the coset enumeration will start with
-        that instance and attempt to complete it.
-
-        When `incomplete` is `True` and the function is unable to complete for
-        some reason, the partially complete table will be returned.
-
-        """
         if not max_cosets:
             max_cosets = CosetTable.coset_table_max_limit
         if strategy == 'relator_based':
@@ -184,20 +137,11 @@ class FpGroup(DefaultPrinting):
         return C
 
     def standardize_coset_table(self):
-        """
-        Standardized the coset table ``self`` and makes the internal variable
-        ``_is_standardized`` equal to ``True``.
-
-        """
         self._coset_table.standardize()
         self._is_standardized = True
 
     def coset_table(self, H, strategy="relator_based", max_cosets=None,
                                                  draft=None, incomplete=False):
-        """
-        Return the mathematical coset table of ``self`` in ``H``.
-
-        """
         if not H:
             if self._coset_table is not None:
                 if not self._is_standardized:
@@ -251,17 +195,11 @@ class FpGroup(DefaultPrinting):
         return self._order
 
     def _is_infinite(self):
-        '''
-        Test if the group is infinite. Return `True` if the test succeeds
-        and `None` otherwise
-
-        '''
         used_gens = set()
         for r in self.relators:
             used_gens.update(r.contains_generators())
         if any([g not in used_gens for g in self.generators]):
             return True
-        # Abelianisation test: check is the abelianisation is infinite
         abelian_rels = []
         from sympy.polys.solvers import RawMatrix as Matrix
         from sympy.polys.domains import ZZ
@@ -277,12 +215,6 @@ class FpGroup(DefaultPrinting):
 
 
     def _finite_index_subgroup(self, s=[]):
-        '''
-        Find the elements of `self` that generate a finite index subgroup
-        and, if found, return the list of elements and the coset table of `self` by
-        the subgroup, otherwise return `(None, None)`
-
-        '''
         gen = self.most_frequent_generator()
         rels = list(self.generators)
         rels.extend(self.relators)
@@ -352,8 +284,6 @@ class FpGroup(DefaultPrinting):
         4
 
         """
-        # TODO: use |G:H| = |G|/|H| (currently H can't be made into a group)
-        # when we know |G| and |H|
 
         if H == []:
             return self.order()
@@ -370,17 +300,8 @@ class FpGroup(DefaultPrinting):
 
     __repr__ = __str__
 
-#==============================================================================
-#                       PERMUTATION GROUP METHODS
-#==============================================================================
 
     def _to_perm_group(self):
-        '''
-        Return an isomorphic permutation group and the isomorphism.
-        The implementation is dependent on coset enumeration so
-        will only terminate for finite groups.
-
-        '''
         from sympy.combinatorics import Permutation, PermutationGroup
         from sympy.combinatorics.homomorphisms import homomorphism
         if self.order() == S.Infinity:
@@ -400,13 +321,6 @@ class FpGroup(DefaultPrinting):
         return P, T
 
     def _perm_group_list(self, method_name, *args):
-        '''
-        Given the name of a `PermutationGroup` method (returning a subgroup
-        or a list of subgroups) and (optionally) additional arguments it takes,
-        return a list or a list of lists containing the generators of this (or
-        these) subgroups in terms of the generators of `self`.
-
-        '''
         P, T = self._to_perm_group()
         perm_result = getattr(P, method_name)(*args)
         single = False
@@ -419,105 +333,52 @@ class FpGroup(DefaultPrinting):
         return result[0] if single else result
 
     def derived_series(self):
-        '''
-        Return the list of lists containing the generators
-        of the subgroups in the derived series of `self`.
-
-        '''
         return self._perm_group_list('derived_series')
 
     def lower_central_series(self):
-        '''
-        Return the list of lists containing the generators
-        of the subgroups in the lower central series of `self`.
-
-        '''
         return self._perm_group_list('lower_central_series')
 
     def center(self):
-        '''
-        Return the list of generators of the center of `self`.
-
-        '''
         return self._perm_group_list('center')
 
 
     def derived_subgroup(self):
-        '''
-        Return the list of generators of the derived subgroup of `self`.
-
-        '''
         return self._perm_group_list('derived_subgroup')
 
 
     def centralizer(self, other):
-        '''
-        Return the list of generators of the centralizer of `other`
-        (a list of elements of `self`) in `self`.
-
-        '''
         T = self._to_perm_group()[1]
         other = T(other)
         return self._perm_group_list('centralizer', other)
 
     def normal_closure(self, other):
-        '''
-        Return the list of generators of the normal closure of `other`
-        (a list of elements of `self`) in `self`.
-
-        '''
         T = self._to_perm_group()[1]
         other = T(other)
         return self._perm_group_list('normal_closure', other)
 
     def _perm_property(self, attr):
-        '''
-        Given an attribute of a `PermutationGroup`, return
-        its value for a permutation group isomorphic to `self`.
-
-        '''
         P = self._to_perm_group()[0]
         return getattr(P, attr)
 
     @property
     def is_abelian(self):
-        '''
-        Check if `self` is abelian.
-
-        '''
         return self._perm_property("is_abelian")
 
     @property
     def is_nilpotent(self):
-        '''
-        Check if `self` is nilpotent.
-
-        '''
         return self._perm_property("is_nilpotent")
 
     @property
     def is_solvable(self):
-        '''
-        Check if `self` is solvable.
-
-        '''
         return self._perm_property("is_solvable")
 
     @property
     def elements(self):
-        '''
-        List the elements of `self`.
-
-        '''
         P, T = self._to_perm_group()
         return T.invert(P._elements)
 
     @property
     def is_cyclic(self):
-        """
-        Return ``True`` if group is Cyclic.
-
-        """
         if len(self.generators) <= 1:
             return True
         try:
@@ -529,18 +390,11 @@ class FpGroup(DefaultPrinting):
 
 
 class FpSubgroup(DefaultPrinting):
-    '''
-    The class implementing a subgroup of an FpGroup or a FreeGroup
-    (only finite index subgroups are supported at this point). This
-    is to be used if one wishes to check if an element of the original
-    group belongs to the subgroup
-
-    '''
     def __init__(self, G, gens, normal=False):
         super(FpSubgroup,self).__init__()
         self.parent = G
         self.generators = list(set([g for g in gens if g != G.identity]))
-        self._min_words = None #for use in __contains__
+        self._min_words = None
         self.C = None
         self.normal = normal
 
@@ -548,26 +402,14 @@ class FpSubgroup(DefaultPrinting):
 
         if isinstance(self.parent, FreeGroup):
             if self._min_words is None:
-                # make _min_words - a list of subwords such that
-                # g is in the subgroup if and only if it can be
-                # partitioned into these subwords. Infinite families of
-                # subwords are presented by tuples, e.g. (r, w)
-                # stands for the family of subwords r*w**n*r**-1
 
                 def _process(w):
-                    # this is to be used before adding new words
-                    # into _min_words; if the word w is not cyclically
-                    # reduced, it will generate an infinite family of
-                    # subwords so should be written as a tuple;
-                    # if it is, w**-1 should be added to the list
-                    # as well
                     p, r = w.cyclic_reduction(removed=True)
                     if not r.is_identity:
                         return [(r, p)]
                     else:
                         return [w, w**-1]
 
-                # make the initial list
                 gens = []
                 for w in self.generators:
                     if self.normal:
@@ -576,35 +418,26 @@ class FpSubgroup(DefaultPrinting):
 
                 for w1 in gens:
                     for w2 in gens:
-                        # if w1 and w2 are equal or are inverses, continue
                         if w1 == w2 or (not isinstance(w1, tuple)
                                                         and w1**-1 == w2):
                             continue
 
-                        # if the start of one word is the inverse of the
-                        # end of the other, their multiple should be added
-                        # to _min_words because of cancellation
                         if isinstance(w1, tuple):
-                            # start, end
                             s1, s2 = w1[0][0], w1[0][0]**-1
                         else:
                             s1, s2 = w1[0], w1[len(w1)-1]
 
                         if isinstance(w2, tuple):
-                            # start, end
                             r1, r2 = w2[0][0], w2[0][0]**-1
                         else:
                             r1, r2 = w2[0], w2[len(w1)-1]
 
-                        # p1 and p2 are w1 and w2 or, in case when
-                        # w1 or w2 is an infinite family, a representative
                         p1, p2 = w1, w2
                         if isinstance(w1, tuple):
                             p1 = w1[0]*w1[1]*w1[0]**-1
                         if isinstance(w2, tuple):
                             p2 = w2[0]*w2[1]*w2[0]**-1
 
-                        # add the product of the words to the list is necessary
                         if r1**-1 == s2 and not (p1*p2).is_identity:
                             new = _process(p1*p2)
                             if not new in gens:
@@ -620,8 +453,6 @@ class FpSubgroup(DefaultPrinting):
             min_words = self._min_words
 
             def _is_subword(w):
-                # check if w is a word in _min_words or one of
-                # the infinite families in it
                 w, r = w.cyclic_reduction(removed=True)
                 if r.is_identity or self.normal:
                     return w in min_words
@@ -630,13 +461,9 @@ class FpSubgroup(DefaultPrinting):
                                                                 and s[0] == r]
                     return [s for s in t if w.power_of(s)] != []
 
-            # store the solution of words for which the result of
-            # _word_break (below) is known
             known = {}
 
             def _word_break(w):
-                # check if w can be written as a product of words
-                # in min_words
                 if len(w) == 0:
                     return True
                 i = 0
@@ -674,8 +501,6 @@ class FpSubgroup(DefaultPrinting):
         if self.C is None:
             C = self.parent.coset_enumeration(self.generators)
             self.C = C
-        # This is valid because `len(self.C.table)` (the index of the subgroup)
-        # will always be finite - otherwise coset enumeration doesn't terminate
         return self.parent.order()/len(self.C.table)
 
     def to_FpGroup(self):
@@ -694,9 +519,6 @@ class FpSubgroup(DefaultPrinting):
     __repr__ = __str__
 
 
-###############################################################################
-#                           LOW INDEX SUBGROUPS                               #
-###############################################################################
 
 def low_index_subgroups(G, N, Y=[]):
     """
@@ -741,13 +563,8 @@ def low_index_subgroups(G, N, Y=[]):
     """
     C = CosetTable(G, [])
     R = G.relators
-    # length chosen for the length of the short relators
     len_short_rel = 5
-    # elements of R2 only checked at the last step for complete
-    # coset tables
     R2 = set([rel for rel in R if len(rel) > len_short_rel])
-    # elements of R1 are used in inner parts of the process to prune
-    # branches of the search tree,
     R1 = set([rel.identity_cyclic_reduction() for rel in set(R) - R2])
     R1_c_list = C.conjugates(R1)
     S = []
@@ -759,22 +576,15 @@ def descendant_subgroups(S, C, R1_c_list, x, R2, N, Y):
     A_dict = C.A_dict
     A_dict_inv = C.A_dict_inv
     if C.is_complete():
-        # if C is complete then it only needs to test
-        # whether the relators in R2 are satisfied
         for w, alpha in product(R2, C.omega):
             if not C.scan_check(alpha, w):
                 return
-        # relators in R2 are satisfied, append the table to list
         S.append(C)
     else:
-        # find the first undefined entry in Coset Table
         for alpha, x in product(range(len(C.table)), C.A):
             if C.table[alpha][A_dict[x]] is None:
-                # this is "x" in pseudo-code (using "y" makes it clear)
                 undefined_coset, undefined_gen = alpha, x
                 break
-        # for filling up the undefine entry we try all possible values
-        # of beta in Omega or beta = n where beta^(undefined_gen^-1) is undefined
         reach = C.omega + [C.n]
         for beta in reach:
             if beta < N:
@@ -784,11 +594,6 @@ def descendant_subgroups(S, C, R1_c_list, x, R2, N, Y):
 
 
 def try_descendant(S, C, R1_c_list, R2, N, alpha, x, beta, Y):
-    r"""
-    Solves the problem of trying out each individual possibility
-    for `\alpha^x.
-
-    """
     D = C.copy()
     if beta == D.n and beta < N:
         D.table.append([None]*len(D.A))
@@ -861,59 +666,37 @@ def first_in_class(C, Y=[]):
 
     """
     n = C.n
-    # lamda is the largest numbered point in Omega_c_alpha which is currently defined
     lamda = -1
-    # for alpha in Omega_c, nu[alpha] is the point in Omega_c_alpha corresponding to alpha
     nu = [None]*n
-    # for alpha in Omega_c_alpha, mu[alpha] is the point in Omega_c corresponding to alpha
     mu = [None]*n
-    # mutually nu and mu are the mutually-inverse equivalence maps between
-    # Omega_c_alpha and Omega_c
     next_alpha = False
-    # For each 0!=alpha in [0 .. nc-1], we start by constructing the equivalent
-    # standardized coset table C_alpha corresponding to H_alpha
     for alpha in range(1, n):
-        # reset nu to "None" after previous value of alpha
         for beta in range(lamda+1):
             nu[mu[beta]] = None
-        # we only want to reject our current table in favour of a preceding
-        # table in the ordering in which 1 is replaced by alpha, if the subgroup
-        # G_alpha corresponding to this preceding table definitely contains the
-        # given subgroup
         for w in Y:
-            # TODO: this should support input of a list of general words
-            # not just the words which are in "A" (i.e gen and gen^-1)
             if C.table[alpha][C.A_dict[w]] != alpha:
-                # continue with alpha
                 next_alpha = True
                 break
         if next_alpha:
             next_alpha = False
             continue
-        # try alpha as the new point 0 in Omega_C_alpha
         mu[0] = alpha
         nu[alpha] = 0
-        # compare corresponding entries in C and C_alpha
         lamda = 0
         for beta in range(n):
             for x in C.A:
                 gamma = C.table[beta][C.A_dict[x]]
                 delta = C.table[mu[beta]][C.A_dict[x]]
-                # if either of the entries is undefined,
-                # we move with next alpha
                 if gamma is None or delta is None:
-                    # continue with alpha
                     next_alpha = True
                     break
                 if nu[delta] is None:
-                    # delta becomes the next point in Omega_C_alpha
                     lamda += 1
                     nu[delta] = lamda
                     mu[lamda] = delta
                 if nu[delta] < gamma:
                     return False
                 if nu[delta] > gamma:
-                    # continue with alpha
                     next_alpha = True
                     break
             if next_alpha:
@@ -921,22 +704,8 @@ def first_in_class(C, Y=[]):
                 break
     return True
 
-#========================================================================
-#                    Simplifying Presentation
-#========================================================================
 
 def simplify_presentation(*args, **kwargs):
-    '''
-    For an instance of `FpGroup`, return a simplified isomorphic copy of
-    the group (e.g. remove redundant generators or relators). Alternatively,
-    a list of generators and relators can be passed in which case the
-    simplified lists will be returned.
-
-    By default, the generators of the group are unchanged. If you would
-    like to remove redundant generators, set the keyword argument
-    `change_gens = True`.
-
-    '''
     change_gens = kwargs.get("change_gens", False)
 
     if len(args) == 1:
@@ -984,7 +753,6 @@ def simplify_presentation(*args, **kwargs):
     return gens, rels
 
 def _simplify_relators(rels, identity):
-    """Relies upon ``_simplification_technique_1`` for its functioning. """
     rels = rels[:]
 
     rels = list(set(_simplification_technique_1(rels)))
@@ -996,21 +764,14 @@ def _simplify_relators(rels, identity):
         pass
     return rels
 
-# Pg 350, section 2.5.1 from [2]
 def elimination_technique_1(gens, rels, identity):
     rels = rels[:]
-    # the shorter relators are examined first so that generators selected for
-    # elimination will have shorter strings as equivalent
     rels.sort()
     gens = gens[:]
     redundant_gens = {}
     redundant_rels = []
     used_gens = set()
-    # examine each relator in relator list for any generator occurring exactly
-    # once
     for rel in rels:
-        # don't look for a redundant generator in a relator which
-        # depends on previously found ones
         contained_gens = rel.contains_generators()
         if any([g in contained_gens for g in redundant_gens]):
             continue
@@ -1028,7 +789,6 @@ def elimination_technique_1(gens, rels, identity):
                 redundant_rels.append(rel)
                 break
     rels = [r for r in rels if r not in redundant_rels]
-    # eliminate the redundant generators from remaining relators
     rels = [r.eliminate_words(redundant_gens, _all = True).identity_cyclic_reduction() for r in rels]
     rels = list(set(rels))
     try:
@@ -1066,7 +826,6 @@ def _simplification_technique_1(rels):
     from sympy import gcd
 
     rels = rels[:]
-    # dictionary with "gen: n" where gen^n is one of the relators
     exps = {}
     for i in range(len(rels)):
         rel = rels[i]
@@ -1081,15 +840,11 @@ def _simplification_technique_1(rels):
             exps[g] = g**exp
 
     one_syllables_words = exps.values()
-    # decrease some of the exponents in relators, making use of the single
-    # syllable relators
     for i in range(len(rels)):
         rel = rels[i]
         if rel in one_syllables_words:
             continue
         rel = rel.eliminate_words(one_syllables_words, _all = True)
-        # if rels[i] contains g**n where abs(n) is greater than half of the power p
-        # of g in exps, g**n can be replaced by g**(n-p) (or g**(p-n) if n<0)
         for g in rel.contains_generators():
             if g in exps:
                 exp = exps[g].array_form[0][1]
@@ -1101,29 +856,14 @@ def _simplification_technique_1(rels):
     return rels
 
 
-###############################################################################
-#                           SUBGROUP PRESENTATIONS                            #
-###############################################################################
 
-# Pg 175 [1]
 def define_schreier_generators(C, homomorphism=False):
-    '''
-    Parameters
-    ==========
-
-    C -- Coset table.
-    homomorphism -- When set to True, return a dictionary containing the images
-                     of the presentation generators in the original group.
-    '''
     y = []
     gamma = 1
     f = C.fp_group
     X = f.generators
     if homomorphism:
-        # `_gens` stores the elements of the parent group to
-        # to which the schreier generators correspond to.
         _gens = {}
-        # compute the schreier Traversal
         tau = {}
         tau[0] = f.identity
     C.P = [[None]*len(C.A) for i in range(C.n)]
@@ -1146,9 +886,7 @@ def define_schreier_generators(C, homomorphism=False):
     C._schreier_generators = grp_gens
     if homomorphism:
         C._schreier_gen_elem = _gens
-    # replace all elements of P by, free group elements
     for i, j in product(range(len(C.P)), range(len(C.A))):
-        # if equals "<identity>", replace by identity element
         if C.P[i][j] == "<identity>":
             C.P[i][j] = C._schreier_free_group.identity
         elif isinstance(C.P[i][j], string_types):
@@ -1162,10 +900,8 @@ def reidemeister_relators(C):
     rels = [rewrite(C, coset, word) for word in R for coset in range(C.n)]
     order_1_gens = set([i for i in rels if len(i) == 1])
 
-    # remove all the order 1 generators from relators
     rels = list(filter(lambda rel: rel not in order_1_gens, rels))
 
-    # replace order 1 generators by identity element in reidemeister relators
     for i in range(len(rels)):
         w = rels[i]
         w = w.eliminate_words(order_1_gens, _all=True)
@@ -1174,8 +910,6 @@ def reidemeister_relators(C):
     C._schreier_generators = [i for i in C._schreier_generators
                     if not (i in order_1_gens or i**-1 in order_1_gens)]
 
-    # Tietze transformation 1 i.e TT_1
-    # remove cyclic conjugate elements from relators
     i = 0
     while i < len(rels):
         w = rels[i]
@@ -1226,7 +960,6 @@ def rewrite(C, alpha, w):
         alpha = C.table[alpha][C.A_dict[x_i]]
     return v
 
-# Pg 350, section 2.5.2 from [2]
 def elimination_technique_2(C):
     """
     This technique eliminates one generator at a time. Heuristically this

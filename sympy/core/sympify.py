@@ -1,4 +1,3 @@
-"""sympify -- convert objects SymPy internal format"""
 
 from __future__ import print_function, division
 
@@ -22,7 +21,7 @@ class SympifyError(ValueError):
             "raised:\n%s: %s" % (self.expr, self.base_exc.__class__.__name__,
             str(self.base_exc)))
 
-converter = {}  # See sympify docstring.
+converter = {}
 
 class CantSympify(object):
     """
@@ -52,9 +51,6 @@ class CantSympify(object):
 
 
 def _convert_numpy_types(a, **sympify_args):
-    """
-    Converts a numpy datatype input to an appropriate sympy type.
-    """
     import numpy as np
     if not isinstance(a, np.floating):
         if np.iscomplex(a):
@@ -65,8 +61,6 @@ def _convert_numpy_types(a, **sympify_args):
         try:
             from sympy.core.numbers import Float
             prec = np.finfo(a).nmant + 1
-            # E.g. double precision means prec=53 but nmant=52
-            # Leading bit of mantissa is always 1, so is not stored
             a = str(list(np.reshape(np.asarray(a),
                                     (1, np.size(a)))[0]))[1:-1]
             return Float(a, precision=prec)
@@ -267,11 +261,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
     try:
         if a in sympy_classes:
             return a
-    except TypeError: # Type of a is unhashable
+    except TypeError:
         pass
     cls = getattr(a, "__class__", None)
     if cls is None:
-        cls = type(a) # Probably an old-style class
+        cls = type(a)
     if cls in sympy_classes:
         return a
     if cls is type(None):
@@ -280,8 +274,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
         else:
             return a
 
-    # Support for basic numpy datatypes
-    # Note that this check exists to avoid importing NumPy when not necessary
     if type(a).__module__ == 'numpy':
         import numpy as np
         if np.isscalar(a):
@@ -305,21 +297,16 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
     if _sympy_ is not None:
         try:
             return a._sympy_()
-        # XXX: Catches AttributeError: 'SympyConverter' object has no
-        # attribute 'tuple'
-        # This is probably a bug somewhere but for now we catch it here.
         except AttributeError:
             pass
 
     if not strict:
-        # Put numpy array conversion _before_ float/int, see
-        # <https://github.com/sympy/sympy/issues/13924>.
         flat = getattr(a, "flat", None)
         if flat is not None:
             shape = getattr(a, "shape", None)
             if shape is not None:
                 from ..tensor.array import Array
-                return Array(a.flat, a.shape)  # works with e.g. NumPy arrays
+                return Array(a.flat, a.shape)
 
     if not isinstance(a, string_types):
         for coerce in (float, int):
@@ -327,7 +314,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
                 coerced = coerce(a)
             except (TypeError, ValueError):
                 continue
-            # XXX: AttributeError only needed here for Py2
             except AttributeError:
                 continue
             try:
@@ -343,24 +329,14 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
                 rational=rational) for x in a])
         except TypeError:
-            # Not all iterables are rebuildable with their type.
             pass
     if isinstance(a, dict):
         try:
             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
                 rational=rational) for x in a.items()])
         except TypeError:
-            # Not all iterables are rebuildable with their type.
             pass
 
-    # At this point we were given an arbitrary expression
-    # which does not inherit from Basic and doesn't implement
-    # _sympy_ (which is a canonical and robust way to convert
-    # anything to SymPy expression).
-    #
-    # As a last chance, we try to take "a"'s normal form via unicode()
-    # and try to parse it. If it fails, then we have no luck and
-    # return an exception
     try:
         from .compatibility import unicode
         a = unicode(a)
@@ -452,25 +428,14 @@ def kernS(s):
         if s.count('(') != s.count(")"):
             raise SympifyError('unmatched left parenthesis')
 
-        # strip all space from s
         s = ''.join(s.split())
         olds = s
-        # now use space to represent a symbol that
-        # will
-        # step 1. turn potential 2-arg Muls into 3-arg versions
-        # 1a. *( -> * *(
         s = s.replace('*(', '* *(')
-        # 1b. close up exponentials
         s = s.replace('** *', '**')
-        # 2. handle the implied multiplication of a negated
-        # parenthesized expression in two steps
-        # 2a:  -(...)  -->  -( *(...)
         target = '-( *('
         s = s.replace('-(', target)
-        # 2b: double the matching closing parenthesis
-        # -( *(...)  -->  -( *(...))
         i = nest = 0
-        assert target.endswith('(')  # assumption below
+        assert target.endswith('(')
         while True:
             j = s.find(target, i)
             if j == -1:
@@ -484,9 +449,8 @@ def kernS(s):
                 if nest == 0:
                     break
             s = s[:j] + ")" + s[j:]
-            i = j + 2  # the first char after 2nd )
+            i = j + 2
         if ' ' in s:
-            # get a unique kern
             kern = '_'
             while kern in s:
                 kern += choice(string.ascii_letters + string.digits)
@@ -497,12 +461,12 @@ def kernS(s):
         try:
             expr = sympify(s)
             break
-        except:  # the kern might cause unknown errors, so use bare except
+        except:
             if hit:
-                s = olds  # maybe it didn't like the kern; use un-kerned s
+                s = olds
                 hit = False
                 continue
-            expr = sympify(s)  # let original error raise
+            expr = sympify(s)
 
     if not hit:
         return expr
@@ -515,5 +479,4 @@ def kernS(s):
             return expr.subs(rep, hack2=True)
         return expr
     expr = _clear(expr)
-    # hope that kern is not there anymore
     return expr

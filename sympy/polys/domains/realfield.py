@@ -1,4 +1,3 @@
-"""Implementation of :class:`RealField` class. """
 
 from __future__ import print_function, division
 
@@ -12,7 +11,6 @@ from sympy.utilities import public
 
 @public
 class RealField(Field, CharacteristicZero, SimpleDomain):
-    """Real numbers up to the given precision. """
 
     rep = 'RR'
 
@@ -61,11 +59,9 @@ class RealField(Field, CharacteristicZero, SimpleDomain):
         return hash((self.__class__.__name__, self.dtype, self.precision, self.tolerance))
 
     def to_sympy(self, element):
-        """Convert ``element`` to SymPy number. """
         return Float(element, self.dps)
 
     def from_sympy(self, expr):
-        """Convert SymPy's number to ``dtype``. """
         number = expr.evalf(n=self.dps)
 
         if number.is_Number:
@@ -96,26 +92,20 @@ class RealField(Field, CharacteristicZero, SimpleDomain):
             return self.dtype(element.real)
 
     def to_rational(self, element, limit=True):
-        """Convert a real number to rational number. """
         return self._context.to_rational(element, limit)
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
         return self
 
     def get_exact(self):
-        """Returns an exact domain associated with ``self``. """
         from sympy.polys.domains import QQ
         return QQ
 
     def gcd(self, a, b):
-        """Returns GCD of ``a`` and ``b``. """
         return self.one
 
     def lcm(self, a, b):
-        """Returns LCM of ``a`` and ``b``. """
         return a*b
 
     def almosteq(self, a, b, tolerance=None):
-        """Check if ``a`` and ``b`` are almost equal. """
         return self._context.almosteq(a, b, tolerance)

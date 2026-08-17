@@ -1,9 +1,3 @@
-"""
-SI unit system.
-Based on MKSA, which stands for "meter, kilogram, second, ampere".
-Added kelvin, candela and mole.
-
-"""
 
 from __future__ import division
 
@@ -23,7 +17,6 @@ derived_dims = (frequency, force, pressure, energy, power, charge, voltage,
                 magnetic_density, inductance, luminous_intensity)
 base_dims = (amount_of_substance, luminous_intensity, temperature)
 
-# dimension system
 _si_dim = dimsys_SI
 
 

@@ -13,7 +13,6 @@ from sympy.matrices.expressions.matexpr import (MatrixExpr, ShapeError,
     ZeroMatrix, GenericZeroMatrix)
 from sympy.utilities import default_sort_key, sift
 
-# XXX: MatAdd should perhaps not subclass directly from Add
 class MatAdd(MatrixExpr, Add):
     """A Sum of Matrix Expressions
 
@@ -35,8 +34,6 @@ class MatAdd(MatrixExpr, Add):
         if not args:
             return GenericZeroMatrix()
 
-        # This must be removed aggressively in the constructor to avoid
-        # TypeErrors from GenericZeroMatrix().shape
         args = filter(lambda i: GenericZeroMatrix() != i, args)
         args = list(map(sympify, args))
         check = kwargs.get('check', False)

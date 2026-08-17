@@ -197,7 +197,6 @@ def _af_pow(a, n):
     elif n == 4:
         b = [a[a[a[i]]] for i in a]
     else:
-        # use binary multiplication
         b = list(range(len(a)))
         while 1:
             if n & 1:
@@ -308,7 +307,6 @@ class Cycle(dict):
     Permutation
     """
     def __missing__(self, arg):
-        """Enter arg into dictionary and return arg."""
         arg = as_int(arg)
         self[arg] = arg
         return arg
@@ -876,27 +874,20 @@ class Permutation(Basic):
         if size is not None:
             size = int(size)
 
-        #a) ()
-        #b) (1) = identity
-        #c) (1, 2) = cycle
-        #d) ([1, 2, 3]) = array form
-        #e) ([[1, 2]]) = cyclic form
-        #f) (Cycle) = conversion to permutation
-        #g) (Permutation) = adjust size or return copy
         ok = True
-        if not args:  # a
+        if not args:
             return cls._af_new(list(range(size or 0)))
-        elif len(args) > 1:  # c
+        elif len(args) > 1:
             return cls._af_new(Cycle(*args).list(size))
         if len(args) == 1:
             a = args[0]
-            if isinstance(a, cls):  # g
+            if isinstance(a, cls):
                 if size is None or size == a.size:
                     return a
                 return cls(a.array_form, size=size)
-            if isinstance(a, Cycle):  # f
+            if isinstance(a, Cycle):
                 return cls._af_new(a.list(size))
-            if not is_sequence(a):  # b
+            if not is_sequence(a):
                 return cls._af_new(list(range(a + 1)))
             if has_variety(is_sequence(ai) for ai in a):
                 ok = False
@@ -906,20 +897,14 @@ class Permutation(Basic):
             raise ValueError("Permutation argument must be a list of ints, "
                              "a list of lists, Permutation or Cycle.")
 
-        # safe to assume args are valid; this also makes a copy
-        # of the args
         args = list(args[0])
 
         is_cycle = args and is_sequence(args[0])
-        if is_cycle:  # e
+        if is_cycle:
             args = [[int(i) for i in c] for c in args]
-        else:  # d
+        else:
             args = [int(i) for i in args]
 
-        # if there are n elements present, 0, 1, ..., n-1 should be present
-        # unless a cycle notation has been provided. A 0 will be added
-        # for convenience in case one wants to enter permutations where
-        # counting starts from 1.
 
         temp = flatten(args)
         if has_dups(temp) and not is_cycle:
@@ -932,8 +917,6 @@ class Permutation(Basic):
                              max(temp))
 
         if is_cycle:
-            # it's not necessarily canonical so we won't store
-            # it -- use the array form instead
             c = Cycle()
             for ci in args:
                 c = c(*ci)
@@ -941,9 +924,6 @@ class Permutation(Basic):
         else:
             aform = list(args)
         if size and size > len(aform):
-            # don't allow for truncation of permutation which
-            # might split a cycle and lead to an invalid aform
-            # but do allow the permutation size to be increased
             aform.extend(list(range(len(aform), size)))
 
         return cls._af_new(aform)
@@ -974,8 +954,6 @@ class Permutation(Basic):
         return p
 
     def _hashable_content(self):
-        # the array_form (a list) is the Permutation arg, so we need to
-        # return a tuple, instead
         return tuple(self.array_form)
 
     @property
@@ -1003,8 +981,6 @@ class Permutation(Basic):
         if Permutation.print_cyclic:
             if not self.size:
                 return 'Permutation()'
-            # before taking Cycle notation, see if the last element is
-            # a singleton and move it to the head of the string
             s = Cycle(self)(self.size - 1).__repr__()[len('Cycle'):]
             last = s.rfind('(')
             if not last == 0 and ',' not in s[last:]:
@@ -1054,7 +1030,6 @@ class Permutation(Basic):
             if size > self.size:
                 rv.extend(list(range(self.size, size)))
             else:
-                # find first value from rhs where rv[i] != i
                 i = self.size - 1
                 while rv:
                     if rv[-1] != i:
@@ -1187,13 +1162,6 @@ class Permutation(Basic):
         return rv
 
     def __sub__(self, other):
-        """Return the permutation that is other lower in rank than self.
-
-        See Also
-        ========
-
-        __add__
-        """
         return self.__add__(-other)
 
     @staticmethod
@@ -1244,24 +1212,16 @@ class Permutation(Basic):
 
     @classmethod
     def rmul_with_af(cls, *args):
-        """
-        same as rmul, but the elements of args are Permutation objects
-        which have _array_form
-        """
         a = [x._array_form for x in args]
         rv = cls._af_new(_af_rmuln(*a))
         return rv
 
     def mul_inv(self, other):
-        """
-        other*~self, self and other have _array_form
-        """
         a = _af_invert(self._array_form)
         b = other._array_form
         return self._af_new(_af_rmul(a, b))
 
     def __rmul__(self, other):
-        """This is needed to coerce other to Permutation in rmul."""
         cls = type(self)
         return cls(other)*self
 
@@ -1317,7 +1277,6 @@ class Permutation(Basic):
 
         """
         a = self.array_form
-        # __rmul__ makes sure the other is a Permutation
         b = other.array_form
         if not b:
             perm = a
@@ -1580,22 +1539,16 @@ class Permutation(Basic):
         >>> p([x, 1, 0, x**2])
         [0, x**2, x, 1]
         """
-        # list indices can be Integer or int; leave this
-        # as it is (don't test or convert it) because this
-        # gets called a lot and should be fast
         if len(i) == 1:
             i = i[0]
             try:
-                # P(1)
                 return self._array_form[i]
             except TypeError:
                 try:
-                    # P([a, b, c])
                     return [i[j] for j in self._array_form]
                 except Exception:
                     raise TypeError('unrecognized argument')
         else:
-            # P(1, 2, 3)
             return self*Permutation(Cycle(*i), size=self.size)
 
     def atoms(self):
@@ -2261,7 +2214,7 @@ class Permutation(Basic):
             if singletons:
                 rv[1] = singletons
             self._cycle_structure = rv
-        return dict(rv)  # make a copy
+        return dict(rv)
 
     @property
     def cycles(self):
@@ -2822,19 +2775,10 @@ class Permutation(Basic):
             psize = new_psize
         return cls._af_new(perm_array)
 
-    # global flag to control how permutations are printed
-    # when True, Permutation([0, 2, 1, 3]) -> Cycle(1, 2)
-    # when False, Permutation([0, 2, 1, 3]) -> Permutation([0, 2, 1])
     print_cyclic = True
 
 
 def _merge(arr, temp, left, mid, right):
-    """
-    Merges two sorted arrays and calculates the inversion count.
-
-    Helper function for calculating inversions. This method is
-    for internal use only.
-    """
     i = k = left
     j = mid
     inv_count = 0

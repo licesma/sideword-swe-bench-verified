@@ -202,7 +202,7 @@ def rsolve_poly(coeffs, f, n, **hints):
             C = [c for c in C if (c not in solutions)]
             result = y.subs(solutions)
         else:
-            return None  # TBD
+            return None
     else:
         A = r
         U = N + A + b + 1
@@ -627,9 +627,6 @@ def rsolve_hyper(coeffs, f, n, **hints):
 
                 ratio = z * A * C.subs(n, n + 1) / B / C
                 ratio = simplify(ratio)
-                # If there is a nonnegative root in the denominator of the ratio,
-                # this indicates that the term y(n_root) is zero, and one should
-                # start the product with the term y(n_root + 1).
                 n0 = 0
                 for n_root in roots(ratio.as_numer_denom()[1], n).keys():
                     if n_root.has(I):
@@ -717,8 +714,6 @@ def rsolve(f, y, init=None):
     n = y.args[0]
     k = Wild('k', exclude=(n,))
 
-    # Preprocess user input to allow things like
-    # y(n) + a*(y(n + 1) + y(n - 1))/2
     f = f.expand().collect(y.func(Wild('m', integer=True)))
 
     h_part = defaultdict(lambda: S.Zero)

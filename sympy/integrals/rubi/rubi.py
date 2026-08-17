@@ -21,14 +21,6 @@ if matchpy:
 
     @doctest_depends_on(modules=('matchpy',))
     def rubi_object():
-        '''
-        Returns rubi ManyToOneReplacer by adding all rules from different modules.
-
-        Uncomment the lines to add integration capabilities of that module.
-
-        Currently, there are parsing issues with special_function,
-        derivative and miscellaneous_integration. Hence they are commented.
-        '''
         from sympy.integrals.rubi.rules.integrand_simplification import integrand_simplification
         from sympy.integrals.rubi.rules.linear_products import linear_products
         from sympy.integrals.rubi.rules.quadratic_products import quadratic_products
@@ -45,8 +37,6 @@ if matchpy:
         from sympy.integrals.rubi.rules.hyperbolic import hyperbolic
         from sympy.integrals.rubi.rules.inverse_hyperbolic import inverse_hyperbolic
         from sympy.integrals.rubi.rules.special_functions import special_functions
-        #from sympy.integrals.rubi.rules.derivative import derivative
-        #from sympy.integrals.rubi.rules.piecewise_linear import piecewise_linear
         from sympy.integrals.rubi.rules.miscellaneous_integration import miscellaneous_integration
         rules = []
         rules_applied = []
@@ -66,7 +56,6 @@ if matchpy:
         rules += inverse_trig(rules_applied)
         rules += hyperbolic(rules_applied)
         rules += inverse_hyperbolic(rules_applied)
-        #rubi = piecewise_linear(rubi)
         rules += miscellaneous_integration(rules_applied)
         rubi = ManyToOneReplacer(*rules)
         return rubi, rules_applied, rules
@@ -134,19 +123,6 @@ def rubi_powsimp(expr):
 
 @doctest_depends_on(modules=('matchpy',))
 def rubi_integrate(expr, var, showsteps=False):
-    '''
-    Rule based algorithm for integration. Integrates the expression by applying
-    transformation rules to the expression.
-
-    Returns `Integrate` if an expression cannot be integrated.
-
-    Parameters
-    ==========
-    expr : integrand expression
-    var : variable of integration
-
-    Returns Integral object if unable to integrate.
-    '''
     expr = expr.replace(sym_exp, exp)
     rules_applied[:] = []
     expr = process_trig(expr)
@@ -181,14 +157,6 @@ def util_rubi_integrate(expr, var, showsteps=False):
 
 @doctest_depends_on(modules=('matchpy',))
 def get_matching_rule_definition(expr, var):
-    '''
-    Prints the list or rules which match to `expr`.
-
-    Parameters
-    ==========
-    expr : integrand expression
-    var : variable of integration
-    '''
     matcher = rubi.matcher
     miter = matcher.match(Integral(expr, var))
     for fun, e in miter:

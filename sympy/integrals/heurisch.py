@@ -78,13 +78,10 @@ def components(f, x):
 
     return result
 
-# name -> [] of symbols
 _symbols_cache = {}
 
 
-# NB @cacheit is not convenient here
 def _symbols(name, n):
-    """get vector of symbols local to this module"""
     try:
         lsyms = _symbols_cache[name]
     except KeyError:
@@ -132,9 +129,6 @@ def heurisch_wrapper(f, x, rewrite=False, hints=None, mappings=None, retries=3,
                    unnecessary_permutations)
     if not isinstance(res, Basic):
         return res
-    # We consider each denominator in the expression, and try to find
-    # cases where one or more symbolic denominator might be zero. The
-    # conditions for these cases are stored in the list slns.
     slns = []
     for d in denoms(res):
         try:
@@ -144,7 +138,6 @@ def heurisch_wrapper(f, x, rewrite=False, hints=None, mappings=None, retries=3,
     if not slns:
         return res
     slns = list(uniq(slns))
-    # Remove the solutions corresponding to poles in the original expression.
     slns0 = []
     for d in denoms(f):
         try:
@@ -159,7 +152,6 @@ def heurisch_wrapper(f, x, rewrite=False, hints=None, mappings=None, retries=3,
         for sub_dict in slns:
             eqs.extend([Eq(key, value) for key, value in sub_dict.items()])
         slns = solve(eqs, dict=True, exclude=(x,)) + slns
-    # For each case listed in the list slns, we reevaluate the integral.
     pairs = []
     for sub_dict in slns:
         expr = heurisch(f.subs(sub_dict), x, rewrite, hints, mappings, retries,
@@ -167,8 +159,6 @@ def heurisch_wrapper(f, x, rewrite=False, hints=None, mappings=None, retries=3,
         cond = And(*[Eq(key, value) for key, value in sub_dict.items()])
         generic = Or(*[Ne(key, value) for key, value in sub_dict.items()])
         pairs.append((expr, cond))
-    # If there is one condition, put the generic case first. Otherwise,
-    # doing so may lead to longer Piecewise formulas
     if len(pairs) == 1:
         pairs = [(heurisch(f, x, rewrite, hints, mappings, retries,
                               degree_offset, unnecessary_permutations),
@@ -181,12 +171,6 @@ def heurisch_wrapper(f, x, rewrite=False, hints=None, mappings=None, retries=3,
     return Piecewise(*pairs)
 
 class BesselTable(object):
-    """
-    Derivatives of Bessel functions of orders n and n-1
-    in terms of each other.
-
-    See the docstring of DiffCache.
-    """
 
     def __init__(self):
         self.table = {}
@@ -223,24 +207,6 @@ class BesselTable(object):
 _bessel_table = None
 
 class DiffCache(object):
-    """
-    Store for derivatives of expressions.
-
-    The standard form of the derivative of a Bessel function of order n
-    contains two Bessel functions of orders n-1 and n+1, respectively.
-    Such forms cannot be used in parallel Risch algorithm, because
-    there is a linear recurrence relation between the three functions
-    while the algorithm expects that functions and derivatives are
-    represented in terms of algebraically independent transcendentals.
-
-    The solution is to take two of the functions, e.g., those of orders
-    n and n-1, and to express the derivatives in terms of the pair.
-    To guarantee that the proper form is used the two derivatives are
-    cached as soon as one is encountered.
-
-    Derivatives of other functions are also cached at no extra cost.
-    All derivatives are with respect to the same variable `x`.
-    """
 
     def __init__(self, x):
         self.cache = {}
@@ -375,16 +341,13 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
             b = Wild('b', exclude=[x])
             c = Wild('c', exclude=[x])
 
-            for g in set(terms):  # using copy of terms
+            for g in set(terms):
                 if g.is_Function:
                     if isinstance(g, li):
                         M = g.args[0].match(a*x**b)
 
                         if M is not None:
                             terms.add( x*(li(M[a]*x**M[b]) - (M[a]*x**M[b])**(-1/M[b])*Ei((M[b]+1)*log(M[a]*x**M[b])/M[b])) )
-                            #terms.add( x*(li(M[a]*x**M[b]) - (x**M[b])**(-1/M[b])*Ei((M[b]+1)*log(M[a]*x**M[b])/M[b])) )
-                            #terms.add( x*(li(M[a]*x**M[b]) - x*Ei((M[b]+1)*log(M[a]*x**M[b])/M[b])) )
-                            #terms.add( li(M[a]*x**M[b]) - Ei((M[b]+1)*log(M[a]*x**M[b])/M[b]) )
 
                     elif isinstance(g, exp):
                         M = g.args[0].match(a*x**2)
@@ -392,7 +355,7 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
                         if M is not None:
                             if M[a].is_positive:
                                 terms.add(erfi(sqrt(M[a])*x))
-                            else: # M[a].is_negative or unknown
+                            else:
                                 terms.add(erf(sqrt(-M[a])*x))
 
                         M = g.args[0].match(a*x**2 + b*x + c)
@@ -437,20 +400,17 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
 
     dcache = DiffCache(x)
 
-    for g in set(terms):  # using copy of terms
+    for g in set(terms):
         terms |= components(dcache.get_diff(g), x)
 
-    # TODO: caching is significant factor for why permutations work at all. Change this.
     V = _symbols('x', len(terms))
 
 
-    # sort mapping expressions from largest to smallest (last is always x).
-    mapping = list(reversed(list(zip(*ordered(                          #
-        [(a[0].as_independent(x)[1], a) for a in zip(terms, V)])))[1])) #
-    rev_mapping = {v: k for k, v in mapping}                            #
-    if mappings is None:                                                #
-        # optimizing the number of permutations of mapping              #
-        assert mapping[-1][0] == x # if not, find it and correct this comment
+    mapping = list(reversed(list(zip(*ordered(
+        [(a[0].as_independent(x)[1], a) for a in zip(terms, V)])))[1]))
+    rev_mapping = {v: k for k, v in mapping}
+    if mappings is None:
+        assert mapping[-1][0] == x
         unnecessary_permutations = [mapping.pop(-1)]
         mappings = permutations(mapping)
     else:
@@ -542,7 +502,6 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
     if None in polified:
         return None
 
-    #--- definitions for _integrate
     a, b, c = [ p.total_degree() for p in polified ]
 
     poly_denom = (s * v_split[0] * _deflation(v_split[1])).as_expr()
@@ -601,11 +560,9 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
         for poly in reducibles:
             for z in poly.free_symbols:
                 if z in V:
-                    break  # should this be: `irreducibles |= \
-            else:          # set(root_factors(poly, z, filter=field))`
-                continue   # and the line below deleted?
-                           #               |
-                           #               V
+                    break
+            else:
+                continue
             irreducibles |= set(root_factors(poly, z, filter=field))
 
         log_part, atan_part = [], []
@@ -616,7 +573,7 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
             if y:
                 x = m.get(S.One, S.Zero)
                 if x.has(I) or y.has(I):
-                    continue  # nontrivial x + I*y
+                    continue
                 pairs.add((x, y))
                 irreducibles.remove(poly)
 
@@ -624,7 +581,6 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
             x, y = pairs.pop()
             if (x, -y) in pairs:
                 pairs.remove((x, -y))
-                # Choosing b with no minus sign
                 if y.could_extract_minus_sign():
                     y = -y
                 irreducibles.add(x*x + y*y)
@@ -636,7 +592,6 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
         B = _symbols('B', len(irreducibles))
         C = _symbols('C', len(atans))
 
-        # Note: the ordering matters here
         for poly, b in reversed(list(ordered(zip(irreducibles, B)))):
             if poly.has(*V):
                 poly_coeffs.append(b)
@@ -647,34 +602,23 @@ def heurisch(f, x, rewrite=False, hints=None, mappings=None, retries=3,
                 poly_coeffs.append(c)
                 atan_part.append(c * poly)
 
-        # TODO: Currently it's better to use symbolic expressions here instead
-        # of rational functions, because it's simpler and FracElement doesn't
-        # give big speed improvement yet. This is because cancellation is slow
-        # due to slow polynomial GCD algorithms. If this gets improved then
-        # revise this code.
         candidate = poly_part/poly_denom + Add(*log_part) + Add(*atan_part)
         h = F - _derivation(candidate) / denom
         raw_numer = h.as_numer_denom()[0]
 
-        # Rewrite raw_numer as a polynomial in K[coeffs][V] where K is a field
-        # that we have to determine. We can't use simply atoms() because log(3),
-        # sqrt(y) and similar expressions can appear, leading to non-trivial
-        # domains.
         syms = set(poly_coeffs) | set(V)
         non_syms = set([])
 
         def find_non_syms(expr):
             if expr.is_Integer or expr.is_Rational:
-                pass # ignore trivial numbers
+                pass
             elif expr in syms:
-                pass # ignore variables
+                pass
             elif not expr.has(*syms):
                 non_syms.add(expr)
             elif expr.is_Add or expr.is_Mul or expr.is_Pow:
                 list(map(find_non_syms, expr.args))
             else:
-                # TODO: Non-polynomial expression. This should have been
-                # filtered out at an earlier stage.
                 raise PolynomialError
 
         try:

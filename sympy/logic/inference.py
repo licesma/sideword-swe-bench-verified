@@ -1,4 +1,3 @@
-"""Inference in propositional logic"""
 from __future__ import print_function, division
 
 from sympy.logic.boolalg import And, Not, conjuncts, to_cnf
@@ -212,7 +211,6 @@ def entails(expr, formula_set={}):
 
 
 class KB(object):
-    """Base class for all knowledge bases"""
     def __init__(self, sentence=None):
         self.clauses_ = set()
         if sentence:
@@ -233,7 +231,6 @@ class KB(object):
 
 
 class PropKB(KB):
-    """A KB for Propositional Logic.  Inefficient, with no indexing."""
 
     def tell(self, sentence):
         """Add the sentence's clauses to the KB

@@ -11,27 +11,18 @@ from sympy.core.compatibility import range, string_types
 
 
 def get_model_matrix(array_type=c_float, glGetMethod=pgl.glGetFloatv):
-    """
-    Returns the current modelview matrix.
-    """
     m = (array_type*16)()
     glGetMethod(pgl.GL_MODELVIEW_MATRIX, m)
     return m
 
 
 def get_projection_matrix(array_type=c_float, glGetMethod=pgl.glGetFloatv):
-    """
-    Returns the current modelview matrix.
-    """
     m = (array_type*16)()
     glGetMethod(pgl.GL_PROJECTION_MATRIX, m)
     return m
 
 
 def get_viewport():
-    """
-    Returns the current viewport.
-    """
     m = (c_int*4)()
     pgl.glGetIntegerv(pgl.GL_VIEWPORT, m)
     return m
@@ -78,18 +69,7 @@ def vec_subs(a, b):
 
 
 def billboard_matrix():
-    """
-    Removes rotational components of
-    current matrix so that primitives
-    are always drawn facing the viewer.
-
-    |1|0|0|x|
-    |0|1|0|x|
-    |0|0|1|x| (x means left unchanged)
-    |x|x|x|x|
-    """
     m = get_model_matrix()
-    # XXX: for i in range(11): m[i] = i ?
     m[0] = 1
     m[1] = 0
     m[2] = 0

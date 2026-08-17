@@ -255,7 +255,6 @@ class Variance(Expr):
                 return S.Zero
             return Mul(*nonrv)*Variance(Mul(*rv), condition)
 
-        # this expression contains a RandomSymbol somehow:
         return self
 
     def _eval_rewrite_as_Expectation(self, arg, condition=None, **kwargs):
@@ -362,7 +361,6 @@ class Covariance(Expr):
 
     @classmethod
     def _expand_single_argument(cls, expr):
-        # return (coefficient, random_symbol) pairs:
         if isinstance(expr, RandomSymbol):
             return [(S.One, expr)]
         elif isinstance(expr, Add):

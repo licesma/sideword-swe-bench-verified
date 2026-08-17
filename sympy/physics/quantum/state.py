@@ -1,4 +1,3 @@
-"""Dirac notation for states."""
 
 from __future__ import print_function, division
 
@@ -22,78 +21,36 @@ __all__ = [
 ]
 
 
-#-----------------------------------------------------------------------------
-# States, bras and kets.
-#-----------------------------------------------------------------------------
 
-# ASCII brackets
 _lbracket = "<"
 _rbracket = ">"
 _straight_bracket = "|"
 
 
-# Unicode brackets
-# MATHEMATICAL ANGLE BRACKETS
 _lbracket_ucode = u"\N{MATHEMATICAL LEFT ANGLE BRACKET}"
 _rbracket_ucode = u"\N{MATHEMATICAL RIGHT ANGLE BRACKET}"
-# LIGHT VERTICAL BAR
 _straight_bracket_ucode = u"\N{LIGHT VERTICAL BAR}"
 
-# Other options for unicode printing of <, > and | for Dirac notation.
 
-# LEFT-POINTING ANGLE BRACKET
-# _lbracket = u"\u2329"
-# _rbracket = u"\u232A"
 
-# LEFT ANGLE BRACKET
-# _lbracket = u"\u3008"
-# _rbracket = u"\u3009"
 
-# VERTICAL LINE
-# _straight_bracket = u"\u007C"
 
 
 class StateBase(QExpr):
-    """Abstract base class for general abstract states in quantum mechanics.
-
-    All other state classes defined will need to inherit from this class. It
-    carries the basic structure for all other states such as dual, _eval_adjoint
-    and label.
-
-    This is an abstract base class and you should not instantiate it directly,
-    instead use State.
-    """
 
     @classmethod
     def _operators_to_state(self, ops, **options):
-        """ Returns the eigenstate instance for the passed operators.
-
-        This method should be overridden in subclasses. It will handle being
-        passed either an Operator instance or set of Operator instances. It
-        should return the corresponding state INSTANCE or simply raise a
-        NotImplementedError. See cartesian.py for an example.
-        """
 
         raise NotImplementedError("Cannot map operators to states in this class. Method not implemented!")
 
     def _state_to_operators(self, op_classes, **options):
-        """ Returns the operators which this state instance is an eigenstate
-        of.
-
-        This method should be overridden in subclasses. It will be called on
-        state instances and be passed the operator classes that we wish to make
-        into instances. The state instance will then transform the classes
-        appropriately, or raise a NotImplementedError if it cannot return
-        operator instances. See cartesian.py for examples,
-        """
 
         raise NotImplementedError(
             "Cannot map this state to operators. Method not implemented!")
 
     @property
     def operators(self):
-        """Return the operator(s) that this state is an eigenstate of"""
-        from .operatorset import state_to_operators  # import internally to avoid circular import errors
+        from .operatorset import state_to_operators
         return state_to_operators(self)
 
     def _enumerate_state(self, num_states, **options):
@@ -102,35 +59,23 @@ class StateBase(QExpr):
     def _represent_default_basis(self, **options):
         return self._represent(basis=self.operators)
 
-    #-------------------------------------------------------------------------
-    # Dagger/dual
-    #-------------------------------------------------------------------------
 
     @property
     def dual(self):
-        """Return the dual state of this one."""
         return self.dual_class()._new_rawargs(self.hilbert_space, *self.args)
 
     @classmethod
     def dual_class(self):
-        """Return the class used to construct the dual."""
         raise NotImplementedError(
             'dual_class must be implemented in a subclass'
         )
 
     def _eval_adjoint(self):
-        """Compute the dagger of this state using the dual."""
         return self.dual
 
-    #-------------------------------------------------------------------------
-    # Printing
-    #-------------------------------------------------------------------------
 
     def _pretty_brackets(self, height, use_unicode=True):
-        # Return pretty printed brackets for the state
-        # Ideally, this could be done by pform.parens but it does not support the angled < and >
 
-        # Setup for unicode vs ascii
         if use_unicode:
             lbracket, rbracket = self.lbracket_ucode, self.rbracket_ucode
             slash, bslash, vert = u'\N{BOX DRAWINGS LIGHT DIAGONAL UPPER RIGHT TO LOWER LEFT}', \
@@ -140,26 +85,21 @@ class StateBase(QExpr):
             lbracket, rbracket = self.lbracket, self.rbracket
             slash, bslash, vert = '/', '\\', '|'
 
-        # If height is 1, just return brackets
         if height == 1:
             return stringPict(lbracket), stringPict(rbracket)
-        # Make height even
         height += (height % 2)
 
         brackets = []
         for bracket in lbracket, rbracket:
-            # Create left bracket
             if bracket in {_lbracket, _lbracket_ucode}:
                 bracket_args = [ ' ' * (height//2 - i - 1) +
                                  slash for i in range(height // 2)]
                 bracket_args.extend(
                     [ ' ' * i + bslash for i in range(height // 2)])
-            # Create right bracket
             elif bracket in {_rbracket, _rbracket_ucode}:
                 bracket_args = [ ' ' * i + bslash for i in range(height // 2)]
                 bracket_args.extend([ ' ' * (
                     height//2 - i - 1) + slash for i in range(height // 2)])
-            # Create straight bracket
             elif bracket in {_straight_bracket, _straight_bracket_ucode}:
                 bracket_args = [vert for i in range(height)]
             else:
@@ -174,29 +114,19 @@ class StateBase(QExpr):
 
     def _pretty(self, printer, *args):
         from sympy.printing.pretty.stringpict import prettyForm
-        # Get brackets
         pform = self._print_contents_pretty(printer, *args)
         lbracket, rbracket = self._pretty_brackets(
             pform.height(), printer._use_unicode)
-        # Put together state
         pform = prettyForm(*pform.left(lbracket))
         pform = prettyForm(*pform.right(rbracket))
         return pform
 
     def _latex(self, printer, *args):
         contents = self._print_contents_latex(printer, *args)
-        # The extra {} brackets are needed to get matplotlib's latex
-        # rendered to render this properly.
         return '{%s%s%s}' % (self.lbracket_latex, contents, self.rbracket_latex)
 
 
 class KetBase(StateBase):
-    """Base class for Kets.
-
-    This class defines the dual property and the brackets for printing. This is
-    an abstract base class and you should not instantiate it directly, instead
-    use Ket.
-    """
 
     lbracket = _straight_bracket
     rbracket = _rbracket
@@ -214,7 +144,6 @@ class KetBase(StateBase):
         return BraBase
 
     def __mul__(self, other):
-        """KetBase*other"""
         from sympy.physics.quantum.operator import OuterProduct
         if isinstance(other, BraBase):
             return OuterProduct(self, other)
@@ -222,60 +151,21 @@ class KetBase(StateBase):
             return Expr.__mul__(self, other)
 
     def __rmul__(self, other):
-        """other*KetBase"""
         from sympy.physics.quantum.innerproduct import InnerProduct
         if isinstance(other, BraBase):
             return InnerProduct(other, self)
         else:
             return Expr.__rmul__(self, other)
 
-    #-------------------------------------------------------------------------
-    # _eval_* methods
-    #-------------------------------------------------------------------------
 
     def _eval_innerproduct(self, bra, **hints):
-        """Evaluate the inner product between this ket and a bra.
-
-        This is called to compute <bra|ket>, where the ket is ``self``.
-
-        This method will dispatch to sub-methods having the format::
-
-            ``def _eval_innerproduct_BraClass(self, **hints):``
-
-        Subclasses should define these methods (one for each BraClass) to
-        teach the ket how to take inner products with bras.
-        """
         return dispatch_method(self, '_eval_innerproduct', bra, **hints)
 
     def _apply_operator(self, op, **options):
-        """Apply an Operator to this Ket.
-
-        This method will dispatch to methods having the format::
-
-            ``def _apply_operator_OperatorName(op, **options):``
-
-        Subclasses should define these methods (one for each OperatorName) to
-        teach the Ket how operators act on it.
-
-        Parameters
-        ==========
-
-        op : Operator
-            The Operator that is acting on the Ket.
-        options : dict
-            A dict of key/value pairs that control how the operator is applied
-            to the Ket.
-        """
         return dispatch_method(self, '_apply_operator', op, **options)
 
 
 class BraBase(StateBase):
-    """Base class for Bras.
-
-    This class defines the dual property and the brackets for printing. This
-    is an abstract base class and you should not instantiate it directly,
-    instead use Bra.
-    """
 
     lbracket = _lbracket
     rbracket = _straight_bracket
@@ -305,7 +195,6 @@ class BraBase(StateBase):
         return KetBase
 
     def __mul__(self, other):
-        """BraBase*other"""
         from sympy.physics.quantum.innerproduct import InnerProduct
         if isinstance(other, KetBase):
             return InnerProduct(self, other)
@@ -313,7 +202,6 @@ class BraBase(StateBase):
             return Expr.__mul__(self, other)
 
     def __rmul__(self, other):
-        """other*BraBase"""
         from sympy.physics.quantum.operator import OuterProduct
         if isinstance(other, KetBase):
             return OuterProduct(other, self)
@@ -321,13 +209,11 @@ class BraBase(StateBase):
             return Expr.__rmul__(self, other)
 
     def _represent(self, **options):
-        """A default represent that uses the Ket's version."""
         from sympy.physics.quantum.dagger import Dagger
         return Dagger(self.dual._represent(**options))
 
 
 class State(StateBase):
-    """General abstract quantum state used as a base class for Ket and Bra."""
     pass
 
 
@@ -456,53 +342,24 @@ class Bra(State, BraBase):
     def dual_class(self):
         return Ket
 
-#-----------------------------------------------------------------------------
-# Time dependent states, bras and kets.
-#-----------------------------------------------------------------------------
 
 
 class TimeDepState(StateBase):
-    """Base class for a general time-dependent quantum state.
 
-    This class is used as a base class for any time-dependent state. The main
-    difference between this class and the time-independent state is that this
-    class takes a second argument that is the time in addition to the usual
-    label argument.
-
-    Parameters
-    ==========
-
-    args : tuple
-        The list of numbers or parameters that uniquely specify the ket. This
-        will usually be its symbol or its quantum numbers. For time-dependent
-        state, this will include the time as the final argument.
-    """
-
-    #-------------------------------------------------------------------------
-    # Initialization
-    #-------------------------------------------------------------------------
 
     @classmethod
     def default_args(self):
         return ("psi", "t")
 
-    #-------------------------------------------------------------------------
-    # Properties
-    #-------------------------------------------------------------------------
 
     @property
     def label(self):
-        """The label of the state."""
         return self.args[:-1]
 
     @property
     def time(self):
-        """The time of the state."""
         return self.args[-1]
 
-    #-------------------------------------------------------------------------
-    # Printing
-    #-------------------------------------------------------------------------
 
     def _print_time(self, printer, *args):
         return printer._print(self.time, *args)
@@ -702,9 +559,6 @@ class Wavefunction(Function):
 
     """
 
-    #Any passed tuples for coordinates and their bounds need to be
-    #converted to Tuples before Function's constructor is called, to
-    #avoid errors from calling is_Float in the constructor
     def __new__(cls, *args, **options):
         new_args = [None for i in args]
         ct = 0
@@ -725,13 +579,9 @@ class Wavefunction(Function):
                 "Incorrect number of arguments to function!")
 
         ct = 0
-        #If the passed value is outside the specified bounds, return 0
         for v in var:
             lower, upper = self.limits[v]
 
-            #Do the comparison to limits only if the passed symbol is actually
-            #a symbol present in the limits;
-            #Had problems with a comparison of x > L
             if isinstance(args[ct], Expr) and \
                 not (lower in args[ct].free_symbols
                      or upper in args[ct].free_symbols):
@@ -744,7 +594,6 @@ class Wavefunction(Function):
 
         expr = self.expr
 
-        #Allows user to make a call like f(2, 4, m=1, n=1)
         for symbol in list(expr.free_symbols):
             if str(symbol) in options.keys():
                 val = options[str(symbol)]
@@ -770,10 +619,6 @@ class Wavefunction(Function):
 
     @property
     def is_commutative(self):
-        """
-        Override Function's is_commutative so that order is preserved in
-        represented expressions
-        """
         return False
 
     @classmethod

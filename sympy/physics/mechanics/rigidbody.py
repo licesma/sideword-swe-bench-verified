@@ -104,9 +104,6 @@ class RigidBody(object):
             raise TypeError("RigidBody inertia must be about a Point.")
         self._inertia = I[0]
         self._inertia_point = I[1]
-        # have I S/O, want I S/S*
-        # I S/O = I S/S* + I S*/O; I S/S* = I S/O - I S*/O
-        # I_S/S* = I_S/O - I_S*/O
         from sympy.physics.mechanics.functions import inertia_of_point_mass
         I_Ss_O = inertia_of_point_mass(self.mass,
                                        self.masscenter.pos_from(I[1]),
@@ -115,7 +112,6 @@ class RigidBody(object):
 
     @property
     def central_inertia(self):
-        """The body's central inertia dyadic."""
         return self._central_inertia
 
     def linear_momentum(self, frame):
