@@ -1,0 +1,23 @@
+sideword/1  src/flask/ctx.py  22 records  ~1960 tok
+_sentinel                                            lead  1L
+_AppCtxGlobals                                       doc   18L
+_AppCtxGlobals.__getattr__                           lead  2L
+_AppCtxGlobals.get                                   doc   8L
+_AppCtxGlobals.pop                                   doc   8L
+_AppCtxGlobals.setdefault                            doc   9L
+after_this_request                                   doc   20L
+copy_current_request_context                         doc   23L
+has_request_context                                  doc   28L
+has_app_context                                      doc   6L
+AppContext                                           doc   5L
+AppContext.push                                      doc   1L
+AppContext.pop                                       doc   1L
+RequestContext                                       doc   20L
+RequestContext._after_request_functions              lead  3L
+RequestContext.copy                                  doc   12L
+RequestContext.match_request                         doc   3L
+RequestContext.push#assign:app_ctx                   lead  2L
+RequestContext.push#if:self.session is None          lead  4L
+RequestContext.push#if:self.url_adapter is not None  lead  2L
+RequestContext.pop                                   doc   7L
+RequestContext.pop#try/finally/if:clear_request      lead  2L

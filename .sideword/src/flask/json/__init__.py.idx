@@ -1,0 +1,6 @@
+sideword/1  src/flask/json/__init__.py  5 records  ~1130 tok
+dumps    doc  26L
+dump     doc  22L
+loads    doc  24L
+load     doc  23L
+jsonify  doc  31L

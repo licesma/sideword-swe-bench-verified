@@ -1,0 +1,66 @@
+sideword/1  src/flask/scaffold.py  65 records  ~5780 tok
+_sentinel                                                 lead   1L
+Scaffold                                                  doc    16L
+Scaffold.import_name                                      lead   2L
+Scaffold.template_folder                                  lead   3L
+Scaffold.root_path                                        lead   2L
+Scaffold.cli                                              lead   4L
+Scaffold.view_functions                                   lead   6L
+Scaffold.error_handler_spec                               lead   13L
+Scaffold.before_request_funcs                             lead   10L
+Scaffold.after_request_funcs                              lead   10L
+Scaffold.teardown_request_funcs                           lead   11L
+Scaffold.template_context_processors                      lead   11L
+Scaffold.url_value_preprocessors                          lead   11L
+Scaffold.url_default_functions                            lead   11L
+Scaffold.static_folder~1                                  doc    3L
+Scaffold.has_static_folder                                doc    4L
+Scaffold.static_url_path~1                                doc    5L
+Scaffold.get_send_file_max_age                            doc    13L
+Scaffold.send_static_file                                 doc    7L
+Scaffold.send_static_file#assign:max_age                  lead   2L
+Scaffold.jinja_loader                                     doc    6L
+Scaffold.open_resource                                    doc    17L
+Scaffold.get                                              doc    4L
+Scaffold.post                                             doc    4L
+Scaffold.put                                              doc    4L
+Scaffold.delete                                           doc    4L
+Scaffold.patch                                            doc    4L
+Scaffold.route                                            doc    22L
+Scaffold.add_url_rule                                     doc    57L
+Scaffold.endpoint                                         doc    15L
+Scaffold.before_request                                   doc    22L
+Scaffold.after_request                                    doc    16L
+Scaffold.teardown_request                                 doc    29L
+Scaffold.context_processor                                doc    9L
+Scaffold.url_value_preprocessor                           doc    17L
+Scaffold.url_defaults                                     doc    9L
+Scaffold.errorhandler                                     doc    33L
+Scaffold.register_error_handler                           doc    6L
+Scaffold._get_exc_class_and_code                          doc    7L
+_endpoint_from_view_func                                  doc    3L
+_matching_loader_thinks_module_is_package                 doc    5L
+_matching_loader_thinks_module_is_package#if:hasattr(loader, "is_package") lead   1L
+_matching_loader_thinks_module_is_package#if:cls.__module__ == "_frozen_importlib" and cls.__name__ == "NamespaceLoader" lead   2L
+_matching_loader_thinks_module_is_package#raise:AttributeError lead   2L
+_path_is_relative_to#try                                  lead   1L
+_find_package_path                                        doc    1L
+_find_package_path#try/except:(ImportError, ValueError)   lead   5L
+_find_package_path#try/except:(ImportError, ValueError)/pass trail  1L
+_find_package_path#try/else/if:root_spec.origin in {"namespace", None} lead   1L
+_find_package_path#try/else/if:root_spec.origin in {"namespace", None}/if:package_spec is not None and package_spec.submodule_search_locations/assign:package_path lead   1L
+_find_package_path#try/else/if:root_spec.origin in {"namespace", None}/if:package_spec is not None and package_spec.submodule_search_locations/else/assign:search_locations lead   1L
+_find_package_path#try/else/if:root_spec.origin in {"namespace", None}/elif:root_spec.submodule_search_locations lead   1L
+_find_package_path#try/else/if:root_spec.origin in {"namespace", None}/else lead   1L
+_find_package_path#assign:loader                          lead   1L
+_find_package_path#if:loader is None or root_mod_name == "__main__"/return lead   1L
+_find_package_path#if:hasattr(loader, "get_filename")/elif:hasattr(loader, "archive")/assign:filename lead   1L
+_find_package_path#if:hasattr(loader, "get_filename")/else/assign:filename lead   2L
+_find_package_path#if:_matching_loader_thinks_module_is_package(loader, root_mod_name) lead   2L
+find_package                                              doc    12L
+find_package#if:_path_is_relative_to(pathlib.PurePath(package_path), py_prefix) lead   1L
+find_package#if:site_folder.lower() == "site-packages"    lead   1L
+find_package#if:site_folder.lower() == "site-packages"/if:folder.lower() == "lib" lead   1L
+find_package#if:site_folder.lower() == "site-packages"/if:os.path.basename(parent).lower() == "lib" lead   1L
+find_package#if:site_folder.lower() == "site-packages"/return lead   1L
+find_package#return                                       lead   1L

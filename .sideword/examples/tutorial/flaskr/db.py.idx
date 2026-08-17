@@ -1,0 +1,6 @@
+sideword/1  examples/tutorial/flaskr/db.py  5 records  ~130 tok
+get_db           doc  4L
+close_db         doc  3L
+init_db          doc  1L
+init_db_command  doc  1L
+init_app         doc  3L

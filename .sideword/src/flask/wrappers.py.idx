@@ -1,0 +1,13 @@
+sideword/1  src/flask/wrappers.py  12 records  ~930 tok
+Request                                                   doc   11L
+Request.url_rule                                          lead  10L
+Request.view_args                                         lead  2L
+Request.routing_exception                                 lead  4L
+Request.max_content_length                                doc   1L
+Request.endpoint                                          doc   8L
+Request.blueprint                                         doc   10L
+Request.blueprints                                        doc   8L
+Request._load_form_data#if:current_app and current_app.debug and self.mimetype != "multipart/form-data" and not self.files lead  2L
+Response                                                  doc   16L
+Response.max_cookie_size                                  doc   5L
+Response.max_cookie_size#return                           lead  1L

@@ -1,0 +1,15 @@
+sideword/1  src/flask/config.py  14 records  ~2170 tok
+ConfigAttribute                                           doc   1L
+Config                                                    doc   42L
+Config.from_envvar                                        doc   11L
+Config.from_prefixed_env                                  doc   23L
+Config.from_prefixed_env#for:key in sorted(os.environ)/try/except:Exception/pass lead  1L
+Config.from_prefixed_env#for:key in sorted(os.environ)/assign:key lead  1L
+Config.from_prefixed_env#for:key in sorted(os.environ)/if:"__" not in key/assign:self[key] lead  1L
+Config.from_prefixed_env#for:key in sorted(os.environ)/assign:current lead  1L
+Config.from_prefixed_env#for:key in sorted(os.environ)/for:part in parts/if:part not in current lead  1L
+Config.from_pyfile                                        doc   14L
+Config.from_object                                        doc   31L
+Config.from_file                                          doc   27L
+Config.from_mapping                                       doc   7L
+Config.get_namespace                                      doc   27L

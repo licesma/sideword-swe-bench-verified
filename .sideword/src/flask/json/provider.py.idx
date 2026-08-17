@@ -1,0 +1,11 @@
+sideword/1  src/flask/json/provider.py  10 records  ~1010 tok
+JSONProvider                  doc  17L
+JSONProvider.dumps            doc  5L
+JSONProvider.dump             doc  7L
+JSONProvider.loads            doc  5L
+JSONProvider.load             doc  5L
+JSONProvider.response         doc  14L
+DefaultJSONProvider           doc  12L
+DefaultJSONProvider.dumps     doc  9L
+DefaultJSONProvider.loads     doc  5L
+DefaultJSONProvider.response  doc  15L

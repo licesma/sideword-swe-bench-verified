@@ -1,0 +1,12 @@
+sideword/1  src/flask/testing.py  11 records  ~1120 tok
+EnvironBuilder                                            doc   20L
+EnvironBuilder.json_dumps                                 doc   5L
+FlaskClient                                               doc   12L
+FlaskClient.session_transaction                           doc   16L
+FlaskClient.session_transaction#with:app.test_request_context(*args, **kwargs)/assign:token lead  7L
+FlaskClient.open#if:args and isinstance( args[0], (werkzeug.test.EnvironBuilder, dict, BaseRequest) )/if:isinstance(args[0], werkzeug.test.EnvironBuilder)/else/assign:request lead  1L
+FlaskClient.open#if:args and isinstance( args[0], (werkzeug.test.EnvironBuilder, dict, BaseRequest) )/else/assign:request lead  1L
+FlaskClient.open#call:self._context_stack.close           lead  3L
+FlaskClient.open#while:self._new_contexts                 lead  1L
+FlaskCliRunner                                            doc   4L
+FlaskCliRunner.invoke                                     doc   14L

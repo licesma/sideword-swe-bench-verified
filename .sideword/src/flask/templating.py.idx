@@ -1,0 +1,9 @@
+sideword/1  src/flask/templating.py  8 records  ~480 tok
+_default_template_ctx_processor  doc   3L
+Environment                      doc   4L
+DispatchingJinjaLoader           doc   3L
+render_template                  doc   6L
+render_template_string           doc   6L
+_stream#if:request               lead  1L
+stream_template                  doc   10L
+stream_template_string           doc   9L

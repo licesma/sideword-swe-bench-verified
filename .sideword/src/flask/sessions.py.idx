@@ -1,0 +1,37 @@
+sideword/1  src/flask/sessions.py  36 records  ~2400 tok
+SessionMixin                                              doc   1L
+SessionMixin.permanent~1                                  doc   1L
+SessionMixin.new                                          lead  3L
+SessionMixin.modified                                     lead  3L
+SessionMixin.accessed                                     lead  3L
+SecureCookieSession                                       doc   7L
+SecureCookieSession.modified                              lead  5L
+SecureCookieSession.accessed                              lead  4L
+NullSession                                               doc   4L
+SessionInterface                                          doc   35L
+SessionInterface.null_session_class                       lead  4L
+SessionInterface.pickle_based                             lead  5L
+SessionInterface.make_null_session                        doc   9L
+SessionInterface.is_null_session                          doc   6L
+SessionInterface.get_cookie_name                          doc   1L
+SessionInterface.get_cookie_domain                        doc   8L
+SessionInterface.get_cookie_domain#if:rv is not None      lead  2L
+SessionInterface.get_cookie_domain#if:not rv              lead  1L
+SessionInterface.get_cookie_domain#assign:rv~3            lead  2L
+SessionInterface.get_cookie_domain#if:"." not in rv/call:warnings.warn lead  3L
+SessionInterface.get_cookie_domain#if:self.get_cookie_path(app) == "/" and not ip lead  2L
+SessionInterface.get_cookie_path                          doc   5L
+SessionInterface.get_cookie_httponly                      doc   4L
+SessionInterface.get_cookie_secure                        doc   3L
+SessionInterface.get_cookie_samesite                      doc   4L
+SessionInterface.get_expiration_time                      doc   5L
+SessionInterface.should_set_cookie                        doc   10L
+SessionInterface.open_session                             doc   11L
+SessionInterface.save_session                             doc   4L
+SecureCookieSessionInterface                              doc   3L
+SecureCookieSessionInterface.salt                         lead  2L
+SecureCookieSessionInterface.digest_method                lead  1L
+SecureCookieSessionInterface.key_derivation               lead  2L
+SecureCookieSessionInterface.serializer                   lead  3L
+SecureCookieSessionInterface.save_session#if:not session  lead  2L
+SecureCookieSessionInterface.save_session#if:session.accessed lead  1L

@@ -1,0 +1,11 @@
+sideword/1  src/flask/views.py  10 records  ~1070 tok
+View                                                      doc   30L
+View.methods                                              lead  3L
+View.provide_automatic_options                            lead  3L
+View.decorators                                           lead  6L
+View.init_every_request                                   lead  10L
+View.dispatch_request                                     doc   4L
+View.as_view                                              doc   15L
+View.as_view#assign:view.view_class                       lead  5L
+MethodView                                                doc   25L
+MethodView.dispatch_request#if:meth is None and request.method == "HEAD" lead  2L

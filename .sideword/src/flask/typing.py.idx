@@ -1,0 +1,9 @@
+sideword/1  src/flask/typing.py  8 records  ~300 tok
+ResponseValue                             lead   1L
+ResponseValue#item:t.Mapping[str, t.Any]  lead   1L
+HeaderValue                               lead   2L
+HeadersValue                              lead   1L
+ResponseReturnValue                       lead   1L
+ResponseClass                             lead   3L
+AppOrBlueprintKey                         trail  1L
+ErrorHandlerCallable                      lead   6L

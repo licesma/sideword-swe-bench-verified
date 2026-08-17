@@ -1,0 +1,19 @@
+sideword/1  src/flask/json/tag.py  18 records  ~1050 tok
+<module>                           doc   42L
+JSONTag                            doc   1L
+JSONTag.key                        lead  2L
+JSONTag.__init__                   doc   1L
+JSONTag.check                      doc   1L
+JSONTag.to_json                    doc   2L
+JSONTag.to_python                  doc   2L
+JSONTag.tag                        doc   2L
+TagDict                            doc   5L
+PassDict.to_json#return            lead  2L
+TagMarkup                          doc   3L
+TaggedJSONSerializer               doc   13L
+TaggedJSONSerializer.default_tags  lead  2L
+TaggedJSONSerializer.register      doc   13L
+TaggedJSONSerializer.tag           doc   1L
+TaggedJSONSerializer.untag         doc   1L
+TaggedJSONSerializer.dumps         doc   1L
+TaggedJSONSerializer.loads         doc   1L

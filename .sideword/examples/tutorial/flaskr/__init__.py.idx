@@ -1,0 +1,10 @@
+sideword/1  examples/tutorial/flaskr/__init__.py  9 records  ~260 tok
+create_app                                                doc   1L
+create_app#call:app.config.from_mapping/arg:SECRET_KEY    lead  1L
+create_app#call:app.config.from_mapping/arg:DATABASE      lead  1L
+create_app#if:test_config is None/call:app.config.from_pyfile lead  1L
+create_app#if:test_config is None/else/call:app.config.update lead  1L
+create_app#try                                            lead  1L
+create_app#import:flaskr~1                                lead  1L
+create_app#import:flaskr~2                                lead  1L
+create_app#call:app.add_url_rule                          lead  4L

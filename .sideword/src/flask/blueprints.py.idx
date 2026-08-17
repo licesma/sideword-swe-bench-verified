@@ -1,0 +1,31 @@
+sideword/1  src/flask/blueprints.py  30 records  ~2640 tok
+BlueprintSetupState                                       doc   5L
+BlueprintSetupState.app                                   lead  1L
+BlueprintSetupState.blueprint                             lead  1L
+BlueprintSetupState.options                               lead  2L
+BlueprintSetupState.first_registration                    lead  4L
+BlueprintSetupState.subdomain                             lead  2L
+BlueprintSetupState.url_prefix                            lead  2L
+BlueprintSetupState.url_defaults                          lead  2L
+BlueprintSetupState.add_url_rule                          doc   4L
+Blueprint                                                 doc   51L
+Blueprint.record                                          doc   5L
+Blueprint.record_once                                     doc   5L
+Blueprint.make_setup_state                                doc   4L
+Blueprint.register_blueprint                              doc   12L
+Blueprint.register                                        doc   28L
+Blueprint.register#if:first_bp_registration or first_name_registration lead  1L
+Blueprint.add_url_rule                                    doc   6L
+Blueprint.app_template_filter                             doc   6L
+Blueprint.add_app_template_filter                         doc   7L
+Blueprint.app_template_test                               doc   8L
+Blueprint.add_app_template_test                           doc   9L
+Blueprint.app_template_global                             doc   8L
+Blueprint.add_app_template_global                         doc   9L
+Blueprint.before_app_request                              doc   3L
+Blueprint.after_app_request                               doc   3L
+Blueprint.teardown_app_request                            doc   3L
+Blueprint.app_context_processor                           doc   3L
+Blueprint.app_errorhandler                                doc   3L
+Blueprint.app_url_value_preprocessor                      doc   3L
+Blueprint.app_url_defaults                                doc   3L

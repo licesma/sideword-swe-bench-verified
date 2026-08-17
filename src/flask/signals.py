@@ -12,11 +12,6 @@ except ImportError:
             return _FakeSignal(name, doc)
 
     class _FakeSignal:
-        """If blinker is unavailable, create a fake class with the same
-        interface that allows sending of signals but will fail with an
-        error on anything else.  Instead of doing anything on send, it
-        will just ignore the arguments and do nothing instead.
-        """
 
         def __init__(self, name: str, doc: t.Optional[str] = None) -> None:
             self.name = name
@@ -37,13 +32,9 @@ except ImportError:
         del _fail
 
 
-# The namespace for code signals.  If you are not Flask code, do
-# not put signals in here.  Create your own namespace instead.
 _signals = Namespace()
 
 
-# Core signals.  For usage examples grep the source code or consult
-# the API documentation in docs/api.rst as well as docs/signals.rst
 template_rendered = _signals.signal("template-rendered")
 before_render_template = _signals.signal("before-render-template")
 request_started = _signals.signal("request-started")

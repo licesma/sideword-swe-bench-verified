@@ -1,0 +1,124 @@
+sideword/1  src/flask/app.py  123 records  ~13790 tok
+Flask                                                     doc   95L
+Flask.request_class                                       lead  2L
+Flask.response_class                                      lead  2L
+Flask.aborter_class                                       lead  8L
+Flask.jinja_environment                                   lead  3L
+Flask.app_ctx_globals_class                               lead  14L
+Flask.config_class                                        lead  9L
+Flask.testing                                             lead  10L
+Flask.secret_key                                          lead  6L
+Flask.permanent_session_lifetime                          lead  7L
+Flask.jinja_options                                       lead  9L
+Flask.default_config                                      lead  1L
+Flask.url_rule_class                                      lead  4L
+Flask.url_map_class                                       lead  4L
+Flask.test_client_class                                   lead  4L
+Flask.test_cli_runner_class                               lead  6L
+Flask.session_interface                                   lead  4L
+Flask.instance_path                                       lead  3L
+Flask.config                                              lead  3L
+Flask.aborter                                             lead  6L
+Flask.url_build_error_handlers                            lead  8L
+Flask.teardown_appcontext_funcs                           lead  6L
+Flask.shell_context_processors                            lead  4L
+Flask.blueprints                                          lead  6L
+Flask.extensions                                          lead  9L
+Flask.url_map                                             lead  15L
+Flask._got_first_request                                  lead  2L
+Flask.__init__#if:self.has_static_folder                  lead  5L
+Flask.__init__#if:self.has_static_folder/assign:self_ref  lead  2L
+Flask.__init__#assign:self.cli.name                       lead  2L
+Flask.name                                                doc   8L
+Flask.logger                                              doc   23L
+Flask.jinja_env                                           doc   6L
+Flask.got_first_request                                   doc   8L
+Flask.make_config                                         doc   8L
+Flask.make_aborter                                        doc   9L
+Flask.auto_find_instance_path                             doc   7L
+Flask.open_instance_resource                              doc   9L
+Flask.create_jinja_environment                            doc   11L
+Flask.create_jinja_environment#call:rv.globals.update/arg:request lead  3L
+Flask.create_global_jinja_loader                          doc   10L
+Flask.select_jinja_autoescape                             doc   8L
+Flask.update_template_context                             doc   10L
+Flask.update_template_context#if:request                  lead  1L
+Flask.update_template_context#assign:orig_ctx             lead  2L
+Flask.make_shell_context                                  doc   6L
+Flask.debug~1                                             doc   9L
+Flask.run                                                 doc   55L
+Flask.run#if:os.environ.get("FLASK_RUN_FROM_CLI") == "true" lead  2L
+Flask.run#if:get_load_dotenv(load_dotenv)/if:"FLASK_DEBUG" in os.environ lead  1L
+Flask.run#if:debug is not None                            lead  1L
+Flask.run#try/finally/assign:self._got_first_request      lead  3L
+Flask.test_client                                         doc   50L
+Flask.test_cli_runner                                     doc   9L
+Flask.register_blueprint                                  doc   24L
+Flask.iter_blueprints                                     doc   4L
+Flask.add_url_rule#if:methods is None                     lead  3L
+Flask.add_url_rule#assign:required_methods                lead  1L
+Flask.add_url_rule#if:provide_automatic_options is None~1 lead  2L
+Flask.add_url_rule#assign:methods~3                       lead  1L
+Flask.template_filter                                     doc   11L
+Flask.add_template_filter                                 doc   6L
+Flask.template_test                                       doc   18L
+Flask.add_template_test                                   doc   8L
+Flask.template_global                                     doc   13L
+Flask.add_template_global                                 doc   8L
+Flask.teardown_appcontext                                 doc   29L
+Flask.shell_context_processor                             doc   4L
+Flask._find_error_handler                                 doc   5L
+Flask.handle_http_exception                               doc   16L
+Flask.handle_http_exception#if:e.code is None             lead  2L
+Flask.handle_http_exception#if:isinstance(e, RoutingException) lead  3L
+Flask.trap_http_exception                                 doc   16L
+Flask.trap_http_exception#if:trap_bad_request is None and self.debug and isinstance(e, BadRequestKeyError) lead  1L
+Flask.handle_user_exception                               doc   14L
+Flask.handle_exception                                    doc   27L
+Flask.handle_exception#if:propagate/if:exc_info[1] is e   lead  2L
+Flask.log_exception                                       doc   7L
+Flask.raise_routing_exception                             doc   15L
+Flask.dispatch_request                                    doc   9L
+Flask.dispatch_request#if:getattr(rule, "provide_automatic_options", False) and req.method == "OPTIONS" lead  2L
+Flask.dispatch_request#assign:view_args                   lead  1L
+Flask.full_dispatch_request                               doc   6L
+Flask.finalize_request                                    doc   12L
+Flask.make_default_options_response                       doc   6L
+Flask.should_ignore_error                                 doc   7L
+Flask.ensure_sync                                         doc   8L
+Flask.async_to_sync                                       doc   11L
+Flask.url_for                                             doc   46L
+Flask.url_for#if:req_ctx is not None/if:endpoint[:1] == "." lead  2L
+Flask.url_for#if:req_ctx is not None/if:_external is None lead  2L
+Flask.url_for#if:req_ctx is not None/else/if:app_ctx is not None lead  3L
+Flask.url_for#if:req_ctx is not None/else/if:_external is None lead  2L
+Flask.url_for#if:_scheme is not None and not _external    lead  2L
+Flask.redirect                                            doc   11L
+Flask.make_response                                       doc   55L
+Flask.make_response#if:isinstance(rv, tuple)              lead  1L
+Flask.make_response#if:isinstance(rv, tuple)/if:len_rv == 3 lead  1L
+Flask.make_response#if:isinstance(rv, tuple)/if:len_rv == 3/elif:len_rv == 2 lead  1L
+Flask.make_response#if:isinstance(rv, tuple)/if:len_rv == 3/else lead  1L
+Flask.make_response#if:rv is None                         lead  1L
+Flask.make_response#if:not isinstance(rv, self.response_class) lead  1L
+Flask.make_response#if:not isinstance(rv, self.response_class)/if:isinstance(rv, (str, bytes, bytearray)) or isinstance(rv, _abc_Iterator)/assign:rv lead  3L
+Flask.make_response#if:not isinstance(rv, self.response_class)/if:isinstance(rv, (str, bytes, bytearray)) or isinstance(rv, _abc_Iterator)/elif:isinstance(rv, BaseResponse) or callable(rv)/try lead  2L
+Flask.make_response#if:status is not None                 lead  1L
+Flask.make_response#if:headers                            lead  1L
+Flask.create_url_adapter                                  doc   14L
+Flask.create_url_adapter#if:request is not None/if:not self.subdomain_matching lead  3L
+Flask.create_url_adapter#if:self.config["SERVER_NAME"] is not None lead  2L
+Flask.inject_url_defaults                                 doc   6L
+Flask.inject_url_defaults#if:"." in endpoint              lead  2L
+Flask.handle_url_build_error                              doc   14L
+Flask.handle_url_build_error#for:handler in self.url_build_error_handlers/try/except:BuildError/assign:error lead  1L
+Flask.handle_url_build_error#if:error is sys.exc_info()[1] lead  2L
+Flask.preprocess_request                                  doc   9L
+Flask.process_response                                    doc   12L
+Flask.do_teardown_request                                 doc   20L
+Flask.do_teardown_appcontext                              doc   14L
+Flask.app_context                                         doc   18L
+Flask.request_context                                     doc   13L
+Flask.test_request_context                                doc   46L
+Flask.wsgi_app                                            doc   24L
+Flask.__call__                                            doc   4L

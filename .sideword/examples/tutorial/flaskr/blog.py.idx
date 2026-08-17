@@ -1,0 +1,6 @@
+sideword/1  examples/tutorial/flaskr/blog.py  5 records  ~180 tok
+index     doc  1L
+get_post  doc  11L
+create    doc  1L
+update    doc  1L
+delete    doc  5L

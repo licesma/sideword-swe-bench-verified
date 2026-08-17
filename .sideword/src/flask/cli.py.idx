@@ -1,0 +1,63 @@
+sideword/1  src/flask/cli.py  62 records  ~3270 tok
+NoAppException                                            doc    1L
+find_best_app                                             doc    3L
+find_best_app#for:attr_name in ("app", "application")     lead   1L
+find_best_app#assign:matches                              lead   1L
+find_best_app#for:attr_name in ("create_app", "make_app") lead   1L
+_called_with_wrong_args                                   doc    7L
+_called_with_wrong_args#try/while:tb is not None/if:tb.tb_frame.f_code is f.__code__/return lead   1L
+_called_with_wrong_args#try/return                        lead   1L
+_called_with_wrong_args#try/finally/del:tb                lead   2L
+find_app_by_string                                        doc    3L
+find_app_by_string#try~1                                  lead   2L
+find_app_by_string#if:isinstance(expr, ast.Name)/elif:isinstance(expr, ast.Call)/if:not isinstance(expr.func, ast.Name) lead   1L
+find_app_by_string#if:isinstance(expr, ast.Name)/elif:isinstance(expr, ast.Call)/try lead   1L
+find_app_by_string#if:isinstance(expr, ast.Name)/elif:isinstance(expr, ast.Call)/try/except:ValueError/raise:NoAppException lead   2L
+find_app_by_string#if:inspect.isfunction(attr)            lead   2L
+prepare_import                                            doc    3L
+prepare_import#while:True                                 lead   1L
+locate_app#try/except:ImportError/if:sys.exc_info()[2].tb_next lead   2L
+ScriptInfo                                                doc    7L
+ScriptInfo.app_import_path                                lead   1L
+ScriptInfo.create_app                                     lead   2L
+ScriptInfo.data                                           lead   2L
+ScriptInfo.load_app                                       doc    4L
+ScriptInfo.load_app#if:self.set_debug_flag/assign:app.debug lead   2L
+with_appcontext                                           doc    12L
+AppGroup                                                  doc    6L
+AppGroup.command                                          doc    4L
+AppGroup.group                                            doc    4L
+_app_option                                               lead   4L
+_set_debug#assign:source                                  lead   2L
+_set_debug#assign:os.environ["FLASK_DEBUG"]               lead   2L
+_env_file_callback#call:load_dotenv                       lead   2L
+_env_file_option                                          lead   2L
+FlaskGroup                                                doc    27L
+FlaskGroup.__init__#call:params.extend                    lead   4L
+FlaskGroup._load_plugin_commands#if:sys.version_info >= (3, 10)/else/import:importlib_metadata lead   3L
+FlaskGroup.get_command#assign:rv                          lead   2L
+FlaskGroup.get_command#try                                lead   2L
+FlaskGroup.get_command#if:not current_app or current_app._get_current_object() is not app lead   3L
+FlaskGroup.list_commands#assign:rv                        lead   1L
+FlaskGroup.list_commands#try                              lead   2L
+FlaskGroup.list_commands#try/except:NoAppException/call:click.secho lead   2L
+FlaskGroup.list_commands#try/except:Exception/call:click.secho lead   2L
+FlaskGroup.make_context#assign:os.environ["FLASK_RUN_FROM_CLI"] lead   3L
+FlaskGroup.make_context#if:get_load_dotenv(self.load_dotenv) lead   2L
+FlaskGroup.parse_args#if:not args and self.no_args_is_help/call:_env_file_option.handle_parse_result lead   3L
+_path_is_ancestor                                         doc    3L
+load_dotenv                                               doc    25L
+load_dotenv#if:path is not None                           lead   2L
+load_dotenv#return                                        trail  1L
+show_server_banner                                        doc    3L
+CertParamType                                             doc    4L
+_validate_key                                             doc    3L
+SeparatedPathType                                         doc    4L
+run_command                                               doc    8L
+run_command#try/except:Exception/if:is_running_from_reloader()/call:traceback.print_exc lead   2L
+run_command#try/except:Exception/if:is_running_from_reloader()/else/raise:e lead   2L
+shell_command                                             doc    7L
+shell_command#assign:startup                              lead   2L
+shell_command#assign:interactive_hook                     lead   3L
+shell_command#if:interactive_hook is not None/try/else/call:readline.set_completer lead   2L
+routes_command                                            doc    1L

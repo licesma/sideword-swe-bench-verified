@@ -1,0 +1,9 @@
+sideword/1  examples/tutorial/flaskr/auth.py  8 records  ~240 tok
+login_required                                            doc   1L
+load_logged_in_user                                       doc   2L
+register                                                  doc   5L
+register#if:request.method == "POST"/if:error is None/try/except:db.IntegrityError/assign:error lead  2L
+register#if:request.method == "POST"/if:error is None/try/else/return lead  1L
+login                                                     doc   1L
+login#if:request.method == "POST"/if:error is None/call:session.clear lead  1L
+logout                                                    doc   1L

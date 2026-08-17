@@ -1,0 +1,5 @@
+sideword/1  src/flask/logging.py  4 records  ~320 tok
+wsgi_errors_stream  doc   8L
+has_level_handler   doc   3L
+default_handler     lead  2L
+create_logger       doc   12L

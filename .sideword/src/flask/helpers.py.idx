@@ -1,0 +1,26 @@
+sideword/1  src/flask/helpers.py  25 records  ~4270 tok
+get_debug_flag                                            doc   3L
+get_load_dotenv                                           doc   6L
+stream_with_context                                       doc   33L
+stream_with_context.generator#with:ctx/yield              lead  2L
+stream_with_context.generator#with:ctx/try                lead  4L
+stream_with_context#assign:wrapped_g                      lead  4L
+make_response                                             doc   41L
+url_for                                                   doc   35L
+redirect                                                  doc   15L
+abort                                                     doc   16L
+get_template_attribute                                    doc   18L
+flash                                                     doc   14L
+flash#assign:flashes                                      lead  7L
+get_flashed_messages                                      doc   28L
+send_file                                                 doc   101L
+send_from_directory                                       doc   33L
+get_root_path                                             doc   8L
+get_root_path#assign:mod                                  lead  1L
+get_root_path#assign:loader                               lead  1L
+get_root_path#if:loader is None or import_name == "__main__" lead  3L
+get_root_path#if:hasattr(loader, "get_filename")/else/call:__import__ lead  1L
+get_root_path#if:hasattr(loader, "get_filename")/else/if:filepath is None lead  3L
+get_root_path#return                                      lead  1L
+locked_cached_property                                    doc   11L
+is_ip                                                     doc   8L
