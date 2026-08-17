@@ -1,0 +1,18 @@
+sideword/1  django/utils/decorators.py  17 records  ~760 tok
+<module>                                                  doc   1L
+_update_method_wrapper.dummy#decorator:decorator          lead  2L
+_multi_decorate                                           doc   4L
+_multi_decorate#if:hasattr(decorators, '__iter__')/assign:decorators lead  3L
+_multi_decorate._wrapper#assign:bound_method              lead  4L
+_multi_decorate#for:dec in decorators                     lead  1L
+_multi_decorate#call:update_wrapper                       lead  1L
+method_decorator                                          doc   3L
+method_decorator._dec                                     lead  4L
+method_decorator#if:not hasattr(decorator, '__iter__')    lead  2L
+method_decorator#assign:obj                               lead  1L
+decorator_from_middleware_with_args                       doc   12L
+decorator_from_middleware                                 doc   5L
+make_middleware_decorator._make_decorator._decorator._wrapped_view#if:hasattr(response, 'render') and callable(response.render)/if:hasattr(middleware, 'process_response') lead  2L
+sync_and_async_middleware                                 doc   4L
+sync_only_middleware                                      doc   4L
+async_only_middleware                                     doc   1L

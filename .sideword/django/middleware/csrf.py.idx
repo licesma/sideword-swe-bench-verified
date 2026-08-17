@@ -1,0 +1,40 @@
+sideword/1  django/middleware/csrf.py  39 records  ~2100 tok
+<module>                                                  doc    6L
+invalid_token_chars_re                                    lead   1L
+REASON_INCORRECT_LENGTH                                   lead   3L
+_get_failure_view                                         doc    1L
+_mask_cipher_secret                                       doc    4L
+_unmask_cipher_token                                      doc    5L
+_unmask_cipher_token#return/arg:chars[x - y] for x, y in pairs trail  1L
+_add_new_csrf_cookie                                      doc    1L
+get_token                                                 doc    9L
+get_token#if:'CSRF_COOKIE' in request.META/assign:request.META['CSRF_COOKIE_NEEDS_UPDATE'] lead   3L
+rotate_token                                              doc    4L
+_sanitize_token#if:invalid_token_chars_re.search(token)   lead   1L
+_sanitize_token#if:len(token) == CSRF_SECRET_LENGTH/return lead   6L
+_does_token_match#return                                  lead   2L
+CsrfViewMiddleware                                        doc    7L
+CsrfViewMiddleware.allowed_origin_subdomains              doc    4L
+CsrfViewMiddleware._accept                                lead   2L
+CsrfViewMiddleware._accept#assign:request.csrf_processing_done lead   3L
+CsrfViewMiddleware._get_token#if:settings.CSRF_USE_SESSIONS/else/assign:csrf_token lead   1L
+CsrfViewMiddleware._get_token#if:settings.CSRF_USE_SESSIONS/else/if:csrf_token != cookie_token/assign:request.META['CSRF_COOKIE_NEEDS_UPDATE'] lead   2L
+CsrfViewMiddleware._set_csrf_cookie#if:settings.CSRF_USE_SESSIONS/else/call:patch_vary_headers lead   1L
+CsrfViewMiddleware._check_referer#if:'' in (referer.scheme, referer.netloc) lead   1L
+CsrfViewMiddleware._check_referer#if:referer.scheme != 'https' lead   1L
+CsrfViewMiddleware._check_referer#assign:good_referer     lead   1L
+CsrfViewMiddleware._check_referer#if:good_referer is None/try lead   2L
+CsrfViewMiddleware._check_referer#if:good_referer is None/try/assign:good_referer lead   1L
+CsrfViewMiddleware._bad_token_message#if:token_source != 'POST'/assign:header_name lead   1L
+CsrfViewMiddleware._check_token#try~1                     lead   3L
+CsrfViewMiddleware._check_token#if:csrf_token is None/raise:RejectRequest lead   3L
+CsrfViewMiddleware._check_token#assign:request_csrf_token lead   1L
+CsrfViewMiddleware._check_token#if:request.method == 'POST'/try/except:UnreadablePostError/pass lead   4L
+CsrfViewMiddleware._check_token#if:request_csrf_token == ''/try lead   2L
+CsrfViewMiddleware.process_request#try/else/if:csrf_token is not None/assign:request.META['CSRF_COOKIE'] lead   1L
+CsrfViewMiddleware.process_view#if:getattr(callback, 'csrf_exempt', False) lead   2L
+CsrfViewMiddleware.process_view#if:request.method in ('GET', 'HEAD', 'OPTIONS', 'TRACE') lead   1L
+CsrfViewMiddleware.process_view#if:getattr(request, '_dont_enforce_csrf_checks', False)/return lead   4L
+CsrfViewMiddleware.process_view#if:'HTTP_ORIGIN' in request.META lead   2L
+CsrfViewMiddleware.process_view#if:'HTTP_ORIGIN' in request.META/elif:request.is_secure()/try lead   17L
+CsrfViewMiddleware.process_response#if:request.META.get('CSRF_COOKIE_NEEDS_UPDATE')/assign:request.META['CSRF_COOKIE_NEEDS_UPDATE'] lead   7L

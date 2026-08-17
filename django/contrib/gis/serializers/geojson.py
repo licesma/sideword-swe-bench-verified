@@ -4,9 +4,6 @@ from django.core.serializers.json import Serializer as JSONSerializer
 
 
 class Serializer(JSONSerializer):
-    """
-    Convert a queryset to GeoJSON, http://geojson.org/
-    """
     def _init_options(self):
         super()._init_options()
         self.geometry_field = self.json_kwargs.pop('geometry_field', None)
@@ -17,7 +14,7 @@ class Serializer(JSONSerializer):
 
     def start_serialization(self):
         self._init_options()
-        self._cts = {}  # cache of CoordTransform's
+        self._cts = {}
         self.stream.write(
             '{"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": "EPSG:%d"}},'
             ' "features": [' % self.srid)
@@ -29,7 +26,6 @@ class Serializer(JSONSerializer):
         super().start_object(obj)
         self._geometry = None
         if self.geometry_field is None:
-            # Find the first declared geometry field
             for field in obj._meta.fields:
                 if hasattr(field, 'geom_type'):
                     self.geometry_field = field.name
@@ -45,7 +41,6 @@ class Serializer(JSONSerializer):
             data["properties"]["pk"] = obj._meta.pk.value_to_string(obj)
         if self._geometry:
             if self._geometry.srid != self.srid:
-                # If needed, transform the geometry in the srid of the global geojson srid
                 if self._geometry.srid not in self._cts:
                     srs = SpatialReference(self.srid)
                     self._cts[self._geometry.srid] = CoordTransform(self._geometry.srs, srs)

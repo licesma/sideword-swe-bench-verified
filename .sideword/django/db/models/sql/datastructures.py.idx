@@ -1,0 +1,17 @@
+sideword/1  django/db/models/sql/datastructures.py  16 records  ~620 tok
+<module>                                                  doc   4L
+MultiJoin                                                 doc   5L
+MultiJoin.names_with_path                                 lead  1L
+Join                                                      doc   16L
+Join.table_name                                           lead  1L
+Join.table_alias                                          lead  1L
+Join.join_type                                            lead  1L
+Join.join_cols                                            lead  2L
+Join.join_field                                           lead  1L
+Join.nullable                                             lead  1L
+Join.as_sql                                               doc   5L
+Join.as_sql#for:lhs_col, rhs_col in self.join_cols        lead  1L
+Join.as_sql#assign:extra_cond                             lead  2L
+Join.as_sql#if:not join_conditions/assign:declared_field  lead  1L
+Join.equals#return                                        lead  1L
+BaseTable                                                 doc   6L

@@ -19,22 +19,9 @@ from django.utils.version import get_docs_version
 
 
 class TemplateCommand(BaseCommand):
-    """
-    Copy either a Django application layout template or a Django project
-    layout template into the specified directory.
-
-    :param style: A color style object (see django.core.management.color).
-    :param app_or_project: The string 'app' or 'project'.
-    :param name: The name of the application or project.
-    :param directory: The directory to which the template should be copied.
-    :param options: The additional variables passed to project or app templates
-    """
     requires_system_checks = []
-    # The supported URL schemes
     url_schemes = ['http', 'https', 'ftp']
-    # Rewrite the following suffixes when determining the target filename.
     rewrite_template_suffixes = (
-        # Allow shipping invalid .py files without byte-compilation.
         ('.py-tpl', '.py'),
     )
 
@@ -72,7 +59,6 @@ class TemplateCommand(BaseCommand):
 
         self.validate_name(name)
 
-        # if some directory is given, make sure it's nicely expanded
         if target is None:
             top_dir = os.path.join(os.getcwd(), name)
             try:
@@ -121,7 +107,6 @@ class TemplateCommand(BaseCommand):
             'django_version': django.__version__,
         }, autoescape=False)
 
-        # Setup a stub settings environment for template rendering
         if not settings.configured:
             settings.configure()
             django.setup()
@@ -147,7 +132,6 @@ class TemplateCommand(BaseCommand):
 
             for filename in files:
                 if filename.endswith(('.pyo', '.pyc', '.py.class')):
-                    # Ignore some files as they cause various breakages.
                     continue
                 old_path = os.path.join(root, filename)
                 new_path = os.path.join(
@@ -156,7 +140,7 @@ class TemplateCommand(BaseCommand):
                 for old_suffix, new_suffix in self.rewrite_template_suffixes:
                     if new_path.endswith(old_suffix):
                         new_path = new_path[:-len(old_suffix)] + new_suffix
-                        break  # Only rewrite once
+                        break
 
                 if os.path.exists(new_path):
                     raise CommandError(
@@ -166,8 +150,6 @@ class TemplateCommand(BaseCommand):
                         )
                     )
 
-                # Only render the Python files, as we don't want to
-                # accidentally render Django templates files
                 if new_path.endswith(extensions) or filename in extra_files:
                     with open(old_path, encoding='utf-8') as template_file:
                         content = template_file.read()
@@ -199,11 +181,6 @@ class TemplateCommand(BaseCommand):
                     shutil.rmtree(path_to_remove)
 
     def handle_template(self, template, subdir):
-        """
-        Determine where the app or project templates are.
-        Use django.__path__[0] as the default because the Django install
-        directory isn't known.
-        """
         if template is None:
             return os.path.join(django.__path__[0], 'conf', subdir)
         else:
@@ -214,7 +191,6 @@ class TemplateCommand(BaseCommand):
             if os.path.isdir(expanded_template):
                 return expanded_template
             if self.is_url(template):
-                # downloads the file and returns the path
                 absolute_path = self.download(template)
             else:
                 absolute_path = os.path.abspath(expanded_template)
@@ -230,7 +206,6 @@ class TemplateCommand(BaseCommand):
                 an=self.a_or_an,
                 app=self.app_or_project,
             ))
-        # Check it's a valid directory name.
         if not name.isidentifier():
             raise CommandError(
                 "'{name}' is not a valid {app} {type}. Please make sure the "
@@ -240,7 +215,6 @@ class TemplateCommand(BaseCommand):
                     type=name_or_dir,
                 )
             )
-        # Check it cannot be imported.
         try:
             import_module(name)
         except ImportError:
@@ -258,9 +232,6 @@ class TemplateCommand(BaseCommand):
             )
 
     def download(self, url):
-        """
-        Download the given URL and return the file name.
-        """
         def cleanup_url(url):
             tmp = url.rstrip('/')
             filename = tmp.split('/')[-1]
@@ -285,7 +256,6 @@ class TemplateCommand(BaseCommand):
 
         used_name = the_path.split('/')[-1]
 
-        # Trying to get better name from response headers
         content_disposition = info.get('content-disposition')
         if content_disposition:
             _, params = cgi.parse_header(content_disposition)
@@ -293,7 +263,6 @@ class TemplateCommand(BaseCommand):
         else:
             guessed_filename = used_name
 
-        # Falling back to content type guessing
         ext = self.splitext(guessed_filename)[1]
         content_type = info.get('content-type')
         if not ext and content_type:
@@ -301,20 +270,14 @@ class TemplateCommand(BaseCommand):
             if ext:
                 guessed_filename += ext
 
-        # Move the temporary file to a filename that has better
-        # chances of being recognized by the archive utils
         if used_name != guessed_filename:
             guessed_path = os.path.join(tempdir, guessed_filename)
             shutil.move(the_path, guessed_path)
             return guessed_path
 
-        # Giving up
         return the_path
 
     def splitext(self, the_path):
-        """
-        Like os.path.splitext, but takes off .tar, too
-        """
         base, ext = posixpath.splitext(the_path)
         if base.lower().endswith('.tar'):
             ext = base[-4:] + ext
@@ -322,10 +285,6 @@ class TemplateCommand(BaseCommand):
         return base, ext
 
     def extract(self, filename):
-        """
-        Extract the given file to a temporary directory and return
-        the path of the directory with the extracted content.
-        """
         prefix = 'django_%s_template_' % self.app_or_project
         tempdir = tempfile.mkdtemp(prefix=prefix, suffix='_extract')
         self.paths_to_remove.append(tempdir)
@@ -339,17 +298,12 @@ class TemplateCommand(BaseCommand):
                                (filename, tempdir, e))
 
     def is_url(self, template):
-        """Return True if the name looks like a URL."""
         if ':' not in template:
             return False
         scheme = template.split(':', 1)[0].lower()
         return scheme in self.url_schemes
 
     def make_writeable(self, filename):
-        """
-        Make sure that the file is writeable.
-        Useful if our source is read-only.
-        """
         if not os.access(filename, os.W_OK):
             st = os.stat(filename)
             new_permissions = stat.S_IMODE(st.st_mode) | stat.S_IWUSR

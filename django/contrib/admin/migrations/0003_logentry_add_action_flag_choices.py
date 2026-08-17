@@ -7,7 +7,6 @@ class Migration(migrations.Migration):
         ('admin', '0002_logentry_remove_auto_add'),
     ]
 
-    # No database changes; adds choices to action_flag.
     operations = [
         migrations.AlterField(
             model_name='logentry',

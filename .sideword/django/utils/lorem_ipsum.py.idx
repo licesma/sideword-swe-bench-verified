@@ -1,0 +1,8 @@
+sideword/1  django/utils/lorem_ipsum.py  7 records  ~310 tok
+<module>                  doc   3L
+sentence                  doc   6L
+sentence#assign:sections  lead  2L
+sentence#return           lead  1L
+paragraph                 doc   5L
+paragraphs                doc   7L
+words                     doc   6L

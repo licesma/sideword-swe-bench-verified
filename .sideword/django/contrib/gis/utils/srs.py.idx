@@ -1,0 +1,7 @@
+sideword/1  django/contrib/gis/utils/srs.py  6 records  ~190 tok
+add_srs_entry#if:not isinstance(srs, SpatialReference)    lead  2L
+add_srs_entry#assign:kwargs                               lead  2L
+add_srs_entry#assign:srs_field_names                      lead  1L
+add_srs_entry#if:'ref_sys_name' in srs_field_names/assign:kwargs['ref_sys_name'] lead  1L
+add_srs_entry#try                                         lead  1L
+add_srs_entry#try/call:SpatialRefSys.objects.using(database).get lead  2L

@@ -1,0 +1,5 @@
+sideword/1  django/contrib/sitemaps/views.py  4 records  ~160 tok
+index#assign:sites                                        trail  1L
+index#for:section, site in sitemaps.items()/if:callable(site) lead   2L
+index#for:section, site in sitemaps.items()/for:page in range(2, site.paginator.num_pages + 1) lead   1L
+sitemap#if:all_sites_lastmod and lastmod is not None/assign:response.headers['Last-Modified'] lead   2L

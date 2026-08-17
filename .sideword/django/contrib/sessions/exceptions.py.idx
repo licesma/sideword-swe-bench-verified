@@ -1,0 +1,4 @@
+sideword/1  django/contrib/sessions/exceptions.py  3 records  ~50 tok
+InvalidSessionKey   doc  1L
+SuspiciousSession   doc  1L
+SessionInterrupted  doc  1L

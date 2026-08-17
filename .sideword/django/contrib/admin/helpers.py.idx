@@ -1,0 +1,12 @@
+sideword/1  django/contrib/admin/helpers.py  11 records  ~350 tok
+Fieldline.form                                            trail   1L
+AdminField.field                                          trail   1L
+AdminField.is_first                                       trail   1L
+AdminField.label_tag#return                               lead    2L
+AdminReadonlyField.__init__#if:callable(field)            lead    3L
+AdminReadonlyField.contents#try/else/if:field in self.form.fields/if:getattr(widget, 'read_only', False) lead    2L
+InlineAdminFormSet                                        doc     3L
+InlineAdminForm                                           doc     3L
+InlineAdminForm.needs_explicit_pk_field#return            lead~1  1L
+InlineAdminForm.needs_explicit_pk_field#return            lead~2  3L
+AdminErrorList                                            doc     1L

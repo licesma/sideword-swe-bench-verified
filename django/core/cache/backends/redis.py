@@ -1,4 +1,3 @@
-"""Redis cache backend."""
 
 import random
 import re
@@ -56,8 +55,6 @@ class RedisCacheClient:
         self._pool_options = {'parser_class': parser_class, 'db': db}
 
     def _get_connection_pool_index(self, write):
-        # Write to the first server. Read from other servers if there are more,
-        # otherwise read from the first server.
         if write or len(self._servers) == 1:
             return 0
         return random.randint(1, len(self._servers) - 1)
@@ -71,9 +68,6 @@ class RedisCacheClient:
         return self._pools[index]
 
     def get_client(self, key=None, *, write=False):
-        # key is used so that the method signature remains the same and custom
-        # cache client can be implemented which might require the key to select
-        # the server, e.g. sharding.
         pool = self._get_connection_pool(write)
         return self._client(connection_pool=pool)
 
@@ -135,8 +129,6 @@ class RedisCacheClient:
         pipeline.mset({k: self._serializer.dumps(v) for k, v in data.items()})
 
         if timeout is not None:
-            # Setting timeout for each key as redis does not support timeout
-            # with mset().
             for key in data:
                 pipeline.expire(key, timeout)
         pipeline.execute()
@@ -168,8 +160,6 @@ class RedisCache(BaseCache):
     def get_backend_timeout(self, timeout=DEFAULT_TIMEOUT):
         if timeout == DEFAULT_TIMEOUT:
             timeout = self.default_timeout
-        # The key will be made persistent if None used as a timeout.
-        # Non-positive values will cause the key to be deleted.
         return None if timeout is None else max(0, int(timeout))
 
     def add(self, key, value, timeout=DEFAULT_TIMEOUT, version=None):

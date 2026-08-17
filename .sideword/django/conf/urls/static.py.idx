@@ -1,0 +1,3 @@
+sideword/1  django/conf/urls/static.py  2 records  ~120 tok
+static                                                    doc   10L
+static#if:not prefix/elif:not settings.DEBUG or urlsplit(prefix).netloc/return lead  1L

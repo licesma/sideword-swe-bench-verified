@@ -1,0 +1,7 @@
+sideword/1  django/middleware/gzip.py  6 records  ~280 tok
+GZipMiddleware                                            doc   5L
+GZipMiddleware.process_response#if:not response.streaming and len(response.content) < 200 lead  1L
+GZipMiddleware.process_response#if:response.has_header('Content-Encoding') lead  1L
+GZipMiddleware.process_response#if:response.streaming/assign:response.streaming_content lead  2L
+GZipMiddleware.process_response#if:response.streaming/else/assign:compressed_content lead  1L
+GZipMiddleware.process_response#assign:etag               lead  3L

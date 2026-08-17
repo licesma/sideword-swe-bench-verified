@@ -1,0 +1,8 @@
+sideword/1  django/core/management/commands/sqlmigrate.py  7 records  ~220 tok
+Command.execute#assign:options['no_color']       lead  3L
+Command.handle#assign:connection                 lead  1L
+Command.handle#assign:loader                     lead  2L
+Command.handle#assign:app_label, migration_name  lead  1L
+Command.handle#try~1                             lead  1L
+Command.handle#assign:self.output_transaction    lead  2L
+Command.handle#assign:plan                       lead  2L

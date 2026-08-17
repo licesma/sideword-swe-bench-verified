@@ -1,0 +1,15 @@
+sideword/1  django/contrib/gis/gdal/raster/base.py  14 records  ~500 tok
+GDALRasterBase                                            doc   3L
+GDALRasterBase.metadata~1                                 doc   5L
+GDALRasterBase.metadata~1#assign:domain_list              lead  2L
+GDALRasterBase.metadata~1#assign:meta_list                lead  1L
+GDALRasterBase.metadata~1#if:meta_list/assign:counter     lead  2L
+GDALRasterBase.metadata~1#call:capi.free_dsl              lead  1L
+GDALRasterBase.metadata~1#assign:result                   lead  1L
+GDALRasterBase.metadata~1#for:domain in domain_list/assign:data lead  1L
+GDALRasterBase.metadata~1#for:domain in domain_list/assign:domain_meta lead  2L
+GDALRasterBase.metadata~1#for:domain in domain_list/assign:result[domain or 'DEFAULT'] lead  1L
+GDALRasterBase.metadata~2                                 doc   4L
+GDALRasterBase.metadata~2#for:domain, metadata in value.items() lead  1L
+GDALRasterBase.metadata~2#for:domain, metadata in value.items()/assign:domain lead  1L
+GDALRasterBase.metadata~2#for:domain, metadata in value.items()/for:meta_name, meta_value in metadata.items() lead  1L

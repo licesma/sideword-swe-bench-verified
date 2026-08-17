@@ -1,0 +1,119 @@
+sideword/1  django/forms/models.py  118 records  ~6090 tok
+<module>                                                  doc     4L
+construct_instance                                        doc     4L
+construct_instance#for:f in opts.fields/if:f.has_default() and form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name)) and cleaned_data.get(f.name) in form[f.name].field.empty_values lead    2L
+construct_instance#for:f in opts.fields/if:isinstance(f, models.FileField) lead    2L
+model_to_dict                                             lead    1L
+model_to_dict                                             doc     11L
+apply_limit_choices_to_to_formfield                       doc     1L
+apply_limit_choices_to_to_formfield#if:hasattr(formfield, 'queryset') and hasattr(formfield, 'get_limit_choices_to')/if:limit_choices_to/assign:formfield.queryset lead    1L
+fields_for_model                                          doc     30L
+fields_for_model#import:django.db.models                  lead    1L
+ModelFormMetaclass.__new__#for:opt in ['fields', 'exclude', 'localized_fields'] lead    3L
+ModelFormMetaclass.__new__#if:opts.model/if:opts.fields is None and opts.exclude is None lead    1L
+ModelFormMetaclass.__new__#if:opts.model/if:opts.fields == ALL_FIELDS/assign:opts.fields lead    2L
+ModelFormMetaclass.__new__#if:opts.model/assign:fields/arg:apply_limit_choices_to lead    1L
+ModelFormMetaclass.__new__#if:opts.model/assign:none_model_fields lead    1L
+ModelFormMetaclass.__new__#if:opts.model/call:fields.update lead    2L
+BaseModelForm.instance                                    lead    1L
+BaseModelForm.__init__#if:initial is not None             lead    1L
+BaseModelForm._validate_unique                            lead    3L
+BaseModelForm._get_validation_exclusions                  doc     4L
+BaseModelForm._get_validation_exclusions#for:f in self.instance._meta.fields lead    2L
+BaseModelForm._get_validation_exclusions#for:f in self.instance._meta.fields/if:field not in self.fields lead    2L
+BaseModelForm._get_validation_exclusions#for:f in self.instance._meta.fields/if:field not in self.fields/elif:self._meta.fields and field not in self._meta.fields lead    3L
+BaseModelForm._get_validation_exclusions#for:f in self.instance._meta.fields/if:field not in self.fields/elif:field in self._errors lead    2L
+BaseModelForm._get_validation_exclusions#for:f in self.instance._meta.fields/if:field not in self.fields/else lead    6L
+BaseModelForm._update_errors#assign:opts                  lead    2L
+BaseModelForm._update_errors#if:hasattr(errors, 'error_dict') lead    2L
+BaseModelForm._post_clean#for:name, field in self.fields.items() lead    7L
+BaseModelForm._post_clean#if:self._validate_unique        lead    1L
+BaseModelForm.validate_unique                             doc     4L
+BaseModelForm._save_m2m                                   doc     3L
+BaseModelForm._save_m2m#for:f in chain(opts.many_to_many, opts.private_fields) lead    3L
+BaseModelForm.save                                        doc     5L
+BaseModelForm.save#if:commit/call:self.instance.save      lead    1L
+BaseModelForm.save_m2m                                    lead    2L
+modelform_factory                                         doc     30L
+modelform_factory#param:field_classes                     post    3L
+modelform_factory#assign:attrs                            lead    1L
+modelform_factory#assign:bases                            lead    2L
+modelform_factory#assign:class_name                       lead    1L
+modelform_factory#assign:form_class_attrs                 lead    1L
+modelform_factory#return                                  lead    1L
+BaseModelFormSet                                          lead    1L
+BaseModelFormSet                                          doc     3L
+BaseModelFormSet.unique_fields                            lead    1L
+BaseModelFormSet.initial_form_count                       doc     1L
+BaseModelFormSet._get_to_python                           doc     4L
+BaseModelFormSet._construct_form#if:pk_required~1/if:self.is_bound/try/except:KeyError/pass lead    2L
+BaseModelFormSet._construct_form#if:pk_required~1/if:self.is_bound/try/else/try/except:ValidationError/pass lead    2L
+BaseModelFormSet._construct_form#if:pk_required~1/elif:self.initial_extra/try lead    1L
+BaseModelFormSet.get_queryset#if:not hasattr(self, '_queryset')/if:not qs.ordered lead    3L
+BaseModelFormSet._queryset                                lead    3L
+BaseModelFormSet.save_new                                 doc     1L
+BaseModelFormSet.save_existing                            doc     1L
+BaseModelFormSet.delete_existing                          doc     1L
+BaseModelFormSet.save                                     doc     4L
+BaseModelFormSet.validate_unique#assign:all_unique_checks lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/assign:row_data~1 lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/assign:row_data~2 lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/assign:row_data~2/arg:d._get_pk_val() if hasattr(d, '_get_pk_val') else tuple(d) if isinstance(d, list) else d for d in row_data lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/if:row_data and None not in row_data/if:row_data in seen_data lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/if:row_data and None not in row_data/if:row_data in seen_data/call:errors.append lead    2L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/if:row_data and None not in row_data/if:row_data in seen_data/for:field in unique_check lead    1L
+BaseModelFormSet.validate_unique#for:uclass, unique_check in all_unique_checks/for:form in valid_forms/if:row_data and None not in row_data/call:seen_data.add lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/if:lookup == 'date' lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/if:lookup == 'date'/else lead    2L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/if:data in seen_data lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/if:data in seen_data/call:errors.append lead    2L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/if:data in seen_data/del:form.cleaned_data[field] lead    1L
+BaseModelFormSet.validate_unique#for:date_check in all_date_checks/for:form in valid_forms/if:form.cleaned_data and form.cleaned_data[field] is not None and form.cleaned_data[unique_for] is not None/call:seen_data.add lead    1L
+BaseModelFormSet.save_existing_objects#for:form in self.initial_forms/if:obj.pk is None lead    4L
+BaseModelFormSet.save_new_objects#for:form in self.extra_forms/if:self.can_delete and self._should_delete_form(form) lead    2L
+BaseModelFormSet.add_fields                               doc     1L
+BaseModelFormSet.add_fields#assign:self._pk_field         post    5L
+BaseModelFormSet.add_fields#if:pk_is_not_editable(pk) or pk.name not in form.fields/if:form.is_bound/assign:pk_value lead    3L
+modelformset_factory                                      doc     1L
+BaseInlineFormSet                                         lead    1L
+BaseInlineFormSet                                         doc     1L
+BaseInlineFormSet.__init__#if:self.form._meta.fields and self.fk.name not in self.form._meta.fields lead    2L
+BaseInlineFormSet._construct_form#if:self.save_as_new/if:mutable is not None~1 lead    1L
+BaseInlineFormSet._construct_form#if:self.save_as_new/assign:form.data[form.add_prefix(self._pk_field.name)] lead    2L
+BaseInlineFormSet._construct_form#if:self.save_as_new/assign:form.data[form.add_prefix(self.fk.name)] lead    1L
+BaseInlineFormSet._construct_form#assign:fk_value         lead    1L
+BaseInlineFormSet.save_new#call:setattr                   lead    3L
+BaseInlineFormSet.add_fields#if:self._pk_field == self.fk/else/assign:name lead    2L
+BaseInlineFormSet.add_fields#if:self.fk.remote_field.field_name != self.fk.remote_field.model._meta.pk.name lead    3L
+BaseInlineFormSet.add_fields#if:self.instance._state.adding lead    2L
+_get_foreign_key                                          doc     7L
+_get_foreign_key#import:django.db.models                  lead    1L
+_get_foreign_key#if:fk_name/if:len(fks_to_parent) == 1/if:not isinstance(fk, ForeignKey) or ( fk.remote_field.model._meta.proxy and fk.remote_field.model._meta.proxy_for_model not in parent_list ) or ( not fk.remote_field.model._meta.proxy and fk.remote_field.model != parent_model and fk.remote_field.model not in parent_list )/raise:ValueError lead~1  1L
+_get_foreign_key#if:fk_name/if:len(fks_to_parent) == 1/if:not isinstance(fk, ForeignKey) or ( fk.remote_field.model._meta.proxy and fk.remote_field.model._meta.proxy_for_model not in parent_list ) or ( not fk.remote_field.model._meta.proxy and fk.remote_field.model != parent_model and fk.remote_field.model not in parent_list )/raise:ValueError lead~2  1L
+_get_foreign_key#if:fk_name/else/assign:parent_list       lead    1L
+inlineformset_factory                                     doc     6L
+inlineformset_factory#if:fk.unique                        lead    1L
+InlineForeignKeyField                                     lead    1L
+InlineForeignKeyField                                     doc     4L
+InlineForeignKeyField.clean#if:value in self.empty_values/return lead    1L
+InlineForeignKeyField.clean#if:self.to_field              lead    1L
+ModelChoiceIterator.__iter__#if:not queryset._prefetch_related_lookups lead    1L
+ModelChoiceIterator.__len__#return                        lead    3L
+ModelChoiceField                                          doc     1L
+ModelChoiceField.default_error_messages                   lead    2L
+ModelChoiceField.__init__#call:Field.__init__             lead    2L
+ModelChoiceField.limit_choices_to                         trail   1L
+ModelChoiceField.get_limit_choices_to                     doc     5L
+ModelChoiceField.__deepcopy__#if:self.queryset is not None lead    1L
+ModelChoiceField.label_from_instance                      lead    2L
+ModelChoiceField.label_from_instance                      doc     5L
+ModelChoiceField._get_choices#if:hasattr(self, '_choices') lead    2L
+ModelChoiceField._get_choices#return                      lead    7L
+ModelMultipleChoiceField                                  doc     1L
+ModelMultipleChoiceField.clean#call:self.run_validators   lead    2L
+ModelMultipleChoiceField._check_values                    doc     5L
+ModelMultipleChoiceField._check_values#try                lead    2L
+ModelMultipleChoiceField._check_values#try/except:TypeError/raise:ValidationError lead    1L

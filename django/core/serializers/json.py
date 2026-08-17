@@ -1,6 +1,3 @@
-"""
-Serialize data to/from JSON
-"""
 
 import datetime
 import decimal
@@ -17,7 +14,6 @@ from django.utils.timezone import is_aware
 
 
 class Serializer(PythonSerializer):
-    """Convert a queryset to JSON."""
     internal_use_only = False
 
     def _init_options(self):
@@ -26,7 +22,6 @@ class Serializer(PythonSerializer):
         self.json_kwargs.pop('stream', None)
         self.json_kwargs.pop('fields', None)
         if self.options.get('indent'):
-            # Prevent trailing spaces
             self.json_kwargs['separators'] = (',', ': ')
         self.json_kwargs.setdefault('cls', DjangoJSONEncoder)
         self.json_kwargs.setdefault('ensure_ascii', False)
@@ -43,7 +38,6 @@ class Serializer(PythonSerializer):
             self.stream.write("\n")
 
     def end_object(self, obj):
-        # self._current has the field data
         indent = self.options.get("indent")
         if not self.first:
             self.stream.write(",")
@@ -55,12 +49,10 @@ class Serializer(PythonSerializer):
         self._current = None
 
     def getvalue(self):
-        # Grandparent super
         return super(PythonSerializer, self).getvalue()
 
 
 def Deserializer(stream_or_string, **options):
-    """Deserialize a stream or string of JSON data."""
     if not isinstance(stream_or_string, (bytes, str)):
         stream_or_string = stream_or_string.read()
     if isinstance(stream_or_string, bytes):
@@ -75,12 +67,7 @@ def Deserializer(stream_or_string, **options):
 
 
 class DjangoJSONEncoder(json.JSONEncoder):
-    """
-    JSONEncoder subclass that knows how to encode date/time, decimal types, and
-    UUIDs.
-    """
     def default(self, o):
-        # See "Date Time String Format" in the ECMA-262 specification.
         if isinstance(o, datetime.datetime):
             r = o.isoformat()
             if o.microsecond:

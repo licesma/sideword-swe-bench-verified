@@ -1,0 +1,30 @@
+sideword/1  django/contrib/sessions/backends/base.py  29 records  ~1240 tok
+VALID_KEY_CHARS                               lead   2L
+CreateError                                   doc    4L
+UpdateError                                   doc    3L
+SessionBase                                   doc    3L
+SessionBase.encode                            doc    1L
+SessionBase.decode#try/except:Exception/pass  lead   2L
+SessionBase._session_cache                    lead   3L
+SessionBase.is_empty                          doc    1L
+SessionBase._get_new_session_key              doc    1L
+SessionBase._validate_session_key             doc    4L
+SessionBase._set_session_key                  doc    3L
+SessionBase._get_session                      doc    4L
+SessionBase.get_expiry_age                    doc    5L
+SessionBase.get_expiry_age#try~2              lead   3L
+SessionBase.get_expiry_age#if:not expiry      trail  1L
+SessionBase.get_expiry_date                   doc    5L
+SessionBase.get_expiry_date#try~2             lead   1L
+SessionBase.set_expiry                        doc    14L
+SessionBase.set_expiry#if:value is None/try   lead   1L
+SessionBase.get_expire_at_browser_close       doc    6L
+SessionBase.flush                             doc    4L
+SessionBase.cycle_key                         doc    3L
+SessionBase.exists                            lead   1L
+SessionBase.exists                            doc    3L
+SessionBase.create                            doc    5L
+SessionBase.save                              doc    5L
+SessionBase.delete                            doc    4L
+SessionBase.load                              doc    3L
+SessionBase.clear_expired                     doc    7L

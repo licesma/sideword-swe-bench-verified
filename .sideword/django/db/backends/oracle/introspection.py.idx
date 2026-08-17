@@ -1,0 +1,15 @@
+sideword/1  django/db/backends/oracle/introspection.py  14 records  ~480 tok
+DatabaseIntrospection.data_types_reverse#decorator:cached_property lead   1L
+DatabaseIntrospection.get_table_list                      doc    1L
+DatabaseIntrospection.get_table_description               doc    4L
+DatabaseIntrospection.get_table_description#call:cursor.execute~1 lead   1L
+DatabaseIntrospection.get_table_description#for:desc in cursor.description/assign:name~2 trail  1L
+DatabaseIntrospection.identifier_converter                doc    1L
+DatabaseIntrospection.get_sequences#assign:row            lead   1L
+DatabaseIntrospection.get_sequences#for:f in table_fields lead   2L
+DatabaseIntrospection.get_relations                       doc    4L
+DatabaseIntrospection.get_constraints                     doc    4L
+DatabaseIntrospection.get_constraints#call:cursor.execute~1 lead   1L
+DatabaseIntrospection.get_constraints#for:constraint, columns, pk, unique, check in cursor.fetchall()/assign:constraints[constraint]/key:index trail  1L
+DatabaseIntrospection.get_constraints#call:cursor.execute~2 lead   1L
+DatabaseIntrospection.get_constraints#call:cursor.execute~3 lead   1L

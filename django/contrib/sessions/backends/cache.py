@@ -8,9 +8,6 @@ KEY_PREFIX = "django.contrib.sessions.cache"
 
 
 class SessionStore(SessionBase):
-    """
-    A cache-based session store.
-    """
     cache_key_prefix = KEY_PREFIX
 
     def __init__(self, session_key=None):
@@ -25,8 +22,6 @@ class SessionStore(SessionBase):
         try:
             session_data = self._cache.get(self.cache_key)
         except Exception:
-            # Some backends (e.g. memcache) raise an exception on invalid
-            # cache keys. If this happens, reset the session. See #17810.
             session_data = None
         if session_data is not None:
             return session_data
@@ -34,11 +29,6 @@ class SessionStore(SessionBase):
         return {}
 
     def create(self):
-        # Because a cache can fail silently (e.g. memcache), we don't know if
-        # we are failing to create a new session because of a key collision or
-        # because the cache is missing. So we try for a (large) number of times
-        # and then raise an exception. That's the risk you shoulder if using
-        # cache backing.
         for i in range(10000):
             self._session_key = self._get_new_session_key()
             try:

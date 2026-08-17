@@ -1,0 +1,6 @@
+sideword/1  django/conf/locale/es_MX/formats.py  5 records  ~95 tok
+DATE_FORMAT                         lead   2L
+FIRST_DAY_OF_WEEK                   trail  1L
+DATE_INPUT_FORMATS#item:'%d/%m/%Y'  trail  1L
+DATE_INPUT_FORMATS#item:'%Y%m%d'    trail  1L
+DECIMAL_SEPARATOR                   trail  1L

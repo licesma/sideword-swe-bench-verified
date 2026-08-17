@@ -18,16 +18,6 @@ LANGUAGE_QUERY_PARAMETER = 'language'
 
 
 def set_language(request):
-    """
-    Redirect to a given URL while setting the chosen language in the session
-    (if enabled) and in a cookie. The URL and the language code need to be
-    specified in the request parameters.
-
-    Since this view changes how the user will see the rest of the site, it must
-    only be accessed as a POST request. If called as a GET request, it will
-    redirect to the page in the request (the 'next' parameter) without changing
-    any state.
-    """
     next_url = request.POST.get('next', request.GET.get('next'))
     if (
         (next_url or request.accepts('text/html')) and
@@ -65,7 +55,6 @@ def set_language(request):
 
 
 def get_formats():
-    """Return all formats strings required for i18n to work."""
     FORMAT_SETTINGS = (
         'DATE_FORMAT', 'DATETIME_FORMAT', 'TIME_FORMAT',
         'YEAR_MONTH_FORMAT', 'MONTH_DAY_FORMAT', 'SHORT_DATE_FORMAT',
@@ -183,25 +172,12 @@ js_catalog_template = r"""
 
 
 class JavaScriptCatalog(View):
-    """
-    Return the selected language catalog as a JavaScript library.
-
-    Receive the list of packages to check for translations in the `packages`
-    kwarg either from the extra dictionary passed to the path() function or as
-    a plus-sign delimited string from the request. Default is 'django.conf'.
-
-    You can override the gettext domain for this view, but usually you don't
-    want to do that as JavaScript messages go to the djangojs domain. This
-    might be needed if you deliver your JavaScript source from Django templates.
-    """
     domain = 'djangojs'
     packages = None
 
     def get(self, request, *args, **kwargs):
         locale = get_language()
         domain = kwargs.get('domain', self.domain)
-        # If packages are not provided, default to all installed packages, as
-        # DjangoTranslation without localedirs harvests them all.
         packages = kwargs.get('packages', '')
         packages = packages.split('+') if packages else self.packages
         paths = self.get_paths(packages) if packages else None
@@ -217,15 +193,10 @@ class JavaScriptCatalog(View):
             raise ValueError(
                 'Invalid package(s) provided to JavaScriptCatalog: %s' % ','.join(excluded)
             )
-        # paths of requested packages
         return [os.path.join(app.path, 'locale') for app in app_configs]
 
     @property
     def _num_plurals(self):
-        """
-        Return the number of plurals for this catalog language, or 2 if no
-        plural string is available.
-        """
         match = re.search(r'nplurals=\s*(\d+)', self._plural_string or '')
         if match:
             return int(match[1])
@@ -233,10 +204,6 @@ class JavaScriptCatalog(View):
 
     @property
     def _plural_string(self):
-        """
-        Return the plural string (including nplurals) for this catalog language,
-        or None if no plural string is available.
-        """
         if '' in self.translation._catalog:
             for line in self.translation._catalog[''].split('\n'):
                 if line.startswith('Plural-Forms:'):
@@ -246,9 +213,6 @@ class JavaScriptCatalog(View):
     def get_plural(self):
         plural = self._plural_string
         if plural is not None:
-            # This should be a compiled function of a typical plural-form:
-            # Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 :
-            #               n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;
             plural = [el.strip() for el in plural.split(';') if el.strip().startswith('plural=')][0].split('=', 1)[1]
         return plural
 
@@ -295,21 +259,5 @@ class JavaScriptCatalog(View):
 
 
 class JSONCatalog(JavaScriptCatalog):
-    """
-    Return the selected language catalog as a JSON object.
-
-    Receive the same parameters as JavaScriptCatalog and return a response
-    with a JSON object of the following format:
-
-        {
-            "catalog": {
-                # Translations catalog
-            },
-            "formats": {
-                # Language formats for date, time, etc.
-            },
-            "plural": '...'  # Expression for plural forms, or null.
-        }
-    """
     def render_to_response(self, context, **response_kwargs):
         return JsonResponse(context)

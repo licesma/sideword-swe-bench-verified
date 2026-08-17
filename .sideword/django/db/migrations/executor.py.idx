@@ -1,0 +1,45 @@
+sideword/1  django/db/migrations/executor.py  44 records  ~2250 tok
+MigrationExecutor                                         doc    4L
+MigrationExecutor.migration_plan                          doc    3L
+MigrationExecutor.migration_plan#for:target in targets/if:target[1] is None lead   1L
+MigrationExecutor.migration_plan#for:target in targets/if:target[1] is None/elif:target in applied lead   2L
+MigrationExecutor.migration_plan#for:target in targets/if:target[1] is None/elif:target in applied/if:self.loader.replace_migrations and target not in self.loader.graph.node_map lead   2L
+MigrationExecutor.migration_plan#for:target in targets/if:target[1] is None/elif:target in applied/assign:next_in_app lead   4L
+MigrationExecutor._create_project_state                   doc    4L
+MigrationExecutor._create_project_state#if:with_applied_migrations/assign:full_plan lead   1L
+MigrationExecutor.migrate                                 doc    6L
+MigrationExecutor.migrate#call:self.recorder.ensure_schema lead   2L
+MigrationExecutor.migrate#assign:full_plan                lead   1L
+MigrationExecutor.migrate#if:not plan/if:state is None/assign:state lead   1L
+MigrationExecutor.migrate#if:not plan/elif:all_forwards == all_backwards/raise:InvalidMigrationPlan lead   1L
+MigrationExecutor.migrate#if:not plan/elif:all_forwards/if:state is None/assign:state lead   1L
+MigrationExecutor.migrate#if:not plan/else/assign:state   lead   2L
+MigrationExecutor._migrate_all_forwards                   doc    4L
+MigrationExecutor._migrate_all_forwards#for:migration, _ in full_plan/if:not migrations_to_run/break lead   4L
+MigrationExecutor._migrate_all_forwards#for:migration, _ in full_plan/if:migration in migrations_to_run/if:'apps' not in state.__dict__/expr:state.apps trail  1L
+MigrationExecutor._migrate_all_backwards                  doc    9L
+MigrationExecutor._migrate_all_backwards#assign:states    lead   1L
+MigrationExecutor._migrate_all_backwards#for:migration, _ in full_plan/if:not migrations_to_run/break lead   4L
+MigrationExecutor._migrate_all_backwards#for:migration, _ in full_plan/if:migration in migrations_to_run/if:'apps' not in state.__dict__/expr:state.apps trail  1L
+MigrationExecutor._migrate_all_backwards#for:migration, _ in full_plan/if:migration in migrations_to_run/assign:states[migration] lead   1L
+MigrationExecutor._migrate_all_backwards#for:migration, _ in full_plan/if:migration in migrations_to_run/assign:state lead   1L
+MigrationExecutor._migrate_all_backwards#for:migration, _ in full_plan/if:migration in migrations_to_run/elif:migration in applied_migrations/call:migration.mutate_state lead   3L
+MigrationExecutor._migrate_all_backwards#assign:last_unapplied_migration lead   3L
+MigrationExecutor.apply_migration                         doc    1L
+MigrationExecutor.apply_migration#if:not fake/if:fake_initial/assign:applied, state lead   1L
+MigrationExecutor.apply_migration#if:not fake/if:not fake/with:self.connection.schema_editor(atomic=migration.atomic) lead   1L
+MigrationExecutor.apply_migration#if:self.progress_callback~2 lead   1L
+MigrationExecutor.record_migration#if:migration.replaces  lead   1L
+MigrationExecutor.unapply_migration                       doc    1L
+MigrationExecutor.unapply_migration#if:migration.replaces lead   1L
+MigrationExecutor.unapply_migration#if:self.progress_callback~2 lead   1L
+MigrationExecutor.check_replacements                      doc    10L
+MigrationExecutor.detect_soft_applied                     doc    5L
+MigrationExecutor.detect_soft_applied.should_skip_detecting_model doc    4L
+MigrationExecutor.detect_soft_applied#if:migration.initial is None/if:any(app == migration.app_label for app, name in migration.dependencies) lead   1L
+MigrationExecutor.detect_soft_applied#if:migration.initial is None/elif:migration.initial is False/return lead   1L
+MigrationExecutor.detect_soft_applied#for:operation in migration.operations lead   1L
+MigrationExecutor.detect_soft_applied#for:operation in migration.operations/if:isinstance(operation, migrations.CreateModel)/if:model._meta.swapped/assign:model lead   2L
+MigrationExecutor.detect_soft_applied#for:operation in migration.operations/if:isinstance(operation, migrations.CreateModel)/elif:isinstance(operation, migrations.AddField)/if:model._meta.swapped/assign:model lead   2L
+MigrationExecutor.detect_soft_applied#for:operation in migration.operations/if:isinstance(operation, migrations.CreateModel)/elif:isinstance(operation, migrations.AddField)/if:field.many_to_many lead   1L
+MigrationExecutor.detect_soft_applied#return              lead   2L

@@ -1,0 +1,6 @@
+sideword/1  django/db/models/aggregates.py  5 records  ~150 tok
+<module>                                                  doc    3L
+Aggregate.get_source_fields#return                        lead   1L
+Aggregate.resolve_expression#assign:c                     lead   1L
+Aggregate.resolve_expression#if:not summarize/assign:expressions lead   2L
+Aggregate.resolve_expression#assign:c.default             trail  1L

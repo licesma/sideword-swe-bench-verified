@@ -1,0 +1,23 @@
+sideword/1  django/core/management/templates.py  22 records  ~830 tok
+TemplateCommand                                           doc    10L
+TemplateCommand.url_schemes                               lead   1L
+TemplateCommand.rewrite_template_suffixes                 lead   1L
+TemplateCommand.rewrite_template_suffixes#item:('.py-tpl', '.py') lead   1L
+TemplateCommand.handle#if:target is None                  lead   1L
+TemplateCommand.handle#if:not settings.configured         lead   1L
+TemplateCommand.handle#for:root, dirs, files in os.walk(template_dir)/for:filename in files/if:filename.endswith(('.pyo', '.pyc', '.py.class'))/continue lead   1L
+TemplateCommand.handle#for:root, dirs, files in os.walk(template_dir)/for:filename in files/for:old_suffix, new_suffix in self.rewrite_template_suffixes/if:new_path.endswith(old_suffix)/break trail  1L
+TemplateCommand.handle#for:root, dirs, files in os.walk(template_dir)/for:filename in files/if:new_path.endswith(extensions) or filename in extra_files lead   2L
+TemplateCommand.handle_template                           doc    5L
+TemplateCommand.handle_template#if:template is None/else/if:self.is_url(template)/assign:absolute_path lead   1L
+TemplateCommand.validate_name#if:not name.isidentifier()  lead   1L
+TemplateCommand.validate_name#try                         lead   1L
+TemplateCommand.download                                  doc    3L
+TemplateCommand.download#assign:content_disposition       lead   1L
+TemplateCommand.download#assign:ext                       lead   1L
+TemplateCommand.download#if:used_name != guessed_filename lead   2L
+TemplateCommand.download#return                           lead   1L
+TemplateCommand.splitext                                  doc    3L
+TemplateCommand.extract                                   doc    4L
+TemplateCommand.is_url                                    doc    1L
+TemplateCommand.make_writeable                            doc    4L

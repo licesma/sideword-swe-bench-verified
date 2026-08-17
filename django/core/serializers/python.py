@@ -1,8 +1,3 @@
-"""
-A Python "serializer". Doesn't do much serializing per se -- just converts to
-and from basic Python data types (lists, dicts, strings, etc.). Useful as a basis for
-other serializers.
-"""
 
 from django.apps import apps
 from django.core.serializers import base
@@ -11,9 +6,6 @@ from django.utils.encoding import is_protected_type
 
 
 class Serializer(base.Serializer):
-    """
-    Serialize a QuerySet to basic Python objects.
-    """
 
     internal_use_only = True
 
@@ -40,9 +32,6 @@ class Serializer(base.Serializer):
 
     def _value_from_field(self, obj, field):
         value = field.value_from_object(obj)
-        # Protected types (i.e., primitives like None, numbers, dates,
-        # and Decimals) are passed through as is. All other values are
-        # converted to string first.
         return value if is_protected_type(value) else field.value_to_string(obj)
 
     def handle_field(self, obj, field):
@@ -78,17 +67,10 @@ class Serializer(base.Serializer):
 
 
 def Deserializer(object_list, *, using=DEFAULT_DB_ALIAS, ignorenonexistent=False, **options):
-    """
-    Deserialize simple Python objects back into Django ORM instances.
-
-    It's expected that you pass the Python objects themselves (instead of a
-    stream or a string) to the constructor
-    """
     handle_forward_references = options.pop('handle_forward_references', False)
-    field_names_cache = {}  # Model: <list of field_names>
+    field_names_cache = {}
 
     for d in object_list:
-        # Look up the model and starting build a dict of data for it.
         try:
             Model = _get_model(d["model"])
         except base.DeserializationError:
@@ -109,16 +91,13 @@ def Deserializer(object_list, *, using=DEFAULT_DB_ALIAS, ignorenonexistent=False
             field_names_cache[Model] = {f.name for f in Model._meta.get_fields()}
         field_names = field_names_cache[Model]
 
-        # Handle each field
         for (field_name, field_value) in d["fields"].items():
 
             if ignorenonexistent and field_name not in field_names:
-                # skip fields no longer on model
                 continue
 
             field = Model._meta.get_field(field_name)
 
-            # Handle M2M relations
             if field.remote_field and isinstance(field.remote_field, models.ManyToManyRel):
                 try:
                     values = base.deserialize_m2m_values(field, field_value, using, handle_forward_references)
@@ -128,7 +107,6 @@ def Deserializer(object_list, *, using=DEFAULT_DB_ALIAS, ignorenonexistent=False
                     deferred_fields[field] = field_value
                 else:
                     m2m_data[field.name] = values
-            # Handle FK fields
             elif field.remote_field and isinstance(field.remote_field, models.ManyToOneRel):
                 try:
                     value = base.deserialize_fk_value(field, field_value, using, handle_forward_references)
@@ -138,7 +116,6 @@ def Deserializer(object_list, *, using=DEFAULT_DB_ALIAS, ignorenonexistent=False
                     deferred_fields[field] = field_value
                 else:
                     data[field.attname] = value
-            # Handle all other fields
             else:
                 try:
                     data[field.name] = field.to_python(field_value)
@@ -150,7 +127,6 @@ def Deserializer(object_list, *, using=DEFAULT_DB_ALIAS, ignorenonexistent=False
 
 
 def _get_model(model_identifier):
-    """Look up a model from an "app_label.model_name" string."""
     try:
         return apps.get_model(model_identifier)
     except (LookupError, TypeError):

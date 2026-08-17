@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/postgresql/client.py  3 records  ~90 tok
+DatabaseClient.settings_to_cmd_args_env#if:not dbname and not service/assign:dbname lead  1L
+DatabaseClient.runshell#try/call:signal.signal            lead  1L
+DatabaseClient.runshell#try/finally/call:signal.signal    lead  1L

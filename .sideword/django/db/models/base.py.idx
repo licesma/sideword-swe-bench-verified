@@ -1,0 +1,150 @@
+sideword/1  django/db/models/base.py  149 records  ~6710 tok
+subclass_exception                                        doc     7L
+_has_contribute_to_class#return                           lead    1L
+ModelBase                                                 doc     1L
+ModelBase.__new__#assign:parents                          lead    2L
+ModelBase.__new__#assign:module                           lead    1L
+ModelBase.__new__#assign:contributable_attrs              lead    3L
+ModelBase.__new__#assign:app_config                       lead    1L
+ModelBase.__new__#if:not abstract/if:base_meta and not base_meta.abstract/if:not hasattr(meta, 'ordering') lead    3L
+ModelBase.__new__#if:is_proxy and base_meta and base_meta.swapped lead    2L
+ModelBase.__new__#for:obj_name, obj in contributable_attrs.items() lead    2L
+ModelBase.__new__#assign:new_fields                       lead    1L
+ModelBase.__new__#if:is_proxy                             lead    1L
+ModelBase.__new__#assign:parent_links                     lead    1L
+ModelBase.__new__#for:base in reversed([new_class] + parents)/if:not hasattr(base, '_meta') lead    1L
+ModelBase.__new__#for:base in reversed([new_class] + parents)/if:base != new_class and not base._meta.abstract lead    1L
+ModelBase.__new__#for:base in reversed([new_class] + parents)/for:field in base._meta.local_fields lead    1L
+ModelBase.__new__#assign:inherited_attributes             lead    1L
+ModelBase.__new__#for:base in new_class.mro()             lead    1L
+ModelBase.__new__#for:base in new_class.mro()/if:base not in parents or not hasattr(base, '_meta')/call:inherited_attributes.update lead    2L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/for:field in parent_fields lead    2L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/assign:base lead    1L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/if:base_key in parent_links/elif:not is_proxy/if:not hasattr(new_class, attr_name) lead    2L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/else/for:field in parent_fields lead    1L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/else/for:field in parent_fields/if:field.name not in field_names and field.name not in new_class.__dict__ and field.name not in inherited_attributes/if:field.one_to_one lead    2L
+ModelBase.__new__#for:base in new_class.mro()/if:not base._meta.abstract/else/call:new_class._meta.parents.update lead    1L
+ModelBase.__new__#for:base in new_class.mro()/for:field in base._meta.private_fields lead    2L
+ModelBase.__new__#assign:new_class._meta.indexes          lead    2L
+ModelBase.__new__#if:abstract/assign:attr_meta.abstract   lead    3L
+ModelBase._prepare                                        doc     1L
+ModelBase._prepare#if:opts.order_with_respect_to/if:opts.order_with_respect_to.remote_field lead    5L
+ModelBase._prepare#if:cls.__doc__ is None                 lead    1L
+ModelBase._prepare#for:index in cls._meta.indexes         lead    3L
+ModelState                                                doc     1L
+ModelState.adding                                         lead    4L
+Model.__init__#assign:cls                                 lead    1L
+Model._state                                              lead    1L
+Model.__init__#if:len(args) > len(opts.concrete_fields)   lead    4L
+Model.__init__#if:len(args) > len(opts.concrete_fields)/raise:IndexError lead    1L
+Model.__init__#if:not kwargs/for:val, field in zip(args, fields_iter) lead    4L
+Model.__init__#if:not kwargs/else/assign:fields_iter      lead    1L
+Model.__init__#for:field in fields_iter                   lead    2L
+Model.__init__#for:field in fields_iter/if:field.attname not in kwargs and field.column is None lead    1L
+Model.__init__#for:field in fields_iter/if:kwargs/if:isinstance(field.remote_field, ForeignObjectRel)/try/assign:rel_obj lead    1L
+Model.__init__#for:field in fields_iter/if:kwargs/if:isinstance(field.remote_field, ForeignObjectRel)/try/except:KeyError/try/assign:val lead    1L
+Model.__init__#for:field in fields_iter/if:kwargs/if:isinstance(field.remote_field, ForeignObjectRel)/else/try/except:KeyError/assign:val lead    4L
+Model.__init__#for:field in fields_iter/if:is_related_object/if:rel_obj is not _DEFERRED lead    4L
+Model.__init__#if:kwargs/for:prop in tuple(kwargs)/try/if:prop in property_names or opts.get_field(prop) lead    2L
+Model.__getstate__                                        doc     1L
+Model.get_deferred_fields                                 doc     3L
+Model.refresh_from_db                                     doc     14L
+Model.refresh_from_db#assign:deferred_fields              lead    1L
+Model.refresh_from_db#for:field in self._meta.concrete_fields/if:field.attname in non_loaded_fields/continue lead    1L
+Model.refresh_from_db#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self) lead    1L
+Model.refresh_from_db#for:field in self._meta.related_objects lead    1L
+Model.serializable_value                                  doc     10L
+Model.save                                                doc     8L
+Model.save#if:update_fields is not None/if:not update_fields lead    3L
+Model.save#if:update_fields is not None/elif:not force_insert and deferred_fields and using == self._state.db lead    2L
+Model.save_base                                           doc     9L
+Model.save_base#if:cls._meta.proxy                        lead    1L
+Model.save_base#if:meta.parents                           lead    1L
+Model.save_base#assign:self._state.db                     lead    1L
+Model.save_base#assign:self._state.adding                 lead    1L
+Model.save_base#if:not meta.auto_created~2                lead    1L
+Model._save_parents                                       doc     1L
+Model._save_parents#for:parent, field in meta.parents.items()/if:field and getattr(self, parent._meta.pk.attname) is None and getattr(self, field.attname) is not None lead    1L
+Model._save_parents#for:parent, field in meta.parents.items()/if:field lead    1L
+Model._save_parents#for:parent, field in meta.parents.items()/if:field/if:field.is_cached(self) lead    5L
+Model._save_table                                         doc     4L
+Model._save_table#if:not raw and not force_insert and self._state.adding and meta.pk.default and meta.pk.default is not NOT_PROVIDED lead    1L
+Model._save_table#if:pk_set and not force_insert          lead    1L
+Model._save_table#if:not updated/if:meta.order_with_respect_to/assign:field lead    2L
+Model._do_update                                          doc     4L
+Model._do_update#if:not values/return                     lead    5L
+Model._do_update#if:self._meta.select_on_save and not forced_update/return lead    7L
+Model._do_insert                                          doc     4L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields lead    3L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self) lead    2L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self)/if:obj.pk is None lead    6L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self)/if:obj.pk is None/if:not field.remote_field.multiple lead    1L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self)/if:obj.pk is None/elif:getattr(self, field.attname) in field.empty_values/call:setattr lead    2L
+Model._prepare_related_fields_for_save#for:field in self._meta.concrete_fields/if:field.is_relation and field.is_cached(self)/if:getattr(obj, field.target_field.attname) != getattr(self, field.attname) lead    2L
+Model._get_FIELD_display#return                           lead    1L
+Model.clean                                               doc     6L
+Model.validate_unique                                     doc     4L
+Model._get_unique_checks                                  doc     7L
+Model._get_unique_checks#for:model_class, unique_together in unique_togethers/for:check in unique_together/if:not any(name in exclude for name in check)/call:unique_checks.append lead    1L
+Model._get_unique_checks#assign:date_checks               lead    1L
+Model._get_unique_checks#assign:fields_with_class         lead    2L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/assign:lookup_kwargs lead    2L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/for:field_name in unique_check/if:lookup_value is None or (lookup_value == '' and connection.features.interprets_empty_strings_as_nulls) lead    1L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/for:field_name in unique_check/if:lookup_value is None or (lookup_value == '' and connection.features.interprets_empty_strings_as_nulls)/continue lead    1L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/for:field_name in unique_check/if:f.primary_key and not self._state.adding/continue lead    1L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/if:len(unique_check) != len(lookup_kwargs) lead    1L
+Model._perform_unique_checks#for:model_class, unique_check in unique_checks/assign:model_class_pk lead    6L
+Model._perform_date_checks#for:model_class, lookup_type, field, unique_for in date_checks/assign:date lead    2L
+Model._perform_date_checks#for:model_class, lookup_type, field, unique_for in date_checks/if:not self._state.adding and self.pk is not None lead    2L
+Model.unique_error_message#if:len(unique_check) == 1      lead    1L
+Model.unique_error_message#if:len(unique_check) == 1/else lead    1L
+Model.full_clean                                          doc     4L
+Model.full_clean#try~2                                    lead    2L
+Model.full_clean#if:validate_unique                       lead    1L
+Model.clean_fields                                        doc     4L
+Model.clean_fields#for:f in self._meta.fields/assign:raw_value lead    2L
+Model.check#if:not cls._meta.swapped/if:not clash_errors  lead    2L
+Model._check_default_pk#if:not cls._meta.abstract and cls._meta.pk.auto_created and not ( isinstance(cls._meta.pk, OneToOneField) and cls._meta.pk.remote_field.parent_link ) and not settings.is_overridden('DEFAULT_AUTO_FIELD') and cls._meta.app_config and not cls._meta.app_config._is_default_auto_field_overridden/return lead    1L
+Model._check_swappable                                    doc     1L
+Model._check_managers                                     doc     1L
+Model._check_fields                                       doc     1L
+Model._check_m2m_through_same_relationship                doc     2L
+Model._check_m2m_through_same_relationship#assign:fields~2 lead    1L
+Model._check_m2m_through_same_relationship#assign:fields~3 lead    1L
+Model._check_id_field                                     doc     1L
+Model._check_id_field#if:fields and not fields[0].primary_key and cls._meta.pk.name == 'id' lead    1L
+Model._check_field_name_clashes                           doc     1L
+Model._check_field_name_clashes#assign:used_fields        trail   1L
+Model._check_field_name_clashes#for:parent in cls._meta.get_parent_list()~1 lead    1L
+Model._check_field_name_clashes#for:parent in cls._meta.get_parent_list()~2 lead    3L
+Model._check_field_name_clashes#for:f in cls._meta.local_fields/assign:id_conflict lead    4L
+Model._check_column_name_clashes#assign:used_column_names lead    1L
+Model._check_column_name_clashes#for:f in cls._meta.local_fields/if:column_name and column_name in used_column_names lead    1L
+Model._check_index_together                               doc     1L
+Model._check_unique_together                              doc     1L
+Model._check_indexes                                      doc     1L
+Model._check_indexes#for:index in cls._meta.indexes/if:index.name[0] == '_' or index.name[0].isdigit() lead    2L
+Model._check_local_fields#assign:forward_fields_map       lead    2L
+Model._check_ordering                                     doc     4L
+Model._check_ordering#assign:fields~2                     lead    1L
+Model._check_ordering#assign:fields~3                     lead    1L
+Model._check_ordering#assign:_fields                      lead    1L
+Model._check_ordering#for:field in related_fields         lead    1L
+Model._check_ordering#for:field in related_fields/for:part in field.split(LOOKUP_SEP)/try/if:part == 'pk' lead    1L
+Model._check_ordering#assign:fields~5                     lead    2L
+Model._check_ordering#assign:invalid_fields               lead    1L
+Model._check_ordering#assign:opts                         lead    2L
+Model._check_long_column_names                            doc     4L
+Model._check_long_column_names#for:db in databases        lead    1L
+Model._check_long_column_names#for:db in databases/if:not router.allow_migrate_model(db, cls) lead    1L
+Model._check_long_column_names#for:f in cls._meta.local_fields/if:f.db_column is None and column_name is not None and len(column_name) > allowed_len lead    2L
+Model._check_long_column_names#for:f in cls._meta.local_many_to_many/if:isinstance(f.remote_field.through, str) lead    1L
+Model._check_long_column_names#for:f in cls._meta.local_many_to_many/for:m2m in f.remote_field.through._meta.local_fields lead    2L
+Model._check_constraints#for:db in databases/for:field_name, *lookups in references/if:field_name != 'pk' lead    1L
+Model._check_constraints#for:db in databases/for:field_name, *lookups in references/if:not lookups/continue lead    1L
+Model._check_constraints#for:db in databases/for:field_name, *lookups in references/assign:first_lookup lead    1L
+method_set_order                                          lead~1  3L
+method_set_order                                          lead~2  1L
+model_unpickle                                            lead    3L
+model_unpickle                                            doc     1L
+model_unpickle#if:isinstance(model_id, tuple)/else/assign:model lead    1L

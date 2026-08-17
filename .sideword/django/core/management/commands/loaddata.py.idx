@@ -1,0 +1,19 @@
+sideword/1  django/core/management/commands/loaddata.py  18 records  ~750 tok
+Command.handle#if:transaction.get_autocommit(self.using)  lead   4L
+Command.compression_formats                               doc    1L
+Command.compression_formats#assign:compression_formats    lead   1L
+Command.reset_sequences                                   doc    1L
+Command.fixture_count                                     lead   1L
+Command.loaddata#for:fixture_label in fixture_labels      lead   4L
+Command.loaddata#assign:table_names                       lead   2L
+Command.loaddata#if:self.loaded_object_count > 0          lead   2L
+Command.save_obj                                          doc    1L
+Command.save_obj#if:router.allow_migrate_model(self.using, obj.object.__class__)/try/except:(DatabaseError, IntegrityError, ValueError) lead   1L
+Command.load_label                                        doc    1L
+Command.load_label#for:fixture_file, fixture_dir, fixture_name in self.find_fixtures(fixture_label)/if:objects_in_fixture and show_progress/call:self.stdout.write trail  1L
+Command.load_label#for:fixture_file, fixture_dir, fixture_name in self.find_fixtures(fixture_label)/if:objects_in_fixture == 0 lead   1L
+Command.find_fixture_files_in_dir#for:candidate in glob.iglob(glob.escape(path) + '*')/if:os.path.basename(candidate) in targets/call:fixture_files_in_dir.append lead   2L
+Command.find_fixtures                                     doc    1L
+Command.find_fixtures#for:fixture_dir in fixture_dirs/if:len(fixture_files_in_dir) > 1 lead   2L
+Command.fixture_dirs                                      doc    7L
+Command.parse_name                                        doc    3L

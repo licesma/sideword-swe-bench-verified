@@ -1,4 +1,3 @@
-"Memcached cache backend"
 
 import re
 import time
@@ -17,8 +16,6 @@ class BaseMemcachedCache(BaseCache):
         else:
             self._servers = server
 
-        # Exception type raised by the underlying client library for a
-        # nonexistent key.
         self.LibraryValueNotFoundException = value_not_found_exception
 
         self._lib = library
@@ -31,35 +28,18 @@ class BaseMemcachedCache(BaseCache):
 
     @cached_property
     def _cache(self):
-        """
-        Implement transparent thread-safe access to a memcached client.
-        """
         return self._class(self.client_servers, **self._options)
 
     def get_backend_timeout(self, timeout=DEFAULT_TIMEOUT):
-        """
-        Memcached deals with long (> 30 days) timeouts in a special
-        way. Call this function to obtain a safe value for your timeout.
-        """
         if timeout == DEFAULT_TIMEOUT:
             timeout = self.default_timeout
 
         if timeout is None:
-            # Using 0 in memcache sets a non-expiring timeout.
             return 0
         elif int(timeout) == 0:
-            # Other cache backends treat 0 as set-and-expire. To achieve this
-            # in memcache backends, a negative timeout must be passed.
             timeout = -1
 
-        if timeout > 2592000:  # 60*60*24*30, 30 days
-            # See https://github.com/memcached/memcached/wiki/Programming#expiration
-            # "Expiration times can be set from 0, meaning "never expire", to
-            # 30 days. Any time higher than 30 days is interpreted as a Unix
-            # timestamp date. If you want to expire an object on January 1st of
-            # next year, this is how you do that."
-            #
-            # This means that we have to switch to absolute timestamps.
+        if timeout > 2592000:
             timeout += int(time.time())
         return int(timeout)
 
@@ -74,7 +54,6 @@ class BaseMemcachedCache(BaseCache):
     def set(self, key, value, timeout=DEFAULT_TIMEOUT, version=None):
         key = self.make_and_validate_key(key, version=version)
         if not self._cache.set(key, value, self.get_backend_timeout(timeout)):
-            # make sure the key doesn't keep its old value in case of failure to set (memcached's 1MB limit)
             self._cache.delete(key)
 
     def touch(self, key, timeout=DEFAULT_TIMEOUT, version=None):
@@ -91,20 +70,15 @@ class BaseMemcachedCache(BaseCache):
         return {key_map[k]: v for k, v in ret.items()}
 
     def close(self, **kwargs):
-        # Many clients don't clean up connections properly.
         self._cache.disconnect_all()
 
     def incr(self, key, delta=1, version=None):
         key = self.make_and_validate_key(key, version=version)
         try:
-            # Memcached doesn't support negative delta.
             if delta < 0:
                 val = self._cache.decr(key, -delta)
             else:
                 val = self._cache.incr(key, delta)
-        # Normalize an exception raised by the underlying client library to
-        # ValueError in the event of a nonexistent key when calling
-        # incr()/decr().
         except self.LibraryValueNotFoundException:
             val = None
         if val is None:
@@ -134,7 +108,6 @@ class BaseMemcachedCache(BaseCache):
 
 
 class PyLibMCCache(BaseMemcachedCache):
-    "An implementation of a cache binding using pylibmc"
     def __init__(self, server, params):
         import pylibmc
         super().__init__(server, params, library=pylibmc, value_not_found_exception=pylibmc.NotFound)
@@ -153,13 +126,10 @@ class PyLibMCCache(BaseMemcachedCache):
         return self._cache.touch(key, self.get_backend_timeout(timeout))
 
     def close(self, **kwargs):
-        # libmemcached manages its own connections. Don't call disconnect_all()
-        # as it resets the failover state and creates unnecessary reconnects.
         pass
 
 
 class PyMemcacheCache(BaseMemcachedCache):
-    """An implementation of a cache binding using pymemcache."""
     def __init__(self, server, params):
         import pymemcache.serde
         super().__init__(server, params, library=pymemcache, value_not_found_exception=KeyError)

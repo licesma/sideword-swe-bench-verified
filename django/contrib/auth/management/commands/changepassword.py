@@ -48,7 +48,7 @@ class Command(BaseCommand):
 
         MAX_TRIES = 3
         count = 0
-        p1, p2 = 1, 2  # To make them initially mismatch.
+        p1, p2 = 1, 2
         password_validated = False
         while (p1 != p2 or not password_validated) and count < MAX_TRIES:
             p1 = self._get_pass()
@@ -56,7 +56,6 @@ class Command(BaseCommand):
             if p1 != p2:
                 self.stdout.write('Passwords do not match. Please try again.')
                 count += 1
-                # Don't validate passwords that don't match.
                 continue
             try:
                 validate_password(p2, u)

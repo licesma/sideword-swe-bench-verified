@@ -1,0 +1,4 @@
+sideword/1  django/core/mail/backends/console.py  3 records  ~85 tok
+<module>                                                  doc    3L
+EmailBackend.send_messages                                doc    1L
+EmailBackend.send_messages#with:self._lock/try/for:message in email_messages/call:self.stream.flush trail  1L

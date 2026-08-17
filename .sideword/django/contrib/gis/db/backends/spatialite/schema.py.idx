@@ -1,0 +1,11 @@
+sideword/1  django/contrib/gis/db/backends/spatialite/schema.py  10 records  ~380 tok
+SpatialiteSchemaEditor.column_sql#call:self.geometry_sql.append lead  1L
+SpatialiteSchemaEditor.create_model#for:sql in self.geometry_sql lead  1L
+SpatialiteSchemaEditor.delete_model#for:field in model._meta.local_fields lead  1L
+SpatialiteSchemaEditor.delete_model#for:geom_table in self.geometry_tables lead  1L
+SpatialiteSchemaEditor.add_field#if:isinstance(field, GeometryField)/call:self.column_sql lead  1L
+SpatialiteSchemaEditor.remove_field#if:isinstance(field, GeometryField) lead  5L
+SpatialiteSchemaEditor.alter_db_table#for:field in model._meta.local_fields~1 lead  1L
+SpatialiteSchemaEditor.alter_db_table#call:super().alter_db_table lead  1L
+SpatialiteSchemaEditor.alter_db_table#for:geom_table in self.geometry_tables lead  1L
+SpatialiteSchemaEditor.alter_db_table#for:field in model._meta.local_fields~2 lead  1L

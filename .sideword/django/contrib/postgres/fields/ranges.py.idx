@@ -1,0 +1,10 @@
+sideword/1  django/contrib/postgres/fields/ranges.py  9 records  ~290 tok
+RangeBoundary                                             doc   1L
+RangeOperators.EQUAL                                      lead  1L
+RangeField.__init__#if:hasattr(self, 'base_field')        lead  1L
+RangeField.to_python#if:isinstance(value, str)/assign:vals lead  1L
+DateTimeRangeContains                                     doc   4L
+DateTimeRangeContains.process_rhs#if:isinstance(self.rhs, datetime.date) lead  1L
+DateTimeRangeContains.as_postgresql#assign:cast_sql       lead  1L
+DateTimeRangeContains.as_postgresql#if:isinstance(self.rhs, models.Expression) and self.rhs._output_field_or_none and not isinstance(self.rhs._output_field_or_none, self.lhs.output_field.__class__)/assign:cast_internal_type lead  1L
+RangeContainedBy.process_rhs#assign:db_type               lead  1L

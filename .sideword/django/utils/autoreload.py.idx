@@ -1,0 +1,48 @@
+sideword/1  django/utils/autoreload.py  47 records  ~2320 tok
+_error_files                                              lead   3L
+is_django_module                                          doc    1L
+is_django_path                                            doc    1L
+check_errors.wrapper#try/except:Exception/if:getattr(ev, 'filename', None) is None/assign:filename lead   1L
+ensure_echo_on                                            doc    4L
+iter_all_python_module_files#assign:keys                  lead   4L
+iter_modules_and_files                                    doc    1L
+iter_modules_and_files#for:module in modules/if:not isinstance(module, ModuleType) lead   3L
+iter_modules_and_files#for:module in modules/if:module.__name__ == '__main__'/if:hasattr(module, '__file__') lead   4L
+iter_modules_and_files#for:module in modules/if:spec.has_location lead   2L
+iter_modules_and_files#for:filename in itertools.chain(sys_file_paths, extra_files)/try/if:not path.exists()/continue lead   2L
+iter_modules_and_files#for:filename in itertools.chain(sys_file_paths, extra_files)/try/except:ValueError/call:logger.debug lead   1L
+common_roots                                              doc    6L
+common_roots#assign:path_parts                            lead   3L
+common_roots#for:chunks in path_parts/for:chunk in chunks lead   1L
+common_roots#for:chunks in path_parts/call:node.clear     lead   1L
+common_roots._walk                                        lead   1L
+sys_path_directories                                      doc    4L
+sys_path_directories#for:path in sys.path/if:resolved_path.is_file() lead   1L
+get_child_arguments                                       doc    5L
+get_child_arguments#if:getattr(__main__, '__spec__', None) is not None lead   3L
+get_child_arguments#if:getattr(__main__, '__spec__', None) is not None/elif:not py_script.exists()/assign:exe_entrypoint lead   2L
+get_child_arguments#if:getattr(__main__, '__spec__', None) is not None/elif:not py_script.exists()/if:exe_entrypoint.exists()/return lead   1L
+get_child_arguments#if:getattr(__main__, '__spec__', None) is not None/elif:not py_script.exists()/if:script_entrypoint.exists()/return lead   1L
+BaseReloader.watched_files                                doc    4L
+BaseReloader.wait_for_apps_ready                          doc    10L
+BaseReloader.run#try                                      lead   2L
+BaseReloader.run#try/except:Exception/pass                lead   2L
+BaseReloader.tick                                         doc    7L
+BaseReloader.should_stop#decorator:property               lead   1L
+StatReloader.SLEEP_TIME                                   trail  1L
+StatReloader.snapshot_files#assign:seen_files             lead   1L
+StatReloader.snapshot_files#for:file in self.watched_files()/try/except:OSError/continue lead   1L
+WatchmanReloader._watch_root#if:not root.exists()         lead   9L
+WatchmanReloader._subscribe#assign:only_files_expression  lead   2L
+WatchmanReloader._watch_glob                              doc    8L
+WatchmanReloader._update_watches#for:root in sorted(found_roots) lead   1L
+WatchmanReloader._update_watches#assign:sorted_files      lead   1L
+WatchmanReloader._update_watches#for:directory, group in itertools.groupby(sorted_files, key=lambda p: p.parent)/call:self._subscribe_dir lead   1L
+WatchmanReloader.update_watches#try/except:Exception/if:self.check_server_status(ex) lead   1L
+WatchmanReloader._check_subscription#for:result in subscription/assign:root_directory lead   4L
+WatchmanReloader.tick#while:True/call:time.sleep          lead   1L
+WatchmanReloader.check_server_status                      doc    1L
+WatchmanReloader.check_availability#try/except:Exception/raise:WatchmanUnavailable lead   1L
+WatchmanReloader.check_availability#call:logger.debug     lead   2L
+get_reloader                                              doc    1L
+start_django#while:not reloader.should_stop/try/except:WatchmanUnavailable/assign:reloader lead   2L

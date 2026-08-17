@@ -1,0 +1,27 @@
+sideword/1  django/contrib/gis/gdal/envelope.py  26 records  ~860 tok
+<module>                                                  doc   12L
+OGREnvelope                                               lead  3L
+OGREnvelope                                               doc   1L
+Envelope                                                  doc   5L
+Envelope.__init__                                         doc   4L
+Envelope._envelope                                        lead  1L
+Envelope.__init__#if:len(args) == 1/if:isinstance(args[0], OGREnvelope)/elif:isinstance(args[0], (tuple, list))/if:len(args[0]) != 4 lead  1L
+Envelope.__init__#if:len(args) == 1/elif:len(args) == 4/call:self._from_sequence lead  2L
+Envelope.__init__#if:self.min_x > self.max_x              lead  1L
+Envelope.__eq__                                           doc   4L
+Envelope.__str__                                          doc   1L
+Envelope._from_sequence                                   doc   1L
+Envelope.expand_to_include                                doc   5L
+Envelope.expand_to_include#if:len(args) == 1              lead  4L
+Envelope.expand_to_include#if:len(args) == 1/if:isinstance(args[0], Envelope)/elif:isinstance(args[0], (tuple, list))/if:len(args[0]) == 2 lead  1L
+Envelope.expand_to_include#if:len(args) == 1/elif:len(args) == 2/return lead  1L
+Envelope.expand_to_include#if:len(args) == 1/elif:len(args) == 4/return lead  1L
+Envelope.min_x                                            doc   1L
+Envelope.min_y                                            doc   1L
+Envelope.max_x                                            doc   1L
+Envelope.max_y                                            doc   1L
+Envelope.ur                                               doc   1L
+Envelope.ll                                               doc   1L
+Envelope.tuple                                            doc   1L
+Envelope.wkt                                              doc   1L
+Envelope.wkt#return                                       lead  1L

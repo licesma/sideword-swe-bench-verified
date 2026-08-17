@@ -1,0 +1,8 @@
+sideword/1  django/core/serializers/pyyaml.py  7 records  ~260 tok
+<module>                                                  doc   5L
+<module>#try                                              lead  1L
+<module>#call:DjangoSafeDumper.add_representer~3          lead  2L
+Serializer                                                doc   1L
+Serializer.handle_field#if:isinstance(field, models.TimeField) and getattr(obj, field.name) is not None lead  6L
+Serializer.getvalue#return                                lead  1L
+Deserializer                                              doc   1L

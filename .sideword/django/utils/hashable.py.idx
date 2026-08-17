@@ -1,0 +1,4 @@
+sideword/1  django/utils/hashable.py  3 records  ~95 tok
+make_hashable                             doc   5L
+make_hashable#try                         lead  2L
+make_hashable#try/except:TypeError/raise  lead  1L

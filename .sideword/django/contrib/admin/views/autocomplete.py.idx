@@ -1,0 +1,10 @@
+sideword/1  django/contrib/admin/views/autocomplete.py  9 records  ~360 tok
+AutocompleteJsonView                                      doc   1L
+AutocompleteJsonView.get                                  doc   8L
+AutocompleteJsonView.serialize_result                     doc   4L
+AutocompleteJsonView.get_paginator                        doc   1L
+AutocompleteJsonView.get_queryset                         doc   1L
+AutocompleteJsonView.process_request                      doc   10L
+AutocompleteJsonView.process_request#try~2                lead  1L
+AutocompleteJsonView.process_request#if:not model_admin.get_search_fields(request) lead  1L
+AutocompleteJsonView.has_perm                             doc   1L

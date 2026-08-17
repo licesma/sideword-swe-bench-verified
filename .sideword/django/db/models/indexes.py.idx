@@ -1,0 +1,14 @@
+sideword/1  django/db/models/indexes.py  13 records  ~440 tok
+Index.max_name_length                                     lead  2L
+Index.fields_orders                                       lead  1L
+Index.clone                                               doc   1L
+Index.set_name_with_model                                 doc   7L
+Index.set_name_with_model#assign:hash_data                lead  2L
+IndexExpression                                           doc   1L
+IndexExpression.set_wrapper_classes#if:connection and connection.features.collate_as_index_expression lead  1L
+IndexExpression.resolve_expression#assign:index_expressions, wrappers lead  1L
+IndexExpression.resolve_expression#assign:root_expression lead  1L
+IndexExpression.resolve_expression#if:wrappers/assign:wrappers~1 lead  1L
+IndexExpression.resolve_expression#if:wrappers/call:wrappers[-1].set_source_expressions lead  1L
+IndexExpression.resolve_expression#if:wrappers/else/call:self.set_source_expressions lead  1L
+IndexExpression.as_sqlite#return                          lead  1L

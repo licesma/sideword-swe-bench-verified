@@ -1,0 +1,20 @@
+sideword/1  django/contrib/gis/db/backends/base/features.py  19 records  ~570 tok
+BaseSpatialFeatures.has_spatialrefsys_table               lead  1L
+BaseSpatialFeatures.supports_add_srs_entry                lead  1L
+BaseSpatialFeatures.supports_geometry_field_introspection lead  1L
+BaseSpatialFeatures.supports_geography                    lead  1L
+BaseSpatialFeatures.supports_3d_storage                   lead  1L
+BaseSpatialFeatures.supports_3d_functions                 lead  2L
+BaseSpatialFeatures.supports_transform                    lead  1L
+BaseSpatialFeatures.supports_null_geometries              lead  1L
+BaseSpatialFeatures.supports_empty_geometries             lead  1L
+BaseSpatialFeatures.supports_distance_geodetic            lead  1L
+BaseSpatialFeatures.supports_num_points_poly              lead  1L
+BaseSpatialFeatures.supports_dwithin_distance_expr        lead  2L
+BaseSpatialFeatures.supports_raster                       lead  1L
+BaseSpatialFeatures.supports_geometry_field_unique_index  lead  1L
+BaseSpatialFeatures.can_alter_geometry_field              lead  1L
+BaseSpatialFeatures.supports_tolerance_parameter          lead  1L
+BaseSpatialFeatures.unsupported_geojson_options           lead  1L
+BaseSpatialFeatures.empty_intersection_returns_none       lead  2L
+BaseSpatialFeatures.supports_collect_aggr#decorator:property lead  1L

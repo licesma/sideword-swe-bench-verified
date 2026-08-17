@@ -1,0 +1,11 @@
+sideword/1  django/contrib/gis/forms/fields.py  10 records  ~380 tok
+GeometryField                                             doc   5L
+GeometryField.to_python                                   doc   1L
+GeometryField.to_python#if:not value.srid                 lead  1L
+GeometryField.clean                                       doc   5L
+GeometryField.clean#if:str(geom.geom_type).upper() != self.geom_type and self.geom_type != 'GEOMETRY' lead  2L
+GeometryField.clean#if:self.srid and self.srid != -1 and self.srid != geom.srid lead  1L
+GeometryField.has_changed                                 doc   1L
+GeometryField.has_changed#if:initial and data             lead  1L
+GeometryField.has_changed#if:initial and data/return      lead  3L
+GeometryField.has_changed#if:initial and data/else/return lead  1L

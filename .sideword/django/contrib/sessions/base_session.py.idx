@@ -1,0 +1,4 @@
+sideword/1  django/contrib/sessions/base_session.py  3 records  ~95 tok
+<module>                                                  doc    4L
+BaseSessionManager.encode                                 doc    3L
+BaseSessionManager.save#if:session_dict/else/call:s.delete trail  1L

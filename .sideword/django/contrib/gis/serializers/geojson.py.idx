@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/serializers/geojson.py  4 records  ~120 tok
+Serializer                                                doc    3L
+Serializer._cts                                           trail  1L
+Serializer.start_object#if:self.geometry_field is None/for:field in obj._meta.fields lead   1L
+Serializer.get_dump_object#if:self._geometry/if:self._geometry.srid != self.srid/if:self._geometry.srid not in self._cts lead   1L

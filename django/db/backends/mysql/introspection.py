@@ -58,27 +58,18 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 return 'PositiveIntegerField'
             elif field_type == 'SmallIntegerField':
                 return 'PositiveSmallIntegerField'
-        # JSON data type is an alias for LONGTEXT in MariaDB, use check
-        # constraints clauses to introspect JSONField.
         if description.has_json_constraint:
             return 'JSONField'
         return field_type
 
     def get_table_list(self, cursor):
-        """Return a list of table and view names in the current database."""
         cursor.execute("SHOW FULL TABLES")
         return [TableInfo(row[0], {'BASE TABLE': 't', 'VIEW': 'v'}.get(row[1]))
                 for row in cursor.fetchall()]
 
     def get_table_description(self, cursor, table_name):
-        """
-        Return a description of the table with the DB-API cursor.description
-        interface."
-        """
         json_constraints = {}
         if self.connection.mysql_is_mariadb and self.connection.features.can_introspect_json_field:
-            # JSON data type is an alias for LONGTEXT in MariaDB, select
-            # JSON_VALID() constraints to introspect JSONField.
             cursor.execute("""
                 SELECT c.constraint_name AS column_name
                 FROM information_schema.check_constraints AS c
@@ -88,7 +79,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     c.constraint_schema = DATABASE()
             """, [table_name])
             json_constraints = {row[0] for row in cursor.fetchall()}
-        # A default collation for the given table.
         cursor.execute("""
             SELECT  table_collation
             FROM    information_schema.tables
@@ -97,11 +87,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         """, [table_name])
         row = cursor.fetchone()
         default_column_collation = row[0] if row else ''
-        # information_schema database gives more accurate results for some figures:
-        # - varchar length returned by cursor.description is an internal length,
-        #   not visible length (#5725)
-        # - precision and scale (for decimal fields) (#5014)
-        # - auto_increment is not available in cursor.description
         cursor.execute("""
             SELECT
                 column_name, data_type, character_maximum_length,
@@ -144,15 +129,10 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
     def get_sequences(self, cursor, table_name, table_fields=()):
         for field_info in self.get_table_description(cursor, table_name):
             if 'auto_increment' in field_info.extra:
-                # MySQL allows only one auto-increment column per table.
                 return [{'table': table_name, 'column': field_info.name}]
         return []
 
     def get_relations(self, cursor, table_name):
-        """
-        Return a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         constraints = self.get_key_columns(cursor, table_name)
         relations = {}
         for my_fieldname, other_table, other_field in constraints:
@@ -160,10 +140,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return relations
 
     def get_key_columns(self, cursor, table_name):
-        """
-        Return a list of (column_name, referenced_table_name, referenced_column_name)
-        for all key columns in the given table.
-        """
         key_columns = []
         cursor.execute("""
             SELECT column_name, referenced_table_name, referenced_column_name
@@ -176,10 +152,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return key_columns
 
     def get_storage_engine(self, cursor, table_name):
-        """
-        Retrieve the storage engine for a given table. Return the default
-        storage engine if the table doesn't exist.
-        """
         cursor.execute("""
             SELECT engine
             FROM information_schema.tables
@@ -206,12 +178,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return check_columns
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieve any constraints or keys (unique, pk, fk, check, index) across
-        one or more columns.
-        """
         constraints = {}
-        # Get the actual constraint names and columns
         name_query = """
             SELECT kc.`constraint_name`, kc.`column_name`,
                 kc.`referenced_table_name`, kc.`referenced_column_name`,
@@ -241,7 +208,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 if self.connection.features.supports_index_column_ordering:
                     constraints[constraint]['orders'] = []
             constraints[constraint]['columns'].add(column)
-        # Add check constraints.
         if self.connection.features.can_introspect_check_constraints:
             unnamed_constraints_index = 0
             columns = {info.name for info in self.get_table_description(cursor, table_name)}
@@ -269,9 +235,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             cursor.execute(type_query, [table_name])
             for constraint, check_clause in cursor.fetchall():
                 constraint_columns = self._parse_constraint_columns(check_clause, columns)
-                # Ensure uniqueness of unnamed constraints. Unnamed unique
-                # and check columns constraints have the same name as
-                # a column.
                 if set(constraint_columns) == {constraint}:
                     unnamed_constraints_index += 1
                     constraint = '__unnamed_constraint_%s__' % unnamed_constraints_index
@@ -283,7 +246,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     'check': True,
                     'foreign_key': None,
                 }
-        # Now add in the indexes
         cursor.execute("SHOW INDEX FROM %s" % self.connection.ops.quote_name(table_name))
         for table, non_unique, index, colseq, column, order, type_ in [
             x[:6] + (x[10],) for x in cursor.fetchall()
@@ -303,7 +265,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             constraints[index]['columns'].add(column)
             if self.connection.features.supports_index_column_ordering:
                 constraints[index]['orders'].append('DESC' if order == 'D' else 'ASC')
-        # Convert the sorted sets to lists
         for constraint in constraints.values():
             constraint['columns'] = list(constraint['columns'])
         return constraints

@@ -1,0 +1,6 @@
+sideword/1  django/db/backends/sqlite3/creation.py  5 records  ~240 tok
+DatabaseCreation._create_test_db#if:not self.is_in_memory_db(test_database_name)/if:verbosity >= 1 lead  1L
+DatabaseCreation._clone_test_db#if:not self.is_in_memory_db(source_database_name) lead  1L
+DatabaseCreation._clone_test_db#if:not self.is_in_memory_db(source_database_name)/if:os.access(target_database_name, os.F_OK) lead  1L
+DatabaseCreation._destroy_test_db#if:test_database_name and not self.is_in_memory_db(test_database_name)/call:os.remove lead  1L
+DatabaseCreation.test_db_signature                        doc   7L

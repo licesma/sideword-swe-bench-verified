@@ -44,7 +44,6 @@ class Command(BaseCommand):
             if not include_stale_apps and app_label not in apps.app_configs:
                 continue
             to_remove = [ct for ct in content_types if ct.model_class() is None]
-            # Confirm that the content type is stale before deletion.
             using = router.db_for_write(ContentType)
             if to_remove:
                 if interactive:
@@ -88,7 +87,4 @@ If you're unsure, answer 'no'.""" % content_type_display)
 
 class NoFastDeleteCollector(Collector):
     def can_fast_delete(self, *args, **kwargs):
-        """
-        Always load related objects to display them when showing confirmation.
-        """
         return False

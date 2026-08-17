@@ -1,0 +1,13 @@
+sideword/1  django/contrib/auth/base_user.py  12 records  ~440 tok
+<module>                                                  doc   4L
+BaseUserManager.normalize_email                           doc   3L
+BaseUserManager.make_random_password                      doc   5L
+AbstractBaseUser._password                                lead  2L
+AbstractBaseUser.get_username                             doc   1L
+AbstractBaseUser.is_anonymous                             doc   4L
+AbstractBaseUser.is_authenticated                         doc   4L
+AbstractBaseUser.check_password                           doc   4L
+AbstractBaseUser.check_password.setter#assign:self._password lead  1L
+AbstractBaseUser.set_unusable_password#assign:self.password lead  1L
+AbstractBaseUser.has_usable_password                      doc   3L
+AbstractBaseUser.get_session_auth_hash                    doc   3L

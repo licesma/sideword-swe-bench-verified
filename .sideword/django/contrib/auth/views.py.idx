@@ -1,0 +1,18 @@
+sideword/1  django/contrib/auth/views.py  17 records  ~620 tok
+<module>#import:django.contrib.auth                       lead  1L
+LoginView                                                 doc   3L
+LoginView.get_redirect_url                                doc   1L
+LoginView.get_default_redirect_url                        doc   1L
+LoginView.form_valid                                      doc   1L
+LogoutView                                                doc   3L
+LogoutView.dispatch#if:next_page/return                   lead  1L
+LogoutView.post                                           doc   1L
+LogoutView.get_next_page#if:self.redirect_field_name in self.request.POST or self.redirect_field_name in self.request.GET/if:not url_is_safe lead  2L
+logout_then_login                                         doc   3L
+redirect_to_login                                         doc   3L
+PasswordContextMixin                                      lead  6L
+PasswordResetConfirmView.dispatch#if:self.user is not None/if:token == self.reset_url_token/if:self.token_generator.check_token(self.user, session_token)/assign:self.validlink lead  1L
+PasswordResetConfirmView.dispatch#if:self.user is not None/if:token == self.reset_url_token/else/if:self.token_generator.check_token(self.user, token)/assign:self.request.session[INTERNAL_RESET_SESSION_TOKEN] lead  4L
+PasswordResetConfirmView.dispatch#return                  lead  1L
+PasswordResetConfirmView.get_user#try/assign:uid          lead  1L
+PasswordChangeView.form_valid#call:update_session_auth_hash lead  2L

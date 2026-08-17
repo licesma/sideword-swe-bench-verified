@@ -1,0 +1,9 @@
+sideword/1  django/contrib/gis/gdal/prototypes/ds.py  8 records  ~130 tok
+<module>           doc    5L
+c_int_p#arg:c_int  trail  1L
+register_all       lead   1L
+open_ds            lead   1L
+get_extent         lead   1L
+get_fd_geom_type   lead   1L
+clone_feature      lead   1L
+get_field_name     lead   1L

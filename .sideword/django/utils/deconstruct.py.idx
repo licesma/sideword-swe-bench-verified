@@ -1,0 +1,6 @@
+sideword/1  django/utils/deconstruct.py  5 records  ~170 tok
+deconstructible                                      doc   6L
+deconstructible.decorator.__new__#assign:obj         lead  1L
+deconstructible.decorator.deconstruct                doc   4L
+deconstructible.decorator.deconstruct#if:path        lead  1L
+deconstructible.decorator.deconstruct#assign:module  lead  1L

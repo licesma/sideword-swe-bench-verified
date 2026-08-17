@@ -1,0 +1,37 @@
+sideword/1  django/db/backends/oracle/operations.py  36 records  ~1850 tok
+DatabaseOperations.integer_field_ranges                   lead   3L
+DatabaseOperations._sequence_reset_sql                    lead   1L
+DatabaseOperations.cast_char_field_without_max_length     lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/return lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/elif:lookup_type == 'week'/return lead   1L
+DatabaseOperations.date_extract_sql#if:lookup_type == 'week_day'/else/return lead   1L
+DatabaseOperations.date_trunc_sql#if:lookup_type in ('year', 'month') lead   1L
+DatabaseOperations._tzname_re                             lead   4L
+DatabaseOperations._convert_field_to_tz#if:self.connection.timezone_name != tzname lead   3L
+DatabaseOperations.datetime_cast_time_sql#assign:convert_datetime_sql lead   2L
+DatabaseOperations.datetime_trunc_sql#if:lookup_type in ('year', 'month') lead   1L
+DatabaseOperations.datetime_trunc_sql#if:lookup_type in ('year', 'month')/else/assign:sql trail  1L
+DatabaseOperations.time_trunc_sql#assign:field_name       lead   3L
+DatabaseOperations.time_trunc_sql#if:lookup_type == 'hour'/elif:lookup_type == 'second'/assign:sql trail  1L
+DatabaseOperations.get_db_converters#if:expression.output_field.empty_strings_allowed lead   3L
+DatabaseOperations.convert_datetimefield_value            lead   3L
+DatabaseOperations.last_executed_query#assign:statement   lead   2L
+DatabaseOperations.last_executed_query#if:isinstance(params, (tuple, list)) lead   3L
+DatabaseOperations.quote_name#if:not name.startswith('"') and not name.endswith('"') lead   4L
+DatabaseOperations.quote_name#assign:name                 lead   3L
+DatabaseOperations._foreign_key_constraints#return        lead   2L
+DatabaseOperations.sql_flush#for:table in tables          lead   4L
+DatabaseOperations.sql_flush#if:reset_sequences/call:sql.extend lead   2L
+DatabaseOperations.sequence_reset_sql#for:model in model_list/for:f in model._meta.local_fields/if:isinstance(f, AutoField)/break lead   2L
+DatabaseOperations.adapt_datefield_value                  doc    6L
+DatabaseOperations.adapt_datetimefield_value              doc    8L
+DatabaseOperations.adapt_datetimefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_datetimefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.adapt_timefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_timefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations._get_no_autofield_sequence_name        doc    4L
+DatabaseOperations.bulk_insert_sql#for:row in placeholder_rows/for:i, placeholder in enumerate(row)/if:fields[i] lead   1L
+DatabaseOperations.bulk_insert_sql#for:row in placeholder_rows/for:i, placeholder in enumerate(row)/if:not query lead   3L
+DatabaseOperations.bulk_insert_sql#return                 lead   3L
+DatabaseOperations.bulk_batch_size                        doc    1L
+DatabaseOperations.conditional_expression_supported_in_where_clause doc    4L

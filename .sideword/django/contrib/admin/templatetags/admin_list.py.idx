@@ -1,0 +1,30 @@
+sideword/1  django/contrib/admin/templatetags/admin_list.py  29 records  ~1100 tok
+paginator_number                                          doc    3L
+pagination                                                doc    3L
+result_headers                                            doc    3L
+result_headers#for:i, field_name in enumerate(cl.list_display)/if:attr/assign:field_name/arg:field_name post   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/if:attr/if:field_name == 'action_checkbox' lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/if:attr/if:isinstance(attr, property) and hasattr(attr, 'fget') lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/if:not is_field_sortable/yield lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:th_classes lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:is_sorted lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:o_list_primary lead   1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:o_list_primary trail  1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:o_list_remove trail  1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/assign:o_list_toggle trail  1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/for:j, ot in ordering_field_columns.items()/if:j == i trail  1L
+result_headers#for:i, field_name in enumerate(cl.list_display)/for:j, ot in ordering_field_columns.items()/if:j == i/call:o_list_primary.insert lead   2L
+result_headers#for:i, field_name in enumerate(cl.list_display)/for:j, ot in ordering_field_columns.items()/if:j == i/call:o_list_toggle.append/arg:param post   1L
+_coerce_field_name                                        doc    3L
+items_for_result                                          doc    3L
+items_for_result#for:field_index, field_name in enumerate(cl.list_display)/if:link_in_col(first, field_name, cl) lead   1L
+items_for_result#for:field_index, field_name in enumerate(cl.list_display)/if:link_in_col(first, field_name, cl)/try lead   2L
+items_for_result#for:field_index, field_name in enumerate(cl.list_display)/if:link_in_col(first, field_name, cl)/try/else/if:cl.to_field lead   2L
+items_for_result#for:field_index, field_name in enumerate(cl.list_display)/if:link_in_col(first, field_name, cl)/else/if:form and field_name in form.fields and not ( field_name == cl.model._meta.pk.name and form[cl.model._meta.pk.name].is_hidden) lead   3L
+ResultList                                                doc    5L
+result_list                                               doc    3L
+date_hierarchy                                            doc    3L
+date_hierarchy#if:cl.date_hierarchy/if:not (year_lookup or month_lookup or day_lookup)/assign:date_range lead   1L
+search_form                                               doc    3L
+admin_actions                                             doc    4L
+change_list_object_tools_tag                              doc    1L

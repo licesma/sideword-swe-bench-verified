@@ -1,0 +1,15 @@
+sideword/1  scripts/manage_translations.py  14 records  ~590 tok
+<module>                                                  lead  18L
+_get_locale_dirs                                          doc   5L
+_get_locale_dirs#for:contrib_name in os.listdir(contrib_dir) lead  1L
+_get_locale_dirs#if:resources is not None                 lead  1L
+_tx_resource_for_name                                     doc   1L
+_check_diff                                               doc   3L
+update_catalogs                                           doc   4L
+update_catalogs#call:_check_diff                          lead  1L
+lang_stats                                                doc   6L
+lang_stats#for:name, dir_ in locale_dirs/for:lang in langs/assign:po_path lead  1L
+lang_stats#for:name, dir_ in locale_dirs/for:lang in langs/if:p.returncode == 0/call:print lead  1L
+fetch                                                     doc   3L
+fetch#for:name, dir_ in locale_dirs/if:languages is None  lead  1L
+fetch#for:name, dir_ in locale_dirs/for:lang in target_langs lead  1L

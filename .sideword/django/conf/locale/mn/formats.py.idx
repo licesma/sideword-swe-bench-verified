@@ -1,0 +1,5 @@
+sideword/1  django/conf/locale/mn/formats.py  4 records  ~170 tok
+DATE_FORMAT        lead  4L
+SHORT_DATE_FORMAT  lead  3L
+SHORT_DATE_FORMAT  post  2L
+<module>           post  8L

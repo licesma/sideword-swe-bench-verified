@@ -1,0 +1,8 @@
+sideword/1  django/contrib/contenttypes/management/__init__.py  7 records  ~320 tok
+RenameContentType._rename#try/else/try/except:IntegrityError/assign:content_type.model lead  3L
+RenameContentType._rename#try/else/try/else/call:ContentType.objects.clear_cache lead  2L
+inject_rename_contenttypes_operations                     doc   4L
+inject_rename_contenttypes_operations#try                 lead  1L
+inject_rename_contenttypes_operations#for:migration, backward in plan/if:(migration.app_label, migration.name) == ('contenttypes', '0001_initial')/if:backward lead  3L
+inject_rename_contenttypes_operations#for:migration, backward in plan/if:not available lead  1L
+create_contenttypes                                       doc   3L

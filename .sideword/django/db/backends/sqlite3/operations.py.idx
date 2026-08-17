@@ -1,0 +1,24 @@
+sideword/1  django/db/backends/sqlite3/operations.py  23 records  ~1070 tok
+DatabaseOperations.jsonfield_datatype_values              lead   2L
+DatabaseOperations.bulk_batch_size                        doc    7L
+DatabaseOperations.check_expression_support#if:isinstance(expression, bad_aggregates)/for:expr in expression.get_source_expressions()/try/except:(AttributeError, FieldError)/pass lead   2L
+DatabaseOperations.date_extract_sql                       doc    5L
+DatabaseOperations.fetch_returned_insert_rows             doc    4L
+DatabaseOperations.format_for_duration_arithmetic         doc    1L
+DatabaseOperations._quote_params_for_last_executed_query  doc    3L
+DatabaseOperations._quote_params_for_last_executed_query#assign:BATCH_SIZE lead   5L
+DatabaseOperations._quote_params_for_last_executed_query#assign:cursor lead   2L
+DatabaseOperations._quote_params_for_last_executed_query#try lead   1L
+DatabaseOperations.last_executed_query#if:params          lead   4L
+DatabaseOperations.last_executed_query#if:params/else     lead   2L
+DatabaseOperations.quote_name#if:name.startswith('"') and name.endswith('"')/return trail  1L
+DatabaseOperations._references_graph#return               lead   2L
+DatabaseOperations.sql_flush#if:tables and allow_cascade/assign:tables lead   2L
+DatabaseOperations.adapt_datetimefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_datetimefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.adapt_timefield_value#if:hasattr(value, 'resolve_expression') lead   1L
+DatabaseOperations.adapt_timefield_value#if:timezone.is_aware(value) lead   1L
+DatabaseOperations.get_decimalfield_converter#assign:create_decimal lead   2L
+DatabaseOperations.combine_expression#if:connector == '^' lead   2L
+DatabaseOperations.integer_field_range#return             lead   1L
+DatabaseOperations.return_insert_columns#if:not fields    lead   1L

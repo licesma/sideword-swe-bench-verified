@@ -1,0 +1,18 @@
+sideword/1  django/contrib/gis/geos/libgeos.py  17 records  ~560 tok
+<module>                                                  doc     8L
+load_geos#try                                             lead    1L
+load_geos#if:lib_path                                     lead    1L
+load_geos#if:lib_path/elif:os.name == 'nt'/assign:lib_names lead    1L
+load_geos#if:lib_path/elif:os.name == 'posix'/assign:lib_names lead    1L
+load_geos#if:lib_names                                    lead    3L
+load_geos#if:lib_path is None                             lead    1L
+load_geos#assign:_lgeos                                   lead    4L
+load_geos#assign:_lgeos.initGEOS_r.restype                lead    4L
+load_geos#assign:_lgeos.GEOSversion.restype               lead    1L
+NOTICEFUNC                                                lead    3L
+GEOSGeom_t                                                lead~1  1L
+GEOSGeom_t                                                lead~2  1L
+GEOM_PTR                                                  lead    1L
+GEOSFuncFactory                                           doc     3L
+geos_version                                              doc     1L
+geos_version_tuple                                        doc     1L

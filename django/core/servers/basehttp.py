@@ -1,11 +1,3 @@
-"""
-HTTP server that implements the Python WSGI protocol (PEP 333, rev 1.21).
-
-Based on wsgiref.simple_server which is part of the standard library since 2.5.
-
-This is a simple server for use in testing or debugging Django apps. It hasn't
-been reviewed for security issues. DON'T USE IT FOR PRODUCTION USE!
-"""
 
 import logging
 import socket
@@ -25,18 +17,6 @@ logger = logging.getLogger('django.server')
 
 
 def get_internal_wsgi_application():
-    """
-    Load and return the WSGI application as configured by the user in
-    ``settings.WSGI_APPLICATION``. With the default ``startproject`` layout,
-    this will be the ``application`` object in ``projectname/wsgi.py``.
-
-    This function, and the ``WSGI_APPLICATION`` setting itself, are only useful
-    for Django's internal server (runserver); external WSGI servers should just
-    be configured to point to the correct application object directly.
-
-    If settings.WSGI_APPLICATION is not set (is ``None``), return
-    whatever ``django.core.wsgi.get_wsgi_application`` returns.
-    """
     from django.conf import settings
     app_path = getattr(settings, 'WSGI_APPLICATION')
     if app_path is None:
@@ -61,7 +41,6 @@ def is_broken_pipe_error():
 
 
 class WSGIServer(simple_server.WSGIServer):
-    """BaseHTTPServer that implements the Python WSGI protocol"""
 
     request_queue_size = 10
 
@@ -79,25 +58,19 @@ class WSGIServer(simple_server.WSGIServer):
 
 
 class ThreadedWSGIServer(socketserver.ThreadingMixIn, WSGIServer):
-    """A threaded version of the WSGIServer"""
     daemon_threads = True
 
     def __init__(self, *args, connections_override=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.connections_override = connections_override
 
-    # socketserver.ThreadingMixIn.process_request() passes this method as
-    # the target to a new Thread object.
     def process_request_thread(self, request, client_address):
         if self.connections_override:
-            # Override this thread's database connections with the ones
-            # provided by the parent thread.
             for alias, conn in self.connections_override.items():
                 connections[alias] = conn
         super().process_request_thread(request, client_address)
 
     def _close_connections(self):
-        # Used for mocking in tests.
         connections.close_all()
 
     def close_request(self, request):
@@ -109,12 +82,6 @@ class ServerHandler(simple_server.ServerHandler):
     http_version = '1.1'
 
     def __init__(self, stdin, stdout, stderr, environ, **kwargs):
-        """
-        Use a LimitedStream so that unread request data will be ignored at
-        the end of the request. WSGIRequest uses a LimitedStream but it
-        shouldn't discard the data since the upstream servers usually do this.
-        This fix applies only for testserver/runserver.
-        """
         try:
             content_length = int(environ.get('CONTENT_LENGTH'))
         except (ValueError, TypeError):
@@ -123,16 +90,10 @@ class ServerHandler(simple_server.ServerHandler):
 
     def cleanup_headers(self):
         super().cleanup_headers()
-        # HTTP/1.1 requires support for persistent connections. Send 'close' if
-        # the content length is unknown to prevent clients from reusing the
-        # connection.
         if 'Content-Length' not in self.headers:
             self.headers['Connection'] = 'close'
-        # Persistent connections require threading server.
         elif not isinstance(self.request_handler.server, socketserver.ThreadingMixIn):
             self.headers['Connection'] = 'close'
-        # Mark the connection for closing if it's set as such above or if the
-        # application sent the header.
         if self.headers.get('Connection') == 'close':
             self.request_handler.close_connection = True
 
@@ -145,7 +106,6 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
     protocol_version = 'HTTP/1.1'
 
     def address_string(self):
-        # Short-circuit parent method to not call socket.getfqdn
         return self.client_address[0]
 
     def log_message(self, format, *args):
@@ -154,7 +114,6 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
             'server_time': self.log_date_time_string(),
         }
         if args[1][0] == '4':
-            # 0x16 = Handshake, 0x03 = SSL 3.0 or TLS 1.x
             if args[0].startswith('\x16\x03'):
                 extra['status_code'] = 500
                 logger.error(
@@ -179,10 +138,6 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
         level(format, *args, extra=extra)
 
     def get_environ(self):
-        # Strip all headers with underscores in the name before constructing
-        # the WSGI environ. This prevents header-spoofing based on ambiguity
-        # between underscores and dashes both normalized to underscores in WSGI
-        # env vars. Nginx and Apache 2.4+ both do this as well.
         for k in self.headers:
             if '_' in k:
                 del self.headers[k]
@@ -200,7 +155,6 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
             pass
 
     def handle_one_request(self):
-        """Copy of WSGIRequestHandler.handle() but with different ServerHandler"""
         self.raw_requestline = self.rfile.readline(65537)
         if len(self.raw_requestline) > 65536:
             self.requestline = ''
@@ -209,13 +163,13 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
             self.send_error(414)
             return
 
-        if not self.parse_request():  # An error code has been sent, just exit
+        if not self.parse_request():
             return
 
         handler = ServerHandler(
             self.rfile, self.wfile, self.get_stderr(), self.get_environ()
         )
-        handler.request_handler = self      # backpointer for logging & connection closing
+        handler.request_handler = self
         handler.run(self.server.get_app())
 
 
@@ -227,12 +181,6 @@ def run(addr, port, wsgi_handler, ipv6=False, threading=False, server_cls=WSGISe
         httpd_cls = server_cls
     httpd = httpd_cls(server_address, WSGIRequestHandler, ipv6=ipv6)
     if threading:
-        # ThreadingMixIn.daemon_threads indicates how threads will behave on an
-        # abrupt shutdown; like quitting the server by the user or restarting
-        # by the auto-reloader. True means the server will not wait for thread
-        # termination before it quits. This will make auto-reloader faster
-        # and will prevent the need to kill the server manually if a thread
-        # isn't terminating correctly.
         httpd.daemon_threads = True
     httpd.set_app(wsgi_handler)
     httpd.serve_forever()

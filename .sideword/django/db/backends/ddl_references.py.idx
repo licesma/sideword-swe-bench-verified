@@ -1,0 +1,14 @@
+sideword/1  django/db/backends/ddl_references.py  13 records  ~360 tok
+<module>                                 doc   4L
+Reference                                doc   1L
+Reference.references_table               doc   3L
+Reference.references_column              doc   3L
+Reference.rename_table_references        doc   3L
+Reference.rename_column_references       doc   3L
+Table                                    doc   1L
+TableColumns                             doc   1L
+Columns                                  doc   1L
+IndexName                                doc   1L
+IndexColumns.__str__.col_str#assign:col  lead  2L
+ForeignKeyName                           doc   1L
+Statement                                doc   7L

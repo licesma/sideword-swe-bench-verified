@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/models/sql/conversion.py  5 records  ~120 tok
+<module>                                               doc   4L
+AreaField                                              doc   1L
+AreaField.from_db_value#if:isinstance(value, Decimal)  lead  2L
+AreaField.from_db_value#assign:area_att                lead  1L
+DistanceField                                          doc   1L

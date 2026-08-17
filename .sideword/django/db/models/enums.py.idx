@@ -1,0 +1,9 @@
+sideword/1  django/db/models/enums.py  8 records  ~210 tok
+ChoicesMeta                                               doc   1L
+ChoicesMeta.__new__#for:key in classdict._member_names/call:dict.__setitem__ lead  2L
+ChoicesMeta.__contains__#if:not isinstance(member, enum.Enum)/return lead  1L
+Choices                                                   doc   1L
+Choices.__str__                                           doc   4L
+Choices.__repr__                                          lead  1L
+IntegerChoices                                            doc   1L
+TextChoices                                               doc   1L

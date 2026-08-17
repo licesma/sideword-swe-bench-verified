@@ -1,0 +1,67 @@
+sideword/1  django/contrib/gis/gdal/raster/source.py  66 records  ~2300 tok
+GDALRaster                                                doc   3L
+GDALRaster.__init__#if:isinstance(ds_input, str) and json_regex.match(ds_input) lead  2L
+GDALRaster.__init__#if:isinstance(ds_input, str)          lead  1L
+GDALRaster._ptr                                           lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/assign:self._write lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/assign:size lead  1L
+GDALRaster._ds_input                                      lead  3L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/assign:vsi_path lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/call:capi.create_vsi_file_from_mem_buffer lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/try lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, bytes)/try/except:GDALException/call:capi.unlink_vsi_file lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:self._write lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:driver lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/if:driver.name != 'MEM' and 'name' not in ds_input lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/if:'width' not in ds_input or 'height' not in ds_input lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/if:'srid' not in ds_input lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:papsz_options~1 lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:papsz_options~2 lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:self._ptr lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/for:i, band_input in enumerate(ds_input.get('bands', [])) lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/for:i, band_input in enumerate(ds_input.get('bands', []))/if:'nodata_value' in band_input/if:band.nodata_value is not None and ( 'data' not in band_input or 'size' in band_input or 'shape' in band_input) lead  2L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/for:i, band_input in enumerate(ds_input.get('bands', []))/call:band.data lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/assign:self.srs lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, dict)/if:'origin' in ds_input lead  1L
+GDALRaster.__init__#if:isinstance(ds_input, str)/elif:isinstance(ds_input, c_void_p)/assign:self._ptr lead  1L
+GDALRaster.__del__#if:self.is_vsi_based/call:capi.unlink_vsi_file lead  1L
+GDALRaster.__repr__                                       doc   3L
+GDALRaster._flush                                         doc   6L
+GDALRaster._flush#if:not self._write                      lead  1L
+GDALRaster.vsi_buffer#assign:out_length                   lead  1L
+GDALRaster.vsi_buffer#assign:dat                          lead  1L
+GDALRaster.vsi_buffer#return                              lead  1L
+GDALRaster.name                                           doc   4L
+GDALRaster.driver                                         doc   3L
+GDALRaster.width                                          doc   3L
+GDALRaster.height                                         doc   3L
+GDALRaster.srs~1                                          doc   3L
+GDALRaster.srs~2                                          doc   5L
+GDALRaster.srid~1                                         doc   3L
+GDALRaster.srid~2                                         doc   3L
+GDALRaster.geotransform~1                                 doc   5L
+GDALRaster.geotransform~1#assign:gtf                      lead  1L
+GDALRaster.geotransform~2                                 doc   1L
+GDALRaster.geotransform~2#assign:values                   lead  1L
+GDALRaster.origin                                         doc   3L
+GDALRaster.scale                                          doc   3L
+GDALRaster.skew                                           doc   3L
+GDALRaster.extent                                         doc   3L
+GDALRaster.extent#assign:xval                             lead  1L
+GDALRaster.extent#assign:xmin                             lead  1L
+GDALRaster.warp                                           doc   16L
+GDALRaster.warp#call:ds_input.setdefault~1                lead  1L
+GDALRaster.warp#call:ds_input.setdefault~7                lead  1L
+GDALRaster.warp#assign:ds_input['bands']                  lead  1L
+GDALRaster.warp#assign:target                             lead  1L
+GDALRaster.warp#assign:algorithm                          lead  1L
+GDALRaster.warp#call:capi.reproject_image                 lead  1L
+GDALRaster.warp#call:target._flush                        lead  1L
+GDALRaster.clone                                          doc   1L
+GDALRaster.transform                                      doc   4L
+GDALRaster.transform#assign:algorithm                     lead  1L
+GDALRaster.transform#assign:target~1                      lead  1L
+GDALRaster.transform#assign:data                          lead  1L
+GDALRaster.transform#if:driver                            lead  1L
+GDALRaster.transform#return                               lead  1L
+GDALRaster.info                                           doc   4L

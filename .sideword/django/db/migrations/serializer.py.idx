@@ -1,0 +1,16 @@
+sideword/1  django/db/migrations/serializer.py  15 records  ~470 tok
+DateTimeSerializer                                        doc    1L
+DatetimeDatetimeSerializer                                doc    1L
+FunctionTypeSerializer.serialize#if:self.value.__name__ == '<lambda>' lead   1L
+FunctionTypeSerializer.serialize#if:'<' not in self.value.__qualname__ trail  1L
+FunctoolsPartialSerializer.serialize#assign:func_string, func_imports lead   1L
+FunctoolsPartialSerializer.serialize#assign:imports       lead   1L
+IterableSerializer.serialize#assign:value                 lead   2L
+OperationSerializer.serialize#return                      lead   1L
+PathSerializer.serialize#assign:prefix                    lead   2L
+RegexSerializer.serialize#assign:flags                    lead   2L
+SetSerializer._format#return                              lead   2L
+TupleSerializer._format#return                            lead   2L
+Serializer._registry#key:frozenset                        lead   1L
+serializer_factory#if:isinstance(value, Promise)/elif:isinstance(value, LazyObject)/assign:value lead   2L
+serializer_factory#if:hasattr(value, 'deconstruct')       lead   1L

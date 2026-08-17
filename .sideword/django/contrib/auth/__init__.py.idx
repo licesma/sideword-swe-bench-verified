@@ -1,0 +1,17 @@
+sideword/1  django/contrib/auth/__init__.py  16 records  ~730 tok
+_clean_credentials                                        doc   6L
+_get_user_session_key#return                              lead  2L
+authenticate                                              doc   3L
+authenticate#for:backend, backend_path in _get_backends(return_tuples=True)/try~1/except:TypeError/continue lead  1L
+authenticate#for:backend, backend_path in _get_backends(return_tuples=True)/try~2/except:PermissionDenied/break lead  1L
+authenticate#for:backend, backend_path in _get_backends(return_tuples=True)/assign:user.backend lead  1L
+authenticate#call:user_login_failed.send                  lead  1L
+login                                                     doc   5L
+login#if:SESSION_KEY in request.session/if:_get_user_session_key(request) != user.pk or ( session_auth_hash and not constant_time_compare(request.session.get(HASH_SESSION_KEY, ''), session_auth_hash))/call:request.session.flush lead  3L
+logout                                                    doc   4L
+logout#assign:user                                        lead  2L
+get_user_model                                            doc   3L
+get_user                                                  doc   4L
+get_user#try/else/if:backend_path in settings.AUTHENTICATION_BACKENDS/if:hasattr(user, 'get_session_auth_hash') lead  1L
+get_permission_codename                                   doc   3L
+update_session_auth_hash                                  doc   8L

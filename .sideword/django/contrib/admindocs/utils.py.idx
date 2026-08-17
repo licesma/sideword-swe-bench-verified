@@ -1,0 +1,22 @@
+sideword/1  django/contrib/admindocs/utils.py  21 records  ~840 tok
+<module>                                                  doc   1L
+parse_docstring                                           doc   3L
+parse_rst                                                 doc   3L
+parse_rst#assign:source                                   lead  2L
+ROLES                                                     lead  3L
+named_group_matcher                                       lead  1L
+replace_metacharacters                                    doc   1L
+replace_named_groups                                      doc   7L
+replace_named_groups#assign:group_pattern_and_name        lead  1L
+replace_named_groups#for:start, end, group_name in named_group_indices lead  1L
+replace_named_groups#for:start, end, group_name in named_group_indices/assign:unmatched_open_brackets, prev_char lead  1L
+replace_named_groups#for:start, end, group_name in named_group_indices/for:idx, val in enumerate(pattern[end:])/if:val == '(' and prev_char != '\\' lead  2L
+replace_named_groups#for:start, end, group_name in named_group_indices/for:idx, val in enumerate(pattern[end:])/if:unmatched_open_brackets == 0 lead  2L
+replace_named_groups#for:group_pattern, group_name in group_pattern_and_name lead  1L
+replace_unnamed_groups                                    doc   7L
+replace_unnamed_groups#assign:group_indices               lead  1L
+replace_unnamed_groups#for:start in unnamed_group_indices lead  1L
+replace_unnamed_groups#for:start in unnamed_group_indices/assign:unmatched_open_brackets, prev_char lead  1L
+replace_unnamed_groups#for:start in unnamed_group_indices/for:idx, val in enumerate(pattern[start + 1:])/if:val == '(' and prev_char != '\\' lead  2L
+replace_unnamed_groups#assign:group_start_end_indices     lead  1L
+replace_unnamed_groups#if:group_start_end_indices/assign:final_pattern, prev_end lead  3L

@@ -1,6 +1,3 @@
-"""
-Serialize data to/from JSON Lines
-"""
 
 import json
 
@@ -12,7 +9,6 @@ from django.core.serializers.python import (
 
 
 class Serializer(PythonSerializer):
-    """Convert a queryset to JSON Lines."""
     internal_use_only = False
 
     def _init_options(self):
@@ -29,18 +25,15 @@ class Serializer(PythonSerializer):
         self._init_options()
 
     def end_object(self, obj):
-        # self._current has the field data
         json.dump(self.get_dump_object(obj), self.stream, **self.json_kwargs)
         self.stream.write("\n")
         self._current = None
 
     def getvalue(self):
-        # Grandparent super
         return super(PythonSerializer, self).getvalue()
 
 
 def Deserializer(stream_or_string, **options):
-    """Deserialize a stream or string of JSON data."""
     if isinstance(stream_or_string, bytes):
         stream_or_string = stream_or_string.decode()
     if isinstance(stream_or_string, (bytes, str)):

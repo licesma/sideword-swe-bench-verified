@@ -10,8 +10,6 @@ __all__ = ['Index']
 
 class Index:
     suffix = 'idx'
-    # The max length of the name of the index (restricted to 30 for
-    # cross-database compatibility with Oracle)
     max_name_length = 30
 
     def __init__(
@@ -59,7 +57,6 @@ class Index:
         if not isinstance(include, (type(None), list, tuple)):
             raise ValueError('Index.include must be a list or tuple.')
         self.fields = list(fields)
-        # A list of 2-tuple with the field name and ordering ('' or 'DESC').
         self.fields_orders = [
             (field_name[1:], 'DESC') if field_name.startswith('-') else (field_name, '')
             for field_name in self.fields
@@ -135,26 +132,16 @@ class Index:
         return (path, self.expressions, kwargs)
 
     def clone(self):
-        """Create a copy of this Index."""
         _, args, kwargs = self.deconstruct()
         return self.__class__(*args, **kwargs)
 
     def set_name_with_model(self, model):
-        """
-        Generate a unique name for the index.
-
-        The name is divided into 3 parts - table name (12 chars), field name
-        (8 chars) and unique hash + suffix (10 chars). Each part is made to
-        fit its size by truncating the excess length.
-        """
         _, table_name = split_identifier(model._meta.db_table)
         column_names = [model._meta.get_field(field_name).column for field_name, order in self.fields_orders]
         column_names_with_order = [
             (('-%s' if order else '%s') % column_name)
             for column_name, (field_name, order) in zip(column_names, self.fields_orders)
         ]
-        # The length of the parts of the name is based on the default max
-        # length of 30 characters.
         hash_data = [table_name] + column_names_with_order + [self.suffix]
         self.name = '%s_%s_%s' % (
             table_name[:11],
@@ -190,12 +177,10 @@ class Index:
 
 
 class IndexExpression(Func):
-    """Order and wrap expressions for CREATE INDEX statements."""
     template = '%(expressions)s'
     wrapper_classes = (OrderBy, Collate)
 
     def set_wrapper_classes(self, connection=None):
-        # Some databases (e.g. MySQL) treats COLLATE as an indexed expression.
         if connection and connection.features.collate_as_index_expression:
             self.wrapper_classes = tuple([
                 wrapper_cls
@@ -216,7 +201,6 @@ class IndexExpression(Func):
         for_save=False,
     ):
         expressions = list(self.flatten())
-        # Split expressions and wrappers.
         index_expressions, wrappers = partition(
             lambda e: isinstance(e, self.wrapper_classes),
             expressions,
@@ -236,7 +220,6 @@ class IndexExpression(Func):
                     wrapper_cls.__qualname__ for wrapper_cls in self.wrapper_classes
                 ])
             )
-        # Wrap expressions in parentheses if they are not column references.
         root_expression = index_expressions[1]
         resolve_root_expression = root_expression.resolve_expression(
             query,
@@ -249,7 +232,6 @@ class IndexExpression(Func):
             root_expression = Func(root_expression, template='(%(expressions)s)')
 
         if wrappers:
-            # Order wrappers and set their expressions.
             wrappers = sorted(
                 wrappers,
                 key=lambda w: self.wrapper_classes.index(type(w)),
@@ -257,14 +239,11 @@ class IndexExpression(Func):
             wrappers = [wrapper.copy() for wrapper in wrappers]
             for i, wrapper in enumerate(wrappers[:-1]):
                 wrapper.set_source_expressions([wrappers[i + 1]])
-            # Set the root expression on the deepest wrapper.
             wrappers[-1].set_source_expressions([root_expression])
             self.set_source_expressions([wrappers[0]])
         else:
-            # Use the root expression, if there are no wrappers.
             self.set_source_expressions([root_expression])
         return super().resolve_expression(query, allow_joins, reuse, summarize, for_save)
 
     def as_sqlite(self, compiler, connection, **extra_context):
-        # Casting to numeric is unnecessary.
         return self.as_sql(compiler, connection, **extra_context)

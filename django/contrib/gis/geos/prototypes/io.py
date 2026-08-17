@@ -12,7 +12,6 @@ from django.contrib.gis.geos.prototypes.geom import c_uchar_p, geos_char_p
 from django.utils.encoding import force_bytes
 
 
-# ### The WKB/WKT Reader/Writer structures and pointers ###
 class WKTReader_st(Structure):
     pass
 
@@ -34,14 +33,12 @@ WKT_WRITE_PTR = POINTER(WKTWriter_st)
 WKB_READ_PTR = POINTER(WKBReader_st)
 WKB_WRITE_PTR = POINTER(WKBReader_st)
 
-# WKTReader routines
 wkt_reader_create = GEOSFuncFactory('GEOSWKTReader_create', restype=WKT_READ_PTR)
 wkt_reader_destroy = GEOSFuncFactory('GEOSWKTReader_destroy', argtypes=[WKT_READ_PTR])
 
 wkt_reader_read = GEOSFuncFactory(
     'GEOSWKTReader_read', argtypes=[WKT_READ_PTR, c_char_p], restype=GEOM_PTR, errcheck=check_geom
 )
-# WKTWriter routines
 wkt_writer_create = GEOSFuncFactory('GEOSWKTWriter_create', restype=WKT_WRITE_PTR)
 wkt_writer_destroy = GEOSFuncFactory('GEOSWKTWriter_destroy', argtypes=[WKT_WRITE_PTR])
 
@@ -59,17 +56,11 @@ wkt_writer_set_outdim = GEOSFuncFactory(
 wkt_writer_set_trim = GEOSFuncFactory('GEOSWKTWriter_setTrim', argtypes=[WKT_WRITE_PTR, c_byte])
 wkt_writer_set_precision = GEOSFuncFactory('GEOSWKTWriter_setRoundingPrecision', argtypes=[WKT_WRITE_PTR, c_int])
 
-# WKBReader routines
 wkb_reader_create = GEOSFuncFactory('GEOSWKBReader_create', restype=WKB_READ_PTR)
 wkb_reader_destroy = GEOSFuncFactory('GEOSWKBReader_destroy', argtypes=[WKB_READ_PTR])
 
 
 class WKBReadFunc(GEOSFuncFactory):
-    # Although the function definitions take `const unsigned char *`
-    # as their parameter, we use c_char_p here so the function may
-    # take Python strings directly as parameters.  Inside Python there
-    # is not a difference between signed and unsigned characters, so
-    # it is not a problem.
     argtypes = [WKB_READ_PTR, c_char_p, c_size_t]
     restype = GEOM_PTR
     errcheck = staticmethod(check_geom)
@@ -78,12 +69,10 @@ class WKBReadFunc(GEOSFuncFactory):
 wkb_reader_read = WKBReadFunc('GEOSWKBReader_read')
 wkb_reader_read_hex = WKBReadFunc('GEOSWKBReader_readHEX')
 
-# WKBWriter routines
 wkb_writer_create = GEOSFuncFactory('GEOSWKBWriter_create', restype=WKB_WRITE_PTR)
 wkb_writer_destroy = GEOSFuncFactory('GEOSWKBWriter_destroy', argtypes=[WKB_WRITE_PTR])
 
 
-# WKB Writing prototypes.
 class WKBWriteFunc(GEOSFuncFactory):
     argtypes = [WKB_WRITE_PTR, GEOM_PTR, POINTER(c_size_t)]
     restype = c_uchar_p
@@ -94,7 +83,6 @@ wkb_writer_write = WKBWriteFunc('GEOSWKBWriter_write')
 wkb_writer_write_hex = WKBWriteFunc('GEOSWKBWriter_writeHEX')
 
 
-# WKBWriter property getter/setter prototypes.
 class WKBWriterGet(GEOSFuncFactory):
     argtypes = [WKB_WRITE_PTR]
     restype = c_int
@@ -112,22 +100,13 @@ wkb_writer_get_include_srid = WKBWriterGet('GEOSWKBWriter_getIncludeSRID', resty
 wkb_writer_set_include_srid = WKBWriterSet('GEOSWKBWriter_setIncludeSRID', argtypes=[WKB_WRITE_PTR, c_byte])
 
 
-# ### Base I/O Class ###
 class IOBase(GEOSBase):
-    "Base class for GEOS I/O objects."
     def __init__(self):
-        # Getting the pointer with the constructor.
         self.ptr = self._constructor()
-        # Loading the real destructor function at this point as doing it in
-        # __del__ is too late (import error).
         self.destructor.func
 
-# ### Base WKB/WKT Reading and Writing objects ###
 
 
-# Non-public WKB/WKT reader classes for internal use because
-# their `read` methods return _pointers_ instead of GEOSGeometry
-# objects.
 class _WKTReader(IOBase):
     _constructor = wkt_reader_create
     ptr_type = WKT_READ_PTR
@@ -145,7 +124,6 @@ class _WKBReader(IOBase):
     destructor = wkb_reader_destroy
 
     def read(self, wkb):
-        "Return a _pointer_ to C GEOS Geometry object from the given WKB."
         if isinstance(wkb, memoryview):
             wkb_s = bytes(wkb)
             return wkb_reader_read(self.ptr, wkb_s, len(wkb_s))
@@ -155,7 +133,6 @@ class _WKBReader(IOBase):
             raise TypeError
 
 
-# ### WKB/WKT Writer Classes ###
 class WKTWriter(IOBase):
     _constructor = wkt_writer_create
     ptr_type = WKT_WRITE_PTR
@@ -173,7 +150,6 @@ class WKTWriter(IOBase):
         self.outdim = dim
 
     def write(self, geom):
-        "Return the WKT representation of the given geometry."
         return wkt_writer_write(self.ptr, geom.ptr)
 
     @property
@@ -223,27 +199,20 @@ class WKBWriter(IOBase):
         from django.contrib.gis.geos import Point
         if isinstance(geom, Point) and geom.empty:
             if self.srid:
-                # PostGIS uses POINT(NaN NaN) for WKB representation of empty
-                # points. Use it for EWKB as it's a PostGIS specific format.
-                # https://trac.osgeo.org/postgis/ticket/3181
                 geom = Point(float('NaN'), float('NaN'), srid=geom.srid)
             else:
                 raise ValueError('Empty point is not representable in WKB.')
         return geom
 
     def write(self, geom):
-        "Return the WKB representation of the given geometry."
         from django.contrib.gis.geos import Polygon
         geom = self._handle_empty_point(geom)
         wkb = wkb_writer_write(self.ptr, geom.ptr, byref(c_size_t()))
         if self.geos_version < (3, 6, 1) and isinstance(geom, Polygon) and geom.empty:
-            # Fix GEOS output for empty polygon.
-            # See https://trac.osgeo.org/geos/ticket/680.
             wkb = wkb[:-8] + b'\0' * 4
         return memoryview(wkb)
 
     def write_hex(self, geom):
-        "Return the HEXEWKB representation of the given geometry."
         from django.contrib.gis.geos.polygon import Polygon
         geom = self._handle_empty_point(geom)
         wkb = wkb_writer_write_hex(self.ptr, geom.ptr, byref(c_size_t()))
@@ -251,9 +220,7 @@ class WKBWriter(IOBase):
             wkb = wkb[:-16] + b'0' * 8
         return wkb
 
-    # ### WKBWriter Properties ###
 
-    # Property for getting/setting the byteorder.
     def _get_byteorder(self):
         return wkb_writer_get_byteorder(self.ptr)
 
@@ -264,7 +231,6 @@ class WKBWriter(IOBase):
 
     byteorder = property(_get_byteorder, _set_byteorder)
 
-    # Property for getting/setting the output dimension.
     @property
     def outdim(self):
         return wkb_writer_get_outdim(self.ptr)
@@ -275,7 +241,6 @@ class WKBWriter(IOBase):
             raise ValueError('WKB output dimension must be 2 or 3')
         wkb_writer_set_outdim(self.ptr, new_dim)
 
-    # Property for getting/setting the include srid flag.
     @property
     def srid(self):
         return bool(wkb_writer_get_include_srid(self.ptr))
@@ -285,10 +250,6 @@ class WKBWriter(IOBase):
         wkb_writer_set_include_srid(self.ptr, bool(include))
 
 
-# `ThreadLocalIO` object holds instances of the WKT and WKB reader/writer
-# objects that are local to the thread.  The `GEOSGeometry` internals
-# access these instances by calling the module-level functions, defined
-# below.
 class ThreadLocalIO(threading.local):
     wkt_r = None
     wkt_w = None
@@ -300,8 +261,6 @@ class ThreadLocalIO(threading.local):
 thread_context = ThreadLocalIO()
 
 
-# These module-level routines return the I/O object that is local to the
-# thread. If the I/O object does not exist yet it will be initialized.
 def wkt_r():
     thread_context.wkt_r = thread_context.wkt_r or _WKTReader()
     return thread_context.wkt_r

@@ -1,0 +1,12 @@
+sideword/1  django/core/mail/backends/smtp.py  11 records  ~380 tok
+<module>                                                  doc   1L
+EmailBackend                                              doc   3L
+EmailBackend.open                                         doc   5L
+EmailBackend.open#if:self.connection/return               lead  1L
+EmailBackend.open#assign:connection_params                lead  2L
+EmailBackend.open#try/if:not self.use_ssl and self.use_tls lead  2L
+EmailBackend.close                                        doc   1L
+EmailBackend.close#try/try/except:(ssl.SSLError, smtplib.SMTPServerDisconnected)/call:self.connection.close lead  3L
+EmailBackend.send_messages                                doc   4L
+EmailBackend.send_messages#with:self._lock/if:not self.connection or new_conn_created is None/return lead  2L
+EmailBackend._send                                        doc   1L

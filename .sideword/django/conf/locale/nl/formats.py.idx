@@ -1,0 +1,39 @@
+sideword/1  django/conf/locale/nl/formats.py  38 records  ~1040 tok
+DATE_FORMAT                                         lead    4L
+DATE_FORMAT                                         trail   1L
+TIME_FORMAT                                         trail   1L
+DATETIME_FORMAT                                     trail   1L
+YEAR_MONTH_FORMAT                                   trail   1L
+MONTH_DAY_FORMAT                                    trail   1L
+SHORT_DATE_FORMAT                                   trail   1L
+SHORT_DATETIME_FORMAT                               trail   1L
+FIRST_DAY_OF_WEEK                                   trail   1L
+DATE_INPUT_FORMATS                                  lead~1  2L
+DATE_INPUT_FORMATS#item:'%d-%m-%Y'                  trail   1L
+DATE_INPUT_FORMATS#item:'%d/%m/%Y'                  trail   1L
+DATE_INPUT_FORMATS#item:'%Y/%m/%d'                  trail   1L
+DATE_INPUT_FORMATS                                  lead~2  2L
+TIME_INPUT_FORMATS                                  lead    1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S'                  trail   1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S.%f'               trail   1L
+TIME_INPUT_FORMATS#item:'%H.%M:%S'                  trail   1L
+TIME_INPUT_FORMATS#item:'%H.%M:%S.%f'               trail   1L
+TIME_INPUT_FORMATS#item:'%H.%M'                     trail   1L
+TIME_INPUT_FORMATS#item:'%H:%M'                     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M:%S'     lead    1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M:%S'     lead    1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M:%S.%f'  lead    4L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M:%S.%f'  lead    1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M:%S'     lead    2L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H.%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M:%S.%f'  lead    3L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H.%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M'        lead    1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M'        lead    3L
+DATETIME_INPUT_FORMATS#item:'%d-%m-%Y %H.%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H.%M'        trail   1L
+DATETIME_INPUT_FORMATS                              lead    2L

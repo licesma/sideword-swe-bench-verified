@@ -1,0 +1,16 @@
+sideword/1  django/contrib/gis/db/backends/base/operations.py  15 records  ~490 tok
+BaseSpatialOperations.postgis                             lead  2L
+BaseSpatialOperations.select                              lead  1L
+BaseSpatialOperations.disallowed_aggregates               lead  1L
+BaseSpatialOperations.function_names                      lead  2L
+BaseSpatialOperations.unsupported_functions               lead  1L
+BaseSpatialOperations.from_text                           lead  1L
+BaseSpatialOperations.convert_extent                      lead  2L
+BaseSpatialOperations.geo_quote_name                      lead  1L
+BaseSpatialOperations.geo_db_type                         lead  1L
+BaseSpatialOperations.geo_db_type                         doc   4L
+BaseSpatialOperations.get_distance                        doc   4L
+BaseSpatialOperations.get_geom_placeholder                doc   6L
+BaseSpatialOperations.get_geom_placeholder#if:transform_value(value, f)/return lead  1L
+BaseSpatialOperations.get_geom_placeholder#if:transform_value(value, f)/else/return lead  1L
+BaseSpatialOperations.geometry_columns                    lead  1L

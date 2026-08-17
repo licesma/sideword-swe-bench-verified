@@ -1,0 +1,119 @@
+sideword/1  django/contrib/gis/gdal/geometries.py  118 records  ~2730 tok
+OGRGeometry                                               lead    4L
+OGRGeometry                                               doc     1L
+OGRGeometry.__init__                                      doc     1L
+OGRGeometry.__init__#if:str_instance and hex_regex.match(geom_input) lead    1L
+OGRGeometry.__init__#if:str_instance                      lead    1L
+OGRGeometry.__init__#if:str_instance/if:wkt_m/if:wkt_m['srid']/assign:srs lead    1L
+OGRGeometry.__init__#if:str_instance/if:wkt_m/if:wkt_m['type'].upper() == 'LINEARRING'/assign:g lead    2L
+OGRGeometry.__init__#if:str_instance/if:wkt_m/else/call:OGRGeomType lead    2L
+OGRGeometry.__init__#if:str_instance/elif:isinstance(geom_input, memoryview)/assign:g lead    1L
+OGRGeometry.__init__#if:str_instance/elif:isinstance(geom_input, OGRGeomType)/assign:g lead    1L
+OGRGeometry.__init__#if:str_instance/elif:isinstance(geom_input, self.ptr_type)/assign:g lead    1L
+OGRGeometry.__init__#if:not g                             lead    2L
+OGRGeometry.__init__#if:srs                               lead    1L
+OGRGeometry.__class__                                     lead    1L
+OGRGeometry.__getstate__                                  lead    1L
+OGRGeometry.from_bbox                                     doc     1L
+OGRGeometry.__or__                                        lead    2L
+OGRGeometry.__or__                                        doc     1L
+OGRGeometry.__and__                                       lead    1L
+OGRGeometry.__and__                                       doc     1L
+OGRGeometry.__sub__                                       lead    1L
+OGRGeometry.__sub__                                       doc     1L
+OGRGeometry.__xor__                                       lead    1L
+OGRGeometry.__xor__                                       doc     1L
+OGRGeometry.__eq__                                        doc     1L
+OGRGeometry.__str__                                       doc     1L
+OGRGeometry.dimension#decorator:property                  lead    1L
+OGRGeometry.dimension                                     doc     1L
+OGRGeometry._get_coord_dim                                doc     1L
+OGRGeometry._set_coord_dim                                doc     1L
+OGRGeometry.geom_count                                    doc     1L
+OGRGeometry.point_count                                   doc     1L
+OGRGeometry.num_points                                    doc     1L
+OGRGeometry.num_coords                                    doc     1L
+OGRGeometry.geom_type                                     doc     1L
+OGRGeometry.geom_name                                     doc     1L
+OGRGeometry.area                                          doc     1L
+OGRGeometry.envelope                                      doc     1L
+OGRGeometry.envelope#return                               lead    1L
+OGRGeometry.extent                                        doc     1L
+OGRGeometry._get_srs                                      lead~1  1L
+OGRGeometry._get_srs                                      lead~2  1L
+OGRGeometry._get_srs                                      doc     1L
+OGRGeometry._set_srs                                      doc     1L
+OGRGeometry._set_srs#if:isinstance(srs, SpatialReference) lead    4L
+OGRGeometry._get_srid                                     lead    1L
+OGRGeometry._geos_ptr                                     lead    1L
+OGRGeometry.geos                                          doc     1L
+OGRGeometry.gml                                           doc     1L
+OGRGeometry.hex                                           doc     1L
+OGRGeometry.json                                          doc     3L
+OGRGeometry.kml                                           doc     1L
+OGRGeometry.wkb_size                                      doc     1L
+OGRGeometry.wkb                                           doc     1L
+OGRGeometry.wkb#if:sys.byteorder == 'little'/assign:byteorder trail   1L
+OGRGeometry.wkb#if:sys.byteorder == 'little'/else/assign:byteorder trail   1L
+OGRGeometry.wkb#assign:buf                                lead    1L
+OGRGeometry.wkb#return                                    lead    1L
+OGRGeometry.wkt                                           doc     1L
+OGRGeometry.ewkt                                          doc     1L
+OGRGeometry.clone                                         lead    1L
+OGRGeometry.clone                                         doc     1L
+OGRGeometry.close_rings                                   doc     5L
+OGRGeometry.close_rings#call:capi.geom_close_rings        lead    1L
+OGRGeometry.transform                                     doc     7L
+OGRGeometry.transform#if:isinstance(coord_trans, CoordTransform) lead    2L
+OGRGeometry._topology                                     lead    1L
+OGRGeometry._topology                                     doc     2L
+OGRGeometry._topology#return                              lead    2L
+OGRGeometry.intersects                                    doc     1L
+OGRGeometry.equals                                        doc     1L
+OGRGeometry.disjoint                                      doc     1L
+OGRGeometry.touches                                       doc     1L
+OGRGeometry.crosses                                       doc     1L
+OGRGeometry.within                                        doc     1L
+OGRGeometry.contains                                      doc     1L
+OGRGeometry.overlaps                                      doc     1L
+OGRGeometry._geomgen                                      lead    1L
+OGRGeometry._geomgen                                      doc     1L
+OGRGeometry.boundary                                      doc     1L
+OGRGeometry.convex_hull                                   doc     4L
+OGRGeometry.difference                                    doc     4L
+OGRGeometry.intersection                                  doc     4L
+OGRGeometry.sym_difference                                doc     4L
+OGRGeometry.union                                         doc     4L
+Point                                                     lead    1L
+Point.x                                                   doc     1L
+Point.y                                                   doc     1L
+Point.z                                                   doc     1L
+Point.tuple                                               doc     1L
+LineString.__getitem__                                    doc     1L
+LineString.__len__                                        doc     1L
+LineString.tuple                                          doc     1L
+LineString._listarr                                       doc     4L
+LineString.x                                              doc     1L
+LineString.y                                              doc     1L
+LineString.z                                              doc     1L
+LinearRing                                                lead    1L
+Polygon.__len__                                           doc     1L
+Polygon.__getitem__                                       doc     1L
+Polygon.shell#decorator:property                          lead    1L
+Polygon.shell                                             doc     1L
+Polygon.shell#return                                      trail   1L
+Polygon.tuple                                             doc     1L
+Polygon.point_count                                       doc     1L
+Polygon.point_count#return                                lead    1L
+Polygon.centroid                                          doc     1L
+Polygon.centroid#assign:p                                 lead    1L
+GeometryCollection                                        lead    1L
+GeometryCollection                                        doc     1L
+GeometryCollection.__getitem__                            doc     1L
+GeometryCollection.__len__                                doc     1L
+GeometryCollection.add                                    doc     1L
+GeometryCollection.point_count                            doc     1L
+GeometryCollection.point_count#return                     lead    1L
+GeometryCollection.tuple                                  doc     1L
+MultiPoint                                                lead    1L
+GEO_CLASSES                                               lead    1L

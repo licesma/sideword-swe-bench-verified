@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/geos/factory.py  4 records  ~100 tok
+fromfile                             doc   4L
+fromfile#if:isinstance(file_h, str)  lead  1L
+fromfile#if:isinstance(buf, bytes)   lead  1L
+fromstr                              doc   1L

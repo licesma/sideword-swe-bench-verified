@@ -1,0 +1,15 @@
+sideword/1  django/contrib/gis/admin/widgets.py  14 records  ~500 tok
+geo_context                                               lead  2L
+OpenLayersWidget                                          doc   3L
+OpenLayersWidget.get_context#if:attrs                     lead  1L
+OpenLayersWidget.get_context#assign:self.params['wkt']    lead  3L
+OpenLayersWidget.get_context#if:value and isinstance(value, str) lead  2L
+OpenLayersWidget.get_context#assign:self.params['map_options'] lead  1L
+OpenLayersWidget.get_context#assign:self.params['name']   lead  3L
+OpenLayersWidget.get_context#assign:js_safe_name          lead  2L
+OpenLayersWidget.get_context#if:value/assign:srid         lead  2L
+OpenLayersWidget.get_context#if:value/assign:self.params['wkt'] lead  2L
+OpenLayersWidget.map_options                              doc   1L
+OpenLayersWidget.map_options.ol_bounds                    lead  1L
+OpenLayersWidget.map_options#assign:map_types             lead  2L
+OpenLayersWidget.map_options#assign:map_options           lead  1L

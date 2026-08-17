@@ -1,0 +1,8 @@
+sideword/1  django/contrib/gis/db/backends/oracle/models.py  7 records  ~280 tok
+<module>                                    doc   9L
+OracleGeometryColumns                       doc   1L
+OracleGeometryColumns.srid#arg:primary_key  post  1L
+OracleGeometryColumns.table_name_col        doc   4L
+OracleGeometryColumns.geom_col_name         doc   4L
+OracleSpatialRefSys                         doc   1L
+OracleSpatialRefSys.cs_bounds               lead  2L

@@ -1,0 +1,12 @@
+sideword/1  django/forms/utils.py  11 records  ~460 tok
+pretty_name                          doc   1L
+flatatt                              doc   10L
+RenderableFormMixin.as_p             doc   1L
+RenderableFormMixin.as_table         doc   1L
+RenderableFormMixin.as_ul            doc   1L
+ErrorDict                            doc   5L
+ErrorList                            doc   3L
+ErrorList.__reduce_ex__#assign:info  lead  5L
+from_current_timezone                lead  1L
+from_current_timezone                doc   4L
+to_current_timezone                  doc   4L

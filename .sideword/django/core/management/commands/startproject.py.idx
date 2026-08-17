@@ -1,0 +1,2 @@
+sideword/1  django/core/management/commands/startproject.py  1 record  ~35 tok
+Command.handle#assign:options['secret_key']  lead  1L

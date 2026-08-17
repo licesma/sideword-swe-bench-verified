@@ -1,0 +1,4 @@
+sideword/1  django/views/decorators/clickjacking.py  3 records  ~210 tok
+xframe_options_deny        doc  9L
+xframe_options_sameorigin  doc  9L
+xframe_options_exempt      doc  8L

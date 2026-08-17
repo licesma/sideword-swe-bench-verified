@@ -1,0 +1,7 @@
+sideword/1  django/contrib/sites/models.py  6 records  ~230 tok
+_simple_domain_name_validator                             doc   4L
+SiteManager._get_site_by_request#try/if:host not in SITE_CACHE lead  1L
+SiteManager._get_site_by_request#try/except:Site.DoesNotExist/assign:domain, port lead  1L
+SiteManager.get_current                                   doc   6L
+SiteManager.clear_cache                                   doc   1L
+clear_site_cache                                          doc   3L

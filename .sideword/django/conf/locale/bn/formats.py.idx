@@ -1,0 +1,15 @@
+sideword/1  django/conf/locale/bn/formats.py  14 records  ~270 tok
+DATE_FORMAT                                      lead   4L
+YEAR_MONTH_FORMAT                                lead   1L
+FIRST_DAY_OF_WEEK                                lead   1L
+FIRST_DAY_OF_WEEK                                trail  1L
+DATE_INPUT_FORMATS                               lead   2L
+DATE_INPUT_FORMATS#item:'%d/%m/%Y'               trail  1L
+DATE_INPUT_FORMATS#item:'%d/%m/%y'               trail  1L
+DATE_INPUT_FORMATS#item:'%d-%m-%Y'               trail  1L
+DATE_INPUT_FORMATS#item:'%d-%m-%y'               trail  1L
+TIME_INPUT_FORMATS#item:'%H:%M:%S'               trail  1L
+TIME_INPUT_FORMATS#item:'%H:%M'                  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M:%S'  trail  1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M'     trail  1L
+THOUSAND_SEPARATOR                               post   1L

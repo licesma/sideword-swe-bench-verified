@@ -1,0 +1,19 @@
+sideword/1  django/core/servers/basehttp.py  18 records  ~980 tok
+<module>                                                  doc    8L
+get_internal_wsgi_application                             doc    12L
+WSGIServer                                                doc    1L
+ThreadedWSGIServer                                        doc    1L
+ThreadedWSGIServer.process_request_thread                 lead   2L
+ThreadedWSGIServer.process_request_thread#if:self.connections_override/for:alias, conn in self.connections_override.items() lead   2L
+ThreadedWSGIServer._close_connections#call:connections.close_all lead   1L
+ServerHandler.__init__                                    doc    6L
+ServerHandler.cleanup_headers#if:'Content-Length' not in self.headers lead   3L
+ServerHandler.cleanup_headers#if:'Content-Length' not in self.headers/elif:not isinstance(self.request_handler.server, socketserver.ThreadingMixIn) lead   1L
+ServerHandler.cleanup_headers#if:self.headers.get('Connection') == 'close' lead   2L
+WSGIRequestHandler.address_string#return                  lead   1L
+WSGIRequestHandler.log_message#if:args[1][0] == '4'/if:args[0].startswith('\x16\x03') lead   1L
+WSGIRequestHandler.get_environ#for:k in self.headers      lead   4L
+WSGIRequestHandler.handle_one_request                     doc    1L
+WSGIRequestHandler.handle_one_request#if:not self.parse_request() trail  1L
+WSGIRequestHandler.handle_one_request#assign:handler.request_handler trail  1L
+run#if:threading~2/assign:httpd.daemon_threads            lead   6L

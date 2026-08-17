@@ -1,0 +1,6 @@
+sideword/1  django/core/cache/backends/redis.py  5 records  ~200 tok
+<module>                                                  doc   1L
+RedisCacheClient._get_connection_pool_index#if:write or len(self._servers) == 1 lead  2L
+RedisCacheClient.get_client#assign:pool                   lead  3L
+RedisCacheClient.set_many#if:timeout is not None/for:key in data lead  2L
+RedisCache.get_backend_timeout#return                     lead  2L

@@ -1,0 +1,27 @@
+sideword/1  django/db/models/lookups.py  26 records  ~1230 tok
+Lookup.__init__#if:bilateral_transforms/import:django.db.models.sql.query lead~1  2L
+Lookup.__init__#if:bilateral_transforms/import:django.db.models.sql.query lead~2  1L
+Lookup.process_lhs#if:isinstance(lhs, Lookup)/assign:sql  lead    1L
+Lookup.process_rhs#if:self.bilateral_transforms/if:self.rhs_is_direct_value()/assign:value lead    2L
+Lookup.process_rhs#if:hasattr(value, 'as_sql')/if:sql and sql[0] != '(' lead    3L
+Lookup.as_oracle#assign:wrapped                           lead    2L
+Lookup.select_format#if:not compiler.connection.features.supports_boolean_expr_in_select_clause lead    3L
+Transform                                                 doc     4L
+FieldGetDbPrepValueMixin                                  doc     4L
+FieldGetDbPrepValueMixin.get_db_prep_lookup#assign:field  lead    2L
+FieldGetDbPrepValueIterableMixin                          doc     4L
+FieldGetDbPrepValueIterableMixin.get_prep_lookup#for:rhs_value in self.rhs/if:hasattr(rhs_value, 'resolve_expression')/pass lead    2L
+FieldGetDbPrepValueIterableMixin.process_rhs#if:self.rhs_is_direct_value()/return lead    2L
+FieldGetDbPrepValueIterableMixin.batch_process_rhs#assign:sql, params lead    4L
+PostgresOperatorLookup                                    doc     1L
+Exact.as_sql#if:isinstance(self.rhs, bool) and getattr(self.lhs, 'conditional', False) and connection.ops.conditional_expression_supported_in_where_clause(self.lhs) lead    3L
+IntegerFieldFloatRounding                                 doc     4L
+In.process_rhs#if:self.rhs_is_direct_value()/try          lead    1L
+In.process_rhs#if:self.rhs_is_direct_value()/try/except:TypeError trail   1L
+In.process_rhs#if:self.rhs_is_direct_value()/assign:sqls, sqls_params lead    2L
+In.process_rhs#if:self.rhs_is_direct_value()/else/import:django.db.models.sql.query lead    1L
+In.split_parameter_list_as_sql#assign:max_in_list_size    lead    2L
+PatternLookup.get_rhs_op#if:hasattr(self.rhs, 'as_sql') or self.bilateral_transforms lead    9L
+YearLookup.as_sql#if:self.rhs_is_direct_value()           lead    2L
+YearLookup.as_sql#if:self.rhs_is_direct_value()/assign:lhs_sql, params lead    2L
+UUIDTextMixin                                             doc     4L

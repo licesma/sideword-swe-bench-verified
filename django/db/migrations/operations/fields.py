@@ -37,13 +37,11 @@ class FieldOperation(Operation):
 
     def references_field(self, model_name, name, app_label):
         model_name_lower = model_name.lower()
-        # Check if this operation locally references the field.
         if model_name_lower == self.model_name_lower:
             if name == self.name:
                 return True
             elif self.field and hasattr(self.field, 'from_fields') and name in self.field.from_fields:
                 return True
-        # Check if this operation remotely references the field.
         if self.field is None:
             return False
         return bool(field_references(
@@ -61,7 +59,6 @@ class FieldOperation(Operation):
 
 
 class AddField(FieldOperation):
-    """Add a field to a model."""
 
     def __init__(self, model_name, name, field, preserve_default=True):
         self.preserve_default = preserve_default
@@ -140,7 +137,6 @@ class AddField(FieldOperation):
 
 
 class RemoveField(FieldOperation):
-    """Remove a field from a model."""
 
     def deconstruct(self):
         kwargs = {
@@ -182,10 +178,6 @@ class RemoveField(FieldOperation):
 
 
 class AlterField(FieldOperation):
-    """
-    Alter a field's database column (e.g. null, max_length) to the provided
-    new field.
-    """
 
     def __init__(self, model_name, name, field, preserve_default=True):
         self.preserve_default = preserve_default
@@ -256,7 +248,6 @@ class AlterField(FieldOperation):
 
 
 class RenameField(FieldOperation):
-    """Rename a field on the model. Might affect db_column too."""
 
     def __init__(self, model_name, old_name, new_name):
         self.old_name = old_name
@@ -334,8 +325,6 @@ class RenameField(FieldOperation):
                     operation.new_name,
                 ),
             ]
-        # Skip `FieldOperation.reduce` as we want to run `references_field`
-        # against self.old_name and self.new_name.
         return (
             super(FieldOperation, self).reduce(operation, app_label) or
             not (

@@ -1,0 +1,15 @@
+sideword/1  django/db/models/functions/comparison.py  14 records  ~490 tok
+<module>                                                  doc   1L
+Cast                                                      doc   1L
+Cast.as_sqlite#if:db_type in {'datetime', 'time'}/assign:template lead  1L
+Cast.as_mysql#if:output_type == 'FloatField'              lead  1L
+Cast.as_mysql#if:output_type == 'FloatField'/elif:output_type == 'JSONField' and connection.mysql_is_mariadb lead  1L
+Cast.as_postgresql#return                                 lead  3L
+Cast.as_oracle#if:self.output_field.get_internal_type() == 'JSONField'/assign:template lead  1L
+Coalesce                                                  doc   1L
+Coalesce.as_oracle#if:self.output_field.get_internal_type() == 'TextField' lead  2L
+Collate.collation_re                                      lead  1L
+Greatest                                                  doc   7L
+Greatest.as_sqlite                                        doc   1L
+Least                                                     doc   7L
+Least.as_sqlite                                           doc   1L

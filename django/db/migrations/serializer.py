@@ -54,13 +54,11 @@ class ChoicesSerializer(BaseSerializer):
 
 
 class DateTimeSerializer(BaseSerializer):
-    """For datetime.*, except datetime.datetime."""
     def serialize(self):
         return repr(self.value), {'import datetime'}
 
 
 class DatetimeDatetimeSerializer(BaseSerializer):
-    """For datetime.datetime."""
     def serialize(self):
         if self.value.tzinfo is not None and self.value.tzinfo != utc:
             self.value = self.value.astimezone(utc)
@@ -146,7 +144,6 @@ class FunctionTypeSerializer(BaseSerializer):
             klass = self.value.__self__
             module = klass.__module__
             return "%s.%s.%s" % (module, klass.__name__, self.value.__name__), {"import %s" % module}
-        # Further error checking
         if self.value.__name__ == '<lambda>':
             raise ValueError("Cannot serialize function: lambda")
         if self.value.__module__ is None:
@@ -154,7 +151,7 @@ class FunctionTypeSerializer(BaseSerializer):
 
         module_name = self.value.__module__
 
-        if '<' not in self.value.__qualname__:  # Qualname can include <locals>
+        if '<' not in self.value.__qualname__:
             return '%s.%s' % (module_name, self.value.__qualname__), {'import %s' % self.value.__module__}
 
         raise ValueError(
@@ -164,11 +161,9 @@ class FunctionTypeSerializer(BaseSerializer):
 
 class FunctoolsPartialSerializer(BaseSerializer):
     def serialize(self):
-        # Serialize functools.partial() arguments
         func_string, func_imports = serializer_factory(self.value.func).serialize()
         args_string, args_imports = serializer_factory(self.value.args).serialize()
         keywords_string, keywords_imports = serializer_factory(self.value.keywords).serialize()
-        # Add any imports needed by arguments
         imports = {'import functools', *func_imports, *args_imports, *keywords_imports}
         return (
             'functools.%s(%s, *%s, **%s)' % (
@@ -189,8 +184,6 @@ class IterableSerializer(BaseSerializer):
             item_string, item_imports = serializer_factory(item).serialize()
             imports.update(item_imports)
             strings.append(item_string)
-        # When len(strings)==0, the empty iterable should be serialized as
-        # "()", not "(,)" because (,) is invalid Python syntax.
         value = "(%s)" if len(strings) != 1 else "(%s,)"
         return value % (", ".join(strings)), imports
 
@@ -215,7 +208,6 @@ class OperationSerializer(BaseSerializer):
     def serialize(self):
         from django.db.migrations.writer import OperationWriter
         string, imports = OperationWriter(self.value, indentation=0).serialize()
-        # Nested operation, trailing comma is handled in upper OperationWriter._write()
         return string.rstrip(','), imports
 
 
@@ -226,8 +218,6 @@ class PathLikeSerializer(BaseSerializer):
 
 class PathSerializer(BaseSerializer):
     def serialize(self):
-        # Convert concrete paths to pure paths to avoid issues with migrations
-        # generated on one platform being used on a different platform.
         prefix = 'Pure' if isinstance(self.value, pathlib.Path) else ''
         return 'pathlib.%s%r' % (prefix, self.value), {'import pathlib'}
 
@@ -235,8 +225,6 @@ class PathSerializer(BaseSerializer):
 class RegexSerializer(BaseSerializer):
     def serialize(self):
         regex_pattern, pattern_imports = serializer_factory(self.value.pattern).serialize()
-        # Turn off default implicit flags (e.g. re.U) because regexes with the
-        # same implicit and explicit flags aren't equal.
         flags = self.value.flags ^ re.compile('').flags
         regex_flags, flag_imports = serializer_factory(flags).serialize()
         imports = {'import re', *pattern_imports, *flag_imports}
@@ -253,8 +241,6 @@ class SequenceSerializer(BaseSequenceSerializer):
 
 class SetSerializer(BaseSequenceSerializer):
     def _format(self):
-        # Serialize as a set literal except when value is empty because {}
-        # is an empty dict.
         return '{%s}' if self.value else 'set(%s)'
 
 
@@ -265,8 +251,6 @@ class SettingsReferenceSerializer(BaseSerializer):
 
 class TupleSerializer(BaseSequenceSerializer):
     def _format(self):
-        # When len(value)==0, the empty tuple should be serialized as "()",
-        # not "(,)" because (,) is invalid Python syntax.
         return "(%s)" if len(self.value) != 1 else "(%s,)"
 
 
@@ -294,7 +278,6 @@ class UUIDSerializer(BaseSerializer):
 
 class Serializer:
     _registry = {
-        # Some of these are order-dependent.
         frozenset: FrozensetSerializer,
         list: SequenceSerializer,
         set: SetSerializer,
@@ -332,8 +315,6 @@ def serializer_factory(value):
     if isinstance(value, Promise):
         value = str(value)
     elif isinstance(value, LazyObject):
-        # The unwrapped value is returned as the first item of the arguments
-        # tuple.
         value = value.__reduce__()[1][0]
 
     if isinstance(value, models.Field):
@@ -344,7 +325,6 @@ def serializer_factory(value):
         return OperationSerializer(value)
     if isinstance(value, type):
         return TypeSerializer(value)
-    # Anything that knows how to deconstruct itself.
     if hasattr(value, 'deconstruct'):
         return DeconstructableSerializer(value)
     for type_, serializer_cls in Serializer._registry.items():

@@ -1,11 +1,5 @@
-"""
- This module houses the GDAL & SRS Exception objects, and the
- check_err() routine which checks the status code returned by
- GDAL/OGR methods.
-"""
 
 
-# #### GDAL & SRS Exceptions ####
 class GDALException(Exception):
     pass
 
@@ -14,9 +8,7 @@ class SRSException(Exception):
     pass
 
 
-# #### GDAL/OGR error checking codes and routine ####
 
-# OGR Error Codes
 OGRERR_DICT = {
     1: (GDALException, 'Not enough data.'),
     2: (GDALException, 'Not enough memory.'),
@@ -28,8 +20,6 @@ OGRERR_DICT = {
     8: (GDALException, 'Invalid handle.'),
 }
 
-# CPL Error Codes
-# https://gdal.org/api/cpl.html#cpl-error-h
 CPLERR_DICT = {
     1: (GDALException, 'AppDefined'),
     2: (GDALException, 'OutOfMemory'),
@@ -47,9 +37,6 @@ ERR_NONE = 0
 
 
 def check_err(code, cpl=False):
-    """
-    Check the given CPL/OGRERR and raise an exception where appropriate.
-    """
     err_dict = CPLERR_DICT if cpl else OGRERR_DICT
 
     if code == ERR_NONE:

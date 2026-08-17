@@ -1,0 +1,4 @@
+sideword/1  django/contrib/postgres/apps.py  3 records  ~150 tok
+uninstall_if_needed                                       doc   4L
+uninstall_if_needed#if:not enter and setting == 'INSTALLED_APPS' and 'django.contrib.postgres' not in set(value)/call:setting_changed.disconnect lead  3L
+PostgresConfig.ready#for:conn in connections.all()        lead  1L

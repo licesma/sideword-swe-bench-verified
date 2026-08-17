@@ -1,0 +1,48 @@
+sideword/1  django/db/backends/sqlite3/introspection.py  47 records  ~2100 tok
+get_field_size                                            doc    1L
+FlexibleFieldLookupDict                                   lead   3L
+FlexibleFieldLookupDict.base_data_types_reverse           lead   3L
+DatabaseIntrospection.get_field_type#if:description.pk and field_type in {'BigIntegerField', 'IntegerField', 'SmallIntegerField'}/return lead   2L
+DatabaseIntrospection.get_table_list                      doc    1L
+DatabaseIntrospection.get_table_list#call:cursor.execute  lead   2L
+DatabaseIntrospection.get_table_description               doc    4L
+DatabaseIntrospection.get_relations                       doc    4L
+DatabaseIntrospection.get_relations#assign:relations      lead   1L
+DatabaseIntrospection.get_relations#call:cursor.execute   lead   1L
+DatabaseIntrospection.get_relations#if:table_type == 'view'/return lead   1L
+DatabaseIntrospection.get_relations#for:field_desc in results.split(',') lead   3L
+DatabaseIntrospection.get_relations#for:field_desc in results.split(',')/if:field_desc.startswith("FOREIGN KEY")/assign:m lead   1L
+DatabaseIntrospection.get_key_columns                     doc    4L
+DatabaseIntrospection.get_key_columns#call:cursor.execute lead   1L
+DatabaseIntrospection.get_key_columns#for:field_index, field_desc in enumerate(results.split(',')) lead   3L
+DatabaseIntrospection.get_key_columns#for:field_index, field_desc in enumerate(results.split(','))/call:key_columns.append lead   1L
+DatabaseIntrospection.get_primary_key_column              doc    1L
+DatabaseIntrospection.get_primary_key_column#call:cursor.execute lead   1L
+DatabaseIntrospection.get_primary_key_column#if:table_type == 'view'/return lead   1L
+DatabaseIntrospection._get_foreign_key_constraints#for:row in cursor.fetchall()/assign:id_, _, table, from_, to lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:token.match(sqlparse.tokens.Punctuation, '(')/elif:token.match(sqlparse.tokens.Punctuation, ')')/if:braces_deep < 0/break lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:token.match(sqlparse.tokens.Punctuation, '(')/elif:braces_deep == 0 and token.match(sqlparse.tokens.Punctuation, ',')/break lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:is_constraint_definition is None lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:is_constraint_definition/if:constraint_name is None lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:is_constraint_definition/if:token.match(sqlparse.tokens.Keyword, 'UNIQUE') lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:is_constraint_definition/if:token.match(sqlparse.tokens.Keyword, 'UNIQUE')/elif:unique/if:unique_braces_deep == braces_deep/if:unique_columns/assign:unique lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:is_constraint_definition/else/if:field_name is None lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:token.match(sqlparse.tokens.Keyword, 'CHECK') lead   1L
+DatabaseIntrospection._parse_column_or_constraint_definition#for:token in tokens/if:token.match(sqlparse.tokens.Keyword, 'CHECK')/elif:check/if:check_braces_deep == braces_deep/if:check_columns/assign:check lead   1L
+DatabaseIntrospection._parse_table_constraints#assign:statement lead   2L
+DatabaseIntrospection._parse_table_constraints#for:token in tokens lead   1L
+DatabaseIntrospection._parse_table_constraints#while:True lead   1L
+DatabaseIntrospection.get_constraints                     doc    4L
+DatabaseIntrospection.get_constraints#try                 lead   1L
+DatabaseIntrospection.get_constraints#try/except:TypeError/pass lead   1L
+DatabaseIntrospection.get_constraints#call:cursor.execute lead   1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/assign:number, index, unique lead   2L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/assign:sql, lead   1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:not sql lead   6L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:not sql/continue lead   1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/call:cursor.execute~2 lead   1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:constraints[index]['index'] lead   1L
+DatabaseIntrospection.get_constraints#for:row in cursor.fetchall()/if:constraints[index]['index']/assign:constraints[index]['type'] lead   1L
+DatabaseIntrospection.get_constraints#assign:pk_column    lead   1L
+DatabaseIntrospection.get_constraints#if:pk_column/assign:constraints["__primary__"] lead   4L
+DatabaseIntrospection.get_constraints#if:pk_column/assign:constraints["__primary__"]/key:unique trail  1L

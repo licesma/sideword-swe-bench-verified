@@ -1,0 +1,7 @@
+sideword/1  django/contrib/auth/context_processors.py  6 records  ~200 tok
+<module>                                                 lead  2L
+PermLookupDict.__iter__#raise:TypeError                  lead  2L
+PermWrapper.__iter__#raise:TypeError                     lead  1L
+PermWrapper.__contains__                                 doc   3L
+PermWrapper.__contains__#if:'.' not in perm_name/return  lead  1L
+auth                                                     doc   7L

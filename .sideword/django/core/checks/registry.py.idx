@@ -1,0 +1,4 @@
+sideword/1  django/core/checks/registry.py  3 records  ~190 tok
+Tags                      doc  3L
+CheckRegistry.register    doc  15L
+CheckRegistry.run_checks  doc  3L

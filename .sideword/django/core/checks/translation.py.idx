@@ -1,0 +1,5 @@
+sideword/1  django/core/checks/translation.py  4 records  ~90 tok
+check_setting_language_code         doc  1L
+check_setting_languages             doc  1L
+check_setting_languages_bidi        doc  1L
+check_language_settings_consistent  doc  1L

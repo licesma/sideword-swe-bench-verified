@@ -1,0 +1,14 @@
+sideword/1  django/contrib/sessions/backends/file.py  13 records  ~640 tok
+SessionStore                                              doc   3L
+SessionStore._get_storage_path#try/except:AttributeError/if:not os.path.isdir(storage_path) lead  1L
+SessionStore._key_to_file                                 doc   3L
+SessionStore._key_to_file#if:not set(session_key).issubset(VALID_KEY_CHARS) lead  3L
+SessionStore._last_modification                           doc   3L
+SessionStore._expiry_date                                 doc   3L
+SessionStore.load#try/if:file_data                        lead  2L
+SessionStore.load#try/if:file_data/assign:expiry_age      lead  1L
+SessionStore.save#assign:session_data                     lead  2L
+SessionStore.save#try~1/assign:flags                      lead  2L
+SessionStore.save#assign:dir, prefix                      lead  15L
+SessionStore.save#try~2/try/call:shutil.move              lead  3L
+SessionStore.clear_expired#for:session_file in os.listdir(storage_path)/assign:session.create lead  3L

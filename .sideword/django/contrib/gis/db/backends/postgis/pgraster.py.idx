@@ -1,0 +1,24 @@
+sideword/1  django/contrib/gis/db/backends/postgis/pgraster.py  23 records  ~720 tok
+pack                                                      doc   3L
+unpack                                                    doc   3L
+chunk                                                     doc   3L
+from_pgraster                                             doc   3L
+from_pgraster#assign:header, data                         lead  1L
+from_pgraster#assign:bands                                lead  1L
+from_pgraster#while:data/assign:pixeltype_with_flags, data lead  1L
+from_pgraster#while:data/assign:pixeltype~2               lead  1L
+from_pgraster#while:data/assign:nodata, data              lead  3L
+from_pgraster#while:data/assign:band, data                lead  1L
+from_pgraster#while:data/if:pixeltype_with_flags & BANDTYPE_FLAG_HASNODATA lead  1L
+from_pgraster#while:data/call:bands.append                lead  1L
+from_pgraster#while:data/call:pixeltypes.append           lead  1L
+from_pgraster#if:len(set(pixeltypes)) != 1                lead  3L
+to_pgraster                                               doc   3L
+to_pgraster#assign:rasterheader                           lead  3L
+to_pgraster#assign:result                                 lead  1L
+to_pgraster#for:band in rast.bands/assign:structure       lead  11L
+to_pgraster#for:band in rast.bands/assign:pixeltype       lead  1L
+to_pgraster#for:band in rast.bands/if:band.nodata_value is not None lead  1L
+to_pgraster#for:band in rast.bands/assign:bandheader      lead  1L
+to_pgraster#for:band in rast.bands/assign:result          lead  1L
+to_pgraster#return                                        lead  1L

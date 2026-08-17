@@ -21,6 +21,5 @@ class DatabaseWrapper(Psycopg2DatabaseWrapper):
 
     def prepare_database(self):
         super().prepare_database()
-        # Check that postgis extension is installed.
         with self.cursor() as cursor:
             cursor.execute("CREATE EXTENSION IF NOT EXISTS postgis")

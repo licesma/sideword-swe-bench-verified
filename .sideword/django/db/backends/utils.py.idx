@@ -1,0 +1,21 @@
+sideword/1  django/db/backends/utils.py  20 records  ~680 tok
+CursorWrapper.__exit__#try                                lead   3L
+CursorWrapper.callproc                                    lead   2L
+CursorWrapper.callproc#if:kparams is not None and not self.db.features.supports_callproc_kwargs lead   2L
+CursorWrapper._execute#with:self.db.wrap_database_errors/if:params is None/return lead   1L
+CursorDebugWrapper.execute                                lead   1L
+CursorDebugWrapper.debug_sql#try/finally/try/except:TypeError/assign:times lead   1L
+typecast_date                                             lead   3L
+typecast_date#return                                      trail  1L
+typecast_time                                             trail  1L
+typecast_time#if:'.' in seconds                           trail  1L
+typecast_timestamp                                        trail  1L
+typecast_timestamp#if:not s                               lead   2L
+typecast_timestamp#if:'-' in t                            lead   1L
+typecast_timestamp#if:'.' in seconds                      trail  1L
+split_identifier                                          lead   3L
+split_identifier                                          doc    6L
+truncate_name                                             doc    7L
+names_digest                                              doc    4L
+format_number                                             doc    4L
+strip_quotes                                              doc    5L

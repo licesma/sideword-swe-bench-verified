@@ -1,0 +1,5 @@
+sideword/1  django/core/management/commands/flush.py  4 records  ~180 tok
+Command.handle#assign:reset_sequences                     lead  1L
+Command.handle#for:app_config in apps.get_app_configs()   lead  2L
+Command.handle#if:confirm == 'yes'/if:sql_list and not inhibit_post_migrate lead  1L
+Command.handle#if:confirm == 'yes'/if:sql_list and not inhibit_post_migrate/call:emit_post_migrate_signal lead  2L

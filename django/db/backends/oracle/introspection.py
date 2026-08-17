@@ -14,7 +14,6 @@ FieldInfo = namedtuple('FieldInfo', BaseFieldInfo._fields + ('is_autofield', 'is
 class DatabaseIntrospection(BaseDatabaseIntrospection):
     cache_bust_counter = 1
 
-    # Maps type objects to Django Field types.
     @cached_property
     def data_types_reverse(self):
         if self.connection.cx_oracle_version < (8,):
@@ -70,7 +69,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return super().get_field_type(data_type, description)
 
     def get_table_list(self, cursor):
-        """Return a list of table and view names in the current database."""
         cursor.execute("""
             SELECT table_name, 't'
             FROM user_tables
@@ -88,11 +86,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return [TableInfo(self.identifier_converter(row[0]), row[1]) for row in cursor.fetchall()]
 
     def get_table_description(self, cursor, table_name):
-        """
-        Return a description of the table with the DB-API cursor.description
-        interface.
-        """
-        # user_tab_columns gives data default for columns
         cursor.execute("""
             SELECT
                 user_tab_cols.column_name,
@@ -139,7 +132,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         for desc in cursor.description:
             name = desc[0]
             internal_size, default, collation, is_autofield, is_json = field_map[name]
-            name = name % {}  # cx_Oracle, for some reason, doubles percent signs.
+            name = name % {}
             description.append(FieldInfo(
                 self.identifier_converter(name), *desc[1:3], internal_size, desc[4] or 0,
                 desc[5] or 0, *desc[6:], default, collation, is_autofield, is_json,
@@ -147,7 +140,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return description
 
     def identifier_converter(self, name):
-        """Identifier comparison is case insensitive under Oracle."""
         return name.lower()
 
     def get_sequences(self, cursor, table_name, table_fields=()):
@@ -166,7 +158,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 AND user_constraints.constraint_type = 'P'
                 AND user_tab_identity_cols.table_name = UPPER(%s)
         """, [table_name])
-        # Oracle allows only one identity column per table.
         row = cursor.fetchone()
         if row:
             return [{
@@ -174,18 +165,12 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 'table': self.identifier_converter(table_name),
                 'column': self.identifier_converter(row[1]),
             }]
-        # To keep backward compatibility for AutoFields that aren't Oracle
-        # identity columns.
         for f in table_fields:
             if isinstance(f, models.AutoField):
                 return [{'table': table_name, 'column': f.column}]
         return []
 
     def get_relations(self, cursor, table_name):
-        """
-        Return a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         table_name = table_name.upper()
         cursor.execute("""
     SELECT ca.column_name, cb.table_name, cb.column_name
@@ -233,12 +218,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return self.identifier_converter(row[0]) if row else None
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieve any constraints or keys (unique, pk, fk, check, index) across
-        one or more columns.
-        """
         constraints = {}
-        # Loop over the constraints, getting PKs, uniques, and checks
         cursor.execute("""
             SELECT
                 user_constraints.constraint_name,
@@ -272,9 +252,8 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 'unique': unique,
                 'foreign_key': None,
                 'check': check,
-                'index': unique,  # All uniques come with an index
+                'index': unique,
             }
-        # Foreign key constraints
         cursor.execute("""
             SELECT
                 cons.constraint_name,
@@ -302,7 +281,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 'index': False,
                 'columns': columns.split(','),
             }
-        # Now get indexes
         cursor.execute("""
             SELECT
                 ind.index_name,

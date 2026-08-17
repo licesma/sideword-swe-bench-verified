@@ -1,0 +1,19 @@
+sideword/1  django/contrib/admin/filters.py  18 records  ~750 tok
+<module>                                                  doc    7L
+ListFilter.title                                          trail  1L
+ListFilter.used_parameters                                lead   2L
+ListFilter.has_output                                     doc    3L
+ListFilter.choices                                        doc    5L
+ListFilter.queryset                                       doc    3L
+ListFilter.expected_parameters                            doc    4L
+SimpleListFilter.parameter_name                           lead   1L
+SimpleListFilter.value                                    doc    5L
+SimpleListFilter.lookups                                  doc    3L
+FieldListFilter.queryset#try/except:(ValueError, ValidationError)/raise:IncorrectLookupParameters lead   2L
+FieldListFilter.register#if:take_priority/call:cls._field_list_filters.insert lead   3L
+RelatedFieldListFilter.include_empty_choice               doc    4L
+RelatedFieldListFilter.field_admin_ordering               doc    3L
+DateFieldListFilter.__init__#if:timezone.is_aware(now)    lead   2L
+DateFieldListFilter.__init__#if:isinstance(field, models.DateTimeField)/else trail  1L
+AllValuesFieldListFilter                                  lead   3L
+AllValuesFieldListFilter.__init__#if:model == parent_model lead   1L

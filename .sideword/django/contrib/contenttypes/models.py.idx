@@ -1,0 +1,19 @@
+sideword/1  django/contrib/contenttypes/models.py  18 records  ~720 tok
+ContentTypeManager._cache                                 lead  2L
+ContentTypeManager.get_for_model                          doc   5L
+ContentTypeManager.get_for_model#try~2                    lead  2L
+ContentTypeManager.get_for_model#try~2/assign:ct          lead  2L
+ContentTypeManager.get_for_model#try~2/except:self.model.DoesNotExist/assign:ct, created lead  2L
+ContentTypeManager.get_for_models                         doc   3L
+ContentTypeManager.get_for_models#assign:needed_app_labels lead  1L
+ContentTypeManager.get_for_models#assign:needed_opts      lead  1L
+ContentTypeManager.get_for_models#if:needed_opts/assign:cts lead  1L
+ContentTypeManager.get_for_models#for:opts, opts_models in needed_opts.items() lead  1L
+ContentTypeManager.get_for_id                             doc   4L
+ContentTypeManager.get_for_id#try/except:KeyError/assign:ct lead  2L
+ContentTypeManager.clear_cache                            doc   3L
+ContentTypeManager._add_to_cache                          doc   1L
+ContentTypeManager._add_to_cache#assign:key               lead  2L
+ContentType.model_class                                   doc   1L
+ContentType.get_object_for_this_type                      doc   6L
+ContentType.get_all_objects_for_this_type                 doc   3L

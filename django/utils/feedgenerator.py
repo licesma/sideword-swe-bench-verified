@@ -44,11 +44,6 @@ def rfc3339_date(date):
 
 
 def get_tag_uri(url, date):
-    """
-    Create a TagURI.
-
-    See https://web.archive.org/web/20110514113830/http://diveintomark.org/archives/2004/05/28/howto-atom-id
-    """
     bits = urlparse(url)
     d = ''
     if date is not None:
@@ -57,7 +52,6 @@ def get_tag_uri(url, date):
 
 
 class SyndicationFeed:
-    "Base class for all syndication feeds. Subclasses should provide write()"
     def __init__(self, title, link, description, language=None, author_email=None,
                  author_name=None, author_link=None, subtitle=None, categories=None,
                  feed_url=None, feed_copyright=None, feed_guid=None, ttl=None, **kwargs):
@@ -86,11 +80,6 @@ class SyndicationFeed:
                  author_name=None, author_link=None, pubdate=None, comments=None,
                  unique_id=None, unique_id_is_permalink=None, categories=(),
                  item_copyright=None, ttl=None, updateddate=None, enclosures=None, **kwargs):
-        """
-        Add an item to the feed. All args are expected to be strings except
-        pubdate and updateddate, which are datetime.datetime objects, and
-        enclosures, which is an iterable of instances of the Enclosure class.
-        """
         def to_str(s):
             return str(s) if s is not None else s
         categories = categories and [to_str(c) for c in categories]
@@ -117,51 +106,26 @@ class SyndicationFeed:
         return len(self.items)
 
     def root_attributes(self):
-        """
-        Return extra attributes to place on the root (i.e. feed/channel) element.
-        Called from write().
-        """
         return {}
 
     def add_root_elements(self, handler):
-        """
-        Add elements in the root (i.e. feed/channel) element. Called
-        from write().
-        """
         pass
 
     def item_attributes(self, item):
-        """
-        Return extra attributes to place on each item (i.e. item/entry) element.
-        """
         return {}
 
     def add_item_elements(self, handler, item):
-        """
-        Add elements on each item (i.e. item/entry) element.
-        """
         pass
 
     def write(self, outfile, encoding):
-        """
-        Output the feed in the given encoding to outfile, which is a file-like
-        object. Subclasses should override this.
-        """
         raise NotImplementedError('subclasses of SyndicationFeed must provide a write() method')
 
     def writeString(self, encoding):
-        """
-        Return the feed in the given encoding as a string.
-        """
         s = StringIO()
         self.write(s, encoding)
         return s.getvalue()
 
     def latest_post_date(self):
-        """
-        Return the latest item's pubdate or updateddate. If no items
-        have either of these attributes this return the current UTC date/time.
-        """
         latest_date = None
         date_keys = ('updateddate', 'pubdate')
 
@@ -176,9 +140,7 @@ class SyndicationFeed:
 
 
 class Enclosure:
-    """An RSS enclosure"""
     def __init__(self, url, length, mime_type):
-        "All args are expected to be strings"
         self.length, self.mime_type = length, mime_type
         self.url = iri_to_uri(url)
 
@@ -239,7 +201,6 @@ class RssUserland091Feed(RssFeed):
 
 
 class Rss201rev2Feed(RssFeed):
-    # Spec: https://cyber.harvard.edu/rss/rss.html
     _version = "2.0"
 
     def add_item_elements(self, handler, item):
@@ -248,7 +209,6 @@ class Rss201rev2Feed(RssFeed):
         if item['description'] is not None:
             handler.addQuickElement("description", item['description'])
 
-        # Author information.
         if item["author_name"] and item["author_email"]:
             handler.addQuickElement("author", "%s (%s)" % (item['author_email'], item['author_name']))
         elif item["author_email"]:
@@ -270,7 +230,6 @@ class Rss201rev2Feed(RssFeed):
         if item['ttl'] is not None:
             handler.addQuickElement("ttl", item['ttl'])
 
-        # Enclosure.
         if item['enclosures']:
             enclosures = list(item['enclosures'])
             if len(enclosures) > 1:
@@ -285,13 +244,11 @@ class Rss201rev2Feed(RssFeed):
                 'type': enclosure.mime_type,
             })
 
-        # Categories.
         for cat in item['categories']:
             handler.addQuickElement("category", cat)
 
 
 class Atom1Feed(SyndicationFeed):
-    # Spec: https://tools.ietf.org/html/rfc4287
     content_type = 'application/atom+xml; charset=utf-8'
     ns = "http://www.w3.org/2005/Atom"
 
@@ -347,7 +304,6 @@ class Atom1Feed(SyndicationFeed):
         if item['updateddate'] is not None:
             handler.addQuickElement('updated', rfc3339_date(item['updateddate']))
 
-        # Author information.
         if item['author_name'] is not None:
             handler.startElement("author", {})
             handler.addQuickElement("name", item['author_name'])
@@ -357,18 +313,15 @@ class Atom1Feed(SyndicationFeed):
                 handler.addQuickElement("uri", item['author_link'])
             handler.endElement("author")
 
-        # Unique ID.
         if item['unique_id'] is not None:
             unique_id = item['unique_id']
         else:
             unique_id = get_tag_uri(item['link'], item['pubdate'])
         handler.addQuickElement("id", unique_id)
 
-        # Summary.
         if item['description'] is not None:
             handler.addQuickElement("summary", item['description'], {"type": "html"})
 
-        # Enclosures.
         for enclosure in item['enclosures']:
             handler.addQuickElement('link', '', {
                 'rel': 'enclosure',
@@ -377,15 +330,11 @@ class Atom1Feed(SyndicationFeed):
                 'type': enclosure.mime_type,
             })
 
-        # Categories.
         for cat in item['categories']:
             handler.addQuickElement("category", "", {"term": cat})
 
-        # Rights.
         if item['item_copyright'] is not None:
             handler.addQuickElement("rights", item['item_copyright'])
 
 
-# This isolates the decision of what the system default is, so calling code can
-# do "feedgenerator.DefaultFeed" instead of "feedgenerator.Rss201rev2Feed".
 DefaultFeed = Rss201rev2Feed

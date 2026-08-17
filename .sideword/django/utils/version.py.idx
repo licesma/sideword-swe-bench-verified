@@ -1,0 +1,9 @@
+sideword/1  django/utils/version.py  8 records  ~340 tok
+PY36                                              lead  4L
+get_version                                       doc   1L
+get_version#assign:main                           lead  4L
+get_main_version                                  doc   1L
+get_complete_version                              doc   4L
+get_git_changeset                                 doc   6L
+get_git_changeset#if:'__file__' not in globals()  lead  2L
+get_version_tuple                                 doc   4L

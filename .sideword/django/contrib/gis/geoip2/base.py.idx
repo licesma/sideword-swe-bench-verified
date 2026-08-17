@@ -1,0 +1,32 @@
+sideword/1  django/contrib/gis/geoip2/base.py  31 records  ~1120 tok
+GEOIP_SETTINGS                                            lead  1L
+GeoIP2.MODE_AUTO                                          lead  2L
+GeoIP2.MODE_MMAP_EXT                                      lead  1L
+GeoIP2.MODE_MMAP                                          lead  1L
+GeoIP2.MODE_FILE                                          lead  1L
+GeoIP2.MODE_MEMORY                                        lead  1L
+GeoIP2._city_file                                         lead  1L
+GeoIP2._city                                              lead  1L
+GeoIP2.__init__                                           doc   22L
+GeoIP2.__init__#if:cache in self.cache_options            lead  1L
+GeoIP2.__init__#assign:path~1                             lead  1L
+GeoIP2.__init__#if:path.is_dir()/assign:country_db        lead  3L
+GeoIP2.__init__#if:path.is_dir()/elif:path.is_file()/assign:reader lead  3L
+GeoIP2.__init__#if:path.is_dir()/elif:path.is_file()/if:db_type.endswith('City')/assign:self._city lead  1L
+GeoIP2.__init__#if:path.is_dir()/elif:path.is_file()/if:db_type.endswith('City')/elif:db_type.endswith('Country')/assign:self._country lead  1L
+GeoIP2.__del__#if:self._reader                            lead  1L
+GeoIP2._check_query                                       doc   1L
+GeoIP2._check_query#if:not isinstance(query, str)         lead  1L
+GeoIP2._check_query#if:city_or_country and not (self._country or self._city) lead  1L
+GeoIP2._check_query#try                                   lead  1L
+GeoIP2.city                                               doc   5L
+GeoIP2.country_code                                       doc   1L
+GeoIP2.country_name                                       doc   1L
+GeoIP2.country                                            doc   5L
+GeoIP2.country#assign:enc_query                           lead  1L
+GeoIP2.coords                                             lead  1L
+GeoIP2.lon_lat                                            doc   1L
+GeoIP2.lat_lon                                            doc   1L
+GeoIP2.geos                                               doc   1L
+GeoIP2.info#decorator:property                            lead  1L
+GeoIP2.info                                               doc   1L

@@ -1,0 +1,33 @@
+sideword/1  django/contrib/gis/db/models/fields.py  32 records  ~1410 tok
+_srid_cache                                               lead   3L
+get_srid_info                                             doc    5L
+get_srid_info#try/assign:SpatialRefSys                    lead   1L
+BaseSpatialField                                          doc    7L
+BaseSpatialField.__init__                                 doc    13L
+BaseSpatialField.spatial_index                            lead   1L
+BaseSpatialField.srid                                     lead   2L
+BaseSpatialField.__init__#assign:kwargs['verbose_name']   lead   2L
+BaseSpatialField.deconstruct#assign:kwargs['srid']        lead   2L
+BaseSpatialField.geodetic                                 doc    4L
+BaseSpatialField.get_placeholder                          doc    4L
+BaseSpatialField.get_srid                                 doc    6L
+BaseSpatialField.get_srid#assign:srid                     trail  1L
+BaseSpatialField.get_raster_prep_value                    doc    3L
+BaseSpatialField.get_prep_value#if:isinstance(obj, GEOSGeometry) lead   2L
+BaseSpatialField.get_prep_value#if:isinstance(obj, GEOSGeometry)/else/assign:is_candidate lead   1L
+BaseSpatialField.get_prep_value#if:isinstance(obj, GEOSGeometry)/else/assign:raster lead   1L
+BaseSpatialField.get_prep_value#assign:obj.srid           lead   1L
+GeometryField                                             doc    3L
+GeometryField.geom_type                                   lead   1L
+GeometryField.__init__                                    doc    17L
+GeometryField.dim                                         lead   1L
+GeometryField.geography                                   lead   1L
+GeometryField._extent                                     lead   2L
+GeometryField.deconstruct#if:self.dim != 2                lead   1L
+GeometryField.contribute_to_class#call:setattr            lead   1L
+GeometryField.select_format                               doc    5L
+PointField                                                lead   1L
+ExtentField                                               doc    1L
+RasterField                                               doc    3L
+RasterField._check_connection#if:not connection.features.gis_enabled or not connection.features.supports_raster lead   1L
+RasterField.contribute_to_class#call:setattr              lead   4L

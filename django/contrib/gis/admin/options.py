@@ -28,18 +28,10 @@ class GISModelAdmin(GeoModelAdminMixin, ModelAdmin):
     pass
 
 
-# RemovedInDjango50Warning.
 spherical_mercator_srid = 3857
 
 
-# RemovedInDjango50Warning.
 class GeoModelAdmin(ModelAdmin):
-    """
-    The administration options class for Geographic models. Map settings
-    may be overloaded from their defaults to create custom maps.
-    """
-    # The default map settings that may be overloaded -- still subject
-    # to API changes.
     default_lon = 0
     default_lat = 0
     default_zoom = 4
@@ -81,28 +73,16 @@ class GeoModelAdmin(ModelAdmin):
 
     @property
     def media(self):
-        "Injects OpenLayers JavaScript into the admin."
         return super().media + Media(js=[self.openlayers_url] + self.extra_js)
 
     def formfield_for_dbfield(self, db_field, request, **kwargs):
-        """
-        Overloaded from ModelAdmin so that an OpenLayersWidget is used
-        for viewing/editing 2D GeometryFields (OpenLayers 2 does not support
-        3D editing).
-        """
         if isinstance(db_field, models.GeometryField) and db_field.dim < 3:
-            # Setting the widget with the newly defined widget.
             kwargs['widget'] = self.get_map_widget(db_field)
             return db_field.formfield(**kwargs)
         else:
             return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     def get_map_widget(self, db_field):
-        """
-        Return a subclass of the OpenLayersWidget (or whatever was specified
-        in the `widget` attribute) using the settings from the attributes set
-        in this class.
-        """
         is_collection = db_field.geom_type in ('MULTIPOINT', 'MULTILINESTRING', 'MULTIPOLYGON', 'GEOMETRYCOLLECTION')
         if is_collection:
             if db_field.geom_type == 'GEOMETRYCOLLECTION':
@@ -139,7 +119,7 @@ class GeoModelAdmin(ModelAdmin):
                 'num_zoom': self.num_zoom,
                 'max_zoom': self.max_zoom,
                 'min_zoom': self.min_zoom,
-                'units': self.units,  # likely should get from object
+                'units': self.units,
                 'max_resolution': self.max_resolution,
                 'max_extent': self.max_extent,
                 'modifiable': self.modifiable,
@@ -159,7 +139,6 @@ class GeoModelAdmin(ModelAdmin):
         return OLMap
 
 
-# RemovedInDjango50Warning.
 class OSMGeoAdmin(GeoModelAdmin):
     map_template = 'gis/admin/osm.html'
     num_zoom = 20

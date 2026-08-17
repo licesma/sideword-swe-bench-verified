@@ -1,0 +1,11 @@
+sideword/1  django/db/models/functions/text.py  10 records  ~410 tok
+ConcatPair                               doc   4L
+ConcatPair.as_mysql#return               lead  1L
+ConcatPair.coalesce#assign:c             lead  1L
+Concat                                   doc   5L
+Concat._paired#if:len(expressions) == 2  lead  3L
+Left.__init__                            doc   4L
+Length                                   doc   1L
+Reverse.as_oracle#return                 lead  2L
+StrIndex                                 doc   5L
+Substr.__init__                          doc   5L

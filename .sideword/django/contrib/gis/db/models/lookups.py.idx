@@ -1,0 +1,23 @@
+sideword/1  django/contrib/gis/db/models/lookups.py  22 records  ~820 tok
+GISLookup.process_rhs_params#if:self.rhs_params/if:len(self.rhs_params) == (2 if self.lookup_name == 'relate' else 1) lead  1L
+GISLookup.process_band_indices                            doc   4L
+GISLookup.process_band_indices#if:only_lhs                lead  2L
+GISLookup.get_db_prep_lookup#return                       lead  1L
+GISLookup.process_rhs#if:isinstance(self.rhs, Query)/return lead  1L
+GISLookup.get_rhs_op#return                               lead  3L
+OverlapsLeftLookup#decorator:BaseSpatialField.register_lookup lead  3L
+OverlapsLeftLookup                                        doc   4L
+OverlapsRightLookup                                       doc   4L
+OverlapsBelowLookup                                       doc   4L
+OverlapsAboveLookup                                       doc   4L
+LeftLookup                                                doc   4L
+RightLookup                                               doc   4L
+StrictlyBelowLookup                                       doc   4L
+StrictlyAboveLookup                                       doc   4L
+SameAsLookup                                              doc   5L
+BBContainsLookup                                          doc   4L
+BBOverlapsLookup                                          doc   3L
+ContainedLookup                                           doc   4L
+ContainsLookup#decorator:BaseSpatialField.register_lookup lead  3L
+RelateLookup.process_rhs#assign:pattern                   lead  1L
+DistanceLookupBase.process_rhs_params#if:len(self.rhs_params) > 1 and self.rhs_params[1] != 'spheroid' lead  1L

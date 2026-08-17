@@ -1,0 +1,4 @@
+sideword/1  django/template/loader.py  3 records  ~130 tok
+get_template      doc  5L
+select_template   doc  7L
+render_to_string  doc  5L

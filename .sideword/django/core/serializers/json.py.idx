@@ -1,0 +1,9 @@
+sideword/1  django/core/serializers/json.py  8 records  ~180 tok
+<module>                                                  doc   3L
+Serializer                                                doc   1L
+Serializer._init_options#if:self.options.get('indent')/assign:self.json_kwargs['separators'] lead  1L
+Serializer.end_object#assign:indent                       lead  1L
+Serializer.getvalue#return                                lead  1L
+Deserializer                                              doc   1L
+DjangoJSONEncoder                                         doc   4L
+DjangoJSONEncoder.default#if:isinstance(o, datetime.datetime) lead  1L

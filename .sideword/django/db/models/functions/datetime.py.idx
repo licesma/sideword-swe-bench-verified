@@ -1,0 +1,17 @@
+sideword/1  django/db/models/functions/datetime.py  16 records  ~570 tok
+TimezoneMixin.get_tzname#assign:tzname                    lead  4L
+Extract.as_sql#if:isinstance(lhs_output_field, DateTimeField)/else/assert:False lead  2L
+Extract.resolve_expression#if:type(field) == DateField and copy.lookup_name in ('hour', 'minute', 'second') lead  1L
+ExtractIsoYear                                            doc   1L
+ExtractWeek                                               doc   4L
+ExtractWeekDay                                            doc   5L
+ExtractIsoWeekDay                                         doc   1L
+Now.as_postgresql#return                                  lead  3L
+TruncBase.__init__                                        lead  2L
+TruncBase.resolve_expression#if:not isinstance(field, (DateField, TimeField)) lead  1L
+TruncBase.resolve_expression#if:not isinstance(copy.output_field, (DateField, DateTimeField, TimeField)) lead  2L
+TruncBase.resolve_expression#assign:class_output_field    lead  2L
+Trunc.__init__                                            lead  2L
+TruncWeek                                                 doc   1L
+TruncDate.as_sql#assign:lhs, lhs_params                   lead  1L
+TruncTime.as_sql#assign:lhs, lhs_params                   lead  1L

@@ -4,12 +4,6 @@ from .base import Operation
 
 
 class SeparateDatabaseAndState(Operation):
-    """
-    Take two lists of operations - ones that will be used for the database,
-    and ones that will be used for the state change. This allows operations
-    that don't support state change to have it applied, or have operations
-    that affect the state or not the database, or so on.
-    """
 
     serialization_expand_args = ['database_operations', 'state_operations']
 
@@ -34,7 +28,6 @@ class SeparateDatabaseAndState(Operation):
             state_operation.state_forwards(app_label, state)
 
     def database_forwards(self, app_label, schema_editor, from_state, to_state):
-        # We calculate state separately in here since our state functions aren't useful
         for database_operation in self.database_operations:
             to_state = from_state.clone()
             database_operation.state_forwards(app_label, to_state)
@@ -42,15 +35,11 @@ class SeparateDatabaseAndState(Operation):
             from_state = to_state
 
     def database_backwards(self, app_label, schema_editor, from_state, to_state):
-        # We calculate state separately in here since our state functions aren't useful
         to_states = {}
         for dbop in self.database_operations:
             to_states[dbop] = to_state
             to_state = to_state.clone()
             dbop.state_forwards(app_label, to_state)
-        # to_state now has the states of all the database_operations applied
-        # which is the from_state for the backwards migration of the last
-        # operation.
         for database_operation in reversed(self.database_operations):
             from_state = to_state
             to_state = to_states[database_operation]
@@ -61,12 +50,6 @@ class SeparateDatabaseAndState(Operation):
 
 
 class RunSQL(Operation):
-    """
-    Run some raw SQL. A reverse SQL statement may be provided.
-
-    Also accept a list of operations that represent the state change effected
-    by this SQL change, in case it's custom column/table creation/deletion.
-    """
     noop = ''
 
     def __init__(self, sql, reverse_sql=None, state_operations=None, hints=None, elidable=False):
@@ -131,19 +114,14 @@ class RunSQL(Operation):
 
 
 class RunPython(Operation):
-    """
-    Run Python code in a context suitable for doing versioned ORM operations.
-    """
 
     reduces_to_sql = False
 
     def __init__(self, code, reverse_code=None, atomic=None, hints=None, elidable=False):
         self.atomic = atomic
-        # Forwards code
         if not callable(code):
             raise ValueError("RunPython must be supplied with a callable")
         self.code = code
-        # Reverse code
         if reverse_code is None:
             self.reverse_code = None
         else:
@@ -174,19 +152,11 @@ class RunPython(Operation):
         return self.reverse_code is not None
 
     def state_forwards(self, app_label, state):
-        # RunPython objects have no state effect. To add some, combine this
-        # with SeparateDatabaseAndState.
         pass
 
     def database_forwards(self, app_label, schema_editor, from_state, to_state):
-        # RunPython has access to all models. Ensure that all models are
-        # reloaded in case any are delayed.
         from_state.clear_delayed_apps_cache()
         if router.allow_migrate(schema_editor.connection.alias, app_label, **self.hints):
-            # We now execute the Python code in a context that contains a 'models'
-            # object, representing the versioned models as an app registry.
-            # We could try to override the global cache, but then people will still
-            # use direct imports, so we go with a documentation approach instead.
             self.code(from_state.apps, schema_editor)
 
     def database_backwards(self, app_label, schema_editor, from_state, to_state):

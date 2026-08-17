@@ -10,7 +10,6 @@ from django.utils.ipv6 import is_valid_ipv6_address
 from django.utils.regex_helper import _lazy_re_compile
 from django.utils.translation import gettext_lazy as _, ngettext_lazy
 
-# These values, if given to validate(), will trigger the self.required check.
 EMPTY_VALUES = (None, '', [], (), {})
 
 
@@ -39,10 +38,6 @@ class RegexValidator:
         self.regex = _lazy_re_compile(self.regex, self.flags)
 
     def __call__(self, value):
-        """
-        Validate that the input contains (or does *not* contain, if
-        inverse_match is True) a match for the regular expression.
-        """
         regex_matches = self.regex.search(str(value))
         invalid_input = regex_matches if self.inverse_match else not regex_matches
         if invalid_input:
@@ -61,32 +56,29 @@ class RegexValidator:
 
 @deconstructible
 class URLValidator(RegexValidator):
-    ul = '\u00a1-\uffff'  # Unicode letters range (must not be a raw string).
+    ul = '\u00a1-\uffff'
 
-    # IP patterns
     ipv4_re = r'(?:0|25[0-5]|2[0-4]\d|1\d?\d?|[1-9]\d?)(?:\.(?:0|25[0-5]|2[0-4]\d|1\d?\d?|[1-9]\d?)){3}'
-    ipv6_re = r'\[[0-9a-f:.]+\]'  # (simple regex, validated later)
+    ipv6_re = r'\[[0-9a-f:.]+\]'
 
-    # Host patterns
     hostname_re = r'[a-z' + ul + r'0-9](?:[a-z' + ul + r'0-9-]{0,61}[a-z' + ul + r'0-9])?'
-    # Max length for domain name labels is 63 characters per RFC 1034 sec. 3.1
     domain_re = r'(?:\.(?!-)[a-z' + ul + r'0-9-]{1,63}(?<!-))*'
     tld_re = (
-        r'\.'                                # dot
-        r'(?!-)'                             # can't start with a dash
-        r'(?:[a-z' + ul + '-]{2,63}'         # domain label
-        r'|xn--[a-z0-9]{1,59})'              # or punycode label
-        r'(?<!-)'                            # can't end with a dash
-        r'\.?'                               # may have a trailing dot
+        r'\.'
+        r'(?!-)'
+        r'(?:[a-z' + ul + '-]{2,63}'
+        r'|xn--[a-z0-9]{1,59})'
+        r'(?<!-)'
+        r'\.?'
     )
     host_re = '(' + hostname_re + domain_re + tld_re + '|localhost)'
 
     regex = _lazy_re_compile(
-        r'^(?:[a-z0-9.+-]*)://'  # scheme is validated separately
-        r'(?:[^\s:@/]+(?::[^\s:@/]*)?@)?'  # user:pass authentication
+        r'^(?:[a-z0-9.+-]*)://'
+        r'(?:[^\s:@/]+(?::[^\s:@/]*)?@)?'
         r'(?:' + ipv4_re + '|' + ipv6_re + '|' + host_re + ')'
-        r'(?::\d{1,5})?'  # port
-        r'(?:[/?#][^\s]*)?'  # resource path
+        r'(?::\d{1,5})?'
+        r'(?:[/?#][^\s]*)?'
         r'\Z', re.IGNORECASE)
     message = _('Enter a valid URL.')
     schemes = ['http', 'https', 'ftp', 'ftps']
@@ -102,31 +94,27 @@ class URLValidator(RegexValidator):
             raise ValidationError(self.message, code=self.code, params={'value': value})
         if self.unsafe_chars.intersection(value):
             raise ValidationError(self.message, code=self.code, params={'value': value})
-        # Check if the scheme is valid.
         scheme = value.split('://')[0].lower()
         if scheme not in self.schemes:
             raise ValidationError(self.message, code=self.code, params={'value': value})
 
-        # Then check full URL
         try:
             super().__call__(value)
         except ValidationError as e:
-            # Trivial case failed. Try for possible IDN domain
             if value:
                 try:
                     scheme, netloc, path, query, fragment = urlsplit(value)
-                except ValueError:  # for example, "Invalid IPv6 URL"
+                except ValueError:
                     raise ValidationError(self.message, code=self.code, params={'value': value})
                 try:
-                    netloc = punycode(netloc)  # IDN -> ACE
-                except UnicodeError:  # invalid domain part
+                    netloc = punycode(netloc)
+                except UnicodeError:
                     raise e
                 url = urlunsplit((scheme, netloc, path, query, fragment))
                 super().__call__(url)
             else:
                 raise
         else:
-            # Now verify IPv6 in the netloc part
             host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', urlsplit(value).netloc)
             if host_match:
                 potential_ip = host_match[1]
@@ -135,10 +123,6 @@ class URLValidator(RegexValidator):
                 except ValidationError:
                     raise ValidationError(self.message, code=self.code, params={'value': value})
 
-        # The maximum length of a full host name is 253 characters per RFC 1034
-        # section 3.1. It's defined to be 255 bytes or less, but this includes
-        # one byte for the length of the name and one byte for the trailing dot
-        # that's used to indicate absolute names in DNS.
         if len(urlsplit(value).hostname) > 253:
             raise ValidationError(self.message, code=self.code, params={'value': value})
 
@@ -159,15 +143,13 @@ class EmailValidator:
     message = _('Enter a valid email address.')
     code = 'invalid'
     user_regex = _lazy_re_compile(
-        r"(^[-!#$%&'*+/=?^_`{}|~0-9A-Z]+(\.[-!#$%&'*+/=?^_`{}|~0-9A-Z]+)*\Z"  # dot-atom
-        r'|^"([\001-\010\013\014\016-\037!#-\[\]-\177]|\\[\001-\011\013\014\016-\177])*"\Z)',  # quoted-string
+        r"(^[-!#$%&'*+/=?^_`{}|~0-9A-Z]+(\.[-!#$%&'*+/=?^_`{}|~0-9A-Z]+)*\Z"
+        r'|^"([\001-\010\013\014\016-\037!#-\[\]-\177]|\\[\001-\011\013\014\016-\177])*"\Z)',
         re.IGNORECASE)
     domain_regex = _lazy_re_compile(
-        # max length for domain name labels is 63 characters per RFC 1034
         r'((?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+)(?:[A-Z0-9-]{2,63}(?<!-))\Z',
         re.IGNORECASE)
     literal_regex = _lazy_re_compile(
-        # literal form, ipv4 or ipv6 address (SMTP 4.1.3)
         r'\[([A-F0-9:.]+)\]\Z',
         re.IGNORECASE)
     domain_allowlist = ['localhost']
@@ -191,7 +173,6 @@ class EmailValidator:
 
         if (domain_part not in self.domain_allowlist and
                 not self.validate_domain_part(domain_part)):
-            # Try for possible IDN domain-part
             try:
                 domain_part = punycode(domain_part)
             except UnicodeError:
@@ -248,9 +229,6 @@ def validate_ipv4_address(value):
     except ValueError:
         raise ValidationError(_('Enter a valid IPv4 address.'), code='invalid', params={'value': value})
     else:
-        # Leading zeros are forbidden to avoid ambiguity with the octal
-        # notation. This restriction is included in Python 3.9.5+.
-        # TODO: Remove when dropping support for PY39.
         if any(
             octet != '0' and octet[0] == '0'
             for octet in value.split('.')
@@ -285,10 +263,6 @@ ip_address_validator_map = {
 
 
 def ip_address_validators(protocol, unpack_ipv4):
-    """
-    Depending on the given parameters, return the appropriate validators for
-    the GenericIPAddressField.
-    """
     if protocol != 'both' and unpack_ipv4:
         raise ValueError(
             "You can only use `unpack_ipv4` if `protocol` is set to 'both'")
@@ -395,10 +369,6 @@ class MaxLengthValidator(BaseValidator):
 
 @deconstructible
 class DecimalValidator:
-    """
-    Validate that the input does not exceed the maximum number of digits
-    expected, otherwise raise ValidationError.
-    """
     messages = {
         'invalid': _('Enter a number.'),
         'max_digits': ngettext_lazy(
@@ -427,15 +397,9 @@ class DecimalValidator:
         if exponent in {'F', 'n', 'N'}:
             raise ValidationError(self.messages['invalid'], code='invalid', params={'value': value})
         if exponent >= 0:
-            # A positive exponent adds that many trailing zeros.
             digits = len(digit_tuple) + exponent
             decimals = 0
         else:
-            # If the absolute value of the negative exponent is larger than the
-            # number of digits, then it's the same as the number of digits,
-            # because it'll consume all of the digits in digit_tuple and then
-            # add abs(exponent) - len(digit_tuple) leading zeros after the
-            # decimal point.
             if abs(exponent) > len(digit_tuple):
                 digits = decimals = abs(exponent)
             else:
@@ -526,7 +490,6 @@ def validate_image_file_extension(value):
 
 @deconstructible
 class ProhibitNullCharactersValidator:
-    """Validate that the string doesn't contain the null character."""
     message = _('Null characters are not allowed.')
     code = 'null_characters_not_allowed'
 

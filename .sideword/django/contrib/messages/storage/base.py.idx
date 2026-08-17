@@ -1,0 +1,14 @@
+sideword/1  django/contrib/messages/storage/base.py  13 records  ~680 tok
+Message                                doc   5L
+Message._prepare                       doc   4L
+BaseStorage                            doc   6L
+BaseStorage._loaded_messages           doc   4L
+BaseStorage._get                       doc   12L
+BaseStorage._store                     doc   8L
+BaseStorage._prepare_messages          doc   3L
+BaseStorage.update                     doc   6L
+BaseStorage.add                        doc   6L
+BaseStorage.add#assign:level           lead  1L
+BaseStorage.add#assign:self.added_new  lead  1L
+BaseStorage._get_level                 doc   6L
+BaseStorage._set_level                 doc   6L

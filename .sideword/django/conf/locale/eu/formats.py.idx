@@ -1,0 +1,4 @@
+sideword/1  django/conf/locale/eu/formats.py  3 records  ~130 tok
+DATE_FORMAT        lead   4L
+FIRST_DAY_OF_WEEK  trail  1L
+DECIMAL_SEPARATOR  lead   5L

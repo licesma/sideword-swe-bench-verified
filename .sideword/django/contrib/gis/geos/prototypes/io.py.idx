@@ -1,0 +1,28 @@
+sideword/1  django/contrib/gis/geos/prototypes/io.py  27 records  ~720 tok
+WKTReader_st                                              lead    1L
+wkt_reader_create                                         lead    1L
+wkt_writer_create                                         lead    1L
+wkb_reader_create                                         lead    1L
+WKBReadFunc.argtypes                                      lead    5L
+wkb_writer_create                                         lead    1L
+WKBWriteFunc                                              lead    1L
+WKBWriterGet                                              lead    1L
+IOBase                                                    lead    1L
+IOBase                                                    doc     1L
+IOBase.ptr                                                lead    1L
+IOBase.__init__#expr:self.destructor.func                 lead    2L
+_WKTReader                                                lead~1  1L
+_WKTReader                                                lead~2  3L
+_WKBReader.read                                           doc     1L
+WKTWriter                                                 lead    1L
+WKTWriter.write                                           doc     1L
+WKBWriter._handle_empty_point#if:isinstance(geom, Point) and geom.empty/if:self.srid/assign:geom lead    3L
+WKBWriter.write                                           doc     1L
+WKBWriter.write#if:self.geos_version < (3, 6, 1) and isinstance(geom, Polygon) and geom.empty/assign:wkb lead    2L
+WKBWriter.write_hex                                       doc     1L
+WKBWriter._get_byteorder                                  lead~1  1L
+WKBWriter._get_byteorder                                  lead~2  1L
+WKBWriter.outdim~1#decorator:property                     lead    1L
+WKBWriter.srid~1#decorator:property                       lead    1L
+ThreadLocalIO                                             lead    4L
+wkt_r                                                     lead    2L

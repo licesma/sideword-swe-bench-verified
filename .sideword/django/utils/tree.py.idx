@@ -1,0 +1,14 @@
+sideword/1  django/utils/tree.py  13 records  ~650 tok
+<module>                                                  doc   4L
+Node                                                      doc   5L
+Node.default                                              lead  2L
+Node.__init__                                             doc   1L
+Node._new_instance#decorator:classmethod                  lead  2L
+Node._new_instance                                        doc   8L
+Node.__len__                                              doc   1L
+Node.__bool__                                             doc   1L
+Node.__contains__                                         doc   1L
+Node.add                                                  doc   11L
+Node.add#if:self.connector != conn_type/elif:isinstance(data, Node) and not data.negated and (data.connector == conn_type or len(data) == 1)/call:self.children.extend lead  5L
+Node.add#if:self.connector != conn_type/else/call:self.children.append lead  2L
+Node.negate                                               doc   1L

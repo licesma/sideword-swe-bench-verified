@@ -8,7 +8,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
     empty_fetchmany_value = ()
     allows_group_by_pk = True
     related_fields_match_type = True
-    # MySQL doesn't support sliced subqueries with IN/ALL/ANY/SOME.
     allow_sliced_subqueries_with_in = False
     has_select_for_update = True
     supports_forward_references = False
@@ -39,10 +38,7 @@ class DatabaseFeatures(BaseDatabaseFeatures):
             SET V_I = P_I;
         END;
     """
-    # Neither MySQL nor MariaDB support partial indexes.
     supports_partial_indexes = False
-    # COLLATE must be wrapped in parentheses because MySQL treats COLLATE as an
-    # indexed expression.
     collate_as_index_expression = True
 
     supports_order_by_nulls_modifier = False
@@ -52,7 +48,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
     def test_collations(self):
         charset = 'utf8'
         if self.connection.mysql_is_mariadb and self.connection.mysql_version >= (10, 6):
-            # utf8 is an alias for utf8mb3 in MariaDB 10.6+.
             charset = 'utf8mb3'
         return {
             'ci': f'{charset}_general_ci',
@@ -129,15 +124,10 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def _mysql_storage_engine(self):
-        "Internal method used in Django tests. Don't rely on this from your code"
         return self.connection.mysql_server_data['default_storage_engine']
 
     @cached_property
     def allows_auto_pk_0(self):
-        """
-        Autoincrement primary key can be set to 0 if it doesn't generate new
-        autoincrement values.
-        """
         return 'NO_AUTO_VALUE_ON_ZERO' in self.connection.sql_mode
 
     @cached_property
@@ -146,7 +136,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def can_introspect_foreign_keys(self):
-        "Confirm support for introspected foreign keys"
         return self._mysql_storage_engine != 'MyISAM'
 
     @cached_property
@@ -218,8 +207,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supported_explain_formats(self):
-        # Alias MySQL's TRADITIONAL to TEXT for consistency with other
-        # backends.
         formats = {'JSON', 'TEXT', 'TRADITIONAL'}
         if not self.connection.mysql_is_mariadb and self.connection.mysql_version >= (8, 0, 16):
             formats.add('TREE')
@@ -227,9 +214,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supports_transactions(self):
-        """
-        All storage engines except MyISAM support transactions.
-        """
         return self._mysql_storage_engine != 'MyISAM'
 
     @cached_property
@@ -238,7 +222,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supports_default_in_lead_lag(self):
-        # To be added in https://jira.mariadb.org/browse/MDEV-12981.
         return not self.connection.mysql_is_mariadb
 
     @cached_property

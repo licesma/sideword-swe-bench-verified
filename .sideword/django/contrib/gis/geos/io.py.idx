@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/geos/io.py  4 records  ~110 tok
+<module>        doc   5L
+WKBReader       lead  1L
+WKBReader.read  doc   1L
+WKTReader.read  doc   1L

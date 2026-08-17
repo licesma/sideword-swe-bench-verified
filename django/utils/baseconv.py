@@ -1,20 +1,3 @@
-# RemovedInDjango50Warning
-# Copyright (c) 2010 Guilherme Gondim. All rights reserved.
-# Copyright (c) 2009 Simon Willison. All rights reserved.
-# Copyright (c) 2002 Drew Perttula. All rights reserved.
-#
-# License:
-#   Python Software Foundation License version 2
-#
-# See the file "LICENSE" for terms & conditions for usage, and a DISCLAIMER OF
-# ALL WARRANTIES.
-#
-# This Baseconv distribution contains no GNU General Public Licensed (GPLed)
-# code so it may be used in proprietary projects just like prior ``baseconv``
-# distributions.
-#
-# All trademarks referenced herein are property of their respective holders.
-#
 
 """
 Convert numbers from base 10 integers to base X strings and back again.
@@ -86,12 +69,10 @@ class BaseConverter:
         else:
             neg = 0
 
-        # make an integer out of the number
         x = 0
         for digit in str(number):
             x = x * len(from_digits) + from_digits.index(digit)
 
-        # create the result in base 'len(to_digits)'
         if x == 0:
             res = to_digits[0]
         else:

@@ -1,0 +1,8 @@
+sideword/1  django/core/cache/backends/db.py  7 records  ~340 tok
+<module>                                                  doc    1L
+Options                                                   doc    4L
+DatabaseCache.pickle_protocol                             lead   5L
+DatabaseCache._base_set#with:connection.cursor()/assign:b64encoded lead   2L
+DatabaseCache._base_set#with:connection.cursor()/try/with:transaction.atomic(using=db) lead   4L
+DatabaseCache._base_set#with:connection.cursor()/try/with:transaction.atomic(using=db)/if:result and mode == 'touch'/else/return trail  1L
+DatabaseCache._base_set#with:connection.cursor()/try/except:DatabaseError/return lead   1L

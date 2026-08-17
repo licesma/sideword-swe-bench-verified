@@ -1,0 +1,4 @@
+sideword/1  django/contrib/postgres/aggregates/mixins.py  3 records  ~100 tok
+OrderableAggMixin.__init__#assign:ordering~2              lead  1L
+OrderableAggMixin.set_source_expressions#assign:self.ordering lead  2L
+OrderableAggMixin._get_ordering_expressions_index         doc   1L

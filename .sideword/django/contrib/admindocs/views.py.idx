@@ -1,0 +1,23 @@
+sideword/1  django/contrib/admindocs/views.py  22 records  ~910 tok
+MODEL_METHODS_EXCLUDE                                     lead  1L
+BaseAdminDocsView                                         doc   3L
+BaseAdminDocsView.template_name                           lead  1L
+TemplateTagIndexView.get_context_data#try/except:ImproperlyConfigured/pass lead  1L
+TemplateFilterIndexView.get_context_data#try/except:ImproperlyConfigured/pass lead  1L
+ViewDetailView._get_view_func#if:get_resolver(urlconf)._is_callback(view)/try/return lead  2L
+ViewDetailView._get_view_func#if:get_resolver(urlconf)._is_callback(view)/try/except:ImportError/assign:mod, klass lead  4L
+ModelDetailView.get_context_data#try~1                    lead  1L
+ModelDetailView.get_context_data#assign:fields            lead  1L
+ModelDetailView.get_context_data#for:field in opts.fields/if:isinstance(field, models.ForeignKey) lead  2L
+ModelDetailView.get_context_data#for:field in opts.many_to_many lead  1L
+ModelDetailView.get_context_data#for:func_name, func in model.__dict__.items() lead  1L
+ModelDetailView.get_context_data#for:func_name, func in model.__dict__.items()/if:inspect.isfunction(func) or isinstance(func, (cached_property, property))/if:isinstance(func, (cached_property, property)) lead  3L
+ModelDetailView.get_context_data#for:func_name, func in model.__dict__.items()/if:inspect.isfunction(func) or isinstance(func, (cached_property, property))/if:isinstance(func, (cached_property, property))/else/assign:print_arguments lead  3L
+ModelDetailView.get_context_data#for:rel in opts.related_objects lead  1L
+TemplateDetailView.get_context_data#try/except:ImproperlyConfigured/pass lead  1L
+TemplateDetailView.get_context_data#try/else/for:index, directory in enumerate(default_engine.dirs) lead  1L
+get_return_data_type                                      lead  3L
+get_return_data_type                                      doc   1L
+get_readable_field_data_type                              doc   5L
+extract_views_from_urlpatterns                            doc   5L
+simplify_regex                                            doc   5L

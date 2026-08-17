@@ -37,7 +37,6 @@ class Command(BaseCommand):
 
     def handle_inspection(self, options):
         connection = connections[options['database']]
-        # 'table_name_filter' is a stealth option
         table_name_filter = options.get('table_name_filter')
 
         def table2model(table_name):
@@ -58,7 +57,6 @@ class Command(BaseCommand):
             known_models = []
             table_info = connection.introspection.get_table_list(cursor)
 
-            # Determine types of tables and/or views to be introspected.
             types = {'t'}
             if options['include_partitions']:
                 types.add('p')
@@ -93,11 +91,11 @@ class Command(BaseCommand):
                 yield ''
                 yield 'class %s(models.Model):' % table2model(table_name)
                 known_models.append(table2model(table_name))
-                used_column_names = []  # Holds column names used in the table so far
-                column_to_field_name = {}  # Maps column names to names of model fields
+                used_column_names = []
+                column_to_field_name = {}
                 for row in table_description:
-                    comment_notes = []  # Holds Field notes, to be displayed in a Python comment.
-                    extra_params = {}  # Holds Field parameters such as 'db_column'.
+                    comment_notes = []
+                    extra_params = {}
                     column_name = row.name
                     is_relation = column_name in relations
 
@@ -109,7 +107,6 @@ class Command(BaseCommand):
                     used_column_names.append(att_name)
                     column_to_field_name[column_name] = att_name
 
-                    # Add primary_key and unique, if necessary.
                     if column_name == primary_key_column:
                         extra_params['primary_key'] = True
                     elif column_name in unique_columns:
@@ -129,31 +126,24 @@ class Command(BaseCommand):
                         else:
                             field_type = "%s('%s'" % (rel_type, rel_to)
                     else:
-                        # Calling `get_field_type` to get the field type string and any
-                        # additional parameters and notes.
                         field_type, field_params, field_notes = self.get_field_type(connection, table_name, row)
                         extra_params.update(field_params)
                         comment_notes.extend(field_notes)
 
                         field_type += '('
 
-                    # Don't output 'id = meta.AutoField(primary_key=True)', because
-                    # that's assumed if it doesn't exist.
                     if att_name == 'id' and extra_params == {'primary_key': True}:
                         if field_type == 'AutoField(':
                             continue
                         elif field_type == connection.features.introspected_field_types['AutoField'] + '(':
                             comment_notes.append('AutoField?')
 
-                    # Add 'null' and 'blank', if the 'null_ok' flag was present in the
-                    # table description.
-                    if row.null_ok:  # If it's NULL...
+                    if row.null_ok:
                         extra_params['blank'] = True
                         extra_params['null'] = True
 
                     field_desc = '%s = %s%s' % (
                         att_name,
-                        # Custom fields will have a dotted path
                         '' if '.' in field_type else 'models.',
                         field_type,
                     )
@@ -173,9 +163,6 @@ class Command(BaseCommand):
                 yield from self.get_meta(table_name, constraints, column_to_field_name, is_view, is_partition)
 
     def normalize_col_name(self, col_name, used_column_names, is_relation):
-        """
-        Modify the column name to make it Python-compatible as a field name
-        """
         field_params = {}
         field_notes = []
 
@@ -197,7 +184,6 @@ class Command(BaseCommand):
             while new_name.find(LOOKUP_SEP) >= 0:
                 new_name = new_name.replace(LOOKUP_SEP, '_')
             if col_name.lower().find(LOOKUP_SEP) >= 0:
-                # Only add the comment if the double underscore was in the original name
                 field_notes.append("Field renamed because it contained more than one '_' in a row.")
 
         if new_name.startswith('_'):
@@ -229,11 +215,6 @@ class Command(BaseCommand):
         return new_name, field_params, field_notes
 
     def get_field_type(self, connection, table_name, row):
-        """
-        Given the database connection, the table name, and the cursor row
-        description, this routine will return the given field type name, as
-        well as any additional keyword parameters and notes for the field.
-        """
         field_params = {}
         field_notes = []
 
@@ -243,7 +224,6 @@ class Command(BaseCommand):
             field_type = 'TextField'
             field_notes.append('This field type is a guess.')
 
-        # Add max_length for all CharFields.
         if field_type == 'CharField' and row.internal_size:
             field_params['max_length'] = int(row.internal_size)
 
@@ -264,11 +244,6 @@ class Command(BaseCommand):
         return field_type, field_params, field_notes
 
     def get_meta(self, table_name, constraints, column_to_field_name, is_view, is_partition):
-        """
-        Return a sequence comprising the lines of code necessary
-        to construct the inner Meta class for the model corresponding
-        to the given database table name.
-        """
         unique_together = []
         has_unsupported_constraint = False
         for params in constraints.values():

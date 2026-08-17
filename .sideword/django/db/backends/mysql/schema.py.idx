@@ -1,0 +1,12 @@
+sideword/1  django/db/backends/mysql/schema.py  11 records  ~640 tok
+DatabaseSchemaEditor.sql_delete_column                    lead  1L
+DatabaseSchemaEditor.sql_delete_check#if:self.connection.mysql_is_mariadb/return lead  3L
+DatabaseSchemaEditor.sql_rename_column#if:self.connection.mysql_is_mariadb lead  2L
+DatabaseSchemaEditor.quote_value#assign:quoted            lead  1L
+DatabaseSchemaEditor.skip_default_on_alter#if:self._is_limited_data_type(field) and not self.connection.mysql_is_mariadb/return lead  2L
+DatabaseSchemaEditor._supports_limited_data_type_defaults#if:self.connection.mysql_is_mariadb lead  1L
+DatabaseSchemaEditor._column_default_sql#if:not self.connection.mysql_is_mariadb and self._supports_limited_data_type_defaults and self._is_limited_data_type(field)/return lead  2L
+DatabaseSchemaEditor.add_field#if:self.skip_default(field) and field.default not in (None, NOT_PROVIDED) lead  2L
+DatabaseSchemaEditor._field_should_be_indexed#if:storage == "InnoDB" and field.get_internal_type() == 'ForeignKey' and field.db_constraint lead  3L
+DatabaseSchemaEditor._delete_composed_index               doc   8L
+DatabaseSchemaEditor._set_field_new_type_null_status      doc   4L

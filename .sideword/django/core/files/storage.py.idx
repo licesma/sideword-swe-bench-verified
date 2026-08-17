@@ -1,0 +1,41 @@
+sideword/1  django/core/files/storage.py  40 records  ~1600 tok
+Storage                                                   doc   4L
+Storage.open                                              lead  2L
+Storage.open                                              doc   1L
+Storage.save                                              doc   5L
+Storage.save#if:name is None                              lead  1L
+Storage.get_valid_name                                    lead  1L
+Storage.get_valid_name                                    doc   4L
+Storage.get_alternative_name                              doc   5L
+Storage.get_available_name                                doc   4L
+Storage.get_available_name#while:self.exists(name) or (max_length and len(name) > max_length) lead  4L
+Storage.get_available_name#while:self.exists(name) or (max_length and len(name) > max_length)/assign:name lead  1L
+Storage.get_available_name#while:self.exists(name) or (max_length and len(name) > max_length)/assign:truncation lead  1L
+Storage.get_available_name#while:self.exists(name) or (max_length and len(name) > max_length)/if:truncation > 0/if:not file_root lead  1L
+Storage.generate_filename                                 doc   4L
+Storage.generate_filename#assign:dirname, filename        lead  1L
+Storage.path                                              doc   5L
+Storage.delete                                            lead  2L
+Storage.delete                                            doc   3L
+Storage.exists                                            doc   4L
+Storage.listdir                                           doc   4L
+Storage.size                                              doc   3L
+Storage.url                                               doc   4L
+Storage.get_accessed_time                                 doc   4L
+Storage.get_created_time                                  doc   4L
+Storage.get_modified_time                                 doc   4L
+FileSystemStorage                                         doc   3L
+FileSystemStorage.OS_OPEN_FLAGS                           lead  2L
+FileSystemStorage._clear_cached_properties                doc   1L
+FileSystemStorage._save#assign:directory                  lead  1L
+FileSystemStorage._save#try/if:self.directory_permissions_mode is not None/assign:old_umask lead  2L
+FileSystemStorage._save#while:True                        lead  5L
+FileSystemStorage._save#while:True/try/if:hasattr(content, 'temporary_file_path') lead  1L
+FileSystemStorage._save#while:True/try/if:hasattr(content, 'temporary_file_path')/else lead  1L
+FileSystemStorage._save#while:True/try/if:hasattr(content, 'temporary_file_path')/else/assign:fd lead  1L
+FileSystemStorage._save#while:True/try/except:FileExistsError/assign:name lead  1L
+FileSystemStorage._save#while:True/try/else/break         lead  1L
+FileSystemStorage._save#return                            lead  1L
+FileSystemStorage.delete#try                              lead  1L
+FileSystemStorage.delete#try/except:FileNotFoundError/pass lead  2L
+FileSystemStorage._datetime_from_timestamp                doc   4L

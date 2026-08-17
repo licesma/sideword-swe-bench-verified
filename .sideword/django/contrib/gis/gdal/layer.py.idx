@@ -1,0 +1,32 @@
+sideword/1  django/contrib/gis/gdal/layer.py  31 records  ~1030 tok
+Layer                                                     lead  4L
+Layer                                                     doc   1L
+Layer.__init__                                            doc   6L
+Layer._random_read                                        lead  1L
+Layer.__getitem__                                         doc   1L
+Layer.__getitem__#if:isinstance(index, int)/if:index < 0  lead  3L
+Layer.__getitem__#if:isinstance(index, int)/elif:isinstance(index, slice)/assign:start, stop, stride lead  1L
+Layer.__iter__                                            doc   1L
+Layer.__iter__#call:capi.reset_reading                    lead  1L
+Layer.__len__                                             doc   1L
+Layer.__str__                                             doc   1L
+Layer._make_feature                                       doc   6L
+Layer._make_feature#if:self._random_read/try              lead  1L
+Layer._make_feature#if:self._random_read/else/for:feat in self lead  2L
+Layer._make_feature#raise:IndexError                      lead  1L
+Layer.extent#decorator:property                           lead  1L
+Layer.extent                                              doc   1L
+Layer.name                                                doc   1L
+Layer.num_feat                                            doc   1L
+Layer.num_fields                                          doc   1L
+Layer.geom_type                                           doc   1L
+Layer.srs                                                 doc   1L
+Layer.fields                                              doc   4L
+Layer.field_types                                         doc   5L
+Layer.field_widths                                        doc   1L
+Layer.field_precisions                                    doc   1L
+Layer._set_spatial_filter#if:isinstance(filter, OGRGeometry)/elif:isinstance(filter, (tuple, list))/assign:xmin, ymin, xmax, ymax lead  2L
+Layer.get_fields                                          lead  1L
+Layer.get_fields                                          doc   4L
+Layer.get_geoms                                           doc   4L
+Layer.test_capability                                     doc   7L

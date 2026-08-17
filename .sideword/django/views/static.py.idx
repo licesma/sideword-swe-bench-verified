@@ -1,0 +1,5 @@
+sideword/1  django/views/static.py  4 records  ~300 tok
+<module>              doc   4L
+serve                 doc   15L
+serve#assign:statobj  lead  1L
+was_modified_since    doc   13L

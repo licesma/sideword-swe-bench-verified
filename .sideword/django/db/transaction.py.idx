@@ -1,0 +1,38 @@
+sideword/1  django/db/transaction.py  37 records  ~2140 tok
+TransactionManagementError                                doc   1L
+get_connection                                            doc   4L
+get_autocommit                                            doc   1L
+set_autocommit                                            doc   1L
+commit                                                    doc   1L
+rollback                                                  doc   1L
+savepoint                                                 doc   5L
+savepoint_rollback                                        doc   4L
+savepoint_commit                                          doc   4L
+clean_savepoints                                          doc   3L
+get_rollback                                              doc   1L
+set_rollback                                              doc   11L
+mark_for_rollback_on_error                                doc   17L
+on_commit                                                 doc   4L
+Atomic                                                    lead  3L
+Atomic                                                    doc   32L
+Atomic._ensure_durability                                 lead  2L
+Atomic.__enter__#if:not connection.in_atomic_block/assign:connection.commit_on_exit lead  1L
+Atomic.__enter__#if:not connection.in_atomic_block/if:not connection.get_autocommit()/assign:connection.in_atomic_block lead  3L
+Atomic.__enter__#if:connection.in_atomic_block/if:self.savepoint and not connection.needs_rollback lead  4L
+Atomic.__exit__#if:connection.savepoint_ids/else/assign:connection.in_atomic_block lead  1L
+Atomic.__exit__#try/if:connection.closed_in_transaction/pass lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/elif:exc_type is None and not connection.needs_rollback/if:connection.in_atomic_block/if:sid is not None lead  1L
+Atomic.__exit__#try/if:connection.closed_in_transaction/elif:exc_type is None and not connection.needs_rollback/if:connection.in_atomic_block/if:sid is not None/try/except:DatabaseError/try/call:connection.savepoint_commit lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/elif:exc_type is None and not connection.needs_rollback/if:connection.in_atomic_block/if:sid is not None/try/except:DatabaseError/try/except:Error/assign:connection.needs_rollback lead  3L
+Atomic.__exit__#try/if:connection.closed_in_transaction/elif:exc_type is None and not connection.needs_rollback/if:connection.in_atomic_block/else/try lead  1L
+Atomic.__exit__#try/if:connection.closed_in_transaction/elif:exc_type is None and not connection.needs_rollback/if:connection.in_atomic_block/else/try/except:DatabaseError/try/except:Error/call:connection.close lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/assign:connection.needs_rollback lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/if:connection.in_atomic_block/if:sid is None lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/if:connection.in_atomic_block/if:sid is None/else/try/call:connection.savepoint_commit lead  2L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/if:connection.in_atomic_block/if:sid is None/else/try/except:Error/assign:connection.needs_rollback lead  3L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/if:connection.in_atomic_block/else/try lead  1L
+Atomic.__exit__#try/if:connection.closed_in_transaction/else/if:connection.in_atomic_block/else/try/except:Error/call:connection.close lead  2L
+Atomic.__exit__#try/finally/if:not connection.in_atomic_block lead  1L
+Atomic.__exit__#try/finally/if:not connection.in_atomic_block/elif:not connection.savepoint_ids and not connection.commit_on_exit lead  1L
+atomic#if:callable(using)                                 lead  2L
+atomic#if:callable(using)/else                            lead  1L

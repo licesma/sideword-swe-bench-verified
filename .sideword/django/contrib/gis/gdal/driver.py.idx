@@ -1,0 +1,14 @@
+sideword/1  django/contrib/gis/gdal/driver.py  13 records  ~410 tok
+Driver                                                    doc   6L
+Driver._alias                                             lead  4L
+Driver._alias#key:esri                                    lead  1L
+Driver._alias#key:tiff                                    lead  1L
+Driver.__init__                                           doc   3L
+Driver.__init__#if:isinstance(dr_input, str)/call:self.ensure_registered lead  1L
+Driver.__init__#if:isinstance(dr_input, str)/if:dr_input.lower() in self._alias lead  2L
+Driver.__init__#if:isinstance(dr_input, str)/for:iface in (vcapi, rcapi) lead  1L
+Driver.__init__#if:not driver                             lead  1L
+Driver.ensure_registered                                  doc   3L
+Driver.ensure_registered#if:not vcapi.get_driver_count()  lead  2L
+Driver.driver_count                                       doc   3L
+Driver.name                                               doc   3L

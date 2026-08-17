@@ -1,0 +1,9 @@
+sideword/1  django/conf/locale/de/formats.py  8 records  ~220 tok
+DATE_FORMAT                                         lead    4L
+FIRST_DAY_OF_WEEK                                   trail   1L
+DATE_INPUT_FORMATS                                  lead~1  2L
+DATE_INPUT_FORMATS#item:'%d.%m.%Y'                  trail   1L
+DATE_INPUT_FORMATS                                  lead~2  1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%d.%m.%Y %H:%M'        trail   1L

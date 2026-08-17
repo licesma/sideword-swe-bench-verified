@@ -1,0 +1,4 @@
+sideword/1  django/core/cache/__init__.py  3 records  ~220 tok
+<module>                                                  doc   14L
+CacheHandler.all#return                                   lead  1L
+close_caches#for:cache in caches.all(initialized_only=True) lead  2L

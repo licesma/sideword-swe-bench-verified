@@ -1,0 +1,22 @@
+sideword/1  django/conf/locale/en_AU/formats.py  21 records  ~470 tok
+DATE_FORMAT                                         lead    4L
+DATE_FORMAT                                         trail   1L
+TIME_FORMAT                                         trail   1L
+DATETIME_FORMAT                                     trail   1L
+YEAR_MONTH_FORMAT                                   trail   1L
+MONTH_DAY_FORMAT                                    trail   1L
+SHORT_DATE_FORMAT                                   trail   1L
+SHORT_DATETIME_FORMAT                               trail   1L
+FIRST_DAY_OF_WEEK                                   trail   1L
+DATE_INPUT_FORMATS                                  lead~1  2L
+DATE_INPUT_FORMATS#item:'%d/%m/%Y'                  trail   1L
+DATE_INPUT_FORMATS                                  lead~2  4L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%Y-%m-%d %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%Y %H:%M'        trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%y %H:%M:%S'     trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%y %H:%M:%S.%f'  trail   1L
+DATETIME_INPUT_FORMATS#item:'%d/%m/%y %H:%M'        trail   1L

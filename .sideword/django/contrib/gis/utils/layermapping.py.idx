@@ -1,0 +1,91 @@
+sideword/1  django/contrib/gis/utils/layermapping.py  90 records  ~4190 tok
+<module>#import:sys                                       lead   1L
+<module>                                                  doc    7L
+LayerMapError                                             lead   1L
+LayerMapping                                              doc    1L
+LayerMapping.MULTI_TYPES                                  lead   1L
+LayerMapping.FIELD_TYPES                                  lead   2L
+LayerMapping.__init__                                     doc    6L
+LayerMapping.__init__#if:isinstance(data, (str, Path))    lead   1L
+LayerMapping.mapping                                      lead   1L
+LayerMapping.__init__#call:self.check_layer               lead   2L
+LayerMapping.__init__#if:connection.features.supports_transform lead   2L
+LayerMapping.__init__#if:transform                        lead   3L
+LayerMapping.__init__#if:encoding                         lead   1L
+LayerMapping.__init__#if:encoding/import:codecs           lead   2L
+LayerMapping.__init__#if:unique/assign:transaction_mode   trail  1L
+LayerMapping.transaction_mode                             lead   2L
+LayerMapping.check_fid_range                              lead   1L
+LayerMapping.check_fid_range                              doc    1L
+LayerMapping.check_layer                                  doc    5L
+LayerMapping.geom_field                                   lead   3L
+LayerMapping.check_layer#assign:ogr_fields                lead   2L
+LayerMapping.check_layer.check_ogr_fld                    lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items() lead   2L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/try lead   2L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/assign:fld_name lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/assign:coord_dim lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/assign:ltype lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/assign:self.geom_field lead   3L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/elif:isinstance(model_field, models.ForeignKey)/if:isinstance(ogr_name, dict)/assign:rel_model lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/else/if:model_field.__class__ not in self.FIELD_TYPES lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/else/assign:idx lead   1L
+LayerMapping.check_layer#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/else/if:not issubclass(ogr_field, self.FIELD_TYPES[model_field.__class__]) lead   1L
+LayerMapping.check_srs                                    doc    1L
+LayerMapping.check_srs#if:isinstance(source_srs, SpatialReference)/else/assign:sr lead   1L
+LayerMapping.check_unique                                 doc    1L
+LayerMapping.check_unique#if:isinstance(unique, (list, tuple))/for:attr in unique lead   1L
+LayerMapping.check_unique#if:isinstance(unique, (list, tuple))/elif:isinstance(unique, str)/if:unique not in self.mapping lead   1L
+LayerMapping.feature_kwargs                               lead   1L
+LayerMapping.feature_kwargs                               doc    4L
+LayerMapping.feature_kwargs#assign:kwargs                 lead   1L
+LayerMapping.feature_kwargs#for:field_name, ogr_name in self.mapping.items() lead   2L
+LayerMapping.feature_kwargs#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/try lead   1L
+LayerMapping.feature_kwargs#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/elif:isinstance(model_field, models.base.ModelBase)/assign:val lead   2L
+LayerMapping.feature_kwargs#for:field_name, ogr_name in self.mapping.items()/if:isinstance(model_field, GeometryField)/else/assign:val lead   1L
+LayerMapping.feature_kwargs#for:field_name, ogr_name in self.mapping.items()/assign:kwargs[field_name] lead   2L
+LayerMapping.unique_kwargs                                doc    5L
+LayerMapping.verify_ogr_field                             lead   1L
+LayerMapping.verify_ogr_field                             doc    4L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/if:self.encoding and ogr_field.value is not None/assign:val lead   2L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/try/assign:d lead   1L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/assign:dtup lead   1L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/assign:d_idx trail  1L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/assign:max_prec lead   1L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/if:d_idx < 0 lead   2L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, OFTReal) and isinstance(model_field, models.DecimalField)/if:n_prec > max_prec lead   2L
+LayerMapping.verify_ogr_field#if:isinstance(ogr_field, OFTString) and isinstance(model_field, (models.CharField, models.TextField))/elif:isinstance(ogr_field, (OFTReal, OFTString)) and isinstance(model_field, models.IntegerField)/try lead   1L
+LayerMapping.verify_fk                                    doc    4L
+LayerMapping.verify_fk#param:self                         post   3L
+LayerMapping.verify_fk#assign:fk_kwargs                   lead   1L
+LayerMapping.verify_fk#try                                lead   1L
+LayerMapping.verify_geom                                  doc    5L
+LayerMapping.verify_geom#if:self.coord_dim != geom.coord_dim lead   1L
+LayerMapping.verify_geom#if:self.make_multi(geom.geom_type, model_field)/assign:multi_type lead   1L
+LayerMapping.verify_geom#if:self.transform                lead   3L
+LayerMapping.verify_geom#return                           lead   1L
+LayerMapping.coord_transform                              lead   1L
+LayerMapping.coord_transform                              doc    1L
+LayerMapping.coord_transform#try/assign:target_srs        lead   1L
+LayerMapping.coord_transform#try/return                   lead   1L
+LayerMapping.geometry_field                               doc    1L
+LayerMapping.geometry_field#assign:opts                   lead   2L
+LayerMapping.make_multi                                   doc    4L
+LayerMapping.save                                         doc    39L
+LayerMapping.save#assign:default_range                    lead   1L
+LayerMapping.save#if:progress                             lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try        lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try/except:LayerMapError/if:strict lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try/else/assign:is_update lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try/else/if:self.unique/try lead   2L
+LayerMapping.save._save#for:feat in layer_iter/try/else/if:self.unique/try/assign:u_kwargs lead   2L
+LayerMapping.save._save#for:feat in layer_iter/try/else/if:self.unique/try/assign:geom_value lead   4L
+LayerMapping.save._save#for:feat in layer_iter/try/else/if:self.unique/try/except:ObjectDoesNotExist/assign:m lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try/else/try/call:m.save lead   1L
+LayerMapping.save._save#for:feat in layer_iter/try/else/try/except:Exception/if:strict/if:not silent lead   1L
+LayerMapping.save._save#for:feat in layer_iter/if:progress and num_feat % progress_interval == 0 lead   1L
+LayerMapping.save._save#return                            lead   2L
+LayerMapping.save#if:step and isinstance(step, int) and step < nfeat/if:default_range lead   1L
+LayerMapping.save#if:step and isinstance(step, int) and step < nfeat/for:i, end in enumerate(indices)/if:i + 1 == n_i lead   2L
+LayerMapping.save#if:step and isinstance(step, int) and step < nfeat/for:i, end in enumerate(indices)/try/except:Exception trail  1L
+LayerMapping.save#if:step and isinstance(step, int) and step < nfeat/else/call:_save lead   1L

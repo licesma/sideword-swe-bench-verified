@@ -11,10 +11,6 @@ logger = logging.getLogger('django.contrib.gis')
 
 
 class BaseGeometryWidget(Widget):
-    """
-    The base class for rich geometry widgets.
-    Render a map using the WKT of the geometry.
-    """
     geom_type = 'GEOMETRY'
     map_srid = 4326
     map_width = 600
@@ -22,7 +18,7 @@ class BaseGeometryWidget(Widget):
     display_raw = False
 
     supports_3d = False
-    template_name = ''  # set on subclasses
+    template_name = ''
 
     def __init__(self, attrs=None):
         self.attrs = {}
@@ -43,13 +39,10 @@ class BaseGeometryWidget(Widget):
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
-        # If a string reaches here (via a validation error on another
-        # field) then just reconstruct the Geometry.
         if value and isinstance(value, str):
             value = self.deserialize(value)
 
         if value:
-            # Check that srid of value and map match
             if value.srid and value.srid != self.map_srid:
                 try:
                     ogr = value.ogr
@@ -64,7 +57,7 @@ class BaseGeometryWidget(Widget):
         geom_type = gdal.OGRGeomType(self.attrs['geom_type']).name
         context.update(self.build_attrs(self.attrs, {
             'name': name,
-            'module': 'geodjango_%s' % name.replace('-', '_'),  # JS-safe
+            'module': 'geodjango_%s' % name.replace('-', '_'),
             'serialized': self.serialize(value),
             'geom_type': 'Geometry' if geom_type == 'Unknown' else geom_type,
             'STATIC_URL': settings.STATIC_URL,
@@ -95,16 +88,12 @@ class OpenLayersWidget(BaseGeometryWidget):
 
     def deserialize(self, value):
         geom = super().deserialize(value)
-        # GeoJSON assumes WGS84 (4326). Use the map's SRID instead.
         if geom and json_regex.match(value) and self.map_srid != 4326:
             geom.srid = self.map_srid
         return geom
 
 
 class OSMWidget(OpenLayersWidget):
-    """
-    An OpenLayers/OpenStreetMap-based widget.
-    """
     template_name = 'gis/openlayers-osm.html'
     default_lon = 5
     default_lat = 47

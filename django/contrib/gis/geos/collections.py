@@ -1,7 +1,3 @@
-"""
- This module houses the Geometry Collection objects:
- GeometryCollection, MultiPoint, MultiLineString, and MultiPolygon
-"""
 from ctypes import byref, c_int, c_uint
 
 from django.contrib.gis.geos import prototypes as capi
@@ -16,11 +12,7 @@ class GeometryCollection(GEOSGeometry):
     _typeid = 7
 
     def __init__(self, *args, **kwargs):
-        "Initialize a Geometry Collection from a sequence of Geometry objects."
-        # Checking the arguments
         if len(args) == 1:
-            # If only one geometry provided or a list of geometries is provided
-            #  in the first argument.
             if isinstance(args[0], (tuple, list)):
                 init_geoms = args[0]
             else:
@@ -28,29 +20,20 @@ class GeometryCollection(GEOSGeometry):
         else:
             init_geoms = args
 
-        # Ensuring that only the permitted geometries are allowed in this collection
-        # this is moved to list mixin super class
         self._check_allowed(init_geoms)
 
-        # Creating the geometry pointer array.
         collection = self._create_collection(len(init_geoms), init_geoms)
         super().__init__(collection, **kwargs)
 
     def __iter__(self):
-        "Iterate over each Geometry in the Collection."
         for i in range(len(self)):
             yield self[i]
 
     def __len__(self):
-        "Return the number of geometries in this Collection."
         return self.num_geom
 
-    # ### Methods for compatibility with ListMixin ###
     def _create_collection(self, length, items):
-        # Creating the geometry pointer array.
         geoms = (GEOM_PTR * length)(*[
-            # this is a little sloppy, but makes life easier
-            # allow GEOSGeometry types (python wrappers) or pointer types
             capi.geom_clone(getattr(g, 'ptr', g)) for g in items
         ])
         return capi.create_collection(c_int(self._typeid), byref(geoms), c_uint(length))
@@ -59,12 +42,9 @@ class GeometryCollection(GEOSGeometry):
         return capi.get_geomn(self.ptr, index)
 
     def _get_single_external(self, index):
-        "Return the Geometry from this Collection at the given index (0-based)."
-        # Checking the index and returning the corresponding GEOS geometry.
         return GEOSGeometry(capi.geom_clone(self._get_single_internal(index)), srid=self.srid)
 
     def _set_list(self, length, items):
-        "Create a new collection, and destroy the contents of the previous pointer."
         prev_ptr = self.ptr
         srid = self.srid
         self.ptr = self._create_collection(length, items)
@@ -77,17 +57,14 @@ class GeometryCollection(GEOSGeometry):
 
     @property
     def kml(self):
-        "Return the KML for this Geometry Collection."
         return '<MultiGeometry>%s</MultiGeometry>' % ''.join(g.kml for g in self)
 
     @property
     def tuple(self):
-        "Return a tuple of all the coordinates in this Geometry Collection"
         return tuple(g.tuple for g in self)
     coords = tuple
 
 
-# MultiPoint, MultiLineString, and MultiPolygon class definitions.
 class MultiPoint(GeometryCollection):
     _allowed = Point
     _typeid = 4
@@ -103,6 +80,4 @@ class MultiPolygon(GeometryCollection):
     _typeid = 6
 
 
-# Setting the allowed types here since GeometryCollection is defined before
-# its subclasses.
 GeometryCollection._allowed = (Point, LineString, LinearRing, Polygon, MultiPoint, MultiLineString, MultiPolygon)

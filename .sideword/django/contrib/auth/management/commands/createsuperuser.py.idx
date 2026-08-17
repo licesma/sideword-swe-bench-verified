@@ -1,0 +1,15 @@
+sideword/1  django/contrib/auth/management/commands/createsuperuser.py  14 records  ~520 tok
+<module>                                                  doc    3L
+Command.stdin#arg:'stdin'                                 trail  1L
+Command.handle#try~1/else/assign:user_data[PASSWORD_FIELD] lead   1L
+Command.handle#try~2/if:options['interactive']/assign:fake_user_data lead   2L
+Command.handle#try~2/if:options['interactive']/while:username is None lead   1L
+Command.handle#try~2/if:options['interactive']/for:field_name in self.UserModel.REQUIRED_FIELDS lead   1L
+Command.handle#try~2/if:options['interactive']/for:field_name in self.UserModel.REQUIRED_FIELDS/if:field.many_to_one lead   1L
+Command.handle#try~2/if:options['interactive']/while:PASSWORD_FIELD in user_data and user_data[PASSWORD_FIELD] is None lead   1L
+Command.handle#try~2/if:options['interactive']/while:PASSWORD_FIELD in user_data and user_data[PASSWORD_FIELD] is None/if:password != password2/continue lead   1L
+Command.handle#try~2/if:options['interactive']/while:PASSWORD_FIELD in user_data and user_data[PASSWORD_FIELD] is None/if:password.strip() == ''/continue lead   1L
+Command.handle#try~2/if:options['interactive']/else/if:PASSWORD_FIELD in user_data and 'DJANGO_SUPERUSER_PASSWORD' in os.environ lead   2L
+Command.handle#try~2/if:options['interactive']/else/if:username is None~1 lead   2L
+Command.get_input_data                                    doc    4L
+Command._validate_username                                doc    1L

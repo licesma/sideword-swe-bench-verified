@@ -36,10 +36,6 @@ class DjangoTemplates(BaseEngine):
             reraise(exc, self)
 
     def get_templatetag_libraries(self, custom_libraries):
-        """
-        Return a collation of template tag libraries from installed
-        applications and the supplied custom_libraries argument.
-        """
         libraries = get_installed_libraries()
         libraries.update(custom_libraries)
         return libraries
@@ -64,11 +60,6 @@ class Template:
 
 
 def copy_exception(exc, backend=None):
-    """
-    Create a new TemplateDoesNotExist. Preserve its declared attributes and
-    template debug data but discard __traceback__, __context__, and __cause__
-    to make this object suitable for keeping around (in a cache, for example).
-    """
     backend = backend or exc.backend
     new = exc.__class__(*exc.args, tried=exc.tried, backend=backend, chain=exc.chain)
     if hasattr(exc, 'template_debug'):
@@ -77,18 +68,11 @@ def copy_exception(exc, backend=None):
 
 
 def reraise(exc, backend):
-    """
-    Reraise TemplateDoesNotExist while maintaining template debug information.
-    """
     new = copy_exception(exc, backend)
     raise new from exc
 
 
 def get_template_tag_modules():
-    """
-    Yield (module_name, module_path) pairs for all installed template tag
-    libraries.
-    """
     candidates = ['django.templatetags']
     candidates.extend(
         f'{app_config.name}.templatetags'
@@ -99,7 +83,6 @@ def get_template_tag_modules():
         try:
             pkg = import_module(candidate)
         except ImportError:
-            # No templatetags package defined. This is safe to ignore.
             continue
 
         if hasattr(pkg, '__path__'):
@@ -108,12 +91,6 @@ def get_template_tag_modules():
 
 
 def get_installed_libraries():
-    """
-    Return the built-in template tag libraries and those from installed
-    applications. Libraries are stored in a dictionary where keys are the
-    individual module names, not the full module paths. Example:
-    django.templatetags.i18n is stored as i18n.
-    """
     return {
         module_name: full_name
         for module_name, full_name in get_template_tag_modules()
@@ -121,10 +98,6 @@ def get_installed_libraries():
 
 
 def get_package_libraries(pkg):
-    """
-    Recursively yield template tag libraries defined in submodules of a
-    package.
-    """
     for entry in walk_packages(pkg.__path__, pkg.__name__ + '.'):
         try:
             module = import_module(entry[1])

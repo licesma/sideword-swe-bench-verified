@@ -1,0 +1,18 @@
+sideword/1  django/contrib/sitemaps/__init__.py  17 records  ~540 tok
+ping_google                                               doc    6L
+_get_sitemap_full_url#if:sitemap_url is None~1/try/assign:sitemap_url lead   1L
+_get_sitemap_full_url#if:sitemap_url is None~1/try/except:NoReverseMatch/try/assign:sitemap_url lead   1L
+Sitemap.limit                                             lead   2L
+Sitemap.protocol                                          lead   2L
+Sitemap.i18n                                              lead   1L
+Sitemap.languages                                         lead   1L
+Sitemap.alternates                                        lead   1L
+Sitemap.x_default                                         lead   1L
+Sitemap._get#if:callable(attr)/if:self.i18n/assign:item, lang_code lead   2L
+Sitemap._items#if:self.i18n/assign:items                  lead   2L
+Sitemap._location#if:self.i18n/with:translation.override(force_lang_code or lang_code) lead   1L
+Sitemap.get_protocol#if:self.protocol is None and protocol is None lead   1L
+Sitemap.get_protocol#return                               lead   2L
+Sitemap.get_domain#if:site is None                        lead   1L
+Sitemap._urls#assign:all_items_lastmod                    trail  1L
+GenericSitemap.items#return                               lead   1L

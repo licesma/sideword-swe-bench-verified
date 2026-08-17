@@ -1,0 +1,22 @@
+sideword/1  django/db/backends/sqlite3/base.py  21 records  ~1240 tok
+<module>                                                  doc   3L
+decoder                                                   doc   3L
+none_guard                                                doc   6L
+list_aggregate                                            doc   4L
+DatabaseWrapper.data_types                                lead  3L
+DatabaseWrapper.operators                                 lead  3L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.get_connection_params#if:'check_same_thread' in kwargs and kwargs['check_same_thread'] lead  6L
+DatabaseWrapper.get_new_connection#call:conn.create_function lead  2L
+DatabaseWrapper.close#if:not self.is_in_memory_db()       lead  3L
+DatabaseWrapper._savepoint_allowed#return                 lead  5L
+DatabaseWrapper._set_autocommit#if:autocommit/else/assign:level lead  2L
+DatabaseWrapper._set_autocommit#with:self.wrap_database_errors lead  2L
+DatabaseWrapper.disable_constraint_checking#with:self.cursor()/assign:enabled lead  3L
+DatabaseWrapper.check_constraints                         doc   7L
+DatabaseWrapper.check_constraints#if:self.features.supports_pragma_foreign_key_check/with:self.cursor()/for:table_name, rowid, referenced_table_name, foreign_key_index in violations lead  1L
+DatabaseWrapper._start_transaction_under_autocommit       doc   6L
+SQLiteCursorWrapper                                       doc   5L
+_sqlite_format_dtdelta                                    doc   6L
+_sqlite_format_dtdelta#if:conn == '+'/assign:out          lead  2L

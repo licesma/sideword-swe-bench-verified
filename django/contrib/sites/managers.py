@@ -5,7 +5,6 @@ from django.db import models
 
 
 class CurrentSiteManager(models.Manager):
-    "Use this to limit objects to those associated with the current site."
 
     use_in_migrations = True
 
@@ -45,7 +44,6 @@ class CurrentSiteManager(models.Manager):
         return []
 
     def _get_field_name(self):
-        """ Return self.__field_name or 'site' or 'sites'. """
 
         if not self.__field_name:
             try:

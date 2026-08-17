@@ -10,16 +10,10 @@ from django.test.utils import NullTimeKeeper, TimeKeeper, get_runner
 class Command(BaseCommand):
     help = 'Discover and run tests in the specified modules or the current directory.'
 
-    # DiscoverRunner runs the checks after databases are set up.
     requires_system_checks = []
     test_runner = None
 
     def run_from_argv(self, argv):
-        """
-        Pre-parse the command line to extract the value of the --testrunner
-        option. This allows a test runner to define additional command line
-        arguments.
-        """
         self.test_runner = get_command_line_option(argv, '--testrunner')
         super().run_from_argv(argv)
 

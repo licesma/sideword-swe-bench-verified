@@ -1,0 +1,25 @@
+sideword/1  django/forms/boundfield.py  24 records  ~1010 tok
+BoundField                                                doc     1L
+BoundField.__str__                                        doc     1L
+BoundField.subwidgets                                     doc     7L
+BoundField.__bool__#return                                lead    1L
+BoundField.__getitem__#if:not isinstance(idx, (int, slice)) lead    2L
+BoundField.errors                                         doc     3L
+BoundField.as_widget                                      doc     5L
+BoundField.as_text                                        doc     3L
+BoundField.as_textarea                                    doc     1L
+BoundField.as_hidden                                      doc     3L
+BoundField.data                                           doc     3L
+BoundField.value                                          doc     4L
+BoundField._has_changed#if:field.show_hidden_initial/try/except:ValidationError/return lead    1L
+BoundField.label_tag                                      doc     9L
+BoundField.label_tag#if:label_suffix and contents and contents[-1] not in _(':?.!') lead~1  1L
+BoundField.label_tag#if:label_suffix and contents and contents[-1] not in _(':?.!') lead~2  1L
+BoundField.css_classes                                    doc     3L
+BoundField.is_hidden                                      doc     1L
+BoundField.auto_id                                        doc     4L
+BoundField.auto_id#assign:auto_id                         trail   1L
+BoundField.id_for_label                                   doc     5L
+BoundField.build_widget_attrs#assign:attrs/arg:attrs      trail   1L
+BoundField.build_widget_attrs#if:widget.use_required_attribute(self.initial) and self.field.required and self.form.use_required_attribute/if:hasattr(self.field, 'require_all_fields') and not self.field.require_all_fields and isinstance(self.field.widget, MultiWidget) lead    2L
+BoundWidget                                               doc     12L

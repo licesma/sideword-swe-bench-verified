@@ -1,0 +1,8 @@
+sideword/1  django/contrib/flatpages/templatetags/flatpages.py  7 records  ~430 tok
+FlatpageNode.render#if:self.starts_with                   lead  1L
+FlatpageNode.render#if:self.user                          lead  2L
+get_flatpages                                             doc   25L
+get_flatpages#if:3 <= len(bits) <= 6                      lead  1L
+get_flatpages#if:3 <= len(bits) <= 6/if:len(bits) % 2 == 0 lead  1L
+get_flatpages#if:3 <= len(bits) <= 6/if:bits[-2] != 'as'  lead  1L
+get_flatpages#if:3 <= len(bits) <= 6/if:len(bits) >= 5    lead  1L

@@ -20,10 +20,6 @@ from django.utils.module_loading import import_string
 
 
 def _issubclass(cls, classinfo):
-    """
-    issubclass() variant that doesn't raise an exception if cls isn't a
-    class.
-    """
     try:
         return issubclass(cls, classinfo)
     except TypeError:
@@ -31,16 +27,11 @@ def _issubclass(cls, classinfo):
 
 
 def _contains_subclass(class_path, candidate_paths):
-    """
-    Return whether or not a dotted class path (or a subclass of that class) is
-    found in a list of candidate paths.
-    """
     cls = import_string(class_path)
     for path in candidate_paths:
         try:
             candidate_cls = import_string(path)
         except ImportError:
-            # ImportErrors are raised elsewhere.
             continue
         if _issubclass(candidate_cls, cls):
             return True
@@ -56,9 +47,6 @@ def check_admin_app(app_configs, **kwargs):
 
 
 def check_dependencies(**kwargs):
-    """
-    Check that the admin's dependencies are correctly installed.
-    """
     from django.contrib.admin.sites import all_sites
     if not apps.is_installed('django.contrib.admin'):
         return []
@@ -163,9 +151,6 @@ class BaseModelAdminChecks:
         ]
 
     def _check_autocomplete_fields(self, obj):
-        """
-        Check that `autocomplete_fields` is a list or tuple of model fields.
-        """
         if not isinstance(obj.autocomplete_fields, (list, tuple)):
             return must_be('a list or tuple', option='autocomplete_fields', obj=obj, id='admin.E036')
         else:
@@ -175,11 +160,6 @@ class BaseModelAdminChecks:
             ]))
 
     def _check_autocomplete_fields_item(self, obj, field_name, label):
-        """
-        Check that an item in `autocomplete_fields` is a ForeignKey or a
-        ManyToManyField and that the item has a related ModelAdmin with
-        search_fields defined.
-        """
         try:
             field = obj.model._meta.get_field(field_name)
         except FieldDoesNotExist:
@@ -218,8 +198,6 @@ class BaseModelAdminChecks:
             return []
 
     def _check_raw_id_fields(self, obj):
-        """ Check that `raw_id_fields` only contains field names that are listed
-        on the model. """
 
         if not isinstance(obj.raw_id_fields, (list, tuple)):
             return must_be('a list or tuple', option='raw_id_fields', obj=obj, id='admin.E001')
@@ -230,16 +208,12 @@ class BaseModelAdminChecks:
             ))
 
     def _check_raw_id_fields_item(self, obj, field_name, label):
-        """ Check an item of `raw_id_fields`, i.e. check that field named
-        `field_name` exists in model `model` and is a ForeignKey or a
-        ManyToManyField. """
 
         try:
             field = obj.model._meta.get_field(field_name)
         except FieldDoesNotExist:
             return refer_to_missing_field(field=field_name, option=label, obj=obj, id='admin.E002')
         else:
-            # Using attname is not supported.
             if field.name != field_name:
                 return refer_to_missing_field(
                     field=field_name,
@@ -253,9 +227,6 @@ class BaseModelAdminChecks:
                 return []
 
     def _check_fields(self, obj):
-        """ Check that `fields` only refer to existing fields, doesn't contain
-        duplicates. Check if at most one of `fields` and `fieldsets` is defined.
-        """
 
         if obj.fields is None:
             return []
@@ -285,8 +256,6 @@ class BaseModelAdminChecks:
         ))
 
     def _check_fieldsets(self, obj):
-        """ Check that fieldsets is properly formatted and doesn't contain
-        duplicates. """
 
         if obj.fieldsets is None:
             return []
@@ -300,8 +269,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_fieldsets_item(self, obj, fieldset, label, seen_fields):
-        """ Check an item of `fieldsets`, i.e. check that this is a pair of a
-        set name and a dictionary containing "fields" key. """
 
         if not isinstance(fieldset, (list, tuple)):
             return must_be('a list or tuple', option=label, obj=obj, id='admin.E008')
@@ -335,9 +302,6 @@ class BaseModelAdminChecks:
         ))
 
     def _check_field_spec(self, obj, fields, label):
-        """ `fields` should be an item of `fields` or an item of
-        fieldset[1]['fields'] for any `fieldset` in `fieldsets`. It should be a
-        field name or a tuple of field names. """
 
         if isinstance(fields, tuple):
             return list(chain.from_iterable(
@@ -349,16 +313,11 @@ class BaseModelAdminChecks:
 
     def _check_field_spec_item(self, obj, field_name, label):
         if field_name in obj.readonly_fields:
-            # Stuff can be put in fields that isn't actually a model field if
-            # it's in readonly_fields, readonly_fields will handle the
-            # validation of such things.
             return []
         else:
             try:
                 field = obj.model._meta.get_field(field_name)
             except FieldDoesNotExist:
-                # If we can't find a field on the model that matches, it could
-                # be an extra field on the form.
                 return []
             else:
                 if (isinstance(field, models.ManyToManyField) and
@@ -376,9 +335,8 @@ class BaseModelAdminChecks:
                     return []
 
     def _check_exclude(self, obj):
-        """ Check that exclude is a sequence without duplicates. """
 
-        if obj.exclude is None:  # default value is None
+        if obj.exclude is None:
             return []
         elif not isinstance(obj.exclude, (list, tuple)):
             return must_be('a list or tuple', option='exclude', obj=obj, id='admin.E014')
@@ -394,7 +352,6 @@ class BaseModelAdminChecks:
             return []
 
     def _check_form(self, obj):
-        """ Check that form subclasses BaseModelForm. """
         if not _issubclass(obj.form, BaseModelForm):
             return must_inherit_from(parent='BaseModelForm', option='form',
                                      obj=obj, id='admin.E016')
@@ -402,7 +359,6 @@ class BaseModelAdminChecks:
             return []
 
     def _check_filter_vertical(self, obj):
-        """ Check that filter_vertical is a sequence of field names. """
         if not isinstance(obj.filter_vertical, (list, tuple)):
             return must_be('a list or tuple', option='filter_vertical', obj=obj, id='admin.E017')
         else:
@@ -412,7 +368,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_filter_horizontal(self, obj):
-        """ Check that filter_horizontal is a sequence of field names. """
         if not isinstance(obj.filter_horizontal, (list, tuple)):
             return must_be('a list or tuple', option='filter_horizontal', obj=obj, id='admin.E018')
         else:
@@ -422,8 +377,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_filter_item(self, obj, field_name, label):
-        """ Check one item of `filter_vertical` or `filter_horizontal`, i.e.
-        check that given field exists and is a ManyToManyField. """
 
         try:
             field = obj.model._meta.get_field(field_name)
@@ -436,7 +389,6 @@ class BaseModelAdminChecks:
                 return []
 
     def _check_radio_fields(self, obj):
-        """ Check that `radio_fields` is a dictionary. """
         if not isinstance(obj.radio_fields, dict):
             return must_be('a dictionary', option='radio_fields', obj=obj, id='admin.E021')
         else:
@@ -447,8 +399,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_radio_fields_key(self, obj, field_name, label):
-        """ Check that a key of `radio_fields` dictionary is name of existing
-        field and that the field is a ForeignKey or has `choices` defined. """
 
         try:
             field = obj.model._meta.get_field(field_name)
@@ -470,7 +420,6 @@ class BaseModelAdminChecks:
                 return []
 
     def _check_radio_fields_value(self, obj, val, label):
-        """ Check type of a value of `radio_fields` dictionary. """
 
         from django.contrib.admin.options import HORIZONTAL, VERTICAL
 
@@ -498,8 +447,6 @@ class BaseModelAdminChecks:
             return []
 
     def _check_prepopulated_fields(self, obj):
-        """ Check that `prepopulated_fields` is a dictionary containing allowed
-        field types. """
         if not isinstance(obj.prepopulated_fields, dict):
             return must_be('a dictionary', option='prepopulated_fields', obj=obj, id='admin.E026')
         else:
@@ -510,9 +457,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_prepopulated_fields_key(self, obj, field_name, label):
-        """ Check a key of `prepopulated_fields` dictionary, i.e. check that it
-        is a name of existing field and the field is one of the allowed types.
-        """
 
         try:
             field = obj.model._meta.get_field(field_name)
@@ -532,8 +476,6 @@ class BaseModelAdminChecks:
                 return []
 
     def _check_prepopulated_fields_value(self, obj, val, label):
-        """ Check a value of `prepopulated_fields` dictionary, i.e. it's an
-        iterable of existing fields. """
 
         if not isinstance(val, (list, tuple)):
             return must_be('a list or tuple', option=label, obj=obj, id='admin.E029')
@@ -544,8 +486,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_prepopulated_fields_value_item(self, obj, field_name, label):
-        """ For `prepopulated_fields` equal to {"slug": ("title",)},
-        `field_name` is "title". """
 
         try:
             obj.model._meta.get_field(field_name)
@@ -555,10 +495,8 @@ class BaseModelAdminChecks:
             return []
 
     def _check_ordering(self, obj):
-        """ Check that ordering refers to existing fields or is random. """
 
-        # ordering = None
-        if obj.ordering is None:  # The default value is None
+        if obj.ordering is None:
             return []
         elif not isinstance(obj.ordering, (list, tuple)):
             return must_be('a list or tuple', option='ordering', obj=obj, id='admin.E031')
@@ -569,7 +507,6 @@ class BaseModelAdminChecks:
             ))
 
     def _check_ordering_item(self, obj, field_name, label):
-        """ Check that `ordering` refers to existing fields. """
         if isinstance(field_name, (Combinable, models.OrderBy)):
             if not isinstance(field_name, models.OrderBy):
                 field_name = field_name.asc()
@@ -590,8 +527,6 @@ class BaseModelAdminChecks:
         elif field_name == '?':
             return []
         elif LOOKUP_SEP in field_name:
-            # Skip ordering in the format field1__field2 (FIXME: checking
-            # this format would be nice, but it's a little fiddly).
             return []
         else:
             if field_name.startswith('-'):
@@ -606,7 +541,6 @@ class BaseModelAdminChecks:
                 return []
 
     def _check_readonly_fields(self, obj):
-        """ Check that readonly_fields refers to proper attribute or field. """
 
         if obj.readonly_fields == ():
             return []
@@ -665,7 +599,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
         ]
 
     def _check_save_as(self, obj):
-        """ Check save_as is a boolean. """
 
         if not isinstance(obj.save_as, bool):
             return must_be('a boolean', option='save_as',
@@ -674,7 +607,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_save_on_top(self, obj):
-        """ Check save_on_top is a boolean. """
 
         if not isinstance(obj.save_on_top, bool):
             return must_be('a boolean', option='save_on_top',
@@ -683,7 +615,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_inlines(self, obj):
-        """ Check all inline model admin classes. """
 
         if not isinstance(obj.inlines, (list, tuple)):
             return must_be('a list or tuple', option='inlines', obj=obj, id='admin.E103')
@@ -694,7 +625,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             ))
 
     def _check_inlines_item(self, obj, inline, label):
-        """ Check one inline model admin. """
         try:
             inline_label = inline.__module__ + '.' + inline.__name__
         except AttributeError:
@@ -730,8 +660,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return inline(obj.model, obj.admin_site).check()
 
     def _check_list_display(self, obj):
-        """ Check that list_display only contains fields or usable attributes.
-        """
 
         if not isinstance(obj.list_display, (list, tuple)):
             return must_be('a list or tuple', option='list_display', obj=obj, id='admin.E107')
@@ -775,15 +703,12 @@ class ModelAdminChecks(BaseModelAdminChecks):
         return []
 
     def _check_list_display_links(self, obj):
-        """ Check that list_display_links is a unique subset of list_display.
-        """
         from django.contrib.admin.options import ModelAdmin
 
         if obj.list_display_links is None:
             return []
         elif not isinstance(obj.list_display_links, (list, tuple)):
             return must_be('a list, a tuple, or None', option='list_display_links', obj=obj, id='admin.E110')
-        # Check only if ModelAdmin.get_list_display() isn't overridden.
         elif obj.get_list_display.__func__ is ModelAdmin.get_list_display:
             return list(chain.from_iterable(
                 self._check_list_display_links_item(obj, field_name, "list_display_links[%d]" % index)
@@ -815,21 +740,12 @@ class ModelAdminChecks(BaseModelAdminChecks):
             ))
 
     def _check_list_filter_item(self, obj, item, label):
-        """
-        Check one item of `list_filter`, i.e. check if it is one of three options:
-        1. 'field' -- a basic field filter, possibly w/ relationships (e.g.
-           'field__rel')
-        2. ('field', SomeFieldListFilter) - a field-based list filter class
-        3. SomeListFilter - a non-field list filter class
-        """
         from django.contrib.admin import FieldListFilter, ListFilter
 
         if callable(item) and not isinstance(item, models.Field):
-            # If item is option 3, it should be a ListFilter...
             if not _issubclass(item, ListFilter):
                 return must_inherit_from(parent='ListFilter', option=label,
                                          obj=obj, id='admin.E113')
-            # ...  but not a FieldListFilter.
             elif issubclass(item, FieldListFilter):
                 return [
                     checks.Error(
@@ -841,17 +757,14 @@ class ModelAdminChecks(BaseModelAdminChecks):
             else:
                 return []
         elif isinstance(item, (tuple, list)):
-            # item is option #2
             field, list_filter_class = item
             if not _issubclass(list_filter_class, FieldListFilter):
                 return must_inherit_from(parent='FieldListFilter', option='%s[1]' % label, obj=obj, id='admin.E115')
             else:
                 return []
         else:
-            # item is option #1
             field = item
 
-            # Validate the field string
             try:
                 get_fields_from_path(obj.model, field)
             except (NotRelationField, FieldDoesNotExist):
@@ -866,7 +779,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
                 return []
 
     def _check_list_select_related(self, obj):
-        """ Check that list_select_related is a boolean, a list or a tuple. """
 
         if not isinstance(obj.list_select_related, (bool, list, tuple)):
             return must_be('a boolean, tuple or list', option='list_select_related', obj=obj, id='admin.E117')
@@ -874,7 +786,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_list_per_page(self, obj):
-        """ Check that list_per_page is an integer. """
 
         if not isinstance(obj.list_per_page, int):
             return must_be('an integer', option='list_per_page', obj=obj, id='admin.E118')
@@ -882,7 +793,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_list_max_show_all(self, obj):
-        """ Check that list_max_show_all is an integer. """
 
         if not isinstance(obj.list_max_show_all, int):
             return must_be('an integer', option='list_max_show_all', obj=obj, id='admin.E119')
@@ -890,8 +800,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_list_editable(self, obj):
-        """ Check that list_editable is a sequence of editable fields from
-        list_display without first element. """
 
         if not isinstance(obj.list_editable, (list, tuple)):
             return must_be('a list or tuple', option='list_editable', obj=obj, id='admin.E120')
@@ -924,8 +832,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
                         id='admin.E123',
                     )
                 ]
-            # If list_display[0] is in list_editable, check that
-            # list_display_links is set. See #22792 and #26229 for use cases.
             elif (obj.list_display[0] == field_name and not obj.list_display_links and
                     obj.list_display_links is not None):
                 return [
@@ -952,7 +858,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
                 return []
 
     def _check_search_fields(self, obj):
-        """ Check search_fields is a sequence. """
 
         if not isinstance(obj.search_fields, (list, tuple)):
             return must_be('a list or tuple', option='search_fields', obj=obj, id='admin.E126')
@@ -960,7 +865,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_date_hierarchy(self, obj):
-        """ Check that date_hierarchy refers to DateField or DateTimeField. """
 
         if obj.date_hierarchy is None:
             return []
@@ -983,10 +887,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
                     return []
 
     def _check_action_permission_methods(self, obj):
-        """
-        Actions with an allowed_permission attribute require the ModelAdmin to
-        implement a has_<perm>_permission() method for each permission.
-        """
         actions = obj._get_base_actions()
         errors = []
         for func, name, _ in actions:
@@ -1009,7 +909,6 @@ class ModelAdminChecks(BaseModelAdminChecks):
         return errors
 
     def _check_actions_uniqueness(self, obj):
-        """Check that every action has a unique __name__."""
         errors = []
         names = collections.Counter(name for _, name, _ in obj._get_base_actions())
         for name, count in names.items():
@@ -1041,13 +940,10 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
         ]
 
     def _check_exclude_of_parent_model(self, obj, parent_model):
-        # Do not perform more specific checks if the base checks result in an
-        # error.
         errors = super()._check_exclude(obj)
         if errors:
             return []
 
-        # Skip if `fk_name` is invalid.
         if self._check_relation(obj, parent_model):
             return []
 
@@ -1078,7 +974,6 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_extra(self, obj):
-        """ Check that extra is an integer. """
 
         if not isinstance(obj.extra, int):
             return must_be('an integer', option='extra', obj=obj, id='admin.E203')
@@ -1086,7 +981,6 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_max_num(self, obj):
-        """ Check that max_num is an integer. """
 
         if obj.max_num is None:
             return []
@@ -1096,7 +990,6 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_min_num(self, obj):
-        """ Check that min_num is an integer. """
 
         if obj.min_num is None:
             return []
@@ -1106,7 +999,6 @@ class InlineModelAdminChecks(BaseModelAdminChecks):
             return []
 
     def _check_formset(self, obj):
-        """ Check formset is a subclass of BaseModelFormSet. """
 
         if not _issubclass(obj.formset, BaseModelFormSet):
             return must_inherit_from(parent='BaseModelFormSet', option='formset', obj=obj, id='admin.E206')

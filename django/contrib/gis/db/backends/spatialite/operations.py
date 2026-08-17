@@ -1,7 +1,3 @@
-"""
-SQL functions reference lists:
-https://www.gaia-gis.it/gaia-sins/spatialite-sql-4.3.0.html
-"""
 from django.contrib.gis.db import models
 from django.contrib.gis.db.backends.base.operations import (
     BaseSpatialOperations,
@@ -37,7 +33,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
     from_text = 'GeomFromText'
 
     gis_operators = {
-        # Binary predicates
         'equals': SpatialiteNullCheckOperator(func='Equals'),
         'disjoint': SpatialiteNullCheckOperator(func='Disjoint'),
         'touches': SpatialiteNullCheckOperator(func='Touches'),
@@ -49,16 +44,11 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         'relate': SpatialiteNullCheckOperator(func='Relate'),
         'coveredby': SpatialiteNullCheckOperator(func='CoveredBy'),
         'covers': SpatialiteNullCheckOperator(func='Covers'),
-        # Returns true if B's bounding box completely contains A's bounding box.
         'contained': SpatialOperator(func='MbrWithin'),
-        # Returns true if A's bounding box completely contains B's bounding box.
         'bbcontains': SpatialOperator(func='MbrContains'),
-        # Returns true if A's bounding box overlaps B's bounding box.
         'bboverlaps': SpatialOperator(func='MbrOverlaps'),
-        # These are implemented here as synonyms for Equals
         'same_as': SpatialiteNullCheckOperator(func='Equals'),
         'exact': SpatialiteNullCheckOperator(func='Equals'),
-        # Distance predicates
         'dwithin': SpatialOperator(func='PtDistWithin'),
     }
 
@@ -87,7 +77,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
 
     @cached_property
     def spatial_version(self):
-        """Determine the version of the SpatiaLite library."""
         try:
             version = self.spatialite_version_tuple()[1:]
         except Exception as exc:
@@ -102,9 +91,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return version
 
     def convert_extent(self, box):
-        """
-        Convert the polygon data received from SpatiaLite to min/max values.
-        """
         if box is None:
             return None
         shell = GEOSGeometry(box).shell
@@ -113,17 +99,9 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return (xmin, ymin, xmax, ymax)
 
     def geo_db_type(self, f):
-        """
-        Return None because geometry columns are added via the
-        `AddGeometryColumn` stored procedure on SpatiaLite.
-        """
         return None
 
     def get_distance(self, f, value, lookup_type):
-        """
-        Return the distance parameters for the given geometry field,
-        lookup value, and lookup type.
-        """
         if not value:
             return []
         value = value[0]
@@ -142,11 +120,6 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return [dist_param]
 
     def _get_spatialite_func(self, func):
-        """
-        Helper routine for calling SpatiaLite functions and returning
-        their result.
-        Any error occurring in this method should be handled by the caller.
-        """
         cursor = self.connection._cursor()
         try:
             cursor.execute('SELECT %s' % func)
@@ -156,52 +129,34 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         return row[0]
 
     def geos_version(self):
-        "Return the version of GEOS used by SpatiaLite as a string."
         return self._get_spatialite_func('geos_version()')
 
     def proj_version(self):
-        """Return the version of the PROJ library used by SpatiaLite."""
         return self._get_spatialite_func('proj4_version()')
 
     def lwgeom_version(self):
-        """Return the version of LWGEOM library used by SpatiaLite."""
         return self._get_spatialite_func('lwgeom_version()')
 
     def rttopo_version(self):
-        """Return the version of RTTOPO library used by SpatiaLite."""
         return self._get_spatialite_func('rttopo_version()')
 
     def geom_lib_version(self):
-        """
-        Return the version of the version-dependant geom library used by
-        SpatiaLite.
-        """
         if self.spatial_version >= (5,):
             return self.rttopo_version()
         else:
             return self.lwgeom_version()
 
     def spatialite_version(self):
-        "Return the SpatiaLite library version as a string."
         return self._get_spatialite_func('spatialite_version()')
 
     def spatialite_version_tuple(self):
-        """
-        Return the SpatiaLite version as a tuple (version string, major,
-        minor, subminor).
-        """
         version = self.spatialite_version()
         return (version,) + get_version_tuple(version)
 
     def spatial_aggregate_name(self, agg_name):
-        """
-        Return the spatial aggregate SQL template and function for the
-        given Aggregate instance.
-        """
         agg_name = 'unionagg' if agg_name.lower() == 'union' else agg_name.lower()
         return getattr(self, agg_name)
 
-    # Routines for getting the OGC-compliant models.
     def geometry_columns(self):
         from django.contrib.gis.db.backends.spatialite.models import (
             SpatialiteGeometryColumns,

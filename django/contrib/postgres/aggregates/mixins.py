@@ -7,7 +7,6 @@ class OrderableAggMixin:
         if not isinstance(ordering, (list, tuple)):
             ordering = [ordering]
         ordering = ordering or []
-        # Transform minus sign prefixed strings into an OrderBy() expression.
         ordering = (
             (OrderBy(F(o[1:]), descending=True) if isinstance(o, str) and o[0] == '-' else o)
             for o in ordering
@@ -34,8 +33,6 @@ class OrderableAggMixin:
         return super().as_sql(compiler, connection, ordering='')
 
     def set_source_expressions(self, exprs):
-        # Extract the ordering expressions because ORDER BY clause is handled
-        # in a custom way.
         self.ordering = exprs[self._get_ordering_expressions_index():]
         return super().set_source_expressions(exprs[:self._get_ordering_expressions_index()])
 
@@ -43,6 +40,5 @@ class OrderableAggMixin:
         return super().get_source_expressions() + self.ordering
 
     def _get_ordering_expressions_index(self):
-        """Return the index at which the ordering expressions start."""
         source_expressions = self.get_source_expressions()
         return len(source_expressions) - len(self.ordering)

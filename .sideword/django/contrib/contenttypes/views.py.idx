@@ -1,0 +1,11 @@
+sideword/1  django/contrib/contenttypes/views.py  10 records  ~430 tok
+shortcut                                                  doc     3L
+shortcut#try~1                                            lead    1L
+shortcut#if:absurl.startswith(('http://', 'https://', '//')) lead~1  2L
+shortcut#if:absurl.startswith(('http://', 'https://', '//')) lead~2  1L
+shortcut#try~3                                            lead    2L
+shortcut#if:apps.is_installed('django.contrib.sites')/for:field in opts.many_to_many/if:field.remote_field.model is Site lead    1L
+shortcut#if:apps.is_installed('django.contrib.sites')/for:field in opts.many_to_many/if:field.remote_field.model is Site/if:object_domain and site_qs.filter(domain=object_domain).exists()/break lead    2L
+shortcut#if:apps.is_installed('django.contrib.sites')/for:field in opts.many_to_many/if:field.remote_field.model is Site/assign:site lead    2L
+shortcut#if:apps.is_installed('django.contrib.sites')/for:field in opts.many_to_many/else/for:field in obj._meta.fields lead    2L
+shortcut#if:object_domain is not None                     lead    2L

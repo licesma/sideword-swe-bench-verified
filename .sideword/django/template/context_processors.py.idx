@@ -1,0 +1,8 @@
+sideword/1  django/template/context_processors.py  7 records  ~310 tok
+<module>                                                  doc   8L
+csrf                                                      doc   4L
+csrf._get_val#if:token is None/return                     lead  3L
+debug                                                     doc   3L
+debug#if:settings.DEBUG and request.META.get('REMOTE_ADDR') in settings.INTERNAL_IPS/assign:context_extras['sql_queries'] lead  2L
+static                                                    doc   3L
+media                                                     doc   3L

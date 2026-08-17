@@ -17,10 +17,6 @@ from django.utils.module_loading import import_string
 from django.utils.regex_helper import _lazy_re_compile
 from django.utils.version import get_docs_version
 
-# Minimal Django templates engine to render the error templates
-# regardless of the project's TEMPLATES setting. Templates are
-# read directly from the filesystem so that the error handler
-# works even if the template loader is broken.
 DEBUG_ENGINE = Engine(
     debug=True,
     libraries={'i18n': 'django.templatetags.i18n'},
@@ -28,12 +24,6 @@ DEBUG_ENGINE = Engine(
 
 
 def builtin_template_path(name):
-    """
-    Return a path to a builtin template.
-
-    Avoid calling this function at the module level or in a class-definition
-    because __file__ may not exist, e.g. in frozen environments.
-    """
     return Path(__file__).parent / 'templates' / name
 
 
@@ -42,12 +32,6 @@ class ExceptionCycleWarning(UserWarning):
 
 
 class CallableSettingWrapper:
-    """
-    Object to wrap callable appearing in settings.
-    * Not to call in the debug page (#21345).
-    * Not to break the debug page if the callable forbidding to set attributes
-      (#23070).
-    """
     def __init__(self, callable_setting):
         self._wrapped = callable_setting
 
@@ -56,10 +40,6 @@ class CallableSettingWrapper:
 
 
 def technical_500_response(request, exc_type, exc_value, tb, status_code=500):
-    """
-    Create a technical server error response. The last three arguments are
-    the values returned from sys.exc_info() and friends.
-    """
     reporter = get_exception_reporter_class(request)(request, exc_type, exc_value, tb)
     if request.accepts('text/html'):
         html = reporter.get_traceback_html()
@@ -71,7 +51,6 @@ def technical_500_response(request, exc_type, exc_value, tb, status_code=500):
 
 @functools.lru_cache
 def get_default_exception_reporter_filter():
-    # Instantiate the default filter for the first time and cache it.
     return import_string(settings.DEFAULT_EXCEPTION_REPORTER_FILTER)()
 
 
@@ -86,18 +65,10 @@ def get_exception_reporter_class(request):
 
 
 class SafeExceptionReporterFilter:
-    """
-    Use annotations made by the sensitive_post_parameters and
-    sensitive_variables decorators to filter out sensitive information.
-    """
     cleansed_substitute = '********************'
     hidden_settings = _lazy_re_compile('API|TOKEN|KEY|SECRET|PASS|SIGNATURE', flags=re.I)
 
     def cleanse_setting(self, key, value):
-        """
-        Cleanse an individual setting key/value of sensitive content. If the
-        value is a dictionary, recursively cleanse the keys in that dictionary.
-        """
         try:
             is_sensitive = self.hidden_settings.search(key)
         except TypeError:
@@ -120,10 +91,6 @@ class SafeExceptionReporterFilter:
         return cleansed
 
     def get_safe_settings(self):
-        """
-        Return a dictionary of the settings module with values of sensitive
-        settings replaced with stars (*********).
-        """
         settings_dict = {}
         for k in dir(settings):
             if k.isupper():
@@ -131,28 +98,14 @@ class SafeExceptionReporterFilter:
         return settings_dict
 
     def get_safe_request_meta(self, request):
-        """
-        Return a dictionary of request.META with sensitive values redacted.
-        """
         if not hasattr(request, 'META'):
             return {}
         return {k: self.cleanse_setting(k, v) for k, v in request.META.items()}
 
     def is_active(self, request):
-        """
-        This filter is to add safety in production environments (i.e. DEBUG
-        is False). If DEBUG is True then your site is not safe anyway.
-        This hook is provided as a convenience to easily activate or
-        deactivate the filter on a per request basis.
-        """
         return settings.DEBUG is False
 
     def get_cleansed_multivaluedict(self, request, multivaluedict):
-        """
-        Replace the keys in a MultiValueDict marked as sensitive with stars.
-        This mitigates leaking sensitive POST parameters if something like
-        request.POST['nonexistent_key'] throws an exception (#21098).
-        """
         sensitive_post_parameters = getattr(request, 'sensitive_post_parameters', [])
         if self.is_active(request) and sensitive_post_parameters:
             multivaluedict = multivaluedict.copy()
@@ -162,10 +115,6 @@ class SafeExceptionReporterFilter:
         return multivaluedict
 
     def get_post_parameters(self, request):
-        """
-        Replace the values of POST parameters marked as sensitive with
-        stars (*********).
-        """
         if request is None:
             return {}
         else:
@@ -173,12 +122,10 @@ class SafeExceptionReporterFilter:
             if self.is_active(request) and sensitive_post_parameters:
                 cleansed = request.POST.copy()
                 if sensitive_post_parameters == '__ALL__':
-                    # Cleanse all parameters.
                     for k in cleansed:
                         cleansed[k] = self.cleansed_substitute
                     return cleansed
                 else:
-                    # Cleanse only the specified parameters.
                     for param in sensitive_post_parameters:
                         if param in cleansed:
                             cleansed[param] = self.cleansed_substitute
@@ -188,32 +135,20 @@ class SafeExceptionReporterFilter:
 
     def cleanse_special_types(self, request, value):
         try:
-            # If value is lazy or a complex object of another kind, this check
-            # might raise an exception. isinstance checks that lazy
-            # MultiValueDicts will have a return value.
             is_multivalue_dict = isinstance(value, MultiValueDict)
         except Exception as e:
             return '{!r} while evaluating {!r}'.format(e, value)
 
         if is_multivalue_dict:
-            # Cleanse MultiValueDicts (request.POST is the one we usually care about)
             value = self.get_cleansed_multivaluedict(request, value)
         return value
 
     def get_traceback_frame_variables(self, request, tb_frame):
-        """
-        Replace the values of variables marked as sensitive with
-        stars (*********).
-        """
-        # Loop through the frame's callers to see if the sensitive_variables
-        # decorator was used.
         current_frame = tb_frame.f_back
         sensitive_variables = None
         while current_frame is not None:
             if (current_frame.f_code.co_name == 'sensitive_variables_wrapper' and
                     'sensitive_variables_wrapper' in current_frame.f_locals):
-                # The sensitive_variables decorator was used, so we take note
-                # of the sensitive variables' names.
                 wrapper = current_frame.f_locals['sensitive_variables_wrapper']
                 sensitive_variables = getattr(wrapper, 'sensitive_variables', None)
                 break
@@ -222,11 +157,9 @@ class SafeExceptionReporterFilter:
         cleansed = {}
         if self.is_active(request) and sensitive_variables:
             if sensitive_variables == '__ALL__':
-                # Cleanse all variables
                 for name in tb_frame.f_locals:
                     cleansed[name] = self.cleansed_substitute
             else:
-                # Cleanse specified variables
                 for name, value in tb_frame.f_locals.items():
                     if name in sensitive_variables:
                         value = self.cleansed_substitute
@@ -234,17 +167,11 @@ class SafeExceptionReporterFilter:
                         value = self.cleanse_special_types(request, value)
                     cleansed[name] = value
         else:
-            # Potentially cleanse the request and any MultiValueDicts if they
-            # are one of the frame variables.
             for name, value in tb_frame.f_locals.items():
                 cleansed[name] = self.cleanse_special_types(request, value)
 
         if (tb_frame.f_code.co_name == 'sensitive_variables_wrapper' and
                 'sensitive_variables_wrapper' in tb_frame.f_locals):
-            # For good measure, obfuscate the decorated function's arguments in
-            # the sensitive_variables decorator's frame, in case the variables
-            # associated with those arguments were meant to be obfuscated from
-            # the decorated function's frame.
             cleansed['func_args'] = self.cleansed_substitute
             cleansed['func_kwargs'] = self.cleansed_substitute
 
@@ -252,7 +179,6 @@ class SafeExceptionReporterFilter:
 
 
 class ExceptionReporter:
-    """Organize and coordinate reporting on exceptions."""
 
     @property
     def html_template_path(self):
@@ -275,10 +201,6 @@ class ExceptionReporter:
         self.postmortem = None
 
     def _get_raw_insecure_uri(self):
-        """
-        Return an absolute URI from variables available in this request. Skip
-        allowed hosts protection, so may return insecure URI.
-        """
         return '{scheme}://{host}{path}'.format(
             scheme=self.request.scheme,
             host=self.request._get_raw_host(),
@@ -286,7 +208,6 @@ class ExceptionReporter:
         )
 
     def get_traceback_data(self):
-        """Return a dictionary containing traceback information."""
         if self.exc_type and issubclass(self.exc_type, TemplateDoesNotExist):
             self.template_does_not_exist = True
             self.postmortem = self.exc_value.chain or [self.exc_value]
@@ -297,7 +218,6 @@ class ExceptionReporter:
                 frame_vars = []
                 for k, v in frame['vars']:
                     v = pprint(v)
-                    # Trim large blobs of data
                     if len(v) > 4096:
                         v = '%s… <trimmed %d bytes string>' % (v[0:4096], len(v))
                     frame_vars.append((k, v))
@@ -322,8 +242,6 @@ class ExceptionReporter:
             try:
                 user_str = str(self.request.user)
             except Exception:
-                # request.user may raise OperationalError if the database is
-                # unavailable, for example.
                 user_str = '[unable to retrieve the current user]'
 
         c = {
@@ -350,7 +268,6 @@ class ExceptionReporter:
             c['request_COOKIES_items'] = self.request.COOKIES.items()
             c['request_insecure_uri'] = self._get_raw_insecure_uri()
 
-        # Check whether exception info is available
         if self.exc_type:
             c['exception_type'] = self.exc_type.__name__
         if self.exc_value:
@@ -360,14 +277,12 @@ class ExceptionReporter:
         return c
 
     def get_traceback_html(self):
-        """Return HTML version of debug 500 HTTP error page."""
         with self.html_template_path.open(encoding='utf-8') as fh:
             t = DEBUG_ENGINE.from_string(fh.read())
         c = Context(self.get_traceback_data(), use_l10n=False)
         return t.render(c)
 
     def get_traceback_text(self):
-        """Return plain text version of debug 500 HTTP error page."""
         with self.text_template_path.open(encoding='utf-8') as fh:
             t = DEBUG_ENGINE.from_string(fh.read())
         c = Context(self.get_traceback_data(), autoescape=False, use_l10n=False)
@@ -391,22 +306,13 @@ class ExceptionReporter:
         return source
 
     def _get_lines_from_file(self, filename, lineno, context_lines, loader=None, module_name=None):
-        """
-        Return context_lines before and after lineno from file.
-        Return (pre_context_lineno, pre_context, context_line, post_context).
-        """
         source = self._get_source(filename, loader, module_name)
         if source is None:
             return None, [], None, []
 
-        # If we just read the source from a file, or if the loader did not
-        # apply tokenize.detect_encoding to decode the source into a
-        # string, then we should do that ourselves.
         if isinstance(source[0], bytes):
             encoding = 'ascii'
             for line in source[:2]:
-                # File coding may be specified. Match pattern from PEP-263
-                # (https://www.python.org/dev/peps/pep-0263/)
                 match = re.search(br'coding[:=]\s*([-\w.]+)', line)
                 if match:
                     encoding = match[1].decode('ascii')
@@ -431,7 +337,6 @@ class ExceptionReporter:
         return explicit or (None if suppress_context else implicit)
 
     def get_traceback_frames(self):
-        # Get the exception and all its causes
         exceptions = []
         exc_value = self.exc_value
         while exc_value:
@@ -443,15 +348,12 @@ class ExceptionReporter:
                     "encountered again." % exc_value,
                     ExceptionCycleWarning,
                 )
-                # Avoid infinite loop if there's a cyclic reference (#29393).
                 break
 
         frames = []
-        # No exceptions were supplied to ExceptionReporter
         if not exceptions:
             return frames
 
-        # In case there's just one exception, take the traceback from self.tb
         exc_value = exceptions.pop()
         tb = self.tb if not exceptions else exc_value.__traceback__
         while True:
@@ -474,8 +376,6 @@ class ExceptionReporter:
                 'type': 'user',
             }
         while tb is not None:
-            # Support for __traceback_hide__ which is used by a few libraries
-            # to hide internal frames.
             if tb.tb_frame.f_locals.get('__traceback_hide__'):
                 tb = tb.tb_next
                 continue
@@ -511,11 +411,10 @@ class ExceptionReporter:
 
 
 def technical_404_response(request, exception):
-    """Create a technical 404 error response. `exception` is the Http404."""
     try:
         error_url = exception.args[0]['path']
     except (IndexError, TypeError, KeyError):
-        error_url = request.path_info[1:]  # Trim leading slash
+        error_url = request.path_info[1:]
 
     try:
         tried = exception.args[0]['tried']
@@ -524,9 +423,9 @@ def technical_404_response(request, exception):
         tried = request.resolver_match.tried if request.resolver_match else None
     else:
         resolved = False
-        if (not tried or (                  # empty URLconf
+        if (not tried or (
             request.path == '/' and
-            len(tried) == 1 and             # default URLconf
+            len(tried) == 1 and
             len(tried[0]) == 1 and
             getattr(tried[0][0], 'app_name', '') == getattr(tried[0][0], 'namespace', '') == 'admin'
         )):
@@ -573,7 +472,6 @@ def technical_404_response(request, exception):
 
 
 def default_urlconf(request):
-    """Create an empty URLconf 404 error response."""
     with builtin_template_path('default_urlconf.html').open(encoding='utf-8') as fh:
         t = DEBUG_ENGINE.from_string(fh.read())
     c = Context({

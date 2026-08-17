@@ -1,0 +1,24 @@
+sideword/1  django/utils/encoding.py  23 records  ~1360 tok
+smart_str                                                 doc   6L
+smart_str#if:isinstance(s, Promise)/return                lead  1L
+is_protected_type                                         doc   5L
+force_str                                                 doc   6L
+force_str#if:issubclass(type(s), str)                     lead  1L
+smart_bytes                                               doc   5L
+smart_bytes#if:isinstance(s, Promise)/return              lead  1L
+force_bytes                                               doc   6L
+force_bytes#if:isinstance(s, bytes)                       lead  1L
+iri_to_uri                                                doc   12L
+iri_to_uri#if:iri is None                                 lead  12L
+_ascii_ranges                                             lead  2L
+_hexdig                                                   lead  2L
+uri_to_iri                                                doc   9L
+uri_to_iri#assign:bits                                    lead  4L
+escape_uri_path                                           doc   4L
+escape_uri_path#return                                    lead  9L
+punycode                                                  doc   1L
+repercent_broken_unicode                                  doc   5L
+repercent_broken_unicode#while:True/try/except:UnicodeDecodeError/assign:repercent lead  2L
+filepath_to_uri                                           doc   7L
+filepath_to_uri#return                                    lead  2L
+get_system_encoding                                       doc   5L

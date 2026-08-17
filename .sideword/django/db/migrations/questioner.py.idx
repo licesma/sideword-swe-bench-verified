@@ -1,0 +1,28 @@
+sideword/1  django/db/migrations/questioner.py  27 records  ~820 tok
+MigrationQuestioner                                       doc    5L
+MigrationQuestioner.ask_initial                           doc    1L
+MigrationQuestioner.ask_initial#if:app_label in self.specified_apps lead   1L
+MigrationQuestioner.ask_initial#try~1                     lead   4L
+MigrationQuestioner.ask_initial#try~1/except:LookupError  trail  1L
+MigrationQuestioner.ask_initial#if:migrations_import_path is None/return lead   1L
+MigrationQuestioner.ask_not_null_addition                 doc    1L
+MigrationQuestioner.ask_not_null_addition#return          lead   1L
+MigrationQuestioner.ask_not_null_alteration               doc    1L
+MigrationQuestioner.ask_not_null_alteration#return        lead   1L
+MigrationQuestioner.ask_rename                            doc    1L
+MigrationQuestioner.ask_rename_model                      doc    1L
+MigrationQuestioner.ask_merge                             doc    1L
+MigrationQuestioner.ask_auto_now_add_addition             doc    1L
+MigrationQuestioner.ask_auto_now_add_addition#return      lead   1L
+MigrationQuestioner.ask_unique_callable_default_addition  doc    1L
+MigrationQuestioner.ask_unique_callable_default_addition#return lead   1L
+InteractiveMigrationQuestioner._ask_default               doc    7L
+InteractiveMigrationQuestioner.ask_not_null_addition      doc    1L
+InteractiveMigrationQuestioner.ask_not_null_alteration    doc    1L
+InteractiveMigrationQuestioner.ask_rename                 doc    1L
+InteractiveMigrationQuestioner.ask_rename_model           doc    1L
+InteractiveMigrationQuestioner.ask_auto_now_add_addition  doc    1L
+InteractiveMigrationQuestioner.ask_unique_callable_default_addition doc    1L
+NonInteractiveMigrationQuestioner.ask_not_null_addition#call:self.log_lack_of_migration lead   1L
+NonInteractiveMigrationQuestioner.ask_not_null_alteration#call:self.log lead   1L
+NonInteractiveMigrationQuestioner.ask_auto_now_add_addition#call:self.log_lack_of_migration lead   1L

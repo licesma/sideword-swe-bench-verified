@@ -1,0 +1,37 @@
+sideword/1  django/utils/timezone.py  36 records  ~1300 tok
+<module>                                                  doc     3L
+NOT_PASSED                                                lead    1L
+get_fixed_timezone                                        doc     1L
+get_default_timezone#decorator:functools.lru_cache        lead    2L
+get_default_timezone                                      doc     5L
+get_default_timezone_name                                 lead    1L
+get_default_timezone_name                                 doc     1L
+get_current_timezone                                      doc     1L
+get_current_timezone_name                                 doc     1L
+_get_timezone_name                                        doc     4L
+activate                                                  lead~1  1L
+activate                                                  lead~2  2L
+activate                                                  doc     6L
+deactivate                                                doc     5L
+override                                                  doc     11L
+template_localtime                                        lead    1L
+template_localtime                                        doc     8L
+localtime                                                 lead    1L
+localtime                                                 doc     9L
+localtime#if:is_naive(value)                              lead    1L
+localdate                                                 doc     9L
+now                                                       doc     3L
+is_aware                                                  lead    2L
+is_aware                                                  doc     9L
+is_naive                                                  doc     9L
+make_aware                                                doc     1L
+make_aware#if:_is_pytz_zone(timezone)/return              lead    1L
+make_aware#if:_is_pytz_zone(timezone)/else/if:is_aware(value) lead    1L
+make_aware#if:_is_pytz_zone(timezone)/else/return         lead    1L
+make_naive                                                doc     1L
+make_naive#if:is_naive(value)                             lead    1L
+_pytz_imported                                            doc     5L
+_is_pytz_zone                                             doc     1L
+_is_pytz_zone#if:not _pytz_imported()                     lead    3L
+_is_pytz_zone#import:pytz                                 lead    1L
+_is_pytz_zone#if:not isinstance(pytz.UTC, pytz._FixedOffset) lead    1L

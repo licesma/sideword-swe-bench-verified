@@ -1,0 +1,8 @@
+sideword/1  django/core/mail/__init__.py  7 records  ~460 tok
+<module>                                  doc   3L
+<module>#import:django.core.mail.message  lead  4L
+get_connection                            doc   7L
+send_mail                                 doc   11L
+send_mass_mail                            doc   12L
+mail_admins                               doc   1L
+mail_managers                             doc   1L

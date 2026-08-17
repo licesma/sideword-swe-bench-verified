@@ -1,0 +1,17 @@
+sideword/1  django/db/migrations/operations/base.py  16 records  ~840 tok
+Operation                          doc   14L
+Operation.reversible               lead  2L
+Operation.reduces_to_sql           lead  1L
+Operation.atomic                   lead  2L
+Operation.elidable                 lead  1L
+Operation.__new__#assign:self      lead  1L
+Operation.deconstruct              doc   5L
+Operation.state_forwards           doc   4L
+Operation.database_forwards        doc   4L
+Operation.database_backwards       doc   5L
+Operation.describe                 doc   3L
+Operation.migration_name_fragment  doc   4L
+Operation.references_model         doc   9L
+Operation.references_field         doc   6L
+Operation.allow_migrate_model      doc   6L
+Operation.reduce                   doc   5L

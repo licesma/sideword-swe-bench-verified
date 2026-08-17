@@ -42,8 +42,6 @@ class SecurityMiddleware(MiddlewareMixin):
             response.headers.setdefault('X-Content-Type-Options', 'nosniff')
 
         if self.referrer_policy:
-            # Support a comma-separated string or iterable of values to allow
-            # fallback.
             response.headers.setdefault('Referrer-Policy', ','.join(
                 [v.strip() for v in self.referrer_policy.split(',')]
                 if isinstance(self.referrer_policy, str) else self.referrer_policy

@@ -1,0 +1,107 @@
+sideword/1  django/db/models/sql/compiler.py  106 records  ~6670 tok
+SQLCompiler.ordering_parts                                lead   1L
+SQLCompiler.elide_empty                                   lead   2L
+SQLCompiler.select                                        lead   4L
+SQLCompiler.pre_sql_setup                                 doc    5L
+SQLCompiler.get_group_by                                  doc    7L
+SQLCompiler.get_group_by#param:self                       post   25L
+SQLCompiler.get_group_by#if:self.query.group_by is None   lead   3L
+SQLCompiler.get_group_by#if:self.query.group_by is not True/for:expr in self.query.group_by lead   5L
+SQLCompiler.get_group_by#assign:ref_sources               lead   3L
+SQLCompiler.get_group_by#for:expr, _, _ in select/if:expr in ref_sources lead   2L
+SQLCompiler.get_group_by#if:not self._meta_ordering/for:expr, (sql, params, is_ref) in order_by/if:not is_ref lead   2L
+SQLCompiler.collapse_group_by#if:self.connection.features.allows_group_by_pk lead   4L
+SQLCompiler.collapse_group_by#if:self.connection.features.allows_group_by_pk/assign:pk lead   1L
+SQLCompiler.collapse_group_by#if:self.connection.features.allows_group_by_pk/for:expr in expressions/if:getattr(expr, 'target', None) == self.query.model._meta.pk and getattr(expr, 'alias', None) == self.query.base_table lead   2L
+SQLCompiler.collapse_group_by#if:self.connection.features.allows_group_by_pk/if:pk lead   3L
+SQLCompiler.collapse_group_by#if:self.connection.features.allows_group_by_pk/elif:self.connection.features.allows_group_by_selected_pks/assign:pks lead   6L
+SQLCompiler.get_select                                    doc    17L
+SQLCompiler.get_select#if:self.query.default_cols/else/assign:cols lead   2L
+SQLCompiler.get_select#for:col, alias in select/try/except:EmptyResultSet/if:empty_result_set_value is NotImplemented/assign:sql, params lead   1L
+SQLCompiler._order_by_pairs#for:field in ordering/if:hasattr(field, 'resolve_expression')/if:isinstance(field, Value)/assign:field lead   1L
+SQLCompiler._order_by_pairs#for:field in ordering/if:field == '?' trail  1L
+SQLCompiler._order_by_pairs#for:field in ordering/if:col in self.query.annotation_select/yield lead   1L
+SQLCompiler._order_by_pairs#for:field in ordering/if:col in self.query.annotations/if:self.query.combinator and self.select lead   2L
+SQLCompiler._order_by_pairs#for:field in ordering/if:col in self.query.annotations/if:self.query.combinator and self.select/assign:expr lead   2L
+SQLCompiler._order_by_pairs#for:field in ordering/if:col in self.query.annotations/if:self.query.combinator and self.select/else/if:isinstance(expr, Value)/assign:expr lead   1L
+SQLCompiler._order_by_pairs#for:field in ordering/if:'.' in field/assign:table, col lead   2L
+SQLCompiler._order_by_pairs#for:field in ordering/if:self.query.extra and col in self.query.extra/else/if:self.query.combinator and self.select/yield lead   2L
+SQLCompiler._order_by_pairs#for:field in ordering/if:self.query.extra and col in self.query.extra/else/if:self.query.combinator and self.select/else/yield lead   2L
+SQLCompiler.get_order_by                                  doc    8L
+SQLCompiler.get_order_by#for:expr, is_ref in self._order_by_pairs()/if:self.query.combinator and self.select/for:idx, (sel_expr, _, col_alias) in enumerate(self.select) lead   3L
+SQLCompiler.get_order_by#for:expr, is_ref in self._order_by_pairs()/if:self.query.combinator and self.select/for:idx, (sel_expr, _, col_alias) in enumerate(self.select)/else/assign:order_by_idx lead   2L
+SQLCompiler.get_order_by#for:expr, is_ref in self._order_by_pairs()/assign:without_ordering lead   4L
+SQLCompiler.quote_name_unless_alias                       doc    5L
+SQLCompiler.get_combinator_sql#for:compiler in compilers/try/if:not compiler.query.values_select and self.query.values_select lead   3L
+SQLCompiler.get_combinator_sql#for:compiler in compilers/try/if:compiler.query.combinator/if:not features.supports_parentheses_in_compound lead   2L
+SQLCompiler.get_combinator_sql#for:compiler in compilers/try/if:compiler.query.combinator/if:not features.supports_parentheses_in_compound/elif:not features.supports_slicing_ordering_in_compound lead   2L
+SQLCompiler.get_combinator_sql#for:compiler in compilers/try/except:EmptyResultSet/if:combinator == 'union' or (combinator == 'difference' and parts) lead   2L
+SQLCompiler.as_sql                                        doc    7L
+SQLCompiler.as_sql#try/assign:with_limit_offset           lead   1L
+SQLCompiler.as_sql#try/if:combinator/else/assign:from_, f_params lead   2L
+SQLCompiler.as_sql#try/if:combinator/else/try/except:EmptyResultSet/assign:where, w_params lead   1L
+SQLCompiler.as_sql#try/if:combinator/else/if:self.query.select_for_update and self.connection.features.has_select_for_update/if:nowait and not self.connection.features.has_select_for_update_nowait lead   3L
+SQLCompiler.as_sql#try/if:self.query.subquery and extra_select/assign:sub_selects lead   6L
+SQLCompiler.as_sql#try/finally/call:self.query.reset_refcounts lead   1L
+SQLCompiler.get_default_columns                           doc    11L
+SQLCompiler.get_default_columns#assign:seen_models        lead   3L
+SQLCompiler.get_default_columns#for:field in opts.concrete_fields/if:model == opts.model lead   2L
+SQLCompiler.get_default_columns#for:field in opts.concrete_fields/if:from_parent and model is not None and issubclass( from_parent._meta.concrete_model, model._meta.concrete_model)/continue lead   5L
+SQLCompiler.get_distinct                                  doc    6L
+SQLCompiler.find_ordering_name                            doc    5L
+SQLCompiler.find_ordering_name#if:field.is_relation and opts.ordering and getattr(field, 'attname', None) != pieces[-1] and name != 'pk' lead   3L
+SQLCompiler.find_ordering_name#if:field.is_relation and opts.ordering and getattr(field, 'attname', None) != pieces[-1] and name != 'pk'/assign:already_seen lead   1L
+SQLCompiler._setup_joins                                  doc    7L
+SQLCompiler.get_from_clause                               doc    10L
+SQLCompiler.get_from_clause#for:alias in tuple(self.query.alias_map)/try/except:KeyError/continue lead   2L
+SQLCompiler.get_from_clause#for:t in self.query.extra_tables/if:alias not in self.query.alias_map or self.query.alias_refcount[alias] == 1 lead   3L
+SQLCompiler.get_related_selections                        doc    6L
+SQLCompiler.get_related_selections#if:not restricted and cur_depth > self.query.max_depth/return lead   1L
+SQLCompiler.get_related_selections#assign:fields_found    lead   2L
+SQLCompiler.get_related_selections#for:f in opts.fields/if:restricted/if:not f.is_relation/if:next or f.name in requested lead   2L
+SQLCompiler.get_related_selections.local_setter#if:from_obj lead   1L
+SQLCompiler.get_related_selections#if:restricted/for:name in list(requested)/if:cur_depth > 1 lead   1L
+SQLCompiler.get_select_for_update_of_arguments            doc    4L
+SQLCompiler.get_select_for_update_of_arguments._get_parent_klass_info#for:parent_model, parent_link in concrete_model._meta.parents.items()/yield lead   1L
+SQLCompiler.get_select_for_update_of_arguments._get_first_selected_col_from_model doc    7L
+SQLCompiler.get_select_for_update_of_arguments._get_field_choices doc    1L
+SQLCompiler.deferred_to_columns                           doc    5L
+SQLCompiler.results_iter                                  doc    1L
+SQLCompiler.has_results                                   doc    4L
+SQLCompiler.execute_sql                                   doc    12L
+SQLCompiler.execute_sql#try~2/except:Exception/call:cursor.close lead   1L
+SQLCompiler.execute_sql#if:result_type == CURSOR/return   lead   1L
+SQLCompiler.execute_sql#if:result_type == SINGLE/try/finally/call:cursor.close lead   1L
+SQLCompiler.execute_sql#if:not chunked_fetch or not self.connection.features.can_use_chunked_reads/return lead   4L
+SQLCompiler.explain_query#assign:output_formatter         lead   2L
+SQLInsertCompiler.field_as_sql                            doc    8L
+SQLInsertCompiler.field_as_sql#if:field is None/assign:sql, params lead   1L
+SQLInsertCompiler.field_as_sql#if:field is None/elif:hasattr(val, 'as_sql')/assign:sql, params lead   1L
+SQLInsertCompiler.field_as_sql#if:field is None/elif:hasattr(field, 'get_placeholder')/assign:sql, params lead   2L
+SQLInsertCompiler.field_as_sql#if:field is None/else/assign:sql, params lead   1L
+SQLInsertCompiler.field_as_sql#assign:params              lead   5L
+SQLInsertCompiler.prepare_value                           doc    4L
+SQLInsertCompiler.prepare_value#if:hasattr(value, 'resolve_expression')/if:value.contains_column_references lead   3L
+SQLInsertCompiler.pre_save_val                            doc    4L
+SQLInsertCompiler.assemble_as_sql                         doc    11L
+SQLInsertCompiler.assemble_as_sql#assign:rows_of_fields_as_sql lead   2L
+SQLInsertCompiler.assemble_as_sql#assign:sql_and_param_pair_rows lead   2L
+SQLInsertCompiler.assemble_as_sql#assign:placeholder_rows, param_rows lead   2L
+SQLInsertCompiler.assemble_as_sql#assign:param_rows       lead   1L
+SQLInsertCompiler.as_sql#assign:qn                        lead   2L
+SQLInsertCompiler.as_sql#if:self.query.fields/else/assign:value_rows lead   1L
+SQLInsertCompiler.as_sql#assign:can_bulk                  lead   4L
+SQLInsertCompiler.as_sql#if:self.returning_fields and self.connection.features.can_return_columns_from_insert/assign:r_sql, self.returning_params lead   2L
+SQLDeleteCompiler.single_alias#call:self.query.get_initial_alias lead   1L
+SQLDeleteCompiler.as_sql                                  doc    4L
+SQLDeleteCompiler.as_sql#if:not self.connection.features.update_can_self_select/assign:sql, params lead   2L
+SQLUpdateCompiler.as_sql                                  doc    4L
+SQLUpdateCompiler.as_sql#for:field, model, val in self.query.values/if:hasattr(field, 'get_placeholder') lead   1L
+SQLUpdateCompiler.execute_sql                             doc    6L
+SQLUpdateCompiler.pre_sql_setup                           doc    8L
+SQLUpdateCompiler.pre_sql_setup#call:self.query.get_initial_alias lead   1L
+SQLUpdateCompiler.pre_sql_setup#call:self.query.clear_where lead   2L
+SQLUpdateCompiler.pre_sql_setup#if:self.query.related_updates or must_pre_select/assign:idents lead   3L
+SQLUpdateCompiler.pre_sql_setup#if:self.query.related_updates or must_pre_select/else/call:self.query.add_filter lead   1L
+SQLAggregateCompiler.as_sql                               doc    4L
+cursor_iter                                               doc    4L

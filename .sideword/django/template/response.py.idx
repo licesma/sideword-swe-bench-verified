@@ -1,0 +1,11 @@
+sideword/1  django/template/response.py  10 records  ~610 tok
+SimpleTemplateResponse.template_name                   lead  3L
+SimpleTemplateResponse._request                        lead  6L
+SimpleTemplateResponse.__init__#call:super().__init__  lead  3L
+SimpleTemplateResponse._is_rendered                    lead  5L
+SimpleTemplateResponse.__getstate__                    doc   4L
+SimpleTemplateResponse.resolve_template                doc   1L
+SimpleTemplateResponse.rendered_content                doc   7L
+SimpleTemplateResponse.add_post_render_callback        doc   5L
+SimpleTemplateResponse.render                          doc   6L
+SimpleTemplateResponse.content~2                       doc   1L

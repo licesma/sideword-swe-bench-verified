@@ -1,0 +1,16 @@
+sideword/1  django/core/paginator.py  15 records  ~550 tok
+Paginator.ELLIPSIS                                        lead  1L
+Paginator.validate_number                                 doc   1L
+Paginator.get_page                                        doc   4L
+Paginator.page                                            doc   1L
+Paginator._get_page                                       doc   6L
+Paginator.count                                           doc   1L
+Paginator.num_pages                                       doc   1L
+Paginator.page_range                                      doc   4L
+Paginator._check_object_list_is_ordered                   doc   3L
+Paginator.get_elided_page_range                           doc   10L
+Page.__getitem__#if:not isinstance(self.object_list, list) lead  2L
+Page.start_index                                          doc   4L
+Page.start_index#if:self.paginator.count == 0             lead  1L
+Page.end_index                                            doc   4L
+Page.end_index#if:self.number == self.paginator.num_pages lead  1L

@@ -1,8 +1,3 @@
-"""
-PostgreSQL database backend for Django.
-
-Requires psycopg 2: https://www.psycopg.org/
-"""
 
 import asyncio
 import threading
@@ -40,7 +35,6 @@ if PSYCOPG2_VERSION < (2, 5, 4):
     raise ImproperlyConfigured("psycopg2_version 2.5.4 or newer is required; you have %s" % psycopg2.__version__)
 
 
-# Some of these import psycopg2, so import them after checking if it's installed.
 from .client import DatabaseClient  # NOQA
 from .creation import DatabaseCreation  # NOQA
 from .features import DatabaseFeatures  # NOQA
@@ -51,8 +45,6 @@ from .schema import DatabaseSchemaEditor  # NOQA
 psycopg2.extensions.register_adapter(SafeString, psycopg2.extensions.QuotedString)
 psycopg2.extras.register_uuid()
 
-# Register support for inet[] manually so we don't have to handle the Inet()
-# object on load all the time.
 INETARRAY_OID = 1041
 INETARRAY = psycopg2.extensions.new_array_type(
     (INETARRAY_OID,),
@@ -65,10 +57,6 @@ psycopg2.extensions.register_type(INETARRAY)
 class DatabaseWrapper(BaseDatabaseWrapper):
     vendor = 'postgresql'
     display_name = 'PostgreSQL'
-    # This dictionary maps Field objects to their associated PostgreSQL column
-    # types, as strings. Column-type strings can contain format strings; they'll
-    # be interpolated against the values of Field.__dict__ before being output.
-    # If a column type is set to None, it won't be included in the output.
     data_types = {
         'AutoField': 'serial',
         'BigAutoField': 'bigserial',
@@ -120,14 +108,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
         'iendswith': 'LIKE UPPER(%s)',
     }
 
-    # The patterns below are used to generate SQL pattern lookup clauses when
-    # the right-hand side of the lookup isn't a raw string (it might be an expression
-    # or the result of a bilateral transformation).
-    # In those cases, special characters for LIKE operators (e.g. \, *, _) should be
-    # escaped on database side.
-    #
-    # Note: we use str.format() here for readability as '%' is used as a wildcard for
-    # the LIKE operator.
     pattern_esc = r"REPLACE(REPLACE(REPLACE({}, E'\\', E'\\\\'), E'%%', E'\\%%'), E'_', E'\\_')"
     pattern_ops = {
         'contains': "LIKE '%%' || {} || '%%'",
@@ -140,18 +120,15 @@ class DatabaseWrapper(BaseDatabaseWrapper):
 
     Database = Database
     SchemaEditorClass = DatabaseSchemaEditor
-    # Classes instantiated in __init__().
     client_class = DatabaseClient
     creation_class = DatabaseCreation
     features_class = DatabaseFeatures
     introspection_class = DatabaseIntrospection
     ops_class = DatabaseOperations
-    # PostgreSQL backend-specific attributes.
     _named_cursor_idx = 0
 
     def get_connection_params(self):
         settings_dict = self.settings_dict
-        # None may be used to connect to the default 'postgres' db
         if (
             settings_dict['NAME'] == '' and
             not settings_dict.get('OPTIONS', {}).get('service')
@@ -177,7 +154,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
                 **settings_dict['OPTIONS'],
             }
         elif settings_dict['NAME'] is None:
-            # Connect to the default 'postgres' db.
             settings_dict.get('OPTIONS', {}).pop('service', None)
             conn_params = {'database': 'postgres', **settings_dict['OPTIONS']}
         else:
@@ -198,23 +174,14 @@ class DatabaseWrapper(BaseDatabaseWrapper):
     def get_new_connection(self, conn_params):
         connection = Database.connect(**conn_params)
 
-        # self.isolation_level must be set:
-        # - after connecting to the database in order to obtain the database's
-        #   default when no value is explicitly specified in options.
-        # - before calling _set_autocommit() because if autocommit is on, that
-        #   will set connection.isolation_level to ISOLATION_LEVEL_AUTOCOMMIT.
         options = self.settings_dict['OPTIONS']
         try:
             self.isolation_level = options['isolation_level']
         except KeyError:
             self.isolation_level = connection.isolation_level
         else:
-            # Set the isolation level to the value from OPTIONS.
             if self.isolation_level != connection.isolation_level:
                 connection.set_session(isolation_level=self.isolation_level)
-        # Register dummy loads() to avoid a round trip from psycopg2's decode
-        # to json.dumps() to json.loads(), when using a custom decoder in
-        # JSONField.
         psycopg2.extras.register_default_jsonb(conn_or_curs=connection, loads=lambda x: x)
         return connection
 
@@ -234,15 +201,12 @@ class DatabaseWrapper(BaseDatabaseWrapper):
 
         timezone_changed = self.ensure_timezone()
         if timezone_changed:
-            # Commit after setting the time zone (see #17062)
             if not self.get_autocommit():
                 self.connection.commit()
 
     @async_unsafe
     def create_cursor(self, name=None):
         if name:
-            # In autocommit mode, the cursor will be used outside of a
-            # transaction, hence use a holdable cursor.
             cursor = self.connection.cursor(name, scrollable=False, withhold=self.connection.autocommit)
         else:
             cursor = self.connection.cursor()
@@ -255,24 +219,16 @@ class DatabaseWrapper(BaseDatabaseWrapper):
     @async_unsafe
     def chunked_cursor(self):
         self._named_cursor_idx += 1
-        # Get the current async task
-        # Note that right now this is behind @async_unsafe, so this is
-        # unreachable, but in future we'll start loosening this restriction.
-        # For now, it's here so that every use of "threading" is
-        # also async-compatible.
         try:
             current_task = asyncio.current_task()
         except RuntimeError:
             current_task = None
-        # Current task can be none even if the current_task call didn't error
         if current_task:
             task_ident = str(id(current_task))
         else:
             task_ident = 'sync'
-        # Use that and the thread ident to get a unique name
         return self._cursor(
             name='_django_curs_%d_%s_%d' % (
-                # Avoid reusing name in other threads / tasks
                 threading.current_thread().ident,
                 task_ident,
                 self._named_cursor_idx,
@@ -284,17 +240,12 @@ class DatabaseWrapper(BaseDatabaseWrapper):
             self.connection.autocommit = autocommit
 
     def check_constraints(self, table_names=None):
-        """
-        Check constraints by setting them to immediate. Return them to deferred
-        afterward.
-        """
         with self.cursor() as cursor:
             cursor.execute('SET CONSTRAINTS ALL IMMEDIATE')
             cursor.execute('SET CONSTRAINTS ALL DEFERRED')
 
     def is_usable(self):
         try:
-            # Use a psycopg cursor directly, bypassing Django's utilities.
             with self.connection.cursor() as cursor:
                 cursor.execute('SELECT 1')
         except Database.Error:

@@ -1,0 +1,2 @@
+sideword/1  django/contrib/gis/db/backends/spatialite/features.py  1 record  ~25 tok
+DatabaseFeatures.can_alter_geometry_field  trail  1L

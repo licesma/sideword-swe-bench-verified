@@ -1,0 +1,19 @@
+sideword/1  django/db/models/query_utils.py  18 records  ~1020 tok
+<module>                                                  doc   7L
+PathInfo                                                  lead  3L
+Q                                                         doc   4L
+Q.AND                                                     lead  1L
+Q.resolve_expression#assign:clause, joins                 lead  2L
+DeferredAttribute                                         doc   4L
+DeferredAttribute.__get__                                 doc   4L
+DeferredAttribute.__get__#if:field_name not in data/assign:val lead  2L
+DeferredAttribute._check_parent_chain                     doc   5L
+RegisterLookupMixin.merge_dicts                           doc   4L
+RegisterLookupMixin._unregister_lookup                    doc   4L
+select_related_descend                                    doc   14L
+refs_expression                                           doc   5L
+check_rel_lookup_compatibility                            doc   6L
+check_rel_lookup_compatibility#return                     lead  9L
+FilteredRelation                                          doc   1L
+FilteredRelation.resolve_expression                       doc   4L
+FilteredRelation.as_sql#assign:query                      lead  1L

@@ -1,0 +1,5 @@
+sideword/1  django/contrib/contenttypes/forms.py  4 records  ~150 tok
+BaseGenericInlineFormSet                                  doc    3L
+generic_inlineformset_factory                             doc    6L
+generic_inlineformset_factory#assign:ct_field             lead   1L
+generic_inlineformset_factory#assign:fk_field/arg:fk_field trail  1L

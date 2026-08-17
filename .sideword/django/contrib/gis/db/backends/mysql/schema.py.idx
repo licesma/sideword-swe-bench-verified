@@ -1,0 +1,3 @@
+sideword/1  django/contrib/gis/db/backends/mysql/schema.py  2 records  ~100 tok
+MySQLGISSchemaEditor.skip_default#if:isinstance(field, GeometryField) and not self._supports_limited_data_type_defaults lead  2L
+MySQLGISSchemaEditor.column_sql#if:isinstance(field, GeometryField) and field.spatial_index and not field.null lead  1L
