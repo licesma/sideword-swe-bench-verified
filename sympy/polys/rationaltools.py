@@ -1,4 +1,3 @@
-"""Tools for manipulation of rational expressions. """
 
 from __future__ import print_function, division
 

@@ -13,9 +13,6 @@ from sympy.core.logic import fuzzy_not
 from sympy.functions.elementary.exponential import exp, exp_polar
 from sympy.functions.elementary.trigonometric import atan2
 
-###############################################################################
-######################### REAL and IMAGINARY PARTS ############################
-###############################################################################
 
 
 class re(Function):
@@ -46,7 +43,7 @@ class re(Function):
     """
 
     is_real = True
-    unbranched = True  # implicitely works on the projection to C
+    unbranched = True
 
     @classmethod
     def eval(cls, arg):
@@ -75,9 +72,6 @@ class re(Function):
                 elif not term.has(S.ImaginaryUnit) and term.is_real:
                     excluded.append(term)
                 else:
-                    # Try to do some advanced expansion.  If
-                    # impossible, don't try to do re(arg) again
-                    # (because this is what we are trying to do now).
                     real_imag = term.as_real_imag(ignore=arg)
                     if real_imag:
                         excluded.append(real_imag[0])
@@ -90,9 +84,6 @@ class re(Function):
                 return cls(a) - im(b) + c
 
     def as_real_imag(self, deep=True, **hints):
-        """
-        Returns the real number with a zero imaginary part.
-        """
         return (self, S.Zero)
 
     def _eval_derivative(self, x):
@@ -142,7 +133,7 @@ class im(Function):
     """
 
     is_real = True
-    unbranched = True  # implicitely works on the projection to C
+    unbranched = True
 
     @classmethod
     def eval(cls, arg):
@@ -170,9 +161,6 @@ class im(Function):
                     else:
                         excluded.append(coeff)
                 elif term.has(S.ImaginaryUnit) or not term.is_real:
-                    # Try to do some advanced expansion.  If
-                    # impossible, don't try to do im(arg) again
-                    # (because this is what we are trying to do now).
                     real_imag = term.as_real_imag(ignore=arg)
                     if real_imag:
                         excluded.append(real_imag[1])
@@ -216,9 +204,6 @@ class im(Function):
         return self.args[0].is_algebraic
 
 
-###############################################################################
-############### SIGN, ABSOLUTE VALUE, ARGUMENT and CONJUGATION ################
-###############################################################################
 
 class sign(Function):
     """
@@ -271,7 +256,6 @@ class sign(Function):
 
     @classmethod
     def eval(cls, arg):
-        # handle what we can
         if arg.is_Mul:
             c, args = arg.as_coeff_mul()
             unk = []
@@ -283,11 +267,9 @@ class sign(Function):
                     pass
                 else:
                     ai = im(a)
-                    if a.is_imaginary and ai.is_comparable:  # i.e. a = I*real
+                    if a.is_imaginary and ai.is_comparable:
                         s *= S.ImaginaryUnit
                         if ai.is_negative:
-                            # can't use sign(ai) here since ai might not be
-                            # a Number
                             s = -s
                     else:
                         unk.append(a)
@@ -296,7 +278,7 @@ class sign(Function):
             return s * cls(arg._new_rawargs(*unk))
         if arg is S.NaN:
             return S.NaN
-        if arg.is_zero:  # it may be an Expr that is zero
+        if arg.is_zero:
             return S.Zero
         if arg.is_positive:
             return S.One
@@ -307,8 +289,6 @@ class sign(Function):
                 return arg
         if arg.is_imaginary:
             if arg.is_Pow and arg.exp is S.Half:
-                # we catch this because non-trivial sqrt args are not expanded
-                # e.g. sqrt(1-sqrt(2)) --x-->  to I*sqrt(sqrt(2) - 1)
                 return S.ImaginaryUnit
             arg2 = -S.ImaginaryUnit * arg
             if arg2.is_positive:
@@ -445,7 +425,6 @@ class Abs(Function):
                 return obj
         if not isinstance(arg, Expr):
             raise TypeError("Bad argument type for Abs(): %s" % type(arg))
-        # handle what we can
         arg = signsimp(arg, evaluate=False)
         if arg.is_Mul:
             known = []
@@ -496,8 +475,6 @@ class Abs(Function):
             arg2 = -S.ImaginaryUnit * arg
             if arg2.is_nonnegative:
                 return arg2
-        # reject result if all new conjugates are just wrappers around
-        # an expression that was already in the arg
         conj = arg.conjugate()
         new_conj = conj.atoms(conjugate) - arg.atoms(conjugate)
         if new_conj and all(arg.has(i.args[0]) for i in new_conj):
@@ -569,8 +546,6 @@ class Abs(Function):
                 x, evaluate=True)) / Abs(self.args[0])
 
     def _eval_rewrite_as_Heaviside(self, arg):
-        # Note this only holds for real arg (since Heaviside is not defined
-        # for complex arguments).
         from sympy import Heaviside
         if arg.is_real:
             return arg*(Heaviside(arg) - Heaviside(-arg))
@@ -693,9 +668,6 @@ class conjugate(Function):
 
 
 class transpose(Function):
-    """
-    Linear map transposition.
-    """
 
     @classmethod
     def eval(cls, arg):
@@ -714,9 +686,6 @@ class transpose(Function):
 
 
 class adjoint(Function):
-    """
-    Conjugate transpose or Hermite conjugation.
-    """
 
     @classmethod
     def eval(cls, arg):
@@ -752,9 +721,6 @@ class adjoint(Function):
             pform = pform**prettyForm('+')
         return pform
 
-###############################################################################
-############### HANDLING OF POLAR NUMBERS #####################################
-###############################################################################
 
 
 class polar_lift(Function):
@@ -787,17 +753,13 @@ class polar_lift(Function):
     """
 
     is_polar = True
-    is_comparable = False  # Cannot be evalf'd.
+    is_comparable = False
 
     @classmethod
     def eval(cls, arg):
         from sympy import exp_polar, pi, I, arg as argument
         if arg.is_number:
             ar = argument(arg)
-            # In general we want to affirm that something is known,
-            # e.g. `not ar.has(argument) and not ar.has(atan)`
-            # but for now we will just be more restrictive and
-            # see that it has evaluated to one of the known values.
             if ar in (0, pi/2, -pi/2, pi):
                 return exp_polar(I*ar)*abs(arg)
 
@@ -824,7 +786,6 @@ class polar_lift(Function):
                 return Mul(*positive)*exp_polar(0)
 
     def _eval_evalf(self, prec):
-        """ Careful! any evalf of polar numbers is flaky """
         return self.args[0]._eval_evalf(prec)
 
     def _eval_Abs(self):
@@ -883,10 +844,6 @@ class periodic_argument(Function):
 
     @classmethod
     def eval(cls, ar, period):
-        # Our strategy is to evaluate the argument on the Riemann surface of the
-        # logarithm, and then reduce.
-        # NOTE evidently this means it is a rather bad idea to use this with
-        # period != 2*pi and non-polar numbers.
         from sympy import ceiling, oo, atan2, atan, polar_lift, pi, Mul
         if not period.is_positive:
             return None
@@ -954,7 +911,7 @@ class principal_branch(Function):
     """
 
     is_polar = True
-    is_comparable = False  # cannot always be evalf'd
+    is_comparable = False
 
     @classmethod
     def eval(self, x, period):
@@ -1008,7 +965,7 @@ class principal_branch(Function):
         z, period = self.args
         p = periodic_argument(z, period)._eval_evalf(prec)
         if abs(p) > pi or p == -pi:
-            return self  # Cannot evalf for this argument.
+            return self
         return (abs(z)*exp(I*p))._eval_evalf(prec)
 
 
@@ -1030,7 +987,6 @@ def _polarify(eq, lift, pause=False):
     elif eq.is_Function:
         return eq.func(*[_polarify(arg, lift, pause=False) for arg in eq.args])
     elif isinstance(eq, Integral):
-        # Don't lift the integration variable
         func = _polarify(eq.function, lift, pause=pause)
         limits = []
         for limit in eq.args[1:]:
@@ -1154,13 +1110,10 @@ def unpolarify(eq, subs={}, exponents_only=False):
             eq = res
         if isinstance(res, bool):
             return res
-    # Finally, replacing Exp(0) by 1 is always correct.
-    # So is polar_lift(0) -> 0.
     return res.subs({exp_polar(0): 1, polar_lift(0): 0})
 
 
 
-# /cyclic/
 from sympy.core import basic as _
 _.abs_ = Abs
 del _

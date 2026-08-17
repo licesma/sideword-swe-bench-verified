@@ -1,9 +1,3 @@
-"""A functions module, includes all the standard functions.
-
-Combinatorial - factorial, fibonacci, harmonic, bernoulli...
-Elementary - hyperbolic, trigonometric, exponential, floor and ceiling, sqrt...
-Special - gamma, zeta,spherical harmonics...
-"""
 
 from sympy.functions.combinatorial.factorials import (factorial, factorial2,
         rf, ff, binomial, RisingFactorial, FallingFactorial, subfactorial)

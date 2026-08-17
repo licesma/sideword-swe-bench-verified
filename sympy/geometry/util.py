@@ -1,15 +1,3 @@
-"""Utility functions for geometrical entities.
-
-Contains
-========
-intersection
-convex_hull
-closest_points
-farthest_points
-are_coplanar
-are_similar
-
-"""
 from __future__ import division, print_function
 
 from sympy import Function, Symbol, solve
@@ -19,7 +7,6 @@ from .point import Point, Point2D
 
 
 def _ordered_points(p):
-    """Return the tuple of points sorted numerically according to args"""
     return tuple(sorted(p, key=lambda x: x.args))
 
 
@@ -51,10 +38,8 @@ def are_coplanar(*e):
     from sympy.geometry.line import LinearEntity3D
     from sympy.geometry.point import Point3D
     from sympy.geometry.plane import Plane
-    # XXX update tests for coverage
 
     e = set(e)
-    # first work with a Plane if present
     for i in list(e):
         if isinstance(i, Plane):
             e.remove(i)
@@ -64,7 +49,6 @@ def are_coplanar(*e):
         if len(e) < 3:
             return False
 
-        # remove pts that are collinear with 2 pts
         a, b = e.pop(), e.pop()
         for i in list(e):
             if Point3D.are_collinear(a, b, i):
@@ -73,7 +57,6 @@ def are_coplanar(*e):
         if not e:
             return False
         else:
-            # define a plane
             p = Plane(a, b, e.pop())
             for i in e:
                 if i not in p:
@@ -86,8 +69,7 @@ def are_coplanar(*e):
                 pt3d.append(i)
             elif isinstance(i, LinearEntity3D):
                 pt3d.extend(i.args)
-            elif isinstance(i, GeometryEntity):  # XXX we should have a GeometryEntity3D class so we can tell the difference between 2D and 3D -- here we just want to deal with 2D objects; if new 3D objects are encountered that we didn't hanlde above, an error should be raised
-                # all 2D objects have some Point that defines them; so convert those points to 3D pts by making z=0
+            elif isinstance(i, GeometryEntity):
                 for p in i.args:
                     if isinstance(p, Point):
                         pt3d.append(Point3D(*(p.args + (0,))))
@@ -380,7 +362,6 @@ def convex_hull(*args, **kwargs):
             raise NotImplementedError(
                 'Convex hull for %s not implemented.' % type(e))
 
-    # make sure all our points are of the same dimension
     if any(len(x) != 2 for x in p):
         raise ValueError('Can only compute the convex hull in two dimensions')
 
@@ -392,11 +373,8 @@ def convex_hull(*args, **kwargs):
         return s if polygon else (s, None)
 
     def _orientation(p, q, r):
-        '''Return positive if p-q-r are clockwise, neg if ccw, zero if
-        collinear.'''
         return (q.y - p.y)*(r.x - p.x) - (q.x - p.x)*(r.y - p.y)
 
-    # scan to find upper and lower convex hulls of a set of 2d points.
     U = []
     L = []
     try:
@@ -470,13 +448,10 @@ def farthest_points(*args):
             j = len(L) - 1
             while i < len(U) - 1 or j > 0:
                 yield U[i], L[j]
-                # if all the way through one side of hull, advance the other side
                 if i == len(U) - 1:
                     j -= 1
                 elif j == 0:
                     i += 1
-                # still points left on both lists, compare slopes of next hull edges
-                # being careful to avoid divide-by-zero in slope calculation
                 elif (U[i+1].y - U[i].y) * (L[j].x - L[j-1].x) > \
                         (L[j].y - L[j-1].y) * (U[i+1].x - U[i].x):
                     i += 1
@@ -639,14 +614,12 @@ def intersection(*entities, **kwargs):
     if len(entities) <= 1:
         return []
 
-    # entities may be an immutable tuple
     entities = list(entities)
     for i, e in enumerate(entities):
         if not isinstance(e, GeometryEntity):
             entities[i] = Point(e)
 
     if not pairwise:
-        # find the intersection common to all objects
         res = entities[0].intersection(entities[1])
         for entity in entities[2:]:
             newres = []
@@ -655,7 +628,6 @@ def intersection(*entities, **kwargs):
             res = newres
         return res
 
-    # find all pairwise intersections
     ans = []
     for j in range(0, len(entities)):
         for k in range(j + 1, len(entities)):

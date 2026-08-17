@@ -1,10 +1,3 @@
-"""
-Functions with corresponding implementations in C.
-
-The functions defined in this module allows the user to express functions such as ``expm1``
-as a SymPy function for symbolic manipulation.
-
-"""
 
 import math
 from sympy.core.singleton import S
@@ -15,7 +8,7 @@ from sympy.functions.elementary.miscellaneous import sqrt
 from sympy.functions.elementary.exponential import exp, log
 from .ast import Attribute
 
-restrict = Attribute('restrict')  # guarantees no pointer aliasing
+restrict = Attribute('restrict')
 volatile = Attribute('volatile')
 static = Attribute('static')
 
@@ -51,9 +44,6 @@ class expm1(Function):
     nargs = 1
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return exp(*self.args)
         else:
@@ -115,9 +105,6 @@ class log1p(Function):
 
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return S.One/(self.args[0] + S.One)
         else:
@@ -134,7 +121,7 @@ class log1p(Function):
 
     @classmethod
     def eval(cls, arg):
-        if not arg.is_Float:  # not safe to add 1 to Float
+        if not arg.is_Float:
             return log.eval(arg + S.One)
         elif arg.is_number:
             return log.eval(Rational(arg) + S.One)
@@ -187,9 +174,6 @@ class exp2(Function):
 
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return self*log(_Two)
         else:
@@ -239,9 +223,6 @@ class log2(Function):
     nargs = 1
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return S.One/(log(_Two)*self.args[0])
         else:
@@ -289,9 +270,6 @@ class fma(Function):
     nargs = 3
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex in (1, 2):
             return self.args[2 - argindex]
         elif argindex == 3:
@@ -335,9 +313,6 @@ class log10(Function):
     nargs = 1
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return S.One/(log(_Ten)*self.args[0])
         else:
@@ -366,7 +341,7 @@ def _Sqrt(x):
     return Pow(x, S.Half)
 
 
-class Sqrt(Function):  # 'sqrt' already defined in sympy.functions.elementary.miscellaneous
+class Sqrt(Function):
     """
     Represents the square root function.
 
@@ -391,9 +366,6 @@ class Sqrt(Function):  # 'sqrt' already defined in sympy.functions.elementary.mi
     nargs = 1
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return Pow(self.args[0], -S.Half)/_Two
         else:
@@ -412,7 +384,7 @@ def _Cbrt(x):
     return Pow(x, Rational(1, 3))
 
 
-class Cbrt(Function):  # 'cbrt' already defined in sympy.functions.elementary.miscellaneous
+class Cbrt(Function):
     """
     Represents the cube root function.
 
@@ -438,9 +410,6 @@ class Cbrt(Function):  # 'cbrt' already defined in sympy.functions.elementary.mi
     nargs = 1
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex == 1:
             return Pow(self.args[0], Rational(-_Two/3))/3
         else:
@@ -484,9 +453,6 @@ class hypot(Function):
     nargs = 2
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of this function.
-        """
         if argindex in (1, 2):
             return 2*self.args[argindex-1]/(_Two*self.func(*self.args))
         else:

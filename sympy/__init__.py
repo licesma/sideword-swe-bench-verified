@@ -1,15 +1,3 @@
-"""
-SymPy is a Python library for symbolic mathematics. It aims to become a
-full-featured computer algebra system (CAS) while keeping the code as simple
-as possible in order to be comprehensible and easily extensible.  SymPy is
-written entirely in Python. It depends on mpmath, and other external libraries
-may be optionally for things like plotting support.
-
-See the webpage for more information and documentation:
-
-    http://sympy.org
-
-"""
 
 
 from __future__ import absolute_import, print_function
@@ -44,7 +32,6 @@ del sys
 
 
 def __sympy_debug():
-    # helper function so we don't import os globally
     import os
     debug_str = os.getenv('SYMPY_DEBUG', 'False')
     if debug_str in ('True', 'False'):
@@ -73,10 +60,6 @@ from .tensor import *
 from .parsing import *
 from .calculus import *
 from .algebras import *
-# Adds about .04-.05 seconds of import time
-# from combinatorics import *
-# This module is slow to import:
-#from physics import units
 from .plotting import plot, textplot, plot_backends, plot_implicit
 from .printing import pretty, pretty_print, pprint, pprint_use_unicode, \
     pprint_try_use_unicode, print_gtk, print_tree, pager_print, TableForm
@@ -87,7 +70,5 @@ from .interactive import init_session, init_printing
 
 evalf._create_evalf_table()
 
-# This is slow to import:
-#import abc
 
 from .deprecated import *

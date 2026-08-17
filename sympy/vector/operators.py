@@ -20,12 +20,7 @@ def _get_coord_systems(expr):
 
 
 def _get_coord_sys_from_expr(expr, coord_sys=None):
-    """
-    expr : expression
-        The coordinate system is extracted from this parameter.
-    """
 
-    # TODO: Remove this line when warning from issue #12884 will be removed
     if coord_sys is not None:
         SymPyDeprecationWarning(
             feature="coord_sys parameter",
@@ -238,7 +233,6 @@ def divergence(vect, coord_sys=None, doit=True):
     elif len(coord_sys) == 1:
         if isinstance(vect, (Cross, Curl, Gradient)):
             return Divergence(vect)
-        # TODO: is case of many coord systems, this gets a random one:
         coord_sys = next(iter(coord_sys))
         i, j, k = coord_sys.base_vectors()
         x, y, z = coord_sys.base_scalars()
@@ -328,12 +322,6 @@ def gradient(scalar_field, coord_sys=None, doit=True):
 
 
 def _diff_conditional(expr, base_scalar, coeff_1, coeff_2):
-    """
-    First re-expresses expr in the system that base_scalar belongs to.
-    If base_scalar appears in the re-expressed form, differentiates
-    it wrt base_scalar.
-    Else, returns S(0)
-    """
     from sympy.vector.functions import express
     new_expr = express(expr, base_scalar.system, variables=True)
     if base_scalar in new_expr.atoms(BaseScalar):

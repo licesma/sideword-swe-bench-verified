@@ -6,11 +6,6 @@ from sympy.core.backend import eye
 
 
 class TypeA(Standard_Cartan):
-    """
-    This class contains the information about
-    the A series of simple Lie algebras.
-    ====
-    """
 
     def __new__(cls, n):
         if n < 1:
@@ -33,12 +28,6 @@ class TypeA(Standard_Cartan):
 
 
     def basic_root(self, i, j):
-        """
-        This is a method just to generate roots
-        with a 1 iin the ith position and a -1
-        in the jth postion.
-
-        """
 
         n = self.n
         root = [0]*(n+1)
@@ -102,16 +91,10 @@ class TypeA(Standard_Cartan):
         return posroots
 
     def highest_root(self):
-        """
-        Returns the heighest weight root for A_n
-        """
 
         return self.basic_root(0, self.n)
 
     def roots(self):
-        """
-        Returns the total number of roots for A_n
-        """
         n = self.n
         return n*(n+1)
 
@@ -149,16 +132,10 @@ class TypeA(Standard_Cartan):
         return m
 
     def basis(self):
-        """
-        Returns the number of independent generators of A_n
-        """
         n = self.n
         return n**2 - 1
 
     def lie_algebra(self):
-        """
-        Returns the Lie algebra associated with A_n
-        """
         n = self.n
         return "su(" + str(n + 1) + ")"
 

@@ -9,7 +9,7 @@ _kw_py2and3 = {
     'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',
     'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in',
     'is', 'lambda', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while',
-    'with', 'yield', 'None'  # 'None' is actually not in Python 2's keyword.kwlist
+    'with', 'yield', 'None'
 }
 _kw_only_py2 = {'exec', 'print'}
 _kw_only_py3 = {'False', 'nonlocal', 'True'}
@@ -46,14 +46,10 @@ _known_functions_math = {
     'Sqrt': 'sqrt',
     'tan': 'tan',
     'tanh': 'tanh'
-}  # Not used from ``math``: [copysign isclose isfinite isinf isnan ldexp frexp pow modf
-# radians trunc fmod fsum gcd degrees fabs]
+}
 _known_constants_math = {
     'Exp1': 'e',
     'Pi': 'pi',
-    # Only in python >= 3.5:
-    # 'Infinity': 'inf',
-    # 'NaN': 'nan'
 }
 
 def _print_known_func(self, expr):
@@ -72,7 +68,7 @@ class PythonCodePrinter(CodePrinter):
     language = "Python"
     standard = "python3"
     reserved_words = _kw_py2and3.union(_kw_only_py3)
-    modules = None  # initialized to a set in __init__
+    modules = None
     tab = '    '
     _kf = dict(chain(
         _known_functions.items(),
@@ -196,9 +192,6 @@ _known_constants_mpmath = {
 
 
 class MpmathPrinter(PythonCodePrinter):
-    """
-    Lambda printer for mpmath which maintains precision for floats
-    """
     printmethod = "_mpmathcode"
 
     _kf = dict(chain(
@@ -207,21 +200,17 @@ class MpmathPrinter(PythonCodePrinter):
     ))
 
     def _print_Float(self, e):
-        # XXX: This does not handle setting mpmath.mp.dps. It is assumed that
-        # the caller of the lambdified function will have set it to sufficient
-        # precision to match the Floats in the expression.
 
-        # Remove 'mpz' if gmpy is installed.
         args = str(tuple(map(int, e._mpf_)))
         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)
 
 
-    def _print_uppergamma(self,e): #printer for the uppergamma function
+    def _print_uppergamma(self,e):
         return "{0}({1}, {2}, {3})".format(
             self._module_format('mpmath.gammainc'), self._print(e.args[0]), self._print(e.args[1]),
             self._module_format('mpmath.inf'))
 
-    def _print_lowergamma(self,e): #printer for the lowergamma functioin
+    def _print_lowergamma(self,e):
         return "{0}({1}, 0, {2})".format(
             self._module_format('mpmath.gammainc'), self._print(e.args[0]), self._print(e.args[1]))
 
@@ -255,10 +244,6 @@ _known_functions_numpy = dict(_in_numpy, **{
 
 
 class NumPyPrinter(PythonCodePrinter):
-    """
-    Numpy printer which handles vectorized piecewise functions,
-    logical operators, etc.
-    """
     printmethod = "_numpycode"
 
     _kf = dict(chain(
@@ -269,18 +254,12 @@ class NumPyPrinter(PythonCodePrinter):
 
 
     def _print_seq(self, seq, delimiter=', '):
-        "General sequence printer: converts to tuple"
-        # Print tuples here instead of lists because numba supports
-        #     tuples in nopython mode.
         return '({},)'.format(delimiter.join(self._print(item) for item in seq))
 
     def _print_MatMul(self, expr):
-        "Matrix multiplication printer"
         return '({0})'.format(').dot('.join(self._print(i) for i in expr.args))
 
     def _print_DotProduct(self, expr):
-        # DotProduct allows any shape order, but numpy.dot does matrix
-        # multiplication, so we have to make sure it gets 1 x n by n x 1.
         arg1, arg2 = expr.args
         if arg1.shape[0] != 1:
             arg1 = arg1.T
@@ -290,17 +269,11 @@ class NumPyPrinter(PythonCodePrinter):
         return "%s(%s, %s)" % (self._module_format('numpy.dot'), self._print(arg1), self._print(arg2))
 
     def _print_Piecewise(self, expr):
-        "Piecewise function printer"
         exprs = '[{0}]'.format(','.join(self._print(arg.expr) for arg in expr.args))
         conds = '[{0}]'.format(','.join(self._print(arg.cond) for arg in expr.args))
-        # If [default_value, True] is a (expr, cond) sequence in a Piecewise object
-        #     it will behave the same as passing the 'default' kwarg to select()
-        #     *as long as* it is the last element in expr.args.
-        # If this is not the case, it may be triggered prematurely.
         return '{0}({1}, {2}, default=numpy.nan)'.format(self._module_format('numpy.select'), conds, exprs)
 
     def _print_Relational(self, expr):
-        "Relational printer for Equality and Unequality"
         op = {
             '==' :'equal',
             '!=' :'not_equal',
@@ -317,24 +290,12 @@ class NumPyPrinter(PythonCodePrinter):
         return super(NumPyPrinter, self)._print_Relational(expr)
 
     def _print_And(self, expr):
-        "Logical And printer"
-        # We have to override LambdaPrinter because it uses Python 'and' keyword.
-        # If LambdaPrinter didn't define it, we could use StrPrinter's
-        # version of the function and add 'logical_and' to NUMPY_TRANSLATIONS.
         return '{0}.reduce(({1}))'.format(self._module_format('numpy.logical_and'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Or(self, expr):
-        "Logical Or printer"
-        # We have to override LambdaPrinter because it uses Python 'or' keyword.
-        # If LambdaPrinter didn't define it, we could use StrPrinter's
-        # version of the function and add 'logical_or' to NUMPY_TRANSLATIONS.
         return '{0}.reduce(({1}))'.format(self._module_format('numpy.logical_or'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Not(self, expr):
-        "Logical Not printer"
-        # We have to override LambdaPrinter because it uses Python 'not' keyword.
-        # If LambdaPrinter didn't define it, we would still have to define our
-        #     own because StrPrinter doesn't define it.
         return '{0}({1})'.format(self._module_format('numpy.logical_not'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Min(self, expr):

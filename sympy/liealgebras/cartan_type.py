@@ -4,9 +4,6 @@ from sympy.core import Basic
 
 
 class CartanType_generator(Basic):
-    """
-    Constructor for actually creating things
-    """
     def __call__(self, *args):
         c = args[0]
         c = list(c)
@@ -48,9 +45,6 @@ CartanType = CartanType_generator()
 
 
 class Standard_Cartan(Basic):
-    """
-    Concrete base class for Cartan types such as A4, etc
-    """
 
     def __new__(cls, series, n):
         obj = Basic.__new__(cls, series, n)
@@ -59,13 +53,7 @@ class Standard_Cartan(Basic):
         return obj
 
     def rank(self):
-        """
-        Returns the rank of the Lie algebra
-        """
         return self.n
 
     def series(self):
-        """
-        Returns the type of the Lie algebra
-        """
         return self.series

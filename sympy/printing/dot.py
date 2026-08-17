@@ -11,9 +11,7 @@ default_styles = [(Basic, {'color': 'blue', 'shape': 'ellipse'}),
 
 sort_classes = (Add, Mul)
 slotClasses = (Symbol, Integer, Rational, Float)
-# XXX: Why not just use srepr()?
 def purestr(x):
-    """ A string that follows obj = type(obj)(*obj.args) exactly """
     if not isinstance(x, Basic):
         return str(x)
     if type(x) in slotClasses:
@@ -91,8 +89,6 @@ def dotedges(expr, atom=lambda x: not isinstance(x, Basic), pos=(), repeat=True)
     if atom(expr):
         return []
     else:
-        # TODO: This is quadratic in complexity (purestr(expr) already
-        # contains [purestr(arg) for arg in expr.args]).
         expr_str = purestr(expr)
         arg_strs = [purestr(arg) for arg in expr.args]
         if repeat:
@@ -183,9 +179,6 @@ def dotprint(expr, styles=default_styles, atom=lambda x: not isinstance(x,
     }
 
     """
-    # repeat works by adding a signature tuple to the end of each node for its
-    # position in the graph. For example, for expr = Add(x, Pow(x, 2)), the x in the
-    # Pow will have the tuple (1, 0), meaning it is expr.args[1].args[0].
     graphstyle.update(kwargs)
 
     nodes = []

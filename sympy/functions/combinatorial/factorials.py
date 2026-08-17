@@ -16,20 +16,14 @@ from sympy.core.cache import cacheit
 from sympy.polys.polytools import Poly
 
 class CombinatorialFunction(Function):
-    """Base class for combinatorial functions. """
 
     def _eval_simplify(self, ratio, measure):
         from sympy.simplify.combsimp import combsimp
-        # combinatorial function with non-integer arguments is
-        # automatically passed to gammasimp
         expr = combsimp(self)
         if measure(expr) <= ratio*measure(self):
             return expr
         return self
 
-###############################################################################
-######################## FACTORIAL and MULTI-FACTORIAL ########################
-###############################################################################
 
 
 class factorial(CombinatorialFunction):
@@ -162,7 +156,6 @@ class factorial(CombinatorialFunction):
                                 cls._small_factorials.append(result)
                         result = cls._small_factorials[n-1]
 
-                    # GMPY factorial is faster, use it when available
                     elif HAS_GMPY:
                         from sympy.core.compatibility import gmpy
                         result = gmpy.fac(n)
@@ -356,14 +349,11 @@ class factorial2(CombinatorialFunction):
 
     @classmethod
     def eval(cls, arg):
-        # TODO: extend this to complex numbers?
 
         if arg.is_Number:
             if not arg.is_Integer:
                 raise ValueError("argument must be nonnegative integer or negative odd integer")
 
-            # This implementation is faster than the recursive one
-            # It also avoids "maximum recursion depth exceeded" runtime error
             if arg.is_nonnegative:
                 if arg.is_even:
                     k = arg / 2
@@ -377,7 +367,6 @@ class factorial2(CombinatorialFunction):
 
 
     def _eval_is_even(self):
-        # Double factorial is even for every positive even input
         n = self.args[0]
         if n.is_integer:
             if n.is_odd:
@@ -389,8 +378,6 @@ class factorial2(CombinatorialFunction):
                     return False
 
     def _eval_is_integer(self):
-        # Double factorial is an integer for every nonnegative input, and for
-        # -1 and -3
         n = self.args[0]
         if n.is_integer:
             if (n + 1).is_nonnegative:
@@ -399,8 +386,6 @@ class factorial2(CombinatorialFunction):
                 return (n + 3).is_nonnegative
 
     def _eval_is_odd(self):
-        # Double factorial is odd for every odd input not smaller than -3, and
-        # for 0
         n = self.args[0]
         if n.is_odd:
             return (n + 3).is_nonnegative
@@ -411,9 +396,6 @@ class factorial2(CombinatorialFunction):
                 return True
 
     def _eval_is_positive(self):
-        # Double factorial is positive for every nonnegative input, and for
-        # every odd negative input which is of the form -1-4k for an
-        # nonnegative integer k
         n = self.args[0]
         if n.is_integer:
             if (n + 1).is_nonnegative:
@@ -426,9 +408,6 @@ class factorial2(CombinatorialFunction):
         return 2**(n/2)*gamma(n/2 + 1) * Piecewise((1, Eq(Mod(n, 2), 0)), (sqrt(2/pi), Eq(Mod(n, 2), 1)))
 
 
-###############################################################################
-######################## RISING and FALLING FACTORIALS ########################
-###############################################################################
 
 
 class RisingFactorial(CombinatorialFunction):
@@ -695,9 +674,6 @@ class FallingFactorial(CombinatorialFunction):
 rf = RisingFactorial
 ff = FallingFactorial
 
-###############################################################################
-########################### BINOMIAL COEFFICIENTS #############################
-###############################################################################
 
 
 class binomial(CombinatorialFunction):
@@ -775,12 +751,10 @@ class binomial(CombinatorialFunction):
     def fdiff(self, argindex=1):
         from sympy import polygamma
         if argindex == 1:
-            # http://functions.wolfram.com/GammaBetaErf/Binomial/20/01/01/
             n, k = self.args
             return binomial(n, k)*(polygamma(0, n + 1) - \
                 polygamma(0, n - k + 1))
         elif argindex == 2:
-            # http://functions.wolfram.com/GammaBetaErf/Binomial/20/01/02/
             n, k = self.args
             return binomial(n, k)*(polygamma(0, n - k + 1) - \
                 polygamma(0, k + 1))
@@ -789,7 +763,6 @@ class binomial(CombinatorialFunction):
 
     @classmethod
     def _eval(self, n, k):
-        # n.is_Number and k.is_Integer and k != 1 and n != k
         from sympy.functions.elementary.exponential import log
         from sympy.core import N
 
@@ -808,8 +781,6 @@ class binomial(CombinatorialFunction):
 
                 prime_count_estimate = N(n / log(n))
 
-                # if the number of primes less than n is less than k, use prime sieve method
-                # otherwise it is more memory efficient to compute factorials explicitly
                 if prime_count_estimate < k:
                     M, result = int(_sqrt(n)), 1
                     for prime in sieve.primerange(2, n + 1):
@@ -859,11 +830,6 @@ class binomial(CombinatorialFunction):
             return cls._eval(n, k)
 
     def _eval_expand_func(self, **hints):
-        """
-        Function to expand binomial(n,k) when m is positive integer
-        Also,
-        n is self.args[0] and k is self.args[1] while using binomial(n, k)
-        """
         n = self.args[0]
         if n.is_Number:
             return binomial(*self.args)

@@ -1,4 +1,3 @@
-"""sympify -- convert objects SymPy internal format"""
 
 from __future__ import print_function, division
 
@@ -22,7 +21,7 @@ class SympifyError(ValueError):
             "raised:\n%s: %s" % (self.expr, self.base_exc.__class__.__name__,
             str(self.base_exc)))
 
-converter = {}  # See sympify docstring.
+converter = {}
 
 class CantSympify(object):
     """
@@ -52,9 +51,6 @@ class CantSympify(object):
 
 
 def _convert_numpy_types(a):
-    """
-    Converts a numpy datatype input to an appropriate sympy type.
-    """
     import numpy as np
     if not isinstance(a, np.floating):
         func = converter[complex] if np.iscomplex(a) else sympify
@@ -263,11 +259,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
     try:
         if a in sympy_classes:
             return a
-    except TypeError: # Type of a is unhashable
+    except TypeError:
         pass
     try:
         cls = a.__class__
-    except AttributeError:  # a is probably an old-style class object
+    except AttributeError:
         cls = type(a)
     if cls in sympy_classes:
         return a
@@ -277,8 +273,6 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
         else:
             return a
 
-    # Support for basic numpy datatypes
-    # Note that this check exists to avoid importing NumPy when not necessary
     if type(a).__module__ == 'numpy':
         import numpy as np
         if np.isscalar(a):
@@ -313,7 +307,7 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
 
     try:
         from ..tensor.array import Array
-        return Array(a.flat, a.shape)  # works with e.g. NumPy arrays
+        return Array(a.flat, a.shape)
     except AttributeError:
         pass
 
@@ -322,24 +316,14 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
                 rational=rational) for x in a])
         except TypeError:
-            # Not all iterables are rebuildable with their type.
             pass
     if isinstance(a, dict):
         try:
             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
                 rational=rational) for x in a.items()])
         except TypeError:
-            # Not all iterables are rebuildable with their type.
             pass
 
-    # At this point we were given an arbitrary expression
-    # which does not inherit from Basic and doesn't implement
-    # _sympy_ (which is a canonical and robust way to convert
-    # anything to SymPy expression).
-    #
-    # As a last chance, we try to take "a"'s normal form via unicode()
-    # and try to parse it. If it fails, then we have no luck and
-    # return an exception
     try:
         from .compatibility import unicode
         a = unicode(a)
@@ -432,17 +416,12 @@ def kernS(s):
         while kern in s:
             kern += "_"
         olds = s
-        # digits*( -> digits*kern*(
         s = re.sub(r'(\d+)( *\* *)\(', r'\1*%s\2(' % kern, s)
-        # negated parenthetical
         kern2 = kern + "2"
         while kern2 in s:
             kern2 += "_"
-        # step 1:  -(...)  -->  kern-kern*(...)
         target = r'%s-%s*(' % (kern, kern)
         s = re.sub(r'- *\(', target, s)
-        # step 2: double the matching closing parenthesis
-        # kern-kern*(...)  -->  kern-kern*(...)kern2
         i = nest = 0
         while True:
             j = s.find(target, i)
@@ -458,8 +437,6 @@ def kernS(s):
                     break
             s = s[:j] + kern2 + s[j:]
             i = j
-        # step 3: put in the parentheses
-        # kern-kern*(...)kern2  -->  (-kern*(...))
         s = s.replace(target, target.replace(kern, "(", 1))
         s = s.replace(kern2, ')')
         hit = kern in s
@@ -468,12 +445,12 @@ def kernS(s):
         try:
             expr = sympify(s)
             break
-        except:  # the kern might cause unknown errors, so use bare except
+        except:
             if hit:
-                s = olds  # maybe it didn't like the kern; use un-kerned s
+                s = olds
                 hit = False
                 continue
-            expr = sympify(s)  # let original error raise
+            expr = sympify(s)
 
     if not hit:
         return expr
@@ -486,5 +463,4 @@ def kernS(s):
             return expr.subs(rep, hack2=True)
         return expr
     expr = _clear(expr)
-    # hope that kern is not there anymore
     return expr

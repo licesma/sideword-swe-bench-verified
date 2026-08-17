@@ -4,12 +4,10 @@ from sympy.assumptions import Q, ask
 
 
 class AskHandler(object):
-    """Base class that all Ask Handlers must inherit"""
     pass
 
 
 class CommonHandler(AskHandler):
-    """Defines some useful methods common to most Handlers """
 
     @staticmethod
     def AlwaysTrue(expr, assumptions):
@@ -23,13 +21,9 @@ class CommonHandler(AskHandler):
 
 
 class AskCommutativeHandler(CommonHandler):
-    """
-    Handler for key 'commutative'
-    """
 
     @staticmethod
     def Symbol(expr, assumptions):
-        """Objects are expected to be commutative unless otherwise stated"""
         assumps = conjuncts(assumptions)
         if expr.is_commutative is not None:
             return expr.is_commutative and not ~Q.commutative(expr) in assumps
@@ -50,7 +44,6 @@ class AskCommutativeHandler(CommonHandler):
 
 
 class TautologicalHandler(AskHandler):
-    """Wrapper allowing to query the truth value of a boolean expression."""
 
     @staticmethod
     def bool(expr, assumptions):
@@ -110,11 +103,6 @@ class TautologicalHandler(AskHandler):
         return pt == qt
 
 
-#### Helper methods
 def test_closed_group(expr, assumptions, key):
-    """
-    Test for membership in a group with respect
-    to the current operation
-    """
     return _fuzzy_group(
         (ask(key(a), assumptions) for a in expr.args), quick_exit=True)

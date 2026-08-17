@@ -1,4 +1,3 @@
-"""Sparse polynomial rings. """
 
 from __future__ import print_function, division
 
@@ -153,12 +152,9 @@ def sring(exprs, *symbols, **options):
     exprs = list(map(sympify, exprs))
     opt = build_options(symbols, options)
 
-    # TODO: rewrite this so that it doesn't use expand() (see poly()).
     reps, opt = _parallel_dict_from_expr(exprs, opt)
 
     if opt.domain is None:
-        # NOTE: this is inefficient because construct_domain() automatically
-        # performs conversion to the target domain. It shouldn't do this.
         coeffs = sum([ list(rep.values()) for rep in reps ], [])
         opt.domain, _ = construct_domain(coeffs, opt=opt)
 
@@ -186,7 +182,6 @@ def _parse_symbols(symbols):
 _ring_cache = {}
 
 class PolyRing(DefaultPrinting, IPolys):
-    """Multivariate distributed polynomial ring. """
 
     def __new__(cls, symbols, domain, order=lex):
         symbols = tuple(_parse_symbols(symbols))
@@ -217,7 +212,6 @@ class PolyRing(DefaultPrinting, IPolys):
             obj._one = [(obj.zero_monom, domain.one)]
 
             if ngens:
-                # These expect monomials in at least one variable
                 codegen = MonomialOps(ngens)
                 obj.monomial_mul = codegen.mul()
                 obj.monomial_pow = codegen.pow()
@@ -254,7 +248,6 @@ class PolyRing(DefaultPrinting, IPolys):
         return obj
 
     def _gens(self):
-        """Return a list of polynomial generators. """
         one = self.domain.one
         _gens = []
         for i in range(self.ngens):
@@ -292,7 +285,6 @@ class PolyRing(DefaultPrinting, IPolys):
         return self.__class__(symbols or self.symbols, domain or self.domain, order or self.order)
 
     def monomial_basis(self, i):
-        """Return the ith-basis element. """
         basis = [0]*self.ngens
         basis[i] = 1
         return tuple(basis)
@@ -389,12 +381,11 @@ class PolyRing(DefaultPrinting, IPolys):
             return self.ring_new(poly)
 
     def index(self, gen):
-        """Compute index of ``gen`` in ``self.gens``. """
         if gen is None:
             if self.ngens:
                 i = 0
             else:
-                i = -1  # indicate impossible choice
+                i = -1
         elif isinstance(gen, int):
             i = gen
 
@@ -420,7 +411,6 @@ class PolyRing(DefaultPrinting, IPolys):
         return i
 
     def drop(self, *gens):
-        """Remove specified generators from this ring. """
         indices = set(map(self.index, gens))
         symbols = [ s for i, s in enumerate(self.symbols) if i not in indices ]
 
@@ -438,7 +428,6 @@ class PolyRing(DefaultPrinting, IPolys):
             return self.clone(symbols=symbols)
 
     def to_ground(self):
-        # TODO: should AlgebraicField be a Composite domain?
         if self.domain.is_Composite or hasattr(self.domain, 'domain'):
             return self.clone(domain=self.domain.domain)
         else:
@@ -514,10 +503,6 @@ class PolyRing(DefaultPrinting, IPolys):
         return p
 
     def drop_to_ground(self, *gens):
-        r"""
-        Remove specified generators from the ring and inject them into
-        its domain.
-        """
         indices = set(map(self.index, gens))
         symbols = [s for i, s in enumerate(self.symbols) if i not in indices]
         gens = [gen for i, gen in enumerate(self.gens) if i not in indices]
@@ -528,7 +513,6 @@ class PolyRing(DefaultPrinting, IPolys):
             return self.clone(symbols=symbols, domain=self.drop(*gens))
 
     def compose(self, other):
-        """Add the generators of ``other`` to ``self``"""
         if self != other:
             syms = set(self.symbols).union(set(other.symbols))
             return self.clone(symbols=list(syms))
@@ -536,13 +520,11 @@ class PolyRing(DefaultPrinting, IPolys):
             return self
 
     def add_gens(self, symbols):
-        """Add the elements of ``symbols`` as generators to ``self``"""
         syms = set(self.symbols).union(set(symbols))
         return self.clone(symbols=list(syms))
 
 
 class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
-    """Element of multivariate distributed polynomial ring. """
 
     def new(self, init):
         return self.__class__(init)
@@ -556,11 +538,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
     _hash = None
 
     def __hash__(self):
-        # XXX: This computes a hash of a dictionary, but currently we don't
-        # protect dictionary from being changed so any use site modifications
-        # will make hashing go wrong. Use this feature with caution until we
-        # figure out how to make a safe API without compromising speed of this
-        # low-level class.
         _hash = self._hash
         if _hash is None:
             self._hash = _hash = hash((self.ring, frozenset(self.items())))
@@ -633,7 +610,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return common, poly
 
     def strip_zero(self):
-        """Eliminate monomials with zero coefficient. """
         for k, v in list(self.items()):
             if not v:
                 del self[k]
@@ -668,7 +644,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return not p1 == p2
 
     def almosteq(p1, p2, tolerance=None):
-        """Approximate equality test for polynomials. """
         ring = p1.ring
 
         if isinstance(p2, ring.dtype):
@@ -1168,8 +1143,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
                 p[ring.monomial_pow(monom, n)] = coeff**n
             return p
 
-        # For ring series, we need negative and rational exponent support only
-        # with monomials.
         n = int(n)
         if n < 0:
             raise ValueError("Negative exponent")
@@ -1180,7 +1153,7 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             return self.square()
         elif n == 3:
             return self*self.square()
-        elif len(self) <= 5: # TODO: use an actuall density measure
+        elif len(self) <= 5:
             return self._pow_multinomial(n)
         else:
             return self._pow_generic(n)
@@ -1350,7 +1323,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
     __floordiv__ = __div__ = __truediv__
     __rfloordiv__ = __rdiv__ = __rtruediv__
 
-    # TODO: use // (__floordiv__) for exquo()?
 
     def _term_div(self):
         zm = self.ring.zero_monom
@@ -1362,7 +1334,7 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             def term_div(a_lm_a_lc, b_lm_b_lc):
                 a_lm, a_lc = a_lm_a_lc
                 b_lm, b_lc = b_lm_b_lc
-                if b_lm == zm: # apparently this is a very common case
+                if b_lm == zm:
                     monom = a_lm
                 else:
                     monom = monomial_div(a_lm, b_lm)
@@ -1374,7 +1346,7 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             def term_div(a_lm_a_lc, b_lm_b_lc):
                 a_lm, a_lc = a_lm_a_lc
                 b_lm, b_lc = b_lm_b_lc
-                if b_lm == zm: # apparently this is a very common case
+                if b_lm == zm:
                     monom = a_lm
                 else:
                     monom = monomial_div(a_lm, b_lm)
@@ -1601,12 +1573,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return p1
 
     def degree(f, x=None):
-        """
-        The leading degree in ``x`` or the main variable.
-
-        Note that the degree of 0 is negative infinity (the SymPy object -oo).
-
-        """
         i = f.ring.index(x)
 
         if not f:
@@ -1617,24 +1583,12 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             return max([ monom[i] for monom in f.itermonoms() ])
 
     def degrees(f):
-        """
-        A tuple containing leading degrees in all variables.
-
-        Note that the degree of 0 is negative infinity (the SymPy object -oo)
-
-        """
         if not f:
             return (-oo,)*f.ring.ngens
         else:
             return tuple(map(max, list(zip(*f.itermonoms()))))
 
     def tail_degree(f, x=None):
-        """
-        The tail degree in ``x`` or the main variable.
-
-        Note that the degree of 0 is negative infinity (the SymPy object -oo)
-
-        """
         i = f.ring.index(x)
 
         if not f:
@@ -1645,12 +1599,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             return min([ monom[i] for monom in f.itermonoms() ])
 
     def tail_degrees(f):
-        """
-        A tuple containing tail degrees in all variables.
-
-        Note that the degree of 0 is negative infinity (the SymPy object -oo)
-
-        """
         if not f:
             return (-oo,)*f.ring.ngens
         else:
@@ -1716,7 +1664,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         raise ValueError("expected a monomial, got %s" % element)
 
     def const(self):
-        """Returns the constant coeffcient. """
         return self._get_coeff(self.ring.zero_monom)
 
     @property
@@ -1867,27 +1814,21 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return self._sorted(list(self.items()), order)
 
     def itercoeffs(self):
-        """Iterator over coefficients of a polynomial. """
         return iter(self.values())
 
     def itermonoms(self):
-        """Iterator over monomials of a polynomial. """
         return iter(self.keys())
 
     def iterterms(self):
-        """Iterator over terms of a polynomial. """
         return iter(self.items())
 
     def listcoeffs(self):
-        """Unordered list of polynomial coefficients. """
         return list(self.values())
 
     def listmonoms(self):
-        """Unordered list of polynomial monomials. """
         return list(self.keys())
 
     def listterms(self):
-        """Unordered list of polynomial terms. """
         return list(self.items())
 
     def imul_num(p, c):
@@ -1926,7 +1867,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return p
 
     def content(f):
-        """Returns GCD of polynomial's coefficients. """
         domain = f.ring.domain
         cont = domain.zero
         gcd = domain.gcd
@@ -1937,12 +1877,10 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
         return cont
 
     def primitive(f):
-        """Returns content and a primitive polynomial. """
         cont = f.content()
         return cont, f.quo_ground(cont)
 
     def monic(f):
-        """Divides all coefficients by the leading coefficient. """
         if not f:
             return f
         else:
@@ -2161,7 +2099,7 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             return f._gcd_QQ(g)
         elif ring.domain.is_ZZ:
             return f._gcd_ZZ(g)
-        else: # TODO: don't use dense representation (port PRS algorithms)
+        else:
             return ring.dmp_inner_gcd(f, g)
 
     def _gcd_ZZ(f, g):
@@ -2391,8 +2329,6 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
 
         return poly
 
-    # TODO: following methods should point to polynomial
-    # representation independent algorithm implementations.
 
     def pdiv(f, g):
         return f.ring.dmp_pdiv(f, g)

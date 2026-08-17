@@ -1,4 +1,3 @@
-"""Implementation of :class:`ModularInteger` class. """
 
 from __future__ import print_function, division
 
@@ -12,7 +11,6 @@ from sympy.utilities import public
 
 @public
 class ModularInteger(PicklableWithSlots, DomainElement):
-    """A class representing a modular integer. """
 
     mod, dom, sym, _parent = None, None, None, None
 
@@ -179,7 +177,6 @@ class ModularInteger(PicklableWithSlots, DomainElement):
 _modular_integer_cache = {}
 
 def ModularIntegerFactory(_mod, _dom, _sym, parent):
-    """Create custom class for specific integer modulus."""
     try:
         _mod = _dom.convert(_mod)
     except CoercionFailed:

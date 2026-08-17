@@ -1,37 +1,3 @@
-"""
-This module contains pdsolve() and different helper functions that it
-uses. It is heavily inspired by the ode module and hence the basic
-infrastructure remains the same.
-
-**Functions in this module**
-
-    These are the user functions in this module:
-
-    - pdsolve()     - Solves PDE's
-    - classify_pde() - Classifies PDEs into possible hints for dsolve().
-    - pde_separate() - Separate variables in partial differential equation either by
-                       additive or multiplicative separation approach.
-
-    These are the helper functions in this module:
-
-    - pde_separate_add() - Helper function for searching additive separable solutions.
-    - pde_separate_mul() - Helper function for searching multiplicative
-                           separable solutions.
-
-**Currently implemented solver methods**
-
-The following methods are implemented for solving partial differential
-equations.  See the docstrings of the various pde_hint() functions for
-more information on each (run help(pde)):
-
-  - 1st order linear homogeneous partial differential equations
-    with constant coefficients.
-  - 1st order linear general partial differential equations
-    with constant coefficients.
-  - 1st order linear partial differential equations with
-    variable coefficients.
-
-"""
 from __future__ import print_function, division
 
 from itertools import combinations_with_replacement
@@ -163,20 +129,17 @@ def pdsolve(eq, func=None, hint='default', dict=False, solvefun=None, **kwargs):
 
     """
 
-    given_hint = hint  # hint given by the user.
+    given_hint = hint
 
     if not solvefun:
         solvefun = Function('F')
 
-    # See the docstring of _desolve for more details.
     hints = _desolve(eq, func=func,
         hint=hint, simplify=True, type='pde', **kwargs)
     eq = hints.pop('eq', False)
     all_ = hints.pop('all', False)
 
     if all_:
-        # TODO : 'best' hint should be implemented when adequate
-        # number of hints are added.
         pdedict = {}
         failed_hints = {}
         gethints = classify_pde(eq, dict=True)
@@ -199,11 +162,6 @@ def pdsolve(eq, func=None, hint='default', dict=False, solvefun=None, **kwargs):
 
 
 def _helper_simplify(eq, hint, func, order, match, solvefun):
-    """Helper function of pdsolve that calls the respective
-    pde functions to solve for the partial differential
-    equations. This minimizes the computation in
-    calling _desolve multiple times.
-    """
 
     if hint.endswith("_Integral"):
         solvefunc = globals()[
@@ -215,11 +173,6 @@ def _helper_simplify(eq, hint, func, order, match, solvefun):
 
 
 def _handle_Integral(expr, func, order, hint):
-    r"""
-    Converts a solution with integrals in it into an actual solution.
-
-    Simplifies the integral mainly using doit()
-    """
     if hint.endswith("_Integral"):
         return expr
 
@@ -291,14 +244,8 @@ def classify_pde(eq, func=None, dict=False, **kwargs):
     fx = f(x,y).diff(x)
     fy = f(x,y).diff(y)
 
-    # TODO : For now pde.py uses support offered by the ode_order function
-    # to find the order with respect to a multi-variable function. An
-    # improvement could be to classify the order of the PDE on the basis of
-    # individual variables.
     order = ode_order(eq, f(x,y))
 
-    # hint:matchdict or hint:(tuple of matchdicts)
-    # Also will contain "default":<default hint> and "order":order items.
     matching_hints = {'order': order}
 
     if not order:
@@ -316,8 +263,6 @@ def classify_pde(eq, func=None, dict=False, **kwargs):
     d = Wild('d', exclude = [f(x,y), fx, fy, x, y])
     e = Wild('e', exclude = [f(x,y), fx, fy])
     n = Wild('n', exclude = [x, y])
-    # Try removing the smallest power of f(x,y)
-    # from the highest partial derivatives of f(x,y)
     reduced_eq = None
     if eq.is_Add:
         var = set(combinations_with_replacement((x,y), order))
@@ -349,14 +294,10 @@ def classify_pde(eq, func=None, dict=False, **kwargs):
         r = reduced_eq.match(b*fx + c*fy + d*f(x,y) + e)
         if r:
             if not r[e]:
-                ## Linear first-order homogeneous partial-differential
-                ## equation with constant coefficients
                 r.update({'b': b, 'c': c, 'd': d})
                 matching_hints["1st_linear_constant_coeff_homogeneous"] = r
             else:
                 if r[b]**2 + r[c]**2 != 0:
-                    ## Linear first-order general partial-differential
-                    ## equation with constant coefficients
                     r.update({'b': b, 'c': c, 'd': d, 'e': e})
                     matching_hints["1st_linear_constant_coeff"] = r
                     matching_hints[
@@ -371,15 +312,12 @@ def classify_pde(eq, func=None, dict=False, **kwargs):
                 r.update({'b': b, 'c': c, 'd': d, 'e': e})
                 matching_hints["1st_linear_variable_coeff"] = r
 
-    # Order keys based on allhints.
     retlist = []
     for i in allhints:
         if i in matching_hints:
             retlist.append(i)
 
     if dict:
-        # Dictionaries are ordered arbitrarily, so make note of which
-        # hint would come first for pdsolve().  Use an ordered dict in Py 3.
         matching_hints["default"] = None
         matching_hints["ordered_hints"] = tuple(retlist)
         for i in allhints:
@@ -432,11 +370,9 @@ def checkpdesol(pde, sol, func=None, solve_for_func=True):
     (False, (x*F(4*x - 3*y) - 6*F(4*x - 3*y)/25 + 4*Subs(Derivative(F(_xi_1), _xi_1), (_xi_1,), (4*x - 3*y,)))*exp(-6*x/25 - 8*y/25))
     """
 
-    # Converting the pde into an equation
     if not isinstance(pde, Equality):
         pde = Eq(pde, 0)
 
-    # If no function is given, try finding the function present.
     if func is None:
         try:
             _, func = _preprocess(pde.lhs)
@@ -449,20 +385,16 @@ def checkpdesol(pde, sol, func=None, solve_for_func=True):
                     'must pass func arg to checkpdesol for this case.')
             func = funcs.pop()
 
-    # If the given solution is in the form of a list or a set
-    # then return a list or set of tuples.
     if is_sequence(sol, set):
         return type(sol)([checkpdesol(
             pde, i, func=func,
             solve_for_func=solve_for_func) for i in sol])
 
-    # Convert solution into an equation
     if not isinstance(sol, Equality):
         sol = Eq(func, sol)
     elif sol.rhs == func:
         sol = sol.reversed
 
-    # Try solving for the function
     solved = sol.lhs == func and not sol.rhs.has(func)
     if solve_for_func and not solved:
         solved = solve(sol, func)
@@ -474,7 +406,6 @@ def checkpdesol(pde, sol, func=None, solve_for_func=True):
                 return checkpdesol(pde, [Eq(func, t) for t in solved],
                     func=func, solve_for_func=False)
 
-    # try direct substitution of the solution into the PDE and simplify
     if sol.lhs == func:
         pde = pde.lhs - pde.rhs
         s = simplify(pde.subs(func, sol.rhs).doit())
@@ -542,9 +473,6 @@ def pde_1st_linear_constant_coeff_homogeneous(eq, func, order, match, solvefun):
       Math 124A - Fall 2010, pp.7
 
     """
-    # TODO : For now homogeneous first order linear PDE's having
-    # two variables are implemented. Once there is support for
-    # solving systems of ODE's, this can be extended to n variables.
 
     f = func.func
     x = func.args[0]
@@ -637,9 +565,6 @@ def pde_1st_linear_constant_coeff(eq, func, order, match, solvefun):
 
     """
 
-    # TODO : For now homogeneous first order linear PDE's having
-    # two variables are implemented. Once there is support for
-    # solving systems of ODE's, this can be extended to n variables.
     xi, eta = symbols("xi eta")
     f = func.func
     x = func.args[0]
@@ -651,8 +576,6 @@ def pde_1st_linear_constant_coeff(eq, func, order, match, solvefun):
     expterm = exp(-S(d)/(b**2 + c**2)*xi)
     functerm = solvefun(eta)
     solvedict = solve((b*x + c*y - xi, c*x - b*y - eta), x, y)
-    # Integral should remain as it is in terms of xi,
-    # doit() should be done in _handle_Integral.
     genterm = (1/S(b**2 + c**2))*Integral(
         (1/expterm*e).subs(solvedict), (xi, b*x + c*y))
     return Eq(f(x,y), Subs(expterm*(functerm + genterm),
@@ -728,7 +651,6 @@ def pde_1st_linear_variable_coeff(eq, func, order, match, solvefun):
 
 
     if not d:
-         # To deal with cases like b*ux = e or c*uy = e
          if not (b and c):
             if c:
                 try:
@@ -748,8 +670,6 @@ def pde_1st_linear_variable_coeff(eq, func, order, match, solvefun):
                     return Eq(f(x,y), solvefun(y) + tsol)
 
     if not c:
-        # To deal with cases when c is 0, a simpler method is used.
-        # The PDE reduces to b*(u.diff(x)) + d*u = e, which is a linear ODE in x
         plode = f(x).diff(x)*b + d*f(x) - e
         sol = dsolve(plode, f(x))
         syms = sol.free_symbols - plode.free_symbols - {x, y}
@@ -757,8 +677,6 @@ def pde_1st_linear_variable_coeff(eq, func, order, match, solvefun):
         return Eq(f(x, y), rhs)
 
     if not b:
-        # To deal with cases when b is 0, a simpler method is used.
-        # The PDE reduces to c*(u.diff(y)) + d*u = e, which is a linear ODE in y
         plode = f(y).diff(y)*c + d*f(y) - e
         sol = dsolve(plode, f(y))
         syms = sol.free_symbols - plode.free_symbols - {x, y}
@@ -789,9 +707,6 @@ def pde_1st_linear_variable_coeff(eq, func, order, match, solvefun):
 
 
 def _simplify_variable_coeff(sol, syms, func, funcarg):
-    r"""
-    Helper function to replace constants by functions in 1st_linear_variable_coeff
-    """
     eta = Symbol("eta")
     if len(syms) == 1:
         sym = syms.pop()
@@ -859,7 +774,6 @@ def pde_separate(eq, fun, sep, strategy='mul'):
     if eq.rhs != 0:
         raise ValueError("Value should be 0")
 
-    # Handle arguments
     orig_args = list(fun.args)
     subs_args = []
     for s in sep:
@@ -871,20 +785,15 @@ def pde_separate(eq, fun, sep, strategy='mul'):
     else:
         functions = reduce(operator.mul, sep)
 
-    # Check whether variables match
     if len(subs_args) != len(orig_args):
         raise ValueError("Variable counts do not match")
-    # Check for duplicate arguments like  [X(x), u(x, y)]
     if has_dups(subs_args):
         raise ValueError("Duplicate substitution arguments detected")
-    # Check whether the variables match
     if set(orig_args) != set(subs_args):
         raise ValueError("Arguments do not match")
 
-    # Substitute original function with separated...
     result = eq.lhs.subs(fun, functions).doit()
 
-    # Divide by terms when doing multiplicative separation
     if not do_add:
         eq = 0
         for i in result.args:
@@ -947,10 +856,7 @@ def pde_separate_mul(eq, fun, sep):
 
 
 def _separate(eq, dep, others):
-    """Separate expression into two parts based on dependencies of variables."""
 
-    # FIRST PASS
-    # Extract derivatives depending our separable variable...
     terms = set()
     for term in eq.args:
         if term.is_Mul:
@@ -960,17 +866,12 @@ def _separate(eq, dep, others):
                     continue
         elif term.is_Derivative and not term.has(*others):
             terms.add(term)
-    # Find the factor that we need to divide by
     div = set()
     for term in terms:
         ext, sep = term.expand().as_independent(dep)
-        # Failed?
         if sep.has(*others):
             return None
         div.add(ext)
-    # FIXME: Find lcm() of all the divisors and divide with it, instead of
-    # current hack :(
-    # https://github.com/sympy/sympy/issues/4597
     if len(div) > 0:
         final = 0
         for term in eq.args:
@@ -980,27 +881,20 @@ def _separate(eq, dep, others):
             final += simplify(eqn)
         eq = final
 
-    # SECOND PASS - separate the derivatives
     div = set()
     lhs = rhs = 0
     for term in eq.args:
-        # Check, whether we have already term with independent variable...
         if not term.has(*others):
             lhs += term
             continue
-        # ...otherwise, try to separate
         temp, sep = term.expand().as_independent(dep)
-        # Failed?
         if sep.has(*others):
             return None
-        # Extract the divisors
         div.add(sep)
         rhs -= term.expand()
-    # Do the division
     fulldiv = reduce(operator.add, div)
     lhs = simplify(lhs/fulldiv).expand()
     rhs = simplify(rhs/fulldiv).expand()
-    # ...and check whether we were successful :)
     if lhs.has(*others) or rhs.has(dep):
         return None
     return [lhs, rhs]

@@ -72,7 +72,6 @@ class NDimArray(object):
             raise ValueError('Wrong number of array axes')
 
         real_index = 0
-        # check if input index can exist in current indexing
         for i in range(self._rank):
             if index[i] >= self.shape[i]:
                 raise ValueError('Index ' + str(index) + ' out of border')
@@ -89,7 +88,6 @@ class NDimArray(object):
         return tuple(index)
 
     def _check_symbolic_index(self, index):
-        # Check if any index is symbolic:
         tuple_index = (index if isinstance(index, tuple) else (index,))
         if any([(isinstance(i, Expr) and (not i.is_number)) for i in tuple_index]):
             for i, nth_dim in zip(tuple_index, self.shape):
@@ -127,23 +125,18 @@ class NDimArray(object):
         if shape is None and iterable is None:
             shape = ()
             iterable = ()
-        # Construction from another `NDimArray`:
         elif shape is None and isinstance(iterable, NDimArray):
             shape = iterable.shape
             iterable = list(iterable)
-        # Construct N-dim array from an iterable (numpy arrays included):
         elif shape is None and isinstance(iterable, collections.Iterable):
             iterable, shape = cls._scan_iterable_shape(iterable)
 
-        # Construct N-dim array from a Matrix:
         elif shape is None and isinstance(iterable, MatrixBase):
             shape = iterable.shape
 
-        # Construct N-dim array from another N-dim array:
         elif shape is None and isinstance(iterable, NDimArray):
             shape = iterable.shape
 
-        # Construct NDimArray(iterable, shape)
         elif shape is not None:
             pass
 
@@ -254,7 +247,7 @@ class NDimArray(object):
                 return "["+", ".join([str(self[e]) for e in range(i, j)])+"]"
 
             sh //= shape_left[0]
-            return "[" + ", ".join([f(sh, shape_left[1:], i+e*sh, i+(e+1)*sh) for e in range(shape_left[0])]) + "]" # + "\n"*len(shape_left)
+            return "[" + ", ".join([f(sh, shape_left[1:], i+e*sh, i+(e+1)*sh) for e in range(shape_left[0])]) + "]"
 
         return f(self._loop_size, self.shape, 0, self._loop_size)
 

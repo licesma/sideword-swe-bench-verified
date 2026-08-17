@@ -9,14 +9,12 @@ from timeit import default_timer as clock
 
 
 def bench_R1():
-    "real(f(f(f(f(f(f(f(f(f(f(i/2)))))))))))"
     def f(z):
         return sqrt(Integer(1)/3)*z**2 + I/3
     e = f(f(f(f(f(f(f(f(f(f(I/2)))))))))).as_real_imag()[0]
 
 
 def bench_R2():
-    "Hermite polynomial hermite(15, y)"
     def hermite(n, y):
         if n == 1:
             return 2*y
@@ -28,18 +26,15 @@ def bench_R2():
 
 
 def bench_R3():
-    "a = [bool(f==f) for _ in range(10)]"
     f = x + y + z
     a = [bool(f == f) for _ in range(10)]
 
 
 def bench_R4():
-    # we don't have Tuples
     pass
 
 
 def bench_R5():
-    "blowup(L, 8); L=uniq(L)"
     def blowup(L, n):
         for i in range(n):
             L.append( (L[i] + L[i + 1]) * L[i + 2] )
@@ -53,18 +48,15 @@ def bench_R5():
 
 
 def bench_R6():
-    "sum(simplify((x+sin(i))/x+(x-sin(i))/x) for i in range(100))"
     s = sum(simplify((x + sin(i))/x + (x - sin(i))/x) for i in range(100))
 
 
 def bench_R7():
-    "[f.subs(x, random()) for _ in range(10**4)]"
     f = x**24 + 34*x**12 + 45*x**3 + 9*x**18 + 34*x**10 + 32*x**21
     a = [f.subs(x, random()) for _ in range(10**4)]
 
 
 def bench_R8():
-    "right(x^2,0,5,10^4)"
     def right(f, a, b, n):
         a = sympify(a)
         b = sympify(b)
@@ -82,12 +74,10 @@ def bench_R8():
 
 
 def _bench_R9():
-    "factor(x^20 - pi^5*y^20)"
     factor(x**20 - pi**5*y**20)
 
 
 def bench_R10():
-    "v = [-pi,-pi+1/10..,pi]"
     def srange(min, max, step):
         v = [min]
         while (max - v[-1]).evalf() > 0:
@@ -97,12 +87,10 @@ def bench_R10():
 
 
 def bench_R11():
-    "a = [random() + random()*I for w in [0..1000]]"
     a = [random() + random()*I for w in range(1000)]
 
 
 def bench_S1():
-    "e=(x+y+z+1)**7;f=e*(e+1);f.expand()"
     e = (x + y + z + 1)**7
     f = e*(e + 1)
     f = f.expand()
@@ -117,10 +105,8 @@ if __name__ == '__main__':
         bench_R6,
         bench_R7,
         bench_R8,
-        #_bench_R9,
         bench_R10,
         bench_R11,
-        #bench_S1,
     ]
 
     report = []

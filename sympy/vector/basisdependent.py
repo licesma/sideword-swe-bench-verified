@@ -7,12 +7,6 @@ from sympy.core.expr import Expr
 
 
 class BasisDependent(Expr):
-    """
-    Super class containing functionality common to vectors and
-    dyadics.
-    Named so because the representation of these quantities in
-    sympy.vector is dependent on the basis they are expressed in.
-    """
 
     @call_highest_priority('__radd__')
     def __add__(self, other):
@@ -56,13 +50,6 @@ class BasisDependent(Expr):
     __rtruediv__ = __rdiv__
 
     def evalf(self, prec=None, **options):
-        """
-        Implements the SymPy evalf routine for this quantity.
-
-        evalf's documentation
-        =====================
-
-        """
         vec = self.zero
         for k, v in self.components.items():
             vec += v.evalf(prec, **options) * k
@@ -73,13 +60,6 @@ class BasisDependent(Expr):
     n = evalf
 
     def simplify(self, ratio=1.7, measure=count_ops):
-        """
-        Implements the SymPy simplify routine for this quantity.
-
-        simplify's documentation
-        ========================
-
-        """
         simp_components = [simp(v, ratio, measure) * k for
                            k, v in self.components.items()]
         return self._add_func(*simp_components)
@@ -87,13 +67,6 @@ class BasisDependent(Expr):
     simplify.__doc__ += simp.__doc__
 
     def trigsimp(self, **opts):
-        """
-        Implements the SymPy trigsimp routine, for this quantity.
-
-        trigsimp's documentation
-        ========================
-
-        """
         trig_components = [tsimp(v, **opts) * k for
                            k, v in self.components.items()]
         return self._add_func(*trig_components)
@@ -118,24 +91,9 @@ class BasisDependent(Expr):
         return self.diff(*args, **kwargs)
 
     def as_numer_denom(self):
-        """
-        Returns the expression as a tuple wrt the following
-        transformation -
-
-        expression -> a/b -> a, b
-
-        """
         return self, 1
 
     def factor(self, *args, **kwargs):
-        """
-        Implements the SymPy factor routine, on the scalar parts
-        of a basis-dependent expression.
-
-        factor's documentation
-        ========================
-
-        """
         fctr_components = [fctr(v, *args, **kwargs) * k for
                            k, v in self.components.items()]
         return self._add_func(*fctr_components)
@@ -143,22 +101,13 @@ class BasisDependent(Expr):
     factor.__doc__ += fctr.__doc__
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         return (S(1), self)
 
     def as_coeff_add(self, *deps):
-        """Efficiently extract the coefficient of a summation. """
         l = [x * self.components[x] for x in self.components]
         return 0, tuple(l)
 
     def diff(self, *args, **kwargs):
-        """
-        Implements the SymPy diff routine, for vectors.
-
-        diff's documentation
-        ========================
-
-        """
         for x in args:
             if isinstance(x, BasisDependent):
                 raise TypeError("Invalid arg for differentiation")
@@ -169,22 +118,16 @@ class BasisDependent(Expr):
     diff.__doc__ += df.__doc__
 
     def doit(self, **hints):
-        """Calls .doit() on each term in the Dyadic"""
         doit_components = [self.components[x].doit(**hints) * x
                            for x in self.components]
         return self._add_func(*doit_components)
 
 
 class BasisDependentAdd(BasisDependent, Add):
-    """
-    Denotes sum of basis dependent quantities such that they cannot
-    be expressed as base or Mul instances.
-    """
 
     def __new__(cls, *args, **options):
         components = {}
 
-        # Check each arg and simultaneously learn the components
         for i, arg in enumerate(args):
             if not isinstance(arg, cls._expr_type):
                 if isinstance(arg, Mul):
@@ -194,10 +137,8 @@ class BasisDependentAdd(BasisDependent, Add):
                 else:
                     raise TypeError(str(arg) +
                                     " cannot be interpreted correctly")
-            # If argument is zero, ignore
             if arg == cls.zero:
                 continue
-            # Else, update components accordingly
             if hasattr(arg, "components"):
                 for x in arg.components:
                     components[x] = components.get(x, 0) + arg.components[x]
@@ -207,11 +148,9 @@ class BasisDependentAdd(BasisDependent, Add):
             if components[x] == 0:
                 del components[x]
 
-        # Handle case of zero vector
         if len(components) == 0:
             return cls.zero
 
-        # Build object
         newargs = [x * components[x] for x in components]
         obj = super(BasisDependentAdd, cls).__new__(cls,
                                                     *newargs, **options)
@@ -228,9 +167,6 @@ class BasisDependentAdd(BasisDependent, Add):
 
 
 class BasisDependentMul(BasisDependent, Mul):
-    """
-    Denotes product of base- basis dependent quantity with a scalar.
-    """
 
     def __new__(cls, *args, **options):
         from sympy.vector import Cross, Dot, Curl, Gradient
@@ -239,9 +175,6 @@ class BasisDependentMul(BasisDependent, Mul):
         zeroflag = False
         extra_args = []
 
-        # Determine the component and check arguments
-        # Also keep a count to ensure two vectors aren't
-        # being multiplied
         for arg in args:
             if isinstance(arg, cls._zero_func):
                 count += 1
@@ -259,17 +192,13 @@ class BasisDependentMul(BasisDependent, Mul):
                 extra_args.append(arg)
             else:
                 measure_number *= arg
-        # Make sure incompatible types weren't multiplied
         if count > 1:
             raise ValueError("Invalid multiplication")
         elif count == 0:
             return Mul(*args, **options)
-        # Handle zero vector case
         if zeroflag:
             return cls.zero
 
-        # If one of the args was a VectorAdd, return an
-        # appropriate VectorAdd instance
         if isinstance(expr, cls._add_func):
             newargs = [cls._mul_func(measure_number, x) for
                        x in expr.args]
@@ -304,15 +233,10 @@ class BasisDependentMul(BasisDependent, Mul):
 
 
 class BasisDependentZero(BasisDependent):
-    """
-    Class to denote a zero basis dependent instance.
-    """
     components = {}
 
     def __new__(cls):
         obj = super(BasisDependentZero, cls).__new__(cls)
-        # Pre-compute a specific hash value for the zero vector
-        # Use the same one always
         obj._hash = tuple([S(0), cls]).__hash__()
         return obj
 
@@ -357,9 +281,6 @@ class BasisDependentZero(BasisDependent):
         return self
 
     def normalize(self):
-        """
-        Returns the normalized version of this vector.
-        """
         return self
 
     def __str__(self, printer=None):

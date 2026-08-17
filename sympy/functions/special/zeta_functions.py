@@ -1,4 +1,3 @@
-""" Riemann zeta and related function. """
 from __future__ import print_function, division
 
 from sympy.core import Function, S, sympify, pi
@@ -8,9 +7,6 @@ from sympy.functions.combinatorial.numbers import bernoulli, factorial, harmonic
 from sympy.functions.elementary.exponential import log
 
 
-###############################################################################
-###################### LERCH TRANSCENDENT #####################################
-###############################################################################
 
 
 class lerchphi(Function):
@@ -131,14 +127,8 @@ class lerchphi(Function):
             return res.subs(t, z)
 
         if a.is_Rational:
-            # See section 18 of
-            #   Kelly B. Roach.  Hypergeometric Function Representations.
-            #   In: Proceedings of the 1997 International Symposium on Symbolic and
-            #   Algebraic Computation, pages 205-211, New York, 1997. ACM.
-            # TODO should something be polarified here?
             add = S(0)
             mul = S(1)
-            # First reduce a to the interaval (0, 1]
             if a > 1:
                 n = floor(a)
                 if n == a:
@@ -159,9 +149,7 @@ class lerchphi(Function):
                 *[polylog(s, zet**k*root)._eval_expand_func(**hints)
                   / (unpolarify(zet)**k*root)**m for k in range(n)])
 
-        # TODO use minpoly instead of ad-hoc methods when issue 5888 is fixed
         if isinstance(z, exp) and (z.args[0]/(pi*I)).is_Rational or z in [-1, I, -I]:
-            # TODO reference?
             if z == -1:
                 p, q = S([1, 2])
             elif z == I:
@@ -198,9 +186,6 @@ class lerchphi(Function):
     def _eval_rewrite_as_polylog(self, z, s, a):
         return self._eval_rewrite_helper(z, s, a, polylog)
 
-###############################################################################
-###################### POLYLOGARITHM ##########################################
-###############################################################################
 
 
 class polylog(Function):
@@ -300,9 +285,6 @@ class polylog(Function):
             return expand_mul(start).subs(u, z)
         return polylog(s, z)
 
-###############################################################################
-###################### HURWITZ GENERALIZED ZETA FUNCTION ######################
-###############################################################################
 
 
 class zeta(Function):
@@ -425,7 +407,6 @@ class zeta(Function):
                 return S.NaN
             elif a is S.One and a_ is not None:
                 return cls(z)
-            # TODO Should a == 0 return S.NaN as well?
 
         if z.is_Number:
             if z is S.NaN:

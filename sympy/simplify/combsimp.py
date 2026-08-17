@@ -58,11 +58,6 @@ def combsimp(expr):
 
 
 def _gamma_as_comb(expr):
-    """
-    Helper function for combsimp.
-
-    Rewrites expression in terms of factorials and binomials
-    """
 
     expr = expr.rewrite(factorial)
 
@@ -72,7 +67,7 @@ def _gamma_as_comb(expr):
         if not rv.is_Mul:
             return rv
         rvd = rv.as_powers_dict()
-        nd_fact_args = [[], []] # numerator, denominator
+        nd_fact_args = [[], []]
 
         for k in rvd:
             if isinstance(k, factorial) and rvd[k].is_Integer:

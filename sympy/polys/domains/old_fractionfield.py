@@ -1,4 +1,3 @@
-"""Implementation of :class:`FractionField` class. """
 
 from __future__ import print_function, division
 
@@ -14,7 +13,6 @@ from sympy.utilities import public
 
 @public
 class FractionField(Field, CharacteristicZero, CompositeDomain):
-    """A class for representing rational function fields. """
 
     dtype = DMF
     is_FractionField = is_Frac = True
@@ -45,17 +43,14 @@ class FractionField(Field, CharacteristicZero, CompositeDomain):
         return hash((self.__class__.__name__, self.dtype, self.dom, self.gens))
 
     def __eq__(self, other):
-        """Returns ``True`` if two domains are equivalent. """
         return isinstance(other, FractionField) and \
             self.dtype == other.dtype and self.dom == other.dom and self.gens == other.gens
 
     def to_sympy(self, a):
-        """Convert ``a`` to a SymPy object. """
         return (basic_from_dict(a.numer().to_sympy_dict(), *self.gens) /
                 basic_from_dict(a.denom().to_sympy_dict(), *self.gens))
 
     def from_sympy(self, a):
-        """Convert SymPy's expression to ``dtype``. """
         p, q = a.as_numer_denom()
 
         num, _ = dict_from_basic(p, gens=self.gens)
@@ -70,27 +65,21 @@ class FractionField(Field, CharacteristicZero, CompositeDomain):
         return self((num, den)).cancel()
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python ``int`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_QQ_python(K1, a, K0):
-        """Convert a Python ``Fraction`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_ZZ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpz`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_QQ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpq`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_RealField(K1, a, K0):
-        """Convert a mpmath ``mpf`` object to ``dtype``. """
         return K1(K1.dom.convert(a, K0))
 
     def from_GlobalPolynomialRing(K1, a, K0):
-        """Convert a ``DMF`` object to ``dtype``. """
         if K1.gens == K0.gens:
             if K1.dom == K0.dom:
                 return K1(a.rep)
@@ -143,42 +132,32 @@ class FractionField(Field, CharacteristicZero, CompositeDomain):
             return K1((dict(zip(nmonoms, ncoeffs)), dict(zip(dmonoms, dcoeffs))))
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
         from sympy.polys.domains import PolynomialRing
         return PolynomialRing(self.dom, *self.gens)
 
     def poly_ring(self, *gens):
-        """Returns a polynomial ring, i.e. `K[X]`. """
         raise NotImplementedError('nested domains not allowed')
 
     def frac_field(self, *gens):
-        """Returns a fraction field, i.e. `K(X)`. """
         raise NotImplementedError('nested domains not allowed')
 
     def is_positive(self, a):
-        """Returns True if ``a`` is positive. """
         return self.dom.is_positive(a.numer().LC())
 
     def is_negative(self, a):
-        """Returns True if ``a`` is negative. """
         return self.dom.is_negative(a.numer().LC())
 
     def is_nonpositive(self, a):
-        """Returns True if ``a`` is non-positive. """
         return self.dom.is_nonpositive(a.numer().LC())
 
     def is_nonnegative(self, a):
-        """Returns True if ``a`` is non-negative. """
         return self.dom.is_nonnegative(a.numer().LC())
 
     def numer(self, a):
-        """Returns numerator of ``a``. """
         return a.numer()
 
     def denom(self, a):
-        """Returns denominator of ``a``. """
         return a.denom()
 
     def factorial(self, a):
-        """Returns factorial of ``a``. """
         return self.dtype(self.dom.factorial(a))

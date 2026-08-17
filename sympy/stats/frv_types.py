@@ -1,16 +1,3 @@
-"""
-Finite Discrete Random Variables - Prebuilt variable types
-
-Contains
-========
-FiniteRV
-DiscreteUniform
-Die
-Bernoulli
-Coin
-Binomial
-Hypergeometric
-"""
 
 from __future__ import print_function, division
 

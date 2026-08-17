@@ -36,19 +36,6 @@ _LOG2 = math.log(2)
 
 
 def comp(z1, z2, tol=None):
-    """Return a bool indicating whether the error between z1 and z2 is <= tol.
-
-    If ``tol`` is None then True will be returned if there is a significant
-    difference between the numbers: ``abs(z1 - z2)*10**p <= 1/2`` where ``p``
-    is the lower of the precisions of the values. A comparison of strings will
-    be made if ``z1`` is a Number and a) ``z2`` is a string or b) ``tol`` is ''
-    and ``z2`` is a Number.
-
-    When ``tol`` is a nonzero value, if z2 is non-zero and ``|z1| > 1``
-    the error is normalized by ``|z1|``, so if you want to see if the
-    absolute error between ``z1`` and ``z2`` is <= ``tol`` then call this
-    as ``comp(z1 - z2, 0, tol)``.
-    """
     if type(z2) is str:
         if not isinstance(z1, Number):
             raise ValueError('when z2 is a str z1 must be a Number')
@@ -76,45 +63,21 @@ def comp(z1, z2, tol=None):
 
 
 def mpf_norm(mpf, prec):
-    """Return the mpf tuple normalized appropriately for the indicated
-    precision after doing a check to see if zero should be returned or
-    not when the mantissa is 0. ``mpf_normlize`` always assumes that this
-    is zero, but it may not be since the mantissa for mpf's values "+inf",
-    "-inf" and "nan" have a mantissa of zero, too.
-
-    Note: this is not intended to validate a given mpf tuple, so sending
-    mpf tuples that were not created by mpmath may produce bad results. This
-    is only a wrapper to ``mpf_normalize`` which provides the check for non-
-    zero mpfs that have a 0 for the mantissa.
-    """
     sign, man, expt, bc = mpf
     if not man:
-        # hack for mpf_normalize which does not do this;
-        # it assumes that if man is zero the result is 0
-        # (see issue 6639)
         if not bc:
             return _mpf_zero
         else:
-            # don't change anything; this should already
-            # be a well formed mpf tuple
             return mpf
 
-    # Necessary if mpmath is using the gmpy backend
     from mpmath.libmp.backend import MPZ
     rv = mpf_normalize(sign, MPZ(man), expt, bc, prec, rnd)
     return rv
 
-# TODO: we should use the warnings module
 _errdict = {"divide": False}
 
 
 def seterr(divide=False):
-    """
-    Should sympy raise an exception on 0/0 or return a nan?
-
-    divide == True .... raise an exception
-    divide == False ... return nan
-    """
     if _errdict["divide"] != divide:
         clear_cache()
         _errdict["divide"] = divide
@@ -132,12 +95,11 @@ def _as_integer_ratio(p):
 
 
 def _decimal_to_Rational_prec(dec):
-    """Convert an ordinary decimal instance to a Rational."""
     if not dec.is_finite():
         raise TypeError("dec must be finite, got %s." % dec)
     s, d, e = dec.as_tuple()
     prec = len(d)
-    if e >= 0:  # it's an integer
+    if e >= 0:
         rv = Integer(int(dec))
     else:
         s = (-1)**s
@@ -147,14 +109,11 @@ def _decimal_to_Rational_prec(dec):
 
 
 def _literal_float(f):
-    """Return True if n can be interpreted as a floating point number."""
     pat = r"[-+]?((\d*\.\d+)|(\d+\.?))(eE[-+]?\d+)?"
     return bool(regex.match(pat, f))
 
-# (a,b) -> gcd(a,b)
 _gcdcache = {}
 
-# TODO caching with decorator, but not to degrade performance
 
 
 def igcd(*args):
@@ -210,7 +169,6 @@ try:
     from math import gcd as igcd2
 except ImportError:
     def igcd2(a, b):
-        """Compute gcd of two Python integers a and b."""
         if (a.bit_length() > BIGBITS and
             b.bit_length() > BIGBITS):
             return igcd_lehmer(a, b)
@@ -221,122 +179,36 @@ except ImportError:
         return a
 
 
-# Use Lehmer's algorithm only for very large numbers.
-# The limit could be different on Python 2.7 and 3.x.
-# If so, then this could be defined in compatibility.py.
 BIGBITS = 5000
 def igcd_lehmer(a, b):
-    """Computes greatest common divisor of two integers.
-
-    Euclid's algorithm for the computation of the greatest
-    common divisor  gcd(a, b)  of two (positive) integers
-    a and b is based on the division identity
-        a = q*b + r,
-    where the quotient  q  and the remainder  r  are integers
-    and  0 <= r < b. Then each common divisor of  a  and  b
-    divides  r, and it follows that  gcd(a, b) == gcd(b, r).
-    The algorithm works by constructing the sequence
-    r0, r1, r2, ..., where  r0 = a, r1 = b,  and each  rn
-    is the remainder from the division of the two preceding
-    elements.
-
-    In Python, q = a // b  and  r = a % b  are obtained by the
-    floor division and the remainder operations, respectively.
-    These are the most expensive arithmetic operations, especially
-    for large  a  and  b.
-
-    Lehmer's algorithm is based on the observation that the quotients
-    qn = r(n-1) // rn  are in general small integers even
-    when  a  and  b  are very large. Hence the quotients can be
-    usually determined from a relatively small number of most
-    significant bits.
-
-    The efficiency of the algorithm is further enhanced by not
-    computing each long remainder in Euclid's sequence. The remainders
-    are linear combinations of  a  and  b  with integer coefficients
-    derived from the quotients. The coefficients can be computed
-    as far as the quotients can be determined from the chosen
-    most significant parts of  a  and  b. Only then a new pair of
-    consecutive remainders is computed and the algorithm starts
-    anew with this pair.
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Lehmer%27s_GCD_algorithm
-
-    """
     a, b = abs(as_int(a)), abs(as_int(b))
     if a < b:
         a, b = b, a
 
-    # The algorithm works by using one or two digit division
-    # whenever possible. The outer loop will replace the
-    # pair (a, b) with a pair of shorter consecutive elements
-    # of the Euclidean gcd sequence until a and b
-    # fit into two Python (long) int digits.
     nbits = 2*int_info.bits_per_digit
 
     while a.bit_length() > nbits and b != 0:
-        # Quotients are mostly small integers that can
-        # be determined from most significant bits.
         n = a.bit_length() - nbits
-        x, y = int(a >> n), int(b >> n)  # most significant bits
+        x, y = int(a >> n), int(b >> n)
 
-        # Elements of the Euclidean gcd sequence are linear
-        # combinations of a and b with integer coefficients.
-        # Compute the coefficients of consequtive pairs
-        #     a' = A*a + B*b, b' = C*a + D*b
-        # using small integer arithmetic as far as possible.
-        A, B, C, D = 1, 0, 0, 1  # initial values
+        A, B, C, D = 1, 0, 0, 1
 
         while True:
-            # The coefficients alternate in sign while looping.
-            # The inner loop combines two steps to keep track
-            # of the signs.
 
-            # At this point we have
-            #   A > 0, B <= 0, C <= 0, D > 0,
-            #   x' = x + B <= x < x" = x + A,
-            #   y' = y + C <= y < y" = y + D,
-            # and
-            #   x'*N <= a' < x"*N, y'*N <= b' < y"*N,
-            # where N = 2**n.
 
-            # Now, if y' > 0, and x"//y' and x'//y" agree,
-            # then their common value is equal to  q = a'//b'.
-            # In addition,
-            #   x'%y" = x' - q*y" < x" - q*y' = x"%y',
-            # and
-            #   (x'%y")*N < a'%b' < (x"%y')*N.
 
-            # On the other hand, we also have  x//y == q,
-            # and therefore
-            #   x'%y" = x + B - q*(y + D) = x%y + B',
-            #   x"%y' = x + A - q*(y + C) = x%y + A',
-            # where
-            #    B' = B - q*D < 0, A' = A - q*C > 0.
 
             if y + C <= 0:
                 break
             q = (x + A) // (y + C)
 
-            # Now  x'//y" <= q, and equality holds if
-            #   x' - q*y" = (x - q*y) + (B - q*D) >= 0.
-            # This is a minor optimization to avoid division.
             x_qy, B_qD = x - q*y, B - q*D
             if x_qy + B_qD < 0:
                 break
 
-            # Next step in the Euclidean sequence.
             x, y = y, x_qy
             A, B, C, D = C, D, A - q*C, B_qD
 
-            # At this point the signs of the coefficients
-            # change and their roles are interchanged.
-            #   A <= 0, B > 0, C > 0, D < 0,
-            #   x' = x + A <= x < x" = x + B,
-            #   y' = y + D < y < y" = y + C.
 
             if y + D <= 0:
                 break
@@ -347,21 +219,13 @@ def igcd_lehmer(a, b):
 
             x, y = y, x_qy
             A, B, C, D = C, D, A_qC, B - q*D
-            # Now the conditions on top of the loop
-            # are again satisfied.
-            #   A > 0, B < 0, C < 0, D > 0.
 
         if B == 0:
-            # This can only happen when y == 0 in the beginning
-            # and the inner loop does nothing.
-            # Long division is forced.
             a, b = b, a % b
             continue
 
-        # Compute new long arguments using the coefficients.
         a, b = A*a + B*b, C*a + D*b
 
-    # Small divisors. Finish with the standard algorithm.
     while b:
         a, b = b, a % b
 
@@ -505,24 +369,12 @@ def mod_inverse(a, m):
 
 
 class Number(AtomicExpr):
-    """
-    Represents any kind of number in sympy.
-
-    Floating point numbers are represented by the Float class.
-    Integer numbers (of any size), together with rational numbers (again,
-    there is no limit on their size) are represented by the Rational class.
-
-    If you want to represent, for example, ``1+sqrt(2)``, then you need to do::
-
-      Rational(1) + sqrt(Rational(2))
-    """
     is_commutative = True
     is_number = True
     is_Number = True
 
     __slots__ = []
 
-    # Used to make max(x._prec, y._prec) return x._prec when only x is a float
     _prec = -1
 
     def __new__(cls, *obj):
@@ -567,7 +419,7 @@ class Number(AtomicExpr):
             return Tuple(*divmod(self.p, other.p))
         else:
             rat = self/other
-        w = sign(rat)*int(abs(rat))  # = rat.floor()
+        w = sign(rat)*int(abs(rat))
         r = self - other*w
         return Tuple(w, r)
 
@@ -583,7 +435,6 @@ class Number(AtomicExpr):
         return round(float(self), *args)
 
     def _as_mpf_val(self, prec):
-        """Evaluation of mpf tuple accurate to at least prec bits."""
         raise NotImplementedError('%s needs ._as_mpf_val() method' %
             (self.__class__.__name__))
 
@@ -610,13 +461,12 @@ class Number(AtomicExpr):
 
     def _eval_order(self, *symbols):
         from sympy import Order
-        # Order(5, x, y) -> Order(1,x,y)
         return Order(S.One, *symbols)
 
     def _eval_subs(self, old, new):
         if old == -self:
             return -new
-        return self  # there is no other possibility
+        return self
 
     def _eval_is_finite(self):
         return True
@@ -730,7 +580,6 @@ class Number(AtomicExpr):
         return True
 
     def as_coeff_mul(self, *deps, **kwargs):
-        # a -> c*t
         if self.is_Rational or not kwargs.pop('rational', True):
             return self, tuple()
         elif self.is_negative:
@@ -738,35 +587,29 @@ class Number(AtomicExpr):
         return S.One, (self,)
 
     def as_coeff_add(self, *deps):
-        # a -> c + t
         if self.is_Rational:
             return self, tuple()
         return S.Zero, (self,)
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         if rational and not self.is_Rational:
             return S.One, self
         return (self, S.One) if self else (S.One, self)
 
     def as_coeff_Add(self, rational=False):
-        """Efficiently extract the coefficient of a summation. """
         if not rational:
             return self, S.Zero
         return S.Zero, self
 
     def gcd(self, other):
-        """Compute GCD of `self` and `other`. """
         from sympy.polys import gcd
         return gcd(self, other)
 
     def lcm(self, other):
-        """Compute LCM of `self` and `other`. """
         from sympy.polys import lcm
         return lcm(self, other)
 
     def cofactors(self, other):
-        """Compute GCD and cofactors of `self` and `other`. """
         from sympy.polys import cofactors
         return cofactors(self, other)
 
@@ -928,8 +771,6 @@ class Float(Number):
     """
     __slots__ = ['_mpf_', '_prec']
 
-    # A Float represents many real numbers,
-    # both rational and irrational.
     is_rational = None
     is_irrational = None
     is_number = True
@@ -947,7 +788,7 @@ class Float(Number):
                             issue=12820,
                             deprecated_since_version="1.1").warn()
             dps = prec
-        del prec  # avoid using this deprecated kwarg
+        del prec
 
         if dps is not None and precision is not None:
             raise ValueError('Both decimal and binary precision supplied. '
@@ -962,12 +803,12 @@ class Float(Number):
         elif isinstance(num, float) and num == 0:
             num = '0'
         elif isinstance(num, (SYMPY_INTS, Integer)):
-            num = str(num)  # faster than mlib.from_int
+            num = str(num)
         elif num is S.Infinity:
             num = '+inf'
         elif num is S.NegativeInfinity:
             num = '-inf'
-        elif type(num).__module__ == 'numpy': # support for numpy datatypes
+        elif type(num).__module__ == 'numpy':
             num = _convert_numpy_types(num)
         elif isinstance(num, mpmath.mpf):
             if precision is None:
@@ -1011,10 +852,6 @@ class Float(Number):
             if ok is None:
                 raise ValueError('string-float not recognized: %s' % num)
 
-        # decimal precision(dps) is set and maybe binary precision(precision)
-        # as well.From here on binary precision is used to compute the Float.
-        # Hence, if supplied use binary precision else translate from decimal
-        # precision.
 
         if precision is None or precision == '':
             precision = mlib.libmpf.dps_to_prec(dps)
@@ -1039,19 +876,13 @@ class Float(Number):
                 raise ValueError("unexpected decimal value %s" % str(num))
         elif isinstance(num, tuple) and len(num) in (3, 4):
             if type(num[1]) is str:
-                # it's a hexadecimal (coming from a pickled object)
-                # assume that it is in standard form
                 num = list(num)
-                # If we're loading an object pickled in Python 2 into
-                # Python 3, we may need to strip a tailing 'L' because
-                # of a shim for int on Python 3, see issue #13470.
                 if num[1].endswith('L'):
                     num[1] = num[1][:-1]
                 num[1] = long(num[1], 16)
                 _mpf_ = tuple(num)
             else:
                 if len(num) == 4:
-                    # handle normalization hack
                     return Float._new(num, precision)
                 else:
                     return (S.NegativeOne**num[0]*num[1]*S(2)**num[2]).evalf(precision)
@@ -1061,9 +892,8 @@ class Float(Number):
             except (NotImplementedError, AttributeError):
                 _mpf_ = mpmath.mpf(num, prec=precision)._mpf_
 
-        # special cases
         if _mpf_ == _mpf_zero:
-            pass  # we want a Float
+            pass
         elif _mpf_ == _mpf_nan:
             return S.NaN
 
@@ -1074,19 +904,16 @@ class Float(Number):
 
     @classmethod
     def _new(cls, _mpf_, _prec):
-        # special cases
         if _mpf_ == _mpf_zero:
-            return S.Zero  # XXX this is different from Float which gives 0.0
+            return S.Zero
         elif _mpf_ == _mpf_nan:
             return S.NaN
 
         obj = Expr.__new__(cls)
         obj._mpf_ = mpf_norm(_mpf_, _prec)
-        # XXX: Should this be obj._prec = obj._mpf_[3]?
         obj._prec = _prec
         return obj
 
-    # mpz can't be pickled
     def __getnewargs__(self):
         return (mlib.to_pickable(self._mpf_),)
 
@@ -1188,7 +1015,6 @@ class Float(Number):
     @_sympifyit('other', NotImplemented)
     def __mod__(self, other):
         if isinstance(other, Rational) and other.q != 1 and global_evaluate[0]:
-            # calculate mod with Rationals, *then* round the result
             return Float(Rational.__mod__(Rational(self), other),
                          precision=self._prec)
         if isinstance(other, Float) and global_evaluate[0]:
@@ -1210,12 +1036,6 @@ class Float(Number):
         return Number.__rmod__(self, other)
 
     def _eval_power(self, expt):
-        """
-        expt is symbolic object but not equal to 0, 1
-
-        (-p)**r -> exp(r*log(-p)) -> exp(r*(log(p) + I*Pi)) ->
-                  -> p**r*(sin(Pi*r) + cos(Pi*r)*I)
-        """
         if self == 0:
             if expt.is_positive:
                 return S.Zero
@@ -1247,13 +1067,12 @@ class Float(Number):
     def __int__(self):
         if self._mpf_ == _mpf_zero:
             return 0
-        return int(mlib.to_int(self._mpf_))  # uses round_fast = round_down
+        return int(mlib.to_int(self._mpf_))
 
     __long__ = __int__
 
     def __eq__(self, other):
         if isinstance(other, float):
-            # coerce to Float at same precision
             o = Float(other)
             try:
                 ompf = o._as_mpf_val(self._prec)
@@ -1271,14 +1090,9 @@ class Float(Number):
         if other.is_Float:
             return bool(mlib.mpf_eq(self._mpf_, other._mpf_))
         if other.is_Number:
-            # numbers should compare at the same precision;
-            # all _as_mpf_val routines should be sure to abide
-            # by the request to change the prec if necessary; if
-            # they don't, the equality test will fail since it compares
-            # the mpf tuples
             ompf = other._as_mpf_val(self._prec)
             return bool(mlib.mpf_eq(self._mpf_, ompf))
-        return False    # Float != non-Number
+        return False
 
     def __ne__(self, other):
         return not self == other
@@ -1365,10 +1179,8 @@ class Float(Number):
         return format(decimal.Decimal(str(self)), format_spec)
 
 
-# Add sympify converters
 converter[float] = converter[decimal.Decimal] = Float
 
-# this is here to work nicely in Sage
 RealNumber = Float
 
 
@@ -1486,14 +1298,14 @@ class Rational(Number):
                 try:
                     p = fractions.Fraction(p)
                 except ValueError:
-                    pass  # error will raise below
+                    pass
 
             if not isinstance(p, string_types):
                 try:
                     if isinstance(p, fractions.Fraction):
                         return Rational(p.numerator, p.denominator, 1)
                 except NameError:
-                    pass  # error will raise below
+                    pass
 
                 if isinstance(p, (float, Float)):
                     return Rational(*_as_integer_ratio(p))
@@ -1513,7 +1325,6 @@ class Rational(Number):
             q *= p.q
             p = p.p
 
-        # p and q are now integers
         if q == 0:
             if p == 0:
                 if _errdict["divide"]:
@@ -1572,7 +1383,6 @@ class Rational(Number):
             if isinstance(other, Integer):
                 return Rational(self.p + self.q*other.p, self.q, 1)
             elif isinstance(other, Rational):
-                #TODO: this can probably be optimized more
                 return Rational(self.p*other.q + self.q*other.p, self.q*other.q)
             elif isinstance(other, Float):
                 return other + self
@@ -1655,7 +1465,6 @@ class Rational(Number):
                 n = (self.p*other.q) // (other.p*self.q)
                 return Rational(self.p*other.q - n*other.p*self.q, self.q*other.q)
             if isinstance(other, Float):
-                # calculate mod with Rationals, *then* round the answer
                 return Float(self.__mod__(Rational(other)),
                              precision=other._prec)
             return Number.__mod__(self, other)
@@ -1672,7 +1481,6 @@ class Rational(Number):
             if isinstance(expt, Float):
                 return self._eval_evalf(expt._prec)**expt
             if expt.is_negative:
-                # (3/4)**-2 -> (4/3)**2
                 ne = -expt
                 if (ne is S.One):
                     return Rational(self.q, self.p)
@@ -1684,22 +1492,17 @@ class Rational(Number):
                         return S.NegativeOne**ne*Rational(self.q, -self.p)**ne
                 else:
                     return Rational(self.q, self.p)**ne
-            if expt is S.Infinity:  # -oo already caught by test for negative
+            if expt is S.Infinity:
                 if self.p > self.q:
-                    # (3/2)**oo -> oo
                     return S.Infinity
                 if self.p < -self.q:
-                    # (-3/2)**oo -> oo + I*oo
                     return S.Infinity + S.Infinity*S.ImaginaryUnit
                 return S.Zero
             if isinstance(expt, Integer):
-                # (4/3)**2 -> 4**2 / 3**2
                 return Rational(self.p**expt.p, self.q**expt.p, 1)
             if isinstance(expt, Rational):
                 if self.p != 1:
-                    # (4/3)**(5/6) -> 4**(5/6)*3**(-5/6)
                     return Integer(self.p)**expt*Integer(self.q)**(-expt)
-                # as the above caught negative self.p, now self is positive
                 return Integer(self.q)**Rational(
                 expt.p*(expt.q - 1), expt.q) / \
                     Integer(self.q)**Integer(expt.p)
@@ -1743,8 +1546,6 @@ class Rational(Number):
             return other.__eq__(self)
         if other.is_Number:
             if other.is_Rational:
-                # a Rational is always in reduced form so will never be 2/4
-                # so we can just check equivalence of args
                 return self.p == other.p and self.q == other.q
             if other.is_Float:
                 return mlib.mpf_eq(self._as_mpf_val(other._prec), other._mpf_)
@@ -1830,10 +1631,6 @@ class Rational(Number):
 
     def factors(self, limit=None, use_trial=True, use_rho=False,
                 use_pm1=False, verbose=False, visual=False):
-        """A wrapper to factorint which return factors of self that are
-        smaller than limit (or cheap to compute). Special methods of
-        factoring are disabled by default so that only trial division is used.
-        """
         from sympy.ntheory import factorrat
 
         return factorrat(self, limit=limit, use_trial=use_trial,
@@ -1886,19 +1683,15 @@ class Rational(Number):
         return S.One, self
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         return self, S.One
 
     def as_coeff_Add(self, rational=False):
-        """Efficiently extract the coefficient of a summation. """
         return self, S.Zero
 
 
-# int -> Integer
 _intcache = {}
 
 
-# TODO move this tracing facility to sympy/core/trace.py  ?
 def _intcache_printinfo():
     ints = sorted(_intcache.keys())
     nhit = _intcache_hits
@@ -1946,7 +1739,6 @@ def int_trace(f):
 
             return f(cls, i)
 
-    # also we want to hook our _intcache_printinfo into sys.atexit
     import atexit
     atexit.register(_intcache_printinfo)
 
@@ -1969,17 +1761,10 @@ class Integer(Rational):
     def _mpmath_(self, prec, rnd):
         return mpmath.make_mpf(self._as_mpf_val(prec))
 
-    # TODO caching with decorator, but not to degrade performance
     @int_trace
     def __new__(cls, i):
         if isinstance(i, string_types):
             i = i.replace(' ', '')
-        # whereas we cannot, in general, make a Rational from an
-        # arbitrary expression, we can make an Integer unambiguously
-        # (except when a non-integer expression happens to round to
-        # an integer). So we proceed by taking int() of the input and
-        # let the int routines determine whether the expression can
-        # be made into an int or whether an error should be raised.
         try:
             ival = int(i)
         except TypeError:
@@ -1988,8 +1773,6 @@ class Integer(Rational):
         try:
             return _intcache[ival]
         except KeyError:
-            # We only work with well-behaved integer types. This converts, for
-            # example, numpy.int32 instances.
             obj = Expr.__new__(cls)
             obj.p = ival
 
@@ -1999,7 +1782,6 @@ class Integer(Rational):
     def __getnewargs__(self):
         return (self.p,)
 
-    # Arithmetic operations are here for efficiency
     def __int__(self):
         return self.p
 
@@ -2041,7 +1823,6 @@ class Integer(Rational):
                 raise TypeError(msg % (oname, sname))
             return Number.__divmod__(other, self)
 
-    # TODO make it decorator + bytecodehacks?
     def __add__(self, other):
         if global_evaluate[0]:
             if isinstance(other, integer_types):
@@ -2173,53 +1954,29 @@ class Integer(Rational):
     def __index__(self):
         return self.p
 
-    ########################################
 
     def _eval_is_odd(self):
         return bool(self.p % 2)
 
     def _eval_power(self, expt):
-        """
-        Tries to do some simplifications on self**expt
-
-        Returns None if no further simplifications can be done
-
-        When exponent is a fraction (so we have for example a square root),
-        we try to find a simpler representation by factoring the argument
-        up to factors of 2**15, e.g.
-
-          - sqrt(4) becomes 2
-          - sqrt(-4) becomes 2*I
-          - (2**(3+7)*3**(6+7))**Rational(1,7) becomes 6*18**(3/7)
-
-        Further simplification would require a special call to factorint on
-        the argument which is not done here for sake of speed.
-
-        """
         from sympy import perfect_power
 
         if expt is S.Infinity:
             if self.p > S.One:
                 return S.Infinity
-            # cases -1, 0, 1 are done in their respective classes
             return S.Infinity + S.ImaginaryUnit*S.Infinity
         if expt is S.NegativeInfinity:
             return Rational(1, self)**S.Infinity
         if not isinstance(expt, Number):
-            # simplify when expt is even
-            # (-2)**k --> 2**k
             if self.is_negative and expt.is_even:
                 return (-self)**expt
         if isinstance(expt, Float):
-            # Rational knows how to exponentiate by a Float
             return super(Integer, self)._eval_power(expt)
         if not isinstance(expt, Rational):
             return
         if expt is S.Half and self.is_negative:
-            # we extract I for this special case since everyone is doing so
             return S.ImaginaryUnit*Pow(-self, expt)
         if expt.is_negative:
-            # invert base and change sign on exponent
             ne = -expt
             if self.is_negative:
                 if expt.q != 1:
@@ -2229,19 +1986,14 @@ class Integer(Rational):
                     return (S.NegativeOne)**ne*Rational(1, -self)**ne
             else:
                 return Rational(1, self.p)**ne
-        # see if base is a perfect root, sqrt(4) --> 2
         x, xexact = integer_nthroot(abs(self.p), expt.q)
         if xexact:
-            # if it's a perfect root we've finished
             result = Integer(x**abs(expt.p))
             if self.is_negative:
                 result *= S.NegativeOne**expt
             return result
 
-        # The following is an algorithm where we collect perfect roots
-        # from the factors of base.
 
-        # if it's not an nth root, it still might be a perfect power
         b_pos = int(abs(self.p))
         p = perfect_power(b_pos)
         if p is not False:
@@ -2249,29 +2001,24 @@ class Integer(Rational):
         else:
             dict = Integer(self).factors(limit=2**15)
 
-        # now process the dict of factors
         if self.is_negative:
             dict[-1] = 1
-        out_int = 1  # integer part
-        out_rad = 1  # extracted radicals
+        out_int = 1
+        out_rad = 1
         sqr_int = 1
         sqr_gcd = 0
         sqr_dict = {}
         for prime, exponent in dict.items():
             exponent *= expt.p
-            # remove multiples of expt.q: (2**12)**(1/10) -> 2*(2**2)**(1/10)
             div_e, div_m = divmod(exponent, expt.q)
             if div_e > 0:
                 out_int *= prime**div_e
             if div_m > 0:
-                # see if the reduced exponent shares a gcd with e.q
-                # (2**2)**(1/10) -> 2**(1/5)
                 g = igcd(div_m, expt.q)
                 if g != 1:
                     out_rad *= Pow(prime, Rational(div_m//g, expt.q//g))
                 else:
                     sqr_dict[prime] = div_m
-        # identify gcd of remaining powers
         for p, ex in sqr_dict.items():
             if sqr_gcd == 0:
                 sqr_gcd = ex
@@ -2307,13 +2054,11 @@ class Integer(Rational):
     def __rfloordiv__(self, other):
         return Integer(Integer(other).p // self.p)
 
-# Add sympify converters
 for i_type in integer_types:
     converter[i_type] = Integer
 
 
 class AlgebraicNumber(Expr):
-    """Class for representing algebraic numbers in SymPy. """
 
     __slots__ = ['rep', 'root', 'alias', 'minpoly']
 
@@ -2322,7 +2067,6 @@ class AlgebraicNumber(Expr):
     is_number = True
 
     def __new__(cls, expr, coeffs=None, alias=None, **args):
-        """Construct a new algebraic number. """
         from sympy import Poly
         from sympy.polys.polyclasses import ANP, DMP
         from sympy.polys.numberfields import minimal_polynomial
@@ -2386,11 +2130,9 @@ class AlgebraicNumber(Expr):
 
     @property
     def is_aliased(self):
-        """Returns ``True`` if ``alias`` was set. """
         return self.alias is not None
 
     def as_poly(self, x=None):
-        """Create a Poly instance from ``self``. """
         from sympy import Dummy, Poly, PurePoly
         if x is not None:
             return Poly.new(self.rep, x)
@@ -2401,19 +2143,15 @@ class AlgebraicNumber(Expr):
                 return PurePoly.new(self.rep, Dummy('x'))
 
     def as_expr(self, x=None):
-        """Create a Basic expression from ``self``. """
         return self.as_poly(x or self.root).as_expr().expand()
 
     def coeffs(self):
-        """Returns all SymPy coefficients of an algebraic number. """
         return [ self.rep.dom.to_sympy(c) for c in self.rep.all_coeffs() ]
 
     def native_coeffs(self):
-        """Returns all native coefficients of an algebraic number. """
         return self.rep.all_coeffs()
 
     def to_algebraic_integer(self):
-        """Convert ``self`` to an algebraic integer. """
         from sympy import Poly
         f = self.minpoly
 
@@ -2433,19 +2171,12 @@ class AlgebraicNumber(Expr):
 
         for r in [r for r in self.minpoly.all_roots() if r.func != CRootOf]:
             if minpoly(self.root - r).is_Symbol:
-                # use the matching root if it's simpler
                 if measure(r) < ratio*measure(self.root):
                     return AlgebraicNumber(r)
         return self
 
 
 class RationalConstant(Rational):
-    """
-    Abstract base class for rationals with specific behaviors
-
-    Derived classes must define class attributes p and q and should probably all
-    be singletons.
-    """
     __slots__ = []
 
     def __new__(cls):
@@ -2503,17 +2234,13 @@ class Zero(with_metaclass(Singleton, IntegerConstant)):
             return S.ComplexInfinity
         if expt.is_real is False:
             return S.NaN
-        # infinities are already handled with pos and neg
-        # tests above; now throw away leading numbers on Mul
-        # exponent
         coeff, terms = expt.as_coeff_Mul()
         if coeff.is_negative:
             return S.ComplexInfinity**terms
-        if coeff is not S.One:  # there is a Number to discard
+        if coeff is not S.One:
             return self**terms
 
     def _eval_order(self, *symbols):
-        # Order(0,x) -> 0
         return self
 
     def __nonzero__(self):
@@ -2521,8 +2248,7 @@ class Zero(with_metaclass(Singleton, IntegerConstant)):
 
     __bool__ = __nonzero__
 
-    def as_coeff_Mul(self, rational=False):  # XXX this routine should be deleted
-        """Efficiently extract the coefficient of a summation. """
+    def as_coeff_Mul(self, rational=False):
         return S.One, self
 
 
@@ -2799,23 +2525,6 @@ class Infinity(with_metaclass(Singleton, Number)):
         return S.NegativeInfinity
 
     def _eval_power(self, expt):
-        """
-        ``expt`` is symbolic object but not equal to 0 or 1.
-
-        ================ ======= ==============================
-        Expression       Result  Notes
-        ================ ======= ==============================
-        ``oo ** nan``    ``nan``
-        ``oo ** -p``     ``0``   ``p`` is number, ``oo``
-        ================ ======= ==============================
-
-        See Also
-        ========
-        Pow
-        NaN
-        NegativeInfinity
-
-        """
         from sympy.functions import re
 
         if expt.is_positive:
@@ -2914,16 +2623,6 @@ oo = S.Infinity
 
 
 class NegativeInfinity(with_metaclass(Singleton, Number)):
-    """Negative infinite quantity.
-
-    NegativeInfinity is a singleton, and can be accessed
-    by ``S.NegativeInfinity``.
-
-    See Also
-    ========
-
-    Infinity
-    """
 
     is_commutative = True
     is_negative = True
@@ -3023,27 +2722,6 @@ class NegativeInfinity(with_metaclass(Singleton, Number)):
         return S.Infinity
 
     def _eval_power(self, expt):
-        """
-        ``expt`` is symbolic object but not equal to 0 or 1.
-
-        ================ ======= ==============================
-        Expression       Result  Notes
-        ================ ======= ==============================
-        ``(-oo) ** nan`` ``nan``
-        ``(-oo) ** oo``  ``nan``
-        ``(-oo) ** -oo`` ``nan``
-        ``(-oo) ** e``   ``oo``  ``e`` is positive even integer
-        ``(-oo) ** o``   ``-oo`` ``o`` is positive odd integer
-        ================ ======= ==============================
-
-        See Also
-        ========
-
-        Infinity
-        Pow
-        NaN
-
-        """
         if expt.is_number:
             if expt is S.NaN or \
                 expt is S.Infinity or \
@@ -3234,17 +2912,14 @@ class NaN(with_metaclass(Singleton, Number)):
         return super(NaN, self).__hash__()
 
     def __eq__(self, other):
-        # NaN is structurally equal to another NaN
         return other is S.NaN
 
     def __ne__(self, other):
         return other is not S.NaN
 
     def _eval_Eq(self, other):
-        # NaN is not mathematically equal to anything, even NaN
         return S.false
 
-    # Expr will _sympify and raise TypeError
     __gt__ = Expr.__gt__
     __ge__ = Expr.__ge__
     __lt__ = Expr.__lt__
@@ -3346,10 +3021,7 @@ class NumberSymbol(AtomicExpr):
         return AtomicExpr.__new__(cls)
 
     def approximation(self, number_cls):
-        """ Return an interval with number_cls endpoints
-        that contains the value of NumberSymbol.
-        If not implemented, then return None.
-        """
+        pass
 
     def _eval_evalf(self, prec):
         return Float._new(self._as_mpf_val(prec), prec)
@@ -3364,7 +3036,7 @@ class NumberSymbol(AtomicExpr):
         if other.is_Number and self.is_irrational:
             return False
 
-        return False    # NumberSymbol != non-(Number|self)
+        return False
 
     def __ne__(self, other):
         return not self == other
@@ -3380,7 +3052,6 @@ class NumberSymbol(AtomicExpr):
         return Expr.__ge__(self, other)
 
     def __int__(self):
-        # subclass with appropriate return value
         raise NotImplementedError
 
     def __long__(self):
@@ -3417,7 +3088,7 @@ class Exp1(with_metaclass(Singleton, NumberSymbol)):
 
     is_real = True
     is_positive = True
-    is_negative = False  # XXX Forces is_negative/is_nonnegative
+    is_negative = False
     is_irrational = True
     is_number = True
     is_algebraic = False
@@ -3575,7 +3246,6 @@ class GoldenRatio(with_metaclass(Singleton, NumberSymbol)):
         return 1
 
     def _as_mpf_val(self, prec):
-         # XXX track down why this has to be increased
         rv = mlib.from_man_exp(phi_fixed(prec + 10), -prec - 10)
         return mpf_norm(rv, prec)
 
@@ -3640,7 +3310,6 @@ class EulerGamma(with_metaclass(Singleton, NumberSymbol)):
         return 0
 
     def _as_mpf_val(self, prec):
-         # XXX track down why this has to be increased
         v = mlib.libhyper.euler_fixed(prec + 10)
         rv = mlib.from_man_exp(v, -prec - 10)
         return mpf_norm(rv, prec)
@@ -3693,7 +3362,6 @@ class Catalan(with_metaclass(Singleton, NumberSymbol)):
         return 0
 
     def _as_mpf_val(self, prec):
-        # XXX track down why this has to be increased
         v = mlib.catalan_fixed(prec + 10)
         rv = mlib.from_man_exp(v, -prec - 10)
         return mpf_norm(rv, prec)
@@ -3755,16 +3423,6 @@ class ImaginaryUnit(with_metaclass(Singleton, AtomicExpr)):
         return -S.ImaginaryUnit
 
     def _eval_power(self, expt):
-        """
-        b is I = sqrt(-1)
-        e is symbolic object but not equal to 0, 1
-
-        I**r -> (-1)**(r/2) -> exp(r/2*Pi*I) -> sin(Pi*r/2) + cos(Pi*r/2)*I, r is decimal
-        I**0 mod 4 -> 1
-        I**1 mod 4 -> I
-        I**2 mod 4 -> -1
-        I**3 mod 4 -> -I
-        """
 
         if isinstance(expt, Number):
             if isinstance(expt, Integer):

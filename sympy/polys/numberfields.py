@@ -1,4 +1,3 @@
-"""Computational algebraic field theory. """
 
 from __future__ import print_function, division
 
@@ -55,10 +54,6 @@ from sympy.core.compatibility import range
 
 
 def _choose_factor(factors, x, v, dom=QQ, prec=200, bound=5):
-    """
-    Return a factor having root ``v``
-    It is assumed that one of the factors has root ``v``.
-    """
     if isinstance(factors[0], tuple):
         factors = [f[0] for f in factors]
     if len(factors) == 1:
@@ -121,7 +116,6 @@ def _separate_sq(p):
     from sympy.utilities.iterables import sift
     def is_sqrt(expr):
         return expr.is_Pow and expr.exp is S.Half
-    # p = c1*sqrt(q1) + ... + cn*sqrt(qn) -> a = [(c1, q1), .., (cn, qn)]
     a = []
     for y in p.args:
         if not y.is_Mul:
@@ -138,7 +132,6 @@ def _separate_sq(p):
         a.append((Mul(*sifted[False]), Mul(*sifted[True])**2))
     a.sort(key=lambda z: z[1])
     if a[-1][1] is S.One:
-        # there are no surds
         return p
     surds = [z for y, z in a]
     for i in range(len(surds)):
@@ -188,7 +181,6 @@ def _minimal_polynomial_sq(p, n, x):
     if not n.is_Integer or not n > 0 or not _is_sum_surds(p):
         return None
     pn = p**Rational(1, n)
-    # eliminate the square roots
     p -= x
     while 1:
         p1 = _separate_sq(p)
@@ -198,17 +190,12 @@ def _minimal_polynomial_sq(p, n, x):
         else:
             p = p1
 
-    # _separate_sq eliminates field extensions in a minimal way, so that
-    # if n = 1 then `p = constant*(minimal_polynomial(p))`
-    # if n > 1 it contains the minimal polynomial as a factor.
     if n == 1:
         p1 = Poly(p)
         if p.coeff(x**p1.degree(x)) < 0:
             p = -p
         p = p.primitive()[1]
         return p
-    # by construction `p` has root `pn`
-    # the minimal polynomial is the factor vanishing in x = pn
     factors = factor_list(p)[1]
 
     result = _choose_factor(factors, x, pn)
@@ -258,7 +245,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
         mp2 = mp2.subs({x: y})
 
     if op is Add:
-        # mp1a = mp1.subs({x: x - y})
         if dom == QQ:
             R, X = ring('X', QQ)
             p1 = R(dict_from_expr(mp1)[0])
@@ -282,8 +268,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
     deg1 = degree(mp1, x)
     deg2 = degree(mp2, y)
     if op is Mul and deg1 == 1 or deg2 == 1:
-        # if deg1 = 1, then mp1 = x - a; mp1a = x - y - a;
-        # r = mp2(x - a), so that `r` is irreducible
         return r
 
     r = Poly(r, x, domain=dom)
@@ -293,9 +277,6 @@ def _minpoly_op_algebraic_element(op, ex1, ex2, x, dom, mp1=None, mp2=None):
 
 
 def _invertx(p, x):
-    """
-    Returns ``expand_mul(x**degree(p, x)*p.subs(x, 1/x))``
-    """
     p1 = poly_from_expr(p, x)[0]
 
     n = degree(p1)
@@ -304,9 +285,6 @@ def _invertx(p, x):
 
 
 def _muly(p, x, y):
-    """
-    Returns ``_mexpand(y**deg*p.subs({x:x / y}))``
-    """
     p1 = poly_from_expr(p, x)[0]
 
     n = degree(p1)
@@ -368,9 +346,6 @@ def _minpoly_pow(ex, pw, x, dom, mp=None):
 
 
 def _minpoly_add(x, dom, *a):
-    """
-    returns ``minpoly(Add(*a), dom, x)``
-    """
     mp = _minpoly_op_algebraic_element(Add, a[0], a[1], x, dom)
     p = a[0] + a[1]
     for px in a[2:]:
@@ -380,9 +355,6 @@ def _minpoly_add(x, dom, *a):
 
 
 def _minpoly_mul(x, dom, *a):
-    """
-    returns ``minpoly(Mul(*a), dom, x)``
-    """
     mp = _minpoly_op_algebraic_element(Mul, a[0], a[1], x, dom)
     p = a[0] * a[1]
     for px in a[2:]:
@@ -392,19 +364,12 @@ def _minpoly_mul(x, dom, *a):
 
 
 def _minpoly_sin(ex, x):
-    """
-    Returns the minimal polynomial of ``sin(ex)``
-    see http://mathworld.wolfram.com/TrigonometryAngles.html
-    """
     c, a = ex.args[0].as_coeff_Mul()
     if a is pi:
         if c.is_rational:
             n = c.q
             q = sympify(n)
             if q.is_prime:
-                # for a = pi*p/q with q odd prime, using chebyshevt
-                # write sin(q*a) = mp(sin(a))*sin(a);
-                # the roots of mp(x) are sin(pi*p/q) for p = 1,..., q - 1
                 a = dup_chebyshevt(n, ZZ)
                 return Add(*[x**(n - i - 1)*a[i] for i in range(n)])
             if c.p == 1:
@@ -412,9 +377,6 @@ def _minpoly_sin(ex, x):
                     return 64*x**6 - 96*x**4 + 36*x**2 - 3
 
             if n % 2 == 1:
-                # for a = pi*p/q with q odd, use
-                # sin(q*a) = 0 to see that the minimal polynomial must be
-                # a factor of dup_chebyshevt(n, ZZ)
                 a = dup_chebyshevt(n, ZZ)
                 a = [x**(n - i)*a[i] for i in range(n + 1)]
                 r = Add(*a)
@@ -430,10 +392,6 @@ def _minpoly_sin(ex, x):
 
 
 def _minpoly_cos(ex, x):
-    """
-    Returns the minimal polynomial of ``cos(ex)``
-    see http://mathworld.wolfram.com/TrigonometryAngles.html
-    """
     from sympy import sqrt
     c, a = ex.args[0].as_coeff_Mul()
     if a is pi:
@@ -449,7 +407,6 @@ def _minpoly_cos(ex, x):
                     s = _minpoly_sin(ex, x)
                     return _mexpand(s.subs({x:sqrt((1 - x)/2)}))
 
-            # for a = pi*p/q, cos(q*a) =T_q(cos(a)) = (-1)**p
             n = int(c.q)
             a = dup_chebyshevt(n, ZZ)
             a = [x**(n - i)*a[i] for i in range(n + 1)]
@@ -462,9 +419,6 @@ def _minpoly_cos(ex, x):
 
 
 def _minpoly_exp(ex, x):
-    """
-    Returns the minimal polynomial of ``exp(ex)``
-    """
     c, a = ex.args[0].as_coeff_Mul()
     p = sympify(c.p)
     q = sympify(c.q)
@@ -489,7 +443,6 @@ def _minpoly_exp(ex, x):
                         s += (-x)**i
                     return s
 
-            # x**(2*q) = product(factors)
             factors = [cyclotomic_poly(i, x) for i in divisors(2*q)]
             mp = _choose_factor(factors, x, ex)
             return mp
@@ -499,9 +452,6 @@ def _minpoly_exp(ex, x):
 
 
 def _minpoly_rootof(ex, x):
-    """
-    Returns the minimal polynomial of a ``CRootOf`` object.
-    """
     p = ex.expr
     p = p.subs({ex.poly.gens[0]:x})
     _, factors = factor_list(p, x)
@@ -533,7 +483,6 @@ def _minpoly_compose(ex, x, dom):
         return x - ex
 
     if dom.is_QQ and _is_sum_surds(ex):
-        # eliminate the square roots
         ex -= x
         while 1:
             ex1 = _separate_sq(ex)
@@ -555,10 +504,6 @@ def _minpoly_compose(ex, x, dom):
             nums = [base**(y.p*lcmdens // y.q) for base, y in r1]
             ex2 = Mul(*nums)
             mp1 = minimal_polynomial(ex1, x)
-            # use the fact that in SymPy canonicalization products of integers
-            # raised to rational powers are organized in relatively prime
-            # bases, and that in ``base**(n/d)`` a perfect power is
-            # simplified with the root
             mp2 = ex2.q*x**lcmdens - ex2.p
             ex2 = ex2**Rational(1, lcmdens)
             res = _minpoly_op_algebraic_element(Mul, ex1, ex2, x, dom, mp1=mp1, mp2=mp2)
@@ -636,7 +581,6 @@ def minimal_polynomial(ex, x=None, **args):
 
     ex = sympify(ex)
     if ex.is_number:
-        # not sure if it's always needed but try it for numbers (issue 8354)
         ex = _mexpand(ex, recursive=True)
     for expr in preorder_traversal(ex):
         if expr.is_AlgebraicNumber:
@@ -720,7 +664,6 @@ def _minpoly_groebner(ex, x, cls):
 
                     alg = ex.base - coeff
 
-                    # XXX: turn this into eval()
                     inverse = invert(elt.gen + coeff, elt).as_expr()
                     base = inverse.subs(elt.gen, alg).expand()
 
@@ -749,10 +692,6 @@ def _minpoly_groebner(ex, x, cls):
         raise NotAlgebraic("%s doesn't seem to be an algebraic number" % ex)
 
     def simpler_inverse(ex):
-        """
-        Returns True if it is more likely that the minimal polynomial
-        algorithm works better with the inverse
-        """
         if ex.is_Pow:
             if (1/ex.exp).is_integer and ex.exp < 0:
                 if ex.base.is_Add:
@@ -798,7 +737,6 @@ def _minpoly_groebner(ex, x, cls):
             G = groebner(F, list(symbols.values()) + [x], order='lex')
 
             _, factors = factor_list(G[-1])
-            # by construction G[-1] has root `ex`
             result = _choose_factor(factors, x, ex)
     if inverted:
         result = _invertx(result, x)
@@ -812,14 +750,12 @@ minpoly = minimal_polynomial
 __all__.append('minpoly')
 
 def _coeffs_generator(n):
-    """Generate coefficients for `primitive_element()`. """
     for coeffs in variations([1, -1], n, repetition=True):
         yield list(coeffs)
 
 
 @public
 def primitive_element(extension, x=None, **args):
-    """Construct a common number field for all extensions. """
     if not extension:
         raise ValueError("can't compute primitive element for empty extension")
 
@@ -870,9 +806,9 @@ def primitive_element(extension, x=None, **args):
         for i, (h, y) in enumerate(zip(H, Y)):
             try:
                 H[i] = Poly(y - h, x,
-                            domain='QQ').all_coeffs()  # XXX: composite=False
+                            domain='QQ').all_coeffs()
             except CoercionFailed:  # pragma: no cover
-                break  # G is not a triangular set
+                break
         else:
             break
     else:  # pragma: no cover
@@ -887,7 +823,6 @@ def primitive_element(extension, x=None, **args):
 
 
 def is_isomorphism_possible(a, b):
-    """Returns `True` if there is a chance for isomorphism. """
     n = a.minpoly.degree()
     m = b.minpoly.degree()
 
@@ -918,7 +853,6 @@ def is_isomorphism_possible(a, b):
 
 
 def field_isomorphism_pslq(a, b):
-    """Construct field isomorphism using PSLQ algorithm. """
     if not a.root.is_real or not b.root.is_real:
         raise NotImplementedError("PSLQ doesn't support complex coefficients")
 
@@ -972,7 +906,6 @@ def field_isomorphism_pslq(a, b):
 
 
 def field_isomorphism_factor(a, b):
-    """Construct field isomorphism via factorization. """
     _, factors = factor_list(a.minpoly, extension=b)
 
     for f, _ in factors:
@@ -996,7 +929,6 @@ def field_isomorphism_factor(a, b):
 
 @public
 def field_isomorphism(a, b, **args):
-    """Construct an isomorphism between two number fields. """
     a, b = sympify(a), sympify(b)
 
     if not a.is_AlgebraicNumber:
@@ -1031,7 +963,6 @@ def field_isomorphism(a, b, **args):
 
 @public
 def to_number_field(extension, theta=None, **args):
-    """Express `extension` in the field generated by `theta`. """
     gen = args.get('gen')
 
     if hasattr(extension, '__iter__'):
@@ -1063,7 +994,6 @@ def to_number_field(extension, theta=None, **args):
 
 
 class IntervalPrinter(LambdaPrinter):
-    """Use ``lambda`` printer but print numbers as ``mpi`` intervals. """
 
     def _print_Integer(self, expr):
         return "mpi('%s')" % super(IntervalPrinter, self)._print_Integer(expr)
@@ -1077,7 +1007,6 @@ class IntervalPrinter(LambdaPrinter):
 
 @public
 def isolate(alg, eps=None, fast=False):
-    """Give a rational isolating interval for an algebraic number. """
     alg = sympify(alg)
 
     if alg.is_Rational:

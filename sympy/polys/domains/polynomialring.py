@@ -1,4 +1,3 @@
-"""Implementation of :class:`PolynomialRing` class. """
 
 from __future__ import print_function, division
 
@@ -10,7 +9,6 @@ from sympy.utilities import public
 
 @public
 class PolynomialRing(Ring, CompositeDomain):
-    """A class for representing multivariate polynomial rings. """
 
     is_PolynomialRing = is_Poly = True
 
@@ -38,7 +36,6 @@ class PolynomialRing(Ring, CompositeDomain):
             if ring.domain.is_Field and ring.domain.is_Exact and len(symbols)==1:
                 self.is_PID = True
 
-        # TODO: remove this
         self.dom = self.domain
 
     def new(self, element):
@@ -63,53 +60,42 @@ class PolynomialRing(Ring, CompositeDomain):
         return hash((self.__class__.__name__, self.dtype.ring, self.domain, self.symbols))
 
     def __eq__(self, other):
-        """Returns `True` if two domains are equivalent. """
         return isinstance(other, PolynomialRing) and \
             (self.dtype.ring, self.domain, self.symbols) == \
             (other.dtype.ring, other.domain, other.symbols)
 
     def to_sympy(self, a):
-        """Convert `a` to a SymPy object. """
         return a.as_expr()
 
     def from_sympy(self, a):
-        """Convert SymPy's expression to `dtype`. """
         return self.ring.from_expr(a)
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python `int` object to `dtype`. """
         return K1(K1.domain.convert(a, K0))
 
     def from_QQ_python(K1, a, K0):
-        """Convert a Python `Fraction` object to `dtype`. """
         return K1(K1.domain.convert(a, K0))
 
     def from_ZZ_gmpy(K1, a, K0):
-        """Convert a GMPY `mpz` object to `dtype`. """
         return K1(K1.domain.convert(a, K0))
 
     def from_QQ_gmpy(K1, a, K0):
-        """Convert a GMPY `mpq` object to `dtype`. """
         return K1(K1.domain.convert(a, K0))
 
     def from_RealField(K1, a, K0):
-        """Convert a mpmath `mpf` object to `dtype`. """
         return K1(K1.domain.convert(a, K0))
 
     def from_AlgebraicField(K1, a, K0):
-        """Convert an algebraic number to ``dtype``. """
         if K1.domain == K0:
             return K1.new(a)
 
     def from_PolynomialRing(K1, a, K0):
-        """Convert a polynomial to ``dtype``. """
         try:
             return a.set_ring(K1.ring)
         except (CoercionFailed, GeneratorsError):
             return None
 
     def from_FractionField(K1, a, K0):
-        """Convert a rational function to ``dtype``. """
         q, r = K0.numer(a).div(K0.denom(a))
 
         if r.is_zero:
@@ -118,37 +104,28 @@ class PolynomialRing(Ring, CompositeDomain):
             return None
 
     def get_field(self):
-        """Returns a field associated with `self`. """
         return self.ring.to_field().to_domain()
 
     def is_positive(self, a):
-        """Returns True if `LC(a)` is positive. """
         return self.domain.is_positive(a.LC)
 
     def is_negative(self, a):
-        """Returns True if `LC(a)` is negative. """
         return self.domain.is_negative(a.LC)
 
     def is_nonpositive(self, a):
-        """Returns True if `LC(a)` is non-positive. """
         return self.domain.is_nonpositive(a.LC)
 
     def is_nonnegative(self, a):
-        """Returns True if `LC(a)` is non-negative. """
         return self.domain.is_nonnegative(a.LC)
 
     def gcdex(self, a, b):
-        """Extended GCD of `a` and `b`. """
         return a.gcdex(b)
 
     def gcd(self, a, b):
-        """Returns GCD of `a` and `b`. """
         return a.gcd(b)
 
     def lcm(self, a, b):
-        """Returns LCM of `a` and `b`. """
         return a.lcm(b)
 
     def factorial(self, a):
-        """Returns factorial of `a`. """
         return self.dtype(self.domain.factorial(a))

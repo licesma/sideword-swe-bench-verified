@@ -1,4 +1,3 @@
-"""Limits of sequences"""
 
 from __future__ import print_function, division
 
@@ -83,7 +82,7 @@ def dominant(expr, n):
     """
     terms = Add.make_args(expr.expand(func=True))
     term0 = terms[-1]
-    comp = [term0]  # comparable terms
+    comp = [term0]
     for t in terms[:-1]:
         e = (term0 / t).gammasimp()
         l = limit_seq(e, n)

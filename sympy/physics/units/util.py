@@ -1,8 +1,5 @@
 # -*- coding: utf-8 -*-
 
-"""
-Several methods to simplify expressions involving unit objects.
-"""
 
 from __future__ import division
 
@@ -17,16 +14,6 @@ from sympy.physics.units.quantities import Quantity
 
 
 def dim_simplify(expr):
-    """
-    NOTE: this function could be deprecated in the future.
-
-    Simplify expression by recursively evaluating the dimension arguments.
-
-    This function proceeds to a very rough dimensional analysis. It tries to
-    simplify expression with dimensions, and it deletes all what multiplies a
-    dimension without being a dimension. This is necessary to avoid strange
-    behavior when Add(L, L) be transformed into Mul(2, L).
-    """
     SymPyDeprecationWarning(
         deprecated_since_version="1.2",
         feature="dimensional simplification function",

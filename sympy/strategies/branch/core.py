@@ -1,4 +1,3 @@
-""" Generic SymPy-Independent Strategies """
 from __future__ import print_function, division
 
 from sympy.core.compatibility import get_function_name
@@ -7,7 +6,6 @@ def identity(x):
     yield x
 
 def exhaust(brule):
-    """ Apply a branching rule repeatedly until it has no effect """
     def exhaust_brl(expr):
         seen = {expr}
         for nexpr in brule(expr):
@@ -28,7 +26,6 @@ def onaction(brule, fn):
     return onaction_brl
 
 def debug(brule, file=None):
-    """ Print the input and output expressions at each rule application """
     if not file:
         from sys import stdout
         file = stdout
@@ -40,7 +37,6 @@ def debug(brule, file=None):
     return onaction(brule, write)
 
 def multiplex(*brules):
-    """ Multiplex many branching rules into one """
     def multiplex_brl(expr):
         seen = set([])
         for brl in brules:
@@ -51,7 +47,6 @@ def multiplex(*brules):
     return multiplex_brl
 
 def condition(cond, brule):
-    """ Only apply branching rule if condition is true """
     def conditioned_brl(expr):
         if cond(expr):
             for x in brule(expr): yield x
@@ -60,7 +55,6 @@ def condition(cond, brule):
     return conditioned_brl
 
 def sfilter(pred, brule):
-    """ Yield only those results which satisfy the predicate """
     def filtered_brl(expr):
         for x in filter(pred, brule(expr)):
             yield x
@@ -77,7 +71,6 @@ def notempty(brule):
     return notempty_brl
 
 def do_one(*brules):
-    """ Execute one of the branching rules """
     def do_one_brl(expr):
         yielded = False
         for brl in brules:
@@ -89,9 +82,6 @@ def do_one(*brules):
     return do_one_brl
 
 def chain(*brules):
-    """
-    Compose a sequence of brules so that they apply to the expr sequentially
-    """
     def chain_brl(expr):
         if not brules:
             yield expr
@@ -105,7 +95,6 @@ def chain(*brules):
     return chain_brl
 
 def yieldify(rl):
-    """ Turn a rule into a branching rule """
     def brl(expr):
         yield rl(expr)
     return brl

@@ -1,8 +1,5 @@
 # -*- coding: utf-8 -*-
 
-"""
-Physical quantities.
-"""
 
 from __future__ import division
 
@@ -15,9 +12,6 @@ from sympy.physics.units.prefixes import Prefix
 
 
 class Quantity(AtomicExpr):
-    """
-    Physical quantity: can be a unit of measure, a constant or a generic quantity.
-    """
 
     is_commutative = True
     is_real = True
@@ -51,9 +45,7 @@ class Quantity(AtomicExpr):
             if not dim_sys.equivalent_dims(dimension, Dimension(dimex)):
                 raise ValueError("quantity value and dimension mismatch")
 
-        # replace all prefixes by their ratio to canonical units:
         scale_factor = scale_factor.replace(lambda x: isinstance(x, Prefix), lambda x: x.scale_factor)
-        # replace all quantities by their ratio to canonical units:
         scale_factor = scale_factor.replace(lambda x: isinstance(x, Quantity), lambda x: x.scale_factor)
 
         if abbrev is None:
@@ -83,18 +75,10 @@ class Quantity(AtomicExpr):
 
     @property
     def abbrev(self):
-        """
-        Symbol representing the unit name.
-
-        Prepend the abbreviation with the prefix symbol if it is defines.
-        """
         return self._abbrev
 
     @property
     def scale_factor(self):
-        """
-        Overall magnitude of the quantity as compared to the canonical units.
-        """
         return self._scale_factor
 
     def _eval_is_positive(self):
@@ -104,7 +88,6 @@ class Quantity(AtomicExpr):
         return self.scale_factor.is_constant()
 
     def _eval_Abs(self):
-        # FIXME prefer usage of self.__class__ or type(self) instead
         return self.func(self.name, self.dimension, Abs(self.scale_factor),
                          self.abbrev, self.dim_sys)
 
@@ -132,7 +115,6 @@ class Quantity(AtomicExpr):
 
     @staticmethod
     def _collect_factor_and_dimension(expr):
-        """Return tuple with factor expression and dimension expression."""
         if isinstance(expr, Quantity):
             return expr.scale_factor, expr.dimension
         elif isinstance(expr, Mul):
@@ -200,25 +182,18 @@ class Quantity(AtomicExpr):
 
     @property
     def free_symbols(self):
-        """Return free symbols from quantity."""
         return self.scale_factor.free_symbols
 
 
 def _Quantity_constructor_postprocessor_Add(expr):
-    # Construction postprocessor for the addition,
-    # checks for dimension mismatches of the addends, thus preventing
-    # expressions like `meter + second` to be created.
 
     deset = {
         tuple(sorted(dimsys_default.get_dimensional_dependencies(
             Dimension(Quantity.get_dimensional_expr(i) if not i.is_number else 1
         )).items()))
         for i in expr.args
-        if i.free_symbols == set()  # do not raise if there are symbols
-                    # (free symbols could contain the units corrections)
+        if i.free_symbols == set()
     }
-    # If `deset` has more than one element, then some dimensions do not
-    # match in the sum:
     if len(deset) > 1:
         raise ValueError("summation of quantities of incompatible dimensions")
     return expr

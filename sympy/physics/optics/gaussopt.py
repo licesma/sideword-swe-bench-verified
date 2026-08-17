@@ -1,26 +1,4 @@
 # -*- encoding: utf-8 -*-
-"""
-Gaussian optics.
-
-The module implements:
-
-- Ray transfer matrices for geometrical and gaussian optics.
-
-  See RayTransferMatrix, GeometricRay and BeamParameter
-
-- Conjugation relations for geometrical and gaussian optics.
-
-  See geometric_conj*, gauss_conj and conjugate_gauss_beams
-
-The conventions for the distances are as follows:
-
-focal distance
-    positive for convergent lenses
-object distance
-    positive for real objects
-image distance
-    positive for real images
-"""
 
 from __future__ import print_function, division
 
@@ -48,9 +26,6 @@ from sympy import (atan2, Expr, I, im, Matrix, oo, pi, re, sqrt, sympify,
     together)
 from sympy.utilities.misc import filldedent
 
-###
-# A, B, C, D matrices
-###
 
 
 class RayTransferMatrix(Matrix):
@@ -371,9 +346,6 @@ class ThinLens(RayTransferMatrix):
         return RayTransferMatrix.__new__(cls, 1, 0, -1/f, 1)
 
 
-###
-# Representation for geometric ray
-###
 
 class GeometricRay(Matrix):
     """
@@ -462,9 +434,6 @@ class GeometricRay(Matrix):
         return self[1]
 
 
-###
-# Representation for gauss beam
-###
 
 class BeamParameter(Expr):
     """
@@ -512,9 +481,6 @@ class BeamParameter(Expr):
     .. [1] http://en.wikipedia.org/wiki/Complex_beam_parameter
     .. [2] http://en.wikipedia.org/wiki/Gaussian_beam
     """
-    #TODO A class Complex may be implemented. The BeamParameter may
-    # subclass it. See:
-    # https://groups.google.com/d/topic/sympy/7XkU07NRBEs/discussion
 
     __slots__ = ['z', 'z_r', 'wavelen']
 
@@ -652,9 +618,6 @@ class BeamParameter(Expr):
         return 2*self.wavelen/pi
 
 
-###
-# Utilities
-###
 
 def waist2rayleigh(w, wavelen):
     """
@@ -835,7 +798,6 @@ def conjugate_gauss_beams(wavelen, waist_in, waist_out, **kwargs):
     >>> conjugate_gauss_beams(l, w_i, w_o, f=f)[2]
     f
     """
-    #TODO add the other possible arguments
     wavelen, waist_in, waist_out = map(sympify, (wavelen, waist_in, waist_out))
     m = waist_out / waist_in
     z = waist2rayleigh(waist_in, wavelen)
@@ -856,21 +818,4 @@ def conjugate_gauss_beams(wavelen, waist_in, waist_out, **kwargs):
             The functions expects the focal length as a named argument'''))
     return (s_in, s_out, f)
 
-#TODO
-#def plot_beam():
-#    """Plot the beam radius as it propagates in space."""
-#    pass
 
-#TODO
-#def plot_beam_conjugation():
-#    """
-#    Plot the intersection of two beams.
-#
-#    Represents the conjugation relation.
-#
-#    See Also
-#    ========
-#
-#    conjugate_gauss_beams
-#    """
-#    pass

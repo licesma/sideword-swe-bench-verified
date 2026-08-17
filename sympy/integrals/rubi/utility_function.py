@@ -1,8 +1,3 @@
-'''
-Utility functions for Rubi integration.
-
-See: http://www.apmaths.uwo.ca/~arich/IntegrationRules/PortableDocumentFiles/Integration%20utility%20functions.pdf
-'''
 from sympy.external import import_module
 matchpy = import_module("matchpy")
 from sympy.utilities.decorator import doctest_depends_on
@@ -178,12 +173,10 @@ def Module(subs, expr):
     return With(subs, expr)
 
 def Scan(f, expr):
-    # evaluates f applied to each element of expr in turn.
     for i in expr:
         yield f(i)
 
 def MapAnd(f, l, x=None):
-    # MapAnd[f,l] applies f to the elements of list l until False is returned; else returns True
     if x:
         for i in l:
             if f(i, x) == False:
@@ -295,7 +288,6 @@ def Unequal(a, b):
     return a != b
 
 def IntPart(u):
-    # IntPart[u] returns the sum of the integer terms of u.
     if ProductQ(u):
         if IntegerQ(First(u)):
             return First(u)*IntPart(Rest(u))
@@ -312,7 +304,6 @@ def IntPart(u):
         return 0
 
 def FracPart(u):
-    # FracPart[u] returns the sum of the non-integer terms of u.
     if ProductQ(u):
         if IntegerQ(First(u)):
             return First(u)*FracPart(Rest(u))
@@ -395,7 +386,6 @@ def Rest(expr):
             return expr.args[1]
 
 def SqrtNumberQ(expr):
-    # SqrtNumberQ[u] returns True if u^2 is a rational number; else it returns False.
     if expr.is_Pow:
         m = expr.base
         n = expr.exp
@@ -603,7 +593,6 @@ def FractionQ(*args):
     return all(i.is_Rational for i in args) and all(Denominator(i)!= S(1) for i in args)
 
 def IntLinearcQ(a, b, c, d, m, n, x):
-    # returns True iff (a+b*x)^m*(c+d*x)^n is integrable wrt x in terms of non-hypergeometric functions.
     return IntegerQ(m) or IntegerQ(n) or IntegersQ(S(3)*m, S(3)*n) or IntegersQ(S(4)*m, S(4)*n) or IntegersQ(S(2)*m, S(6)*n) or IntegersQ(S(6)*m, S(2)*n) or IntegerQ(m + n)
 
 Defer = UnevaluatedExpr
@@ -644,7 +633,7 @@ def AtomQ(expr):
     expr = sympify(expr)
     if isinstance(expr, list):
         return False
-    if expr in [None, True, False]: # [None, True, False] are atoms in mathematica
+    if expr in [None, True, False]:
         return True
     elif isinstance(expr, list):
         return all(AtomQ(i) for i in expr)
@@ -794,11 +783,9 @@ def InverseHyperbolicQ(u):
     return u in [acosh, asinh, atanh, acoth, acsch, acsch]
 
 def InverseFunctionQ(u):
-    # returns True if u is a call on an inverse function; else returns False.
     return LogQ(u) or InverseTrigQ(u) and Length(u) <= 1 or InverseHyperbolicQ(u) or u.func == polylog
 
 def TrigHyperbolicFreeQ(u, x):
-    # If u is free of trig, hyperbolic and calculus functions involving x, TrigHyperbolicFreeQ[u,x] returns true; else it returns False.
     if AtomQ(u):
         return True
     else:
@@ -811,7 +798,6 @@ def TrigHyperbolicFreeQ(u, x):
             return True
 
 def InverseFunctionFreeQ(u, x):
-    # If u is free of inverse, calculus and hypergeometric functions involving x, InverseFunctionFreeQ[u,x] returns true; else it returns False.
     if AtomQ(u):
         return True
     else:
@@ -914,7 +900,6 @@ def Exponent(expr, x, *k):
             return [degree(expr, gen = x)]
 
 def QuadraticQ(u, x):
-    # QuadraticQ(u, x) returns True iff u is a polynomial of degree 2 and not a monomial of the form a x^2
     if ListQ(u):
         for expr in u:
             if Not(PolyQ(expr, x, 2) and Not(Coefficient(expr, x, 0) == 0 and Coefficient(expr, x, 1) == 0)):
@@ -924,7 +909,6 @@ def QuadraticQ(u, x):
         return PolyQ(u, x, 2) and Not(Coefficient(u, x, 0) == 0 and Coefficient(u, x, 1) == 0)
 
 def LinearPairQ(u, v, x):
-    # LinearPairQ(u, v, x) returns True iff u and v are linear not equal x but u/v is a constant wrt x
     return LinearQ(u, x) and LinearQ(v, x) and NonzeroQ(u-x) and ZeroQ(Coefficient(u, x, 0)*Coefficient(v, x, 1)-Coefficient(u, x, 1)*Coefficient(v, x, 0))
 
 def BinomialParts(u, x):
@@ -1012,15 +996,11 @@ def BinomialParts(u, x):
         return False
 
 def TrinomialParts(u, x):
-    # If u is equivalent to a trinomial of the form a + b*x^n + c*x^(2*n) where n!=0, b!=0 and c!=0, TrinomialParts[u,x] returns the list {a,b,c,n}; else it returns False.
     u = sympify(u)
     if PolynomialQ(u, x):
         lst = CoefficientList(u, x)
         if len(lst)<3 or EvenQ(sympify(len(lst))) or ZeroQ((len(lst)+1)/2):
             return False
-        #Catch(
-         #   Scan(Function(if ZeroQ(lst), Null, Throw(False), Drop(Drop(Drop(lst, [(len(lst)+1)/2]), 1), -1];
-          #  [First(lst), lst[(len(lst)+1)/2], Last(lst), (len(lst)-1)/2]):
     if PowerQ(u):
         if EqQ(u.args[1], 2):
             lst = BinomialParts(u.args[0], x)
@@ -1113,7 +1093,6 @@ def TrinomialParts(u, x):
         return False
 
 def PolyQ(u, x, n=None):
-    # returns True iff u is a polynomial of degree n.
     if n==None:
         return u.is_polynomial(x)
     elif u.is_polynomial(x):
@@ -1121,16 +1100,12 @@ def PolyQ(u, x, n=None):
     return False
 
 def EvenQ(u):
-    # gives True if expr is an even integer, and False otherwise.
     return u.is_Integer and u%2 == 0
 
 def OddQ(u):
-    # gives True if expr is an odd integer, and False otherwise.
     return u.is_Integer and u%2 == 1
 
 def PerfectSquareQ(u):
-    # (* If u is a rational number whose squareroot is rational or if u is of the form u1^n1 u2^n2 ...
-    # and n1, n2, ... are even, PerfectSquareQ[u] returns True; else it returns False. *)
     if RationalQ(u):
         return Greater(u, 0) and RationalQ(Sqrt(u))
     elif PowerQ(u):
@@ -1191,7 +1166,6 @@ def PosAux(u):
         return True
 
 def PosQ(u):
-    # If u is not 0 and has a positive form, PosQ[u] returns True, else it returns False.
     return PosAux(TogetherSimplify(u))
 
 def CoefficientList(u, x):
@@ -1204,7 +1178,6 @@ def ReplaceAll(expr, args):
     return expr.subs(args)
 
 def ExpandLinearProduct(v, u, a, b, x):
-    # If u is a polynomial in x, ExpandLinearProduct[v,u,a,b,x] expands v*u into a sum of terms of the form c*v*(a+b*x)^n.
     if FreeQ([a, b], x) and PolynomialQ(u, x):
         lst = CoefficientList(ReplaceAll(u, {x: (x - a)/b}), x)
         lst = [SimplifyTerm(i, x) for i in lst]
@@ -1221,7 +1194,6 @@ def ContentFactor(expn):
     return factor_terms(expn)
 
 def NumericFactor(u):
-    # returns the real numeric factor of u.
     if NumberQ(u):
         if ZeroQ(Im(u)):
             return u
@@ -1286,8 +1258,6 @@ def NonnumericFactors(u):
     return u
 
 def MakeAssocList(u, x, alst=[]):
-    # (* MakeAssocList[u,x,alst] returns an association list of gensymed symbols with the nonatomic
-    # parameters of a u that are not integer powers, products or sums. *)
     if AtomQ(u):
         return alst
     elif IntegerPowerQ(u):
@@ -1301,13 +1271,11 @@ def MakeAssocList(u, x, alst=[]):
                 tmp.append(i)
                 break
         if tmp == []:
-            # Append[alst,{Unique["Rubi"],u}],
             alst.append(u)
         return alst
     return alst
 
 def GensymSubst(u, x, alst):
-    # (* GensymSubst[u,x,alst] returns u with the kernels in alst free of x replaced by gensymed names. *)
     if AtomQ(u):
         return u
     elif IntegerPowerQ(u):
@@ -1326,7 +1294,6 @@ def GensymSubst(u, x, alst):
     return u
 
 def KernelSubst(u, x, alst):
-    # (* KernelSubst[u,x,alst] returns u with the gensymed names in alst replaced by kernels free of x. *)
     if AtomQ(u):
         tmp = []
         for i in alst:
@@ -1389,7 +1356,6 @@ def SmartApart(*args):
     return tmp
 
 def MatchQ(expr, pattern, *var):
-    # returns the matched arguments after matching pattern with expression
     match = expr.match(pattern)
     if match:
         return tuple(match[i] for i in var)
@@ -1400,7 +1366,6 @@ def PolynomialQuotientRemainder(p, q, x):
     return [quo(p, q), rem(p, q)]
 
 def FreeFactors(u, x):
-    # returns the product of the factors of u free of x.
     if ProductQ(u):
         result = 1
         for i in u.args:
@@ -1527,7 +1492,6 @@ def FreeTerms(u, x):
         return 0
 
 def NonfreeTerms(u, x):
-    # returns the sum of the terms of u free of x.
     if SumQ(u):
         result = S(0)
         for i in u.args:
@@ -1574,7 +1538,6 @@ def ExpandAlgebraicFunction(expr, x):
     return expr
 
 def CollectReciprocals(expr, x):
-    # Basis: e/(a+b x)+f/(c+d x)==(c e+a f+(d e+b f) x)/(a c+(b c+a d) x+b d x^2)
     if SumQ(expr):
         u_ = Wild('u')
         a_ = Wild('a', exclude=[x])
@@ -1586,7 +1549,7 @@ def CollectReciprocals(expr, x):
         pattern = u_ + e_/(a_ + b_*x) + f_/(c_+d_*x)
         match = expr.match(pattern)
         if match:
-            try: # .match() does not work peoperly always
+            try:
                 keys = [u_, a_, b_, c_, d_, e_, f_]
                 u, a, b, c, d, e, f = tuple([match[i] for i in keys])
                 if ZeroQ(b*c + a*d) & ZeroQ(d*e + b*f):
@@ -1653,7 +1616,6 @@ def RemainingTerms(u):
     return u
 
 def LeadFactor(u):
-    # returns the leading factor of u.
     if ComplexNumberQ(u) and Re(u) == 0:
         if Im(u) == S(1):
             return u
@@ -1664,7 +1626,6 @@ def LeadFactor(u):
     return u
 
 def RemainingFactors(u):
-    # returns the remaining factors of u.
     if ComplexNumberQ(u) and Re(u) == 0:
         if Im(u) == 1:
             return S(1)
@@ -1694,14 +1655,12 @@ def LeadBase(u):
     return v
 
 def LeadDegree(u):
-    # returns the degree of the leading factor of u.
     v = LeadFactor(u)
     if PowerQ(v):
         return v.exp
     return v
 
 def Numer(expr):
-    # returns the numerator of u.
     if PowerQ(expr):
         if expr.args[1] < 0:
             return 1
@@ -1710,7 +1669,6 @@ def Numer(expr):
     return Numerator(expr)
 
 def Denom(u):
-    # returns the denominator of u
     if PowerQ(u):
         if u.args[1] < 0:
             return u.args[0]**(-u.args[1])
@@ -1737,7 +1695,6 @@ def MergeMonomials(expr, x):
     n_ = Wild('n', exclude=[x])
     m_ = Wild('m', exclude=[x])
 
-    # Basis: If  m/n\[Element]\[DoubleStruckCapitalZ], then z^m (c z^n)^p==(c z^n)^(m/n+p)/c^(m/n)
     pattern = u_*(a_ + b_*x)**m_*(c_*(a_ + b_*x)**n_)**p_
     match = expr.match(pattern)
     if match:
@@ -1751,7 +1708,6 @@ def MergeMonomials(expr, x):
                     return u*(c*(a + b*x)**n)**(m/n + p)/c**(m/n)
 
 
-    # Basis: If  m\[Element]\[DoubleStruckCapitalZ] \[And] b c-a d==0, then (a+b z)^m==b^m/d^m (c+d z)^m
     pattern = u_*(a_ + b_*x)**m_*(c_ + d_*x)**n_
     match = expr.match(pattern)
     if match:
@@ -1875,9 +1831,6 @@ def FactorSquareFreeList(poly):
     return result
 
 def PerfectPowerTest(u, x):
-    # If u (x) is equivalent to a polynomial raised to an integer power greater than 1,
-    # PerfectPowerTest[u,x] returns u (x) as an expanded polynomial raised to the power;
-    # else it returns False.
     if PolynomialQ(u, x):
         lst = FactorSquareFreeList(u)
         gcd = 0
@@ -1895,8 +1848,6 @@ def PerfectPowerTest(u, x):
     return False
 
 def SquareFreeFactorTest(u, x):
-    # If u (x) can be square free factored, SquareFreeFactorTest[u,x] returns u (x) in
-    # factored form; else it returns False.
     if PolynomialQ(u, x):
         v = FactorSquareFree(u)
         if PowerQ(v) or ProductQ(v):
@@ -1905,7 +1856,6 @@ def SquareFreeFactorTest(u, x):
     return False
 
 def RationalFunctionQ(u, x):
-    # If u is a rational function of x, RationalFunctionQ[u,x] returns True; else it returns False.
     if AtomQ(u) or FreeQ(u, x):
         return True
     elif IntegerPowerQ(u):
@@ -1918,7 +1868,6 @@ def RationalFunctionQ(u, x):
     return False
 
 def RationalFunctionFactors(u, x):
-    # RationalFunctionFactors[u,x] returns the product of the factors of u that are rational functions of x.
     if ProductQ(u):
         res = 1
         for i in u.args:
@@ -1986,8 +1935,6 @@ def RationalFunctionExponents(u, x):
     return [0, 0]
 
 def RationalFunctionExpand(expr, x):
-    # expr is a polynomial or rational function of x.
-    # RationalFunctionExpand[u,x] returns the expansion of the factors of u that are rational functions times the other factors.
     u_ = Wild('u', exclude=[1, 0])
     v_ = Wild('v', exclude=[1, 0])
     n_ = Wild('n', exclude=[x, 1, -1, 0])
@@ -2129,7 +2076,6 @@ def ExpandIntegrand(expr, x, extra=None):
     h_ = Wild('h', exclude=[x, 0])
     n_ = Wild('n', exclude=[x, 0])
     m_ = Wild('m', exclude=[x, 0])
-    # Basis: (a+b x)^m/(c+d x)==(b (a+b x)^(m-1))/d+((a d-b c) (a+b x)^(m-1))/(d (c+d x))
     pattern = (a_ + b_*x)**m_*f_**(e_*(c_ + d_*x)**n_)/(g_+h_*x)
     match = expr.match(pattern)
     if match:
@@ -2255,7 +2201,6 @@ def ExpandIntegrand(expr, x, extra=None):
     u_ = Wild('u', exclude=[1, 0])
     n_ = Wild('n', exclude=[x, 0])
     p_ = Wild('p', exclude=[0, 1])
-    # Basis: If  q=Sqrt[-a c], then a+c z^2==((-q+c z)(q+c z))/c
     pattern = (a_ + c_*u_**n_)**p_
     match = expr.match(pattern)
     if match:
@@ -2287,7 +2232,6 @@ def ExpandIntegrand(expr, x, extra=None):
     d_ = Wild('d', exclude=[x, 0])
     n_ = Wild('n', exclude=[x, 0, 1])
     j_ = Wild('j', exclude=[x, 0, 1])
-    # Basis: 1/(a x^n+b Sqrt[c+d x^(2 n)])==(a x^n-b Sqrt[c+d x^(2 n)])/(-b^2 c+(a^2-b^2 d) x^(2 n))
     pattern = u_/(a_*x**n_ + b_*Sqrt(c_ + d_*x**j_))
     match = expr.match(pattern)
     if match:
@@ -2307,7 +2251,6 @@ def ExpandIntegrand(expr, x, extra=None):
     b_ = Wild('b', exclude=[x, 0])
     c_ = Wild('c', exclude=[x, 0])
     j_ = Wild('j', exclude=[x, 0])
-    # Basis: If  q=Sqrt[b^2-4a c] and r=(2 c d-b e)/q, then (d+e z)/(a+b z+c z^2)==(e+r)/(b-q+2 c z)+(e-r)/(b+q+2 c z)*)
     pattern = (d_ + e_*(f_ + g_*u_**n_))/(a_ + b_*u_**n_ + c_*u_**j_)
     match = expr.match(pattern)
     if match:
@@ -2355,7 +2298,6 @@ def ExpandIntegrand(expr, x, extra=None):
     q_ = Wild('q', exclude=[x, 0, 1])
     a_ = Wild('a', exclude=[x, 0])
     b_ = Wild('b', exclude=[x, 0])
-    # Basis: If (m|n,p,q)\[Element]\[DoubleStruckCapitalZ] \[And] 0<=m<p<q<n, let r/s=(-(a/b))^(1/n), then  (c + d*z^m + e*z^p + f*z^q)/(a + b*z^n) == (r*Sum[(c + (d*(r/s)^m)/(-1)^(2*k*(m/n)) + (e*(r/s)^p)/(-1)^(2*k*(p/n)) + (f*(r/s)^q)/(-1)^(2*k*(q/n)))/(r - (-1)^(2*(k/n))*s*z), {k, 1, n}])/(a*n)
     pattern = (c_ + d_*u_**m_ + e_*u_**p_ + f_*u_**q_)/(a_ + b_*u_**n_)
     match = expr.match(pattern)
     if match:
@@ -2376,7 +2318,6 @@ def ExpandIntegrand(expr, x, extra=None):
     a_ = Wild('a', exclude=[x, 0])
     b_ = Wild('b', exclude=[x, 0])
     n_ = Wild('n', exclude=[x, 0, 1])
-    # Basis: If (m|n,p)\[Element]\[DoubleStruckCapitalZ] \[And] 0<=m<p<n, let r/s=(-(a/b))^(1/n), then  (c + d*z^m + e*z^p)/(a + b*z^n) == (r*Sum[(c + (d*(r/s)^m)/(-1)^(2*k*(m/n)) + (e*(r/s)^p)/(-1)^(2*k*(p/n)))/(r - (-1)^(2*(k/n))*s*z), {k, 1, n}])/(a*n)
     pattern = (c_ + d_*u_**m_ + e_*u_**p_)/(a_ + b_*u_**n_)
     match = expr.match(pattern)
     if match:
@@ -2408,7 +2349,6 @@ def ExpandIntegrand(expr, x, extra=None):
     m_ = Wild('m', exclude=[x, 0, 1, -1])
     c_ = Wild('c', exclude=[x, 0])
     d_ = Wild('d', exclude=[x, 0])
-    # Basis: (a+b x)^m/(c+d x)==(b (a+b x)^(m-1))/d+((a d-b c) (a+b x)^(m-1))/(d (c+d x))
     pattern = (a_ + b_*x)**m_/(c_ + d_*x)
     match = expr.match(pattern)
     if match:
@@ -2439,12 +2379,10 @@ def ExpandIntegrand(expr, x, extra=None):
         if len(keys) == len(match):
             c, d, u, m, a, b, n = tuple([match[i] for i in keys])
             if IntegersQ(m,n) & 0<m<n:
-                # *Basis: If (m|n)\[Element]\[DoubleStruckCapitalZ] \[And] 0<=m<n, let r/s=(-(a/b))^(1/n), then  (c + d*z^m)/(a + b*z^n) == (r*Sum[(c + (d*(r/s)^m)/(-1)^(2*k*(m/n)))/(r - (-1)^(2*(k/n))*s*z), {k, 1, n}])/(a*n)
                 r = Numerator(Rt(-a/b, n))
                 s = Denominator(Rt(-a/b, n))
                 return Sum((r*c + r*d*(r/s)**m*(-1)**(-2*k*m/n))/(a*n*(r-(-1)**(2*k/n)*s*u)),(k,1,n)).doit()
             elif ZeroQ(n - 2*m):
-                # q=Sqrt[-(a/b)], then (c+d z)/(a+b z^2)==-((c-d q)/(2 b q(q+z)))-(c+d q)/(2 b q(q-z))
                 j = n
                 n = m
                 q = Rt(-a/b, S(2))
@@ -2461,17 +2399,14 @@ def ExpandIntegrand(expr, x, extra=None):
         if len(keys) == len(match):
             a, b, u, n = tuple([match[i] for i in keys])
             if n == 3:
-                # Basis: Let r/s=(-(a/b))^(1/3), then  1/(a+b z^3)==r/(3a(r-s z))+(r(2 r+s z))/(3a(r^2+r s z+s^2 z^2))
                 r = Numerator(Rt(-a/b, S(3)))
                 s = Denominator(Rt(-a/b, S(3)))
                 return r/(S(3)*a*(r - s*u)) + r*(2*r + s*u)/(3*a*(r**2 + r*s*u + s**2*u**2))
             elif PositiveIntegerQ(n/4):
-                # Let r/s=Sqrt[-(a/b)], then  1/(a+b z^2)==r/(2a(r-s z))+r/(2a(r+s z))
                 r = Numerator(Rt(-a/b, S(2)))
                 s = Denominator(Rt(-a/b, S(2)))
                 return r/(2*a*(r - s*u**(n/2))) + r/(2*a*(r + s*u**(n/2)))
             elif IntegerQ(n) & PositiveQ(n):
-                # Basis: If  n\[Element]SuperPlus[\[DoubleStruckCapitalZ]], let r/s=(-(a/b))^(1/n), then  1/(a + b*z^n) == (r*Sum[1/(r - (-1)^(2*(k/n))*s*z), {k, 1, n}])/(a*n)
                 r = Numerator(Rt(-a/b, n))
                 s = Denominator(Rt(-a/b, n))
                 return Sum(r/(a*n*(r - (-1)**(2*k/n)*s*u)),(k, 1, n)).doit()
@@ -2481,7 +2416,6 @@ def ExpandIntegrand(expr, x, extra=None):
     a_ = Wild('a', exclude=[x, 0])
     b_ = Wild('b', exclude=[x, 0])
     n_ = Wild('n', exclude=[x, 0, 1])
-    # Basis: If  (m|(n-1)/2)\[Element]\[DoubleStruckCapitalZ] \[And] 0<=m<n, let r/s=(a/b)^(1/n), then z^m/(a + b*z^n) == (r*(-(r/s))^m*Sum[1/((-1)^(2*k*(m/n))*(r + (-1)^(2*(k/n))*s*z)), {k, 1, n}])/(a*n) == (r*(-(r/s))^m*Sum[(-1)^(2*k*((m + 1)/n))/((-1)^(2*(k/n))*r + s*z), {k, 1, n}])/(a*n)
     pattern = u_**m_/(a_ + b_*u_**n_)
     match = expr.match(pattern)
     if match:
@@ -2512,7 +2446,6 @@ def ExpandIntegrand(expr, x, extra=None):
     a_ = Wild('a', exclude=[x, 0])
     b_ = Wild('b', exclude=[x, 0])
     m_ = Wild('m', exclude=[x, -1, 0])
-    # If u is a polynomial in x, ExpandIntegrand[u*(a+b*x)^m,x] expand u*(a+b*x)^m into a sum of terms of the form A*(a+b*x)^n.
     pattern = u_*(a_ + b_*x)**m_
     match = expr.match(pattern)
     if match:
@@ -2577,7 +2510,6 @@ def ExpandIntegrand(expr, x, extra=None):
     a_ = Wild('a', exclude=[x, 0])
     b_ = Wild('b', exclude=[x, 0])
     m_ = Wild('m', exclude=[x, 0, 1])
-    # (* If u is a polynomial in x, ExpandIntegrand[u*(a+b*x)^m,x] expand u*(a+b*x)^m into a sum of terms of the form A*(a+b*x)^n. *)
     pattern = u_*v_**n_*(a_ + b_*x)**m_
     match = expr.match(pattern)
     if match:
@@ -2625,7 +2557,6 @@ def ExpandIntegrand(expr, x, extra=None):
     return ExpandExpression(expr, x)
 
 def SimplerQ(u, v):
-    # If u is simpler than v, SimplerQ(u, v) returns True, else it returns False.  SimplerQ(u, u) returns False
     if IntegerQ(u):
         if IntegerQ(v):
             if Abs(u)==Abs(v):
@@ -2684,7 +2615,6 @@ def SimplerQ(u, v):
     return Not(OrderedQ([v,u]))
 
 def SimplerSqrtQ(u, v):
-    # If Rt(u, 2) is simpler than Rt(v, 2), SimplerSqrtQ(u, v) returns True, else it returns False.  SimplerSqrtQ(u, u) returns False
     if NegativeQ(v) and Not(NegativeQ(u)):
         return True
     if NegativeQ(u) and Not(NegativeQ(v)):
@@ -2745,18 +2675,15 @@ def SumSimplerQ(u, v):
         return SumSimplerAuxQ(Expand(u), Expand(v))
 
 def BinomialDegree(u, x):
-    # if u is a binomial. BinomialDegree[u,x] returns the degree of x in u.
     return BinomialParts(u, x)[2]
 
 def TrinomialDegree(u, x):
-    # If u is equivalent to a trinomial of the form a + b*x^n + c*x^(2*n) where n!=0, b!=0 and c!=0, TrinomialDegree[u,x] returns n
     t = TrinomialParts(u, x)
     if t:
         return t[3]
     return t
 
 def CancelCommonFactors(u, v):
-    # CancelCommonFactors[u,v] returns {u',v'} are the noncommon factors of u and v respectively.
     com_fac = gcd(u, v)
     return [cancel(u/com_fac), cancel(v/com_fac)]
 
@@ -2820,7 +2747,6 @@ def GeneralizedTrinomialParts(expr, x):
         return False
 
 def MonomialQ(u, x):
-    # If u is of the form a*x^n where n!=0 and a!=0, MonomialQ[u,x] returns True; else False
     if isinstance(u, list):
         return all(MonomialQ(i) for i in u)
     else:
@@ -2831,7 +2757,6 @@ def MonomialQ(u, x):
             return True
 
 def MonomialSumQ(u, x):
-    # if u(x) is a sum and each term is free of x or an expression of the form a*x^n, MonomialSumQ(u, x) returns True; else it returns False
     if SumQ(u):
         for i in u.args:
             if Not(FreeQ(i, x) or MonomialQ(i, x)):
@@ -2858,7 +2783,6 @@ def MinimumMonomialExponent(u, x):
     return min(lst)
 
 def MonomialExponent(u, x):
-    # u is a monomial. MonomialExponent(u, x) returns the exponent of x in u
     a = Wild('a', exclude=[x])
     b = Wild('b', exclude=[x])
     re = u.match(a*x**b)
@@ -2866,7 +2790,6 @@ def MonomialExponent(u, x):
         return re[b]
 
 def LinearMatchQ(u, x):
-    # LinearMatchQ(u, x) returns True iff u matches patterns of the form a+b*x where a and b are free of x
     if isinstance(u, list):
         return all(LinearMatchQ(i, x) for i in u)
     else:
@@ -3046,12 +2969,9 @@ def PolynomialGCD(f, g):
     return gcd(f, g)
 
 def PolyGCD(u, v, x):
-    # (* u and v are polynomials in x. *)
-    # (* PolyGCD[u,v,x] returns the factors of the gcd of u and v dependent on x. *)
     return NonfreeFactors(PolynomialGCD(u, v), x)
 
 def AlgebraicFunctionFactors(u, x, flag=False):
-    # (* AlgebraicFunctionFactors[u,x] returns the product of the factors of u that are algebraic functions of x. *)
     if ProductQ(u):
         result = 1
         for i in u.args:
@@ -3104,8 +3024,6 @@ def QuotientOfLinearsP(u, x):
     return u == x or FreeQ(u, x)
 
 def QuotientOfLinearsParts(u, x):
-    # If u is equivalent to an expression of the form (a+b*x)/(c+d*x), QuotientOfLinearsParts[u,x]
-    #   returns the list {a, b, c, d}.
     if LinearQ(u, x):
         return [Coefficient(u, x, 0), Coefficient(u, x, 1), 1, 0]
     elif PowerQ(u):
@@ -3135,7 +3053,6 @@ def QuotientOfLinearsParts(u, x):
     return [u, 0, 1, 0]
 
 def QuotientOfLinearsQ(u, x):
-    # (*QuotientOfLinearsQ[u,x] returns True iff u is equivalent to an expression of the form (a+b x)/(c+d x) where b!=0 and d!=0.*)
     if ListQ(u):
         for i in u:
             if not QuotientOfLinearsQ(i, x):
@@ -3150,9 +3067,7 @@ def Flatten(l):
 def Sort(u, r=False):
     return sorted(u, key=lambda x: x.sort_key(), reverse=r)
 
-# (*Definition: A number is absurd if it is a rational number, a positive rational number raised to a fractional power, or a product of absurd numbers.*)
 def AbsurdNumberQ(u):
-    # (* AbsurdNumberQ[u] returns True if u is an absurd number, else it returns False. *)
     if PowerQ(u):
         v = u.exp
         u = u.base
@@ -3162,7 +3077,6 @@ def AbsurdNumberQ(u):
     return RationalQ(u)
 
 def AbsurdNumberFactors(u):
-    # (* AbsurdNumberFactors[u] returns the product of the factors of u that are absurd numbers. *)
     if AbsurdNumberQ(u):
         return u
     elif ProductQ(u):
@@ -3174,7 +3088,6 @@ def AbsurdNumberFactors(u):
     return NumericFactor(u)
 
 def NonabsurdNumberFactors(u):
-    # (* NonabsurdNumberFactors[u] returns the product of the factors of u that are not absurd numbers. *)
     if AbsurdNumberQ(u):
         return S(1)
     elif ProductQ(u):
@@ -3221,14 +3134,11 @@ def FactorInteger(n, l=None):
     return sorted(factorint(n, limit=l).items())
 
 def FactorAbsurdNumber(m):
-    # (* m must be an absurd number.  FactorAbsurdNumber[m] returns the prime factorization of m *)
-    # (* as list of base-degree pairs where the bases are prime numbers and the degrees are rational. *)
     if RationalQ(m):
         return FactorInteger(m)
     elif PowerQ(m):
         r = FactorInteger(m.base)
         return [r[0], r[1]*m.exp]
-    #CombineExponents[Sort[Flatten[Map[FactorAbsurdNumber,Apply[List,m]],1], Function[i1[[1]]<i2[[1]]]]]]]
     return CombineExponents
 
 def SubstForInverseFunction(*args):
@@ -3263,8 +3173,6 @@ def SubstForInverseFunction(*args):
         return u.func(*res)
 
 def SubstForFractionalPower(u, v, n, w, x):
-    # (* SubstForFractionalPower[u,v,n,w,x] returns u with subexpressions equal to v^(m/n) replaced
-    # by x^m and x replaced by w. *)
     if AtomQ(u):
         if u == x:
             return w
@@ -3275,9 +3183,6 @@ def SubstForFractionalPower(u, v, n, w, x):
     return u.func(*res)
 
 def SubstForFractionalPowerOfQuotientOfLinears(u, x):
-    # (* If u has a subexpression of the form ((a+b*x)/(c+d*x))^(m/n) where m and n>1 are integers,
-    # SubstForFractionalPowerOfQuotientOfLinears[u,x] returns the list {v,n,(a+b*x)/(c+d*x),b*c-a*d} where v is u
-    # with subexpressions of the form ((a+b*x)/(c+d*x))^(m/n) replaced by x^m and x replaced
     lst = FractionalPowerOfQuotientOfLinears(u, 1, False, x)
     if AtomQ(lst) or AtomQ(lst[1]):
         return False
@@ -3291,8 +3196,6 @@ def SubstForFractionalPowerOfQuotientOfLinears(u, x):
     return [NonfreeFactors(lst, x), n, tmp, FreeFactors(lst, x)*(b*c - a*d)]
 
 def FractionalPowerOfQuotientOfLinears(u, n, v, x):
-    # (* If u has a subexpression of the form ((a+b*x)/(c+d*x))^(m/n),
-    # FractionalPowerOfQuotientOfLinears[u,1,False,x] returns {n,(a+b*x)/(c+d*x)}; else it returns False. *)
     if AtomQ(u) or FreeQ(u, x):
         return [n, v]
     elif CalculusQ(u):
@@ -3307,8 +3210,6 @@ def FractionalPowerOfQuotientOfLinears(u, n, v, x):
     return lst
 
 def SubstForFractionalPowerQ(u, v, x):
-    # (* If the substitution x=v^(1/n) will not complicate algebraic subexpressions of u,
-    # SubstForFractionalPowerQ[u,v,x] returns True; else it returns False. *)
     if AtomQ(u) or FreeQ(u, x):
         return True
     elif FractionalPowerQ(u):
@@ -3323,8 +3224,6 @@ def SubstForFractionalPowerAuxQ(u, v, x):
     return any(SubstForFractionalPowerAuxQ(i, v, x) for i in u.args)
 
 def FractionalPowerOfSquareQ(u):
-    # (* If a subexpression of u is of the form ((v+w)^2)^n where n is a fraction, *)
-    # (* FractionalPowerOfSquareQ[u] returns (v+w)^2; else it returns False. *)
     if AtomQ(u):
         return False
     elif FractionalPowerQ(u):
@@ -3345,8 +3244,6 @@ def FractionalPowerOfSquareQ(u):
     return False
 
 def FractionalPowerSubexpressionQ(u, v, w):
-    # (* If a subexpression of u is of the form w^n where n is a fraction but not equal to v, *)
-    # (* FractionalPowerSubexpressionQ[u,v,w] returns True; else it returns False. *)
     if AtomQ(u):
         return False
     elif FractionalPowerQ(u) and PositiveQ(u.args[0]/w):
@@ -3360,7 +3257,6 @@ def Apply(f, lst):
     return f(*lst)
 
 def FactorNumericGcd(u):
-    # (* FactorNumericGcd[u] returns u with the gcd of the numeric coefficients of terms of sums factored out. *)
     if PowerQ(u):
         if RationalQ(u.exp):
             return FactorNumericGcd(u.base)**u.exp
@@ -3374,7 +3270,6 @@ def FactorNumericGcd(u):
     return u
 
 def MergeableFactorQ(bas, deg, v):
-    # (* MergeableFactorQ[bas,deg,v] returns True iff bas equals the base of a factor of v or bas is a factor of every term of v. *)
     if bas == v:
         return RationalQ(deg + S(1)) and (deg + 1>=0 or RationalQ(deg) and deg>0)
     elif PowerQ(v):
@@ -3386,8 +3281,6 @@ def MergeableFactorQ(bas, deg, v):
     return SumQ(v) and MergeableFactorQ(bas, deg, First(v)) and MergeableFactorQ(bas, deg, Rest(v))
 
 def MergeFactor(bas, deg, v):
-    # (* If MergeableFactorQ[bas,deg,v], MergeFactor[bas,deg,v] return the product of bas^deg and v,
-    # but with bas^deg merged into the factor of v whose base equals bas. *)
     if bas == v:
         return bas**(deg + 1)
     elif PowerQ(v):
@@ -3401,7 +3294,6 @@ def MergeFactor(bas, deg, v):
     return MergeFactor(bas, deg, First(v) + MergeFactor(bas, deg, Rest(v)))
 
 def MergeFactors(u, v):
-    # (* MergeFactors[u,v] returns the product of u and v, but with the mergeable factors of u merged into v. *)
     if ProductQ(u):
         return MergeFactors(Rest(u), MergeFactors(First(u), v))
     elif PowerQ(u):
@@ -3415,11 +3307,9 @@ def MergeFactors(u, v):
     return u*v
 
 def TrigSimplifyQ(u):
-    # (* TrigSimplifyQ[u] returns True if TrigSimplify[u] actually simplifies u; else False. *)
     return ActivateTrig(u) != TrigSimplify(u)
 
 def TrigSimplify(u):
-    # (* TrigSimplify[u] returns a bottom-up trig simplification of u. *)
     return ActivateTrig(TrigSimplifyRecur(u))
 
 def TrigSimplifyRecur(u):
@@ -3474,7 +3364,6 @@ def MinimumDegree(deg1, deg2):
     return deg2
 
 def PositiveFactors(u):
-    # (* PositiveFactors[u] returns the positive factors of u *)
     if ZeroQ(u):
         return S(1)
     elif RationalQ(u):
@@ -3492,7 +3381,6 @@ def Sign(u):
     return sign(u)
 
 def NonpositiveFactors(u):
-    # (* NonpositiveFactors[u] returns the nonpositive factors of u *)
     if ZeroQ(u):
         return u
     elif RationalQ(u):
@@ -3573,18 +3461,15 @@ def PolynomialInSubstAux(u, v, x):
     return u.func(*[PolynomialInSubstAux(i, v, x) for i in u.args])
 
 def PolynomialInSubst(u, v, x):
-    # If u is a polynomial in v[x], PolynomialInSubst[u,v,x] returns the polynomial u in x.
     w = NonfreeTerms(v, x)
     return ReplaceAll(PolynomialInSubstAux(u, NonfreeFactors(w, x), x), {x: x - FreeTerms(v, x)/FreeFactors(w, x)})
 
 def Distrib(u, v):
-    # Distrib[u,v] returns the sum of u times each term of v.
     if SumQ(v):
         return Add(*[u*i for i in v.args])
     return u*v
 
 def DistributeDegree(u, m):
-    # DistributeDegree[u,m] returns the product of the factors of u each raised to the mth degree.
     if AtomQ(u):
         return u**m
     elif PowerQ(u):
@@ -3646,7 +3531,6 @@ def DivideDegreesOfFactors(u, n):
     return LeadBase(u)**(LeadDegree(u)/n)
 
 def MonomialFactor(u, x):
-    # MonomialFactor[u,x] returns the list {n,v} where x^n*v==u and n is free of x.
     if AtomQ(u):
         if u == x:
             return [S(1), S(1)]
@@ -3695,8 +3579,6 @@ def FunctionOfLinearSubst(u, a, b, x):
     return u.func(*[FunctionOfLinearSubst(i, a, b, x) for i in u.args])
 
 def FunctionOfLinear(*args):
-    # (* If u (x) is equivalent to an expression of the form f (a+b*x) and not the case that a==0 and
-    # b==1, FunctionOfLinear[u,x] returns the list {f (x),a,b}; else it returns False. *)
     if len(args) == 2:
         u, x = args
         lst = FunctionOfLinear(u, False, False, x, False)
@@ -4004,8 +3886,6 @@ def CalculusQ(u):
     return False
 
 def FunctionOfInverseLinear(*args):
-    # (* If u is a function of an inverse linear binomial of the form 1/(a+b*x),
-    # FunctionOfInverseLinear[u,x] returns the list {a,b}; else it returns False. *)
     if len(args) == 2:
         u, x = args
         return FunctionOfInverseLinear(u, None, x)
@@ -4034,8 +3914,6 @@ def FunctionOfInverseLinear(*args):
     return tmp
 
 def PureFunctionOfSinhQ(u, v, x):
-    # (* If u is a pure function of Sinh[v] and/or Csch[v], PureFunctionOfSinhQ[u,v,x] returns True;
-    # else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -4048,8 +3926,6 @@ def PureFunctionOfSinhQ(u, v, x):
     return True
 
 def PureFunctionOfTanhQ(u, v , x):
-    # (* If u is a pure function of Tanh[v] and/or Coth[v], PureFunctionOfTanhQ[u,v,x] returns True;
-    # else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -4062,8 +3938,6 @@ def PureFunctionOfTanhQ(u, v , x):
     return True
 
 def PureFunctionOfCoshQ(u, v, x):
-    # (* If u is a pure function of Cosh[v] and/or Sech[v], PureFunctionOfCoshQ[u,v,x] returns True;
-    # else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -4076,22 +3950,15 @@ def PureFunctionOfCoshQ(u, v, x):
     return True
 
 def IntegerQuotientQ(u, v):
-    # (* If u/v is an integer, IntegerQuotientQ[u,v] returns True; else it returns False. *)
     return IntegerQ(Simplify(u/v))
 
 def OddQuotientQ(u, v):
-    # (* If u/v is odd, OddQuotientQ[u,v] returns True; else it returns False. *)
     return OddQ(Simplify(u/v))
 
 def EvenQuotientQ(u, v):
-    # (* If u/v is even, EvenQuotientQ[u,v] returns True; else it returns False. *)
     return EvenQ(Simplify(u/v))
 
 def FindTrigFactor(func1, func2, u, v, flag):
-    # (* If func[w]^m is a factor of u where m is odd and w is an integer multiple of v,
-    # FindTrigFactor[func1,func2,u,v,True] returns the list {w,u/func[w]^n}; else it returns False. *)
-    # (* If func[w]^m is a factor of u where m is odd and w is an integer multiple of v not equal to v,
-    # FindTrigFactor[func1,func2,u,v,False] returns the list {w,u/func[w]^n}; else it returns False. *)
     if u == 1:
         return False
     elif (Head(LeadBase(u)) == func1 or Head(LeadBase(u)) == func2) and OddQ(LeadDegree(u)) and IntegerQuotientQ(LeadBase(u).args[0], v) and (flag or NonzeroQ(LeadBase(u).args[0] - v)):
@@ -4102,20 +3969,16 @@ def FindTrigFactor(func1, func2, u, v, flag):
     return [lst[0], LeadFactor(u)*lst[1]]
 
 def FunctionOfSinhQ(u, v, x):
-    # (* If u is a function of Sinh[v], FunctionOfSinhQ[u,v,x] returns True; else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
         return False
     elif HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v):
         if OddQuotientQ(u.args[0], v):
-            # (* Basis: If m odd, Sinh[m*v]^n is a function of Sinh[v]. *)
             return SinhQ(u) or CschQ(u)
-        # (* Basis: If m even, Cos[m*v]^n is a function of Sinh[v]. *)
         return CoshQ(u) or SechQ(u)
     elif IntegerPowerQ(u) and HyperbolicQ(u.args[0]) and IntegerQuotientQ(u.args[0].args[0], v):
         if EvenQ(u.args[1]):
-            # (* Basis: If m integer and n even, Hyper[m*v]^n is a function of Sinh[v]. *)
             return True
         return FunctionOfSinhQ(u.args[0], v, x)
     elif ProductQ(u):
@@ -4123,41 +3986,33 @@ def FunctionOfSinhQ(u, v, x):
             return FunctionOfSinhQ(Drop(u, 2), v, x)
         lst = FindTrigFactor(Sinh, Csch, u, v, False)
         if ListQ(lst) and EvenQuotientQ(lst[0], v):
-            # (* Basis: If m even and n odd, Sinh[m*v]^n == Cosh[v]*u where u is a function of Sinh[v]. *)
             return FunctionOfSinhQ(Cosh(v)*lst[1], v, x)
         lst = FindTrigFactor(Cosh, Sech, u, v, False)
         if ListQ(lst) and OddQuotientQ(lst[0], v):
-            # (* Basis: If m odd and n odd, Cosh[m*v]^n == Cosh[v]*u where u is a function of Sinh[v]. *)
             return FunctionOfSinhQ(Cosh(v)*lst[1], v, x)
         lst = FindTrigFactor(Tanh, Coth, u, v, True)
         if ListQ(lst):
-            # (* Basis: If m integer and n odd, Tanh[m*v]^n == Cosh[v]*u where u is a function of Sinh[v]. *)
             return FunctionOfSinhQ(Cosh(v)*lst[1], v, x)
         return all(FunctionOfSinhQ(i, v, x) for i in u.args)
     return all(FunctionOfSinhQ(i, v, x) for i in u.args)
 
 def FunctionOfCoshQ(u, v, x):
-    #(* If u is a function of Cosh[v], FunctionOfCoshQ[u,v,x] returns True; else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
         return False
     elif HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v):
-        # (* Basis: If m integer, Cosh[m*v]^n is a function of Cosh[v]. *)
         return CoshQ(u) or SechQ(u)
     elif IntegerPowerQ(u) and HyperbolicQ(u.args[0]) and IntegerQuotientQ(u.args[0].args[0], v):
         if EvenQ(u.args[1]):
-            # (* Basis: If m integer and n even, Hyper[m*v]^n is a function of Cosh[v]. *)
             return True
         return FunctionOfCoshQ(u.args[0], v, x)
     elif ProductQ(u):
         lst = FindTrigFactor(Sinh, Csch, u, v, False)
         if ListQ(lst):
-            # (* Basis: If m integer and n odd, Sinh[m*v]^n == Sinh[v]*u where u is a function of Cosh[v]. *)
             return FunctionOfCoshQ(Sinh(v)*lst[1], v, x)
         lst = FindTrigFactor(Tanh, Coth, u, v, True)
         if ListQ(lst):
-            # (* Basis: If m integer and n odd, Tanh[m*v]^n == Sinh[v]*u where u is a function of Cosh[v]. *)
             return FunctionOfCoshQ(Sinh(v)*lst[1], v, x)
         return all(FunctionOfCoshQ(i, v, x) for i in u.args)
     return all(FunctionOfCoshQ(i, v, x) for i in u.args)
@@ -4182,8 +4037,6 @@ def OddHyperbolicPowerQ(u, v, x):
     return False
 
 def FunctionOfTanhQ(u, v, x):
-    #(* If u is a function of the form f[Tanh[v],Coth[v]] where f is independent of x,
-    # FunctionOfTanhQ[u,v,x] returns True; else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -4246,8 +4099,6 @@ def FunctionOfTanhWeight(u, v, x):
     return Add(*[FunctionOfTanhWeight(i, v, x) for i in u.args])
 
 def FunctionOfHyperbolicQ(u, v, x):
-    # (* If u (x) is equivalent to a function of the form f (Sinh[v],Cosh[v],Tanh[v],Coth[v],Sech[v],Csch[v])
-    # where f is independent of x, FunctionOfHyperbolicQ[u,v,x] returns True; else it returns False. *)
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -4294,8 +4145,6 @@ def TrigExpand(u):
     return expand_trig(u)
 
 def SubstForTrig(u, sin , cos, v, x):
-    # (* u (v) is an expression of the form f (Sin[v],Cos[v],Tan[v],Cot[v],Sec[v],Csc[v]). *)
-    # (* SubstForTrig[u,sin,cos,v,x] returns the expression f (sin,cos,sin/cos,cos/sin,1/cos,1/sin). *)
     if AtomQ(u):
         return u
     elif TrigQ(u) and IntegerQuotientQ(u.args[0], v):
@@ -4318,9 +4167,6 @@ def SubstForTrig(u, sin , cos, v, x):
     return u.func(*[SubstForTrig(i, sin, cos, v, x) for i in u.args])
 
 def SubstForHyperbolic(u, sinh, cosh, v, x):
-    # (* u (v) is an expression of the form f (Sinh[v],Cosh[v],Tanh[v],Coth[v],Sech[v],Csch[v]). *)
-    # (* SubstForHyperbolic[u,sinh,cosh,v,x] returns the expression
-    # f (sinh,cosh,sinh/cosh,cosh/sinh,1/cosh,1/sinh). *)
     if AtomQ(u):
         return u
     elif HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v):
@@ -4349,10 +4195,6 @@ def LCM(a, b):
     return lcm(a, b)
 
 def SubstForFractionalPowerOfLinear(u, x):
-    # (* If u has a subexpression of the form (a+b*x)^(m/n) where m and n>1 are integers,
-    # SubstForFractionalPowerOfLinear[u,x] returns the list {v,n,a+b*x,1/b} where v is u
-    # with subexpressions of the form (a+b*x)^(m/n) replaced by x^m and x replaced
-    # by -a/b+x^n/b, and all times x^(n-1); else it returns False. *)
     lst = FractionalPowerOfLinear(u, S(1), False, x)
     if AtomQ(lst) or FalseQ(lst[1]):
         return False
@@ -4363,7 +4205,6 @@ def SubstForFractionalPowerOfLinear(u, x):
     return [NonfreeFactors(tmp, x), n, lst[1], FreeFactors(tmp, x)/b]
 
 def FractionalPowerOfLinear(u, n, v, x):
-    # If u has a subexpression of the form (a + b*x)**(m/n), FractionalPowerOfLinear(u, 1, False, x) returns [n, a + b*x], else it returns False.
     if AtomQ(u) or FreeQ(u, x):
         return [n, v]
     elif CalculusQ(u):
@@ -4378,8 +4219,6 @@ def FractionalPowerOfLinear(u, n, v, x):
     return lst
 
 def InverseFunctionOfLinear(u, x):
-    # (* If u has a subexpression of the form g[a+b*x] where g is an inverse function,
-    # InverseFunctionOfLinear[u,x] returns g[a+b*x]; else it returns False. *)
     if AtomQ(u) or CalculusQ(u) or FreeQ(u, x):
         return False
     elif InverseFunctionQ(u) and LinearQ(u.args[0], x):
@@ -4408,8 +4247,6 @@ def InertReciprocalQ(f, g):
     return (f.func == sin and g.func == csc) or (f.func == cos and g.func == sec) or (f.func == tan and g.func == cot)
 
 def DeactivateTrig(u, x):
-    # (* u is a function of trig functions of a linear function of x. *)
-    # (* DeactivateTrig[u,x] returns u with the trig functions replaced with inert trig functions. *)
     return FixInertTrigFunction(DeactivateTrigAux(u, x), x)
 
 def FixInertTrigFunction(u, x):
@@ -4472,8 +4309,6 @@ def PowerOfInertTrigSumQ(u, func, x):
     return False
 
 def PiecewiseLinearQ(*args):
-    # (* If the derivative of u wrt x is a constant wrt x, PiecewiseLinearQ[u,x] returns True;
-    # else it returns False. *)
     if len(args) == 3:
         u, v, x = args
         return PiecewiseLinearQ(u, x) and PiecewiseLinearQ(v, x)
@@ -4648,15 +4483,12 @@ def TryPureTanhSubst(u, x):
     return True
 
 def AbsurdNumberGCD(*seq):
-    # (* m, n, ... must be absurd numbers.  AbsurdNumberGCD[m,n,...] returns the gcd of m, n, ... *)
     lst = list(seq)
     if Length(lst) == 1:
         return First(lst)
     return AbsurdNumberGCDList(FactorAbsurdNumber(First(lst)), FactorAbsurdNumber(AbsurdNumberGCD(*Rest(lst))))
 
 def AbsurdNumberGCDList(lst1, lst2):
-    # (* lst1 and lst2 must be absurd number prime factorization lists. *)
-    # (* AbsurdNumberGCDList[lst1,lst2] returns the gcd of the absurd numbers represented by lst1 and lst2. *)
     if lst1 == []:
         return Mul(*[i[0]**Min(i[1],0) for i in lst2])
     elif lst2 == []:
@@ -4808,8 +4640,6 @@ def TrigReduce(i):
         return i
 
 def FunctionOfTrig(u, *args):
-    # If u is a function of trig functions of v where v is a linear function of x,
-    # FunctionOfTrig[u,x] returns v; else it returns False.
     if len(args) == 1:
         x = args[0]
         v = FunctionOfTrig(u, None, x)
@@ -4858,7 +4688,6 @@ def FunctionOfTrig(u, *args):
                 return w
 
 def AlgebraicTrigFunctionQ(u, x):
-    # If u is algebraic function of trig functions, AlgebraicTrigFunctionQ(u,x) returns True; else it returns False.
     if AtomQ(u):
         return True
     elif TrigQ(u) and LinearQ(u.args[0], x):
@@ -4876,8 +4705,6 @@ def AlgebraicTrigFunctionQ(u, x):
         return False
 
 def FunctionOfHyperbolic(u, *x):
-    # If u is a function of hyperbolic trig functions of v where v is linear in x,
-    # FunctionOfHyperbolic(u,x) returns v; else it returns False.
     if len(x) == 1:
         x = x[0]
         v = FunctionOfHyperbolic(u, None, x)
@@ -4912,7 +4739,6 @@ def FunctionOfHyperbolic(u, *x):
         return w
 
 def FunctionOfQ(v, u, x, PureFlag=False):
-    # v is a function of x. If u is a function of v,  FunctionOfQ(v, u, x) returns True; else it returns False. *)
     if FreeQ(u, x):
         return False
     elif AtomQ(v):
@@ -4998,7 +4824,6 @@ def FunctionOfExpnQ(u, v, x):
     return Apply(GCD, lst)
 
 def PureFunctionOfSinQ(u, v, x):
-    # If u is a pure function of Sin(v) and/or Csc(v), PureFunctionOfSinQ(u, v, x) returns True; else it returns False.
     if AtomQ(u):
         return u!=x
     if CalculusQ(u):
@@ -5011,7 +4836,6 @@ def PureFunctionOfSinQ(u, v, x):
     return True
 
 def PureFunctionOfCosQ(u, v, x):
-    # If u is a pure function of Cos(v) and/or Sec(v), PureFunctionOfCosQ(u, v, x) returns True; else it returns False.
     if AtomQ(u):
         return u!=x
     if CalculusQ(u):
@@ -5024,7 +4848,6 @@ def PureFunctionOfCosQ(u, v, x):
     return True
 
 def PureFunctionOfTanQ(u, v, x):
-    # If u is a pure function of Tan(v) and/or Cot(v), PureFunctionOfTanQ(u, v, x) returns True; else it returns False.
     if AtomQ(u):
         return u!=x
     if CalculusQ(u):
@@ -5037,7 +4860,6 @@ def PureFunctionOfTanQ(u, v, x):
     return True
 
 def PureFunctionOfCotQ(u, v, x):
-    # If u is a pure function of Cot(v), PureFunctionOfCotQ(u, v, x) returns True; else it returns False.
     if AtomQ(u):
         return u!=x
     if CalculusQ(u):
@@ -5050,46 +4872,37 @@ def PureFunctionOfCotQ(u, v, x):
     return True
 
 def FunctionOfCosQ(u, v, x):
-    # If u is a function of Cos[v], FunctionOfCosQ[u,v,x] returns True; else it returns False.
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
         return False
     elif TrigQ(u) and IntegerQuotientQ(u.args[0], v):
-        # Basis: If m integer, Cos[m*v]^n is a function of Cos[v]. *)
         return CosQ(u) or SecQ(u)
     elif IntegerPowerQ(u) and TrigQ(u.args[0]) and IntegerQuotientQ(u.args[0].args[0], v):
         if EvenQ(u.args[1]):
-            # Basis: If m integer and n even, Trig[m*v]^n is a function of Cos[v]. *)
             return True
         return FunctionOfCosQ(u.args[0], v, x)
     elif ProductQ(u):
         lst = FindTrigFactor(sin, csc, u, v, False)
         if ListQ(lst):
-            # (* Basis: If m integer and n odd, Sin[m*v]^n == Sin[v]*u where u is a function of Cos[v]. *)
             return FunctionOfCosQ(Sin(v)*lst[1], v, x)
         lst = FindTrigFactor(tan, cot, u, v, True)
         if ListQ(lst):
-            # (* Basis: If m integer and n odd, Tan[m*v]^n == Sin[v]*u where u is a function of Cos[v]. *)
             return FunctionOfCosQ(Sin(v)*lst[1], v, x)
         return all(FunctionOfCosQ(i, v, x) for i in u.args)
     return all(FunctionOfCosQ(i, v, x) for i in u.args)
 
 def FunctionOfSinQ(u, v, x):
-    # If u is a function of Sin[v], FunctionOfSinQ[u,v,x] returns True; else it returns False.
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
         return False
     elif TrigQ(u) and IntegerQuotientQ(u.args[0], v):
         if OddQuotientQ(u.args[0], v):
-            # Basis: If m odd, Sin[m*v]^n is a function of Sin[v].
             return SinQ(u) or CscQ(u)
-        # Basis: If m even, Cos[m*v]^n is a function of Sin[v].
         return CosQ(u) or SecQ(u)
     elif IntegerPowerQ(u) and TrigQ(u.args[0]) and IntegerQuotientQ(u.args[0].args[0], v):
         if EvenQ(u.args[1]):
-            # Basis: If m integer and n even, Hyper[m*v]^n is a function of Sin[v].
             return True
         return FunctionOfSinQ(u.args[0], v, x)
     elif ProductQ(u):
@@ -5097,15 +4910,12 @@ def FunctionOfSinQ(u, v, x):
             return FunctionOfSinQ(Drop(u, 2), v, x)
         lst = FindTrigFactor(sin, csch, u, v, False)
         if ListQ(lst) and EvenQuotientQ(lst[0], v):
-            # Basis: If m even and n odd, Sin[m*v]^n == Cos[v]*u where u is a function of Sin[v].
             return FunctionOfSinQ(Cos(v)*lst[1], v, x)
         lst = FindTrigFactor(cos, sec, u, v, False)
         if ListQ(lst) and OddQuotientQ(lst[0], v):
-            # Basis: If m odd and n odd, Cos[m*v]^n == Cos[v]*u where u is a function of Sin[v].
             return FunctionOfSinQ(Cos(v)*lst[1], v, x)
         lst = FindTrigFactor(tan, cot, u, v, True)
         if ListQ(lst):
-            # Basis: If m integer and n odd, Tan[m*v]^n == Cos[v]*u where u is a function of Sin[v].
             return FunctionOfSinQ(Cos(v)*lst[1], v, x)
         return all(FunctionOfSinQ(i, v, x) for i in u.args)
     return all(FunctionOfSinQ(i, v, x) for i in u.args)
@@ -5130,8 +4940,6 @@ def OddTrigPowerQ(u, v, x):
     return False
 
 def FunctionOfTanQ(u, v, x):
-    # If u is a function of the form f[Tan[v],Cot[v]] where f is independent of x,
-    # FunctionOfTanQ[u,v,x] returns True; else it returns False.
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -5154,9 +4962,6 @@ def FunctionOfTanQ(u, v, x):
     return all(FunctionOfTanQ(i, v, x) for i in u.args)
 
 def FunctionOfTanWeight(u, v, x):
-    # (* u is a function of the form f[Tan[v],Cot[v]] where f is independent of x.
-    # FunctionOfTanWeight[u,v,x] returns a nonnegative number if u is best considered a function
-    # of Tan[v]; else it returns a negative number. *)
     if AtomQ(u):
         return S(0)
     elif CalculusQ(u):
@@ -5179,7 +4984,6 @@ def FunctionOfTanWeight(u, v, x):
     return Add(*[FunctionOfTanWeight(i, v, x) for i in u.args])
 
 def FunctionOfTrigQ(u, v, x):
-    # If u (x) is equivalent to a function of the form f (Sin[v],Cos[v],Tan[v],Cot[v],Sec[v],Csc[v]) where f is independent of x, FunctionOfTrigQ[u,v,x] returns True; else it returns False.
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):
@@ -5189,7 +4993,6 @@ def FunctionOfTrigQ(u, v, x):
     return all(FunctionOfTrigQ(i, v, x) for i in u.args)
 
 def FunctionOfDensePolynomialsQ(u, x):
-    # If all occurrences of x in u (x) are in dense polynomials, FunctionOfDensePolynomialsQ[u,x] returns True; else it returns False.
     if FreeQ(u, x):
         return True
     if PolynomialQ(u, x):
@@ -5197,8 +5000,6 @@ def FunctionOfDensePolynomialsQ(u, x):
     return all(FunctionOfDensePolynomialsQ(i, x) for i in u.args)
 
 def FunctionOfLog(u, *args):
-    # If u (x) is equivalent to an expression of the form f (Log[a*x^n]), FunctionOfLog[u,x] returns
-    # the list {f (x),a*x^n,n}; else it returns False.
     if len(args) == 1:
         x = args[0]
         lst = FunctionOfLog(u, False, False, x)
@@ -5234,8 +5035,6 @@ def FunctionOfLog(u, *args):
             return [u.subs(log(lst1[1]), x), lst1[1], lst1[2]]
 
 def PowerVariableExpn(u, m, x):
-    # If m is an integer, u is an expression of the form f((c*x)**n) and g=GCD(m,n)>1,
-    # PowerVariableExpn(u,m,x) returns the list {x**(m/g)*f((c*x)**(n/g)),g,c}; else it returns False.
     if IntegerQ(m):
         lst = PowerVariableDegree(u, m, 1, x)
         if not lst:
@@ -5292,15 +5091,12 @@ def EulerIntegrandQ(expr, x):
     p = Wild('p', exclude=[x, 0])
     u = Wild('u')
     v = Wild('v')
-    # Pattern 1
     M = expr.match((a*x + b*u**n)**p)
     if M and len(M) == 5 and FreeQ([M[a], M[b]], x) and IntegerQ(M[n] + 1/2) and QuadraticQ(M[u], x) and Not(RationalQ(M[p])) or NegativeIntegerQ(M[p]) and Not(BinomialQ(M[u], x)):
         return True
-    # Pattern 2
     M = expr.match(v**m*(a*x + b*u**n)**p)
     if M and len(M) == 6 and FreeQ([M[a], M[b]], x) and ZeroQ(M[u] - M[v]) and IntegersQ(2*M[m], M[n] + 1/2) and QuadraticQ(M[u], x) and Not(RationalQ(M[p])) or NegativeIntegerQ(M[p]) and Not(BinomialQ(M[u], x)):
         return True
-    # Pattern 3
     M = expr.match(u**n*v**p)
     if M and len(M) == 3 and NegativeIntegerQ(M[p]) and IntegerQ(M[n] + 1/2) and QuadraticQ(M[u], x) and QuadraticQ(M[v], x) and Not(BinomialQ(M[v], x)):
         return True
@@ -5365,7 +5161,6 @@ def FunctionOfSquareRootOfQuadratic(u, *args):
             return False
 
 def SquareRootOfQuadraticSubst(u, vv, xx, x):
-    # SquareRootOfQuadraticSubst(u, vv, xx, x) returns u with fractional powers replaced by vv raised to the power and x replaced by xx.
     if AtomQ(u) or FreeQ(u, x):
         if u==x:
             return xx
@@ -5386,7 +5181,6 @@ def SquareRootOfQuadraticSubst(u, vv, xx, x):
         return t
 
 def Divides(y, u, x):
-    # If u divided by y is free of x, Divides[y,u,x] returns the quotient; else it returns False.
     v = Simplify(u/y)
     if FreeQ(v, x):
         return v
@@ -5394,7 +5188,6 @@ def Divides(y, u, x):
         return False
 
 def EasyDQ(expr, x):
-    # If u is easy to differentiate wrt x,  EasyDQ(u, x) returns True; else it returns False *)
     u = Wild('u',exclude=[1])
     m = Wild('m',exclude=[x, 0])
     M = expr.match(u*x**m)
@@ -5429,7 +5222,6 @@ def EasyDQ(expr, x):
     return False
 
 def ProductOfLinearPowersQ(u, x):
-    # ProductOfLinearPowersQ(u, x) returns True iff u is a product of factors of the form v^n where v is linear in x
     v = Wild('v')
     n = Wild('n', exclude=[x])
     M = u.match(v**n)
@@ -5442,19 +5234,15 @@ def NthRoot(u, n):
     return u**(1/n)
 
 def AtomBaseQ(u):
-    # If u is an atom or an atom raised to an odd degree,  AtomBaseQ(u) returns True; else it returns False
     return AtomQ(u) or PowerQ(u) and OddQ(u.args[1]) and AtomBaseQ(u.args[0])
 
 def SumBaseQ(u):
-    # If u is a sum or a sum raised to an odd degree,  SumBaseQ(u) returns True; else it returns False
     return SumQ(u) or PowerQ(u) and OddQ(u.args[1]) and SumBaseQ(u.args[0])
 
 def NegSumBaseQ(u):
-    # If u is a sum or a sum raised to an odd degree whose lead term has a negative form,  NegSumBaseQ(u) returns True; else it returns False
     return SumQ(u) and NegQ(First(u)) or PowerQ(u) and OddQ(u.args[1]) and NegSumBaseQ(u.args[0])
 
 def AllNegTermQ(u):
-    # If all terms of u have a negative form, AllNegTermQ(u) returns True; else it returns False
     if PowerQ(u) and OddQ(u.args[1]):
         return AllNegTermQ(u.args[0])
     if SumQ(u):
@@ -5462,7 +5250,6 @@ def AllNegTermQ(u):
     return NegQ(u)
 
 def SomeNegTermQ(u):
-    # If some term of u has a negative form,  SomeNegTermQ(u) returns True; else it returns False
     if PowerQ(u) and OddQ(u.args[1]):
         return SomeNegTermQ(u.args[0])
     if SumQ(u):
@@ -5470,7 +5257,6 @@ def SomeNegTermQ(u):
     return NegQ(u)
 
 def TrigSquareQ(u):
-    # If u is an expression of the form Sin(z)^2 or Cos(z)^2,  TrigSquareQ(u) returns True,  else it returns False
     return PowerQ(u) and EqQ(u.args[1], 2) and MemberQ([sin, cos], Head(u.args[0]))
 
 def RtAux(u, n):
@@ -5480,7 +5266,6 @@ def RtAux(u, n):
         a = Re(u)
         b = Im(u)
         if Not(IntegerQ(a) and IntegerQ(b)) and IntegerQ(a/(a**2 + b**2)) and IntegerQ(b/(a**2 + b**2)):
-            # Basis: a+b*I==1/(a/(a^2+b^2)-b/(a^2+b^2)*I)
             return S(1)/RtAux(a/(a**2 + b**2) - b/(a**2 + b**2)*I, n)
         else:
             return NthRoot(u, n)
@@ -5536,8 +5321,6 @@ def RtAux(u, n):
         return NthRoot(u, n)
 
 def TrigSquare(u):
-    # If u is an expression of the form a-a*Sin(z)^2 or a-a*Cos(z)^2, TrigSquare(u) returns Cos(z)^2 or Sin(z)^2 respectively,
-    # else it returns False.
     if SumQ(u):
         for i in u.args:
             v = SplitProduct(TrigSquareQ, i)
@@ -5554,14 +5337,10 @@ def TrigSquare(u):
         return False
 
 def IntSum(u, x):
-    # If u is free of x or of the form c*(a+b*x)^m, IntSum[u,x] returns the antiderivative of u wrt x;
-    # else it returns d*Int[v,x] where d*v=u and d is free of x.
     return Add(*[Integral(i, x) for i in u.args])
     return Simp(FreeTerms(u, x)*x, x) + IntTerm(NonfreeTerms(u, x), x)
 
 def IntTerm(expr, x):
-    # If u is of the form c*(a+b*x)**m, IntTerm(u,x) returns the antiderivative of u wrt x;
-    # else it returns d*Int(v,x) where d*v=u and d is free of x.
     c = Wild('c', exclude=[x])
     m = Wild('m', exclude=[x, 0])
     v = Wild('v')
@@ -5587,8 +5366,6 @@ def Map2(f, lst1, lst2):
     return result
 
 def ConstantFactor(u, x):
-    # (* ConstantFactor[u,x] returns a 2-element list of the factors of u[x] free of x and the
-    # factors not free of u[x].  Common constant factors of the terms of sums are also collected. *)
     if FreeQ(u, x):
         return [u, S(1)]
     elif AtomQ(u):
@@ -5624,9 +5401,6 @@ def ReplacePart(lst, a, b):
     return lst
 
 def CommonFactors(lst):
-    # (* If lst is a list of n terms, CommonFactors[lst] returns a n+1-element list whose first
-    # element is the product of the factors common to all terms of lst, and whose remaining
-    # elements are quotients of each term divided by the common factor. *)
     lst1 = [NonabsurdNumberFactors(i) for i in lst]
     lst2 = [AbsurdNumberFactors(i) for i in lst]
     num = AbsurdNumberGCD(*lst2)
@@ -5690,8 +5464,6 @@ def MostMainFactorPosition(lst):
 SbaseS, SexponS = None, None
 SexponFlagS = False
 def FunctionOfExponentialQ(u, x):
-    # (* FunctionOfExponentialQ[u,x] returns True iff u is a function of F^v where F is a constant and v is linear in x, *)
-    # (* and such an exponential explicitly occurs in u (i.e. not just implicitly in hyperbolic functions). *)
     global SbaseS, SexponS, SexponFlagS
     SbaseS, SexponS = None, None
     SexponFlagS = False
@@ -5699,7 +5471,6 @@ def FunctionOfExponentialQ(u, x):
 
 def FunctionOfExponential(u, x):
     global SbaseS, SexponS, SexponFlagS
-    # (* u is a function of F^v where v is linear in x.  FunctionOfExponential[u,x] returns F^v. *)
     SbaseS, SexponS = None, None
     SexponFlagS = False
     FunctionOfExponentialTest(u, x)
@@ -5707,15 +5478,12 @@ def FunctionOfExponential(u, x):
 
 def FunctionOfExponentialFunction(u, x):
     global SbaseS, SexponS, SexponFlagS
-    # (* u is a function of F^v where v is linear in x.  FunctionOfExponentialFunction[u,x] returns u with F^v replaced by x. *)
     SbaseS, SexponS = None, None
     SexponFlagS = False
     FunctionOfExponentialTest(u, x)
     return SimplifyIntegrand(FunctionOfExponentialFunctionAux(u, x), x)
 
 def FunctionOfExponentialFunctionAux(u, x):
-    # (* u is a function of F^v where v is linear in x, and the fluid variables $base$=F and $expon$=v. *)
-    # (* FunctionOfExponentialFunctionAux[u,x] returns u with F^v replaced by x. *)
     global SbaseS, SexponS, SexponFlagS
     if AtomQ(u):
         return u
@@ -5741,10 +5509,6 @@ def FunctionOfExponentialFunctionAux(u, x):
     return u.func(*[FunctionOfExponentialFunctionAux(i, x) for i in u.args])
 
 def FunctionOfExponentialTest(u, x):
-    # (* FunctionOfExponentialTest[u,x] returns True iff u is a function of F^v where F is a constant and v is linear in x. *)
-    # (* Before it is called, the fluid variables $base$ and $expon$ should be set to Null and $exponFlag$ to False. *)
-    # (* If u is a function of F^v, $base$ and $expon$ are set to F and v, respectively. *)
-    # (* If an explicit exponential occurs in u, $exponFlag$ is set to True. *)
     global SbaseS, SexponS, SexponFlagS
     if FreeQ(u, x):
         return True
@@ -5790,7 +5554,6 @@ def FunctionOfExponentialTestAux(base, expon, x):
     return True
 
 def stdev(lst):
-    """Calculates the standard deviation for a list of numbers."""
     num_items = len(lst)
     mean = sum(lst) / num_items
     differences = [x - mean for x in lst]
@@ -5802,13 +5565,6 @@ def stdev(lst):
     return sd
 
 def rubi_test(expr, x, optimal_output, expand=False, _hyper_check=False, _diff=False, _numerical=False):
-    #Returns True if (expr - optimal_output) is equal to 0 or a constant
-    #expr: integrated expression
-    #x: integration variable
-    #expand=True equates `expr` with `optimal_output` in expanded form
-    #_hyper_check=True evaluates numerically
-    #_diff=True differentiates the expressions before equating
-    #_numerical=True equates the expressions at random `x`. Normally used for large expressions.
 
     if expr == optimal_output:
         return True
@@ -5831,7 +5587,7 @@ def rubi_test(expr, x, optimal_output, expand=False, _hyper_check=False, _diff=F
     if _numerical:
         args = res.free_symbols
         rand_val = []
-        for i in range(0, 5): # check at 5 random points
+        for i in range(0, 5):
             rand_x = randint(1, 40)
             substitutions = dict((s, rand_x) for s in args)
             rand_val.append(float(abs(res.subs(substitutions).n())))
@@ -5853,7 +5609,7 @@ def rubi_test(expr, x, optimal_output, expand=False, _hyper_check=False, _diff=F
         elif simplify(dres) == 0:
             return True
 
-    if expand: # expands the expression and equates
+    if expand:
         e = res.expand()
         if simplify(e) == 0 or (not e.has(x)):
             return True
@@ -5861,17 +5617,14 @@ def rubi_test(expr, x, optimal_output, expand=False, _hyper_check=False, _diff=F
     return False
 
 def If(cond, t, f):
-    # returns t if condition is true else f
     if cond:
         return t
     return f
 
 def IntQuadraticQ(a, b, c, d, e, m, p, x):
-    # (* IntQuadraticQ[a,b,c,d,e,m,p,x] returns True iff (d+e*x)^m*(a+b*x+c*x^2)^p is integrable wrt x in terms of non-Appell functions. *)
     return IntegerQ(p) or PositiveIntegerQ(m) or IntegersQ(2*m, 2*p) or IntegersQ(m, 4*p) or IntegersQ(m, p + S(1)/3) and (ZeroQ(c**2*d**2 - b*c*d*e + b**2*e**2 - 3*a*c*e**2) or ZeroQ(c**2*d**2 - b*c*d*e - 2*b**2*e**2 + 9*a*c*e**2))
 
 def IntBinomialQ(*args):
-    #(* IntBinomialQ(a,b,c,n,m,p,x) returns True iff (c*x)^m*(a+b*x^n)^p is integrable wrt x in terms of non-hypergeometric functions. *)
     if len(args) == 8:
         a, b, c, d, n, p, q, x = args
         return IntegersQ(p,q) or PositiveIntegerQ(p) or PositiveIntegerQ(q) or (ZeroQ(n-2) or ZeroQ(n-4)) and (IntegersQ(p,4*q) or IntegersQ(4*p,q)) or ZeroQ(n-2) and (IntegersQ(2*p,2*q) or IntegersQ(3*p,q) and ZeroQ(b*c+3*a*d) or IntegersQ(p,3*q) and ZeroQ(3*b*c+a*d))
@@ -5883,7 +5636,6 @@ def IntBinomialQ(*args):
         return IntegersQ(p,q) or PositiveIntegerQ(p) or PositiveIntegerQ(q) or ZeroQ(n-2) and IntegerQ(m) and IntegersQ(2*p,2*q) or ZeroQ(n-4) and (IntegersQ(m,p,2*q) or IntegersQ(m,2*p,q))
 
 def RectifyTangent(*args):
-    # (* RectifyTangent(u,a,b,r,x) returns an expression whose derivative equals the derivative of r*ArcTan(a+b*Tan(u)) wrt x. *)
     if len(args) == 5:
         u, a, b, r, x = args
         t = Together(a)
@@ -5937,7 +5689,6 @@ def RectifyTangent(*args):
     return b*SimplifyAntiderivative(u,x) - b*ArcTan(NormalizeLeadTermSigns(denr*Cos(u)*Sin(u)/(numr+denr*Cos(u)**2)))
 
 def RectifyCotangent(*args):
-    #(* RectifyCotangent[u,a,b,r,x] returns an expression whose derivative equals the derivative of r*ArcTan[a+b*Cot[u]] wrt x. *)
     if len(args) == 5:
         u, a, b, r, x = args
         t1 = Together(a)
@@ -5995,7 +5746,6 @@ def Inequality(*args):
     return all(r)
 
 def Condition(r, c):
-    # returns r if c is True
     if c:
         return r
     else:
@@ -6013,15 +5763,6 @@ def SimpHelp(u, x):
             return v
         return u
     elif ProductQ(u):
-        #m = MatchQ[Rest[u],a_.+n_*Pi+b_.*v_ /; FreeQ[{a,b},x] && Not[FreeQ[v,x]] && EqQ[n^2,1/4]]
-        #if EqQ(First(u), S(1)/2) and m:
-        #    if
-        #If[EqQ[First[u],1/2] && MatchQ[Rest[u],a_.+n_*Pi+b_.*v_ /; FreeQ[{a,b},x] && Not[FreeQ[v,x]] && EqQ[n^2,1/4]],
-        #  If[MatchQ[Rest[u],n_*Pi+b_.*v_ /; FreeQ[b,x] && Not[FreeQ[v,x]] && EqQ[n^2,1/4]],
-        #    Map[Function[1/2*#],Rest[u]],
-        #  If[MatchQ[Rest[u],m_*a_.+n_*Pi+p_*b_.*v_ /; FreeQ[{a,b},x] && Not[FreeQ[v,x]] && IntegersQ[m/2,p/2]],
-        #    Map[Function[1/2*#],Rest[u]],
-        #  u]],
 
         v = FreeFactors(u, x)
         w = NonfreeFactors(u, x)
@@ -6069,7 +5810,6 @@ def SimpHelp(u, x):
     return u.func(*[SimpHelp(i, x) for i in u.args])
 
 def SplitProduct(func, u):
-    #(* If func[v] is True for a factor v of u, SplitProduct[func,u] returns {v, u/v} where v is the first such factor; else it returns False. *)
     if ProductQ(u):
         if func(First(u)):
             return [First(u), Rest(u)]
@@ -6082,7 +5822,6 @@ def SplitProduct(func, u):
     return False
 
 def SplitSum(func, u):
-    # (* If func[v] is nonatomic for a term v of u, SplitSum[func,u] returns {func[v], u-v} where v is the first such term; else it returns False. *)
     if SumQ(u):
         if Not(AtomQ(func(First(u)))):
             return [func(First(u)), Rest(u)]
@@ -6097,10 +5836,8 @@ def SplitSum(func, u):
 def SubstFor(*args):
     if len(args) == 4:
         w, v, u, x = args
-        # u is a function of v. SubstFor(w,v,u,x) returns w times u with v replaced by x.
         return SimplifyIntegrand(w*SubstFor(v, u, x), x)
     v, u, x = args
-    # u is a function of v. SubstFor(v, u, x) returns u with v replaced by x.
     if AtomQ(v):
         return Subst(u, v, x)
     elif Not(EqQ(FreeFactors(v, x), 1)):
@@ -6133,7 +5870,6 @@ def SubstFor(*args):
         return SubstForAux(u, v, x)
 
 def SubstForAux(u, v, x):
-    # u is a function of v. SubstForAux(u, v, x) returns u with v replaced by x.
     if u==v:
         return x
     elif AtomQ(u):
@@ -6175,17 +5911,12 @@ def Gamma(*args):
         return S(0)
 
 def FunctionOfTrigOfLinearQ(u, x):
-    # If u is an algebraic function of trig functions of a linear function of x,
-    # FunctionOfTrigOfLinearQ[u,x] returns True; else it returns False.
     if FunctionOfTrig(u, None, x) and AlgebraicTrigFunctionQ(u, x) and FunctionOfLinear(FunctionOfTrig(u, None, x), x):
         return True
     else:
         return False
 
 def ElementaryFunctionQ(u):
-    # ElementaryExpressionQ[u] returns True if u is a sum, product, or power and all the operands
-    # are elementary expressions; or if u is a call on a trig, hyperbolic, or inverse function
-    # and all the arguments are elementary expressions; else it returns False.
     if AtomQ(u):
         return True
     elif SumQ(u) or ProductQ(u) or PowerQ(u) or TrigQ(u) or HyperbolicQ(u) or InverseFunctionQ(u):
@@ -6667,7 +6398,7 @@ def Cancel(expr):
 
 def Part(lst, i):
     if isinstance(lst, list):
-        return lst[i - 1] # Python list indexing starts 1 unit below Mathematica
+        return lst[i - 1]
     elif AtomQ(lst):
         return lst
     return lst.args[i-1]
@@ -6682,7 +6413,6 @@ def Dist(u, v, x):
     return Mul(u, v)
 
 def PureFunctionOfCothQ(u, v, x):
-    # If u is a pure function of Coth[v], PureFunctionOfCothQ[u,v,x] returns True;
     if AtomQ(u):
         return u != x
     elif CalculusQ(u):

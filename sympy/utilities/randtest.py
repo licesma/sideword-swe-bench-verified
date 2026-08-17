@@ -1,4 +1,3 @@
-""" Helpers for randomized testing """
 
 from __future__ import print_function, division
 
@@ -14,12 +13,6 @@ from sympy.core.compatibility import is_sequence, as_int
 
 
 def random_complex_number(a=2, b=-1, c=3, d=1, rational=False):
-    """
-    Return a random complex number.
-
-    To reduce chance of hitting branch cuts or anything, we guarantee
-    b <= Im z <= d, a <= Re z <= c
-    """
     A, B = uniform(a, c), uniform(b, d)
     if not rational:
         return A + I*B
@@ -103,7 +96,7 @@ def _randrange(seed=None):
     elif isinstance(seed, int):
         return random.Random(seed).randrange
     elif is_sequence(seed):
-        seed = list(seed)  # make a copy
+        seed = list(seed)
         seed.reverse()
 
         def give(a, b=None, seq=seed):
@@ -154,7 +147,7 @@ def _randint(seed=None):
     elif isinstance(seed, int):
         return random.Random(seed).randint
     elif is_sequence(seed):
-        seed = list(seed)  # make a copy
+        seed = list(seed)
         seed.reverse()
 
         def give(a, b, seq=seed):

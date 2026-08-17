@@ -1,17 +1,5 @@
 #!/usr/bin/env python
 
-"""
-This example calculates the Ricci tensor from the metric and does this
-on the example of Schwarzschild solution.
-
-If you want to derive this by hand, follow the wiki page here:
-
-http://en.wikipedia.org/wiki/Deriving_the_Schwarzschild_solution
-
-Also read the above wiki and follow the references from there if
-something is not clear, like what the Ricci tensor is, etc.
-
-"""
 
 from sympy import (exp, Symbol, sin, Rational, Derivative, dsolve, Function,
                   Matrix, Eq, pprint, Pow, classify_ode, solve)
@@ -105,7 +93,6 @@ r = Symbol("r")
 theta = Symbol(r"theta")
 phi = Symbol(r"phi")
 
-# general, spherically symmetric metric
 gdd = Matrix((
     (-exp(nu(r)), 0, 0, 0),
     (0, exp(lam(r)), 0, 0),
@@ -126,7 +113,6 @@ def pprint_Rmn_dd(i, j):
     pprint(Eq(Symbol('R_%i%i' % (i, j)), Rmn.dd(i, j)))
 
 
-# from Differential Equations example
 def eq1():
     r = Symbol("r")
     e = Rmn.dd(0, 0)
@@ -192,7 +178,7 @@ def main():
     l = dsolve(e, lam(r))
     pprint(l)
     lamsol = solve(l, lam(r))[0]
-    metric = gdd.subs(lam(r), lamsol).subs(nu(r), -lamsol)  # .combine()
+    metric = gdd.subs(lam(r), lamsol).subs(nu(r), -lamsol)
     print("metric:")
     pprint(metric)
 

@@ -1,21 +1,3 @@
-"""Integration method that emulates by-hand techniques.
-
-This module also provides functionality to get the steps used to evaluate a
-particular integral, in the ``integral_steps`` function. This will return
-nested namedtuples representing the integration rules used. The
-``manualintegrate`` function computes the integral using those steps given
-an integrand; given the steps, ``_manualintegrate`` will evaluate them.
-
-The integrator can be extended with new heuristics and evaluation
-techniques. To do so, write a function that accepts an ``IntegralInfo``
-object and returns either a namedtuple representing a rule or
-``None``. Then, write another function that accepts the namedtuple's fields
-and returns the antiderivative, and decorate it with
-``@evaluates(namedtuple_type)``.  If the new technique requires a new
-match, add the key and call to the antiderivative function to integral_steps.
-To enable simple substitutions, add the match to find_substitutions.
-
-"""
 from __future__ import print_function, division
 
 from collections import namedtuple
@@ -31,7 +13,6 @@ from sympy.strategies.core import switch, do_one, null_safe, condition
 ZERO = sympy.S.Zero
 
 def Rule(name, props=""):
-    # GOTCHA: namedtuple class name not considered!
     def __eq__(self, other):
         return self.__class__ == other.__class__ and tuple.__eq__(self, other)
     __neq__ = lambda self, other: not __eq__(self, other)
@@ -88,13 +69,6 @@ def contains_dont_know(rule):
     return False
 
 def manual_diff(f, symbol):
-    """Derivative of f in form expected by find_substitutions
-
-    SymPy's derivatives for some trig functions (like cot) aren't in a form
-    that works well with finding substitutions; this replaces the
-    derivatives for those particular forms with something that works better.
-
-    """
     if f.args:
         arg = f.args[0]
         if isinstance(f, sympy.tan):
@@ -112,8 +86,6 @@ def manual_diff(f, symbol):
                 return f.args[0] * manual_diff(f.args[1], symbol)
     return f.diff(symbol)
 
-# Method based on that on SIN, described in "Symbolic Integration: The
-# Stormy Decade"
 
 def find_substitutions(integrand, symbol, u_var):
     results = []
@@ -121,7 +93,6 @@ def find_substitutions(integrand, symbol, u_var):
     def test_subterm(u, u_diff):
         substituted = integrand / u_diff
         if symbol not in substituted.free_symbols:
-            # replaced everything already
             return False
 
         substituted = substituted.subs(u, u_var).cancel()
@@ -170,7 +141,6 @@ def find_substitutions(integrand, symbol, u_var):
     return results
 
 def rewriter(condition, rewrite):
-    """Strategy that rewrites an integrand."""
     def _rewriter(integral):
         integrand, symbol = integral
         if condition(*integral):
@@ -185,7 +155,6 @@ def rewriter(condition, rewrite):
     return _rewriter
 
 def proxy_rewriter(condition, rewrite):
-    """Strategy that rewrites an integrand based on some other criteria."""
     def _proxy_rewriter(criteria):
         criteria, integral = criteria
         integrand, symbol = integral
@@ -200,7 +169,6 @@ def proxy_rewriter(condition, rewrite):
     return _proxy_rewriter
 
 def multiplexer(conditions):
-    """Apply the rule that matches the condition, else None"""
     def multiplexer_rl(expr):
         for key, rule in conditions.items():
             if key(expr):
@@ -208,7 +176,6 @@ def multiplexer(conditions):
     return multiplexer_rl
 
 def alternatives(*rules):
-    """Strategy that makes an AlternativeRule out of multiple possible results."""
     def _alternatives(integral):
         alts = []
         for rule in rules:
@@ -303,7 +270,6 @@ def inverse_trig_rule(integral):
         return substep
 
     a, b = [match.get(i, ZERO) for i in (a, b)]
-    # list of (rule, base_exp, a, sign_a, b, sign_b, condition)
     possibilities = []
 
     if sympy.simplify(2*exp + 1) == 0:
@@ -331,7 +297,6 @@ def mul_rule(integral):
     integrand, symbol = integral
     args = integrand.args
 
-    # Constant times function case
     coeff, f = integrand.as_independent(symbol)
     next_step = integral_steps(f, symbol)
 
@@ -342,8 +307,6 @@ def mul_rule(integral):
             integrand, symbol)
 
 def _parts_rule(integrand, symbol):
-    # LIATE rule:
-    # log, inverse trig, algebraic, trigonometric, exponential
     def pull_out_algebraic(integrand):
         integrand = integrand.cancel().together()
         algebraic = [arg for arg in integrand.args if arg.is_algebraic_expr(symbol)]
@@ -372,7 +335,6 @@ def _parts_rule(integrand, symbol):
 
 
     dummy = sympy.Dummy("temporary")
-    # we can integrate log(x) and atan(x) by setting dv = 1
     if isinstance(integrand, (sympy.log, sympy.atan, sympy.asin, sympy.acos)):
         integrand = dummy * integrand
 
@@ -382,7 +344,6 @@ def _parts_rule(integrand, symbol):
         if result:
             u, dv = result
 
-            # Don't pick u to be a constant if possible
             if symbol not in u.free_symbols and not u.has(dummy):
                 return
 
@@ -391,7 +352,6 @@ def _parts_rule(integrand, symbol):
 
             for rule in liate_rules[index + 1:]:
                 r = rule(integrand)
-                # make sure dv is amenable to integration
                 if r and sympy.simplify(r[0].subs(dummy, 1)) == sympy.simplify(dv):
                     du = u.diff(symbol)
                     v_step = integral_steps(sympy.simplify(dv), symbol)
@@ -467,7 +427,7 @@ def trig_rule(integral):
         arg = integrand.args[0]
 
         if not isinstance(arg, sympy.Symbol):
-            return  # perhaps a substitution can deal with it
+            return
 
         if isinstance(integrand, sympy.sin):
             func = 'sin'
@@ -756,25 +716,17 @@ def trig_substitution_rule(integral):
         b_negative = ((b.is_number and b < 0) or b.is_negative)
         x_func = None
         if a_positive and b_positive:
-            # a**2 + b*x**2. Assume sec(theta) > 0, -pi/2 < theta < pi/2
             x_func = (sympy.sqrt(a)/sympy.sqrt(b)) * sympy.tan(theta)
-            # Do not restrict the domain: tan(theta) takes on any real
-            # value on the interval -pi/2 < theta < pi/2 so x takes on
-            # any value
             restriction = True
         elif a_positive and b_negative:
-            # a**2 - b*x**2. Assume cos(theta) > 0, -pi/2 < theta < pi/2
             constant = sympy.sqrt(a)/sympy.sqrt(-b)
             x_func = constant * sympy.sin(theta)
             restriction = sympy.And(symbol > -constant, symbol < constant)
         elif a_negative and b_positive:
-            # b*x**2 - a**2. Assume sin(theta) > 0, 0 < theta < pi
             constant = sympy.sqrt(-a)/sympy.sqrt(b)
             x_func = constant * sympy.sec(theta)
             restriction = sympy.And(symbol > -constant, symbol < constant)
         if x_func:
-            # Manually simplify sqrt(trig(theta)**2) to trig(theta)
-            # Valid due to assumed domain restriction
             substitutions = {}
             for f in [sympy.sin, sympy.cos, sympy.tan,
                       sympy.sec, sympy.csc, sympy.cot]:
@@ -803,7 +755,6 @@ def heaviside_rule(integral):
     pattern, m, b, g = heaviside_pattern(symbol)
     match = integrand.match(pattern)
     if match and 0 != match[g]:
-        # f = Heaviside(m*x + b)*g
         v_step = integral_steps(match[g], symbol)
         result = _manualintegrate(v_step)
         m, b = match[m], match[b]
@@ -872,8 +823,6 @@ partial_fractions_rule = rewriter(
     lambda integrand, symbol: integrand.apart(symbol))
 
 cancel_rule = rewriter(
-    # lambda integrand, symbol: integrand.is_algebraic_expr(),
-    # lambda integrand, symbol: isinstance(integrand, sympy.Mul),
     lambda integrand, symbol: True,
     lambda integrand, symbol: integrand.cancel())
 
@@ -908,7 +857,6 @@ def rewrites_rule(integral):
 def fallback_rule(integral):
     return DontKnowRule(*integral)
 
-# Cache is used to break cyclic integrals
 _integral_cache = {}
 def integral_steps(integrand, symbol, **options):
     """Returns the steps needed to compute an integral.
@@ -959,7 +907,6 @@ def integral_steps(integrand, symbol, **options):
     cachekey = (integrand, symbol)
     if cachekey in _integral_cache:
         if _integral_cache[cachekey] is None:
-            # cyclic integral! null_safe will eliminate that path
             return None
         else:
             return _integral_cache[cachekey]
@@ -1164,7 +1111,6 @@ def eval_trigsubstitution(theta, func, rewritten, substep, restriction, integran
 
 @evaluates(DerivativeRule)
 def eval_derivativerule(integrand, symbol):
-    # isinstance(integrand, Derivative) should be True
     if len(integrand.args) == 2:
         return integrand.args[0]
     else:
@@ -1174,10 +1120,6 @@ def eval_derivativerule(integrand, symbol):
 
 @evaluates(HeavisideRule)
 def eval_heaviside(harg, ibnd, substep, integrand, symbol):
-    # If we are integrating over x and the integrand has the form
-    #       Heaviside(m*x+b)*g(x) == Heaviside(harg)*g(symbol)
-    # then there needs to be continuity at -b/m == ibnd,
-    # so we subtract the appropriate term.
     return sympy.Heaviside(harg)*(substep - substep.subs(symbol, ibnd))
 
 @evaluates(DontKnowRule)

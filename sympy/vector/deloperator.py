@@ -5,10 +5,6 @@ from sympy.vector.operators import gradient, divergence, curl
 
 
 class Del(Basic):
-    """
-    Represents the vector differential operator, usually represented in
-    mathematical expressions as the 'nabla' symbol.
-    """
 
     def __new__(cls, system=None):
         if system is not None:

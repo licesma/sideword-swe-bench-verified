@@ -1,4 +1,3 @@
-"""Heuristic polynomial GCD algorithm (HEUGCD). """
 
 from __future__ import print_function, division
 from sympy.core.compatibility import range
@@ -120,17 +119,14 @@ def heugcd(f, g):
     raise HeuristicGCDFailed('no luck')
 
 def _gcd_interpolate(h, x, ring):
-    """Interpolate polynomial GCD from integer GCD. """
     f, i = ring.zero, 0
 
-    # TODO: don't expose poly repr implementation details
     if ring.ngens == 1:
         while h:
             g = h % x
             if g > x // 2: g -= x
             h = (h - g) // x
 
-            # f += X**i*g
             if g:
                 f[(i,)] = g
             i += 1
@@ -139,7 +135,6 @@ def _gcd_interpolate(h, x, ring):
             g = h.trunc_ground(x)
             h = (h - g).quo_ground(x)
 
-            # f += X**i*g
             if g:
                 for monom, coeff in g.iterterms():
                     f[(i,) + monom] = coeff

@@ -1,4 +1,3 @@
-"""Polynomial manipulation algorithms and algebraic objects. """
 
 __all__ = []
 

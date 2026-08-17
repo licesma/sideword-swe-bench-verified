@@ -1,4 +1,3 @@
-"""Real and complex root isolation and refinement algorithms. """
 
 from __future__ import print_function, division
 
@@ -72,15 +71,6 @@ def dup_sturm(f, K):
     return sturm[:-1]
 
 def dup_root_upper_bound(f, K):
-    """Compute the LMQ upper bound for the positive roots of `f`;
-       LMQ (Local Max Quadratic) was developed by Akritas-Strzebonski-Vigklas.
-
-       Reference:
-       ==========
-       Alkiviadis G. Akritas: "Linear and Quadratic Complexity Bounds on the
-           Values of the Positive Roots of Polynomials"
-           Journal of Universal Computer Science, Vol. 15, No. 3, 523-537, 2009.
-    """
     n, P = len(f), []
     t = n * [K.one]
     if dup_LC(f, K) < 0:
@@ -116,15 +106,6 @@ def dup_root_upper_bound(f, K):
         return K.get_field()(2)**(max(P) + 1)
 
 def dup_root_lower_bound(f, K):
-    """Compute the LMQ lower bound for the positive roots of `f`;
-       LMQ (Local Max Quadratic) was developed by Akritas-Strzebonski-Vigklas.
-
-       Reference:
-       ==========
-       Alkiviadis G. Akritas: "Linear and Quadratic Complexity Bounds on the
-           Values of the Positive Roots of Polynomials"
-           Journal of Universal Computer Science, Vol. 15, No. 3, 523-537, 2009.
-    """
     bound = dup_root_upper_bound(dup_reverse(f), K)
 
     if bound is not None:
@@ -133,7 +114,6 @@ def dup_root_lower_bound(f, K):
         return None
 
 def _mobius_from_interval(I, field):
-    """Convert an open interval to a Mobius transform. """
     s, t = I
 
     a, c = field.numer(s), field.denom(s)
@@ -142,7 +122,6 @@ def _mobius_from_interval(I, field):
     return a, b, c, d
 
 def _mobius_to_interval(M, field):
-    """Convert a Mobius transform to an open interval. """
     a, b, c, d = M
 
     s, t = field(a, c), field(b, d)
@@ -153,7 +132,6 @@ def _mobius_to_interval(M, field):
         return (t, s)
 
 def dup_step_refine_real_root(f, M, K, fast=False):
-    """One step of positive real root refinement algorithm. """
     a, b, c, d = M
 
     if a == b and c == d:
@@ -199,7 +177,6 @@ def dup_step_refine_real_root(f, M, K, fast=False):
     return f, (a, b, c, d)
 
 def dup_inner_refine_real_root(f, M, K, eps=None, steps=None, disjoint=None, fast=False, mobius=False):
-    """Refine a positive root of `f` given a Mobius transform or an interval. """
     F = K.get_field()
 
     if len(M) == 2:
@@ -241,7 +218,6 @@ def dup_inner_refine_real_root(f, M, K, eps=None, steps=None, disjoint=None, fas
         return f, (a, b, c, d)
 
 def dup_outer_refine_real_root(f, s, t, K, eps=None, steps=None, disjoint=None, fast=False):
-    """Refine a positive root of `f` given an interval `(s, t)`. """
     a, b, c, d = _mobius_from_interval((s, t), K.get_field())
 
     f = dup_transform(f, dup_strip([a, b]),
@@ -253,7 +229,6 @@ def dup_outer_refine_real_root(f, s, t, K, eps=None, steps=None, disjoint=None, 
     return dup_inner_refine_real_root(f, (a, b, c, d), K, eps=eps, steps=steps, disjoint=disjoint, fast=fast)
 
 def dup_refine_real_root(f, s, t, K, eps=None, steps=None, disjoint=None, fast=False):
-    """Refine real root's approximating interval to the given precision. """
     if K.is_QQ:
         (_, f), K = dup_clear_denoms(f, K, convert=True), K.get_ring()
     elif not K.is_ZZ:
@@ -288,16 +263,6 @@ def dup_refine_real_root(f, s, t, K, eps=None, steps=None, disjoint=None, fast=F
         return ( s, t)
 
 def dup_inner_isolate_real_roots(f, K, eps=None, fast=False):
-    """Internal function for isolation positive roots up to given precision.
-
-       References:
-       ===========
-           1. Alkiviadis G. Akritas and Adam W. Strzebonski: A Comparative Study of Two Real Root
-           Isolation Methods . Nonlinear Analysis: Modelling and Control, Vol. 10, No. 4, 297-304, 2005.
-           2. Alkiviadis G. Akritas, Adam W. Strzebonski and Panagiotis S. Vigklas: Improving the
-           Performance of the Continued Fractions Method Using new Bounds of Positive Roots. Nonlinear
-           Analysis: Modelling and Control, Vol. 13, No. 3, 265-279, 2008.
-    """
     a, b, c, d = K.one, K.zero, K.zero, K.one
 
     k = dup_sign_variations(f, K)
@@ -402,7 +367,6 @@ def dup_inner_isolate_real_roots(f, K, eps=None, fast=False):
     return roots
 
 def _discard_if_outside_interval(f, M, inf, sup, K, negative, fast, mobius):
-    """Discard an isolating interval if outside ``(inf, sup)``. """
     F = K.get_field()
 
     while True:
@@ -422,7 +386,6 @@ def _discard_if_outside_interval(f, M, inf, sup, K, negative, fast, mobius):
             f, M = dup_step_refine_real_root(f, M, K, fast=fast)
 
 def dup_inner_isolate_positive_roots(f, K, eps=None, inf=None, sup=None, fast=False, mobius=False):
-    """Iteratively compute disjoint positive root isolation intervals. """
     if sup is not None and sup < 0:
         return []
 
@@ -446,7 +409,6 @@ def dup_inner_isolate_positive_roots(f, K, eps=None, inf=None, sup=None, fast=Fa
     return results
 
 def dup_inner_isolate_negative_roots(f, K, inf=None, sup=None, eps=None, fast=False, mobius=False):
-    """Iteratively compute disjoint negative root isolation intervals. """
     if inf is not None and inf >= 0:
         return []
 
@@ -470,7 +432,6 @@ def dup_inner_isolate_negative_roots(f, K, inf=None, sup=None, eps=None, fast=Fa
     return results
 
 def _isolate_zero(f, K, inf, sup, basis=False, sqf=False):
-    """Handle special case of CF algorithm when ``f`` is homogeneous. """
     j, f = dup_terms_gcd(f, K)
 
     if j > 0:
@@ -488,16 +449,6 @@ def _isolate_zero(f, K, inf, sup, basis=False, sqf=False):
     return [], f
 
 def dup_isolate_real_roots_sqf(f, K, eps=None, inf=None, sup=None, fast=False, blackbox=False):
-    """Isolate real roots of a square-free polynomial using the Vincent-Akritas-Strzebonski (VAS) CF approach.
-
-       References:
-       ===========
-       1. Alkiviadis G. Akritas and Adam W. Strzebonski: A Comparative Study of Two Real Root Isolation Methods.
-       Nonlinear Analysis: Modelling and Control, Vol. 10, No. 4, 297-304, 2005.
-       2. Alkiviadis G. Akritas, Adam W. Strzebonski and Panagiotis S. Vigklas: Improving the Performance
-       of the Continued Fractions Method Using New Bounds of Positive Roots.
-       Nonlinear Analysis: Modelling and Control, Vol. 13, No. 3, 265-279, 2008.
-    """
     if K.is_QQ:
         (_, f), K = dup_clear_denoms(f, K, convert=True), K.get_ring()
     elif not K.is_ZZ:
@@ -519,16 +470,6 @@ def dup_isolate_real_roots_sqf(f, K, eps=None, inf=None, sup=None, fast=False, b
         return [ RealInterval((a, b), f, K) for (a, b) in roots ]
 
 def dup_isolate_real_roots(f, K, eps=None, inf=None, sup=None, basis=False, fast=False):
-    """Isolate real roots using Vincent-Akritas-Strzebonski (VAS) continued fractions approach.
-
-       References:
-       ===========
-       1. Alkiviadis G. Akritas and Adam W. Strzebonski: A Comparative Study of Two Real Root Isolation Methods.
-       Nonlinear Analysis: Modelling and Control, Vol. 10, No. 4, 297-304, 2005.
-       2. Alkiviadis G. Akritas, Adam W. Strzebonski and Panagiotis S. Vigklas: Improving the Performance
-       of the Continued Fractions Method Using New Bounds of Positive Roots.
-       Nonlinear Analysis: Modelling and Control, Vol. 13, No. 3, 265-279, 2008.
-    """
     if K.is_QQ:
         (_, f), K = dup_clear_denoms(f, K, convert=True), K.get_ring()
     elif not K.is_ZZ:
@@ -556,16 +497,6 @@ def dup_isolate_real_roots(f, K, eps=None, inf=None, sup=None, basis=False, fast
     return sorted(I_neg + I_zero + I_pos)
 
 def dup_isolate_real_roots_list(polys, K, eps=None, inf=None, sup=None, strict=False, basis=False, fast=False):
-    """Isolate real roots of a list of square-free polynomial using Vincent-Akritas-Strzebonski (VAS) CF approach.
-
-       References:
-       ===========
-       1. Alkiviadis G. Akritas and Adam W. Strzebonski: A Comparative Study of Two Real Root Isolation Methods.
-       Nonlinear Analysis: Modelling and Control, Vol. 10, No. 4, 297-304, 2005.
-       2. Alkiviadis G. Akritas, Adam W. Strzebonski and Panagiotis S. Vigklas: Improving the Performance
-       of the Continued Fractions Method Using New Bounds of Positive Roots.
-       Nonlinear Analysis: Modelling and Control, Vol. 13, No. 3, 265-279, 2008.
-"""
     if K.is_QQ:
         K, F, polys = K.get_ring(), K, polys[:]
 
@@ -614,7 +545,6 @@ def dup_isolate_real_roots_list(polys, K, eps=None, inf=None, sup=None, strict=F
     return sorted(I_neg + I_zero + I_pos)
 
 def _disjoint_p(M, N, strict=False):
-    """Check if Mobius transforms define disjoint intervals. """
     a1, b1, c1, d1 = M
     a2, b2, c2, d2 = N
 
@@ -636,7 +566,6 @@ def _disjoint_p(M, N, strict=False):
         return a2*d1 > c2*b1 or b2*c1 < d2*a1
 
 def _real_isolate_and_disjoin(factors, K, eps=None, inf=None, sup=None, strict=False, basis=False, fast=False):
-    """Isolate real roots of a list of polynomials and disjoin intervals. """
     I_pos, I_neg = [], []
 
     for i, (f, k) in enumerate(factors):
@@ -698,7 +627,6 @@ def _real_isolate_and_disjoin(factors, K, eps=None, inf=None, sup=None, strict=F
     return I_neg, I_pos
 
 def dup_count_real_roots(f, K, inf=None, sup=None):
-    """Returns the number of distinct real roots of ``f`` in ``[inf, sup]``. """
     if dup_degree(f) <= 0:
         return 0
 
@@ -725,56 +653,49 @@ def dup_count_real_roots(f, K, inf=None, sup=None):
 
     return count
 
-OO = 'OO'  # Origin of (re, im) coordinate system
+OO = 'OO'
 
-Q1 = 'Q1'  # Quadrant #1 (++): re > 0 and im > 0
-Q2 = 'Q2'  # Quadrant #2 (-+): re < 0 and im > 0
-Q3 = 'Q3'  # Quadrant #3 (--): re < 0 and im < 0
-Q4 = 'Q4'  # Quadrant #4 (+-): re > 0 and im < 0
+Q1 = 'Q1'
+Q2 = 'Q2'
+Q3 = 'Q3'
+Q4 = 'Q4'
 
-A1 = 'A1'  # Axis #1 (+0): re > 0 and im = 0
-A2 = 'A2'  # Axis #2 (0+): re = 0 and im > 0
-A3 = 'A3'  # Axis #3 (-0): re < 0 and im = 0
-A4 = 'A4'  # Axis #4 (0-): re = 0 and im < 0
+A1 = 'A1'
+A2 = 'A2'
+A3 = 'A3'
+A4 = 'A4'
 
 _rules_simple = {
-    # Q --> Q (same) => no change
     (Q1, Q1): 0,
     (Q2, Q2): 0,
     (Q3, Q3): 0,
     (Q4, Q4): 0,
 
-    # A -- CCW --> Q => +1/4 (CCW)
     (A1, Q1): 1,
     (A2, Q2): 1,
     (A3, Q3): 1,
     (A4, Q4): 1,
 
-    # A --  CW --> Q => -1/4 (CCW)
     (A1, Q4): 2,
     (A2, Q1): 2,
     (A3, Q2): 2,
     (A4, Q3): 2,
 
-    # Q -- CCW --> A => +1/4 (CCW)
     (Q1, A2): 3,
     (Q2, A3): 3,
     (Q3, A4): 3,
     (Q4, A1): 3,
 
-    # Q --  CW --> A => -1/4 (CCW)
     (Q1, A1): 4,
     (Q2, A2): 4,
     (Q3, A3): 4,
     (Q4, A4): 4,
 
-    # Q -- CCW --> Q => +1/2 (CCW)
     (Q1, Q2): +5,
     (Q2, Q3): +5,
     (Q3, Q4): +5,
     (Q4, Q1): +5,
 
-    # Q --  CW --> Q => -1/2 (CW)
     (Q1, Q4): -5,
     (Q2, Q1): -5,
     (Q3, Q2): -5,
@@ -782,31 +703,26 @@ _rules_simple = {
 }
 
 _rules_ambiguous = {
-    # A -- CCW --> Q => { +1/4 (CCW), -9/4 (CW) }
     (A1, OO, Q1): -1,
     (A2, OO, Q2): -1,
     (A3, OO, Q3): -1,
     (A4, OO, Q4): -1,
 
-    # A --  CW --> Q => { -1/4 (CCW), +7/4 (CW) }
     (A1, OO, Q4): -2,
     (A2, OO, Q1): -2,
     (A3, OO, Q2): -2,
     (A4, OO, Q3): -2,
 
-    # Q -- CCW --> A => { +1/4 (CCW), -9/4 (CW) }
     (Q1, OO, A2): -3,
     (Q2, OO, A3): -3,
     (Q3, OO, A4): -3,
     (Q4, OO, A1): -3,
 
-    # Q --  CW --> A => { -1/4 (CCW), +7/4 (CW) }
     (Q1, OO, A1): -4,
     (Q2, OO, A2): -4,
     (Q3, OO, A3): -4,
     (Q4, OO, A4): -4,
 
-    # A --  OO --> A => { +1 (CCW), -1 (CW) }
     (A1, A3): 7,
     (A2, A4): 7,
     (A3, A1): 7,
@@ -817,7 +733,6 @@ _rules_ambiguous = {
     (A3, OO, A1): 7,
     (A4, OO, A2): 7,
 
-    # Q -- DIA --> Q => { +1 (CCW), -1 (CW) }
     (Q1, Q3): 8,
     (Q2, Q4): 8,
     (Q3, Q1): 8,
@@ -828,7 +743,6 @@ _rules_ambiguous = {
     (Q3, OO, Q1): 8,
     (Q4, OO, Q2): 8,
 
-    # A --- R ---> A => { +1/2 (CCW), -3/2 (CW) }
     (A1, A2): 9,
     (A2, A3): 9,
     (A3, A4): 9,
@@ -839,7 +753,6 @@ _rules_ambiguous = {
     (A3, OO, A4): 9,
     (A4, OO, A1): 9,
 
-    # A --- L ---> A => { +3/2 (CCW), -1/2 (CW) }
     (A1, A4): 10,
     (A2, A1): 10,
     (A3, A2): 10,
@@ -850,7 +763,6 @@ _rules_ambiguous = {
     (A3, OO, A2): 10,
     (A4, OO, A3): 10,
 
-    # Q --- 1 ---> A => { +3/4 (CCW), -5/4 (CW) }
     (Q1, A3): 11,
     (Q2, A4): 11,
     (Q3, A1): 11,
@@ -861,7 +773,6 @@ _rules_ambiguous = {
     (Q3, OO, A1): 11,
     (Q4, OO, A2): 11,
 
-    # Q --- 2 ---> A => { +5/4 (CCW), -3/4 (CW) }
     (Q1, A4): 12,
     (Q2, A1): 12,
     (Q3, A2): 12,
@@ -872,7 +783,6 @@ _rules_ambiguous = {
     (Q3, OO, A2): 12,
     (Q4, OO, A3): 12,
 
-    # A --- 1 ---> Q => { +5/4 (CCW), -3/4 (CW) }
     (A1, Q3): 13,
     (A2, Q4): 13,
     (A3, Q1): 13,
@@ -883,7 +793,6 @@ _rules_ambiguous = {
     (A3, OO, Q1): 13,
     (A4, OO, Q2): 13,
 
-    # A --- 2 ---> Q => { +3/4 (CCW), -5/4 (CW) }
     (A1, Q2): 14,
     (A2, Q3): 14,
     (A3, Q4): 14,
@@ -894,25 +803,21 @@ _rules_ambiguous = {
     (A3, OO, Q4): 14,
     (A4, OO, Q1): 14,
 
-    # Q --> OO --> Q => { +1/2 (CCW), -3/2 (CW) }
     (Q1, OO, Q2): 15,
     (Q2, OO, Q3): 15,
     (Q3, OO, Q4): 15,
     (Q4, OO, Q1): 15,
 
-    # Q --> OO --> Q => { +3/2 (CCW), -1/2 (CW) }
     (Q1, OO, Q4): 16,
     (Q2, OO, Q1): 16,
     (Q3, OO, Q2): 16,
     (Q4, OO, Q3): 16,
 
-    # A --> OO --> A => { +2 (CCW), 0 (CW) }
     (A1, OO, A1): 17,
     (A2, OO, A2): 17,
     (A3, OO, A3): 17,
     (A4, OO, A4): 17,
 
-    # Q --> OO --> Q => { +2 (CCW), 0 (CW) }
     (Q1, OO, Q1): 18,
     (Q2, OO, Q2): 18,
     (Q3, OO, Q3): 18,
@@ -946,7 +851,6 @@ _values = {
 }
 
 def _classify_point(re, im):
-    """Return the half-axis (or origin) on which (re, im) point is located. """
     if not re and not im:
         return OO
 
@@ -962,7 +866,6 @@ def _classify_point(re, im):
             return A3
 
 def _intervals_to_quadrants(intervals, f1, f2, s, t, F):
-    """Generate a sequence of extended quadrants from a list of critical points. """
     if not intervals:
         return []
 
@@ -1112,7 +1015,6 @@ def _intervals_to_quadrants(intervals, f1, f2, s, t, F):
     return Q
 
 def _traverse_quadrants(Q_L1, Q_L2, Q_L3, Q_L4, exclude=None):
-    """Transform sequences of quadrants to a sequence of rules. """
     if exclude is True:
         edges = [1, 1, 0, 0]
 
@@ -1188,15 +1090,12 @@ def _traverse_quadrants(Q_L1, Q_L2, Q_L3, Q_L4, exclude=None):
     return rules
 
 def _reverse_intervals(intervals):
-    """Reverse intervals for traversal from right to left and from top to bottom. """
     return [ ((b, a), indices, f) for (a, b), indices, f in reversed(intervals) ]
 
 def _winding_number(T, field):
-    """Compute the winding number of the input polynomial, i.e. the number of roots. """
     return int(sum([ field(*_values[t][i]) for t, i in T ]) / field(2))
 
 def dup_count_complex_roots(f, K, inf=None, sup=None, exclude=None):
-    """Count all roots in [u + v*I, s + t*I] rectangle using Collins-Krandick algorithm. """
     if not K.is_ZZ and not K.is_QQ:
         raise DomainError("complex root counting is not supported over %s" % K)
 
@@ -1270,7 +1169,6 @@ def dup_count_complex_roots(f, K, inf=None, sup=None, exclude=None):
     return _winding_number(T, F)
 
 def _vertical_bisection(N, a, b, I, Q, F1, F2, f1, f2, F):
-    """Vertical bisection step in Collins-Krandick root isolation algorithm. """
     (u, v), (s, t) = a, b
 
     I_L1, I_L2, I_L3, I_L4 = I
@@ -1376,7 +1274,6 @@ def _vertical_bisection(N, a, b, I, Q, F1, F2, f1, f2, F):
     return D_L, D_R
 
 def _horizontal_bisection(N, a, b, I, Q, F1, F2, f1, f2, F):
-    """Horizontal bisection step in Collins-Krandick root isolation algorithm. """
     (u, v), (s, t) = a, b
 
     I_L1, I_L2, I_L3, I_L4 = I
@@ -1482,7 +1379,6 @@ def _horizontal_bisection(N, a, b, I, Q, F1, F2, f1, f2, F):
     return D_B, D_U
 
 def _depth_first_select(rectangles):
-    """Find a rectangle of minimum area for bisection. """
     min_area, j = None, None
 
     for i, (_, (u, v), (s, t), _, _, _, _) in enumerate(rectangles):
@@ -1494,7 +1390,6 @@ def _depth_first_select(rectangles):
     return rectangles.pop(j)
 
 def _rectangle_small_p(a, b, eps):
-    """Return ``True`` if the given rectangle is small enough. """
     (u, v), (s, t) = a, b
 
     if eps is not None:
@@ -1503,7 +1398,6 @@ def _rectangle_small_p(a, b, eps):
         return True
 
 def dup_isolate_complex_roots_sqf(f, K, eps=None, inf=None, sup=None, blackbox=False):
-    """Isolate complex roots of a square-free polynomial using Collins-Krandick algorithm. """
     if not K.is_ZZ and not K.is_QQ:
         raise DomainError("isolation of complex roots is not supported over %s" % K)
 
@@ -1628,13 +1522,11 @@ def dup_isolate_complex_roots_sqf(f, K, eps=None, inf=None, sup=None, blackbox=F
         return [ r.as_tuple() for r in roots ]
 
 def dup_isolate_all_roots_sqf(f, K, eps=None, inf=None, sup=None, fast=False, blackbox=False):
-    """Isolate real and complex roots of a square-free polynomial ``f``. """
     return (
         dup_isolate_real_roots_sqf( f, K, eps=eps, inf=inf, sup=sup, fast=fast, blackbox=blackbox),
         dup_isolate_complex_roots_sqf(f, K, eps=eps, inf=inf, sup=sup, blackbox=blackbox))
 
 def dup_isolate_all_roots(f, K, eps=None, inf=None, sup=None, fast=False):
-    """Isolate real and complex roots of a non-square-free polynomial ``f``. """
     if not K.is_ZZ and not K.is_QQ:
         raise DomainError("isolation of real and complex roots is not supported over %s" % K)
 
@@ -1654,10 +1546,8 @@ def dup_isolate_all_roots(f, K, eps=None, inf=None, sup=None, fast=False):
         raise NotImplementedError( "only trivial square-free polynomials are supported")
 
 class RealInterval(object):
-    """A fully qualified representation of a real isolation interval. """
 
     def __init__(self, data, f, dom):
-        """Initialize new real interval with complete information. """
         if len(data) == 2:
             s, t = data
 
@@ -1683,7 +1573,6 @@ class RealInterval(object):
 
     @property
     def a(self):
-        """Return the position of the left end. """
         field = self.dom.get_field()
         a, b, c, d = self.mobius
 
@@ -1698,7 +1587,6 @@ class RealInterval(object):
 
     @property
     def b(self):
-        """Return the position of the right end. """
         was = self.neg
         self.neg = not was
         rv = -self.a
@@ -1707,27 +1595,22 @@ class RealInterval(object):
 
     @property
     def dx(self):
-        """Return width of the real isolating interval. """
         return self.b - self.a
 
     @property
     def center(self):
-        """Return the center of the real isolating interval. """
         return (self.a + self.b)/2
 
     def as_tuple(self):
-        """Return tuple representation of real isolating interval. """
         return (self.a, self.b)
 
     def __repr__(self):
         return "(%s, %s)" % (self.a, self.b)
 
     def is_disjoint(self, other):
-        """Return ``True`` if two isolation intervals are disjoint. """
         return (self.b <= other.a or other.b <= self.a)
 
     def _inner_refine(self):
-        """Internal one step real root refinement procedure. """
         if self.mobius is None:
             return self
 
@@ -1737,7 +1620,6 @@ class RealInterval(object):
         return RealInterval(mobius + (self.neg,), f, self.dom)
 
     def refine_disjoint(self, other):
-        """Refine an isolating interval until it is disjoint with another one. """
         expr = self
         while not expr.is_disjoint(other):
             expr, other = expr._inner_refine(), other._inner_refine()
@@ -1745,7 +1627,6 @@ class RealInterval(object):
         return expr, other
 
     def refine_size(self, dx):
-        """Refine an isolating interval until it is of sufficiently small size. """
         expr = self
         while not (expr.dx < dx):
             expr = expr._inner_refine()
@@ -1753,7 +1634,6 @@ class RealInterval(object):
         return expr
 
     def refine_step(self, steps=1):
-        """Perform several steps of real root refinement algorithm. """
         expr = self
         for _ in range(steps):
             expr = expr._inner_refine()
@@ -1761,17 +1641,12 @@ class RealInterval(object):
         return expr
 
     def refine(self):
-        """Perform one step of real root refinement algorithm. """
         return self._inner_refine()
 
 class ComplexInterval(object):
-    """A fully qualified representation of a complex isolation interval.
-    The printed form is shown as (x1, y1) x (x2, y2): the southwest x northeast
-    coordinates of the interval's rectangle."""
 
     def __init__(self, a, b, I, Q, F1, F2, f1, f2, dom, conj=False):
-        """Initialize new complex interval with complete information. """
-        self.a, self.b = a, b  # the southwest and northeast corner: (x1, y1), (x2, y2)
+        self.a, self.b = a, b
         self.I, self.Q = I, Q
 
         self.f1, self.F1 = f1, F1
@@ -1782,12 +1657,10 @@ class ComplexInterval(object):
 
     @property
     def ax(self):
-        """Return ``x`` coordinate of south-western corner. """
         return self.a[0]
 
     @property
     def ay(self):
-        """Return ``y`` coordinate of south-western corner. """
         if not self.conj:
             return self.a[1]
         else:
@@ -1795,12 +1668,10 @@ class ComplexInterval(object):
 
     @property
     def bx(self):
-        """Return ``x`` coordinate of north-eastern corner. """
         return self.b[0]
 
     @property
     def by(self):
-        """Return ``y`` coordinate of north-eastern corner. """
         if not self.conj:
             return self.b[1]
         else:
@@ -1808,33 +1679,27 @@ class ComplexInterval(object):
 
     @property
     def dx(self):
-        """Return width of the complex isolating interval. """
         return self.b[0] - self.a[0]
 
     @property
     def dy(self):
-        """Return height of the complex isolating interval. """
         return self.b[1] - self.a[1]
 
     @property
     def center(self):
-        """Return the center of the complex isolating interval. """
         return ((self.ax + self.bx)/2, (self.ay + self.by)/2)
 
     def as_tuple(self):
-        """Return tuple representation of complex isolating interval. """
         return ((self.ax, self.ay), (self.bx, self.by))
 
     def __repr__(self):
         return "(%s, %s) x (%s, %s)" % (self.ax, self.bx, self.ay, self.by)
 
     def conjugate(self):
-        """This complex interval really is located in lower half-plane. """
         return ComplexInterval(self.a, self.b, self.I, self.Q,
             self.F1, self.F2, self.f1, self.f2, self.dom, conj=True)
 
     def is_disjoint(self, other):
-        """Return ``True`` if two isolation intervals are disjoint. """
         if self.conj != other.conj:
             return True
         re_distinct = (self.bx <= other.ax or other.bx <= self.ax)
@@ -1844,7 +1709,6 @@ class ComplexInterval(object):
         return im_distinct
 
     def _inner_refine(self):
-        """Internal one step complex root refinement procedure. """
         (u, v), (s, t) = self.a, self.b
 
         I, Q = self.I, self.Q
@@ -1872,7 +1736,6 @@ class ComplexInterval(object):
         return ComplexInterval(a, b, I, Q, F1, F2, f1, f2, dom, self.conj)
 
     def refine_disjoint(self, other):
-        """Refine an isolating interval until it is disjoint with another one. """
         expr = self
         while not expr.is_disjoint(other):
             expr, other = expr._inner_refine(), other._inner_refine()
@@ -1880,7 +1743,6 @@ class ComplexInterval(object):
         return expr, other
 
     def refine_size(self, dx, dy=None):
-        """Refine an isolating interval until it is of sufficiently small size. """
         if dy is None:
             dy = dx
         expr = self
@@ -1890,7 +1752,6 @@ class ComplexInterval(object):
         return expr
 
     def refine_step(self, steps=1):
-        """Perform several steps of complex root refinement algorithm. """
         expr = self
         for _ in range(steps):
             expr = expr._inner_refine()
@@ -1898,5 +1759,4 @@ class ComplexInterval(object):
         return expr
 
     def refine(self):
-        """Perform one step of complex root refinement algorithm. """
         return self._inner_refine()

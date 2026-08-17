@@ -206,14 +206,9 @@ _assume_defined = frozenset(_assume_defined)
 
 
 class StdFactKB(FactKB):
-    """A FactKB specialised for the built-in rules
-
-    This is the only kind of FactKB that Basic objects should use.
-    """
     rules = _assume_rules
 
     def __init__(self, facts=None):
-        # save a copy of the facts dict
         if not facts:
             self._generator = {}
         elif not isinstance(facts, FactKB):
@@ -232,12 +227,10 @@ class StdFactKB(FactKB):
 
 
 def as_property(fact):
-    """Convert a fact name to the name of the corresponding property"""
     return 'is_%s' % fact
 
 
 def make_property(fact):
-    """Create the automagic property corresponding to a fact."""
 
     def getit(self):
         try:
@@ -252,37 +245,11 @@ def make_property(fact):
 
 
 def _ask(fact, obj):
-    """
-    Find the truth value for a property of an object.
-
-    This function is called when a request is made to see what a fact
-    value is.
-
-    For this we use several techniques:
-
-    First, the fact-evaluation function is tried, if it exists (for
-    example _eval_is_integer). Then we try related facts. For example
-
-        rational   -->   integer
-
-    another example is joined rule:
-
-        integer & !odd  --> even
-
-    so in the latter case if we are looking at what 'even' value is,
-    'integer' and 'odd' facts will be asked.
-
-    In all cases, when we settle on some fact value, its implications are
-    deduced, and the result is cached in ._assumptions.
-    """
     assumptions = obj._assumptions
     handler_map = obj._prop_handler
 
-    # Store None into the assumptions so that recursive attempts at
-    # evaluating the same fact don't trigger infinite recursion.
     assumptions._tell(fact, None)
 
-    # First try the assumption evaluation function if it exists
     try:
         evaluate = handler_map[fact]
     except KeyError:
@@ -293,7 +260,6 @@ def _ask(fact, obj):
             assumptions.deduce_all_facts(((fact, a),))
             return a
 
-    # Try assumption's prerequisites
     prereq = list(_assume_rules.prereq[fact])
     shuffle(prereq)
     for pk in prereq:
@@ -302,17 +268,14 @@ def _ask(fact, obj):
         if pk in handler_map:
             _ask(pk, obj)
 
-            # we might have found the value of fact
             ret_val = assumptions.get(fact)
             if ret_val is not None:
                 return ret_val
 
-    # Note: the result has already been cached
     return None
 
 
 class ManagedProperties(BasicMeta):
-    """Metaclass for classes with old-style assumptions"""
     def __init__(cls, *args, **kws):
         BasicMeta.__init__(cls, *args, **kws)
 
@@ -343,23 +306,20 @@ class ManagedProperties(BasicMeta):
             except AttributeError:
                 pass
 
-        # Put definite results directly into the class dict, for speed
         for k, v in cls.default_assumptions.items():
             setattr(cls, as_property(k), v)
 
-        # protection e.g. for Integer.is_even=F <- (Rational.is_integer=F)
         derived_from_bases = set()
         for base in cls.__bases__:
             try:
                 derived_from_bases |= set(base.default_assumptions)
             except AttributeError:
-                continue  # not an assumption-aware class
+                continue
         for fact in derived_from_bases - set(cls.default_assumptions):
             pname = as_property(fact)
             if pname not in cls.__dict__:
                 setattr(cls, pname, make_property(fact))
 
-        # Finally, add any missing automagic property (e.g. for Basic)
         for fact in _assume_defined:
             pname = as_property(fact)
             if not hasattr(cls, pname):

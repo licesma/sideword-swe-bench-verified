@@ -1,4 +1,3 @@
-"""Implementation of :class:`QuotientRing` class."""
 
 from __future__ import print_function, division
 
@@ -8,21 +7,9 @@ from sympy.polys.agca.modules import FreeModuleQuotientRing
 
 from sympy.utilities import public
 
-# TODO
-# - successive quotients (when quotient ideals are implemented)
-# - poly rings over quotients?
-# - division by non-units in integral domains?
 
 @public
 class QuotientRingElement(object):
-    """
-    Class representing elements of (commutative) quotient rings.
-
-    Attributes:
-
-    - ring - containing ring
-    - data - element of ring.ring (i.e. base ring) representing self
-    """
 
     def __init__(self, ring, data):
         self.ring = ring
@@ -134,19 +121,15 @@ class QuotientRing(Ring):
         return hash((self.__class__.__name__, self.dtype, self.ring, self.base_ideal))
 
     def new(self, a):
-        """Construct an element of `self` domain from `a`. """
         if not isinstance(a, self.ring.dtype):
             a = self.ring(a)
-        # TODO optionally disable reduction?
         return self.dtype(self, self.base_ideal.reduce_element(a))
 
     def __eq__(self, other):
-        """Returns `True` if two domains are equivalent. """
         return isinstance(other, QuotientRing) and \
             self.ring == other.ring and self.base_ideal == other.base_ideal
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python `int` object to `dtype`. """
         return K1(K1.ring.convert(a, K0))
 
     from_QQ_python = from_ZZ_python
@@ -167,21 +150,16 @@ class QuotientRing(Ring):
             return a
 
     def poly_ring(self, *gens):
-        """Returns a polynomial ring, i.e. `K[X]`. """
         raise NotImplementedError('nested domains not allowed')
 
     def frac_field(self, *gens):
-        """Returns a fraction field, i.e. `K(X)`. """
         raise NotImplementedError('nested domains not allowed')
 
     def revert(self, a):
-        """
-        Compute a**(-1), if possible.
-        """
         I = self.ring.ideal(a.data) + self.base_ideal
         try:
             return self(I.in_terms_of_generators(1)[0])
-        except ValueError:  # 1 not in I
+        except ValueError:
             raise NotReversible('%s not a unit in %r' % (a, self))
 
     def is_zero(self, a):

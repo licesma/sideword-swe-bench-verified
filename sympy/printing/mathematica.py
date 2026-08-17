@@ -1,13 +1,9 @@
-"""
-Mathematica code printer
-"""
 
 from __future__ import print_function, division
 from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.str import StrPrinter
 from sympy.printing.precedence import precedence
 
-# Used in MCodePrinter._print_Function(self)
 known_functions = {
     "exp": [(lambda x: True, "Exp")],
     "log": [(lambda x: True, "Log")],
@@ -35,9 +31,6 @@ known_functions = {
 
 
 class MCodePrinter(CodePrinter):
-    """A printer to convert python expressions to
-    strings of the Wolfram's Mathematica code
-    """
     printmethod = "_mcode"
 
     _default_settings = {
@@ -52,7 +45,6 @@ class MCodePrinter(CodePrinter):
     _not_supported = set()
 
     def __init__(self, settings={}):
-        """Register function mappings supplied by user"""
         CodePrinter.__init__(self, settings)
         self.known_functions = dict(known_functions)
         userfuncs = settings.get('user_functions', {})

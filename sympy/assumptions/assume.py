@@ -34,7 +34,6 @@ class AssumptionsContext(set):
     """
 
     def add(self, *assumptions):
-        """Add an assumption."""
         for a in assumptions:
             super(AssumptionsContext, self).add(a)
 
@@ -66,7 +65,7 @@ class AppliedPredicate(Boolean):
         arg = _sympify(arg)
         return Boolean.__new__(cls, predicate, arg)
 
-    is_Atom = True  # do not attempt to decompose this
+    is_Atom = True
 
     @property
     def arg(self):
@@ -176,11 +175,6 @@ class Predicate(Boolean):
         return self.class_key(), (1, (self.name,)), S.One.sort_key(), S.One
 
     def eval(self, expr, assumptions=True):
-        """
-        Evaluate self(expr) under the given assumptions.
-
-        This uses only direct resolution methods, not logical inference.
-        """
         res, _res = None, None
         mro = inspect.getmro(type(expr))
         for handler in self.handlers:
@@ -191,17 +185,13 @@ class Predicate(Boolean):
                 except AttributeError:
                     continue
                 res = eval(expr, assumptions)
-                # Do not stop if value returned is None
-                # Try to check for higher classes
                 if res is None:
                     continue
                 if _res is None:
                     _res = res
                 elif res is None:
-                    # since first resolutor was conclusive, we keep that value
                     res = _res
                 else:
-                    # only check consistency if both resolutors have concluded
                     if _res != res:
                         raise ValueError('incompatible resolutors')
                 break

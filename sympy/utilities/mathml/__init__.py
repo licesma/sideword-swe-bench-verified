@@ -1,8 +1,3 @@
-"""Module with some functions for MathML, like transforming MathML
-content in MathML presentation.
-
-To use this module, you will need lxml.
-"""
 
 from sympy.utilities.pkgdata import get_resource
 from sympy.utilities.decorator import doctest_depends_on

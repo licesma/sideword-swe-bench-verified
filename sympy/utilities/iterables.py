@@ -10,7 +10,6 @@ from operator import gt
 
 from sympy.core import Basic
 
-# this is the logical location of these functions
 from sympy.core.compatibility import (
     as_int, default_sort_key, is_sequence, iterable, ordered, range
 )
@@ -83,9 +82,6 @@ def flatten(iterable, levels=None, cls=None):
 
 
 def unflatten(iter, n=2):
-    """Group ``iter`` into tuples of length ``n``. Raise an error if
-    the length of ``iter`` is not a multiple of ``n``.
-    """
     if n < 1 or len(iter) % n:
         raise ValueError('iter length is not a multiple of %i' % n)
     return list(zip(*(iter[i::n] for i in range(n))))
@@ -275,7 +271,6 @@ def postorder_traversal(node, keys=None):
 
 
 def interactive_traversal(expr):
-    """Traverse a tree asking a user which branch to choose. """
     from sympy.printing import pprint
 
     RED, BRED = '\033[0;31m', '\033[1;31m'
@@ -529,57 +524,14 @@ def subsets(seq, k=None, repetition=False):
 
 
 def filter_symbols(iterator, exclude):
-    """
-    Only yield elements from `iterator` that do not occur in `exclude`.
-
-    Parameters
-    ==========
-
-    iterator : iterable
-    iterator to take elements from
-
-    exclude : iterable
-    elements to exclude
-
-    Returns
-    =======
-
-    iterator : iterator
-    filtered iterator
-    """
     exclude = set(exclude)
     for s in iterator:
         if s not in exclude:
             yield s
 
 def numbered_symbols(prefix='x', cls=None, start=0, exclude=[], *args, **assumptions):
-    """
-    Generate an infinite stream of Symbols consisting of a prefix and
-    increasing subscripts provided that they do not occur in `exclude`.
-
-    Parameters
-    ==========
-
-    prefix : str, optional
-        The prefix to use. By default, this function will generate symbols of
-        the form "x0", "x1", etc.
-
-    cls : class, optional
-        The class to use. By default, it uses Symbol, but you can also use Wild or Dummy.
-
-    start : int, optional
-        The start number.  By default, it is 0.
-
-    Returns
-    =======
-
-    sym : Symbol
-        The subscripted symbols.
-    """
     exclude = set(exclude or [])
     if cls is None:
-        # We can't just make the default cls=Symbol because it isn't
-        # imported yet.
         from sympy import Symbol
         cls = Symbol
 
@@ -667,12 +619,10 @@ def sift(seq, keyfunc):
 
 
 def take(iter, n):
-    """Return ``n`` items from ``iter`` iterator. """
     return [ value for _, value in zip(range(n), iter) ]
 
 
 def dict_merge(*dicts):
-    """Merge dictionaries into a single dictionary. """
     merged = {}
 
     for dict in dicts:
@@ -1058,7 +1008,7 @@ def _partition(seq, vector, m=None):
     """
     if m is None:
         m = max(vector) + 1
-    elif type(vector) is int:  # entered as m, vector
+    elif type(vector) is int:
         vector, m = m, vector
     p = [[] for i in range(m)]
     for i, v in enumerate(vector):
@@ -1226,8 +1176,6 @@ def multiset_partitions(multiset, m=None):
     sympy.functions.combinatorial.numbers.nT
     """
 
-    # This function looks at the supplied input and dispatches to
-    # several special-case routines as they apply.
     if type(multiset) is int:
         n = multiset
         if m and m > n:
@@ -1237,13 +1185,6 @@ def multiset_partitions(multiset, m=None):
             yield [multiset[:]]
             return
 
-        # If m is not None, it can sometimes be faster to use
-        # MultisetPartitionTraverser.enum_range() even for inputs
-        # which are sets.  Since the _set_partitions code is quite
-        # fast, this is only advantageous when the overall set
-        # partitions outnumber those with the desired number of parts
-        # by a large factor.  (At least 60.)  Such a switch is not
-        # currently implemented.
         for nc, q in _set_partitions(n):
             if m is None or nc == m:
                 rv = [[] for i in range(nc)]
@@ -1256,8 +1197,6 @@ def multiset_partitions(multiset, m=None):
         multiset = [multiset]
 
     if not has_variety(multiset):
-        # Only one component, repeated n times.  The resulting
-        # partitions correspond to partitions of integer n.
         n = len(multiset)
         if m and m > n:
             return
@@ -1280,14 +1219,9 @@ def multiset_partitions(multiset, m=None):
             yield [multiset[:]]
             return
 
-        # Split the information of the multiset into two lists -
-        # one of the elements themselves, and one (of the same length)
-        # giving the number of repeats for the corresponding element.
         elements, multiplicities = zip(*group(multiset, False))
 
         if len(elements) < len(multiset):
-            # General case - multiset with more than one distinct element
-            # and at least one element repeated more than once.
             if m:
                 mpt = MultisetPartitionTraverser()
                 for state in mpt.enum_range(multiplicities, m-1, m):
@@ -1296,10 +1230,6 @@ def multiset_partitions(multiset, m=None):
                 for state in multiset_partitions_taocp(multiplicities):
                     yield list_visitor(state, elements)
         else:
-            # Set partitions case - no repeated elements. Pretty much
-            # same as int argument case above, with same possible, but
-            # currently unimplemented optimization for some cases when
-            # m is not None
             for nc, q in _set_partitions(n):
                 if m is None or nc == m:
                     rv = [[] for i in range(nc)]
@@ -1383,9 +1313,6 @@ def partitions(n, m=None, k=None, size=False):
             m is not None and m < 1 or
             k is not None and k < 1 or
             m and k and m*k < n):
-        # the empty set is the only way to handle these inputs
-        # and returning {} to represent it is consistent with
-        # the counting convention, e.g. nT(0) == 1.
         if size:
             yield 0, {}
         else:
@@ -1409,7 +1336,7 @@ def partitions(n, m=None, k=None, size=False):
     n, m, k = as_int(n), as_int(m), as_int(k)
     q, r = divmod(n, k)
     ms = {k: q}
-    keys = [k]  # ms.keys(), from largest to smallest
+    keys = [k]
     if r:
         ms[r] = 1
         keys.append(r)
@@ -1420,7 +1347,6 @@ def partitions(n, m=None, k=None, size=False):
         yield ms
 
     while keys != [1]:
-        # Reuse any 1's.
         if keys[-1] == 1:
             del keys[-1]
             reuse = ms.pop(1)
@@ -1429,8 +1355,6 @@ def partitions(n, m=None, k=None, size=False):
             reuse = 0
 
         while 1:
-            # Let i be the smallest key larger than 1.  Reuse one
-            # instance of i.
             i = keys[-1]
             newcount = ms[i] = ms[i] - 1
             reuse += i
@@ -1438,7 +1362,6 @@ def partitions(n, m=None, k=None, size=False):
                 del keys[-1], ms[i]
             room += 1
 
-            # Break the remainder into pieces of size i-1.
             i -= 1
             q, r = divmod(reuse, i)
             need = q + bool(r)
@@ -1537,17 +1460,10 @@ def ordered_partitions(n, m=None, sort=True):
         Available: http://arxiv.org/pdf/0909.2331v2.pdf
     """
     if n < 1 or m is not None and m < 1:
-        # the empty set is the only way to handle these inputs
-        # and returning {} to represent it is consistent with
-        # the counting convention, e.g. nT(0) == 1.
         yield []
         return
 
     if m is None:
-        # The list `a`'s leading elements contain the partition in which
-        # y is the biggest element and x is either the same as y or the
-        # 2nd largest element; v and w are adjacent element indices
-        # to which x and y are being assigned, respectively.
         a = [1]*n
         y = -1
         v = n
@@ -1573,7 +1489,6 @@ def ordered_partitions(n, m=None, sort=True):
     elif n == m:
         yield [1]*n
     else:
-        # recursively generate partitions of size m
         for b in range(1, n//m + 1):
             a = [b]*m
             x = n - b*m
@@ -1810,27 +1725,21 @@ def generate_bell(n):
         l = list(range(n))
         while True:
             yield tuple(l)
-            # find biggest element with op
-            big = None, -1  # idx, value
+            big = None, -1
             for i in range(n):
                 if op[i] and l[i] > big[1]:
                     big = i, l[i]
             i, _ = big
             if i is None:
-                break  # there are no ops left
-            # swap it with neighbor in the indicated direction
+                break
             j = i + op[i]
             l[i], l[j] = l[j], l[i]
             op[i], op[j] = op[j], op[i]
-            # if it landed at the end or if the neighbor in the same
-            # direction is bigger then turn off op
             if j == 0 or j == m or l[j + op[j]] > l[j]:
                 op[j] = 0
-            # any element bigger to the left gets +1 op
             for i in range(j):
                 if l[i] > l[j]:
                     op[i] = 1
-            # any element bigger to the right gets -1 op
             for i in range(j + 1, n):
                 if l[i] > l[j]:
                     op[i] = -1
@@ -1949,7 +1858,6 @@ def necklaces(n, k, free=False):
 
 
 def bracelets(n, k):
-    """Wrapper to necklaces to return a free (unrestricted) necklace."""
     return necklaces(n, k, free=True)
 
 
@@ -2045,18 +1953,11 @@ def minlex(seq, directed=True, is_set=False, small=None):
         if count == 1 and directed:
             best = rotate_left(seq, seq.index(small))
         else:
-            # if not directed, and not a set, we can't just
-            # pass this off to minlex with is_set True since
-            # peeking at the neighbor may not be sufficient to
-            # make the decision so we continue...
             best = seq
             for i in range(count):
                 seq = rotate_left(seq, seq.index(small, count != 1))
                 if seq < best:
                     best = seq
-                # it's cheaper to rotate now rather than search
-                # again for these in reversed order so we test
-                # the reverse now
                 if not directed:
                     seq = rotate_left(seq, 1)
                     seq = list(reversed(seq))
@@ -2064,7 +1965,6 @@ def minlex(seq, directed=True, is_set=False, small=None):
                         best = seq
                     seq = list(reversed(seq))
                     seq = rotate_right(seq, 1)
-    # common return
     if is_str:
         return ''.join(best)
     return tuple(best)
@@ -2190,9 +2090,6 @@ def kbins(l, k, ordered=None):
 
     """
     def partition(lista, bins):
-        #  EnricoGiampieri's partition generator from
-        #  http://stackoverflow.com/questions/13131491/
-        #  partition-n-items-into-k-bins-in-python-lazily
         if len(lista) == 1 or bins == 1:
             yield [lista]
         elif len(lista) > 1 and bins > 1:

@@ -202,7 +202,6 @@ class Product(ExprWithIntLimits):
     function = term
 
     def _eval_is_zero(self):
-        # a Product is zero only if its term is zero.
         return self.term.is_zero
 
     def doit(self, **hints):
@@ -279,9 +278,6 @@ class Product(ExprWithIntLimits):
             q = self._eval_product(q, (k, a, n))
             if q.is_Number:
 
-                # There is expression, which couldn't change by
-                # as_numer_denom(). E.g. n**(2/3) + 1 --> (n**(2/3) + 1, 1).
-                # We have to catch this case.
 
                 p = sum([self._eval_product(i, (k, a, n)) for i in p.as_coeff_Add()])
             else:

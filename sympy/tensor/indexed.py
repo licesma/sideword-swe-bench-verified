@@ -87,23 +87,6 @@ matrix element ``M[i, j]`` as in the following diagram::
 
 """
 
-#   TODO:  (some ideas for improvement)
-#
-#   o test and guarantee numpy compatibility
-#      - implement full support for broadcasting
-#      - strided arrays
-#
-#   o more functions to analyze indexed expressions
-#      - identify standard constructs, e.g matrix-vector product in a subexpression
-#
-#   o functions to generate component based arrays (numpy and sympy.Matrix)
-#      - generate a single array directly from Indexed
-#      - convert simple sub-expressions
-#
-#   o sophisticated indexing (possibly in subclasses to preserve simplicity)
-#      - Idx with range smaller than dimension of Indexed
-#      - Idx with stepsize != 1
-#      - Idx with step determined by function call
 
 from __future__ import print_function, division
 
@@ -162,7 +145,6 @@ class Indexed(Expr):
 
     @property
     def _diff_wrt(self):
-        """Allow derivatives with respect to an ``Indexed`` object."""
         return True
 
     def _eval_derivative(self, wrt):
@@ -404,7 +386,6 @@ class IndexedBase(Expr, NotIterable):
 
     def __getitem__(self, indices, **kw_args):
         if is_sequence(indices):
-            # Special case needed because M[*my_tuple] is a syntax error.
             if self.shape and len(self.shape) != len(indices):
                 raise IndexException("Rank mismatch.")
             return Indexed(self, *indices, **kw_args)
@@ -442,18 +423,6 @@ class IndexedBase(Expr, NotIterable):
 
     @property
     def strides(self):
-        """Returns the strided scheme for the ``IndexedBase`` object.
-
-        Normally this is a tuple denoting the number of
-        steps to take in the respective dimension when traversing
-        an array. For code generation purposes strides='C' and
-        strides='F' can also be used.
-
-        strides='C' would mean that code printer would unroll
-        in row-major order and 'F' means unroll in column major
-        order.
-
-        """
 
         return self._strides
 

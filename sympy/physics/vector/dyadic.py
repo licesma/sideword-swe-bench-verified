@@ -7,30 +7,8 @@ __all__ = ['Dyadic']
 
 
 class Dyadic(object):
-    """A Dyadic object.
-
-    See:
-    http://en.wikipedia.org/wiki/Dyadic_tensor
-    Kane, T., Levinson, D. Dynamics Theory and Applications. 1985 McGraw-Hill
-
-    A more powerful way to represent a rigid body's inertia. While it is more
-    complex, by choosing Dyadic components to be in body fixed basis vectors,
-    the resulting matrix is equivalent to the inertia tensor.
-
-    """
 
     def __init__(self, inlist):
-        """
-        Just like Vector's init, you shouldn't call this unless creating a
-        zero dyadic.
-
-        zd = Dyadic(0)
-
-        Stores a Dyadic as a list of lists; the inner list has the measure
-        number and the two unit vectors; the outerlist holds each unique
-        unit vector pair.
-
-        """
 
         self.args = []
         if inlist == 0:
@@ -49,7 +27,6 @@ class Dyadic(object):
                 self.args.append(inlist[0])
                 inlist.remove(inlist[0])
         i = 0
-        # This code is to remove empty parts from the list
         while i < len(self.args):
             if ((self.args[i][0] == 0) | (self.args[i][1] == 0) |
                     (self.args[i][2] == 0)):
@@ -58,7 +35,6 @@ class Dyadic(object):
             i += 1
 
     def __add__(self, other):
-        """The add operator for Dyadic. """
         other = _check_dyadic(other)
         return Dyadic(self.args + other.args)
 
@@ -99,17 +75,11 @@ class Dyadic(object):
         return ol
 
     def __div__(self, other):
-        """Divides the Dyadic by a sympifyable expression. """
         return self.__mul__(1 / other)
 
     __truediv__ = __div__
 
     def __eq__(self, other):
-        """Tests for equality.
-
-        Is currently weak; needs stronger comparison testing
-
-        """
 
         if other == 0:
             other = Dyadic(0)
@@ -153,24 +123,20 @@ class Dyadic(object):
         return self * -1
 
     def _latex(self, printer=None):
-        ar = self.args  # just to shorten things
+        ar = self.args
         if len(ar) == 0:
             return str(0)
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         mlp = VectorLatexPrinter()
         for i, v in enumerate(ar):
-            # if the coef of the dyadic is 1, we skip the 1
             if ar[i][0] == 1:
                 ol.append(' + ' + mlp.doprint(ar[i][1]) + r"\otimes " +
                           mlp.doprint(ar[i][2]))
-            # if the coef of the dyadic is -1, we skip the 1
             elif ar[i][0] == -1:
                 ol.append(' - ' +
                           mlp.doprint(ar[i][1]) +
                           r"\otimes " +
                           mlp.doprint(ar[i][2]))
-            # If the coefficient of the dyadic is not 1 or -1,
-            # we might wrap it in parentheses, for readability.
             elif ar[i][0] != 0:
                 arg_str = mlp.doprint(ar[i][0])
                 if isinstance(ar[i][0], Add):
@@ -196,7 +162,7 @@ class Dyadic(object):
             baseline = 0
 
             def render(self, *args, **kwargs):
-                ar = e.args  # just to shorten things
+                ar = e.args
                 settings = printer._settings if printer else {}
                 if printer:
                     use_unicode = printer._use_unicode
@@ -208,24 +174,20 @@ class Dyadic(object):
                 if len(ar) == 0:
                     return unicode(0)
                 bar = u"\N{CIRCLED TIMES}" if use_unicode else "|"
-                ol = []  # output list, to be concatenated to a string
+                ol = []
                 for i, v in enumerate(ar):
-                    # if the coef of the dyadic is 1, we skip the 1
                     if ar[i][0] == 1:
                         ol.extend([u" + ",
                                   mpp.doprint(ar[i][1]),
                                   bar,
                                   mpp.doprint(ar[i][2])])
 
-                    # if the coef of the dyadic is -1, we skip the 1
                     elif ar[i][0] == -1:
                         ol.extend([u" - ",
                                   mpp.doprint(ar[i][1]),
                                   bar,
                                   mpp.doprint(ar[i][2])])
 
-                    # If the coefficient of the dyadic is not 1 or -1,
-                    # we might wrap it in parentheses, for readability.
                     elif ar[i][0] != 0:
                         if isinstance(ar[i][0], Add):
                             arg_str = mpp._print(
@@ -310,20 +272,15 @@ class Dyadic(object):
         return ol
 
     def __str__(self, printer=None):
-        """Printing method. """
-        ar = self.args  # just to shorten things
+        ar = self.args
         if len(ar) == 0:
             return str(0)
-        ol = []  # output list, to be concatenated to a string
+        ol = []
         for i, v in enumerate(ar):
-            # if the coef of the dyadic is 1, we skip the 1
             if ar[i][0] == 1:
                 ol.append(' + (' + str(ar[i][1]) + '|' + str(ar[i][2]) + ')')
-            # if the coef of the dyadic is -1, we skip the 1
             elif ar[i][0] == -1:
                 ol.append(' - (' + str(ar[i][1]) + '|' + str(ar[i][2]) + ')')
-            # If the coefficient of the dyadic is not 1 or -1,
-            # we might wrap it in parentheses, for readability.
             elif ar[i][0] != 0:
                 arg_str = VectorStrPrinter().doprint(ar[i][0])
                 if isinstance(ar[i][0], Add):
@@ -343,7 +300,6 @@ class Dyadic(object):
         return outstr
 
     def __sub__(self, other):
-        """The subtraction operator. """
         return self.__add__(other * -1)
 
     def __xor__(self, other):
@@ -463,7 +419,6 @@ class Dyadic(object):
                       second_reference_frame]).reshape(3, 3)
 
     def doit(self, **hints):
-        """Calls .doit() on each term in the Dyadic"""
         return sum([Dyadic([(v[0].doit(**hints), v[1], v[2])])
                     for v in self.args], Dyadic(0))
 
@@ -494,7 +449,6 @@ class Dyadic(object):
         return time_derivative(self, frame)
 
     def simplify(self):
-        """Returns a simplified Dyadic."""
         out = Dyadic(0)
         for v in self.args:
             out += Dyadic([(v[0].simplify(), v[1], v[2])])
@@ -520,7 +474,6 @@ class Dyadic(object):
                     for v in self.args], Dyadic(0))
 
     def applyfunc(self, f):
-        """Apply a function to each component of a Dyadic."""
         if not callable(f):
             raise TypeError("`f` must be callable.")
 

@@ -1,21 +1,3 @@
-"""
-========
-numpydoc
-========
-
-Sphinx extension that handles docstrings in the Numpy standard format. [1]
-
-It will:
-
-- Convert Parameters etc. sections to field lists.
-- Convert See Also section to a See also entry.
-- Renumber references.
-- Extract the signature from the docstring, if it can't be determined
-  otherwise.
-
-.. [1] https://github.com/numpy/numpy/blob/master/doc/HOWTO_DOCUMENT.rst.txt
-
-"""
 from __future__ import division, absolute_import, print_function
 
 import sys
@@ -47,7 +29,6 @@ def mangle_docstrings(app, what, name, obj, options, lines,
 
     u_NL = sixu('\n')
     if what == 'module':
-        # Strip top title
         pattern = '^\\s*[#*=]{4,}\\n[a-z0-9 -]+\\n[#*=]{4,}\\s*'
         title_re = re.compile(sixu(pattern), re.I | re.S)
         lines[:] = title_re.sub(sixu(''), u_NL.join(lines)).split(u_NL)
@@ -69,7 +50,6 @@ def mangle_docstrings(app, what, name, obj, options, lines,
         lines += [sixu('    %s') % x for x in
                   (app.config.numpydoc_edit_link % v).split("\n")]
 
-    # replace reference numbers so that there are no duplicates
     references = []
     for line in lines:
         line = line.strip()
@@ -77,7 +57,6 @@ def mangle_docstrings(app, what, name, obj, options, lines,
         if m:
             references.append(m.group(1))
 
-    # start renaming from the longest string, to avoid overwriting parts
     references.sort(key=lambda x: -len(x))
     if references:
         for i, line in enumerate(lines):
@@ -95,7 +74,6 @@ def mangle_docstrings(app, what, name, obj, options, lines,
 
 
 def mangle_signature(app, what, name, obj, options, sig, retann):
-    # Do not try to inspect classes that don't define `__init__`
     if (inspect.isclass(obj) and
         (not hasattr(obj, '__init__') or
             'initializes x; see ' in pydoc.getdoc(obj.__init__))):
@@ -116,7 +94,7 @@ def mangle_signature(app, what, name, obj, options, sig, retann):
 
 def setup(app, get_doc_object_=get_doc_object):
     if not hasattr(app, 'add_config_value'):
-        return  # probably called by nose, better bail out
+        return
 
     global get_doc_object
     get_doc_object = get_doc_object_
@@ -129,13 +107,9 @@ def setup(app, get_doc_object_=get_doc_object):
     app.add_config_value('numpydoc_show_inherited_class_members', True, True)
     app.add_config_value('numpydoc_class_members_toctree', True, True)
 
-    # Extra mangling domains
     app.add_domain(NumpyPythonDomain)
     app.add_domain(NumpyCDomain)
 
-# ------------------------------------------------------------------------------
-# Docstring-mangling domains
-# ------------------------------------------------------------------------------
 
 from docutils.statemachine import ViewList
 from sphinx.domains.c import CDomain

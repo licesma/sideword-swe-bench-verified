@@ -1,10 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-A tool generate AUTHORS. We started tracking authors before moving to git, so
-we have to do some manual rearrangement of the git history authors in order to
-get the order in AUTHORS.
-"""
 
 from __future__ import unicode_literals
 from __future__ import print_function
@@ -40,7 +35,6 @@ git_command = ["git", "log", "--topo-order", "--reverse", "--format=%aN <%aE>"]
 
 git_people = run(git_command, stdout=PIPE, encoding='utf-8').stdout.strip().split("\n")
 
-# Remove duplicates, keeping the original order
 git_people = list(OrderedDict.fromkeys(git_people))
 
 from distutils.version import LooseVersion
@@ -54,26 +48,25 @@ def move(l, i1, i2):
     l.insert(i2, x)
 
 
-# Do the few changes necessary in order to reproduce AUTHORS:
 
-move(git_people, 2, 0) # Ondřej Čertík
-move(git_people, 42, 1) # Fabian Pedregosa
-move(git_people, 22, 2) # Jurjen N.E. Bos
+move(git_people, 2, 0)
+move(git_people, 42, 1)
+move(git_people, 22, 2)
 git_people.insert(4, "*Marc-Etienne M.Leveille <protonyc@gmail.com>")
-move(git_people, 10, 5) # Brian Jorgensen
+move(git_people, 10, 5)
 git_people.insert(11, "*Ulrich Hecht <ulrich.hecht@gmail.com>")
-git_people.pop(12) # Kirill Smelkov
-move(git_people, 12, 32) # Sebastian Krämer
-move(git_people, 227, 35) # Case Van Horsen
+git_people.pop(12)
+move(git_people, 12, 32)
+move(git_people, 227, 35)
 git_people.insert(43, "*Dan <coolg49964@gmail.com>")
-move(git_people, 57, 59) # Aaron Meurer
-move(git_people, 58, 57) # Andrew Docherty
-move(git_people, 67, 66) # Chris Smith
-move(git_people, 79, 76) # Kevin Goodsell
+move(git_people, 57, 59)
+move(git_people, 58, 57)
+move(git_people, 67, 66)
+move(git_people, 79, 76)
 git_people.insert(84, "*Chu-Ching Huang <cchuang@mail.cgu.edu.tw>")
-move(git_people, 93, 92) # James Pearson
+move(git_people, 93, 92)
 
-git_people.pop(226) # Sergey B Kirpichev
+git_people.pop(226)
 
 header = filldedent("""
     All people who contributed to SymPy by sending at least a patch or

@@ -1,4 +1,3 @@
-"""Implementation of :class:`ExpressionDomain` class. """
 
 from __future__ import print_function, division
 
@@ -12,12 +11,10 @@ from sympy.polys.polyutils import PicklableWithSlots
 
 @public
 class ExpressionDomain(Field, CharacteristicZero, SimpleDomain):
-    """A class for arbitrary expressions. """
 
     is_SymbolicDomain = is_EX = True
 
     class Expression(PicklableWithSlots):
-        """An arbitrary expression. """
 
         __slots__ = ['ex']
 
@@ -148,75 +145,57 @@ class ExpressionDomain(Field, CharacteristicZero, SimpleDomain):
         pass
 
     def to_sympy(self, a):
-        """Convert ``a`` to a SymPy object. """
         return a.as_expr()
 
     def from_sympy(self, a):
-        """Convert SymPy's expression to ``dtype``. """
         return self.dtype(a)
 
     def from_ZZ_python(K1, a, K0):
-        """Convert a Python ``int`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_QQ_python(K1, a, K0):
-        """Convert a Python ``Fraction`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_ZZ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpz`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_QQ_gmpy(K1, a, K0):
-        """Convert a GMPY ``mpq`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_RealField(K1, a, K0):
-        """Convert a mpmath ``mpf`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_PolynomialRing(K1, a, K0):
-        """Convert a ``DMP`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_FractionField(K1, a, K0):
-        """Convert a ``DMF`` object to ``dtype``. """
         return K1(K0.to_sympy(a))
 
     def from_ExpressionDomain(K1, a, K0):
-        """Convert a ``EX`` object to ``dtype``. """
         return a
 
     def get_ring(self):
-        """Returns a ring associated with ``self``. """
-        return self  # XXX: EX is not a ring but we don't have much choice here.
+        return self
 
     def get_field(self):
-        """Returns a field associated with ``self``. """
         return self
 
     def is_positive(self, a):
-        """Returns True if ``a`` is positive. """
         return a.ex.as_coeff_mul()[0].is_positive
 
     def is_negative(self, a):
-        """Returns True if ``a`` is negative. """
         return a.ex.as_coeff_mul()[0].is_negative
 
     def is_nonpositive(self, a):
-        """Returns True if ``a`` is non-positive. """
         return a.ex.as_coeff_mul()[0].is_nonpositive
 
     def is_nonnegative(self, a):
-        """Returns True if ``a`` is non-negative. """
         return a.ex.as_coeff_mul()[0].is_nonnegative
 
     def numer(self, a):
-        """Returns numerator of ``a``. """
         return a.numer()
 
     def denom(self, a):
-        """Returns denominator of ``a``. """
         return a.denom()
 
     def gcd(self, a, b):

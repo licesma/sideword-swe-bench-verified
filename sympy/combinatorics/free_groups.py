@@ -105,31 +105,10 @@ def _parse_symbols(symbols):
                      "one of these types")
 
 
-##############################################################################
-#                          FREE GROUP                                        #
-##############################################################################
 
 _free_group_cache = {}
 
 class FreeGroup(DefaultPrinting):
-    """
-    Free group with finite or infinite number of generators. Its input API
-    is that of a str, Symbol/Expr or a sequence of one of
-    these types (which may be empty)
-
-    References
-    ==========
-
-    [1] http://www.gap-system.org/Manuals/doc/ref/chap37.html
-
-    [2] https://en.wikipedia.org/wiki/Free_group
-
-    See Also
-    ========
-
-    sympy.polys.rings.PolyRing
-
-    """
     is_associative = True
     is_group = True
     is_FreeGroup = True
@@ -146,7 +125,6 @@ class FreeGroup(DefaultPrinting):
             obj = object.__new__(cls)
             obj._hash = _hash
             obj._rank = rank
-            # dtype method is used to create new instances of FreeGroupElement
             obj.dtype = type("FreeGroupElement", (FreeGroupElement,), {"group": obj})
             obj.symbols = symbols
             obj.generators = obj._generators()
@@ -183,7 +161,6 @@ class FreeGroup(DefaultPrinting):
         return self.__class__(symbols or self.symbols)
 
     def __contains__(self, i):
-        """Return True if ``i`` is contained in FreeGroup."""
         if not isinstance(i, FreeGroupElement):
             return False
         group = i.group
@@ -211,8 +188,6 @@ class FreeGroup(DefaultPrinting):
         return self.clone(symbols=symbols)
 
     def __eq__(self, other):
-        """No ``FreeGroup`` is equal to any "other" ``FreeGroup``.
-        """
         return self is other
 
     def index(self, gen):
@@ -269,7 +244,6 @@ class FreeGroup(DefaultPrinting):
 
         """
         if self.rank == 0:
-            # A set containing Identity element of `FreeGroup` self is returned
             return {self.identity}
         else:
             raise ValueError("Group contains infinitely many elements"
@@ -277,14 +251,6 @@ class FreeGroup(DefaultPrinting):
 
     @property
     def rank(self):
-        r"""
-        In group theory, the `rank` of a group `G`, denoted `G.rank`,
-        can refer to the smallest cardinality of a generating set
-        for G, that is
-
-        \operatorname{rank}(G)=\min\{ |X|: X\subseteq G, \langle X\rangle =G\}.
-
-        """
         return self._rank
 
     @property
@@ -307,7 +273,6 @@ class FreeGroup(DefaultPrinting):
 
     @property
     def identity(self):
-        """Returns the identity element of free group."""
         return self.dtype()
 
     def contains(self, g):
@@ -333,21 +298,12 @@ class FreeGroup(DefaultPrinting):
             return True
 
     def center(self):
-        """Returns the center of the free group `self`."""
         return {self.identity}
 
 
-############################################################################
-#                          FreeGroupElement                                #
-############################################################################
 
 
 class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
-    """Used to create elements of FreeGroup. It can not be used directly to
-    create a free group element. It is called by the `dtype` method of the
-    `FreeGroup` class.
-
-    """
     is_assoc_word = True
 
     def new(self, init):
@@ -449,8 +405,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
 
     @property
     def letter_form_elm(self):
-        """
-        """
         group = self.group
         r = self.letter_form
         return [group.dtype(((elm,1),)) if elm.is_Symbol \
@@ -458,8 +412,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
 
     @property
     def ext_rep(self):
-        """This is called the External Representation of ``FreeGroupElement``
-        """
         return tuple(flatten(self.array_form))
 
     def __contains__(self, gen):
@@ -502,8 +454,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
         result = self
         for i in range(n - 1):
             result = result*self
-        # this method can be improved instead of just returning the
-        # multiplication of elements
         return result
 
     def __mul__(self, other):
@@ -592,10 +542,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
             return S.Infinity
 
     def commutator(self, other):
-        """
-        Return the commutator of `self` and `x`: ``~x*~self*x*self``
-
-        """
         group = self.group
         if not isinstance(other, group.dtype):
             raise ValueError("commutator of only FreeGroupElement of the same "
@@ -604,11 +550,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
             return self.inverse()*other.inverse()*self*other
 
     def eliminate_words(self, words, _all=False, inverse=True):
-        '''
-        Replace each subword from the dictionary `words` by words[subword].
-        If words is a list, replace the words by the identity.
-
-        '''
         again = True
         new = self
         if isinstance(words, dict):
@@ -771,7 +712,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
                              "be compared")
         l = len(self)
         m = len(other)
-        # implement lenlex order
         if l < m:
             return True
         elif l > m:
@@ -966,13 +906,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
             return False
 
     def is_independent(self, word):
-        """
-
-        See Also
-        ========
-        is_dependent
-
-        """
         return not self.is_dependent(word)
 
     def contains_generators(self):
@@ -1142,34 +1075,18 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
             return group.dtype(r)
 
     def substituted_word(self, from_i, to_j, by):
-        """
-        Returns the associative word obtained by replacing the subword of
-        `self` that begins at position `from_i` and ends at position `to_j - 1`
-        by the associative word `by`. `from_i` and `to_j` must be positive
-        integers, indexing is done with origin 0. In other words,
-        `w.substituted_word(w, from_i, to_j, by)` is the product of the three
-        words: `w.subword(0, from_i)`, `by`, and
-        `w.subword(to_j len(w))`.
-
-        See Also
-        ========
-        eliminate_word
-
-        """
         lw = len(self)
         if from_i >= to_j or from_i > lw or to_j > lw:
             raise ValueError("values should be within bounds")
 
-        # otherwise there are four possibilities
 
-        # first if from=1 and to=lw then
         if from_i == 0 and to_j == lw:
             return by
-        elif from_i == 0:  # second if from_i=1 (and to_j < lw) then
+        elif from_i == 0:
             return by*self.subword(to_j, lw)
-        elif to_j == lw:   # third if to_j=1 (and from_i > 1) then
+        elif to_j == lw:
             return self.subword(0, from_i)*by
-        else:              # finally
+        else:
             return self.subword(0, from_i)*by*self.subword(to_j, lw)
 
     def is_cyclically_reduced(self):
@@ -1285,14 +1202,10 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
 
         l = len(other)
         if l == 1:
-            # self has to be a power of one generator
             gens = self.contains_generators()
             s = other in gens or other**-1 in gens
             return len(gens) == 1 and s
 
-        # if self is not cyclically reduced and it is a power of other,
-        # other isn't cyclically reduced and the parts removed during
-        # their reduction must be equal
         reduced, r1 = self.cyclic_reduction(removed=True)
         if not r1.is_identity:
             other, r2 = other.cyclic_reduction(removed=True)
@@ -1311,14 +1224,6 @@ class FreeGroupElement(CantSympify, DefaultPrinting, tuple):
 
 
 def letter_form_to_array_form(array_form, group):
-    """
-    This method converts a list given with possible repetitions of elements in
-    it. It returns a new list such that repetitions of consecutive elements is
-    removed and replace with a tuple element of size two such that the first
-    index contains `value` and the second index contains the number of
-    consecutive repetitions of `value`.
-
-    """
     a = list(array_form[:])
     new_array = []
     n = 1
@@ -1347,7 +1252,6 @@ def letter_form_to_array_form(array_form, group):
 
 
 def zero_mul_simp(l, index):
-    """Used to combine two reduced words."""
     while index >=0 and index < len(l) - 1 and l[index][0] is l[index + 1][0]:
         exp = l[index][1] + l[index + 1][1]
         base = l[index][0]

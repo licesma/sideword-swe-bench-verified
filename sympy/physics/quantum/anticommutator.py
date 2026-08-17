@@ -1,4 +1,3 @@
-"""The anti-commutator: ``{A,B} = A*B + B*A``."""
 
 from __future__ import print_function, division
 
@@ -12,9 +11,6 @@ __all__ = [
     'AntiCommutator'
 ]
 
-#-----------------------------------------------------------------------------
-# Anti-commutator
-#-----------------------------------------------------------------------------
 
 
 class AntiCommutator(Expr):
@@ -92,20 +88,16 @@ class AntiCommutator(Expr):
         if a.is_commutative or b.is_commutative:
             return Integer(2)*a*b
 
-        # [xA,yB]  ->  xy*[A,B]
         ca, nca = a.args_cnc()
         cb, ncb = b.args_cnc()
         c_part = ca + cb
         if c_part:
             return Mul(Mul(*c_part), cls(Mul._from_args(nca), Mul._from_args(ncb)))
 
-        # Canonical ordering of arguments
-        #The Commutator [A,B] is on canonical form if A < B.
         if a.compare(b) == 1:
             return cls(b, a)
 
     def doit(self, **hints):
-        """ Evaluate anticommutator """
         A = self.args[0]
         B = self.args[1]
         if isinstance(A, Operator) and isinstance(B, Operator):

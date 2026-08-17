@@ -1,4 +1,3 @@
-"""Printing subsystem"""
 
 from .pretty import pager_print, pretty, pretty_print, pprint, \
     pprint_use_unicode, pprint_try_use_unicode

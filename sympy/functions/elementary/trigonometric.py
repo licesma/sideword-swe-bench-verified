@@ -19,13 +19,9 @@ from sympy.core.compatibility import range
 from sympy.core.relational import Ne
 from sympy.functions.elementary.piecewise import Piecewise
 
-###############################################################################
-########################## TRIGONOMETRIC FUNCTIONS ############################
-###############################################################################
 
 
 class TrigonometricFunction(Function):
-    """Base class for trigonometric functions. """
 
     unbranched = True
 
@@ -169,9 +165,8 @@ def _pi_coeff(arg, cycles=1):
     elif arg.is_Mul:
         cx = arg.coeff(S.Pi)
         if cx:
-            c, x = cx.as_coeff_Mul()  # pi is not included as coeff
+            c, x = cx.as_coeff_Mul()
             if c.is_Float:
-                # recast exact binary fractions to Rationals
                 f = abs(c) % 1
                 if f != 0:
                     p = -int(round(log(f, 2).evalf()))
@@ -189,7 +184,7 @@ def _pi_coeff(arg, cycles=1):
                 if c2 == 1:
                     return x
                 elif not c2:
-                    if x.is_even is not None:  # known parity
+                    if x.is_even is not None:
                         return S.Zero
                     return S(2)
                 else:
@@ -310,8 +305,6 @@ class sin(TrigonometricFunction):
                     return cls(narg)
                 return None
 
-            # https://github.com/sympy/sympy/issues/6048
-            # transform a sine to a cosine, to avoid redundant code
             if pi_coeff.is_Rational:
                 x = pi_coeff % 2
                 if x > 1:
@@ -425,8 +418,7 @@ class sin(TrigonometricFunction):
         from sympy.functions.special.polynomials import chebyshevt, chebyshevu
         arg = self.args[0]
         x = None
-        if arg.is_Add:  # TODO, implement more if deep stuff here
-            # TODO: Do this more efficiently for more than two terms
+        if arg.is_Add:
             x, y = arg.as_two_terms()
             sx = sin(x, evaluate=False)._eval_expand_trig()
             sy = sin(y, evaluate=False)._eval_expand_trig()
@@ -435,10 +427,8 @@ class sin(TrigonometricFunction):
             return sx*cy + sy*cx
         else:
             n, x = arg.as_coeff_Mul(rational=True)
-            if n.is_Integer:  # n will be positive because of .eval
-                # canonicalization
+            if n.is_Integer:
 
-                # See http://mathworld.wolfram.com/Multiple-AngleFormulas.html
                 if n.is_odd:
                     return (-1)**((n - 1)/2)*chebyshevt(n, sin(x))
                 else:
@@ -530,10 +520,6 @@ class cos(TrigonometricFunction):
             elif arg is S.Zero:
                 return S.One
             elif arg is S.Infinity or arg is S.NegativeInfinity:
-                # In this case it is better to return AccumBounds(-1, 1)
-                # rather than returning S.NaN, since AccumBounds(-1, 1)
-                # preserves the information that sin(oo) is between
-                # -1 and 1, where S.NaN does not do that.
                 return AccumBounds(-1, 1)
 
         if isinstance(arg, AccumBounds):
@@ -563,13 +549,6 @@ class cos(TrigonometricFunction):
                     return cls(narg)
                 return None
 
-            # cosine formula #####################
-            # https://github.com/sympy/sympy/issues/6048
-            # explicit calculations are preformed for
-            # cos(k pi/n) for n = 8,10,12,15,20,24,30,40,60,120
-            # Some other exact values like cos(k pi/240) can be
-            # calculated using a partial-fraction decomposition
-            # by calling cos( X ).rewrite(sqrt)
             cst_table_some = {
                 3: S.Half,
                 5: (sqrt(5) + 1)/4,
@@ -584,10 +563,6 @@ class cos(TrigonometricFunction):
                     narg = (1 - pi_coeff)*S.Pi
                     return -cls(narg)
 
-                # If nested sqrt's are worse than un-evaluation
-                # you can require q to be in (1, 2, 3, 4, 6, 12)
-                # q <= 12, q=15, q=20, q=24, q=30, q=40, q=60, q=120 return
-                # expressions with 2 or fewer sqrt nestings.
                 table2 = {
                     12: (3, 4),
                     20: (4, 5),
@@ -701,12 +676,6 @@ class cos(TrigonometricFunction):
         from sympy.functions.special.polynomials import chebyshevt
 
         def migcdex(x):
-            # recursive calcuation of gcd and linear combination
-            # for a sequence of integers.
-            # Given  (x1, x2, x3)
-            # Returns (y1, y1, y3, g)
-            # such that g is the gcd and x1*y1+x2*y2+x3*y3 - g = 0
-            # Note, that this is only one such linear combination.
             if len(x) == 1:
                 return (1, x[0])
             if len(x) == 2:
@@ -740,18 +709,12 @@ class cos(TrigonometricFunction):
             return None
 
         if pi_coeff.is_integer:
-            # it was unevaluated
             return self.func(pi_coeff*S.Pi)
 
         if not pi_coeff.is_Rational:
             return None
 
         def _cospi257():
-            """ Express cos(pi/257) explicitly as a function of radicals
-                Based upon the equations in
-                http://math.stackexchange.com/questions/516142/how-does-cos2-pi-257-look-like-in-real-radicals
-                See also http://www.susqu.edu/brakke/constructions/257-gon.m.txt
-            """
             def f1(a, b):
                 return (a + sqrt(a**2 + b))/2, (a - sqrt(a**2 + b))/2
 
@@ -791,15 +754,9 @@ class cos(TrigonometricFunction):
                 sqrt(sqrt(2)*(-8*sqrt(17 + sqrt(17)) - (1 - sqrt(17))
                 *sqrt(17 - sqrt(17))) + 6*sqrt(17) + 34))/32),
             257: _cospi257()
-            # 65537 is the only other known Fermat prime and the very
-            # large expression is intentionally omitted from SymPy; see
-            # http://www.susqu.edu/brakke/constructions/65537-gon.m.txt
         }
 
         def _fermatCoords(n):
-            # if n can be factored in terms of Fermat primes with
-            # multiplicity of each being 1, return those primes, else
-            # False
             primes = []
             for p_i in cst_table_some:
                 quotient, remainder = divmod(n, p_i)
@@ -816,7 +773,7 @@ class cos(TrigonometricFunction):
                 rv = rv.expand()
             return rv
 
-        if not pi_coeff.q % 2:  # recursively remove factors of 2
+        if not pi_coeff.q % 2:
             pico2 = pi_coeff*2
             nval = cos(pico2*S.Pi).rewrite(sqrt)
             x = (pico2 + 1)/2
@@ -852,7 +809,7 @@ class cos(TrigonometricFunction):
         from sympy.functions.special.polynomials import chebyshevt
         arg = self.args[0]
         x = None
-        if arg.is_Add:  # TODO: Do this more efficiently for more than two terms
+        if arg.is_Add:
             x, y = arg.as_two_terms()
             sx = sin(x, evaluate=False)._eval_expand_trig()
             sy = sin(y, evaluate=False)._eval_expand_trig()
@@ -935,9 +892,6 @@ class tan(TrigonometricFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return atan
 
     @classmethod
@@ -1008,8 +962,6 @@ class tan(TrigonometricFunction):
                         return None
                     return (nvala - nvalb)/(1 + nvala*nvalb)
                 narg = ((pi_coeff + S.Half) % 1 - S.Half)*S.Pi
-                # see cos() to specify which expressions should  be
-                # expanded automatically in terms of radicals
                 cresult, sresult = cos(narg), cos(narg - S.Pi/2)
                 if not isinstance(cresult, cos) \
                         and not isinstance(sresult, cos):
@@ -1025,7 +977,7 @@ class tan(TrigonometricFunction):
                 tanm = tan(m)
                 if tanm is S.ComplexInfinity:
                     return -cot(x)
-                else: # tanm == 0
+                else:
                     return tan(x)
 
         if isinstance(arg, atan):
@@ -1230,9 +1182,6 @@ class cot(TrigonometricFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return acot
 
     @classmethod
@@ -1290,8 +1239,6 @@ class cot(TrigonometricFunction):
                         return None
                     return (1 + nvala*nvalb)/(nvalb - nvala)
                 narg = (((pi_coeff + S.Half) % 1) - S.Half)*S.Pi
-                # see cos() to specify which expressions should be
-                # expanded automatically in terms of radicals
                 cresult, sresult = cos(narg), cos(narg - S.Pi/2)
                 if not isinstance(cresult, cos) \
                         and not isinstance(sresult, cos):
@@ -1307,7 +1254,7 @@ class cot(TrigonometricFunction):
                 cotm = cot(m)
                 if cotm is S.ComplexInfinity:
                     return cot(x)
-                else: # cotm == 0
+                else:
                     return -tan(x)
 
         if isinstance(arg, acot):
@@ -1473,15 +1420,11 @@ class cot(TrigonometricFunction):
 
 
 class ReciprocalTrigonometricFunction(TrigonometricFunction):
-    """Base class for reciprocal functions of trigonometric functions. """
 
-    _reciprocal_of = None       # mandatory, to be defined in subclass
+    _reciprocal_of = None
 
-    # _is_even and _is_odd are used for correct evaluation of csc(-x), sec(-x)
-    # TODO refactor into TrigonometricFunction common parts of
-    # trigonometric functions eval() like even/odd, func(x+2*k*pi), etc.
-    _is_even = None  # optional, to be defined in subclass
-    _is_odd = None   # optional, to be defined in subclass
+    _is_even = None
+    _is_odd = None
 
     @classmethod
     def eval(cls, arg):
@@ -1513,19 +1456,14 @@ class ReciprocalTrigonometricFunction(TrigonometricFunction):
         return 1/t if t != None else t
 
     def _call_reciprocal(self, method_name, *args, **kwargs):
-        # Calls method_name on _reciprocal_of
         o = self._reciprocal_of(self.args[0])
         return getattr(o, method_name)(*args, **kwargs)
 
     def _calculate_reciprocal(self, method_name, *args, **kwargs):
-        # If calling method_name on _reciprocal_of returns a value != None
-        # then return the reciprocal of that value
         t = self._call_reciprocal(method_name, *args, **kwargs)
         return 1/t if t != None else t
 
     def _rewrite_reciprocal(self, method_name, arg):
-        # Special handling for rewrite functions. If reciprocal rewrite returns
-        # unmodified expression, then return None
         t = self._call_reciprocal(method_name, arg)
         if t != None and t != self._reciprocal_of(arg):
             return 1/t
@@ -1650,8 +1588,6 @@ class sec(ReciprocalTrigonometricFunction):
     @staticmethod
     @cacheit
     def taylor_term(n, x, *previous_terms):
-        # Reference Formula:
-        # http://functions.wolfram.com/ElementaryFunctions/Sec/06/01/02/01/
         from sympy.functions.combinatorial.numbers import euler
         if n < 0 or n % 2 == 1:
             return S.Zero
@@ -1825,13 +1761,9 @@ class sinc(TrigonometricFunction):
         return Piecewise((sin(arg)/arg, Ne(arg, 0)), (1, True))
 
 
-###############################################################################
-########################### TRIGONOMETRIC INVERSES ############################
-###############################################################################
 
 
 class InverseTrigonometricFunction(Function):
-    """Base class for inverse trigonometric functions."""
 
     pass
 
@@ -1988,9 +1920,6 @@ class asin(InverseTrigonometricFunction):
         return x.is_real and (1 - abs(x)).is_nonnegative
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return sin
 
 
@@ -2131,9 +2060,6 @@ class acos(InverseTrigonometricFunction):
         return atan(sqrt(1 - x**2)/x) + (S.Pi/2)*(1 - x*sqrt(1/x**2))
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return cos
 
     def _eval_rewrite_as_acot(self, arg):
@@ -2288,9 +2214,6 @@ class atan(InverseTrigonometricFunction):
             return super(atan, self)._eval_aseries(n, args0, x, logx)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return tan
 
     def _eval_rewrite_as_asin(self, arg):
@@ -2310,24 +2233,6 @@ class atan(InverseTrigonometricFunction):
 
 
 class acot(InverseTrigonometricFunction):
-    """
-    The inverse cotangent function.
-
-    Returns the arc cotangent of x (measured in radians).
-
-    See Also
-    ========
-
-    sin, csc, cos, sec, tan, cot
-    asin, acsc, acos, asec, atan, atan2
-
-    References
-    ==========
-
-    .. [1] http://en.wikipedia.org/wiki/Inverse_trigonometric_functions
-    .. [2] http://dlmf.nist.gov/4.23
-    .. [3] http://functions.wolfram.com/ElementaryFunctions/ArcCot
-    """
 
     def fdiff(self, argindex=1):
         if argindex == 1:
@@ -2396,7 +2301,7 @@ class acot(InverseTrigonometricFunction):
     @cacheit
     def taylor_term(n, x, *previous_terms):
         if n == 0:
-            return S.Pi / 2  # FIX THIS
+            return S.Pi / 2
         elif n < 0 or n % 2 == 0:
             return S.Zero
         else:
@@ -2428,9 +2333,6 @@ class acot(InverseTrigonometricFunction):
             - log(1 + S.ImaginaryUnit/x))
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return cot
 
     def _eval_rewrite_as_asin(self, arg):
@@ -2525,9 +2427,6 @@ class asec(InverseTrigonometricFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return sec
 
     def _eval_as_leading_term(self, x):
@@ -2617,9 +2516,6 @@ class acsc(InverseTrigonometricFunction):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return csc
 
     def _eval_as_leading_term(self, x):
@@ -2749,7 +2645,6 @@ class atan2(InverseTrigonometricFunction):
         from sympy import Heaviside, im, re
         if x is S.NegativeInfinity:
             if y.is_zero:
-                # Special case y = 0 because we define Heaviside(0) = 1/2
                 return S.Pi
             return 2*S.Pi*(Heaviside(re(y))) - S.Pi
         elif x is S.Infinity:
@@ -2803,10 +2698,8 @@ class atan2(InverseTrigonometricFunction):
     def fdiff(self, argindex):
         y, x = self.args
         if argindex == 1:
-            # Diff wrt y
             return x/(x**2 + y**2)
         elif argindex == 2:
-            # Diff wrt x
             return -y/(x**2 + y**2)
         else:
             raise ArgumentIndexError(self, argindex)

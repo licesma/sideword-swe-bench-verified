@@ -107,11 +107,8 @@ def _getnargs_old(eval_):
     if evalargspec.varargs:
         return None
     else:
-        evalargs = len(evalargspec.args) - 1  # subtract 1 for cls
+        evalargs = len(evalargspec.args) - 1
         if evalargspec.defaults:
-            # if there are default args then they are optional; the
-            # fewest args will occur when all defaults are used and
-            # the most when none are used (i.e. all args are given)
             return tuple(range(
                 evalargs - len(evalargspec.defaults), evalargs + 1))
 
@@ -133,21 +130,12 @@ def _getnargs_new(eval_):
 
 
 class FunctionClass(ManagedProperties):
-    """
-    Base class for function classes. FunctionClass is a subclass of type.
-
-    Use Function('<function name>' [ , signature ]) to create
-    undefined function classes.
-    """
     _new = type.__new__
 
     def __init__(cls, *args, **kwargs):
-        # honor kwarg value or class-defined value before using
-        # the number of arguments in the eval function (if present)
         nargs = kwargs.pop('nargs', cls.__dict__.get('nargs', _getnargs(cls)))
         super(FunctionClass, cls).__init__(args, kwargs)
 
-        # Canonicalize nargs here; change to set in nargs.
         if is_sequence(nargs):
             if not nargs:
                 raise ValueError(filldedent('''
@@ -164,18 +152,11 @@ class FunctionClass(ManagedProperties):
 
     @property
     def __signature__(self):
-        """
-        Allow Python 3's inspect.signature to give a useful signature for
-        Function subclasses.
-        """
-        # Python 3 only, but backports (like the one in IPython) still might
-        # call this.
         try:
             from inspect import signature
         except ImportError:
             return None
 
-        # TODO: Look at nargs
         return signature(self.eval)
 
     @property
@@ -214,8 +195,6 @@ class FunctionClass(ManagedProperties):
         1
         """
         from sympy.sets.sets import FiniteSet
-        # XXX it would be nice to handle this in __init__ but there are import
-        # problems with trying to import FiniteSet there
         return FiniteSet(*self._nargs) if self._nargs else S.Naturals0
 
     def __repr__(cls):
@@ -223,12 +202,6 @@ class FunctionClass(ManagedProperties):
 
 
 class Application(with_metaclass(FunctionClass, Basic)):
-    """
-    Base class for applied functions.
-
-    Instances of Application represent the result of applying an application of
-    any type to any object.
-    """
 
     is_Function = True
 
@@ -239,8 +212,6 @@ class Application(with_metaclass(FunctionClass, Basic)):
 
         args = list(map(sympify, args))
         evaluate = options.pop('evaluate', global_evaluate[0])
-        # WildFunction (and anything else like it) may have nargs defined
-        # and we throw that value away here
         options.pop('nargs', None)
 
         if options:
@@ -253,13 +224,7 @@ class Application(with_metaclass(FunctionClass, Basic)):
 
         obj = super(Application, cls).__new__(cls, *args, **options)
 
-        # make nargs uniform here
         try:
-            # things passing through here:
-            #  - functions subclassed from Function (e.g. myfunc(1).nargs)
-            #  - functions like cos(1).nargs
-            #  - AppliedUndef with given nargs like Function('f', nargs=1)(1).nargs
-            # Canonicalize nargs here
             if is_sequence(obj.nargs):
                 nargs = tuple(ordered(set(obj.nargs)))
             elif obj.nargs is not None:
@@ -267,40 +232,12 @@ class Application(with_metaclass(FunctionClass, Basic)):
             else:
                 nargs = None
         except AttributeError:
-            # things passing through here:
-            #  - WildFunction('f').nargs
-            #  - AppliedUndef with no nargs like Function('f')(1).nargs
-            nargs = obj._nargs  # note the underscore here
-        # convert to FiniteSet
+            nargs = obj._nargs
         obj.nargs = FiniteSet(*nargs) if nargs else Naturals0()
         return obj
 
     @classmethod
     def eval(cls, *args):
-        """
-        Returns a canonical form of cls applied to arguments args.
-
-        The eval() method is called when the class cls is about to be
-        instantiated and it should return either some simplified instance
-        (possible of some other class), or if the class cls should be
-        unmodified, return None.
-
-        Examples of eval() for the function "sign"
-        ---------------------------------------------
-
-        @classmethod
-        def eval(cls, arg):
-            if arg is S.NaN:
-                return S.NaN
-            if arg is S.Zero: return S.Zero
-            if arg.is_positive: return S.One
-            if arg.is_negative: return S.NegativeOne
-            if isinstance(arg, Mul):
-                coeff, terms = arg.as_coeff_Mul(rational=True)
-                if coeff is not S.One:
-                    return cls(coeff) * cls(terms)
-
-        """
         return
 
     @property
@@ -415,17 +352,11 @@ class Function(Application, Expr):
 
     @cacheit
     def __new__(cls, *args, **options):
-        # Handle calls like Function('f')
         if cls is Function:
             return UndefinedFunction(*args, **options)
 
         n = len(args)
         if n not in cls.nargs:
-            # XXX: exception message must be in exactly this format to
-            # make it work with NumPy's functions like vectorize(). See,
-            # for example, https://github.com/numpy/numpy/issues/1697.
-            # The ideal solution would be just to attach metadata to
-            # the exception and change NumPy to take advantage of this.
             temp = ('%(name)s takes %(qual)s %(args)s '
                    'argument%(plural)s (%(given)s given)')
             raise TypeError(temp % {
@@ -447,15 +378,6 @@ class Function(Application, Expr):
 
     @classmethod
     def _should_evalf(cls, arg):
-        """
-        Decide if the function should automatically evalf().
-
-        By default (in this implementation), this happens if (and only if) the
-        ARG is a floating point number.
-        This function is used by __new__.
-
-        Returns the precision to evalf to, or -1 if it shouldn't evalf.
-        """
         from sympy.core.evalf import pure_complex
         if arg.is_Float:
             return arg._prec
@@ -498,16 +420,12 @@ class Function(Application, Expr):
 
     @property
     def is_commutative(self):
-        """
-        Returns whether the functon is commutative.
-        """
         if all(getattr(t, 'is_commutative') for t in self.args):
             return True
         else:
             return False
 
     def _eval_evalf(self, prec):
-        # Lookup mpmath function based on name
         fname = self.func.__name__
         try:
             if not hasattr(mpmath, fname):
@@ -520,22 +438,10 @@ class Function(Application, Expr):
             except (AttributeError, TypeError, ValueError):
                 return
 
-        # Convert all args to mpf or mpc
-        # Convert the arguments to *higher* precision than requested for the
-        # final result.
-        # XXX + 5 is a guess, it is similar to what is used in evalf.py. Should
-        #     we be more intelligent about it?
         try:
             args = [arg._to_mpmath(prec + 5) for arg in self.args]
             def bad(m):
                 from mpmath import mpf, mpc
-                # the precision of an mpf value is the last element
-                # if that is 1 (and m[1] is not 1 which would indicate a
-                # power of 2), then the eval failed; so check that none of
-                # the arguments failed to compute to a finite precision.
-                # Note: An mpc value has two parts, the re and imag tuple;
-                # check each of those parts, too. Anything else is allowed to
-                # pass
                 if isinstance(m, mpf):
                     m = m._mpf_
                     return m[1] !=1 and m[-1] == 1
@@ -546,7 +452,7 @@ class Function(Application, Expr):
                 else:
                     return False
             if any(bad(a) for a in args):
-                raise ValueError  # one or more args failed to compute with significance
+                raise ValueError
         except ValueError:
             return
 
@@ -556,7 +462,6 @@ class Function(Application, Expr):
         return Expr._from_mpmath(v, prec)
 
     def _eval_derivative(self, s):
-        # f(x).diff(s) -> x.diff(s) * f.fdiff(1)(s)
         i = 0
         l = []
         for a in self.args:
@@ -578,18 +483,9 @@ class Function(Application, Expr):
         return fuzzy_and(a.is_complex for a in self.args)
 
     def as_base_exp(self):
-        """
-        Returns the method as the 2-tuple (base, exponent).
-        """
         return self, S.One
 
     def _eval_aseries(self, n, args0, x, logx):
-        """
-        Compute an asymptotic expansion around args0, in terms of self.args.
-        This function is only used internally by _eval_nseries and should not
-        be called directly; derived classes can overwrite this to implement
-        asymptotic expansions.
-        """
         from sympy.utilities.misc import filldedent
         raise PoleError(filldedent('''
             Asymptotic expansion of %s around %s is
@@ -623,18 +519,10 @@ class Function(Application, Expr):
         args0 = [t.limit(x, 0) for t in args]
         if any(t.is_finite is False for t in args0):
             from sympy import oo, zoo, nan
-            # XXX could use t.as_leading_term(x) here but it's a little
-            # slower
             a = [t.compute_leading_term(x, logx=logx) for t in args]
             a0 = [t.limit(x, 0) for t in a]
             if any([t.has(oo, -oo, zoo, nan) for t in a0]):
                 return self._eval_aseries(n, args0, x, logx)
-            # Careful: the argument goes to oo, but only logarithmically so. We
-            # are supposed to do a power series expansion "around the
-            # logarithmic term". e.g.
-            #      f(1+x+log(x))
-            #     -> f(1+logx) + x*f'(1+logx) + O(x**2)
-            # where 'logx' is given in the argument
             a = [t._eval_nseries(x, n, logx) for t in args]
             z = [r - r0 for (r, r0) in zip(a, a0)]
             p = [Dummy() for t in z]
@@ -662,8 +550,6 @@ class Function(Application, Expr):
             e = self
             e1 = e.expand()
             if e == e1:
-                #for example when e = sin(x+1) or e = sin(cos(x))
-                #let's try the general algorithm
                 term = e.subs(x, S.Zero)
                 if term.is_finite is False or term is S.NaN:
                     raise PoleError("Cannot expand %s around 0" % (self))
@@ -677,7 +563,6 @@ class Function(Application, Expr):
                     e = e.diff(_x)
                     subs = e.subs(_x, S.Zero)
                     if subs is S.NaN:
-                        # try to evaluate a limit if we have to
                         subs = e.limit(_x, S.Zero)
                     if subs.is_finite is False:
                         raise PoleError("Cannot expand %s around 0" % (self))
@@ -689,7 +574,6 @@ class Function(Application, Expr):
         arg = self.args[0]
         l = []
         g = None
-        # try to predict a number of terms needed
         nterms = n + 2
         cf = Order(arg.as_leading_term(x), x).getn()
         if cf != 0:
@@ -701,9 +585,6 @@ class Function(Application, Expr):
         return Add(*l) + Order(x**n, x)
 
     def fdiff(self, argindex=1):
-        """
-        Returns the first derivative of the function.
-        """
         if not (1 <= argindex <= len(self.args)):
             raise ArgumentIndexError(self, argindex)
 
@@ -711,12 +592,10 @@ class Function(Application, Expr):
             for i in range(len(self.args)):
                 if i == argindex - 1:
                     continue
-                # See issue 8510
                 if self.args[argindex - 1] in self.args[i].free_symbols:
                     break
             else:
                 return Derivative(self, self.args[argindex - 1], evaluate=False)
-        # See issue 4624 and issue 4719 and issue 5600
         arg_dummy = Dummy('xi_%i' % argindex, dummy_index=hash(self.args[argindex - 1]))
         new_args = [arg for arg in self.args]
         new_args[argindex-1] = arg_dummy
@@ -724,28 +603,10 @@ class Function(Application, Expr):
             arg_dummy, self.args[argindex - 1])
 
     def _eval_as_leading_term(self, x):
-        """Stub that should be overridden by new Functions to return
-        the first non-zero term in a series if ever an x-dependent
-        argument whose leading term vanishes as x -> 0 might be encountered.
-        See, for example, cos._eval_as_leading_term.
-        """
         from sympy import Order
         args = [a.as_leading_term(x) for a in self.args]
         o = Order(1, x)
         if any(x in a.free_symbols and o.contains(a) for a in args):
-            # Whereas x and any finite number are contained in O(1, x),
-            # expressions like 1/x are not. If any arg simplified to a
-            # vanishing expression as x -> 0 (like x or x**2, but not
-            # 3, 1/x, etc...) then the _eval_as_leading_term is needed
-            # to supply the first non-zero term of the series,
-            #
-            # e.g. expression    leading term
-            #      ----------    ------------
-            #      cos(1/x)      cos(1/x)
-            #      cos(cos(x))   cos(1)
-            #      cos(x)        1        <- _eval_as_leading_term needed
-            #      sin(x)        x        <- _eval_as_leading_term needed
-            #
             raise NotImplementedError(
                 '%s has no _eval_as_leading_term routine' % self.func)
         else:
@@ -757,26 +618,18 @@ class Function(Application, Expr):
         func = getattr(sage, fname,None)
         args = [arg._sage_() for arg in self.args]
 
-        # In the case the function is not known in sage:
         if func is None:
             import sympy
             if getattr(sympy, fname,None) is None:
-                # abstract function
                 return sage.function(fname)(*args)
 
             else:
-                # the function defined in sympy is not known in sage
-                # this exception is catched in sage
                 raise AttributeError
 
         return func(*args)
 
 
 class AppliedUndef(Function):
-    """
-    Base class for expressions resulting from the application of an undefined
-    function.
-    """
 
     def __new__(cls, *args, **options):
         args = list(map(sympify, args))
@@ -794,20 +647,12 @@ class AppliedUndef(Function):
         return func
 
 class UndefinedFunction(FunctionClass):
-    """
-    The (meta)class of undefined functions.
-    """
     def __new__(mcl, name, bases=(AppliedUndef,), __dict__=None, **kwargs):
         __dict__ = __dict__ or {}
-        # Allow Function('f', real=True)
         __dict__.update({'is_' + arg: val for arg, val in kwargs.items() if arg in _assume_defined})
-        # You can add other attributes, although they do have to be hashable
-        # (but seriously, if you want to add anything other than assumptions,
-        # just subclass Function)
         __dict__.update(kwargs)
-        # Save these for __eq__
         __dict__.update({'_extra_kwargs': kwargs})
-        __dict__['__module__'] = None # For pickling
+        __dict__['__module__'] = None
         ret = super(UndefinedFunction, mcl).__new__(mcl, name, bases, __dict__)
         return ret
 
@@ -882,7 +727,6 @@ class WildFunction(Function, AtomicExpr):
         cls.name = name
         nargs = assumptions.pop('nargs', S.Naturals0)
         if not isinstance(nargs, Set):
-            # Canonicalize nargs here.  See also FunctionClass.
             if is_sequence(nargs):
                 nargs = tuple(ordered(set(nargs)))
             elif nargs is not None:
@@ -1099,8 +943,6 @@ class Derivative(Expr):
 
         expr = sympify(expr)
 
-        # There are no variables, we differentiate wrt all of the free symbols
-        # in expr.
         if not variables:
             variables = expr.free_symbols
             if len(variables) != 1:
@@ -1118,25 +960,17 @@ class Derivative(Expr):
                         expression, the variable(s) of differentiation
                         must be supplied to differentiate %s''' % expr))
 
-        # Standardize the variables by sympifying them and making appending a
-        # count of 1 if there is only one variable: diff(e,x)->diff(e,x,1).
         variables = list(sympify(variables))
         if not variables[-1].is_Integer or len(variables) == 1:
             variables.append(S.One)
 
-        # Split the list of variables into a list of the variables we are diff
-        # wrt, where each element of the list has the form (s, count) where
-        # s is the entity to diff wrt and count is the order of the
-        # derivative.
         variable_count = []
         all_zero = True
         i = 0
-        while i < len(variables) - 1:  # process up to final Integer
+        while i < len(variables) - 1:
             v, count = variables[i: i + 2]
             iwas = i
             if v._diff_wrt:
-                # We need to test the more specific case of count being an
-                # Integer first.
                 if count.is_Integer:
                     count = int(count)
                     i += 2
@@ -1144,7 +978,7 @@ class Derivative(Expr):
                     count = 1
                     i += 1
 
-            if i == iwas:  # didn't get an update because of bad input
+            if i == iwas:
                 from sympy.utilities.misc import filldedent
                 last_digit = int(str(count)[-1])
                 ordinal = 'st' if last_digit == 1 else 'nd' if last_digit == 2 else 'rd' if last_digit == 3 else 'th'
@@ -1157,59 +991,30 @@ class Derivative(Expr):
             if count:
                 variable_count.append((v, count))
 
-        # We make a special case for 0th derivative, because there is no
-        # good way to unambiguously print this.
         if all_zero:
             return expr
 
-        # Pop evaluate because it is not really an assumption and we will need
-        # to track it carefully below.
         evaluate = assumptions.pop('evaluate', False)
 
-        # Look for a quick exit if there are symbols that don't appear in
-        # expression at all. Note, this cannnot check non-symbols like
-        # functions and Derivatives as those can be created by intermediate
-        # derivatives.
         if evaluate and all(isinstance(sc[0], Symbol) for sc in variable_count):
             symbol_set = set(sc[0] for sc in variable_count)
             if symbol_set.difference(expr.free_symbols):
                 return S.Zero
 
-        # We make a generator so as to only generate a variable when necessary.
-        # If a high order of derivative is requested and the expr becomes 0
-        # after a few differentiations, then we won't need the other variables.
         variablegen = (v for v, count in variable_count for i in range(count))
 
-        # If we can't compute the derivative of expr (but we wanted to) and
-        # expr is itself not a Derivative, finish building an unevaluated
-        # derivative class by calling Expr.__new__.
         if (not (hasattr(expr, '_eval_derivative') and evaluate) and
            (not isinstance(expr, Derivative))):
             variables = list(variablegen)
-            # If we wanted to evaluate, we sort the variables into standard
-            # order for later comparisons. This is too aggressive if evaluate
-            # is False, so we don't do it in that case.
             if evaluate:
-                #TODO: check if assumption of discontinuous derivatives exist
                 variables = cls._sort_variables(variables)
-            # Here we *don't* need to reinject evaluate into assumptions
-            # because we are done with it and it is not an assumption that
-            # Expr knows about.
             obj = Expr.__new__(cls, expr, *variables, **assumptions)
             return obj
 
-        # Compute the derivative now by repeatedly calling the
-        # _eval_derivative method of expr for each variable. When this method
-        # returns None, the derivative couldn't be computed wrt that variable
-        # and we save the variable for later.
         unhandled_variables = []
 
-        # Once we encouter a non_symbol that is unhandled, we stop taking
-        # derivatives entirely. This is because derivatives wrt functions
-        # don't commute with derivatives wrt symbols and we can't safely
-        # continue.
         unhandled_non_symbol = False
-        nderivs = 0  # how many derivatives were performed
+        nderivs = 0
         for v in variablegen:
             is_symbol = v.is_symbol
 
@@ -1226,8 +1031,6 @@ class Derivative(Expr):
                 if not is_symbol:
                     if obj is not None:
                         if not old_v.is_symbol and obj.is_Derivative:
-                            # Derivative evaluated at a point that is not a
-                            # symbol
                             obj = Subs(obj, v, old_v)
                         else:
                             obj = obj.xreplace({v: old_v})
@@ -1246,8 +1049,6 @@ class Derivative(Expr):
             unhandled_variables = cls._sort_variables(unhandled_variables)
             expr = Expr.__new__(cls, expr, *unhandled_variables, **assumptions)
         else:
-            # We got a Derivative at the end of it all, and we rebuild it by
-            # sorting its variables.
             if isinstance(expr, Derivative):
                 expr = cls(
                     expr.args[0], *cls._sort_variables(expr.args[1:])
@@ -1327,23 +1128,13 @@ class Derivative(Expr):
         return self.expr.is_commutative
 
     def _eval_derivative(self, v):
-        # If the variable s we are diff wrt is not in self.variables, we
-        # assume that we might be able to take the derivative.
         if v not in self.variables:
             obj = self.expr.diff(v)
             if obj is S.Zero:
                 return S.Zero
             if isinstance(obj, Derivative):
                 return obj.func(obj.expr, *(self.variables + obj.variables))
-            # The derivative wrt s could have simplified things such that the
-            # derivative wrt things in self.variables can now be done. Thus,
-            # we set evaluate=True to see if there are any other derivatives
-            # that can be done. The most common case is when obj is a simple
-            # number so that the derivative wrt anything else will vanish.
             return self.func(obj, *self.variables, evaluate=True)
-        # In this case s was in self.variables so the derivatve wrt s has
-        # already been attempted and was not computed, either because it
-        # couldn't be or evaluate=False originally.
         return self.func(self.expr, *(self.variables + (v, )), evaluate=False)
 
     def doit(self, **hints):
@@ -1355,12 +1146,6 @@ class Derivative(Expr):
 
     @_sympifyit('z0', NotImplementedError)
     def doit_numerically(self, z0):
-        """
-        Evaluate the derivative at z numerically.
-
-        When we can represent derivatives at a point, this should be folded
-        into the normal evalf. For now, we need a special method.
-        """
         import mpmath
         from sympy.core.expr import Expr
         if len(self.free_symbols) != 1 or len(self.variables) != 1:
@@ -1389,18 +1174,13 @@ class Derivative(Expr):
 
     def _eval_subs(self, old, new):
         if old in self.variables and not new._diff_wrt:
-            # issue 4719
             return Subs(self, old, new)
-        # If both are Derivatives with the same expr, check if old is
-        # equivalent to self or if old is a subderivative of self.
         if old.is_Derivative and old.expr == self.expr:
-            # Check if canonnical order of variables is equal.
             old_vars = collections.Counter(old.variables)
             self_vars = collections.Counter(self.variables)
             if old_vars == self_vars:
                 return new
 
-            # collections.Counter doesn't have __le__
             def _subset(a, b):
                 return all(a[i] <= b[i] for i in a)
 
@@ -1561,12 +1341,10 @@ class Lambda(Expr):
 
     @property
     def variables(self):
-        """The variables used in the internal representation of the function"""
         return self._args[0]
 
     @property
     def expr(self):
-        """The return value of the function"""
         return self._args[1]
 
     @property
@@ -1575,13 +1353,7 @@ class Lambda(Expr):
 
     def __call__(self, *args):
         n = len(args)
-        if n not in self.nargs:  # Lambda only ever has 1 value in nargs
-            # XXX: exception message must be in exactly this format to
-            # make it work with NumPy's functions like vectorize(). See,
-            # for example, https://github.com/numpy/numpy/issues/1697.
-            # The ideal solution would be just to attach metadata to
-            # the exception and change NumPy to take advantage of this.
-            ## XXX does this apply to Lambda? If not, remove this comment.
+        if n not in self.nargs:
             temp = ('%(name)s takes exactly %(args)s '
                    'argument%(plural)s (%(given)s given)')
             raise TypeError(temp % {
@@ -1613,7 +1385,6 @@ class Lambda(Expr):
 
     @property
     def is_identity(self):
-        """Return ``True`` if this ``Lambda`` is an identity function. """
         if len(self.args) == 2:
             return self.args[0] == self.args[1]
         else:
@@ -1682,8 +1453,6 @@ class Subs(Expr):
 
         expr = sympify(expr)
 
-        # use symbols with names equal to the point value (with preppended _)
-        # to give a variable-independent expression
         pre = "_"
         pts = sorted(set(point), key=default_sort_key)
         from sympy.printing import StrPrinter
@@ -1697,12 +1466,6 @@ class Subs(Expr):
             s_pts = {p: Symbol(pre + mystr(p)) for p in pts}
             reps = [(v, s_pts[p])
                 for v, p in zip(variables, point)]
-            # if any underscore-preppended symbol is already a free symbol
-            # and is a variable with a different point value, then there
-            # is a clash, e.g. _0 clashes in Subs(_0 + _1, (_0, _1), (1, 0))
-            # because the new symbol that would be created is _1 but _1
-            # is already mapped to 0 so __0 and __1 are used for the new
-            # symbols
             if any(r in expr.free_symbols and
                    r in variables and
                    Symbol(pre + mystr(point[variables.index(r)])) != r
@@ -1728,17 +1491,14 @@ class Subs(Expr):
 
     @property
     def variables(self):
-        """The variables to be evaluated"""
         return self._args[1]
 
     @property
     def expr(self):
-        """The expression on which the substitution operates"""
         return self._args[0]
 
     @property
     def point(self):
-        """The values for which the variables are to be substituted"""
         return self._args[2]
 
     @property
@@ -1782,7 +1542,6 @@ class Subs(Expr):
 
     def _eval_nseries(self, x, n, logx):
         if x in self.point:
-            # x is the variable being substituted into
             apos = self.point.index(x)
             other = self.variables[apos]
             arg = self.expr.nseries(other, n=n, logx=logx)
@@ -1800,10 +1559,7 @@ class Subs(Expr):
             xvar = self.variables[ipos]
             return self.expr.as_leading_term(xvar)
         if x in self.variables:
-            # if `x` is a dummy variable, it means it won't exist after the
-            # substitution has been performed:
             return self
-        # The variable is independent of the substitution:
         return self.expr.as_leading_term(x)
 
 
@@ -2196,7 +1952,6 @@ def expand(e, deep=True, modulus=None, power_base=True, power_exp=True,
     expand_power_base, expand_power_exp, expand_func, hyperexpand
 
     """
-    # don't modify this; modify the Expr.expand method
     hints['power_base'] = power_base
     hints['power_exp'] = power_exp
     hints['mul'] = mul
@@ -2205,12 +1960,8 @@ def expand(e, deep=True, modulus=None, power_base=True, power_exp=True,
     hints['basic'] = basic
     return sympify(e).expand(deep=deep, modulus=modulus, **hints)
 
-# This is a special application of two hints
 
 def _mexpand(expr, recursive=False):
-    # expand multinomials and then expand products; this may not always
-    # be sufficient to give a fully expanded expression (see
-    # test_issue_8247_8354 in test_arit)
     if expr is None:
         return
     was = None
@@ -2221,7 +1972,6 @@ def _mexpand(expr, recursive=False):
     return expr
 
 
-# These are simple wrappers around single hints.
 
 
 def expand_mul(expr, deep=True):
@@ -2507,12 +2257,10 @@ def count_ops(expr, visual=False):
         while args:
             a = args.pop()
 
-            # XXX: This is a hack to support non-Basic args
             if isinstance(a, string_types):
                 continue
 
             if a.is_Rational:
-                #-1/3 = NEG + DIV
                 if a is not S.One:
                     if a.p < 0:
                         ops.append(NEG)
@@ -2532,13 +2280,13 @@ def count_ops(expr, visual=False):
                     if n < 0:
                         ops.append(NEG)
                     args.append(d)
-                    continue  # won't be -Mul but could be Add
+                    continue
                 elif d is not S.One:
                     if not d.is_Integer:
                         args.append(d)
                     ops.append(DIV)
                     args.append(n)
-                    continue  # could be -Mul
+                    continue
             elif a.is_Add:
                 aargs = list(a.args)
                 negs = 0
@@ -2552,14 +2300,14 @@ def count_ops(expr, visual=False):
                         args.append(ai)
                         if i > 0:
                             ops.append(ADD)
-                if negs == len(aargs):  # -x - y = NEG + SUB
+                if negs == len(aargs):
                     ops.append(NEG)
-                elif _coeff_isneg(aargs[0]):  # -x + y = SUB, but already recorded ADD
+                elif _coeff_isneg(aargs[0]):
                     ops.append(SUB - ADD)
                 continue
             if a.is_Pow and a.exp is S.NegativeOne:
                 ops.append(DIV)
-                args.append(a.base)  # won't be -Mul but could be Add
+                args.append(a.base)
                 continue
             if (a.is_Mul or
                 a.is_Pow or
@@ -2568,7 +2316,6 @@ def count_ops(expr, visual=False):
                     isinstance(a, Integral)):
 
                 o = Symbol(a.func.__name__.upper())
-                # count the args
                 if (a.is_Mul or isinstance(a, LatticeOp)):
                     ops.append(o*(len(a.args) - 1))
                 else:
@@ -2589,7 +2336,7 @@ def count_ops(expr, visual=False):
         ops.append(o)
     elif not isinstance(expr, Basic):
         ops = []
-    else:  # it's Basic not isinstance(expr, Expr):
+    else:
         if not isinstance(expr, Basic):
             raise TypeError("Invalid type of expr")
         else:
@@ -2598,7 +2345,6 @@ def count_ops(expr, visual=False):
             while args:
                 a = args.pop()
 
-                # XXX: This is a hack to support non-Basic args
                 if isinstance(a, string_types):
                     continue
 
@@ -2655,17 +2401,13 @@ def nfloat(expr, n=15, exponent=False):
     if rv.is_Number:
         return Float(rv, n)
     elif rv.is_number:
-        # evalf doesn't always set the precision
         rv = rv.n(n)
         if rv.is_Number:
             rv = Float(rv.n(n), n)
         else:
-            pass  # pure_complex(rv) is likely True
+            pass
         return rv
 
-    # watch out for RootOf instances that don't like to have
-    # their exponents replaced with Dummies and also sometimes have
-    # problems with evaluating at low precision (issue 6393)
     rv = rv.xreplace({ro: ro.n(n) for ro in rv.atoms(RootOf)})
 
     if not exponent:
@@ -2675,8 +2417,6 @@ def nfloat(expr, n=15, exponent=False):
     if not exponent:
         rv = rv.xreplace({d.exp: p.exp for p, d in reps})
     else:
-        # Pow._eval_evalf special cases Integer exponents so if
-        # exponent is suppose to be handled we have to do so here
         rv = rv.xreplace(Transform(
             lambda x: Pow(x.base, Float(x.exp, n)),
             lambda x: x.is_Pow and x.exp.is_Integer))

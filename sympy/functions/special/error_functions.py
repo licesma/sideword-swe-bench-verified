@@ -1,5 +1,3 @@
-""" This module contains various functions that are special cases
-    of incomplete gamma functions. It should probably be renamed. """
 
 from __future__ import print_function, division
 
@@ -16,12 +14,7 @@ from sympy.functions.elementary.trigonometric import cos, sin, sinc
 from sympy.functions.special.hyper import hyper, meijerg
 from sympy.core.compatibility import range
 
-# TODO series expansions
-# TODO see the "Note:" in Ei
 
-###############################################################################
-################################ ERROR FUNCTION ###############################
-###############################################################################
 
 
 class erf(Function):
@@ -105,9 +98,6 @@ class erf(Function):
 
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return erfinv
 
     @classmethod
@@ -131,12 +121,10 @@ class erf(Function):
         if isinstance(arg, erf2inv) and arg.args[0] is S.Zero:
             return arg.args[1]
 
-        # Try to pull out factors of I
         t = arg.extract_multiplicatively(S.ImaginaryUnit)
         if t is S.Infinity or t is S.NegativeInfinity:
             return arg
 
-        # Try to pull out factors of -1
         if arg.could_extract_minus_sign():
             return -cls(-arg)
 
@@ -297,9 +285,6 @@ class erfc(Function):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return erfcinv
 
     @classmethod
@@ -318,12 +303,10 @@ class erfc(Function):
         if isinstance(arg, erfcinv):
             return arg.args[0]
 
-        # Try to pull out factors of I
         t = arg.extract_multiplicatively(S.ImaginaryUnit)
         if t is S.Infinity or t is S.NegativeInfinity:
             return -arg
 
-        # Try to pull out factors of -1
         if arg.could_extract_minus_sign():
             return S(2) - cls(-arg)
 
@@ -491,11 +474,9 @@ class erfi(Function):
             elif z is S.Infinity:
                 return S.Infinity
 
-        # Try to pull out factors of -1
         if z.could_extract_minus_sign():
             return -cls(-z)
 
-        # Try to pull out factors of I
         nz = z.extract_multiplicatively(I)
         if nz is not None:
             if nz is S.Infinity:
@@ -662,7 +643,6 @@ class erf2(Function):
         if isinstance(y, erf2inv) and y.args[0] == x:
             return y.args[1]
 
-        #Try to pull out -1 factor
         sign_x = x.could_extract_minus_sign()
         sign_y = y.could_extract_minus_sign()
         if (sign_x and sign_y):
@@ -762,9 +742,6 @@ class erfinv(Function):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return erf
 
     @classmethod
@@ -781,7 +758,6 @@ class erfinv(Function):
         if isinstance(z, erf) and z.args[0].is_real:
             return z.args[0]
 
-        # Try to pull out factors of -1
         nz = z.extract_multiplicatively(-1)
         if nz is not None and (isinstance(nz, erf) and (nz.args[0]).is_real):
             return -nz.args[0]
@@ -840,9 +816,6 @@ class erfcinv (Function):
             raise ArgumentIndexError(self, argindex)
 
     def inverse(self, argindex=1):
-        """
-        Returns the inverse of this function.
-        """
         return erfc
 
     @classmethod
@@ -939,9 +912,6 @@ class erf2inv(Function):
             return erfinv(x)
 
 
-###############################################################################
-#################### EXPONENTIAL INTEGRALS ####################################
-###############################################################################
 
 class Ei(Function):
     r"""
@@ -1056,8 +1026,6 @@ class Ei(Function):
 
     def _eval_rewrite_as_uppergamma(self, z):
         from sympy import uppergamma
-        # XXX this does not currently work usefully because uppergamma
-        #     immediately turns into expint
         return -uppergamma(0, polar_lift(-1)*z) - I*pi
 
     def _eval_rewrite_as_expint(self, z):
@@ -1066,10 +1034,6 @@ class Ei(Function):
     def _eval_rewrite_as_li(self, z):
         if isinstance(z, log):
             return li(z.args[0])
-        # TODO:
-        # Actually it only holds that:
-        #  Ei(z) = li(exp(z))
-        # for -pi < imag(z) <= pi
         return li(exp(z))
 
     def _eval_rewrite_as_Si(self, z):
@@ -1200,8 +1164,6 @@ class expint(Function):
         if nu.is_Integer and nu <= 0 or (not nu.is_Integer and (2*nu).is_Integer):
             return unpolarify(expand_mul(z**(nu - 1)*uppergamma(1 - nu, z)))
 
-        # Extract branching information. This can be deduced from what is
-        # explained in lowergamma.eval().
         z, n = z.extract_branch_factor()
         if n == 0:
             return
@@ -1232,7 +1194,6 @@ class expint(Function):
         if nu == 1:
             return -Ei(z*exp_polar(-I*pi)) - I*pi
         elif nu.is_Integer and nu > 1:
-            # DLMF, 8.19.7
             x = -unpolarify(z)
             return x**(nu - 1)/factorial(nu - 1)*E1(z).rewrite(Ei) + \
                 exp(x)/factorial(nu - 1) * \
@@ -1268,23 +1229,6 @@ class expint(Function):
 
 
 def E1(z):
-    """
-    Classical case of the generalized exponential integral.
-
-    This is equivalent to ``expint(1, z)``.
-
-    See Also
-    ========
-
-    Ei: Exponential integral.
-    expint: Generalised exponential integral.
-    li: Logarithmic integral.
-    Li: Offset logarithmic integral.
-    Si: Sine integral.
-    Ci: Cosine integral.
-    Shi: Hyperbolic sine integral.
-    Chi: Hyperbolic cosine integral.
-    """
     return expint(1, z)
 
 
@@ -1396,7 +1340,6 @@ class li(Function):
 
     def _eval_conjugate(self):
         z = self.args[0]
-        # Exclude values on the branch cut (-oo, 0)
         if not (z.is_real and z.is_negative):
             return self.func(z.conjugate())
 
@@ -1518,12 +1461,8 @@ class Li(Function):
     def _eval_rewrite_as_tractable(self, z):
         return self.rewrite(li).rewrite("tractable", deep=True)
 
-###############################################################################
-#################### TRIGONOMETRIC INTEGRALS ##################################
-###############################################################################
 
 class TrigonometricIntegral(Function):
-    """ Base class for trigonometric integrals. """
 
 
     @classmethod
@@ -1569,7 +1508,6 @@ class TrigonometricIntegral(Function):
         return self._eval_rewrite_as_expint(z).rewrite(uppergamma)
 
     def _eval_nseries(self, x, n, logx):
-        # NOTE this is fairly inefficient
         from sympy import log, EulerGamma, Pow
         n += 1
         if self.args[0].subs(x, 0) != 0:
@@ -1671,7 +1609,6 @@ class Si(TrigonometricIntegral):
         return I*Shi(z)*sign
 
     def _eval_rewrite_as_expint(self, z):
-        # XXX should we polarify z?
         return pi/2 + (E1(polar_lift(I)*z) - E1(polar_lift(-I)*z))/2/I
 
     def _eval_rewrite_as_sinc(self, z):
@@ -1867,7 +1804,6 @@ class Shi(TrigonometricIntegral):
 
     def _eval_rewrite_as_expint(self, z):
         from sympy import exp_polar
-        # XXX should we polarify z?
         return (E1(z) - E1(exp_polar(I*pi)*z))/2 - I*pi/2
 
     def _sage_(self):
@@ -1988,22 +1924,16 @@ class Chi(TrigonometricIntegral):
         return sage.cosh_integral(self.args[0]._sage_())
 
 
-###############################################################################
-#################### FRESNEL INTEGRALS ########################################
-###############################################################################
 
 class FresnelIntegral(Function):
-    """ Base class for the Fresnel integrals."""
 
     unbranched = True
 
     @classmethod
     def eval(cls, z):
-        # Value at zero
         if z is S.Zero:
             return S(0)
 
-        # Try to pull out factors of -1 and I
         prefact = S.One
         newarg = z
         changed = False
@@ -2023,8 +1953,6 @@ class FresnelIntegral(Function):
         if changed:
             return prefact*cls(newarg)
 
-        # Values at positive infinities signs
-        # if any were extracted automatically
         if z is S.Infinity:
             return S.Half
         elif z is I*S.Infinity:
@@ -2056,12 +1984,6 @@ class FresnelIntegral(Function):
         return (re, im)
 
     def as_real_imag(self, deep=True, **hints):
-        # Fresnel S
-        # http://functions.wolfram.com/06.32.19.0003.01
-        # http://functions.wolfram.com/06.32.19.0006.01
-        # Fresnel C
-        # http://functions.wolfram.com/06.33.19.0003.01
-        # http://functions.wolfram.com/06.33.19.0006.01
         x, y = self._as_real_imag(deep=deep, **hints)
         sq = -y**2/x**2
         re = S.Half*(self.func(x + x*sqrt(sq)) + self.func(x - x*sqrt(sq)))
@@ -2182,11 +2104,9 @@ class fresnels(FresnelIntegral):
         from sympy import Order
         point = args0[0]
 
-        # Expansion at oo
         if point is S.Infinity:
             z = self.args[0]
 
-            # expansion of S(x) = S1(x*sqrt(pi/2)), see reference[5] page 1-8
             p = [(-1)**k * factorial(4*k + 1) /
                  (2**(2*k + 2) * z**(4*k + 3) * 2**(2*k)*factorial(2*k))
                  for k in range(0, n)]
@@ -2199,7 +2119,6 @@ class fresnels(FresnelIntegral):
 
             return S.Half + (sin(z**2)*Add(*p) + cos(z**2)*Add(*q)).subs(x, sqrt(2/pi)*x)
 
-        # All other points are not handled
         return super(fresnels, self)._eval_aseries(n, args0, x, logx)
 
 
@@ -2314,11 +2233,9 @@ class fresnelc(FresnelIntegral):
         from sympy import Order
         point = args0[0]
 
-        # Expansion at oo
         if point is S.Infinity:
             z = self.args[0]
 
-            # expansion of C(x) = C1(x*sqrt(pi/2)), see reference[5] page 1-8
             p = [(-1)**k * factorial(4*k + 1) /
                  (2**(2*k + 2) * z**(4*k + 3) * 2**(2*k)*factorial(2*k))
                  for k in range(0, n)]
@@ -2331,47 +2248,33 @@ class fresnelc(FresnelIntegral):
 
             return S.Half + (cos(z**2)*Add(*p) + sin(z**2)*Add(*q)).subs(x, sqrt(2/pi)*x)
 
-        # All other points are not handled
         return super(fresnelc, self)._eval_aseries(n, args0, x, logx)
 
 
-###############################################################################
-#################### HELPER FUNCTIONS #########################################
-###############################################################################
 
 
 class _erfs(Function):
-    """
-    Helper function to make the `\\mathrm{erf}(z)` function
-    tractable for the Gruntz algorithm.
-    """
 
 
     def _eval_aseries(self, n, args0, x, logx):
         from sympy import Order
         point = args0[0]
 
-        # Expansion at oo
         if point is S.Infinity:
             z = self.args[0]
             l = [ 1/sqrt(S.Pi) * factorial(2*k)*(-S(
                 4))**(-k)/factorial(k) * (1/z)**(2*k + 1) for k in range(0, n) ]
             o = Order(1/z**(2*n + 1), x)
-            # It is very inefficient to first add the order and then do the nseries
             return (Add(*l))._eval_nseries(x, n, logx) + o
 
-        # Expansion at I*oo
         t = point.extract_multiplicatively(S.ImaginaryUnit)
         if t is S.Infinity:
             z = self.args[0]
-            # TODO: is the series really correct?
             l = [ 1/sqrt(S.Pi) * factorial(2*k)*(-S(
                 4))**(-k)/factorial(k) * (1/z)**(2*k + 1) for k in range(0, n) ]
             o = Order(1/z**(2*n + 1), x)
-            # It is very inefficient to first add the order and then do the nseries
             return (Add(*l))._eval_nseries(x, n, logx) + o
 
-        # All other points are not handled
         return super(_erfs, self)._eval_aseries(n, args0, x, logx)
 
     def fdiff(self, argindex=1):
@@ -2386,10 +2289,6 @@ class _erfs(Function):
 
 
 class _eis(Function):
-    """
-    Helper function to make the `\\mathrm{Ei}(z)` and `\\mathrm{li}(z)` functions
-    tractable for the Gruntz algorithm.
-    """
 
 
     def _eval_aseries(self, n, args0, x, logx):
@@ -2400,7 +2299,6 @@ class _eis(Function):
         z = self.args[0]
         l = [ factorial(k) * (1/z)**(k + 1) for k in range(0, n) ]
         o = Order(1/z**(n + 1), x)
-        # It is very inefficient to first add the order and then do the nseries
         return (Add(*l))._eval_nseries(x, n, logx) + o
 
 

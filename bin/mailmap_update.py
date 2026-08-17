@@ -1,10 +1,5 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-A tool to help keep .mailmap and AUTHORS up-to-date.
-
-See also bin/authors_update.py
-"""
 
 import codecs
 import os
@@ -57,7 +52,6 @@ firstauthor = "Ondřej Čertík"
 
 authors = AUTHORS[AUTHORS.find(firstauthor):].strip().split('\n')
 
-# People who don't want to be listed in AUTHORS
 authors_skip = ["Kirill Smelkov <kirr@landau.phys.spbu.ru>", "Sergey B Kirpichev <skirpichev@gmail.com>"]
 
 predate_git = 0
@@ -75,7 +69,6 @@ print()
 
 for name in sorted(set(authors) - set(git_people)):
     if name.startswith("*"):
-        # People who are in AUTHORS but predate git
         predate_git += 1
         continue
     exit1 = True
@@ -89,7 +82,6 @@ for name in sorted(set(git_people) - set(authors) - set(authors_skip)):
     exit1 = True
     print(name)
 
-# + 1 because the last newline is stripped by strip()
 authors_count = AUTHORS[AUTHORS.find(firstauthor):].strip().count("\n") + 1
 adjusted_authors_count = (
     authors_count

@@ -1,4 +1,3 @@
-"""Implementation of RootOf class and related tools. """
 
 from __future__ import print_function, division
 
@@ -49,62 +48,25 @@ _complexes_cache = {}
 
 @public
 def rootof(f, x, index=None, radicals=True, expand=True):
-    """An indexed root of a univariate polynomial.
-
-    Returns either a ``ComplexRootOf`` object or an explicit
-    expression involving radicals.
-
-    Parameters
-    ----------
-    f : Expr
-        Univariate polynomial.
-    x : Symbol, optional
-        Generator for ``f``.
-    index : int or Integer
-    radicals : bool
-               Return a radical expression if possible.
-    expand : bool
-             Expand ``f``.
-    """
     return CRootOf(f, x, index=index, radicals=radicals, expand=expand)
 
 
 @public
 class RootOf(Expr):
-    """Represents a root of a univariate polynomial.
-
-    Base class for roots of different kinds of polynomials.
-    Only complex roots are currently supported.
-    """
 
     __slots__ = ['poly']
 
     def __new__(cls, f, x, index=None, radicals=True, expand=True):
-        """Construct a new ``CRootOf`` object for ``k``-th root of ``f``."""
         return rootof(f, x, index=index, radicals=radicals, expand=expand)
 
 @public
 class ComplexRootOf(RootOf):
-    """Represents an indexed complex root of a polynomial.
-
-    Roots of a univariate polynomial separated into disjoint
-    real or complex intervals and indexed in a fixed order.
-    Currently only rational coefficients are allowed.
-    Can be imported as ``CRootOf``.
-    """
 
     __slots__ = ['index']
     is_complex = True
     is_number = True
 
     def __new__(cls, f, x, index=None, radicals=False, expand=True):
-        """ Construct an indexed complex root of a polynomial.
-
-        See ``rootof`` for the parameters.
-
-        The default value of ``radicals`` is ``False`` to satisfy
-        ``eval(srepr(expr) == expr``.
-        """
         x = sympify(x)
 
         if index is None and x.is_Integer:
@@ -154,7 +116,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _new(cls, poly, index):
-        """Construct new ``CRootOf`` object from raw data. """
         obj = Expr.__new__(cls)
 
         obj.poly = PurePoly(poly)
@@ -181,28 +142,21 @@ class ComplexRootOf(RootOf):
 
     @property
     def free_symbols(self):
-        # CRootOf currently only works with univariate expressions and although
-        # the poly attribute is often a PurePoly, sometimes it is a Poly. In
-        # either case no free symbols should be reported.
         return set()
 
     def _eval_is_real(self):
-        """Return ``True`` if the root is real. """
         return self.index < len(_reals_cache[self.poly])
 
     @classmethod
     def real_roots(cls, poly, radicals=True):
-        """Get real roots of a polynomial. """
         return cls._get_roots("_real_roots", poly, radicals)
 
     @classmethod
     def all_roots(cls, poly, radicals=True):
-        """Get real and complex roots of a polynomial. """
         return cls._get_roots("_all_roots", poly, radicals)
 
     @classmethod
     def _get_reals_sqf(cls, factor):
-        """Get real root isolating intervals for a square-free factor."""
         if factor in _reals_cache:
             real_part = _reals_cache[factor]
         else:
@@ -214,7 +168,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _get_complexes_sqf(cls, factor):
-        """Get complex root isolating intervals for a square-free factor."""
         if factor in _complexes_cache:
             complex_part = _complexes_cache[factor]
         else:
@@ -225,7 +178,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _get_reals(cls, factors):
-        """Compute real root isolating intervals for a list of factors. """
         reals = []
 
         for factor, k in factors:
@@ -236,7 +188,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _get_complexes(cls, factors):
-        """Compute complex root isolating intervals for a list of factors. """
         complexes = []
 
         for factor, k in factors:
@@ -247,7 +198,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _reals_sorted(cls, reals):
-        """Make real isolating intervals disjoint and sort roots. """
         cache = {}
 
         for i, (u, f, k) in enumerate(reals):
@@ -275,20 +225,15 @@ class ComplexRootOf(RootOf):
         from sympy.utilities.iterables import sift
 
         def is_imag(c):
-            '''
-            return True if all roots are imaginary (ax**2 + b)
-            return False if no roots are imaginary
-            return None if 2 roots are imaginary (ax**N'''
             u, f, k = c
             deg = f.degree()
             if f.length() == 2:
                 if deg == 2:
-                    return True  # both imag
+                    return True
                 elif _ispow2(deg):
                     if f.LC()*f.TC() < 0:
-                        return None  # 2 are imag
-            return False  # none are imag
-        # separate according to the function
+                        return None
+            return False
         sifted = sift(complexes, lambda c: c[1])
         del complexes
         imag = []
@@ -302,8 +247,6 @@ class ComplexRootOf(RootOf):
             if not mixed:
                 continue
             while True:
-                # the non-imaginary ones will be on one side or the other
-                # of the y-axis
                 i = 0
                 while i < len(mixed):
                     u, f, k = mixed[i]
@@ -314,7 +257,6 @@ class ComplexRootOf(RootOf):
                 if len(mixed) == 2:
                     imag.extend(mixed)
                     break
-                # refine
                 for i, (u, f, k) in enumerate(mixed):
                     u = u._inner_refine()
                     mixed[i] = u, f, k
@@ -322,61 +264,34 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _refine_complexes(cls, complexes):
-        """return complexes such that no bounding rectangles of non-conjugate
-        roots would intersect if slid horizontally or vertically/
-        """
-        while complexes:  # break when all are distinct
-            # get the intervals pairwise-disjoint.
-            # If rectangles were drawn around the coordinates of the bounding
-            # rectangles, no rectangles would intersect after this procedure.
+        while complexes:
             for i, (u, f, k) in enumerate(complexes):
                 for j, (v, g, m) in enumerate(complexes[i + 1:]):
                     u, v = u.refine_disjoint(v)
                     complexes[i + j + 1] = (v, g, m)
 
                 complexes[i] = (u, f, k)
-            # Although there are no intersecting rectangles, a given rectangle
-            # might intersect another when slid horizontally. We have to refine
-            # intervals until this is not true so we can sort the roots
-            # unambiguously. Since complex roots come in conjugate pairs, we
-            # will always have 2 rectangles above each other but we should not
-            # have more than that.
             N = len(complexes)//2 - 1
-            # check x (real) parts: there must be N + 1 disjoint x ranges, i.e.
-            # the first one must be different from N others
             uu = set([(u.ax, u.bx) for u, _, _ in complexes])
             u = uu.pop()
             if sum([u[1] <= v[0] or v[1] <= u[0] for v in uu]) < N:
-                # refine
                 for i, (u, f, k) in enumerate(complexes):
                     u = u._inner_refine()
                     complexes[i] = u, f, k
             else:
-                # intervals with identical x-values have disjoint y-values or
-                # else they would not be disjoint so there is no need for
-                # further checks
                 break
         return complexes
 
     @classmethod
     def _complexes_sorted(cls, complexes):
-        """Make complex isolating intervals disjoint and sort roots. """
         if not complexes:
             return []
         cache = {}
 
-        # imaginary roots can cause a problem in terms of sorting since
-        # their x-intervals will never refine as distinct from others
-        # so we handle them separately
         imag, complexes = cls._separate_imaginary_from_complex(complexes)
         complexes = cls._refine_complexes(complexes)
 
-        # sort imaginary roots
         def key(c):
-            '''return, for ax**n+b, +/-root(abs(b/a), b) according to the
-            apparent sign of the imaginary interval, e.g. if the interval
-            were (0, 3) the positive root would be returned.
-            '''
             u, f, k = c
             r = _root(abs(f.TC()/f.LC()), f.degree())
             if u.ay < 0 or u.by < 0:
@@ -384,11 +299,8 @@ class ComplexRootOf(RootOf):
             return r
         imag = sorted(imag, key=lambda c: key(c))
 
-        # sort complexes and combine with imag
         if complexes:
-            # key is (x1, y1) e.g. (1, 2)x(3, 4) -> (1,3)
             complexes = sorted(complexes, key=lambda c: c[0].a)
-            # find insertion point for imaginary
             for i, c in enumerate(reversed(complexes)):
                 if c[0].bx <= 0:
                     break
@@ -399,7 +311,6 @@ class ComplexRootOf(RootOf):
         else:
             complexes = imag
 
-        # update cache
         for root, factor, _ in complexes:
             if factor in cache:
                 cache[factor].append(root)
@@ -413,10 +324,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _reals_index(cls, reals, index):
-        """
-        Map initial real root index to an index in a factor where
-        the root belongs.
-        """
         i = 0
 
         for j, (_, factor, k) in enumerate(reals):
@@ -433,10 +340,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _complexes_index(cls, complexes, index):
-        """
-        Map initial complex root index to an index in a factor where
-        the root belongs.
-        """
         index, i = index, 0
 
         for j, (_, factor, k) in enumerate(complexes):
@@ -455,12 +358,10 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _count_roots(cls, roots):
-        """Count the number of real or complex roots with multiplicities."""
         return sum([k for _, _, k in roots])
 
     @classmethod
     def _indexed_root(cls, poly, index):
-        """Get a root of a composite polynomial by index. """
         (_, factors) = poly.factor_list()
 
         reals = cls._get_reals(factors)
@@ -476,7 +377,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _real_roots(cls, poly):
-        """Get real roots of a composite polynomial. """
         (_, factors) = poly.factor_list()
 
         reals = cls._get_reals(factors)
@@ -492,7 +392,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _all_roots(cls, poly):
-        """Get real and complex roots of a composite polynomial. """
         (_, factors) = poly.factor_list()
 
         reals = cls._get_reals(factors)
@@ -516,7 +415,6 @@ class ComplexRootOf(RootOf):
     @classmethod
     @cacheit
     def _roots_trivial(cls, poly, radicals):
-        """Compute roots in linear, quadratic and binomial cases. """
         if poly.degree() == 1:
             return roots_linear(poly)
 
@@ -532,7 +430,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _preprocess_roots(cls, poly):
-        """Take heroic measures to make ``poly`` compatible with ``CRootOf``."""
         dom = poly.get_domain()
 
         if not dom.is_Exact:
@@ -549,7 +446,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _postprocess_root(cls, root, radicals):
-        """Return the root if it is trivial or a ``CRootOf`` object. """
         poly, index = root
         roots = cls._roots_trivial(poly, radicals)
 
@@ -560,7 +456,6 @@ class ComplexRootOf(RootOf):
 
     @classmethod
     def _get_roots(cls, method, poly, radicals):
-        """Return postprocessed roots of specified kind. """
         if not poly.is_univariate:
             raise PolynomialError("only univariate polynomials are allowed")
 
@@ -573,7 +468,6 @@ class ComplexRootOf(RootOf):
         return roots
 
     def _get_interval(self):
-        """Internal function for retrieving isolation interval from cache. """
         if self.is_real:
             return _reals_cache[self.poly][self.index]
         else:
@@ -581,7 +475,6 @@ class ComplexRootOf(RootOf):
             return _complexes_cache[self.poly][self.index - reals_count]
 
     def _set_interval(self, interval):
-        """Internal function for updating isolation interval in cache. """
         if self.is_real:
             _reals_cache[self.poly][self.index] = interval
         else:
@@ -589,11 +482,9 @@ class ComplexRootOf(RootOf):
             _complexes_cache[self.poly][self.index - reals_count] = interval
 
     def _eval_subs(self, old, new):
-        # don't allow subs to change anything
         return self
 
     def _eval_evalf(self, prec):
-        """Evaluate this complex root to the given precision. """
         with workprec(prec):
             g = self.poly.gen
             if not g.is_Symbol:
@@ -604,9 +495,6 @@ class ComplexRootOf(RootOf):
 
             interval = self._get_interval()
             if not self.is_real:
-                # For complex intervals, we need to keep refining until the
-                # imaginary interval is disjunct with other roots, that is,
-                # until both ends get refined.
                 ay = interval.ay
                 by = interval.by
                 while interval.ay == ay or interval.by == by:
@@ -626,13 +514,8 @@ class ComplexRootOf(RootOf):
                     ay = mpf(str(interval.ay))
                     by = mpf(str(interval.by))
                     if ax == bx and ay == by:
-                        # the sign of the imaginary part will be assigned
-                        # according to the desired index using the fact that
-                        # roots are sorted with negative imag parts coming
-                        # before positive (and all imag roots coming after real
-                        # roots)
                         deg = self.poly.degree()
-                        i = self.index  # a positive attribute after creation
+                        i = self.index
                         if (deg - i) % 2:
                             if ay < 0:
                                 ay = -ay
@@ -645,20 +528,6 @@ class ComplexRootOf(RootOf):
 
                 try:
                     root = findroot(func, x0)
-                    # If the (real or complex) root is not in the 'interval',
-                    # then keep refining the interval. This happens if findroot
-                    # accidentally finds a different root outside of this
-                    # interval because our initial estimate 'x0' was not close
-                    # enough. It is also possible that the secant method will
-                    # get trapped by a max/min in the interval; the root
-                    # verification by findroot will raise a ValueError in this
-                    # case and the interval will then be tightened -- and
-                    # eventually the root will be found.
-                    #
-                    # It is also possible that findroot will not have any
-                    # successful iterations to process (in which case it
-                    # will fail to initialize a variable that is tested
-                    # after the iterations and raise an UnboundLocalError).
                     if self.is_real:
                         if (a <= root <= b):
                             break
@@ -704,10 +573,6 @@ class ComplexRootOf(RootOf):
         return bisect(func, a, b, tol)
 
     def _eval_Eq(self, other):
-        # CRootOf represents a Root, so if other is that root, it should set
-        # the expression to zero *and* it should be in the interval of the
-        # CRootOf instance. It must also be a number that agrees with the
-        # is_real value of the CRootOf instance.
         if type(self) == type(other):
             return sympify(self == other)
         if not (other.is_number and not other.has(AppliedUndef)):
@@ -715,8 +580,7 @@ class ComplexRootOf(RootOf):
         if not other.is_finite:
             return S.false
         z = self.expr.subs(self.expr.free_symbols.pop(), other).is_zero
-        if z is False:  # all roots will make z True but we don't know
-                        # whether this is the right root if z is True
+        if z is False:
             return S.false
         o = other.is_real, other.is_imaginary
         s = self.is_real, self.is_imaginary
@@ -725,7 +589,6 @@ class ComplexRootOf(RootOf):
         i = self._get_interval()
         was = i.a, i.b
         need = [True]*2
-        # make sure it would be distinct from others
         while any(need):
             i = i.refine()
             a, b = i.a, i.b
@@ -751,12 +614,10 @@ CRootOf = ComplexRootOf
 
 @public
 class RootSum(Expr):
-    """Represents a sum of all roots of a univariate polynomial. """
 
     __slots__ = ['poly', 'fun', 'auto']
 
     def __new__(cls, expr, func=None, x=None, auto=True, quadratic=False):
-        """Construct a new ``RootSum`` instance of roots of a polynomial."""
         coeff, poly = cls._transform(expr, x)
 
         if not poly.is_univariate:
@@ -820,7 +681,6 @@ class RootSum(Expr):
 
     @classmethod
     def _new(cls, poly, func, auto=True):
-        """Construct new raw ``RootSum`` instance. """
         obj = Expr.__new__(cls)
 
         obj.poly = poly
@@ -831,7 +691,6 @@ class RootSum(Expr):
 
     @classmethod
     def new(cls, poly, func, auto=True):
-        """Construct new ``RootSum`` instance. """
         if not func.expr.has(*func.variables):
             return func.expr
 
@@ -844,19 +703,16 @@ class RootSum(Expr):
 
     @classmethod
     def _transform(cls, expr, x):
-        """Transform an expression to a polynomial. """
         poly = PurePoly(expr, x, greedy=False)
         return preprocess_roots(poly)
 
     @classmethod
     def _is_func_rational(cls, poly, func):
-        """Check if a lambda is areational function. """
         var, expr = func.variables[0], func.expr
         return expr.is_rational_function(var)
 
     @classmethod
     def _rational_case(cls, poly, func):
-        """Handle the rational function case. """
         roots = symbols('r:%d' % poly.degree())
         var, expr = func.variables[0], func.expr
 
@@ -978,7 +834,7 @@ def bisect(f, a, b, tol):
         c = (a + b)/2
         fc = f(c)
         if (fc == 0):
-            return c  # We need to make sure f(c) is not zero below
+            return c
         if (fa * fc < 0):
             b = c
             fb = fc

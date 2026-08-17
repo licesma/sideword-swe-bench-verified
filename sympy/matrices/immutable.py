@@ -32,8 +32,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
     TypeError: Cannot set values of ImmutableDenseMatrix
     """
 
-    # MatrixExpr is set as NotIterable, but we want explicit matrices to be
-    # iterable
     _iterable = True
     _class_priority = 8
     _op_priority = 10.001
@@ -53,7 +51,7 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
             rows, cols, flat_list = args
         else:
             rows, cols, flat_list = cls._handle_creation_inputs(*args, **kwargs)
-            flat_list = list(flat_list) # create a shallow copy
+            flat_list = list(flat_list)
         rows = Integer(rows)
         cols = Integer(cols)
         if not isinstance(flat_list, Tuple):
@@ -63,9 +61,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
 
     @property
     def _mat(self):
-        # self.args[2] is a Tuple.  Access to the elements
-        # of a tuple are significantly faster than Tuple,
-        # so return the internal tuple.
         return self.args[2].args
 
     def _entry(self, i, j):
@@ -75,15 +70,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
         raise TypeError("Cannot set values of {}".format(self.__class__))
 
     def _eval_Eq(self, other):
-        """Helper method for Equality with matrices.
-
-        Relational automatically converts matrices to ImmutableDenseMatrix
-        instances, so this method only applies here.  Returns True if the
-        matrices are definitively the same, False if they are definitively
-        different, and None if undetermined (e.g. if they contain Symbols).
-        Returning None triggers default handling of Equalities.
-
-        """
         if not hasattr(other, 'shape') or self.shape != other.shape:
             return S.false
         if isinstance(other, MatrixExpr) and not isinstance(
@@ -93,8 +79,6 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
         return sympify(diff.is_zero)
 
     def _eval_extract(self, rowsList, colsList):
-        # self._mat is a Tuple.  It is slightly faster to index a
-        # tuple over a Tuple, so grab the internal tuple directly
         mat = self._mat
         cols = self.cols
         indices = (i * cols + j for i in rowsList for j in colsList)
@@ -113,13 +97,8 @@ class ImmutableDenseMatrix(DenseMatrix, MatrixExpr):
     def shape(self):
         return tuple(int(i) for i in self.args[:2])
 
-# This is included after the class definition as a workaround for issue 7213.
-# See https://github.com/sympy/sympy/issues/7213
-# the object is non-zero
-# See https://github.com/sympy/sympy/issues/7213
 ImmutableDenseMatrix.is_zero = DenseMatrix.is_zero
 
-# make sure ImmutableDenseMatrix is aliased as ImmutableMatrix
 ImmutableMatrix = ImmutableDenseMatrix
 
 

@@ -1,10 +1,5 @@
 #!/usr/bin/env python
 
-"""Pi digits example
-
-Example shows arbitrary precision using mpmath with the
-computation of the digits of pi.
-"""
 
 from mpmath import libmp, pi
 from mpmath import functions as mpf_funs
@@ -15,7 +10,6 @@ import sys
 
 
 def display_fraction(digits, skip=0, colwidth=10, columns=5):
-    """Pretty printer for first n digits of a fraction"""
     perline = colwidth * columns
     printed = 0
     for linecount in range((len(digits) - skip) // (colwidth * columns)):
@@ -37,7 +31,6 @@ def display_fraction(digits, skip=0, colwidth=10, columns=5):
 
 
 def calculateit(func, base, n, tofile):
-    """Writes first n base-digits of a mpmath function to file"""
     prec = 100
     intpart = libmp.numeral(3, base)
     if intpart == 0:
@@ -68,7 +61,6 @@ def calculateit(func, base, n, tofile):
 
 
 def interactive():
-    """Simple function to interact with user"""
     print("Compute digits of pi with SymPy\n")
     base = input("Which base? (2-36, 10 for decimal) \n> ")
     digits = input("How many digits? (enter a big number, say, 10000)\n> ")
@@ -79,7 +71,6 @@ def interactive():
 
 
 def main():
-    """A non-interactive runner"""
     base = 16
     digits = 500
     tofile = None

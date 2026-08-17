@@ -1,19 +1,3 @@
-"""
-Singularities
-=============
-
-This module implements algorithms for finding singularities for a function
-and identifying types of functions.
-
-The differential calculus methods in this module include methods to identify
-the following function types in the given ``Interval``:
-- Increasing
-- Strictly Increasing
-- Decreasing
-- Strictly Decreasing
-- Monotonic
-
-"""
 
 from sympy.core.sympify import sympify
 from sympy.solvers.solveset import solveset
@@ -65,19 +49,9 @@ def singularities(expression, symbol):
         return solveset(simplify(1 / expression), symbol)
 
 
-###########################################################################
-###################### DIFFERENTIAL CALCULUS METHODS ######################
-###########################################################################
 
 
 def monotonicity_helper(expression, predicate, interval=S.Reals, symbol=None):
-    """
-    Helper function for functions checking function monotonicity.
-
-    It returns a boolean indicating whether the interval in which
-    the function's derivative satisfies given predicate is a superset
-    of the given interval.
-    """
     expression = sympify(expression)
     free = expression.free_symbols
 

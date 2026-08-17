@@ -1,6 +1,3 @@
-"""
-Boolean algebra module for SymPy
-"""
 from __future__ import print_function, division
 
 from collections import defaultdict
@@ -53,32 +50,26 @@ def as_Boolean(e):
 
 
 class Boolean(Basic):
-    """A boolean object is an object for which logic operations make sense."""
 
     __slots__ = []
 
     def __and__(self, other):
-        """Overloading for & operator"""
         return And(self, other)
 
     __rand__ = __and__
 
     def __or__(self, other):
-        """Overloading for |"""
         return Or(self, other)
 
     __ror__ = __or__
 
     def __invert__(self):
-        """Overloading for ~"""
         return Not(self)
 
     def __rshift__(self, other):
-        """Overloading for >>"""
         return Implies(self, other)
 
     def __lshift__(self, other):
-        """Overloading for <<"""
         return Implies(other, self)
 
     __rrshift__ = __lshift__
@@ -115,7 +106,6 @@ class Boolean(Basic):
                 not satisfiable(Not(Equivalent(self, other)))
 
     def to_nnf(self, simplify=True):
-        # override where necessary
         return self
 
     def as_set(self):
@@ -167,12 +157,9 @@ class Boolean(Basic):
 
 
 class BooleanAtom(Boolean):
-    """
-    Base class of BooleanTrue and BooleanFalse.
-    """
     is_Boolean = True
     is_Atom = True
-    _op_priority = 11  # higher than Expr
+    _op_priority = 11
 
     def simplify(self, *a, **kw):
         return self
@@ -203,7 +190,6 @@ class BooleanAtom(Boolean):
     __rmod__ = _noop
     _eval_power = _noop
 
-    # /// drop when Py2 is no longer supported
     def __lt__(self, other):
         from sympy.utilities.misc import filldedent
         raise TypeError(filldedent('''
@@ -215,7 +201,6 @@ class BooleanAtom(Boolean):
     __le__ = __lt__
     __gt__ = __lt__
     __ge__ = __lt__
-    # \\\
 
 
 class BooleanTrue(with_metaclass(Singleton, BooleanAtom)):
@@ -396,25 +381,17 @@ class BooleanFalse(with_metaclass(Singleton, BooleanAtom)):
 
 true = BooleanTrue()
 false = BooleanFalse()
-# We want S.true and S.false to work, rather than S.BooleanTrue and
-# S.BooleanFalse, but making the class and instance names the same causes some
-# major issues (like the inability to import the class directly from this
-# file).
 S.true = true
 S.false = false
 
 converter[bool] = lambda x: S.true if x else S.false
 
 class BooleanFunction(Application, Boolean):
-    """Boolean function is a function that lives in a boolean space
-    It is used as base class for And, Or, Not, etc.
-    """
     is_Boolean = True
 
     def _eval_simplify(self, ratio, measure):
         return simplify_logic(self)
 
-    # /// drop when Py2 is no longer supported
     def __lt__(self, other):
         from sympy.utilities.misc import filldedent
         raise TypeError(filldedent('''
@@ -425,7 +402,6 @@ class BooleanFunction(Application, Boolean):
     __le__ = __lt__
     __ge__ = __lt__
     __gt__ = __lt__
-    # \\\
 
     @classmethod
     def binary_check_and_simplify(self, *args):
@@ -472,7 +448,6 @@ class BooleanFunction(Application, Boolean):
                 argset.add(arg)
         return cls(*argset)
 
-    # the diff method below is copied from Expr class
     def diff(self, *symbols, **assumptions):
         assumptions.setdefault("evaluate", True)
         return Derivative(self, *symbols, **assumptions)
@@ -485,8 +460,6 @@ class BooleanFunction(Application, Boolean):
                 (0, Eq(self.subs(x, 0), self.subs(x, 1))),
                 (1, True))
         elif x in self.free_symbols:
-            # not implemented, see https://www.encyclopediaofmath.org/
-            # index.php/Boolean_differential_calculus
             pass
         else:
             return S.Zero
@@ -658,7 +631,6 @@ class Not(BooleanFunction):
             return false if arg else true
         if arg.is_Not:
             return arg.args[0]
-        # Simplify Relational objects.
         if isinstance(arg, Equality):
             return Unequality(*arg.args)
         if isinstance(arg, Unequality):
@@ -787,7 +759,7 @@ class Xor(BooleanFunction):
             else:
                 argset.add(arg)
         rel = [(r, r.canonical, (~r).canonical) for r in argset if r.is_Relational]
-        odd = False  # is number of complimentary pairs odd? start 0 -> False
+        odd = False
         remove = []
         for i, (r, c, nc) in enumerate(rel):
             for j in range(i + 1, len(rel)):
@@ -1031,7 +1003,7 @@ class Equivalent(BooleanFunction):
 
         argset = set(args)
         for x in args:
-            if isinstance(x, Number) or x in [True, False]: # Includes 0, 1
+            if isinstance(x, Number) or x in [True, False]:
                 argset.discard(x)
                 argset.add(True if x else False)
         rel = []
@@ -1115,15 +1087,10 @@ class ITE(BooleanFunction):
         if len(args) != 3:
             raise ValueError('expecting exactly 3 args')
         a, b, c = args
-        # check use of binary symbols
         if isinstance(a, (Eq, Ne)):
-            # in this context, we can evaluate the Eq/Ne
-            # if one arg is a binary symbol and the other
-            # is true/false
             b, c = map(as_Boolean, (b, c))
             bin = set().union(*[i.binary_symbols for i in (b, c)])
             if len(set(a.args) - bin) == 1:
-                # one arg is a binary_symbols
                 _a = a
                 if a.lhs is S.true:
                     a = a.rhs
@@ -1134,7 +1101,6 @@ class ITE(BooleanFunction):
                 elif a.rhs is S.false:
                     a = ~a.lhs
                 else:
-                    # binary can only equal True or False
                     a = S.false
                 if isinstance(_a, Ne):
                     a = ~a
@@ -1151,7 +1117,6 @@ class ITE(BooleanFunction):
     @classmethod
     def eval(cls, *args):
         from sympy.core.relational import Eq, Ne
-        # do the args give a singular result?
         a, b, c = args
         if isinstance(a, (Ne, Eq)):
             _a = a
@@ -1170,8 +1135,6 @@ class ITE(BooleanFunction):
         if b == c:
             return b
         else:
-            # or maybe the results allow the answer to be expressed
-            # in terms of the condition
             if b is S.true and c is S.false:
                 return a
             if b is S.false and c is S.true:
@@ -1190,7 +1153,6 @@ class ITE(BooleanFunction):
         from sympy.functions import Piecewise
         return Piecewise((args[1], args[0]), (args[2], True))
 
-### end class definitions. Some useful methods
 
 
 def conjuncts(expr):
@@ -1262,9 +1224,6 @@ def distribute_or_over_and(expr):
 
 
 def _distribute(info):
-    """
-    Distributes info[1] over info[2] with respect to info[0].
-    """
     if isinstance(info[0], info[2]):
         for arg in info[0].args:
             if isinstance(arg, info[1]):
@@ -1328,7 +1287,6 @@ def to_cnf(expr, simplify=False):
     if simplify:
         return simplify_logic(expr, 'cnf', True)
 
-    # Don't convert unless we have to
     if is_cnf(expr):
         return expr
 
@@ -1360,7 +1318,6 @@ def to_dnf(expr, simplify=False):
     if simplify:
         return simplify_logic(expr, 'dnf', True)
 
-    # Don't convert unless we have to
     if is_dnf(expr):
         return expr
 
@@ -1457,17 +1414,11 @@ def is_dnf(expr):
 
 
 def _is_form(expr, function1, function2):
-    """
-    Test whether or not an expression is of the required form.
-
-    """
     expr = sympify(expr)
 
-    # Special case of an Atom
     if expr.is_Atom:
         return True
 
-    # Special case of a single expression of function2
     if isinstance(expr, function2):
         for lit in expr.args:
             if isinstance(lit, Not):
@@ -1478,7 +1429,6 @@ def _is_form(expr, function1, function2):
                     return False
         return True
 
-    # Special case of a single negation
     if isinstance(expr, Not):
         if not expr.args[0].is_Atom:
             return False
@@ -1568,7 +1518,6 @@ def to_int_repr(clauses, symbols):
 
     """
 
-    # Convert the symbol list into a dict
     symbols = dict(list(zip(symbols, list(range(1, len(symbols) + 1)))))
 
     def append_symbol(arg, symbols):
@@ -1699,10 +1648,6 @@ def truth_table(expr, variables, input=True):
 
 
 def _check_pair(minterm1, minterm2):
-    """
-    Checks if a pair of minterms differs by only one bit. If yes, returns
-    index, else returns -1.
-    """
     index = -1
     for x, (i, j) in enumerate(zip(minterm1, minterm2)):
         if i != j:
@@ -1714,10 +1659,6 @@ def _check_pair(minterm1, minterm2):
 
 
 def _convert_to_varsSOP(minterm, variables):
-    """
-    Converts a term in the expansion of a function from binary to its
-    variable form (for SOP).
-    """
     temp = []
     for i, m in enumerate(minterm):
         if m == 0:
@@ -1725,15 +1666,11 @@ def _convert_to_varsSOP(minterm, variables):
         elif m == 1:
             temp.append(variables[i])
         else:
-            pass  # ignore the 3s
+            pass
     return And(*temp)
 
 
 def _convert_to_varsPOS(maxterm, variables):
-    """
-    Converts a term in the expansion of a function from binary to its
-    variable form (for POS).
-    """
     temp = []
     for i, m in enumerate(maxterm):
         if m == 1:
@@ -1741,15 +1678,11 @@ def _convert_to_varsPOS(maxterm, variables):
         elif m == 0:
             temp.append(variables[i])
         else:
-            pass  # ignore the 3s
+            pass
     return Or(*temp)
 
 
 def _simplified_pairs(terms):
-    """
-    Reduces a set of minterms, if possible, to a simplified set of minterms
-    with one less variable in the terms using QM method.
-    """
     simplified_terms = []
     todo = list(range(len(terms)))
     for i, ti in enumerate(terms[:-1]):
@@ -1767,10 +1700,6 @@ def _simplified_pairs(terms):
 
 
 def _compare_term(minterm, term):
-    """
-    Return True if a binary term is satisfied by the given term. Used
-    for recognizing prime implicants.
-    """
     for i, x in enumerate(term):
         if x != 3 and x != minterm[i]:
             return False
@@ -1778,11 +1707,6 @@ def _compare_term(minterm, term):
 
 
 def _rem_redundancy(l1, terms):
-    """
-    After the truth table has been sufficiently simplified, use the prime
-    implicant table method to recognize and eliminate redundant pairs,
-    and return the essential arguments.
-    """
     essential = []
     for x in terms:
         temporary = []
@@ -1916,12 +1840,6 @@ def POSform(variables, minterms, dontcares=None):
 
 
 def _find_predicates(expr):
-    """Helper to find logical predicates in BooleanFunctions.
-
-    A logical predicate is defined here as anything within a BooleanFunction
-    that is not a BooleanFunction itself.
-
-    """
     if not isinstance(expr, BooleanFunction):
         return {expr}
     return set().union(*(_find_predicates(i) for i in expr.args))
@@ -1971,8 +1889,6 @@ def simplify_logic(expr, form=None, deep=True):
         expr = expr.xreplace(dict(zip(variables, s)))
     if not isinstance(expr, BooleanFunction):
         return expr
-    # get variables in case not deep or after doing
-    # deep simplification since they may have changed
     variables = _find_predicates(expr)
     truthtable = []
     for t in product([0, 1], repeat=len(variables)):
@@ -2064,20 +1980,7 @@ def bool_map(bool1, bool2):
     """
 
     def match(function1, function2):
-        """Return the mapping that equates variables between two
-        simplified boolean expressions if possible.
 
-        By "simplified" we mean that a function has been denested
-        and is either an And (or an Or) whose arguments are either
-        symbols (x), negated symbols (Not(x)), or Or (or an And) whose
-        arguments are only symbols or negated symbols. For example,
-        And(x, Not(y), Or(w, Not(z))).
-
-        Basic.match is not robust enough (see issue 4835) so this is
-        a workaround that is valid for simplified boolean expressions
-        """
-
-        # do some quick checks
         if function1.__class__ != function2.__class__:
             return None
         if len(function1.args) != len(function2.args):
@@ -2085,15 +1988,12 @@ def bool_map(bool1, bool2):
         if function1.is_Symbol:
             return {function1: function2}
 
-        # get the fingerprint dictionaries
         f1 = _finger(function1)
         f2 = _finger(function2)
 
-        # more quick checks
         if len(f1) != len(f2):
             return False
 
-        # assemble the match dictionary if possible
         matchdict = {}
         for k in f1.keys():
             if k not in f2:

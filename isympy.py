@@ -1,7 +1,3 @@
-# XXX: Don't put a newline here, or it will add an extra line with
-# isympy --help
-#  |
-#  v
 """Python shell for SymPy.
 
 This is just a normal Python shell (IPython shell if you have the
@@ -174,33 +170,21 @@ See also isympy --help.
 import os
 import sys
 
-# DO NOT IMPORT SYMPY HERE! Or the setting of the sympy environment variables
-# by the command line will break.
 
 def main():
     from optparse import OptionParser
 
     if '-h' in sys.argv or '--help' in sys.argv:
-        # XXX: We can't use description=__doc__  in the OptionParser call
-        # below because optparse line wraps it weird.  The argparse module
-        # allows you to disable this, though.
-        print(__doc__)  # the docstring of this module above
+        print(__doc__)
 
     VERSION = None
     if '--version' in sys.argv:
-        # We cannot import sympy before this is run, because flags like -C and
-        # -t set environment variables that must be set before SymPy is
-        # imported. The only thing we need to import it for is to get the
-        # version, which only matters with the --version flag.
         import sympy
         VERSION = sympy.__version__
     usage = 'usage: isympy [options] -- [ipython options]'
     parser = OptionParser(
         usage=usage,
         version=VERSION,
-        # XXX: We need a more centralized place to store the version.
-        # It is currently stored in sympy.__version__, but we can't yet
-        # import sympy at this point.
     )
 
     parser.add_option(

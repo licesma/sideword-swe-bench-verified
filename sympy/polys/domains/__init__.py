@@ -1,4 +1,3 @@
-"""Implementation of mathematical domains. """
 
 __all__ = []
 

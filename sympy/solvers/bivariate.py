@@ -115,43 +115,34 @@ def _linab(arg, symbol):
 
 
 def _lambert(eq, x):
-    """
-    Given an expression assumed to be in the form
-        ``F(X, a..f) = a*log(b*X + c) + d*X + f = 0``
-    where X = g(x) and x = g^-1(X), return the Lambert solution if possible:
-        ``x = g^-1(-c/b + (a/d)*W(d/(a*b)*exp(c*d/a/b)*exp(-f/a)))``.
-    """
     eq = _mexpand(expand_log(eq))
     mainlog = _mostfunc(eq, log, x)
     if not mainlog:
-        return []  # violated assumptions
+        return []
     other = eq.subs(mainlog, 0)
     if isinstance(-other, log):
         eq = (eq - other).subs(mainlog, mainlog.args[0])
         mainlog = mainlog.args[0]
         if not isinstance(mainlog, log):
-            return []  # violated assumptions
+            return []
         other = -(-other).args[0]
         eq += other
     if not x in other.free_symbols:
-        return [] # violated assumptions
+        return []
     d, f, X2 = _linab(other, x)
     logterm = collect(eq - other, mainlog)
     a = logterm.as_coefficient(mainlog)
     if a is None or x in a.free_symbols:
-        return []  # violated assumptions
+        return []
     logarg = mainlog.args[0]
     b, c, X1 = _linab(logarg, x)
     if X1 != X2:
-        return []  # violated assumptions
+        return []
 
     u = Dummy('rhs')
     sol = []
-    # check only real solutions:
     for k in [-1, 0]:
         l = LambertW(d/(a*b)*exp(c*d/a/b)*exp(-f/a), k)
-        # if W's arg is between -1/e and 0 there is
-        # a -1 branch real solution, too.
         if k and not l.is_real:
             continue
         rhs = -c/b + (a/d)*l
@@ -164,37 +155,6 @@ def _lambert(eq, x):
 
 
 def _solve_lambert(f, symbol, gens):
-    """Return solution to ``f`` if it is a Lambert-type expression
-    else raise NotImplementedError.
-
-    The equality, ``f(x, a..f) = a*log(b*X + c) + d*X - f = 0`` has the
-    solution,  `X = -c/b + (a/d)*W(d/(a*b)*exp(c*d/a/b)*exp(f/a))`. There
-    are a variety of forms for `f(X, a..f)` as enumerated below:
-
-    1a1)
-      if B**B = R for R not [0, 1] then
-      log(B) + log(log(B)) = log(log(R))
-      X = log(B), a = 1, b = 1, c = 0, d = 1, f = log(log(R))
-    1a2)
-      if B*(b*log(B) + c)**a = R then
-      log(B) + a*log(b*log(B) + c) = log(R)
-      X = log(B); d=1, f=log(R)
-    1b)
-      if a*log(b*B + c) + d*B = R then
-      X = B, f = R
-    2a)
-      if (b*B + c)*exp(d*B + g) = R then
-      log(b*B + c) + d*B + g = log(R)
-      a = 1, f = log(R) - g, X = B
-    2b)
-      if -b*B + g*exp(d*B + h) = c then
-      log(g) + d*B + h - log(b*B + c) = 0
-      a = -1, f = -h - log(g), X = B
-    3)
-      if d*p**(a*B + g) - b*B = c then
-      log(d) + (a*B + g)*log(p) - log(c + b*B) = 0
-      a = -1, d = a*log(p), f = -log(d) - g*log(p)
-    """
 
     nrhs, lhs = f.as_independent(symbol, as_Add=True)
     rhs = -nrhs
@@ -210,25 +170,10 @@ def _solve_lambert(f, symbol, gens):
         rhs = log(rhs)
 
     lhs = factor(lhs, deep=True)
-    # make sure we have inverted as completely as possible
     r = Dummy()
     i, lhs = _invert(lhs - r, symbol)
     rhs = i.xreplace({r: rhs})
 
-    # For the first ones:
-    # 1a1) B**B = R != 0 (when 0, there is only a solution if the base is 0,
-    #                     but if it is, the exp is 0 and 0**0=1
-    #                     comes back as B*log(B) = log(R)
-    # 1a2) B*(a + b*log(B))**p = R or with monomial expanded or with whole
-    #                              thing expanded comes back unchanged
-    #     log(B) + p*log(a + b*log(B)) = log(R)
-    #     lhs is Mul:
-    #         expand log of both sides to give:
-    #         log(B) + log(log(B)) = log(log(R))
-    # 1b) d*log(a*B + b) + c*B = R
-    #     lhs is Add:
-    #         isolate c*B and expand log of both sides:
-    #         log(c) + log(B) = log(R - d*log(a*B + b))
 
     soln = []
     if not soln:
@@ -247,20 +192,8 @@ def _solve_lambert(f, symbol, gens):
                         diff = log(lhs - other) - log(rhs - other)
                     soln = _lambert(expand_log(diff), symbol)
                 else:
-                    #it's ready to go
                     soln = _lambert(lhs - rhs, symbol)
 
-    # For the next two,
-    #     collect on main exp
-    #     2a) (b*B + c)*exp(d*B + g) = R
-    #         lhs is mul:
-    #             log to give
-    #             log(b*B + c) + d*B = log(R) - g
-    #     2b) -b*B + g*exp(d*B + h) = R
-    #         lhs is add:
-    #             add b*B
-    #             log and rearrange
-    #             log(R + b*B) - d*B = log(g) + h
 
     if not soln:
         mainexp = _mostfunc(lhs, exp, symbol)
@@ -269,7 +202,6 @@ def _solve_lambert(f, symbol, gens):
             if lhs.is_Mul and rhs != 0:
                 soln = _lambert(expand_log(log(lhs) - log(rhs)), symbol)
             elif lhs.is_Add:
-                # move all but mainexp-containing term to rhs
                 other = lhs.subs(mainexp, 0)
                 mainterm = lhs - other
                 rhs = rhs - other
@@ -280,9 +212,6 @@ def _solve_lambert(f, symbol, gens):
                 diff = log(mainterm) - log(rhs)
                 soln = _lambert(expand_log(diff), symbol)
 
-    # 3) d*p**(a*B + b) + c*B = R
-    #     collect on main pow
-    #     log(R - c*B) - a*B*log(p) = log(d) + b*log(p)
 
     if not soln:
         mainpow = _mostfunc(lhs, Pow, symbol)
@@ -291,7 +220,6 @@ def _solve_lambert(f, symbol, gens):
             if lhs.is_Mul and rhs != 0:
                 soln = _lambert(expand_log(log(lhs) - log(rhs)), symbol)
             elif lhs.is_Add:
-                # move all but mainpow-containing term to rhs
                 other = lhs.subs(mainpow, 0)
                 mainterm = lhs - other
                 rhs = rhs - other
@@ -360,7 +288,6 @@ def bivariate_type(f, x, y, **kwargs):
     p = f
     f = p.as_expr()
 
-    # f(x*y)
     args = Add.make_args(p.as_expr())
     new = []
     for a in args:
@@ -377,7 +304,6 @@ def bivariate_type(f, x, y, **kwargs):
         free = new.free_symbols
         return None if (x in free or y in free) else new
 
-    # f(a*x + b*y)
     new = []
     d = p.degree(x)
     if p.degree(y) == d:
@@ -387,7 +313,6 @@ def bivariate_type(f, x, y, **kwargs):
         if new is not None:
             return a*x + b*y, new, u
 
-    # f(a*x*y + b*y)
     new = []
     d = p.degree(x)
     if p.degree(y) == d:

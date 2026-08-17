@@ -1,12 +1,5 @@
 #!/usr/bin/env python
 
-"""
-Calculates the Coupled-Cluster energy- and amplitude equations
-See 'An Introduction to Coupled Cluster Theory' by
-T. Daniel Crawford and Henry F. Schaefer III.
-
-Other Resource : http://vergil.chemistry.gatech.edu/notes/sahan-cc-2010.pdf
-"""
 
 from sympy.physics.secondquant import (AntiSymmetricTensor, wicks,
         F, Fd, NO, evaluate_deltas, substitute_dummies, Commutator,
@@ -23,9 +16,6 @@ pretty_dummies_dict = {
 
 
 def get_CC_operators():
-    """
-    Returns a tuple (T1,T2) of unique operators.
-    """
     i = symbols('i', below_fermi=True, cls=Dummy)
     a = symbols('a', above_fermi=True, cls=Dummy)
     t_ai = AntiSymmetricTensor('t', (a,), (i,))
@@ -48,7 +38,6 @@ def main():
     print("Reference to a Lecture Series: http://vergil.chemistry.gatech.edu/notes/sahan-cc-2010.pdf")
     print()
 
-    # setup hamiltonian
     p, q, r, s = symbols('p,q,r,s', cls=Dummy)
     f = AntiSymmetricTensor('f', (p,), (q,))
     pr = NO((Fd(p)*F(q)))

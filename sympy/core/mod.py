@@ -32,9 +32,6 @@ class Mod(Function):
         from sympy.polys.polytools import gcd
 
         def doit(p, q):
-            """Try to return p % q if both are numbers or +/-p is known
-            to be less than or equal q.
-            """
 
             if q == S.Zero:
                 raise ZeroDivisionError("Modulo by zero")
@@ -57,7 +54,6 @@ class Mod(Function):
                 if rv is not None:
                     return rv
 
-            # by ratio
             r = p/q
             try:
                 d = int(r)
@@ -70,8 +66,6 @@ class Mod(Function):
                         rv += q
                     return rv
 
-            # by difference
-            # -2|q| < p < 2|q|
             d = abs(p)
             for _ in range(2):
                 d -= abs(q)
@@ -92,32 +86,25 @@ class Mod(Function):
         if rv is not None:
             return rv
 
-        # denest
         if isinstance(p, cls):
             qinner = p.args[1]
             if qinner % q == 0:
                 return cls(p.args[0], q)
             elif (qinner*(q - qinner)).is_nonnegative:
-                # |qinner| < |q| and have same sign
                 return p
         elif isinstance(-p, cls):
             qinner = (-p).args[1]
             if qinner % q == 0:
                 return cls(-(-p).args[0], q)
             elif (qinner*(q + qinner)).is_nonpositive:
-                # |qinner| < |q| and have different sign
                 return p
-        # XXX other possibilities?
 
-        # extract gcd; any further simplification should be done by the user
         G = gcd(p, q)
         if G != 1:
             p, q = [
                 gcd_terms(i/G, clear=False, fraction=False) for i in (p, q)]
         pwas, qwas = p, q
 
-        # simplify terms
-        # (x + y + 2) % x -> Mod(y + 2, x)
         if p.is_Add:
             args = []
             for i in p.args:
@@ -130,9 +117,6 @@ class Mod(Function):
                 p = Add(*args)
 
         else:
-            # handle coefficients if they are not Rational
-            # since those are not handled by factor_terms
-            # e.g. Mod(.6*x, .3*y) -> 0.3*Mod(2*x, y)
             cp, p = p.as_coeff_Mul()
             cq, q = q.as_coeff_Mul()
             ok = False
@@ -146,16 +130,13 @@ class Mod(Function):
                 p = cp*p
                 q = cq*q
 
-        # simple -1 extraction
         if p.could_extract_minus_sign() and q.could_extract_minus_sign():
             G, p, q = [-i for i in (G, p, q)]
 
-        # check again to see if p and q can now be handled as numbers
         rv = doit(p, q)
         if rv is not None:
             return rv*G
 
-        # put 1.0 from G on inside
         if G.is_Float and G == 1:
             p *= G
             return cls(p, q, evaluate=False)

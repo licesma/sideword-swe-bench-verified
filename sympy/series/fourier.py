@@ -1,4 +1,3 @@
-"""Fourier Series"""
 
 from __future__ import print_function, division
 
@@ -17,7 +16,6 @@ from sympy.series.sequences import SeqFormula
 
 
 def fourier_cos_seq(func, limits, n):
-    """Returns the cos sequence in a Fourier series"""
     from sympy.integrals import integrate
     x, L = limits[0], limits[2] - limits[1]
     cos_term = cos(2*n*pi*x / L)
@@ -28,7 +26,6 @@ def fourier_cos_seq(func, limits, n):
 
 
 def fourier_sin_seq(func, limits, n):
-    """Returns the sin sequence in a Fourier series"""
     from sympy.integrals import integrate
     x, L = limits[0], limits[2] - limits[1]
     sin_term = sin(2*n*pi*x / L)
@@ -91,19 +88,6 @@ def _process_limits(func, limits):
 
 
 class FourierSeries(SeriesBase):
-    r"""Represents Fourier sine/cosine series.
-
-    This class only represents a fourier series.
-    No computation is performed.
-
-    For how to compute Fourier series, see the :func:`fourier_series`
-    docstring.
-
-    See Also
-    ========
-
-    sympy.series.fourier.fourier_series
-    """
     def __new__(cls, *args):
         args = map(sympify, args)
         return Expr.__new__(cls, *args)

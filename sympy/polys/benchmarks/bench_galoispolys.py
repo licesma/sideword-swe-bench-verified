@@ -1,4 +1,3 @@
-"""Benchmarks for polynomials over Galois fields. """
 
 from __future__ import print_function, division
 

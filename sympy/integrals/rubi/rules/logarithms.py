@@ -724,7 +724,6 @@ def logarithms(rubi):
         lst = FunctionOfLog(u*x, x)
         return Subst(Int(Part(lst, S(1)), x), x, log(Part(lst, S(2))))/Part(lst, S(3))
     rule155 = ReplacementRule(pattern155, lambda x, u : With155(x, u))
-    #rubi.add(rule155)
 
     pattern156 = Pattern(Integral(WC('u', S(1))*log(Gamma(v_)), x_))
     rule156 = ReplacementRule(pattern156, lambda x, v, u : (-LogGamma(v) + log(Gamma(v)))*Int(u, x) + Int(u*LogGamma(v), x))

@@ -100,11 +100,8 @@ class BlockMatrix(MatrixExpr):
         return self + other
 
     def _eval_transpose(self):
-        # Flip all the individual matrices
         matrices = [transpose(matrix) for matrix in self.blocks]
-        # Make a copy
         M = Matrix(self.blockshape[0], self.blockshape[1], matrices)
-        # Transpose the block structure
         M = M.transpose()
         return BlockMatrix(M)
 
@@ -158,7 +155,6 @@ class BlockMatrix(MatrixExpr):
         return self._eval_transpose()
 
     def _entry(self, i, j):
-        # Find row entry
         for row_block, numrows in enumerate(self.rowblocksizes):
             if (i < numrows) != False:
                 break
@@ -333,7 +329,6 @@ def bc_block_plus_ident(expr):
     return expr
 
 def bc_dist(expr):
-    """ Turn  a*[X, Y] into [a*X, a*Y] """
     factor, mat = expr.as_coeff_mmul()
     if factor != 1 and isinstance(unpack(mat), BlockMatrix):
         B = unpack(mat).blocks
@@ -379,7 +374,6 @@ def blockinverse_1x1(expr):
 
 def blockinverse_2x2(expr):
     if isinstance(expr.arg, BlockMatrix) and expr.arg.blockshape == (2, 2):
-        # Cite: The Matrix Cookbook Section 9.1.3
         [[A, B],
          [C, D]] = expr.arg.blocks.tolist()
 
@@ -389,11 +383,10 @@ def blockinverse_2x2(expr):
         return expr
 
 def deblock(B):
-    """ Flatten a BlockMatrix of BlockMatrices """
     if not isinstance(B, BlockMatrix) or not B.blocks.has(BlockMatrix):
         return B
     wrap = lambda x: x if isinstance(x, BlockMatrix) else BlockMatrix([[x]])
-    bb = B.blocks.applyfunc(wrap)  # everything is a block
+    bb = B.blocks.applyfunc(wrap)
 
     from sympy import Matrix
     try:
@@ -411,11 +404,10 @@ def deblock(B):
 
 
 def reblock_2x2(B):
-    """ Reblock a BlockMatrix so that it has 2x2 blocks of block matrices """
     if not isinstance(B, BlockMatrix) or not all(d > 2 for d in B.blocks.shape):
         return B
 
-    BM = BlockMatrix  # for brevity's sake
+    BM = BlockMatrix
     return BM([[   B.blocks[0,  0],  BM(B.blocks[0,  1:])],
                [BM(B.blocks[1:, 0]), BM(B.blocks[1:, 1:])]])
 

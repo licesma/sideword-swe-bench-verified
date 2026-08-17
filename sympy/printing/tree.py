@@ -37,11 +37,6 @@ def pprint_nodes(subtrees):
 
 
 def print_node(node):
-    """
-    Returns information about the "node".
-
-    This includes class name, string representation and assumptions.
-    """
     s = "%s: %s\n" % (node.__class__.__name__, str(node))
     d = node._assumptions
     if len(d) > 0:
@@ -54,13 +49,6 @@ def print_node(node):
 
 
 def tree(node):
-    """
-    Returns a tree representation of "node" as a string.
-
-    It uses print_node() together with pprint_nodes() on node.args recursively.
-
-    See also: print_tree()
-    """
     subtrees = []
     for arg in node.args:
         subtrees.append(tree(arg))

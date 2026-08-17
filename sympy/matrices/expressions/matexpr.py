@@ -14,7 +14,6 @@ from sympy.utilities.misc import filldedent
 
 
 def _sympifyit(arg, retval=None):
-    # This version of _sympifyit sympifies MutableMatrix objects
     def deco(func):
         @wraps(func)
         def __sympifyit_wrapper(a, b):
@@ -52,9 +51,6 @@ class MatrixExpr(Basic):
         Inverse
     """
 
-    # Should not be considered iterable by the
-    # sympy.core.compatibility.iterable function. Subclass that actually are
-    # iterable (i.e., explicit matrices) should set this to True.
     _iterable = False
 
     _op_priority = 11.0
@@ -75,7 +71,6 @@ class MatrixExpr(Basic):
         args = map(sympify, args)
         return Basic.__new__(cls, *args, **kwargs)
 
-    # The following is adapted from the core Expr object
     def __neg__(self):
         return MatMul(S.NegativeOne, self).doit()
 
@@ -151,7 +146,6 @@ class MatrixExpr(Basic):
     @call_highest_priority('__div__')
     def __rdiv__(self, other):
         raise NotImplementedError()
-        #return MatMul(other, Pow(self, S.NegativeOne))
 
     __truediv__ = __div__
     __rtruediv__ = __rdiv__
@@ -207,7 +201,6 @@ class MatrixExpr(Basic):
         return adjoint(self)
 
     def as_coeff_Mul(self, rational=False):
-        """Efficiently extract the coefficient of a product. """
         return S.One, self
 
     def conjugate(self):
@@ -249,9 +242,7 @@ class MatrixExpr(Basic):
             else:
                 raise IndexError("Invalid indices (%s, %s)" % (i, j))
         elif isinstance(key, (SYMPY_INTS, Integer)):
-            # row-wise decomposition of matrix
             rows, cols = self.shape
-            # allow single indexing if number of columns is known
             if not isinstance(cols, Integer):
                 raise IndexError(filldedent('''
                     Single indexing is only supported when the number
@@ -421,7 +412,6 @@ class MatrixSymbol(MatrixExpr):
         return self.args[0]
 
     def _eval_subs(self, old, new):
-        # only do substitutions in shape
         shape = Tuple(*self.shape)._subs(old, new)
         return MatrixSymbol(self.name, *shape)
 

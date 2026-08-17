@@ -1,63 +1,3 @@
-"""
-Types used to represent a full function/module as an Abstract Syntax Tree.
-
-Most types are small, and are merely used as tokens in the AST. A tree diagram
-has been included below to illustrate the relationships between the AST types.
-
-
-AST Type Tree
--------------
-::
-
-  *Basic*
-       |--->Assignment
-       |             |--->AugmentedAssignment
-       |                                    |--->AddAugmentedAssignment
-       |                                    |--->SubAugmentedAssignment
-       |                                    |--->MulAugmentedAssignment
-       |                                    |--->DivAugmentedAssignment
-       |                                    |--->ModAugmentedAssignment
-       |
-       |--->CodeBlock
-       |
-       |--->For
-       |
-       |--->Token
-       |        |--->Attribute
-       |        |--->Type
-       |                |--->IntBaseType
-       |                |              |--->_SizedIntType
-       |                |                               |--->SignedIntType
-       |                |                               |--->UnsignedIntType
-       |                |--->FloatType
-       |                             |--->ComplexType
-       |
-       |--->Variable
-       |           |---> Pointer
-       |
-       |--->Declaration
-
-
-
-Predefined types
-----------------
-A number of ``Type`` instances are provided in the ``sympy.codegen.ast`` module
-for convenience. Perhaps the two most common ones for code-generation (of numeric
-codes) are ``float32`` and ``float64`` (known as single and double precision respectively).
-There are also precision generic versions of Types (for which the codeprinters selects the
-underlying data type at time of printing): ``real``, ``integer``, ``complex_``, ``bool_``.
-
-The other ``Type`` instances defined are:
-
-- ``intc``: Integer type used by C's "int".
-- ``intp``: Integer type used by C's "unsigned".
-- ``int8``, ``int16``, ``int32``, ``int64``: n-bit integers.
-- ``uint8``, ``uint16``, ``uint32``, ``uint64``: n-bit unsigned integers.
-- ``float80``: known as "extended precision" on modern x86/amd64 hardware.
-- ``complex64``: Complex number represented by two ``float32`` numbers
-- ``complex128``: Complex number represented by two ``float64`` numbers
-
-"""
 
 
 
@@ -117,16 +57,11 @@ class Assignment(Relational):
         from sympy.tensor.indexed import Indexed
         lhs = _sympify(lhs)
         rhs = _sympify(rhs)
-        # Tuple of things that can be on the lhs of an assignment
         assignable = (Symbol, MatrixSymbol, MatrixElement, Indexed)
         if not isinstance(lhs, assignable):
             raise TypeError("Cannot assign to lhs of type %s." % type(lhs))
-        # Indexed types implement shape, but don't define it until later. This
-        # causes issues in assignment validation. For now, matrices are defined
-        # as anything with a shape that is not an Indexed
         lhs_is_mat = hasattr(lhs, 'shape') and not isinstance(lhs, Indexed)
         rhs_is_mat = hasattr(rhs, 'shape') and not isinstance(rhs, Indexed)
-        # If lhs and rhs have same structure, then this assignment is ok
         if lhs_is_mat:
             if not rhs_is_mat:
                 raise ValueError("Cannot assign a scalar to a matrix.")
@@ -136,14 +71,10 @@ class Assignment(Relational):
             raise ValueError("Cannot assign a matrix to a scalar.")
         return Relational.__new__(cls, lhs, rhs, **assumptions)
 
-# XXX: This should be handled better
 Relational.ValidRelationOperator[':='] = Assignment
 
 
 class AugmentedAssignment(Assignment):
-    """
-    Base class for augmented assignments
-    """
 
     @property
     def rel_op(self):
@@ -293,31 +224,14 @@ class CodeBlock(Basic):
 
         """
         from sympy.utilities.iterables import topological_sort
-        # Create a graph where the nodes are assignments and there is a directed edge
-        # between nodes that use a variable and nodes that assign that
-        # variable, like
 
-        # [(x := 1, y := x + 1), (x := 1, z := y + z), (y := x + 1, z := y + z)]
 
-        # If we then topologically sort these nodes, they will be in
-        # assignment order, like
 
-        # x := 1
-        # y := x + 1
-        # z := y + z
 
-        # A = The nodes
-        #
-        # enumerate keeps nodes in the same order they are already in if
-        # possible. It will also allow us to handle duplicate assignments to
-        # the same variable when those are implemented.
         A = list(enumerate(assignments))
 
-        # var_map = {variable: [assignments using variable]}
-        # like {x: [y := x + 1, z := y + x], ...}
         var_map = {}
 
-        # E = Edges in the graph
         E = []
         for i in A:
             if i[1].lhs in var_map:
@@ -326,12 +240,10 @@ class CodeBlock(Basic):
         for i in A:
             for x in i[1].rhs.free_symbols:
                 if x not in var_map:
-                    # XXX: Allow this case?
                     raise ValueError("Undefined variable %s" % x)
                 E.append((var_map[x], i))
 
         ordered_assignments = topological_sort([A, E])
-        # De-enumerate the result
         return cls(*list(zip(*ordered_assignments))[1])
 
     def cse(self, symbols=None, optimizations=None, postprocess=None,
@@ -359,11 +271,9 @@ class CodeBlock(Basic):
         CodeBlock(Assignment(x, 1), Assignment(x0, sin(x)), Assignment(y, x0 + 1), Assignment(z, x0 - 1))
 
         """
-        # TODO: Check that the symbols are new
         from sympy.simplify.cse_main import cse
 
         if not all(isinstance(i, Assignment) for i in self.args):
-            # Will support more things later
             raise NotImplementedError("CodeBlock.cse only supports Assignments")
 
         if any(isinstance(i, AugmentedAssignment) for i in self.args):
@@ -412,7 +322,6 @@ class For(Basic):
         if not iterable(iter):
             raise TypeError("iter must be an iterable")
         if isinstance(iter, list):
-            # _sympify errors on lists because they are mutable
             iter = tuple(iter)
         iter = _sympify(iter)
         if not isinstance(body, CodeBlock):
@@ -423,37 +332,18 @@ class For(Basic):
 
     @property
     def target(self):
-        """
-        Return the symbol (target) from the for-loop representation.
-        This object changes each iteration.
-        Target must be a symbol.
-        """
         return self._args[0]
 
     @property
     def iterable(self):
-        """
-        Return the iterable from the for-loop representation.
-        This is the object that target takes values from.
-        Must be an iterable object.
-        """
         return self._args[1]
 
     @property
     def body(self):
-        """
-        Return the sympy expression (body) from the for-loop representation.
-        This is run for each value of target.
-        Must be an iterable object or CodeBlock.
-        """
         return self._args[2]
 
 
 class Token(Basic):
-    """ Similar to Symbol, but takes no assumptions.
-
-    Defining fields are set in __slots__.
-    """
 
     __slots__ = []
 
@@ -649,14 +539,13 @@ class Type(Token):
         self._check(new_val)
 
         delta = new_val - val
-        if abs(delta) > tol(val):  # rounding, e.g. int(3.5) != 3.5
+        if abs(delta) > tol(val):
             raise ValueError("Casting gives a significantly different value.")
 
         return new_val
 
 
 class IntBaseType(Type):
-    """ Integer base type, contains no size information. """
     __slots__ = ['name']
     _cast_nocheck = Integer
 
@@ -735,54 +624,32 @@ class FloatType(Type):
 
     @property
     def max_exponent(self):
-        """ The largest positive number n, such that 2**(n - 1) is a representable finite value. """
-        # cf. C++'s ``std::numeric_limits::max_exponent``
         return two**(self.nexp - 1)
 
     @property
     def min_exponent(self):
-        """ The lowest negative number n, such that 2**(n - 1) is a valid normalized number. """
-        # cf. C++'s ``std::numeric_limits::min_exponent``
         return 3 - self.max_exponent
 
     @property
     def max(self):
-        """ Maximum value representable. """
         return (1 - two**-(self.nmant+1))*two**self.max_exponent
 
     @property
     def tiny(self):
-        """ The minimum positive normalized value. """
-        # See C macros: FLT_MIN, DBL_MIN, LDBL_MIN
-        # or C++'s ``std::numeric_limits::min``
-        # or numpy.finfo(dtype).tiny
         return two**(self.min_exponent - 1)
 
 
     @property
     def eps(self):
-        """ Difference between 1.0 and the next representable value. """
         return two**(-self.nmant)
 
     @property
     def dig(self):
-        """ Number of decimal digits that are guaranteed to be preserved in text.
-
-        When converting text -> float -> text, you are guaranteed that at least ``dig``
-        number of digits are preserved with respect to rounding or overflow.
-        """
         from sympy.functions import floor, log
         return floor(self.nmant * log(2)/log(10))
 
     @property
     def decimal_dig(self):
-        """ Number of digits needed to store & load without loss.
-
-        Number of decimal digits needed to guarantee that two consecutive conversions
-        (float -> text -> float) to be idempotent. This is useful when one do not want
-        to loose precision due to rounding errors when storing a floating point value
-        as text.
-        """
         from sympy.functions import ceiling, log
         return ceiling((self.nmant + 1) * log(2)/log(10) + 1)
 
@@ -799,7 +666,6 @@ class FloatType(Type):
 
 
 class ComplexType(FloatType):
-    """ Represents a complex floating point number. """
 
     def _cast_nocheck(self, value):
         from sympy.functions import re, im
@@ -814,7 +680,6 @@ class ComplexType(FloatType):
         super(ComplexType, self)._check(im(value))
 
 
-# NumPy types:
 intc = IntBaseType('intc')
 intp = IntBaseType('intp')
 int8 = SignedIntType('int8', 8)
@@ -825,17 +690,16 @@ uint8 = UnsignedIntType('uint8', 8)
 uint16 = UnsignedIntType('uint16', 16)
 uint32 = UnsignedIntType('uint32', 32)
 uint64 = UnsignedIntType('uint64', 64)
-float16 = FloatType('float16', 16, nexp=5, nmant=10)  # IEEE 754 binary16, Half precision
-float32 = FloatType('float32', 32, nexp=8, nmant=23)  # IEEE 754 binary32, Single precision
-float64 = FloatType('float64', 64, nexp=11, nmant=52)  # IEEE 754 binary64, Double precision
-float80 = FloatType('float80', 80, nexp=15, nmant=63)  # x86 extended precision (1 integer part bit), "long double"
-float128 = FloatType('float128', 128, nexp=15, nmant=112)  # IEEE 754 binary128, Quadruple precision
-float256 = FloatType('float256', 256, nexp=19, nmant=236)  # IEEE 754 binary256, Octuple precision
+float16 = FloatType('float16', 16, nexp=5, nmant=10)
+float32 = FloatType('float32', 32, nexp=8, nmant=23)
+float64 = FloatType('float64', 64, nexp=11, nmant=52)
+float80 = FloatType('float80', 80, nexp=15, nmant=63)
+float128 = FloatType('float128', 128, nexp=15, nmant=112)
+float256 = FloatType('float256', 256, nexp=19, nmant=236)
 
 complex64 = ComplexType('complex64', 64, **{k: getattr(float32, k) for k in FloatType.__slots__[2:]})
 complex128 = ComplexType('complex128', 128, **{k: getattr(float64, k) for k in FloatType.__slots__[2:]})
 
-# Generic types (precision may be chosen by code printers):
 real = Type('real')
 integer = IntBaseType('integer')
 complex_ = Type('complex')
@@ -843,7 +707,6 @@ bool_ = Type('bool')
 
 
 class Attribute(Token):
-    """ Variable attribute """
     __slots__ = ['name']
 
 value_const = Attribute('value_const')
@@ -876,7 +739,7 @@ class Variable(Basic):
 
     """
 
-    nargs = (2, 3)  # type is optional
+    nargs = (2, 3)
 
     def __new__(cls, symbol, attrs=FiniteSet(), type_=None):
         args = (_sympify(symbol), attrs if isinstance(attrs, FiniteSet) else FiniteSet(*attrs))
@@ -925,16 +788,13 @@ class Variable(Basic):
 
     @property
     def value_const(self):
-        """ Boolean value describing whether the value is constant. """
         return self.attributes.contains(value_const) == True
 
 
 class Pointer(Variable):
-    """ Represents a pointer """
 
     @property
     def pointer_const(self):
-        """ Boolean value describing whether the pointer address is constant. """
         return self.attributes.contains(pointer_const) == True
 
 
@@ -1007,12 +867,10 @@ class Declaration(Basic):
 
     @property
     def variable(self):
-        """ Variable of the declaration """
         return self.args[0]
 
     @property
     def value(self):
-        """ Initialization value of the declaration """
         if len(self.args) == 2:
             return self.args[1]
         else:

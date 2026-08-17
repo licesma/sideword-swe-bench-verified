@@ -1,17 +1,5 @@
 #!/usr/bin/env python
 
-"""
-This example illustrates the Gibbs phenomenon.
-
-It also calculates the Wilbraham-Gibbs constant by two approaches:
-
-1) calculating the fourier series of the step function and determining the
-first maximum.
-2) evaluating the integral for si(pi).
-
-See:
- * http://en.wikipedia.org/wiki/Gibbs_phenomena
-"""
 
 from sympy import var, sqrt, integrate, conjugate, seterr, Abs, pprint, I, pi,\
     sin, cos, sign, lambdify, Integral, S
@@ -42,16 +30,10 @@ def l2_norm(f, lim):
 
 
 def l2_inner_product(a, b, lim):
-    """
-    Calculates the L2 inner product (a, b) over the domain lim.
-    """
     return integrate(conjugate(a)*b, lim)
 
 
 def l2_projection(f, basis, lim):
-    """
-    L2 projects the function f on the basis over the domain lim.
-    """
     r = 0
     for b in basis:
         r += l2_inner_product(f, b, lim) * b
@@ -91,9 +73,6 @@ def integ(f):
 
 
 def series(L):
-    """
-    Normalizes the series.
-    """
     r = 0
     for b in L:
         r += integ(b)*b
@@ -101,13 +80,6 @@ def series(L):
 
 
 def msolve(f, x):
-    """
-    Finds the first root of f(x) to the left of 0.
-
-    The x0 and dx below are taylored to get the correct result for our
-    particular function --- the general solver often overshoots the first
-    solution.
-    """
     f = lambdify(x, f)
     x0 = -0.001
     dx = 0.001
@@ -131,7 +103,6 @@ def main():
     for i in range(1, 100):
         L.append(cos(i*x))
         L.append(sin(i*x))
-    # next 2 lines equivalent to L = l2_gram_schmidt(L, (x, -pi, pi)), but faster:
     L[0] /= sqrt(2)
     L = [f/sqrt(pi) for f in L]
 

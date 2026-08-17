@@ -1,4 +1,3 @@
-"""Options manager for :class:`Poly` and public API functions. """
 
 from __future__ import print_function, division
 
@@ -15,7 +14,6 @@ import sympy.polys
 import re
 
 class Option(object):
-    """Base class for all kinds of options. """
 
     option = None
 
@@ -41,13 +39,11 @@ class Option(object):
 
 
 class Flag(Option):
-    """Base class for all kinds of flags. """
 
     is_Flag = True
 
 
 class BooleanOption(Option):
-    """An option that must have a boolean value or equivalent assigned. """
 
     @classmethod
     def preprocess(cls, value):
@@ -58,7 +54,6 @@ class BooleanOption(Option):
 
 
 class OptionType(type):
-    """Base type for all options that does registers options. """
 
     def __init__(cls, *args, **kwargs):
         @property
@@ -182,7 +177,6 @@ class Options(dict):
 
     @classmethod
     def _init_dependencies_order(cls):
-        """Resolve the order of options' processing. """
         if cls.__order__ is None:
             vertices, edges = [], set([])
 
@@ -202,7 +196,6 @@ class Options(dict):
                     "cycle detected in sympy.polys options framework")
 
     def clone(self, updates={}):
-        """Clone ``self`` and update specified options. """
         obj = dict.__new__(self.__class__)
 
         for option, value in self.items():
@@ -254,7 +247,6 @@ class Options(dict):
 
 
 class Expand(with_metaclass(OptionType, BooleanOption)):
-    """``expand`` option to polynomial manipulation functions. """
 
     option = 'expand'
 
@@ -267,7 +259,6 @@ class Expand(with_metaclass(OptionType, BooleanOption)):
 
 
 class Gens(with_metaclass(OptionType, Option)):
-    """``gens`` option to polynomial manipulation functions. """
 
     option = 'gens'
 
@@ -296,7 +287,6 @@ class Gens(with_metaclass(OptionType, Option)):
 
 
 class Wrt(with_metaclass(OptionType, Option)):
-    """``wrt`` option to polynomial manipulation functions. """
 
     option = 'wrt'
 
@@ -323,7 +313,6 @@ class Wrt(with_metaclass(OptionType, Option)):
 
 
 class Sort(with_metaclass(OptionType, Option)):
-    """``sort`` option to polynomial manipulation functions. """
 
     option = 'sort'
 
@@ -345,7 +334,6 @@ class Sort(with_metaclass(OptionType, Option)):
 
 
 class Order(with_metaclass(OptionType, Option)):
-    """``order`` option to polynomial manipulation functions. """
 
     option = 'order'
 
@@ -362,7 +350,6 @@ class Order(with_metaclass(OptionType, Option)):
 
 
 class Field(with_metaclass(OptionType, BooleanOption)):
-    """``field`` option to polynomial manipulation functions. """
 
     option = 'field'
 
@@ -371,7 +358,6 @@ class Field(with_metaclass(OptionType, BooleanOption)):
 
 
 class Greedy(with_metaclass(OptionType, BooleanOption)):
-    """``greedy`` option to polynomial manipulation functions. """
 
     option = 'greedy'
 
@@ -380,7 +366,6 @@ class Greedy(with_metaclass(OptionType, BooleanOption)):
 
 
 class Composite(with_metaclass(OptionType, BooleanOption)):
-    """``composite`` option to polynomial manipulation functions. """
 
     option = 'composite'
 
@@ -393,7 +378,6 @@ class Composite(with_metaclass(OptionType, BooleanOption)):
 
 
 class Domain(with_metaclass(OptionType, Option)):
-    """``domain`` option to polynomial manipulation functions. """
 
     option = 'domain'
 
@@ -494,7 +478,6 @@ class Domain(with_metaclass(OptionType, Option)):
 
 
 class Split(with_metaclass(OptionType, BooleanOption)):
-    """``split`` option to polynomial manipulation functions. """
 
     option = 'split'
 
@@ -509,7 +492,6 @@ class Split(with_metaclass(OptionType, BooleanOption)):
 
 
 class Gaussian(with_metaclass(OptionType, BooleanOption)):
-    """``gaussian`` option to polynomial manipulation functions. """
 
     option = 'gaussian'
 
@@ -525,7 +507,6 @@ class Gaussian(with_metaclass(OptionType, BooleanOption)):
 
 
 class Extension(with_metaclass(OptionType, Option)):
-    """``extension`` option to polynomial manipulation functions. """
 
     option = 'extension'
 
@@ -558,7 +539,6 @@ class Extension(with_metaclass(OptionType, Option)):
 
 
 class Modulus(with_metaclass(OptionType, Option)):
-    """``modulus`` option to polynomial manipulation functions. """
 
     option = 'modulus'
 
@@ -584,7 +564,6 @@ class Modulus(with_metaclass(OptionType, Option)):
 
 
 class Symmetric(with_metaclass(OptionType, BooleanOption)):
-    """``symmetric`` option to polynomial manipulation functions. """
 
     option = 'symmetric'
 
@@ -593,7 +572,6 @@ class Symmetric(with_metaclass(OptionType, BooleanOption)):
 
 
 class Strict(with_metaclass(OptionType, BooleanOption)):
-    """``strict`` option to polynomial manipulation functions. """
 
     option = 'strict'
 
@@ -603,7 +581,6 @@ class Strict(with_metaclass(OptionType, BooleanOption)):
 
 
 class Auto(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``auto`` flag to polynomial manipulation functions. """
 
     option = 'auto'
 
@@ -620,7 +597,6 @@ class Auto(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class Frac(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``auto`` option to polynomial manipulation functions. """
 
     option = 'frac'
 
@@ -630,7 +606,6 @@ class Frac(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class Formal(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``formal`` flag to polynomial manipulation functions. """
 
     option = 'formal'
 
@@ -640,13 +615,11 @@ class Formal(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class Polys(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``polys`` flag to polynomial manipulation functions. """
 
     option = 'polys'
 
 
 class Include(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``include`` flag to polynomial manipulation functions. """
 
     option = 'include'
 
@@ -656,7 +629,6 @@ class Include(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class All(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``all`` flag to polynomial manipulation functions. """
 
     option = 'all'
 
@@ -666,7 +638,6 @@ class All(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class Gen(with_metaclass(OptionType, Flag)):
-    """``gen`` flag to polynomial manipulation functions. """
 
     option = 'gen'
 
@@ -683,7 +654,6 @@ class Gen(with_metaclass(OptionType, Flag)):
 
 
 class Series(with_metaclass(OptionType, BooleanOption, Flag)):
-    """``series`` flag to polynomial manipulation functions. """
 
     option = 'series'
 
@@ -693,7 +663,6 @@ class Series(with_metaclass(OptionType, BooleanOption, Flag)):
 
 
 class Symbols(with_metaclass(OptionType, Flag)):
-    """``symbols`` flag to polynomial manipulation functions. """
 
     option = 'symbols'
 
@@ -710,7 +679,6 @@ class Symbols(with_metaclass(OptionType, Flag)):
 
 
 class Method(with_metaclass(OptionType, Flag)):
-    """``method`` flag to polynomial manipulation functions. """
 
     option = 'method'
 
@@ -723,7 +691,6 @@ class Method(with_metaclass(OptionType, Flag)):
 
 
 def build_options(gens, args=None):
-    """Construct options from keyword arguments or ... options. """
     if args is None:
         gens, args = (), gens
 
@@ -765,7 +732,6 @@ def allowed_flags(args, flags):
 
 
 def set_defaults(options, **defaults):
-    """Update options with default values. """
     if 'defaults' not in options:
         options = dict(options)
         options['defaults'] = defaults

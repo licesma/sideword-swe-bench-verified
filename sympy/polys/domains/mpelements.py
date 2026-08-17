@@ -1,4 +1,3 @@
-"""Real and complex elements. """
 
 from __future__ import print_function, division
 
@@ -14,7 +13,6 @@ from sympy.utilities import public
 
 @public
 class RealElement(_mpf, DomainElement):
-    """An element of a real domain. """
 
     __slots__ = ['__mpf__']
 
@@ -28,7 +26,6 @@ class RealElement(_mpf, DomainElement):
 
 @public
 class ComplexElement(_mpc, DomainElement):
-    """An element of a complex domain. """
 
     __slots__ = ['__mpc__']
 

@@ -39,17 +39,6 @@ from sympy.codegen.cfunctions import log1p, log2, exp2, expm1
 
 
 class Optimization(object):
-    """ Abstract base class for rewriting optimization.
-
-    Subclasses should implement ``__call__`` taking an expression
-    as argument.
-
-    Parameters
-    ==========
-    cost_function : callable returning number
-    priority : number
-
-    """
     def __init__(self, cost_function=None, priority=1):
         self.cost_function = cost_function
         self.priority=priority
@@ -134,9 +123,9 @@ _w = Wild('w')
 
 
 log2_opt = ReplaceOptim(_v*log(_w)/log(2), _v*log2(_w), cost_function=lambda expr: expr.count(
-    lambda e: (  # division & eval of transcendentals are expensive floating point operations...
-        (isinstance(e, Pow) and e.exp.is_negative)  # division
-        or (isinstance(e, (log, log2)) and not e.args[0].is_number))  # transcendental
+    lambda e: (
+        (isinstance(e, Pow) and e.exp.is_negative)
+        or (isinstance(e, (log, log2)) and not e.args[0].is_number))
     )
 )
 
@@ -197,5 +186,4 @@ log1p_opt = ReplaceOptim(
     )).replace(log(_u+1), log1p(_u))
 )
 
-# Collections of optimizations:
 optims_c99 = (expm1_opt, log1p_opt, exp2_opt, log2_opt, log2const_opt)

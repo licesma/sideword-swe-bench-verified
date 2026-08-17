@@ -1,10 +1,3 @@
-"""Geometrical Planes.
-
-Contains
-========
-Plane
-
-"""
 from __future__ import division, print_function
 
 from sympy import simplify
@@ -167,7 +160,6 @@ class Plane(GeometryEntity):
         m = Dummy()
         p = self.projection(Point3D(self.p1.x + cos(t), self.p1.y + sin(t), 0)*m)
 
-        # TODO: Replace solve with solveset, when this line is tested
         return p.xreplace({m: solve(p.distance(self.p1) - 1, m)[0]})
 
     @staticmethod
@@ -378,18 +370,17 @@ class Plane(GeometryEntity):
                 return [o]
             else:
                 x, y, z = map(Dummy, 'xyz')
-                t = Dummy()  # unnamed else it may clash with a symbol in o
+                t = Dummy()
                 a = Point3D(o.arbitrary_point(t))
                 b = self.equation(x, y, z)
 
-                # TODO: Replace solve with solveset, when this line is tested
                 c = solve(b.subs(list(zip((x, y, z), a.args))), t)
                 if not c:
                     return []
                 else:
                     p = a.subs(t, c[0])
                     if p not in self:
-                        return []  # e.g. a segment might not intersect a plane
+                        return []
                     return [p]
         if isinstance(o, Plane):
             if self.equals(o):
@@ -428,7 +419,7 @@ class Plane(GeometryEntity):
             return o in self
         elif isinstance(o, LinearEntity3D):
             return all(i in self for i in self)
-        elif isinstance(o, GeometryEntity):  # XXX should only be handling 2D objects now
+        elif isinstance(o, GeometryEntity):
             return all(i == 0 for i in self.normal_vector[:2])
 
     def is_parallel(self, l):
@@ -652,20 +643,16 @@ class Plane(GeometryEntity):
         p1, p2 = [Point(i, dim=3) for i in pts]
         l = Line3D(p1, p2)
         n = Line3D(p1, direction_ratio=self.normal_vector)
-        if l in n:  # XXX should an error be raised instead?
-            # there are infinitely many perpendicular planes;
+        if l in n:
             x, y, z = self.normal_vector
             if x == y == 0:
-                # the z axis is the normal so pick a pt on the y-axis
-                p3 = Point3D(0, 1, 0)  # case 1
+                p3 = Point3D(0, 1, 0)
             else:
-                # else pick a pt on the z axis
-                p3 = Point3D(0, 0, 1)  # case 2
-            # in case that point is already given, move it a bit
+                p3 = Point3D(0, 0, 1)
             if p3 in l:
-                p3 *= 2  # case 3
+                p3 *= 2
         else:
-            p3 = p1 + Point3D(*self.normal_vector)  # case 4
+            p3 = p1 + Point3D(*self.normal_vector)
         return Plane(p1, p2, p3)
 
     def projection_line(self, line):
@@ -709,9 +696,6 @@ class Plane(GeometryEntity):
             raise NotImplementedError('Enter a linear entity only')
         a, b = self.projection(line.p1), self.projection(line.p2)
         if a == b:
-            # projection does not imply intersection so for
-            # this case (line parallel to plane's normal) we
-            # return the projection point
             return a
         if isinstance(line, (Line, Line3D)):
             return Line3D(a, b)
@@ -761,14 +745,6 @@ class Plane(GeometryEntity):
 
 
     def random_point(self, seed=None):
-        """ Returns a random point on the Plane.
-
-        Returns
-        =======
-
-        Point3D
-
-        """
         import random
         if seed is not None:
             rng = random.Random(seed)

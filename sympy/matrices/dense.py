@@ -21,19 +21,12 @@ from sympy.matrices.matrices import (MatrixBase,
                                      ShapeError, a2idx, classof)
 
 def _iszero(x):
-    """Returns True if x is zero."""
     return x.is_zero
 
 
 def _compare_sequence(a, b):
-    """Compares the elements of a list/tuple `a`
-    and a list/tuple `b`.  `_compare_sequence((1,2), [1, 2])`
-    is True, whereas `(1,2) == [1, 2]` is False"""
     if type(a) is type(b):
-        # if they are the same type, compare directly
         return a == b
-    # there is no overhead for calling `tuple` on a
-    # tuple
     return tuple(a) == tuple(b)
 
 class DenseMatrix(MatrixBase):
@@ -105,14 +98,12 @@ class DenseMatrix(MatrixBase):
                     return MatrixElement(self, i, j)
 
                 if isinstance(i, slice):
-                    # XXX remove list() when PY2 support is dropped
                     i = list(range(self.rows))[i]
                 elif is_sequence(i):
                     pass
                 else:
                     i = [i]
                 if isinstance(j, slice):
-                    # XXX remove list() when PY2 support is dropped
                     j = list(range(self.cols))[j]
                 elif is_sequence(j):
                     pass
@@ -120,7 +111,6 @@ class DenseMatrix(MatrixBase):
                     j = [j]
                 return self.extract(i, j)
         else:
-            # row-wise decomposition of matrix
             if isinstance(key, slice):
                 return self._mat[key]
             return self._mat[a2idx(key)]
@@ -129,9 +119,6 @@ class DenseMatrix(MatrixBase):
         raise NotImplementedError()
 
     def _cholesky(self):
-        """Helper function of cholesky.
-        Without the error checks.
-        To be used privately. """
         L = zeros(self.rows, self.rows)
         for i in range(self.rows):
             for j in range(i):
@@ -142,14 +129,9 @@ class DenseMatrix(MatrixBase):
         return self._new(L)
 
     def _diagonal_solve(self, rhs):
-        """Helper function of function diagonal_solve,
-        without the error checks, to be used privately.
-        """
         return self._new(rhs.rows, rhs.cols, lambda i, j: rhs[i, j] / self[i, i])
 
     def _eval_add(self, other):
-        # we assume both arguments are dense matrices since
-        # sparse matrices have a higher priority
         mat = [a + b for a,b in zip(self._mat, other._mat)]
         return classof(self, other)._new(self.rows, self.cols, mat, copy=False)
 
@@ -162,20 +144,15 @@ class DenseMatrix(MatrixBase):
 
     def _eval_matrix_mul(self, other):
         from sympy import Add
-        # cache attributes for faster access
         self_rows, self_cols = self.rows, self.cols
         other_rows, other_cols = other.rows, other.cols
         other_len = other_rows * other_cols
         new_mat_rows = self.rows
         new_mat_cols = other.cols
 
-        # preallocate the array
         new_mat = [S.Zero]*new_mat_rows*new_mat_cols
 
-        # if we multiply an n x 0 with a 0 x m, the
-        # expected behavior is to produce an n x m matrix of zeros
         if self.cols != 0 and other.rows != 0:
-            # cache self._mat and other._mat for performance
             mat = self._mat
             other_mat = other._mat
             for i in range(len(new_mat)):
@@ -186,11 +163,6 @@ class DenseMatrix(MatrixBase):
                 try:
                     new_mat[i] = Add(*vec)
                 except (TypeError, SympifyError):
-                    # Block matrices don't work with `sum` or `Add` (ISSUE #11599)
-                    # They don't work with `sum` because `sum` tries to add `0`
-                    # initially, and for a matrix, that is a mix of a scalar and
-                    # a matrix, which raises a TypeError. Fall back to a
-                    # block-matrix-safe way to multiply if the `sum` fails.
                     vec = (mat[a]*other_mat[b] for a,b in zip(row_indices, col_indices))
                     new_mat[i] = reduce(lambda a,b: a + b, vec)
         return classof(self, other)._new(new_mat_rows, new_mat_cols, new_mat, copy=False)
@@ -206,44 +178,6 @@ class DenseMatrix(MatrixBase):
             return Derivative(self, *args, **kwargs)
 
     def _eval_inverse(self, **kwargs):
-        """Return the matrix inverse using the method indicated (default
-        is Gauss elimination).
-
-        kwargs
-        ======
-
-        method : ('GE', 'LU', or 'ADJ')
-        iszerofunc
-        try_block_diag
-
-        Notes
-        =====
-
-        According to the ``method`` keyword, it calls the appropriate method:
-
-          GE .... inverse_GE(); default
-          LU .... inverse_LU()
-          ADJ ... inverse_ADJ()
-
-        According to the ``try_block_diag`` keyword, it will try to form block
-        diagonal matrices using the method get_diag_blocks(), invert these
-        individually, and then reconstruct the full inverse matrix.
-
-        Note, the GE and LU methods may require the matrix to be simplified
-        before it is inverted in order to properly detect zeros during
-        pivoting. In difficult cases a custom zero detection function can
-        be provided by setting the ``iszerosfunc`` argument to a function that
-        should return True if its argument is zero. The ADJ routine computes
-        the determinant and uses that to detect singular matrices in addition
-        to testing for zeros on the diagonal.
-
-        See Also
-        ========
-
-        inverse_LU
-        inverse_GE
-        inverse_ADJ
-        """
         from sympy.matrices import diag
 
         method = kwargs.get('method', 'GE')
@@ -263,8 +197,6 @@ class DenseMatrix(MatrixBase):
         elif method == "ADJ":
             rv = M.inverse_ADJ(iszerofunc=iszerofunc)
         else:
-            # make sure to add an invertibility check (as in inverse_LU)
-            # if a new method is added.
             raise ValueError("Inversion method unrecognized")
         return self._new(rv)
 
@@ -282,10 +214,6 @@ class DenseMatrix(MatrixBase):
         return [mat[i*cols:(i + 1)*cols] for i in range(self.rows)]
 
     def _LDLdecomposition(self):
-        """Helper function of LDLdecomposition.
-        Without the error checks.
-        To be used privately.
-        """
         D = zeros(self.rows, self.rows)
         L = eye(self.rows)
         for i in range(self.rows):
@@ -297,10 +225,6 @@ class DenseMatrix(MatrixBase):
         return self._new(L), self._new(D)
 
     def _lower_triangular_solve(self, rhs):
-        """Helper function of function lower_triangular_solve.
-        Without the error checks.
-        To be used privately.
-        """
         X = zeros(self.rows, rhs.cols)
         for j in range(rhs.cols):
             for i in range(self.rows):
@@ -311,8 +235,6 @@ class DenseMatrix(MatrixBase):
         return self._new(X)
 
     def _upper_triangular_solve(self, rhs):
-        """Helper function of function upper_triangular_solve.
-        Without the error checks, to be used privately. """
         X = zeros(self.rows, rhs.cols)
         for j in range(rhs.cols):
             for i in reversed(range(self.rows)):
@@ -323,8 +245,6 @@ class DenseMatrix(MatrixBase):
         return self._new(X)
 
     def as_immutable(self):
-        """Returns an Immutable version of this Matrix
-        """
         from .immutable import ImmutableDenseMatrix as cls
         if self.rows and self.cols:
             return cls._new(self.tolist())
@@ -393,7 +313,6 @@ class DenseMatrix(MatrixBase):
 
 
 def _force_mutable(x):
-    """Return a matrix as a Matrix, otherwise return x."""
     if getattr(x, 'is_Matrix', False):
         return x.as_mutable()
     elif isinstance(x, Basic):
@@ -412,16 +331,13 @@ class MutableDenseMatrix(DenseMatrix, MatrixBase):
 
     @classmethod
     def _new(cls, *args, **kwargs):
-        # if the `copy` flag is set to False, the input
-        # was rows, cols, [list].  It should be used directly
-        # without creating a copy.
         if kwargs.get('copy', True) is False:
             if len(args) != 3:
                 raise TypeError("'copy=False' requires a matrix be initialized as rows,cols,[list]")
             rows, cols, flat_list = args
         else:
             rows, cols, flat_list = cls._handle_creation_inputs(*args, **kwargs)
-            flat_list = list(flat_list) # create a shallow copy
+            flat_list = list(flat_list)
         self = object.__new__(cls)
         self.rows = rows
         self.cols = cols
@@ -639,14 +555,6 @@ class MutableDenseMatrix(DenseMatrix, MatrixBase):
                 self[i + rlo, j + clo] = value[i, j]
 
     def fill(self, value):
-        """Fill the matrix with the scalar value.
-
-        See Also
-        ========
-
-        zeros
-        ones
-        """
         self._mat = [value]*len(self)
 
     def row_del(self, i):
@@ -731,15 +639,6 @@ class MutableDenseMatrix(DenseMatrix, MatrixBase):
             self[i, k], self[j, k] = self[j, k], self[i, k]
 
     def simplify(self, ratio=1.7, measure=count_ops):
-        """Applies simplify to the elements of a matrix in place.
-
-        This is a shortcut for M.applyfunc(lambda x: simplify(x, ratio, measure))
-
-        See Also
-        ========
-
-        sympy.simplify.simplify.simplify
-        """
         for i in range(len(self._mat)):
             self._mat[i] = _simplify(self._mat[i], ratio=ratio,
                                      measure=measure)
@@ -774,24 +673,12 @@ class MutableDenseMatrix(DenseMatrix, MatrixBase):
 
         self._mat[i0: i0 + self.cols] = [f(x, y) for x, y in zip(ri, rk)]
 
-    # Utility functions
 
 MutableMatrix = Matrix = MutableDenseMatrix
 
-###########
-# Numpy Utility Functions:
-# list2numpy, matrix2numpy, symmarray, rot_axis[123]
-###########
 
 
 def list2numpy(l, dtype=object):  # pragma: no cover
-    """Converts python list of SymPy expressions to a NumPy array.
-
-    See Also
-    ========
-
-    matrix2numpy
-    """
     from numpy import empty
     a = empty(len(l), dtype)
     for i, s in enumerate(l):
@@ -800,13 +687,6 @@ def list2numpy(l, dtype=object):  # pragma: no cover
 
 
 def matrix2numpy(m, dtype=object):  # pragma: no cover
-    """Converts SymPy's matrix to a NumPy array.
-
-    See Also
-    ========
-
-    list2numpy
-    """
     from numpy import empty
     a = empty(m.shape, dtype)
     for i in range(m.rows):
@@ -1017,9 +897,6 @@ def symarray(prefix, shape, **kwargs):  # pragma: no cover
     return arr
 
 
-###############
-# Functions
-###############
 
 def casoratian(seqs, n, zero=True):
     """Given linear difference operator L of order 'k' and homogeneous
@@ -1066,15 +943,6 @@ def casoratian(seqs, n, zero=True):
 
 
 def eye(*args, **kwargs):
-    """Create square identity matrix n x n
-
-    See Also
-    ========
-
-    diag
-    zeros
-    ones
-    """
     from .dense import Matrix
 
     return Matrix.eye(*args, **kwargs)
@@ -1169,8 +1037,6 @@ def diag(*values, **kwargs):
 
     from .dense import Matrix
 
-    # diag assumes any lists passed in are to be interpreted
-    # as arguments to Matrix, so apply Matrix to any list arguments
     def normalize(m):
         if is_sequence(m) and not isinstance(m, MatrixBase):
             return Matrix(m)
@@ -1181,11 +1047,6 @@ def diag(*values, **kwargs):
 
 
 def GramSchmidt(vlist, orthonormal=False):
-    """
-    Apply the Gram-Schmidt process to a set of vectors.
-
-    see: http://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process
-    """
     out = []
     m = len(vlist)
     for i in range(m):
@@ -1245,7 +1106,6 @@ def hessian(f, varlist, constraints=[]):
     sympy.matrices.mutable.Matrix.jacobian
     wronskian
     """
-    # f is the expression representing a function f, return regular matrix
     if isinstance(varlist, MatrixBase):
         if 1 not in varlist.shape:
             raise ShapeError("`varlist` must be a column or row vector.")
@@ -1259,14 +1119,12 @@ def hessian(f, varlist, constraints=[]):
     else:
         raise ValueError("Improper variable list in hessian function")
     if not getattr(f, 'diff'):
-        # check differentiability
         raise ValueError("Function `f` (%s) is not differentiable" % f)
     m = len(constraints)
     N = m + n
     out = zeros(N)
     for k, g in enumerate(constraints):
         if not getattr(g, 'diff'):
-            # check differentiability
             raise ValueError("Function `f` (%s) is not differentiable" % f)
         for i in range(n):
             out[k, i + m] = g.diff(varlist[i])
@@ -1324,16 +1182,6 @@ def matrix_multiply_elementwise(A, B):
 
 
 def ones(*args, **kwargs):
-    """Returns a matrix of ones with ``rows`` rows and ``cols`` columns;
-    if ``cols`` is omitted a square matrix will be returned.
-
-    See Also
-    ========
-
-    zeros
-    eye
-    diag
-    """
 
     if 'c' in kwargs:
         kwargs['cols'] = kwargs.pop('c')
@@ -1392,7 +1240,6 @@ def randMatrix(r, c=None, min=0, max=99, seed=None, symmetric=False,
     """
     if c is None:
         c = r
-    # Note that ``Random()`` is equivalent to ``Random(None)``
     prng = prng or random.Random(seed)
     if symmetric and r != c:
         raise ValueError(
@@ -1417,27 +1264,6 @@ def randMatrix(r, c=None, min=0, max=99, seed=None, symmetric=False,
 
 
 def wronskian(functions, var, method='bareiss'):
-    """
-    Compute Wronskian for [] of functions
-
-    ::
-
-                         | f1       f2        ...   fn      |
-                         | f1'      f2'       ...   fn'     |
-                         |  .        .        .      .      |
-        W(f1, ..., fn) = |  .        .         .     .      |
-                         |  .        .          .    .      |
-                         |  (n)      (n)            (n)     |
-                         | D   (f1) D   (f2)  ...  D   (fn) |
-
-    see: http://en.wikipedia.org/wiki/Wronskian
-
-    See Also
-    ========
-
-    sympy.matrices.mutable.Matrix.jacobian
-    hessian
-    """
     from .dense import Matrix
 
     for index in range(0, len(functions)):
@@ -1450,16 +1276,6 @@ def wronskian(functions, var, method='bareiss'):
 
 
 def zeros(*args, **kwargs):
-    """Returns a matrix of zeros with ``rows`` rows and ``cols`` columns;
-    if ``cols`` is omitted a square matrix will be returned.
-
-    See Also
-    ========
-
-    ones
-    eye
-    diag
-    """
 
     if 'c' in kwargs:
         kwargs['cols'] = kwargs.pop('c')
