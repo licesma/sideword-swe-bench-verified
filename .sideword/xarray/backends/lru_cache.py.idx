@@ -1,0 +1,11 @@
+sideword/1  xarray/backends/lru_cache.py  10 records  ~470 tok
+LRUCache                                                  doc   13L
+LRUCache.__init__                                         doc   9L
+LRUCache.__getitem__#with:self._lock                      lead  1L
+LRUCache._enforce_size_limit                              doc   1L
+LRUCache.__setitem__#with:self._lock/if:key in self._cache/del:self._cache[key] lead  1L
+LRUCache.__setitem__#with:self._lock/if:key in self._cache/elif:self._maxsize/call:self._enforce_size_limit lead  1L
+LRUCache.__setitem__#with:self._lock/if:key in self._cache/elif:self._on_evict is not None/call:self._on_evict lead  1L
+LRUCache.__iter__#return                                  lead  2L
+LRUCache.maxsize~1                                        doc   1L
+LRUCache.maxsize~2                                        doc   1L

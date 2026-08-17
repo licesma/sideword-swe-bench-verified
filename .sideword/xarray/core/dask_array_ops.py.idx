@@ -1,0 +1,11 @@
+sideword/1  xarray/core/dask_array_ops.py  10 records  ~240 tok
+dask_rolling_wrapper                                      doc   1L
+dask_rolling_wrapper#if:axis < 0                          lead  1L
+dask_rolling_wrapper#assign:ag                            lead  1L
+dask_rolling_wrapper#assign:out                           lead  1L
+dask_rolling_wrapper#assign:result                        lead  1L
+least_squares#if:skipna/else/assign:coeffs, residuals, _, _ lead  2L
+push                                                      doc   3L
+push._fill_with_last_one#return                           lead  2L
+push#if:n is not None and 0 < n < array.shape[axis] - 1/return lead  1L
+push#return                                               lead  1L

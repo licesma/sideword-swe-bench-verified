@@ -9,12 +9,6 @@ from .common import AbstractWritableDataStore
 
 
 class InMemoryDataStore(AbstractWritableDataStore):
-    """
-    Stores dimensions, variables and attributes in ordered dictionaries, making
-    this store fast compared to stores which save to disk.
-
-    This store exists purely for internal testing purposes.
-    """
 
     def __init__(self, variables=None, attributes=None):
         self._variables = {} if variables is None else variables
@@ -39,9 +33,7 @@ class InMemoryDataStore(AbstractWritableDataStore):
         return new_var, v.data
 
     def set_attribute(self, k, v):
-        # copy to imitate writing to disk.
         self._attributes[k] = copy.deepcopy(v)
 
     def set_dimension(self, dim, length, unlimited_dims=None):
-        # in this model, dimensions are accounted for in the variables
         pass

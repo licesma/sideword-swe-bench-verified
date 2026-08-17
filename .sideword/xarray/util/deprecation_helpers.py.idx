@@ -1,0 +1,11 @@
+sideword/1  xarray/util/deprecation_helpers.py  10 records  ~730 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  2L
+<module>                                                  lead~5  2L
+<module>#import:inspect                                   lead~1  3L
+<module>#import:inspect                                   lead~2  3L
+<module>#import:inspect                                   lead~3  10L
+_deprecate_positional_args                                doc     28L
+_deprecate_positional_args._decorator#for:name, param in signature.parameters.items()/if:param.kind in (POSITIONAL_OR_KEYWORD, POSITIONAL_ONLY)/elif:param.kind == KEYWORD_ONLY/if:param.default is EMPTY/raise:TypeError lead    2L

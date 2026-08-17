@@ -1,0 +1,121 @@
+sideword/1  xarray/plot/dataarray_plot.py  120 records  ~5600 tok
+_infer_line_data#if:ndims == 1/if:x is not None/else      trail  1L
+_infer_plot_dims                                          doc    15L
+_infer_plot_dims#for:k, v in zip(default_guess, dims_avail) lead   1L
+_infer_line_data2#assign:dims_plot                        lead   1L
+_infer_line_data2#if:darray.ndim > 1                      lead   2L
+_infer_line_data2#if:darray.ndim > 1/assign:dims_T        lead   3L
+_infer_line_data2#if:darray.ndim > 1/assign:darray~1      lead   2L
+_infer_line_data2#if:darray.ndim > 1/assign:darray~2      lead   1L
+_infer_line_data2#assign:out~1                            lead   1L
+plot                                                      lead   1L
+plot                                                      doc    38L
+line~1#param:row                                          trail  1L
+line~1#param:col                                          trail  1L
+line~2#param:row                                          trail  1L
+line~3#param:col                                          trail  1L
+line~4                                                    lead   2L
+line~4                                                    doc    56L
+line~4#if:row or col                                      lead   1L
+line~4#if:ndims == 0 or darray.size == 0/raise:TypeError  lead   1L
+line~4#if:args == ()                                      lead   1L
+line~4#assign:xplt_val, yplt_val, x_suffix, y_suffix, kwargs lead   1L
+line~4#if:np.issubdtype(xplt.dtype, np.datetime64)        lead   4L
+step~1#param:row                                          trail  1L
+step~1#param:col                                          trail  1L
+step~2#param:row                                          trail  1L
+step~3#param:col                                          trail  1L
+step~4                                                    doc    37L
+hist                                                      doc    39L
+hist#if:darray.ndim == 0 or darray.size == 0/raise:TypeError lead   1L
+_plot1d                                                   doc    1L
+_plot1d#assign:plotfunc.__doc__                           lead   1L
+_plot1d.newplotfunc#returns                               post   2L
+_plot1d.newplotfunc#if:row or col                         lead   1L
+_plot1d.newplotfunc#if:darray.ndim == 0 or darray.size == 0/raise:TypeError lead   1L
+_plot1d.newplotfunc#if:args == ()                         lead   1L
+_plot1d.newplotfunc#if:args/assign:msg                    lead   1L
+_plot1d.newplotfunc#assign:dims_plot                      lead   1L
+_plot1d.newplotfunc#assign:hueplt_norm                    lead   1L
+_plot1d.newplotfunc#if:hueplt_norm.data is not None/if:not hueplt_norm.data_is_numeric/call:cbar_kwargs.update lead   1L
+_plot1d.newplotfunc#if:hueplt_norm.data is not None/if:not cmap_params_subset lead   1L
+_plot1d.newplotfunc#if:z is not None/assign:plt           lead   2L
+_plot1d.newplotfunc#if:z is not None/if:Version(plt.matplotlib.__version__) < Version("3.5.0")/else/call:ax.view_init lead   1L
+_plot1d#del:newplotfunc.__wrapped__                       lead   3L
+_add_labels#assign:add_labels                             lead   1L
+_add_labels#for:axis, add_label, darray, suffix, rotate_label in zip( ("x", "y", "z"), add_labels, darrays, suffixes, rotate_labels )/if:rotate_label and np.issubdtype(darray.dtype, np.datetime64)/for:labels in getattr(ax, f"get_{axis}ticklabels")() lead   4L
+scatter~1#param:row                                       trail  1L
+scatter~1#param:col                                       trail  1L
+scatter~2#param:col                                       trail  1L
+scatter~3#param:row                                       trail  1L
+scatter~4                                                 doc    4L
+scatter~4#call:kwargs.update                              lead   1L
+scatter~4#if:Version(plt.matplotlib.__version__) < Version("3.5.0")/assign:axis_order lead   3L
+scatter~4#if:Version(plt.matplotlib.__version__) < Version("3.5.0")/else/assign:axis_order lead   3L
+_plot2d                                                   doc    1L
+_plot2d#assign:plotfunc.__doc__                           lead   1L
+_plot2d.newplotfunc#returns                               post   1L
+_plot2d.newplotfunc#if:args/assign:msg                    lead   1L
+_plot2d.newplotfunc#if:add_colorbar is None               lead   1L
+_plot2d.newplotfunc#if:imshow_rgb~1/assign:add_colorbar   lead   1L
+_plot2d.newplotfunc#if:imshow_rgb~1/if:robust or vmax is not None or vmin is not None lead   2L
+_plot2d.newplotfunc#if:plotfunc.__name__ == "surface" and not kwargs.get("_is_facetgrid", False)/if:ax is None/import:mpl_toolkits.mplot3d lead   2L
+_plot2d.newplotfunc#if:plotfunc.__name__ == "surface" and not kwargs.get("_is_facetgrid", False)/if:ax is None/del:Axes3D lead   1L
+_plot2d.newplotfunc#if:plotfunc.__name__ == "surface" and not kwargs.get("_is_facetgrid", False)/if:ax is None/assign:subplot_kws["projection"] lead   1L
+_plot2d.newplotfunc#if:plotfunc.__name__ == "surface" and not kwargs.get("_is_facetgrid", False)/assign:sharex lead   1L
+_plot2d.newplotfunc#if:row or col                         lead   1L
+_plot2d.newplotfunc#if:row or col/assign:allargs["plotfunc"] lead   1L
+_plot2d.newplotfunc#if:darray.ndim == 0 or darray.size == 0/raise:TypeError lead   1L
+_plot2d.newplotfunc#if:xval.ndim > 1 or yval.ndim > 1 or plotfunc.__name__ == "surface"/assign:xval lead   3L
+_plot2d.newplotfunc#if:imshow_rgb~2                       lead   2L
+_plot2d.newplotfunc#if:imshow_rgb~2/assign:yx_dims        lead   3L
+_plot2d.newplotfunc#assign:xvalnp                         lead   1L
+_plot2d.newplotfunc#assign:zval                           lead   1L
+_plot2d.newplotfunc#assign:xplt, xlab_extra               lead   1L
+_plot2d.newplotfunc#if:"contour" in plotfunc.__name__/assign:kwargs["extend"] lead   3L
+_plot2d.newplotfunc#if:"contour" in plotfunc.__name__/if:isinstance(colors, str) lead   2L
+_plot2d.newplotfunc#if:"imshow" == plotfunc.__name__ and isinstance(aspect, str)/raise:ValueError lead   1L
+_plot2d.newplotfunc#if:add_labels                         lead   1L
+_plot2d.newplotfunc#if:add_colorbar/elif:cbar_ax is not None or cbar_kwargs/raise:ValueError lead   1L
+_plot2d.newplotfunc#if:"origin" in kwargs                 lead   1L
+_plot2d.newplotfunc#if:np.issubdtype(xplt.dtype, np.datetime64) lead   4L
+_plot2d#del:newplotfunc.__wrapped__                       lead   3L
+imshow~1#param:row                                        trail  1L
+imshow~1#param:col                                        trail  1L
+imshow~2#param:col                                        trail  1L
+imshow~3#param:row                                        trail  1L
+imshow~4                                                  doc    26L
+imshow._center_pixels                                     doc    1L
+imshow._center_pixels#if:np.issubdtype(x.dtype, str)/return lead   3L
+imshow._center_pixels#try/assign:xstep                    lead   1L
+imshow._center_pixels#try/except:IndexError/assign:xstep  lead   1L
+imshow~4#assign:left, right                               lead   1L
+imshow~4#if:not hasattr(ax, "projection")/assign:defaults["aspect"] lead   1L
+imshow~4#call:defaults.update                             lead   1L
+imshow~4#if:z.ndim == 3/if:z.shape[-1] == 3               lead   3L
+imshow~4#for:axis, v in [("x", x), ("y", y)]              lead   2L
+contour~1#param:row                                       trail  1L
+contour~1#param:col                                       trail  1L
+contour~2#param:col                                       trail  1L
+contour~3#param:row                                       trail  1L
+contour~4                                                 doc    5L
+contourf~1#param:row                                      trail  1L
+contourf~1#param:col                                      trail  1L
+contourf~2#param:col                                      trail  1L
+contourf~3#param:row                                      trail  1L
+contourf~4                                                doc    5L
+pcolormesh~1#param:row                                    trail  1L
+pcolormesh~1#param:col                                    trail  1L
+pcolormesh~2#param:col                                    trail  1L
+pcolormesh~3#param:row                                    trail  1L
+pcolormesh~4                                              doc    5L
+pcolormesh~4#assign:x                                     lead   1L
+pcolormesh~4#if:infer_intervals and not np.issubdtype(x.dtype, str) and ( (np.shape(x)[0] == np.shape(z)[1]) or ((x.ndim > 1) and (np.shape(x)[1] == np.shape(z)[1])) )/if:len(x.shape) == 1/else/assign:x~1 lead   1L
+pcolormesh~4#if:infer_intervals and not np.issubdtype(y.dtype, str) and (np.shape(y)[0] == np.shape(z)[0])/if:len(y.shape) == 1/else/assign:y~1 lead   1L
+pcolormesh~4#if:not hasattr(ax, "projection") and x.ndim == 1 and y.ndim == 1 lead   2L
+pcolormesh~4#if:not hasattr(ax, "projection") and x.ndim == 1 and y.ndim == 1/call:ax.set_xlim lead   1L
+surface~1#param:row                                       trail  1L
+surface~1#param:col                                       trail  1L
+surface~2#param:col                                       trail  1L
+surface~3#param:row                                       trail  1L
+surface~4                                                 doc    5L

@@ -1,0 +1,6 @@
+sideword/1  xarray/backends/plugins.py  5 records  ~210 tok
+remove_duplicates#assign:entrypoints                      lead  1L
+remove_duplicates#assign:unique_entrypoints               lead  1L
+remove_duplicates#for:name, matches in entrypoints_grouped/assign:matches lead  1L
+list_engines                                              doc   14L
+get_backend                                               doc   1L

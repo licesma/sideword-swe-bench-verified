@@ -1,0 +1,10 @@
+sideword/1  xarray/tutorial.py  9 records  ~1150 tok
+<module>                                                  doc   7L
+open_dataset                                              lead  1L
+open_dataset                                              doc   36L
+open_dataset#if:name in external_urls/else/if:not path.suffix/assign:default_extension lead  1L
+open_dataset#assign:filepath                              lead  1L
+open_rasterio                                             doc   38L
+open_rasterio#assign:filepath                             lead  1L
+load_dataset                                              doc   36L
+scatter_example_dataset                                   doc   8L

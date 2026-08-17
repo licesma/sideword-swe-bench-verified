@@ -1,17 +1,3 @@
-"""Generate module and stub file for arithmetic operators of various xarray classes.
-
-For internal xarray development use only.
-
-Usage:
-    python xarray/util/generate_aggregations.py
-    pytest --doctest-modules xarray/core/_aggregations.py --accept || true
-    pytest --doctest-modules xarray/core/_aggregations.py
-
-This requires [pytest-accept](https://github.com/max-sixty/pytest-accept).
-The second run of pytest is deliberate, since the first will return an error
-while replacing the doctests.
-
-"""
 import collections
 import textwrap
 from dataclasses import dataclass
@@ -349,8 +335,6 @@ class GroupByAggregationGenerator(AggregationGenerator):
         if self.datastructure.numeric_only:
             extra_kwargs.append(f"numeric_only={method.numeric_only},")
 
-        # numpy_groupies & flox do not support median
-        # https://github.com/ml31415/numpy-groupies/issues/43
         method_is_not_flox_supported = method.name in ("median", "cumsum", "cumprod")
         if method_is_not_flox_supported:
             indent = 12
@@ -415,7 +399,6 @@ class GenericAggregationGenerator(AggregationGenerator):
 
 
 AGGREGATION_METHODS = (
-    # Reductions:
     Method("count"),
     Method("all", bool_reduce=True),
     Method("any", bool_reduce=True),
@@ -427,7 +410,6 @@ AGGREGATION_METHODS = (
     Method("std", extra_kwargs=(skipna, ddof), numeric_only=True),
     Method("var", extra_kwargs=(skipna, ddof), numeric_only=True),
     Method("median", extra_kwargs=(skipna,), numeric_only=True),
-    # Cumulatives:
     Method("cumsum", extra_kwargs=(skipna,), numeric_only=True),
     Method("cumprod", extra_kwargs=(skipna,), numeric_only=True),
 )
@@ -520,7 +502,6 @@ if __name__ == "__main__":
 
     p = Path(os.getcwd())
     filepath = p.parent / "xarray" / "xarray" / "core" / "_aggregations.py"
-    # filepath = p.parent / "core" / "_aggregations.py"  # Run from script location
     with open(filepath, mode="w", encoding="utf-8") as f:
         f.write(MODULE_PREAMBLE + "\n")
         for gen in [

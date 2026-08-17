@@ -1,0 +1,43 @@
+sideword/1  xarray/core/_aggregations.py  42 records  ~1790 tok
+<module>                                                  doc   1L
+<module>                                                  lead  1L
+DatasetGroupByAggregations.count#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.all#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.any#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.max#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.min#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.mean#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.prod#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.sum#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.std#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetGroupByAggregations.var#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.count#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.all#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.any#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.max#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.min#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.mean#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.prod#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.sum#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.std#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DatasetResampleAggregations.var#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.count#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.all#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.any#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.max#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.min#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.mean#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.prod#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.sum#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.std#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayGroupByAggregations.var#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.count#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.all#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.any#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.max#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.min#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.mean#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.prod#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.sum#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.std#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L
+DataArrayResampleAggregations.var#if:flox_available and OPTIONS["use_flox"] and contains_only_dask_or_numpy(self._obj)/return/arg:keep_attrs lead  1L

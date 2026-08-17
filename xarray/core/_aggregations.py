@@ -1,5 +1,3 @@
-"""Mixin classes with reduction operations."""
-# This file was generated using xarray.util.generate_aggregations. Do not edit manually.
 
 from __future__ import annotations
 
@@ -2409,7 +2407,6 @@ class DatasetGroupByAggregations:
                 func="count",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -2498,7 +2495,6 @@ class DatasetGroupByAggregations:
                 func="all",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -2587,7 +2583,6 @@ class DatasetGroupByAggregations:
                 func="any",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -2693,7 +2688,6 @@ class DatasetGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -2800,7 +2794,6 @@ class DatasetGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -2911,7 +2904,6 @@ class DatasetGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3040,7 +3032,6 @@ class DatasetGroupByAggregations:
                 skipna=skipna,
                 min_count=min_count,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3170,7 +3161,6 @@ class DatasetGroupByAggregations:
                 skipna=skipna,
                 min_count=min_count,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3297,7 +3287,6 @@ class DatasetGroupByAggregations:
                 skipna=skipna,
                 ddof=ddof,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3424,7 +3413,6 @@ class DatasetGroupByAggregations:
                 skipna=skipna,
                 ddof=ddof,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3822,7 +3810,6 @@ class DatasetResampleAggregations:
                 func="count",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -3911,7 +3898,6 @@ class DatasetResampleAggregations:
                 func="all",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4000,7 +3986,6 @@ class DatasetResampleAggregations:
                 func="any",
                 dim=dim,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4106,7 +4091,6 @@ class DatasetResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4213,7 +4197,6 @@ class DatasetResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=False,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4324,7 +4307,6 @@ class DatasetResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4453,7 +4435,6 @@ class DatasetResampleAggregations:
                 skipna=skipna,
                 min_count=min_count,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4583,7 +4564,6 @@ class DatasetResampleAggregations:
                 skipna=skipna,
                 min_count=min_count,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4710,7 +4690,6 @@ class DatasetResampleAggregations:
                 skipna=skipna,
                 ddof=ddof,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -4837,7 +4816,6 @@ class DatasetResampleAggregations:
                 skipna=skipna,
                 ddof=ddof,
                 numeric_only=True,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5229,7 +5207,6 @@ class DataArrayGroupByAggregations:
             return self._flox_reduce(
                 func="count",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5311,7 +5288,6 @@ class DataArrayGroupByAggregations:
             return self._flox_reduce(
                 func="all",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5393,7 +5369,6 @@ class DataArrayGroupByAggregations:
             return self._flox_reduce(
                 func="any",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5490,7 +5465,6 @@ class DataArrayGroupByAggregations:
                 func="max",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5588,7 +5562,6 @@ class DataArrayGroupByAggregations:
                 func="min",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5690,7 +5663,6 @@ class DataArrayGroupByAggregations:
                 func="mean",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5808,7 +5780,6 @@ class DataArrayGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 min_count=min_count,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -5927,7 +5898,6 @@ class DataArrayGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 min_count=min_count,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6043,7 +6013,6 @@ class DataArrayGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 ddof=ddof,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6159,7 +6128,6 @@ class DataArrayGroupByAggregations:
                 dim=dim,
                 skipna=skipna,
                 ddof=ddof,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6534,7 +6502,6 @@ class DataArrayResampleAggregations:
             return self._flox_reduce(
                 func="count",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6616,7 +6583,6 @@ class DataArrayResampleAggregations:
             return self._flox_reduce(
                 func="all",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6698,7 +6664,6 @@ class DataArrayResampleAggregations:
             return self._flox_reduce(
                 func="any",
                 dim=dim,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6795,7 +6760,6 @@ class DataArrayResampleAggregations:
                 func="max",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6893,7 +6857,6 @@ class DataArrayResampleAggregations:
                 func="min",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -6995,7 +6958,6 @@ class DataArrayResampleAggregations:
                 func="mean",
                 dim=dim,
                 skipna=skipna,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -7113,7 +7075,6 @@ class DataArrayResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 min_count=min_count,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -7232,7 +7193,6 @@ class DataArrayResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 min_count=min_count,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -7348,7 +7308,6 @@ class DataArrayResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 ddof=ddof,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )
@@ -7464,7 +7423,6 @@ class DataArrayResampleAggregations:
                 dim=dim,
                 skipna=skipna,
                 ddof=ddof,
-                # fill_value=fill_value,
                 keep_attrs=keep_attrs,
                 **kwargs,
             )

@@ -1,0 +1,42 @@
+sideword/1  xarray/coding/times.py  41 records  ~2340 tok
+_STANDARD_CALENDARS                                       lead  1L
+_is_numpy_compatible_time_range#assign:times              lead  1L
+_ensure_padded_year#param:ref_date                        post  5L
+_ensure_padded_year#assign:matches_year                   lead  2L
+_ensure_padded_year#if:matches_year/return                lead  1L
+_ensure_padded_year#assign:matches_start_digits           lead  2L
+_unpack_netcdf_time_units#assign:matches                  lead  4L
+_decode_cf_datetime_dtype#assign:values                   lead  3L
+_decode_datetime_with_pandas#try/except:ValueError/raise:OutOfBoundsDatetime lead  2L
+_decode_datetime_with_pandas#with:warnings.catch_warnings()/if:flat_num_dates.size > 0/expr:pd.to_timedelta(flat_num_dates.min(), delta) + ref_date lead  1L
+_decode_datetime_with_pandas#if:flat_num_dates.dtype.kind in "iu" lead  6L
+_decode_datetime_with_pandas#assign:flat_num_dates_ns_int lead  2L
+_decode_datetime_with_pandas#return                       lead  4L
+decode_cf_datetime                                        doc   14L
+decode_cf_timedelta                                       doc   3L
+_infer_time_units_from_diff#if:unique_timedeltas.dtype == np.dtype("O")/else/assign:timedeltas lead  5L
+infer_calendar_name                                       doc   1L
+infer_calendar_name#if:is_np_datetime_like(dates.dtype)/elif:dates.dtype == np.dtype("O") and dates.size > 0/if:cftime is not None lead  1L
+infer_calendar_name#raise:ValueError                      lead  1L
+infer_datetime_units                                      doc   5L
+format_cftime_datetime                                    doc   3L
+infer_timedelta_units                                     doc   4L
+cftime_to_nptime                                          doc   5L
+cftime_to_nptime#for:i, t in np.ndenumerate(times)/try/assign:dt lead  4L
+convert_times                                             doc   7L
+convert_times#if:is_np_datetime_like(times.dtype)/assign:times lead  1L
+convert_time_or_go_back                                   doc   7L
+convert_time_or_go_back#try/except:ValueError/try         lead  1L
+convert_time_or_go_back#try/except:ValueError/try/except:ValueError/return lead  1L
+_should_cftime_be_used                                    doc   7L
+_should_cftime_be_used#if:use_cftime is not True          lead  1L
+_should_cftime_be_used#if:use_cftime is not True/if:_is_standard_calendar(target_calendar)/if:_is_numpy_compatible_time_range(source)/assign:use_cftime lead  1L
+_cleanup_netcdf_time_units#try/except:(OutOfBoundsDatetime, ValueError)/pass lead  2L
+_encode_datetime_with_cftime                              doc   5L
+_encode_datetime_with_cftime#if:np.issubdtype(dates.dtype, np.datetime64)/assign:dates lead  1L
+_encode_datetime_with_cftime.encode_datetime#try          lead  4L
+encode_cf_datetime                                        doc   9L
+encode_cf_datetime#try/if:not _is_standard_calendar(calendar) or dates.dtype.kind == "O"/raise:OutOfBoundsDatetime lead  1L
+encode_cf_datetime#try/if:ref_date.tz is not None         lead  2L
+encode_cf_datetime#try/assign:dates_as_index              lead  3L
+encode_cf_datetime#try/if:np.all(time_deltas % time_delta == np.timedelta64(0, "ns")) lead  2L

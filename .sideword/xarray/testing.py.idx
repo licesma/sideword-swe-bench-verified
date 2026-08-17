@@ -1,0 +1,16 @@
+sideword/1  xarray/testing.py  15 records  ~1060 tok
+<module>                                                  doc   1L
+ensure_warnings.wrapper#decorator:functools.wraps         lead  2L
+ensure_warnings.wrapper#with:warnings.catch_warnings()/assign:warnings.filters lead  1L
+assert_equal                                              doc   20L
+assert_identical                                          doc   16L
+assert_allclose                                           doc   24L
+assert_duckarray_allclose                                 doc   1L
+assert_duckarray_equal                                    doc   1L
+assert_chunks_equal                                       doc   10L
+_assert_indexes_invariants_checks#for:k, index in indexes.items() lead  1L
+_assert_indexes_invariants_checks#for:k, index in indexes.items()/if:isinstance(index, PandasIndex)/if:k == index.dim/assert:index.coord_dtype == var.dtype lead  1L
+_assert_indexes_invariants_checks#for:k, index in indexes.items()/if:isinstance(index, PandasIndex)/assert:pd_index.equals(var._data.array) lead  1L
+_assert_indexes_invariants_checks#for:k, index in indexes.items()/if:isinstance(index, PandasMultiIndex)/for:name in index.index.names/assert:name in indexes lead  1L
+_assert_indexes_invariants_checks#for:k, index in indexes.items()/if:isinstance(index, PandasMultiIndex)/for:name in index.index.names/assert:index is indexes[name] lead  1L
+_assert_internal_invariants                               doc   6L

@@ -1,0 +1,9 @@
+sideword/1  xarray/__init__.py  8 records  ~170 tok
+<module>#try~1/except:ImportError/import:importlib_metadata lead  1L
+<module>#try~2/except:Exception/assign:__version__        lead  2L
+__all__                                                   lead  2L
+__all__#item:"testing"                                    lead  1L
+__all__#item:"align"                                      lead  1L
+__all__#item:"CFTimeIndex"                                lead  1L
+__all__#item:"MergeError"                                 lead  1L
+__all__#item:"__version__"                                lead  1L

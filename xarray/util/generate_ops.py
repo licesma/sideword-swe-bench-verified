@@ -1,14 +1,3 @@
-"""Generate module and stub file for arithmetic operators of various xarray classes.
-
-For internal xarray development use only.
-
-Usage:
-    python xarray/util/generate_ops.py --module > xarray/core/_typed_ops.py
-    python xarray/util/generate_ops.py --stubs > xarray/core/_typed_ops.pyi
-
-"""
-# Note: the comments in https://github.com/pydata/xarray/pull/4904 provide some
-# background to some of the design choices made here.
 
 import sys
 
@@ -61,8 +50,6 @@ UNARY_OPS = (
     ("__abs__", "operator.abs"),
     ("__invert__", "operator.invert"),
 )
-# round method and numpy/pandas unary methods which don't modify the data shape,
-# so the result should still be wrapped in an Variable/DataArray/Dataset
 OTHER_UNARY_METHODS = (
     ("round", "ops.round_"),
     ("argsort", "ops.argsort"),
@@ -95,15 +82,9 @@ required_method_inplace = """
     def _inplace_binary_op(self, other, f):
         raise NotImplementedError"""
 
-# For some methods we override return type `bool` defined by base class `object`.
 OVERRIDE_TYPESHED = {"override": "  # type: ignore[override]"}
 NO_OVERRIDE = {"override": ""}
 
-# Note: in some of the overloads below the return value in reality is NotImplemented,
-# which cannot accurately be expressed with type hints,e.g. Literal[NotImplemented]
-# or type(NotImplemented) are not allowed and NoReturn has a different meaning.
-# In such cases we are lending the type checkers a hand by specifying the return type
-# of the corresponding reflexive method on `other` which will be called instead.
 stub_ds = """\
     def {method}(self: T_Dataset, other: DsCompatible) -> T_Dataset: ...{override}"""
 stub_da = """\
@@ -230,7 +211,6 @@ COPY_DOCSTRING = """\
 
 
 def render(ops_info, is_module):
-    """Render the module or stub file."""
     yield MODULE_PREAMBLE if is_module else STUBFILE_PREAMBLE
 
     for cls_name, method_blocks in ops_info.items():

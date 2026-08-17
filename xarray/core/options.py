@@ -291,12 +291,4 @@ class set_options:
 
 
 def get_options():
-    """
-    Get options for xarray.
-
-    See Also
-    ----------
-    set_options
-
-    """
     return FrozenDict(OPTIONS)

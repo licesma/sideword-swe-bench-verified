@@ -9,7 +9,6 @@ class DatasetAddVariable:
 
     def setup(self, existing_elements):
         self.datasets = {}
-        # Dictionary insertion is fast(er) than xarray.Dataset insertion
         d = {}
         for i in range(existing_elements):
             d[f"var{i}"] = i
@@ -27,10 +26,6 @@ class DatasetAddVariable:
 
 
 class DatasetCreation:
-    # The idea here is to time how long it takes to go from numpy
-    # and python data types, to a full dataset
-    # See discussion
-    # https://github.com/pydata/xarray/issues/7224#issuecomment-1292216344
     param_names = ["strategy", "count"]
     params = [
         ["dict_of_DataArrays", "dict_of_Variables", "dict_of_Tuples"],

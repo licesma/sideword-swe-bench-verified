@@ -1,0 +1,79 @@
+sideword/1  xarray/core/accessor_str.py  78 records  ~8450 tok
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  2L
+<module>                                                  lead~5  3L
+<module>#import:__future__                                lead~1  2L
+<module>#import:__future__                                lead~2  4L
+<module>#import:__future__                                lead~3  3L
+<module>#import:__future__                                lead~4  11L
+_contains_obj_type                                        doc     1L
+_contains_obj_type#if:getattr(pat, "dtype", "no") != np.object_ lead    1L
+_contains_str_like                                        doc     1L
+_contains_compiled_re                                     doc     1L
+_contains_callable                                        doc     1L
+_apply_str_ufunc#if:dtype is None                         lead    1L
+StringAccessor._stringify                                 doc     5L
+StringAccessor._re_compile#if:is_compiled_re/return       lead    1L
+StringAccessor._re_compile#if:not case                    lead    2L
+StringAccessor._re_compile#if:isinstance(pat, np.ndarray)/assign:func_ lead    1L
+StringAccessor.len                                        doc     7L
+StringAccessor.get                                        doc     18L
+StringAccessor.slice                                      doc     22L
+StringAccessor.slice_replace                              doc     24L
+StringAccessor.cat#assign:func                            lead    1L
+StringAccessor.join#if:self._obj.ndim > 1/assign:dimshifted lead    1L
+StringAccessor.join#return                                lead    1L
+StringAccessor.capitalize                                 doc     7L
+StringAccessor.lower                                      doc     7L
+StringAccessor.swapcase                                   doc     7L
+StringAccessor.title                                      doc     7L
+StringAccessor.upper                                      doc     7L
+StringAccessor.casefold                                   doc     12L
+StringAccessor.normalize                                  doc     16L
+StringAccessor.isalnum                                    doc     8L
+StringAccessor.isalpha                                    doc     8L
+StringAccessor.isdecimal                                  doc     8L
+StringAccessor.isdigit                                    doc     8L
+StringAccessor.islower                                    doc     8L
+StringAccessor.isnumeric                                  doc     8L
+StringAccessor.isspace                                    doc     8L
+StringAccessor.istitle                                    doc     8L
+StringAccessor.isupper                                    doc     8L
+StringAccessor.count                                      doc     30L
+StringAccessor.startswith                                 doc     18L
+StringAccessor.endswith                                   doc     18L
+StringAccessor.pad                                        doc     23L
+StringAccessor._padder                                    doc     3L
+StringAccessor.center                                     doc     19L
+StringAccessor.ljust                                      doc     19L
+StringAccessor.rjust                                      doc     19L
+StringAccessor.zfill                                      doc     20L
+StringAccessor.contains                                   doc     36L
+StringAccessor.match                                      doc     26L
+StringAccessor.strip                                      doc     22L
+StringAccessor.lstrip                                     doc     20L
+StringAccessor.rstrip                                     doc     20L
+StringAccessor.wrap                                       doc     21L
+StringAccessor.translate                                  lead    1L
+StringAccessor.translate                                  doc     15L
+StringAccessor.repeat                                     doc     17L
+StringAccessor.find                                       doc     26L
+StringAccessor.rfind                                      doc     24L
+StringAccessor.index                                      doc     32L
+StringAccessor.rindex                                     doc     30L
+StringAccessor.replace                                    doc     40L
+StringAccessor.extract#if:dim is None/else/return         lead    2L
+StringAccessor.extractall#return/arg:func                 lead    2L
+StringAccessor._partitioner                               doc     3L
+StringAccessor._partitioner#if:not self._obj.size         lead    1L
+StringAccessor._partitioner#return                        lead    2L
+StringAccessor.partition                                  doc     31L
+StringAccessor.rpartition                                 doc     31L
+StringAccessor._splitter                                  doc     3L
+StringAccessor._splitter#if:not self._obj.size            lead    1L
+StringAccessor._splitter#return                           lead    2L
+StringAccessor.get_dummies#if:not self._obj.size          lead    1L
+StringAccessor.decode                                     doc     18L
+StringAccessor.encode                                     doc     18L

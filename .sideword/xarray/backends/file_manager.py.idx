@@ -1,0 +1,29 @@
+sideword/1  xarray/backends/file_manager.py  28 records  ~1770 tok
+FILE_CACHE                                                lead   1L
+FileManager                                               doc    6L
+FileManager.acquire                                       doc    1L
+FileManager.acquire_context                               doc    6L
+FileManager.close                                         doc    1L
+CachingFileManager                                        doc    26L
+CachingFileManager.__init__                               doc    39L
+CachingFileManager.__init__#if:cache is None              lead   1L
+CachingFileManager.__init__#if:manager_id is None/assign:manager_id lead   1L
+CachingFileManager.__init__#if:ref_counts is None         lead   3L
+CachingFileManager._make_key                              doc    1L
+CachingFileManager._optional_lock                         doc    1L
+CachingFileManager.acquire                                doc    14L
+CachingFileManager.acquire_context                        doc    1L
+CachingFileManager._acquire_with_cache_info               doc    1L
+CachingFileManager._acquire_with_cache_info#with:self._optional_lock(needs_lock)/try/except:KeyError/if:self._mode == "w"/assign:self._mode lead   1L
+CachingFileManager.close                                  doc    1L
+CachingFileManager.close#with:self._optional_lock(needs_lock) lead   2L
+CachingFileManager.__del__#assign:ref_count               lead   7L
+CachingFileManager.__del__#if:not ref_count and self._key in self._cache/if:acquire(self._lock, blocking=False)/try lead   1L
+CachingFileManager.__getstate__                           doc    1L
+CachingFileManager.__getstate__#assign:lock               lead   2L
+CachingFileManager.__setstate__                           doc    1L
+_RefCounter                                               doc    1L
+_HashedSequence                                           doc    7L
+DummyFileManager                                          doc    1L
+DummyFileManager.acquire#del:needs_lock                   trail  1L
+DummyFileManager.close#del:needs_lock                     trail  1L

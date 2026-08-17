@@ -1,0 +1,34 @@
+sideword/1  xarray/core/parallel.py  33 records  ~1380 tok
+check_result_variables#assign:missing                     lead  1L
+dataarray_to_dataset#if:obj.name is None                  lead  3L
+make_meta                                                 doc   5L
+infer_template                                            doc   1L
+make_dict                                                 doc   3L
+map_blocks._wrapper                                       doc   4L
+map_blocks._wrapper#assign:missing_dimensions             lead  1L
+map_blocks._wrapper#for:name, index in result._indexes.items() lead  1L
+map_blocks._wrapper#call:check_result_variables           lead  1L
+map_blocks#assign:xarray_indices, xarray_objs             lead  1L
+map_blocks#assign:aligned                                 lead  1L
+map_blocks#assign:input_chunks                            lead  1L
+map_blocks#if:template is None/assign:template            lead  1L
+map_blocks#if:template is None/else/assign:indexes        lead  1L
+map_blocks#assign:graph                                   lead  3L
+map_blocks#assign:ichunk                                  lead  1L
+map_blocks#assign:input_chunk_bounds                      lead  1L
+map_blocks.subset_dataset_to_block                        doc   5L
+map_blocks.subset_dataset_to_block#assign:data_vars       lead  4L
+map_blocks.subset_dataset_to_block#for:name, variable in dataset.variables.items()/if:dask.is_dask_collection(variable.data) lead  1L
+map_blocks.subset_dataset_to_block#for:name, variable in dataset.variables.items()/if:dask.is_dask_collection(variable.data)/assign:chunk lead  1L
+map_blocks.subset_dataset_to_block#for:name, variable in dataset.variables.items()/if:dask.is_dask_collection(variable.data)/else/assign:subsetter lead  2L
+map_blocks.subset_dataset_to_block#for:name, variable in dataset.variables.items()/if:name in dataset._coord_names lead  1L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values()) lead  1L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/assign:chunk_index lead  1L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/assign:expected lead  2L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/assign:expected["shapes"] lead  2L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/assign:var_key_map lead  1L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/for:name, variable in template.variables.items()/for:dim in variable.dims/if:dim in chunk_index/else/assign:key lead  2L
+map_blocks#for:chunk_tuple in itertools.product(*ichunk.values())/for:name, variable in template.variables.items()/assign:new_layers[gname_l][key] lead  6L
+map_blocks#assign:hlg~2                                   lead  1L
+map_blocks#assign:result~1                                lead  2L
+map_blocks#for:name, gname_l in var_key_map.items()/for:dim in dims/if:dim in output_chunks/elif:dim in template.dims/call:var_chunks.append lead  1L

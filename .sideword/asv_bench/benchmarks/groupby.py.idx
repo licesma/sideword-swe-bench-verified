@@ -1,0 +1,5 @@
+sideword/1  asv_bench/benchmarks/groupby.py  4 records  ~95 tok
+GroupByPandasDataFrame                        doc   1L
+GroupByPandasDataFrame.setup#call:_skip_slow  lead  1L
+GroupByDaskDataFrame                          doc   1L
+GroupByDaskDataFrame.setup#call:_skip_slow    lead  1L

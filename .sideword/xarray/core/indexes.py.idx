@@ -1,0 +1,65 @@
+sideword/1  xarray/core/indexes.py  64 records  ~3060 tok
+Index                                                     doc     5L
+Index.create_variables#if:variables is not None/return    lead    1L
+Index.to_pandas_index                                     doc     7L
+safe_cast_to_index                                        doc     8L
+safe_cast_to_index#if:isinstance(array, pd.Index)/elif:isinstance(array, (DataArray, Variable))/assign:index lead    1L
+_query_slice#if:not isinstance(indexer, slice)/raise:KeyError lead    2L
+_asarray_tuplesafe                                        doc     6L
+normalize_label#if:dtype is not None and dtype.kind == "f" and value.dtype.kind != "b"/assign:value lead    4L
+as_scalar#return                                          lead    1L
+get_indexer_nd                                            doc     3L
+PandasIndex                                               doc     1L
+PandasIndex.__init__#assign:index                         lead    3L
+PandasIndex.from_variables#assign:data                    lead~1  3L
+PandasIndex.from_variables#assign:data                    lead~2  1L
+PandasIndex.from_variables#if:isinstance(var._data, PandasMultiIndexingAdapter) lead    1L
+PandasIndex.isel#if:isinstance(indxr, Variable)/if:indxr.dims != (self.dim,)/return lead    1L
+PandasIndex.isel#if:not isinstance(indxr, slice) and is_scalar(indxr)/return lead    1L
+PandasIndex.sel#if:isinstance(label, slice)/else/if:isinstance(label, Variable) lead    1L
+PandasIndex.join#if:how == "outer"/else/assign:index      lead    1L
+PandasIndex.copy#if:deep/else/assign:index                lead    1L
+_check_dim_compat                                         doc     4L
+remove_unused_levels_categories                           doc     3L
+remove_unused_levels_categories#if:isinstance(index, pd.MultiIndex)/if:any(isinstance(lev, pd.CategoricalIndex) for lev in index.levels) lead    2L
+remove_unused_levels_categories#if:isinstance(index, pd.MultiIndex)/if:any(isinstance(lev, pd.CategoricalIndex) for lev in index.levels)/assign:index lead    5L
+PandasMultiIndex                                          doc     1L
+PandasMultiIndex.__init__#assign:names                    lead    1L
+PandasMultiIndex.stack                                    doc     9L
+PandasMultiIndex.from_variables_maybe_expand              doc     5L
+PandasMultiIndex.from_variables_maybe_expand#if:len(current_variables) > 1/assign:data lead    1L
+PandasMultiIndex.from_variables_maybe_expand#if:len(current_variables) > 1/elif:len(current_variables) == 1/assign:var lead    1L
+PandasMultiIndex.keep_levels                              doc     4L
+PandasMultiIndex.keep_levels#if:isinstance(index, pd.MultiIndex)/else/return lead    1L
+PandasMultiIndex.reorder_levels                           doc     4L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels]) lead    1L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels])/for:k, v in labels.items()/try/except:ValueError/raise:ValueError lead    1L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels])/if:len(label_values) == self.index.nlevels and not has_slice/else/if:indexer.dtype.kind == "b" and indexer.sum() == 0 lead    1L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels])/else lead    1L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels])/else/if:is_dict_like(label)/else/if:isinstance(label, Variable) lead    1L
+PandasMultiIndex.sel#if:all([lbl in self.index.names for lbl in labels])/else/if:is_dict_like(label)/else/if:isinstance(label, Variable)/elif:isinstance(label, DataArray)/assign:coords lead    2L
+PandasMultiIndex.sel#if:new_index is not None/assign:new_vars lead    2L
+PandasMultiIndex.sel#if:new_index is not None/assign:variables lead    1L
+PandasMultiIndex.join#if:how == "outer"/assign:other_index lead    1L
+PandasMultiIndex.join#if:how == "outer"/else/assign:index lead    1L
+PandasMultiIndex.rename#assign:new_names                  lead    1L
+create_default_index_implicit                             doc     7L
+create_default_index_implicit#if:isinstance(array, pd.MultiIndex)/assign:duplicate_names lead    1L
+create_default_index_implicit#if:isinstance(array, pd.MultiIndex)/if:duplicate_names/if:len(duplicate_names) < len(index.index.names) lead    4L
+T_PandasOrXarrayIndex                                     lead    1L
+Indexes                                                   doc     8L
+Indexes.__init__                                          doc     10L
+Indexes.get_unique                                        doc     1L
+Indexes.is_multi                                          doc     3L
+Indexes.get_all_coords                                    doc     16L
+Indexes.get_all_dims                                      doc     16L
+Indexes.group_by_index                                    doc     1L
+Indexes.to_pandas_indexes                                 doc     6L
+Indexes.copy_indexes                                      doc     4L
+default_indexes                                           doc     14L
+indexes_equal                                             doc     6L
+indexes_equal#if:cache is None/assign:cache               lead    1L
+indexes_all_equal                                         doc     6L
+filter_indexes_from_coords                                doc     6L
+assert_no_index_corrupted                                 doc     1L
+assert_no_index_corrupted#for:index, index_coords in indexes.group_by_index() lead    2L

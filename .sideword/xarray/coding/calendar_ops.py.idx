@@ -1,0 +1,13 @@
+sideword/1  xarray/coding/calendar_ops.py  12 records  ~2130 tok
+_days_in_year                                             doc   1L
+convert_calendar                                          doc   104L
+convert_calendar#if:source_calendar == calendar and is_np_datetime_like(time.dtype) ^ use_cftime lead  2L
+convert_calendar#if:align_on == "year"/assign:new_doy     lead  2L
+convert_calendar#if:align_on == "year"/assign:out[dim]    lead  1L
+convert_calendar#if:align_on == "year"/assign:out         lead  1L
+convert_calendar#if:align_on == "year"/elif:align_on == "date"/assign:out lead  1L
+convert_calendar#call:out[dim].attrs.update               lead  1L
+_interpolate_day_of_year                                  doc   3L
+_convert_to_new_calendar_with_new_day_of_year             doc   6L
+_datetime_to_decimal_year                                 doc   7L
+interp_calendar                                           doc   27L

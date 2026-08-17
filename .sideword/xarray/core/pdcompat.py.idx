@@ -1,0 +1,10 @@
+sideword/1  xarray/core/pdcompat.py  9 records  ~530 tok
+<module>                    lead~1  1L
+<module>                    lead~2  2L
+<module>                    lead~3  2L
+<module>                    lead~4  3L
+<module>#import:__future__  lead~1  2L
+<module>#import:__future__  lead~2  4L
+<module>#import:__future__  lead~3  3L
+<module>#import:__future__  lead~4  11L
+count_not_none              doc     4L

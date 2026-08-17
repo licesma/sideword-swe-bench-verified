@@ -1,0 +1,47 @@
+sideword/1  xarray/backends/api.py  46 records  ~5290 tok
+T_Engine#item:str                                         trail  1L
+_validate_dataset_names                                   doc    1L
+_validate_attrs                                           doc    8L
+_validate_attrs#for:k, v in dataset.attrs.items()         lead   1L
+_validate_attrs#for:variable in dataset.variables.values() lead   1L
+_get_mtime#assign:mtime                                   lead   2L
+_protect_dataset_variables_inplace#for:name, variable in dataset.variables.items()/if:name not in dataset._indexes/assign:data lead   1L
+_finalize_store                                           doc    1L
+_finalize_store#del:write                                 trail  1L
+load_dataset                                              doc    18L
+load_dataarray                                            doc    18L
+_dataset_from_backend_dataset#if:"source" not in ds.encoding and isinstance(filename_or_obj, (str, os.PathLike)) lead   1L
+open_dataset                                              doc    121L
+open_dataarray                                            doc    121L
+open_dataarray#if:DATAARRAY_NAME in dataset.attrs         lead   2L
+open_mfdataset#if:isinstance(paths, str)/if:is_remote_uri(paths) and engine == "zarr"/assign:tmp_paths/arg:fs._strip_protocol(paths)/arg:paths trail  1L
+open_mfdataset#if:combine == "nested"/assign:combined_ids_paths lead   3L
+open_mfdataset#if:parallel~1/assign:open_                 lead   1L
+open_mfdataset#if:parallel~2/assign:datasets, closers     lead   2L
+open_mfdataset#try                                        lead   1L
+open_mfdataset#try/if:combine == "nested"/assign:combined lead   2L
+open_mfdataset#try/if:combine == "nested"/elif:combine == "by_coords"/assign:combined lead   2L
+open_mfdataset#if:attrs_file is not None                  lead   1L
+to_netcdf~1#decorator:overload                            lead   1L
+to_netcdf~2#decorator:overload                            lead   1L
+to_netcdf~3#decorator:overload                            lead   1L
+to_netcdf~4#decorator:overload                            lead   1L
+to_netcdf~5                                               doc    7L
+to_netcdf~5#if:path_or_file is None/else                  trail  1L
+to_netcdf~5#call:_validate_dataset_names                  lead   1L
+to_netcdf~5#assign:scheduler                              lead   1L
+to_netcdf~5#try~2                                         lead   2L
+to_netcdf~5#try~2/call:dump_to_store                      lead   2L
+dump_to_store                                             doc    1L
+dump_to_store#for:k, enc in encoding.items()/assign:variables[k].encoding lead   2L
+_validate_datatypes_for_zarr_append                       doc    3L
+_validate_datatypes_for_zarr_append.check_dtype#if:vname not in existing_vars or np.issubdtype(var.dtype, np.number) or np.issubdtype(var.dtype, np.datetime64) or np.issubdtype(var.dtype, np.bool_) or var.dtype == object/pass lead   9L
+to_zarr~1#decorator:overload                              lead   1L
+to_zarr~2#decorator:overload                              lead   1L
+to_zarr~3                                                 doc    5L
+to_zarr~3#for:v in dataset.variables.values()             lead   1L
+to_zarr~3#assign:store                                    lead   1L
+to_zarr~3#call:_validate_dataset_names                    lead   1L
+to_zarr~3#if:zarr_version is None/assign:zarr_version     lead   1L
+to_zarr~3#assign:zstore/arg:stacklevel                    trail  1L
+to_zarr~3#call:dump_to_store                              lead   1L

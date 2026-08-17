@@ -1,0 +1,7 @@
+sideword/1  xarray/core/rolling_exp.py  6 records  ~370 tok
+_get_alpha#param:com                                      post  2L
+move_exp_nanmean#if:axis == ()                            lead  1L
+move_exp_nansum#if:Version(getattr(numbagg, "__version__", "0.1.0")) < Version("0.2.0") lead  1L
+_get_center_of_mass                                       doc   5L
+_get_center_of_mass#if:comass is not None                 lead  1L
+RollingExp                                                doc   20L

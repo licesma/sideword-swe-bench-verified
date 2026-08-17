@@ -41,7 +41,6 @@ decoded = tomli.loads(content)
 with_local_scheme = update(
     decoded, "tool.setuptools_scm.local_scheme", "no-local-version", sep="."
 )
-# work around a bug in setuptools / setuptools-scm
 with_setuptools_pin = copy.deepcopy(with_local_scheme)
 requires = extract(with_setuptools_pin, "build-system.requires", sep=".")
 requires[0] = "setuptools>=42,<60"

@@ -1,0 +1,6 @@
+sideword/1  ci/min_deps_check.py  5 records  ~280 tok
+<module>                        doc   4L
+parse_requirements              doc   4L
+query_conda                     doc   4L
+query_conda#if:pkg == "python"  lead  1L
+process_pkg                     doc   10L

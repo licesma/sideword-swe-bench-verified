@@ -1,0 +1,4 @@
+sideword/1  asv_bench/benchmarks/combine.py  3 records  ~60 tok
+Combine                         doc  1L
+Combine.setup                   doc  1L
+Combine.time_combine_by_coords  doc  1L

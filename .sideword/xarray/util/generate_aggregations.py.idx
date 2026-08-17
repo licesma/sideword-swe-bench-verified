@@ -1,0 +1,6 @@
+sideword/1  xarray/util/generate_aggregations.py  5 records  ~270 tok
+<module>                                                  doc   14L
+GroupByAggregationGenerator.generate_code#assign:method_is_not_flox_supported lead  2L
+AGGREGATION_METHODS#item:Method("count")                  lead  1L
+AGGREGATION_METHODS#item:Method("cumsum", extra_kwargs=(skipna,), numeric_only=True) lead  1L
+<module>#if:__name__ == "__main__"/with:open(filepath, mode="w", encoding="utf-8") lead  1L

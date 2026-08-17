@@ -1,0 +1,25 @@
+sideword/1  xarray/coding/frequencies.py  24 records  ~1150 tok
+<module>                                                  doc     1L
+<module>                                                  lead~1  4L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  2L
+<module>#import:__future__                                lead~1  3L
+<module>#import:__future__                                lead~2  2L
+<module>#import:__future__                                lead~3  4L
+<module>#import:__future__                                lead~4  3L
+<module>#import:__future__                                lead~5  11L
+infer_freq                                                doc     21L
+_CFTimeFrequencyInferer                                   trail   1L
+_CFTimeFrequencyInferer.get_freq                          doc     8L
+_CFTimeFrequencyInferer.get_freq#assign:delta             trail   1L
+_CFTimeFrequencyInferer.get_freq#if:_is_multiple(delta, _ONE_DAY)/elif:not len(self.deltas) == 1 lead    2L
+_CFTimeFrequencyInferer._infer_daily_rule#if:len(self.deltas) == 1/assign:days lead    1L
+_CFTimeFrequencyInferer._infer_daily_rule#return          lead    1L
+_CFTimeFrequencyInferer.deltas                            doc     1L
+_CFTimeFrequencyInferer.year_deltas                       doc     1L
+_CFTimeFrequencyInferer.month_deltas                      doc     1L
+_unique_deltas                                            doc     1L
+_is_multiple                                              doc     1L
+_maybe_add_count                                          doc     1L
+month_anchor_check                                        doc     9L

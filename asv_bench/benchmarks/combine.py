@@ -4,10 +4,8 @@ import xarray as xr
 
 
 class Combine:
-    """Benchmark concatenating and merging large datasets"""
 
     def setup(self):
-        """Create 4 datasets with two different variables"""
 
         t_size, x_size, y_size = 50, 450, 400
         t = np.arange(t_size)
@@ -32,7 +30,6 @@ class Combine:
         xr.combine_nested(datasets, concat_dim=[None, "T"])
 
     def time_combine_by_coords(self):
-        """Also has to load and arrange t coordinate"""
         datasets = [self.dsA0, self.dsA1, self.dsB0, self.dsB1]
 
         xr.combine_by_coords(datasets)

@@ -1,0 +1,41 @@
+sideword/1  xarray/core/common.py  40 records  ~2870 tok
+ALL_DIMS                                                  lead  1L
+AbstractArray                                             doc   1L
+AbstractArray.__format__#if:format_spec != ""/if:self.shape == ()/return lead  1L
+AbstractArray.__format__#if:format_spec != ""/if:self.shape == ()/else/raise:NotImplementedError lead  4L
+AbstractArray.get_axis_num                                doc   12L
+AbstractArray.sizes                                       doc   8L
+AttrAccessMixin                                           doc   1L
+AttrAccessMixin.__init_subclass__                         doc   4L
+AttrAccessMixin._attr_sources                             doc   1L
+AttrAccessMixin._item_sources                             doc   1L
+AttrAccessMixin.__getattr__#if:name not in {"__dict__", "__setstate__"}/for:source in self._attr_sources lead  2L
+AttrAccessMixin._setattr_dict                             lead  5L
+AttrAccessMixin._setattr_dict                             doc   1L
+AttrAccessMixin._setattr_dict#if:name in self.__dict__/call:warnings.warn lead  1L
+AttrAccessMixin.__setattr__                               doc   4L
+AttrAccessMixin.__setattr__#try/except:AttributeError/if:str(e) != "{!r} object has no attribute {!r}".format( type(self).__name__, name ) lead  2L
+AttrAccessMixin.__dir__                                   doc   3L
+AttrAccessMixin._ipython_key_completions_                 doc   4L
+get_squeeze_dims                                          doc   1L
+DataWithCoords                                            doc   1L
+DataWithCoords.squeeze                                    doc   24L
+DataWithCoords.clip                                       doc   25L
+DataWithCoords.clip#if:keep_attrs is None/assign:keep_attrs lead  2L
+DataWithCoords.get_index                                  doc   1L
+DataWithCoords.assign_attrs                               doc   20L
+DataWithCoords.rolling_exp                                doc   23L
+DataWithCoords._resample#import:..coding.cftimeindex      lead  1L
+DataWithCoords._resample#if:(skipna is not None and not isinstance(skipna, bool)) or ("how" in indexer_kwargs and "how" not in self.dims) or ("dim" in indexer_kwargs and "dim" not in self.dims) lead  1L
+DataWithCoords._resample#with:warnings.catch_warnings()   lead  1L
+DataWithCoords.set_close                                  doc   13L
+DataWithCoords.close                                      doc   1L
+DataWithCoords.isin#if:isinstance(test_elements, Dataset)/elif:isinstance(test_elements, (Variable, DataArray))/assign:test_elements lead  2L
+DataWithCoords.astype                                     doc   52L
+DataWithCoords.__getitem__#raise:NotImplementedError      lead  1L
+_full_like_variable                                       doc   1L
+is_np_datetime_like                                       doc   1L
+is_np_timedelta_like                                      doc   1L
+_contains_cftime_datetimes                                doc   1L
+contains_cftime_datetimes                                 doc   1L
+_contains_datetime_like_objects                           doc   3L

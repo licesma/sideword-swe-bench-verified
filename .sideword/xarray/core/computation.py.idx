@@ -1,0 +1,75 @@
+sideword/1  xarray/core/computation.py  74 records  ~3240 tok
+<module>                                                  doc     3L
+_first_of_type                                            doc     1L
+_all_of_type                                              doc     1L
+_UFuncSignature                                           doc     11L
+_UFuncSignature.to_gufunc_string                          doc     7L
+_UFuncSignature.to_gufunc_string#if:exclude_dims          lead    1L
+result_name#assign:names                                  lead    2L
+_get_coords_list#for:arg in args/try/except:AttributeError/pass trail   1L
+build_output_coords_and_indexes                           doc     33L
+build_output_coords_and_indexes#if:len(coords_list) == 1 and not exclude_dims/assign:(unpacked_coords,) lead    1L
+apply_dataarray_vfunc                                     doc     3L
+apply_dict_of_variables_vfunc                             doc     3L
+_fast_dataset                                             doc     4L
+apply_dataset_vfunc                                       doc     3L
+_iter_over_selections                                     doc     1L
+apply_groupby_func                                        doc     3L
+broadcast_compat_data#if:new_dims == old_dims/return      lead    1L
+broadcast_compat_data#assign:old_broadcast_dims           lead    1L
+broadcast_compat_data#if:new_dims != reordered_dims/for:dim in new_dims/if:dim in set_old_dims/elif:key_parts/call:key_parts.append lead    2L
+apply_variable_ufunc                                      doc     1L
+apply_variable_ufunc#if:any(is_duck_dask_array(array) for array in input_data)/if:dask == "forbidden"/elif:dask == "parallelized"/if:allow_rechunk is None/for:n, (data, core_dims) in enumerate( zip(input_data, signature.input_core_dims) )/if:is_duck_dask_array(data)/for:axis, dim in enumerate(core_dims, start=-len(core_dims)) lead    1L
+apply_array_ufunc                                         doc     1L
+apply_ufunc#if:dask == "parallelized"                     lead    1L
+apply_ufunc#if:dask == "parallelized"/if:meta is not None lead    1L
+apply_ufunc#if:any(isinstance(a, GroupBy) for a in args)  lead    1L
+apply_ufunc#if:any(isinstance(a, GroupBy) for a in args)/elif:any(is_dict_like(a) for a in args) lead    1L
+apply_ufunc#if:any(isinstance(a, GroupBy) for a in args)/elif:any(isinstance(a, DataArray) for a in args) lead    1L
+apply_ufunc#if:any(isinstance(a, GroupBy) for a in args)/elif:any(isinstance(a, Variable) for a in args) lead    1L
+apply_ufunc#if:any(isinstance(a, GroupBy) for a in args)/else/return lead    1L
+_cov_corr                                                 doc     4L
+_cov_corr#assign:da_a, da_b                               lead    1L
+_cov_corr#assign:valid_values                             lead    1L
+_cov_corr#assign:demeaned_da_a                            lead    1L
+_cov_corr#assign:cov                                      lead    4L
+_cov_corr#if:method == "cov"/else/assign:da_a_std         lead    1L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {}) lead~1  2L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {}) lead~2  1L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {}) lead~3  1L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {})/assign:a, b lead    2L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {})/elif:min(a.sizes[dim], b.sizes[dim]) == 2/if:a.sizes[dim] < b.sizes[dim] lead    4L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {})/elif:min(a.sizes[dim], b.sizes[dim]) == 2/if:a.sizes[dim] < b.sizes[dim]/assign:a~2 lead    1L
+cross#if:a.sizes[dim] != b.sizes[dim]/if:not isinstance(a, Variable) and dim in getattr(a, "coords", {}) and not isinstance(b, Variable) and dim in getattr(b, "coords", {})/elif:min(a.sizes[dim], b.sizes[dim]) == 2/if:a.sizes[dim] < b.sizes[dim]/else/assign:b~2 lead    1L
+dot#if:dims is .../elif:dims is None/assign:dim_counts    lead    1L
+dot#assign:broadcast_dims                                 lead    1L
+dot#assign:subscripts_list                                lead    2L
+dot#if:join != "exact"                                    lead    1L
+dot#assign:func                                           lead    2L
+where#if:keep_attrs is True/assign:keep_attrs             lead    2L
+where#return                                              lead    1L
+polyval~6                                                 doc     21L
+polyval~6#assign:res                                      lead    2L
+_ensure_numeric                                           doc     12L
+_ensure_numeric._cfoffset#if:not is_scalar(scalar)/assign:scalar lead    1L
+_ensure_numeric.to_floatable#if:x.dtype.kind in "MO"/assign:offset lead    1L
+_ensure_numeric.to_floatable#if:x.dtype.kind in "MO"/elif:x.dtype.kind == "m"/return lead    1L
+_calc_idxminmax                                           doc     1L
+_calc_idxminmax#if:not array.ndim                         lead    1L
+_calc_idxminmax#if:dim is not None/pass                   trail   1L
+_calc_idxminmax#if:dim is not None/elif:array.ndim == 1/assign:dim lead    1L
+_calc_idxminmax#if:dim is not None/else/raise:ValueError  lead    1L
+_calc_idxminmax#assign:na_dtypes                          lead    1L
+_calc_idxminmax#if:skipna or (skipna is None and array.dtype.kind in na_dtypes)~1/assign:allna lead    1L
+_calc_idxminmax#assign:indx                               lead    1L
+_calc_idxminmax#if:is_duck_dask_array(array.data)         lead    1L
+_calc_idxminmax#if:is_duck_dask_array(array.data)/assign:res.name lead    1L
+_calc_idxminmax#if:is_duck_dask_array(array.data)/else/del:res.coords[dim] lead    1L
+_calc_idxminmax#if:skipna or (skipna is None and array.dtype.kind in na_dtypes)~2/assign:res lead    1L
+_calc_idxminmax#assign:res.attrs                          lead    1L
+unify_chunks~5                                            doc     13L
+unify_chunks~5#assign:datasets                            lead    1L
+unify_chunks~5#assign:unify_chunks_args                   lead    1L
+unify_chunks~5#for:ds in datasets/for:v in ds._variables.values()/if:v.chunks is not None/for:dim, size in v.sizes.items() lead    1L
+unify_chunks~5#if:not unify_chunks_args                   lead    1L
+unify_chunks~5#import:dask.array.core                     lead    1L

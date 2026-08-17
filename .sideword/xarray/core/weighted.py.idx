@@ -1,0 +1,40 @@
+sideword/1  xarray/core/weighted.py  39 records  ~1340 tok
+QUANTILE_METHODS                                          lead    1L
+Weighted                                                  doc     10L
+Weighted.__init__                                         doc     17L
+Weighted.__init__._weight_check#if:duck_array_ops.isnull(w).any() lead    1L
+Weighted.__init__#if:is_duck_dask_array(weights.data)/assign:weights lead    1L
+Weighted._check_dim                                       doc     1L
+Weighted._reduce                                          doc     4L
+Weighted._reduce#if:dim is None                           lead    1L
+Weighted._reduce#if:skipna or (skipna is None and da.dtype.kind in "cfO") lead    1L
+Weighted._reduce#return                                   lead    2L
+Weighted._sum_of_weights                                  doc     1L
+Weighted._sum_of_weights#assign:mask                      lead    1L
+Weighted._sum_of_weights#if:self.weights.dtype == bool    lead    2L
+Weighted._sum_of_weights#assign:valid_weights             lead    1L
+Weighted._sum_of_squares                                  doc     1L
+Weighted._weighted_sum                                    doc     1L
+Weighted._weighted_mean                                   doc     1L
+Weighted._weighted_var                                    doc     1L
+Weighted._weighted_std                                    doc     1L
+Weighted._weighted_quantile                               doc     1L
+Weighted._weighted_quantile._get_h                        doc     1L
+Weighted._weighted_quantile._get_h#if:method == "linear"  lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:is_nan lead    2L
+Weighted._weighted_quantile._weighted_quantile_1d#if:skipna/assign:not_nan lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#if:skipna/elif:is_nan.any()/return lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:nonzero_weights lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#if:n == 0/return lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:nw lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:sorter lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:weights~3 lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:q lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:h lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:u lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#assign:v lead    1L
+Weighted._weighted_quantile._weighted_quantile_1d#return  lead    1L
+Weighted._weighted_quantile#assign:dim                    lead    1L
+Weighted._weighted_quantile#assign:da, weights~1          lead~1  4L
+Weighted._weighted_quantile#assign:da, weights~1          lead~2  2L
+Weighted.__repr__                                         doc     1L

@@ -1,0 +1,17 @@
+sideword/1  xarray/core/types.py  16 records  ~440 tok
+Self                                                      lead~1  3L
+Self                                                      lead~2  7L
+_ShapeLike                                                lead    1L
+_DTypeLikeNested                                          trail   1L
+_SupportsDType                                            lead    2L
+DTypeLikeSave                                             lead    4L
+DTypeLikeSave#item:None                                   lead    1L
+DTypeLikeSave#item:type[Any]                              lead    1L
+DTypeLikeSave#item:str                                    lead    1L
+DTypeLikeSave#item:Tuple[_DTypeLikeNested, int]           lead    1L
+DTypeLikeSave#item:Tuple[_DTypeLikeNested, _ShapeLike]    lead    1L
+DTypeLikeSave#item:Tuple[_DTypeLikeNested, _DTypeLikeNested] lead    1L
+DTypeLikeSave#item:List[Any]                              lead    1L
+DTypeLikeSave#item:_SupportsDType                         lead    1L
+T_Xarray                                                  lead    1L
+_T                                                        lead    1L

@@ -1,4 +1,3 @@
-"""Testing functions exposed to the user API"""
 import functools
 import warnings
 from typing import Hashable, Set, Union
@@ -23,14 +22,11 @@ __all__ = (
 
 
 def ensure_warnings(func):
-    # sometimes tests elevate warnings to errors
-    # -> make sure that does not happen in the assert_* functions
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         __tracebackhide__ = True
 
         with warnings.catch_warnings():
-            # only remove filters that would "error"
             warnings.filters = [f for f in warnings.filters if f[0] != "error"]
 
             return func(*args, **kwargs)
@@ -57,26 +53,6 @@ def _data_allclose_or_equiv(arr1, arr2, rtol=1e-05, atol=1e-08, decode_bytes=Tru
 
 @ensure_warnings
 def assert_equal(a, b):
-    """Like :py:func:`numpy.testing.assert_array_equal`, but for xarray
-    objects.
-
-    Raises an AssertionError if two objects are not equal. This will match
-    data values, dimensions and coordinates, but not names or attributes
-    (except for Dataset objects for which the variable names must match).
-    Arrays with NaN in the same location are considered equal.
-
-    Parameters
-    ----------
-    a : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The first object to compare.
-    b : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The second object to compare.
-
-    See Also
-    --------
-    assert_identical, assert_allclose, Dataset.equals, DataArray.equals
-    numpy.testing.assert_array_equal
-    """
     __tracebackhide__ = True
     assert type(a) == type(b)
     if isinstance(a, (Variable, DataArray)):
@@ -89,22 +65,6 @@ def assert_equal(a, b):
 
 @ensure_warnings
 def assert_identical(a, b):
-    """Like :py:func:`xarray.testing.assert_equal`, but also matches the
-    objects' names and attributes.
-
-    Raises an AssertionError if two objects are not identical.
-
-    Parameters
-    ----------
-    a : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The first object to compare.
-    b : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The second object to compare.
-
-    See Also
-    --------
-    assert_equal, assert_allclose, Dataset.equals, DataArray.equals
-    """
     __tracebackhide__ = True
     assert type(a) == type(b)
     if isinstance(a, Variable):
@@ -120,30 +80,6 @@ def assert_identical(a, b):
 
 @ensure_warnings
 def assert_allclose(a, b, rtol=1e-05, atol=1e-08, decode_bytes=True):
-    """Like :py:func:`numpy.testing.assert_allclose`, but for xarray objects.
-
-    Raises an AssertionError if two objects are not equal up to desired
-    tolerance.
-
-    Parameters
-    ----------
-    a : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The first object to compare.
-    b : xarray.Dataset, xarray.DataArray or xarray.Variable
-        The second object to compare.
-    rtol : float, optional
-        Relative tolerance.
-    atol : float, optional
-        Absolute tolerance.
-    decode_bytes : bool, optional
-        Whether byte dtypes should be decoded to strings as UTF-8 or not.
-        This is useful for testing serialization methods on Python 3 that
-        return saved strings as bytes.
-
-    See Also
-    --------
-    assert_identical, assert_equal, numpy.testing.assert_allclose
-    """
     __tracebackhide__ = True
     assert type(a) == type(b)
 
@@ -206,7 +142,6 @@ def _format_message(x, y, err_msg, verbose):
 def assert_duckarray_allclose(
     actual, desired, rtol=1e-07, atol=0, err_msg="", verbose=True
 ):
-    """Like `np.testing.assert_allclose`, but for duckarrays."""
     __tracebackhide__ = True
 
     allclose = duck_array_ops.allclose_or_equiv(actual, desired, rtol=rtol, atol=atol)
@@ -215,7 +150,6 @@ def assert_duckarray_allclose(
 
 @ensure_warnings
 def assert_duckarray_equal(x, y, err_msg="", verbose=True):
-    """Like `np.testing.assert_array_equal`, but for duckarrays"""
     __tracebackhide__ = True
 
     if not utils.is_duck_array(x) and not utils.is_scalar(x):
@@ -234,16 +168,6 @@ def assert_duckarray_equal(x, y, err_msg="", verbose=True):
 
 
 def assert_chunks_equal(a, b):
-    """
-    Assert that chunksizes along chunked dimensions are equal.
-
-    Parameters
-    ----------
-    a : xarray.Dataset or xarray.DataArray
-        The first object to compare.
-    b : xarray.Dataset or xarray.DataArray
-        The second object to compare.
-    """
 
     if isinstance(a, DataArray) != isinstance(b, DataArray):
         raise TypeError("a and b have mismatched types")
@@ -266,17 +190,14 @@ def _assert_indexes_invariants_checks(
     }
     assert indexes.keys() <= index_vars, (set(indexes), index_vars)
 
-    # check pandas index wrappers vs. coordinate data adapters
     for k, index in indexes.items():
         if isinstance(index, PandasIndex):
             pd_index = index.index
             var = possible_coord_variables[k]
             assert (index.dim,) == var.dims, (pd_index, var)
             if k == index.dim:
-                # skip multi-index levels here (checked below)
                 assert index.coord_dtype == var.dtype, (index.coord_dtype, var.dtype)
             assert isinstance(var._data.array, pd.Index), var._data.array
-            # TODO: check identity instead of equality?
             assert pd_index.equals(var._data.array), (pd_index, var)
         if isinstance(index, PandasMultiIndex):
             pd_index = index.index
@@ -290,9 +211,7 @@ def _assert_indexes_invariants_checks(
                 )
                 assert isinstance(var._data.array, pd.MultiIndex), var._data.array
                 assert pd_index.equals(var._data.array), (pd_index, var)
-                # check all all levels are in `indexes`
                 assert name in indexes, (name, set(indexes))
-                # index identity is used to find unique indexes in `indexes`
                 assert index is indexes[name], (pd_index, indexes[name].index)
 
     if check_default:
@@ -384,12 +303,6 @@ def _assert_dataset_invariants(ds: Dataset, check_default_indexes: bool):
 def _assert_internal_invariants(
     xarray_obj: Union[DataArray, Dataset, Variable], check_default_indexes: bool
 ):
-    """Validate that an xarray object satisfies its own internal invariants.
-
-    This exists for the benefit of xarray's own test suite, but may be useful
-    in external projects if they (ill-advisedly) create objects using xarray's
-    private APIs.
-    """
     if isinstance(xarray_obj, Variable):
         _assert_variable_invariants(xarray_obj)
     elif isinstance(xarray_obj, DataArray):

@@ -1,0 +1,13 @@
+sideword/1  xarray/core/ops.py  12 records  ~700 tok
+<module>                                                  doc    6L
+bn                                                        lead   1L
+NUMPY_SAME_METHODS                                        lead   2L
+REDUCE_METHODS                                            lead   1L
+NAN_CUM_METHODS#item:"cumsum"                             post   1L
+fillna                                                    doc    22L
+where_method                                              doc    14L
+where_method#assign:join                                  lead   1L
+_func_slash_method_wrapper#if:name is None                lead   3L
+argsort                                                   lead   1L
+inject_numpy_same#for:name in NUMPY_SAME_METHODS          lead   2L
+IncludeNumpySameMethods.__init_subclass__#call:inject_numpy_same/arg:cls trail  1L

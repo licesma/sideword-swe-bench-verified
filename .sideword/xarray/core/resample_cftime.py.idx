@@ -1,0 +1,14 @@
+sideword/1  xarray/core/resample_cftime.py  13 records  ~2820 tok
+<module>                                                  doc   1L
+<module>#import:__future__                                lead  36L
+CFTimeGrouper                                             doc   3L
+CFTimeGrouper.__init__#if:isinstance(self.freq, (MonthEnd, QuarterEnd, YearEnd))/else/if:self.origin in ["end", "end_day"] lead  6L
+CFTimeGrouper.first_items                                 doc   8L
+CFTimeGrouper.first_items#if:index[0] < datetime_bins[0]  lead  1L
+CFTimeGrouper.first_items#assign:non_duplicate            lead  1L
+_get_time_bins                                            doc   39L
+_get_time_bins#assign:labels                              post  3L
+_adjust_bin_edges                                         doc   34L
+_get_range_edges                                          doc   37L
+_adjust_dates_anchored                                    doc   39L
+exact_cftime_datetime_difference                          doc   33L

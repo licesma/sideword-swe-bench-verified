@@ -1,0 +1,5 @@
+sideword/1  xarray/backends/pynio_.py  4 records  ~140 tok
+NCL_LOCK                                       lead  2L
+NioDataStore                                   doc   1L
+NioDataStore.__init__#call:self.ds.set_option  lead  2L
+PynioBackendEntrypoint                         doc   8L

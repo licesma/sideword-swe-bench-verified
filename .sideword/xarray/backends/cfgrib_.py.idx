@@ -1,0 +1,4 @@
+sideword/1  xarray/backends/cfgrib_.py  3 records  ~120 tok
+ECCODES_LOCK                                              lead  3L
+CfGribDataStore                                           doc   3L
+CfGribDataStore.__init__#try/except:(ImportError, RuntimeError) lead  1L

@@ -1,0 +1,93 @@
+sideword/1  xarray/core/indexing.py  92 records  ~4690 tok
+IndexSelResult                                            doc    20L
+IndexSelResult.as_tuple                                   doc    5L
+merge_sel_results#if:duplicate_dims/assign:fmt_dims       lead   2L
+group_indexers_by_index                                   doc    1L
+group_indexers_by_index#for:key, label in indexers.items()/if:index is not None/else/assign:unique_indexes[None] lead   3L
+map_index_queries                                         doc    4L
+map_index_queries#if:method is None and tolerance is None lead   1L
+map_index_queries#for:index, labels in grouped_indexers/if:index is None/call:results.append lead   1L
+map_index_queries#for:k, v in merged.dim_indexers.items() lead   3L
+expanded_indexer                                          doc    7L
+expanded_indexer#if:not isinstance(key, tuple)/assign:key lead   1L
+expanded_indexer#assign:found_ellipsis                    lead   2L
+_normalize_slice                                          doc    2L
+slice_slice                                               doc    4L
+slice_slice#if:size_after_old_slice == 0/return           lead   1L
+slice_slice#if:start < 0/return                           lead   2L
+_index_indexer_1d#if:isinstance(applied_indexer, slice) and applied_indexer == slice(None)/return lead   1L
+ExplicitIndexer                                           doc    9L
+BasicIndexer                                              doc    6L
+OuterIndexer                                              doc    7L
+VectorizedIndexer                                         doc    8L
+ExplicitlyIndexed                                         doc    1L
+ImplicitToExplicitIndexingAdapter                         doc    1L
+ImplicitToExplicitIndexingAdapter.__getitem__#if:isinstance(result, ExplicitlyIndexed)/else/return lead   2L
+LazilyIndexedArray                                        doc    1L
+LazilyIndexedArray.__init__                               doc    9L
+LazilyIndexedArray.__init__#if:isinstance(array, type(self)) and key is None/assign:key lead   1L
+LazilyOuterIndexedArray                                   lead   1L
+LazilyVectorizedIndexedArray                              doc    1L
+LazilyVectorizedIndexedArray.__init__                     doc    7L
+LazilyVectorizedIndexedArray.__getitem__#if:all(isinstance(ind, integer_types) for ind in indexer.tuple) lead   1L
+_wrap_numpy_scalars                                       doc    1L
+CopyOnWriteArray.__deepcopy__#return                      lead   3L
+as_indexable                                              doc    5L
+_outer_to_vectorized_indexer                              doc    16L
+_outer_to_vectorized_indexer#for:k, size in zip(key, shape)/if:isinstance(k, integer_types)/else trail  1L
+_outer_to_numpy_indexer                                   doc    14L
+_outer_to_numpy_indexer#if:len([k for k in key.tuple if not isinstance(k, slice)]) <= 1/return lead   3L
+_combine_indexers                                         doc    11L
+IndexingSupport.BASIC                                     lead   1L
+IndexingSupport.OUTER                                     lead   1L
+IndexingSupport.OUTER_1VECTOR                             lead   1L
+IndexingSupport.VECTORIZED                                lead   1L
+explicit_indexing_adapter                                 doc    21L
+explicit_indexing_adapter#if:numpy_indices.tuple/assign:result lead   1L
+_decompose_slice                                          doc    3L
+_decompose_slice#if:step > 0/return                       lead   1L
+_decompose_slice#if:step > 0/else/assign:stop             lead   2L
+_decompose_vectorized_indexer#assign:indexer_elems        lead   1L
+_decompose_vectorized_indexer#for:k, s in zip(indexer_elems, shape)/if:isinstance(k, slice)/assign:bk_slice, np_slice lead   3L
+_decompose_vectorized_indexer#for:k, s in zip(indexer_elems, shape)/if:isinstance(k, slice)/else/assign:oind, vind lead   2L
+_decompose_vectorized_indexer#assign:backend_indexer1, np_indexer1 lead   2L
+_decompose_outer_indexer#assign:pos_indexer               lead   1L
+_decompose_outer_indexer#if:indexing_support is IndexingSupport.OUTER_1VECTOR/assign:gains lead   2L
+_decompose_outer_indexer#if:indexing_support is IndexingSupport.OUTER_1VECTOR/for:i, (k, s) in enumerate(zip(indexer_elems, shape))/if:isinstance(k, np.ndarray) and i != array_index/call:backend_indexer.append lead   2L
+_decompose_outer_indexer#if:indexing_support is IndexingSupport.OUTER_1VECTOR/for:i, (k, s) in enumerate(zip(indexer_elems, shape))/if:isinstance(k, np.ndarray) and i != array_index/elif:isinstance(k, np.ndarray)/assign:pkey, ekey lead   1L
+_decompose_outer_indexer#if:indexing_support is IndexingSupport.OUTER_1VECTOR/for:i, (k, s) in enumerate(zip(indexer_elems, shape))/if:isinstance(k, np.ndarray) and i != array_index/else trail  1L
+_decompose_outer_indexer#if:indexing_support == IndexingSupport.OUTER/for:k, s in zip(indexer_elems, shape)/if:isinstance(k, slice)/assign:bk_slice, np_slice lead   1L
+_decompose_outer_indexer#if:indexing_support == IndexingSupport.OUTER/for:k, s in zip(indexer_elems, shape)/if:isinstance(k, slice)/else/assign:oind, vind lead   1L
+_decompose_outer_indexer#assert:indexing_support == IndexingSupport.BASIC lead   1L
+_decompose_outer_indexer#for:k, s in zip(indexer_elems, shape)/if:isinstance(k, np.ndarray)/call:backend_indexer.append lead   2L
+_decompose_outer_indexer#for:k, s in zip(indexer_elems, shape)/if:isinstance(k, np.ndarray)/else trail  1L
+_arrayize_vectorized_indexer                              doc    1L
+_arrayize_vectorized_indexer#for:v, size in zip(indexer.tuple, shape)/if:isinstance(v, np.ndarray)/else trail  1L
+_dask_array_with_chunks_hint                              doc    1L
+create_mask                                               doc    19L
+_posify_mask_subindexer                                   doc    13L
+_posify_mask_subindexer#if:not unmasked_locs.size/return  lead   1L
+posify_mask_indexer                                       doc    16L
+is_fancy_indexer                                          doc    3L
+NumpyIndexingAdapter                                      doc    1L
+NumpyIndexingAdapter.__init__#if:not isinstance(array, np.ndarray) lead   1L
+NumpyIndexingAdapter._indexing_array_and_key#if:isinstance(key, OuterIndexer)/elif:isinstance(key, BasicIndexer)/assign:key lead   3L
+NumpyIndexingAdapter.__setitem__#try/except:ValueError/if:not array.flags.writeable and not array.flags.owndata lead   1L
+ArrayApiIndexingAdapter                                   doc    1L
+ArrayApiIndexingAdapter.__getitem__#if:isinstance(key, BasicIndexer)/elif:isinstance(key, OuterIndexer)/assign:key lead   1L
+DaskIndexingAdapter                                       doc    1L
+DaskIndexingAdapter.__init__                              doc    3L
+DaskIndexingAdapter.__getitem__#if:not isinstance(key, VectorizedIndexer)/assign:rewritten_indexer lead   3L
+DaskIndexingAdapter.__getitem__#if:isinstance(key, BasicIndexer)/else/try/except:NotImplementedError/assign:value lead   2L
+PandasIndexingAdapter                                     doc    1L
+PandasIndexingAdapter.__array__#if:isinstance(array, pd.PeriodIndex)/with:suppress(AttributeError)/assign:array lead   1L
+PandasIndexingAdapter._convert_scalar#if:item is pd.NaT/assign:item lead   4L
+PandasIndexingAdapter._convert_scalar#if:item is pd.NaT/elif:isinstance(item, pd.Timestamp)/assign:item lead   2L
+PandasIndexingAdapter._convert_scalar#return              lead   2L
+PandasIndexingAdapter.__getitem__#if:isinstance(key, tuple) and len(key) == 1/assign:(key,) lead   2L
+PandasIndexingAdapter.__getitem__#if:getattr(key, "ndim", 0) > 1 trail  1L
+PandasIndexingAdapter.transpose#return                    trail  1L
+PandasIndexingAdapter.copy#assign:array                   lead   7L
+PandasMultiIndexingAdapter                                doc    7L
+PandasMultiIndexingAdapter._get_array_subset#assign:threshold lead   1L
+PandasMultiIndexingAdapter.copy#assign:array              lead   1L

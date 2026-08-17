@@ -1,0 +1,6 @@
+sideword/1  xarray/backends/pseudonetcdf_.py  5 records  ~280 tok
+PNETCDF_LOCK                                           lead  1L
+PseudoNetCDFDataStore                                  doc   1L
+PseudoNetCDFDataStore.open#if:mode is not None         lead  1L
+PseudoNetCDFBackendEntrypoint                          doc   23L
+PseudoNetCDFBackendEntrypoint.open_dataset_parameters  lead  2L

@@ -1,0 +1,37 @@
+sideword/1  xarray/backends/rasterio_.py  36 records  ~1800 tok
+RASTERIO_LOCK                                             lead   1L
+RasterioArrayWrapper                                      doc    1L
+RasterioArrayWrapper.__init__#assign:riods                lead   1L
+RasterioArrayWrapper._get_indexer                         doc    17L
+RasterioArrayWrapper._get_indexer#assign:band_key~1       lead   1L
+RasterioArrayWrapper._get_indexer#if:isinstance(band_key, slice) lead   1L
+RasterioArrayWrapper._get_indexer#assign:band_key~2       lead   1L
+RasterioArrayWrapper._get_indexer#if:isinstance(band_key, list) trail  1L
+RasterioArrayWrapper._get_indexer#assign:window           lead   1L
+RasterioArrayWrapper._get_indexer#for:i, (k, n) in enumerate(zip(key[1:], self.shape[1:]))/if:isinstance(k, slice)/assign:start, stop, step lead   1L
+RasterioArrayWrapper._get_indexer#for:i, (k, n) in enumerate(zip(key[1:], self.shape[1:]))/if:isinstance(k, slice)/elif:is_scalar(k)/call:squeeze_axis.append lead   2L
+RasterioArrayWrapper._get_indexer#if:isinstance(key[1], np.ndarray) and isinstance(key[2], np.ndarray)/assign:np_inds[-2:] lead   1L
+RasterioArrayWrapper._getitem#if:not band_key or any(start == stop for (start, stop) in window)/assign:shape lead   1L
+_parse_envi                                               doc    17L
+open_rasterio                                             doc    45L
+open_rasterio#if:riods.count < 1                          lead   1L
+open_rasterio#if:riods.transform.is_rectilinear           lead   1L
+open_rasterio#if:riods.transform.is_rectilinear/assign:parse lead   1L
+open_rasterio#if:riods.transform.is_rectilinear/if:parse/assign:x, _ lead   1L
+open_rasterio#if:riods.transform.is_rectilinear/else/assign:parse lead   1L
+open_rasterio#assign:attrs                                lead   1L
+open_rasterio#assign:attrs["transform"]                   lead   5L
+open_rasterio#if:hasattr(riods, "crs") and riods.crs/try  lead   3L
+open_rasterio#if:hasattr(riods, "res")/assign:attrs["res"] lead   1L
+open_rasterio#if:hasattr(riods, "is_tiled")/assign:attrs["is_tiled"] lead   2L
+open_rasterio#if:hasattr(riods, "nodatavals")/assign:attrs["nodatavals"] lead   1L
+open_rasterio#if:hasattr(riods, "scales")/assign:attrs["scales"] lead   1L
+open_rasterio#if:hasattr(riods, "offsets")/assign:attrs["offsets"] lead   1L
+open_rasterio#if:hasattr(riods, "descriptions") and any(riods.descriptions)/assign:attrs["descriptions"] lead   1L
+open_rasterio#if:hasattr(riods, "units") and any(riods.units)/assign:attrs["units"] lead   1L
+open_rasterio#assign:parsers                              lead   1L
+open_rasterio#if:driver in parsers/for:k, v in meta.items()/if:isinstance(v, (list, np.ndarray)) and len(v) == riods.count lead   2L
+open_rasterio#assign:data~2                               lead   1L
+open_rasterio#if:chunks is not None/try                   lead   1L
+open_rasterio#if:chunks is not None/try/except:OSError/assign:mtime lead   1L
+open_rasterio#call:result.set_close                       lead   1L

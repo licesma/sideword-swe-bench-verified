@@ -23,26 +23,6 @@ def _infer_concat_order_from_positions(datasets):
 
 
 def _infer_tile_ids_from_nested_list(entry, current_pos):
-    """
-    Given a list of lists (of lists...) of objects, returns a iterator
-    which returns a tuple containing the index of each object in the nested
-    list structure as the key, and the object. This can then be called by the
-    dict constructor to create a dictionary of the objects organised by their
-    position in the original nested list.
-
-    Recursively traverses the given structure, while keeping track of the
-    current position. Should work for any type of object which isn't a list.
-
-    Parameters
-    ----------
-    entry : list[list[obj, obj, ...], ...]
-        List of lists of arbitrary depth, containing objects in the order
-        they are to be concatenated.
-
-    Returns
-    -------
-    combined_tile_ids : dict[tuple(int, ...), obj]
-    """
 
     if isinstance(entry, list):
         for i, item in enumerate(entry):
@@ -83,14 +63,11 @@ def _infer_concat_order_from_coords(datasets):
     concat_dims = []
     tile_ids = [() for ds in datasets]
 
-    # All datasets have same variables because they've been grouped as such
     ds0 = datasets[0]
     for dim in ds0.dims:
 
-        # Check if dim is a coordinate dimension
         if dim in ds0:
 
-            # Need to read coordinate values to do ordering
             indexes = [ds._indexes.get(dim) for ds in datasets]
             if any(index is None for index in indexes):
                 raise ValueError(
@@ -98,14 +75,10 @@ def _infer_concat_order_from_coords(datasets):
                     "inferring concatenation order"
                 )
 
-            # TODO (benbovy, flexible indexes): support flexible indexes?
             indexes = [index.to_pandas_index() for index in indexes]
 
-            # If dimension coordinate values are same on every dataset then
-            # should be leaving this dimension alone (it's just a "bystander")
             if not all(index.equals(indexes[0]) for index in indexes[1:]):
 
-                # Infer order datasets should be arranged in along this dim
                 concat_dims.append(dim)
 
                 if all(index.is_monotonic_increasing for index in indexes):
@@ -119,28 +92,19 @@ def _infer_concat_order_from_coords(datasets):
                         "monotonically decreasing on all datasets".format(dim)
                     )
 
-                # Assume that any two datasets whose coord along dim starts
-                # with the same value have the same coord values throughout.
                 if any(index.size == 0 for index in indexes):
                     raise ValueError("Cannot handle size zero dimensions")
                 first_items = pd.Index([index[0] for index in indexes])
 
                 series = first_items.to_series()
 
-                # ensure series does not contain mixed types, e.g. cftime calendars
                 _ensure_same_types(series, dim)
 
-                # Sort datasets along dim
-                # We want rank but with identical elements given identical
-                # position indices - they should be concatenated along another
-                # dimension, not along this one
                 rank = series.rank(
                     method="dense", ascending=ascending, numeric_only=False
                 )
                 order = rank.astype(int).values - 1
 
-                # Append positions along extra dimension to structure which
-                # encodes the multi-dimensional concatenation order
                 tile_ids = [
                     tile_id + (position,) for tile_id, position in zip(tile_ids, order)
                 ]
@@ -157,10 +121,6 @@ def _infer_concat_order_from_coords(datasets):
 
 
 def _check_dimension_depth_tile_ids(combined_tile_ids):
-    """
-    Check all tuples are the same length, i.e. check that all lists are
-    nested to the same depth.
-    """
     tile_ids = combined_tile_ids.keys()
     nesting_depths = [len(tile_id) for tile_id in tile_ids]
     if not nesting_depths:
@@ -170,12 +130,10 @@ def _check_dimension_depth_tile_ids(combined_tile_ids):
             "The supplied objects do not form a hypercube because"
             " sub-lists do not have consistent depths"
         )
-    # return these just to be reused in _check_shape_tile_ids
     return tile_ids, nesting_depths
 
 
 def _check_shape_tile_ids(combined_tile_ids):
-    """Check all lists along one dimension are same length."""
     tile_ids, nesting_depths = _check_dimension_depth_tile_ids(combined_tile_ids)
     for dim in range(nesting_depths[0]):
         indices_along_dim = [tile_id[dim] for tile_id in tile_ids]
@@ -198,28 +156,6 @@ def _combine_nd(
     join: JoinOptions = "outer",
     combine_attrs: CombineAttrsOptions = "drop",
 ):
-    """
-    Combines an N-dimensional structure of datasets into one by applying a
-    series of either concat and merge operations along each dimension.
-
-    No checks are performed on the consistency of the datasets, concat_dims or
-    tile_IDs, because it is assumed that this has already been done.
-
-    Parameters
-    ----------
-    combined_ids : Dict[Tuple[int, ...]], xarray.Dataset]
-        Structure containing all datasets to be concatenated with "tile_IDs" as
-        keys, which specify position within the desired final combined result.
-    concat_dims : sequence of str
-        The dimensions along which the datasets should be concatenated. Must be
-        in order, and the length must match the length of the tuples used as
-        keys in combined_ids. If the string is a dimension name then concat
-        along that dimension, if it is None then merge.
-
-    Returns
-    -------
-    combined_ds : xarray.Dataset
-    """
 
     example_tile_id = next(iter(combined_ids.keys()))
 
@@ -232,9 +168,6 @@ def _combine_nd(
             )
         )
 
-    # Each iteration of this loop reduces the length of the tile_ids tuples
-    # by one. It always combines along the first dimension, removing the first
-    # element of the tuple
     for concat_dim in concat_dims:
         combined_ids = _combine_all_along_first_dim(
             combined_ids,
@@ -261,13 +194,9 @@ def _combine_all_along_first_dim(
     combine_attrs: CombineAttrsOptions = "drop",
 ):
 
-    # Group into lines of datasets which must be combined along dim
-    # need to sort by _new_tile_id first for groupby to work
-    # TODO: is the sorted need?
     combined_ids = dict(sorted(combined_ids.items(), key=_new_tile_id))
     grouped = itertools.groupby(combined_ids.items(), key=_new_tile_id)
 
-    # Combine all of these datasets along dim
     new_combined_ids = {}
     for new_id, group in grouped:
         combined_ids = dict(sorted(group))
@@ -288,10 +217,6 @@ def _combine_1d(
     join: JoinOptions = "outer",
     combine_attrs: CombineAttrsOptions = "drop",
 ):
-    """
-    Applies either concat or merge to 1D list of datasets depending on value
-    of concat_dim
-    """
 
     if concat_dim is not None:
         try:
@@ -348,20 +273,13 @@ def _nested_combine(
     if len(datasets) == 0:
         return Dataset()
 
-    # Arrange datasets for concatenation
-    # Use information from the shape of the user input
     if not ids:
-        # Determine tile_IDs by structure of input in N-D
-        # (i.e. ordering in list-of-lists)
         combined_ids = _infer_concat_order_from_positions(datasets)
     else:
-        # Already sorted so just use the ids already passed
         combined_ids = dict(zip(ids, datasets))
 
-    # Check that the inferred shape is combinable
     _check_shape_tile_ids(combined_ids)
 
-    # Apply series of concatenate or merge operations along each dimension
     combined = _combine_nd(
         combined_ids,
         concat_dims,
@@ -375,8 +293,6 @@ def _nested_combine(
     return combined
 
 
-# Define type for arbitrarily-nested list of lists recursively
-# Currently mypy cannot handle this but other linters can (https://stackoverflow.com/a/53845083/3154101)
 DATASET_HYPERCUBE = Union[Dataset, Iterable["DATASET_HYPERCUBE"]]  # type: ignore
 
 
@@ -583,7 +499,6 @@ def combine_nested(
     if isinstance(concat_dim, (str, DataArray)) or concat_dim is None:
         concat_dim = [concat_dim]
 
-    # The IDs argument tells _nested_combine that datasets aren't yet sorted
     return _nested_combine(
         datasets,
         concat_dims=concat_dim,
@@ -610,16 +525,6 @@ def _combine_single_variable_hypercube(
     join: JoinOptions = "outer",
     combine_attrs: CombineAttrsOptions = "no_conflicts",
 ):
-    """
-    Attempt to combine a list of Datasets into a hypercube using their
-    coordinates.
-
-    All provided Datasets must belong to a single variable, ie. must be
-    assigned the same variable name. This precondition is not checked by this
-    function, so the caller is assumed to know what it's doing.
-
-    This function is NOT part of the public API.
-    """
     if len(datasets) == 0:
         raise ValueError(
             "At least one Dataset is required to resolve variable names "
@@ -629,14 +534,10 @@ def _combine_single_variable_hypercube(
     combined_ids, concat_dims = _infer_concat_order_from_coords(list(datasets))
 
     if fill_value is None:
-        # check that datasets form complete hypercube
         _check_shape_tile_ids(combined_ids)
     else:
-        # check only that all datasets have same dimension depth for these
-        # vars
         _check_dimension_depth_tile_ids(combined_ids)
 
-    # Concatenate along all of concat_dims one by one to create single ds
     concatenated = _combine_nd(
         combined_ids,
         concat_dims=concat_dims,
@@ -648,7 +549,6 @@ def _combine_single_variable_hypercube(
         combine_attrs=combine_attrs,
     )
 
-    # Check the overall coordinates are monotonically increasing
     for dim in concat_dims:
         indexes = concatenated.indexes.get(dim)
         if not (indexes.is_monotonic_increasing or indexes.is_monotonic_decreasing):
@@ -660,7 +560,6 @@ def _combine_single_variable_hypercube(
     return concatenated
 
 
-# TODO remove empty list default param after version 0.21, see PR4696
 def combine_by_coords(
     data_objects: Iterable[Dataset | DataArray] = [],
     compat: CompatOptions = "no_conflicts",
@@ -925,7 +824,6 @@ def combine_by_coords(
     DataArrays or Datasets, a ValueError will be raised (as this is an ambiguous operation).
     """
 
-    # TODO remove after version 0.21, see PR4696
     if datasets is not None:
         warnings.warn(
             "The datasets argument has been renamed to `data_objects`."
@@ -942,7 +840,6 @@ def combine_by_coords(
     ]
     if any(objs_are_unnamed_dataarrays):
         if all(objs_are_unnamed_dataarrays):
-            # Combine into a single larger DataArray
             temp_datasets = [
                 unnamed_dataarray._to_temp_dataset()
                 for unnamed_dataarray in data_objects
@@ -959,24 +856,18 @@ def combine_by_coords(
             )
             return DataArray()._from_temp_dataset(combined_temp_dataset)
         else:
-            # Must be a mix of unnamed dataarrays with either named dataarrays or with datasets
-            # Can't combine these as we wouldn't know whether to merge or concatenate the arrays
             raise ValueError(
                 "Can't automatically combine unnamed DataArrays with either named DataArrays or Datasets."
             )
     else:
-        # Promote any named DataArrays to single-variable Datasets to simplify combining
         data_objects = [
             obj.to_dataset() if isinstance(obj, DataArray) else obj
             for obj in data_objects
         ]
 
-        # Group by data vars
         sorted_datasets = sorted(data_objects, key=vars_as_keys)
         grouped_by_vars = itertools.groupby(sorted_datasets, key=vars_as_keys)
 
-        # Perform the multidimensional combine on each group of data variables
-        # before merging back together
         concatenated_grouped_by_data_vars = []
         for vars, datasets_with_same_vars in grouped_by_vars:
             concatenated = _combine_single_variable_hypercube(

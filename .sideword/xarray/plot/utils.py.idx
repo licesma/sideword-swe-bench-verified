@@ -1,0 +1,113 @@
+sideword/1  xarray/plot/utils.py  112 records  ~4650 tok
+_MARKERSIZE_RANGE                                         lead   1L
+import_matplotlib_pyplot                                  doc    1L
+import_matplotlib_pyplot#import:matplotlib.pyplot         lead   1L
+_build_discrete_cmap                                      doc    3L
+_build_discrete_cmap#if:not filled/assign:extend          lead   1L
+_build_discrete_cmap#assign:new_cmap.name                 lead   1L
+_build_discrete_cmap#try                                  lead   2L
+_build_discrete_cmap#try/assign:bad                       lead   1L
+_build_discrete_cmap#try/except:TypeError/pass            lead   2L
+_build_discrete_cmap#try/else/if:under != cmap(0)         lead   4L
+_color_palette#if:isinstance(cmap, (list, tuple))/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/except:ValueError/try lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/except:ValueError/try/except:(ValueError, ImportError)/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/else/assign:pal lead   1L
+_determine_cmap_params                                    lead   3L
+_determine_cmap_params                                    doc    13L
+_determine_cmap_params#if:calc_data.size == 0             lead   1L
+_determine_cmap_params#if:calc_data.size == 0/assign:calc_data lead   1L
+_determine_cmap_params#assign:possibly_divergent          lead   1L
+_determine_cmap_params#assign:center_is_none              lead   1L
+_determine_cmap_params#if:(vmin is not None) and (vmax is not None) lead   1L
+_determine_cmap_params#assign:user_minmax                 lead   1L
+_determine_cmap_params#assign:vlim                        lead   1L
+_determine_cmap_params#assign:vmin_was_none               lead   1L
+_determine_cmap_params#if:possibly_divergent/assign:divergent lead   1L
+_determine_cmap_params#if:divergent                       lead   1L
+_determine_cmap_params#assign:vmin                        lead   1L
+_determine_cmap_params#if:norm is not None~1              lead   1L
+_determine_cmap_params#if:isinstance(norm, mpl.colors.BoundaryNorm) lead   1L
+_determine_cmap_params#if:cmap is None                    lead   1L
+_determine_cmap_params#if:levels is not None              lead   1L
+_determine_cmap_params#if:levels is not None/if:is_scalar(levels)/if:user_minmax/else/assign:ticker lead   1L
+_determine_cmap_params#if:vmin == vmax                    lead   1L
+_determine_cmap_params#if:norm is not None~2              lead   2L
+_infer_xy_labels_3d                                       doc    6L
+_infer_xy_labels_3d#assert:darray.ndim == 3               lead   1L
+_infer_xy_labels_3d#assign:could_be_color                 lead   1L
+_infer_xy_labels_3d#if:rgb is None                        lead   2L
+_infer_xy_labels_3d#return                                lead   1L
+_infer_xy_labels                                          doc    5L
+_assert_valid_xy                                          lead   1L
+_assert_valid_xy                                          doc    3L
+_assert_valid_xy#assign:multiindex_dims                   lead   1L
+_maybe_gca#assign:f                                       lead   1L
+_maybe_gca#if:f.axes                                      lead   1L
+_maybe_gca#if:f.axes/return                               lead   1L
+_get_units_from_attrs                                     doc    1L
+label_from_attrs                                          doc    2L
+label_from_attrs#if:name.startswith("$") and (name.count("$") % 2 == 0) lead   1L
+_interval_to_mid_points                                   doc    4L
+_interval_to_bound_points                                 doc    4L
+_interval_to_double_bound_points                          doc    5L
+_resolve_intervals_1dplot                                 doc    5L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-") lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/assign:x_is_interval lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/if:remove_drawstyle lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/else lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/else/if:_valid_other_type(xval, pd.Interval) lead   1L
+_resolve_intervals_1dplot#return                          lead   1L
+_resolve_intervals_2dplot                                 doc    5L
+_valid_other_type                                         doc    3L
+_valid_numpy_subdtype                                     doc    3L
+_valid_numpy_subdtype#for:t in numpy_types                lead   2L
+_ensure_plottable                                         doc    4L
+_ensure_plottable#for:x in args/if:_valid_other_type(np.asarray(x), cftime_datetime_types)/if:nc_time_axis_available/import:nc_time_axis lead   2L
+_add_colorbar#if:hasattr(primitive, "extend")             lead   1L
+_rescale_imshow_rgb#if:robust                             lead   1L
+_rescale_imshow_rgb#if:robust/elif:vmax is None           lead   2L
+_rescale_imshow_rgb#assign:darray                         lead   4L
+_update_axes                                              doc    3L
+_update_axes#if:xscale is not None                        lead   5L
+_infer_interval_breaks#if:scale == "log"~1                lead   1L
+_infer_interval_breaks#if:scale == "log"~2/return         lead   1L
+_process_cmap_cbar_kwargs                                 doc    12L
+_process_cmap_cbar_kwargs#if:func.__name__ == "surface"/assign:kwargs["cmap"] lead   1L
+_process_cmap_cbar_kwargs#if:"contour" in func.__name__ and levels is None/assign:levels trail  1L
+_process_cmap_cbar_kwargs#if:cmap and colors              lead   1L
+_process_cmap_cbar_kwargs#if:colors and (("contour" not in func.__name__) and (levels is None)) lead   2L
+_process_cmap_cbar_kwargs#if:isinstance(cmap, (list, tuple)) lead   2L
+legend_elements                                           lead   2L
+legend_elements                                           doc    62L
+legend_elements#assign:values                             lead   1L
+legend_elements#if:fmt is None and label_values_are_numeric lead   1L
+legend_elements#if:label_values_are_numeric/if:num is not None/if:isinstance(num, mpl.ticker.Locator) lead   3L
+legend_elements#if:label_values_are_numeric/if:num is not None/assign:label_values~1 lead   1L
+legend_elements#if:label_values_are_numeric/if:num is not None/assign:cond lead   1L
+legend_elements#if:label_values_are_numeric/if:num is not None/assign:values_interp lead   2L
+legend_elements#if:label_values_are_numeric/elif:num is not None and not label_values_are_numeric/if:type(num) == int lead   3L
+legend_elements#if:hasattr(fmt, "set_locs")               lead   1L
+legend_elements#assign:kw                                 lead   1L
+_legend_add_subtitle                                      doc    1L
+_legend_add_subtitle#if:text and len(handles) > 1/assign:blank_handle lead   3L
+_legend_add_subtitle#if:text and len(handles) > 1/assign:handles lead   1L
+_adjust_legend_subtitles                                  doc    1L
+_adjust_legend_subtitles#assign:font_size                 lead   1L
+_adjust_legend_subtitles#for:hpack in hpackers/if:not all(artist.get_visible() for artist in handles) lead   2L
+_adjust_legend_subtitles#for:hpack in hpackers/if:not all(artist.get_visible() for artist in handles)/call:draw_area.set_width lead   2L
+_adjust_legend_subtitles#for:hpack in hpackers/if:not all(artist.get_visible() for artist in handles)/for:text in text_area.get_children()/if:font_size is not None/call:text.set_size lead   2L
+_parse_size~3                                             lead   1L
+_parse_size~3#assign:min_width, default_width, max_width  post   1L
+_parse_size~3#if:not norm.scaled()                        post   1L
+_Normalize                                                doc    14L
+_Normalize._calc_widths~3                                 doc    3L
+_Normalize._calc_widths~3#if:diff_maxy_miny == 0/assign:widths lead   1L
+_Normalize._calc_widths~3#if:diff_maxy_miny == 0/else/assign:k lead   1L
+_Normalize._indexes_centered~3                            doc    4L
+_Normalize._lookup_arr#return                             lead   4L
+_add_legend#for:huesizeplt, prop in [ (hueplt_norm, "colors"), (sizeplt_norm, "sizes"), ]/if:huesizeplt.data is not None/assign:hdl, lbl~1 lead   4L
+_add_legend#for:huesizeplt, prop in [ (hueplt_norm, "colors"), (sizeplt_norm, "sizes"), ]/if:huesizeplt.data is not None/assign:u, ind lead   1L
+_add_legend#for:huesizeplt, prop in [ (hueplt_norm, "colors"), (sizeplt_norm, "sizes"), ]/if:huesizeplt.data is not None/assign:hdl, lbl~2 lead   1L

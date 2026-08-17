@@ -19,11 +19,8 @@ if TYPE_CHECKING:
     from .dataset import Dataset
     from .types import T_DataArray
 
-# Used as the key corresponding to a DataArray's variable when converting
-# arbitrary DataArray objects to datasets
 _THIS_ARRAY = ReprObject("<this-array>")
 
-# TODO: Remove when min python version >= 3.9:
 GenericAlias = type(List[int])
 
 
@@ -31,7 +28,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
     _data: DataWithCoords
     __slots__ = ("_data",)
 
-    # TODO: Remove when min python version >= 3.9:
     __class_getitem__ = classmethod(GenericAlias)
 
     def __getitem__(self, key: Hashable) -> T_DataArray:
@@ -71,7 +67,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
         raise NotImplementedError()
 
     def __iter__(self) -> Iterator[Hashable]:
-        # needs to be in the same order as the dataset variables
         for k in self.variables:
             if k in self._names:
                 yield k
@@ -89,21 +84,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
         raise NotImplementedError()
 
     def to_index(self, ordered_dims: Sequence[Hashable] | None = None) -> pd.Index:
-        """Convert all index coordinates into a :py:class:`pandas.Index`.
-
-        Parameters
-        ----------
-        ordered_dims : sequence of hashable, optional
-            Possibly reordered version of this object's dimensions indicating
-            the order in which dimensions should appear on the result.
-
-        Returns
-        -------
-        pandas.Index
-            Index subclass corresponding to the outer-product of all dimension
-            coordinates. This will be a MultiIndex if this object is has more
-            than more dimension.
-        """
         if ordered_dims is None:
             ordered_dims = list(self.dims)
         elif set(ordered_dims) != set(self.dims):
@@ -122,26 +102,19 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
                 self._data.get_index(k) for k in ordered_dims  # type: ignore[attr-defined]
             ]
 
-            # compute the sizes of the repeat and tile for the cartesian product
-            # (taken from pandas.core.reshape.util)
             index_lengths = np.fromiter(
                 (len(index) for index in indexes), dtype=np.intp
             )
             cumprod_lengths = np.cumproduct(index_lengths)
 
             if cumprod_lengths[-1] == 0:
-                # if any factor is empty, the cartesian product is empty
                 repeat_counts = np.zeros_like(cumprod_lengths)
 
             else:
-                # sizes of the repeats
                 repeat_counts = cumprod_lengths[-1] / cumprod_lengths
-            # sizes of the tiles
             tile_counts = np.roll(cumprod_lengths, 1)
             tile_counts[0] = 1
 
-            # loop over the indexes
-            # for each MultiIndex or Index compute the cartesian product of the codes
 
             code_list = []
             level_list = []
@@ -155,7 +128,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
                     codes = [code]
                     levels = [level]
 
-                # compute the cartesian product
                 code_list += [
                     np.tile(np.repeat(code, repeat_counts[i]), tile_counts[i])
                     for code in codes
@@ -174,7 +146,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
         self._update_coords(coords, indexes)
 
     def _merge_raw(self, other, reflexive):
-        """For use with binary arithmetic."""
         if other is None:
             variables = dict(self.variables)
             indexes = dict(self.xindexes)
@@ -185,12 +156,9 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
 
     @contextmanager
     def _merge_inplace(self, other):
-        """For use with in-place binary arithmetic."""
         if other is None:
             yield
         else:
-            # don't include indexes in prioritized, because we didn't align
-            # first and we want indexes to be checked
             prioritized = {
                 k: (v, None)
                 for k, v in self.variables.items()
@@ -203,27 +171,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
             self._update_coords(variables, indexes)
 
     def merge(self, other: Coordinates | None) -> Dataset:
-        """Merge two sets of coordinates to create a new Dataset
-
-        The method implements the logic used for joining coordinates in the
-        result of a binary operation performed on xarray objects:
-
-        - If two index coordinates conflict (are not equal), an exception is
-          raised. You must align your data before passing it to this method.
-        - If an index coordinate and a non-index coordinate conflict, the non-
-          index coordinate is dropped.
-        - If two non-index coordinates conflict, both are dropped.
-
-        Parameters
-        ----------
-        other : DatasetCoordinates or DataArrayCoordinates
-            The coordinates from another dataset or data array.
-
-        Returns
-        -------
-        merged : Dataset
-            A new Dataset with merged coordinates.
-        """
         from .dataset import Dataset
 
         if other is None:
@@ -240,12 +187,6 @@ class Coordinates(Mapping[Hashable, "T_DataArray"]):
 
 
 class DatasetCoordinates(Coordinates):
-    """Dictionary like container for Dataset coordinates.
-
-    Essentially an immutable dictionary with keys given by the array's
-    dimensions and the values given by the corresponding xarray.Coordinate
-    objects.
-    """
 
     _data: Dataset
 
@@ -264,14 +205,6 @@ class DatasetCoordinates(Coordinates):
 
     @property
     def dtypes(self) -> Frozen[Hashable, np.dtype]:
-        """Mapping from coordinate names to dtypes.
-
-        Cannot be modified directly, but is updated when adding new variables.
-
-        See Also
-        --------
-        Dataset.dtypes
-        """
         return Frozen(
             {
                 n: v.dtype
@@ -292,7 +225,6 @@ class DatasetCoordinates(Coordinates):
         return self._data[key]
 
     def to_dataset(self) -> Dataset:
-        """Convert these coordinates into a new Dataset"""
 
         names = [name for name in self._data._variables if name in self._names]
         return self._data._copy_listed(names)
@@ -303,7 +235,6 @@ class DatasetCoordinates(Coordinates):
         variables = self._data._variables.copy()
         variables.update(coords)
 
-        # check for inconsistent state *before* modifying anything in-place
         dims = calculate_dimensions(variables)
         new_coord_names = set(coords)
         for dim, size in dims.items():
@@ -314,14 +245,11 @@ class DatasetCoordinates(Coordinates):
         self._data._coord_names.update(new_coord_names)
         self._data._dims = dims
 
-        # TODO(shoyer): once ._indexes is always populated by a dict, modify
-        # it to update inplace instead.
         original_indexes = dict(self._data.xindexes)
         original_indexes.update(indexes)
         self._data._indexes = original_indexes
 
     def _maybe_drop_multiindex_coords(self, coords: set[Hashable]) -> None:
-        """Drops variables in coords, and any associated variables as well."""
         assert self._data.xindexes is not None
         variables, indexes = drop_coords(
             coords, self._data._variables, self._data.xindexes
@@ -337,7 +265,6 @@ class DatasetCoordinates(Coordinates):
             raise KeyError(f"{key!r} is not a coordinate variable.")
 
     def _ipython_key_completions_(self):
-        """Provide method for the key-autocompletions in IPython."""
         return [
             key
             for key in self._data._ipython_key_completions_()
@@ -346,11 +273,6 @@ class DatasetCoordinates(Coordinates):
 
 
 class DataArrayCoordinates(Coordinates["T_DataArray"]):
-    """Dictionary like container for DataArray coordinates.
-
-    Essentially a dict with keys given by the array's
-    dimensions and the values given by corresponding DataArray objects.
-    """
 
     _data: T_DataArray
 
@@ -365,14 +287,6 @@ class DataArrayCoordinates(Coordinates["T_DataArray"]):
 
     @property
     def dtypes(self) -> Frozen[Hashable, np.dtype]:
-        """Mapping from coordinate names to dtypes.
-
-        Cannot be modified directly, but is updated when adding new variables.
-
-        See Also
-        --------
-        DataArray.dtype
-        """
         return Frozen({n: v.dtype for n, v in self._data._coords.items()})
 
     @property
@@ -394,14 +308,11 @@ class DataArrayCoordinates(Coordinates["T_DataArray"]):
             )
         self._data._coords = coords
 
-        # TODO(shoyer): once ._indexes is always populated by a dict, modify
-        # it to update inplace instead.
         original_indexes = dict(self._data.xindexes)
         original_indexes.update(indexes)
         self._data._indexes = original_indexes
 
     def _maybe_drop_multiindex_coords(self, coords: set[Hashable]) -> None:
-        """Drops variables in coords, and any associated variables as well."""
         variables, indexes = drop_coords(
             coords, self._data._coords, self._data.xindexes
         )
@@ -429,17 +340,12 @@ class DataArrayCoordinates(Coordinates["T_DataArray"]):
             del self._data._indexes[key]
 
     def _ipython_key_completions_(self):
-        """Provide method for the key-autocompletions in IPython."""
         return self._data._ipython_key_completions_()
 
 
 def drop_coords(
     coords_to_drop: set[Hashable], variables, indexes: Indexes
 ) -> tuple[dict, dict]:
-    """Drop index variables associated with variables in coords_to_drop."""
-    # Only warn when we're dropping the dimension with the multi-indexed coordinate
-    # If asked to drop a subset of the levels in a multi-index, we raise an error
-    # later but skip the warning here.
     new_variables = dict(variables.copy())
     new_indexes = dict(indexes.copy())
     for key in coords_to_drop & set(indexes):
@@ -467,13 +373,7 @@ def drop_coords(
 def assert_coordinate_consistent(
     obj: T_DataArray | Dataset, coords: Mapping[Any, Variable]
 ) -> None:
-    """Make sure the dimension coordinate of obj is consistent with coords.
-
-    obj: DataArray or Dataset
-    coords: Dict-like of variables
-    """
     for k in obj.dims:
-        # make sure there are no conflict in dimension coordinates
         if k in coords and k in obj.coords and not coords[k].equals(obj[k].variable):
             raise IndexError(
                 f"dimension coordinate {k!r} conflicts between "

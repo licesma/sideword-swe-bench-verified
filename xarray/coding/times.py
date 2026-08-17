@@ -33,7 +33,6 @@ except ImportError:
 if TYPE_CHECKING:
     from ..core.types import CFCalendar
 
-# standard calendars recognized by cftime
 _STANDARD_CALENDARS = {"standard", "gregorian", "proleptic_gregorian"}
 
 _NS_PER_TIME_DELTA = {
@@ -86,7 +85,6 @@ def _is_standard_calendar(calendar):
 def _is_numpy_compatible_time_range(times):
     if is_np_datetime_like(times.dtype):
         return True
-    # times array contains cftime objects
     times = np.asarray(times)
     tmin = times.min()
     tmax = times.max()
@@ -119,21 +117,11 @@ def _netcdf_to_numpy_timeunit(units):
 
 
 def _ensure_padded_year(ref_date):
-    # Reference dates without a padded year (e.g. since 1-1-1 or since 2-3-4)
-    # are ambiguous (is it YMD or DMY?). This can lead to some very odd
-    # behaviour e.g. pandas (via dateutil) passes '1-1-1 00:00:0.0' as
-    # '2001-01-01 00:00:00' (because it assumes a) DMY and b) that year 1 is
-    # shorthand for 2001 (like 02 would be shorthand for year 2002)).
 
-    # Here we ensure that there is always a four-digit year, with the
-    # assumption being that year comes first if we get something ambiguous.
     matches_year = re.match(r".*\d{4}.*", ref_date)
     if matches_year:
-        # all good, return
         return ref_date
 
-    # No four-digit strings, assume the first digits are the year and pad
-    # appropriately
     matches_start_digits = re.match(r"(\d+)(.*)", ref_date)
     if not matches_start_digits:
         raise ValueError(f"invalid reference date for time units: {ref_date}")
@@ -153,10 +141,6 @@ def _ensure_padded_year(ref_date):
 
 
 def _unpack_netcdf_time_units(units):
-    # CF datetime units follow the format: "UNIT since DATE"
-    # this parses out the unit and date allowing for extraneous
-    # whitespace. It also ensures that the year is padded with zeros
-    # so it will be correctly understood by pandas (via dateutil).
     matches = re.match(r"(.+) since (.+)", units)
     if not matches:
         raise ValueError(f"invalid time units: {units}")
@@ -168,9 +152,6 @@ def _unpack_netcdf_time_units(units):
 
 
 def _decode_cf_datetime_dtype(data, units, calendar, use_cftime):
-    # Verify that at least the first and last date can be decoded
-    # successfully. Otherwise, tracebacks end up swallowed by
-    # Dataset.__repr__ when users try to view their lazily decoded array.
     values = indexing.ImplicitToExplicitIndexingAdapter(indexing.as_indexable(data))
     example_value = np.concatenate(
         [first_n_items(values, 1) or [0], last_item(values) or [0]]
@@ -217,54 +198,25 @@ def _decode_datetime_with_pandas(flat_num_dates, units, calendar):
     try:
         ref_date = pd.Timestamp(ref_date)
     except ValueError:
-        # ValueError is raised by pd.Timestamp for non-ISO timestamp
-        # strings, in which case we fall back to using cftime
         raise OutOfBoundsDatetime
 
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", "invalid value encountered", RuntimeWarning)
         if flat_num_dates.size > 0:
-            # avoid size 0 datetimes GH1329
             pd.to_timedelta(flat_num_dates.min(), delta) + ref_date
             pd.to_timedelta(flat_num_dates.max(), delta) + ref_date
 
-    # To avoid integer overflow when converting to nanosecond units for integer
-    # dtypes smaller than np.int64 cast all integer and unsigned integer dtype
-    # arrays to np.int64 (GH 2002, GH 6589).  Note this is safe even in the case
-    # of np.uint64 values, because any np.uint64 value that would lead to
-    # overflow when converting to np.int64 would not be representable with a
-    # timedelta64 value, and therefore would raise an error in the lines above.
     if flat_num_dates.dtype.kind in "iu":
         flat_num_dates = flat_num_dates.astype(np.int64)
 
-    # Cast input ordinals to integers of nanoseconds because pd.to_timedelta
-    # works much faster when dealing with integers (GH 1399).
     flat_num_dates_ns_int = (flat_num_dates * _NS_PER_TIME_DELTA[delta]).astype(
         np.int64
     )
 
-    # Use pd.to_timedelta to safely cast integer values to timedeltas,
-    # and add those to a Timestamp to safely produce a DatetimeIndex.  This
-    # ensures that we do not encounter integer overflow at any point in the
-    # process without raising OutOfBoundsDatetime.
     return (pd.to_timedelta(flat_num_dates_ns_int, "ns") + ref_date).values
 
 
 def decode_cf_datetime(num_dates, units, calendar=None, use_cftime=None):
-    """Given an array of numeric dates in netCDF format, convert it into a
-    numpy array of date time objects.
-
-    For standard (Gregorian) calendars, this function uses vectorized
-    operations, which makes it much faster than cftime.num2date. In such a
-    case, the returned array will be of type np.datetime64.
-
-    Note that time unit in `units` must not be smaller than microseconds and
-    not larger than days.
-
-    See Also
-    --------
-    cftime.num2date
-    """
     num_dates = np.asarray(num_dates)
     flat_num_dates = num_dates.ravel()
     if calendar is None:
@@ -315,9 +267,6 @@ def to_datetime_unboxed(value, **kwargs):
 
 
 def decode_cf_timedelta(num_timedeltas, units):
-    """Given an array of numeric timedeltas in netCDF format, convert it into a
-    numpy timedelta64[ns] array.
-    """
     num_timedeltas = np.asarray(num_timedeltas)
     units = _netcdf_to_numpy_timeunit(units)
     result = to_timedelta_unboxed(num_timedeltas.ravel(), unit=units)
@@ -343,11 +292,6 @@ def _infer_time_units_from_diff(unique_timedeltas):
         time_units = _NETCDF_TIME_UNITS_NUMPY
         unit_timedelta = _unit_timedelta_numpy
         zero_timedelta = np.timedelta64(0, "ns")
-        # Note that the modulus operator was only implemented for np.timedelta64
-        # arrays as of NumPy version 1.16.0.  Once our minimum version of NumPy
-        # supported is greater than or equal to this we will no longer need to cast
-        # unique_timedeltas to a TimedeltaIndex.  In the meantime, however, the
-        # modulus operator works for TimedeltaIndex objects.
         timedeltas = pd.TimedeltaIndex(unique_timedeltas)
     for time_unit in time_units:
         if np.all(timedeltas % unit_timedelta(time_unit) == zero_timedelta):
@@ -356,11 +300,9 @@ def _infer_time_units_from_diff(unique_timedeltas):
 
 
 def infer_calendar_name(dates) -> CFCalendar:
-    """Given an array of datetimes, infer the CF calendar name"""
     if is_np_datetime_like(dates.dtype):
         return "proleptic_gregorian"
     elif dates.dtype == np.dtype("O") and dates.size > 0:
-        # Logic copied from core.common.contains_cftime_datetimes.
         if cftime is not None:
             sample = np.asarray(dates).flat[0]
             if is_duck_dask_array(sample):
@@ -370,16 +312,10 @@ def infer_calendar_name(dates) -> CFCalendar:
             if isinstance(sample, cftime.datetime):
                 return sample.calendar
 
-    # Error raise if dtype is neither datetime or "O", if cftime is not importable, and if element of 'O' dtype is not cftime.
     raise ValueError("Array does not contain datetime objects.")
 
 
 def infer_datetime_units(dates):
-    """Given an array of datetimes, returns a CF compatible time-unit string of
-    the form "{time_unit} since {date[0]}", where `time_unit` is 'days',
-    'hours', 'minutes' or 'seconds' (the first one that can evenly divide all
-    unique time deltas in `dates`)
-    """
     dates = np.asarray(dates).ravel()
     if np.asarray(dates).dtype == "datetime64[ns]":
         dates = to_datetime_unboxed(dates)
@@ -395,9 +331,6 @@ def infer_datetime_units(dates):
 
 
 def format_cftime_datetime(date):
-    """Converts a cftime.datetime object to a string with the format:
-    YYYY-MM-DD HH:MM:SS.UUUUUU
-    """
     return "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d}.{:06d}".format(
         date.year,
         date.month,
@@ -410,29 +343,16 @@ def format_cftime_datetime(date):
 
 
 def infer_timedelta_units(deltas):
-    """Given an array of timedeltas, returns a CF compatible time-unit from
-    {'days', 'hours', 'minutes' 'seconds'} (the first one that can evenly
-    divide all unique time deltas in `deltas`)
-    """
     deltas = to_timedelta_unboxed(np.asarray(deltas).ravel())
     unique_timedeltas = np.unique(deltas[pd.notnull(deltas)])
     return _infer_time_units_from_diff(unique_timedeltas)
 
 
 def cftime_to_nptime(times, raise_on_invalid=True):
-    """Given an array of cftime.datetime objects, return an array of
-    numpy.datetime64 objects of the same size
-
-    If raise_on_invalid is True (default), invalid dates trigger a ValueError.
-    Otherwise, the invalid element is replaced by np.NaT."""
     times = np.asarray(times)
     new = np.empty(times.shape, dtype="M8[ns]")
     for i, t in np.ndenumerate(times):
         try:
-            # Use pandas.Timestamp in place of datetime.datetime, because
-            # NumPy casts it safely it np.datetime64[ns] for dates outside
-            # 1678 to 2262 (this is not currently the case for
-            # datetime.datetime).
             dt = pd.Timestamp(
                 t.year, t.month, t.day, t.hour, t.minute, t.second, t.microsecond
             )
@@ -449,19 +369,11 @@ def cftime_to_nptime(times, raise_on_invalid=True):
 
 
 def convert_times(times, date_type, raise_on_invalid=True):
-    """Given an array of datetimes, return the same dates in another cftime or numpy date type.
-
-    Useful to convert between calendars in numpy and cftime or between cftime calendars.
-
-    If raise_on_valid is True (default), invalid dates trigger a ValueError.
-    Otherwise, the invalid element is replaced by np.NaN for cftime types and np.NaT for np.datetime64.
-    """
     if date_type in (pd.Timestamp, np.datetime64) and not is_np_datetime_like(
         times.dtype
     ):
         return cftime_to_nptime(times, raise_on_invalid=raise_on_invalid)
     if is_np_datetime_like(times.dtype):
-        # Convert datetime64 objects to Timestamps since those have year, month, day, etc. attributes
         times = pd.DatetimeIndex(times)
     new = np.empty(times.shape, dtype="O")
     for i, t in enumerate(times):
@@ -485,13 +397,6 @@ def convert_times(times, date_type, raise_on_invalid=True):
 
 
 def convert_time_or_go_back(date, date_type):
-    """Convert a single date to a new date_type (cftime.datetime or pd.Timestamp).
-
-    If the new date is invalid, it goes back a day and tries again. If it is still
-    invalid, goes back a second day.
-
-    This is meant to convert end-of-month dates into a new calendar.
-    """
     try:
         return date_type(
             date.year,
@@ -505,7 +410,6 @@ def convert_time_or_go_back(date, date_type):
     except OutOfBoundsDatetime:
         raise
     except ValueError:
-        # Day is invalid, happens at the end of months, try again the day before
         try:
             return date_type(
                 date.year,
@@ -517,7 +421,6 @@ def convert_time_or_go_back(date, date_type):
                 date.microsecond,
             )
         except ValueError:
-            # Still invalid, happens for 360_day to non-leap february. Try again 2 days before date.
             return date_type(
                 date.year,
                 date.month,
@@ -530,18 +433,9 @@ def convert_time_or_go_back(date, date_type):
 
 
 def _should_cftime_be_used(source, target_calendar, use_cftime):
-    """Return whether conversion of the source to the target calendar should
-    result in a cftime-backed array.
-
-    Source is a 1D datetime array, target_cal a string (calendar name) and
-    use_cftime is a boolean or None. If use_cftime is None, this returns True
-    if the source's range and target calendar are convertible to np.datetime64 objects.
-    """
-    # Arguments Checks for target
     if use_cftime is not True:
         if _is_standard_calendar(target_calendar):
             if _is_numpy_compatible_time_range(source):
-                # Conversion is possible with pandas, force False if it was None
                 use_cftime = False
             elif use_cftime is False:
                 raise ValueError(
@@ -561,30 +455,18 @@ def _cleanup_netcdf_time_units(units):
     try:
         units = f"{delta} since {format_timestamp(ref_date)}"
     except (OutOfBoundsDatetime, ValueError):
-        # don't worry about reifying the units if they're out of bounds or
-        # formatted badly
         pass
     return units
 
 
 def _encode_datetime_with_cftime(dates, units, calendar):
-    """Fallback method for encoding dates using cftime.
-
-    This method is more flexible than xarray's parsing using datetime64[ns]
-    arrays but also slower because it loops over each element.
-    """
     if cftime is None:
         raise ModuleNotFoundError("No module named 'cftime'")
 
     if np.issubdtype(dates.dtype, np.datetime64):
-        # numpy's broken datetime conversion only works for us precision
         dates = dates.astype("M8[us]").astype(datetime)
 
     def encode_datetime(d):
-        # Since netCDF files do not support storing float128 values, we ensure
-        # that float64 values are used by setting longdouble=False in num2date.
-        # This try except logic can be removed when xarray's minimum version of
-        # cftime is at least 1.6.2.
         try:
             return (
                 np.nan
@@ -605,15 +487,6 @@ def cast_to_int_if_safe(num):
 
 
 def encode_cf_datetime(dates, units=None, calendar=None):
-    """Given an array of datetime objects, returns the tuple `(num, units,
-    calendar)` suitable for a CF compliant time variable.
-
-    Unlike `date2num`, this function can handle datetime64 arrays.
-
-    See Also
-    --------
-    cftime.date2num
-    """
     dates = np.asarray(dates)
 
     if units is None:
@@ -627,7 +500,6 @@ def encode_cf_datetime(dates, units=None, calendar=None):
     delta, ref_date = _unpack_netcdf_time_units(units)
     try:
         if not _is_standard_calendar(calendar) or dates.dtype.kind == "O":
-            # parse with cftime instead
             raise OutOfBoundsDatetime
         assert dates.dtype == "datetime64[ns]"
 
@@ -635,19 +507,12 @@ def encode_cf_datetime(dates, units=None, calendar=None):
         time_delta = np.timedelta64(1, delta_units).astype("timedelta64[ns]")
         ref_date = pd.Timestamp(ref_date)
 
-        # If the ref_date Timestamp is timezone-aware, convert to UTC and
-        # make it timezone-naive (GH 2649).
         if ref_date.tz is not None:
             ref_date = ref_date.tz_convert(None)
 
-        # Wrap the dates in a DatetimeIndex to do the subtraction to ensure
-        # an OverflowError is raised if the ref_date is too far away from
-        # dates to be encoded (GH 2272).
         dates_as_index = pd.DatetimeIndex(dates.ravel())
         time_deltas = dates_as_index - ref_date
 
-        # Use floor division if time_delta evenly divides all differences
-        # to preserve integer dtype if possible (GH 4045).
         if np.all(time_deltas % time_delta == np.timedelta64(0, "ns")):
             num = time_deltas // time_delta
         else:

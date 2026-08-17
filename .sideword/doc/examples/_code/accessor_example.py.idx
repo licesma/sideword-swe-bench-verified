@@ -1,0 +1,4 @@
+sideword/1  doc/examples/_code/accessor_example.py  3 records  ~80 tok
+GeoAccessor.center                                     doc   1L
+GeoAccessor.center#if:self._center is None/assign:lon  lead  2L
+GeoAccessor.plot                                       doc   1L

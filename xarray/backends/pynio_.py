@@ -18,8 +18,6 @@ from .file_manager import CachingFileManager
 from .locks import HDF5_LOCK, NETCDFC_LOCK, SerializableLock, combine_locks, ensure_lock
 from .store import StoreBackendEntrypoint
 
-# PyNIO can invoke netCDF libraries internally
-# Add a dedicated lock just in case NCL as well isn't thread-safe.
 NCL_LOCK = SerializableLock()
 PYNIO_LOCK = combine_locks([HDF5_LOCK, NETCDFC_LOCK, NCL_LOCK])
 
@@ -52,7 +50,6 @@ class NioArrayWrapper(BackendArray):
 
 
 class NioDataStore(AbstractDataStore):
-    """Store for accessing datasets via PyNIO"""
 
     def __init__(self, filename, mode="r", lock=None, **kwargs):
         import Nio
@@ -69,8 +66,6 @@ class NioDataStore(AbstractDataStore):
         self._manager = CachingFileManager(
             Nio.open_file, filename, lock=lock, mode=mode, kwargs=kwargs
         )
-        # xarray provides its own support for FillValue,
-        # so turn off PyNIO's support for the same.
         self.ds.set_option("MaskedArrayMode", "MaskedNever")
 
     @property
@@ -102,14 +97,6 @@ class NioDataStore(AbstractDataStore):
 
 
 class PynioBackendEntrypoint(BackendEntrypoint):
-    """
-    PyNIO backend
-
-        .. deprecated:: 0.20.0
-
-        Deprecated as PyNIO is no longer supported. See
-        https://github.com/pydata/xarray/issues/4491 for more information
-    """
 
     available = module_available("Nio")
 

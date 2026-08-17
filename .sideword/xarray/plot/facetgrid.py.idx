@@ -1,0 +1,70 @@
+sideword/1  xarray/plot/facetgrid.py  69 records  ~3450 tok
+_FONTSIZE                                                 lead    2L
+_NTICKS                                                   lead    1L
+_nicetitle                                                doc     3L
+FacetGrid                                                 doc     39L
+FacetGrid.__init__                                        doc     28L
+FacetGrid.__init__#assign:rep_col                         lead    1L
+FacetGrid.__init__#assign:single_group                    lead    1L
+FacetGrid.__init__#if:single_group~1                      lead    1L
+FacetGrid.__init__#if:single_group~1/if:col/assign:ncol   lead    1L
+FacetGrid.__init__#if:single_group~1/if:col_wrap is not None/assign:ncol lead    1L
+FacetGrid.__init__#assign:subplot_kws                     lead    1L
+FacetGrid.__init__#if:figsize is None/assign:cbar_space   lead    2L
+FacetGrid.__init__#assign:col_names                       lead    1L
+FacetGrid.__init__#assign:self.data                       lead~1  2L
+FacetGrid.__init__#assign:self.data                       lead~2  1L
+FacetGrid.__init__#assign:self.figlegend                  lead    1L
+FacetGrid.__init__#assign:self._single_group              lead    1L
+FacetGrid.map_dataarray                                   doc     20L
+FacetGrid.map_dataarray#assign:func_kwargs                lead    1L
+FacetGrid.map_dataarray#assign:x, y                       lead    1L
+FacetGrid.map_dataarray#for:d, ax in zip(self.name_dicts.flat, self.axs.flat)/if:d is not None lead    1L
+FacetGrid.map_plot1d                                      doc     20L
+FacetGrid.map_plot1d#assign:self.data                     lead    5L
+FacetGrid.map_plot1d#assign:hue                           lead    1L
+FacetGrid.map_plot1d#if:hueplt_norm.data is not None/if:not hueplt_norm.data_is_numeric/call:cbar_kwargs.update lead    3L
+FacetGrid.map_plot1d#assign:_size_r                       lead    1L
+FacetGrid.map_plot1d#assign:func_kwargs                   lead    1L
+FacetGrid.map_plot1d#assign:func_kwargs["add_colorbar"]   lead    1L
+FacetGrid.map_plot1d#if:kwargs.get("z") is not None/assign:add_labels_[:] lead    2L
+FacetGrid.map_plot1d#if:kwargs.get("z") is not None/else/assign:add_labels_[-1, :, 0] lead    1L
+FacetGrid.map_plot1d#if:kwargs.get("z") is not None/else/assign:add_labels_[-1, :, 0] trail   1L
+FacetGrid.map_plot1d#if:kwargs.get("z") is not None/else/assign:add_labels_[:, 0, 1] trail   1L
+FacetGrid.map_plot1d#if:kwargs.get("z") is not None/else/assign:add_labels_[:, 0, 1] post    1L
+FacetGrid.map_plot1d#if:self._single_group                lead    1L
+FacetGrid.map_plot1d#for:add_lbls, d, ax in zip( add_labels_.reshape((self.axs.size, -1)), name_dicts.flat, self.axs.flat ) lead    1L
+FacetGrid.map_plot1d#for:add_lbls, d, ax in zip( add_labels_.reshape((self.axs.size, -1)), name_dicts.flat, self.axs.flat )/if:d is not None lead    1L
+FacetGrid.map_plot1d#call:self._finalize_grid             lead    1L
+FacetGrid.map_plot1d#assign:add_colorbar, add_legend      lead    2L
+FacetGrid.map_plot1d#if:add_colorbar/if:"label" not in cbar_kwargs lead    1L
+FacetGrid.map_dataarray_line#for:d, ax in zip(self.name_dicts.flat, self.axs.flat)/if:d is not None lead    1L
+FacetGrid.map_dataset#if:func.__name__ == "quiver" and "scale" not in kwargs/raise:ValueError post    1L
+FacetGrid.map_dataset#for:d, ax in zip(self.name_dicts.flat, self.axs.flat)/if:d is not None lead    1L
+FacetGrid.map_dataset#for:d, ax in zip(self.name_dicts.flat, self.axs.flat)/if:d is not None/call:self._mappables.append lead    2L
+FacetGrid._finalize_grid                                  doc     1L
+FacetGrid._adjust_fig_for_guide#assign:renderer           lead    1L
+FacetGrid._adjust_fig_for_guide#assign:guide_width~1      lead    1L
+FacetGrid._adjust_fig_for_guide#call:self.fig.draw~2      lead    1L
+FacetGrid._adjust_fig_for_guide#assign:guide_width~2      lead    1L
+FacetGrid._adjust_fig_for_guide#assign:right              lead    2L
+FacetGrid._adjust_fig_for_guide#call:self.fig.subplots_adjust lead    1L
+FacetGrid.add_colorbar                                    doc     1L
+FacetGrid.add_colorbar#if:hasattr(self._mappables[-1], "extend") lead    1L
+FacetGrid.add_quiverkey#assign:self.quiverkey             post    3L
+FacetGrid._get_largest_lims#for:axis in ("x", "y", "z")/assign:lower, upper lead    1L
+FacetGrid._set_lims#for:ax in self.axs.flat               lead    1L
+FacetGrid.set_axis_labels                                 doc     1L
+FacetGrid.set_xlabels                                     doc     1L
+FacetGrid.set_ylabels                                     doc     1L
+FacetGrid.set_zlabels                                     doc     1L
+FacetGrid.set_titles                                      doc     17L
+FacetGrid.set_titles#if:self._single_group/for:d, ax in zip(self.name_dicts.flat, self.axs.flat)/if:d is not None lead    1L
+FacetGrid.set_titles#if:self._single_group/else/for:index, (ax, row_name, handle) in enumerate( zip(self.axs[:, -1], self.row_names, self.row_labels) ) lead    1L
+FacetGrid.set_titles#if:self._single_group/else/for:index, (ax, col_name, handle) in enumerate( zip(self.axs[0, :], self.col_names, self.col_labels) ) lead    1L
+FacetGrid.set_ticks                                       doc     15L
+FacetGrid.set_ticks#assign:x_major_locator                lead    1L
+FacetGrid.map                                             doc     22L
+FacetGrid.map#for:ax, namedict in zip(self.axs.flat, self.name_dicts.flat)/if:namedict is not None/if:maybe_mappable and hasattr(maybe_mappable, "autoscale_None") lead    2L
+_easy_facetgrid                                           doc     5L
+_easy_facetgrid#if:kwargs.get("z") is not None/assign:sharex lead    1L

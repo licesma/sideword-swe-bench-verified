@@ -30,7 +30,6 @@ try:
 except ImportError:
     cftime = None
 
-# Used as a sentinel value to indicate a all dimensions
 ALL_DIMS = ...
 
 
@@ -145,7 +144,6 @@ class ImplementsDatasetReduce:
 
 
 class AbstractArray:
-    """Shared base class for DataArray and Variable."""
 
     __slots__ = ()
 
@@ -175,13 +173,8 @@ class AbstractArray:
     def __format__(self: Any, format_spec: str = "") -> str:
         if format_spec != "":
             if self.shape == ():
-                # Scalar values might be ok use format_spec with instead of repr:
                 return self.data.__format__(format_spec)
             else:
-                # TODO: If it's an array the formatting.array_repr(self) should
-                # take format_spec as an input. If we'd only use self.data we
-                # lose all the information about coords for example which is
-                # important information:
                 raise NotImplementedError(
                     "Using format_spec is only supported"
                     f" when shape is (). Got shape = {self.shape}."
@@ -199,18 +192,6 @@ class AbstractArray:
         return self._iter()
 
     def get_axis_num(self, dim: Hashable | Iterable[Hashable]) -> int | tuple[int, ...]:
-        """Return axis number(s) corresponding to dimension(s) in this array.
-
-        Parameters
-        ----------
-        dim : str or iterable of str
-            Dimension name(s) for which to lookup axes.
-
-        Returns
-        -------
-        int or tuple of int
-            Axis number or numbers corresponding to the given dimensions.
-        """
         if isinstance(dim, Iterable) and not isinstance(dim, str):
             return tuple(self._get_axis_num(d) for d in dim)
         else:
@@ -224,27 +205,14 @@ class AbstractArray:
 
     @property
     def sizes(self: Any) -> Frozen[Hashable, int]:
-        """Ordered mapping from dimension names to lengths.
-
-        Immutable.
-
-        See Also
-        --------
-        Dataset.sizes
-        """
         return Frozen(dict(zip(self.dims, self.shape)))
 
 
 class AttrAccessMixin:
-    """Mixin class that allows getting keys with attribute access"""
 
     __slots__ = ()
 
     def __init_subclass__(cls, **kwargs):
-        """Verify that all subclasses explicitly define ``__slots__``. If they don't,
-        raise error in the core xarray module and a FutureWarning in third-party
-        extensions.
-        """
         if not hasattr(object.__new__(cls), "__dict__"):
             pass
         elif cls.__module__.startswith("xarray."):
@@ -260,18 +228,14 @@ class AttrAccessMixin:
 
     @property
     def _attr_sources(self) -> Iterable[Mapping[Hashable, Any]]:
-        """Places to look-up items for attribute-style access"""
         yield from ()
 
     @property
     def _item_sources(self) -> Iterable[Mapping[Hashable, Any]]:
-        """Places to look-up items for key-autocompletion"""
         yield from ()
 
     def __getattr__(self, name: str) -> Any:
         if name not in {"__dict__", "__setstate__"}:
-            # this avoids an infinite loop when pickle looks for the
-            # __setstate__ attribute before the xarray object is initialized
             for source in self._attr_sources:
                 with suppress(KeyError):
                     return source[name]
@@ -279,16 +243,9 @@ class AttrAccessMixin:
             f"{type(self).__name__!r} object has no attribute {name!r}"
         )
 
-    # This complicated two-method design boosts overall performance of simple operations
-    # - particularly DataArray methods that perform a _to_temp_dataset() round-trip - by
-    # a whopping 8% compared to a single method that checks hasattr(self, "__dict__") at
-    # runtime before every single assignment. All of this is just temporary until the
-    # FutureWarning can be changed into a hard crash.
     def _setattr_dict(self, name: str, value: Any) -> None:
-        """Deprecated third party subclass (see ``__init_subclass__`` above)"""
         object.__setattr__(self, name, value)
         if name in self.__dict__:
-            # Custom, non-slotted attr, or improperly assigned variable?
             warnings.warn(
                 f"Setting attribute {name!r} on a {type(self).__name__!r} object. Explicitly define __slots__ "
                 "to suppress this warning for legitimate custom attributes and "
@@ -298,15 +255,9 @@ class AttrAccessMixin:
             )
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Objects with ``__slots__`` raise AttributeError if you try setting an
-        undeclared attribute. This is desirable, but the error message could use some
-        improvement.
-        """
         try:
             object.__setattr__(self, name, value)
         except AttributeError as e:
-            # Don't accidentally shadow custom AttributeErrors, e.g.
-            # DataArray.dims.setter
             if str(e) != "{!r} object has no attribute {!r}".format(
                 type(self).__name__, name
             ):
@@ -317,9 +268,6 @@ class AttrAccessMixin:
             ) from e
 
     def __dir__(self) -> list[str]:
-        """Provide method name lookup and completion. Only provide 'public'
-        methods.
-        """
         extra_attrs = {
             item
             for source in self._attr_sources
@@ -329,10 +277,6 @@ class AttrAccessMixin:
         return sorted(set(dir(type(self))) | extra_attrs)
 
     def _ipython_key_completions_(self) -> list[str]:
-        """Provide method for the key-autocompletions in IPython.
-        See http://ipython.readthedocs.io/en/stable/config/integrating.html#tab-completion
-        For the details.
-        """
         items = {
             item
             for source in self._item_sources
@@ -347,7 +291,6 @@ def get_squeeze_dims(
     dim: Hashable | Iterable[Hashable] | None = None,
     axis: int | Iterable[int] | None = None,
 ) -> list[Hashable]:
-    """Get a list of dimensions to squeeze out."""
     if dim is not None and axis is not None:
         raise ValueError("cannot use both parameters `axis` and `dim`")
     if dim is None and axis is None:
@@ -376,7 +319,6 @@ def get_squeeze_dims(
 
 
 class DataWithCoords(AttrAccessMixin):
-    """Shared base class for Dataset and DataArray."""
 
     _close: Callable[[], None] | None
     _indexes: dict[Hashable, Index]
@@ -389,30 +331,6 @@ class DataWithCoords(AttrAccessMixin):
         drop: bool = False,
         axis: int | Iterable[int] | None = None,
     ) -> T_DataWithCoords:
-        """Return a new object with squeezed data.
-
-        Parameters
-        ----------
-        dim : None or Hashable or iterable of Hashable, optional
-            Selects a subset of the length one dimensions. If a dimension is
-            selected with length greater than one, an error is raised. If
-            None, all length one dimensions are squeezed.
-        drop : bool, default: False
-            If ``drop=True``, drop squeezed coordinates instead of making them
-            scalar.
-        axis : None or int or iterable of int, optional
-            Like dim, but positional.
-
-        Returns
-        -------
-        squeezed : same type as caller
-            This object, but with with all or a subset of the dimensions of
-            length 1 removed.
-
-        See Also
-        --------
-        numpy.squeeze
-        """
         dims = get_squeeze_dims(self, dim, axis)
         return self.isel(drop=drop, **{d: 0 for d in dims})
 
@@ -423,36 +341,9 @@ class DataWithCoords(AttrAccessMixin):
         *,
         keep_attrs: bool | None = None,
     ) -> T_DataWithCoords:
-        """
-        Return an array whose values are limited to ``[min, max]``.
-        At least one of max or min must be given.
-
-        Parameters
-        ----------
-        min : None or Hashable, optional
-            Minimum value. If None, no lower clipping is performed.
-        max : None or Hashable, optional
-            Maximum value. If None, no upper clipping is performed.
-        keep_attrs : bool or None, optional
-            If True, the attributes (`attrs`) will be copied from
-            the original object to the new one. If False, the new
-            object will be returned without attributes.
-
-        Returns
-        -------
-        clipped : same type as caller
-            This object, but with with values < min are replaced with min,
-            and those > max with max.
-
-        See Also
-        --------
-        numpy.clip : equivalent function
-        """
         from .computation import apply_ufunc
 
         if keep_attrs is None:
-            # When this was a unary func, the default was True, so retaining the
-            # default.
             keep_attrs = _get_keep_attrs(default=True)
 
         return apply_ufunc(
@@ -460,7 +351,6 @@ class DataWithCoords(AttrAccessMixin):
         )
 
     def get_index(self, key: Hashable) -> pd.Index:
-        """Get an index for a dimension, with fall-back to a default RangeIndex"""
         if key not in self.dims:
             raise KeyError(key)
 
@@ -618,26 +508,6 @@ class DataWithCoords(AttrAccessMixin):
     def assign_attrs(
         self: T_DataWithCoords, *args: Any, **kwargs: Any
     ) -> T_DataWithCoords:
-        """Assign new attrs to this object.
-
-        Returns a new object equivalent to ``self.attrs.update(*args, **kwargs)``.
-
-        Parameters
-        ----------
-        *args
-            positional arguments passed into ``attrs.update``.
-        **kwargs
-            keyword arguments passed into ``attrs.update``.
-
-        Returns
-        -------
-        assigned : same type as caller
-            A new object with the new attrs in addition to the existing data.
-
-        See Also
-        --------
-        Dataset.assign
-        """
         out = self.copy(deep=False)
         out.attrs.update(*args, **kwargs)
         return out
@@ -780,29 +650,6 @@ class DataWithCoords(AttrAccessMixin):
         window_type: str = "span",
         **window_kwargs,
     ) -> RollingExp[T_DataWithCoords]:
-        """
-        Exponentially-weighted moving window.
-        Similar to EWM in pandas
-
-        Requires the optional Numbagg dependency.
-
-        Parameters
-        ----------
-        window : mapping of hashable to int, optional
-            A mapping from the name of the dimension to create the rolling
-            exponential window along (e.g. `time`) to the size of the moving window.
-        window_type : {"span", "com", "halflife", "alpha"}, default: "span"
-            The format of the previously supplied window. Each is a simple
-            numerical transformation of the others. Described in detail:
-            https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.ewm.html
-        **window_kwargs : optional
-            The keyword arguments form of ``window``.
-            One of window or window_kwargs must be provided.
-
-        See Also
-        --------
-        core.rolling_exp.RollingExp
-        """
         from . import rolling_exp
 
         if "keep_attrs" in window_kwargs:
@@ -936,7 +783,6 @@ class DataWithCoords(AttrAccessMixin):
         ----------
         .. [1] https://pandas.pydata.org/docs/user_guide/timeseries.html#dateoffset-objects
         """
-        # TODO support non-string indexer after removing the old API.
 
         from ..coding.cftimeindex import CFTimeIndex
         from .dataarray import DataArray
@@ -949,7 +795,6 @@ class DataWithCoords(AttrAccessMixin):
                 " function, e.g. ``resample(...).mean(keep_attrs=True)``."
             )
 
-        # note: the second argument (now 'skipna') use to be 'dim'
         if (
             (skipna is not None and not isinstance(skipna, bool))
             or ("how" in indexer_kwargs and "how" not in self.dims)
@@ -969,7 +814,6 @@ class DataWithCoords(AttrAccessMixin):
         dim_name: Hashable = dim
         dim_coord = self[dim]
 
-        # TODO: remove once pandas=1.1 is the minimum required version
         with warnings.catch_warnings():
             warnings.filterwarnings(
                 "ignore",
@@ -1134,23 +978,9 @@ class DataWithCoords(AttrAccessMixin):
         return ops.where_method(self, cond, other)
 
     def set_close(self, close: Callable[[], None] | None) -> None:
-        """Register the function that releases any resources linked to this object.
-
-        This method controls how xarray cleans up resources associated
-        with this object when the ``.close()`` method is called. It is mostly
-        intended for backend developers and it is rarely needed by regular
-        end-users.
-
-        Parameters
-        ----------
-        close : callable
-            The function that when called like ``close()`` releases
-            any resources linked to this object.
-        """
         self._close = close
 
     def close(self) -> None:
-        """Release any resources linked to this object."""
         if self._close is not None:
             self._close()
         self._close = None
@@ -1284,8 +1114,6 @@ class DataWithCoords(AttrAccessMixin):
                 )
             )
         elif isinstance(test_elements, (Variable, DataArray)):
-            # need to explicitly pull out data to support dask arrays as the
-            # second argument
             test_elements = test_elements.data
 
         return apply_ufunc(
@@ -1305,58 +1133,6 @@ class DataWithCoords(AttrAccessMixin):
         copy=None,
         keep_attrs=True,
     ) -> T_DataWithCoords:
-        """
-        Copy of the xarray object, with data cast to a specified type.
-        Leaves coordinate dtype unchanged.
-
-        Parameters
-        ----------
-        dtype : str or dtype
-            Typecode or data-type to which the array is cast.
-        order : {'C', 'F', 'A', 'K'}, optional
-            Controls the memory layout order of the result. ‘C’ means C order,
-            ‘F’ means Fortran order, ‘A’ means ‘F’ order if all the arrays are
-            Fortran contiguous, ‘C’ order otherwise, and ‘K’ means as close to
-            the order the array elements appear in memory as possible.
-        casting : {'no', 'equiv', 'safe', 'same_kind', 'unsafe'}, optional
-            Controls what kind of data casting may occur.
-
-            * 'no' means the data types should not be cast at all.
-            * 'equiv' means only byte-order changes are allowed.
-            * 'safe' means only casts which can preserve values are allowed.
-            * 'same_kind' means only safe casts or casts within a kind,
-              like float64 to float32, are allowed.
-            * 'unsafe' means any data conversions may be done.
-        subok : bool, optional
-            If True, then sub-classes will be passed-through, otherwise the
-            returned array will be forced to be a base-class array.
-        copy : bool, optional
-            By default, astype always returns a newly allocated array. If this
-            is set to False and the `dtype` requirement is satisfied, the input
-            array is returned instead of a copy.
-        keep_attrs : bool, optional
-            By default, astype keeps attributes. Set to False to remove
-            attributes in the returned object.
-
-        Returns
-        -------
-        out : same as object
-            New object with data cast to the specified type.
-
-        Notes
-        -----
-        The ``order``, ``casting``, ``subok`` and ``copy`` arguments are only passed
-        through to the ``astype`` method of the underlying array when a value
-        different than ``None`` is supplied.
-        Make sure to only supply these arguments if the underlying array class
-        supports them.
-
-        See Also
-        --------
-        numpy.ndarray.astype
-        dask.array.Array.astype
-        sparse.COO.astype
-        """
         from .computation import apply_ufunc
 
         kwargs = dict(order=order, casting=casting, subok=subok, copy=copy)
@@ -1378,7 +1154,6 @@ class DataWithCoords(AttrAccessMixin):
         self.close()
 
     def __getitem__(self, value):
-        # implementations of this class should implement this method
         raise NotImplementedError()
 
 
@@ -1576,7 +1351,6 @@ def full_like(
 def _full_like_variable(
     other: Variable, fill_value: Any, dtype: DTypeLike = None
 ) -> Variable:
-    """Inner function of full_like, where other must be a variable"""
     from .variable import Variable
 
     if fill_value is dtypes.NA:
@@ -1780,17 +1554,14 @@ def get_chunksizes(
 
 
 def is_np_datetime_like(dtype: DTypeLike) -> bool:
-    """Check if a dtype is a subclass of the numpy datetime types"""
     return np.issubdtype(dtype, np.datetime64) or np.issubdtype(dtype, np.timedelta64)
 
 
 def is_np_timedelta_like(dtype: DTypeLike) -> bool:
-    """Check whether dtype is of the timedelta64 dtype."""
     return np.issubdtype(dtype, np.timedelta64)
 
 
 def _contains_cftime_datetimes(array) -> bool:
-    """Check if an array contains cftime.datetime objects"""
     if cftime is None:
         return False
     else:
@@ -1806,7 +1577,6 @@ def _contains_cftime_datetimes(array) -> bool:
 
 
 def contains_cftime_datetimes(var) -> bool:
-    """Check if an xarray.Variable contains cftime.datetime objects"""
     if var.dtype == np.dtype("O") and var.size > 0:
         return _contains_cftime_datetimes(var.data)
     else:
@@ -1814,7 +1584,4 @@ def contains_cftime_datetimes(var) -> bool:
 
 
 def _contains_datetime_like_objects(var) -> bool:
-    """Check if a variable contains datetime like objects (either
-    np.datetime64, np.timedelta64, or cftime.datetime)
-    """
     return is_np_datetime_like(var.dtype) or contains_cftime_datetimes(var)

@@ -1,0 +1,24 @@
+sideword/1  xarray/core/alignment.py  23 records  ~1280 tok
+reindex_variables                                         doc   6L
+reindex_variables#for:dim, indxr in dim_pos_indexers.items()/if:(indxr < 0).any() lead  2L
+reindex_variables#for:name, var in variables.items()/if:needs_masking/elif:all(is_full_slice(k) for k in indxr)/assign:new_var lead  3L
+Aligner                                                   doc   11L
+Aligner._normalize_indexes                                doc   6L
+Aligner.assert_no_index_conflict                          doc   13L
+Aligner._need_reindex                                     doc   10L
+Aligner._get_index_joiner#if:self.join in ["outer", "inner"]/elif:self.join == "override"/return lead  1L
+Aligner._get_index_joiner#if:self.join in ["outer", "inner"]/else/return lead  1L
+Aligner.align_indexes                                     doc   1L
+Aligner.align_indexes#for:key, idx in self.indexes.items() lead  2L
+Aligner._get_indexes_and_vars#for:key, aligned_idx in self.aligned_indexes.items()/if:obj_idx is None/assign:index_vars_dims lead  1L
+Aligner.align#if:not self.indexes and len(self.objects) == 1/assign:(obj,) lead  1L
+deep_align                                                doc   4L
+deep_align#for:position, variables in enumerate(objects)/if:is_alignable(variables)/elif:is_dict_like(variables)/for:k, v in variables.items()/if:is_alignable(v) and k not in indexes/call:positions.append lead  6L
+reindex                                                   doc   5L
+reindex#assign:aligner                                    lead  8L
+reindex_like                                              doc   5L
+reindex_like#if:not other._indexes/for:dim in other.dims  lead  1L
+_broadcast_helper._set_dims#assign:var_dims_map           lead  1L
+_broadcast_helper._set_dims#for:dim in exclude/with:suppress(ValueError)/assign:var_dims_map[dim] lead  1L
+_broadcast_helper#if:isinstance(arg, DataArray)           lead  1L
+broadcast                                                 lead  2L

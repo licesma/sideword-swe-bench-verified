@@ -1,0 +1,64 @@
+sideword/1  xarray/core/utils.py  63 records  ~3220 tok
+<module>                                                  doc     1L
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  1L
+<module>#import:__future__                                lead~1  2L
+<module>#import:__future__                                lead~2  2L
+<module>#import:__future__                                lead~3  3L
+<module>#import:__future__                                lead~4  3L
+<module>#import:__future__                                lead~5  10L
+get_valid_numpy_dtype                                     doc     6L
+get_valid_numpy_dtype#if:isinstance(array, pd.PeriodIndex)/elif:hasattr(array, "categories")/assign:dtype lead    1L
+maybe_coerce_to_str                                       doc     4L
+maybe_wrap_array                                          doc     5L
+maybe_wrap_array#if:isinstance(new_array, np.ndarray) and new_array.shape == original.shape lead    1L
+equivalent                                                doc     4L
+equivalent#import:.                                       lead    1L
+peek_at                                                   doc     3L
+update_safety_check                                       doc     15L
+remove_incompatible_items                                 doc     13L
+is_dict_like                                              lead    1L
+either_dict_or_kwargs#if:pos_kwargs is None or pos_kwargs == {}/return lead    2L
+<module>#try                                              lead    3L
+is_scalar~1                                               doc     4L
+is_scalar~2                                               doc     4L
+to_0d_object_array                                        doc     1L
+to_0d_array                                               doc     1L
+dict_equiv                                                doc     16L
+compat_dict_intersection                                  doc     18L
+compat_dict_union                                         doc     18L
+Frozen                                                    doc     4L
+HybridMappingProxy                                        doc     11L
+OrderedSet                                                doc     5L
+OrderedSet.__contains__                                   lead    1L
+OrderedSet.update                                         lead    1L
+NdimSizeLenMixin                                          doc     3L
+NdimSizeLenMixin.ndim                                     doc     7L
+NdimSizeLenMixin.size                                     doc     9L
+NDArrayMixin                                              doc     6L
+ReprObject                                                doc     1L
+close_on_error                                            doc     3L
+is_remote_uri                                             doc     5L
+read_magic_number_from_file#if:isinstance(filename_or_obj, bytes) lead    1L
+hashable                                                  doc     1L
+iterable                                                  doc     1L
+iterable_of_hashable                                      doc     1L
+decode_numpy_dict_values                                  doc     3L
+ensure_us_time_resolution                                 doc     2L
+HiddenKeyDict                                             doc     1L
+HiddenKeyDict.__init__                                    lead    1L
+HiddenKeyDict.__setitem__                                 lead    1L
+infix_dims                                                doc     4L
+get_temp_dimname                                          doc     12L
+drop_dims_from_indexers                                   doc     9L
+drop_dims_from_indexers#if:missing_dims == "raise"/elif:missing_dims == "warn"/assign:indexers lead    1L
+drop_missing_dims                                         doc     9L
+UncachedAccessor                                          doc     6L
+Default                                                   lead    1L
+contains_only_dask_or_numpy                               doc     3L
+module_available                                          doc     14L
+find_stack_level                                          doc     18L
+find_stack_level#assign:frame                             lead    1L
+emit_user_level_warning                                   doc     1L

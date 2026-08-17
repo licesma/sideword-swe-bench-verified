@@ -18,21 +18,14 @@ os.environ["HDF5_USE_FILE_LOCKING"] = "FALSE"
 
 
 class IOSingleNetCDF:
-    """
-    A few examples that benchmark reading/writing a single netCDF file with
-    xarray
-    """
 
     timeout = 300.0
     repeat = 1
     number = 5
 
     def make_ds(self):
-        # TODO: Lazily skipped in CI as it is very demanding and slow.
-        # Improve times and remove errors.
         _skip_slow()
 
-        # single Dataset
         self.ds = xr.Dataset()
         self.nt = 1000
         self.nx = 90
@@ -220,21 +213,14 @@ class IOReadSingleNetCDF3Dask(IOReadSingleNetCDF4Dask):
 
 
 class IOMultipleNetCDF:
-    """
-    A few examples that benchmark reading/writing multiple netCDF files with
-    xarray
-    """
 
     timeout = 300.0
     repeat = 1
     number = 5
 
     def make_ds(self, nfiles=10):
-        # TODO: Lazily skipped in CI as it is very demanding and slow.
-        # Improve times and remove errors.
         _skip_slow()
 
-        # multiple Dataset
         self.ds = xr.Dataset()
         self.nt = 1000
         self.nx = 90
@@ -435,8 +421,6 @@ class IOReadMultipleNetCDF3Dask(IOReadMultipleNetCDF4Dask):
 def create_delayed_write():
     import dask.array as da
 
-    # TODO: Lazily skipped in CI as it is very demanding and slow.
-    # Improve times and remove errors.
     _skip_slow()
 
     vals = da.random.random(300, chunks=(1,))
@@ -464,8 +448,6 @@ class IOWriteNetCDFDaskDistributed:
         except ImportError:
             raise NotImplementedError()
 
-        # TODO: Lazily skipped in CI as it is very demanding and slow.
-        # Improve times and remove errors.
         _skip_slow()
 
         self.client = distributed.Client()

@@ -1,0 +1,69 @@
+sideword/1  xarray/core/groupby.py  68 records  ~4520 tok
+unique_value_groups                                       doc    17L
+unique_value_groups#for:n, g in enumerate(inverse)/if:g >= 0/call:groups[g].append lead   1L
+_consolidate_slices                                       doc    1L
+_inverse_permutation_indices                              doc    11L
+_DummyGroup                                               doc    4L
+_ensure_1d#import:.dataarray                              lead   1L
+_ensure_1d#if:isinstance(group, DataArray)/assign:orig_dims lead   1L
+_ensure_1d#if:isinstance(group, DataArray)/assign:inserted_dims lead   1L
+_ensure_1d#if:isinstance(group, DataArray)/assign:newgroup lead   2L
+_apply_loffset                                            doc    12L
+GroupBy                                                   doc    15L
+GroupBy.__slots__#item:"_original_obj"                    lead   1L
+GroupBy.__init__                                          doc    24L
+GroupBy.__init__#if:not isinstance(group, (DataArray, IndexVariable))/if:group.name not in obj.coords and group.name in obj.dims/assign:group lead   1L
+GroupBy.__init__#if:grouper is not None/if:not index.is_monotonic_increasing/raise:ValueError lead   1L
+GroupBy.__init__#if:grouper is not None/elif:group.dims == (group.name,) and _unique_and_monotonic(group)/if:not squeeze lead   1L
+GroupBy.__init__#if:grouper is not None/elif:group.dims == (group.name,) and _unique_and_monotonic(group)/if:not squeeze/assign:group_indices lead   2L
+GroupBy.__init__#if:grouper is not None/else/if:isinstance(group, DataArray) and group.isnull().any()/assign:obj lead   3L
+GroupBy.__init__#if:grouper is not None/else/assign:group_as_index lead   1L
+GroupBy.__init__#assign:self._obj                         lead   1L
+GroupBy._groups                                           lead   1L
+GroupBy.sizes                                             doc    9L
+GroupBy.groups                                            doc    3L
+GroupBy.groups#if:self._groups is None                    lead   1L
+GroupBy.__getitem__                                       doc    3L
+GroupBy._iter_grouped                                     doc    1L
+GroupBy._binary_op#for:var in other.coords                lead   2L
+GroupBy._binary_op#if:group.ndim > 1/for:var in set(obj.coords) - set(obj.xindexes) lead   2L
+GroupBy._maybe_restore_empty_groups                       doc    3L
+GroupBy._maybe_unstack                                    doc    2L
+GroupBy._flox_reduce                                      doc    1L
+GroupBy._flox_reduce#call:kwargs.setdefault               lead   3L
+GroupBy._flox_reduce#if:( dim is None or dim == self._group.name ) and self._group.name in obj.xindexes lead   3L
+GroupBy._flox_reduce#assign:group                         lead   1L
+GroupBy._flox_reduce#if:any( d not in group.dims and d not in self._original_obj.dims for d in parsed_dim ) lead   2L
+GroupBy._flox_reduce#if:self._bins is not None~1/assign:expected_groups lead   1L
+GroupBy._flox_reduce#if:self._bins is not None~1/if:kwargs["func"] == "count" lead   3L
+GroupBy._flox_reduce#if:self._bins is not None~1/if:kwargs["func"] == "count"/if:"fill_value" not in kwargs or kwargs["fill_value"] is None/assign:kwargs["min_count"] lead   2L
+GroupBy._flox_reduce#if:self._bins is not None~1/call:kwargs.setdefault lead   2L
+GroupBy._flox_reduce#assign:result~2                      lead   2L
+GroupBy._flox_reduce#for:name, var in non_numeric.items() lead   1L
+GroupBy._flox_reduce#if:self._bins is not None~2/assert:self._full_index is not None lead   3L
+GroupBy._flox_reduce#if:self._bins is not None~2/if:isinstance(self._obj, Dataset) and self._group_dim in self._obj.dims lead   3L
+GroupBy.fillna                                            doc    23L
+GroupBy.where                                             doc    18L
+GroupBy._first_or_last#if:isinstance(self._group_indices[0], integer_types)/return lead   2L
+GroupBy.first                                             doc    1L
+GroupBy.last                                              doc    1L
+GroupBy.assign_coords                                     doc    7L
+DataArrayGroupByBase                                      doc    1L
+DataArrayGroupByBase._iter_grouped_shortcut               doc    3L
+DataArrayGroupByBase._concat_shortcut#assign:stacked      lead   6L
+DataArrayGroupByBase._restore_dim_order.lookup_order#if:dimension in self._obj.dims/else/assign:axis trail  1L
+DataArrayGroupByBase.map                                  doc    41L
+DataArrayGroupByBase.apply                                doc    7L
+DataArrayGroupByBase._combine                             doc    1L
+DataArrayGroupByBase._combine#if:isinstance(combined, type(self._obj))/assign:combined lead   1L
+DataArrayGroupByBase._combine#if:coord is not None and dim not in applied_example.dims lead   1L
+DataArrayGroupByBase.reduce                               doc    29L
+DataArrayGroupBy                                          lead   1L
+DatasetGroupByBase.map                                    doc    29L
+DatasetGroupByBase.map#assign:applied                     lead   1L
+DatasetGroupByBase.apply                                  doc    7L
+DatasetGroupByBase._combine                               doc    1L
+DatasetGroupByBase._combine#if:coord is not None and dim not in applied_example.dims lead   1L
+DatasetGroupByBase.reduce                                 doc    29L
+DatasetGroupByBase.assign                                 doc    6L
+DatasetGroupBy                                            lead   1L

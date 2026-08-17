@@ -1,41 +1,11 @@
-# The StringAccessor class defined below is an adaptation of the
-# pandas string methods source code (see pd.core.strings)
 
-# For reference, here is a copy of the pandas copyright notice:
 
-# (c) 2011-2012, Lambda Foundry, Inc. and PyData Development Team
-# All rights reserved.
 
-# Copyright (c) 2008-2011 AQR Capital Management, LLC
-# All rights reserved.
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are
-# met:
 
-#     * Redistributions of source code must retain the above copyright
-#        notice, this list of conditions and the following disclaimer.
 
-#     * Redistributions in binary form must reproduce the above
-#        copyright notice, this list of conditions and the following
-#        disclaimer in the documentation and/or other materials provided
-#        with the distribution.
 
-#     * Neither the name of the copyright holder nor the names of any
-#        contributors may be used to endorse or promote products derived
-#        from this software without specific prior written permission.
 
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS
-# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-# OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 from __future__ import annotations
 
@@ -70,7 +40,6 @@ _cpython_optimized_decoders = _cpython_optimized_encoders + ("utf-16", "utf-32")
 
 
 def _contains_obj_type(*, pat: Any, checker: Any) -> bool:
-    """Determine if the object fits some rule or is array of objects that do so."""
     if isinstance(checker, type):
         targtype = checker
         checker = lambda x: isinstance(x, targtype)
@@ -78,7 +47,6 @@ def _contains_obj_type(*, pat: Any, checker: Any) -> bool:
     if checker(pat):
         return True
 
-    # If it is not an object array it can't contain compiled re
     if getattr(pat, "dtype", "no") != np.object_:
         return False
 
@@ -86,7 +54,6 @@ def _contains_obj_type(*, pat: Any, checker: Any) -> bool:
 
 
 def _contains_str_like(pat: Any) -> bool:
-    """Determine if the object is a str-like or array of str-like."""
     if isinstance(pat, (str, bytes)):
         return True
 
@@ -97,12 +64,10 @@ def _contains_str_like(pat: Any) -> bool:
 
 
 def _contains_compiled_re(pat: Any) -> bool:
-    """Determine if the object is a compiled re or array of compiled re."""
     return _contains_obj_type(pat=pat, checker=re.Pattern)
 
 
 def _contains_callable(pat: Any) -> bool:
-    """Determine if the object is a callable or array of callables."""
     return _contains_obj_type(pat=pat, checker=callable)
 
 
@@ -116,7 +81,6 @@ def _apply_str_ufunc(
     func_args: tuple = (),
     func_kwargs: Mapping = {},
 ) -> Any:
-    # TODO handling of na values ?
     if dtype is None:
         dtype = obj.dtype
 
@@ -206,11 +170,6 @@ class StringAccessor(Generic[T_DataArray]):
         self._obj = obj
 
     def _stringify(self, invar: Any) -> str | bytes | Any:
-        """
-        Convert a string-like to the correct string/bytes type.
-
-        This is mostly here to tell mypy a pattern is a str/bytes not a re.Pattern.
-        """
         if hasattr(invar, "astype"):
             return invar.astype(self._obj.dtype.kind)
         else:
@@ -252,14 +211,11 @@ class StringAccessor(Generic[T_DataArray]):
             raise ValueError("Case cannot be set when pat is a compiled regex.")
 
         if is_compiled_re:
-            # no-op, needed to tell mypy this isn't a string
             return re.compile(pat)
 
         if case is None:
             case = True
 
-        # The case is handled by the re flags internally.
-        # Add it to the flags if necessary.
         if not case:
             flags |= re.IGNORECASE
 
@@ -270,20 +226,12 @@ class StringAccessor(Generic[T_DataArray]):
             return re.compile(x, flags=flags)
 
         if isinstance(pat, np.ndarray):
-            # apply_ufunc doesn't work for numpy arrays with output object dtypes
             func_ = np.vectorize(func)
             return func_(pat)
         else:
             return _apply_str_ufunc(func=func, obj=pat, dtype=np.object_)
 
     def len(self) -> T_DataArray:
-        """
-        Compute the length of each string in the array.
-
-        Returns
-        -------
-        lengths array : array of int
-        """
         return self._apply(func=len, dtype=int)
 
     def __getitem__(
@@ -322,24 +270,6 @@ class StringAccessor(Generic[T_DataArray]):
         i: int | Any,
         default: str | bytes = "",
     ) -> T_DataArray:
-        """
-        Extract character number `i` from each string in the array.
-
-        If `i` is array-like, they are broadcast against the array and
-        applied elementwise.
-
-        Parameters
-        ----------
-        i : int or array-like of int
-            Position of element to extract.
-            If array-like, it is broadcast.
-        default : str or bytes, default: ""
-            Value for out-of-range index.
-
-        Returns
-        -------
-        items : array of object
-        """
 
         def f(x, iind):
             islice = slice(-1, None) if iind == -1 else slice(iind, iind + 1)
@@ -355,28 +285,6 @@ class StringAccessor(Generic[T_DataArray]):
         stop: int | Any | None = None,
         step: int | Any | None = None,
     ) -> T_DataArray:
-        """
-        Slice substrings from each string in the array.
-
-        If `start`, `stop`, or 'step` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        start : int or array-like of int, optional
-            Start position for slice operation.
-            If array-like, it is broadcast.
-        stop : int or array-like of int, optional
-            Stop position for slice operation.
-            If array-like, it is broadcast.
-        step : int or array-like of int, optional
-            Step size for slice operation.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        sliced strings : same type as values
-        """
         f = lambda x, istart, istop, istep: x[slice(istart, istop, istep)]
         return self._apply(func=f, func_args=(start, stop, step))
 
@@ -386,30 +294,6 @@ class StringAccessor(Generic[T_DataArray]):
         stop: int | Any | None = None,
         repl: str | bytes | Any = "",
     ) -> T_DataArray:
-        """
-        Replace a positional slice of a string with another value.
-
-        If `start`, `stop`, or 'repl` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        start : int or array-like of int, optional
-            Left index position to use for the slice. If not specified (None),
-            the slice is unbounded on the left, i.e. slice from the start
-            of the string. If array-like, it is broadcast.
-        stop : int or array-like of int, optional
-            Right index position to use for the slice. If not specified (None),
-            the slice is unbounded on the right, i.e. slice until the
-            end of the string. If array-like, it is broadcast.
-        repl : str or array-like of str, default: ""
-            String for replacement. If not specified, the sliced region
-            is replaced with an empty string. If array-like, it is broadcast.
-
-        Returns
-        -------
-        replaced : same type as values
-        """
         repl = self._stringify(repl)
 
         def func(x, istart, istop, irepl):
@@ -499,7 +383,6 @@ class StringAccessor(Generic[T_DataArray]):
         others = tuple(self._stringify(x) for x in others)
         others = others + (sep,)
 
-        # sep will go at the end of the input arguments.
         func = lambda *x: x[-1].join(x[:-1])
 
         return self._apply(
@@ -567,7 +450,6 @@ class StringAccessor(Generic[T_DataArray]):
             raise ValueError("Dimension must be specified for multidimensional arrays.")
 
         if self._obj.ndim > 1:
-            # Move the target dimension to the start and split along it
             dimshifted = list(self._obj.transpose(dim, ...))
         elif self._obj.ndim == 1:
             dimshifted = list(self._obj)
@@ -576,7 +458,6 @@ class StringAccessor(Generic[T_DataArray]):
 
         start, *others = dimshifted
 
-        # concatenate the resulting arrays
         return start.str.cat(*others, sep=sep)
 
     def format(
@@ -664,271 +545,70 @@ class StringAccessor(Generic[T_DataArray]):
         return self._apply(func=func, func_args=args, func_kwargs={"kwargs": kwargs})
 
     def capitalize(self) -> T_DataArray:
-        """
-        Convert strings in the array to be capitalized.
-
-        Returns
-        -------
-        capitalized : same type as values
-        """
         return self._apply(func=lambda x: x.capitalize())
 
     def lower(self) -> T_DataArray:
-        """
-        Convert strings in the array to lowercase.
-
-        Returns
-        -------
-        lowerd : same type as values
-        """
         return self._apply(func=lambda x: x.lower())
 
     def swapcase(self) -> T_DataArray:
-        """
-        Convert strings in the array to be swapcased.
-
-        Returns
-        -------
-        swapcased : same type as values
-        """
         return self._apply(func=lambda x: x.swapcase())
 
     def title(self) -> T_DataArray:
-        """
-        Convert strings in the array to titlecase.
-
-        Returns
-        -------
-        titled : same type as values
-        """
         return self._apply(func=lambda x: x.title())
 
     def upper(self) -> T_DataArray:
-        """
-        Convert strings in the array to uppercase.
-
-        Returns
-        -------
-        uppered : same type as values
-        """
         return self._apply(func=lambda x: x.upper())
 
     def casefold(self) -> T_DataArray:
-        """
-        Convert strings in the array to be casefolded.
-
-        Casefolding is similar to converting to lowercase,
-        but removes all case distinctions.
-        This is important in some languages that have more complicated
-        cases and case conversions.
-
-        Returns
-        -------
-        casefolded : same type as values
-        """
         return self._apply(func=lambda x: x.casefold())
 
     def normalize(
         self,
         form: str,
     ) -> T_DataArray:
-        """
-        Return the Unicode normal form for the strings in the datarray.
-
-        For more information on the forms, see the documentation for
-        :func:`unicodedata.normalize`.
-
-        Parameters
-        ----------
-        form : {"NFC", "NFKC", "NFD", "NFKD"}
-            Unicode form.
-
-        Returns
-        -------
-        normalized : same type as values
-
-        """
         return self._apply(func=lambda x: normalize(form, x))
 
     def isalnum(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are alphanumeric.
-
-        Returns
-        -------
-        isalnum : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isalnum(), dtype=bool)
 
     def isalpha(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are alphabetic.
-
-        Returns
-        -------
-        isalpha : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isalpha(), dtype=bool)
 
     def isdecimal(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are decimal.
-
-        Returns
-        -------
-        isdecimal : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isdecimal(), dtype=bool)
 
     def isdigit(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are digits.
-
-        Returns
-        -------
-        isdigit : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isdigit(), dtype=bool)
 
     def islower(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are lowercase.
-
-        Returns
-        -------
-        islower : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.islower(), dtype=bool)
 
     def isnumeric(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are numeric.
-
-        Returns
-        -------
-        isnumeric : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isnumeric(), dtype=bool)
 
     def isspace(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are spaces.
-
-        Returns
-        -------
-        isspace : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isspace(), dtype=bool)
 
     def istitle(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are titlecase.
-
-        Returns
-        -------
-        istitle : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.istitle(), dtype=bool)
 
     def isupper(self) -> T_DataArray:
-        """
-        Check whether all characters in each string are uppercase.
-
-        Returns
-        -------
-        isupper : array of bool
-            Array of boolean values with the same shape as the original array.
-        """
         return self._apply(func=lambda x: x.isupper(), dtype=bool)
 
     def count(
         self, pat: str | bytes | Pattern | Any, flags: int = 0, case: bool | None = None
     ) -> T_DataArray:
-        """
-        Count occurrences of pattern in each string of the array.
-
-        This function is used to count the number of times a particular regex
-        pattern is repeated in each of the string elements of the
-        :class:`~xarray.DataArray`.
-
-        The pattern `pat` can either be a single ``str`` or `re.Pattern` or
-        array-like of ``str`` or `re.Pattern`. If array-like, it is broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str or re.Pattern or array-like of str or re.Pattern
-            A string containing a regular expression or a compiled regular
-            expression object. If array-like, it is broadcast.
-        flags : int, default: 0
-            Flags to pass through to the re module, e.g. `re.IGNORECASE`.
-            see `compilation-flags <https://docs.python.org/3/howto/regex.html#compilation-flags>`_.
-            ``0`` means no flags. Flags can be combined with the bitwise or operator ``|``.
-            Cannot be set if `pat` is a compiled regex.
-        case : bool, default: True
-            If True, case sensitive.
-            Cannot be set if `pat` is a compiled regex.
-            Equivalent to setting the `re.IGNORECASE` flag.
-
-        Returns
-        -------
-        counts : array of int
-        """
         pat = self._re_compile(pat=pat, flags=flags, case=case)
 
         func = lambda x, ipat: len(ipat.findall(x))
         return self._apply(func=func, func_args=(pat,), dtype=int)
 
     def startswith(self, pat: str | bytes | Any) -> T_DataArray:
-        """
-        Test if the start of each string in the array matches a pattern.
-
-        The pattern `pat` can either be a ``str`` or array-like of ``str``.
-        If array-like, it will be broadcast and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str
-            Character sequence. Regular expressions are not accepted.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        startswith : array of bool
-            An array of booleans indicating whether the given pattern matches
-            the start of each string element.
-        """
         pat = self._stringify(pat)
         func = lambda x, y: x.startswith(y)
         return self._apply(func=func, func_args=(pat,), dtype=bool)
 
     def endswith(self, pat: str | bytes | Any) -> T_DataArray:
-        """
-        Test if the end of each string in the array matches a pattern.
-
-        The pattern `pat` can either be a ``str`` or array-like of ``str``.
-        If array-like, it will be broadcast and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str
-            Character sequence. Regular expressions are not accepted.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        endswith : array of bool
-            A Series of booleans indicating whether the given pattern matches
-            the end of each string element.
-        """
         pat = self._stringify(pat)
         func = lambda x, y: x.endswith(y)
         return self._apply(func=func, func_args=(pat,), dtype=bool)
@@ -939,29 +619,6 @@ class StringAccessor(Generic[T_DataArray]):
         side: str = "left",
         fillchar: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Pad strings in the array up to width.
-
-        If `width` or 'fillchar` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Minimum width of resulting string; additional characters will be
-            filled with character defined in ``fillchar``.
-            If array-like, it is broadcast.
-        side : {"left", "right", "both"}, default: "left"
-            Side from which to fill resulting string.
-        fillchar : str or array-like of str, default: " "
-            Additional character for filling, default is a space.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        filled : same type as values
-            Array with a minimum number of char in each element.
-        """
         if side == "left":
             func = self.rjust
         elif side == "right":
@@ -980,9 +637,6 @@ class StringAccessor(Generic[T_DataArray]):
         width: int | Any,
         fillchar: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Wrapper function to handle padding operations
-        """
         fillchar = self._stringify(fillchar)
 
         def overfunc(x, iwidth, ifillchar):
@@ -995,25 +649,6 @@ class StringAccessor(Generic[T_DataArray]):
     def center(
         self, width: int | Any, fillchar: str | bytes | Any = " "
     ) -> T_DataArray:
-        """
-        Pad left and right side of each string in the array.
-
-        If `width` or 'fillchar` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Minimum width of resulting string; additional characters will be
-            filled with ``fillchar``. If array-like, it is broadcast.
-        fillchar : str or array-like of str, default: " "
-            Additional character for filling, default is a space.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        filled : same type as values
-        """
         func = self._obj.dtype.type.center
         return self._padder(func=func, width=width, fillchar=fillchar)
 
@@ -1022,25 +657,6 @@ class StringAccessor(Generic[T_DataArray]):
         width: int | Any,
         fillchar: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Pad right side of each string in the array.
-
-        If `width` or 'fillchar` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Minimum width of resulting string; additional characters will be
-            filled with ``fillchar``. If array-like, it is broadcast.
-        fillchar : str or array-like of str, default: " "
-            Additional character for filling, default is a space.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        filled : same type as values
-        """
         func = self._obj.dtype.type.ljust
         return self._padder(func=func, width=width, fillchar=fillchar)
 
@@ -1049,49 +665,10 @@ class StringAccessor(Generic[T_DataArray]):
         width: int | Any,
         fillchar: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Pad left side of each string in the array.
-
-        If `width` or 'fillchar` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Minimum width of resulting string; additional characters will be
-            filled with ``fillchar``. If array-like, it is broadcast.
-        fillchar : str or array-like of str, default: " "
-            Additional character for filling, default is a space.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        filled : same type as values
-        """
         func = self._obj.dtype.type.rjust
         return self._padder(func=func, width=width, fillchar=fillchar)
 
     def zfill(self, width: int | Any) -> T_DataArray:
-        """
-        Pad each string in the array by prepending '0' characters.
-
-        Strings in the array are padded with '0' characters on the
-        left of the string to reach a total string length  `width`. Strings
-        in the array with length greater or equal to `width` are unchanged.
-
-        If `width` is array-like, it is broadcast against the array and applied
-        elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Minimum length of resulting string; strings with length less
-            than `width` be prepended with '0' characters. If array-like, it is broadcast.
-
-        Returns
-        -------
-        filled : same type as values
-        """
         return self.rjust(width, fillchar="0")
 
     def contains(
@@ -1101,42 +678,6 @@ class StringAccessor(Generic[T_DataArray]):
         flags: int = 0,
         regex: bool = True,
     ) -> T_DataArray:
-        """
-        Test if pattern or regex is contained within each string of the array.
-
-        Return boolean array based on whether a given pattern or regex is
-        contained within a string of the array.
-
-        The pattern `pat` can either be a single ``str`` or `re.Pattern` or
-        array-like of ``str`` or `re.Pattern`. If array-like, it is broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str or re.Pattern or array-like of str or re.Pattern
-            Character sequence, a string containing a regular expression,
-            or a compiled regular expression object. If array-like, it is broadcast.
-        case : bool, default: True
-            If True, case sensitive.
-            Cannot be set if `pat` is a compiled regex.
-            Equivalent to setting the `re.IGNORECASE` flag.
-        flags : int, default: 0
-            Flags to pass through to the re module, e.g. `re.IGNORECASE`.
-            see `compilation-flags <https://docs.python.org/3/howto/regex.html#compilation-flags>`_.
-            ``0`` means no flags. Flags can be combined with the bitwise or operator ``|``.
-            Cannot be set if `pat` is a compiled regex.
-        regex : bool, default: True
-            If True, assumes the pat is a regular expression.
-            If False, treats the pat as a literal string.
-            Cannot be set to `False` if `pat` is a compiled regex.
-
-        Returns
-        -------
-        contains : array of bool
-            An array of boolean values indicating whether the
-            given pattern is contained within the string of each element
-            of the array.
-        """
         is_compiled_re = _contains_compiled_re(pat)
         if is_compiled_re and not regex:
             raise ValueError(
@@ -1173,32 +714,6 @@ class StringAccessor(Generic[T_DataArray]):
         case: bool | None = None,
         flags: int = 0,
     ) -> T_DataArray:
-        """
-        Determine if each string in the array matches a regular expression.
-
-        The pattern `pat` can either be a single ``str`` or `re.Pattern` or
-        array-like of ``str`` or `re.Pattern`. If array-like, it is broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str or re.Pattern or array-like of str or re.Pattern
-            A string containing a regular expression or
-            a compiled regular expression object. If array-like, it is broadcast.
-        case : bool, default: True
-            If True, case sensitive.
-            Cannot be set if `pat` is a compiled regex.
-            Equivalent to setting the `re.IGNORECASE` flag.
-        flags : int, default: 0
-            Flags to pass through to the re module, e.g. `re.IGNORECASE`.
-            see `compilation-flags <https://docs.python.org/3/howto/regex.html#compilation-flags>`_.
-            ``0`` means no flags. Flags can be combined with the bitwise or operator ``|``.
-            Cannot be set if `pat` is a compiled regex.
-
-        Returns
-        -------
-        matched : array of bool
-        """
         pat = self._re_compile(pat=pat, flags=flags, case=case)
 
         func = lambda x, ipat: bool(ipat.match(x))
@@ -1207,28 +722,6 @@ class StringAccessor(Generic[T_DataArray]):
     def strip(
         self, to_strip: str | bytes | Any = None, side: str = "both"
     ) -> T_DataArray:
-        """
-        Remove leading and trailing characters.
-
-        Strip whitespaces (including newlines) or a set of specified characters
-        from each string in the array from left and/or right sides.
-
-        `to_strip` can either be a ``str`` or array-like of ``str``.
-        If array-like, it will be broadcast and applied elementwise.
-
-        Parameters
-        ----------
-        to_strip : str or array-like of str or None, default: None
-            Specifying the set of characters to be removed.
-            All combinations of this set of characters will be stripped.
-            If None then whitespaces are removed. If array-like, it is broadcast.
-        side : {"left", "right", "both"}, default: "both"
-            Side from which to strip.
-
-        Returns
-        -------
-        stripped : same type as values
-        """
         if to_strip is not None:
             to_strip = self._stringify(to_strip)
 
@@ -1244,95 +737,18 @@ class StringAccessor(Generic[T_DataArray]):
         return self._apply(func=func, func_args=(to_strip,))
 
     def lstrip(self, to_strip: str | bytes | Any = None) -> T_DataArray:
-        """
-        Remove leading characters.
-
-        Strip whitespaces (including newlines) or a set of specified characters
-        from each string in the array from the left side.
-
-        `to_strip` can either be a ``str`` or array-like of ``str``.
-        If array-like, it will be broadcast and applied elementwise.
-
-        Parameters
-        ----------
-        to_strip : str or array-like of str or None, default: None
-            Specifying the set of characters to be removed.
-            All combinations of this set of characters will be stripped.
-            If None then whitespaces are removed. If array-like, it is broadcast.
-
-        Returns
-        -------
-        stripped : same type as values
-        """
         return self.strip(to_strip, side="left")
 
     def rstrip(self, to_strip: str | bytes | Any = None) -> T_DataArray:
-        """
-        Remove trailing characters.
-
-        Strip whitespaces (including newlines) or a set of specified characters
-        from each string in the array from the right side.
-
-        `to_strip` can either be a ``str`` or array-like of ``str``.
-        If array-like, it will be broadcast and applied elementwise.
-
-        Parameters
-        ----------
-        to_strip : str or array-like of str or None, default: None
-            Specifying the set of characters to be removed.
-            All combinations of this set of characters will be stripped.
-            If None then whitespaces are removed. If array-like, it is broadcast.
-
-        Returns
-        -------
-        stripped : same type as values
-        """
         return self.strip(to_strip, side="right")
 
     def wrap(self, width: int | Any, **kwargs) -> T_DataArray:
-        """
-        Wrap long strings in the array in paragraphs with length less than `width`.
-
-        This method has the same keyword parameters and defaults as
-        :class:`textwrap.TextWrapper`.
-
-        If `width` is array-like, it is broadcast against the array and applied
-        elementwise.
-
-        Parameters
-        ----------
-        width : int or array-like of int
-            Maximum line-width.
-            If array-like, it is broadcast.
-        **kwargs
-            keyword arguments passed into :class:`textwrap.TextWrapper`.
-
-        Returns
-        -------
-        wrapped : same type as values
-        """
         ifunc = lambda x: textwrap.TextWrapper(width=x, **kwargs)
         tw = StringAccessor(width)._apply(func=ifunc, dtype=np.object_)  # type: ignore[type-var]  # hack?
         func = lambda x, itw: "\n".join(itw.wrap(x))
         return self._apply(func=func, func_args=(tw,))
 
-    # Mapping is only covariant in its values, maybe use a custom CovariantMapping?
     def translate(self, table: Mapping[Any, str | bytes | int | None]) -> T_DataArray:
-        """
-        Map characters of each string through the given mapping table.
-
-        Parameters
-        ----------
-        table : dict-like from and to str or bytes or int
-            A a mapping of Unicode ordinals to Unicode ordinals, strings, int
-            or None. Unmapped characters are left untouched. Characters mapped
-            to None are deleted. :meth:`str.maketrans` is a helper function for
-            making translation tables.
-
-        Returns
-        -------
-        translated : same type as values
-        """
         func = lambda x: x.translate(table)
         return self._apply(func=func)
 
@@ -1340,23 +756,6 @@ class StringAccessor(Generic[T_DataArray]):
         self,
         repeats: int | Any,
     ) -> T_DataArray:
-        """
-        Repeat each string in the array.
-
-        If `repeats` is array-like, it is broadcast against the array and applied
-        elementwise.
-
-        Parameters
-        ----------
-        repeats : int or array-like of int
-            Number of repetitions.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        repeated : same type as values
-            Array of repeated string objects.
-        """
         func = lambda x, y: x * y
         return self._apply(func=func, func_args=(repeats,))
 
@@ -1367,32 +766,6 @@ class StringAccessor(Generic[T_DataArray]):
         end: int | Any = None,
         side: str = "left",
     ) -> T_DataArray:
-        """
-        Return lowest or highest indexes in each strings in the array
-        where the substring is fully contained between [start:end].
-        Return -1 on failure.
-
-        If `start`, `end`, or 'sub` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        sub : str or array-like of str
-            Substring being searched.
-            If array-like, it is broadcast.
-        start : int or array-like of int
-            Left edge index.
-            If array-like, it is broadcast.
-        end : int or array-like of int
-            Right edge index.
-            If array-like, it is broadcast.
-        side : {"left", "right"}, default: "left"
-            Starting side for search.
-
-        Returns
-        -------
-        found : array of int
-        """
         sub = self._stringify(sub)
 
         if side == "left":
@@ -1411,30 +784,6 @@ class StringAccessor(Generic[T_DataArray]):
         start: int | Any = 0,
         end: int | Any = None,
     ) -> T_DataArray:
-        """
-        Return highest indexes in each strings in the array
-        where the substring is fully contained between [start:end].
-        Return -1 on failure.
-
-        If `start`, `end`, or 'sub` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        sub : str or array-like of str
-            Substring being searched.
-            If array-like, it is broadcast.
-        start : int or array-like of int
-            Left edge index.
-            If array-like, it is broadcast.
-        end : int or array-like of int
-            Right edge index.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        found : array of int
-        """
         return self.find(sub, start=start, end=end, side="right")
 
     def index(
@@ -1444,38 +793,6 @@ class StringAccessor(Generic[T_DataArray]):
         end: int | Any = None,
         side: str = "left",
     ) -> T_DataArray:
-        """
-        Return lowest or highest indexes in each strings where the substring is
-        fully contained between [start:end]. This is the same as
-        ``str.find`` except instead of returning -1, it raises a ValueError
-        when the substring is not found.
-
-        If `start`, `end`, or 'sub` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        sub : str or array-like of str
-            Substring being searched.
-            If array-like, it is broadcast.
-        start : int or array-like of int
-            Left edge index.
-            If array-like, it is broadcast.
-        end : int or array-like of int
-            Right edge index.
-            If array-like, it is broadcast.
-        side : {"left", "right"}, default: "left"
-            Starting side for search.
-
-        Returns
-        -------
-        found : array of int
-
-        Raises
-        ------
-        ValueError
-            substring is not found
-        """
         sub = self._stringify(sub)
 
         if side == "left":
@@ -1494,36 +811,6 @@ class StringAccessor(Generic[T_DataArray]):
         start: int | Any = 0,
         end: int | Any = None,
     ) -> T_DataArray:
-        """
-        Return highest indexes in each strings where the substring is
-        fully contained between [start:end]. This is the same as
-        ``str.rfind`` except instead of returning -1, it raises a ValueError
-        when the substring is not found.
-
-        If `start`, `end`, or 'sub` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        sub : str or array-like of str
-            Substring being searched.
-            If array-like, it is broadcast.
-        start : int or array-like of int
-            Left edge index.
-            If array-like, it is broadcast.
-        end : int or array-like of int
-            Right edge index.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        found : array of int
-
-        Raises
-        ------
-        ValueError
-            substring is not found
-        """
         return self.index(sub, start=start, end=end, side="right")
 
     def replace(
@@ -1535,46 +822,6 @@ class StringAccessor(Generic[T_DataArray]):
         flags: int = 0,
         regex: bool = True,
     ) -> T_DataArray:
-        """
-        Replace occurrences of pattern/regex in the array with some string.
-
-        If `pat`, `repl`, or 'n` is array-like, they are broadcast
-        against the array and applied elementwise.
-
-        Parameters
-        ----------
-        pat : str or re.Pattern or array-like of str or re.Pattern
-            String can be a character sequence or regular expression.
-            If array-like, it is broadcast.
-        repl : str or callable or array-like of str or callable
-            Replacement string or a callable. The callable is passed the regex
-            match object and must return a replacement string to be used.
-            See :func:`re.sub`.
-            If array-like, it is broadcast.
-        n : int or array of int, default: -1
-            Number of replacements to make from start. Use ``-1`` to replace all.
-            If array-like, it is broadcast.
-        case : bool, default: True
-            If True, case sensitive.
-            Cannot be set if `pat` is a compiled regex.
-            Equivalent to setting the `re.IGNORECASE` flag.
-        flags : int, default: 0
-            Flags to pass through to the re module, e.g. `re.IGNORECASE`.
-            see `compilation-flags <https://docs.python.org/3/howto/regex.html#compilation-flags>`_.
-            ``0`` means no flags. Flags can be combined with the bitwise or operator ``|``.
-            Cannot be set if `pat` is a compiled regex.
-        regex : bool, default: True
-            If True, assumes the passed-in pattern is a regular expression.
-            If False, treats the pattern as a literal string.
-            Cannot be set to False if `pat` is a compiled regex or `repl` is
-            a callable.
-
-        Returns
-        -------
-        replaced : same type as values
-            A copy of the object with all matching occurrences of `pat`
-            replaced by `repl`.
-        """
         if _contains_str_like(repl):
             repl = self._stringify(repl)
         elif not _contains_callable(repl):  # pragma: no cover
@@ -1733,8 +980,6 @@ class StringAccessor(Generic[T_DataArray]):
         if dim is None:
             return self._apply(func=_get_res_single, func_args=(pat,))
         else:
-            # dtype MUST be object or strings can be truncated
-            # See: https://github.com/numpy/numpy/issues/8352
             return self._apply(
                 func=_get_res_multi,
                 func_args=(pat,),
@@ -1909,8 +1154,6 @@ class StringAccessor(Generic[T_DataArray]):
             return res
 
         return self._apply(
-            # dtype MUST be object or strings can be truncated
-            # See: https://github.com/numpy/numpy/issues/8352
             func=_get_res,
             func_args=(pat,),
             dtype=np.object_,
@@ -2018,23 +1261,17 @@ class StringAccessor(Generic[T_DataArray]):
         dim: Hashable | None,
         sep: str | bytes | Any | None,
     ) -> T_DataArray:
-        """
-        Implements logic for `partition` and `rpartition`.
-        """
         sep = self._stringify(sep)
 
         if dim is None:
             listfunc = lambda x, isep: list(func(x, isep))
             return self._apply(func=listfunc, func_args=(sep,), dtype=np.object_)
 
-        # _apply breaks on an empty array in this case
         if not self._obj.size:
             return self._obj.copy().expand_dims({dim: 0}, axis=-1)  # type: ignore[return-value]
 
         arrfunc = lambda x, isep: np.array(func(x, isep), dtype=self._obj.dtype)
 
-        # dtype MUST be object or strings can be truncated
-        # See: https://github.com/numpy/numpy/issues/8352
         return self._apply(
             func=arrfunc,
             func_args=(sep,),
@@ -2048,37 +1285,6 @@ class StringAccessor(Generic[T_DataArray]):
         dim: Hashable | None,
         sep: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Split the strings in the DataArray at the first occurrence of separator `sep`.
-
-        This method splits the string at the first occurrence of `sep`,
-        and returns 3 elements containing the part before the separator,
-        the separator itself, and the part after the separator.
-        If the separator is not found, return 3 elements containing the string itself,
-        followed by two empty strings.
-
-        If `sep` is array-like, it is broadcast against the array and applied
-        elementwise.
-
-        Parameters
-        ----------
-        dim : hashable or None
-            Name for the dimension to place the 3 elements in.
-            If `None`, place the results as list elements in an object DataArray.
-        sep : str or bytes or array-like, default: " "
-            String to split on.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        partitioned : same type as values or object array
-
-        See Also
-        --------
-        DataArray.str.rpartition
-        str.partition
-        pandas.Series.str.partition
-        """
         return self._partitioner(func=self._obj.dtype.type.partition, dim=dim, sep=sep)
 
     def rpartition(
@@ -2086,37 +1292,6 @@ class StringAccessor(Generic[T_DataArray]):
         dim: Hashable | None,
         sep: str | bytes | Any = " ",
     ) -> T_DataArray:
-        """
-        Split the strings in the DataArray at the last occurrence of separator `sep`.
-
-        This method splits the string at the last occurrence of `sep`,
-        and returns 3 elements containing the part before the separator,
-        the separator itself, and the part after the separator.
-        If the separator is not found, return 3 elements containing two empty strings,
-        followed by the string itself.
-
-        If `sep` is array-like, it is broadcast against the array and applied
-        elementwise.
-
-        Parameters
-        ----------
-        dim : hashable or None
-            Name for the dimension to place the 3 elements in.
-            If `None`, place the results as list elements in an object DataArray.
-        sep : str or bytes or array-like, default: " "
-            String to split on.
-            If array-like, it is broadcast.
-
-        Returns
-        -------
-        rpartitioned : same type as values or object array
-
-        See Also
-        --------
-        DataArray.str.partition
-        str.rpartition
-        pandas.Series.str.rpartition
-        """
         return self._partitioner(func=self._obj.dtype.type.rpartition, dim=dim, sep=sep)
 
     def _splitter(
@@ -2128,9 +1303,6 @@ class StringAccessor(Generic[T_DataArray]):
         sep: str | bytes | Any | None,
         maxsplit: int,
     ) -> DataArray:
-        """
-        Implements logic for `split` and `rsplit`.
-        """
         if sep is not None:
             sep = self._stringify(sep)
 
@@ -2138,7 +1310,6 @@ class StringAccessor(Generic[T_DataArray]):
             f_none = lambda x, isep: func(x, isep, maxsplit)
             return self._apply(func=f_none, func_args=(sep,), dtype=np.object_)
 
-        # _apply breaks on an empty array in this case
         if not self._obj.size:
             return self._obj.copy().expand_dims({dim: 0}, axis=-1)
 
@@ -2158,8 +1329,6 @@ class StringAccessor(Generic[T_DataArray]):
                     res = pad + res
             return np.array(res, dtype=dtype)
 
-        # dtype MUST be object or strings can be truncated
-        # See: https://github.com/numpy/numpy/issues/8352
         return self._apply(
             func=_dosplit,
             func_args=(sep,),
@@ -2461,7 +1630,6 @@ class StringAccessor(Generic[T_DataArray]):
         --------
         pandas.Series.str.get_dummies
         """
-        # _apply breaks on an empty array in this case
         if not self._obj.size:
             return self._obj.copy().expand_dims({dim: 0}, axis=-1)
 
@@ -2482,24 +1650,6 @@ class StringAccessor(Generic[T_DataArray]):
         return res
 
     def decode(self, encoding: str, errors: str = "strict") -> T_DataArray:
-        """
-        Decode character string in the array using indicated encoding.
-
-        Parameters
-        ----------
-        encoding : str
-            The encoding to use.
-            Please see the Python documentation `codecs standard encoders <https://docs.python.org/3/library/codecs.html#standard-encodings>`_
-            section for a list of encodings handlers.
-        errors : str, default: "strict"
-            The handler for encoding errors.
-            Please see the Python documentation `codecs error handlers <https://docs.python.org/3/library/codecs.html#error-handlers>`_
-            for a list of error handlers.
-
-        Returns
-        -------
-        decoded : same type as values
-        """
         if encoding in _cpython_optimized_decoders:
             func = lambda x: x.decode(encoding, errors)
         else:
@@ -2508,24 +1658,6 @@ class StringAccessor(Generic[T_DataArray]):
         return self._apply(func=func, dtype=np.str_)
 
     def encode(self, encoding: str, errors: str = "strict") -> T_DataArray:
-        """
-        Encode character string in the array using indicated encoding.
-
-        Parameters
-        ----------
-        encoding : str
-            The encoding to use.
-            Please see the Python documentation `codecs standard encoders <https://docs.python.org/3/library/codecs.html#standard-encodings>`_
-            section for a list of encodings handlers.
-        errors : str, default: "strict"
-            The handler for encoding errors.
-            Please see the Python documentation `codecs error handlers <https://docs.python.org/3/library/codecs.html#error-handlers>`_
-            for a list of error handlers.
-
-        Returns
-        -------
-        encoded : same type as values
-        """
         if encoding in _cpython_optimized_encoders:
             func = lambda x: x.encode(encoding, errors)
         else:

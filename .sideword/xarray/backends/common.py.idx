@@ -1,0 +1,19 @@
+sideword/1  xarray/backends/common.py  18 records  ~1600 tok
+logger                                                    lead   1L
+find_root_and_group                                       doc    1L
+robust_getitem                                            doc    7L
+AbstractDataStore.load                                    doc    20L
+ArrayWriter.sync#if:self.sources/assign:delayed_store     lead   3L
+AbstractWritableDataStore.encode                          doc    16L
+AbstractWritableDataStore.encode_variable                 doc    1L
+AbstractWritableDataStore.encode_attribute                doc    1L
+AbstractWritableDataStore.store_dataset                   doc    6L
+AbstractWritableDataStore.store                           doc    20L
+AbstractWritableDataStore.set_attributes                  doc    9L
+AbstractWritableDataStore.set_variables                   doc    16L
+AbstractWritableDataStore.set_dimensions                  doc    12L
+AbstractWritableDataStore.set_dimensions#for:v in unlimited_dims trail  1L
+WritableCFDataStore.encode#assign:variables, attributes   lead   2L
+BackendEntrypoint                                         doc    30L
+BackendEntrypoint.open_dataset                            doc    3L
+BackendEntrypoint.guess_can_open                          doc    3L

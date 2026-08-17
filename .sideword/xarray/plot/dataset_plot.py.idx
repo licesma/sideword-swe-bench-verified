@@ -1,0 +1,38 @@
+sideword/1  xarray/plot/dataset_plot.py  37 records  ~1050 tok
+_dsplot#assign:plotfunc.__doc__                           lead   1L
+_dsplot.newplotfunc#if:args/assign:msg                    lead   1L
+_dsplot.newplotfunc#if:_is_facetgrid~1                    trail  1L
+_dsplot.newplotfunc#if:col or row                         lead   1L
+_dsplot.newplotfunc#if:col or row/for:arg in ["meta_data", "kwargs", "ds"] lead   1L
+_dsplot.newplotfunc#if:hue_style == "continuous" and hue is not None/assign:cmap_params_subset lead   1L
+_dsplot.newplotfunc#if:_is_facetgrid~2                    trail  1L
+_dsplot.newplotfunc#if:_is_facetgrid~2/return             trail  1L
+_dsplot#del:newplotfunc.__wrapped__                       lead   3L
+quiver~1#param:col                                        trail  1L
+quiver~1#param:row                                        trail  1L
+quiver~2#param:col                                        trail  1L
+quiver~3#param:row                                        trail  1L
+quiver~4                                                  doc    4L
+quiver~4#if:hue/if:not cmap_params["norm"]                lead   1L
+streamplot~1#param:col                                    trail  1L
+streamplot~1#param:row                                    trail  1L
+streamplot~2#param:col                                    trail  1L
+streamplot~3#param:row                                    trail  1L
+streamplot~4                                              doc    4L
+streamplot~4#assign:xdim                                  lead   5L
+streamplot~4#if:xdim is not None and ydim is not None/assign:dx lead   1L
+streamplot~4#if:hue/if:not cmap_params["norm"]            lead   1L
+streamplot~4#return                                       lead   1L
+_update_doc_to_dataset                                    doc    16L
+_update_doc_to_dataset#assign:da_doc                      lead   1L
+_update_doc_to_dataset#if:da_str in da_doc                lead   1L
+_normalize_args#assign:locals_                            lead   2L
+_temp_dataarray                                           doc    1L
+_temp_dataarray#assign:coords                             lead   1L
+_temp_dataarray#assign:valid_coord_kwargs                 lead   4L
+_temp_dataarray#assign:_y                                 lead   2L
+scatter~1#param:row                                       trail  1L
+scatter~1#param:col                                       trail  1L
+scatter~2#param:col                                       trail  1L
+scatter~3#param:row                                       trail  1L
+scatter~4                                                 doc    1L

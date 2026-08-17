@@ -50,20 +50,12 @@ def reindex_variables(
     fill_value: Any = dtypes.NA,
     sparse: bool = False,
 ) -> dict[Hashable, Variable]:
-    """Conform a dictionary of variables onto a new set of variables reindexed
-    with dimension positional indexers and possibly filled with missing values.
-
-    Not public API.
-
-    """
     new_variables = {}
     dim_sizes = calculate_dimensions(variables)
 
     masked_dims = set()
     unchanged_dims = set()
     for dim, indxr in dim_pos_indexers.items():
-        # Negative values in dim_pos_indexers mean values missing in the new index
-        # See ``Index.reindex_like``.
         if (indxr < 0).any():
             masked_dims.add(dim)
         elif np.array_equal(indxr, np.arange(dim_sizes.get(dim, 0))):
@@ -86,9 +78,6 @@ def reindex_variables(
         if needs_masking:
             new_var = var._getitem_with_mask(indxr, fill_value=fill_value_)
         elif all(is_full_slice(k) for k in indxr):
-            # no reindexing necessary
-            # here we need to manually deal with copying data, since
-            # we neither created a new ndarray nor used fancy indexing
             new_var = var.copy(deep=copy)
         else:
             new_var = var[indxr]
@@ -105,17 +94,6 @@ NormalizedIndexVars = Dict[MatchingIndexKey, Dict[Hashable, Variable]]
 
 
 class Aligner(Generic[DataAlignable]):
-    """Implements all the complex logic for the re-indexing and alignment of Xarray
-    objects.
-
-    For internal use only, not public API.
-    Usage:
-
-    aligner = Aligner(*objects, **kwargs)
-    aligner.align()
-    aligned_objects = aligner.results
-
-    """
 
     objects: tuple[DataAlignable, ...]
     results: tuple[DataAlignable, ...]
@@ -189,12 +167,6 @@ class Aligner(Generic[DataAlignable]):
         self,
         indexes: Mapping[Any, Any],
     ) -> tuple[NormalizedIndexes, NormalizedIndexVars]:
-        """Normalize the indexes/indexers used for re-indexing or alignment.
-
-        Return dictionaries of xarray Index objects and coordinate variables
-        such that we can group matching indexes based on the dictionary keys.
-
-        """
         if isinstance(indexes, Indexes):
             xr_variables = dict(indexes.variables)
         else:
@@ -292,19 +264,6 @@ class Aligner(Generic[DataAlignable]):
         self.unindexed_dim_sizes = unindexed_dim_sizes
 
     def assert_no_index_conflict(self) -> None:
-        """Check for uniqueness of both coordinate and dimension names across all sets
-        of matching indexes.
-
-        We need to make sure that all indexes used for re-indexing or alignment
-        are fully compatible and do not conflict each other.
-
-        Note: perhaps we could choose less restrictive constraints and instead
-        check for conflicts among the dimension (position) indexers returned by
-        `Index.reindex_like()` for each matching pair of object index / aligned
-        index?
-        (ref: https://github.com/pydata/xarray/issues/1603#issuecomment-442965602)
-
-        """
         matching_keys = set(self.all_indexes) | set(self.indexes)
 
         coord_count: dict[Hashable, int] = defaultdict(int)
@@ -333,16 +292,6 @@ class Aligner(Generic[DataAlignable]):
                 )
 
     def _need_reindex(self, dims, cmp_indexes) -> bool:
-        """Whether or not we need to reindex variables for a set of
-        matching indexes.
-
-        We don't reindex when all matching indexes are equal for two reasons:
-        - It's faster for the usual case (already aligned objects).
-        - It ensures it's possible to do operations that don't require alignment
-          on indexes with duplicate values (which cannot be reindexed with
-          pandas). This is useful, e.g., for overwriting such duplicate indexes.
-
-        """
         has_unindexed_dims = any(dim in self.unindexed_dim_sizes for dim in dims)
         return not (indexes_all_equal(cmp_indexes)) or has_unindexed_dims
 
@@ -357,14 +306,11 @@ class Aligner(Generic[DataAlignable]):
         elif self.join == "right":
             return operator.itemgetter(-1)
         elif self.join == "override":
-            # We rewrite all indexes and then use join='left'
             return operator.itemgetter(0)
         else:
-            # join='exact' return dummy lambda (error is raised)
             return lambda _: None
 
     def align_indexes(self) -> None:
-        """Compute all aligned indexes and their corresponding coordinate variables."""
 
         aligned_indexes = {}
         aligned_index_vars = {}
@@ -427,8 +373,6 @@ class Aligner(Generic[DataAlignable]):
                 new_indexes[name] = joined_index
                 new_index_vars[name] = var
 
-        # Explicitly provided indexes that are not found in objects to align
-        # may relate to unindexed dimensions so we add them too
         for key, idx in self.indexes.items():
             if key not in aligned_indexes:
                 index_vars = self.index_vars[key]
@@ -507,7 +451,6 @@ class Aligner(Generic[DataAlignable]):
             index_vars = self.aligned_index_vars[key]
             obj_idx = matching_indexes.get(key)
             if obj_idx is None:
-                # add the index if it relates to unindexed dimensions in obj
                 index_vars_dims = {d for var in index_vars.values() for d in var.dims}
                 if index_vars_dims <= set(obj.dims):
                     obj_idx = aligned_idx
@@ -548,7 +491,6 @@ class Aligner(Generic[DataAlignable]):
 
     def align(self) -> None:
         if not self.indexes and len(self.objects) == 1:
-            # fast path for the trivial case
             (obj,) = self.objects
             self.results = (obj.copy(deep=self.copy),)
             return
@@ -782,10 +724,6 @@ def deep_align(
     raise_on_invalid=True,
     fill_value=dtypes.NA,
 ):
-    """Align objects for merging, recursing into dictionary values.
-
-    This function is not public API.
-    """
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -811,12 +749,6 @@ def deep_align(
             current_out = {}
             for k, v in variables.items():
                 if is_alignable(v) and k not in indexes:
-                    # Skip variables in indexes for alignment, because these
-                    # should to be overwritten instead:
-                    # https://github.com/pydata/xarray/issues/725
-                    # https://github.com/pydata/xarray/issues/3377
-                    # TODO(shoyer): doing this here feels super-hacky -- can we
-                    # move it explicitly into merge instead?
                     positions.append(position)
                     keys.append(k)
                     targets.append(v)
@@ -860,20 +792,7 @@ def reindex(
     sparse: bool = False,
     exclude_vars: Iterable[Hashable] = frozenset(),
 ) -> DataAlignable:
-    """Re-index either a Dataset or a DataArray.
 
-    Not public API.
-
-    """
-
-    # TODO: (benbovy - explicit indexes): uncomment?
-    # --> from reindex docstrings: "any mis-matched dimension is simply ignored"
-    # bad_keys = [k for k in indexers if k not in obj._indexes and k not in obj.dims]
-    # if bad_keys:
-    #     raise ValueError(
-    #         f"indexer keys {bad_keys} do not correspond to any indexed coordinate "
-    #         "or unindexed dimension in the object to reindex"
-    #     )
 
     aligner = Aligner(
         (obj,),
@@ -897,13 +816,7 @@ def reindex_like(
     copy: bool = True,
     fill_value: Any = dtypes.NA,
 ) -> DataAlignable:
-    """Re-index either a Dataset or a DataArray like another Dataset/DataArray.
-
-    Not public API.
-
-    """
     if not other._indexes:
-        # This check is not performed in Aligner.
         for dim in other.dims:
             if dim in obj.dims:
                 other_size = other.sizes[dim]
@@ -946,11 +859,9 @@ def _broadcast_helper(
     from .dataset import Dataset
 
     def _set_dims(var):
-        # Add excluded dims to a copy of dims_map
         var_dims_map = dims_map.copy()
         for dim in exclude:
             with suppress(ValueError):
-                # ignore dim not in var.dims
                 var_dims_map[dim] = var.shape[var.dims.index(dim)]
 
         return var.set_dims(var_dims_map)
@@ -969,7 +880,6 @@ def _broadcast_helper(
         coords.update(common_coords)
         return ds.__class__(data_vars, coords, ds.attrs)
 
-    # remove casts once https://github.com/python/mypy/issues/12800 is resolved
     if isinstance(arg, DataArray):
         return cast("T_DataWithCoords", _broadcast_array(arg))
     elif isinstance(arg, Dataset):
@@ -978,8 +888,6 @@ def _broadcast_helper(
         raise ValueError("all input must be Dataset or DataArray objects")
 
 
-# TODO: this typing is too restrictive since it cannot deal with mixed
-# DataArray and Dataset types...? Is this a problem?
 def broadcast(*args: T_DataWithCoords, exclude=None) -> tuple[T_DataWithCoords, ...]:
     """Explicitly broadcast any number of DataArray or Dataset objects against
     one another.

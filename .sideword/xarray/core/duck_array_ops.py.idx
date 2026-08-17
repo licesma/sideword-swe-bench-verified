@@ -1,0 +1,52 @@
+sideword/1  xarray/core/duck_array_ops.py  51 records  ~2120 tok
+<module>                                                  doc     5L
+_dask_or_eager_func                                       doc     1L
+pandas_isnull                                             lead    1L
+<module>#assign:around.__doc__~1                          lead    2L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/return lead    3L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/elif:issubclass(scalar_type, np.inexact)/assign:xp lead    1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/elif:issubclass(scalar_type, (np.bool_, np.integer, np.character, np.void))/return lead    1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/else/if:isinstance(data, np.ndarray) lead    1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/else/if:isinstance(data, np.ndarray)/else/return lead    4L
+masked_invalid                                            lead    1L
+cumulative_trapezoid#assign:pads                          lead    1L
+as_shared_dtype                                           doc     1L
+as_shared_dtype#assign:out_type                           lead    4L
+lazy_array_equiv                                          doc     6L
+lazy_array_equiv#if:dask_available and is_duck_dask_array(arr1) and is_duck_dask_array(arr2)/if:tokenize(arr1) == tokenize(arr2) lead    1L
+allclose_or_equiv                                         doc     1L
+array_equiv                                               doc     1L
+array_notnull_equiv                                       doc     3L
+count                                                     doc     1L
+where                                                     doc     1L
+fillna#return                                             lead    3L
+concatenate                                               doc     1L
+stack                                                     doc     1L
+_create_nan_agg_method.f#if:invariant_0d and axis == ()   lead    3L
+_create_nan_agg_method.f#try/except:AttributeError/try    trail   1L
+_create_nan_agg_method.f#try/except:AttributeError/try/return lead    1L
+argmax                                                    lead    2L
+_datetime_nanmin                                          doc     8L
+_datetime_nanmin#assign:array~1                           lead    1L
+_datetime_nanmin#return                                   lead    1L
+datetime_to_numeric                                       doc     24L
+datetime_to_numeric#if:offset is None                     lead    1L
+datetime_to_numeric#if:is_duck_dask_array(array) and np.issubdtype(array.dtype, object) lead~1  3L
+datetime_to_numeric#if:is_duck_dask_array(array) and np.issubdtype(array.dtype, object) lead~2  3L
+datetime_to_numeric#if:not hasattr(array, "dtype")        lead    1L
+datetime_to_numeric#if:array.dtype.kind in "O"            lead    1L
+datetime_to_numeric#if:array.dtype.kind in "O"/elif:array.dtype.kind in "mM" lead    1L
+datetime_to_numeric#if:array.dtype.kind in "O"/elif:array.dtype.kind in "mM"/if:datetime_unit lead    1L
+timedelta_to_numeric                                      doc     13L
+np_timedelta64_to_float                                   doc     7L
+pd_timedelta_to_float                                     doc     7L
+py_timedelta_to_float                                     doc     1L
+mean                                                      doc     2L
+mean#if:array.dtype.kind in "Mm"/assign:dtype             lead    1L
+cumprod                                                   doc     1L
+cumsum                                                    doc     1L
+first                                                     doc     1L
+first#if:(skipna or skipna is None) and values.dtype.kind not in "iSU"/call:_fail_on_dask_array_input_skipna lead    1L
+last                                                      doc     1L
+last#if:(skipna or skipna is None) and values.dtype.kind not in "iSU"/call:_fail_on_dask_array_input_skipna lead    1L
+least_squares                                             doc     1L

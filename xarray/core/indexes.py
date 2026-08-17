@@ -32,11 +32,6 @@ IndexVars = Dict[Any, "Variable"]
 
 
 class Index:
-    """Base class inherited by all xarray-compatible indexes.
-
-    Do not use this class directly for creating index objects.
-
-    """
 
     @classmethod
     def from_variables(
@@ -69,19 +64,11 @@ class Index:
         self, variables: Mapping[Any, Variable] | None = None
     ) -> IndexVars:
         if variables is not None:
-            # pass through
             return dict(**variables)
         else:
             return {}
 
     def to_pandas_index(self) -> pd.Index:
-        """Cast this xarray index to a pandas.Index object or raise a TypeError
-        if this is not supported.
-
-        This method is used by all xarray operations that expect/require a
-        pandas.Index object.
-
-        """
         raise TypeError(f"{self!r} cannot be cast to a pandas.Index object")
 
     def isel(
@@ -150,21 +137,12 @@ def _maybe_cast_to_cftimeindex(index: pd.Index) -> pd.Index:
 
 
 def safe_cast_to_index(array: Any) -> pd.Index:
-    """Given an array, safely cast it to a pandas.Index.
-
-    If it is already a pandas.Index, return it unchanged.
-
-    Unlike pandas.Index, if the array has dtype=object or dtype=timedelta64,
-    this function will not attempt to do automatic type conversion but will
-    always return an index with dtype=object.
-    """
     from .dataarray import DataArray
     from .variable import Variable
 
     if isinstance(array, pd.Index):
         index = array
     elif isinstance(array, (DataArray, Variable)):
-        # returns the original multi-index for pandas.MultiIndex level coordinates
         index = array._to_index()
     elif isinstance(array, Index):
         index = array.to_pandas_index()
@@ -208,8 +186,6 @@ def _query_slice(index, label, coord_name="", method=None, tolerance=None):
         _sanitize_slice_element(label.step),
     )
     if not isinstance(indexer, slice):
-        # unlike pandas, in xarray we never want to silently convert a
-        # slice indexer into an array indexer
         raise KeyError(
             "cannot represent labeled-based slice indexer for coordinate "
             f"{coord_name!r} with a slice over integer positions; the index is "
@@ -219,12 +195,6 @@ def _query_slice(index, label, coord_name="", method=None, tolerance=None):
 
 
 def _asarray_tuplesafe(values):
-    """
-    Convert values into a numpy array of at most 1-dimension, while preserving
-    tuples.
-
-    Adapted from pandas.core.common._asarray_tuplesafe
-    """
     if isinstance(values, tuple):
         result = utils.to_0d_object_array(values)
     else:
@@ -246,23 +216,15 @@ def normalize_label(value, dtype=None) -> np.ndarray:
     if getattr(value, "ndim", 1) <= 1:
         value = _asarray_tuplesafe(value)
     if dtype is not None and dtype.kind == "f" and value.dtype.kind != "b":
-        # pd.Index built from coordinate with float precision != 64
-        # see https://github.com/pydata/xarray/pull/3153 for details
-        # bypass coercing dtype for boolean indexers (ignore index)
-        # see https://github.com/pydata/xarray/issues/5727
         value = np.asarray(value, dtype=dtype)
     return value
 
 
 def as_scalar(value: np.ndarray):
-    # see https://github.com/pydata/xarray/pull/4292 for details
     return value[()] if value.dtype.kind in "mM" else value.item()
 
 
 def get_indexer_nd(index, labels, method=None, tolerance=None):
-    """Wrapper around :meth:`pandas.Index.get_indexer` supporting n-dimensional
-    labels
-    """
     flat_labels = np.ravel(labels)
     flat_indexer = index.get_indexer(flat_labels, method=method, tolerance=tolerance)
     indexer = flat_indexer.reshape(labels.shape)
@@ -270,7 +232,6 @@ def get_indexer_nd(index, labels, method=None, tolerance=None):
 
 
 class PandasIndex(Index):
-    """Wrap a pandas.Index as an xarray compatible index."""
 
     index: pd.Index
     dim: Hashable
@@ -279,9 +240,6 @@ class PandasIndex(Index):
     __slots__ = ("index", "dim", "coord_dtype")
 
     def __init__(self, array: Any, dim: Hashable, coord_dtype: Any = None):
-        # make a shallow copy: cheap and because the index name may be updated
-        # here or in other constructors (cannot use pd.Index.rename as this
-        # constructor is also called from PandasMultiIndex)
         index = safe_cast_to_index(array).copy()
 
         if index.name is None:
@@ -323,13 +281,8 @@ class PandasIndex(Index):
 
         dim = var.dims[0]
 
-        # TODO: (benbovy - explicit indexes): add __index__ to ExplicitlyIndexesNDArrayMixin?
-        # this could be eventually used by Variable.to_index() and would remove the need to perform
-        # the checks below.
 
-        # preserve wrapped pd.Index (if any)
         data = getattr(var._data, "array", var.data)
-        # multi-index level variable: get level index
         if isinstance(var._data, PandasMultiIndexingAdapter):
             level = var._data.level
             if level is not None:
@@ -411,12 +364,10 @@ class PandasIndex(Index):
         indxr = indexers[self.dim]
         if isinstance(indxr, Variable):
             if indxr.dims != (self.dim,):
-                # can't preserve a index if result has new dimensions
                 return None
             else:
                 indxr = indxr.data
         if not isinstance(indxr, slice) and is_scalar(indxr):
-            # scalar indexer: drop index
             return None
 
         return self._replace(self.index[indxr])
@@ -479,7 +430,6 @@ class PandasIndex(Index):
                 if np.any(indexer < 0):
                     raise KeyError(f"not all values found in index {coord_name!r}")
 
-            # attach dimension names and/or coordinates to positional indexer
             if isinstance(label, Variable):
                 indexer = Variable(label.dims, indexer)
             elif isinstance(label, DataArray):
@@ -496,7 +446,6 @@ class PandasIndex(Index):
         if how == "outer":
             index = self.index.union(other.index)
         else:
-            # how = "inner"
             index = self.index.intersection(other.index)
 
         coord_dtype = np.result_type(self.coord_dtype, other.coord_dtype)
@@ -536,7 +485,6 @@ class PandasIndex(Index):
         if deep:
             index = self.index.copy(deep=True)
         else:
-            # index will be copied in constructor
             index = self.index
         return self._replace(index)
 
@@ -548,10 +496,6 @@ class PandasIndex(Index):
 
 
 def _check_dim_compat(variables: Mapping[Any, Variable], all_dims: str = "equal"):
-    """Check that all multi-index variable candidates are 1-dimensional and
-    either share the same (single) dimension or each have a different dimension.
-
-    """
     if any([var.ndim != 1 for var in variables.values()]):
         raise ValueError("PandasMultiIndex only accepts 1-dimensional variables")
 
@@ -571,13 +515,8 @@ def _check_dim_compat(variables: Mapping[Any, Variable], all_dims: str = "equal"
 
 
 def remove_unused_levels_categories(index: pd.Index) -> pd.Index:
-    """
-    Remove unused levels from MultiIndex and unused categories from CategoricalIndex
-    """
     if isinstance(index, pd.MultiIndex):
         index = index.remove_unused_levels()
-        # if it contains CategoricalIndex, we need to remove unused categories
-        # manually. See https://github.com/pandas-dev/pandas/issues/30846
         if any(isinstance(lev, pd.CategoricalIndex) for lev in index.levels):
             levels = []
             for i, level in enumerate(index.levels):
@@ -586,11 +525,6 @@ def remove_unused_levels_categories(index: pd.Index) -> pd.Index:
                 else:
                     level = level[index.codes[i]]
                 levels.append(level)
-            # TODO: calling from_array() reorders MultiIndex levels. It would
-            # be best to avoid this, if possible, e.g., by using
-            # MultiIndex.remove_unused_levels() (which does not reorder) on the
-            # part of the MultiIndex that is not categorical, or by fixing this
-            # upstream in pandas.
             index = pd.MultiIndex.from_arrays(levels, names=index.names)
     elif isinstance(index, pd.CategoricalIndex):
         index = index.remove_unused_categories()
@@ -598,7 +532,6 @@ def remove_unused_levels_categories(index: pd.Index) -> pd.Index:
 
 
 class PandasMultiIndex(PandasIndex):
-    """Wrap a pandas.MultiIndex as an xarray compatible index."""
 
     level_coords_dtype: dict[str, Any]
 
@@ -607,7 +540,6 @@ class PandasMultiIndex(PandasIndex):
     def __init__(self, array: Any, dim: Hashable, level_coords_dtype: Any = None):
         super().__init__(array, dim)
 
-        # default index level names
         names = []
         for i, idx in enumerate(self.index.levels):
             name = idx.name or f"{dim}_level_{i}"
@@ -675,15 +607,6 @@ class PandasMultiIndex(PandasIndex):
     def stack(
         cls, variables: Mapping[Any, Variable], dim: Hashable
     ) -> PandasMultiIndex:
-        """Create a new Pandas MultiIndex from the product of 1-d variables (levels) along a
-        new dimension.
-
-        Level variables must have a dimension distinct from each other.
-
-        Keeps levels the same (doesn't refactorize them) so that it gives back the original
-        labels after a stack/unstack roundtrip.
-
-        """
         _check_dim_compat(variables, all_dims="different")
 
         level_indexes = [safe_cast_to_index(var) for var in variables.values()]
@@ -722,11 +645,6 @@ class PandasMultiIndex(PandasIndex):
         current_variables: Mapping[Any, Variable],
         variables: Mapping[Any, Variable],
     ) -> tuple[PandasMultiIndex, IndexVars]:
-        """Create a new multi-index maybe by expanding an existing one with
-        new variables as index levels.
-
-        The index and its corresponding coordinates may be created along a new dimension.
-        """
         names: list[Hashable] = []
         codes: list[list[int]] = []
         levels: list[list[int]] = []
@@ -735,7 +653,6 @@ class PandasMultiIndex(PandasIndex):
         _check_dim_compat({**current_variables, **variables})
 
         if len(current_variables) > 1:
-            # expand from an existing multi-index
             data = cast(
                 PandasMultiIndexingAdapter, next(iter(current_variables.values()))._data
             )
@@ -747,7 +664,6 @@ class PandasMultiIndex(PandasIndex):
                 level_variables[name] = current_variables[name]
 
         elif len(current_variables) == 1:
-            # expand from one 1D variable (no multi-index): convert it to an index level
             var = next(iter(current_variables.values()))
             new_var_name = f"{dim}_level_0"
             names.append(new_var_name)
@@ -773,10 +689,6 @@ class PandasMultiIndex(PandasIndex):
     def keep_levels(
         self, level_variables: Mapping[Any, Variable]
     ) -> PandasMultiIndex | PandasIndex:
-        """Keep only the provided levels and return a new multi-index with its
-        corresponding coordinates.
-
-        """
         index = self.index.droplevel(
             [k for k in self.index.names if k not in level_variables]
         )
@@ -785,7 +697,6 @@ class PandasMultiIndex(PandasIndex):
             level_coords_dtype = {k: self.level_coords_dtype[k] for k in index.names}
             return self._replace(index, level_coords_dtype=level_coords_dtype)
         else:
-            # backward compatibility: rename the level coordinate to the dimension name
             return PandasIndex(
                 index.rename(self.dim),
                 self.dim,
@@ -795,10 +706,6 @@ class PandasMultiIndex(PandasIndex):
     def reorder_levels(
         self, level_variables: Mapping[Any, Variable]
     ) -> PandasMultiIndex:
-        """Re-arrange index levels using input order and return a new multi-index with
-        its corresponding coordinates.
-
-        """
         index = self.index.reorder_levels(level_variables.keys())
         level_coords_dtype = {k: self.level_coords_dtype[k] for k in index.names}
         return self._replace(index, level_coords_dtype=level_coords_dtype)
@@ -851,7 +758,6 @@ class PandasMultiIndex(PandasIndex):
         new_index = None
         scalar_coord_values = {}
 
-        # label(s) given for multi-index level(s)
         if all([lbl in self.index.names for lbl in labels]):
             label_values = {}
             for k, v in labels.items():
@@ -859,7 +765,6 @@ class PandasMultiIndex(PandasIndex):
                 try:
                     label_values[k] = as_scalar(label_array)
                 except ValueError:
-                    # label should be an item not an array-like
                     raise ValueError(
                         "Vectorized selection is not "
                         f"available along coordinate {k!r} (multi-index level)"
@@ -876,11 +781,9 @@ class PandasMultiIndex(PandasIndex):
                     tuple(label_values.values()), level=tuple(label_values.keys())
                 )
                 scalar_coord_values.update(label_values)
-                # GH2619. Raise a KeyError if nothing is chosen
                 if indexer.dtype.kind == "b" and indexer.sum() == 0:
                     raise KeyError(f"{labels} not found")
 
-        # assume one label value given for the multi-index "array" (dimension)
         else:
             if len(labels) > 1:
                 coord_name = next(iter(set(labels) - set(self.index.names)))
@@ -932,12 +835,9 @@ class PandasMultiIndex(PandasIndex):
                     if np.any(indexer < 0):
                         raise KeyError(f"not all values found in index {coord_name!r}")
 
-                # attach dimension names and/or coordinates to positional indexer
                 if isinstance(label, Variable):
                     indexer = Variable(label.dims, indexer)
                 elif isinstance(label, DataArray):
-                    # do not include label-indexer DataArray coordinates that conflict
-                    # with the level names of this index
                     coords = {
                         k: v
                         for k, v in label._coords.items()
@@ -964,12 +864,9 @@ class PandasMultiIndex(PandasIndex):
                 dims_dict = {self.dim: new_index.index.name}
                 drop_coords = [self.dim]
 
-            # variable(s) attrs and encoding metadata are propagated
-            # when replacing the indexes in the resulting xarray object
             new_vars = new_index.create_variables()
             indexes = cast(Dict[Any, Index], {k: new_index for k in new_vars})
 
-            # add scalar variable for each dropped level
             variables = new_vars
             for name, val in scalar_coord_values.items():
                 variables[name] = Variable([], val)
@@ -988,13 +885,11 @@ class PandasMultiIndex(PandasIndex):
 
     def join(self, other, how: str = "inner"):
         if how == "outer":
-            # bug in pandas? need to reset index.name
             other_index = other.index.copy()
             other_index.name = None
             index = self.index.union(other_index)
             index.name = self.dim
         else:
-            # how = "inner"
             index = self.index.intersection(other.index)
 
         level_coords_dtype = {
@@ -1008,7 +903,6 @@ class PandasMultiIndex(PandasIndex):
         if not set(self.index.names) & set(name_dict) and self.dim not in dims_dict:
             return self
 
-        # pandas 1.3.0: could simply do `self.index.rename(names_dict)`
         new_names = [name_dict.get(k, k) for k in self.index.names]
         index = self.index.rename(new_names)
 
@@ -1025,13 +919,6 @@ def create_default_index_implicit(
     dim_variable: Variable,
     all_variables: Mapping | Iterable[Hashable] | None = None,
 ) -> tuple[PandasIndex, IndexVars]:
-    """Create a default index from a dimension variable.
-
-    Create a PandasMultiIndex if the given variable wraps a pandas.MultiIndex,
-    otherwise create a PandasIndex (note that this will become obsolete once we
-    depreciate implicitly passing a pandas.MultiIndex as a coordinate).
-
-    """
     if all_variables is None:
         all_variables = {}
     if not isinstance(all_variables, Mapping):
@@ -1044,13 +931,8 @@ def create_default_index_implicit(
     if isinstance(array, pd.MultiIndex):
         index = PandasMultiIndex(array, name)
         index_vars = index.create_variables()
-        # check for conflict between level names and variable names
         duplicate_names = [k for k in index_vars if k in all_variables and k != name]
         if duplicate_names:
-            # dirty workaround for an edge case where both the dimension
-            # coordinate and the level coordinates are given for the same
-            # multi-index object => do not raise an error
-            # TODO: remove this check when removing the multi-index dimension coordinate
             if len(duplicate_names) < len(index.index.names):
                 conflict = True
             else:
@@ -1072,19 +954,10 @@ def create_default_index_implicit(
     return index, index_vars
 
 
-# generic type that represents either a pandas or an xarray index
 T_PandasOrXarrayIndex = TypeVar("T_PandasOrXarrayIndex", Index, pd.Index)
 
 
 class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
-    """Immutable proxy for Dataset or DataArrary indexes.
-
-    Keys are coordinate names and values may correspond to either pandas or
-    xarray indexes.
-
-    Also provides some utility methods.
-
-    """
 
     _indexes: dict[Any, T_PandasOrXarrayIndex]
     _variables: dict[Any, Variable]
@@ -1103,16 +976,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
         indexes: dict[Any, T_PandasOrXarrayIndex],
         variables: dict[Any, Variable],
     ):
-        """Constructor not for public consumption.
-
-        Parameters
-        ----------
-        indexes : dict
-            Indexes held by this object.
-        variables : dict
-            Indexed coordinate variables in this object.
-
-        """
         self._indexes = indexes
         self._variables = variables
 
@@ -1160,7 +1023,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
         return type(self)(dict(self._indexes), dict(self._variables))
 
     def get_unique(self) -> list[T_PandasOrXarrayIndex]:
-        """Return a list of unique indexes, preserving order."""
 
         unique_indexes: list[T_PandasOrXarrayIndex] = []
         seen: set[int] = set()
@@ -1174,30 +1036,11 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
         return unique_indexes
 
     def is_multi(self, key: Hashable) -> bool:
-        """Return True if ``key`` maps to a multi-coordinate index,
-        False otherwise.
-        """
         return len(self._id_coord_names[self._coord_name_id[key]]) > 1
 
     def get_all_coords(
         self, key: Hashable, errors: ErrorOptions = "raise"
     ) -> dict[Hashable, Variable]:
-        """Return all coordinates having the same index.
-
-        Parameters
-        ----------
-        key : hashable
-            Index key.
-        errors : {"raise", "ignore"}, default: "raise"
-            If "raise", raises a ValueError if `key` is not in indexes.
-            If "ignore", an empty tuple is returned instead.
-
-        Returns
-        -------
-        coords : dict
-            A dictionary of all coordinate variables having the same index.
-
-        """
         if errors not in ["raise", "ignore"]:
             raise ValueError('errors must be either "raise" or "ignore"')
 
@@ -1213,22 +1056,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
     def get_all_dims(
         self, key: Hashable, errors: ErrorOptions = "raise"
     ) -> Mapping[Hashable, int]:
-        """Return all dimensions shared by an index.
-
-        Parameters
-        ----------
-        key : hashable
-            Index key.
-        errors : {"raise", "ignore"}, default: "raise"
-            If "raise", raises a ValueError if `key` is not in indexes.
-            If "ignore", an empty tuple is returned instead.
-
-        Returns
-        -------
-        dims : dict
-            A dictionary of all dimensions shared by an index.
-
-        """
         from .variable import calculate_dimensions
 
         return calculate_dimensions(self.get_all_coords(key, errors=errors))
@@ -1236,7 +1063,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
     def group_by_index(
         self,
     ) -> list[tuple[T_PandasOrXarrayIndex, dict[Hashable, Variable]]]:
-        """Returns a list of unique indexes and their corresponding coordinates."""
 
         index_coords = []
 
@@ -1248,12 +1074,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
         return index_coords
 
     def to_pandas_indexes(self) -> Indexes[pd.Index]:
-        """Returns an immutable proxy for Dataset or DataArrary pandas indexes.
-
-        Raises an error if this proxy contains indexes that cannot be coerced to
-        pandas.Index objects.
-
-        """
         indexes: dict[Hashable, pd.Index] = {}
 
         for k, idx in self._indexes.items():
@@ -1267,10 +1087,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
     def copy_indexes(
         self, deep: bool = True
     ) -> tuple[dict[Hashable, T_PandasOrXarrayIndex], dict[Hashable, Variable]]:
-        """Return a new dictionary with copies of indexes, preserving
-        unique indexes.
-
-        """
         new_indexes = {}
         new_index_vars = {}
 
@@ -1315,20 +1131,6 @@ class Indexes(collections.abc.Mapping, Generic[T_PandasOrXarrayIndex]):
 def default_indexes(
     coords: Mapping[Any, Variable], dims: Iterable
 ) -> dict[Hashable, Index]:
-    """Default indexes for a Dataset/DataArray.
-
-    Parameters
-    ----------
-    coords : Mapping[Any, xarray.Variable]
-        Coordinate variables from which to draw default indexes.
-    dims : iterable
-        Iterable of dimension names.
-
-    Returns
-    -------
-    Mapping from indexing keys (levels/dimension names) to indexes used for
-    indexing along that dimension.
-    """
     indexes: dict[Hashable, Index] = {}
     coord_names = set(coords)
 
@@ -1348,14 +1150,7 @@ def indexes_equal(
     other_variable: Variable,
     cache: dict[tuple[int, int], bool | None] | None = None,
 ) -> bool:
-    """Check if two indexes are equal, possibly with cached results.
-
-    If the two indexes are not of the same type or they do not implement
-    equality, fallback to coordinate labels equality check.
-
-    """
     if cache is None:
-        # dummy cache
         cache = {}
 
     key = (id(index), id(other_index))
@@ -1383,12 +1178,6 @@ def indexes_equal(
 def indexes_all_equal(
     elements: Sequence[tuple[Index, dict[Hashable, Variable]]]
 ) -> bool:
-    """Check if indexes are all equal.
-
-    If they are not of the same type or they do not implement this check, check
-    if their coordinate variables are all equal instead.
-
-    """
 
     def check_variables():
         variables = [e[1] for e in elements]
@@ -1455,12 +1244,6 @@ def filter_indexes_from_coords(
     indexes: Mapping[Any, Index],
     filtered_coord_names: set,
 ) -> dict[Hashable, Index]:
-    """Filter index items given a (sub)set of coordinate names.
-
-    Drop all multi-coordinate related index items for any key missing in the set
-    of coordinate names.
-
-    """
     filtered_indexes: dict[Any, Index] = dict(**indexes)
 
     index_coord_names: dict[Hashable, set[Hashable]] = defaultdict(set)
@@ -1480,10 +1263,7 @@ def assert_no_index_corrupted(
     coord_names: set[Hashable],
     action: str = "remove coordinate(s)",
 ) -> None:
-    """Assert removing coordinates or indexes will not corrupt indexes."""
 
-    # An index may be corrupted when the set of its corresponding coordinate name(s)
-    # partially overlaps the set of coordinate names to remove
     for index, index_coords in indexes.group_by_index():
         common_names = set(index_coords) & coord_names
         if common_names and len(common_names) != len(index_coords):

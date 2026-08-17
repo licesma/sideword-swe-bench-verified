@@ -63,30 +63,12 @@ def check_reduce_dims(reduce_dims, dimensions):
 def unique_value_groups(
     ar, sort: bool = True
 ) -> tuple[np.ndarray | pd.Index, list[list[int]]]:
-    """Group an array by its unique values.
-
-    Parameters
-    ----------
-    ar : array-like
-        Input array. This will be flattened if it is not already 1-D.
-    sort : bool, default: True
-        Whether or not to sort unique values.
-
-    Returns
-    -------
-    values : np.ndarray
-        Sorted, unique values as returned by `np.unique`.
-    indices : list of lists of int
-        Each element provides the integer indices in `ar` with values given by
-        the corresponding value in `unique_values`.
-    """
     inverse, values = pd.factorize(ar, sort=sort)
     if isinstance(values, pd.MultiIndex):
         values.names = ar.names
     groups: list[list[int]] = [[] for _ in range(len(values))]
     for n, g in enumerate(inverse):
         if g >= 0:
-            # pandas uses -1 to mark NaN, but doesn't include them in values
             groups[g].append(n)
     return values, groups
 
@@ -130,7 +112,6 @@ def _is_one_or_none(obj):
 
 
 def _consolidate_slices(slices):
-    """Consolidate adjacent slices in a list of slices."""
     result = []
     last_slice = slice(None)
     for slice_ in slices:
@@ -151,17 +132,6 @@ def _consolidate_slices(slices):
 
 
 def _inverse_permutation_indices(positions):
-    """Like inverse_permutation, but also handles slices.
-
-    Parameters
-    ----------
-    positions : list of ndarray or slice
-        If slice objects, all are assumed to be slices.
-
-    Returns
-    -------
-    np.ndarray of indices or None, if no permutation is necessary.
-    """
     if not positions:
         return None
 
@@ -175,10 +145,6 @@ def _inverse_permutation_indices(positions):
 
 
 class _DummyGroup:
-    """Class for keeping track of grouped dimensions without coordinates.
-
-    Should not be user visible.
-    """
 
     __slots__ = ("name", "coords", "size")
 
@@ -219,20 +185,15 @@ T_Group = TypeVar("T_Group", bound=Union["DataArray", "IndexVariable", _DummyGro
 def _ensure_1d(
     group: T_Group, obj: T_Xarray
 ) -> tuple[T_Group, T_Xarray, Hashable | None, list[Hashable]]:
-    # 1D cases: do nothing
     from .dataarray import DataArray
 
     if isinstance(group, (IndexVariable, _DummyGroup)) or group.ndim == 1:
         return group, obj, None, []
 
     if isinstance(group, DataArray):
-        # try to stack the dims of the group into a single dim
         orig_dims = group.dims
         stacked_dim = "stacked_" + "_".join(map(str, orig_dims))
-        # these dimensions get created by the stack operation
         inserted_dims = [dim for dim in group.dims if dim not in group.coords]
-        # the copy is necessary here, otherwise read only array raises error
-        # in pandas: https://github.com/pydata/pandas/issues/12813
         newgroup = group.stack({stacked_dim: orig_dims}).copy()
         newobj = obj.stack({stacked_dim: orig_dims})
         return cast(T_Group, newgroup), newobj, stacked_dim, inserted_dims
@@ -250,18 +211,6 @@ def _unique_and_monotonic(group: T_Group) -> bool:
 
 
 def _apply_loffset(grouper, result):
-    """
-    (copied from pandas)
-    if loffset is set, offset the result index
-
-    This is NOT an idempotent routine, it will be applied
-    exactly once to the result.
-
-    Parameters
-    ----------
-    result : Series or DataFrame
-        the result of resample
-    """
 
     needs_offset = (
         isinstance(grouper.loffset, (pd.DateOffset, datetime.timedelta))
@@ -276,21 +225,6 @@ def _apply_loffset(grouper, result):
 
 
 class GroupBy(Generic[T_Xarray]):
-    """A object that implements the split-apply-combine pattern.
-
-    Modeled after `pandas.GroupBy`. The `GroupBy` object can be iterated over
-    (unique_value, grouped_array) pairs, but the main way to interact with a
-    groupby object are with the `apply` or `reduce` methods. You can also
-    directly call numpy methods like `mean` or `std`.
-
-    You should create a GroupBy object by using the `DataArray.groupby` or
-    `Dataset.groupby` methods.
-
-    See Also
-    --------
-    Dataset.groupby
-    DataArray.groupby
-    """
 
     __slots__ = (
         "_full_index",
@@ -306,7 +240,6 @@ class GroupBy(Generic[T_Xarray]):
         "_dims",
         "_sizes",
         "_squeeze",
-        # Save unstacked object for flox
         "_original_obj",
         "_original_group",
         "_bins",
@@ -323,30 +256,6 @@ class GroupBy(Generic[T_Xarray]):
         restore_coord_dims: bool = True,
         cut_kwargs: Mapping[Any, Any] | None = None,
     ) -> None:
-        """Create a GroupBy object
-
-        Parameters
-        ----------
-        obj : Dataset or DataArray
-            Object to group.
-        group : Hashable, DataArray or Index
-            Array with the group values or name of the variable.
-        squeeze : bool, default: False
-            If "group" is a coordinate of object, `squeeze` controls whether
-            the subarrays have a dimension of length 1 along that coordinate or
-            if the dimension is squeezed out.
-        grouper : pandas.Grouper, optional
-            Used for grouping values along the `group` array.
-        bins : array-like, optional
-            If `bins` is specified, the groups will be discretized into the
-            specified bins by `pandas.cut`.
-        restore_coord_dims : bool, default: True
-            If True, also restore the dimension order of multi-dimensional
-            coordinates.
-        cut_kwargs : dict-like, optional
-            Extra keyword arguments to pass to `pandas.cut`
-
-        """
         if cut_kwargs is None:
             cut_kwargs = {}
         from .dataarray import DataArray
@@ -366,7 +275,6 @@ class GroupBy(Generic[T_Xarray]):
                 raise ValueError(f"{group.name} must not be empty")
 
             if group.name not in obj.coords and group.name in obj.dims:
-                # DummyGroups should not appear on groupby results
                 group = _DummyGroup(obj, group.name, group.coords)
 
         if getattr(group, "name", None) is None:
@@ -402,7 +310,6 @@ class GroupBy(Generic[T_Xarray]):
         if grouper is not None:
             index = safe_cast_to_index(group)
             if not index.is_monotonic_increasing:
-                # TODO: sort instead of raising an error
                 raise ValueError("index must be monotonic for resampling")
             full_index, first_items = self._get_index_and_items(index, grouper)
             sbins = first_items.values.astype(np.int64)
@@ -411,23 +318,16 @@ class GroupBy(Generic[T_Xarray]):
             ]
             unique_coord = IndexVariable(group.name, first_items.index)
         elif group.dims == (group.name,) and _unique_and_monotonic(group):
-            # no need to factorize
             if not squeeze:
-                # use slices to do views instead of fancy indexing
-                # equivalent to: group_indices = group_indices.reshape(-1, 1)
                 group_indices = [slice(i, i + 1) for i in range(group.size)]
             else:
                 group_indices = np.arange(group.size)
             unique_coord = group
         else:
             if isinstance(group, DataArray) and group.isnull().any():
-                # drop any NaN valued groups.
-                # also drop obj values where group was NaN
-                # Use where instead of reindex to account for duplicate coordinate labels.
                 obj = obj.where(group.notnull(), drop=True)
                 group = group.dropna(group_dim)
 
-            # look through group to find the unique values
             group_as_index = safe_cast_to_index(group)
             sort = bins is None and (not isinstance(group_as_index, pd.MultiIndex))
             unique_values, group_indices = unique_value_groups(
@@ -445,7 +345,6 @@ class GroupBy(Generic[T_Xarray]):
                     "Failed to group data. Are you grouping by a variable that is all NaN?"
                 )
 
-        # specification for the groupby operation
         self._obj: T_Xarray = obj
         self._group = group
         self._group_dim = group_dim
@@ -458,22 +357,12 @@ class GroupBy(Generic[T_Xarray]):
         self._bins = bins
         self._squeeze = squeeze
 
-        # cached attributes
         self._groups: dict[GroupKey, slice | int | list[int]] | None = None
         self._dims: tuple[Hashable, ...] | Frozen[Hashable, int] | None = None
         self._sizes: Frozen[Hashable, int] | None = None
 
     @property
     def sizes(self) -> Frozen[Hashable, int]:
-        """Ordered mapping from dimension names to lengths.
-
-        Immutable.
-
-        See Also
-        --------
-        DataArray.sizes
-        Dataset.sizes
-        """
         if self._sizes is None:
             self._sizes = self._obj.isel(
                 {self._group_dim: self._group_indices[0]}
@@ -505,18 +394,11 @@ class GroupBy(Generic[T_Xarray]):
 
     @property
     def groups(self) -> dict[GroupKey, slice | int | list[int]]:
-        """
-        Mapping from group labels to indices. The indices can be used to index the underlying object.
-        """
-        # provided to mimic pandas.groupby
         if self._groups is None:
             self._groups = dict(zip(self._unique_coord.values, self._group_indices))
         return self._groups
 
     def __getitem__(self, key: GroupKey) -> T_Xarray:
-        """
-        Get DataArray or Dataset corresponding to a particular group label.
-        """
         return self._obj.isel({self._group_dim: self.groups[key]})
 
     def __len__(self) -> int:
@@ -548,7 +430,6 @@ class GroupBy(Generic[T_Xarray]):
         return full_index, first_items
 
     def _iter_grouped(self) -> Iterator[T_Xarray]:
-        """Iterate over each element in this group"""
         for indices in self._group_indices:
             yield self._obj.isel({self._group_dim: indices})
 
@@ -603,8 +484,6 @@ class GroupBy(Generic[T_Xarray]):
                 "is not a dimension on the other argument"
             )
 
-        # Broadcast out scalars for backwards compatibility
-        # TODO: get rid of this when fixing GH2145
         for var in other.coords:
             if other[var].ndim == 0:
                 other[var] = (
@@ -617,8 +496,6 @@ class GroupBy(Generic[T_Xarray]):
         result = g(obj, expanded)
 
         if group.ndim > 1:
-            # backcompat:
-            # TODO: get rid of this when fixing GH2145
             for var in set(obj.coords) - set(obj.xindexes):
                 if set(obj[var].dims) < set(group.dims):
                     result[var] = obj[var].reset_coords(drop=True).broadcast_like(group)
@@ -631,17 +508,12 @@ class GroupBy(Generic[T_Xarray]):
         return result
 
     def _maybe_restore_empty_groups(self, combined):
-        """Our index contained empty groups (e.g., from a resampling). If we
-        reduced on that dimension, we want to restore the full index.
-        """
         if self._full_index is not None and self._group.name in combined.dims:
             indexers = {self._group.name: self._full_index}
             combined = combined.reindex(**indexers)
         return combined
 
     def _maybe_unstack(self, obj):
-        """This gets called if we are applying on an array with a
-        multidimensional group."""
         if self._stacked_dim is not None and self._stacked_dim in obj.dims:
             obj = obj.unstack(self._stacked_dim)
             for dim in self._inserted_dims:
@@ -656,7 +528,6 @@ class GroupBy(Generic[T_Xarray]):
         keep_attrs: bool | None = None,
         **kwargs: Any,
     ):
-        """Adaptor function that translates our groupby API to that of flox."""
         from flox.xarray import xarray_reduce
 
         from .dataset import Dataset
@@ -666,9 +537,6 @@ class GroupBy(Generic[T_Xarray]):
         if keep_attrs is None:
             keep_attrs = _get_keep_attrs(default=True)
 
-        # preserve current strategy (approximately) for dask groupby.
-        # We want to control the default anyway to prevent surprises
-        # if flox decides to change its default
         kwargs.setdefault("method", "split-reduce")
 
         numeric_only = kwargs.pop("numeric_only", None)
@@ -681,9 +549,6 @@ class GroupBy(Generic[T_Xarray]):
         else:
             non_numeric = {}
 
-        # weird backcompat
-        # reducing along a unique indexed dimension with squeeze=True
-        # should raise an error
         if (
             dim is None or dim == self._group.name
         ) and self._group.name in obj.xindexes:
@@ -691,7 +556,6 @@ class GroupBy(Generic[T_Xarray]):
             if index.is_unique and self._squeeze:
                 raise ValueError(f"cannot reduce over dimensions {self._group.name!r}")
 
-        # group is only passed by resample
         group = kwargs.pop("group", None)
         if group is None:
             if isinstance(self._original_group, _DummyGroup):
@@ -715,8 +579,6 @@ class GroupBy(Generic[T_Xarray]):
         else:
             parsed_dim = tuple(dim)  # type:ignore[arg-type]
 
-        # Do this so we raise the same error message whether flox is present or not.
-        # Better to control it here than in flox.
         if any(
             d not in group.dims and d not in self._original_obj.dims for d in parsed_dim
         ):
@@ -725,20 +587,12 @@ class GroupBy(Generic[T_Xarray]):
         expected_groups: tuple[np.ndarray | Any, ...]
         isbin: bool | Sequence[bool]
         if self._bins is not None:
-            # TODO: fix this; When binning by time, self._bins is a DatetimeIndex
             expected_groups = (np.array(self._bins),)
             isbin = (True,)
-            # This is an annoying hack. Xarray returns np.nan
-            # when there are no observations in a bin, instead of 0.
-            # We can fake that here by forcing min_count=1.
             if kwargs["func"] == "count":
                 if "fill_value" not in kwargs or kwargs["fill_value"] is None:
                     kwargs["fill_value"] = np.nan
-                    # note min_count makes no sense in the xarray world
-                    # as a kwarg for count, so this should be OK
                     kwargs["min_count"] = 1
-            # empty bins have np.nan regardless of dtype
-            # flox's default would not set np.nan for integer dtypes
             kwargs.setdefault("fill_value", np.nan)
         else:
             expected_groups = (self._unique_coord.values,)
@@ -754,11 +608,8 @@ class GroupBy(Generic[T_Xarray]):
             **kwargs,
         )
 
-        # Ignore error when the groupby reduction is effectively
-        # a reduction of the underlying dataset
         result = result.drop_vars(unindexed_dims, errors="ignore")
 
-        # broadcast and restore non-numeric data variables (backcompat)
         for name, var in non_numeric.items():
             if all(d not in var.dims for d in parsed_dim):
                 result[name] = var.variable.set_dims(
@@ -766,43 +617,14 @@ class GroupBy(Generic[T_Xarray]):
                 )
 
         if self._bins is not None:
-            # bins provided to flox are at full precision
-            # the bin edge labels have a default precision of 3
-            # reassign to fix that.
             assert self._full_index is not None
             result[self._group.name] = self._full_index
-            # Fix dimension order when binning a dimension coordinate
-            # Needed as long as we do a separate code path for pint;
-            # For some reason Datasets and DataArrays behave differently!
             if isinstance(self._obj, Dataset) and self._group_dim in self._obj.dims:
                 result = result.transpose(self._group.name, ...)
 
         return result
 
     def fillna(self, value: Any) -> T_Xarray:
-        """Fill missing values in this object by group.
-
-        This operation follows the normal broadcasting and alignment rules that
-        xarray uses for binary arithmetic, except the result is aligned to this
-        object (``join='left'``) instead of aligned to the intersection of
-        index coordinates (``join='inner'``).
-
-        Parameters
-        ----------
-        value
-            Used to fill all matching missing values by group. Needs
-            to be of a valid type for the wrapped object's fillna
-            method.
-
-        Returns
-        -------
-        same type as the grouped object
-
-        See Also
-        --------
-        Dataset.fillna
-        DataArray.fillna
-        """
         return ops.fillna(self, value)
 
     def quantile(
@@ -946,30 +768,10 @@ class GroupBy(Generic[T_Xarray]):
         )
 
     def where(self, cond, other=dtypes.NA) -> T_Xarray:
-        """Return elements from `self` or `other` depending on `cond`.
-
-        Parameters
-        ----------
-        cond : DataArray or Dataset
-            Locations at which to preserve this objects values. dtypes have to be `bool`
-        other : scalar, DataArray or Dataset, optional
-            Value to use for locations in this object where ``cond`` is False.
-            By default, inserts missing values.
-
-        Returns
-        -------
-        same type as the grouped object
-
-        See Also
-        --------
-        Dataset.where
-        """
         return ops.where_method(self, cond, other)
 
     def _first_or_last(self, op, skipna, keep_attrs):
         if isinstance(self._group_indices[0], integer_types):
-            # NB. this is currently only used for reductions along an existing
-            # dimension
             return self._obj
         if keep_attrs is None:
             keep_attrs = _get_keep_attrs(default=True)
@@ -978,21 +780,12 @@ class GroupBy(Generic[T_Xarray]):
         )
 
     def first(self, skipna: bool | None = None, keep_attrs: bool | None = None):
-        """Return the first element of each group along the group dimension"""
         return self._first_or_last(duck_array_ops.first, skipna, keep_attrs)
 
     def last(self, skipna: bool | None = None, keep_attrs: bool | None = None):
-        """Return the last element of each group along the group dimension"""
         return self._first_or_last(duck_array_ops.last, skipna, keep_attrs)
 
     def assign_coords(self, coords=None, **coords_kwargs):
-        """Assign coordinates by group.
-
-        See Also
-        --------
-        Dataset.assign_coords
-        Dataset.swap_dims
-        """
         coords_kwargs = either_dict_or_kwargs(coords, coords_kwargs, "assign_coords")
         return self.map(lambda ds: ds.assign_coords(**coords_kwargs))
 
@@ -1007,7 +800,6 @@ def _maybe_reorder(xarray_obj, dim, positions):
 
 
 class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
-    """GroupBy object specialized to grouping DataArray objects"""
 
     __slots__ = ()
     _dims: tuple[Hashable, ...] | None
@@ -1020,20 +812,11 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
         return self._dims
 
     def _iter_grouped_shortcut(self):
-        """Fast version of `_iter_grouped` that yields Variables without
-        metadata
-        """
         var = self._obj.variable
         for indices in self._group_indices:
             yield var[{self._group_dim: indices}]
 
     def _concat_shortcut(self, applied, dim, positions=None):
-        # nb. don't worry too much about maintaining this method -- it does
-        # speed things up, but it's not very interpretable and there are much
-        # faster alternatives (e.g., doing the grouped aggregation in a
-        # compiled language)
-        # TODO: benbovy - explicit indexes: this fast implementation doesn't
-        # create an explicit index for the stacked dim coordinate
         stacked = Variable.concat(applied, dim, shortcut=True)
         reordered = _maybe_reorder(stacked, dim, positions)
         return self._obj._replace_maybe_drop_dims(reordered)
@@ -1045,7 +828,7 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
             if dimension in self._obj.dims:
                 axis = self._obj.get_axis_num(dimension)
             else:
-                axis = 1e6  # some arbitrarily high value
+                axis = 1e6
             return axis
 
         new_order = sorted(stacked.dims, key=lookup_order)
@@ -1058,59 +841,11 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
         shortcut: bool | None = None,
         **kwargs: Any,
     ) -> DataArray:
-        """Apply a function to each array in the group and concatenate them
-        together into a new array.
-
-        `func` is called like `func(ar, *args, **kwargs)` for each array `ar`
-        in this group.
-
-        Apply uses heuristics (like `pandas.GroupBy.apply`) to figure out how
-        to stack together the array. The rule is:
-
-        1. If the dimension along which the group coordinate is defined is
-           still in the first grouped array after applying `func`, then stack
-           over this dimension.
-        2. Otherwise, stack over the new dimension given by name of this
-           grouping (the argument to the `groupby` function).
-
-        Parameters
-        ----------
-        func : callable
-            Callable to apply to each array.
-        shortcut : bool, optional
-            Whether or not to shortcut evaluation under the assumptions that:
-
-            (1) The action of `func` does not depend on any of the array
-                metadata (attributes or coordinates) but only on the data and
-                dimensions.
-            (2) The action of `func` creates arrays with homogeneous metadata,
-                that is, with the same dimensions and attributes.
-
-            If these conditions are satisfied `shortcut` provides significant
-            speedup. This should be the case for many common groupby operations
-            (e.g., applying numpy ufuncs).
-        *args : tuple, optional
-            Positional arguments passed to `func`.
-        **kwargs
-            Used to call `func(ar, **kwargs)` for each array `ar`.
-
-        Returns
-        -------
-        applied : DataArray
-            The result of splitting, applying and combining this array.
-        """
         grouped = self._iter_grouped_shortcut() if shortcut else self._iter_grouped()
         applied = (maybe_wrap_array(arr, func(arr, *args, **kwargs)) for arr in grouped)
         return self._combine(applied, shortcut=shortcut)
 
     def apply(self, func, shortcut=False, args=(), **kwargs):
-        """
-        Backward compatible implementation of ``map``
-
-        See Also
-        --------
-        DataArrayGroupBy.map
-        """
         warnings.warn(
             "GroupBy.apply may be deprecated in the future. Using GroupBy.map is encouraged",
             PendingDeprecationWarning,
@@ -1119,7 +854,6 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
         return self.map(func, shortcut=shortcut, args=args, **kwargs)
 
     def _combine(self, applied, shortcut=False):
-        """Recombine the applied objects like the original."""
         applied_example, applied = peek_at(applied)
         coord, dim, positions = self._infer_concat_args(applied_example)
         if shortcut:
@@ -1129,9 +863,7 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
             combined = _maybe_reorder(combined, dim, positions)
 
         if isinstance(combined, type(self._obj)):
-            # only restore dimension order for arrays
             combined = self._restore_dim_order(combined)
-        # assign coord and index when the applied function does not return that coord
         if coord is not None and dim not in applied_example.dims:
             index, index_vars = create_default_index_implicit(coord)
             indexes = {k: index for k in index_vars}
@@ -1151,35 +883,6 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
         shortcut: bool = True,
         **kwargs: Any,
     ) -> DataArray:
-        """Reduce the items in this group by applying `func` along some
-        dimension(s).
-
-        Parameters
-        ----------
-        func : callable
-            Function which can be called in the form
-            `func(x, axis=axis, **kwargs)` to return the result of collapsing
-            an np.ndarray over an integer valued axis.
-        dim : "...", str, Iterable of Hashable or None, optional
-            Dimension(s) over which to apply `func`. If None, apply over the
-            groupby dimension, if "..." apply over all dimensions.
-        axis : int or sequence of int, optional
-            Axis(es) over which to apply `func`. Only one of the 'dimension'
-            and 'axis' arguments can be supplied. If neither are supplied, then
-            `func` is calculated over all dimension for each group item.
-        keep_attrs : bool, optional
-            If True, the datasets's attributes (`attrs`) will be copied from
-            the original object to the new one.  If False (default), the new
-            object will be returned without attributes.
-        **kwargs : dict
-            Additional keyword arguments passed on to `func`.
-
-        Returns
-        -------
-        reduced : Array
-            Array with summarized data and the indicated dimension(s)
-            removed.
-        """
         if dim is None:
             dim = [self._group_dim]
 
@@ -1201,7 +904,6 @@ class DataArrayGroupByBase(GroupBy["DataArray"], DataArrayGroupbyArithmetic):
         return self.map(reduce_array, shortcut=shortcut)
 
 
-# https://github.com/python/mypy/issues/9031
 class DataArrayGroupBy(  # type: ignore[misc]
     DataArrayGroupByBase,
     DataArrayGroupByAggregations,
@@ -1229,47 +931,10 @@ class DatasetGroupByBase(GroupBy["Dataset"], DatasetGroupbyArithmetic):
         shortcut: bool | None = None,
         **kwargs: Any,
     ) -> Dataset:
-        """Apply a function to each Dataset in the group and concatenate them
-        together into a new Dataset.
-
-        `func` is called like `func(ds, *args, **kwargs)` for each dataset `ds`
-        in this group.
-
-        Apply uses heuristics (like `pandas.GroupBy.apply`) to figure out how
-        to stack together the datasets. The rule is:
-
-        1. If the dimension along which the group coordinate is defined is
-           still in the first grouped item after applying `func`, then stack
-           over this dimension.
-        2. Otherwise, stack over the new dimension given by name of this
-           grouping (the argument to the `groupby` function).
-
-        Parameters
-        ----------
-        func : callable
-            Callable to apply to each sub-dataset.
-        args : tuple, optional
-            Positional arguments to pass to `func`.
-        **kwargs
-            Used to call `func(ds, **kwargs)` for each sub-dataset `ar`.
-
-        Returns
-        -------
-        applied : Dataset
-            The result of splitting, applying and combining this dataset.
-        """
-        # ignore shortcut if set (for now)
         applied = (func(ds, *args, **kwargs) for ds in self._iter_grouped())
         return self._combine(applied)
 
     def apply(self, func, args=(), shortcut=None, **kwargs):
-        """
-        Backward compatible implementation of ``map``
-
-        See Also
-        --------
-        DatasetGroupBy.map
-        """
 
         warnings.warn(
             "GroupBy.apply may be deprecated in the future. Using GroupBy.map is encouraged",
@@ -1279,12 +944,10 @@ class DatasetGroupByBase(GroupBy["Dataset"], DatasetGroupbyArithmetic):
         return self.map(func, shortcut=shortcut, args=args, **kwargs)
 
     def _combine(self, applied):
-        """Recombine the applied objects like the original."""
         applied_example, applied = peek_at(applied)
         coord, dim, positions = self._infer_concat_args(applied_example)
         combined = concat(applied, dim)
         combined = _maybe_reorder(combined, dim, positions)
-        # assign coord when the applied function does not return that coord
         if coord is not None and dim not in applied_example.dims:
             index, index_vars = create_default_index_implicit(coord)
             indexes = {k: index for k in index_vars}
@@ -1304,35 +967,6 @@ class DatasetGroupByBase(GroupBy["Dataset"], DatasetGroupbyArithmetic):
         shortcut: bool = True,
         **kwargs: Any,
     ) -> Dataset:
-        """Reduce the items in this group by applying `func` along some
-        dimension(s).
-
-        Parameters
-        ----------
-        func : callable
-            Function which can be called in the form
-            `func(x, axis=axis, **kwargs)` to return the result of collapsing
-            an np.ndarray over an integer valued axis.
-        dim : ..., str, Iterable of Hashable or None, optional
-            Dimension(s) over which to apply `func`. By default apply over the
-            groupby dimension, with "..." apply over all dimensions.
-        axis : int or sequence of int, optional
-            Axis(es) over which to apply `func`. Only one of the 'dimension'
-            and 'axis' arguments can be supplied. If neither are supplied, then
-            `func` is calculated over all dimension for each group item.
-        keep_attrs : bool, optional
-            If True, the datasets's attributes (`attrs`) will be copied from
-            the original object to the new one.  If False (default), the new
-            object will be returned without attributes.
-        **kwargs : dict
-            Additional keyword arguments passed on to `func`.
-
-        Returns
-        -------
-        reduced : Dataset
-            Array with summarized data and the indicated dimension(s)
-            removed.
-        """
         if dim is None:
             dim = [self._group_dim]
 
@@ -1354,16 +988,9 @@ class DatasetGroupByBase(GroupBy["Dataset"], DatasetGroupbyArithmetic):
         return self.map(reduce_dataset)
 
     def assign(self, **kwargs: Any) -> Dataset:
-        """Assign data variables by group.
-
-        See Also
-        --------
-        Dataset.assign
-        """
         return self.map(lambda ds: ds.assign(**kwargs))
 
 
-# https://github.com/python/mypy/issues/9031
 class DatasetGroupBy(  # type: ignore[misc]
     DatasetGroupByBase,
     DatasetGroupByAggregations,

@@ -1,0 +1,24 @@
+sideword/1  xarray/core/resample.py  23 records  ~2280 tok
+Resample                                               doc   12L
+Resample._flox_reduce#assign:repeats                   lead  1L
+Resample._drop_coords                                  doc   1L
+Resample.pad                                           doc   16L
+Resample.backfill                                      doc   16L
+Resample.nearest                                       doc   17L
+Resample.interpolate                                   doc   27L
+Resample._interpolate                                  doc   1L
+DataArrayResample                                      lead  1L
+DataArrayResample                                      doc   3L
+DataArrayResample.map                                  doc   41L
+DataArrayResample.map#assign:combined                  lead  2L
+DataArrayResample.map#if:self._dim in combined.coords  lead  3L
+DataArrayResample.apply                                doc   7L
+DataArrayResample.asfreq                               doc   7L
+DatasetResample                                        lead  1L
+DatasetResample                                        doc   1L
+DatasetResample.map                                    doc   29L
+DatasetResample.map#assign:applied                     lead  1L
+DatasetResample.map#if:self._dim in combined.coords    lead  3L
+DatasetResample.apply                                  doc   7L
+DatasetResample.reduce                                 doc   24L
+DatasetResample.asfreq                                 doc   7L

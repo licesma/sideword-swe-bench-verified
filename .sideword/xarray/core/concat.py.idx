@@ -1,0 +1,36 @@
+sideword/1  xarray/core/concat.py  35 records  ~1550 tok
+concat~3#import:.dataarray                                lead   3L
+_calc_concat_dim_index                                    doc    4L
+_calc_concat_over                                         doc    3L
+_calc_concat_over#assign:concat_over                      lead   1L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset) lead   1L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/if:len(variables) == 1/break lead   2L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/for:var in variables[1:] lead   1L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/for:var in variables[1:]/if:equals[k] is not True/break lead   3L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/if:equals[k] is False/elif:equals[k] is None/assign:v_lhs lead   4L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/if:equals[k] is False/elif:equals[k] is None/assign:computed lead   1L
+_calc_concat_over.process_subset_opt#if:isinstance(opt, str)/if:opt == "different"/for:k in getattr(datasets[0], subset)/if:k not in concat_over/if:equals[k] is False/elif:equals[k] is None/for:ds_rhs in datasets[1:]/if:not getattr(v_lhs, compat)(v_rhs)/for:ds, v in zip(datasets[1:], computed) lead   2L
+_parse_datasets                                           lead   1L
+_parse_datasets#assign:data_vars                          trail  1L
+_parse_datasets#assign:dim_coords                         trail  1L
+_parse_datasets#assign:dims_sizes                         trail  1L
+_parse_datasets#for:ds in datasets/for:dim in ds.dims     lead   1L
+_dataset_concat                                           doc    3L
+_dataset_concat#assign:datasets~2                         lead   1L
+_dataset_concat#call:dim_coords.pop                       lead   1L
+_dataset_concat#if:(dim in coord_names or dim in data_names) and dim not in dim_names lead   1L
+_dataset_concat#if:(dim in coord_names or dim in data_names) and dim not in dim_names/assign:datasets lead   1L
+_dataset_concat#assign:concat_over, equals, concat_dim_lengths lead   1L
+_dataset_concat#assign:variables_to_merge                 lead   1L
+_dataset_concat#assign:result_attrs                       lead   1L
+_dataset_concat#for:ds in datasets[1:]                    lead   1L
+_dataset_concat.ensure_common_dims                        lead   2L
+_dataset_concat.ensure_common_dims#assign:common_dims     lead   3L
+_dataset_concat.get_indexes                               lead   5L
+_dataset_concat#for:name in datasets[0].variables         lead   2L
+_dataset_concat#for:name in datasets[0].variables/if:name in concat_over and name not in result_indexes/assign:indexes lead   2L
+_dataset_concat#for:name in datasets[0].variables/if:name in concat_over and name not in result_indexes/if:indexes/if:name in datasets[0]._indexes/else/assign:idx_vars lead   1L
+_dataset_concat#for:name in datasets[0].variables/if:name in concat_over and name not in result_indexes/elif:name in result_vars/assign:result_vars[name] lead   1L
+_dataset_concat#if:index is not None/if:dim_var is not None lead   1L
+_dataset_concat#assign:result~4                           lead   1L
+_dataarray_concat#for:n, arr in enumerate(arrays)/if:n == 0/elif:name != arr.name/if:compat == "identical"/else/assign:arr lead   1L

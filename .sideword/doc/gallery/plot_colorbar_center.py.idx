@@ -1,0 +1,8 @@
+sideword/1  doc/gallery/plot_colorbar_center.py  7 records  ~140 tok
+<module>                        doc   8L
+ds                              lead  1L
+<module>#call:air.plot~1        lead  1L
+airc                            lead  1L
+<module>#call:air.plot~2        lead  1L
+<module>#call:airc.plot~2       lead  1L
+<module>#call:plt.tight_layout  lead  1L

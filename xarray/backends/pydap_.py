@@ -42,11 +42,8 @@ class PydapArrayWrapper(BackendArray):
         )
 
     def _getitem(self, key):
-        # pull the data from the array attribute if possible, to avoid
-        # downloading coordinate data twice
         array = getattr(self.array, "array", self.array)
         result = robust_getitem(array, key, catch=ValueError)
-        # in some cases, pydap doesn't squeeze axes automatically like numpy
         axis = tuple(n for n, k in enumerate(key) if isinstance(k, integer_types))
         if result.ndim + len(axis) != array.ndim and axis:
             result = np.squeeze(result, axis)
@@ -58,12 +55,8 @@ def _fix_attributes(attributes):
     attributes = dict(attributes)
     for k in list(attributes):
         if k.lower() == "global" or k.lower().endswith("_global"):
-            # move global attributes to the top level, like the netcdf-C
-            # DAP client
             attributes.update(attributes.pop(k))
         elif is_dict_like(attributes[k]):
-            # Make Hierarchical attributes to a single level with a
-            # dot-separated key
             attributes.update(
                 {
                     f"{k}.{k_child}": v_child
@@ -74,18 +67,8 @@ def _fix_attributes(attributes):
 
 
 class PydapDataStore(AbstractDataStore):
-    """Store for accessing OpenDAP datasets with pydap.
-
-    This store provides an alternative way to access OpenDAP datasets that may
-    be useful if the netCDF4 library is not available.
-    """
 
     def __init__(self, ds):
-        """
-        Parameters
-        ----------
-        ds : pydap DatasetType
-        """
         self.ds = ds
 
     @classmethod
@@ -139,20 +122,6 @@ class PydapDataStore(AbstractDataStore):
 
 
 class PydapBackendEntrypoint(BackendEntrypoint):
-    """
-    Backend for steaming datasets over the internet using
-    the Data Access Protocol, also known as DODS or OPeNDAP
-    based on the pydap package.
-
-    This backend is selected by default for urls.
-
-    For more information about the underlying library, visit:
-    https://www.pydap.org
-
-    See Also
-    --------
-    backends.PydapDataStore
-    """
 
     available = module_available("pydap")
     description = "Open remote datasets via OPeNDAP using pydap in Xarray"

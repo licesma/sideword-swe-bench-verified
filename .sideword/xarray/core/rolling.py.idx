@@ -1,0 +1,33 @@
+sideword/1  xarray/core/rolling.py  32 records  ~2510 tok
+bottleneck                                                lead   1L
+Rolling                                                   doc    9L
+Rolling.__init__                                          doc    22L
+Rolling.__init__#if:min_periods is not None and min_periods <= 0 lead   1L
+Rolling.__repr__                                          doc    1L
+Rolling._reduce_method                                    doc    2L
+Rolling._mapping_to_list#if:allow_allsame                 trail  1L
+DataArrayRolling.__init__                                 doc    30L
+DataArrayRolling.window_labels                            lead   1L
+DataArrayRolling.reduce#assign:fillna                     lead   1L
+DataArrayRolling.reduce#assign:counts                     lead   1L
+DataArrayRolling._counts                                  doc    1L
+DataArrayRolling._counts#assign:counts                    lead   4L
+DataArrayRolling._bottleneck_reduce#if:self.min_periods is not None and self.min_periods == 0 lead   3L
+DataArrayRolling._bottleneck_reduce#if:self.center[0]~1/if:is_duck_dask_array(padded.data)/assign:shift lead   2L
+DataArrayRolling._numpy_or_bottleneck_reduce#if:OPTIONS["use_bottleneck"] and bottleneck_move_func is not None and not is_duck_dask_array(self.obj.data) and self.ndim == 1/return lead   3L
+DatasetRolling.__init__                                   doc    30L
+DatasetRolling.rollings                                   lead   1L
+DatasetRolling.__init__#for:key, da in self.obj.data_vars.items()/assign:dims, center lead   1L
+DatasetRolling._dataset_implementation#for:key, da in self.obj.data_vars.items()/if:any(d in da.dims for d in self.dim)/else/if:not keep_attrs lead   1L
+DatasetRolling.reduce                                     doc    21L
+DatasetRolling.construct                                  doc    20L
+DatasetRolling.construct#for:key, da in self.obj.data_vars.items()/assign:dims lead   1L
+DatasetRolling.construct#for:key, da in self.obj.data_vars.items()/if:not keep_attrs lead   1L
+Coarsen                                                   doc    7L
+Coarsen.__init__                                          doc    21L
+Coarsen.__repr__                                          doc    1L
+Coarsen.construct#assign:should_be_coords                 lead   1L
+DataArrayCoarsen._reduce_method                           doc    4L
+DatasetCoarsen._reduce_method                             doc    4L
+DatasetCoarsen._reduce_method.wrapped_func#for:c, v in self.obj.coords.items()/assign:coords[c] lead   2L
+DatasetCoarsen.reduce                                     doc    22L

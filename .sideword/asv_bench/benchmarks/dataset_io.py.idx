@@ -1,0 +1,9 @@
+sideword/1  asv_bench/benchmarks/dataset_io.py  8 records  ~240 tok
+IOSingleNetCDF                                      doc   4L
+IOSingleNetCDF.make_ds#call:_skip_slow              lead  2L
+IOSingleNetCDF.ds                                   lead  1L
+IOMultipleNetCDF                                    doc   4L
+IOMultipleNetCDF.make_ds#call:_skip_slow            lead  2L
+IOMultipleNetCDF.ds                                 lead  1L
+create_delayed_write#call:_skip_slow                lead  2L
+IOWriteNetCDFDaskDistributed.setup#call:_skip_slow  lead  2L

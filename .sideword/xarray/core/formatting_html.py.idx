@@ -1,0 +1,8 @@
+sideword/1  xarray/core/formatting_html.py  7 records  ~180 tok
+_load_static_files                  doc   1L
+short_data_repr_html                doc   1L
+_icon#return                        lead  1L
+summarize_variable#assign:attrs_id  lead  1L
+collapsible_section#assign:data_id  lead  1L
+array_section#assign:data_id        lead  1L
+_obj_repr                           doc   5L

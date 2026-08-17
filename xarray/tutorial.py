@@ -1,10 +1,3 @@
-"""
-Useful for:
-
-* users learning xarray
-* building tutorials in the documentation.
-
-"""
 from __future__ import annotations
 
 import os
@@ -83,7 +76,6 @@ def _check_netcdf_engine_installed(name):
                 )
 
 
-# idea borrowed from Seaborn
 def open_dataset(
     name: str,
     cache: bool = True,
@@ -92,42 +84,6 @@ def open_dataset(
     engine: T_Engine = None,
     **kws,
 ) -> Dataset:
-    """
-    Open a dataset from the online repository (requires internet).
-
-    If a local copy is found then always use that to avoid network traffic.
-
-    Available datasets:
-
-    * ``"air_temperature"``: NCEP reanalysis subset
-    * ``"air_temperature_gradient"``: NCEP reanalysis subset with approximate x,y gradients
-    * ``"basin_mask"``: Dataset with ocean basins marked using integers
-    * ``"ASE_ice_velocity"``: MEaSUREs InSAR-Based Ice Velocity of the Amundsen Sea Embayment, Antarctica, Version 1
-    * ``"rasm"``: Output of the Regional Arctic System Model (RASM)
-    * ``"ROMS_example"``: Regional Ocean Model System (ROMS) output
-    * ``"tiny"``: small synthetic dataset with a 1D data variable
-    * ``"era5-2mt-2019-03-uk.grib"``: ERA5 temperature data over the UK
-    * ``"eraint_uvz"``: data from ERA-Interim reanalysis, monthly averages of upper level data
-    * ``"ersstv5"``: NOAA's Extended Reconstructed Sea Surface Temperature monthly averages
-
-    Parameters
-    ----------
-    name : str
-        Name of the file containing the dataset.
-        e.g. 'air_temperature'
-    cache_dir : path-like, optional
-        The directory in which to search for and write cached data.
-    cache : bool, optional
-        If True, then cache data locally for use on subsequent calls
-    **kws : dict, optional
-        Passed to xarray.open_dataset
-
-    See Also
-    --------
-    tutorial.load_dataset
-    open_dataset
-    load_dataset
-    """
     try:
         import pooch
     except ImportError as e:
@@ -145,7 +101,6 @@ def open_dataset(
     else:
         path = pathlib.Path(name)
         if not path.suffix:
-            # process the name
             default_extension = ".nc"
             if engine is None:
                 _check_netcdf_engine_installed(name)
@@ -156,7 +111,6 @@ def open_dataset(
 
         url = f"{base_url}/raw/{version}/{path.name}"
 
-    # retrieve the file
     filepath = pooch.retrieve(url=url, known_hash=None, path=cache_dir)
     ds = _open_dataset(filepath, engine=engine, **kws)
     if not cache:
@@ -173,44 +127,6 @@ def open_rasterio(
     cache_dir=None,
     **kws,
 ):
-    """
-    Open a rasterio dataset from the online repository (requires internet).
-
-    .. deprecated:: 0.20.0
-
-        Deprecated in favor of rioxarray.
-        For information about transitioning, see:
-        https://corteva.github.io/rioxarray/stable/getting_started/getting_started.html
-
-    If a local copy is found then always use that to avoid network traffic.
-
-    Available datasets:
-
-    * ``"RGB.byte"``: TIFF file derived from USGS Landsat 7 ETM imagery.
-    * ``"shade"``: TIFF file derived from from USGS SRTM 90 data
-
-    ``RGB.byte`` and ``shade`` are downloaded from the ``rasterio`` repository [1]_.
-
-    Parameters
-    ----------
-    name : str
-        Name of the file containing the dataset.
-        e.g. 'RGB.byte'
-    cache_dir : path-like, optional
-        The directory in which to search for and write cached data.
-    cache : bool, optional
-        If True, then cache data locally for use on subsequent calls
-    **kws : dict, optional
-        Passed to xarray.open_rasterio
-
-    See Also
-    --------
-    xarray.open_rasterio
-
-    References
-    ----------
-    .. [1] https://github.com/rasterio/rasterio
-    """
     warnings.warn(
         "open_rasterio is Deprecated in favor of rioxarray. "
         "For information about transitioning, see: "
@@ -234,7 +150,6 @@ def open_rasterio(
     if url is None:
         raise ValueError(f"unknown rasterio dataset: {name}")
 
-    # retrieve the file
     filepath = pooch.retrieve(url=url, known_hash=None, path=cache_dir)
     arr = _open_rasterio(filepath, **kws)
     if not cache:
@@ -245,55 +160,11 @@ def open_rasterio(
 
 
 def load_dataset(*args, **kwargs) -> Dataset:
-    """
-    Open, load into memory, and close a dataset from the online repository
-    (requires internet).
-
-    If a local copy is found then always use that to avoid network traffic.
-
-    Available datasets:
-
-    * ``"air_temperature"``: NCEP reanalysis subset
-    * ``"air_temperature_gradient"``: NCEP reanalysis subset with approximate x,y gradients
-    * ``"basin_mask"``: Dataset with ocean basins marked using integers
-    * ``"rasm"``: Output of the Regional Arctic System Model (RASM)
-    * ``"ROMS_example"``: Regional Ocean Model System (ROMS) output
-    * ``"tiny"``: small synthetic dataset with a 1D data variable
-    * ``"era5-2mt-2019-03-uk.grib"``: ERA5 temperature data over the UK
-    * ``"eraint_uvz"``: data from ERA-Interim reanalysis, monthly averages of upper level data
-    * ``"ersstv5"``: NOAA's Extended Reconstructed Sea Surface Temperature monthly averages
-
-    Parameters
-    ----------
-    name : str
-        Name of the file containing the dataset.
-        e.g. 'air_temperature'
-    cache_dir : path-like, optional
-        The directory in which to search for and write cached data.
-    cache : bool, optional
-        If True, then cache data locally for use on subsequent calls
-    **kws : dict, optional
-        Passed to xarray.open_dataset
-
-    See Also
-    --------
-    tutorial.open_dataset
-    open_dataset
-    load_dataset
-    """
     with open_dataset(*args, **kwargs) as ds:
         return ds.load()
 
 
 def scatter_example_dataset(*, seed: None | int = None) -> Dataset:
-    """
-    Create an example dataset.
-
-    Parameters
-    ----------
-    seed : int, optional
-        Seed for the random number generation.
-    """
     rng = np.random.default_rng(seed)
     A = DataArray(
         np.zeros([3, 11, 4, 4]),

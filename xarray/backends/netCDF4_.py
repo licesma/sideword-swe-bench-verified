@@ -32,8 +32,6 @@ from .locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks, ensure_lock, get_writ
 from .netcdf3 import encode_nc3_attr_value, encode_nc3_variable
 from .store import StoreBackendEntrypoint
 
-# This lookup table maps from dtype.byteorder to a readable endian
-# string used by netCDF4.
 _endian_lookup = {"=": "native", ">": "big", "<": "little", "|": "native"}
 
 
@@ -52,9 +50,6 @@ class BaseNetCDF4Array(BackendArray):
 
         dtype = array.dtype
         if dtype is str:
-            # use object dtype because that's the only way in numpy to
-            # represent variable length strings; it also prevents automatic
-            # string concatenation via conventions.decode_cf_variable
             dtype = np.dtype("O")
         self.dtype = dtype
 
@@ -76,7 +71,6 @@ class NetCDF4ArrayWrapper(BaseNetCDF4Array):
         ds = self.datastore._acquire(needs_lock)
         variable = ds.variables[self.variable_name]
         variable.set_auto_maskandscale(False)
-        # only added in netCDF4-python v1.2.8
         with suppress(AttributeError):
             variable.set_auto_chartostring(False)
         return variable
@@ -97,9 +91,6 @@ class NetCDF4ArrayWrapper(BaseNetCDF4Array):
                 original_array = self.get_array(needs_lock=False)
                 array = getitem(original_array, key)
         except IndexError:
-            # Catch IndexError in netCDF4 and return a more informative
-            # error message.  This is most often called when an unsorted
-            # indexer is used before the data is loaded from disk.
             msg = (
                 "The indexing operation you are attempting to perform "
                 "is not valid on netCDF4.Variable object. Try loading "
@@ -159,13 +150,10 @@ def _netcdf4_create_group(dataset, name):
 
 def _nc4_require_group(ds, group, mode, create_group=_netcdf4_create_group):
     if group in {None, "", "/"}:
-        # use the root group
         return ds
     else:
-        # make sure it's a string
         if not isinstance(group, str):
             raise ValueError("group must be a string or None")
-        # support path-like syntax
         path = group.strip("/").split("/")
         for key in path:
             try:
@@ -174,32 +162,20 @@ def _nc4_require_group(ds, group, mode, create_group=_netcdf4_create_group):
                 if mode != "r":
                     ds = create_group(ds, key)
                 else:
-                    # wrap error to provide slightly more helpful message
                     raise OSError(f"group not found: {key}", e)
         return ds
 
 
 def _ensure_fill_value_valid(data, attributes):
-    # work around for netCDF4/scipy issue where _FillValue has the wrong type:
-    # https://github.com/Unidata/netcdf4-python/issues/271
     if data.dtype.kind == "S" and "_FillValue" in attributes:
         attributes["_FillValue"] = np.string_(attributes["_FillValue"])
 
 
 def _force_native_endianness(var):
-    # possible values for byteorder are:
-    #     =    native
-    #     <    little-endian
-    #     >    big-endian
-    #     |    not applicable
-    # Below we check if the data type is not native or NA
     if var.dtype.byteorder not in ["=", "|"]:
-        # if endianness is specified explicitly, convert to the native type
         data = var.data.astype(var.dtype.newbyteorder("="))
         var = Variable(var.dims, data, var.attrs, var.encoding)
-        # if endian exists, remove it from the encoding.
         var.encoding.pop("endian", None)
-    # check to see if encoding has a value for endian its 'native'
     if var.encoding.get("endian", "native") != "native":
         raise NotImplementedError(
             "Attempt to write non-native endian type, "
@@ -240,9 +216,6 @@ def _extract_nc4_variable_encoding(
         valid_encodings.add("compression_opts")
 
     if not raise_on_invalid and encoding.get("chunksizes") is not None:
-        # It's possible to get encoded chunksizes larger than a dimension size
-        # if the original file had an unlimited dimension. This is problematic
-        # if the new file no longer has an unlimited dimension.
         chunksizes = encoding["chunksizes"]
         chunks_too_big = any(
             c > d and dim not in unlimited_dims
@@ -284,10 +257,6 @@ def _is_list_of_strings(value):
 
 
 class NetCDF4DataStore(WritableCFDataStore):
-    """Store for reading and writing data via the Python-NetCDF4 library.
-
-    This store supports NetCDF3, NetCDF4 and OpenDAP datasets.
-    """
 
     __slots__ = (
         "autoclose",
@@ -389,7 +358,6 @@ class NetCDF4DataStore(WritableCFDataStore):
         data = indexing.LazilyIndexedArray(NetCDF4ArrayWrapper(name, self))
         attributes = {k: var.getncattr(k) for k in var.ncattrs()}
         _ensure_fill_value_valid(data, attributes)
-        # netCDF4 specific encoding; save _FillValue for later
         encoding = {}
         filters = var.filters()
         if filters is not None:
@@ -402,11 +370,7 @@ class NetCDF4DataStore(WritableCFDataStore):
             else:
                 encoding["contiguous"] = False
                 encoding["chunksizes"] = tuple(chunking)
-        # TODO: figure out how to round-trip "endian-ness" without raising
-        # warnings from netCDF4
-        # encoding['endian'] = var.endian()
         pop_to(attributes, encoding, "least_significant_digit")
-        # save source so __repr__ can detect if it's local or not
         encoding["source"] = self._filename
         encoding["original_shape"] = var.shape
         encoding["dtype"] = var.dtype
@@ -439,7 +403,6 @@ class NetCDF4DataStore(WritableCFDataStore):
         if self.format != "NETCDF4":
             value = encode_nc3_attr_value(value)
         if _is_list_of_strings(value):
-            # encode as NC_STRING if attr is list of strings
             self.ds.setncattr_string(key, value)
         else:
             self.ds.setncattr(key, value)
@@ -508,26 +471,6 @@ class NetCDF4DataStore(WritableCFDataStore):
 
 
 class NetCDF4BackendEntrypoint(BackendEntrypoint):
-    """
-    Backend for netCDF files based on the netCDF4 package.
-
-    It can open ".nc", ".nc4", ".cdf" files and will be choosen
-    as default for these files.
-
-    Additionally it can open valid HDF5 files, see
-    https://h5netcdf.org/#invalid-netcdf-files for more info.
-    It will not be detected as valid backend for such files, so make
-    sure to specify ``engine="netcdf4"`` in ``open_dataset``.
-
-    For more information about the underlying library, visit:
-    https://unidata.github.io/netcdf4-python
-
-    See Also
-    --------
-    backends.NetCDF4DataStore
-    backends.H5netcdfBackendEntrypoint
-    backends.ScipyBackendEntrypoint
-    """
 
     available = module_available("netCDF4")
     description = (
@@ -540,7 +483,6 @@ class NetCDF4BackendEntrypoint(BackendEntrypoint):
             return True
         magic_number = try_read_magic_number_from_path(filename_or_obj)
         if magic_number is not None:
-            # netcdf 3 or HDF5
             return magic_number.startswith((b"CDF", b"\211HDF\r\n\032\n"))
         try:
             _, ext = os.path.splitext(filename_or_obj)

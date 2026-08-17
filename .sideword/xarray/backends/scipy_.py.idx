@@ -1,0 +1,11 @@
+sideword/1  xarray/backends/scipy_.py  10 records  ~580 tok
+_decode_attrs#return                                      lead   2L
+ScipyArrayWrapper.__getitem__#assign:copy                 lead   3L
+ScipyArrayWrapper.__setitem__#with:self.datastore.lock/try/except:TypeError/if:key is Ellipsis/assign:data[:] lead   1L
+_open_scipy_netcdf#if:isinstance(filename, str) and filename.endswith(".gz") lead   1L
+_open_scipy_netcdf#if:isinstance(filename, str) and filename.endswith(".gz")/try/except:TypeError/assign:errmsg lead   1L
+_open_scipy_netcdf#if:isinstance(filename, bytes) and filename.startswith(b"CDF")/assign:filename lead   1L
+_open_scipy_netcdf#try/except:TypeError                   trail  1L
+ScipyDataStore                                            doc    7L
+ScipyDataStore.prepare_variable#if:name not in self.ds.variables lead   3L
+ScipyBackendEntrypoint                                    doc    19L

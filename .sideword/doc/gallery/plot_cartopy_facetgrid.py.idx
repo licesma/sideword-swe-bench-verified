@@ -1,0 +1,10 @@
+sideword/1  doc/gallery/plot_cartopy_facetgrid.py  9 records  ~250 tok
+<module>                                           doc    14L
+ds                                                 lead   1L
+map_proj                                           lead   1L
+p#arg:transform                                    trail  1L
+p#arg:col_wrap                                     trail  1L
+p#arg:aspect                                       trail  1L
+p#arg:subplot_kws/key:projection                   trail  1L
+<module>#for:ax in p.axes.flat                     lead   1L
+<module>#for:ax in p.axes.flat/call:ax.set_aspect  lead   2L

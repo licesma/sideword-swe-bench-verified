@@ -1,11 +1,3 @@
-"""
-Use this module directly:
-    import xarray.plot as xplt
-
-Or use the methods on a DataArray or Dataset:
-    DataArray.plot._____
-    Dataset.plot._____
-"""
 from .dataarray_plot import (
     contour,
     contourf,

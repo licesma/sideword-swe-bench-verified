@@ -1,0 +1,11 @@
+sideword/1  xarray/core/arithmetic.py  10 records  ~350 tok
+<module>                                                  doc     1L
+<module>#import:._typed_ops                               lead    1L
+SupportsArithmetic                                        doc     4L
+SupportsArithmetic._HANDLED_TYPES                         lead~1  3L
+SupportsArithmetic._HANDLED_TYPES                         lead~2  1L
+SupportsArithmetic.__array_ufunc__#assign:out             lead    1L
+SupportsArithmetic.__array_ufunc__#if:method != "__call__"/raise:NotImplementedError lead    1L
+SupportsArithmetic.__array_ufunc__#if:any(isinstance(o, SupportsArithmetic) for o in out)/raise:NotImplementedError lead    2L
+VariableArithmetic.__array_priority__                     lead    1L
+DataArrayArithmetic.__array_priority__                    lead    1L

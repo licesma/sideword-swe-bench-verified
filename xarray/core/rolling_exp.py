@@ -12,8 +12,6 @@ from .types import T_DataWithCoords
 
 
 def _get_alpha(com=None, span=None, halflife=None, alpha=None):
-    # pandas defines in terms of com (converting to alpha in the algo)
-    # so use its function to get a com and then convert to alpha
 
     com = _get_center_of_mass(com, span, halflife, alpha)
     return 1 / (1 + com)
@@ -24,7 +22,6 @@ def move_exp_nanmean(array, *, axis, alpha):
         raise TypeError("rolling_exp is not currently support for dask-like arrays")
     import numbagg
 
-    # No longer needed in numbag > 0.2.0; remove in time
     if axis == ():
         return array.astype(np.float64)
     else:
@@ -36,7 +33,6 @@ def move_exp_nansum(array, *, axis, alpha):
         raise TypeError("rolling_exp is not currently supported for dask-like arrays")
     import numbagg
 
-    # numbagg <= 0.2.0 did not have a __version__ attribute
     if Version(getattr(numbagg, "__version__", "0.1.0")) < Version("0.2.0"):
         raise ValueError("`rolling_exp(...).sum() requires numbagg>=0.2.1.")
 
@@ -44,16 +40,10 @@ def move_exp_nansum(array, *, axis, alpha):
 
 
 def _get_center_of_mass(comass, span, halflife, alpha):
-    """
-    Vendored from pandas.core.window.common._get_center_of_mass
-
-    See licenses/PANDAS_LICENSE for the function's license
-    """
     valid_count = count_not_none(comass, span, halflife, alpha)
     if valid_count > 1:
         raise ValueError("comass, span, halflife, and alpha are mutually exclusive")
 
-    # Convert to center of mass; domain checks ensure 0 < alpha <= 1
     if comass is not None:
         if comass < 0:
             raise ValueError("comass must satisfy: comass >= 0")
@@ -77,26 +67,6 @@ def _get_center_of_mass(comass, span, halflife, alpha):
 
 
 class RollingExp(Generic[T_DataWithCoords]):
-    """
-    Exponentially-weighted moving window object.
-    Similar to EWM in pandas
-
-    Parameters
-    ----------
-    obj : Dataset or DataArray
-        Object to window.
-    windows : mapping of hashable to int (or float for alpha type)
-        A mapping from the name of the dimension to create the rolling
-        exponential window along (e.g. `time`) to the size of the moving window.
-    window_type : {"span", "com", "halflife", "alpha"}, default: "span"
-        The format of the previously supplied window. Each is a simple
-        numerical transformation of the others. Described in detail:
-        https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.ewm.html
-
-    Returns
-    -------
-    RollingExp : type of input argument
-    """
 
     def __init__(
         self,

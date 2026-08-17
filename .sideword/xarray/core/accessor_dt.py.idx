@@ -1,0 +1,46 @@
+sideword/1  xarray/core/accessor_dt.py  45 records  ~1600 tok
+_season_from_months                                       doc   1L
+_season_from_months#assign:seasons                        lead  1L
+_access_through_cftimeindex                               doc   3L
+_access_through_series                                    doc   3L
+_access_through_series#if:name == "season"/elif:name == "isocalendar"/assign:field_values lead  1L
+_get_date_field                                           doc   18L
+_get_date_field#if:is_duck_dask_array(values)/if:name == "isocalendar" lead  1L
+_round_through_series_or_index                            doc   3L
+_round_field                                              doc   18L
+_strftime_through_cftimeindex                             doc   3L
+_strftime_through_series                                  doc   3L
+TimeAccessor.floor                                        doc   13L
+TimeAccessor.ceil                                         doc   13L
+TimeAccessor.round                                        doc   13L
+DatetimeAccessor.isocalendar                              doc   6L
+DatetimeAccessor.year                                     doc   1L
+DatetimeAccessor.month                                    doc   1L
+DatetimeAccessor.day                                      doc   1L
+DatetimeAccessor.hour                                     doc   1L
+DatetimeAccessor.minute                                   doc   1L
+DatetimeAccessor.second                                   doc   1L
+DatetimeAccessor.microsecond                              doc   1L
+DatetimeAccessor.nanosecond                               doc   1L
+DatetimeAccessor.weekofyear                               doc   1L
+DatetimeAccessor.dayofweek                                doc   1L
+DatetimeAccessor.weekday_name                             doc   1L
+DatetimeAccessor.dayofyear                                doc   1L
+DatetimeAccessor.quarter                                  doc   1L
+DatetimeAccessor.days_in_month                            doc   1L
+DatetimeAccessor.season                                   doc   1L
+DatetimeAccessor.time                                     doc   1L
+DatetimeAccessor.date                                     doc   1L
+DatetimeAccessor.is_month_start                           doc   1L
+DatetimeAccessor.is_month_end                             doc   1L
+DatetimeAccessor.is_quarter_start                         doc   1L
+DatetimeAccessor.is_quarter_end                           doc   1L
+DatetimeAccessor.is_year_start                            doc   1L
+DatetimeAccessor.is_year_end                              doc   1L
+DatetimeAccessor.is_leap_year                             doc   1L
+DatetimeAccessor.calendar                                 doc   5L
+TimedeltaAccessor.days                                    doc   1L
+TimedeltaAccessor.seconds                                 doc   1L
+TimedeltaAccessor.microseconds                            doc   1L
+TimedeltaAccessor.nanoseconds                             doc   1L
+CombinedDatetimelikeAccessor.__new__#if:not _contains_datetime_like_objects(obj) lead  4L
