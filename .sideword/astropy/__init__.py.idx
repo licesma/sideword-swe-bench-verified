@@ -1,0 +1,27 @@
+sideword/1  astropy/__init__.py  26 records  ~1020 tok
+<module>                                                  lead  1L
+__minimum_python_version__                                lead  1L
+_is_astropy_source                                        doc   4L
+_is_astropy_source#if:path is None                        lead  3L
+_is_astropy_setup                                         doc   4L
+<module>#try~1                                            lead  1L
+<module>#try~1/except:NameError/assign:builtins._ASTROPY_SETUP_ lead  2L
+__version__                                               lead  1L
+__githash__                                               lead  1L
+<module>#if:'dev' in __version__                          lead  2L
+_check_numpy                                              doc   4L
+_check_numpy#assign:requirement_met                       lead  2L
+Conf                                                      doc   3L
+<module>#import:.tests.runner                             lead  1L
+_initialize_astropy                                       lead  2L
+_initialize_astropy._rollback_import#call:_teardown_log   lead  2L
+_initialize_astropy._rollback_import#for:key in list(sys.modules) lead  2L
+_initialize_astropy#try~1/except:ImportError/if:_is_astropy_source()/try/except:BaseException/if:not isinstance(exc, Exception) lead  3L
+_initialize_astropy#try~1/except:ImportError/if:_is_astropy_source()/else/raise lead  1L
+_initialize_astropy#assign:config_dir                     lead  1L
+_rebuild_extensions#try~2                                 lead  2L
+_get_bibtex                                               lead  1L
+log                                                       lead  1L
+online_help                                               doc   10L
+<module>#for:varname in dir()                             lead  2L
+<module>#for:varname in dir()/if:not ((varname.startswith('__') and varname.endswith('__')) or varname in __dir__ or (varname[0] != '_' and isinstance(locals()[varname], __module_type__) and locals()[varname].__name__.startswith(__name__ + '.')))/del:locals()[varname] lead  6L

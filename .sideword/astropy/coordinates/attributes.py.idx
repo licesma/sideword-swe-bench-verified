@@ -1,0 +1,27 @@
+sideword/1  astropy/coordinates/attributes.py  26 records  ~2900 tok
+<module>                                                  lead  1L
+<module>#import:numpy                                     lead  1L
+<module>#import:..                                        lead  1L
+Attribute                                                 doc   33L
+Attribute.convert_input                                   doc   30L
+Attribute.__get__#if:instance is not None/if:instance_shape is not None and (getattr(out, 'size', 1) > 1 and out.shape != instance_shape)/try lead  1L
+Attribute.__get__#if:instance is not None/if:instance_shape is not None and (getattr(out, 'size', 1) > 1 and out.shape != instance_shape)/try/except:ValueError/raise:ValueError lead  1L
+TimeAttribute                                             doc   13L
+TimeAttribute.convert_input                               doc   20L
+TimeAttribute.convert_input#if:out.shape                  lead  2L
+CartesianRepresentationAttribute                          doc   14L
+CartesianRepresentationAttribute.convert_input            doc   20L
+CartesianRepresentationAttribute.convert_input#if:isinstance(value, list) and len(value) == 3 and all(v == 0 for v in value) and self.unit is not None/else/if:hasattr(value, 'xyz') and value.xyz.unit == self.unit lead  1L
+CartesianRepresentationAttribute.convert_input#if:isinstance(value, list) and len(value) == 3 and all(v == 0 for v in value) and self.unit is not None/else/assign:value~1 lead  1L
+CartesianRepresentationAttribute.convert_input#if:isinstance(value, list) and len(value) == 3 and all(v == 0 for v in value) and self.unit is not None/else/assign:cartrep lead  1L
+QuantityAttribute                                         doc   17L
+QuantityAttribute.convert_input                           doc   20L
+EarthLocationAttribute                                    doc   14L
+EarthLocationAttribute.convert_input                      doc   20L
+EarthLocationAttribute.convert_input#if:value is None/else/import:.builtin_frames lead  1L
+CoordinateAttribute                                       doc   15L
+CoordinateAttribute.convert_input                         doc   20L
+DifferentialAttribute                                     doc   16L
+DifferentialAttribute.convert_input                       doc   20L
+FrameAttribute                                            lead  2L
+<module>#import:.earth                                    lead  1L

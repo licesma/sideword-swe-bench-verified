@@ -1,0 +1,62 @@
+sideword/1  astropy/visualization/wcsaxes/coordinate_helpers.py  61 records  ~3880 tok
+<module>                                                  lead    1L
+<module>                                                  doc     4L
+wrap_angle_at#with:np.errstate(invalid='ignore')          lead    2L
+CoordinateHelper                                          doc     30L
+CoordinateHelper.parent_axes                              lead    1L
+CoordinateHelper.dpi_transform                            lead    1L
+CoordinateHelper.ticklabels                               lead    1L
+CoordinateHelper.ticklabels#arg:transform                 trail   1L
+CoordinateHelper.axislabels                               lead    1L
+CoordinateHelper.axislabels#arg:transform                 trail   1L
+CoordinateHelper.grid_lines                               lead    1L
+CoordinateHelper.__init__#assign:lines_to_patches_linestyle lead    5L
+CoordinateHelper.grid                                     doc     19L
+CoordinateHelper.set_coord_type                           doc     10L
+CoordinateHelper.set_coord_type#if:coord_type == 'scalar' lead    1L
+CoordinateHelper.set_major_formatter                      doc     8L
+CoordinateHelper.set_major_formatter#if:isinstance(formatter, Formatter)/raise:NotImplementedError trail   1L
+CoordinateHelper.format_coord                             doc     13L
+CoordinateHelper.format_coord#if:not hasattr(self, "_fl_spacing")/return trail   1L
+CoordinateHelper.format_coord#if:isinstance(fl, AngleFormatterLocator)/if:self._coord_scale_to_deg is not None lead    1L
+CoordinateHelper.set_separator                            doc     8L
+CoordinateHelper.set_format_unit                          doc     8L
+CoordinateHelper.set_ticks                                doc     21L
+CoordinateHelper.set_ticks_position                       doc     11L
+CoordinateHelper.set_ticks_visible                        doc     9L
+CoordinateHelper.set_ticklabel                            doc     10L
+CoordinateHelper.set_ticklabel_position                   doc     11L
+CoordinateHelper.set_ticklabel_visible                    doc     9L
+CoordinateHelper.set_axislabel                            doc     14L
+CoordinateHelper.get_axislabel                            doc     8L
+CoordinateHelper.set_axislabel_position                   doc     11L
+CoordinateHelper.set_axislabel_visibility_rule            doc     11L
+CoordinateHelper.get_axislabel_visibility_rule            doc     3L
+CoordinateHelper._update_ticks#assign:coord_range         lead~1  1L
+CoordinateHelper._update_ticks#assign:coord_range         lead~2  4L
+CoordinateHelper._update_ticks#assign:coord_range         lead~3  1L
+CoordinateHelper._update_ticks#assign:tick_world_coordinates, self._fl_spacing lead    1L
+CoordinateHelper._update_ticks#import:.                   lead    2L
+CoordinateHelper._update_ticks#assign:transData           lead    4L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:pixel0 lead    2L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:pixel1~1 lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:pixel2~1 lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:dx, dy lead    1L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/if:self.coord_type == 'longitude'~1/assign:dx lead    2L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/assign:w1 lead    3L
+CoordinateHelper._update_ticks#for:axis, spine in frame.items()/call:self._compute_ticks lead    4L
+CoordinateHelper._update_ticks#assign:text                lead    1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/with:np.errstate(invalid='ignore') lead    4L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/if:t - w2[-1] == 0 lead    1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections lead    2L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections/if:np.allclose(w1[imin], w2[imin], rtol=1.e-13, atol=1.e-13)/continue trail   1L
+CoordinateHelper._compute_ticks#for:t in tick_world_coordinates_values/for:imin in intersections/if:ticks == 'major'/call:self.lblinfo.append lead    3L
+CoordinateHelper.display_minor_ticks                      doc     8L
+CoordinateHelper.set_minor_frequency                      doc     8L
+CoordinateHelper._update_grid_lines#assign:coord_range    lead    7L
+CoordinateHelper._update_grid_lines#assign:pixel          lead~1  3L
+CoordinateHelper._update_grid_lines#assign:pixel          lead~2  1L
+CoordinateHelper._update_grid_lines#assign:xy_world_round lead    1L
+CoordinateHelper._update_grid_contour#assign:tick_world_coordinates_values lead    1L
+CoordinateHelper._update_grid_contour#if:self.coord_type == 'longitude'/assign:mid lead    2L
+CoordinateHelper._update_grid_contour#if:self.coord_type == 'longitude'/assign:reset lead    1L

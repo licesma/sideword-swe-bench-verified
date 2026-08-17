@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 """
 This package defines units used in the CDS format, both the units
@@ -28,22 +27,16 @@ _ns = globals()
 
 
 def _initialize_module():
-    # Local imports to avoid polluting top-level namespace
     import numpy as np
 
     from . import core
     from .. import units as u
     from ..constants import si as _si
 
-    # The CDS format also supports power-of-2 prefixes as defined here:
-    # http://physics.nist.gov/cuu/Units/binary.html
     prefixes = core.si_prefixes + core.binary_prefixes
 
-    # CDS only uses the short prefixes
     prefixes = [(short, short, factor) for (short, long, factor) in prefixes]
 
-    # The following units are defined in alphabetical order, directly from
-    # here: http://vizier.u-strasbg.fr/cgi-bin/Unit
 
     mapping = [
         (['A'], u.A, "Ampere"),
@@ -150,9 +143,6 @@ def _initialize_module():
                   doc="dimensionless and unscaled", namespace=_ns)
     core.def_unit(['%'], u.percent,
                   doc="percent", namespace=_ns)
-    # The Vizier "standard" defines this in units of "kg s-3", but
-    # that may not make a whole lot of sense, so here we just define
-    # it as its own new disconnected unit.
     core.def_unit(['Crab'], prefixes=prefixes, namespace=_ns,
                   doc="Crab (X-ray) flux")
 
@@ -160,29 +150,13 @@ def _initialize_module():
 _initialize_module()
 
 
-###########################################################################
-# DOCSTRING
 
-# This generates a docstring for this module that describes all of the
-# standard units defined here.
 from .utils import generate_unit_summary as _generate_unit_summary
 if __doc__ is not None:
     __doc__ += _generate_unit_summary(globals())
 
 
 def enable():
-    """
-    Enable CDS units so they appear in results of
-    `~astropy.units.UnitBase.find_equivalent_units` and
-    `~astropy.units.UnitBase.compose`.  This will disable
-    all of the "default" `astropy.units` units, since there
-    are some namespace clashes between the two.
-
-    This may be used with the ``with`` statement to enable CDS
-    units only temporarily.
-    """
-    # Local import to avoid cyclical import
     from .core import set_enabled_units
-    # Local import to avoid polluting namespace
     import inspect
     return set_enabled_units(inspect.getmodule(enable))

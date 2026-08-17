@@ -1,0 +1,14 @@
+sideword/1  astropy/coordinates/funcs.py  13 records  ~1510 tok
+<module>                                      lead   1L
+<module>                                      doc    7L
+cartesian_to_spherical                        doc    34L
+spherical_to_cartesian                        doc    34L
+get_sun                                       doc    25L
+get_sun#assign:earth_p                        lead   2L
+get_sun#assign:earth_v~2                      lead   1L
+concatenate                                   doc    20L
+_constellation_data                           lead   1L
+get_constellation                             doc    28L
+get_constellation#if:not _constellation_data  lead   1L
+get_constellation#assign:constel_coord        lead   2L
+get_constellation#assign:notided              trail  1L

@@ -1,0 +1,93 @@
+sideword/1  astropy/table/column.py  92 records  ~7600 tok
+<module>                                                  lead    1L
+<module>#try                                              lead    3L
+MaskedArrayFutureWarning                                  lead    1L
+<module>#import:._column_mixins                           lead    1L
+FORMATTER                                                 lead    2L
+StringTruncateWarning                                     doc     8L
+<module>#call:warnings.simplefilter                       lead    1L
+_comparison_functions                                     lead    3L
+col_copy                                                  doc     14L
+col_copy#assign:parent_table                              lead    5L
+FalseArray                                                doc     15L
+ColumnInfo                                                doc     6L
+ColumnInfo.new_like                                       doc     24L
+BaseColumn.__new__#if:data is None/elif:isinstance(data, BaseColumn) and hasattr(data, '_name')/assign:self_data lead    4L
+BaseColumn.parent_table~1#if:getattr(self, '_parent_table', None) is None lead    3L
+BaseColumn.copy                                           doc     27L
+BaseColumn.copy#if:isinstance(self, MaskedColumn)         lead    2L
+BaseColumn.__setstate__                                   doc     5L
+BaseColumn.__setstate__#assign:names                      lead    1L
+BaseColumn.__setstate__#assign:super_class                lead    6L
+BaseColumn.__setstate__#for:name, val in attrs.items()    lead    1L
+BaseColumn.__reduce__                                     doc     5L
+BaseColumn.__reduce__#assign:column_state                 lead    1L
+BaseColumn.__array_finalize__#if:obj is None              lead    1L
+BaseColumn.__array_finalize__#assign:self.parent_table    lead    3L
+BaseColumn.__array_finalize__#if:not hasattr(self, 'indices') trail   1L
+BaseColumn.__array_wrap__                                 doc     19L
+BaseColumn.name~1                                         doc     3L
+BaseColumn.format~1                                       doc     3L
+BaseColumn.format~2#assign:self._format                   trail   1L
+BaseColumn.format~2#try/call:self.pformat                 lead    1L
+BaseColumn.format~2#try/except:Exception/assign:self._format lead    1L
+BaseColumn.descr                                          doc     5L
+BaseColumn.iter_str_vals                                  doc     9L
+BaseColumn.iter_str_vals#assign:_pformat_col_iter         lead    2L
+BaseColumn.attrs_equal                                    doc     15L
+BaseColumn.pformat                                        doc     32L
+BaseColumn.pprint                                         doc     23L
+BaseColumn.more                                           doc     26L
+BaseColumn.unit~1                                         doc     7L
+BaseColumn.convert_unit_to                                doc     22L
+BaseColumn.group_by                                       doc     21L
+BaseColumn._copy_groups                                   doc     3L
+BaseColumn.__repr__                                       lead    3L
+BaseColumn.quantity                                       doc     4L
+BaseColumn.quantity#return                                lead    3L
+BaseColumn.to                                             doc     19L
+BaseColumn._copy_attrs                                    doc     3L
+BaseColumn._encode_str                                    doc     4L
+Column                                                    doc     63L
+Column.__setattr__#if:item == 'unit' and issubclass(self.dtype.type, np.number)/try/except:AttributeError trail   1L
+Column._base_repr_#if:self.ndim == 0                      lead    1L
+Column.__str__#if:self.ndim == 0                          lead    1L
+Column._check_string_truncate                             doc     4L
+Column._check_string_truncate#assign:value                lead    2L
+Column._check_string_truncate#assign:self_str_len         lead    2L
+Column.__setitem__#if:issubclass(self.dtype.type, np.character) lead    1L
+Column.__setitem__#call:self.info.adjust_indices          lead    1L
+Column.__setitem__#assign:self.data[index]                lead    2L
+Column._make_compare                                      doc     4L
+Column._make_compare._compare#assign:op                   trail   1L
+Column._make_compare._compare#if:isinstance(self, MaskedColumn) and self.dtype.kind == 'U' and isinstance(other, MaskedColumn) and other.dtype.kind == 'S' lead    9L
+Column.insert                                             doc     24L
+Column.insert#if:self.dtype.kind == 'O'/assign:data       lead    3L
+Column.insert#if:self.dtype.kind == 'O'/else/assign:values lead    2L
+Column.name                                               lead    1L
+MaskedColumnInfo                                          doc     7L
+MaskedColumn                                              doc     70L
+MaskedColumn.__new__#assign:self_data                     lead~1  5L
+MaskedColumn.__new__#assign:self_data                     lead~2  2L
+MaskedColumn.__new__#if:fill_value is None and getattr(data, 'fill_value', None) is not None lead    2L
+MaskedColumn.__new__#if:fill_value is None and getattr(data, 'fill_value', None) is not None/assign:fill_value lead    2L
+MaskedColumn.__new__#for:index in self.indices            lead    1L
+MaskedColumn.fill_value~1#return                          trail   1L
+MaskedColumn.fill_value~2                                 doc     2L
+MaskedColumn._fill_value                                  lead    14L
+MaskedColumn.fill_value~2#call:self.set_fill_value/arg:val trail   1L
+MaskedColumn.data#assign:out.fill_value                   lead    2L
+MaskedColumn.filled                                       doc     15L
+MaskedColumn.filled#assign:column_cls                     lead    1L
+MaskedColumn.insert                                       doc     26L
+MaskedColumn.insert#assign:self_ma                        trail   1L
+MaskedColumn.insert#if:self.dtype.kind == 'O'/assign:new_data lead    3L
+MaskedColumn.insert#if:self.dtype.kind == 'O'/else/assign:values lead    2L
+MaskedColumn._copy_attrs_slice#if:out.__class__ is self.__class__ lead    2L
+MaskedColumn._copy_attrs_slice#if:out.__class__ is self.__class__/if:out.indices is self.indices lead    1L
+MaskedColumn.__setitem__#if:self.dtype.char == 'S'        lead    1L
+MaskedColumn.__setitem__#if:issubclass(self.dtype.type, np.character)/assign:value lead    2L
+MaskedColumn.__setitem__#if:issubclass(self.dtype.type, np.character)/call:self._check_string_truncate lead    3L
+MaskedColumn.__setitem__#call:self.info.adjust_indices    lead    1L
+MaskedColumn.__setitem__#if:MaskedArrayFutureWarning is None lead    3L
+MaskedColumn.name                                         lead    1L

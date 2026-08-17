@@ -1,0 +1,8 @@
+sideword/1  astropy/coordinates/builtin_frames/lsr.py  7 records  ~730 tok
+<module>            lead  1L
+J2000               lead  1L
+LSR                 doc   22L
+LSR.v_bary          lead  1L
+doc_components_gal  lead  1L
+GalacticLSR         doc   23L
+GalacticLSR.v_bary  lead  1L

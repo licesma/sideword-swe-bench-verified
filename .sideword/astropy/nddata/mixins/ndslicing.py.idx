@@ -1,0 +1,8 @@
+sideword/1  astropy/nddata/mixins/ndslicing.py  7 records  ~370 tok
+<module>                                                  lead  2L
+NDSlicingMixin.__getitem__#if:self.data.shape == ()       lead  1L
+NDSlicingMixin.__getitem__#assign:kwargs                  lead  1L
+NDSlicingMixin._slice                                     doc   21L
+NDSlicingMixin._slice#assign:kwargs['uncertainty']        lead  1L
+NDSlicingMixin._slice#assign:kwargs['unit']               lead  1L
+NDSlicingMixin._slice_uncertainty#try/except:TypeError/call:log.info lead  2L

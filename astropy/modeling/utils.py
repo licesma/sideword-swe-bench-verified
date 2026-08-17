@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module provides utility functions for the models package
-"""
 
 
 from collections import deque, MutableMapping
@@ -29,16 +25,12 @@ class ExpressionTree:
         self.outputs = outputs
         self.left = left
 
-        # Two subtrees can't be the same *object* or else traverse_postorder
-        # breaks, so we just always copy the right subtree to subvert that.
         if right is not None and left is right:
             right = right.copy()
 
         self.right = right
 
     def __getstate__(self):
-        # For some reason the default pickle protocol on Python 2 does not just
-        # do this.  On Python 3 it's not a problem.
         return dict((slot, getattr(self, slot)) for slot in self.__slots__)
 
     def __setstate__(self, state):
@@ -54,11 +46,8 @@ class ExpressionTree:
 
     @property
     def inputs_map(self):
-        """
-        Map the names of the inputs to this ExpressionTree to the inputs to the leaf models.
-        """
         inputs_map = {}
-        if not isinstance(self.value, str):  # If we don't have an operator the mapping is trivial
+        if not isinstance(self.value, str):
             return {inp: (self.value, inp) for inp in self.inputs}
 
         elif self.value == '|':
@@ -68,12 +57,12 @@ class ExpressionTree:
 
         elif self.value == '&':
             for i, inp in enumerate(self.inputs):
-                if i < len(self.left.inputs):  # Get from left
+                if i < len(self.left.inputs):
                     m, inp2 = self._recursive_lookup(self.left,
                                                      self.left.inputs_map,
                                                      self.left.inputs[i])
                     inputs_map[inp] = m, inp2
-                else:  # Get from right
+                else:
                     m, inp2 = self._recursive_lookup(self.right,
                                                      self.right.inputs_map,
                                                      self.right.inputs[i - len(self.left.inputs)])
@@ -88,11 +77,8 @@ class ExpressionTree:
 
     @property
     def outputs_map(self):
-        """
-        Map the names of the outputs to this ExpressionTree to the outputs to the leaf models.
-        """
         outputs_map = {}
-        if not isinstance(self.value, str):  # If we don't have an operator the mapping is trivial
+        if not isinstance(self.value, str):
             return {out: (self.value, out) for out in self.outputs}
 
         elif self.value == '|':
@@ -102,12 +88,12 @@ class ExpressionTree:
 
         elif self.value == '&':
             for i, out in enumerate(self.outputs):
-                if i < len(self.left.outputs):  # Get from left
+                if i < len(self.left.outputs):
                     m, out2 = self._recursive_lookup(self.left,
                                                      self.left.outputs_map,
                                                      self.left.outputs[i])
                     outputs_map[out] = m, out2
-                else:  # Get from right
+                else:
                     m, out2 = self._recursive_lookup(self.right,
                                                      self.right.outputs_map,
                                                      self.right.outputs[i - len(self.left.outputs)])
@@ -164,24 +150,6 @@ class ExpressionTree:
             last = node
 
     def evaluate(self, operators, getter=None, start=0, stop=None):
-        """Evaluate the expression represented by this tree.
-
-        ``Operators`` should be a dictionary mapping operator names ('tensor',
-        'product', etc.) to a function that implements that operator for the
-        correct number of operands.
-
-        If given, ``getter`` is a function evaluated on each *leaf* node's
-        value before applying the operator between them.  This could be used,
-        for example, to operate on an attribute of the node values rather than
-        directly on the node values.  The ``getter`` is passed both the index
-        of the leaf (a count starting at 0 that is incremented after each leaf
-        is found) and the leaf node itself.
-
-        The ``start`` and ``stop`` arguments allow evaluating a sub-expression
-        within the expression tree.
-
-        TODO: Document this better.
-        """
 
         stack = deque()
 
@@ -194,18 +162,12 @@ class ExpressionTree:
         leaf_idx = 0
         for node in self.traverse_postorder():
             if node.isleaf:
-                # For a "tree" containing just a single operator at the root
-                # Also push the index of this leaf onto the stack, which will
-                # prove useful for evaluating subexpressions
                 stack.append((getter(leaf_idx, node.value), leaf_idx))
                 leaf_idx += 1
             else:
                 operator = operators[node.value]
 
                 if len(stack) < 2:
-                    # Skip this operator if there are not enough operands on
-                    # the stack; this can happen if some operands were skipped
-                    # when evaluating a sub-expression
                     continue
 
                 right = stack.pop()
@@ -213,7 +175,6 @@ class ExpressionTree:
                 operands = []
 
                 for operand in (left, right):
-                    # idx is the leaf index; -1 if not a leaf node
                     if operand[-1] == -1:
                         operands.append(operand)
                     else:
@@ -222,35 +183,16 @@ class ExpressionTree:
                             operands.append((operand, idx))
 
                 if len(operands) == 2:
-                    # evaluate the operator with the given operands and place
-                    # the result on the stack (with -1 for the "leaf index"
-                    # since this result is not a leaf node
                     left, right = operands
                     stack.append((operator(left[0], right[0]), -1))
                 elif len(operands) == 0:
-                    # Just push the left one back on the stack
-                    # TODO: Explain and/or refactor this better
-                    # This is here because even if both operands were "skipped"
-                    # due to being outside the (start, stop) range, we've only
-                    # skipped one operator.  But there should be at least 2
-                    # operators involving these operands, so we push the one
-                    # from the left back onto the stack so that the next
-                    # operator will be skipped as well.  Should probably come
-                    # up with an easier to follow way to write this algorithm
                     stack.append(left)
                 else:
-                    # one or more of the operands was not included in the
-                    # sub-expression slice, so don't evaluate the operator;
-                    # instead place left over operands (if any) back on the
-                    # stack for later use
                     stack.extend(operands)
 
         return stack.pop()[0]
 
     def copy(self):
-        # Hopefully this won't blow the stack for any practical case; if such a
-        # case arises that this won't work then I suppose we can find an
-        # iterative approach.
 
         children = []
         for child in (self.left, self.right):
@@ -395,10 +337,6 @@ class AliasDict(MutableMapping):
             del self._store[key]
 
     def __iter__(self):
-        """
-        First iterates over keys from the parent dict (if the aliased keys are
-        present in the parent), followed by any keys in the local store.
-        """
 
         for key, alias in self._aliases.items():
             if alias in self._parent:
@@ -408,13 +346,9 @@ class AliasDict(MutableMapping):
             yield key
 
     def __len__(self):
-        # TODO:
-        # This could be done more efficiently, but at present the use case for
-        # it is narrow if non-existent.
         return len(list(iter(self)))
 
     def __repr__(self):
-        # repr() just like any other dict--this should look transparent
         store_copy = self._store_type()
         for key, alias in self._aliases.items():
             if alias in self._parent:
@@ -426,25 +360,12 @@ class AliasDict(MutableMapping):
 
 
 class _BoundingBox(tuple):
-    """
-    Base class for models with custom bounding box templates (methods that
-    return an actual bounding box tuple given some adjustable parameters--see
-    for example `~astropy.modeling.models.Gaussian1D.bounding_box`).
-
-    On these classes the ``bounding_box`` property still returns a `tuple`
-    giving the default bounding box for that instance of the model.  But that
-    tuple may also be a subclass of this class that is callable, and allows
-    a new tuple to be returned using a user-supplied value for any adjustable
-    parameters to the bounding box.
-    """
 
     _model = None
 
     def __new__(cls, input_, _model=None):
         self = super().__new__(cls, input_)
         if _model is not None:
-            # Bind this _BoundingBox (most likely a subclass) to a Model
-            # instance so that its __call__ can access the model
             self._model = _model
 
         return self
@@ -456,18 +377,6 @@ class _BoundingBox(tuple):
 
     @classmethod
     def validate(cls, model, bounding_box):
-        """
-        Validate a given bounding box sequence against the given model (which
-        may be either a subclass of `~astropy.modeling.Model` or an instance
-        thereof, so long as the ``.inputs`` attribute is defined.
-
-        Currently this just checks that the bounding_box is either a 2-tuple
-        of lower and upper bounds for 1-D models, or an N-tuple of 2-tuples
-        for N-D models.
-
-        This also returns a normalized version of the bounding_box input to
-        ensure it is always an N-tuple (even for the 1-D case).
-        """
 
         nd = model.n_inputs
 
@@ -524,18 +433,6 @@ def make_binary_operator_eval(oper, f, g):
 
 
 def poly_map_domain(oldx, domain, window):
-    """
-    Map domain into window by shifting and scaling.
-
-    Parameters
-    ----------
-    oldx : array
-          original coordinates
-    domain : list or tuple of length 2
-          function domain
-    window : list or tuple of length 2
-          range into which to map the domain
-    """
     domain = np.array(domain, dtype=np.float64)
     window = np.array(window, dtype=np.float64)
     scl = (window[1] - window[0]) / (domain[1] - domain[0])
@@ -544,17 +441,6 @@ def poly_map_domain(oldx, domain, window):
 
 
 def comb(N, k):
-    """
-    The number of combinations of N things taken k at a time.
-
-    Parameters
-    ----------
-    N : int, array
-        Number of things.
-    k : int, array
-        Number of elements taken.
-
-    """
     if (k > N) or (N < 0) or (k < 0):
         return 0
     val = 1
@@ -564,23 +450,12 @@ def comb(N, k):
 
 
 def array_repr_oneline(array):
-    """
-    Represents a multi-dimensional Numpy array flattened onto a single line.
-    """
     sep = ',' if NUMPY_LT_1_14 else ', '
     r = np.array2string(array, separator=sep, suppress_small=True)
     return ' '.join(l.strip() for l in r.splitlines())
 
 
 def combine_labels(left, right):
-    """
-    For use with the join operator &: Combine left input/output labels with
-    right input/output labels.
-
-    If none of the labels conflict then this just returns a sum of tuples.
-    However if *any* of the labels conflict, this appends '0' to the left-hand
-    labels and '1' to the right-hand labels so there is no ambiguity).
-    """
 
     if set(left).intersection(right):
         left = tuple(l + '0' for l in left)
@@ -590,56 +465,6 @@ def combine_labels(left, right):
 
 
 def ellipse_extent(a, b, theta):
-    """
-    Calculates the extent of a box encapsulating a rotated 2D ellipse.
-
-    Parameters
-    ----------
-    a : float or `~astropy.units.Quantity`
-        Major axis.
-    b : float or `~astropy.units.Quantity`
-        Minor axis.
-    theta : float or `~astropy.units.Quantity`
-        Rotation angle. If given as a floating-point value, it is assumed to be
-        in radians.
-
-    Returns
-    -------
-    offsets : tuple
-        The absolute value of the offset distances from the ellipse center that
-        define its bounding box region, ``(dx, dy)``.
-
-    Examples
-    --------
-    .. plot::
-        :include-source:
-
-        import numpy as np
-        import matplotlib.pyplot as plt
-        from astropy.modeling.models import Ellipse2D
-        from astropy.modeling.utils import ellipse_extent, render_model
-
-        amplitude = 1
-        x0 = 50
-        y0 = 50
-        a = 30
-        b = 10
-        theta = np.pi/4
-
-        model = Ellipse2D(amplitude, x0, y0, a, b, theta)
-
-        dx, dy = ellipse_extent(a, b, theta)
-
-        limits = [x0 - dx, x0 + dx, y0 - dy, y0 + dy]
-
-        model.bounding_box = limits
-
-        image = render_model(model)
-
-        plt.imshow(image, cmap='binary', interpolation='nearest', alpha=.5,
-                  extent = limits)
-        plt.show()
-    """
 
     t = np.arctan2(-b * np.tan(theta), a)
     dx = a * np.cos(t) * np.cos(theta) - b * np.sin(t) * np.sin(theta)
@@ -654,19 +479,6 @@ def ellipse_extent(a, b, theta):
 
 
 def get_inputs_and_params(func):
-    """
-    Given a callable, determine the input variables and the
-    parameters.
-
-    Parameters
-    ----------
-    func : callable
-
-    Returns
-    -------
-    inputs, params : tuple
-        Each entry is a list of inspect.Parameter objects
-    """
     sig = signature(func)
 
     inputs = []
@@ -697,9 +509,6 @@ def _parameter_without_unit(value, old_unit, new_unit):
 
 
 def _combine_equivalency_dict(keys, eq1=None, eq2=None):
-    # Given two dictionaries that give equivalencies for a set of keys, for
-    # example input value names, return a dictionary that includes all the
-    # equivalencies
     eq = {}
     for key in keys:
         eq[key] = []
@@ -711,7 +520,6 @@ def _combine_equivalency_dict(keys, eq1=None, eq2=None):
 
 
 def _to_radian(value):
-    """ Convert ``value`` to radian. """
     if isinstance(value, u.Quantity):
         return value.to(u.rad)
     else:
@@ -719,7 +527,6 @@ def _to_radian(value):
 
 
 def _to_orig_unit(value, raw_unit=None, orig_unit=None):
-    """ Convert value with ``raw_unit`` to ``orig_unit``. """
     if raw_unit is not None:
         return (value * raw_unit).to(orig_unit)
     else:

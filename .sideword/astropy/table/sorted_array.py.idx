@@ -1,0 +1,36 @@
+sideword/1  astropy/table/sorted_array.py  35 records  ~1530 tok
+<module>#import:numpy                                     lead   1L
+_searchsorted                                             doc    4L
+_searchsorted#assign:begin                                lead   1L
+SortedArray                                               doc    13L
+SortedArray.add                                           doc    10L
+SortedArray.add#assign:pos/arg:key                        trail  1L
+SortedArray.add#if:self.unique and 0 <= pos < len(self.row_index) and all(self.data[pos][i] == key[i] for i in range(len(key)))/raise:ValueError lead   1L
+SortedArray._get_key_slice                                doc    4L
+SortedArray.find_pos                                      doc    14L
+SortedArray.find_pos#if:not self.unique/assign:key        lead   1L
+SortedArray.find_pos#for:i in range(num_cols)             lead   1L
+SortedArray.find_pos#for:i in range(num_cols)/if:exact and (t == len(key_slice) or key_slice[t] != key[i]) lead   1L
+SortedArray.find_pos#for:i in range(num_cols)/if:exact and (t == len(key_slice) or key_slice[t] != key[i])/return lead   1L
+SortedArray.find_pos#for:i in range(num_cols)/if:exact and (t == len(key_slice) or key_slice[t] != key[i])/elif:t == len(key_slice) or (t == 0 and len(key_slice) > 0 and key[i] < key_slice[0])/return lead   1L
+SortedArray.find_pos#for:i in range(num_cols)/if:begin >= len(self.row_index) trail  1L
+SortedArray.find                                          doc    13L
+SortedArray.find#for:i in range(self.num_cols)            lead   1L
+SortedArray.find#for:i in range(self.num_cols)/if:t == len(key_slice) or key_slice[t] != key[i] lead   1L
+SortedArray.find#for:i in range(self.num_cols)/if:t == len(key_slice) or key_slice[t] != key[i]/return lead   1L
+SortedArray.find#for:i in range(self.num_cols)/if:t == len(key_slice) or key_slice[t] != key[i]/elif:t == 0 and len(key_slice) > 0 and key[i] < key_slice[0]/return lead   1L
+SortedArray.find#for:i in range(self.num_cols)/if:begin >= len(self.row_index) trail  1L
+SortedArray.range                                         doc    15L
+SortedArray.range#if:not bounds[0] and lower_bound == lower/assign:lower_pos trail  1L
+SortedArray.range#if:upper_pos < len(self.row_index)      lead   2L
+SortedArray.range#if:upper_pos < len(self.row_index)/if:not bounds[1] and upper_bound == upper/assign:upper_pos trail  1L
+SortedArray.range#if:upper_pos < len(self.row_index)/if:not bounds[1] and upper_bound == upper/elif:upper_bound > upper/assign:upper_pos trail  1L
+SortedArray.remove                                        doc    15L
+SortedArray.remove#if:pos == -1                           trail  1L
+SortedArray.shift_left                                    doc    8L
+SortedArray.shift_right                                   doc    8L
+SortedArray.replace_rows                                  doc    10L
+SortedArray.items                                         doc    4L
+SortedArray.sort                                          doc    3L
+SortedArray.sorted_data                                   doc    3L
+SortedArray.__getitem__                                   doc    8L

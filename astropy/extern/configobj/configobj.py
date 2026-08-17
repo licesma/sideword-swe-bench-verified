@@ -1,17 +1,5 @@
-# configobj.py
-# A config file reader/writer that supports nested sections in config files.
-# Copyright (C) 2005-2014:
-# (name) : (email)
-# Michael Foord: fuzzyman AT voidspace DOT org DOT uk
-# Nicola Larosa: nico AT tekNico DOT net
-# Rob Dennis: rdennis AT gmail DOT com
-# Eli Courtwright: eli AT courtwright DOT org
 
-# This software is licensed under the terms of the BSD license.
-# http://opensource.org/licenses/BSD-3-Clause
 
-# ConfigObj 5 - main repository for documentation and issue tracking:
-# https://github.com/DiffSK/configobj
 
 import os
 import re
@@ -21,21 +9,14 @@ import collections
 from codecs import BOM_UTF8, BOM_UTF16, BOM_UTF16_BE, BOM_UTF16_LE
 
 
-# imported lazily to avoid startup performance hit if it isn't used
 compiler = None
 
-# A dictionary mapping BOM to
-# the encoding to decode with, and what to set the
-# encoding attribute to.
 BOMS = {
     BOM_UTF8: ('utf_8', None),
     BOM_UTF16_BE: ('utf16_be', 'utf_16'),
     BOM_UTF16_LE: ('utf16_le', 'utf_16'),
     BOM_UTF16: ('utf_16', 'utf_16'),
     }
-# All legal variants of the BOM codecs.
-# TODO: the list of aliases is not meant to be exhaustive, is there a
-#   better way ?
 BOM_LIST = {
     'utf_16': 'utf_16',
     'u16': 'utf_16',
@@ -54,7 +35,6 @@ BOM_LIST = {
     'utf-8': 'utf_8',
     }
 
-# Map of encodings to the BOM to write.
 BOM_SET = {
     'utf_8': BOM_UTF8,
     'utf_16': BOM_UTF16,
@@ -68,7 +48,6 @@ def match_utf8(encoding):
     return BOM_LIST.get(encoding.lower()) == 'utf_8'
 
 
-# Quote strings used for writing values
 squot = "'%s'"
 dquot = '"%s"'
 noquot = "%s"
@@ -76,7 +55,6 @@ wspace_plus = ' \r\n\v\t\'"'
 tsquot = '"""%s"""'
 tdquot = "'''%s'''"
 
-# Sentinel for use in getattr calls to replace hasattr
 MISSING = object()
 
 __all__ = (
@@ -112,7 +90,6 @@ OPTION_DEFAULTS = {
     'file_error': False,
     'configspec': None,
     'stringify': True,
-    # option may be set to one of ('', ' ', '\t')
     'indent_type': None,
     'encoding': None,
     'default_encoding': None,
@@ -120,8 +97,6 @@ OPTION_DEFAULTS = {
     'write_empty_values': False,
 }
 
-# this could be replaced if six is used for compatibility, or there are no
-# more assertions about items being a string
 
 
 def getObj(s):
@@ -168,7 +143,6 @@ class Builder(object):
         if o.name == 'False':
             return False
 
-        # An undefined Name
         raise UnknownType('Undefined Name')
 
     def build_Add(self, o):
@@ -199,16 +173,11 @@ def unrepr(s):
     if not s:
         return s
 
-    # this is supposed to be safe
     import ast
     return ast.literal_eval(s)
 
 
 class ConfigObjError(SyntaxError):
-    """
-    This is the base class for all errors that ConfigObj raises.
-    It is a subclass of SyntaxError.
-    """
     def __init__(self, message='', line_number=None, line=''):
         self.line = line
         self.line_number = line_number
@@ -216,46 +185,31 @@ class ConfigObjError(SyntaxError):
 
 
 class NestingError(ConfigObjError):
-    """
-    This error indicates a level of nesting that doesn't match.
-    """
+    pass
 
 
 class ParseError(ConfigObjError):
-    """
-    This error indicates that a line is badly written.
-    It is neither a valid ``key = value`` line,
-    nor a valid section marker line.
-    """
+    pass
 
 
 class ReloadError(IOError):
-    """
-    A 'reload' operation failed.
-    This exception is a subclass of ``IOError``.
-    """
     def __init__(self):
         IOError.__init__(self, 'reload failed, filename is not set.')
 
 
 class DuplicateError(ConfigObjError):
-    """
-    The keyword or section specified already exists.
-    """
+    pass
 
 
 class ConfigspecError(ConfigObjError):
-    """
-    An error occured whilst parsing a configspec.
-    """
+    pass
 
 
 class InterpolationError(ConfigObjError):
-    """Base class for the two interpolation errors."""
+    pass
 
 
 class InterpolationLoopError(InterpolationError):
-    """Maximum interpolation depth exceeded in string interpolation."""
 
     def __init__(self, option):
         InterpolationError.__init__(
@@ -264,122 +218,74 @@ class InterpolationLoopError(InterpolationError):
 
 
 class RepeatSectionError(ConfigObjError):
-    """
-    This error indicates additional sections in a section with a
-    ``__many__`` (repeated) section.
-    """
+    pass
 
 
 class MissingInterpolationOption(InterpolationError):
-    """A value specified for interpolation was missing."""
     def __init__(self, option):
         msg = 'missing option "%s" in interpolation.' % option
         InterpolationError.__init__(self, msg)
 
 
 class UnreprError(ConfigObjError):
-    """An error parsing in unrepr mode."""
+    pass
 
 
 
 class InterpolationEngine(object):
-    """
-    A helper class to help perform string interpolation.
 
-    This class is an abstract base class; its descendants perform
-    the actual work.
-    """
-
-    # compiled regexp to use in self.interpolate()
     _KEYCRE = re.compile(r"%\(([^)]*)\)s")
     _cookie = '%'
 
     def __init__(self, section):
-        # the Section instance that "owns" this engine
         self.section = section
 
 
     def interpolate(self, key, value):
-        # short-cut
         if not self._cookie in value:
             return value
 
         def recursive_interpolate(key, value, section, backtrail):
-            """The function that does the actual work.
-
-            ``value``: the string we're trying to interpolate.
-            ``section``: the section in which that string was found
-            ``backtrail``: a dict to keep track of where we've been,
-            to detect and prevent infinite recursion loops
-
-            This is similar to a depth-first-search algorithm.
-            """
-            # Have we been here already?
             if (key, section.name) in backtrail:
-                # Yes - infinite loop detected
                 raise InterpolationLoopError(key)
-            # Place a marker on our backtrail so we won't come back here again
             backtrail[(key, section.name)] = 1
 
-            # Now start the actual work
             match = self._KEYCRE.search(value)
             while match:
-                # The actual parsing of the match is implementation-dependent,
-                # so delegate to our helper function
                 k, v, s = self._parse_match(match)
                 if k is None:
-                    # That's the signal that no further interpolation is needed
                     replacement = v
                 else:
-                    # Further interpolation may be needed to obtain final value
                     replacement = recursive_interpolate(k, v, s, backtrail)
-                # Replace the matched string with its final value
                 start, end = match.span()
                 value = ''.join((value[:start], replacement, value[end:]))
                 new_search_start = start + len(replacement)
-                # Pick up the next interpolation key, if any, for next time
-                # through the while loop
                 match = self._KEYCRE.search(value, new_search_start)
 
-            # Now safe to come back here again; remove marker from backtrail
             del backtrail[(key, section.name)]
 
             return value
 
-        # Back in interpolate(), all we have to do is kick off the recursive
-        # function with appropriate starting values
         value = recursive_interpolate(key, value, self.section, {})
         return value
 
 
     def _fetch(self, key):
-        """Helper function to fetch values from owning section.
-
-        Returns a 2-tuple: the value, and the section where it was found.
-        """
-        # switch off interpolation before we try and fetch anything !
         save_interp = self.section.main.interpolation
         self.section.main.interpolation = False
 
-        # Start at section that "owns" this InterpolationEngine
         current_section = self.section
         while True:
-            # try the current section first
             val = current_section.get(key)
             if val is not None and not isinstance(val, Section):
                 break
-            # try "DEFAULT" next
             val = current_section.get('DEFAULT', {}).get(key)
             if val is not None and not isinstance(val, Section):
                 break
-            # move up to parent and try again
-            # top-level's parent is itself
             if current_section.parent is current_section:
-                # reached top level, time to give up
                 break
             current_section = current_section.parent
 
-        # restore interpolation to previous value before returning
         self.section.main.interpolation = save_interp
         if val is None:
             raise MissingInterpolationOption(key)
@@ -387,27 +293,11 @@ class InterpolationEngine(object):
 
 
     def _parse_match(self, match):
-        """Implementation-dependent helper function.
-
-        Will be passed a match object corresponding to the interpolation
-        key we just found (e.g., "%(foo)s" or "$foo"). Should look up that
-        key in the appropriate config file section (using the ``_fetch()``
-        helper function) and return a 3-tuple: (key, value, section)
-
-        ``key`` is the name of the key we're looking for
-        ``value`` is the value found for that key
-        ``section`` is a reference to the section where it was found
-
-        ``key`` and ``section`` should be None if no further
-        interpolation should be performed on the resulting value
-        (e.g., if we interpolated "$$" and returned "$").
-        """
         raise NotImplementedError()
 
 
 
 class ConfigParserInterpolation(InterpolationEngine):
-    """Behaves like ConfigParser."""
     _cookie = '%'
     _KEYCRE = re.compile(r"%\(([^)]*)\)s")
 
@@ -419,7 +309,6 @@ class ConfigParserInterpolation(InterpolationEngine):
 
 
 class TemplateInterpolation(InterpolationEngine):
-    """Behaves like string.Template."""
     _cookie = '$'
     _delimiter = '$'
     _KEYCRE = re.compile(r"""
@@ -431,16 +320,12 @@ class TemplateInterpolation(InterpolationEngine):
         """, re.IGNORECASE | re.VERBOSE)
 
     def _parse_match(self, match):
-        # Valid name (in or out of braces): fetch value from section
         key = match.group('named') or match.group('braced')
         if key is not None:
             value, section = self._fetch(key)
             return key, value, section
-        # Escaped delimiter (e.g., $$): return single delimiter
         if match.group('escaped') is not None:
-            # Return None for key and section to indicate it's time to stop
             return None, self._delimiter, None
-        # Anything else: ignore completely, just return it unchanged
         return None, match.group(), None
 
 
@@ -451,26 +336,9 @@ interpolation_engines = {
 
 
 def __newobj__(cls, *args):
-    # Hack for pickle
     return cls.__new__(cls, *args)
 
 class Section(dict):
-    """
-    A dictionary-like object that represents a section in a config file.
-
-    It does string interpolation if the 'interpolation' attribute
-    of the 'main' object is set to True.
-
-    Interpolation is tried first from this object, then from the 'DEFAULT'
-    section of this object, next from the parent and its 'DEFAULT' section,
-    and so on until the main object is reached.
-
-    A Section will behave like an ordered dictionary - following the
-    order of the ``scalars`` and ``sections`` attributes.
-    You can use this to change the order of members.
-
-    Iteration follows the order: scalars, then sections.
-    """
 
 
     def __setstate__(self, state):
@@ -483,42 +351,24 @@ class Section(dict):
 
 
     def __init__(self, parent, depth, main, indict=None, name=None):
-        """
-        * parent is the section above
-        * depth is the depth level of this section
-        * main is the main ConfigObj
-        * indict is a dictionary to initialise the section with
-        """
         if indict is None:
             indict = {}
         dict.__init__(self)
-        # used for nesting level *and* interpolation
         self.parent = parent
-        # used for the interpolation attribute
         self.main = main
-        # level of nesting depth of this Section
         self.depth = depth
-        # purely for information
         self.name = name
-        #
         self._initialise()
-        # we do this explicitly so that __setitem__ is used properly
-        # (rather than just passing to ``dict.__init__``)
         for entry, value in indict.items():
             self[entry] = value
 
 
     def _initialise(self):
-        # the sequence of scalar values in this Section
         self.scalars = []
-        # the sequence of sections in this Section
         self.sections = []
-        # for comments :-)
         self.comments = {}
         self.inline_comments = {}
-        # the configspec
         self.configspec = None
-        # for defaults
         self.defaults = []
         self.default_values = {}
         self.extra_values = []
@@ -527,29 +377,22 @@ class Section(dict):
 
     def _interpolate(self, key, value):
         try:
-            # do we already have an interpolation engine?
             engine = self._interpolation_engine
         except AttributeError:
-            # not yet: first time running _interpolate(), so pick the engine
             name = self.main.interpolation
-            if name == True:  # note that "if name:" would be incorrect here
-                # backwards-compatibility: interpolation=True means use default
+            if name == True:
                 name = DEFAULT_INTERPOLATION
-            name = name.lower()  # so that "Template", "template", etc. all work
+            name = name.lower()
             class_ = interpolation_engines.get(name, None)
             if class_ is None:
-                # invalid value for self.main.interpolation
                 self.main.interpolation = False
                 return value
             else:
-                # save reference to engine so we don't have to do this again
                 engine = self._interpolation_engine = class_(self)
-        # let the engine do the actual work
         return engine.interpolate(key, value)
 
 
     def __getitem__(self, key):
-        """Fetch the item and do string interpolation."""
         val = dict.__getitem__(self, key)
         if self.main.interpolation:
             if isinstance(val, str):
@@ -566,37 +409,19 @@ class Section(dict):
 
 
     def __setitem__(self, key, value, unrepr=False):
-        """
-        Correctly set a value.
-
-        Making dictionary values Section instances.
-        (We have to special case 'Section' instances - which are also dicts)
-
-        Keys must be strings.
-        Values need only be strings (or lists of strings) if
-        ``main.stringify`` is set.
-
-        ``unrepr`` must be set when setting a value to a dictionary, without
-        creating a new sub-section.
-        """
         if not isinstance(key, str):
             raise ValueError('The key "%s" is not a string.' % key)
 
-        # add the comment
         if key not in self.comments:
             self.comments[key] = []
             self.inline_comments[key] = ''
-        # remove the entry from defaults
         if key in self.defaults:
             self.defaults.remove(key)
-        #
         if isinstance(value, Section):
             if key not in self:
                 self.sections.append(key)
             dict.__setitem__(self, key, value)
         elif isinstance(value, collections.Mapping) and not unrepr:
-            # First create the new depth level,
-            # then create the section
             if key not in self:
                 self.sections.append(key)
             new_depth = self.depth + 1
@@ -625,7 +450,6 @@ class Section(dict):
 
 
     def __delitem__(self, key):
-        """Remove items from the sequence when deleting."""
         dict. __delitem__(self, key)
         if key in self.scalars:
             self.scalars.remove(key)
@@ -636,7 +460,6 @@ class Section(dict):
 
 
     def get(self, key, default=None):
-        """A version of ``get`` that doesn't bypass string interpolation."""
         try:
             return self[key]
         except KeyError:
@@ -644,18 +467,11 @@ class Section(dict):
 
 
     def update(self, indict):
-        """
-        A version of update that uses our ``__setitem__``.
-        """
         for entry in indict:
             self[entry] = indict[entry]
 
 
     def pop(self, key, default=MISSING):
-        """
-        'D.pop(k[,d]) -> v, remove specified key and return the corresponding value.
-        If key is not found, d is returned if given, otherwise KeyError is raised'
-        """
         try:
             val = self[key]
         except KeyError:
@@ -668,7 +484,6 @@ class Section(dict):
 
 
     def popitem(self):
-        """Pops the first (key,val)"""
         sequence = (self.scalars + self.sections)
         if not sequence:
             raise KeyError(": 'popitem(): dictionary is empty'")
@@ -679,13 +494,6 @@ class Section(dict):
 
 
     def clear(self):
-        """
-        A version of clear that also affects scalars/sections
-        Also clears comments and configspec.
-
-        Leaves other attributes alone :
-            depth/main/parent are not affected
-        """
         dict.clear(self)
         self.scalars = []
         self.sections = []
@@ -697,7 +505,6 @@ class Section(dict):
 
 
     def setdefault(self, key, default=None):
-        """A version of setdefault that sets sequence if appropriate."""
         try:
             return self[key]
         except KeyError:
@@ -706,39 +513,32 @@ class Section(dict):
 
 
     def items(self):
-        """D.items() -> list of D's (key, value) pairs, as 2-tuples"""
         return list(zip((self.scalars + self.sections), list(self.values())))
 
 
     def keys(self):
-        """D.keys() -> list of D's keys"""
         return (self.scalars + self.sections)
 
 
     def values(self):
-        """D.values() -> list of D's values"""
         return [self[key] for key in (self.scalars + self.sections)]
 
 
     def iteritems(self):
-        """D.iteritems() -> an iterator over the (key, value) items of D"""
         return iter(list(self.items()))
 
 
     def iterkeys(self):
-        """D.iterkeys() -> an iterator over the keys of D"""
         return iter((self.scalars + self.sections))
 
     __iter__ = iterkeys
 
 
     def itervalues(self):
-        """D.itervalues() -> an iterator over the values of D"""
         return iter(list(self.values()))
 
 
     def __repr__(self):
-        """x.__repr__() <==> repr(x)"""
         def _getval(key):
             try:
                 return self[key]
@@ -751,7 +551,6 @@ class Section(dict):
     __str__.__doc__ = "x.__str__() <==> str(x)"
 
 
-    # Extra methods - not in a normal dictionary
 
     def dict(self):
         """
@@ -772,10 +571,8 @@ class Section(dict):
             if isinstance(this_entry, Section):
                 this_entry = this_entry.dict()
             elif isinstance(this_entry, list):
-                # create a copy rather than a reference
                 this_entry = list(this_entry)
             elif isinstance(this_entry, tuple):
-                # create a copy rather than a reference
                 this_entry = tuple(this_entry)
             newdict[entry] = this_entry
         return newdict
@@ -809,14 +606,6 @@ class Section(dict):
 
 
     def rename(self, oldkey, newkey):
-        """
-        Change a keyname to another, without changing position in sequence.
-
-        Implemented so that transformations can be made on keys,
-        as well as on values. (used by encode and decode)
-
-        Also renames comments.
-        """
         if oldkey in self.scalars:
             the_list = self.scalars
         elif oldkey in self.sections:
@@ -824,7 +613,6 @@ class Section(dict):
         else:
             raise KeyError('Key "%s" not found.' % oldkey)
         pos = the_list.index(oldkey)
-        #
         val = self[oldkey]
         dict.__delitem__(self, oldkey)
         dict.__setitem__(self, newkey, val)
@@ -886,12 +674,10 @@ class Section(dict):
         ConfigObj({'CLIENT1section': {'CLIENT1key': 'CLIENT1value'}})
         """
         out = {}
-        # scalars first
         for i in range(len(self.scalars)):
             entry = self.scalars[i]
             try:
                 val = function(self, entry, **keywargs)
-                # bound again in case name has changed
                 entry = self.scalars[i]
                 out[entry] = val
             except Exception:
@@ -900,7 +686,6 @@ class Section(dict):
                 else:
                     entry = self.scalars[i]
                     out[entry] = False
-        # then sections
         for i in range(len(self.sections)):
             entry = self.sections[i]
             if call_on_sections:
@@ -912,9 +697,7 @@ class Section(dict):
                     else:
                         entry = self.sections[i]
                         out[entry] = False
-                # bound again in case name has changed
                 entry = self.sections[i]
-            # previous result is discarded
             out[entry] = self[entry].walk(
                 function,
                 raise_errors=raise_errors,
@@ -959,7 +742,6 @@ class Section(dict):
         else:
             try:
                 if not isinstance(val, str):
-                    # TODO: Why do we raise a KeyError here?
                     raise KeyError()
                 else:
                     return self.main._bools[val.lower()]
@@ -1035,14 +817,6 @@ class Section(dict):
 
 
     def restore_default(self, key):
-        """
-        Restore (and return) default value for the specified key.
-
-        This method will only work for a ConfigObj that was created
-        with a configspec and has been validated.
-
-        If there is no default value for this key, ``KeyError`` is raised.
-        """
         default = self.default_values[key]
         dict.__setitem__(self, key, default)
         if key not in self.defaults:
@@ -1051,15 +825,6 @@ class Section(dict):
 
 
     def restore_defaults(self):
-        """
-        Recursively restore default values to all members
-        that have them.
-
-        This method will only work for a ConfigObj that was created
-        with a configspec and has been validated.
-
-        It doesn't delete or modify entries without default values.
-        """
         for key in self.default_values:
             self.restore_default(key)
 
@@ -1068,7 +833,6 @@ class Section(dict):
 
 
 class ConfigObj(Section):
-    """An object to read, create, and write config files."""
 
     _keyword = re.compile(r'''^ # line start
         (\s*)                   # indentation
@@ -1096,10 +860,6 @@ class ConfigObj(Section):
         $''',
         re.VERBOSE)
 
-    # this regexp pulls list values out as a single string
-    # or single values and comments
-    # FIXME: this regex adds a '' to the end of comma terminated lists
-    #   workaround in ``_handle_value``
     _valueexp = re.compile(r'''^
         (?:
             (?:
@@ -1126,7 +886,6 @@ class ConfigObj(Section):
         $''',
         re.VERBOSE)
 
-    # use findall to get the members of a list value
     _listvalueexp = re.compile(r'''
         (
             (?:".*?")|          # double quotes
@@ -1137,8 +896,6 @@ class ConfigObj(Section):
         ''',
         re.VERBOSE)
 
-    # this regexp is used for the value
-    # when lists are switched off
     _nolistvalue = re.compile(r'''^
         (
             (?:".*?")|          # double quotes
@@ -1150,7 +907,6 @@ class ConfigObj(Section):
         $''',
         re.VERBOSE)
 
-    # regexes for finding triple quoted values on one line
     _single_line_single = re.compile(r"^'''(.*?)'''\s*(#.*)?$")
     _single_line_double = re.compile(r'^"""(.*?)"""\s*(#.*)?$')
     _multi_line_single = re.compile(r"^(.*?)'''\s*(#.*)?$")
@@ -1161,7 +917,6 @@ class ConfigObj(Section):
         '"""': (_single_line_double, _multi_line_double),
     }
 
-    # Used by the ``istrue`` Section method
     _bools = {
         'yes': True, 'no': False,
         'on': True, 'off': False,
@@ -1175,17 +930,7 @@ class ConfigObj(Section):
                  create_empty=False, file_error=False, stringify=True,
                  indent_type=None, default_encoding=None, unrepr=False,
                  write_empty_values=False, _inspec=False):
-        """
-        Parse a config file or create a config file object.
-
-        ``ConfigObj(infile=None, configspec=None, encoding=None,
-                    interpolation=True, raise_errors=False, list_values=True,
-                    create_empty=False, file_error=False, stringify=True,
-                    indent_type=None, default_encoding=None, unrepr=False,
-                    write_empty_values=False, _inspec=False)``
-        """
         self._inspec = _inspec
-        # init the superclass
         Section.__init__(self, self, 0, self)
 
         infile = infile or []
@@ -1206,7 +951,6 @@ class ConfigObj(Section):
                           'deprecated. Use **options instead.',
                           DeprecationWarning)
 
-            # TODO: check the values too.
             for entry in options:
                 if entry not in OPTION_DEFAULTS:
                     raise TypeError('Unrecognised option "%s".' % entry)
@@ -1217,8 +961,6 @@ class ConfigObj(Section):
                 if value != keyword_value:
                     options[entry] = keyword_value
 
-        # XXXX this ignores an explicit list_values = True in combination
-        # with _inspec. The user should *never* do that anyway, but still...
         if _inspec:
             options['list_values'] = False
 
@@ -1235,13 +977,9 @@ class ConfigObj(Section):
                 with open(infile, 'rb') as h:
                     content = h.readlines() or []
             elif self.file_error:
-                # raise an error if the file doesn't exist
                 raise IOError('Config file not found: "%s".' % self.filename)
             else:
-                # file doesn't already exist
                 if self.create_empty:
-                    # this is a good test that the filename specified
-                    # isn't impossible - like on a non-existent device
                     with open(infile, 'w') as h:
                         h.write('')
                 content = []
@@ -1250,10 +988,7 @@ class ConfigObj(Section):
             content = list(infile)
 
         elif isinstance(infile, dict):
-            # initialise self
-            # the Section class handles creating subsections
             if isinstance(infile, ConfigObj):
-                # get a copy of our ConfigObj
                 def set_section(in_section, this_section):
                     for entry in in_section.scalars:
                         this_section[entry] = in_section[entry]
@@ -1274,20 +1009,12 @@ class ConfigObj(Section):
             return
 
         elif getattr(infile, 'read', MISSING) is not MISSING:
-            # This supports file like objects
             content = infile.read() or []
-            # needs splitting into lines - but needs doing *after* decoding
-            # in case it's not an 8 bit encoding
         else:
             raise TypeError('infile must be a filename, file like object, or list of lines.')
 
         if content:
-            # don't do it for the empty ConfigObj
             content = self._handle_bom(content)
-            # infile is now *always* a list
-            #
-            # Set the newlines attribute (first line ending it finds)
-            # and strip trailing '\n' or '\r' from lines
             for line in content:
                 if (not line) or (line[-1] not in ('\r', '\n')):
                     continue
@@ -1301,7 +1028,6 @@ class ConfigObj(Section):
         content = [line.rstrip('\r\n') for line in content]
 
         self._parse(content)
-        # if we had any errors, now is the time to raise them
         if self._errors:
             info = "at line %s." % self._errors[0].line_number
             if len(self._errors) > 1:
@@ -1309,13 +1035,9 @@ class ConfigObj(Section):
                 error = ConfigObjError(msg)
             else:
                 error = self._errors[0]
-            # set the errors attribute; it's a list of tuples:
-            # (error_type, message, line_number)
             error.errors = self._errors
-            # set the config attribute
             error.config = self
             raise error
-        # delete private attributes
         del self._errors
 
         if configspec is None:
@@ -1328,7 +1050,6 @@ class ConfigObj(Section):
         if options is None:
             options = OPTION_DEFAULTS
 
-        # initialise a few variables
         self.filename = None
         self._errors = []
         self.raise_errors = options['raise_errors']
@@ -1352,7 +1073,6 @@ class ConfigObj(Section):
         if self._inspec:
             self.list_values = False
 
-        # Clear section attributes as well
         Section._initialise(self)
 
 
@@ -1368,33 +1088,9 @@ class ConfigObj(Section):
 
 
     def _handle_bom(self, infile):
-        """
-        Handle any BOM, and decode if necessary.
-
-        If an encoding is specified, that *must* be used - but the BOM should
-        still be removed (and the BOM attribute set).
-
-        (If the encoding is wrongly specified, then a BOM for an alternative
-        encoding won't be discovered or removed.)
-
-        If an encoding is not specified, UTF8 or UTF16 BOM will be detected and
-        removed. The BOM attribute will be set. UTF16 will be decoded to
-        unicode.
-
-        NOTE: This method must not be called with an empty ``infile``.
-
-        Specifying the *wrong* encoding is likely to cause a
-        ``UnicodeDecodeError``.
-
-        ``infile`` must always be returned as a list of lines, but may be
-        passed in as a single string.
-        """
 
         if ((self.encoding is not None) and
             (self.encoding.lower() not in BOM_LIST)):
-            # No need to check for a BOM
-            # the encoding specified doesn't have one
-            # just decode
             return self._decode(infile, self.encoding)
 
         if isinstance(infile, (list, tuple)):
@@ -1403,41 +1099,25 @@ class ConfigObj(Section):
             line = infile
 
         if isinstance(line, str):
-            # it's already decoded and there's no need to do anything
-            # else, just use the _decode utility method to handle
-            # listifying appropriately
             return self._decode(infile, self.encoding)
 
         if self.encoding is not None:
-            # encoding explicitly supplied
-            # And it could have an associated BOM
-            # TODO: if encoding is just UTF16 - we ought to check for both
-            # TODO: big endian and little endian versions.
             enc = BOM_LIST[self.encoding.lower()]
             if enc == 'utf_16':
-                # For UTF16 we try big endian and little endian
                 for BOM, (encoding, final_encoding) in list(BOMS.items()):
                     if not final_encoding:
-                        # skip UTF8
                         continue
                     if infile.startswith(BOM):
-                        ### BOM discovered
-                        ##self.BOM = True
-                        # Don't need to remove BOM
                         return self._decode(infile, encoding)
 
-                # If we get this far, will *probably* raise a DecodeError
-                # As it doesn't appear to start with a BOM
                 return self._decode(infile, self.encoding)
 
-            # Must be UTF8
             BOM = BOM_SET[enc]
             if not line.startswith(BOM):
                 return self._decode(infile, self.encoding)
 
             newline = line[len(BOM):]
 
-            # BOM removed
             if isinstance(infile, (list, tuple)):
                 infile[0] = newline
             else:
@@ -1445,34 +1125,26 @@ class ConfigObj(Section):
             self.BOM = True
             return self._decode(infile, self.encoding)
 
-        # No encoding specified - so we need to check for UTF8/UTF16
         for BOM, (encoding, final_encoding) in list(BOMS.items()):
             if not isinstance(line, bytes) or not line.startswith(BOM):
-                # didn't specify a BOM, or it's not a bytestring
                 continue
             else:
-                # BOM discovered
                 self.encoding = final_encoding
                 if not final_encoding:
                     self.BOM = True
-                    # UTF8
-                    # remove BOM
                     newline = line[len(BOM):]
                     if isinstance(infile, (list, tuple)):
                         infile[0] = newline
                     else:
                         infile = newline
-                    # UTF-8
                     if isinstance(infile, str):
                         return infile.splitlines(True)
                     elif isinstance(infile, bytes):
                         return infile.decode('utf-8').splitlines(True)
                     else:
                         return self._decode(infile, 'utf-8')
-                # UTF16 - have to decode
                 return self._decode(infile, encoding)
 
-        # No BOM discovered and no encoding specified, default to UTF-8
         if isinstance(infile, bytes):
             return infile.decode('utf-8').splitlines(True)
         else:
@@ -1480,7 +1152,6 @@ class ConfigObj(Section):
 
 
     def _a_to_u(self, aString):
-        """Decode ASCII strings to unicode if a self.encoding is specified."""
         if isinstance(aString, bytes) and self.encoding:
             return aString.decode(self.encoding)
         else:
@@ -1488,15 +1159,9 @@ class ConfigObj(Section):
 
 
     def _decode(self, infile, encoding):
-        """
-        Decode infile to unicode. Using the specified encoding.
-
-        if is a string, it also needs converting to a list.
-        """
         if isinstance(infile, str):
             return infile.splitlines(True)
         if isinstance(infile, bytes):
-            # NOTE: Could raise a ``UnicodeDecodeError``
             if encoding:
                 return infile.decode(encoding).splitlines(True)
             else:
@@ -1505,37 +1170,25 @@ class ConfigObj(Section):
         if encoding:
             for i, line in enumerate(infile):
                 if isinstance(line, bytes):
-                    # NOTE: The isinstance test here handles mixed lists of unicode/string
-                    # NOTE: But the decode will break on any non-string values
-                    # NOTE: Or could raise a ``UnicodeDecodeError``
                     infile[i] = line.decode(encoding)
         return infile
 
 
     def _decode_element(self, line):
-        """Decode element to unicode if necessary."""
         if isinstance(line, bytes) and self.default_encoding:
             return line.decode(self.default_encoding)
         else:
             return line
 
 
-    # TODO: this may need to be modified
     def _str(self, value):
-        """
-        Used by ``stringify`` within validate, to turn non-string values
-        into strings.
-        """
         if not isinstance(value, str):
-            # intentially 'str' because it's just whatever the "normal"
-            # string type is for the python version we're dealing with
             return str(value)
         else:
             return value
 
 
     def _parse(self, infile):
-        """Actually parse the config file."""
         temp_list_values = self.list_values
         if self.unrepr:
             self.list_values = False
@@ -1553,23 +1206,19 @@ class ConfigObj(Section):
             cur_index += 1
             line = infile[cur_index]
             sline = line.strip()
-            # do we have anything on the line ?
             if not sline or sline.startswith('#'):
                 reset_comment = False
                 comment_list.append(line)
                 continue
 
             if not done_start:
-                # preserve initial comment
                 self.initial_comment = comment_list
                 comment_list = []
                 done_start = True
 
             reset_comment = True
-            # first we check if it's a section marker
             mat = self._sectionmarker.match(line)
             if mat is not None:
-                # is a section line
                 (indent, sect_open, sect_name, sect_close, comment) = mat.groups()
                 if indent and (self.indent_type is None):
                     self.indent_type = indent
@@ -1580,7 +1229,6 @@ class ConfigObj(Section):
                     continue
 
                 if cur_depth < this_section.depth:
-                    # the new section is dropping back to a previous level
                     try:
                         parent = self._match_depth(this_section,
                                                    cur_depth).parent
@@ -1589,10 +1237,8 @@ class ConfigObj(Section):
                                            NestingError, infile, cur_index)
                         continue
                 elif cur_depth == this_section.depth:
-                    # the new section is a sibling of the current section
                     parent = this_section.parent
                 elif cur_depth == this_section.depth + 1:
-                    # the new section is a child the current section
                     parent = this_section
                 else:
                     self._handle_error("Section too nested",
@@ -1605,7 +1251,6 @@ class ConfigObj(Section):
                                        DuplicateError, infile, cur_index)
                     continue
 
-                # create the new section
                 this_section = Section(
                     parent,
                     cur_depth,
@@ -1615,21 +1260,15 @@ class ConfigObj(Section):
                 parent.inline_comments[sect_name] = comment
                 parent.comments[sect_name] = comment_list
                 continue
-            #
-            # it's not a section marker,
-            # so it should be a valid ``key = value`` line
             mat = self._keyword.match(line)
             if mat is None:
                 self._handle_error(
                     'Invalid line ({0!r}) (matched as neither section nor keyword)'.format(line),
                     ParseError, infile, cur_index)
             else:
-                # is a keyword value
-                # value will include any inline comment
                 (indent, key, value) = mat.groups()
                 if indent and (self.indent_type is None):
                     self.indent_type = indent
-                # check for a multiline value
                 if value[:3] in ['"""', "'''"]:
                     try:
                         value, comment, cur_index = self._multiline(
@@ -1666,7 +1305,6 @@ class ConfigObj(Section):
                                 cur_index)
                             continue
                     else:
-                        # extract comment and lists
                         try:
                             (value, comment) = self._handle_value(value)
                         except SyntaxError:
@@ -1674,26 +1312,19 @@ class ConfigObj(Section):
                                 'Parse error in value',
                                 ParseError, infile, cur_index)
                             continue
-                #
                 key = self._unquote(key)
                 if key in this_section:
                     self._handle_error(
                         'Duplicate keyword name',
                         DuplicateError, infile, cur_index)
                     continue
-                # add the key.
-                # we set unrepr because if we have got this far we will never
-                # be creating a new section
                 this_section.__setitem__(key, value, unrepr=True)
                 this_section.inline_comments[key] = comment
                 this_section.comments[key] = comment_list
                 continue
-        #
         if self.indent_type is None:
-            # no indentation used, set the type accordingly
             self.indent_type = ''
 
-        # preserve the final comment
         if not self and not self.initial_comment:
             self.initial_comment = comment_list
         elif not reset_comment:
@@ -1702,47 +1333,27 @@ class ConfigObj(Section):
 
 
     def _match_depth(self, sect, depth):
-        """
-        Given a section and a depth level, walk back through the sections
-        parents to see if the depth level matches a previous section.
-
-        Return a reference to the right section,
-        or raise a SyntaxError.
-        """
         while depth < sect.depth:
             if sect is sect.parent:
-                # we've reached the top level already
                 raise SyntaxError()
             sect = sect.parent
         if sect.depth == depth:
             return sect
-        # shouldn't get here
         raise SyntaxError()
 
 
     def _handle_error(self, text, ErrorClass, infile, cur_index):
-        """
-        Handle an error according to the error settings.
-
-        Either raise the error or store it.
-        The error will have occured at ``cur_index``
-        """
         line = infile[cur_index]
         cur_index += 1
         message = '{0} at line {1}.'.format(text, cur_index)
         error = ErrorClass(message, cur_index, line)
         if self.raise_errors:
-            # raise the error - parsing stops here
             raise error
-        # store the error
-        # reraise when parsing has finished
         self._errors.append(error)
 
 
     def _unquote(self, value):
-        """Return an unquoted version of a value"""
         if not value:
-            # should only happen during parsing of lists
             raise SyntaxError
         if (value[0] == value[-1]) and (value[0] in ('"', "'")):
             value = value[1:-1]
@@ -1750,27 +1361,7 @@ class ConfigObj(Section):
 
 
     def _quote(self, value, multiline=True):
-        """
-        Return a safely quoted version of a value.
-
-        Raise a ConfigObjError if the value cannot be safely quoted.
-        If multiline is ``True`` (default) then use triple quotes
-        if necessary.
-
-        * Don't quote values that don't need it.
-        * Recursively quote members of a list and return a comma joined list.
-        * Multiline is ``False`` for lists.
-        * Obey list syntax for empty and single member lists.
-
-        If ``list_values=False`` then the value is only quoted if it contains
-        a ``\\n`` (is multiline) or '#'.
-
-        If ``write_empty_values`` is set, and the value is an empty string, it
-        won't be quoted.
-        """
         if multiline and self.write_empty_values and value == '':
-            # Only if multiline is set, so that it is used for values not
-            # keys, and not values that are part of a list
             return ''
 
         if multiline and isinstance(value, (list, tuple)):
@@ -1782,8 +1373,6 @@ class ConfigObj(Section):
                 for val in value])
         if not isinstance(value, str):
             if self.stringify:
-                # intentially 'str' because it's just whatever the "normal"
-                # string type is for the python version we're dealing with
                 value = str(value)
             else:
                 raise TypeError('Value "%s" is not a string.' % value)
@@ -1798,11 +1387,8 @@ class ConfigObj(Section):
 
         if check_for_single:
             if not self.list_values:
-                # we don't quote if ``list_values=False``
                 quot = noquot
-            # for normal values either single or double quotes will do
             elif '\n' in value:
-                # will only happen if multiline is off - e.g. '\n' in key
                 raise ConfigObjError('Value "%s" cannot be safely quoted.' % value)
             elif ((value[0] not in wspace_plus) and
                     (value[-1] not in wspace_plus) and
@@ -1811,7 +1397,6 @@ class ConfigObj(Section):
             else:
                 quot = self._get_single_quote(value)
         else:
-            # if value has '\n' or "'" *and* '"', it will need triple quotes
             quot = self._get_triple_quote(value)
 
         if quot == noquot and '#' in value and self.list_values:
@@ -1841,46 +1426,28 @@ class ConfigObj(Section):
 
 
     def _handle_value(self, value):
-        """
-        Given a value string, unquote, remove comment,
-        handle lists. (including empty and single member lists)
-        """
         if self._inspec:
-            # Parsing a configspec so don't handle comments
             return (value, '')
-        # do we look for lists in values ?
         if not self.list_values:
             mat = self._nolistvalue.match(value)
             if mat is None:
                 raise SyntaxError()
-            # NOTE: we don't unquote here
             return mat.groups()
-        #
         mat = self._valueexp.match(value)
         if mat is None:
-            # the value is badly constructed, probably badly quoted,
-            # or an invalid list
             raise SyntaxError()
         (list_values, single, empty_list, comment) = mat.groups()
         if (list_values == '') and (single is None):
-            # change this if you want to accept empty values
             raise SyntaxError()
-        # NOTE: note there is no error handling from here if the regex
-        # is wrong: then incorrect values will slip through
         if empty_list is not None:
-            # the single comma - meaning an empty list
             return ([], comment)
         if single is not None:
-            # handle empty values
             if list_values and not single:
-                # FIXME: the '' is a workaround because our regex now matches
-                #   '' at the end of a list if it has a trailing comma
                 single = None
             else:
                 single = single or '""'
                 single = self._unquote(single)
         if list_values == '':
-            # not a list value
             return (single, comment)
         the_list = self._listvalueexp.findall(list_values)
         the_list = [self._unquote(val) for val in the_list]
@@ -1890,7 +1457,6 @@ class ConfigObj(Section):
 
 
     def _multiline(self, value, infile, cur_index, maxline):
-        """Extract the value, where we are in a multiline situation."""
         quot = value[:3]
         newvalue = value[3:]
         single_line = self._triple_quote[quot][0]
@@ -1901,9 +1467,7 @@ class ConfigObj(Section):
             retval.append(cur_index)
             return retval
         elif newvalue.find(quot) != -1:
-            # somehow the triple quote is missing
             raise SyntaxError()
-        #
         while cur_index < maxline:
             cur_index += 1
             newvalue += '\n'
@@ -1911,23 +1475,17 @@ class ConfigObj(Section):
             if line.find(quot) == -1:
                 newvalue += line
             else:
-                # end of multiline, process it
                 break
         else:
-            # we've got to the end of the config, oops...
             raise SyntaxError()
         mat = multi_line.match(line)
         if mat is None:
-            # a badly formed line
             raise SyntaxError()
         (value, comment) = mat.groups()
         return (newvalue + value, comment, cur_index)
 
 
     def _handle_configspec(self, configspec):
-        """Parse the configspec."""
-        # FIXME: Should we check that the configspec was created with the
-        #        correct settings ? (i.e. ``list_values=False``)
         if not isinstance(configspec, ConfigObj):
             try:
                 configspec = ConfigObj(configspec,
@@ -1935,8 +1493,6 @@ class ConfigObj(Section):
                                        file_error=True,
                                        _inspec=True)
             except ConfigObjError as e:
-                # FIXME: Should these errors have a reference
-                #        to the already parsed ConfigObj ?
                 raise ConfigspecError('Parsing configspec failed: %s' % e)
             except IOError as e:
                 raise IOError('Reading configspec failed: %s' % e)
@@ -1946,10 +1502,6 @@ class ConfigObj(Section):
 
 
     def _set_configspec(self, section, copy):
-        """
-        Called by validate. Handles setting the configspec on subsections
-        including sections to be validated by __many__
-        """
         configspec = section.configspec
         many = configspec.get('__many__')
         if isinstance(many, dict):
@@ -1964,18 +1516,14 @@ class ConfigObj(Section):
                 section[entry] = {}
                 section[entry]._created = True
                 if copy:
-                    # copy comments
                     section.comments[entry] = configspec.comments.get(entry, [])
                     section.inline_comments[entry] = configspec.inline_comments.get(entry, '')
 
-            # Could be a scalar when we expect a section
             if isinstance(section[entry], Section):
                 section[entry].configspec = configspec[entry]
 
 
     def _write_line(self, indent_string, entry, this_entry, comment):
-        """Write an individual line, for the write method"""
-        # NOTE: the calls to self._quote here handles non-StringType values.
         if not self.unrepr:
             val = self._decode_element(self._quote(this_entry))
         else:
@@ -1988,7 +1536,6 @@ class ConfigObj(Section):
 
 
     def _write_marker(self, indent_string, depth, entry, comment):
-        """Write a section marker line"""
         return '%s%s%s%s%s' % (indent_string,
                                self._a_to_u('[' * depth),
                                self._quote(self._decode_element(entry), multiline=False),
@@ -1997,7 +1544,6 @@ class ConfigObj(Section):
 
 
     def _handle_comment(self, comment):
-        """Deal with a comment."""
         if not comment:
             return ''
         start = self.indent_type
@@ -2006,7 +1552,6 @@ class ConfigObj(Section):
         return (start + comment)
 
 
-    # Public methods
 
     def write(self, outfile=None, section=None):
         """
@@ -2024,7 +1569,6 @@ class ConfigObj(Section):
         >>> os.remove('test.ini')
         """
         if self.indent_type is None:
-            # this can be true if initialised from a dictionary
             self.indent_type = DEFAULT_INDENT_TYPE
 
         out = []
@@ -2044,7 +1588,6 @@ class ConfigObj(Section):
         indent_string = self.indent_type * section.depth
         for entry in (section.scalars + section.sections):
             if entry in section.defaults:
-                # don't write out default values
                 continue
             for comment_line in section.comments[entry]:
                 comment_line = self._decode_element(comment_line.lstrip())
@@ -2055,7 +1598,6 @@ class ConfigObj(Section):
             comment = self._handle_comment(section.inline_comments[entry])
 
             if isinstance(this_entry, Section):
-                # a section
                 out.append(self._write_marker(
                     indent_string,
                     this_entry.depth,
@@ -2082,24 +1624,18 @@ class ConfigObj(Section):
             return out
 
         if (self.filename is None) and (outfile is None):
-            # output a list of lines
-            # might need to encode
-            # NOTE: This will *screw* UTF16, each line will start with the BOM
             if self.encoding:
                 out = [l.encode(self.encoding) for l in out]
             if (self.BOM and ((self.encoding is None) or
                 (BOM_LIST.get(self.encoding.lower()) == 'utf_8'))):
-                # Add the UTF8 BOM
                 if not out:
                     out.append('')
                 out[0] = BOM_UTF8 + out[0]
             return out
 
-        # Turn the list to a string, joined with correct newlines
         newline = self.newlines or os.linesep
         if (getattr(outfile, 'mode', None) is not None and outfile.mode == 'w'
             and sys.platform == 'win32' and newline == '\r\n'):
-            # Windows specific hack to avoid writing '\r\r\n'
             newline = '\n'
         output = self._a_to_u(newline).join(out)
         if not output.endswith(newline):
@@ -2113,7 +1649,6 @@ class ConfigObj(Section):
                                          'ascii')
 
         if self.BOM and ((self.encoding is None) or match_utf8(self.encoding)):
-            # Add the UTF8 BOM
             output_bytes = BOM_UTF8 + output_bytes
 
         if outfile is not None:
@@ -2124,46 +1659,10 @@ class ConfigObj(Section):
 
     def validate(self, validator, preserve_errors=False, copy=False,
                  section=None):
-        """
-        Test the ConfigObj against a configspec.
-
-        It uses the ``validator`` object from *validate.py*.
-
-        To run ``validate`` on the current ConfigObj, call: ::
-
-            test = config.validate(validator)
-
-        (Normally having previously passed in the configspec when the ConfigObj
-        was created - you can dynamically assign a dictionary of checks to the
-        ``configspec`` attribute of a section though).
-
-        It returns ``True`` if everything passes, or a dictionary of
-        pass/fails (True/False). If every member of a subsection passes, it
-        will just have the value ``True``. (It also returns ``False`` if all
-        members fail).
-
-        In addition, it converts the values from strings to their native
-        types if their checks pass (and ``stringify`` is set).
-
-        If ``preserve_errors`` is ``True`` (``False`` is default) then instead
-        of a marking a fail with a ``False``, it will preserve the actual
-        exception object. This can contain info about the reason for failure.
-        For example the ``VdtValueTooSmallError`` indicates that the value
-        supplied was too small. If a value (or section) is missing it will
-        still be marked as ``False``.
-
-        You must have the validate module to use ``preserve_errors=True``.
-
-        You can then use the ``flatten_errors`` function to turn your nested
-        results dictionary into a flattened list of failures - useful for
-        displaying meaningful error messages.
-        """
         if section is None:
             if self.configspec is None:
                 raise ValueError('No configspec supplied.')
             if preserve_errors:
-                # We do this once to remove a top level dependency on the validate module
-                # Which makes importing configobj faster
                 from validate import VdtMissingValue
                 self._vdtMissingValue = VdtMissingValue
 
@@ -2177,8 +1676,6 @@ class ConfigObj(Section):
                 section.newlines = section.configspec.newlines
                 section.indent_type = section.configspec.indent_type
 
-        #
-        # section.default_values.clear() #??
         configspec = section.configspec
         self._set_configspec(section, copy)
 
@@ -2189,8 +1686,6 @@ class ConfigObj(Section):
             try:
                 section.default_values[entry] = validator.get_default_value(configspec[entry])
             except (KeyError, AttributeError, validator.baseErrorClass):
-                # No default, bad default or validator has no 'get_default_value'
-                # (e.g. SimpleVal)
                 pass
 
             try:
@@ -2202,7 +1697,6 @@ class ConfigObj(Section):
                 if not preserve_errors or isinstance(e, self._vdtMissingValue):
                     out[entry] = False
                 else:
-                    # preserve the error
                     out[entry] = e
                     ret_false = False
                 ret_true = False
@@ -2210,14 +1704,10 @@ class ConfigObj(Section):
                 ret_false = False
                 out[entry] = True
                 if self.stringify or missing:
-                    # if we are doing type conversion
-                    # or the value is a supplied default
                     if not self.stringify:
                         if isinstance(check, (list, tuple)):
-                            # preserve lists
                             check = [self._str(item) for item in check]
                         elif missing and check is None:
-                            # convert the None from a default to a ''
                             check = ''
                         else:
                             check = self._str(check)
@@ -2227,7 +1717,6 @@ class ConfigObj(Section):
                     section.defaults.append(entry)
             return ret_true, ret_false
 
-        #
         out = {}
         ret_true = True
         ret_false = True
@@ -2238,20 +1727,15 @@ class ConfigObj(Section):
 
         for entry in configspec.scalars:
             if entry in ('__many__', '___many___'):
-                # reserved names
                 continue
             if (not entry in section.scalars) or (entry in section.defaults):
-                # missing entries
-                # or entries from defaults
                 missing = True
                 val = None
                 if copy and entry not in section.scalars:
-                    # copy comments
                     section.comments[entry] = (
                         configspec.comments.get(entry, []))
                     section.inline_comments[entry] = (
                         configspec.inline_comments.get(entry, ''))
-                #
             else:
                 missing = False
                 val = section[entry]
@@ -2289,10 +1773,7 @@ class ConfigObj(Section):
                 msg = 'Section %r was provided as a single value' % entry
                 out[entry] = validator.baseErrorClass(msg)
 
-        # Missing sections will have been created as empty ones when the
-        # configspec was read.
         for entry in section.sections:
-            # FIXME: this means DEFAULT is not copied in copy mode
             if section is self and entry == 'DEFAULT':
                 continue
             if section[entry].configspec is None:
@@ -2312,15 +1793,8 @@ class ConfigObj(Section):
 
         section.extra_values = unvalidated
         if preserve_errors and not section._created:
-            # If the section wasn't created (i.e. it wasn't missing)
-            # then we can't return False, we need to preserve errors
             ret_false = False
-        #
         if ret_false and preserve_errors and out:
-            # If we are preserving errors, but all
-            # the failures are from missing sections / values
-            # then we can return False. Otherwise there is a
-            # real failure that we need to preserve.
             ret_false = not any(out.values())
         if ret_true:
             return True
@@ -2330,23 +1804,13 @@ class ConfigObj(Section):
 
 
     def reset(self):
-        """Clear ConfigObj instance and restore to 'freshly created' state."""
         self.clear()
         self._initialise()
-        # FIXME: Should be done by '_initialise', but ConfigObj constructor (and reload)
-        #        requires an empty dictionary
         self.configspec = None
-        # Just to be sure ;-)
         self._original_configspec = None
 
 
     def reload(self):
-        """
-        Reload a ConfigObj from file.
-
-        This method raises a ``ReloadError`` if the ConfigObj doesn't have
-        a filename attribute pointing to a file.
-        """
         if not isinstance(self.filename, str):
             raise ReloadError()
 
@@ -2367,61 +1831,18 @@ class ConfigObj(Section):
 
 
 class SimpleVal(object):
-    """
-    A simple validator.
-    Can be used to check that all members expected are present.
-
-    To use it, provide a configspec with all your members in (the value given
-    will be ignored). Pass an instance of ``SimpleVal`` to the ``validate``
-    method of your ``ConfigObj``. ``validate`` will return ``True`` if all
-    members are present, or a dictionary with True/False meaning
-    present/missing. (Whole missing sections will be replaced with ``False``)
-    """
 
     def __init__(self):
         self.baseErrorClass = ConfigObjError
 
     def check(self, check, member, missing=False):
-        """A dummy check method, always returns the value unchanged."""
         if missing:
             raise self.baseErrorClass()
         return member
 
 
 def flatten_errors(cfg, res, levels=None, results=None):
-    """
-    An example function that will turn a nested dictionary of results
-    (as returned by ``ConfigObj.validate``) into a flat list.
-
-    ``cfg`` is the ConfigObj instance being checked, ``res`` is the results
-    dictionary returned by ``validate``.
-
-    (This is a recursive function, so you shouldn't use the ``levels`` or
-    ``results`` arguments - they are used by the function.)
-
-    Returns a list of keys that failed. Each member of the list is a tuple::
-
-        ([list of sections...], key, result)
-
-    If ``validate`` was called with ``preserve_errors=False`` (the default)
-    then ``result`` will always be ``False``.
-
-    *list of sections* is a flattened list of sections that the key was found
-    in.
-
-    If the section was missing (or a section was expected and a scalar provided
-    - or vice-versa) then key will be ``None``.
-
-    If the value (or section) was missing then ``result`` will be ``False``.
-
-    If ``validate`` was called with ``preserve_errors=True`` and a value
-    was present, but failed the check, then ``result`` will be the exception
-    object returned. You can use this as a string that describes the failure.
-
-    For example *The value "3" is of the wrong type*.
-    """
     if levels is None:
-        # first time called
         levels = []
         results = []
     if res == True:
@@ -2435,36 +1856,16 @@ def flatten_errors(cfg, res, levels=None, results=None):
         if val == True:
             continue
         if isinstance(cfg.get(key), collections.Mapping):
-            # Go down one level
             levels.append(key)
             flatten_errors(cfg[key], val, levels, results)
             continue
         results.append((levels[:], key, val))
-    #
-    # Go up one level
     if levels:
         levels.pop()
-    #
     return sorted(results)
 
 
 def get_extra_values(conf, _prepend=()):
-    """
-    Find all the values and sections not in the configspec from a validated
-    ConfigObj.
-
-    ``get_extra_values`` returns a list of tuples where each tuple represents
-    either an extra section, or an extra value.
-
-    The tuples contain two values, a tuple representing the section the value
-    is in and the name of the extra values. For extra values in the top level
-    section the first member will be an empty tuple. For values in the 'foo'
-    section the first member will be ``('foo',)``. For members in the 'bar'
-    subsection of the 'foo' section the first member will be ``('foo', 'bar')``.
-
-    NOTE: If you call ``get_extra_values`` on a ConfigObj instance that hasn't
-    been validated it will return an empty list.
-    """
     out = []
 
     out.extend([(_prepend, name) for name in conf.extra_values])

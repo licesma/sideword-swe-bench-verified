@@ -1,0 +1,14 @@
+sideword/1  astropy/modeling/setup_package.py  13 records  ~460 tok
+<module>                                                  lead    1L
+projections                                               lead~1  3L
+projections                                               lead~2  2L
+preprocess_source#returns                                 post    1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES) lead    3L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/assign:src_mtime lead    1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > src_mtime/return lead    1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > src_mtime/elif:version.release/call:log.warn lead    2L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > src_mtime/elif:version.release post    1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/try lead    1L
+preprocess_source#assign:env                              lead    1L
+get_extensions#assign:wcslib_files                        lead    1L
+get_extensions#assign:astropy_files                       lead    1L

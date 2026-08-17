@@ -1,0 +1,10 @@
+sideword/1  astropy/io/misc/yaml.py  9 records  ~610 tok
+<module>                                       lead  1L
+_complex_representer                           lead  1L
+AstropyLoader                                  doc   10L
+AstropyDumper                                  doc   10L
+AstropyDumper.ignore_aliases                   lead  2L
+<module>#call:AstropyDumper.add_representer~9  lead  1L
+load                                           doc   13L
+load_all                                       doc   14L
+dump                                           doc   18L

@@ -1,0 +1,19 @@
+sideword/1  astropy/units/imperial.py  18 records  ~540 tok
+<module>                   lead    1L
+<module>#call:def_unit~1   lead    2L
+<module>#call:def_unit~8   lead    2L
+<module>#call:def_unit~9   lead    2L
+<module>#call:def_unit~16  lead    2L
+<module>#call:def_unit~21  lead    2L
+<module>#call:def_unit~22  lead    2L
+<module>#call:def_unit~24  lead    2L
+<module>#call:def_unit~27  lead    2L
+<module>#call:def_unit~28  lead~1  2L
+<module>#call:def_unit~28  lead~2  1L
+<module>#call:def_unit~29  lead    2L
+<module>#del:UnitBase      lead    2L
+<module>#import:.utils     lead~1  2L
+<module>#import:.utils     lead~2  2L
+enable                     doc     8L
+enable#import:.core        lead    1L
+enable#import:inspect      lead    1L

@@ -1,0 +1,4 @@
+sideword/1  astropy/stats/lombscargle/implementations/chi2_impl.py  3 records  ~450 tok
+lombscargle_chi2                             doc   37L
+lombscargle_chi2#if:center_data or fit_mean  lead  1L
+lombscargle_chi2.compute_power               lead  1L

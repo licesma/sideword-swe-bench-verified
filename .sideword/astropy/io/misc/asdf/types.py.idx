@@ -1,0 +1,6 @@
+sideword/1  astropy/io/misc/asdf/types.py  5 records  ~250 tok
+<module>                                                  lead  1L
+AstropyTypeMeta                                           doc   4L
+AstropyTypeMeta.__new__#if:cls.organization == 'astropy.org' and cls.standard == 'astropy' lead  2L
+AstropyType                                               doc   7L
+AstropyAsdfType                                           doc   7L

@@ -1,0 +1,28 @@
+sideword/1  astropy/coordinates/earth_orientation.py  27 records  ~1420 tok
+<module>                                              lead   1L
+<module>                                              doc    7L
+eccentricity                                          doc    18L
+mean_lon_of_perigee                                   doc    19L
+obliquity                                             doc    27L
+precession_matrix_Capitaine                           lead   1L
+precession_matrix_Capitaine                           doc    21L
+_precess_from_J2000_Capitaine                         doc    11L
+_precess_from_J2000_Capitaine#assign:pzeta            lead   1L
+_precession_matrix_besselian                          doc    6L
+_precession_matrix_besselian#assign:t1                lead   1L
+_load_nutation_data                                   doc    5L
+nutation_components2000B                              lead   1L
+nutation_components2000B                              doc    17L
+nutation_components2000B#assign:el                    lead   2L
+nutation_components2000B#assign:elp                   lead   1L
+nutation_components2000B#assign:F                     lead   1L
+nutation_components2000B#assign:D                     lead   1L
+nutation_components2000B#assign:Om                    lead   1L
+nutation_components2000B#assign:dat                   lead   1L
+nutation_components2000B#assign:p1u_asecperrad        trail  1L
+nutation_components2000B#assign:m_asecperrad          lead   1L
+nutation_components2000B#assign:m_asecperrad          trail  1L
+nutation_components2000B#return/item:epsa             trail  1L
+nutation_matrix                                       doc    6L
+nutation_matrix#assign:epsa, dpsi, deps               lead   1L
+nutation_matrix#assign:epsa, dpsi, deps/arg:epoch.jd  trail  1L

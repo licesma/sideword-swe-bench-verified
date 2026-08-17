@@ -1,0 +1,49 @@
+sideword/1  astropy/table/pprint.py  48 records  ~3510 tok
+<module>                                                  lead    1L
+_use_str_for_masked_values                                lead    1L
+_use_str_for_masked_values                                doc     5L
+_possible_string_format_functions                         doc     5L
+get_auto_format_func                                      doc     18L
+get_auto_format_func._auto_format_func                    doc     8L
+get_auto_format_func._auto_format_func#if:callable(format_)/try~1/except:Exception/if:val is np.ma.masked lead    3L
+get_auto_format_func._auto_format_func#if:callable(format_)/try~2 lead    2L
+get_auto_format_func._auto_format_func#if:callable(format_)/else/if:val is np.ma.masked lead    3L
+get_auto_format_func._auto_format_func#if:callable(format_)/else/for:format_func in possible_string_format_functions(format_)/try/assign:out lead    1L
+get_auto_format_func._auto_format_func#if:callable(format_)/else/for:format_func in possible_string_format_functions(format_)/try/if:out == format_ lead    1L
+get_auto_format_func._auto_format_func#if:callable(format_)/else/for:format_func in possible_string_format_functions(format_)/else/raise:ValueError lead    1L
+get_auto_format_func._auto_format_func#if:callable(format_)/else/assign:format_func lead    2L
+TableFormatter._get_pprint_size                           doc     26L
+TableFormatter._pformat_col                               doc     40L
+TableFormatter._pformat_col#assign:outs                   trail   1L
+TableFormatter._pformat_col#if:html/for:i, col_str in enumerate(col_strs)/if:i == n_header - 1 lead    1L
+TableFormatter._pformat_col#if:html/if:n_header > 0/call:col_strs.pop lead    1L
+TableFormatter._pformat_col#if:html/else                  lead    1L
+TableFormatter._pformat_col#if:html/else/for:i in outs['i_centers'] lead    1L
+TableFormatter._pformat_col#if:html/else/assign:re_fill_align lead    3L
+TableFormatter._pformat_col#if:html/else/if:align/assign:match lead    1L
+TableFormatter._pformat_col#if:html/else/if:align/elif:isinstance(col.info.format, str)/assign:match lead    1L
+TableFormatter._pformat_col#if:html/else/if:match/if:align_char == '='/assign:fill_char trail   1L
+TableFormatter._pformat_col_iter                          doc     26L
+TableFormatter._pformat_col_iter#assign:i_centers         trail   1L
+TableFormatter._pformat_col_iter#if:show_name/assign:col_name lead    1L
+TableFormatter._pformat_col_iter#assign:col_format        lead~1  15L
+TableFormatter._pformat_col_iter#assign:col_format        lead~2  12L
+TableFormatter._pformat_col_iter.format_col_str#if:multidims/if:trivial_multidims lead    3L
+TableFormatter._pformat_col_iter#for:idx in indices       lead    1L
+TableFormatter._pformat_table                             doc     50L
+TableFormatter._pformat_table#assign:max_lines, max_width lead    2L
+TableFormatter._pformat_table#assign:n_cols               lead    1L
+TableFormatter._pformat_table#assign:n_header             lead    1L
+TableFormatter._pformat_table#assign:rows                 lead    2L
+TableFormatter._pformat_table#if:html/for:i in range(n_rows)/if:i == n_header - 1 lead    1L
+TableFormatter._more_tabcol                               doc     21L
+TableFormatter._more_tabcol#assign:n_header               lead    1L
+TableFormatter._more_tabcol#assign:kwargs                 lead    1L
+TableFormatter._more_tabcol#if:hasattr(tabcol, 'columns') trail   1L
+TableFormatter._more_tabcol#assign:max_lines1, max_width  lead    3L
+TableFormatter._more_tabcol#assign:inkey                  lead    1L
+TableFormatter._more_tabcol#assign:i0                     trail   1L
+TableFormatter._more_tabcol#while:True/assign:i1          trail   1L
+TableFormatter._more_tabcol#while:True/if:showlines       trail   1L
+TableFormatter._more_tabcol#while:True/if:showlines/try/except:Exception/pass trail   1L
+TableFormatter._more_tabcol#while:True/while:True         lead    1L

@@ -1,0 +1,9 @@
+sideword/1  astropy/io/fits/scripts/fitscheck.py  8 records  ~570 tok
+<module>                                                  lead  1L
+<module>                                                  doc   39L
+verify_checksums                                          doc   3L
+verify_checksums#with:catch_warnings()/with:fits.open(filename, checksum=OPTIONS.checksum_kind)/for:i, hdu in enumerate(hdulist)/if:not OPTIONS.ignore_missing lead  2L
+verify_compliance                                         doc   1L
+update                                                    doc   5L
+process_file                                              doc   4L
+main                                                      doc   4L

@@ -1,0 +1,43 @@
+sideword/1  astropy/visualization/stretch.py  42 records  ~1850 tok
+<module>                                            lead   1L
+<module>                                            doc    4L
+_logn                                               doc    1L
+_logn#if:out is None                                lead   1L
+_prepare                                            doc    4L
+BaseStretch                                         doc    5L
+BaseStretch.__call__                                doc    20L
+BaseStretch.inverse                                 doc    1L
+LinearStretch                                       doc    8L
+LinearStretch.inverse                               doc    1L
+SqrtStretch                                         doc    8L
+SqrtStretch.inverse                                 doc    1L
+PowerStretch                                        doc    13L
+PowerStretch.inverse                                doc    1L
+PowerDistStretch                                    doc    14L
+PowerDistStretch.__init__#if:a == 1                 trail  1L
+PowerDistStretch.inverse                            doc    1L
+InvertedPowerDistStretch                            doc    15L
+InvertedPowerDistStretch.__init__#if:a == 1         trail  1L
+InvertedPowerDistStretch.inverse                    doc    1L
+SquaredStretch                                      doc    8L
+SquaredStretch.inverse                              doc    1L
+LogStretch                                          doc    13L
+LogStretch.inverse                                  doc    1L
+InvertedLogStretch                                  doc    13L
+InvertedLogStretch.inverse                          doc    1L
+AsinhStretch                                        doc    17L
+AsinhStretch.inverse                                doc    1L
+SinhStretch                                         doc    13L
+SinhStretch.inverse                                 doc    1L
+HistEqStretch                                       doc    11L
+HistEqStretch.data                                  lead   1L
+HistEqStretch.__init__#if:values is None            lead   1L
+HistEqStretch.inverse                               doc    1L
+InvertedHistEqStretch                               doc    11L
+InvertedHistEqStretch.inverse                       doc    1L
+ContrastBiasStretch                                 doc    18L
+ContrastBiasStretch.__call__#assign:values          lead   2L
+ContrastBiasStretch.inverse                         doc    1L
+InvertedContrastBiasStretch                         doc    13L
+InvertedContrastBiasStretch.__call__#assign:values  lead   2L
+InvertedContrastBiasStretch.inverse                 doc    1L

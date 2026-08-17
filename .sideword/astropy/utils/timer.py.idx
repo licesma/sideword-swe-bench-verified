@@ -1,0 +1,21 @@
+sideword/1  astropy/utils/timer.py  20 records  ~1020 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+<module>#import:time                                      lead   1L
+<module>#import:numpy                                     lead   1L
+<module>#import:..~1                                      lead   1L
+RunTimePredictor.results                                  doc    6L
+RunTimePredictor._timed_pfunc                             doc    1L
+RunTimePredictor._cache_time                              doc    1L
+RunTimePredictor._cache_time#if:arg not in self._cache_good and arg not in self._cache_bad/try/else/assign:self._cache_good[arg] trail  1L
+RunTimePredictor._cache_time#if:arg not in self._cache_good and arg not in self._cache_bad/try/else/assign:self._cache_out[arg] trail  1L
+RunTimePredictor.time_func                                doc    12L
+RunTimePredictor.time_func#for:arg in arglist             lead   1L
+RunTimePredictor.do_fit                                   lead   1L
+RunTimePredictor.do_fit                                   doc    41L
+RunTimePredictor.do_fit#assign:self._power                lead   1L
+RunTimePredictor.predict_time                             doc    19L
+RunTimePredictor.plot                                     doc    21L
+RunTimePredictor.plot#assign:x_arr                        lead   1L
+RunTimePredictor.plot#assign:qmean                        lead   1L
+RunTimePredictor.plot#if:self._fit_func is not None       lead   1L

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import warnings
@@ -17,8 +16,6 @@ from ..modeling.core import _CompoundModelMeta
 
 
 
-# Disabling all doctests in this module until a better way of handling warnings
-# in doctests can be determined
 __doctest_skip__ = ['*']
 
 BOUNDARY_OPTIONS = [None, 'fill', 'wrap', 'extend']
@@ -28,80 +25,6 @@ BOUNDARY_OPTIONS = [None, 'fill', 'wrap', 'extend']
 def convolve(array, kernel, boundary='fill', fill_value=0.,
              nan_treatment='interpolate', normalize_kernel=True, mask=None,
              preserve_nan=False, normalization_zero_tol=1e-8):
-    '''
-    Convolve an array with a kernel.
-
-    This routine differs from `scipy.ndimage.convolve` because
-    it includes a special treatment for ``NaN`` values. Rather than
-    including ``NaN`` values in the array in the convolution calculation, which
-    causes large ``NaN`` holes in the convolved array, ``NaN`` values are
-    replaced with interpolated values using the kernel as an interpolation
-    function.
-
-    Parameters
-    ----------
-    array : `numpy.ndarray` or `~astropy.nddata.NDData`
-        The array to convolve. This should be a 1, 2, or 3-dimensional array
-        or a list or a set of nested lists representing a 1, 2, or
-        3-dimensional array.  If an `~astropy.nddata.NDData`, the ``mask`` of
-        the `~astropy.nddata.NDData` will be used as the ``mask`` argument.
-    kernel : `numpy.ndarray` or `~astropy.convolution.Kernel`
-        The convolution kernel. The number of dimensions should match those for
-        the array, and the dimensions should be odd in all directions.  If a
-        masked array, the masked values will be replaced by ``fill_value``.
-    boundary : str, optional
-        A flag indicating how to handle boundaries:
-            * `None`
-                Set the ``result`` values to zero where the kernel
-                extends beyond the edge of the array (default).
-            * 'fill'
-                Set values outside the array boundary to ``fill_value``.
-            * 'wrap'
-                Periodic boundary that wrap to the other side of ``array``.
-            * 'extend'
-                Set values outside the array to the nearest ``array``
-                value.
-    fill_value : float, optional
-        The value to use outside the array when using ``boundary='fill'``
-    normalize_kernel : bool, optional
-        Whether to normalize the kernel to have a sum of one prior to
-        convolving
-    nan_treatment : 'interpolate', 'fill'
-        interpolate will result in renormalization of the kernel at each
-        position ignoring (pixels that are NaN in the image) in both the image
-        and the kernel.
-        'fill' will replace the NaN pixels with a fixed numerical value (default
-        zero, see ``fill_value``) prior to convolution
-        Note that if the kernel has a sum equal to zero, NaN interpolation
-        is not possible and will raise an exception
-    preserve_nan : bool
-        After performing convolution, should pixels that were originally NaN
-        again become NaN?
-    mask : `None` or `numpy.ndarray`
-        A "mask" array.  Shape must match ``array``, and anything that is masked
-        (i.e., not 0/`False`) will be set to NaN for the convolution.  If
-        `None`, no masking will be performed unless ``array`` is a masked array.
-        If ``mask`` is not `None` *and* ``array`` is a masked array, a pixel is
-        masked of it is masked in either ``mask`` *or* ``array.mask``.
-    normalization_zero_tol: float, optional
-        The absolute tolerance on whether the kernel is different than zero.
-        If the kernel sums to zero to within this precision, it cannot be
-        normalized. Default is "1e-8".
-
-    Returns
-    -------
-    result : `numpy.ndarray`
-        An array with the same dimensions and as the input array,
-        convolved with kernel.  The data type depends on the input
-        array type.  If array is a floating point type, then the
-        return array keeps the same data type, otherwise the type
-        is ``numpy.float``.
-
-    Notes
-    -----
-    For masked arrays, masked values are treated as NaNs.  The convolution
-    is always done at ``numpy.float`` precision.
-    '''
     from .boundary_none import (convolve1d_boundary_none,
                                 convolve2d_boundary_none,
                                 convolve3d_boundary_none)
@@ -125,22 +48,8 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
     if nan_treatment not in ('interpolate', 'fill'):
         raise ValueError("nan_treatment must be one of 'interpolate','fill'")
 
-    # The cython routines all need float type inputs (so, a particular
-    # bit size, endianness, etc.).  So we have to convert, which also
-    # has the effect of making copies so we don't modify the inputs.
-    # After this, the variables we work with will be array_internal, and
-    # kernel_internal.  However -- we do want to keep track of what type
-    # the input array was so we can cast the result to that at the end
-    # if it's a floating point type.  Don't bother with this for lists --
-    # just always push those as float.
-    # It is always necessary to make a copy of kernel (since it is modified),
-    # but, if we just so happen to be lucky enough to have the input array
-    # have exactly the desired type, we just alias to array_internal
 
-    # Check if kernel is kernel instance
     if isinstance(kernel, Kernel):
-        # Check if array is also kernel instance, if so convolve and
-        # return new kernel instance
         if isinstance(array, Kernel):
             if isinstance(array, Kernel1D) and isinstance(kernel, Kernel1D):
                 new_array = convolve1d_boundary_fill(array.array, kernel.array,
@@ -157,14 +66,11 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
             return new_kernel
         kernel = kernel.array
 
-    # Check that the arguments are lists or Numpy arrays
 
     if isinstance(array, list):
         array_internal = np.array(array, dtype=float)
         array_dtype = array_internal.dtype
     elif isinstance(array, np.ndarray):
-        # Note this won't copy if it doesn't have to -- which is okay
-        # because none of what follows modifies array_internal.
         array_dtype = array.dtype
         array_internal = array.astype(float, copy=False)
     else:
@@ -173,18 +79,14 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
     if isinstance(kernel, list):
         kernel_internal = np.array(kernel, dtype=float)
     elif isinstance(kernel, np.ndarray):
-        # Note this always makes a copy, since we will be modifying it
         kernel_internal = kernel.astype(float)
     else:
         raise TypeError("kernel should be a list or a Numpy array")
 
-    # Check that the number of dimensions is compatible
     if array_internal.ndim != kernel_internal.ndim:
         raise Exception('array and kernel have differing number of '
                         'dimensions.')
 
-    # anything that's masked must be turned into NaNs for the interpolation.
-    # This requires copying the array_internal
     array_internal_copied = False
     if np.ma.is_masked(array):
         array_internal = array_internal.filled(np.nan)
@@ -193,14 +95,10 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
         if not array_internal_copied:
             array_internal = array_internal.copy()
             array_internal_copied = True
-        # mask != 0 yields a bool mask for all ints/floats/bool
         array_internal[mask != 0] = np.nan
     if np.ma.is_masked(kernel):
-        # *kernel* doesn't support NaN interpolation, so instead we just fill it
         kernel_internal = kernel.filled(fill_value)
 
-    # Mark the NaN values so we can replace them later if interpolate_nan is
-    # not set
     if preserve_nan:
         badvals = np.isnan(array_internal)
 
@@ -208,9 +106,6 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
         initially_nan = np.isnan(array_internal)
         array_internal[initially_nan] = fill_value
 
-    # Because the Cython routines have to normalize the kernel on the fly, we
-    # explicitly normalize the kernel here, and then scale the image at the
-    # end if normalization was not requested.
     kernel_sum = kernel_internal.sum()
     kernel_sums_to_zero = np.isclose(kernel_sum, 0, atol=normalization_zero_tol)
 
@@ -290,8 +185,6 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
         raise NotImplementedError('convolve only supports 1, 2, and 3-dimensional '
                                   'arrays at this time')
 
-    # If normalization was not requested, we need to scale the array (since
-    # the kernel is effectively normalized within the cython functions)
     if not normalize_kernel and not kernel_sums_to_zero:
         result *= kernel_sum
 
@@ -301,9 +194,7 @@ def convolve(array, kernel, boundary='fill', fill_value=0.,
     if nan_treatment == 'fill':
         array_internal[initially_nan] = np.nan
 
-    # Try to preserve the input type if it's a floating point type
     if array_dtype.kind == 'f':
-        # Avoid making another copy if possible
         try:
             return result.astype(array_dtype, copy=False)
         except TypeError:
@@ -496,11 +387,7 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
     array([ 1.,  2.,  3.])
 
     """
-    # Checking copied from convolve.py - however, since FFTs have real &
-    # complex components, we change the types.  Only the real part will be
-    # returned! Note that this always makes a copy.
 
-    # Check kernel is kernel instance
     if isinstance(kernel, Kernel):
         kernel = kernel.array
         if isinstance(array, Kernel):
@@ -510,12 +397,9 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
     if nan_treatment not in ('interpolate', 'fill'):
         raise ValueError("nan_treatment must be one of 'interpolate','fill'")
 
-    # Convert array dtype to complex
-    # and ensure that list inputs become arrays
     array = np.asarray(array, dtype=complex)
     kernel = np.asarray(kernel, dtype=complex)
 
-    # Check that the number of dimensions is compatible
     if array.ndim != kernel.ndim:
         raise ValueError("Image and kernel must have same number of "
                          "dimensions")
@@ -530,23 +414,17 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
                          "allow_huge=True to override this exception."
                          .format(human_file_size(array_size_B.to_value(u.byte))))
 
-    # mask catching - masks must be turned into NaNs for use later in the image
     if np.ma.is_masked(array):
         mamask = array.mask
         array = np.array(array)
         array[mamask] = np.nan
     elif mask is not None:
-        # copying here because we have to mask it below.  But no need to copy
-        # if mask is None because we won't modify it.
         array = np.array(array)
     if mask is not None:
-        # mask != 0 yields a bool mask for all ints/floats/bool
         array[mask != 0] = np.nan
-    # the *kernel* doesn't support NaN interpolation, so instead we just fill it
     if np.ma.is_masked(kernel):
         kernel = kernel.filled(0)
 
-    # NaN and inf catching
     nanmaskarray = np.isnan(array) | np.isinf(array)
     array[nanmaskarray] = 0
     nanmaskkernel = np.isnan(kernel) | np.isinf(kernel)
@@ -559,10 +437,8 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
                             .format(1. / MAX_NORMALIZATION))
         kernel_scale = kernel.sum()
         normalized_kernel = kernel / kernel_scale
-        kernel_scale = 1  # if we want to normalize it, leave it normed!
+        kernel_scale = 1
     elif normalize_kernel:
-        # try this.  If a function is not passed, the code will just crash... I
-        # think type checking would be better but PEPs say otherwise...
         kernel_scale = normalize_kernel(kernel)
         normalized_kernel = kernel / kernel_scale
     else:
@@ -571,12 +447,9 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
             if nan_treatment == 'interpolate':
                 raise ValueError('Cannot interpolate NaNs with an unnormalizable kernel')
             else:
-                # the kernel's sum is near-zero, so it can't be scaled
                 kernel_scale = 1
                 normalized_kernel = kernel
         else:
-            # the kernel is normalizable; we'll temporarily normalize it
-            # now and undo the normalization later.
             normalized_kernel = kernel / kernel_scale
 
     if boundary is None:
@@ -589,7 +462,6 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
         if fft_pad is None:
             fft_pad = True
     elif boundary == 'fill':
-        # create a boundary region at least as large as the kernel
         if psf_pad is False:
             warnings.warn("psf_pad was set to {0}, which overrides the "
                           "boundary='fill' setting.".format(psf_pad),
@@ -597,7 +469,6 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
         else:
             psf_pad = True
         if fft_pad is None:
-            # default is 'True' according to the docstring
             fft_pad = True
     elif boundary == 'wrap':
         if psf_pad:
@@ -606,32 +477,25 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
         if fft_pad:
             raise ValueError("With boundary='wrap', fft_pad cannot be enabled.")
         fft_pad = False
-        fill_value = 0  # force zero; it should not be used
+        fill_value = 0
     elif boundary == 'extend':
         raise NotImplementedError("The 'extend' option is not implemented "
                                   "for fft-based convolution")
 
-    # find ideal size (power of 2) for fft.
-    # Can add shapes because they are tuples
-    if fft_pad:  # default=True
-        if psf_pad:  # default=False
-            # add the dimensions and then take the max (bigger)
+    if fft_pad:
+        if psf_pad:
             fsize = 2 ** np.ceil(np.log2(
                 np.max(np.array(arrayshape) + np.array(kernshape))))
         else:
-            # add the shape lists (max of a list of length 4) (smaller)
-            # also makes the shapes square
             fsize = 2 ** np.ceil(np.log2(np.max(arrayshape + kernshape)))
         newshape = np.array([fsize for ii in range(array.ndim)], dtype=int)
     else:
         if psf_pad:
-            # just add the biggest dimensions
             newshape = np.array(arrayshape) + np.array(kernshape)
         else:
             newshape = np.array([np.max([imsh, kernsh])
                                  for imsh, kernsh in zip(arrayshape, kernshape)])
 
-    # perform a second check after padding
     array_size_C = (np.product(newshape, dtype=np.int64) *
                     np.dtype(complex_dtype).itemsize)*u.byte
     if array_size_C > 1*u.GB and not allow_huge:
@@ -639,22 +503,7 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
                          "allow_huge=True to override this exception."
                          .format(human_file_size(array_size_C)))
 
-    # For future reference, this can be used to predict "almost exactly"
-    # how much *additional* memory will be used.
-    # size * (array + kernel + kernelfft + arrayfft +
-    #         (kernel*array)fft +
-    #         optional(weight image + weight_fft + weight_ifft) +
-    #         optional(returned_fft))
-    # total_memory_used_GB = (np.product(newshape)*np.dtype(complex_dtype).itemsize
-    #                        * (5 + 3*((interpolate_nan or ) and kernel_is_normalized))
-    #                        + (1 + (not return_fft)) *
-    #                          np.product(arrayshape)*np.dtype(complex_dtype).itemsize
-    #                        + np.product(arrayshape)*np.dtype(bool).itemsize
-    #                        + np.product(kernshape)*np.dtype(bool).itemsize)
-    #                        ) / 1024.**3
 
-    # separate each dimension by the padding size...  this is to determine the
-    # appropriate slice size to get back to the input dimensions
     arrayslices = []
     kernslices = []
     for ii, (newdimsize, arraydimsize, kerndimsize) in enumerate(zip(newshape, arrayshape, kernshape)):
@@ -680,7 +529,6 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
         bigkernel = normalized_kernel
 
     arrayfft = fftn(bigarray)
-    # need to shift the kernel so that, e.g., [0,0,1,0] -> [1,0,0,0] = unity
     kernfft = fftn(np.fft.ifftshift(bigkernel))
     fftmult = arrayfft * kernfft
 
@@ -694,22 +542,15 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
         bigimwt[arrayslices] = 1.0 - nanmaskarray * interpolate_nan
         wtfft = fftn(bigimwt)
 
-        # You can only get to this point if kernel_is_normalized
         wtfftmult = wtfft * kernfft
         wtsm = ifftn(wtfftmult)
-        # need to re-zero weights outside of the image (if it is padded, we
-        # still don't weight those regions)
         bigimwt[arrayslices] = wtsm.real[arrayslices]
     else:
         bigimwt = 1
 
     if np.isnan(fftmult).any():
-        # this check should be unnecessary; call it an insanity check
         raise ValueError("Encountered NaNs in convolve.  This is disallowed.")
 
-    # restore NaNs in original image (they were modified inplace earlier)
-    # We don't have to worry about masked arrays - if input was masked, it was
-    # copied
     array[nanmaskarray] = np.nan
     kernel[nanmaskkernel] = np.nan
 
@@ -724,8 +565,6 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
             if min_wt > 0.:
                 rifft[bigimwt < min_wt] = np.nan
             else:
-                # Set anything with no weight to zero (taking into account
-                # slight offsets due to floating-point errors).
                 rifft[bigimwt < 10 * np.finfo(bigimwt.dtype).eps] = 0.0
     else:
         rifft = ifftn(fftmult)
@@ -741,31 +580,6 @@ def convolve_fft(array, kernel, boundary='fill', fill_value=0.,
 
 
 def interpolate_replace_nans(array, kernel, convolve=convolve, **kwargs):
-    """
-    Given a data set containing NaNs, replace the NaNs by interpolating from
-    neighboring data points with a given kernel.
-
-    Parameters
-    ----------
-    array : `numpy.ndarray`
-        Array to be convolved with ``kernel``.  It can be of any
-        dimensionality, though only 1, 2, and 3d arrays have been tested.
-    kernel : `numpy.ndarray` or `astropy.convolution.Kernel`
-        The convolution kernel. The number of dimensions should match those
-        for the array.  The dimensions *do not* have to be odd in all directions,
-        unlike in the non-fft `convolve` function.  The kernel will be
-        normalized if ``normalize_kernel`` is set.  It is assumed to be centered
-        (i.e., shifts may result if your kernel is asymmetric).  The kernel
-        *must be normalizable* (i.e., its sum cannot be zero).
-    convolve : `convolve` or `convolve_fft`
-        One of the two convolution functions defined in this package.
-
-    Returns
-    -------
-    newarray : `numpy.ndarray`
-        A copy of the original array with NaN pixels replaced with their
-        interpolated counterparts
-    """
 
     if not np.any(np.isnan(array)):
         return array.copy()
@@ -782,28 +596,6 @@ def interpolate_replace_nans(array, kernel, convolve=convolve, **kwargs):
 
 
 def convolve_models(model, kernel, mode='convolve_fft', **kwargs):
-    """
-    Convolve two models using `~astropy.convolution.convolve_fft`.
-
-    Parameters
-    ----------
-    model : `~astropy.modeling.core.Model`
-        Functional model
-    kernel : `~astropy.modeling.core.Model`
-        Convolution kernel
-    mode : str
-        Keyword representing which function to use for convolution.
-            * 'convolve_fft' : use `~astropy.convolution.convolve_fft` function.
-            * 'convolve' : use `~astropy.convolution.convolve`.
-    kwargs : dict
-        Keyword arguments to me passed either to `~astropy.convolution.convolve`
-        or `~astropy.convolution.convolve_fft` depending on ``mode``.
-
-    Returns
-    -------
-    default : CompoundModel
-        Convolved model
-    """
 
     if mode == 'convolve_fft':
         BINARY_OPERATORS['convolve_fft'] = _make_arithmetic_operator(partial(convolve_fft, **kwargs))

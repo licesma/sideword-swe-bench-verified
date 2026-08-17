@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-""" This module contains helper functions for accessing, downloading, and
-caching data files.
-"""
 
 import atexit
 import contextlib
@@ -40,9 +36,6 @@ _dataurls_to_alias = {}
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.utils.data`.
-    """
 
     dataurl = _config.ConfigItem(
         'http://data.astropy.org/',
@@ -55,10 +48,10 @@ class Conf(_config.ConfigNamespace):
         'Time to wait for remote data queries (in seconds).',
         aliases=['astropy.coordinates.name_resolve.name_resolve_timeout'])
     compute_hash_block_size = _config.ConfigItem(
-        2 ** 16,  # 64K
+        2 ** 16,
         'Block size for computing MD5 file hashes.')
     download_block_size = _config.ConfigItem(
-        2 ** 16,  # 64K
+        2 ** 16,
         'Number of bytes of remote data to download per step.')
     download_cache_lock_attempts = _config.ConfigItem(
         5,
@@ -74,35 +67,15 @@ conf = Conf()
 
 
 class CacheMissingWarning(AstropyWarning):
-    """
-    This warning indicates the standard cache directory is not accessible, with
-    the first argument providing the warning message. If args[1] is present, it
-    is a filename indicating the path to a temporary file that was created to
-    store a remote data download in the absence of the cache.
-    """
+    pass
 
 
 def _is_url(string):
-    """
-    Test whether a string is a valid URL
-
-    Parameters
-    ----------
-    string : str
-        The string to test
-    """
     url = urllib.parse.urlparse(string)
-    # we can't just check that url.scheme is not an empty string, because
-    # file paths in windows would return a non-empty scheme (e.g. e:\\
-    # returns 'e').
     return url.scheme.lower() in ['http', 'https', 'ftp', 'sftp', 'ssh', 'file']
 
 
 def _is_inside(path, parent_path):
-    # We have to try realpath too to avoid issues with symlinks, but we leave
-    # abspath because some systems like debian have the absolute path (with no
-    # symlinks followed) match, but the real directories in different
-    # locations, so need to try both cases.
     return os.path.abspath(path).startswith(os.path.abspath(parent_path)) \
         or os.path.realpath(path).startswith(os.path.realpath(parent_path))
 
@@ -110,79 +83,16 @@ def _is_inside(path, parent_path):
 @contextlib.contextmanager
 def get_readable_fileobj(name_or_obj, encoding=None, cache=False,
                          show_progress=True, remote_timeout=None):
-    """
-    Given a filename, pathlib.Path object or a readable file-like object, return a context
-    manager that yields a readable file-like object.
 
-    This supports passing filenames, URLs, and readable file-like objects,
-    any of which can be compressed in gzip, bzip2 or lzma (xz) if the
-    appropriate compression libraries are provided by the Python installation.
-
-    Notes
-    -----
-
-    This function is a context manager, and should be used for example
-    as::
-
-        with get_readable_fileobj('file.dat') as f:
-            contents = f.read()
-
-    Parameters
-    ----------
-    name_or_obj : str or file-like object
-        The filename of the file to access (if given as a string), or
-        the file-like object to access.
-
-        If a file-like object, it must be opened in binary mode.
-
-    encoding : str, optional
-        When `None` (default), returns a file-like object with a
-        ``read`` method that returns `str` (``unicode``) objects, using
-        `locale.getpreferredencoding` as an encoding.  This matches
-        the default behavior of the built-in `open` when no ``mode``
-        argument is provided.
-
-        When ``'binary'``, returns a file-like object where its ``read``
-        method returns `bytes` objects.
-
-        When another string, it is the name of an encoding, and the
-        file-like object's ``read`` method will return `str` (``unicode``)
-        objects, decoded from binary using the given encoding.
-
-    cache : bool, optional
-        Whether to cache the contents of remote URLs.
-
-    show_progress : bool, optional
-        Whether to display a progress bar if the file is downloaded
-        from a remote server.  Default is `True`.
-
-    remote_timeout : float
-        Timeout for remote requests in seconds (default is the configurable
-        `astropy.utils.data.Conf.remote_timeout`, which is 3s by default)
-
-    Returns
-    -------
-    file : readable file-like object
-    """
-
-    # close_fds is a list of file handles created by this function
-    # that need to be closed.  We don't want to always just close the
-    # returned file handle, because it may simply be the file handle
-    # passed in.  In that case it is not the responsibility of this
-    # function to close it: doing so could result in a "double close"
-    # and an "invalid file descriptor" exception.
     PATH_TYPES = (str, pathlib.Path)
 
     close_fds = []
     delete_fds = []
 
     if remote_timeout is None:
-        # use configfile default
         remote_timeout = conf.remote_timeout
 
-    # Get a file object to the content
     if isinstance(name_or_obj, PATH_TYPES):
-        # name_or_obj could be a Path object if pathlib is available
         name_or_obj = str(name_or_obj)
 
         is_url = _is_url(name_or_obj)
@@ -197,31 +107,25 @@ def get_readable_fileobj(name_or_obj, encoding=None, cache=False,
     else:
         fileobj = name_or_obj
 
-    # Check if the file object supports random access, and if not,
-    # then wrap it in a BytesIO buffer.  It would be nicer to use a
-    # BufferedReader to avoid reading loading the whole file first,
-    # but that is not compatible with streams or urllib2.urlopen
-    # objects on Python 2.x.
     if not hasattr(fileobj, 'seek'):
         fileobj = io.BytesIO(fileobj.read())
 
-    # Now read enough bytes to look at signature
     signature = fileobj.read(4)
     fileobj.seek(0)
 
-    if signature[:3] == b'\x1f\x8b\x08':  # gzip
+    if signature[:3] == b'\x1f\x8b\x08':
         import struct
         try:
             import gzip
             fileobj_new = gzip.GzipFile(fileobj=fileobj, mode='rb')
-            fileobj_new.read(1)  # need to check that the file is really gzip
-        except (OSError, EOFError, struct.error):  # invalid gzip file
+            fileobj_new.read(1)
+        except (OSError, EOFError, struct.error):
             fileobj.seek(0)
             fileobj_new.close()
         else:
             fileobj_new.seek(0)
             fileobj = fileobj_new
-    elif signature[:3] == b'BZh':  # bzip2
+    elif signature[:3] == b'BZh':
         try:
             import bz2
         except ImportError:
@@ -231,53 +135,40 @@ def get_readable_fileobj(name_or_obj, encoding=None, cache=False,
                 ".bz2 format files are not supported since the Python "
                 "interpreter does not include the bz2 module")
         try:
-            # bz2.BZ2File does not support file objects, only filenames, so we
-            # need to write the data to a temporary file
             with NamedTemporaryFile("wb", delete=False) as tmp:
                 tmp.write(fileobj.read())
                 tmp.close()
                 fileobj_new = bz2.BZ2File(tmp.name, mode='rb')
-            fileobj_new.read(1)  # need to check that the file is really bzip2
-        except OSError:  # invalid bzip2 file
+            fileobj_new.read(1)
+        except OSError:
             fileobj.seek(0)
             fileobj_new.close()
-            # raise
         else:
             fileobj_new.seek(0)
             close_fds.append(fileobj_new)
             fileobj = fileobj_new
-    elif signature[:3] == b'\xfd7z':  # xz
+    elif signature[:3] == b'\xfd7z':
         try:
             import lzma
             fileobj_new = lzma.LZMAFile(fileobj, mode='rb')
-            fileobj_new.read(1)  # need to check that the file is really xz
+            fileobj_new.read(1)
         except ImportError:
             for fd in close_fds:
                 fd.close()
             raise ValueError(
                 ".xz format files are not supported since the Python "
                 "interpreter does not include the lzma module.")
-        except (OSError, EOFError) as e:  # invalid xz file
+        except (OSError, EOFError) as e:
             fileobj.seek(0)
             fileobj_new.close()
-            # should we propagate this to the caller to signal bad content?
-            # raise ValueError(e)
         else:
             fileobj_new.seek(0)
             fileobj = fileobj_new
 
-    # By this point, we have a file, io.FileIO, gzip.GzipFile, bz2.BZ2File
-    # or lzma.LZMAFile instance opened in binary mode (that is, read
-    # returns bytes).  Now we need to, if requested, wrap it in a
-    # io.TextIOWrapper so read will return unicode based on the
-    # encoding parameter.
 
     needs_textio_wrapper = encoding != 'binary'
 
     if needs_textio_wrapper:
-        # A bz2.BZ2File can not be wrapped by a TextIOWrapper,
-        # so we decompress it to a temporary file and then
-        # return a handle to that.
         try:
             import bz2
         except ImportError:
@@ -296,16 +187,6 @@ def get_readable_fileobj(name_or_obj, encoding=None, cache=False,
         fileobj = io.BufferedReader(fileobj)
         fileobj = io.TextIOWrapper(fileobj, encoding=encoding)
 
-        # Ensure that file is at the start - io.FileIO will for
-        # example not always be at the start:
-        # >>> import io
-        # >>> f = open('test.fits', 'rb')
-        # >>> f.read(4)
-        # 'SIMP'
-        # >>> f.seek(0)
-        # >>> fileobj = io.FileIO(f.fileno())
-        # >>> fileobj.tell()
-        # 4096L
 
         fileobj.seek(0)
 
@@ -319,17 +200,6 @@ def get_readable_fileobj(name_or_obj, encoding=None, cache=False,
 
 
 def get_file_contents(*args, **kwargs):
-    """
-    Retrieves the contents of a filename or file-like object.
-
-    See  the `get_readable_fileobj` docstring for details on parameters.
-
-    Returns
-    -------
-    content
-        The content of the file (as requested by ``encoding``).
-
-    """
     with get_readable_fileobj(*args, **kwargs) as f:
         return f.read()
 
@@ -441,16 +311,15 @@ def get_pkg_data_fileobj(data_name, package=None, encoding=None, cache=True):
     if os.path.isdir(datafn):
         raise OSError("Tried to access a data file that's actually "
                       "a package data directory")
-    elif os.path.isfile(datafn):  # local file
+    elif os.path.isfile(datafn):
         with get_readable_fileobj(datafn, encoding=encoding) as fileobj:
             yield fileobj
-    else:  # remote file
+    else:
         all_urls = (conf.dataurl, conf.dataurl_mirror)
         for url in all_urls:
             try:
                 with get_readable_fileobj(url + data_name, encoding=encoding,
                                           cache=cache) as fileobj:
-                    # We read a byte to trigger any URLErrors
                     fileobj.read(1)
                     fileobj.seek(0)
                     yield fileobj
@@ -549,11 +418,9 @@ def get_pkg_data_filename(data_name, package=None, show_progress=True,
     """
 
     if remote_timeout is None:
-        # use configfile default
         remote_timeout = conf.remote_timeout
 
     if data_name.startswith('hash/'):
-        # first try looking for a local version if a hash is specified
         hashfn = _find_hash_fn(data_name[5:])
 
         if hashfn is None:
@@ -577,9 +444,9 @@ def get_pkg_data_filename(data_name, package=None, show_progress=True,
         if os.path.isdir(datafn):
             raise OSError("Tried to access a data file that's actually "
                           "a package data directory")
-        elif os.path.isfile(datafn):  # local file
+        elif os.path.isfile(datafn):
             return datafn
-        else:  # remote file
+        else:
             all_urls = (conf.dataurl, conf.dataurl_mirror)
             for url in all_urls:
                 try:
@@ -594,74 +461,6 @@ def get_pkg_data_filename(data_name, package=None, show_progress=True,
 
 
 def get_pkg_data_contents(data_name, package=None, encoding=None, cache=True):
-    """
-    Retrieves a data file from the standard locations and returns its
-    contents as a bytes object.
-
-    Parameters
-    ----------
-    data_name : str
-        Name/location of the desired data file.  One of the following:
-
-            * The name of a data file included in the source
-              distribution.  The path is relative to the module
-              calling this function.  For example, if calling from
-              ``astropy.pkname``, use ``'data/file.dat'`` to get the
-              file in ``astropy/pkgname/data/file.dat``.  Double-dots
-              can be used to go up a level.  In the same example, use
-              ``'../data/file.dat'`` to get ``astropy/data/file.dat``.
-            * If a matching local file does not exist, the Astropy
-              data server will be queried for the file.
-            * A hash like that produced by `compute_hash` can be
-              requested, prefixed by 'hash/'
-              e.g. 'hash/34c33b3eb0d56eb9462003af249eff28'.  The hash
-              will first be searched for locally, and if not found,
-              the Astropy data server will be queried.
-            * A URL to some other file.
-
-    package : str, optional
-        If specified, look for a file relative to the given package, rather
-        than the default of looking relative to the calling module's package.
-
-
-    encoding : str, optional
-        When `None` (default), returns a file-like object with a
-        ``read`` method that returns `str` (``unicode``) objects, using
-        `locale.getpreferredencoding` as an encoding.  This matches
-        the default behavior of the built-in `open` when no ``mode``
-        argument is provided.
-
-        When ``'binary'``, returns a file-like object where its ``read``
-        method returns `bytes` objects.
-
-        When another string, it is the name of an encoding, and the
-        file-like object's ``read`` method will return `str` (``unicode``)
-        objects, decoded from binary using the given encoding.
-
-    cache : bool
-        If True, the file will be downloaded and saved locally or the
-        already-cached local copy will be accessed. If False, the
-        file-like object will directly access the resource (e.g. if a
-        remote URL is accessed, an object like that from
-        `urllib.request.urlopen` is returned).
-
-    Returns
-    -------
-    contents : bytes
-        The complete contents of the file as a bytes object.
-
-    Raises
-    ------
-    urllib2.URLError, urllib.error.URLError
-        If a remote file cannot be found.
-    OSError
-        If problems occur writing or reading a local file.
-
-    See Also
-    --------
-    get_pkg_data_fileobj : returns a file-like object with the data
-    get_pkg_data_filename : returns a local name for a file containing the data
-    """
 
     with get_pkg_data_fileobj(data_name, package=package, encoding=encoding,
                               cache=cache) as fd:
@@ -791,31 +590,6 @@ def get_pkg_data_fileobjs(datadir, package=None, pattern='*', encoding=None):
 
 
 def compute_hash(localfn):
-    """ Computes the MD5 hash for a file.
-
-    The hash for a data file is used for looking up data files in a unique
-    fashion. This is of particular use for tests; a test may require a
-    particular version of a particular file, in which case it can be accessed
-    via hash to get the appropriate version.
-
-    Typically, if you wish to write a test that requires a particular data
-    file, you will want to submit that file to the astropy data servers, and
-    use
-    e.g. ``get_pkg_data_filename('hash/34c33b3eb0d56eb9462003af249eff28')``,
-    but with the hash for your file in place of the hash in the example.
-
-    Parameters
-    ----------
-    localfn : str
-        The path to the file for which the hash should be generated.
-
-    Returns
-    -------
-    md5hash : str
-        The hex digest of the MD5 hash for the contents of the ``localfn``
-        file.
-
-    """
 
     with open(localfn, 'rb') as f:
         h = hashlib.md5()
@@ -828,21 +602,13 @@ def compute_hash(localfn):
 
 
 def _find_pkg_data_path(data_name, package=None):
-    """
-    Look for data in the source-included data directories and return the
-    path.
-    """
 
     if package is None:
         module = find_current_module(1, finddiff=['astropy.utils.data', 'contextlib'])
         if module is None:
-            # not called from inside an astropy package.  So just pass name
-            # through
             return data_name
 
         if not hasattr(module, '__package__') or not module.__package__:
-            # The __package__ attribute may be missing or set to None; see
-            # PEP-366, also astropy issue #1256
             if '.' in module.__name__:
                 package = module.__name__.rpartition('.')[0]
             else:
@@ -868,10 +634,6 @@ def _find_pkg_data_path(data_name, package=None):
 
 
 def _find_hash_fn(hash):
-    """
-    Looks for a local file by hash - returns file name if found and a valid
-    file, otherwise returns None.
-    """
 
     try:
         dldir, urlmapfn = _get_download_cache_locs()
@@ -887,21 +649,6 @@ def _find_hash_fn(hash):
 
 
 def get_free_space_in_dir(path):
-    """
-    Given a path to a directory, returns the amount of free space (in
-    bytes) on that filesystem.
-
-    Parameters
-    ----------
-    path : str
-        The path to a directory
-
-    Returns
-    -------
-    bytes : int
-        The amount of free space on the partition that the directory
-        is on.
-    """
 
     if sys.platform.startswith('win'):
         import ctypes
@@ -918,22 +665,6 @@ def get_free_space_in_dir(path):
 
 
 def check_free_space_in_dir(path, size):
-    """
-    Determines if a given directory has enough space to hold a file of
-    a given size.  Raises an OSError if the file would be too large.
-
-    Parameters
-    ----------
-    path : str
-        The path to a directory
-
-    size : int
-        A proposed filesize (in bytes)
-
-    Raises
-    -------
-    OSError : There is not enough room on the filesystem
-    """
     from ..utils.console import human_file_size
 
     space = get_free_space_in_dir(path)
@@ -945,38 +676,6 @@ def check_free_space_in_dir(path, size):
 
 
 def download_file(remote_url, cache=False, show_progress=True, timeout=None):
-    """
-    Accepts a URL, downloads and optionally caches the result
-    returning the filename, with a name determined by the file's MD5
-    hash. If ``cache=True`` and the file is present in the cache, just
-    returns the filename.
-
-    Parameters
-    ----------
-    remote_url : str
-        The URL of the file to download
-
-    cache : bool, optional
-        Whether to use the cache
-
-    show_progress : bool, optional
-        Whether to display a progress bar during the download (default
-        is `True`)
-
-    timeout : float, optional
-        The timeout, in seconds.  Otherwise, use
-        `astropy.utils.data.Conf.remote_timeout`.
-
-    Returns
-    -------
-    local_path : str
-        Returns the local path that the file was download to.
-
-    Raises
-    ------
-    urllib2.URLError, urllib.error.URLError
-        Whenever there's a problem getting the remote file.
-    """
 
     from ..utils.console import ProgressBarOrSpinner
 
@@ -993,11 +692,10 @@ def download_file(remote_url, cache=False, show_progress=True, timeout=None):
             estr = '' if len(e.args) < 1 else (': ' + str(e))
             warn(CacheMissingWarning(msg + e.__class__.__name__ + estr))
             cache = False
-            missing_cache = True  # indicates that the cache is missing to raise a warning later
+            missing_cache = True
 
     url_key = remote_url
 
-    # Check if URL is Astropy data server, which has alias, and cache it.
     if (url_key.startswith(conf.dataurl) and
             conf.dataurl not in _dataurls_to_alias):
         with urllib.request.urlopen(conf.dataurl, timeout=timeout) as remote:
@@ -1005,11 +703,9 @@ def download_file(remote_url, cache=False, show_progress=True, timeout=None):
 
     try:
         if cache:
-            # We don't need to acquire the lock here, since we are only reading
             with shelve.open(urlmapfn) as url2hash:
                 if url_key in url2hash:
                     return url2hash[url_key]
-                # If there is a cached copy from mirror, use it.
                 else:
                     for cur_url in _dataurls_to_alias.get(conf.dataurl, []):
                         if url_key.startswith(cur_url):
@@ -1019,7 +715,6 @@ def download_file(remote_url, cache=False, show_progress=True, timeout=None):
                                 return url2hash[url_mirror]
 
         with urllib.request.urlopen(remote_url, timeout=timeout) as remote:
-            # keep a hash to rename the local file to the hashed name
             hash = hashlib.md5()
 
             info = remote.info()
@@ -1062,9 +757,6 @@ def download_file(remote_url, cache=False, show_progress=True, timeout=None):
             _acquire_download_cache_lock()
             try:
                 with shelve.open(urlmapfn) as url2hash:
-                    # We check now to see if another process has
-                    # inadvertently written the file underneath us
-                    # already
                     if url_key in url2hash:
                         return url2hash[url_key]
                     local_path = os.path.join(dldir, hash.hexdigest())
@@ -1087,30 +779,12 @@ def download_file(remote_url, cache=False, show_progress=True, timeout=None):
             e.reason.args = (e.reason.errno, e.reason.strerror)
         raise e
     except socket.timeout as e:
-        # this isn't supposed to happen, but occasionally a socket.timeout gets
-        # through.  It's supposed to be caught in `urrlib2` and raised in this
-        # way, but for some reason in mysterious circumstances it doesn't. So
-        # we'll just re-raise it here instead
         raise urllib.error.URLError(e)
 
     return local_path
 
 
 def is_url_in_cache(url_key):
-    """
-    Check if a download from ``url_key`` is in the cache.
-
-    Parameters
-    ----------
-    url_key : string
-        The URL retrieved
-
-    Returns
-    -------
-    in_cache : bool
-        `True` if a download from ``url_key`` is in the cache
-    """
-    # The code below is modified from astropy.utils.data.download_file()
     try:
         dldir, urlmapfn = _get_download_cache_locs()
     except OSError as e:
@@ -1131,47 +805,12 @@ def _do_download_files_in_parallel(args):
 
 def download_files_in_parallel(urls, cache=True, show_progress=True,
                                timeout=None):
-    """
-    Downloads multiple files in parallel from the given URLs.  Blocks until
-    all files have downloaded.  The result is a list of local file paths
-    corresponding to the given urls.
-
-    Parameters
-    ----------
-    urls : list of str
-        The URLs to retrieve.
-
-    cache : bool, optional
-        Whether to use the cache (default is `True`).
-
-        .. versionchanged:: 3.0
-            The default was changed to ``True`` and setting it to ``False`` will
-            print a Warning and set it to ``True`` again, because the function
-            will not work properly without cache.
-
-    show_progress : bool, optional
-        Whether to display a progress bar during the download (default
-        is `True`)
-
-    timeout : float, optional
-        Timeout for each individual requests in seconds (default is the
-        configurable `astropy.utils.data.Conf.remote_timeout`).
-
-    Returns
-    -------
-    paths : list of str
-        The local file paths corresponding to the downloaded URLs.
-    """
     from .console import ProgressBar
 
     if timeout is None:
         timeout = conf.remote_timeout
 
     if not cache:
-        # See issue #6662, on windows won't work because the files are removed
-        # again before they can be used. On *NIX systems it will behave as if
-        # cache was set to True because multiprocessing cannot insert the items
-        # in the list of to-be-removed files.
         warn("Disabling the cache does not work because of multiprocessing, it "
              "will be set to ``True``. You may need to manually remove the "
              "cached files afterwards.", AstropyWarning)
@@ -1182,7 +821,6 @@ def download_files_in_parallel(urls, cache=True, show_progress=True,
     else:
         progress = io.BytesIO()
 
-    # Combine duplicate URLs
     combined_urls = list(set(urls))
     combined_paths = ProgressBar.map(
         _do_download_files_in_parallel,
@@ -1195,8 +833,6 @@ def download_files_in_parallel(urls, cache=True, show_progress=True,
     return paths
 
 
-# This is used by download_file and _deltemps to determine the files to delete
-# when the interpreter exits
 _tempfilestodel = []
 
 
@@ -1213,15 +849,6 @@ def _deltemps():
 
 
 def clear_download_cache(hashorurl=None):
-    """ Clears the data file cache by deleting the local file(s).
-
-    Parameters
-    ----------
-    hashorurl : str or None
-        If None, the whole cache is cleared.  Otherwise, either specifies a
-        hash for the cached file that is supposed to be deleted, or a URL that
-        should be removed from the cache if present.
-    """
 
     try:
         dldir, urlmapfn = _get_download_cache_locs()
@@ -1234,9 +861,6 @@ def clear_download_cache(hashorurl=None):
     _acquire_download_cache_lock()
     try:
         if hashorurl is None:
-            # dldir includes both the download files and the urlmapfn.  This structure
-            # is required since we cannot know a priori the actual file name corresponding
-            # to the shelve map named urlmapfn.
             if os.path.exists(dldir):
                 shutil.rmtree(dldir)
         else:
@@ -1257,36 +881,16 @@ def clear_download_cache(hashorurl=None):
                     filepath = url2hash[hash_key]
                     del url2hash[hash_key]
                     if os.path.exists(filepath):
-                        # Make sure the filepath still actually exists (perhaps user removed it)
                         os.unlink(filepath)
-                # Otherwise could not find file or url, but no worries.
-                # Clearing download cache just makes sure that the file or url
-                # is no longer in the cache regardless of starting condition.
 
     finally:
-        # the lock will be gone if rmtree was used above, but release otherwise
         if os.path.exists(os.path.join(dldir, 'lock')):
             _release_download_cache_lock()
 
 
 def _get_download_cache_locs():
-    """ Finds the path to the data cache directory and makes them if
-    they don't exist.
-
-    Returns
-    -------
-    datadir : str
-        The path to the data cache directory.
-    shelveloc : str
-        The path to the shelve object that stores the cache info.
-    """
     from ..config.paths import get_cache_dir
 
-    # datadir includes both the download files and the shelveloc.  This structure
-    # is required since we cannot know a priori the actual file name corresponding
-    # to the shelve map named shelveloc.  (The backend can vary and is allowed to
-    # do whatever it wants with the filename.  Filename munging can and does happen
-    # in practice).
     py_version = 'py' + str(sys.version_info.major)
     datadir = os.path.join(get_cache_dir(), 'download', py_version)
     shelveloc = os.path.join(datadir, 'urlmap')
@@ -1308,19 +912,12 @@ def _get_download_cache_locs():
     return datadir, shelveloc
 
 
-# the cache directory must be locked before any writes are performed.  Same for
-# the hash shelve, so this should be used for both.
 def _acquire_download_cache_lock():
-    """
-    Uses the lock directory method.  This is good because `mkdir` is
-    atomic at the system call level, so it's thread-safe.
-    """
 
     lockdir = os.path.join(_get_download_cache_locs()[0], 'lock')
     for i in range(conf.download_cache_lock_attempts):
         try:
             os.mkdir(lockdir)
-            # write the pid of this process for informational purposes
             with open(os.path.join(lockdir, 'pid'), 'w') as f:
                 f.write(str(os.getpid()))
 
@@ -1338,7 +935,6 @@ def _release_download_cache_lock():
     lockdir = os.path.join(_get_download_cache_locs()[0], 'lock')
 
     if os.path.isdir(lockdir):
-        # if the pid file is present, be sure to remove it
         pidfn = os.path.join(lockdir, 'pid')
         if os.path.exists(pidfn):
             os.remove(pidfn)
@@ -1350,16 +946,6 @@ def _release_download_cache_lock():
 
 
 def get_cached_urls():
-    """
-    Get the list of URLs in the cache. Especially useful for looking up what
-    files are stored in your cache when you don't have internet access.
-
-    Returns
-    -------
-    cached_urls : list
-        List of cached URLs.
-    """
-    # The code below is modified from astropy.utils.data.download_file()
     try:
         dldir, urlmapfn = _get_download_cache_locs()
     except OSError as e:

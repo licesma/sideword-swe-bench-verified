@@ -1,0 +1,19 @@
+sideword/1  astropy/table/serialize.py  18 records  ~1090 tok
+SerializedColumn                                          doc   8L
+_represent_mixin_as_column                                doc   1L
+_represent_mixin_as_column#if:not has_info_class(col, MixinInfo) or col.__class__ in exclude_classes lead  3L
+_represent_mixin_as_column#assign:info                    lead  8L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/call:new_cols.append lead  2L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/for:attr in info lead  1L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/else/assign:new_name lead  2L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/else/if:not has_info_class(data, MixinInfo) lead  1L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/else/if:not has_info_class(data, MixinInfo)/else/call:_represent_mixin_as_column lead  1L
+_represent_mixin_as_column#for:data_attr in data_attrs/if:len(data_attrs) == 1 and not has_info_class(data, MixinInfo)/else/for:attr in col.info.attrs_from_parent lead  1L
+_represent_mixin_as_column#assign:obj_attrs['__class__']  lead  1L
+_represent_mixins_as_columns                              doc   5L
+_construct_mixin_from_obj_attrs_and_info#if:cls_full_name not in __construct_mixin_classes lead  3L
+_construct_mixin_from_columns#assign:idx                  lead  1L
+_construct_mixin_from_columns#for:name, data_attr in data_attrs_map.items() lead  4L
+_construct_mixin_from_columns#if:len(data_attrs_map) == 1/for:attr, nontrivial in (('unit', lambda x: x not in (None, '')), ('format', lambda x: x is not None), ('description', lambda x: x is not None), ('meta', lambda x: x)) lead  2L
+_construct_mixins_from_columns#assign:out                 lead  2L
+_construct_mixins_from_columns#assign:has_quantities      lead  4L

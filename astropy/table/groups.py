@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import platform
 import warnings
@@ -13,28 +12,12 @@ __all__ = ['TableGroups', 'ColumnGroups']
 
 
 def table_group_by(table, keys):
-    # index copies are unnecessary and slow down _table_group_by
     with table.index_mode('discard_on_copy'):
         return _table_group_by(table, keys)
 
 
 def _table_group_by(table, keys):
-    """
-    Get groups for ``table`` on specified ``keys``.
-
-    Parameters
-    ----------
-    table : `Table`
-        Table to group
-    keys : str, list of str, `Table`, or Numpy array
-        Grouping key specifier
-
-    Returns
-    -------
-    grouped_table : Table object with groups attr set accordingly
-    """
     from .table import Table
-    # Pre-convert string to tuple of strings, or Table to the underlying structured array
     if isinstance(keys, str):
         keys = (keys,)
 
@@ -47,21 +30,20 @@ def _table_group_by(table, keys):
 
         keys = tuple(keys)
         table_keys = table[keys]
-        grouped_by_table_cols = True  # Grouping keys are columns from the table being grouped
+        grouped_by_table_cols = True
 
     elif isinstance(keys, (np.ndarray, Table)):
         table_keys = keys
         if len(table_keys) != len(table):
             raise ValueError('Input keys array length {0} does not match table length {1}'
                              .format(len(table_keys), len(table)))
-        grouped_by_table_cols = False  # Grouping key(s) are external
+        grouped_by_table_cols = False
 
     else:
         raise TypeError('Keys input must be string, list, tuple or numpy array, but got {0}'
                         .format(type(keys)))
 
     try:
-        # take advantage of index internal sort if possible
         table_index = get_index(table, table_keys) if \
                       isinstance(table_keys, Table) else None
         if table_index is not None:
@@ -70,25 +52,17 @@ def _table_group_by(table, keys):
             idx_sort = table_keys.argsort(kind='mergesort')
         stable_sort = True
     except TypeError:
-        # Some versions (likely 1.6 and earlier) of numpy don't support
-        # 'mergesort' for all data types.  MacOSX (Darwin) doesn't have a stable
-        # sort by default, nor does Windows, while Linux does (or appears to).
         idx_sort = table_keys.argsort()
         stable_sort = platform.system() not in ('Darwin', 'Windows')
     table_keys = table_keys[idx_sort]
 
-    # Get all keys
     diffs = np.concatenate(([True], table_keys[1:] != table_keys[:-1], [True]))
     indices = np.flatnonzero(diffs)
 
-    # If the sort is not stable (preserves original table order) then sort idx_sort in
-    # place within each group.
     if not stable_sort:
         for i0, i1 in zip(indices[:-1], indices[1:]):
             idx_sort[i0:i1].sort()
 
-    # Make a new table and set the _groups to the appropriate TableGroups object.
-    # Take the subset of the original keys at the indices values (group boundaries).
     out = table.__class__(table[idx_sort])
     out_keys = table_keys[indices[:-1]]
     if isinstance(out_keys, Table):
@@ -99,20 +73,6 @@ def _table_group_by(table, keys):
 
 
 def column_group_by(column, keys):
-    """
-    Get groups for ``column`` on specified ``keys``
-
-    Parameters
-    ----------
-    column : Column object
-        Column to group
-    keys : Table or Numpy array of same length as col
-        Grouping key specifier
-
-    Returns
-    -------
-    grouped_column : Column object with groups attr set accordingly
-    """
     from .table import Table
 
     if isinstance(keys, Table):
@@ -126,7 +86,6 @@ def column_group_by(column, keys):
         raise ValueError('Input keys array length {0} does not match column length {1}'
                          .format(len(keys), len(column)))
 
-    # take advantage of table or column indices, if possible
     index = None
     if isinstance(keys, Table):
         index = get_index(keys)
@@ -139,12 +98,9 @@ def column_group_by(column, keys):
         idx_sort = keys.argsort()
     keys = keys[idx_sort]
 
-    # Get all keys
     diffs = np.concatenate(([True], keys[1:] != keys[:-1], [True]))
     indices = np.flatnonzero(diffs)
 
-    # Make a new column and set the _groups to the appropriate ColumnGroups object.
-    # Take the subset of the original keys at the indices values (group boundaries).
     out = column.__class__(column[idx_sort])
     out._groups = ColumnGroups(out, indices=indices, keys=keys[indices[:-1]])
 
@@ -152,13 +108,6 @@ def column_group_by(column, keys):
 
 
 class BaseGroups:
-    """
-    A class to represent groups within a table of heterogeneous data.
-
-      - ``keys``: key values corresponding to each group
-      - ``indices``: index values in parent table or column corresponding to group boundaries
-      - ``aggregate()``: method to create new table by aggregating within groups
-    """
     @property
     def parent(self):
         return self.parent_column if isinstance(self, ColumnGroups) else self.parent_table
@@ -192,7 +141,6 @@ class BaseGroups:
                 raise TypeError('Index item for groups attribute must be a slice, '
                                 'numpy mask or int array')
             mask = np.zeros(len(parent), dtype=bool)
-            # Is there a way to vectorize this in numpy?
             for i0, i1 in zip(i0s, i1s):
                 mask[i0:i1] = True
             out = parent[mask]
@@ -210,14 +158,13 @@ class BaseGroups:
 
 class ColumnGroups(BaseGroups):
     def __init__(self, parent_column, indices=None, keys=None):
-        self.parent_column = parent_column  # parent Column
+        self.parent_column = parent_column
         self.parent_table = parent_column.parent_table
         self._indices = indices
         self._keys = keys
 
     @property
     def indices(self):
-        # If the parent column is in a table then use group indices from table
         if self.parent_table:
             return self.parent_table.groups.indices
         else:
@@ -228,7 +175,6 @@ class ColumnGroups(BaseGroups):
 
     @property
     def keys(self):
-        # If the parent column is in a table then use group indices from table
         if self.parent_table:
             return self.parent_table.groups.keys
         else:
@@ -267,32 +213,6 @@ class ColumnGroups(BaseGroups):
         return out
 
     def filter(self, func):
-        """
-        Filter groups in the Column based on evaluating function ``func`` on each
-        group sub-table.
-
-        The function which is passed to this method must accept one argument:
-
-        - ``column`` : `Column` object
-
-        It must then return either `True` or `False`.  As an example, the following
-        will select all column groups with only positive values::
-
-          def all_positive(column):
-              if np.any(column < 0):
-                  return False
-              return True
-
-        Parameters
-        ----------
-        func : function
-            Filter function
-
-        Returns
-        -------
-        out : Column
-            New column with the aggregated rows.
-        """
         mask = np.empty(len(self), dtype=bool)
         for i, group_column in enumerate(self):
             mask[i] = func(group_column)
@@ -302,19 +222,12 @@ class ColumnGroups(BaseGroups):
 
 class TableGroups(BaseGroups):
     def __init__(self, parent_table, indices=None, keys=None):
-        self.parent_table = parent_table  # parent Table
+        self.parent_table = parent_table
         self._indices = indices
         self._keys = keys
 
     @property
     def key_colnames(self):
-        """
-        Return the names of columns in the parent table that were used for grouping.
-        """
-        # If the table was grouped by key columns *in* the table then treat those columns
-        # differently in aggregation.  In this case keys will be a Table with
-        # keys.meta['grouped_by_table_cols'] == True.  Keys might not be a Table so we
-        # need to handle this.
         grouped_by_table_cols = getattr(self.keys, 'meta', {}).get('grouped_by_table_cols', False)
         return self.keys.colnames if grouped_by_table_cols else ()
 
@@ -326,27 +239,12 @@ class TableGroups(BaseGroups):
             return self._indices
 
     def aggregate(self, func):
-        """
-        Aggregate each group in the Table into a single row by applying the reduction
-        function ``func`` to group values in each column.
-
-        Parameters
-        ----------
-        func : function
-            Function that reduces an array of values to a single value
-
-        Returns
-        -------
-        out : Table
-            New table with the aggregated rows.
-        """
 
         i0s, i1s = self.indices[:-1], self.indices[1:]
         out_cols = []
         parent_table = self.parent_table
 
         for col in parent_table.columns.values():
-            # For key columns just pick off first in each group since they are identical
             if col.info.name in self.key_colnames:
                 new_col = col.take(i0s)
             else:
@@ -361,35 +259,6 @@ class TableGroups(BaseGroups):
         return parent_table.__class__(out_cols, meta=parent_table.meta)
 
     def filter(self, func):
-        """
-        Filter groups in the Table based on evaluating function ``func`` on each
-        group sub-table.
-
-        The function which is passed to this method must accept two arguments:
-
-        - ``table`` : `Table` object
-        - ``key_colnames`` : tuple of column names in ``table`` used as keys for grouping
-
-        It must then return either `True` or `False`.  As an example, the following
-        will select all table groups with only positive values in the non-key columns::
-
-          def all_positive(table, key_colnames):
-              colnames = [name for name in table.colnames if name not in key_colnames]
-              for colname in colnames:
-                  if np.any(table[colname] < 0):
-                      return False
-              return True
-
-        Parameters
-        ----------
-        func : function
-            Filter function
-
-        Returns
-        -------
-        out : Table
-            New table with the aggregated rows.
-        """
         mask = np.empty(len(self), dtype=bool)
         key_colnames = self.key_colnames
         for i, group_table in enumerate(self):

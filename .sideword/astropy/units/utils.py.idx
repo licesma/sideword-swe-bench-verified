@@ -1,0 +1,22 @@
+sideword/1  astropy/units/utils.py  21 records  ~1060 tok
+<module>                                                  lead   1L
+<module>                                                  doc    6L
+_JUST_BELOW_UNITY                                         lead   2L
+_get_first_sentence                                       doc    4L
+_iter_unit_summary                                        doc    4L
+_iter_unit_summary#assign:units                           lead   2L
+_iter_unit_summary#for:key, val in namespace.items()/if:not isinstance(val, core.UnitBase) lead   1L
+_iter_unit_summary#for:key, val in namespace.items()/if:key != val.name lead   1L
+_iter_unit_summary#for:key, val in namespace.items()/if:isinstance(val, core.PrefixUnit)/call:has_prefixes.add lead   2L
+_iter_unit_summary#call:units.sort                        lead   1L
+generate_unit_summary                                     doc    15L
+generate_prefixonly_unit_summary                          doc    16L
+is_effectively_unity#try                                  lead   2L
+is_effectively_unity#try/except:TypeError                 trail  1L
+sanitize_scale#if:np.iscomplex(scale)                     trail  1L
+validate_power                                            doc    13L
+validate_power#if:isinstance(p, (numbers.Rational, Fraction))/if:denom == 1/elif:(denom & (denom - 1)) == 0 lead   2L
+validate_power#if:isinstance(p, (numbers.Rational, Fraction))/else/if:(p % 1.0) == 0.0/assign:p lead   1L
+validate_power#if:isinstance(p, (numbers.Rational, Fraction))/else/if:(p % 1.0) == 0.0/elif:(p * 8.0) % 1.0 == 0.0/pass lead   3L
+validate_power#if:isinstance(p, (numbers.Rational, Fraction))/else/if:(p % 1.0) == 0.0/else/for:i in (10, 9, 7, 6) lead   3L
+resolve_fractions                                         doc    5L

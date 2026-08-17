@@ -1,0 +1,45 @@
+sideword/1  astropy/utils/data_info.py  44 records  ~2450 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+<module>#import:os                                        lead   3L
+IGNORE_WARNINGS                                           lead   1L
+STRING_TYPE_NAMES#key:(False, 'S')                        trail  1L
+STRING_TYPE_NAMES#key:(True, 'S')                         trail  1L
+serialize_context_as                                      doc    11L
+dtype_info_name                                           doc    25L
+_get_obj_attrs_map                                        doc    7L
+_get_data_attribute                                       doc    3L
+DataInfo                                                  doc    16L
+DataInfo.__init__#if:bound                                lead   2L
+DataInfo.__get__#if:instance is None/assign:info          lead   1L
+DataInfo.__set__#if:instance is None/raise:ValueError     lead   1L
+DataInfo.__getattr__#try/except:KeyError/call:super().__getattribute__/arg:attr trail  1L
+DataInfo.__getattr__#if:attr == 'parent_table' and callable(value) lead   1L
+DataInfo.__getattr__#if:attr == 'dtype' and value is None lead   1L
+DataInfo.__setattr__#if:attr in self.attrs_from_parent and not isinstance(propobj, property) lead   3L
+DataInfo.__setattr__#if:isinstance(propobj, property)     lead   1L
+DataInfo.__setattr__#if:attr.startswith('_')              lead   1L
+DataInfo.__setattr__#if:attr not in self.attr_names       lead   1L
+DataInfo._represent_as_dict                               doc    1L
+DataInfo.info_summary_stats                               lead   1L
+BaseColumnInfo                                            doc    10L
+BaseColumnInfo._serialize_context                         lead   6L
+BaseColumnInfo.__init__#if:bound                          lead   2L
+BaseColumnInfo.iter_str_vals                              doc    3L
+BaseColumnInfo.adjust_indices                             doc    15L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/assign:t lead   1L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/elif:isinstance(index, np.ndarray) and index.dtype.kind == 'b'/assign:keys lead   1L
+BaseColumnInfo.adjust_indices#if:isinstance(index, slice)/else trail  1L
+BaseColumnInfo.adjust_indices#assign:value/arg:value      trail  1L
+BaseColumnInfo.adjust_indices#if:value.size == 1/assign:value lead   1L
+BaseColumnInfo.slice_indices                              doc    13L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/assign:col_slice.info.indices lead   1L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/elif:self.indices/if:isinstance(item, np.ndarray) and item.dtype.kind == 'b'/assign:item lead   1L
+BaseColumnInfo.slice_indices#if:not getattr(self, '_copy_indices', True)/elif:self.indices/assign:small lead   4L
+BaseColumnInfo.merge_cols_attributes                      doc    24L
+BaseColumnInfo.merge_cols_attributes#assign:out['dtype']  lead   1L
+BaseColumnInfo.merge_cols_attributes#assign:uniq_shapes   lead   1L
+MixinInfo.__setattr__#if:attr == 'name' and self.parent_table is not None lead   3L
+MixinInfo.__setattr__#if:attr == 'name' and self.parent_table is not None/assign:new_name/arg:value trail  1L
+ParentDtypeInfo                                           doc    1L
+ParentDtypeInfo.attrs_from_parent#arg:['dtype']/item:'dtype' trail  1L

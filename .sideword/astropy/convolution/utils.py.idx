@@ -1,0 +1,27 @@
+sideword/1  astropy/convolution/utils.py  26 records  ~1280 tok
+<module>                                            lead  1L
+DiscretizationError                                 doc   3L
+KernelSizeError                                     doc   3L
+add_kernel_arrays_1D                                doc   5L
+add_kernel_arrays_2D                                doc   5L
+discretize_model                                    doc   69L
+discretize_center_1D                                doc   3L
+discretize_center_2D                                doc   3L
+discretize_linear_1D                                doc   3L
+discretize_linear_1D#assign:x                       lead  1L
+discretize_bilinear_2D                              doc   3L
+discretize_bilinear_2D#assign:x                     lead  1L
+discretize_bilinear_2D#assign:values~1              lead  1L
+discretize_bilinear_2D#assign:values~2              lead  1L
+discretize_oversample_1D                            doc   3L
+discretize_oversample_1D#assign:x                   lead  1L
+discretize_oversample_1D#assign:values~2            lead  1L
+discretize_oversample_2D                            doc   3L
+discretize_oversample_2D#assign:x                   lead  1L
+discretize_oversample_2D#assign:shape               lead  1L
+discretize_integrate_1D                             doc   3L
+discretize_integrate_1D#assign:x                    lead  1L
+discretize_integrate_1D#for:i in range(x.size - 1)  lead  1L
+discretize_integrate_2D                             doc   3L
+discretize_integrate_2D#assign:x                    lead  1L
+discretize_integrate_2D#for:i in range(x.size - 1)  lead  1L

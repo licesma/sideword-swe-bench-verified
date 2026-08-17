@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from distutils.core import Extension
 from os.path import join
@@ -27,9 +26,6 @@ def get_extensions(build_type='release'):
             ["xmlparse.c", "xmlrole.c", "xmltok.c", "xmltok_impl.c"]])
         cfg['include_dirs'].extend([XML_DIR, EXPAT_DIR])
         if sys.platform.startswith('linux'):
-            # This is to ensure we only export the Python entry point
-            # symbols and the linker won't try to use the system expat in
-            # place of ours.
             cfg['extra_link_args'].extend([
                 '-Wl,--version-script={0}'.format(
                     join(XML_DIR, 'iterparse.map'))

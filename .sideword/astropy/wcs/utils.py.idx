@@ -1,0 +1,33 @@
+sideword/1  astropy/wcs/utils.py  32 records  ~2700 tok
+<module>                                                  lead  1L
+add_stokes_axis_to_wcs                                    doc   16L
+_wcs_to_celestial_frame_builtin#import:..coordinates      lead  1L
+_wcs_to_celestial_frame_builtin#import:..time             lead  1L
+_wcs_to_celestial_frame_builtin#assign:wcs                lead  1L
+_wcs_to_celestial_frame_builtin#if:radesys == '' and xcoord == 'RA--' and ycoord == 'DEC-' lead  1L
+_celestial_frame_to_wcs_builtin#import:..coordinates      lead  1L
+_celestial_frame_to_wcs_builtin#assign:wcs                lead  1L
+custom_frame_mappings                                     lead  1L
+proj_plane_pixel_scales                                   doc   40L
+proj_plane_pixel_area                                     doc   54L
+is_proj_plane_distorted                                   doc   44L
+_is_cd_orthogonal#assign:I                                lead  2L
+non_celestial_pixel_scales                                doc   14L
+_has_distortion                                           doc   3L
+skycoord_to_pixel                                         lead  2L
+skycoord_to_pixel                                         doc   24L
+skycoord_to_pixel#assign:wcs                              lead  1L
+skycoord_to_pixel#assign:frame                            lead  1L
+skycoord_to_pixel#assign:xw_unit                          lead  1L
+skycoord_to_pixel#assign:coords                           lead  1L
+skycoord_to_pixel#try                                     lead  5L
+skycoord_to_pixel#if:mode == 'all'                        lead  1L
+pixel_to_skycoord                                         doc   29L
+pixel_to_skycoord#import:..coordinates                    lead  1L
+pixel_to_skycoord#if:cls is None                          lead  3L
+pixel_to_skycoord#assign:wcs                              lead  1L
+pixel_to_skycoord#assign:frame                            lead  1L
+pixel_to_skycoord#assign:lon_unit                         lead  1L
+pixel_to_skycoord#if:mode == 'all'                        lead  1L
+pixel_to_skycoord#assign:lon                              lead  1L
+pixel_to_skycoord#assign:data                             lead  1L

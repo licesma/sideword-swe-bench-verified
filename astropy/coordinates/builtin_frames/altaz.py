@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 
@@ -73,16 +72,6 @@ doc_footer = """
 
 @format_doc(base_doc, components=doc_components, footer=doc_footer)
 class AltAz(BaseCoordinateFrame):
-    """
-    A coordinate or frame in the Altitude-Azimuth system (Horizontal
-    coordinates).  Azimuth is oriented East of North (i.e., N=0, E=90 degrees).
-
-    This frame is assumed to *include* refraction effects if the ``pressure``
-    frame attribute is non-zero.
-
-    The frame attributes are listed under **Other Parameters**, which are
-    necessary for transforming from AltAz to some other system.
-    """
 
     frame_specific_representation_info = {
         r.SphericalRepresentation: [
@@ -106,18 +95,10 @@ class AltAz(BaseCoordinateFrame):
 
     @property
     def secz(self):
-        """
-        Secant if the zenith angle for this coordinate, a common estimate of the
-        airmass.
-        """
         return 1/np.sin(self.alt)
 
     @property
     def zen(self):
-        """
-        The zenith angle for this coordinate
-        """
         return _90DEG.to(self.alt.unit) - self.alt
 
 
-# self-transform defined in cirs_observed_transforms.py

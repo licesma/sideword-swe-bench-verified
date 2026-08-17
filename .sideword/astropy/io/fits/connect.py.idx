@@ -1,0 +1,38 @@
+sideword/1  astropy/io/fits/connect.py  37 records  ~2020 tok
+<module>                                                  lead    1L
+FITS_SIGNATURE                                            lead    1L
+REMOVE_KEYWORDS                                           lead    1L
+COLUMN_KEYWORD_REGEXP                                     lead    1L
+is_fits                                                   doc     13L
+_decode_mixins                                            doc     3L
+_decode_mixins#try                                        lead    2L
+_decode_mixins#assign:continuation_line                   lead    3L
+_decode_mixins#assign:tbl.meta['__serialized_columns__']  lead    1L
+_decode_mixins#for:col in info['datatype']                lead    2L
+_decode_mixins#assign:tbl                                 lead    2L
+read_table_fits                                           doc     40L
+read_table_fits#if:isinstance(input, HDUList)/assign:tables lead    1L
+read_table_fits#if:isinstance(input, HDUList)/if:len(tables) > 1/assign:hdu lead    2L
+read_table_fits#assign:masked                             lead    1L
+read_table_fits#assign:data                               lead~1  2L
+read_table_fits#assign:data                               lead~2  2L
+read_table_fits#for:col in data.columns/if:masked         lead    1L
+read_table_fits#for:col in data.columns/if:col.unit is not None lead    1L
+read_table_fits#assign:t~1                                lead    1L
+read_table_fits#assign:hdr                                lead    1L
+read_table_fits#if:astropy_native/import:.fitstime        lead    1L
+read_table_fits#for:key, value, comment in hdr.cards/if:key in ['COMMENT', 'HISTORY']/if:key == 'COMMENT' lead    1L
+read_table_fits#for:key, value, comment in hdr.cards/if:key in ['COMMENT', 'HISTORY']/elif:key in t.meta trail   1L
+read_table_fits#assign:t~2                                lead~1  1L
+read_table_fits#assign:t~2                                lead~2  1L
+_encode_mixins                                            doc     3L
+_encode_mixins#assign:info_lost                           lead    4L
+_encode_mixins#try~1                                      lead    7L
+_encode_mixins#with:serialize_context_as('fits')          lead    4L
+_encode_mixins#if:encode_tbl is tbl and not info_lost     lead    3L
+_encode_mixins#assign:ser_col                             lead    5L
+_encode_mixins#call:encode_tbl.meta.setdefault            lead    2L
+_encode_mixins#for:line in meta_yaml_lines/assign:idxs    lead    1L
+write_table_fits                                          doc     12L
+write_table_fits#assign:input                             lead    1L
+write_table_fits#if:isinstance(output, str) and os.path.exists(output) lead    1L

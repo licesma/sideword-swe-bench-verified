@@ -1,0 +1,31 @@
+sideword/1  astropy/samp/client.py  30 records  ~3460 tok
+<module>                                                  lead  1L
+SAMPClient                                                doc   33L
+SAMPClient.__init__                                       lead  1L
+SAMPClient._is_running                                    lead  1L
+SAMPClient.client                                         lead  1L
+SAMPClient.__init__#if:self._callable/if:self._port == 0  lead  2L
+SAMPClient.start                                          doc   6L
+SAMPClient.stop                                           doc   9L
+SAMPClient.stop#assign:self._is_running                   lead  3L
+SAMPClient.is_running                                     doc   3L
+SAMPClient.is_registered                                  doc   3L
+SAMPClient.receive_notification                           doc   29L
+SAMPClient.receive_call                                   doc   32L
+SAMPClient.receive_response                               doc   32L
+SAMPClient.bind_receive_message                           doc   34L
+SAMPClient.bind_receive_notification                      doc   32L
+SAMPClient.bind_receive_call                              doc   33L
+SAMPClient.bind_receive_response                          doc   20L
+SAMPClient.unbind_receive_notification                    doc   14L
+SAMPClient.unbind_receive_call                            doc   14L
+SAMPClient.unbind_receive_response                        doc   8L
+SAMPClient.declare_subscriptions                          doc   18L
+SAMPClient.register                                       doc   3L
+SAMPClient.unregister                                     doc   3L
+SAMPClient._declare_subscriptions#if:self.hub.is_connected and self._private_key is not None/for:mtype in self._notification_bindings.keys() lead  1L
+SAMPClient._declare_subscriptions#if:self.hub.is_connected and self._private_key is not None/for:mtype in self._call_bindings.keys() lead  1L
+SAMPClient._declare_subscriptions#if:self.hub.is_connected and self._private_key is not None/if:subscriptions lead  1L
+SAMPClient.declare_metadata                               doc   10L
+SAMPClient.get_private_key                                doc   9L
+SAMPClient.get_public_id                                  doc   9L

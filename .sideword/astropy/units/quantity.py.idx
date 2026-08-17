@@ -1,0 +1,177 @@
+sideword/1  astropy/units/quantity.py  176 records  ~10030 tok
+<module>                                                  lead    1L
+<module>                                                  doc     5L
+<module>#import:re                                        lead    1L
+<module>#import:.core                                     lead    1L
+__doctest_skip__                                          lead    1L
+Conf                                                      doc     3L
+QuantityIterator                                          doc     21L
+QuantityIterator.__getitem__#if:isinstance(out, type(self._quantity)) lead    2L
+QuantityIterator.__next__                                 doc     3L
+QuantityIterator.__next__#return                          lead    1L
+QuantityInfoBase.attrs_from_parent                        lead    3L
+QuantityInfoBase.attrs_from_parent#item:'dtype'           trail   1L
+QuantityInfoBase.possible_string_format_functions         doc     8L
+QuantityInfo                                              doc     5L
+QuantityInfo._construct_from_dict#assign:value            lead    2L
+QuantityInfo.new_like                                     doc     24L
+QuantityInfo.new_like#assign:attrs                        lead    1L
+QuantityInfo.new_like#assign:shape                        lead    1L
+QuantityInfo.new_like#assign:data                         lead    2L
+QuantityInfo.new_like#assign:map                          lead    1L
+QuantityInfo.new_like#for:attr, value in attrs.items()    lead    1L
+Quantity                                                  doc     60L
+Quantity._equivalencies                                   lead    2L
+Quantity._default_unit                                    lead    2L
+Quantity._unit                                            lead    1L
+Quantity.__new__#if:unit is not None/assign:unit          lead    1L
+Quantity.__new__#if:unit is not None/if:subok             lead    1L
+Quantity.__new__#if:isinstance(value, Quantity)           lead    1L
+Quantity.__new__#if:isinstance(value, Quantity)/if:unit is not None and unit is not value.unit/assign:copy lead    1L
+Quantity.__new__#assign:value_unit                        lead    2L
+Quantity.__new__#if:not isinstance(value, np.ndarray)/if:isinstance(value, str)/assign:pattern lead    4L
+Quantity.__new__#if:not isinstance(value, np.ndarray)/if:isinstance(value, str)/if:unit_string/if:unit is None/assign:unit trail   1L
+Quantity.__new__#if:not isinstance(value, np.ndarray)/if:isinstance(value, str)/elif:isiterable(value) and len(value) > 0 and all(isinstance(v, Quantity) for v in value)/if:unit is None lead    1L
+Quantity.__new__#if:not isinstance(value, np.ndarray)/if:isinstance(value, str)/elif:isiterable(value) and len(value) > 0 and all(isinstance(v, Quantity) for v in value)/assign:value_unit trail   1L
+Quantity.__new__#if:value_unit is None/assign:value_unit  lead    2L
+Quantity.__new__#if:value_unit is None/if:value_unit is None/if:unit is None lead    1L
+Quantity.__new__#if:value_unit is None/if:value_unit is None/assign:value_unit trail   1L
+Quantity.__new__#if:value_unit is None/if:value_unit is None/else/if:unit is None/elif:unit is not value_unit/assign:copy trail   1L
+Quantity.__new__#if:value.dtype.kind in 'OSU' and not (value.dtype.kind == 'O' and isinstance(value.item(() if value.ndim == 0 else 0), numbers.Number)) lead    1L
+Quantity.__new__#if:dtype is None and (not np.can_cast(np.float32, value.dtype) or value.dtype.kind == 'O') lead    1L
+Quantity.__new__#if:unit is value_unit/else/return        lead    2L
+Quantity.__array_finalize__#if:obj is None or obj.__class__ is np.ndarray lead    1L
+Quantity.__array_finalize__#if:self._unit is None         lead    1L
+Quantity.__array_finalize__#if:'info' in obj.__dict__     lead    3L
+Quantity.__array_prepare__#param:self                     post    5L
+Quantity.__array_prepare__#if:context is None             lead~1  2L
+Quantity.__array_prepare__#if:context is None             lead~2  1L
+Quantity.__array_prepare__#assign:function                lead    1L
+Quantity.__array_prepare__#assign:converters, result_unit lead    4L
+Quantity.__array_prepare__#if:self is obj                 lead    1L
+Quantity.__array_prepare__#if:self is obj/call:check_output lead~1  2L
+Quantity.__array_prepare__#if:self is obj/call:check_output lead~2  4L
+Quantity.__array_prepare__#if:self is obj/assign:result   trail   1L
+Quantity.__array_prepare__#if:self is obj/assign:result   post    3L
+Quantity.__array_prepare__#if:self is obj/else            trail   1L
+Quantity.__array_prepare__#if:any(converters)             lead    4L
+Quantity.__array_prepare__#if:any(converters)/if:self is obj and any(self is arg for arg in args) lead    3L
+Quantity.__array_prepare__#if:any(converters)/if:self is obj and any(self is arg for arg in args)/if:context[2] < function.nout - 1 lead    2L
+Quantity.__array_prepare__#if:any(converters)/if:self is obj and any(self is arg for arg in args)/if:self.flags['C_CONTIGUOUS'] lead    6L
+Quantity.__array_prepare__#if:any(converters)/assign:result._converters lead    1L
+Quantity._catch_warnings                                  lead    2L
+Quantity.__array_prepare__#assign:result._result_unit     lead    2L
+Quantity.__array_wrap__#if:context is None/return         lead    2L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_result_unit') lead    1L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters') lead    2L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/if:hasattr(obj, '_result') lead    3L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/assign:obj_array lead    2L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/assign:function lead    1L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/assign:inputs lead    1L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/for:arg, converter in zip(args, converters)/if:converter/else trail   1L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/try lead    6L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/try/except:(TypeError, ValueError) lead    2L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/try/else/if:not (result_unit is None or np.can_cast(tmp_dtype, obj_array.dtype)) lead    1L
+Quantity.__array_wrap__#if:context is None/else/if:hasattr(obj, '_converters')/if:context[2] == 0 lead    1L
+Quantity.__array_wrap__#if:context is None/else/if:result_unit is None trail   1L
+Quantity.__array_wrap__#if:context is None/else/if:result_unit is None/elif:obj is self trail   1L
+Quantity.__array_ufunc__                                  doc     18L
+Quantity.__array_ufunc__#assign:converters, unit          lead    4L
+Quantity.__array_ufunc__#if:out is not None               lead    1L
+Quantity.__array_ufunc__#if:out is not None/if:function.nout == 1 lead    2L
+Quantity.__array_ufunc__#if:out is not None/assign:kwargs['out'] lead    1L
+Quantity.__array_ufunc__#assign:arrays                    lead    1L
+Quantity.__array_ufunc__#assign:result                    lead    1L
+Quantity.__array_ufunc__#if:unit is None or result is None or result is NotImplemented lead    5L
+Quantity._result_as_quantity                              doc     22L
+Quantity._result_as_quantity#if:out is None/return        lead    1L
+Quantity._result_as_quantity#call:out._set_unit           lead    3L
+Quantity.__quantity_subclass__                            doc     15L
+Quantity._new_view                                        doc     27L
+Quantity._new_view#if:unit is None                        lead    1L
+Quantity._new_view#if:unit is None/else/assign:unit       lead    3L
+Quantity._new_view#if:obj is None                         lead    7L
+Quantity._new_view#assign:view                            lead    2L
+Quantity._set_unit                                        doc     9L
+Quantity._set_unit#if:not isinstance(unit, UnitBase)/assign:unit lead    2L
+Quantity.__deepcopy__#return                              lead    2L
+Quantity.__reduce__#param:self                            post    2L
+Quantity.__setstate__#param:self                          post    2L
+Quantity._to_value                                        doc     1L
+Quantity.to                                               doc     22L
+Quantity.to#assign:unit                                   lead    2L
+Quantity.to_value                                         doc     27L
+Quantity.to_value#if:unit is None or unit is self.unit/else/try lead    3L
+Quantity.to_value#if:unit is None or unit is self.unit/else/try/except:Exception/assign:value lead    1L
+Quantity.to_value#if:unit is None or unit is self.unit/else/try/else/if:not is_effectively_unity(scale)/assign:value lead    1L
+Quantity.unit                                             doc     4L
+Quantity.equivalencies                                    doc     4L
+Quantity.si                                               doc     4L
+Quantity.cgs                                              doc     4L
+Quantity.isscalar                                         doc     10L
+Quantity._include_easy_conversion_members                 lead    4L
+Quantity.__dir__                                          doc     5L
+Quantity.__getattr__                                      doc     4L
+Quantity.__eq__                                           lead    2L
+Quantity.__eq__#try/try/except:DeprecationWarning/return  lead    3L
+Quantity.__mul__                                          lead    1L
+Quantity.__mul__                                          doc     1L
+Quantity.__mul__#if:isinstance(other, (UnitBase, str))/try/except:UnitsError trail   1L
+Quantity.__imul__                                         doc     1L
+Quantity.__rmul__                                         doc     3L
+Quantity.__truediv__                                      doc     1L
+Quantity.__truediv__#if:isinstance(other, (UnitBase, str))/try/except:UnitsError trail   1L
+Quantity.__itruediv__                                     doc     1L
+Quantity.__rtruediv__                                     doc     1L
+Quantity.__div__                                          doc     1L
+Quantity.__idiv__                                         doc     1L
+Quantity.__rdiv__                                         doc     1L
+Quantity#if:not hasattr(np, 'divmod')                     trail   1L
+Quantity.__divmod__                                       lead    1L
+Quantity.__pow__#if:isinstance(other, Fraction)/return    lead    1L
+Quantity.__matmul__                                       lead    1L
+Quantity.__pos__~1                                        lead    2L
+Quantity.__pos__~1                                        doc     1L
+Quantity.__pos__~2                                        lead    4L
+Quantity.__pos__~2                                        doc     1L
+Quantity.__hash__                                         lead    1L
+Quantity.__iter__.quantity_iter                           lead    1L
+Quantity.__getitem__#try/except:IndexError/if:self.isscalar lead    2L
+Quantity.__getitem__#if:type(out) is not type(self)       lead    2L
+Quantity.__setitem__#if:not self.isscalar and 'info' in self.__dict__ lead    3L
+Quantity.__bool__                                         lead    1L
+Quantity.__bool__                                         doc     3L
+Quantity.__float__                                        lead    1L
+Quantity.__index__#try                                    lead    2L
+Quantity.__str__                                          lead    2L
+Quantity._repr_latex_                                     doc     15L
+Quantity._repr_latex_#assign:pops                         lead    2L
+Quantity._repr_latex_#try/if:NUMPY_LT_1_14                lead    1L
+Quantity._repr_latex_#try/if:NUMPY_LT_1_14                trail   1L
+Quantity._repr_latex_#assign:latex_unit                   lead~1  2L
+Quantity._repr_latex_#assign:latex_unit                   lead~2  1L
+Quantity.__format__                                       doc     9L
+Quantity.decompose                                        doc     19L
+Quantity._decompose                                       doc     25L
+Quantity._decompose#if:not allowscaledunits and hasattr(new_unit, 'scale') lead    2L
+Quantity.item                                             lead    3L
+Quantity._to_own_unit#try/except:AttributeError/try       lead    3L
+Quantity._to_own_unit#try/except:AttributeError/try/except:UnitsError/if:not hasattr(value, 'unit') and can_have_arbitrary_unit(value) lead    2L
+Quantity.fill                                             lead    1L
+Quantity.flat~1#decorator:property                        lead    4L
+Quantity.flat~1                                           doc     7L
+Quantity.put                                              lead    2L
+Quantity.argsort                                          lead    1L
+Quantity.searchsorted#return/arg:*args                    trail   1L
+Quantity._wrap_function                                   lead    5L
+Quantity._wrap_function                                   doc     29L
+Quantity._wrap_function#assign:args                       lead    1L
+Quantity._wrap_function#if:out is not None/assign:arrays  lead    2L
+Quantity._wrap_function#assign:result                     lead    1L
+Quantity.all                                              lead    1L
+Quantity.diff                                             lead    1L
+SpecificTypeQuantity                                      doc     11L
+SpecificTypeQuantity._equivalent_unit                     lead    2L
+SpecificTypeQuantity._unit                                lead    2L
+SpecificTypeQuantity._default_unit                        lead    1L
+SpecificTypeQuantity.__array_priority__                   lead    1L

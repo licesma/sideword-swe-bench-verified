@@ -1,0 +1,17 @@
+sideword/1  astropy/constants/constant.py  16 records  ~700 tok
+<module>                             lead  1L
+ConstantMeta                         doc   14L
+ConstantMeta.__new__#assign:exclude  lead  2L
+Constant                             doc   5L
+Constant.__new__#assign:inst         lead  2L
+Constant.copy                        doc   5L
+Constant.abbrev                      doc   3L
+Constant.name                        doc   1L
+Constant._unit                       doc   1L
+Constant.uncertainty                 doc   1L
+Constant.reference                   doc   1L
+Constant.system                      doc   4L
+Constant.si                          doc   3L
+Constant.cgs                         doc   3L
+EMConstant                           doc   1L
+EMConstant.cgs                       doc   3L

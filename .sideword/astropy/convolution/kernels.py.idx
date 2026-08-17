@@ -1,0 +1,19 @@
+sideword/1  astropy/convolution/kernels.py  18 records  ~5390 tok
+<module>                          lead  1L
+Gaussian1DKernel                  doc   51L
+Gaussian2DKernel                  doc   59L
+Box1DKernel                       doc   55L
+Box2DKernel                       doc   57L
+Tophat2DKernel                    doc   50L
+Ring2DKernel                      doc   50L
+Trapezoid1DKernel                 doc   47L
+TrapezoidDisk2DKernel             doc   49L
+MexicanHat1DKernel                doc   59L
+MexicanHat2DKernel                doc   62L
+AiryDisk2DKernel                  doc   52L
+Moffat2DKernel                    doc   53L
+PSFKernel                         doc   3L
+CustomKernel.array~1              doc   3L
+CustomKernel.array~2              doc   3L
+CustomKernel.array~2#assign:odd   lead  1L
+CustomKernel.array~2#assign:ones  lead  1L

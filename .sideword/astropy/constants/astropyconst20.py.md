@@ -1,0 +1,15 @@
+---
+style: plain
+---
+
+## <module>#import:inspect {lead}
+Licensed under a 3-clause BSD style license - see LICENSE.rst
+
+## <module> {doc}
+
+Astronomical and physics constants for Astropy v2.0.  See :mod:`astropy.constants`
+for a complete listing of constants defined in Astropy.
+
+
+## <module>#del:inspect {lead}
+Clean up namespace

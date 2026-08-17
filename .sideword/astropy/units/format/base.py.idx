@@ -1,0 +1,6 @@
+sideword/1  astropy/units/format/base.py  5 records  ~120 tok
+<module>             lead  1L
+Base                 doc   3L
+Base.__new__#return  lead  3L
+Base.parse           doc   3L
+Base.to_string       doc   3L

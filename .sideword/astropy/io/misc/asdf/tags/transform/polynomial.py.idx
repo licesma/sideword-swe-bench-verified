@@ -1,0 +1,5 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/polynomial.py  4 records  ~120 tok
+<module>                                                  lead  1L
+ShiftType.assert_equal#call:TransformType.assert_equal    lead  1L
+ScaleType.assert_equal#call:TransformType.assert_equal    lead  1L
+PolynomialType.assert_equal#call:TransformType.assert_equal lead  1L

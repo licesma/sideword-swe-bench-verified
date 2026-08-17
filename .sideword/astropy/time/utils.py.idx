@@ -1,0 +1,11 @@
+sideword/1  astropy/time/utils.py  10 records  ~640 tok
+<module>                                     lead   1L
+<module>                                     doc    6L
+day_frac                                     doc    15L
+day_frac#assign:sum12, err12                 lead   3L
+day_frac#if:np.any(divisor != 1.)/assign:q2  trail  1L
+day_frac#assign:day                          lead   1L
+two_sum                                      doc    14L
+two_product                                  doc    14L
+split                                        doc    8L
+split#assign:c                               trail  1L

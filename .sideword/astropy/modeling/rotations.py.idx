@@ -1,0 +1,29 @@
+sideword/1  astropy/modeling/rotations.py  28 records  ~1430 tok
+<module>                                                  lead  1L
+<module>                                                  doc   18L
+_EulerRotation                                            doc   3L
+_EulerRotation.rotation_matrix_from_angle                 doc   8L
+_EulerRotation.input_units                                doc   1L
+_EulerRotation.return_units                               doc   1L
+EulerAngleRotation                                        doc   16L
+_SkyRotation                                              doc   3L
+RotateNative2Celestial                                    doc   16L
+RotateNative2Celestial.inputs                             lead  1L
+RotateNative2Celestial.outputs                            lead  1L
+RotateNative2Celestial.input_units                        doc   1L
+RotateNative2Celestial.return_units                       doc   1L
+RotateNative2Celestial.evaluate                           doc   13L
+RotateNative2Celestial.evaluate#if:isinstance(lon, u.Quantity) lead  1L
+RotateNative2Celestial.evaluate#assign:phi                lead  1L
+RotateNative2Celestial.inverse#return                     lead  1L
+RotateCelestial2Native                                    doc   16L
+RotateCelestial2Native.inputs                             lead  1L
+RotateCelestial2Native.outputs                            lead  1L
+RotateCelestial2Native.input_units                        doc   1L
+RotateCelestial2Native.return_units                       doc   1L
+RotateCelestial2Native.evaluate                           doc   14L
+RotateCelestial2Native.evaluate#assign:phi                lead  1L
+Rotation2D                                                doc   10L
+Rotation2D.inverse                                        doc   1L
+Rotation2D.evaluate                                       doc   11L
+Rotation2D.evaluate#assign:orig_shape                     lead  2L

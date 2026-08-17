@@ -1,0 +1,10 @@
+sideword/1  astropy/stats/sigma_clipping.py  9 records  ~1340 tok
+<module>                                                  lead  1L
+SigmaClip._perform_clip                                   doc   7L
+SigmaClip._perform_clip#if:axis is not None               lead  1L
+SigmaClip._perform_clip#if:axis is not None/assign:axis   lead  1L
+SigmaClip.__call__                                        doc   24L
+SigmaClip.__call__#if:filtered_data.mask.shape == ()      lead  1L
+SigmaClip.__call__#if:filtered_data.mask.shape == ()/assign:filtered_data.mask lead  1L
+sigma_clipped_stats                                       doc   78L
+sigma_clipped_stats#if:axis is None and np.ma.isMaskedArray(median)/assign:median lead  3L

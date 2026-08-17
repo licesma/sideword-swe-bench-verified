@@ -1,0 +1,12 @@
+sideword/1  astropy/units/format/generic.py  11 records  ~550 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  9L
+<module>                                                  doc     3L
+Generic                                                   doc     7L
+Generic._make_lexer.t_UFLOAT                              lead    2L
+Generic._make_lexer.t_FUNCNAME                            lead    2L
+Generic._make_lexer.t_error                               lead    1L
+Generic._make_parser                                      doc     12L
+Generic._make_parser.p_function#if:p[1] == 'sqrt'/elif:p[1] in ('mag', 'dB', 'dex')/if:callable(function_unit) lead    2L
+Generic._do_parse#try/return                              lead    2L
+Unscaled                                                  doc     6L

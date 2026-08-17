@@ -1,15 +1,9 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in SI units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 
 import numpy as np
 
 from .constant import Constant, EMConstant
 
 
-# PHYSICAL CONSTANTS
 
 class CODATA2010(Constant):
     default_reference = 'CODATA 2010'
@@ -97,8 +91,6 @@ sigma_T = CODATA2010('sigma_T', "Thomson scattering cross-section",
 b_wien = Constant('b_wien', 'Wien wavelength displacement law constant',
                   2.8977721e-3, 'm K', 0.0000026e-3, 'CODATA 2010', system='si')
 
-# cgs constants
-# Only constants that cannot be converted directly from S.I. are defined here.
 
 e_esu = EMCODATA2010(e.abbrev, e.name, e.value * c.value * 10.0,
                      'statC', e.uncertainty * c.value * 10.0, system='esu')

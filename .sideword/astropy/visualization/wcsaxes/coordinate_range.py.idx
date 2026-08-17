@@ -1,0 +1,9 @@
+sideword/1  astropy/visualization/wcsaxes/coordinate_range.py  8 records  ~410 tok
+<module>                                                  lead  1L
+LONLAT                                                    lead  1L
+find_coordinate_range                                     doc   18L
+find_coordinate_range#import:.                            lead  1L
+find_coordinate_range#for:coord_index, coord_type in enumerate(coord_types)/if:coord_type in LONLAT~1/assign:wjump~1 lead  1L
+find_coordinate_range#for:coord_index, coord_type in enumerate(coord_types)/if:coord_type in LONLAT~1/assign:wjump~2 lead  1L
+find_coordinate_range#for:coord_index, coord_type in enumerate(coord_types)/if:coord_type in LONLAT~2 lead  1L
+find_coordinate_range#for:coord_index, coord_type in enumerate(coord_types)/if:coord_type in LONLAT~3 lead  1L

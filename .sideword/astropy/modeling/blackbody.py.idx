@@ -1,0 +1,22 @@
+sideword/1  astropy/modeling/blackbody.py  21 records  ~1360 tok
+<module>                                                  lead   1L
+FNU                                                       lead   1L
+<module>#with:warnings.catch_warnings()                   lead   5L
+BlackBody1D.temperature                                   lead   3L
+BlackBody1D._input_units_allow_dimensionless              lead   2L
+BlackBody1D.input_units_equivalencies                     lead   1L
+BlackBody1D.evaluate                                      doc    21L
+BlackBody1D.evaluate#if:isinstance(temperature, u.Quantity) lead   4L
+BlackBody1D.evaluate#assign:fnu                           lead   6L
+BlackBody1D.evaluate#if:hasattr(bolometric_flux, 'unit')  lead   3L
+BlackBody1D.input_units#return                            lead   3L
+BlackBody1D.lambda_max                                    doc    1L
+blackbody_nu                                              doc    35L
+blackbody_nu#with:u.add_enabled_equivalencies(u.spectral() + u.temperature()) lead   1L
+blackbody_nu#if:np.any(temp < 0)                          lead   1L
+blackbody_nu#if:_has_buggy_expm1/assign:boltzm1_nans      lead   5L
+blackbody_nu#assign:bb_nu                                 lead   1L
+blackbody_nu#return                                       trail  1L
+blackbody_lambda                                          doc    19L
+blackbody_lambda#assign:bb_nu                             trail  1L
+blackbody_lambda#return                                   trail  1L

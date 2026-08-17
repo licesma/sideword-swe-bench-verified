@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 # -*- coding: utf-8 -*-
 
 from numpy.testing import assert_array_equal
@@ -41,7 +40,6 @@ class AffineType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (a.__class__ == b.__class__)
         assert_array_equal(a.matrix, b.matrix)
@@ -64,7 +62,6 @@ class Rotate2DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, modeling.rotations.Rotation2D) and
                 isinstance(b, modeling.rotations.Rotation2D))
@@ -134,7 +131,6 @@ class Rotate3DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert a.__class__ == b.__class__
         if a.__class__.__name__ == "EulerAngleRotation":
@@ -174,7 +170,6 @@ class GenericProjectionType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert a.__class__ == b.__class__
 

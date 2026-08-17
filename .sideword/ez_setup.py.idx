@@ -1,0 +1,37 @@
+sideword/1  ez_setup.py  36 records  ~1090 tok
+<module>                                                  doc    9L
+DEFAULT_VERSION                                           lead   1L
+_python_cmd                                               doc    5L
+_install                                                  doc    1L
+_install#with:archive_context(archive_filename)/call:log.warn lead   1L
+_install#with:archive_context(archive_filename)/if:not _python_cmd('setup.py', 'install', *install_args)/return lead   1L
+_build_egg                                                doc    1L
+_build_egg#with:archive_context(archive_filename)/call:log.warn lead   1L
+_build_egg#call:log.warn                                  lead   1L
+ContextualZipFile                                         doc    1L
+ContextualZipFile.__new__                                 doc    1L
+archive_context                                           doc    5L
+archive_context#try/assign:subdir                         lead   1L
+_do_download                                              doc    1L
+_do_download#if:'pkg_resources' in sys.modules            lead   2L
+use_setuptools                                            doc    6L
+use_setuptools#assign:rep_modules                         lead   2L
+use_setuptools#try/return                                 lead   1L
+use_setuptools#try/except:ImportError/pass                lead   1L
+use_setuptools#try/except:pkg_resources.DistributionNotFound/pass lead   1L
+use_setuptools#try/except:pkg_resources.VersionConflict/del:pkg_resources lead   2L
+_conflict_bail                                            doc    4L
+_clean_check                                              doc    5L
+download_file_powershell                                  doc    6L
+has_powershell                                            doc    1L
+download_file_insecure                                    doc    1L
+download_file_insecure#try/assign:data                    lead   1L
+download_file_insecure#with:open(target, "wb")            lead   1L
+download_setuptools                                       doc    12L
+download_setuptools#assign:to_dir                         lead   1L
+download_setuptools#if:not os.path.exists(saveto)         trail  1L
+_build_install_args                                       doc    5L
+_parse_args                                               doc    1L
+_parse_args#return                                        lead   1L
+_download_args                                            doc    1L
+main                                                      doc    1L

@@ -1,0 +1,9 @@
+sideword/1  astropy/stats/lombscargle/implementations/fast_impl.py  8 records  ~780 tok
+lombscargle_fast                             doc   48L
+lombscargle_fast#assign:t, y, dy             lead  1L
+lombscargle_fast#if:f0 < 0                   lead  1L
+lombscargle_fast#if:center_data or fit_mean  lead  2L
+lombscargle_fast#assign:kwargs               lead  1L
+lombscargle_fast#assign:Sh, Ch               lead  2L
+lombscargle_fast#assign:S2w                  lead  6L
+lombscargle_fast#assign:YY                   lead  3L

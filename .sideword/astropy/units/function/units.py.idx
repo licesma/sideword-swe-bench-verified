@@ -1,0 +1,8 @@
+sideword/1  astropy/units/function/units.py  7 records  ~280 tok
+<module>#import:..core            lead    1L
+<module>                          doc     6L
+dex                               lead~1  2L
+dex                               lead~2  2L
+<module>#del:RegularFunctionUnit  lead    2L
+<module>#import:..utils           lead~1  2L
+<module>#import:..utils           lead~2  2L

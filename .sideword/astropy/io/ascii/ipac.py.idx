@@ -1,0 +1,38 @@
+sideword/1  astropy/io/ascii/ipac.py  37 records  ~1520 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+IpacHeaderSplitter                                        doc    5L
+IpacHeader                                                doc    1L
+IpacHeader.col_type_list                                  lead   3L
+IpacHeader.process_lines                                  doc    2L
+IpacHeader.update_meta                                    doc    4L
+IpacHeader.update_meta.process_keyword_value              doc    4L
+IpacHeader.update_meta.process_keyword_value#try/except:Exception/try/except:Exception/for:quote in ('"', "'") lead   2L
+IpacHeader.update_meta#for:line in lines/if:not line.startswith('\\') lead   2L
+IpacHeader.update_meta#for:line in lines/if:m/if:name in keywords and isinstance(val, str) lead   3L
+IpacHeader.update_meta#for:line in lines/if:m/else/if:line.startswith('\\ ') lead   1L
+IpacHeader.get_cols                                       doc    12L
+IpacHeader.get_cols#assign:header_lines/arg:lines         trail  1L
+IpacHeader.get_cols#assign:cols                           lead   1L
+IpacHeader.get_cols#for:i, name in enumerate(header_vals[0])/if:len(header_vals) > 2/assign:col.unit trail  1L
+IpacHeader.get_cols#for:i, name in enumerate(header_vals[0])/if:len(header_vals) > 3/assign:null lead   7L
+IpacHeader.get_cols#for:i, name in enumerate(header_vals[0])/if:self.ipac_definition == 'right' lead   1L
+IpacHeader.str_vals#for:col in self.cols/assign:null      lead   1L
+IpacHeader.str_vals#for:col in self.cols/try/except:Exception/call:nullist.append lead   4L
+IpacHeader.write                                          doc    6L
+IpacData                                                  doc    1L
+IpacData.write                                            doc    1L
+Ipac.__init__#if:definition in ['ignore', 'left', 'right'] lead   1L
+Ipac.write                                                doc    14L
+Ipac.write#call:self.data.fill_values.append              lead   4L
+Ipac.write#assign:self.header.cols~1                      lead   1L
+Ipac.write#assign:new_cols                                lead   1L
+Ipac.write#assign:self.header.cols~2                      lead   1L
+Ipac.write#assign:lines                                   lead   1L
+Ipac.write#if:'comments' in table.meta                    lead   1L
+Ipac.write#if:'keywords' in table.meta/for:keyword in keydict/try/call:lines.append/arg:'\\{0}={1!r}'.format(keyword.strip(), val)/arg:keyword.strip() post   1L
+Ipac.write#call:self.data._set_fill_values                lead   2L
+Ipac.write#for:i, col in enumerate(table.columns.values())~1 lead   1L
+Ipac.write#assign:data_str_vals                           lead   1L
+Ipac.write#for:i, col in enumerate(table.columns.values())~2/if:data_str_vals lead   2L
+Ipac.write#call:self.header.write                         lead   1L

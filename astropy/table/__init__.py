@@ -1,12 +1,8 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from .. import config as _config
 
 
 class Conf(_config.ConfigNamespace):
-    """
-    Configuration parameters for `astropy.table`.
-    """
 
     auto_colname = _config.ConfigItem(
         'col{0}',
@@ -47,12 +43,9 @@ from .bst import BST, FastBST, FastRBT
 from .sorted_array import SortedArray
 from .serialize import SerializedColumn
 
-# Finally import the formats for the read and write method but delay building
-# the documentation until all are loaded. (#5275)
 from ..io import registry
 
 with registry.delay_doc_updates(Table):
-    # Import routines that connect readers/writers to astropy.table
     from .jsviewer import JSViewer
     from ..io.ascii import connect
     from ..io.fits import connect

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import functools
 import types
@@ -15,20 +14,6 @@ __all__ = ['Constant', 'EMConstant']
 
 
 class ConstantMeta(InheritDocstrings):
-    """Metaclass for the :class:`Constant`. The primary purpose of this is to
-    wrap the double-underscore methods of :class:`Quantity` which is the
-    superclass of :class:`Constant`.
-
-    In particular this wraps the operator overloads such as `__add__` to
-    prevent their use with constants such as ``e`` from being used in
-    expressions without specifying a system.  The wrapper checks to see if the
-    constant is listed (by name) in ``Constant._has_incompatible_units``, a set
-    of those constants that are defined in different systems of units are
-    physically incompatible.  It also performs this check on each `Constant` if
-    it hasn't already been performed (the check is deferred until the
-    `Constant` is actually used in an expression to speed up import times,
-    among other reasons).
-    """
 
     def __new__(mcls, name, bases, d):
         def wrap(meth):
@@ -58,8 +43,6 @@ class ConstantMeta(InheritDocstrings):
 
             return wrapper
 
-        # The wrapper applies to so many of the __ methods that it's easier to
-        # just exclude the ones it doesn't apply to
         exclude = set(['__new__', '__array_finalize__', '__array_wrap__',
                        '__dir__', '__getattr__', '__init__', '__str__',
                        '__repr__', '__hash__', '__iter__', '__getitem__',
@@ -74,11 +57,6 @@ class ConstantMeta(InheritDocstrings):
 
 
 class Constant(Quantity, metaclass=ConstantMeta):
-    """A physical or astronomical constant.
-
-    These objects are quantities that are meant to represent physical
-    constants.
-    """
     _registry = {}
     _has_incompatible_units = set()
 
@@ -90,8 +68,6 @@ class Constant(Quantity, metaclass=ConstantMeta):
                 raise TypeError("{} requires a reference.".format(cls))
         name_lower = name.lower()
         instances = cls._registry.setdefault(name_lower, {})
-        # By-pass Quantity initialization, since units may not yet be
-        # initialized here, and we store the unit in string form.
         inst = np.array(value).view(cls)
 
         if system in instances:
@@ -136,52 +112,36 @@ class Constant(Quantity, metaclass=ConstantMeta):
         return super().__quantity_subclass__(unit)[0], False
 
     def copy(self):
-        """
-        Return a copy of this `Constant` instance.  Since they are by
-        definition immutable, this merely returns another reference to
-        ``self``.
-        """
         return self
     __deepcopy__ = __copy__ = copy
 
     @property
     def abbrev(self):
-        """A typical ASCII text abbreviation of the constant, also generally
-        the same as the Python variable used for this constant.
-        """
 
         return self._abbrev
 
     @property
     def name(self):
-        """The full name of the constant."""
 
         return self._name
 
     @lazyproperty
     def _unit(self):
-        """The unit(s) in which this constant is defined."""
 
         return Unit(self._unit_string)
 
     @property
     def uncertainty(self):
-        """The known uncertainty in this constant's value."""
 
         return self._uncertainty
 
     @property
     def reference(self):
-        """The source used for the value of this constant."""
 
         return self._reference
 
     @property
     def system(self):
-        """The system of units in which this constant is defined (typically
-        `None` so long as the constant's units can be directly converted
-        between systems).
-        """
 
         return self._system
 
@@ -195,17 +155,11 @@ class Constant(Quantity, metaclass=ConstantMeta):
 
     @property
     def si(self):
-        """If the Constant is defined in the SI system return that instance of
-        the constant, else convert to a Quantity in the appropriate SI units.
-        """
 
         return self._instance_or_super('si')
 
     @property
     def cgs(self):
-        """If the Constant is defined in the CGS system return that instance of
-        the constant, else convert to a Quantity in the appropriate CGS units.
-        """
 
         return self._instance_or_super('cgs')
 
@@ -218,13 +172,9 @@ class Constant(Quantity, metaclass=ConstantMeta):
 
 
 class EMConstant(Constant):
-    """An electromagnetic constant."""
 
     @property
     def cgs(self):
-        """Overridden for EMConstant to raise a `TypeError`
-        emphasizing that there are multiple EM extensions to CGS.
-        """
 
         raise TypeError("Cannot convert EM constants to cgs because there "
                         "are different systems for E.M constants within the "

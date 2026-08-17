@@ -1,0 +1,12 @@
+sideword/1  astropy/utils/introspection.py  11 records  ~670 tok
+<module>                                       lead   1L
+<module>                                       doc    1L
+resolve_name#if:len(parts) == 1/assign:cursor  lead   1L
+minversion#try/except:ImportError/assign:expr  lead   3L
+find_mod_objs                                  doc    33L
+find_mod_objs#assign:ismodule                  lead   1L
+find_mod_objs#assign:fqnames                   lead   1L
+isinstancemethod                               lead   2L
+_isinstancemethod#assign:name                  lead   4L
+_isinstancemethod#for:basecls in cls.mro()     trail  1L
+_isinstancemethod#raise:AttributeError         lead   2L

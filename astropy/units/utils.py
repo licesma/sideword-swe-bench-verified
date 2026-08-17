@@ -1,11 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Miscellaneous utilities for `astropy.units`.
-
-None of the functions in the module are meant for use outside of the
-package.
-"""
 
 
 import numbers
@@ -18,17 +11,11 @@ from numpy import finfo
 
 
 _float_finfo = finfo(float)
-# take float here to ensure comparison with another float is fast
-# give a little margin since often multiple calculations happened
 _JUST_BELOW_UNITY = float(1.-4.*_float_finfo.epsneg)
 _JUST_ABOVE_UNITY = float(1.+4.*_float_finfo.eps)
 
 
 def _get_first_sentence(s):
-    """
-    Get the first sentence from a string and remove any carriage
-    returns.
-    """
 
     x = re.match(r".*?\S\.\s", s)
     if x is not None:
@@ -37,34 +24,23 @@ def _get_first_sentence(s):
 
 
 def _iter_unit_summary(namespace):
-    """
-    Generates the ``(unit, doc, represents, aliases, prefixes)``
-    tuple used to format the unit summary docs in `generate_unit_summary`.
-    """
 
     from . import core
 
-    # Get all of the units, and keep track of which ones have SI
-    # prefixes
     units = []
     has_prefixes = set()
     for key, val in namespace.items():
-        # Skip non-unit items
         if not isinstance(val, core.UnitBase):
             continue
 
-        # Skip aliases
         if key != val.name:
             continue
 
         if isinstance(val, core.PrefixUnit):
-            # This will return the root unit that is scaled by the prefix
-            # attached to it
             has_prefixes.add(val._represents.bases[0].name)
         else:
             units.append(val)
 
-    # Sort alphabetically, case insensitive
     units.sort(key=lambda x: x.name.lower())
 
     for unit in units:
@@ -79,21 +55,6 @@ def _iter_unit_summary(namespace):
 
 
 def generate_unit_summary(namespace):
-    """
-    Generates a summary of units from a given namespace.  This is used
-    to generate the docstring for the modules that define the actual
-    units.
-
-    Parameters
-    ----------
-    namespace : dict
-        A namespace containing units.
-
-    Returns
-    -------
-    docstring : str
-        A docstring containing a summary table of the units.
-    """
 
     docstring = io.StringIO()
 
@@ -122,22 +83,6 @@ def generate_unit_summary(namespace):
 
 
 def generate_prefixonly_unit_summary(namespace):
-    """
-    Generates table entries for units in a namespace that are just prefixes
-    without the base unit.  Note that this is intended to be used *after*
-    `generate_unit_summary` and therefore does not include the table header.
-
-    Parameters
-    ----------
-    namespace : dict
-        A namespace containing units that are prefixes but do *not* have the
-        base unit in their namespace.
-
-    Returns
-    -------
-    docstring : str
-        A docstring containing a summary table of the units.
-    """
     from . import PrefixUnit
 
     faux_namespace = {}
@@ -161,11 +106,9 @@ def generate_prefixonly_unit_summary(namespace):
 
 
 def is_effectively_unity(value):
-    # value is *almost* always real, except, e.g., for u.mag**0.5, when
-    # it will be complex.  Use try/except to ensure normal case is fast
     try:
         return _JUST_BELOW_UNITY <= value <= _JUST_ABOVE_UNITY
-    except TypeError:  # value is complex
+    except TypeError:
         return (_JUST_BELOW_UNITY <= value.real <= _JUST_ABOVE_UNITY and
                 _JUST_BELOW_UNITY <= value.imag + 1 <= _JUST_ABOVE_UNITY)
 
@@ -174,7 +117,7 @@ def sanitize_scale(scale):
     if is_effectively_unity(scale):
         return 1.0
 
-    if np.iscomplex(scale):  # scale is complex
+    if np.iscomplex(scale):
         if scale == 0.0:
             return 0.0
 
@@ -189,25 +132,10 @@ def sanitize_scale(scale):
 
 
 def validate_power(p, support_tuples=False):
-    """Convert a power to a floating point value, an integer, or a Fraction.
-
-    If a fractional power can be represented exactly as a floating point
-    number, convert it to a float, to make the math much faster; otherwise,
-    retain it as a `fractions.Fraction` object to avoid losing precision.
-    Conversely, if the value is indistinguishable from a rational number with a
-    low-numbered denominator, convert to a Fraction object.
-
-    Parameters
-    ----------
-    p : float, int, Rational, Fraction
-        Power to be converted
-    """
     if isinstance(p, (numbers.Rational, Fraction)):
         denom = p.denominator
         if denom == 1:
             p = int(p.numerator)
-        # This is bit-twiddling hack to see if the integer is a
-        # power of two
         elif (denom & (denom - 1)) == 0:
             p = float(p)
     else:
@@ -221,17 +149,10 @@ def validate_power(p, support_tuples=False):
                 raise
 
         if (p % 1.0) == 0.0:
-            # Denominators of 1 can just be integers.
             p = int(p)
         elif (p * 8.0) % 1.0 == 0.0:
-            # Leave alone if the denominator is exactly 2, 4 or 8, since this
-            # can be perfectly represented as a float, which means subsequent
-            # operations are much faster.
             pass
         else:
-            # Convert floats indistinguishable from a rational to Fraction.
-            # Here, we do not need to test values that are divisors of a higher
-            # number, such as 3, since it is already addressed by 6.
             for i in (10, 9, 7, 6):
                 scaled = p * float(i)
                 if((scaled + 4. * _float_finfo.eps) % 1.0 <
@@ -243,11 +164,6 @@ def validate_power(p, support_tuples=False):
 
 
 def resolve_fractions(a, b):
-    """
-    If either input is a Fraction, convert the other to a Fraction.
-    This ensures that any operation involving a Fraction will use
-    rational arithmetic and preserve precision.
-    """
     a_is_fraction = isinstance(a, Fraction)
     b_is_fraction = isinstance(b, Fraction)
     if a_is_fraction and not b_is_fraction:

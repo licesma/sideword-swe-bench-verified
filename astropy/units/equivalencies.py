@@ -1,11 +1,7 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""A set of standard astronomical equivalencies."""
 
-# THIRD-PARTY
 import numpy as np
 import warnings
 
-# LOCAL
 from ..constants import si as _si
 from . import si
 from . import cgs
@@ -24,17 +20,10 @@ __all__ = ['parallax', 'spectral', 'spectral_density', 'doppler_radio',
 
 
 def dimensionless_angles():
-    """Allow angles to be equivalent to dimensionless (with 1 rad = 1 m/m = 1).
-
-    It is special compared to other equivalency pairs in that it
-    allows this independent of the power to which the angle is raised,
-    and independent of whether it is part of a more complicated unit.
-    """
     return [(si.radian, None)]
 
 
 def logarithmic():
-    """Allow logarithmic units to be converted to dimensionless fractions"""
     return [
         (dimensionless_unscaled, function_units.dex,
          np.log10, lambda x: 10.**x)
@@ -42,29 +31,12 @@ def logarithmic():
 
 
 def parallax():
-    """
-    Returns a list of equivalence pairs that handle the conversion
-    between parallax angle and distance.
-    """
     return [
         (si.arcsecond, astrophys.parsec, lambda x: 1. / x)
     ]
 
 
 def spectral():
-    """
-    Returns a list of equivalence pairs that handle spectral
-    wavelength, wave number, frequency, and energy equivalences.
-
-    Allows conversions between wavelength units, wave number units,
-    frequency units, and energy units as they relate to light.
-
-    There are two types of wave number:
-
-        * spectroscopic - :math:`1 / \\lambda` (per meter)
-        * angular - :math:`2 \\pi / \\lambda` (radian per meter)
-
-    """
     hc = _si.h.value * _si.c.value
     two_pi = 2.0 * np.pi
     inv_m_spec = si.m ** -1
@@ -87,36 +59,18 @@ def spectral():
 
 
 def spectral_density(wav, factor=None):
-    """
-    Returns a list of equivalence pairs that handle spectral density
-    with regard to wavelength and frequency.
-
-    Parameters
-    ----------
-    wav : `~astropy.units.Quantity`
-        `~astropy.units.Quantity` associated with values being converted
-        (e.g., wavelength or frequency).
-
-    Notes
-    -----
-    The ``factor`` argument is left for backward-compatibility with the syntax
-    ``spectral_density(unit, factor)`` but users are encouraged to use
-    ``spectral_density(factor * unit)`` instead.
-
-    """
     from .core import UnitBase
 
     if isinstance(wav, UnitBase):
         if factor is None:
             raise ValueError(
                 'If `wav` is specified as a unit, `factor` should be set')
-        wav = factor * wav   # Convert to Quantity
+        wav = factor * wav
 
-    c_Aps = _si.c.to_value(si.AA / si.s)  # Angstrom/s
-    h_cgs = _si.h.cgs.value  # erg * s
+    c_Aps = _si.c.to_value(si.AA / si.s)
+    h_cgs = _si.h.cgs.value
     hc = c_Aps * h_cgs
 
-    # flux density
     f_la = cgs.erg / si.angstrom / si.cm ** 2 / si.s
     f_nu = cgs.erg / si.Hz / si.cm ** 2 / si.s
     nu_f_nu = cgs.erg / si.cm ** 2 / si.s
@@ -124,7 +78,6 @@ def spectral_density(wav, factor=None):
     phot_f_la = astrophys.photon / (si.cm ** 2 * si.s * si.AA)
     phot_f_nu = astrophys.photon / (si.cm ** 2 * si.s * si.Hz)
 
-    # luminosity density
     L_nu = cgs.erg / si.s / si.Hz
     L_la = cgs.erg / si.s / si.angstrom
     nu_L_nu = cgs.erg / si.s
@@ -177,7 +130,6 @@ def spectral_density(wav, factor=None):
     def iconverter_phot_f_nu_to_f_la(x):
         return x * wav.to_value(si.AA, spectral()) ** 3 / (hc * c_Aps)
 
-    # for luminosity density
     converter_L_nu_to_nu_L_nu = converter_f_nu_to_nu_f_nu
     iconverter_L_nu_to_nu_L_nu = iconverter_f_nu_to_nu_f_nu
     converter_L_la_to_la_L_la = converter_f_la_to_la_f_la
@@ -195,7 +147,6 @@ def spectral_density(wav, factor=None):
     iconverter_phot_L_nu_to_L_la = iconverter_phot_f_nu_to_f_la
 
     return [
-        # flux
         (f_la, f_nu, converter, iconverter),
         (f_nu, nu_f_nu, converter_f_nu_to_nu_f_nu, iconverter_f_nu_to_nu_f_nu),
         (f_la, la_f_la, converter_f_la_to_la_f_la, iconverter_f_la_to_la_f_la),
@@ -204,7 +155,6 @@ def spectral_density(wav, factor=None):
         (phot_f_la, phot_f_nu, converter_phot_f_la_phot_f_nu, iconverter_phot_f_la_phot_f_nu),
         (phot_f_nu, f_nu, converter_phot_f_nu_to_f_nu, iconverter_phot_f_nu_to_f_nu),
         (phot_f_nu, f_la, converter_phot_f_nu_to_f_la, iconverter_phot_f_nu_to_f_la),
-        # luminosity
         (L_la, L_nu, converter, iconverter),
         (L_nu, nu_L_nu, converter_L_nu_to_nu_L_nu, iconverter_L_nu_to_nu_L_nu),
         (L_la, la_L_la, converter_L_la_to_la_L_la, iconverter_L_la_to_la_L_la),
@@ -421,19 +371,12 @@ def doppler_relativistic(rest):
 
 
 def molar_mass_amu():
-    """
-    Returns the equivalence between amu and molar mass.
-    """
     return [
         (si.g/si.mol, astrophys.u)
     ]
 
 
 def mass_energy():
-    """
-    Returns a list of equivalence pairs that handle the conversion
-    between mass and energy.
-    """
 
     return [(si.kg, si.J, lambda x: x * _si.c.value ** 2,
              lambda x: x / _si.c.value ** 2),
@@ -537,31 +480,17 @@ def brightness_temperature(frequency, beam_area=None):
 
         def convert_K_to_JySr(x_K):
             factor = (astrophys.Jy / (2 * _si.k_B * nu**2 / _si.c**2)).to(si.K).value
-            return (x_K / factor) # multiplied by 1x for 1 steradian
+            return (x_K / factor)
 
         return [(astrophys.Jy/si.sr, si.K, convert_JySr_to_K, convert_K_to_JySr)]
 
 def beam_angular_area(beam_area):
-    """
-    Convert between the ``beam`` unit, which is commonly used to express the area
-    of a radio telescope resolution element, and an area on the sky.
-    This equivalency also supports direct conversion between ``Jy/beam`` and
-    ``Jy/steradian`` units, since that is a common operation.
-
-    Parameters
-    ----------
-    beam_area : angular area equivalent
-        The area of the beam in angular area units (e.g., steradians)
-    """
     return [(astrophys.beam, Unit(beam_area)),
             (astrophys.beam**-1, Unit(beam_area)**-1),
             (astrophys.Jy/astrophys.beam, astrophys.Jy/Unit(beam_area)),
            ]
 
 def temperature():
-    """Convert between Kelvin, Celsius, and Fahrenheit here because
-    Unit and CompositeUnit cannot do addition or subtraction properly.
-    """
     from .imperial import deg_F
     return [
         (si.K, si.deg_C, lambda x: x - 273.15, lambda x: x + 273.15),
@@ -571,7 +500,6 @@ def temperature():
 
 
 def temperature_energy():
-    """Convert between Kelvin and keV(eV) to an equivalent amount."""
     return [
         (si.K, si.eV, lambda x: x / (_si.e.value / _si.k_B.value),
          lambda x: x * (_si.e.value / _si.k_B.value))]
@@ -586,15 +514,6 @@ def assert_is_spectral_unit(value):
 
 
 def pixel_scale(pixscale):
-    """
-    Convert between pixel distances (in units of ``pix``) and angular units,
-    given a particular ``pixscale``.
-
-    Parameters
-    ----------
-    pixscale : `~astropy.units.Quantity`
-        The pixel scale either in units of angle/pixel or pixel/angle.
-    """
     if pixscale.unit.is_equivalent(si.arcsec/astrophys.pix):
         pixscale_val = pixscale.to_value(si.radian/astrophys.pix)
     elif pixscale.unit.is_equivalent(astrophys.pix/si.arcsec):
@@ -607,15 +526,6 @@ def pixel_scale(pixscale):
 
 
 def plate_scale(platescale):
-    """
-    Convert between lengths (to be interpreted as lengths in the focal plane)
-    and angular units with a specified ``platescale``.
-
-    Parameters
-    ----------
-    platescale : `~astropy.units.Quantity`
-        The pixel scale either in units of distance/pixel or distance/angle.
-    """
     if platescale.unit.is_equivalent(si.arcsec/si.m):
         platescale_val = platescale.to_value(si.radian/si.m)
     elif platescale.unit.is_equivalent(si.m/si.arcsec):

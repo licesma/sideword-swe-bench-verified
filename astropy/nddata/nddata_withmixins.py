@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module implements a class based on NDData with all Mixins.
-"""
 
 
 from .nddata import NDData

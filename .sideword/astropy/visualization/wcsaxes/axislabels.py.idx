@@ -1,0 +1,8 @@
+sideword/1  astropy/visualization/wcsaxes/axislabels.py  7 records  ~290 tok
+<module>                                                  lead   1L
+AxisLabels.draw#for:axis in self.get_visible_axes()/assign:ticklabels_bbox_list lead   1L
+AxisLabels.draw#for:axis in self.get_visible_axes()/assign:x_disp, y_disp lead   3L
+AxisLabels.draw#for:axis in self.get_visible_axes()/assign:imin lead   1L
+AxisLabels.draw#for:axis in self.get_visible_axes()/assign:normal_angle lead   1L
+AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame) lead   4L
+AxisLabels.draw#for:axis in self.get_visible_axes()/if:isinstance(self._frame, RectangularFrame)/else trail  1L

@@ -1,6 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Sundry function and class decorators."""
 
 
 
@@ -23,57 +21,10 @@ __all__ = ['classproperty', 'deprecated', 'deprecated_attribute',
 
 def deprecated(since, message='', name='', alternative='', pending=False,
                obj_type=None):
-    """
-    Used to mark a function or class as deprecated.
-
-    To mark an attribute as deprecated, use `deprecated_attribute`.
-
-    Parameters
-    ------------
-    since : str
-        The release at which this API became deprecated.  This is
-        required.
-
-    message : str, optional
-        Override the default deprecation message.  The format
-        specifier ``func`` may be used for the name of the function,
-        and ``alternative`` may be used in the deprecation message
-        to insert the name of an alternative to the deprecated
-        function. ``obj_type`` may be used to insert a friendly name
-        for the type of object being deprecated.
-
-    name : str, optional
-        The name of the deprecated function or class; if not provided
-        the name is automatically determined from the passed in
-        function or class, though this is useful in the case of
-        renamed functions, where the new function is just assigned to
-        the name of the deprecated function.  For example::
-
-            def new_function():
-                ...
-            oldFunction = new_function
-
-    alternative : str, optional
-        An alternative function or class name that the user may use in
-        place of the deprecated object.  The deprecation warning will
-        tell the user about this alternative if provided.
-
-    pending : bool, optional
-        If True, uses a AstropyPendingDeprecationWarning instead of a
-        AstropyDeprecationWarning.
-
-    obj_type : str, optional
-        The type of this object, if the automatically determined one
-        needs to be overridden.
-    """
 
     method_types = (classmethod, staticmethod, types.MethodType)
 
     def deprecate_doc(old_doc, message):
-        """
-        Returns a given docstring with a deprecation message prepended
-        to it.
-        """
         if not old_doc:
             old_doc = ''
         old_doc = textwrap.dedent(old_doc).strip('\n')
@@ -81,25 +32,15 @@ def deprecated(since, message='', name='', alternative='', pending=False,
                     '\n    {message}\n\n'.format(
                     **{'since': since, 'message': message.strip()})) + old_doc)
         if not old_doc:
-            # This is to prevent a spurious 'unexpected unindent' warning from
-            # docutils when the original docstring was blank.
             new_doc += r'\ '
         return new_doc
 
     def get_function(func):
-        """
-        Given a function or classmethod (or other function wrapper type), get
-        the function object.
-        """
         if isinstance(func, method_types):
             func = func.__func__
         return func
 
     def deprecate_function(func, message):
-        """
-        Returns a wrapped function that displays an
-        ``AstropyDeprecationWarning`` when it is called.
-        """
 
         if isinstance(func, method_types):
             func_wrapper = type(func)
@@ -118,10 +59,6 @@ def deprecated(since, message='', name='', alternative='', pending=False,
 
             return func(*args, **kwargs)
 
-        # If this is an extension function, we can't call
-        # functools.wraps on it, but we normally don't care.
-        # This crazy way to get the type of a wrapper descriptor is
-        # straight out of the Python 3.3 inspect module docs.
         if type(func) is not type(str.__dict__['__add__']):  # nopep8
             deprecated_func = functools.wraps(func)(deprecated_func)
 
@@ -131,20 +68,6 @@ def deprecated(since, message='', name='', alternative='', pending=False,
         return func_wrapper(deprecated_func)
 
     def deprecate_class(cls, message):
-        """
-        Update the docstring and wrap the ``__init__`` in-place (or ``__new__``
-        if the class or any of the bases overrides ``__new__``) so it will give
-        a deprecation warning when an instance is created.
-
-        This won't work for extension classes because these can't be modified
-        in-place and the alternatives don't work in the general case:
-
-        - Using a new class that looks and behaves like the original doesn't
-          work because the __new__ method of extension types usually makes sure
-          that it's the same class or a subclass.
-        - Subclassing the class and return the subclass can lead to problems
-          with pickle and will look weird in the Sphinx docs.
-        """
         cls.__doc__ = deprecate_doc(cls.__doc__, message)
         if cls.__new__ is object.__new__:
             cls.__init__ = deprecate_function(get_function(cls.__init__), message)
@@ -200,50 +123,6 @@ def deprecated(since, message='', name='', alternative='', pending=False,
 
 def deprecated_attribute(name, since, message=None, alternative=None,
                          pending=False):
-    """
-    Used to mark a public attribute as deprecated.  This creates a
-    property that will warn when the given attribute name is accessed.
-    To prevent the warning (i.e. for internal code), use the private
-    name for the attribute by prepending an underscore
-    (i.e. ``self._name``).
-
-    Parameters
-    ----------
-    name : str
-        The name of the deprecated attribute.
-
-    since : str
-        The release at which this API became deprecated.  This is
-        required.
-
-    message : str, optional
-        Override the default deprecation message.  The format
-        specifier ``name`` may be used for the name of the attribute,
-        and ``alternative`` may be used in the deprecation message
-        to insert the name of an alternative to the deprecated
-        function.
-
-    alternative : str, optional
-        An alternative attribute that the user may use in place of the
-        deprecated attribute.  The deprecation warning will tell the
-        user about this alternative if provided.
-
-    pending : bool, optional
-        If True, uses a AstropyPendingDeprecationWarning instead of a
-        AstropyDeprecationWarning.
-
-    Examples
-    --------
-
-    ::
-
-        class MyClass:
-            # Mark the old_name as deprecated
-            old_name = misc.deprecated_attribute('old_name', '0.1')
-
-            def method(self):
-                self._old_name = 42
-    """
     private_name = '_' + name
 
     @deprecated(since, name=name, obj_type='attribute')
@@ -383,10 +262,6 @@ def deprecated_renamed_argument(old_name, new_name, since,
     cls_iter = (list, tuple)
     if isinstance(old_name, cls_iter):
         n = len(old_name)
-        # Assume that new_name and since are correct (tuple/list with the
-        # appropriate length) in the spirit of the "consenting adults". But the
-        # optional parameters may not be set, so if these are not iterables
-        # wrap them.
         if not isinstance(arg_in_kwargs, cls_iter):
             arg_in_kwargs = [arg_in_kwargs] * n
         if not isinstance(relax, cls_iter):
@@ -394,7 +269,6 @@ def deprecated_renamed_argument(old_name, new_name, since,
         if not isinstance(pending, cls_iter):
             pending = [pending] * n
     else:
-        # To allow a uniform approach later on, wrap all arguments in lists.
         n = 1
         old_name = [old_name]
         new_name = [new_name]
@@ -404,37 +278,24 @@ def deprecated_renamed_argument(old_name, new_name, since,
         pending = [pending]
 
     def decorator(function):
-        # The named arguments of the function.
         arguments = signature(function).parameters
         keys = list(arguments.keys())
         position = [None] * n
 
         for i in range(n):
-            # Determine the position of the argument.
             if new_name[i] in arguments:
                 param = arguments[new_name[i]]
-                # There are several possibilities now:
 
-                # 1.) Positional or keyword argument:
                 if param.kind == param.POSITIONAL_OR_KEYWORD:
                     position[i] = keys.index(new_name[i])
 
-                # 2.) Keyword only argument:
                 elif param.kind == param.KEYWORD_ONLY:
-                    # These cannot be specified by position.
                     position[i] = None
 
-                # 3.) positional-only argument, varargs, varkwargs or some
-                #     unknown type:
                 else:
                     raise TypeError('cannot replace argument "{0}" of kind '
                                     '{1!r}.'.format(new_name[i], param.kind))
 
-            # In case the argument is not found in the list of arguments
-            # the only remaining possibility is that it should be catched
-            # by some kind of **kwargs argument.
-            # This case has to be explicitly specified, otherwise throw
-            # an exception!
             elif arg_in_kwargs[i]:
                 position[i] = None
             else:
@@ -446,13 +307,8 @@ def deprecated_renamed_argument(old_name, new_name, since,
         @functools.wraps(function)
         def wrapper(*args, **kwargs):
             for i in range(n):
-                # The only way to have oldkeyword inside the function is
-                # that it is passed as kwarg because the oldkeyword
-                # parameter was renamed to newkeyword.
                 if old_name[i] in kwargs:
                     value = kwargs.pop(old_name[i])
-                    # Display the deprecation warning only when it's only
-                    # pending.
                     if not pending[i]:
                         warnings.warn(
                             '"{0}" was deprecated in version {1} '
@@ -461,15 +317,12 @@ def deprecated_renamed_argument(old_name, new_name, since,
                             ''.format(old_name[i], since[i], new_name[i]),
                             AstropyDeprecationWarning, stacklevel=2)
 
-                    # Check if the newkeyword was given as well.
                     newarg_in_args = (position[i] is not None and
                                       len(args) > position[i])
                     newarg_in_kwargs = new_name[i] in kwargs
 
                     if newarg_in_args or newarg_in_kwargs:
                         if not pending[i]:
-                            # If both are given print a Warning if relax is
-                            # True or raise an Exception is relax is False.
                             if relax[i]:
                                 warnings.warn(
                                     '"{0}" and "{1}" keywords were set. '
@@ -481,8 +334,6 @@ def deprecated_renamed_argument(old_name, new_name, since,
                                     'cannot specify both "{}" and "{}"'
                                     '.'.format(old_name[i], new_name[i]))
                     else:
-                        # If the new argument isn't specified just pass the old
-                        # one with the name of the new argument to the function
                         kwargs[new_name[i]] = value
             return function(*args, **kwargs)
 
@@ -490,9 +341,6 @@ def deprecated_renamed_argument(old_name, new_name, since,
     return decorator
 
 
-# TODO: This can still be made to work for setters by implementing an
-# accompanying metaclass that supports it; we just don't need that right this
-# second
 class classproperty(property):
     """
     Similar to `property`, but allows class-level properties.  That is,
@@ -593,8 +441,6 @@ class classproperty(property):
 
     def __new__(cls, fget=None, doc=None, lazy=False):
         if fget is None:
-            # Being used as a decorator--return a wrapper that implements
-            # decorator syntax
             def wrapper(func):
                 return cls(func, lazy=lazy)
 
@@ -610,11 +456,6 @@ class classproperty(property):
 
         super().__init__(fget=fget, doc=doc)
 
-        # There is a buglet in Python where self.__doc__ doesn't
-        # get set properly on instances of property subclasses if
-        # the doc argument was used rather than taking the docstring
-        # from fget
-        # Related Python issue: https://bugs.python.org/issue24766
         if doc is not None:
             self.__doc__ = doc
 
@@ -622,9 +463,6 @@ class classproperty(property):
         if self._lazy and objtype in self._cache:
             return self._cache[objtype]
 
-        # The base property.__get__ will just return self here;
-        # instead we pass objtype through to the original wrapped
-        # function (which takes the class as its sole argument)
         val = self.fget.__wrapped__(objtype)
 
         if self._lazy:
@@ -650,8 +488,6 @@ class classproperty(property):
         if isinstance(orig_fget, classmethod):
             orig_fget = orig_fget.__func__
 
-        # Using stock functools.wraps instead of the fancier version
-        # found later in this module, which is overkill for this purpose
 
         @functools.wraps(orig_fget)
         def fget(obj):
@@ -718,9 +554,6 @@ class lazyproperty(property):
         if self.fset:
             ret = self.fset(obj, val)
             if ret is not None and obj_dict.get(self._key) is ret:
-                # By returning the value set the setter signals that it took
-                # over setting the value in obj.__dict__; this mechanism allows
-                # it to override the input value
                 return
         obj_dict[self._key] = val
 
@@ -835,12 +668,6 @@ if (isinstance(wraps.__doc__, str) and
 
 
 def _get_function_args_internal(func):
-    """
-    Utility function for `wraps`.
-
-    Reads the argspec for the given function and converts it to arguments
-    for `make_function_with_signature`.
-    """
 
     argspec = inspect.getfullargspec(func)
 
@@ -1073,25 +900,17 @@ def format_doc(docstring, *args, **kwargs):
     """
     def set_docstring(obj):
         if docstring is None:
-            # None means: use the objects __doc__
             doc = obj.__doc__
-            # Delete documentation in this case so we don't end up with
-            # awkwardly self-inserted docs.
             obj.__doc__ = None
         elif isinstance(docstring, str):
-            # String: use the string that was given
             doc = docstring
         else:
-            # Something else: Use the __doc__ of this
             doc = docstring.__doc__
 
         if not doc:
-            # In case the docstring is empty it's probably not what was wanted.
             raise ValueError('docstring must be a string or containing a '
                              'docstring that is not empty.')
 
-        # If the original has a not-empty docstring append it to the format
-        # kwargs.
         kwargs['__doc__'] = obj.__doc__ or ''
         obj.__doc__ = doc.format(*args, **kwargs)
         return obj

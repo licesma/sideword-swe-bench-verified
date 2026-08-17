@@ -1,0 +1,70 @@
+sideword/1  astropy/nddata/nduncertainty.py  69 records  ~4050 tok
+<module>                                                  lead    1L
+<module>#import:..                                        lead    1L
+IncompatibleUncertaintiesException                        doc     3L
+MissingDataAssociationException                           doc     3L
+NDUncertainty                                             doc     30L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:array.uncertainty_type != self.uncertainty_type lead    2L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:unit is not None and unit != array._unit lead    1L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/if:unit is not None and unit != array._unit/call:log.info lead    1L
+NDUncertainty.__init__#if:isinstance(array, NDUncertainty)/elif:isinstance(array, Quantity)/if:unit is not None and array.unit is not None and unit != array.unit lead    1L
+NDUncertainty.__init__#assign:self.parent_nddata          trail   1L
+NDUncertainty.uncertainty_type                            doc     4L
+NDUncertainty.supports_correlated                         doc     5L
+NDUncertainty.array~1                                     doc     2L
+NDUncertainty.unit                                        doc     8L
+NDUncertainty.parent_nddata~1                             doc     6L
+NDUncertainty.parent_nddata~1#try/if:self._parent_nddata is None/else/if:isinstance(self._parent_nddata, weakref.ref) lead    2L
+NDUncertainty.parent_nddata~2#if:value is not None and not isinstance(value, weakref.ref)/assign:value lead    3L
+NDUncertainty.__repr__#try/except:AttributeError/assign:body lead    1L
+NDUncertainty.__getitem__                                 doc     2L
+NDUncertainty.propagate                                   doc     43L
+NDUncertainty.propagate#if:not self.supports_correlated   lead    1L
+NDUncertainty.propagate#assign:other_uncert               lead    1L
+NDUncertainty._convert_uncertainty                        doc     23L
+UnknownUncertainty                                        doc     10L
+UnknownUncertainty.supports_correlated                    doc     2L
+UnknownUncertainty.uncertainty_type                       doc     3L
+UnknownUncertainty._convert_uncertainty                   doc     3L
+UnknownUncertainty._propagate_add                         doc     2L
+StdDevUncertainty.supports_correlated                     doc     6L
+StdDevUncertainty.uncertainty_type                        doc     2L
+StdDevUncertainty._propagate_add#if:self.array is None/if:other_uncert.unit is not None and ( result_data.unit != other_uncert.unit) lead    1L
+StdDevUncertainty._propagate_add#if:self.array is None/if:other_uncert.unit is not None and ( result_data.unit != other_uncert.unit)/return lead    2L
+StdDevUncertainty._propagate_add#if:self.array is None/if:other_uncert.unit is not None and ( result_data.unit != other_uncert.unit)/else/return lead    2L
+StdDevUncertainty._propagate_add#if:self.array is None/elif:other_uncert.array is None/if:self.unit is not None and self.unit != self.parent_nddata.unit lead    1L
+StdDevUncertainty._propagate_add#if:self.array is None/elif:other_uncert.array is None/if:self.unit is not None and self.unit != self.parent_nddata.unit/return lead    2L
+StdDevUncertainty._propagate_add#if:self.array is None/elif:other_uncert.array is None/if:self.unit is not None and self.unit != self.parent_nddata.unit/else/return lead    2L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:self.unit != other_uncert.unit lead~1  1L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:self.unit != other_uncert.unit lead~2  1L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:self.unit != other_uncert.unit/assign:this lead    5L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:self.unit != other_uncert.unit/else/assign:this lead    2L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:isinstance(correlation, np.ndarray) or correlation != 0 lead    1L
+StdDevUncertainty._propagate_add#if:self.array is None/else/if:isinstance(result, Quantity)/return lead    3L
+StdDevUncertainty._propagate_subtract#param:self          post    2L
+StdDevUncertainty._propagate_subtract#if:self.array is None/else/if:self.unit != other_uncert.unit lead    1L
+StdDevUncertainty._propagate_subtract#if:self.array is None/else/if:isinstance(correlation, np.ndarray) or correlation != 0/assign:result lead    2L
+StdDevUncertainty._propagate_multiply#if:isinstance(result_data, Quantity) lead    1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/if:other_uncert.unit != other_uncert.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/if:other_uncert.unit != other_uncert.parent_nddata.unit lead~2  3L
+StdDevUncertainty._propagate_multiply#if:self.array is None/elif:other_uncert.array is None/if:self.unit != self.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/elif:other_uncert.array is None/if:self.unit != self.parent_nddata.unit lead~2  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~2  2L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~3  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~4  1L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:self.unit != self.parent_nddata.unit/assign:left lead    2L
+StdDevUncertainty._propagate_multiply#if:self.array is None/else/if:other_uncert.unit != other_uncert.parent_nddata.unit lead    1L
+StdDevUncertainty._propagate_divide#if:isinstance(result_data, Quantity) lead    1L
+StdDevUncertainty._propagate_divide#if:self.array is None/if:other_uncert.unit != other_uncert.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/if:other_uncert.unit != other_uncert.parent_nddata.unit lead~2  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/if:other_uncert.unit != other_uncert.parent_nddata.unit/assign:right lead    2L
+StdDevUncertainty._propagate_divide#if:self.array is None/elif:other_uncert.array is None/if:self.unit != self.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/elif:other_uncert.array is None/if:self.unit != self.parent_nddata.unit lead~2  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/elif:other_uncert.array is None/if:self.unit != self.parent_nddata.unit/assign:left lead    2L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~1  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~2  3L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~3  3L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:self.unit != self.parent_nddata.unit lead~4  1L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:other_uncert.unit != other_uncert.parent_nddata.unit lead    1L
+StdDevUncertainty._propagate_divide#if:self.array is None/else/if:isinstance(correlation, np.ndarray) or correlation != 0/return lead    2L

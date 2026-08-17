@@ -1,0 +1,5 @@
+sideword/1  astropy/io/misc/asdf/tags/time/time.py  4 records  ~220 tok
+<module>                                                  lead  1L
+TimeType.to_tree#if:node.location is not None/if:cls.version == '1.0.0' lead  3L
+TimeType.to_tree#if:node.location is not None/if:cls.version == '1.0.0'/else/assign:d['location']/key:x lead  3L
+TimeType.from_tree#if:location is not None/for:comp in ['x', 'y', 'z'] lead  2L

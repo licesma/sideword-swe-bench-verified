@@ -37,12 +37,7 @@ J_PREFIXED_RA_DEC_RE = re.compile(
 
 
 class SkyCoordInfo(MixinInfo):
-    """
-    Container for meta information like name, description, format.  This is
-    required when the object is used as a mixin column within a table, but can
-    be used as a general way to store meta information.
-    """
-    attrs_from_parent = set(['unit'])  # Unit is read-only
+    attrs_from_parent = set(['unit'])
     _supports_indexing = False
 
     @staticmethod
@@ -78,7 +73,6 @@ class SkyCoordInfo(MixinInfo):
         attrs = (list(obj.representation_component_names) +
                  list(frame_transform_graph.frame_attributes.keys()))
 
-        # Don't output distance if it is all unitless 1.0
         if 'distance' in attrs and np.all(obj.distance == 1.0):
             attrs.remove('distance')
 
@@ -88,9 +82,6 @@ class SkyCoordInfo(MixinInfo):
 
         out['representation_type'] = obj.representation_type.get_name()
         out['frame'] = obj.frame.name
-        # Note that obj.info.unit is a fake composite unit (e.g. 'deg,deg,None'
-        # or None,None,m) and is not stored.  The individual attributes have
-        # units.
 
         return out
 
@@ -212,29 +203,21 @@ class SkyCoord(ShapedLikeNDArray):
             radial direction), in velocity units.
     """
 
-    # Declare that SkyCoord can be used as a Table column by defining the
-    # info property.
     info = SkyCoordInfo()
 
     def __init__(self, *args, copy=True, **kwargs):
 
-        # Parse the args and kwargs to assemble a sanitized and validated
-        # kwargs dict for initializing attributes for this object and for
-        # creating the internal self._sky_coord_frame object
-        args = list(args)  # Make it mutable
+        args = list(args)
         kwargs = self._parse_inputs(args, kwargs)
 
         frame = kwargs['frame']
         frame_attr_names = frame.get_frame_attr_names()
 
-        # these are frame attributes set on this SkyCoord but *not* a part of
-        # the frame object this SkyCoord contains
         self._extra_frameattr_names = set()
 
         for attr in kwargs:
             if (attr not in frame_attr_names and
                 attr in frame_transform_graph.frame_attributes):
-                # Setting it will also validate it.
                 setattr(self, attr, kwargs[attr])
 
         coord_kwargs = {}
@@ -242,7 +225,6 @@ class SkyCoord(ShapedLikeNDArray):
         component_names = frame.representation_component_names
         component_names.update(frame.get_representation_component_names('s'))
 
-        # TODO: deprecate representation, remove this in future
         _normalize_representation_type(kwargs)
         if 'representation_type' in kwargs:
             coord_kwargs['representation_type'] = _get_repr_cls(
@@ -256,7 +238,6 @@ class SkyCoord(ShapedLikeNDArray):
                                       or attr in frame_attr_names):
                 coord_kwargs[attr] = value
 
-        # Finally make the internal coordinate object.
         self._sky_coord_frame = frame.__class__(copy=copy, **coord_kwargs)
 
         if not self._sky_coord_frame.has_data:
@@ -274,7 +255,6 @@ class SkyCoord(ShapedLikeNDArray):
     def representation_type(self, value):
         self.frame.representation_type = value
 
-    # TODO: deprecate these in future
     @property
     def representation(self):
         return self.frame.representation
@@ -288,30 +268,6 @@ class SkyCoord(ShapedLikeNDArray):
         return self.frame.shape
 
     def _apply(self, method, *args, **kwargs):
-        """Create a new instance, applying a method to the underlying data.
-
-        In typical usage, the method is any of the shape-changing methods for
-        `~numpy.ndarray` (``reshape``, ``swapaxes``, etc.), as well as those
-        picking particular elements (``__getitem__``, ``take``, etc.), which
-        are all defined in `~astropy.utils.misc.ShapedLikeNDArray`. It will be
-        applied to the underlying arrays in the representation (e.g., ``x``,
-        ``y``, and ``z`` for `~astropy.coordinates.CartesianRepresentation`),
-        as well as to any frame attributes that have a shape, with the results
-        used to create a new instance.
-
-        Internally, it is also used to apply functions to the above parts
-        (in particular, `~numpy.broadcast_to`).
-
-        Parameters
-        ----------
-        method : str or callable
-            If str, it is the name of a method that is applied to the internal
-            ``components``. If callable, the function is applied.
-        args : tuple
-            Any positional arguments for ``method``.
-        kwargs : dict
-            Any keyword arguments for ``method``.
-        """
         def apply_method(value):
             if isinstance(value, ShapedLikeNDArray):
                 return value._apply(method, *args, **kwargs)
@@ -321,7 +277,6 @@ class SkyCoord(ShapedLikeNDArray):
                 else:
                     return getattr(value, method)(*args, **kwargs)
 
-        # create a new but empty instance, and copy over stuff
         new = super().__new__(self.__class__)
         new._sky_coord_frame = self._sky_coord_frame._apply(method,
                                                             *args, **kwargs)
@@ -331,38 +286,19 @@ class SkyCoord(ShapedLikeNDArray):
             if getattr(value, 'size', 1) > 1:
                 value = apply_method(value)
             elif method == 'copy' or method == 'flatten':
-                # flatten should copy also for a single element array, but
-                # we cannot use it directly for array scalars, since it
-                # always returns a one-dimensional array. So, just copy.
                 value = copy.copy(value)
             setattr(new, '_' + attr, value)
 
-        # Copy other 'info' attr only if it has actually been defined.
-        # See PR #3898 for further explanation and justification, along
-        # with Quantity.__array_finalize__
         if 'info' in self.__dict__:
             new.info = self.info
 
         return new
 
     def _parse_inputs(self, args, kwargs):
-        """
-        Assemble a validated and sanitized keyword args dict for instantiating a
-        SkyCoord and coordinate object from the provided `args`, and `kwargs`.
-        """
         valid_kwargs = {}
 
-        # Put the SkyCoord attributes like frame, equinox, obstime, location
-        # into valid_kwargs dict.  `Frame` could come from args or kwargs, so
-        # set valid_kwargs['frame'] accordingly.  The others must be specified
-        # by keyword args or else get a None default.  Pop them off of kwargs
-        # in the process.
         frame = valid_kwargs['frame'] = _get_frame(args, kwargs)
 
-        # TODO: possibly remove the below.  The representation/differential
-        # information should *already* be stored in the frame object, as it is
-        # extracted in _get_frame.  So it may be redundent to include it below.
-        # TODO: deprecate representation, remove this in future
         _normalize_representation_type(kwargs)
         if 'representation_type' in kwargs:
             valid_kwargs['representation_type'] = _get_repr_cls(
@@ -376,20 +312,11 @@ class SkyCoord(ShapedLikeNDArray):
             if attr in kwargs:
                 valid_kwargs[attr] = kwargs.pop(attr)
 
-        # Get units
         units = _get_representation_component_units(args, kwargs)
 
-        # Grab any frame-specific attr names like `ra` or `l` or `distance` from
-        # kwargs and migrate to valid_kwargs.
         valid_kwargs.update(_get_representation_attrs(frame, units, kwargs))
 
-        # Error if anything is still left in kwargs
         if kwargs:
-            # The next few lines add a more user-friendly error message to a
-            # common and confusing situation when the user specifies, e.g.,
-            # `pm_ra` when they really should be passing `pm_ra_cosdec`. The
-            # extra error should only turn on when the positional representation
-            # is spherical, and when the component 'pm_<lon>' is passed.
             pm_message = ''
             if frame.representation_type == SphericalRepresentation:
                 frame_names = list(frame.get_representation_component_names().keys())
@@ -409,20 +336,10 @@ class SkyCoord(ShapedLikeNDArray):
                                                for key in kwargs),
                                      pm_message))
 
-        # Finally deal with the unnamed args.  This figures out what the arg[0]
-        # is and returns a dict with appropriate key/values for initializing
-        # frame class. Note that differentials are *never* valid args, only
-        # kwargs.  So they are not accounted for here (unless they're in a frame
-        # or SkyCoord object)
         if args:
             if len(args) == 1:
-                # One arg which must be a coordinate.  In this case
-                # coord_kwargs will contain keys like 'ra', 'dec', 'distance'
-                # along with any frame attributes like equinox or obstime which
-                # were explicitly specified in the coordinate object (i.e. non-default).
                 coord_kwargs = _parse_coordinate_arg(args[0], frame, units, kwargs)
 
-                # Copy other 'info' attr only if it has actually been defined.
                 if 'info' in getattr(args[0], '__dict__', ()):
                     self.info = args[0].info
 
@@ -439,9 +356,6 @@ class SkyCoord(ShapedLikeNDArray):
                 raise ValueError('Must supply no more than three positional arguments, got {}'
                                  .format(len(args)))
 
-            # Copy the coord_kwargs into the final valid_kwargs dict.  For each
-            # of the coord_kwargs ensure that there is no conflict with a value
-            # specified by the user in the original kwargs.
             for attr, coord_value in coord_kwargs.items():
                 if (attr in valid_kwargs
                         and valid_kwargs[attr] is not None
@@ -454,61 +368,20 @@ class SkyCoord(ShapedLikeNDArray):
         return valid_kwargs
 
     def transform_to(self, frame, merge_attributes=True):
-        """Transform this coordinate to a new frame.
-
-        The precise frame transformed to depends on ``merge_attributes``.
-        If `False`, the destination frame is used exactly as passed in.
-        But this is often not quite what one wants.  E.g., suppose one wants to
-        transform an ICRS coordinate that has an obstime attribute to FK4; in
-        this case, one likely would want to use this information. Thus, the
-        default for ``merge_attributes`` is `True`, in which the precedence is
-        as follows: (1) explicitly set (i.e., non-default) values in the
-        destination frame; (2) explicitly set values in the source; (3) default
-        value in the destination frame.
-
-        Note that in either case, any explicitly set attributes on the source
-        `SkyCoord` that are not part of the destination frame's definition are
-        kept (stored on the resulting `SkyCoord`), and thus one can round-trip
-        (e.g., from FK4 to ICRS to FK4 without loosing obstime).
-
-        Parameters
-        ----------
-        frame : str, `BaseCoordinateFrame` class or instance, or `SkyCoord` instance
-            The frame to transform this coordinate into.  If a `SkyCoord`, the
-            underlying frame is extracted, and all other information ignored.
-        merge_attributes : bool, optional
-            Whether the default attributes in the destination frame are allowed
-            to be overridden by explicitly set attributes in the source
-            (see note above; default: `True`).
-
-        Returns
-        -------
-        coord : `SkyCoord`
-            A new object with this coordinate represented in the `frame` frame.
-
-        Raises
-        ------
-        ValueError
-            If there is no possible transformation route.
-
-        """
         from astropy.coordinates.errors import ConvertError
 
         frame_kwargs = {}
 
-        # Frame name (string) or frame class?  Coerce into an instance.
         try:
             frame = _get_frame_class(frame)()
         except Exception:
             pass
 
         if isinstance(frame, SkyCoord):
-            frame = frame.frame  # Change to underlying coord frame instance
+            frame = frame.frame
 
         if isinstance(frame, BaseCoordinateFrame):
             new_frame_cls = frame.__class__
-            # Get frame attributes, allowing defaults to be overridden by
-            # explicitly set attributes of the source if ``merge_attributes``.
             for attr in frame_transform_graph.frame_attributes:
                 self_val = getattr(self, attr, None)
                 frame_val = getattr(frame, attr, None)
@@ -523,65 +396,27 @@ class SkyCoord(ShapedLikeNDArray):
         else:
             raise ValueError('Transform `frame` must be a frame name, class, or instance')
 
-        # Get the composite transform to the new frame
         trans = frame_transform_graph.get_transform(self.frame.__class__, new_frame_cls)
         if trans is None:
             raise ConvertError('Cannot transform from {0} to {1}'
                                .format(self.frame.__class__, new_frame_cls))
 
-        # Make a generic frame which will accept all the frame kwargs that
-        # are provided and allow for transforming through intermediate frames
-        # which may require one or more of those kwargs.
         generic_frame = GenericFrame(frame_kwargs)
 
-        # Do the transformation, returning a coordinate frame of the desired
-        # final type (not generic).
         new_coord = trans(self.frame, generic_frame)
 
-        # Finally make the new SkyCoord object from the `new_coord` and
-        # remaining frame_kwargs that are not frame_attributes in `new_coord`.
         for attr in (set(new_coord.get_frame_attr_names()) &
                      set(frame_kwargs.keys())):
             frame_kwargs.pop(attr)
         return self.__class__(new_coord, **frame_kwargs)
 
     def apply_space_motion(self, new_obstime=None, dt=None):
-        """
-        Compute the position of the source represented by this coordinate object
-        to a new time using the velocities stored in this object and assuming
-        linear space motion (including relativistic corrections). This is
-        sometimes referred to as an "epoch transformation."
-
-        The initial time before the evolution is taken from the ``obstime``
-        attribute of this coordinate.  Note that this method currently does not
-        support evolving coordinates where the *frame* has an ``obstime`` frame
-        attribute, so the ``obstime`` is only used for storing the before and
-        after times, not actually as an attribute of the frame. Alternatively,
-        if ``dt`` is given, an ``obstime`` need not be provided at all.
-
-        Parameters
-        ----------
-        new_obstime : `~astropy.time.Time`, optional
-            The time at which to evolve the position to. Requires that the
-            ``obstime`` attribute be present on this frame.
-        dt : `~astropy.units.Quantity`, `~astropy.time.TimeDelta`, optional
-            An amount of time to evolve the position of the source. Cannot be
-            given at the same time as ``new_obstime``.
-
-        Returns
-        -------
-        new_coord : `SkyCoord`
-            A new coordinate object with the evolved location of this coordinate
-            at the new time.  ``obstime`` will be set on this object to the new
-            time only if ``self`` also has ``obstime``.
-        """
 
         if (new_obstime is None and dt is None or
                 new_obstime is not None and dt is not None):
             raise ValueError("You must specify one of `new_obstime` or `dt`, "
                              "but not both.")
 
-        # Validate that we have velocity info
         if 's' not in self.frame.data.differentials:
             raise ValueError('SkyCoord requires velocity data to evolve the '
                              'position.')
@@ -595,51 +430,35 @@ class SkyCoord(ShapedLikeNDArray):
                                       "https://github.com/astropy/astropy")
 
         if new_obstime is not None and self.obstime is None:
-            # If no obstime is already on this object, raise an error if a new
-            # obstime is passed: we need to know the time / epoch at which the
-            # the position / velocity were measured initially
             raise ValueError('This object has no associated `obstime`. '
                              'apply_space_motion() must receive a time '
                              'difference, `dt`, and not a new obstime.')
 
-        # Compute t1 and t2, the times used in the starpm call, which *only*
-        # uses them to compute a delta-time
         t1 = self.obstime
         if dt is None:
-            # self.obstime is not None and new_obstime is not None b/c of above
-            # checks
             t2 = new_obstime
         else:
-            # new_obstime is definitely None b/c of the above checks
             if t1 is None:
-                # MAGIC NUMBER: if the current SkyCoord object has no obstime,
-                # assume J2000 to do the dt offset. This is not actually used
-                # for anything except a delta-t in starpm, so it's OK that it's
-                # not necessarily the "real" obstime
                 t1 = Time('J2000')
-                new_obstime = None  # we don't actually know the inital obstime
+                new_obstime = None
                 t2 = t1 + dt
             else:
                 t2 = t1 + dt
                 new_obstime = t2
-        # starpm wants tdb time
         t1 = t1.tdb
         t2 = t2.tdb
 
-        # proper motion in RA should not include the cos(dec) term, see the
-        # erfa function eraStarpv, comment (4).  So we convert to the regular
-        # spherical differentials.
         icrsrep = self.icrs.represent_as(SphericalRepresentation, SphericalDifferential)
         icrsvel = icrsrep.differentials['s']
 
         try:
             plx = icrsrep.distance.to_value(u.arcsecond, u.parallax())
-        except u.UnitConversionError: # No distance: set to 0 by starpm convention
+        except u.UnitConversionError:
             plx = 0.
 
         try:
             rv = icrsvel.d_distance.to_value(u.km/u.s)
-        except u.UnitConversionError: # No RV
+        except u.UnitConversionError:
             rv = 0.
 
         starpm = erfa.starpm(icrsrep.lon.radian, icrsrep.lat.radian,
@@ -655,47 +474,33 @@ class SkyCoord(ShapedLikeNDArray):
                      radial_velocity=u.Quantity(starpm[5], u.km/u.s, copy=False),
                      differential_type=SphericalDifferential)
 
-        # Update the obstime of the returned SkyCoord, and need to carry along
-        # the frame attributes
         frattrs = {attrnm: getattr(self, attrnm)
                    for attrnm in self._extra_frameattr_names}
         frattrs['obstime'] = new_obstime
         return self.__class__(icrs2, **frattrs).transform_to(self.frame)
 
     def __getattr__(self, attr):
-        """
-        Overrides getattr to return coordinates that this can be transformed
-        to, based on the alias attr in the master transform graph.
-        """
         if '_sky_coord_frame' in self.__dict__:
             if self.frame.name == attr:
-                return self  # Should this be a deepcopy of self?
+                return self
 
-            # Anything in the set of all possible frame_attr_names is handled
-            # here. If the attr is relevant for the current frame then delegate
-            # to self.frame otherwise get it from self._<attr>.
             if attr in frame_transform_graph.frame_attributes:
                 if attr in self.frame.get_frame_attr_names():
                     return getattr(self.frame, attr)
                 else:
                     return getattr(self, '_' + attr, None)
 
-            # Some attributes might not fall in the above category but still
-            # are available through self._sky_coord_frame.
             if not attr.startswith('_') and hasattr(self._sky_coord_frame, attr):
                 return getattr(self._sky_coord_frame, attr)
 
-            # Try to interpret as a new frame for transforming.
             frame_cls = frame_transform_graph.lookup_name(attr)
             if frame_cls is not None and self.frame.is_transformable_to(frame_cls):
                 return self.transform_to(attr)
 
-        # Fail
         raise AttributeError("'{0}' object has no attribute '{1}'"
                              .format(self.__class__.__name__, attr))
 
     def __setattr__(self, attr, val):
-        # This is to make anything available through __getattr__ immutable
         if '_sky_coord_frame' in self.__dict__:
             if self.frame.name == attr:
                 raise AttributeError("'{0}' is immutable".format(attr))
@@ -709,20 +514,14 @@ class SkyCoord(ShapedLikeNDArray):
                 raise AttributeError("'{0}' is immutable".format(attr))
 
         if attr in frame_transform_graph.frame_attributes:
-            # All possible frame attributes can be set, but only via a private
-            # variable.  See __getattr__ above.
             super().__setattr__('_' + attr, val)
-            # Validate it
             frame_transform_graph.frame_attributes[attr].__get__(self)
-            # And add to set of extra attributes
             self._extra_frameattr_names |= {attr}
 
         else:
-            # Otherwise, do the standard Python attribute setting
             super().__setattr__(attr, val)
 
     def __delattr__(self, attr):
-        # mirror __setattr__ above
         if '_sky_coord_frame' in self.__dict__:
             if self.frame.name == attr:
                 raise AttributeError("'{0}' is immutable".format(attr))
@@ -737,35 +536,23 @@ class SkyCoord(ShapedLikeNDArray):
                 raise AttributeError("'{0}' is immutable".format(attr))
 
         if attr in frame_transform_graph.frame_attributes:
-            # All possible frame attributes can be deleted, but need to remove
-            # the corresponding private variable.  See __getattr__ above.
             super().__delattr__('_' + attr)
-            # Also remove it from the set of extra attributes
             self._extra_frameattr_names -= {attr}
 
         else:
-            # Otherwise, do the standard Python attribute setting
             super().__delattr__(attr)
 
     @override__dir__
     def __dir__(self):
-        """
-        Override the builtin `dir` behavior to include:
-        - Transforms available by aliases
-        - Attribute / methods of the underlying self.frame object
-        """
 
-        # determine the aliases that this can be transformed to.
         dir_values = set()
         for name in frame_transform_graph.get_names():
             frame_cls = frame_transform_graph.lookup_name(name)
             if self.frame.is_transformable_to(frame_cls):
                 dir_values.add(name)
 
-        # Add public attributes of self.frame
         dir_values.update(set(attr for attr in dir(self.frame) if not attr.startswith('_')))
 
-        # Add all possible frame attributes
         dir_values.update(frame_transform_graph.frame_attributes.keys())
 
         return dir_values
@@ -784,32 +571,6 @@ class SkyCoord(ShapedLikeNDArray):
         return '<{clsnm} ({coonm}{frameattrs}){data}>'.format(**locals())
 
     def to_string(self, style='decimal', **kwargs):
-        """
-        A string representation of the coordinates.
-
-        The default styles definitions are::
-
-          'decimal': 'lat': {'decimal': True, 'unit': "deg"}
-                     'lon': {'decimal': True, 'unit': "deg"}
-          'dms': 'lat': {'unit': "deg"}
-                 'lon': {'unit': "deg"}
-          'hmsdms': 'lat': {'alwayssign': True, 'pad': True, 'unit': "deg"}
-                    'lon': {'pad': True, 'unit': "hour"}
-
-        See :meth:`~astropy.coordinates.Angle.to_string` for details and
-        keyword arguments (the two angles forming the coordinates are are
-        both :class:`~astropy.coordinates.Angle` instances). Keyword
-        arguments have precedence over the style defaults and are passed
-        to :meth:`~astropy.coordinates.Angle.to_string`.
-
-        Parameters
-        ----------
-        style : {'hmsdms', 'dms', 'decimal'}
-            The formatting specification to use. These encode the three most
-            common ways to represent coordinates. The default is `decimal`.
-        kwargs
-            Keyword args passed to :meth:`~astropy.coordinates.Angle.to_string`.
-        """
 
         sph_coord = self.frame.represent_as(SphericalRepresentation)
 
@@ -849,30 +610,6 @@ class SkyCoord(ShapedLikeNDArray):
         return coord_string
 
     def is_equivalent_frame(self, other):
-        """
-        Checks if this object's frame as the same as that of the ``other``
-        object.
-
-        To be the same frame, two objects must be the same frame class and have
-        the same frame attributes. For two `SkyCoord` objects, *all* of the
-        frame attributes have to match, not just those relevant for the object's
-        frame.
-
-        Parameters
-        ----------
-        other : SkyCoord or BaseCoordinateFrame
-            The other object to check.
-
-        Returns
-        -------
-        isequiv : bool
-            True if the frames are the same, False if not.
-
-        Raises
-        ------
-        TypeError
-            If ``other`` isn't a `SkyCoord` or a `BaseCoordinateFrame` or subclass.
-        """
         if isinstance(other, BaseCoordinateFrame):
             return self.frame.is_equivalent_frame(other)
         elif isinstance(other, SkyCoord):
@@ -884,44 +621,10 @@ class SkyCoord(ShapedLikeNDArray):
                     return False
             return True
         else:
-            # not a BaseCoordinateFrame nor a SkyCoord object
             raise TypeError("Tried to do is_equivalent_frame on something that "
                             "isn't frame-like")
 
-    # High-level convenience methods
     def separation(self, other):
-        """
-        Computes on-sky separation between this coordinate and another.
-
-        .. note::
-
-            If the ``other`` coordinate object is in a different frame, it is
-            first transformed to the frame of this object. This can lead to
-            unintutive behavior if not accounted for. Particularly of note is
-            that ``self.separation(other)`` and ``other.separation(self)`` may
-            not give the same answer in this case.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        other : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The coordinate to get the separation to.
-
-        Returns
-        -------
-        sep : `~astropy.coordinates.Angle`
-            The on-sky separation between this and the ``other`` coordinate.
-
-        Notes
-        -----
-        The separation is calculated using the Vincenty formula, which
-        is stable at all locations, including poles and antipodes [1]_.
-
-        .. [1] https://en.wikipedia.org/wiki/Great-circle_distance
-
-        """
         from . import Angle
         from .angle_utilities import angular_separation
 
@@ -937,33 +640,10 @@ class SkyCoord(ShapedLikeNDArray):
         lon2 = other.spherical.lon
         lat2 = other.spherical.lat
 
-        # Get the separation as a Quantity, convert to Angle in degrees
         sep = angular_separation(lon1, lat1, lon2, lat2)
         return Angle(sep, unit=u.degree)
 
     def separation_3d(self, other):
-        """
-        Computes three dimensional separation between this coordinate
-        and another.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        other : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The coordinate to get the separation to.
-
-        Returns
-        -------
-        sep : `~astropy.coordinates.Distance`
-            The real-space distance between these two coordinates.
-
-        Raises
-        ------
-        ValueError
-            If this or the other coordinate do not have distances.
-        """
         if not self.is_equivalent_frame(other):
             try:
                 other = other.transform_to(self, merge_attributes=False)
@@ -981,42 +661,6 @@ class SkyCoord(ShapedLikeNDArray):
         return Distance((self.cartesian - other.cartesian).norm())
 
     def spherical_offsets_to(self, tocoord):
-        r"""
-        Computes angular offsets to go *from* this coordinate *to* another.
-
-        Parameters
-        ----------
-        tocoord : `~astropy.coordinates.BaseCoordinateFrame`
-            The coordinate to offset to.
-
-        Returns
-        -------
-        lon_offset : `~astropy.coordinates.Angle`
-            The angular offset in the longitude direction (i.e., RA for
-            equatorial coordinates).
-        lat_offset : `~astropy.coordinates.Angle`
-            The angular offset in the latitude direction (i.e., Dec for
-            equatorial coordinates).
-
-        Raises
-        ------
-        ValueError
-            If the ``tocoord`` is not in the same frame as this one. This is
-            different from the behavior of the `separation`/`separation_3d`
-            methods because the offset components depend critically on the
-            specific choice of frame.
-
-        Notes
-        -----
-        This uses the sky offset frame machinery, and hence will produce a new
-        sky offset frame if one does not already exist for this object's frame
-        class.
-
-        See Also
-        --------
-        separation : for the *total* angular offset (not broken out into components)
-
-        """
         if not self.is_equivalent_frame(tocoord):
             raise ValueError('Tried to use spherical_offsets_to with two non-matching frames!')
 
@@ -1028,54 +672,6 @@ class SkyCoord(ShapedLikeNDArray):
         return dlon, dlat
 
     def match_to_catalog_sky(self, catalogcoord, nthneighbor=1):
-        """
-        Finds the nearest on-sky matches of this coordinate in a set of
-        catalog coordinates.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        catalogcoord : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The base catalog in which to search for matches. Typically this
-            will be a coordinate object that is an array (i.e.,
-            ``catalogcoord.isscalar == False``)
-        nthneighbor : int, optional
-            Which closest neighbor to search for.  Typically ``1`` is
-            desired here, as that is correct for matching one set of
-            coordinates to another. The next likely use case is ``2``,
-            for matching a coordinate catalog against *itself* (``1``
-            is inappropriate because each point will find itself as the
-            closest match).
-
-        Returns
-        -------
-        idx : integer array
-            Indices into ``catalogcoord`` to get the matched points for
-            each of this object's coordinates. Shape matches this
-            object.
-        sep2d : `~astropy.coordinates.Angle`
-            The on-sky separation between the closest match for each
-            element in this object in ``catalogcoord``. Shape matches
-            this object.
-        dist3d : `~astropy.units.Quantity`
-            The 3D distance between the closest match for each element
-            in this object in ``catalogcoord``. Shape matches this
-            object. Unless both this and ``catalogcoord`` have associated
-            distances, this quantity assumes that all sources are at a
-            distance of 1 (dimensionless).
-
-        Notes
-        -----
-        This method requires `SciPy <https://www.scipy.org/>`_ to be
-        installed or it will fail.
-
-        See Also
-        --------
-        astropy.coordinates.match_coordinates_sky
-        SkyCoord.match_to_catalog_3d
-        """
         from .matching import match_coordinates_sky
 
         if (isinstance(catalogcoord, (SkyCoord, BaseCoordinateFrame))
@@ -1091,56 +687,6 @@ class SkyCoord(ShapedLikeNDArray):
         return res
 
     def match_to_catalog_3d(self, catalogcoord, nthneighbor=1):
-        """
-        Finds the nearest 3-dimensional matches of this coordinate to a set
-        of catalog coordinates.
-
-        This finds the 3-dimensional closest neighbor, which is only different
-        from the on-sky distance if ``distance`` is set in this object or the
-        ``catalogcoord`` object.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        catalogcoord : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The base catalog in which to search for matches. Typically this
-            will be a coordinate object that is an array (i.e.,
-            ``catalogcoord.isscalar == False``)
-        nthneighbor : int, optional
-            Which closest neighbor to search for.  Typically ``1`` is
-            desired here, as that is correct for matching one set of
-            coordinates to another.  The next likely use case is
-            ``2``, for matching a coordinate catalog against *itself*
-            (``1`` is inappropriate because each point will find
-            itself as the closest match).
-
-        Returns
-        -------
-        idx : integer array
-            Indices into ``catalogcoord`` to get the matched points for
-            each of this object's coordinates. Shape matches this
-            object.
-        sep2d : `~astropy.coordinates.Angle`
-            The on-sky separation between the closest match for each
-            element in this object in ``catalogcoord``. Shape matches
-            this object.
-        dist3d : `~astropy.units.Quantity`
-            The 3D distance between the closest match for each element
-            in this object in ``catalogcoord``. Shape matches this
-            object.
-
-        Notes
-        -----
-        This method requires `SciPy <https://www.scipy.org/>`_ to be
-        installed or it will fail.
-
-        See Also
-        --------
-        astropy.coordinates.match_coordinates_3d
-        SkyCoord.match_to_catalog_sky
-        """
         from .matching import match_coordinates_3d
 
         if (isinstance(catalogcoord, (SkyCoord, BaseCoordinateFrame))
@@ -1157,116 +703,12 @@ class SkyCoord(ShapedLikeNDArray):
         return res
 
     def search_around_sky(self, searcharoundcoords, seplimit):
-        """
-        Searches for all coordinates in this object around a supplied set of
-        points within a given on-sky separation.
-
-        This is intended for use on `~astropy.coordinates.SkyCoord` objects
-        with coordinate arrays, rather than a scalar coordinate.  For a scalar
-        coordinate, it is better to use
-        `~astropy.coordinates.SkyCoord.separation`.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        searcharoundcoords : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The coordinates to search around to try to find matching points in
-            this `SkyCoord`. This should be an object with array coordinates,
-            not a scalar coordinate object.
-        seplimit : `~astropy.units.Quantity` with angle units
-            The on-sky separation to search within.
-
-        Returns
-        -------
-        idxsearcharound : integer array
-            Indices into ``self`` that matches to the corresponding element of
-            ``idxself``. Shape matches ``idxself``.
-        idxself : integer array
-            Indices into ``searcharoundcoords`` that matches to the
-            corresponding element of ``idxsearcharound``. Shape matches
-            ``idxsearcharound``.
-        sep2d : `~astropy.coordinates.Angle`
-            The on-sky separation between the coordinates. Shape matches
-            ``idxsearcharound`` and ``idxself``.
-        dist3d : `~astropy.units.Quantity`
-            The 3D distance between the coordinates. Shape matches
-            ``idxsearcharound`` and ``idxself``.
-
-        Notes
-        -----
-        This method requires `SciPy <https://www.scipy.org/>`_ (>=0.12.0) to be
-        installed or it will fail.
-
-        In the current implementation, the return values are always sorted in
-        the same order as the ``searcharoundcoords`` (so ``idxsearcharound`` is
-        in ascending order).  This is considered an implementation detail,
-        though, so it could change in a future release.
-
-        See Also
-        --------
-        astropy.coordinates.search_around_sky
-        SkyCoord.search_around_3d
-        """
         from .matching import search_around_sky
 
         return search_around_sky(searcharoundcoords, self, seplimit,
                                  storekdtree='_kdtree_sky')
 
     def search_around_3d(self, searcharoundcoords, distlimit):
-        """
-        Searches for all coordinates in this object around a supplied set of
-        points within a given 3D radius.
-
-        This is intended for use on `~astropy.coordinates.SkyCoord` objects
-        with coordinate arrays, rather than a scalar coordinate.  For a scalar
-        coordinate, it is better to use
-        `~astropy.coordinates.SkyCoord.separation_3d`.
-
-        For more on how to use this (and related) functionality, see the
-        examples in :doc:`/coordinates/matchsep`.
-
-        Parameters
-        ----------
-        searcharoundcoords : `~astropy.coordinates.SkyCoord` or `~astropy.coordinates.BaseCoordinateFrame`
-            The coordinates to search around to try to find matching points in
-            this `SkyCoord`. This should be an object with array coordinates,
-            not a scalar coordinate object.
-        distlimit : `~astropy.units.Quantity` with distance units
-            The physical radius to search within.
-
-        Returns
-        -------
-        idxsearcharound : integer array
-            Indices into ``self`` that matches to the corresponding element of
-            ``idxself``. Shape matches ``idxself``.
-        idxself : integer array
-            Indices into ``searcharoundcoords`` that matches to the
-            corresponding element of ``idxsearcharound``. Shape matches
-            ``idxsearcharound``.
-        sep2d : `~astropy.coordinates.Angle`
-            The on-sky separation between the coordinates. Shape matches
-            ``idxsearcharound`` and ``idxself``.
-        dist3d : `~astropy.units.Quantity`
-            The 3D distance between the coordinates. Shape matches
-            ``idxsearcharound`` and ``idxself``.
-
-        Notes
-        -----
-        This method requires `SciPy <https://www.scipy.org/>`_ (>=0.12.0) to be
-        installed or it will fail.
-
-        In the current implementation, the return values are always sorted in
-        the same order as the ``searcharoundcoords`` (so ``idxsearcharound`` is
-        in ascending order).  This is considered an implementation detail,
-        though, so it could change in a future release.
-
-        See Also
-        --------
-        astropy.coordinates.search_around_3d
-        SkyCoord.search_around_sky
-        """
         from .matching import search_around_3d
 
         return search_around_3d(searcharoundcoords, self, distlimit,
@@ -1319,197 +761,29 @@ class SkyCoord(ShapedLikeNDArray):
         return angle_utilities.position_angle(slon, slat, olon, olat)
 
     def skyoffset_frame(self, rotation=None):
-        """
-        Returns the sky offset frame with this `SkyCoord` at the origin.
-
-        Returns
-        -------
-        astrframe : `~astropy.coordinates.SkyOffsetFrame`
-            A sky offset frame of the same type as this `SkyCoord` (e.g., if
-            this object has an ICRS coordinate, the resulting frame is
-            SkyOffsetICRS, with the origin set to this object)
-        rotation : `~astropy.coordinates.Angle` or `~astropy.units.Quantity` with angle units
-            The final rotation of the frame about the ``origin``. The sign of
-            the rotation is the left-hand rule. That is, an object at a
-            particular position angle in the un-rotated system will be sent to
-            the positive latitude (z) direction in the final frame.
-        """
         return SkyOffsetFrame(origin=self, rotation=rotation)
 
     def get_constellation(self, short_name=False, constellation_list='iau'):
-        """
-        Determines the constellation(s) of the coordinates this `SkyCoord`
-        contains.
-
-        Parameters
-        ----------
-        short_name : bool
-            If True, the returned names are the IAU-sanctioned abbreviated
-            names.  Otherwise, full names for the constellations are used.
-        constellation_list : str
-            The set of constellations to use.  Currently only ``'iau'`` is
-            supported, meaning the 88 "modern" constellations endorsed by the IAU.
-
-        Returns
-        -------
-        constellation : str or string array
-            If this is a scalar coordinate, returns the name of the
-            constellation.  If it is an array `SkyCoord`, it returns an array of
-            names.
-
-        Notes
-        -----
-        To determine which constellation a point on the sky is in, this first
-        precesses to B1875, and then uses the Delporte boundaries of the 88
-        modern constellations, as tabulated by
-        `Roman 1987 <http://cdsarc.u-strasbg.fr/viz-bin/Cat?VI/42>`_.
-
-        See Also
-        --------
-        astropy.coordinates.get_constellation
-        """
         from .funcs import get_constellation
 
-        # because of issue #7028, the conversion to a PrecessedGeocentric
-        # system fails in some cases.  Work around is to  drop the velocities.
-        # they are not needed here since only position infromation is used
         extra_frameattrs = {nm: getattr(self, nm)
                             for nm in self._extra_frameattr_names}
         novel = SkyCoord(self.realize_frame(self.data.without_differentials()),
                          **extra_frameattrs)
         return get_constellation(novel, short_name, constellation_list)
 
-        # the simpler version below can be used when gh-issue #7028 is resolved
-        #return get_constellation(self, short_name, constellation_list)
 
-    # WCS pixel to/from sky conversions
     def to_pixel(self, wcs, origin=0, mode='all'):
-        """
-        Convert this coordinate to pixel coordinates using a `~astropy.wcs.WCS`
-        object.
-
-        Parameters
-        ----------
-        wcs : `~astropy.wcs.WCS`
-            The WCS to use for convert
-        origin : int
-            Whether to return 0 or 1-based pixel coordinates.
-        mode : 'all' or 'wcs'
-            Whether to do the transformation including distortions (``'all'``) or
-            only including only the core WCS transformation (``'wcs'``).
-
-        Returns
-        -------
-        xp, yp : `numpy.ndarray`
-            The pixel coordinates
-
-        See Also
-        --------
-        astropy.wcs.utils.skycoord_to_pixel : the implementation of this method
-        """
         return skycoord_to_pixel(self, wcs=wcs, origin=origin, mode=mode)
 
     @classmethod
     def from_pixel(cls, xp, yp, wcs, origin=0, mode='all'):
-        """
-        Create a new `SkyCoord` from pixel coordinates using an
-        `~astropy.wcs.WCS` object.
-
-        Parameters
-        ----------
-        xp, yp : float or `numpy.ndarray`
-            The coordinates to convert.
-        wcs : `~astropy.wcs.WCS`
-            The WCS to use for convert
-        origin : int
-            Whether to return 0 or 1-based pixel coordinates.
-        mode : 'all' or 'wcs'
-            Whether to do the transformation including distortions (``'all'``) or
-            only including only the core WCS transformation (``'wcs'``).
-
-        Returns
-        -------
-        coord : an instance of this class
-            A new object with sky coordinates corresponding to the input ``xp``
-            and ``yp``.
-
-        See Also
-        --------
-        to_pixel : to do the inverse operation
-        astropy.wcs.utils.pixel_to_skycoord : the implementation of this method
-        """
         return pixel_to_skycoord(xp, yp, wcs=wcs, origin=origin, mode=mode, cls=cls)
 
     def radial_velocity_correction(self, kind='barycentric', obstime=None,
                                    location=None):
-        """
-        Compute the correction required to convert a radial velocity at a given
-        time and place on the Earth's Surface to a barycentric or heliocentric
-        velocity.
-
-        Parameters
-        ----------
-        kind : str
-            The kind of velocity correction.  Must be 'barycentric' or
-            'heliocentric'.
-        obstime : `~astropy.time.Time` or None, optional
-            The time at which to compute the correction.  If `None`, the
-            ``obstime`` frame attribute on the `SkyCoord` will be used.
-        location : `~astropy.coordinates.EarthLocation` or None, optional
-            The observer location at which to compute the correction.  If
-            `None`, the  ``location`` frame attribute on the passed-in
-            ``obstime`` will be used, and if that is None, the ``location``
-            frame attribute on the `SkyCoord` will be used.
-
-        Raises
-        ------
-        ValueError
-            If either ``obstime`` or ``location`` are passed in (not ``None``)
-            when the frame attribute is already set on this `SkyCoord`.
-        TypeError
-            If ``obstime`` or ``location`` aren't provided, either as arguments
-            or as frame attributes.
-
-        Returns
-        -------
-        vcorr : `~astropy.units.Quantity` with velocity units
-            The  correction with a positive sign.  I.e., *add* this
-            to an observed radial velocity to get the barycentric (or
-            heliocentric) velocity. If m/s precision or better is needed,
-            see the notes below.
-
-        Notes
-        -----
-        The barycentric correction is calculated to higher precision than the
-        heliocentric correction and includes additional physics (e.g time dilation).
-        Use barycentric corrections if m/s precision is required.
-
-        The algorithm here is sufficient to perform corrections at the mm/s level, but
-        care is needed in application. Strictly speaking, the barycentric correction is
-        multiplicative and should be applied as::
-
-           sc = SkyCoord(1*u.deg, 2*u.deg)
-           vcorr = sc.rv_correction(kind='barycentric', obstime=t, location=loc)
-           rv = rv + vcorr + rv * vcorr / consts.c
-
-        If your target is nearby and/or has finite proper motion you may need to account
-        for terms arising from this. See Wright & Eastmann (2014) for details.
-
-        The default is for this method to use the builtin ephemeris for
-        computing the sun and earth location.  Other ephemerides can be chosen
-        by setting the `~astropy.coordinates.solar_system_ephemeris` variable,
-        either directly or via ``with`` statement.  For example, to use the JPL
-        ephemeris, do::
-
-            sc = SkyCoord(1*u.deg, 2*u.deg)
-            with coord.solar_system_ephemeris.set('jpl'):
-                rv += sc.rv_correction(obstime=t, location=loc)
-
-        """
-        # has to be here to prevent circular imports
         from .solar_system import get_body_barycentric_posvel, get_body_barycentric
 
-        # location validation
         timeloc = getattr(obstime, 'location', None)
         if location is None:
             if self.location is not None:
@@ -1534,7 +808,6 @@ class SkyCoord(ShapedLikeNDArray):
                              'also a  `location` attribute on this SkyCoord or '
                              'the passed-in `obstime`.')
 
-        # obstime validation
         if obstime is None:
             obstime = self.obstime
             if obstime is None:
@@ -1560,12 +833,9 @@ class SkyCoord(ShapedLikeNDArray):
                              "'{}'".format(kind))
 
         gcrs_p, gcrs_v = location.get_gcrs_posvel(obstime)
-        # transforming to GCRS is not the correct thing to do here, since we don't want to
-        # include aberration (or light deflection)? Instead, only apply parallax if necessary
         if self.data.__class__ is UnitSphericalRepresentation:
             targcart = self.icrs.cartesian
         else:
-            # skycoord has distances so apply parallax
             obs_icrs_cart = pos_earth + gcrs_p
             icrs_cart = self.icrs.cartesian
             targcart = icrs_cart - obs_icrs_cart
@@ -1575,69 +845,21 @@ class SkyCoord(ShapedLikeNDArray):
             beta_obs = (v_origin_to_earth + gcrs_v) / speed_of_light
             gamma_obs = 1 / np.sqrt(1 - beta_obs.norm()**2)
             gr = location.gravitational_redshift(obstime)
-            # barycentric redshift according to eq 28 in Wright & Eastmann (2014),
-            # neglecting Shapiro delay and effects of the star's own motion
             zb = gamma_obs * (1 + targcart.dot(beta_obs)) / (1 + gr/speed_of_light) - 1
             return zb * speed_of_light
         else:
-            # do a simpler correction ignoring time dilation and gravitational redshift
-            # this is adequate since Heliocentric corrections shouldn't be used if
-            # cm/s precision is required.
             return targcart.dot(v_origin_to_earth + gcrs_v)
 
-    # Table interactions
     @classmethod
     def guess_from_table(cls, table, **coord_kwargs):
-        r"""
-        A convenience method to create and return a new `SkyCoord` from the data
-        in an astropy Table.
-
-        This method matches table columns that start with the case-insensitive
-        names of the the components of the requested frames, if they are also
-        followed by a non-alphanumeric character. It will also match columns
-        that *end* with the component name if a non-alphanumeric character is
-        *before* it.
-
-        For example, the first rule means columns with names like
-        ``'RA[J2000]'`` or ``'ra'`` will be interpreted as ``ra`` attributes for
-        `~astropy.coordinates.ICRS` frames, but ``'RAJ2000'`` or ``'radius'``
-        are *not*. Similarly, the second rule applied to the
-        `~astropy.coordinates.Galactic` frame means that a column named
-        ``'gal_l'`` will be used as the the ``l`` component, but ``gall`` or
-        ``'fill'`` will not.
-
-        The definition of alphanumeric here is based on Unicode's definition
-        of alphanumeric, except without ``_`` (which is normally considered
-        alphanumeric).  So for ASCII, this means the non-alphanumeric characters
-        are ``<space>_!"#$%&'()*+,-./\:;<=>?@[]^`{|}~``).
-
-        Parameters
-        ----------
-        table : astropy.Table
-            The table to load data from.
-        coord_kwargs
-            Any additional keyword arguments are passed directly to this class's
-            constructor.
-
-        Returns
-        -------
-        newsc : same as this class
-            The new `SkyCoord` (or subclass) object.
-        """
         inital_frame = coord_kwargs.get('frame')
         frame = _get_frame([], coord_kwargs)
         coord_kwargs['frame'] = inital_frame
 
         comp_kwargs = {}
         for comp_name in frame.representation_component_names:
-            # this matches things like 'ra[...]'' but *not* 'rad'.
-            # note that the "_" must be in there explicitly, because
-            # "alphanumeric" usually includes underscores.
             starts_with_comp = comp_name + r'(\W|\b|_)'
-            # this part matches stuff like 'center_ra', but *not*
-            # 'aura'
             ends_with_comp = r'.*(\W|\b|_)' + comp_name + r'\b'
-            # the final regex ORs together the two patterns
             rex = re.compile('(' + starts_with_comp + ')|(' + ends_with_comp + ')',
                              re.IGNORECASE | re.UNICODE)
 
@@ -1661,29 +883,8 @@ class SkyCoord(ShapedLikeNDArray):
 
         return cls(**coord_kwargs)
 
-    # Name resolve
     @classmethod
     def from_name(cls, name, frame='icrs'):
-        """
-        Given a name, query the CDS name resolver to attempt to retrieve
-        coordinate information for that object. The search database, sesame
-        url, and  query timeout can be set through configuration items in
-        ``astropy.coordinates.name_resolve`` -- see docstring for
-        `~astropy.coordinates.get_icrs_coordinates` for more
-        information.
-
-        Parameters
-        ----------
-        name : str
-            The name of the object to get coordinates for, e.g. ``'M42'``.
-        frame : str or `BaseCoordinateFrame` class or instance
-            The frame to transform the object to.
-
-        Returns
-        -------
-        coord : SkyCoord
-            Instance of the SkyCoord class.
-        """
 
         from .name_resolve import get_icrs_coordinates
 
@@ -1695,14 +896,9 @@ class SkyCoord(ShapedLikeNDArray):
             return icrs_sky_coord.transform_to(frame)
 
 
-# <----------------Private utility functions below here------------------------->
 
 
 def _get_frame_class(frame):
-    """
-    Get a frame class from the input `frame`, which could be a frame name
-    string, or frame class.
-    """
     import inspect
 
     if isinstance(frame, str):
@@ -1722,22 +918,10 @@ def _get_frame_class(frame):
 
 
 def _get_frame(args, kwargs):
-    """
-    Determine the coordinate frame from input SkyCoord args and kwargs.  This
-    modifies args and/or kwargs in-place to remove the item that provided
-    `frame`.  It also infers the frame if an input coordinate was provided and
-    checks for conflicts.
-
-    This allows for frame to be specified as a string like 'icrs' or a frame
-    class like ICRS, but not an instance ICRS() since the latter could have
-    non-default representation attributes which would require a three-way merge.
-    """
     frame = kwargs.pop('frame', None)
 
     if frame is None and len(args) > 1:
 
-        # We do not allow frames to be passed as positional arguments if data
-        # is passed separately from frame.
 
         for arg in args:
 
@@ -1746,11 +930,8 @@ def _get_frame(args, kwargs):
                                  "argument for the frame, pass it using the "
                                  "frame= keyword instead.".format(arg.__class__.__name__))
 
-    # If the frame is an instance or SkyCoord, we split up the attributes and
-    # make it into a class.
 
     if isinstance(frame, SkyCoord):
-        # Copy any extra attributes if they are not explicitly given.
         for attr in frame._extra_frameattr_names:
             kwargs.setdefault(attr, getattr(frame, attr))
         frame = frame.frame
@@ -1766,11 +947,9 @@ def _get_frame(args, kwargs):
         frame = frame.__class__
 
     if frame is not None:
-        # Frame was provided as kwarg so validate and coerce into corresponding frame.
         frame_cls = _get_frame_class(frame)
         frame_specified_explicitly = True
     else:
-        # Look for the frame in args
         for arg in args:
             try:
                 frame_cls = _get_frame_class(arg)
@@ -1784,18 +963,10 @@ def _get_frame(args, kwargs):
                               "instead.", AstropyDeprecationWarning)
                 break
         else:
-            # Not in args nor kwargs - default to icrs
             frame_cls = ICRS
             frame_specified_explicitly = False
 
-    # Check that the new frame doesn't conflict with existing coordinate frame
-    # if a coordinate is supplied in the args list.  If the frame still had not
-    # been set by this point and a coordinate was supplied, then use that frame.
     for arg in args:
-        # this catches the "single list passed in" case.  For that case we want
-        # to allow the first argument to set the class.  That's OK because
-        # _parse_coordinate_arg goes and checks that the frames match between
-        # the first and all the others
         if (isinstance(arg, (collections.Sequence, np.ndarray)) and
              len(args) == 1 and len(arg) > 0):
             arg = arg[0]
@@ -1809,9 +980,6 @@ def _get_frame(args, kwargs):
             coord_frame_cls = coord_frame_obj.__class__
             frame_diff = coord_frame_obj.get_representation_cls('s')
             if frame_diff is not None:
-                # we do this check because otherwise if there's no default
-                # differential (i.e. it is None), the code below chokes. but
-                # None still gets through if the user *requests* it
                 kwargs.setdefault('differential_type', frame_diff)
 
         if coord_frame_cls is not None:
@@ -1824,7 +992,6 @@ def _get_frame(args, kwargs):
 
     frame_cls_kwargs = {}
 
-    # TODO: deprecate representation, remove this in future
     _normalize_representation_type(kwargs)
 
     if 'representation_type' in kwargs:
@@ -1839,10 +1006,6 @@ def _get_frame(args, kwargs):
 
 
 def _get_representation_component_units(args, kwargs):
-    """
-    Get the unit from kwargs for the *representation* components (not the
-    differentials).
-    """
     if 'unit' not in kwargs:
         units = [None, None, None]
 
@@ -1851,7 +1014,6 @@ def _get_representation_component_units(args, kwargs):
 
         if isinstance(units, str):
             units = [x.strip() for x in units.split(',')]
-            # Allow for input like unit='deg' or unit='m'
             if len(units) == 1:
                 units = [units[0], units[0], units[0]]
         elif isinstance(units, (Unit, IrreducibleUnit)):
@@ -1870,54 +1032,35 @@ def _get_representation_component_units(args, kwargs):
 
 
 def _parse_coordinate_arg(coords, frame, units, init_kwargs):
-    """
-    Single unnamed arg supplied.  This must be:
-    - Coordinate frame with data
-    - Representation
-    - SkyCoord
-    - List or tuple of:
-      - String which splits into two values
-      - Iterable with two values
-      - SkyCoord, frame, or representation objects.
-
-    Returns a dict mapping coordinate attribute names to values (or lists of
-    values)
-    """
-    is_scalar = False  # Differentiate between scalar and list input
-    valid_kwargs = {}  # Returned dict of lon, lat, and distance (optional)
+    is_scalar = False
+    valid_kwargs = {}
 
     frame_attr_names = list(frame.representation_component_names.keys())
     repr_attr_names = list(frame.representation_component_names.values())
     repr_attr_classes = list(frame.representation.attr_classes.values())
     n_attr_names = len(repr_attr_names)
 
-    # Turn a single string into a list of strings for convenience
     if isinstance(coords, str):
         is_scalar = True
         coords = [coords]
 
     if isinstance(coords, (SkyCoord, BaseCoordinateFrame)):
-        # Note that during parsing of `frame` it is checked that any coordinate
-        # args have the same frame as explicitly supplied, so don't worry here.
 
         if not coords.has_data:
             raise ValueError('Cannot initialize from a frame without coordinate data')
 
         data = coords.data.represent_as(frame.representation_type)
 
-        values = []  # List of values corresponding to representation attrs
+        values = []
         repr_attr_name_to_drop = []
         for repr_attr_name in repr_attr_names:
-            # If coords did not have an explicit distance then don't include in initializers.
             if (isinstance(coords.data, UnitSphericalRepresentation) and
                     repr_attr_name == 'distance'):
                 repr_attr_name_to_drop.append(repr_attr_name)
                 continue
 
-            # Get the value from `data` in the eventual representation
             values.append(getattr(data, repr_attr_name))
 
-        # drop the ones that were skipped because they were distances
         for nametodrop in repr_attr_name_to_drop:
             nameidx = repr_attr_names.index(nametodrop)
             del repr_attr_names[nameidx]
@@ -1963,58 +1106,42 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
 
     elif (isinstance(coords, np.ndarray) and coords.dtype.kind in 'if'
           and coords.ndim == 2 and coords.shape[1] <= 3):
-        # 2-d array of coordinate values.  Handle specially for efficiency.
-        values = coords.transpose()  # Iterates over repr attrs
+        values = coords.transpose()
 
     elif isinstance(coords, (collections.Sequence, np.ndarray)):
-        # Handles list-like input.
 
         vals = []
         is_ra_dec_representation = ('ra' in frame.representation_component_names and
                                     'dec' in frame.representation_component_names)
         coord_types = (SkyCoord, BaseCoordinateFrame, BaseRepresentation)
         if any(isinstance(coord, coord_types) for coord in coords):
-            # this parsing path is used when there are coordinate-like objects
-            # in the list - instead of creating lists of values, we create
-            # SkyCoords from the list elements and then combine them.
             scs = [SkyCoord(coord, **init_kwargs) for coord in coords]
 
-            # Check that all frames are equivalent
             for sc in scs[1:]:
                 if not sc.is_equivalent_frame(scs[0]):
                     raise ValueError("List of inputs don't have equivalent "
                                      "frames: {0} != {1}".format(sc, scs[0]))
 
-            # Now use the first to determine if they are all UnitSpherical
             allunitsphrepr = isinstance(scs[0].data, UnitSphericalRepresentation)
 
-            # get the frame attributes from the first coord in the list, because
-            # from the above we know it matches all the others.  First copy over
-            # the attributes that are in the frame itself, then copy over any
-            # extras in the SkyCoord
             for fattrnm in scs[0].frame.frame_attributes:
                 valid_kwargs[fattrnm] = getattr(scs[0].frame, fattrnm)
             for fattrnm in scs[0]._extra_frameattr_names:
                 valid_kwargs[fattrnm] = getattr(scs[0], fattrnm)
 
-            # Now combine the values, to be used below
             values = []
             for data_attr_name, repr_attr_name in zip(frame_attr_names, repr_attr_names):
                 if allunitsphrepr and repr_attr_name == 'distance':
-                    # if they are *all* UnitSpherical, don't give a distance
                     continue
                 data_vals = []
                 for sc in scs:
                     data_val = getattr(sc, data_attr_name)
                     data_vals.append(data_val.reshape(1,) if sc.isscalar else data_val)
                 concat_vals = np.concatenate(data_vals)
-                # Hack because np.concatenate doesn't fully work with Quantity
                 if isinstance(concat_vals, u.Quantity):
                     concat_vals._unit = data_val.unit
                 values.append(concat_vals)
         else:
-            # none of the elements are "frame-like"
-            # turn into a list of lists like [[v1_0, v2_0, v3_0], ... [v1_N, v2_N, v3_N]]
             for coord in coords:
                 if isinstance(coord, str):
                     coord1 = coord.split()
@@ -2024,10 +1151,8 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
                         coord = _parse_ra_dec(coord)
                     else:
                         coord = coord1
-                vals.append(coord)  # Assumes coord is a sequence at this point
+                vals.append(coord)
 
-            # Do some basic validation of the list elements: all have a length and all
-            # lengths the same
             try:
                 n_coords = sorted(set(len(x) for x in vals))
             except Exception:
@@ -2038,7 +1163,6 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
                                  .format(n_coords))
             n_coords = n_coords[0]
 
-            # Must have no more coord inputs than representation attributes
             if n_coords > n_attr_names:
                 raise ValueError('Input coordinates have {0} values but '
                                  'representation {1} only accepts {2}'
@@ -2046,10 +1170,6 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
                                          frame.representation_type.get_name(),
                                          n_attr_names))
 
-            # Now transpose vals to get [(v1_0 .. v1_N), (v2_0 .. v2_N), (v3_0 .. v3_N)]
-            # (ok since we know it is exactly rectangular).  (Note: can't just use zip(*values)
-            # because Longitude et al distinguishes list from tuple so [a1, a2, ..] is needed
-            # while (a1, a2, ..) doesn't work.
             values = [list(x) for x in zip(*vals)]
 
             if is_scalar:
@@ -2057,9 +1177,6 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
     else:
         raise ValueError('Cannot parse coordinates from first argument')
 
-    # Finally we have a list of values from which to create the keyword args
-    # for the frame initialization.  Validate by running through the appropriate
-    # class initializer and supply units (which might be None).
     try:
         for frame_attr_name, repr_attr_class, value, unit in zip(
                 frame_attr_names, repr_attr_classes, values, units):
@@ -2072,18 +1189,6 @@ def _parse_coordinate_arg(coords, frame, units, init_kwargs):
 
 
 def _get_representation_attrs(frame, units, kwargs):
-    """
-    Find instances of the "representation attributes" for specifying data
-    for this frame.  Pop them off of kwargs, run through the appropriate class
-    constructor (to validate and apply unit), and put into the output
-    valid_kwargs.  "Representation attributes" are the frame-specific aliases
-    for the underlying data values in the representation, e.g. "ra" for "lon"
-    for many equatorial spherical representations, or "w" for "x" in the
-    cartesian representation of Galactic.
-
-    This also gets any *differential* kwargs, because they go into the same
-    frame initializer later on.
-    """
     frame_attr_names = frame.representation_component_names.keys()
     repr_attr_classes = frame.representation_type.attr_classes.values()
 
@@ -2093,8 +1198,6 @@ def _get_representation_attrs(frame, units, kwargs):
         if value is not None:
             valid_kwargs[frame_attr_name] = repr_attr_class(value, unit=unit)
 
-    # also check the differentials.  They aren't included in the units keyword,
-    # so we only look for the names.
 
     differential_type = frame.differential_type
     if differential_type is not None:
@@ -2108,32 +1211,10 @@ def _get_representation_attrs(frame, units, kwargs):
 
 
 def _parse_ra_dec(coord_str):
-    """
-    Parse RA and Dec values from a coordinate string. Currently the
-    following formats are supported:
-
-     * space separated 6-value format
-     * space separated <6-value format, this requires a plus or minus sign
-       separation between RA and Dec
-     * sign separated format
-     * JHHMMSS.ss+DDMMSS.ss format, with up to two optional decimal digits
-     * JDDDMMSS.ss+DDMMSS.ss format, with up to two optional decimal digits
-
-    Parameters
-    ----------
-    coord_str : str
-        Coordinate string to parse.
-
-    Returns
-    -------
-    coord : str or list of str
-        Parsed coordinate values.
-    """
 
     if isinstance(coord_str, str):
         coord1 = coord_str.split()
     else:
-        # This exception should never be raised from SkyCoord
         raise TypeError('coord_str must be a single str')
 
     if len(coord1) == 6:

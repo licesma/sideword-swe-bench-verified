@@ -1,0 +1,10 @@
+sideword/1  astropy/io/fits/hdu/nonstandard.py  9 records  ~430 tok
+<module>                                 lead  1L
+FitsHDU                                  doc   8L
+FitsHDU.hdulist#call:fileobj.write       lead  4L
+FitsHDU.fromfile                         doc   11L
+FitsHDU.fromhdulist                      doc   10L
+FitsHDU.fromhdulist#assign:padding       lead  2L
+FitsHDU.fromhdulist#if:len(hdulist) > 1  lead  2L
+FitsHDU._summary                         lead  1L
+FitsHDU._summary#return                  lead  1L

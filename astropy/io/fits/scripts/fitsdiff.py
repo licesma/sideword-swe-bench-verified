@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 import glob
 import logging
 import optparse
@@ -66,11 +65,8 @@ class HelpFormatter(optparse.TitledHelpFormatter):
 
 
 def handle_options(argv=None):
-    # This is a callback--less trouble than actually adding a new action type
     def store_list(option, opt, value, parser):
         setattr(parser.values, option.dest, [])
-        # Accept either a comma-separated list or a filename (starting with @)
-        # containing a value on each line
         if value and value[0] == '@':
             value = value[1:]
             if not os.path.exists(value):
@@ -181,7 +177,6 @@ def handle_options(argv=None):
     parser.add_option_group(group)
     options, args = parser.parse_args(argv)
 
-    # Determine which filenames to compare
     if len(args) != 2:
         parser.error('\n' + textwrap.fill(
             'fitsdiff requires two arguments; see `fitsdiff --help` for more '
@@ -203,7 +198,6 @@ def setup_logging(outfile=None):
         output_handler = logging.StreamHandler()
 
         class LevelFilter(logging.Filter):
-            """Log only messages matching the specified level."""
 
             def __init__(self, name='', level=logging.NOTSET):
                 logging.Filter.__init__(self, name)
@@ -212,8 +206,6 @@ def setup_logging(outfile=None):
             def filter(self, rec):
                 return rec.levelno == self.level
 
-        # File output logs all messages, but stdout logs only INFO messages
-        # (since errors are already logged to stderr)
         output_handler.addFilter(LevelFilter(level=logging.INFO))
 
     output_handler.setFormatter(logging.Formatter('%(message)s'))
@@ -222,7 +214,6 @@ def setup_logging(outfile=None):
 
 def match_files(paths):
     if os.path.isfile(paths[0]) and os.path.isfile(paths[1]):
-        # shortcut if both paths are files
         return [paths]
 
     dirnames = [None, None]
@@ -289,7 +280,6 @@ def main(args=None):
         opts.atol = 0.0
 
     if opts.exact_comparisons:
-        # override the options so that each is the most restrictive
         opts.ignore_keywords = []
         opts.ignore_comments = []
         opts.ignore_fields = []
@@ -314,7 +304,6 @@ def main(args=None):
     identical = []
     try:
         for a, b in files:
-            # TODO: pass in any additional arguments here too
             diff = fits.diff.FITSDiff(
                 a, b,
                 ignore_keywords=opts.ignore_keywords,
@@ -333,8 +322,6 @@ def main(args=None):
     finally:
         if close_file:
             out_file.close()
-        # Close the file if used for the logging output, and remove handlers to
-        # avoid having them multiple times for unit tests.
         for handler in log.handlers:
             if isinstance(handler, logging.FileHandler):
                 handler.close()

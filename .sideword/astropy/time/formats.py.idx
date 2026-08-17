@@ -1,0 +1,105 @@
+sideword/1  astropy/time/formats.py  104 records  ~4630 tok
+<module>                                                  lead   1L
+TIME_FORMATS                                              lead   3L
+FITS_DEPRECATED_SCALES                                    lead   2L
+_regexify_subfmts                                         doc    9L
+TimeFormatMeta                                            doc    4L
+TimeFormatMeta.__new__#if:'name' in members and cls.name != 'astropy_time' lead   3L
+TimeFormat                                                doc    21L
+TimeFormat.__init__#assign:self.scale                     trail  1L
+TimeFormat.scale~1                                        doc    1L
+TimeFormat.cache                                          doc    3L
+TimeFormat._check_val_type                                doc    1L
+TimeFormat._check_val_type#assign:ok1                     lead   1L
+TimeFormat._check_val_type#if:getattr(val1, 'unit', None) is not None/assign:_unit lead   1L
+TimeFormat._check_val_type.asarray_or_scalar              doc    4L
+TimeFormat._check_scale                                   doc    12L
+TimeFormat._check_scale#if:scale is None/assign:scale     trail  1L
+TimeFormat.set_jds                                        doc    4L
+TimeFormat.to_value                                       doc    7L
+TimeJD                                                    doc    6L
+TimeJD.set_jds#call:self._check_scale/arg:self._scale     trail  1L
+TimeMJD                                                   doc    5L
+TimeMJD.set_jds#call:self._check_scale                    lead   4L
+TimeMJD.set_jds#call:self._check_scale/arg:self._scale    trail  1L
+TimeMJD.set_jds#assign:jd1                                trail  1L
+TimeDecimalYear                                           doc    5L
+TimeDecimalYear.set_jds#call:self._check_scale/arg:self._scale trail  1L
+TimeDecimalYear.set_jds#assign:scale                      lead   2L
+TimeDecimalYear.value#assign:iy_start, ims, ids, ihmsfs/arg:scale trail  1L
+TimeDecimalYear.value#assign:scale~2                      lead   2L
+TimeFromEpoch                                             doc    5L
+TimeFromEpoch.__init__#assign:epoch                       lead   1L
+TimeFromEpoch.__init__#call:super().__init__              lead   1L
+TimeFromEpoch.set_jds                                     doc    5L
+TimeFromEpoch.set_jds#param:self                          post   6L
+TimeFromEpoch.set_jds#assign:day, frac                    lead   4L
+TimeFromEpoch.set_jds#try                                 lead   6L
+TimeFromEpoch.to_value#if:self.scale != self.epoch_scale  lead   2L
+TimeUnix                                                  doc    10L
+TimeUnix.unit                                             trail  1L
+TimeCxcSec                                                doc    4L
+TimeCxcSec.unit                                           trail  1L
+TimeGPS                                                   doc    12L
+TimeGPS.unit                                              trail  1L
+TimeGPS.epoch_val2                                        lead   1L
+TimePlotDate.name                                         lead   2L
+TimePlotDate.epoch_val                                    trail  1L
+TimeUnique                                                doc    5L
+TimeAstropyTime                                           doc    6L
+TimeAstropyTime.__new__                                   doc    4L
+TimeDatetime._check_val_type#if:not all(isinstance(val, datetime.datetime) for val in val1.flat) lead   1L
+TimeDatetime.set_jds                                      doc    1L
+TimeDatetime.set_jds#assign:iterator                      lead   1L
+TimeDatetime.to_value                                     doc    16L
+TimeDatetime.to_value#assign:scale                        lead   2L
+TimeDatetime.to_value#assign:iys, ims, ids, ihmsfs/arg:scale trail  1L
+TimezoneInfo                                              doc    8L
+TimeString                                                doc    8L
+TimeString._check_val_type#if:val1.dtype.kind not in ('S', 'U') lead   1L
+TimeString.parse_string                                   doc    1L
+TimeString.parse_string#assign:components                 lead   2L
+TimeString.parse_string#try                               lead   2L
+TimeString.parse_string#for:_, strptime_fmt_or_regex, _ in subfmts/assign:vals[-1] lead   1L
+TimeString.set_jds                                        doc    1L
+TimeString.set_jds#assign:subfmts                         lead   1L
+TimeString.set_jds#assign:to_string                       lead   3L
+TimeString.str_kwargs                                     doc    4L
+TimeString.str_kwargs#assign:_, _, str_fmt                lead   1L
+TimeString.format_string                                  doc    5L
+TimeString.value#assign:subfmts                           lead   2L
+TimeString.value#if:self.precision > 0 and str_fmt.endswith('{sec:02d}') lead   1L
+TimeString.value#assign:outs                              lead   2L
+TimeString._select_subfmts                                doc    4L
+TimeISO                                                   doc    10L
+TimeISO.subfmts#item:('date_hms', '%Y-%m-%d %H:%M:%S', '{year:d}-{mon:02d}-{day:02d} {hour:02d}:{min:02d}:{sec:02d}')/item:'{year:d}-{mon:02d}-{day:02d} {hour:02d}:{min:02d}:{sec:02d}' lead   1L
+TimeISO.parse_string#if:timestr.endswith('Z')             lead   1L
+TimeISOT                                                  doc    12L
+TimeYearDayTime                                           doc    11L
+TimeFITS                                                  doc    21L
+TimeFITS#assign:subfmts~2                                 lead   1L
+TimeFITS.parse_string                                     doc    1L
+TimeFITS.parse_string#for:_, regex, _ in subfmts          lead   1L
+TimeFITS.parse_string#if:tm['scale'] is not None/assign:fits_scale lead   2L
+TimeFITS.parse_string#if:tm['scale'] is not None/assign:fits_realization lead   3L
+TimeFITS.format_string                                    doc    1L
+TimeFITS.value                                            doc    1L
+TimeFITS.value#if:'long' not in self.out_subfmt/assign:jd lead   2L
+TimeEpochDate                                             doc    3L
+TimeEpochDate.set_jds#call:self._check_scale/arg:self._scale trail  1L
+TimeBesselianEpoch                                        doc    1L
+TimeBesselianEpoch._check_val_type                        doc    1L
+TimeJulianEpoch                                           doc    1L
+TimeJulianEpoch.unit                                      trail  1L
+TimeEpochDateString                                       doc    4L
+TimeEpochDateString.set_jds#assign:to_string              lead   1L
+TimeEpochDateString.set_jds#call:self._check_scale/arg:self._scale trail  1L
+TimeEpochDateString.value#assign:str_fmt                  lead   1L
+TimeBesselianEpochString                                  doc    1L
+TimeJulianEpochString                                     doc    1L
+TimeDeltaFormat                                           doc    1L
+TimeDeltaFormat._check_scale                              doc    3L
+TimeDeltaFormat.set_jds#call:self._check_scale/arg:self._scale trail  1L
+TimeDeltaSec                                              doc    1L
+TimeDeltaSec.unit                                         trail  1L
+TimeDeltaJD                                               doc    1L

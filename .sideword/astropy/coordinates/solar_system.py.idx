@@ -1,0 +1,18 @@
+sideword/1  astropy/coordinates/solar_system.py  17 records  ~1270 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+solar_system_ephemeris                                    doc   26L
+solar_system_ephemeris.validate#if:value is None          lead  1L
+solar_system_ephemeris.validate#call:cls.get_kernel       lead  1L
+solar_system_ephemeris.get_kernel#if:cls._kernel is None or cls._kernel.origin != value lead  2L
+_get_kernel                                               doc   4L
+_get_body_barycentric_posvel                              doc   29L
+_get_body_barycentric_posvel#if:kernel is None/else/if:isinstance(body, str)/try lead  1L
+_get_body_barycentric_posvel#if:kernel is None/else/if:isinstance(body, str)/else/assign:kernel_spec lead  2L
+_get_body_barycentric_posvel#if:kernel is None/else/assign:jd1_shape lead  1L
+_get_body_barycentric_posvel#if:kernel is None/else/assign:body_posvel_bary lead  2L
+_get_body_barycentric_posvel#if:kernel is None/else/for:pair in kernel_spec/if:spk.data_type == 3/assign:posvel lead  1L
+_get_body_barycentric_posvel#if:kernel is None/else/for:pair in kernel_spec/if:spk.data_type == 3/else/for:body_p_or_v, p_or_v in zip(body_posvel_bary, spk.generate(jd1, jd2)) lead  4L
+_get_apparent_body_position#if:ephemeris == 'builtin' and body.lower() == 'moon' lead  3L
+_get_apparent_body_position#assign:delta_light_travel_time lead  1L
+_apparent_position_in_true_coordinates                    doc   4L

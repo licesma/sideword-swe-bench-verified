@@ -1,0 +1,7 @@
+sideword/1  astropy/utils/compat/misc.py  6 records  ~380 tok
+<module>                 lead  1L
+<module>                 doc   6L
+possible_filename        doc   10L
+override__dir__          doc   14L
+override__dir__#param:f  post  1L
+namedtuple_asdict        doc   8L

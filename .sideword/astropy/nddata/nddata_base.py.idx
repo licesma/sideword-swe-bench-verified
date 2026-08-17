@@ -1,0 +1,9 @@
+sideword/1  astropy/nddata/nddata_base.py  8 records  ~310 tok
+<module>                lead  2L
+NDDataBase              doc   7L
+NDDataBase.data         doc   2L
+NDDataBase.mask         doc   5L
+NDDataBase.unit         doc   2L
+NDDataBase.wcs          doc   2L
+NDDataBase.meta         doc   4L
+NDDataBase.uncertainty  doc   6L

@@ -1,0 +1,36 @@
+sideword/1  astropy/modeling/utils.py  35 records  ~2390 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+ExpressionTree.__init__#if:right is not None and left is right lead   2L
+ExpressionTree.__getstate__#return                        lead   2L
+ExpressionTree.inputs_map                                 doc    3L
+ExpressionTree.inputs_map#if:not isinstance(self.value, str) trail  1L
+ExpressionTree.inputs_map#if:not isinstance(self.value, str)/elif:self.value == '&'/for:i, inp in enumerate(self.inputs)/if:i < len(self.left.inputs) trail  1L
+ExpressionTree.inputs_map#if:not isinstance(self.value, str)/elif:self.value == '&'/for:i, inp in enumerate(self.inputs)/if:i < len(self.left.inputs)/else trail  1L
+ExpressionTree.outputs_map                                doc    3L
+ExpressionTree.outputs_map#if:not isinstance(self.value, str) trail  1L
+ExpressionTree.outputs_map#if:not isinstance(self.value, str)/elif:self.value == '&'/for:i, out in enumerate(self.outputs)/if:i < len(self.left.outputs) trail  1L
+ExpressionTree.outputs_map#if:not isinstance(self.value, str)/elif:self.value == '&'/for:i, out in enumerate(self.outputs)/if:i < len(self.left.outputs)/else trail  1L
+ExpressionTree.evaluate                                   doc    18L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/call:stack.append lead   3L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/else/if:len(stack) < 2/continue lead   3L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/else/for:operand in (left, right)/if:operand[-1] == -1 lead   1L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/else/if:len(operands) == 2/assign:left, right lead   3L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/else/if:len(operands) == 2/elif:len(operands) == 0/call:stack.append lead   9L
+ExpressionTree.evaluate#for:node in self.traverse_postorder()/if:node.isleaf/else/if:len(operands) == 2/else/call:stack.extend lead   4L
+ExpressionTree.copy#param:self                            post   3L
+AliasDict.__iter__                                        doc    4L
+AliasDict.__len__#return                                  lead   3L
+AliasDict.__repr__#assign:store_copy                      lead   1L
+_BoundingBox                                              doc    11L
+_BoundingBox.__new__#if:_model is not None/assign:self._model lead   2L
+_BoundingBox.validate                                     doc    12L
+poly_map_domain                                           doc    12L
+comb                                                      doc    11L
+array_repr_oneline                                        doc    3L
+combine_labels                                            doc    8L
+ellipse_extent                                            doc    50L
+get_inputs_and_params                                     doc    13L
+_combine_equivalency_dict#assign:eq                       lead   3L
+_to_radian                                                doc    1L
+_to_orig_unit                                             doc    1L

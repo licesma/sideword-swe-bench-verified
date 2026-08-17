@@ -1,4 +1,3 @@
-"""Various implementations of the Lomb-Scargle Periodogram"""
 
 from .main import lombscargle, available_methods
 from .chi2_impl import lombscargle_chi2

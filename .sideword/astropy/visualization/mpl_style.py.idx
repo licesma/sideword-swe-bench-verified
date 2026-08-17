@@ -1,0 +1,22 @@
+sideword/1  astropy/visualization/mpl_style.py  21 records  ~350 tok
+<module>                                     lead   1L
+<module>#import:..utils                      lead   3L
+MATPLOTLIB_GE_1_5                            lead   1L
+astropy_mpl_style_1                          lead   1L
+astropy_mpl_style_1#key:lines.linewidth      lead   1L
+astropy_mpl_style_1#key:patch.linewidth      lead   1L
+astropy_mpl_style_1#key:image.cmap           lead   1L
+astropy_mpl_style_1#key:font.size            lead   1L
+astropy_mpl_style_1#key:axes.facecolor       lead   1L
+astropy_mpl_style_1#key:xtick.major.size     lead   1L
+astropy_mpl_style_1#key:legend.fancybox      lead   1L
+astropy_mpl_style_1#key:figure.figsize       lead   1L
+astropy_mpl_style_1#key:savefig.dpi          lead   1L
+color_cycle#item:'#348ABD'                   trail  1L
+color_cycle#item:'#7A68A6'                   trail  1L
+color_cycle#item:'#A60628'                   trail  1L
+color_cycle#item:'#467821'                   trail  1L
+color_cycle#item:'#CF4457'                   trail  1L
+color_cycle#item:'#188487'                   trail  1L
+color_cycle#item:'#E24A33'                   trail  1L
+<module>#if:MATPLOTLIB_GE_1_5/import:cycler  lead   1L

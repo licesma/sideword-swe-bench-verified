@@ -1,0 +1,9 @@
+sideword/1  astropy/_erfa/setup_package.py  8 records  ~340 tok
+<module>                                                  lead  1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES) lead  3L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/assign:erfa_mtime lead  1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > erfa_mtime/return lead  1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > erfa_mtime/elif:version.release/call:log.warn lead  2L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/if:gen_mtime > erfa_mtime/elif:version.release post  1L
+preprocess_source#if:all(os.path.exists(filename) for filename in GEN_FILES)/try lead  1L
+get_extensions#if:setup_helpers.use_system_library('erfa')/else/assign:erfafns lead  1L

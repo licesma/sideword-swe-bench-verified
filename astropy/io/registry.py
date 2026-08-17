@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import contextlib
@@ -28,44 +27,14 @@ PATH_TYPES = (str, pathlib.Path)
 
 
 class IORegistryError(Exception):
-    """Custom error for registry clashes.
-    """
     pass
 
 
-# If multiple formats are added to one class the update of the docs is quite
-# expensive. Classes for which the doc update is temporarly delayed are added
-# to this set.
 _delayed_docs_classes = set()
 
 
 @contextlib.contextmanager
 def delay_doc_updates(cls):
-    """Contextmanager to disable documentation updates when registering
-    reader and writer. The documentation is only built once when the
-    contextmanager exits.
-
-    .. versionadded:: 1.3
-
-    Parameters
-    ----------
-    cls : class
-        Class for which the documentation updates should be delayed.
-
-    Notes
-    -----
-    Registering mutliple readers and writers can cause significant overhead
-    because the documentation of the corresponding ``read`` and ``write``
-    methods are build every time.
-
-    .. warning::
-        This contextmanager is experimental and may be replaced by a more
-        general approach.
-
-    Examples
-    --------
-    see for example the source code of ``astropy.table.__init__``.
-    """
     _delayed_docs_classes.add(cls)
 
     yield
@@ -76,25 +45,6 @@ def delay_doc_updates(cls):
 
 
 def get_formats(data_class=None, readwrite=None):
-    """
-    Get the list of registered I/O formats as a Table.
-
-    Parameters
-    ----------
-    data_class : classobj, optional
-        Filter readers/writer to match data class (default = all classes).
-
-    readwrite : str or None, optional
-        Search only for readers (``"Read"``) or writers (``"Write"``). If None
-        search for both.  Default is None.
-
-        .. versionadded:: 1.3
-
-    Returns
-    -------
-    format_table : Table
-        Table of available I/O formats.
-    """
     from ..table import Table
 
     format_classes = sorted(set(_readers) | set(_writers), key=itemgetter(0))
@@ -109,8 +59,6 @@ def get_formats(data_class=None, readwrite=None):
         has_write = 'Yes' if format_class in _writers else 'No'
         has_identify = 'Yes' if format_class in _identifiers else 'No'
 
-        # Check if this is a short name (e.g. 'rdb') which is deprecated in
-        # favor of the full 'ascii.rdb'.
         ascii_format_class = ('ascii.' + format_class[0], format_class[1])
 
         deprecated = 'Yes' if ascii_format_class in format_classes else ''
@@ -127,10 +75,7 @@ def get_formats(data_class=None, readwrite=None):
             raise ValueError('unrecognized value for "readwrite": {0}.\n'
                              'Allowed are "Read" and "Write" and None.')
 
-    # Sorting the list of tuples is much faster than sorting it after the table
-    # is created. (#5262)
     if rows:
-        # Indices represent "Data Class", "Deprecated" and "Format".
         data = list(zip(*sorted(rows, key=itemgetter(0, 5, 1))))
     else:
         data = None
@@ -144,47 +89,32 @@ def get_formats(data_class=None, readwrite=None):
 
 
 def _update__doc__(data_class, readwrite):
-    """
-    Update the docstring to include all the available readers / writers for the
-    ``data_class.read`` or ``data_class.write`` functions (respectively).
-    """
     FORMATS_TEXT = 'The available built-in formats are:'
 
-    # Get the existing read or write method and its docstring
     class_readwrite_func = getattr(data_class, readwrite)
 
     if not isinstance(class_readwrite_func.__doc__, str):
-        # No docstring--could just be test code, or possibly code compiled
-        # without docstrings
         return
 
     lines = class_readwrite_func.__doc__.splitlines()
 
-    # Find the location of the existing formats table if it exists
     sep_indices = [ii for ii, line in enumerate(lines) if FORMATS_TEXT in line]
     if sep_indices:
-        # Chop off the existing formats table, including the initial blank line
         chop_index = sep_indices[0]
         lines = lines[:chop_index]
 
-    # Find the minimum indent, skipping the first line because it might be odd
     matches = [re.search(r'(\S)', line) for line in lines[1:]]
     left_indent = ' ' * min(match.start() for match in matches if match)
 
-    # Get the available unified I/O formats for this class
-    # Include only formats that have a reader, and drop the 'Data class' column
     format_table = get_formats(data_class, readwrite.capitalize())
     format_table.remove_column('Data class')
 
-    # Get the available formats as a table, then munge the output of pformat()
-    # a bit and put it into the docstring.
     new_lines = format_table.pformat(max_lines=-1, max_width=80)
     table_rst_sep = re.sub('-', '=', new_lines[1])
     new_lines[1] = table_rst_sep
     new_lines.insert(0, table_rst_sep)
     new_lines.append(table_rst_sep)
 
-    # Check for deprecated names and include a warning at the end.
     if 'Deprecated' in format_table.colnames:
         new_lines.extend(['',
                           'Deprecated format names like ``aastex`` will be '
@@ -194,8 +124,6 @@ def _update__doc__(data_class, readwrite):
     new_lines = [FORMATS_TEXT, ''] + new_lines
     lines.extend([left_indent + line for line in new_lines])
 
-    # Depending on Python version and whether class_readwrite_func is
-    # an instancemethod or classmethod, one of the following will work.
     try:
         class_readwrite_func.__doc__ = '\n'.join(lines)
     except AttributeError:
@@ -203,22 +131,6 @@ def _update__doc__(data_class, readwrite):
 
 
 def register_reader(data_format, data_class, function, force=False):
-    """
-    Register a reader function.
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier. This is the string that will be used to
-        specify the data type when reading.
-    data_class : classobj
-        The class of the object that the reader produces.
-    function : function
-        The function to read in a data object.
-    force : bool, optional
-        Whether to override any existing function if already present.
-        Default is ``False``.
-    """
 
     if not (data_format, data_class) in _readers or force:
         _readers[(data_format, data_class)] = function
@@ -232,16 +144,6 @@ def register_reader(data_format, data_class, function, force=False):
 
 
 def unregister_reader(data_format, data_class):
-    """
-    Unregister a reader function
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier.
-    data_class : classobj
-        The class of the object that the reader produces.
-    """
 
     if (data_format, data_class) in _readers:
         _readers.pop((data_format, data_class))
@@ -254,22 +156,6 @@ def unregister_reader(data_format, data_class):
 
 
 def register_writer(data_format, data_class, function, force=False):
-    """
-    Register a table writer function.
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier. This is the string that will be used to
-        specify the data type when writing.
-    data_class : classobj
-        The class of the object that can be written.
-    function : function
-        The function to write out a data object.
-    force : bool, optional
-        Whether to override any existing function if already present.
-        Default is ``False``.
-    """
 
     if not (data_format, data_class) in _writers or force:
         _writers[(data_format, data_class)] = function
@@ -283,16 +169,6 @@ def register_writer(data_format, data_class, function, force=False):
 
 
 def unregister_writer(data_format, data_class):
-    """
-    Unregister a writer function
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier.
-    data_class : classobj
-        The class of the object that can be written.
-    """
 
     if (data_format, data_class) in _writers:
         _writers.pop((data_format, data_class))
@@ -358,16 +234,6 @@ def register_identifier(data_format, data_class, identifier, force=False):
 
 
 def unregister_identifier(data_format, data_class):
-    """
-    Unregister an identifier function
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier.
-    data_class : classobj
-        The class of the object that can be read/written.
-    """
 
     if (data_format, data_class) in _identifiers:
         _identifiers.pop((data_format, data_class))
@@ -377,33 +243,6 @@ def unregister_identifier(data_format, data_class):
 
 
 def identify_format(origin, data_class_required, path, fileobj, args, kwargs):
-    """Loop through identifiers to see which formats match.
-
-    Parameters
-    ----------
-    origin : str
-        A string ``"read`` or ``"write"`` identifying whether the file is to be
-        opened for reading or writing.
-    data_class_required : object
-        The specified class for the result of `read` or the class that is to be
-        written.
-    path : str, other path object or None
-        The path to the file or None.
-    fileobj : File object or None.
-        An open file object to read the file's contents, or ``None`` if the
-        file could not be opened.
-    args : sequence
-        Positional arguments for the `read` or `write` function. Note that
-        these must be provided as sequence.
-    kwargs : dict-like
-        Keyword arguments for the `read` or `write` function. Note that this
-        parameter must be `dict`-like.
-
-    Returns
-    -------
-    valid_formats : list
-        List of matching formats.
-    """
     valid_formats = []
     for data_format, data_class in _identifiers:
         if _is_best_match(data_class_required, data_class, _identifiers):
@@ -422,21 +261,6 @@ def _get_format_table_str(data_class, readwrite):
 
 
 def get_reader(data_format, data_class):
-    """Get reader for ``data_format``.
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier. This is the string that is used to
-        specify the data type when reading/writing.
-    data_class : classobj
-        The class of the object that can be written.
-
-    Returns
-    -------
-    reader : callable
-        The registered reader function for this format and class.
-    """
     readers = [(fmt, cls) for fmt, cls in _readers if fmt == data_format]
     for reader_format, reader_class in readers:
         if _is_best_match(data_class, reader_class, readers):
@@ -450,21 +274,6 @@ def get_reader(data_format, data_class):
 
 
 def get_writer(data_format, data_class):
-    """Get writer for ``data_format``.
-
-    Parameters
-    ----------
-    data_format : str
-        The data format identifier. This is the string that is used to
-        specify the data type when reading/writing.
-    data_class : classobj
-        The class of the object that can be written.
-
-    Returns
-    -------
-    writer : callable
-        The registered writer function for this format and class.
-    """
     writers = [(fmt, cls) for fmt, cls in _writers if fmt == data_format]
     for writer_format, writer_class in writers:
         if _is_best_match(data_class, writer_class, writers):
@@ -478,11 +287,6 @@ def get_writer(data_format, data_class):
 
 
 def read(cls, *args, format=None, **kwargs):
-    """
-    Read in data.
-
-    The arguments passed to this method depend on the format.
-    """
 
     ctx = None
     try:
@@ -493,7 +297,6 @@ def read(cls, *args, format=None, **kwargs):
             if len(args):
                 if isinstance(args[0], PATH_TYPES):
                     from ..utils.data import get_readable_fileobj
-                    # path might be a pathlib.Path object
                     if isinstance(args[0], pathlib.Path):
                         args = (str(args[0]),) + args[1:]
                     path = args[0]
@@ -517,9 +320,6 @@ def read(cls, *args, format=None, **kwargs):
         data = reader(*args, **kwargs)
 
         if not isinstance(data, cls):
-            # User has read with a subclass where only the parent class is
-            # registered.  This returns the parent class, so try coercing
-            # to desired subclass.
             try:
                 data = cls(data)
             except Exception:
@@ -533,18 +333,12 @@ def read(cls, *args, format=None, **kwargs):
 
 
 def write(data, *args, format=None, **kwargs):
-    """
-    Write out data.
-
-    The arguments passed to this method depend on the format.
-    """
 
     if format is None:
         path = None
         fileobj = None
         if len(args):
             if isinstance(args[0], PATH_TYPES):
-                # path might be a pathlib.Path object
                 if isinstance(args[0], pathlib.Path):
                     args = (str(args[0]),) + args[1:]
                 path = args[0]
@@ -561,30 +355,17 @@ def write(data, *args, format=None, **kwargs):
 
 
 def _is_best_match(class1, class2, format_classes):
-    """
-    Determine if class2 is the "best" match for class1 in the list
-    of classes.  It is assumed that (class2 in classes) is True.
-    class2 is the the best match if:
-
-    - ``class1`` is a subclass of ``class2`` AND
-    - ``class2`` is the nearest ancestor of ``class1`` that is in classes
-      (which includes the case that ``class1 is class2``)
-    """
     if issubclass(class1, class2):
         classes = {cls for fmt, cls in format_classes}
         for parent in class1.__mro__:
-            if parent is class2:  # class2 is closest registered ancestor
+            if parent is class2:
                 return True
-            if parent in classes:  # class2 was superceded
+            if parent in classes:
                 return False
     return False
 
 
 def _get_valid_format(mode, cls, path, fileobj, args, kwargs):
-    """
-    Returns the first valid format that can be used to read/write the data in
-    question.  Mode can be either 'read' or 'write'.
-    """
 
     valid_formats = identify_format(mode, cls, path, fileobj, args, kwargs)
 

@@ -1,28 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This package contains the coordinate frames actually implemented by astropy.
-
-Users shouldn't use this module directly, but rather import from the
-`astropy.coordinates` module.  While it is likely to exist for the long-term,
-the existence of this package and details of its organization should be
-considered an implementation detail, and is not guaranteed to hold for future
-versions of astropy.
-
-Notes
------
-The builtin frame classes are all imported automatically into this package's
-namespace, so there's no need to access the sub-modules directly.
-
-To implement a new frame in Astropy, a developer should add the frame as a new
-module in this package.  Any "self" transformations (i.e., those that transform
-from one frame to another frame of the same class) should be included in that
-module.  Transformation functions connecting the new frame to other frames
-should be in a separate module, which should be imported in this package's
-``__init__.py`` to ensure the transformations are hooked up when this package is
-imported.  Placing the trasnformation functions in separate modules avoids
-circular dependencies, because they need references to the frame classes.
-"""
 
 from .baseradec import BaseRADecFrame
 from .icrs import ICRS
@@ -40,7 +16,6 @@ from .hcrs import HCRS
 from .ecliptic import (GeocentricTrueEcliptic, BarycentricTrueEcliptic,
                        HeliocentricTrueEcliptic, BaseEclipticFrame)
 from .skyoffset import SkyOffsetFrame
-# need to import transformations so that they get registered in the graph
 from . import icrs_fk5_transforms
 from . import fk4_fk5_transforms
 from . import galactic_transforms
@@ -50,7 +25,6 @@ from . import cirs_observed_transforms
 from . import intermediate_rotation_transforms
 from . import ecliptic_transforms
 
-# we define an __all__ because otherwise the transformation modules get included
 __all__ = ['ICRS', 'FK5', 'FK4', 'FK4NoETerms', 'Galactic', 'Galactocentric',
            'Supergalactic', 'AltAz', 'GCRS', 'CIRS', 'ITRS', 'HCRS',
            'PrecessedGeocentric', 'GeocentricTrueEcliptic',
@@ -60,10 +34,6 @@ __all__ = ['ICRS', 'FK5', 'FK4', 'FK4NoETerms', 'Galactic', 'Galactocentric',
 
 
 def _make_transform_graph_docs():
-    """
-    Generates a string for use with the coordinate package's docstring
-    to show the available transforms and coordinate systems
-    """
     import inspect
     from textwrap import dedent
     from ..baseframe import BaseCoordinateFrame, frame_transform_graph
@@ -72,8 +42,6 @@ def _make_transform_graph_docs():
     coosys = [item for item in globals().values()
               if isclass(item) and issubclass(item, BaseCoordinateFrame)]
 
-    # currently, all of the priorities are set to 1, so we don't need to show
-    #   then in the transform graph.
     graphstr = frame_transform_graph.to_dot_graph(addnodes=coosys,
                                                   priorities=False)
 
@@ -97,7 +65,6 @@ def _make_transform_graph_docs():
 
     docstr = dedent(docstr) + '    ' + graphstr.replace('\n', '\n    ')
 
-    # colors are in dictionary at the bottom of transformations.py
     from ..transformations import trans_to_color
     html_list_items = []
     for cls, color in trans_to_color.items():

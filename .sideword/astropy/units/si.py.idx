@@ -1,0 +1,25 @@
+sideword/1  astropy/units/si.py  24 records  ~720 tok
+<module>                        lead    1L
+<module>                        doc     5L
+<module>#call:def_unit~1        lead    2L
+<module>#call:def_unit~2        lead    2L
+<module>#call:def_unit~5        lead    2L
+<module>#call:def_unit~6        lead    2L
+<module>#assign:arcsec._format  lead    1L
+<module>#call:def_unit~14       lead    2L
+<module>#call:def_unit~23       lead    2L
+<module>#call:def_unit~24       lead    2L
+<module>#call:def_unit~27       lead    2L
+<module>#call:def_unit~28       lead    2L
+<module>#call:def_unit~30       lead    2L
+<module>#call:def_unit~31       lead    2L
+<module>#call:def_unit~33       lead    2L
+<module>#call:def_unit~35       lead    2L
+<module>#call:def_unit~36       lead    2L
+<module>#call:def_unit~42       lead    2L
+<module>#call:def_unit~45       lead    2L
+<module>#call:def_unit~48       lead    2L
+bases                           lead    2L
+<module>#del:UnitBase           lead    2L
+<module>#import:.utils          lead~1  2L
+<module>#import:.utils          lead~2  2L

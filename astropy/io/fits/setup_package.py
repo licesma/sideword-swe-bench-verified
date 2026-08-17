@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see PYFITS.rst
 
 import os
 
@@ -10,7 +9,6 @@ from astropy_helpers.distutils_helpers import get_distutils_build_option
 
 
 def _get_compression_extension():
-    # 'numpy' will be replaced with the proper path to the numpy includes
     cfg = setup_helpers.DistutilsExtensionArgs()
     cfg['include_dirs'].append('numpy')
     cfg['sources'].append(os.path.join(os.path.dirname(__file__), 'src',
@@ -18,9 +16,6 @@ def _get_compression_extension():
 
     if not setup_helpers.use_system_library('cfitsio'):
         if setup_helpers.get_compiler_option() == 'msvc':
-            # These come from the CFITSIO vcc makefile, except the last
-            # which ensures on windows we do not include unistd.h (in regular
-            # compilation of cfitsio, an empty file would be generated)
             cfg['extra_compile_args'].extend(
                 ['/D', '"WIN32"',
                  '/D', '"_WINDOWS"',
@@ -34,16 +29,13 @@ def _get_compression_extension():
             ])
 
             if not get_distutils_build_option('debug'):
-                # these switches are to silence warnings from compiling CFITSIO
-                # For full silencing, some are added that only are used in
-                # later versions of gcc (versions approximate; see #6474)
                 cfg['extra_compile_args'].extend([
                     '-Wno-strict-prototypes',
                     '-Wno-unused',
                     '-Wno-uninitialized',
-                    '-Wno-unused-result',  # gcc >~4.8
-                    '-Wno-misleading-indentation',  # gcc >~7.2
-                    '-Wno-format-overflow',  # gcc >~7.2
+                    '-Wno-unused-result',
+                    '-Wno-misleading-indentation',
+                    '-Wno-format-overflow',
                 ])
 
         cfitsio_lib_path = os.path.join('cextern', 'cfitsio', 'lib')
@@ -65,7 +57,6 @@ def get_extensions():
 
 
 def get_package_data():
-    # Installs the testing data files
     return {
         'astropy.io.fits.tests': [os.path.join('data', '*.fits')]}
 

@@ -1,0 +1,9 @@
+sideword/1  astropy/units/deprecated.py  8 records  ~240 tok
+<module>                                 lead    1L
+_initialize_module#import:.~1            lead    1L
+_initialize_module#call:_add_prefixes~1  lead    1L
+<module>#import:.utils                   lead~1  2L
+<module>#import:.utils                   lead~2  2L
+enable                                   doc     8L
+enable#import:.core                      lead    1L
+enable#import:inspect                    lead    1L

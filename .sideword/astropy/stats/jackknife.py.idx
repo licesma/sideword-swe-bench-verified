@@ -1,0 +1,8 @@
+sideword/1  astropy/stats/jackknife.py  7 records  ~420 tok
+<module>                                   lead  1L
+jackknife_resampling                       doc   32L
+jackknife_stats#assign:n                   lead  1L
+jackknife_stats#assign:bias                lead  1L
+jackknife_stats#assign:std_err             lead  1L
+jackknife_stats#assign:estimate            lead  1L
+jackknife_stats#if:not (0 < conf_lvl < 1)  lead  1L

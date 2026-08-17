@@ -1,0 +1,6 @@
+sideword/1  astropy/io/fits/_numpy_hacks.py  5 records  ~520 tok
+<module>                               doc    5L
+realign_dtype                          doc    22L
+realign_dtype#assign:cls, args, state  lead   6L
+realign_dtype#assign:itemsize          trail  1L
+realign_dtype#assign:itemsize          post   1L

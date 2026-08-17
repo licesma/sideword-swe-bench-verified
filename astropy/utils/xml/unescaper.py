@@ -1,38 +1,18 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""URL unescaper functions."""
 
-# STDLIB
 from xml.sax import saxutils
 
 
 __all__ = ['unescape_all']
 
-# This is DIY
 _bytes_entities = {b'&amp;': b'&', b'&lt;': b'<', b'&gt;': b'>',
                    b'&amp;&amp;': b'&', b'&&': b'&', b'%2F': b'/'}
 _bytes_keys = [b'&amp;&amp;', b'&&', b'&amp;', b'&lt;', b'&gt;', b'%2F']
 
-# This is used by saxutils
 _str_entities = {'&amp;&amp;': '&', '&&': '&', '%2F': '/'}
 _str_keys = ['&amp;&amp;', '&&', '&amp;', '&lt;', '&gt;', '%2F']
 
 
 def unescape_all(url):
-    """Recursively unescape a given URL.
-
-    .. note:: '&amp;&amp;' becomes a single '&'.
-
-    Parameters
-    ----------
-    url : str or bytes
-        URL to unescape.
-
-    Returns
-    -------
-    clean_url : str or bytes
-        Unescaped URL.
-
-    """
     if isinstance(url, bytes):
         func2use = _unescape_bytes
         keys2use = _bytes_keys

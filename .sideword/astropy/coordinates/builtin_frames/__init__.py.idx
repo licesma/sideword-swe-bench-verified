@@ -1,0 +1,8 @@
+sideword/1  astropy/coordinates/builtin_frames/__init__.py  7 records  ~490 tok
+<module>                                             lead  1L
+<module>                                             doc   23L
+<module>#import:.~1                                  lead  1L
+__all__                                              lead  1L
+_make_transform_graph_docs                           doc   4L
+_make_transform_graph_docs#assign:graphstr           lead  2L
+_make_transform_graph_docs#import:..transformations  lead  1L

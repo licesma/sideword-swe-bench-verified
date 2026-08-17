@@ -1,0 +1,30 @@
+sideword/1  astropy/visualization/wcsaxes/core.py  29 records  ~2650 tok
+<module>                                                  lead  1L
+_WCSAxesArtist                                            doc   12L
+WCSAxes                                                   doc   45L
+WCSAxes.transData                                         lead  2L
+WCSAxes._hide_parent_artists#for:s in self.spines.values() lead  1L
+WCSAxes.imshow                                            lead  3L
+WCSAxes.imshow                                            doc   11L
+WCSAxes.imshow#try                                        lead  2L
+WCSAxes.imshow#try/except:ImportError/pass                lead  2L
+WCSAxes.plot_coord                                        doc   23L
+WCSAxes.plot_coord#if:isinstance(args[0], (SkyCoord, BaseCoordinateFrame))/assign:frame0 lead  1L
+WCSAxes.reset_wcs                                         doc   3L
+WCSAxes.reset_wcs#if:wcs is None and transform is None    lead  1L
+WCSAxes.reset_wcs#if:wcs is None and transform is None/else/if:wcs is not None lead  4L
+WCSAxes.reset_wcs#if:hasattr(self, 'coords')              lead  4L
+WCSAxes.reset_wcs#if:self.frame_class is RectangularFrame lead  1L
+WCSAxes.reset_wcs#if:self.frame_class is RectangularFrame/elif:self.frame_class is EllipticalFrame lead  1L
+WCSAxes.draw_wcsaxes#assign:self._bboxes                  lead  2L
+WCSAxes.draw_wcsaxes#assign:ticklabels_bbox               lead  1L
+WCSAxes.draw#assign:locator                               lead  3L
+WCSAxes.draw#if:self._axisbelow is True/else/call:self._wcsaxesartist.set_zorder lead  1L
+WCSAxes.draw#call:self.coords.frame._update_patch_path    lead  1L
+WCSAxes.get_coords_overlay#if:isinstance(frame, WCS)      lead  2L
+WCSAxes.get_coords_overlay#call:coords[0].set_axislabel_position lead  1L
+WCSAxes.get_transform                                     doc   30L
+WCSAxes._get_transform_no_transdata                       doc   3L
+WCSAxes.grid                                              doc   13L
+WCSAxesSubplot                                            lead  3L
+WCSAxesSubplot                                            doc   3L

@@ -1,17 +1,9 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This package contains functions for reading and writing HDF5 tables that are
-not meant to be used directly, but instead are available as readers/writers in
-`astropy.table`. See :ref:`table_io` for more details.
-"""
 
 import os
 import warnings
 
 import numpy as np
 
-# NOTE: Do not import anything from astropy.table here.
-# https://github.com/astropy/astropy/issues/6604
 from ...utils.exceptions import AstropyUserWarning, AstropyDeprecationWarning
 
 HDF5_SIGNATURE = b'\x89HDF\r\n\x1a\n'
@@ -25,9 +17,6 @@ def meta_path(path):
 
 
 def _find_all_structured_arrays(handle):
-    """
-    Find all structured arrays in an HDF5 file
-    """
     import h5py
     structured_arrays = []
 
@@ -59,38 +48,15 @@ def is_hdf5(origin, filepath, fileobj, *args, **kwargs):
 
 
 def read_table_hdf5(input, path=None):
-    """
-    Read a Table object from an HDF5 file
-
-    This requires `h5py <http://www.h5py.org/>`_ to be installed. If more than one
-    table is present in the HDF5 file or group, the first table is read in and
-    a warning is displayed.
-
-    Parameters
-    ----------
-    input : str or :class:`h5py:File` or :class:`h5py:Group` or
-        :class:`h5py:Dataset` If a string, the filename to read the table from.
-        If an h5py object, either the file or the group object to read the
-        table from.
-    path : str
-        The path from which to read the table inside the HDF5 file.
-        This should be relative to the input file or group.
-    """
 
     try:
         import h5py
     except ImportError:
         raise Exception("h5py is required to read and write HDF5 files")
 
-    # This function is iterative, and only gets to writing the file when
-    # the input is an hdf5 Group. Moreover, the input variable is changed in
-    # place.
-    # Here, we save its value to be used at the end when the conditions are
-    # right.
     input_save = input
     if isinstance(input, (h5py.highlevel.File, h5py.highlevel.Group)):
 
-        # If a path was specified, follow the path
 
         if path is not None:
             try:
@@ -98,14 +64,9 @@ def read_table_hdf5(input, path=None):
             except (KeyError, ValueError):
                 raise OSError("Path {0} does not exist".format(path))
 
-        # `input` is now either a group or a dataset. If it is a group, we
-        # will search for all structured arrays inside the group, and if there
-        # is one we can proceed otherwise an error is raised. If it is a
-        # dataset, we just proceed with the reading.
 
         if isinstance(input, h5py.highlevel.Group):
 
-            # Find all structured arrays in group
             arrays = _find_all_structured_arrays(input)
 
             if len(arrays) == 0:
@@ -121,8 +82,6 @@ def read_table_hdf5(input, path=None):
 
     elif not isinstance(input, h5py.highlevel.Dataset):
 
-        # If a file object was passed, then we need to extract the filename
-        # because h5py cannot properly read in file objects.
 
         if hasattr(input, 'read'):
             try:
@@ -130,8 +89,6 @@ def read_table_hdf5(input, path=None):
             except AttributeError:
                 raise TypeError("h5py can only open regular files")
 
-        # Open the file for reading, and recursively call read_table_hdf5 with
-        # the file object and the path.
 
         f = h5py.File(input, 'r')
 
@@ -140,19 +97,11 @@ def read_table_hdf5(input, path=None):
         finally:
             f.close()
 
-    # If we are here, `input` should be a Dataset object, which we can now
-    # convert to a Table.
 
-    # Create a Table object
     from ...table import Table, meta, serialize
 
     table = Table(np.array(input))
 
-    # Read the meta-data from the file. For back-compatibility, we can read
-    # the old file format where the serialized metadata were saved in the
-    # attributes of the HDF5 dataset.
-    # In the new format, instead, metadata are stored in a new dataset in the
-    # same file. This is introduced in Astropy 3.0
     old_version_meta = META_KEY in input.attrs
     new_version_meta = path is not None and meta_path(path) in input_save
     if old_version_meta or new_version_meta:
@@ -171,31 +120,20 @@ def read_table_hdf5(input, path=None):
                 if attr in header_cols[col.name]:
                     setattr(col, attr, header_cols[col.name][attr])
 
-        # Construct new table with mixins, using tbl.meta['__serialized_columns__']
-        # as guidance.
         table = serialize._construct_mixins_from_columns(table)
 
     else:
-        # Read the meta-data from the file
         table.meta.update(input.attrs)
 
     return table
 
 
 def _encode_mixins(tbl):
-    """Encode a Table ``tbl`` that may have mixin columns to a Table with only
-    astropy Columns + appropriate meta-data to allow subsequent decoding.
-    """
     from ...table import serialize
     from ...table.table import has_info_class
     from ... import units as u
     from ...utils.data_info import MixinInfo, serialize_context_as
 
-    # If PyYAML is not available then check to see if there are any mixin cols
-    # that *require* YAML serialization.  HDF5 already has support for
-    # Quantity, so if those are the only mixins the proceed without doing the
-    # YAML bit, for backward compatibility (i.e. not requiring YAML to write
-    # Quantity).
     try:
         import yaml
     except ImportError:
@@ -206,8 +144,6 @@ def _encode_mixins(tbl):
                                 "to HDF5 without PyYAML installed."
                                 .format(col.__class__.__name__, col.info.name))
 
-    # Convert the table to one with no mixins, only Column objects.  This adds
-    # meta data which is extracted with meta.get_yaml_from_table.
     with serialize_context_as('hdf5'):
         encode_tbl = serialize._represent_mixins_as_columns(tbl)
 
@@ -217,34 +153,6 @@ def _encode_mixins(tbl):
 def write_table_hdf5(table, output, path=None, compression=False,
                      append=False, overwrite=False, serialize_meta=False,
                      compatibility_mode=False):
-    """
-    Write a Table object to an HDF5 file
-
-    This requires `h5py <http://www.h5py.org/>`_ to be installed.
-
-    Parameters
-    ----------
-    table : `~astropy.table.Table`
-        Data table that is to be written to file.
-    output : str or :class:`h5py:File` or :class:`h5py:Group`
-        If a string, the filename to write the table to. If an h5py object,
-        either the file or the group object to write the table to.
-    path : str
-        The path to which to write the table inside the HDF5 file.
-        This should be relative to the input file or group.
-    compression : bool or str or int
-        Whether to compress the table inside the HDF5 file. If set to `True`,
-        ``'gzip'`` compression is used. If a string is specified, it should be
-        one of ``'gzip'``, ``'szip'``, or ``'lzf'``. If an integer is
-        specified (in the range 0-9), ``'gzip'`` compression is used, and the
-        integer denotes the compression level.
-    append : bool
-        Whether to append the table to an existing HDF5 file.
-    overwrite : bool
-        Whether to overwrite any existing file without warning.
-        If ``append=True`` and ``overwrite=True`` then only the dataset will be
-        replaced; the file/group will not be overwritten.
-    """
     from ...table import meta
 
     try:
@@ -280,10 +188,8 @@ def write_table_hdf5(table, output, path=None, compression=False,
             else:
                 raise OSError("File exists: {0}".format(output))
 
-        # Open the file for appending or writing
         f = h5py.File(output, 'a' if append else 'w')
 
-        # Recursively call the write function
         try:
             return write_table_hdf5(table, f, path=path,
                                     compression=compression, append=append,
@@ -298,20 +204,14 @@ def write_table_hdf5(table, output, path=None, compression=False,
         raise TypeError('output should be a string or an h5py File or '
                         'Group object')
 
-    # Check whether table already exists
     if name in output_group:
         if append and overwrite:
-            # Delete only the dataset itself
             del output_group[name]
         else:
             raise OSError("Table {0} already exists".format(path))
 
-    # Encode any mixin columns as plain columns + appropriate metadata
     table = _encode_mixins(table)
 
-    # Warn if information will be lost when serialize_meta=False.  This is
-    # hardcoded to the set difference between column info attributes and what
-    # HDF5 can store natively (name, dtype) with no meta.
     if serialize_meta is False:
         for col in table.itercols():
             for attr in ('unit', 'format', 'description', 'meta'):
@@ -321,7 +221,6 @@ def write_table_hdf5(table, output, path=None, compression=False,
                                   " be dropped since serialize_meta=False.",
                                   AstropyUserWarning)
 
-    # Write the table to the file
     if compression:
         if compression is True:
             compression = 'gzip'
@@ -349,10 +248,6 @@ def write_table_hdf5(table, output, path=None, compression=False,
                                         data=header_encoded)
 
     else:
-        # Write the Table meta dict key:value pairs to the file as HDF5
-        # attributes.  This works only for a limited set of scalar data types
-        # like numbers, strings, etc., but not any complex types.  This path
-        # also ignores column meta like unit or format.
         for key in table.meta:
             val = table.meta[key]
             try:
@@ -365,9 +260,6 @@ def write_table_hdf5(table, output, path=None, compression=False,
 
 
 def register_hdf5():
-    """
-    Register HDF5 with Unified I/O.
-    """
     from .. import registry as io_registry
     from ...table import Table
 

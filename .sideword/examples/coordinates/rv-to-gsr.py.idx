@@ -1,0 +1,10 @@
+sideword/1  examples/coordinates/rv-to-gsr.py  9 records  ~870 tok
+<module>                       doc   24L
+<module>#import:astropy.units  lead  3L
+icrs                           lead  4L
+v_sun                          lead  7L
+gal                            lead  4L
+v_proj                         lead  2L
+rv_gsr                         lead  3L
+rv_to_gsr                      lead  3L
+rv_to_gsr                      doc   21L

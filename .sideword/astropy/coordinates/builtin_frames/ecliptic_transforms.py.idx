@@ -1,0 +1,13 @@
+sideword/1  astropy/coordinates/builtin_frames/ecliptic_transforms.py  12 records  ~410 tok
+<module>                                     lead    1L
+<module>                                     doc     3L
+_ecliptic_rotation_matrix#assign:jd1, jd2    lead    7L
+gcrs_to_geoecliptic#assign:gcrs_coo2         lead    1L
+geoecliptic_to_gcrs#return                   lead    1L
+icrs_to_helioecliptic#import:..solar_system  lead    2L
+icrs_to_helioecliptic#assign:heliocart       lead    1L
+icrs_to_helioecliptic#assign:rmat            lead    1L
+helioecliptic_to_icrs#assign:rmat            lead    1L
+helioecliptic_to_icrs#import:..solar_system  lead~1  1L
+helioecliptic_to_icrs#import:..solar_system  lead~2  1L
+helioecliptic_to_icrs#assign:bary_sun_pos    lead    1L

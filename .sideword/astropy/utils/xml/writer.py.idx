@@ -1,0 +1,23 @@
+sideword/1  astropy/utils/xml/writer.py  22 records  ~1360 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+<module>#import:contextlib                                lead   1L
+xml_escape_cdata                                          doc    3L
+xml_escape                                                doc    3L
+XMLWriter                                                 doc    18L
+XMLWriter.__init__                                        doc    5L
+XMLWriter._open                                           trail  1L
+XMLWriter._flush                                          doc    3L
+XMLWriter.start                                           doc    21L
+XMLWriter.start#assign:self._data                         lead   2L
+XMLWriter.start#if:attrib or extra/for:k, v in attrib/if:v is not None/assign:v lead   2L
+XMLWriter.xml_cleaning_method                             doc    35L
+XMLWriter.comment                                         doc    8L
+XMLWriter.data                                            doc    8L
+XMLWriter.end                                             doc    10L
+XMLWriter.close                                           doc    9L
+XMLWriter.element                                         doc    5L
+XMLWriter.flush#pass                                      trail  1L
+XMLWriter.get_indentation                                 doc    4L
+XMLWriter.get_indentation_spaces                          doc    4L
+XMLWriter.object_attrs                                    doc    19L

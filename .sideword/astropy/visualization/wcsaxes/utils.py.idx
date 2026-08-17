@@ -1,0 +1,5 @@
+sideword/1  astropy/visualization/wcsaxes/utils.py  4 records  ~100 tok
+<module>                                  lead  1L
+select_step_degree                        lead  1L
+select_step_degree#if:dv > 1. * u.arcsec  lead  1L
+coord_type_from_ctype                     doc   4L

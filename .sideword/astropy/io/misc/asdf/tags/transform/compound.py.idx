@@ -1,0 +1,3 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/compound.py  2 records  ~60 tok
+<module>                                                  lead  1L
+CompoundType.assert_equal#call:TransformType.assert_equal lead  1L

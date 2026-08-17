@@ -1,0 +1,13 @@
+sideword/1  astropy/table/table_helpers.py  12 records  ~270 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+TimingTables                                              doc    4L
+TimingTables.table                                        lead   1L
+TimingTables.__init__#call:np.random.seed                 lead   1L
+TimingTables.__init__#assign:self.table['a']/arg:size     trail  1L
+TimingTables.__init__#assign:self.table['b']              trail  1L
+TimingTables.__init__#assign:self.table['c']/arg:(size, 10)/item:size trail  1L
+TimingTables.other_table                                  lead   1L
+TimingTables.other_table_2                                lead   1L
+complex_table                                             doc    4L
+ArrayWrapper                                              doc    3L

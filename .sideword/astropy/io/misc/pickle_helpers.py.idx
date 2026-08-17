@@ -1,0 +1,8 @@
+sideword/1  astropy/io/misc/pickle_helpers.py  7 records  ~520 tok
+<module>                                      lead   1L
+<module>                                      doc    4L
+fnunpickle                                    doc    27L
+fnunpickle#try/if:number > 0                  trail  1L
+fnunpickle#try/if:number > 0/elif:number < 0  trail  1L
+fnunpickle#try/if:number > 0/else             trail  1L
+fnpickle                                      doc    18L

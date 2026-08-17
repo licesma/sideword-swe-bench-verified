@@ -1,0 +1,54 @@
+sideword/1  astropy/io/fits/file.py  53 records  ~2560 tok
+<module>                                                  lead  1L
+IO_FITS_MODES                                             lead  2L
+FILE_MODES                                                lead  6L
+TEXT_RE                                                   lead  1L
+MEMMAP_MODES                                              lead  7L
+GZIP_MAGIC                                                lead  4L
+_File                                                     doc   3L
+_File.__init__#if:fileobj is None/else/if:isinstance(fileobj, pathlib.Path) lead  1L
+_File.__init__#if:fileobj is None/else/if:isinstance(fileobj, pathlib.Path)/elif:isinstance(fileobj, bytes)/raise:TypeError lead  8L
+_File._mmap                                               lead  1L
+_File.__init__#if:isinstance(fileobj, str) and mode not in ('ostream', 'append', 'update') and _is_url(fileobj) lead  1L
+_File.__init__#if:isinstance(fileobj, str) and mode not in ('ostream', 'append', 'update') and _is_url(fileobj)/elif:isinstance(fileobj, http.client.HTTPResponse) lead  1L
+_File.file_like                                           lead  1L
+_File.__init__#assign:self.close_on_error                 lead  2L
+_File.__init__#assign:self.compression                    lead  1L
+_File.__init__#if:isfile(fileobj)~2                       lead  1L
+_File.__init__#if:isinstance(fileobj, gzip.GzipFile)/elif:isinstance(fileobj, zipfile.ZipFile)/assign:self.compression lead  1L
+_File.__init__#if:mode == 'ostream' or self.compression or not hasattr(self._file, 'seek') lead  2L
+_File.size                                                lead  2L
+_File.__init__#if:self.memmap/if:not isfile(self._file)/elif:not self.readonly and not self._mmap_available/assign:self.memmap lead  2L
+_File.__enter__                                           lead  1L
+_File.read#try/except:OSError/if:self.compression == 'gzip' lead  3L
+_File.readarray                                           doc   8L
+_File.readarray#try/if:self.memmap/if:self._mmap is None/assign:memmap lead  3L
+_File.readarray#try/if:self.memmap/if:self._mmap is None/assign:self._mmap lead  4L
+_File.readarray#try/if:self.memmap/if:self._mmap is None/assign:memmap._mmap lead  3L
+_File.readarray#try/finally/call:self._file.seek          lead  3L
+_File.writearray                                          doc   6L
+_File.close                                               doc   3L
+_File.close#assign:self._mmap                             lead  2L
+_File._maybe_close_mmap                                   doc   7L
+_File._overwrite_existing                                 doc   5L
+_File._overwrite_existing#if:(self.file_like and hasattr(fileobj, 'len') and fileobj.len > 0) or (os.path.exists(self.name) and os.path.getsize(self.name) != 0) lead  1L
+_File._try_read_compressed                                doc   1L
+_File._try_read_compressed#if:ext == '.gz' or magic.startswith(GZIP_MAGIC)/assign:kwargs lead  1L
+_File._try_read_compressed#if:ext == '.gz' or magic.startswith(GZIP_MAGIC)/elif:ext == '.zip' or magic.startswith(PKZIP_MAGIC)/call:self._open_zipfile lead  1L
+_File._try_read_compressed#if:ext == '.gz' or magic.startswith(GZIP_MAGIC)/elif:ext == '.bz2' or magic.startswith(BZIP2_MAGIC)/if:mode in ['update', 'append'] lead  1L
+_File._try_read_compressed#if:ext == '.gz' or magic.startswith(GZIP_MAGIC)/elif:ext == '.bz2' or magic.startswith(BZIP2_MAGIC)/assign:bzip2_mode lead  1L
+_File._open_fileobj                                       doc   1L
+_File._open_fileobj#try                                   lead  2L
+_File._open_fileobj#try/if:mode in ['ostream', 'append']  lead  3L
+_File._open_fileobj#try/call:self._file.seek              lead  4L
+_File._open_filelike                                      doc   3L
+_File._open_filelike#if:isinstance(fileobj, zipfile.ZipFile)/return lead  2L
+_File._open_filelike#if:not hasattr(self._file, 'seek') or not hasattr(self._file, 'tell') lead  2L
+_File._open_filelike#if:self.mode in ('update', 'append', 'ostream') and not hasattr(self._file, 'write') lead  1L
+_File._open_filelike#if:self.mode != 'ostream' and not hasattr(self._file, 'read') lead  1L
+_File._open_filename                                      doc   1L
+_File._open_filename#if:not (isinstance(self._file, bz2.BZ2File) and mode == 'ostream') lead  3L
+_File._mmap_available                                     doc   7L
+_File._mmap_available#try/call:os.write                   lead  1L
+_File._open_zipfile                                       doc   4L
+_File._open_zipfile#call:self._file.seek                  lead  3L

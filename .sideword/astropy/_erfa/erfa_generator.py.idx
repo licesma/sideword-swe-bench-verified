@@ -1,0 +1,15 @@
+sideword/1  astropy/_erfa/erfa_generator.py  14 records  ~1130 tok
+<module>                                                  lead~1  1L
+<module>                                                  doc     10L
+<module>                                                  lead~2  2L
+Return.nd_dtype                                           doc     4L
+Function                                                  doc     16L
+Function.args_by_inout                                    doc     16L
+ExtraFunction                                             doc     13L
+main#assign:env                                           lead    1L
+main#if:os.path.isdir(srcdir)                             lead    1L
+main#for:section, subsection, functions in section_subsection_functions/if:(section == "Astronomy") or (subsection == "AngleOps") or (subsection == "SphericalCartesian") or (subsection == "MatrixVectorProducts")/for:name in func_names/if:multifilserc/assign:funcs[name] lead    1L
+main#for:section, subsection, functions in section_subsection_functions/if:(section == "Astronomy") or (subsection == "AngleOps") or (subsection == "SphericalCartesian") or (subsection == "MatrixVectorProducts")/for:name in func_names/if:multifilserc/else/for:line in functions.split(r'\n') lead    4L
+main#for:section, subsection, functions in section_subsection_functions/if:(section == "Astronomy") or (subsection == "AngleOps") or (subsection == "SphericalCartesian") or (subsection == "MatrixVectorProducts")/for:name in func_names/if:multifilserc/else/for:line in functions.split(r'\n')/if:name in line/assign:match_line lead    5L
+main#assign:erfamhfn                                      lead    1L
+main#call:print_~1                                        lead    10L

@@ -1,0 +1,9 @@
+sideword/1  astropy/table/row.py  8 records  ~410 tok
+<module>                                           lead  1L
+Row.__eq__#if:self._table.masked/raise:ValueError  lead  3L
+Row.__array__                                      doc   7L
+Row.as_void                                        doc   11L
+Row.as_void#if:self._table.masked/import:.table    lead  3L
+Row.as_void#if:self._table.masked/assign:masks     lead  2L
+Row.as_void#if:self._table.masked/assign:row_vals  lead  1L
+Row._base_repr_                                    doc   3L

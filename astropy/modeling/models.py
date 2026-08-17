@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Creates a common namespace for all pre-defined models.
-"""
 
 
 from .core import custom_model  # pylint: disable=W0611

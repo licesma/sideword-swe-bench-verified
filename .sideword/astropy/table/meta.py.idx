@@ -1,0 +1,18 @@
+sideword/1  astropy/table/meta.py  17 records  ~1020 tok
+ColumnOrderList                                           doc    4L
+ColumnOrderList.sort#del:self[:]                          lead   1L
+ColumnDict                                                doc    5L
+ColumnDict.items                                          doc    4L
+_repr_pairs                                               doc    8L
+_repr_column_dict                                         doc    7L
+_get_col_attributes                                       doc    4L
+_get_col_attributes#if:type_name.endswith('_')/assign:type_name trail  1L
+_get_col_attributes#for:attr, nontrivial, xform in (('unit', lambda x: x is not None, str), ('format', lambda x: x is not None, None), ('description', lambda x: x is not None, None), ('meta', lambda x: x, None)) lead   1L
+get_yaml_from_table                                       doc    13L
+get_yaml_from_header                                      doc    21L
+get_yaml_from_header.TableDumper                          doc    3L
+get_yaml_from_header.TableDumper.represent_mapping        doc    7L
+get_yaml_from_header#assign:header/arg:header             trail  1L
+get_header_from_yaml                                      doc    20L
+get_header_from_yaml.TableLoader                          doc    5L
+get_header_from_yaml#assign:header_yaml                   lead   1L

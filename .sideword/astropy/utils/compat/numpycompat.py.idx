@@ -1,0 +1,4 @@
+sideword/1  astropy/utils/compat/numpycompat.py  3 records  ~100 tok
+<module>#import:...utils  lead  1L
+<module>                  doc   4L
+NUMPY_LT_1_10_4           lead  3L

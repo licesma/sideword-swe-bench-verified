@@ -1,0 +1,4 @@
+sideword/1  astropy/io/misc/asdf/setup_package.py  3 records  ~70 tok
+<module>#import:os                 lead  1L
+get_package_data#assign:schemas~1  lead  1L
+get_package_data#assign:schemas~2  lead  1L

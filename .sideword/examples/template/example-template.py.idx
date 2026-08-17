@@ -1,0 +1,11 @@
+sideword/1  examples/template/example-template.py  10 records  ~750 tok
+<module>                                           doc   20L
+<module>#import:numpy                              lead  3L
+<module>#call:plt.style.use/arg:astropy_mpl_style  post  4L
+x                                                  lead  16L
+<module>#call:plt.figure~2                         lead  3L
+dummy                                              lead  7L
+dummy                                              doc   1L
+string                                             lead  1L
+<module>#call:print                                lead  2L
+<module>#call:plt.show                             lead  3L

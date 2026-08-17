@@ -1,0 +1,7 @@
+sideword/1  astropy/io/misc/asdf/tags/transform/basic.py  6 records  ~160 tok
+<module>                                                  lead  1L
+TransformType._from_tree_base_transform_members#if:'domain' in node lead  1L
+TransformType.assert_equal#assert:a.name == b.name        lead  1L
+TransformType.assert_equal#assert:a.name == b.name        post  1L
+IdentityType.assert_equal#call:TransformType.assert_equal lead  1L
+DomainType.name                                           lead  1L

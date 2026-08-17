@@ -1,0 +1,26 @@
+sideword/1  astropy/io/ascii/ecsv.py  25 records  ~1170 tok
+<module>                                                  lead  1L
+<module>                                                  doc   4L
+EcsvHeader                                                doc   3L
+EcsvHeader.process_lines                                  doc   2L
+EcsvHeader.process_lines#for:line in lines/if:match/else/return lead  1L
+EcsvHeader.write                                          doc   9L
+EcsvHeader.write#assign:header                            lead  1L
+EcsvHeader.write#if:self.splitter.delimiter != ' '        lead  1L
+EcsvHeader.write_comments                                 doc   4L
+EcsvHeader.update_meta                                    doc   4L
+EcsvHeader.get_cols                                       doc   9L
+EcsvHeader.get_cols#assign:raw_lines                      lead  1L
+EcsvHeader.get_cols#assign:lines                          lead  1L
+EcsvHeader.get_cols#assign:ecsv_header_re                 lead  1L
+EcsvHeader.get_cols#if:not match                          post  1L
+EcsvHeader.get_cols#assign:header_cols                    lead  1L
+EcsvHeader.get_cols#assign:header_line                    lead  2L
+EcsvHeader.get_cols#if:header_names != self.names         lead  1L
+EcsvHeader.get_cols#call:self._set_cols_from_names        lead  2L
+EcsvHeader.get_cols#for:col in self.cols                  lead  2L
+EcsvHeader.get_cols#for:col in self.cols/if:col.dtype == 'string' lead  1L
+EcsvOutputter                                             doc   6L
+EcsvOutputter.__call__#assign:out~1                       lead  1L
+EcsvOutputter.__call__#assign:out~2                       lead  5L
+Ecsv.update_table_data                                    doc   17L

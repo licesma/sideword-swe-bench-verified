@@ -1,0 +1,17 @@
+sideword/1  astropy/stats/histogram.py  16 records  ~1790 tok
+<module>                                                  lead  1L
+<module>                                                  doc   5L
+histogram                                                 doc   44L
+histogram#if:isinstance(bins, str)                        lead  1L
+histogram#if:isinstance(bins, str)/if:weights is not None lead  2L
+histogram#if:isinstance(bins, str)/if:range is not None   lead  2L
+histogram#return                                          lead  1L
+scott_bin_width                                           doc   42L
+freedman_bin_width                                        doc   43L
+knuth_bin_width                                           doc   47L
+knuth_bin_width#import:scipy                              lead  1L
+_KnuthF                                                   doc   24L
+_KnuthF.__init__#import:scipy                             lead  3L
+_KnuthF.gammaln                                           lead  1L
+_KnuthF.bins                                              doc   1L
+_KnuthF.eval                                              doc   13L

@@ -1,0 +1,21 @@
+sideword/1  astropy/visualization/wcsaxes/grid_paths.py  20 records  ~760 tok
+<module>                                                lead    1L
+ROUND_TRIP_TOL                                          lead    1L
+DISCONT_FACTOR                                          lead    1L
+get_lon_lat_path                                        doc     14L
+get_lon_lat_path#assign:sep                             lead    3L
+get_lon_lat_path#assign:mask                            lead    1L
+get_lon_lat_path#assign:codes                           lead    1L
+get_lon_lat_path#assign:codes[1:][mask[:-1]]            lead    1L
+get_lon_lat_path#assign:step                            lead~1  3L
+get_lon_lat_path#assign:step                            lead~2  3L
+get_lon_lat_path#assign:discontinuous                   lead    3L
+get_lon_lat_path#assign:codes[2:][discontinuous]        lead    1L
+get_lon_lat_path#if:step[0] > DISCONT_FACTOR * step[1]  lead    1L
+get_lon_lat_path#assign:path                            lead    1L
+get_gridline_path                                       doc     11L
+get_gridline_path#assign:mask                           lead    1L
+get_gridline_path#assign:codes                          lead    1L
+get_gridline_path#assign:codes[1:][mask[:-1]]           lead    1L
+get_gridline_path#assign:path                           lead~1  3L
+get_gridline_path#assign:path                           lead~2  1L

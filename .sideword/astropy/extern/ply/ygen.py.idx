@@ -1,0 +1,6 @@
+sideword/1  astropy/extern/ply/ygen.py  5 records  ~180 tok
+<module>                                                  lead  8L
+main#assign:orig_lines                                    lead  1L
+main#assign:parseopt_lines                                lead  1L
+main#assign:parseopt_notrack_lines                        lead  1L
+main#assign:lines[parseopt_notrack_start:parseopt_notrack_end] lead  1L

@@ -1,0 +1,51 @@
+sideword/1  astropy/io/fits/hdu/groups.py  50 records  ~2020 tok
+<module>                                                  lead    1L
+Group                                                     doc     3L
+Group.data#return                                         lead    1L
+Group.par                                                 doc     3L
+Group.par#if:_is_int(parname)/else/if:len(indx) == 1/else lead    1L
+Group.setpar                                              doc     3L
+Group.setpar#if:_is_int(parname)                          lead    4L
+Group.setpar#if:_is_int(parname)/else/if:len(indx) == 1/else lead    2L
+GroupData                                                 doc     6L
+GroupData.__new__                                         doc     31L
+GroupData.__new__#if:not isinstance(input, FITS_rec)/assign:fits_fmt trail   1L
+GroupData.__new__#if:not isinstance(input, FITS_rec)/assign:format trail   1L
+GroupData._data_field                                     lead    2L
+GroupData.__new__#if:not isinstance(input, FITS_rec)/for:idx, name in enumerate(unique_parnames[:-1])/assign:scale, zero lead    4L
+GroupData.data                                            doc     4L
+GroupData.data#return                                     lead    1L
+GroupData.par                                             doc     3L
+GroupData.par#if:_is_int(parname)/else/if:len(indx) == 1/else lead    1L
+GroupsHDU                                                 doc     6L
+GroupsHDU.__init__#if:len(self._axes) <= 0                lead    1L
+GroupsHDU.data                                            doc     4L
+GroupsHDU.parnames                                        doc     1L
+GroupsHDU.parnames#return                                 lead    2L
+GroupsHDU.columns#call:parnames.append                    lead    2L
+GroupsHDU._nrows#if:not self._data_loaded/return          lead    2L
+GroupsHDU._theap#return                                   lead    1L
+GroupsHDU.size                                            doc     3L
+GroupsHDU.size#if:naxis > 1                               lead    1L
+GroupsHDU.update_header#if:self._data_loaded/if:isinstance(self.data, GroupData)/elif:self.data is None/assign:field0_code trail   1L
+GroupsHDU.update_header#for:idx, axis in enumerate(self._axes) lead    1L
+GroupsHDU.update_header#for:idx in range(len(self._axes) + 1, old_naxis + 1) lead    1L
+GroupsHDU.update_header#if:'EXTEND' in self._header       lead    1L
+GroupsHDU._writedata_internal                             doc     7L
+GroupsHDU._writedata_internal#if:self.data is not None/if:sys.byteorder == 'little' lead    2L
+GroupsHDU._writedata_internal#if:self.data is not None/if:_is_pseudo_unsigned(self.data.dtype) lead    1L
+GroupsHDU._writedata_internal#if:self.data is not None/if:_is_pseudo_unsigned(self.data.dtype)/assign:output lead    1L
+GroupsHDU._writedata_internal#if:self.data is not None/if:not fileobj.simulateonly/if:should_swap/if:output.flags.writeable/else/call:fileobj.writearray lead    2L
+GroupsHDU._verify#call:self.req_cards~1                   lead    1L
+GroupsHDU._calculate_datasum                              doc     3L
+GroupsHDU._calculate_datasum#if:self._has_data/assign:byteorder lead~1  1L
+GroupsHDU._calculate_datasum#if:self._has_data/assign:byteorder lead~2  4L
+GroupsHDU._calculate_datasum#if:self._has_data/if:byteorder != '>'/if:self.data.flags.writeable/else/assign:d lead    2L
+GroupsHDU._calculate_datasum#if:self._has_data/if:byteswapped lead    2L
+GroupsHDU._calculate_datasum#if:self._has_data/else/return lead    4L
+GroupsHDU._summary#if:shape                               lead    1L
+GroupsHDU._summary#if:shape/if:shape and all(shape)/assign:format lead    1L
+GroupsHDU._summary#assign:gcount                          lead    1L
+_par_indices                                              doc     4L
+_par_indices#for:idx, name in enumerate(names)/assign:name lead    1L
+_unique_parnames                                          doc     5L

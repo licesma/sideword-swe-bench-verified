@@ -1,0 +1,77 @@
+sideword/1  astropy/extern/ply/cpp.py  76 records  ~3470 tok
+<module>#import:__future__                                lead   9L
+<module>#if:sys.version_info.major < 3                    lead   1L
+tokens                                                    lead   4L
+t_CPP_WS                                                  lead   1L
+t_CPP_ID                                                  lead   1L
+CPP_INTEGER                                               lead   1L
+CPP_INTEGER                                               doc    1L
+t_CPP_FLOAT                                               lead   1L
+t_CPP_STRING                                              lead   1L
+t_CPP_CHAR                                                lead   1L
+t_CPP_COMMENT1                                            lead   1L
+t_CPP_COMMENT1#assign:t.type                              lead   1L
+t_CPP_COMMENT2                                            lead   1L
+t_CPP_COMMENT2#assign:t.type                              lead   1L
+_trigraph_pat                                             lead   16L
+Macro                                                     lead   15L
+Preprocessor                                              lead   6L
+Preprocessor.__init__#call:self.lexprobe                  lead   1L
+Preprocessor.tokenize                                     lead   5L
+Preprocessor.error                                        lead   5L
+Preprocessor.lexprobe                                     lead   8L
+Preprocessor.lexprobe#call:self.lexer.input~1             lead   1L
+Preprocessor.lexprobe#call:self.lexer.input~2             lead   1L
+Preprocessor.lexprobe#call:self.lexer.input~3             lead   1L
+Preprocessor.lexprobe#call:self.lexer.input~4             lead   1L
+Preprocessor.lexprobe#call:self.lexer.input~5             lead   1L
+Preprocessor.lexprobe#assign:chars                        lead   1L
+Preprocessor.add_path                                     lead   5L
+Preprocessor.group_lines                                  lead   8L
+Preprocessor.tokenstrip                                   lead   5L
+Preprocessor.collect_args                                 lead   15L
+Preprocessor.collect_args#assign:i~1                      lead   1L
+Preprocessor.collect_args#call:self.error                 lead   1L
+Preprocessor.macro_prescan                                lead   7L
+Preprocessor.macro_prescan#assign:macro.patch             trail  1L
+Preprocessor.macro_prescan#assign:macro.str_patch         trail  1L
+Preprocessor.macro_prescan#assign:macro.var_comma_patch   trail  1L
+Preprocessor.macro_prescan#while:i < len(macro.value)/if:macro.value[i].type == self.t_ID and macro.value[i].value in macro.arglist/if:i > 0 and macro.value[i-1].value == '#' lead   1L
+Preprocessor.macro_prescan#while:i < len(macro.value)/if:macro.value[i].type == self.t_ID and macro.value[i].value in macro.arglist/if:i > 0 and macro.value[i-1].value == '#'/elif:i > 0 and macro.value[i-1].value == '##' lead   1L
+Preprocessor.macro_prescan#while:i < len(macro.value)/if:macro.value[i].type == self.t_ID and macro.value[i].value in macro.arglist/if:i > 0 and macro.value[i-1].value == '#'/else lead   1L
+Preprocessor.macro_expand_args                            lead   7L
+Preprocessor.macro_expand_args#assign:rep                 lead   1L
+Preprocessor.macro_expand_args#assign:str_expansion       lead   1L
+Preprocessor.macro_expand_args#assign:comma_patch         lead   1L
+Preprocessor.macro_expand_args#assign:expanded            lead   3L
+Preprocessor.macro_expand_args#for:ptype, argnum, i in macro.patch/if:ptype == 'c' lead   1L
+Preprocessor.macro_expand_args#for:ptype, argnum, i in macro.patch/if:ptype == 'c'/elif:ptype == 'e' lead   1L
+Preprocessor.macro_expand_args#if:comma_patch             lead   1L
+Preprocessor.expand_macros                                lead   7L
+Preprocessor.expand_macros#while:i < len(tokens)/if:t.type == self.t_ID/if:t.value in self.macros and t.value not in expanded/assign:expanded[t.value] lead   1L
+Preprocessor.expand_macros#while:i < len(tokens)/if:t.type == self.t_ID/if:t.value in self.macros and t.value not in expanded/if:not m.arglist/assign:ex lead   1L
+Preprocessor.expand_macros#while:i < len(tokens)/if:t.type == self.t_ID/if:t.value in self.macros and t.value not in expanded/if:not m.arglist/else/assign:j lead   1L
+Preprocessor.expand_macros#while:i < len(tokens)/if:t.type == self.t_ID/if:t.value in self.macros and t.value not in expanded/if:not m.arglist/else/if:tokens[j].value == '('/if:not m.variadic and len(args) != len(m.arglist)/else/assign:rep~1 lead   1L
+Preprocessor.evalexpr                                     lead   6L
+Preprocessor.evalexpr#assign:i                            lead   2L
+Preprocessor.evalexpr#for:i,t in enumerate(tokens)/if:t.type == self.t_ID/elif:t.type == self.t_INTEGER/assign:tokens[i].value lead   1L
+Preprocessor.parsegen                                     lead   5L
+Preprocessor.parsegen#assign:t                            lead   1L
+Preprocessor.parsegen#for:x in lines/for:i,tok in enumerate(x)/if:tok.type not in self.t_WS/break post   1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/for:tok in x lead   1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/if:name == 'define'/elif:name == 'elif'/if:ifstack/if:ifstack[-1][0] trail  1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/if:name == 'define'/elif:name == 'elif'/if:ifstack/if:ifstack[-1][0]/if:enable trail  1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/if:name == 'define'/elif:name == 'elif'/if:ifstack/if:ifstack[-1][0]/if:enable/elif:not iftrigger trail  1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/if:name == 'define'/else/pass lead   1L
+Preprocessor.parsegen#for:x in lines/if:tok.value == '#'/else/if:enable lead   1L
+Preprocessor.include                                      lead   5L
+Preprocessor.include#if:not tokens                        lead   1L
+Preprocessor.include#if:tokens/if:tokens[0].value == '<'/assign:i lead   1L
+Preprocessor.define                                       lead   5L
+Preprocessor.define#try/if:not mtype/elif:mtype.type in self.t_WS/assign:m lead   1L
+Preprocessor.define#try/if:not mtype/elif:mtype.value == '('/assign:tokcount, args, positions lead   1L
+Preprocessor.define#try/if:not mtype/elif:mtype.value == '('/for:a in args/if:astr == "..."/elif:astr[-3:] == "..." and a[0].type == self.t_ID/if:a[0].value[-3:] == '...' lead   2L
+Preprocessor.undef                                        lead   5L
+Preprocessor.parse                                        lead   5L
+Preprocessor.token                                        lead   5L
+<module>#if:__name__ == '__main__'/import:sys             lead   1L

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 # -*- coding: utf-8 -*-
 
 from asdf import tagged, yamlutil
@@ -25,7 +24,6 @@ class TransformType(AstropyAsdfType):
         if 'name' in node:
             model = model.rename(node['name'])
 
-        # TODO: Remove domain in a later version.
         if 'domain' in node:
             model.bounding_box = cls._domain_to_bounding_box(node['domain'])
         elif 'bounding_box' in node:
@@ -85,9 +83,7 @@ class TransformType(AstropyAsdfType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         assert a.name == b.name
-        # TODO: Assert inverses are the same
 
 
 class IdentityType(TransformType):
@@ -107,7 +103,6 @@ class IdentityType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, mappings.Identity) and
                 isinstance(b, mappings.Identity) and
@@ -130,7 +125,6 @@ class ConstantType(TransformType):
 
 
 class DomainType(AstropyAsdfType):
-    # TODO: Is this used anywhere? Can it be removed?
     name = "transform/domain"
     version = '1.0.0'
 

@@ -1,8 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Utilities for console input and output.
-"""
 
 import codecs
 import locale
@@ -38,7 +34,6 @@ _DEFAULT_ENCODING = 'utf-8'
 
 
 class _IPython:
-    """Singleton class given access to IPython streams, etc."""
 
     @classproperty
     def get_ipython(cls):
@@ -100,14 +95,6 @@ class _IPython:
 
 
 def _get_stdout(stderr=False):
-    """
-    This utility function contains the logic to determine what streams to use
-    by default for standard out/err.
-
-    Typically this will just return `sys.stdout`, but it contains additional
-    logic for use in IPython on Windows to determine the correct stream to use
-    (usually ``IPython.util.io.stdout`` but only if sys.stdout is a TTY).
-    """
 
     if stderr:
         stream = 'stderr'
@@ -118,26 +105,15 @@ def _get_stdout(stderr=False):
     if not isatty(sys_stream) or _IPython.OutStream is None:
         return sys_stream
 
-    # Our system stream is an atty and we're in ipython.
     ipyio_stream = _IPython.get_stream(stream)
 
     if ipyio_stream is not None and isatty(ipyio_stream):
-        # Use the IPython console output stream
         return ipyio_stream
     else:
-        # sys.stdout was set to some other non-TTY stream (a file perhaps)
-        # so just use it directly
         return sys_stream
 
 
 def isatty(file):
-    """
-    Returns `True` if ``file`` is a tty.
-
-    Most built-in Python file-like objects have an `isatty` member,
-    but some user-defined types may not, so this assumes those are not
-    ttys.
-    """
     if (multiprocessing.current_process().name != 'MainProcess' or
         threading.current_thread().getName() != 'MainThread'):
         return False
@@ -145,22 +121,15 @@ def isatty(file):
     if hasattr(file, 'isatty'):
         return file.isatty()
 
-    # Use two isinstance calls to only evaluate IOStream when necessary.
     if (_IPython.OutStream is None or
         (not isinstance(file, _IPython.OutStream) and
          not isinstance(file, _IPython.IOStream))):
         return False
 
-    # File is an IPython OutStream or IOStream.  Check whether:
-    # - File name is 'stdout'; or
-    # - File wraps a Console
     if getattr(file, 'name', None) == 'stdout':
         return True
 
     if hasattr(file, 'stream'):
-        # On Windows, in IPython 2 the standard I/O streams will wrap
-        # pyreadline.Console objects if pyreadline is available; this should
-        # be considered a TTY.
         try:
             from pyreadline.console import Console as PyreadlineConsole
         except ImportError:
@@ -172,14 +141,6 @@ def isatty(file):
 
 
 def terminal_size(file=None):
-    """
-    Returns a tuple (height, width) containing the height and width of
-    the terminal.
-
-    This function will look for the width in height in multiple areas
-    before falling back on the width and height in astropy's
-    configuration.
-    """
 
     if file is None:
         file = _get_stdout()
@@ -197,12 +158,9 @@ def terminal_size(file=None):
         return (lines, width)
     except Exception:
         try:
-            # see if POSIX standard variables will work
             return (int(os.environ.get('LINES')),
                     int(os.environ.get('COLUMNS')))
         except TypeError:
-            # fall back on configuration variables, or if not
-            # set, (25, 80)
             lines = conf.max_lines
             width = conf.max_width
             if lines is None:
@@ -213,25 +171,6 @@ def terminal_size(file=None):
 
 
 def _color_text(text, color):
-    """
-    Returns a string wrapped in ANSI color codes for coloring the
-    text in a terminal::
-
-        colored_text = color_text('Here is a message', 'blue')
-
-    This won't actually effect the text until it is printed to the
-    terminal.
-
-    Parameters
-    ----------
-    text : str
-        The string to return, bounded by the color codes.
-    color : str
-        An ANSI terminal color name. Must be one of:
-        black, red, green, brown, blue, magenta, cyan, lightgrey,
-        default, darkgrey, lightred, lightgreen, yellow, lightblue,
-        lightmagenta, lightcyan, white, or '' (the empty string).
-    """
     color_mapping = {
         'black': '0;30',
         'red': '0;31',
@@ -252,7 +191,6 @@ def _color_text(text, color):
         'white': '1;37'}
 
     if sys.platform == 'win32' and _IPython.OutStream is None:
-        # On Windows do not colorize text unless in IPython
         return text
 
     color_code = color_mapping.get(color, '0;39')
@@ -260,11 +198,6 @@ def _color_text(text, color):
 
 
 def _decode_preferred_encoding(s):
-    """Decode the supplied byte string using the preferred encoding
-    for the locale (`locale.getpreferredencoding`) or, if the default encoding
-    is invalid, fall back first on utf-8, then on latin-1 if the message cannot
-    be decoded with utf-8.
-    """
 
     enc = locale.getpreferredencoding()
     try:
@@ -278,25 +211,14 @@ def _decode_preferred_encoding(s):
 
 
 def _write_with_fallback(s, write, fileobj):
-    """Write the supplied string with the given write function like
-    ``write(s)``, but use a writer for the locale's preferred encoding in case
-    of a UnicodeEncodeError.  Failing that attempt to write with 'utf-8' or
-    'latin-1'.
-    """
     if (_IPython.IOStream is not None and
         isinstance(fileobj, _IPython.IOStream)):
-        # If the output stream is an IPython.utils.io.IOStream object that's
-        # not going to be very helpful to us since it doesn't raise any
-        # exceptions when an error occurs writing to its underlying stream.
-        # There's no advantage to us using IOStream.write directly though;
-        # instead just write directly to its underlying stream:
         write = fileobj.stream.write
 
     try:
         write(s)
         return write
     except UnicodeEncodeError:
-        # Let's try the next approach...
         pass
 
     enc = locale.getpreferredencoding()
@@ -316,41 +238,11 @@ def _write_with_fallback(s, write, fileobj):
         f = Writer(fileobj)
         write = f.write
 
-    # If this doesn't work let the exception bubble up; I'm out of ideas
     write(s)
     return write
 
 
 def color_print(*args, end='\n', **kwargs):
-    """
-    Prints colors and styles to the terminal uses ANSI escape
-    sequences.
-
-    ::
-
-       color_print('This is the color ', 'default', 'GREEN', 'green')
-
-    Parameters
-    ----------
-    positional args : str
-        The positional arguments come in pairs (*msg*, *color*), where
-        *msg* is the string to display and *color* is the color to
-        display it in.
-
-        *color* is an ANSI terminal color name.  Must be one of:
-        black, red, green, brown, blue, magenta, cyan, lightgrey,
-        default, darkgrey, lightred, lightgreen, yellow, lightblue,
-        lightmagenta, lightcyan, white, or '' (the empty string).
-
-    file : writeable file-like object, optional
-        Where to write to.  Defaults to `sys.stdout`.  If file is not
-        a tty (as determined by calling its `isatty` member, if one
-        exists), no coloring will be included.
-
-    end : str, optional
-        The ending of the message.  Defaults to ``\\n``.  The end will
-        be printed after resetting any color or font state.
-    """
 
     file = kwargs.get('file', _get_stdout())
 
@@ -366,9 +258,6 @@ def color_print(*args, end='\n', **kwargs):
             if color:
                 msg = _color_text(msg, color)
 
-            # Some file objects support writing unicode sensibly on some Python
-            # versions; if this fails try creating a writer using the locale's
-            # preferred encoding. If that fails too give up.
 
             write = _write_with_fallback(msg, write, file)
 
@@ -381,38 +270,10 @@ def color_print(*args, end='\n', **kwargs):
 
 
 def strip_ansi_codes(s):
-    """
-    Remove ANSI color codes from the string.
-    """
     return re.sub('\033\\[([0-9]+)(;[0-9]+)*m', '', s)
 
 
 def human_time(seconds):
-    """
-    Returns a human-friendly time string that is always exactly 6
-    characters long.
-
-    Depending on the number of seconds given, can be one of::
-
-        1w 3d
-        2d 4h
-        1h 5m
-        1m 4s
-          15s
-
-    Will be in color if console coloring is turned on.
-
-    Parameters
-    ----------
-    seconds : int
-        The number of seconds to represent
-
-    Returns
-    -------
-    time : str
-        A human-friendly representation of the given number of seconds
-        that is always exactly 6 characters.
-    """
     units = [
         ('y', 60 * 60 * 24 * 7 * 52),
         ('w', 60 * 60 * 24 * 7),
@@ -437,30 +298,7 @@ def human_time(seconds):
 
 
 def human_file_size(size):
-    """
-    Returns a human-friendly string representing a file size
-    that is 2-4 characters long.
-
-    For example, depending on the number of bytes given, can be one
-    of::
-
-        256b
-        64k
-        1.1G
-
-    Parameters
-    ----------
-    size : int
-        The size of the file (in bytes)
-
-    Returns
-    -------
-    size : str
-        A human-friendly representation of the size of the file
-    """
     if hasattr(size, 'unit'):
-        # Import units only if necessary because the import takes a
-        # significant time [#4649]
         from .. import units as u
         size = u.Quantity(size, u.byte).value
 
@@ -486,9 +324,6 @@ def human_file_size(size):
 
 
 class _mapfunc(object):
-    """
-    A function wrapper to support ProgressBar.map().
-    """
 
     def __init__(self, func):
         self._func = func
@@ -499,40 +334,8 @@ class _mapfunc(object):
 
 
 class ProgressBar:
-    """
-    A class to display a progress bar in the terminal.
-
-    It is designed to be used either with the ``with`` statement::
-
-        with ProgressBar(len(items)) as bar:
-            for item in enumerate(items):
-                bar.update()
-
-    or as a generator::
-
-        for item in ProgressBar(items):
-            item.process()
-    """
 
     def __init__(self, total_or_items, ipython_widget=False, file=None):
-        """
-        Parameters
-        ----------
-        total_or_items : int or sequence
-            If an int, the number of increments in the process being
-            tracked.  If a sequence, the items to iterate over.
-
-        ipython_widget : bool, optional
-            If `True`, the progress bar will display as an IPython
-            notebook widget.
-
-        file : writable file-like object, optional
-            The file to write the progress bar to.  Defaults to
-            `sys.stdout`.  If ``file`` is not a tty (as determined by
-            calling its `isatty` member, if any, or special case hacks
-            to detect the IPython console), the progress bar will be
-            completely silent.
-        """
         if file is None:
             file = _get_stdout()
 
@@ -599,26 +402,17 @@ class ProgressBar:
             return rv
 
     def update(self, value=None):
-        """
-        Update progress bar via the console or notebook accordingly.
-        """
 
-        # Update self.value
         if value is None:
             value = self._current_value + 1
         self._current_value = value
 
-        # Choose the appropriate environment
         if self._ipython_widget:
             self._update_ipython_widget(value)
         else:
             self._update_console(value)
 
     def _update_console(self, value=None):
-        """
-        Update the progress bar to the given value (out of the total
-        given to the constructor).
-        """
 
         if self._total == 0:
             frac = 1.0
@@ -658,17 +452,8 @@ class ProgressBar:
         self._file.flush()
 
     def _update_ipython_widget(self, value=None):
-        """
-        Update the progress bar to the given value (out of a total
-        given to the constructor).
 
-        This method is for use in the IPython notebook 2+.
-        """
-
-        # Create and display an empty progress bar widget,
-        # if none exists.
         if not hasattr(self, '_widget'):
-            # Import only if an IPython widget, i.e., widget in iPython NB
             from IPython import version_info
             if version_info[0] < 4:
                 from IPython.html import widgets
@@ -682,7 +467,6 @@ class ProgressBar:
             display(self._widget)
             self._widget.value = 0
 
-        # Calculate percent completion, and update progress bar
         frac = (value/self._total)
         self._widget.value = frac * 100
         self._widget.description = ' ({:>6.2%})'.format(frac)
@@ -693,48 +477,6 @@ class ProgressBar:
     @classmethod
     def map(cls, function, items, multiprocess=False, file=None, step=100,
             ipython_widget=False):
-        """
-        Does a `map` operation while displaying a progress bar with
-        percentage complete. The map operation may run on arbitrary order
-        on the items, but the results are returned in sequential order.
-
-        ::
-
-            def work(i):
-                print(i)
-
-            ProgressBar.map(work, range(50))
-
-        Parameters
-        ----------
-        function : function
-            Function to call for each step
-
-        items : sequence
-            Sequence where each element is a tuple of arguments to pass to
-            *function*.
-
-        multiprocess : bool, optional
-            If `True`, use the `multiprocessing` module to distribute each
-            task to a different processor core.
-
-        ipython_widget : bool, optional
-            If `True`, the progress bar will display as an IPython
-            notebook widget.
-
-        file : writeable file-like object, optional
-            The file to write the progress bar to.  Defaults to
-            `sys.stdout`.  If ``file`` is not a tty (as determined by
-            calling its `isatty` member, if any), the scrollbar will
-            be completely silent.
-
-        step : int, optional
-            Update the progress bar at least every *step* steps (default: 100).
-            If ``multiprocess`` is `True`, this will affect the size
-            of the chunks of ``items`` that are submitted as separate tasks
-            to the process pool.  A large step size may make the job
-            complete faster if ``items`` is very long.
-        """
 
         if multiprocess:
             function = _mapfunc(function)
@@ -753,48 +495,6 @@ class ProgressBar:
     @classmethod
     def map_unordered(cls, function, items, multiprocess=False, file=None,
                       step=100, ipython_widget=False):
-        """
-        Does a `map` operation while displaying a progress bar with
-        percentage complete. The map operation may run on arbitrary order
-        on the items, and the results may be returned in arbitrary order.
-
-        ::
-
-            def work(i):
-                print(i)
-
-            ProgressBar.map(work, range(50))
-
-        Parameters
-        ----------
-        function : function
-            Function to call for each step
-
-        items : sequence
-            Sequence where each element is a tuple of arguments to pass to
-            *function*.
-
-        multiprocess : bool, optional
-            If `True`, use the `multiprocessing` module to distribute each
-            task to a different processor core.
-
-        ipython_widget : bool, optional
-            If `True`, the progress bar will display as an IPython
-            notebook widget.
-
-        file : writeable file-like object, optional
-            The file to write the progress bar to.  Defaults to
-            `sys.stdout`.  If ``file`` is not a tty (as determined by
-            calling its `isatty` member, if any), the scrollbar will
-            be completely silent.
-
-        step : int, optional
-            Update the progress bar at least every *step* steps (default: 100).
-            If ``multiprocess`` is `True`, this will affect the size
-            of the chunks of ``items`` that are submitted as separate tasks
-            to the process pool.  A large step size may make the job
-            complete faster if ``items`` is very long.
-        """
 
         results = []
 
@@ -825,45 +525,11 @@ class ProgressBar:
 
 
 class Spinner:
-    """
-    A class to display a spinner in the terminal.
-
-    It is designed to be used with the ``with`` statement::
-
-        with Spinner("Reticulating splines", "green") as s:
-            for item in enumerate(items):
-                s.next()
-    """
     _default_unicode_chars = "◓◑◒◐"
     _default_ascii_chars = "-/|\\"
 
     def __init__(self, msg, color='default', file=None, step=1,
                  chars=None):
-        """
-        Parameters
-        ----------
-        msg : str
-            The message to print
-
-        color : str, optional
-            An ANSI terminal color name.  Must be one of: black, red,
-            green, brown, blue, magenta, cyan, lightgrey, default,
-            darkgrey, lightred, lightgreen, yellow, lightblue,
-            lightmagenta, lightcyan, white.
-
-        file : writeable file-like object, optional
-            The file to write the spinner to.  Defaults to
-            `sys.stdout`.  If ``file`` is not a tty (as determined by
-            calling its `isatty` member, if any, or special case hacks
-            to detect the IPython console), the spinner will be
-            completely silent.
-
-        step : int, optional
-            Only update the spinner every *step* steps
-
-        chars : str, optional
-            The character sequence to use for the spinner
-        """
 
         if file is None:
             file = _get_stdout()
@@ -899,11 +565,9 @@ class Spinner:
                 else:
                     write(chars[index])
             except UnicodeError:
-                # If even _write_with_fallback failed for any reason just give
-                # up on trying to use the unicode characters
                 chars = self._default_ascii_chars
                 write(chars[index])
-                try_fallback = False  # No good will come of using this again
+                try_fallback = False
             flush()
             yield
 
@@ -941,50 +605,8 @@ class Spinner:
 
 
 class ProgressBarOrSpinner:
-    """
-    A class that displays either a `ProgressBar` or `Spinner`
-    depending on whether the total size of the operation is
-    known or not.
-
-    It is designed to be used with the ``with`` statement::
-
-        if file.has_length():
-            length = file.get_length()
-        else:
-            length = None
-        bytes_read = 0
-        with ProgressBarOrSpinner(length) as bar:
-            while file.read(blocksize):
-                bytes_read += blocksize
-                bar.update(bytes_read)
-    """
 
     def __init__(self, total, msg, color='default', file=None):
-        """
-        Parameters
-        ----------
-        total : int or None
-            If an int, the number of increments in the process being
-            tracked and a `ProgressBar` is displayed.  If `None`, a
-            `Spinner` is displayed.
-
-        msg : str
-            The message to display above the `ProgressBar` or
-            alongside the `Spinner`.
-
-        color : str, optional
-            The color of ``msg``, if any.  Must be an ANSI terminal
-            color name.  Must be one of: black, red, green, brown,
-            blue, magenta, cyan, lightgrey, default, darkgrey,
-            lightred, lightgreen, yellow, lightblue, lightmagenta,
-            lightcyan, white.
-
-        file : writable file-like object, optional
-            The file to write the to.  Defaults to `sys.stdout`.  If
-            ``file`` is not a tty (as determined by calling its `isatty`
-            member, if any), only ``msg`` will be displayed: the
-            `ProgressBar` or `Spinner` will be silent.
-        """
 
         if file is None:
             file = _get_stdout()
@@ -1005,10 +627,6 @@ class ProgressBarOrSpinner:
         return self._obj.__exit__(exc_type, exc_value, traceback)
 
     def update(self, value):
-        """
-        Update the progress bar to the given value (out of the total
-        given to the constructor.
-        """
         if self._is_spinner:
             next(self._iter)
         else:
@@ -1016,42 +634,6 @@ class ProgressBarOrSpinner:
 
 
 def print_code_line(line, col=None, file=None, tabwidth=8, width=70):
-    """
-    Prints a line of source code, highlighting a particular character
-    position in the line.  Useful for displaying the context of error
-    messages.
-
-    If the line is more than ``width`` characters, the line is truncated
-    accordingly and '…' characters are inserted at the front and/or
-    end.
-
-    It looks like this::
-
-        there_is_a_syntax_error_here :
-                                     ^
-
-    Parameters
-    ----------
-    line : unicode
-        The line of code to display
-
-    col : int, optional
-        The character in the line to highlight.  ``col`` must be less
-        than ``len(line)``.
-
-    file : writeable file-like object, optional
-        Where to write to.  Defaults to `sys.stdout`.
-
-    tabwidth : int, optional
-        The number of spaces per tab (``'\\t'``) character.  Default
-        is 8.  All tabs will be converted to spaces to ensure that the
-        caret lines up with the correct column.
-
-    width : int, optional
-        The width of the display, beyond which the line will be
-        truncated.  Defaults to 70 (this matches the default in the
-        standard library's `textwrap` module).
-    """
 
     if file is None:
         file = _get_stdout()
@@ -1093,19 +675,8 @@ def print_code_line(line, col=None, file=None, tabwidth=8, width=70):
         color_print('^', 'red', file=file)
 
 
-# The following four Getch* classes implement unbuffered character reading from
-# stdin on Windows, linux, MacOSX.  This is taken directly from ActiveState
-# Code Recipes:
-# http://code.activestate.com/recipes/134892-getch-like-unbuffered-character-reading-from-stdin/
-#
 
 class Getch:
-    """Get a single character from standard input without screen echo.
-
-    Returns
-    -------
-    char : str (one character)
-    """
 
     def __init__(self):
         try:
@@ -1125,8 +696,6 @@ class _GetchUnix:
         import tty  # pylint: disable=W0611
         import sys  # pylint: disable=W0611
 
-        # import termios now or else you'll get the Unix
-        # version on the Mac
         import termios  # pylint: disable=W0611
 
     def __call__(self):
@@ -1153,30 +722,15 @@ class _GetchWindows:
 
 
 class _GetchMacCarbon:
-    """
-    A function which returns the current ASCII key that is down;
-    if no ASCII key is down, the null string is returned.  The
-    page http://www.mactech.com/macintosh-c/chap02-1.html was
-    very helpful in figuring out how to do this.
-    """
 
     def __init__(self):
         import Carbon
-        Carbon.Evt  # see if it has this (in Unix, it doesn't)
+        Carbon.Evt
 
     def __call__(self):
         import Carbon
-        if Carbon.Evt.EventAvail(0x0008)[0] == 0:  # 0x0008 is the keyDownMask
+        if Carbon.Evt.EventAvail(0x0008)[0] == 0:
             return ''
         else:
-            #
-            # The event contains the following info:
-            # (what,msg,when,where,mod)=Carbon.Evt.GetNextEvent(0x0008)[1]
-            #
-            # The message (msg) contains the ASCII char which is
-            # extracted with the 0x000000FF charCodeMask; this
-            # number is converted to an ASCII character with chr() and
-            # returned
-            #
             (what, msg, when, where, mod) = Carbon.Evt.GetNextEvent(0x0008)[1]
             return chr(msg & 0x000000FF)

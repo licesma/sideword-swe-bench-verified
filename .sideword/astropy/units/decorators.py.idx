@@ -1,0 +1,24 @@
+sideword/1  astropy/units/decorators.py  23 records  ~1450 tok
+<module>                                                  lead   1L
+_get_allowed_units                                        doc    4L
+_get_allowed_units#for:target in targets/try              trail  1L
+_get_allowed_units#for:target in targets/try/except:ValueError/try trail  1L
+_get_allowed_units#for:target in targets/try/except:ValueError/try/except:KeyError trail  1L
+_get_allowed_units#for:target in targets/try/except:ValueError/assign:target_unit lead   1L
+_validate_arg_value                                       doc    4L
+_validate_arg_value#for:allowed_unit in allowed_units/try/except:AttributeError trail  1L
+QuantityInput.as_decorator                                doc    59L
+QuantityInput.__call__#assign:wrapped_signature           lead   1L
+QuantityInput.__call__.wrapper#decorator:wraps            lead   1L
+QuantityInput.__call__.wrapper#assign:bound_args          lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values() lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.kind in (inspect.Parameter.VAR_KEYWORD, inspect.Parameter.VAR_POSITIONAL) lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.name not in bound_args.arguments and param.default is not param.empty lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/assign:arg lead   1L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:param.name in self.decorator_kwargs lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:targets is inspect.Parameter.empty lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:arg is None and param.default is None lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:isinstance(targets, str) or not isiterable(targets) lead   4L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/if:isinstance(targets, str) or not isiterable(targets)/elif:None in targets lead   2L
+QuantityInput.__call__.wrapper#for:param in wrapped_signature.parameters.values()/call:_validate_arg_value lead   2L
+QuantityInput.__call__.wrapper#with:add_enabled_equivalencies(self.equivalencies) lead   1L

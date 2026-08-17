@@ -1,0 +1,6 @@
+sideword/1  astropy/units/format/fits.py  5 records  ~220 tok
+<module>                                lead  1L
+<module>                                doc   3L
+Fits                                    doc   6L
+Fits._generate_unit_names#assign:bases  lead  7L
+Fits.to_string#assign:unit              lead  1L

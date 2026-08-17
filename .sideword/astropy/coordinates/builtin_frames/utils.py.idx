@@ -1,0 +1,34 @@
+sideword/1  astropy/coordinates/builtin_frames/utils.py  33 records  ~1650 tok
+<module>                                          lead  1L
+<module>                                          doc   4L
+EQUINOX_J2000                                     lead  3L
+DEFAULT_OBSTIME                                   lead  2L
+_DEFAULT_PM                                       lead  1L
+get_polar_motion                                  doc   3L
+get_polar_motion#assign:xp, yp, status            lead  1L
+_warn_iers                                        doc   7L
+get_dut1utc                                       doc   5L
+get_jd12                                          doc   15L
+norm                                              doc   3L
+norm#if:np.__version__ == '1.14.0'/return         lead  3L
+get_cip                                           doc   19L
+get_cip#assign:rpnb                               lead  1L
+get_cip#assign:x, y                               lead  1L
+get_cip#assign:s                                  lead  1L
+aticq                                             doc   29L
+aticq#assign:pos                                  lead  1L
+aticq#assign:ppr                                  lead  1L
+aticq#assign:d~1                                  lead  1L
+aticq#assign:d~2                                  lead  1L
+aticq#assign:rc, dc                               lead  1L
+atciqz                                            doc   29L
+atciqz#assign:pco                                 lead  1L
+atciqz#assign:pnat                                lead  1L
+atciqz#assign:ppr                                 lead  1L
+atciqz#assign:pi                                  lead  2L
+atciqz#assign:ri, di                              lead  1L
+prepare_earth_position_vel                        doc   15L
+prepare_earth_position_vel#import:..solar_system  lead  1L
+prepare_earth_position_vel#assign:earth_pv~1      lead  1L
+prepare_earth_position_vel#assign:sun             lead  1L
+prepare_earth_position_vel#assign:earth_pv~2      lead  3L

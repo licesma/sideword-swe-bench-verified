@@ -1,0 +1,143 @@
+sideword/1  astropy/table/table.py  142 records  ~10480 tok
+<module>#import:.index~1                                  lead   1L
+TableReplaceWarning                                       doc    7L
+descr                                                     doc    5L
+TableColumns                                              doc    15L
+TableColumns.__init__#if:isinstance(cols, (list, tuple))/assign:newcols lead   2L
+TableColumns.__getitem__                                  doc    9L
+TableColumns.keys                                         lead   1L
+TableColumns.isinstance                                   doc    13L
+TableColumns.not_isinstance                               doc    13L
+Table                                                     doc    36L
+Table.Row                                                 lead   2L
+Table.as_array                                            doc    16L
+Table.as_array#for:col in cols~2/assign:data[col.info.name] lead   3L
+Table.__init__#call:self._set_masked                      lead   1L
+Table._copy_indices                                       trail  1L
+Table._init_indices                                       trail  1L
+Table.__init__#if:not copy and dtype is not None          lead   1L
+Table.__init__#assign:is_list_of_dict                     lead   3L
+Table.__init__#if:rows is not None/if:all(isinstance(row, dict) for row in rows)/assign:is_list_of_dict trail  1L
+Table.__init__#assign:default_names                       lead   2L
+Table.__init__#if:hasattr(data, '__astropy_table__')/assign:data lead   5L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, np.ndarray)/if:data.dtype.names/assign:init_func trail  1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, np.ndarray)/if:data.dtype.names/else/assign:init_func trail  1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:isinstance(data, Table)/assign:self._init_indices lead   1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/if:names is None/if:dtype is None/return trail  1L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/if:names is None/try/assign:dtype~1 lead   2L
+Table.__init__#if:isinstance(data, (list, tuple))/elif:data is None/assign:init_func lead   1L
+Table.__init__#if:names is None                           lead   4L
+Table.__init__#assign:names                               lead   2L
+Table.__init__#call:init_func                             lead   1L
+Table.__init__#if:type(self.masked) is not bool           lead   1L
+Table.mask~1#if:self.masked                               lead   1L
+Table.mask~1#if:self.masked/assign:mask_table._setitem_inplace lead   3L
+Table._mask                                               doc    3L
+Table.filled                                              doc    17L
+Table.indices                                             doc    4L
+Table.indices#for:column in self.columns.values()/for:index in column.info.indices/if:sum([index is x for x in lst]) == 0 trail  1L
+Table.loc                                                 doc    5L
+Table.loc_indices                                         doc    4L
+Table.iloc                                                doc    4L
+Table.add_index                                           doc    16L
+Table.add_index#for:col in columns~1                      lead   1L
+Table.remove_indices                                      doc    11L
+Table.index_mode                                          doc    18L
+Table.__array__                                           doc    5L
+Table.__array__#return                                    lead   7L
+Table._check_names_dtype                                  doc    3L
+Table._init_from_list                                     doc    3L
+Table._init_from_list#call:self._set_masked_from_cols     lead   1L
+Table._init_from_list#for:col, name, def_name, dtype in zip(data, names, def_names, dtype)/if:isinstance(col, np.ndarray) and len(col.dtype) > 1 and not self._add_as_mixin_column(col) lead   2L
+Table._init_from_list#for:col, name, def_name, dtype in zip(data, names, def_names, dtype)/if:isinstance(col, (Column, MaskedColumn))/elif:self._add_as_mixin_column(col)/if:copy lead   2L
+Table._init_from_ndarray                                  doc    1L
+Table._init_from_ndarray#call:self._set_masked_from_cols  lead   1L
+Table._init_from_dict                                     doc    1L
+Table._init_from_dict#if:not copy                         lead   1L
+Table._init_from_table                                    doc    1L
+Table._init_from_table#assign:table                       trail  1L
+Table._convert_col_for_table                              doc    6L
+Table._convert_col_for_table#if:col.__class__ is not self.ColumnClass and isinstance(col, Column)/assign:col/arg:col trail  1L
+Table._init_from_cols                                     doc    1L
+Table._init_from_cols#call:self._set_masked_from_cols     lead   1L
+Table._init_from_cols#assign:newcols                      lead   3L
+Table._init_from_cols#assign:index_dict                   lead   4L
+Table._new_from_slice                                     doc    1L
+Table._make_table_from_cols                               doc    3L
+Table.has_mixin_columns                                   doc    4L
+Table._add_as_mixin_column                                doc    4L
+Table._add_as_mixin_column#return                         lead   2L
+Table.pprint                                              doc    38L
+Table.show_in_notebook                                    doc    38L
+Table.show_in_browser                                     doc    40L
+Table.show_in_browser#assign:tmpdir                       lead   2L
+Table.pformat                                             doc    57L
+Table.more                                                doc    33L
+Table.__getitem__#if:isinstance(item, str)/elif:(isinstance(item, np.ndarray) and item.size == 0) or (isinstance(item, (tuple, list)) and not item)/return lead   1L
+Table.__getitem__#if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item)/return lead   3L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames lead   2L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/if:not hasattr(value, 'dtype') and not self._add_as_mixin_column(value) lead   2L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/if:isinstance(value, np.ndarray) and len(value.dtype) > 1 and not self._add_as_mixin_column(value) lead   2L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/assign:name lead   7L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/if:isinstance(value, BaseColumn) or self._add_as_mixin_column(value) lead   1L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/if:isinstance(value, BaseColumn) or self._add_as_mixin_column(value)/if:len(self) > 0 and (getattr(value, 'isscalar', False) or getattr(value, 'shape', None) == () or len(value) == 1) lead   2L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/call:self.add_columns lead   1L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/if:not getattr(self, '_setitem_inplace', False) and not conf.replace_inplace lead   3L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or (isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item)) lead   1L
+Table.__setitem__#if:isinstance(item, str) and item not in self.colnames/else/if:isinstance(item, str)/elif:isinstance(item, slice) or isinstance(item, np.ndarray) or isinstance(item, list) or (isinstance(item, tuple) and all(isinstance(x, np.ndarray) for x in item))/if:isinstance(value, Table)/else trail  1L
+Table.field                                               doc    1L
+Table._set_masked                                         doc    8L
+Table._set_masked#if:hasattr(self, '_masked')/if:self._masked is None and masked in [False, True] lead   1L
+Table._is_list_or_tuple_of_str                            doc    1L
+Table.add_columns#if:len(self.columns) == 0/assign:newcols lead   1L
+Table.add_columns#if:rename_duplicate/for:col in cols/while:col.info.name in existing_names/if:col.info.parent_table is not None lead   2L
+Table._replace_column_warnings                            doc    3L
+Table._replace_column_warnings#call:self.replace_column   lead   2L
+Table._replace_column_warnings#if:'slice' in warns/try/if:isinstance(old_col.base, old_col.__class__) lead   3L
+Table._replace_column_warnings#if:'refcount' in warns/assign:new_refcount lead   1L
+Table._replace_column_warnings#if:'attributes' in warns/assign:changed_attrs lead   1L
+Table._replace_column_warnings#if:'attributes' in warns/for:attr in DataInfo.attr_names lead   1L
+Table.remove_row#if:not isinstance(index, (int, np.integer)) lead   1L
+Table.remove_rows#for:index in self.indices               lead   1L
+Table.remove_rows#if:hasattr(self, '_groups')             lead   1L
+Table._convert_string_dtype                               doc    10L
+Table._convert_string_dtype#assign:cols                   lead   1L
+Table.convert_bytestring_to_unicode                       doc    9L
+Table.convert_unicode_to_bytestring                       doc    8L
+Table._set_row#assign:orig_vals                           lead   2L
+Table._set_row#try~2/except:Exception/for:name, val in zip(colnames, orig_vals[:-1]) lead   1L
+Table.insert_row                                          doc    25L
+Table.insert_row._is_mapping                              doc    1L
+Table.insert_row#if:mask is not None and not self.masked/call:self._set_masked lead   2L
+Table.insert_row#if:_is_mapping(vals) or vals is None/if:mask is not None and not _is_mapping(mask) lead   2L
+Table.insert_row#if:_is_mapping(vals) or vals is None/if:mask is not None and set(vals.keys()) != set(mask.keys()) lead   2L
+Table.insert_row#if:_is_mapping(vals) or vals is None/for:name in colnames/if:vals and name in vals/else/if:hasattr(col, 'dtype')/call:vals_list.append lead   3L
+Table.insert_row#if:_is_mapping(vals) or vals is None/for:name in colnames/if:vals and name in vals/else/if:hasattr(col, 'dtype')/call:mask_list.append lead   1L
+Table.insert_row#try/for:name, col, val, mask_ in zip(colnames, self.columns.values(), vals, mask) lead   1L
+Table.insert_row#try/for:name, col, val, mask_ in zip(colnames, self.columns.values(), vals, mask)/if:isinstance(col, Column) and not isinstance(col, self.ColumnClass) lead   3L
+Table.insert_row#try/for:name, col, val, mask_ in zip(colnames, self.columns.values(), vals, mask)/if:self.masked lead   1L
+Table.insert_row#try/for:table_index in self.indices      lead   1L
+Table.insert_row#try/else/if:hasattr(self, '_groups')     lead   1L
+Table.argsort                                             doc    18L
+Table.argsort#if:keys is not None                         lead   1L
+Table.sort#if:sort_index is not None~1/assign:prev_frozen lead   1L
+Table.sort#if:sort_index is not None~2/assign:sort_index._frozen lead   1L
+Table.sort#if:sort_index is not None~2/call:sort_index.sort lead   1L
+Table.read#if:cls is not out.__class__                    lead   5L
+Table.copy                                                doc    10L
+Table.copy#if:hasattr(self, '_groups')                    lead   1L
+Table.__eq__#if:self.masked/if:isinstance(other, np.ma.MaskedArray)/else/assign:false_mask lead   2L
+Table.__eq__#if:self.masked/else/if:isinstance(other, np.ma.MaskedArray)/assign:false_mask lead   2L
+Table.group_by                                            doc    24L
+Table.to_pandas                                           doc    15L
+Table.from_pandas                                         doc    13L
+Table.from_pandas#for:name in dataframe.columns/if:data.dtype.kind == 'O'/assign:string_types lead   2L
+Table.from_pandas#for:name in dataframe.columns/if:data.dtype.kind == 'O'/if:all(isinstance(x, string_types) or x is nan for x in data)/assign:data[mask] lead   2L
+Table.from_pandas#for:name in dataframe.columns/if:data.dtype.kind == 'O'/if:all(isinstance(x, string_types) or x is nan for x in data)/assign:data lead   2L
+QTable                                                    doc    31L
+QTable._add_as_mixin_column                               doc    4L
+QTable._convert_col_for_table#if:isinstance(col, Column) and getattr(col, 'unit', None) is not None/assign:q_cls lead   2L
+NdarrayMixin                                              doc    5L
+NdarrayMixin.__array_finalize__#if:'info' in getattr(obj, '__dict__', ()) lead   3L
+NdarrayMixin.__reduce__#param:self                        post   2L
+NdarrayMixin.__setstate__#param:self                      post   2L

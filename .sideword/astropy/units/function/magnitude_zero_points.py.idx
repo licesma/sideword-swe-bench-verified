@@ -1,0 +1,8 @@
+sideword/1  astropy/units/function/magnitude_zero_points.py  7 records  ~230 tok
+<module>                 lead    1L
+<module>#del:UnitBase    lead    2L
+<module>#import:..utils  lead~1  2L
+<module>#import:..utils  lead~2  2L
+enable                   doc     8L
+enable#import:..core     lead    1L
+enable#import:inspect    lead    1L

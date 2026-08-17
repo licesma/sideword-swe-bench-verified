@@ -1,0 +1,76 @@
+sideword/1  ah_bootstrap.py  75 records  ~4930 tok
+<module>                                                  doc     37L
+<module>#try~2                                            lead~1  3L
+<module>#try~2                                            lead~2  5L
+_setuptools                                               lead    2L
+_distribute                                               lead    2L
+<module>#try~2/if:_setuptools not in _setuptools_req/if:_setuptools != _distribute/call:sys.path.insert lead    3L
+<module>#try~2/except:*/import:ez_setup                   lead    2L
+<module>#try~3                                            lead    4L
+<module>#try~4                                            lead    5L
+<module>#try~5                                            lead    7L
+<module>#try~5/except:*/pass                              lead    1L
+<module>#import:pkg_resources                             lead~1  1L
+<module>#import:pkg_resources                             lead~2  1L
+DIST_NAME                                                 lead    1L
+DOWNLOAD_IF_NEEDED                                        lead    1L
+CFG_OPTIONS                                               lead    1L
+_Bootstrapper                                             doc     4L
+_Bootstrapper.__init__#if:not isinstance(path, str)/assign:path/arg:fs_encoding trail   1L
+_Bootstrapper.index_url                                   lead    1L
+_Bootstrapper.__init__#if:self.offline                    lead    1L
+_Bootstrapper.__init__#assign:git_dir_exists              lead    2L
+_Bootstrapper.is_submodule                                lead    3L
+_Bootstrapper.main#if:auto_use/call:bootstrapper.run      lead    3L
+_Bootstrapper.parse_command_line#if:'--no-git' in argv    lead    6L
+_Bootstrapper.run#for:key in list(sys.modules)            lead    4L
+_Bootstrapper.run#for:key in list(sys.modules)/try/except:AttributeError/continue lead    2L
+_Bootstrapper.run#assign:self.is_submodule                lead    1L
+_Bootstrapper.run#assign:dist~2                           lead    6L
+_Bootstrapper.run#try                                     lead    6L
+_Bootstrapper.run#try/except:TypeError/if:dist.key in pkg_resources.working_set.by_key lead    4L
+_Bootstrapper.config                                      doc     4L
+_Bootstrapper.get_local_directory_dist                    doc     4L
+_Bootstrapper.get_local_directory_dist#if:dist is None/elif:self.auto_upgrade and not self.is_submodule/assign:upgrade lead    2L
+_Bootstrapper.get_local_file_dist                         doc     4L
+_Bootstrapper.get_local_file_dist#if:dist is not None and self.auto_upgrade/assign:upgrade lead    2L
+_Bootstrapper.get_index_dist#return                       lead    2L
+_Bootstrapper._directory_import                           doc     6L
+_Bootstrapper._directory_import#assign:path               lead    2L
+_Bootstrapper._directory_import#assign:ws                 lead    3L
+_Bootstrapper._directory_import#if:dist is None/assign:setup_py lead    2L
+_Bootstrapper._directory_import#if:dist is None/if:os.path.isfile(setup_py)/call:sp.check_output lead    3L
+_Bootstrapper._directory_import#if:dist is None/if:os.path.isfile(setup_py)/for:dist in pkg_resources.find_distributions(path, True)/return lead    1L
+_Bootstrapper._do_download._Distribution                  lead    4L
+_Bootstrapper._do_download#try                            lead    5L
+_Bootstrapper._do_download#try/with:context()/try/except:TypeError/pass lead    3L
+_Bootstrapper._do_download#try/return                     lead    2L
+_Bootstrapper._do_upgrade#assign:next_version             lead    2L
+_Bootstrapper._check_submodule                            doc     6L
+_Bootstrapper._check_submodule_using_git                  doc     8L
+_Bootstrapper._check_submodule_using_git#try/except:_CommandNotFound/return lead    5L
+_Bootstrapper._check_submodule_using_git#if:returncode != 0 and stderr/assign:perl_warning lead~1  3L
+_Bootstrapper._check_submodule_using_git#if:returncode != 0 and stderr/assign:perl_warning lead~2  4L
+_Bootstrapper._check_submodule_using_git#if:returncode != 0 and stderr/if:not stderr.strip().endswith(perl_warning)/call:log.warn lead    1L
+_Bootstrapper._check_submodule_using_git#assign:_git_submodule_status_re lead    15L
+_Bootstrapper._check_submodule_using_git#assign:m         lead    2L
+_Bootstrapper._check_submodule_using_git#if:m/call:self._update_submodule lead    1L
+_Bootstrapper._check_submodule_no_git                     doc     9L
+_Bootstrapper._check_submodule_no_git#assign:gitmodules_fileobj lead    4L
+_Bootstrapper._check_submodule_no_git#with:io.open(gitmodules_path) lead    1L
+_Bootstrapper._check_submodule_no_git#with:io.open(gitmodules_path)/for:line in f/assign:line lead    2L
+_Bootstrapper._check_submodule_no_git#with:io.open(gitmodules_path)/for:line in f/if:line and line[0] in (':', ';') lead    1L
+_Bootstrapper._update_submodule#if:status == ' '/return   lead    1L
+_CommandNotFound                                          doc     4L
+run_cmd                                                   doc     6L
+run_cmd#try~1/assign:stdout, stderr                       lead    3L
+run_cmd#try~2                                             lead    3L
+run_cmd#try~2/except:ValueError/assign:stdio_encoding     lead    3L
+run_cmd#if:not isinstance(stdout, str)                    lead    1L
+_next_version#if:hasattr(version, 'base_version')/if:version.base_version lead    1L
+_DummyFile                                                doc     1L
+_DummyFile.errors                                         trail   1L
+_silence                                                  doc     1L
+_silence#try/except:*/assign:sys.stdout                   lead    1L
+use_astropy_helpers                                       doc     54L
+use_astropy_helpers#assign:BOOTSTRAPPER                   lead    1L

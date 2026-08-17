@@ -1,0 +1,55 @@
+sideword/1  astropy/utils/misc.py  54 records  ~4640 tok
+<module>#import:abc                                       lead  1L
+<module>                                                  doc   4L
+isiterable                                                doc   1L
+indent                                                    doc   1L
+_DummyFile                                                doc   1L
+silence                                                   doc   1L
+format_exception                                          doc   22L
+NumpyRNGContext                                           doc   30L
+find_api_page                                             doc   39L
+find_api_page#try/assign:idx                              lead  2L
+find_api_page#try/assign:ivers, proj, vers, compr         lead  1L
+signal_number_to_name                                     doc   4L
+signal_number_to_name#param:signum                        post  2L
+_has_hidden_attribute~1                                   doc   5L
+is_path_hidden                                            doc   13L
+walk_skip_hidden                                          doc   11L
+walk_skip_hidden#for:root, dirs, files in os.walk( top, topdown=True, onerror=onerror, followlinks=followlinks)/assign:dirs[:] lead  2L
+strip_accents                                             doc   5L
+did_you_mean                                              doc   31L
+did_you_mean#assign:candidates_lower                      lead  2L
+did_you_mean#if:s_lower.endswith('s') and s_lower[:-1] in candidates_lower lead  3L
+OrderedDescriptor                                         doc   30L
+OrderedDescriptor._nextid                                 lead  4L
+OrderedDescriptor._class_attribute_                       doc   8L
+OrderedDescriptor.__order                                 lead  3L
+OrderedDescriptor.__lt__                                  doc   4L
+OrderedDescriptorContainer.__init__#for:mro_cls in cls.__mro__/for:name, obj in mro_cls.__dict__.items()/if:name in seen/continue lead  3L
+OrderedDescriptorContainer.__init__#for:mro_cls in cls.__mro__/for:name, obj in mro_cls.__dict__.items()/if:not isinstance(obj, OrderedDescriptor) or (inherit_descriptors and not isinstance(obj, inherit_descriptors))/continue lead  5L
+OrderedDescriptorContainer.__init__#for:mro_cls in cls.__mro__/for:name, obj in mro_cls.__dict__.items()/if:obj.__class__ not in descr_bases lead  7L
+OrderedDescriptorContainer.__init__#for:mro_cls in cls.__mro__/for:name, obj in mro_cls.__dict__.items()/if:obj.__class__ not in descr_bases/else/assign:obj_cls_base lead  1L
+OrderedDescriptorContainer.__init__#for:mro_cls in cls.__mro__/if:not getattr(mro_cls, '_inherit_descriptors_', False)/break lead  3L
+set_locale                                                doc   17L
+set_locale#with:LOCALE_LOCK/if:saved == name/yield        lead  1L
+ShapedLikeNDArray                                         doc   18L
+ShapedLikeNDArray.shape#decorator:property                lead  6L
+ShapedLikeNDArray.shape                                   doc   1L
+ShapedLikeNDArray._apply                                  doc   18L
+ShapedLikeNDArray.ndim                                    doc   1L
+ShapedLikeNDArray.size                                    doc   1L
+ShapedLikeNDArray.__bool__                                doc   1L
+ShapedLikeNDArray.__iter__.self_iter                      lead  3L
+ShapedLikeNDArray.copy                                    doc   4L
+ShapedLikeNDArray.reshape                                 doc   9L
+ShapedLikeNDArray.ravel                                   doc   7L
+ShapedLikeNDArray.flatten                                 doc   4L
+ShapedLikeNDArray.transpose                               doc   5L
+ShapedLikeNDArray.T                                       doc   5L
+ShapedLikeNDArray.swapaxes                                doc   6L
+ShapedLikeNDArray.diagonal                                doc   5L
+ShapedLikeNDArray.squeeze                                 doc   5L
+ShapedLikeNDArray.take                                    doc   5L
+check_broadcast                                           doc   17L
+check_broadcast#for:dims in zip_longest(*reversed_shapes, fillvalue=1)/for:idx, dim in enumerate(dims)/if:max_dim == 1/assign:max_dim lead  1L
+dtype_bytes_or_chars                                      doc   16L

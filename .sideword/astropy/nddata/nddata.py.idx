@@ -1,0 +1,27 @@
+sideword/1  astropy/nddata/nddata.py  26 records  ~1250 tok
+<module>                                                  lead    2L
+NDData.meta                                               lead    2L
+NDData.__init__#call:super().__init__                     lead    4L
+NDData.__init__#if:isinstance(data, NDData)               lead    2L
+NDData.__init__#if:isinstance(data, NDData)               trail   1L
+NDData.__init__#if:isinstance(data, NDData)/if:unit is not None and data.unit is not None and unit != data.unit lead~1  4L
+NDData.__init__#if:isinstance(data, NDData)/if:unit is not None and data.unit is not None and unit != data.unit lead~2  6L
+NDData.__init__#if:isinstance(data, NDData)/else/if:hasattr(data, 'mask') and hasattr(data, 'data')/if:mask is not None lead    1L
+NDData.__init__#if:isinstance(data, NDData)/else/if:hasattr(data, 'mask') and hasattr(data, 'data')/assign:data lead    3L
+NDData.__init__#if:not hasattr(data, 'shape') or not hasattr(data, '__getitem__') or not hasattr(data, '__array__') lead    1L
+NDData.__init__#if:not hasattr(data, 'shape') or not hasattr(data, '__getitem__') or not hasattr(data, '__array__')/assign:data lead    2L
+NDData.__init__#if:data.dtype == 'O'                      lead    3L
+NDData.__init__#if:copy/assign:data                       lead    2L
+NDData.__init__#if:copy/assign:unit                       lead    2L
+NDData._data                                              lead    1L
+NDData.__init__#assign:self.meta                          trail   1L
+NDData.__init__#assign:self.uncertainty                   lead    1L
+NDData.data                                               doc     3L
+NDData.mask~1                                             doc     6L
+NDData.unit                                               doc     3L
+NDData.wcs                                                doc     3L
+NDData.uncertainty~1                                      doc     8L
+NDData.uncertainty~2#if:value is not None/if:not hasattr(value, 'uncertainty_type') lead    4L
+NDData.uncertainty~2#if:value is not None/if:isinstance(value, NDUncertainty) lead    2L
+NDData.uncertainty~2#if:value is not None/if:isinstance(value, NDUncertainty)/if:value._parent_nddata is not None lead    3L
+NDData.uncertainty~2#if:value is not None/if:isinstance(value, NDUncertainty)/assign:value.parent_nddata lead    3L

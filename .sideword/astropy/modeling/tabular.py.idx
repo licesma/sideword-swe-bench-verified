@@ -1,0 +1,5 @@
+sideword/1  astropy/modeling/tabular.py  4 records  ~490 tok
+<module>                                                  lead  1L
+_Tabular                                                  doc   39L
+_Tabular.evaluate                                         doc   9L
+_Tabular.evaluate#if:isinstance(self.lookup_table, u.Quantity) and not isinstance(self.points[0], u.Quantity) lead  1L

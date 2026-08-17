@@ -1,0 +1,11 @@
+sideword/1  astropy/stats/lombscargle/core.py  10 records  ~3000 tok
+<module>                                                  doc   1L
+LombScargle._validate_inputs#if:dy is None                lead  1L
+LombScargle._validate_inputs#if:any(has_units(arr) for arr in (t, y, dy)) lead  1L
+LombScargle.autofrequency                                 doc   36L
+LombScargle.autopower                                     doc   43L
+LombScargle.power                                         doc   47L
+LombScargle.model                                         doc   14L
+LombScargle.distribution                                  doc   26L
+LombScargle.false_alarm_probability                       doc   48L
+LombScargle.false_alarm_level                             doc   49L

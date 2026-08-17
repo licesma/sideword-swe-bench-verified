@@ -1,0 +1,26 @@
+sideword/1  astropy/units/equivalencies.py  25 records  ~1000 tok
+<module>                                                  lead   1L
+<module>                                                  doc    1L
+<module>#import:numpy                                     lead   1L
+<module>#import:..constants                               lead   1L
+dimensionless_angles                                      doc    6L
+logarithmic                                               doc    1L
+parallax                                                  doc    4L
+spectral                                                  doc    13L
+spectral_density                                          doc    17L
+spectral_density#if:isinstance(wav, UnitBase)/assign:wav  trail  1L
+spectral_density#assign:c_Aps/arg:si.AA / si.s            trail  1L
+spectral_density#assign:h_cgs                             trail  1L
+spectral_density#assign:f_la                              lead   1L
+spectral_density#assign:L_nu                              lead   1L
+spectral_density#assign:converter_L_nu_to_nu_L_nu         lead   1L
+spectral_density#return/item:(f_la, f_nu, converter, iconverter) lead   1L
+spectral_density#return/item:(L_la, L_nu, converter, iconverter) lead   1L
+molar_mass_amu                                            doc    3L
+mass_energy                                               doc    4L
+brightness_temperature.convert_K_to_JySr#return           trail  1L
+beam_angular_area                                         doc    11L
+temperature                                               doc    3L
+temperature_energy                                        doc    1L
+pixel_scale                                               doc    9L
+plate_scale                                               doc    9L

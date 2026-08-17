@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handles the "LaTeX" unit format.
-"""
 
 
 import numpy as np
@@ -11,18 +7,9 @@ from . import base, core, utils
 
 
 class Latex(base.Base):
-    """
-    Output LaTeX to display the unit based on IAU style guidelines.
-
-    Attempts to follow the `IAU Style Manual
-    <https://www.iau.org/static/publications/stylemanual1989.pdf>`_.
-    """
 
     @classmethod
     def _latex_escape(cls, name):
-        # This doesn't escape arbitrary LaTeX strings, but it should
-        # be good enough for unit names which are required to be alpha
-        # + "_" anyway.
         return name.replace('_', r'\_')
 
     @classmethod
@@ -86,22 +73,6 @@ class Latex(base.Base):
 
     @classmethod
     def format_exponential_notation(cls, val, format_spec=".8g"):
-        """
-        Formats a value in exponential notation for LaTeX.
-
-        Parameters
-        ----------
-        val : number
-            The value to be formatted
-
-        format_spec : str, optional
-            Format used to split up mantissa and exponent
-
-        Returns
-        -------
-        latex_string : str
-            The value in exponential notation in a format suitable for LaTeX.
-        """
         if np.isfinite(val):
             m, ex = utils.split_mantissa_exponent(val, format_spec)
 
@@ -116,23 +87,12 @@ class Latex(base.Base):
             if np.isnan(val):
                 return r'{\rm NaN}'
             elif val > 0:
-                # positive infinity
                 return r'\infty'
             else:
-                # negative infinity
                 return r'-\infty'
 
 
 class LatexInline(Latex):
-    """
-    Output LaTeX to display the unit based on IAU style guidelines with negative
-    powers.
-
-    Attempts to follow the `IAU Style Manual
-    <https://www.iau.org/static/publications/stylemanual1989.pdf>`_ and the
-    `ApJ and AJ style guide
-    <http://journals.aas.org/authors/manuscript.html>`_.
-    """
     name = 'latex_inline'
 
     @classmethod

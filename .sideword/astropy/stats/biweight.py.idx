@@ -1,0 +1,14 @@
+sideword/1  astropy/stats/biweight.py  13 records  ~240 tok
+<module>                                  lead  1L
+<module>                                  doc   4L
+biweight_location#assign:d                lead  1L
+biweight_location#assign:mad              lead  1L
+biweight_location#assign:mask             lead  1L
+biweight_midvariance#assign:d             lead  1L
+biweight_midvariance#assign:mad           lead  1L
+biweight_midvariance#assign:mask          lead  1L
+biweight_midcovariance#if:data.ndim == 1  lead  1L
+biweight_midcovariance#if:M is None       lead  1L
+biweight_midcovariance#assign:d           lead  1L
+biweight_midcovariance#assign:mad         lead  1L
+biweight_midcovariance#assign:mask        lead  1L

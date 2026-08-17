@@ -1,0 +1,36 @@
+sideword/1  astropy/io/registry.py  35 records  ~2150 tok
+<module>                                                  lead   1L
+IORegistryError                                           doc    2L
+_delayed_docs_classes                                     lead   3L
+delay_doc_updates                                         doc    25L
+get_formats                                               doc    19L
+get_formats#for:format_class in format_classes/assign:ascii_format_class lead   2L
+get_formats#if:rows                                       lead   2L
+get_formats#if:rows/assign:data                           lead   1L
+_update__doc__                                            doc    4L
+_update__doc__#assign:class_readwrite_func                lead   1L
+_update__doc__#if:not isinstance(class_readwrite_func.__doc__, str)/return lead   2L
+_update__doc__#assign:sep_indices                         lead   1L
+_update__doc__#if:sep_indices/assign:chop_index           lead   1L
+_update__doc__#assign:matches                             lead   1L
+_update__doc__#assign:format_table                        lead   2L
+_update__doc__#assign:new_lines~1                         lead   2L
+_update__doc__#if:'Deprecated' in format_table.colnames   lead   1L
+_update__doc__#try                                        lead   2L
+register_reader                                           doc    16L
+unregister_reader                                         doc    10L
+register_writer                                           doc    16L
+unregister_writer                                         doc    10L
+unregister_identifier                                     doc    10L
+identify_format                                           doc    27L
+get_reader                                                doc    15L
+get_writer                                                doc    15L
+read                                                      doc    5L
+read#try/if:format is None/if:len(args)/if:isinstance(args[0], PATH_TYPES)/if:isinstance(args[0], pathlib.Path) lead   1L
+read#try/if:not isinstance(data, cls)/try                 lead   3L
+write                                                     doc    5L
+write#if:format is None/if:len(args)/if:isinstance(args[0], PATH_TYPES)/if:isinstance(args[0], pathlib.Path) lead   1L
+_is_best_match                                            doc    9L
+_is_best_match#if:issubclass(class1, class2)/for:parent in class1.__mro__/if:parent is class2 trail  1L
+_is_best_match#if:issubclass(class1, class2)/for:parent in class1.__mro__/if:parent in classes trail  1L
+_get_valid_format                                         doc    4L

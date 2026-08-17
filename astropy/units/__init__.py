@@ -1,14 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This subpackage contains classes and functions for defining and converting
-between different physical units.
-
-This code is adapted from the `pynbody
-<https://github.com/pynbody/pynbody>`_ units module written by Andrew
-Pontzen, who has granted the Astropy project permission to use the
-code under a BSD license.
-"""
 
 from .core import *
 from .quantity import *
@@ -33,7 +23,5 @@ from .function import magnitude_zero_points
 
 del bases
 
-# Enable the set of default units.  This notably does *not* include
-# Imperial units.
 
 set_enabled_units([si, cgs, astrophys, function_units])

@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license
-"""
-:Author: Simon Gibbons (simongibbons@gmail.com)
-"""
 
 
 from .core import DefaultSplitter
@@ -19,7 +15,6 @@ class SimpleRSTHeader(FixedWidthHeader):
 
     def get_fixedwidth_params(self, line):
         vals, starts, ends = super().get_fixedwidth_params(line)
-        # The right hand column can be unbounded
         ends[-1] = None
         return vals, starts, ends
 
@@ -31,23 +26,6 @@ class SimpleRSTData(FixedWidthData):
 
 
 class RST(FixedWidth):
-    """
-    Read or write a `reStructuredText simple format table
-    <http://docutils.sourceforge.net/docs/ref/rst/restructuredtext.html#simple-tables>`_.
-
-    Example::
-
-        ==== ===== ======
-        Col1  Col2  Col3
-        ==== ===== ======
-          1    2.3  Hello
-          2    4.5  Worlds
-        ==== ===== ======
-
-    Currently there is no support for reading tables which utilize continuation lines,
-    or for ones which define column spans through the use of an additional
-    line of dashes in the header.
-    """
     _format_name = 'rst'
     _description = 'reStructuredText simple table'
     data_class = SimpleRSTData

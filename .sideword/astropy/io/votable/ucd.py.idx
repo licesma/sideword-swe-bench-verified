@@ -1,0 +1,12 @@
+sideword/1  astropy/io/votable/ucd.py  11 records  ~580 tok
+<module>                           lead  1L
+<module>                           doc   3L
+<module>#import:re                 lead  1L
+<module>#import:...utils           lead  1L
+UCDWords                           doc   6L
+UCDWords.is_primary                doc   3L
+UCDWords.is_secondary              doc   3L
+UCDWords.get_description           doc   4L
+UCDWords.normalize_capitalization  doc   3L
+parse_ucd                          doc   31L
+check_ucd                          doc   21L

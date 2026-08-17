@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see PYFITS.rst
 
 import sys
 import numpy as np
@@ -14,9 +13,6 @@ from ....utils import lazyproperty
 
 
 class Group(FITS_record):
-    """
-    One group of the random group data.
-    """
 
     def __init__(self, input, row=0, start=None, end=None, step=None,
                  base=None):
@@ -28,7 +24,6 @@ class Group(FITS_record):
 
     @property
     def data(self):
-        # The last column in the coldefs is the data portion of the group
         return self.field(self.array._coldefs.names[-1])
 
     @lazyproperty
@@ -36,9 +31,6 @@ class Group(FITS_record):
         return _par_indices(self.parnames)
 
     def par(self, parname):
-        """
-        Get the group parameter value.
-        """
 
         if _is_int(parname):
             result = self.array[self.row][parname]
@@ -47,7 +39,6 @@ class Group(FITS_record):
             if len(indx) == 1:
                 result = self.array[self.row][indx[0]]
 
-            # if more than one group parameter have the same name
             else:
                 result = self.array[self.row][indx[0]].astype('f8')
                 for i in indx[1:]:
@@ -56,14 +47,7 @@ class Group(FITS_record):
         return result
 
     def setpar(self, parname, value):
-        """
-        Set the group parameter value.
-        """
 
-        # TODO: It would be nice if, instead of requiring a multi-part value to
-        # be an array, there were an *option* to automatically split the value
-        # into multiple columns if it doesn't already fit in the array data
-        # type.
 
         if _is_int(parname):
             self.array[self.row][parname] = value
@@ -72,8 +56,6 @@ class Group(FITS_record):
             if len(indx) == 1:
                 self.array[self.row][indx[0]] = value
 
-            # if more than one group parameter have the same name, the
-            # value must be a list (or tuple) containing arrays
             else:
                 if isinstance(value, (list, tuple)) and \
                    len(indx) == len(value):
@@ -85,48 +67,11 @@ class Group(FITS_record):
 
 
 class GroupData(FITS_rec):
-    """
-    Random groups data object.
-
-    Allows structured access to FITS Group data in a manner analogous
-    to tables.
-    """
 
     _record_type = Group
 
     def __new__(cls, input=None, bitpix=None, pardata=None, parnames=[],
                 bscale=None, bzero=None, parbscales=None, parbzeros=None):
-        """
-        Parameters
-        ----------
-        input : array or FITS_rec instance
-            input data, either the group data itself (a
-            `numpy.ndarray`) or a record array (`FITS_rec`) which will
-            contain both group parameter info and the data.  The rest
-            of the arguments are used only for the first case.
-
-        bitpix : int
-            data type as expressed in FITS ``BITPIX`` value (8, 16, 32,
-            64, -32, or -64)
-
-        pardata : sequence of arrays
-            parameter data, as a list of (numeric) arrays.
-
-        parnames : sequence of str
-            list of parameter names.
-
-        bscale : int
-            ``BSCALE`` of the data
-
-        bzero : int
-            ``BZERO`` of the data
-
-        parbscales : sequence of int
-            list of bscales for the parameters
-
-        parbzeros : sequence of int
-            list of bzeros for the parameters
-        """
 
         if not isinstance(input, FITS_rec):
             if pardata is None:
@@ -151,8 +96,8 @@ class GroupData(FITS_rec):
             if bitpix is None:
                 bitpix = DTYPE2BITPIX[input.dtype.name]
 
-            fits_fmt = GroupsHDU._bitpix2tform[bitpix]  # -32 -> 'E'
-            format = FITS2NUMPY[fits_fmt]  # 'E' -> 'f4'
+            fits_fmt = GroupsHDU._bitpix2tform[bitpix]
+            format = FITS2NUMPY[fits_fmt]
             data_fmt = '{}{}'.format(str(input.shape[1:]), format)
             formats = ','.join(([format] * npars) + [data_fmt])
             gcount = input.shape[0]
@@ -171,8 +116,6 @@ class GroupData(FITS_rec):
                                                  names=coldefs.names,
                                                  shape=gcount))
 
-            # By default the data field will just be 'DATA', but it may be
-            # uniquified if 'DATA' is already used by one of the group names
             self._data_field = unique_parnames[-1]
 
             self._coldefs = coldefs
@@ -180,10 +123,6 @@ class GroupData(FITS_rec):
 
             for idx, name in enumerate(unique_parnames[:-1]):
                 column = coldefs[idx]
-                # Note: _get_scale_factors is used here and in other cases
-                # below to determine whether the column has non-default
-                # scale/zero factors.
-                # TODO: Find a better way to do this than using this interface
                 scale, zero = self._get_scale_factors(column)[3:5]
                 if scale or zero:
                     self._cache_field(name, pardata[idx])
@@ -216,12 +155,7 @@ class GroupData(FITS_rec):
 
     @property
     def data(self):
-        """
-        The raw group data represented as a multi-dimensional `numpy.ndarray`
-        array.
-        """
 
-        # The last column in the coldefs is the data portion of the group
         return self.field(self._coldefs.names[-1])
 
     @lazyproperty
@@ -229,9 +163,6 @@ class GroupData(FITS_rec):
         return _par_indices(self.parnames)
 
     def par(self, parname):
-        """
-        Get the group parameter values.
-        """
 
         if _is_int(parname):
             result = self.field(parname)
@@ -240,7 +171,6 @@ class GroupData(FITS_rec):
             if len(indx) == 1:
                 result = self.field(indx[0])
 
-            # if more than one group parameter have the same name
             else:
                 result = self.field(indx[0]).astype('f8')
                 for i in indx[1:]:
@@ -250,12 +180,6 @@ class GroupData(FITS_rec):
 
 
 class GroupsHDU(PrimaryHDU, _TableLikeHDU):
-    """
-    FITS Random Groups HDU class.
-
-    See the :ref:`random-groups` section in the Astropy documentation for more
-    details on working with this type of HDU.
-    """
 
     _bitpix2tform = {8: 'B', 16: 'I', 32: 'J', 64: 'K', -32: 'E', -64: 'D'}
     _data_type = GroupData
@@ -269,7 +193,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
     def __init__(self, data=None, header=None):
         super().__init__(data=data, header=header)
 
-        # Update the axes; GROUPS HDUs should always have at least one axis
         if len(self._axes) <= 0:
             self._axes = [0]
             self._header['NAXIS'] = 1
@@ -283,10 +206,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
     @lazyproperty
     def data(self):
-        """
-        The data of a random group FITS file will be like a binary table's
-        data.
-        """
 
         data = self._get_tbdata()
         data._coldefs = self.columns
@@ -296,11 +215,8 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
     @lazyproperty
     def parnames(self):
-        """The names of the group parameters as described by the header."""
 
         pcount = self._header['PCOUNT']
-        # The FITS standard doesn't really say what to do if a parname is
-        # missing, so for now just assume that won't happen
         return [self._header['PTYPE' + str(idx + 1)] for idx in range(pcount)]
 
     @lazyproperty
@@ -322,8 +238,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
         formats = [format] * len(parnames)
         dim = [None] * len(parnames)
 
-        # Now create columns from collected parameters, but first add the DATA
-        # column too, to contain the group data.
         parnames.append('DATA')
         bscales.append(self._header.get('BSCALE'))
         bzeros.append(self._header.get('BZEROS'))
@@ -345,15 +259,12 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
     @property
     def _nrows(self):
         if not self._data_loaded:
-            # The number of 'groups' equates to the number of rows in the table
-            # representation of the data
             return self._header.get('GCOUNT', 0)
         else:
             return len(self.data)
 
     @lazyproperty
     def _theap(self):
-        # Only really a lazyproperty for symmetry with _TableBaseHDU
         return 0
 
     @property
@@ -362,14 +273,10 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
     @property
     def size(self):
-        """
-        Returns the size (in bytes) of the HDU's data part.
-        """
 
         size = 0
         naxis = self._header.get('NAXIS', 0)
 
-        # for random group image, NAXIS1 should be 0, so we skip NAXIS1.
         if naxis > 1:
             size = 1
             for idx in range(1, naxis):
@@ -392,7 +299,7 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
                 field0_code = self.data.dtype.fields[field0][0].name
             elif self.data is None:
                 self._axes = [0]
-                field0_code = 'uint8'  # For lack of a better default
+                field0_code = 'uint8'
             else:
                 raise ValueError('incorrect array type')
 
@@ -400,7 +307,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
         self._header['NAXIS'] = len(self._axes)
 
-        # add NAXISi if it does not exist
         for idx, axis in enumerate(self._axes):
             if (idx == 0):
                 after = 'NAXIS'
@@ -409,7 +315,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
             self._header.set('NAXIS' + str(idx + 1), axis, after=after)
 
-        # delete extra NAXISi's
         for idx in range(len(self._axes) + 1, old_naxis + 1):
             try:
                 del self._header['NAXIS' + str(idx)]
@@ -438,7 +343,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
                 if zero:
                     self._header.set('PZERO' + str(idx + 1), column.bzero)
 
-        # Update the position of the EXTEND keyword if it already exists
         if 'EXTEND' in self._header:
             if len(self._axes):
                 after = 'NAXIS' + str(len(self._axes))
@@ -447,28 +351,17 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
             self._header.set('EXTEND', after=after)
 
     def _writedata_internal(self, fileobj):
-        """
-        Basically copy/pasted from `_ImageBaseHDU._writedata_internal()`, but
-        we have to get the data's byte order a different way...
-
-        TODO: Might be nice to store some indication of the data's byte order
-        as an attribute or function so that we don't have to do this.
-        """
 
         size = 0
 
         if self.data is not None:
             self.data._scale_back()
 
-            # Based on the system type, determine the byteorders that
-            # would need to be swapped to get to big-endian output
             if sys.byteorder == 'little':
                 swap_types = ('<', '=')
             else:
                 swap_types = ('<',)
-            # deal with unsigned integer 16, 32 and 64 data
             if _is_pseudo_unsigned(self.data.dtype):
-                # Convert the unsigned array to signed
                 output = np.array(
                     self.data - _unsigned_zero(self.data.dtype),
                     dtype='>i{}'.format(self.data.dtype.itemsize))
@@ -489,8 +382,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
                         finally:
                             output.byteswap(True)
                     else:
-                        # For read-only arrays, there is no way around making
-                        # a byteswapped copy of the data.
                         fileobj.writearray(output.byteswap(False))
                 else:
                     fileobj.writearray(output)
@@ -501,7 +392,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
     def _verify(self, option='warn'):
         errs = super()._verify(option=option)
 
-        # Verify locations and values of mandatory keywords.
         self.req_cards('NAXIS', 2,
                        lambda v: (_is_int(v) and 1 <= v <= 999), 1,
                        option, errs)
@@ -518,18 +408,10 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
         return errs
 
     def _calculate_datasum(self):
-        """
-        Calculate the value for the ``DATASUM`` card in the HDU.
-        """
 
         if self._has_data:
 
-            # We have the data to be used.
 
-            # Check the byte order of the data.  If it is little endian we
-            # must swap it before calculating the datasum.
-            # TODO: Maybe check this on a per-field basis instead of assuming
-            # that all fields have the same byte order?
             byteorder = \
                 self.data.dtype.fields[self.data.dtype.names[0]][0].str[0]
 
@@ -539,8 +421,6 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
                     d = self.data.byteswap(True)
                     d.dtype = d.dtype.newbyteorder('>')
                 else:
-                    # If the data is not writeable, we just make a byteswapped
-                    # copy and don't bother changing it back after
                     d = self.data.byteswap(False)
                     d.dtype = d.dtype.newbyteorder('>')
                     byteswapped = False
@@ -552,46 +432,32 @@ class GroupsHDU(PrimaryHDU, _TableLikeHDU):
 
             cs = self._compute_checksum(byte_data)
 
-            # If the data was byteswapped in this method then return it to
-            # its original little-endian order.
             if byteswapped:
                 d.byteswap(True)
                 d.dtype = d.dtype.newbyteorder('<')
 
             return cs
         else:
-            # This is the case where the data has not been read from the file
-            # yet.  We can handle that in a generic manner so we do it in the
-            # base class.  The other possibility is that there is no data at
-            # all.  This can also be handled in a generic manner.
             return super()._calculate_datasum()
 
     def _summary(self):
         summary = super()._summary()
         name, ver, classname, length, shape, format, gcount = summary
 
-        # Drop the first axis from the shape
         if shape:
             shape = shape[1:]
 
             if shape and all(shape):
-                # Update the format
                 format = self.columns[0].dtype.name
 
-        # Update the GCOUNT report
         gcount = '{} Groups  {} Parameters'.format(self._gcount, self._pcount)
         return (name, ver, classname, length, shape, format, gcount)
 
 
 def _par_indices(names):
-    """
-    Given a list of objects, returns a mapping of objects in that list to the
-    index or indices at which that object was found in the list.
-    """
 
     unique = {}
     for idx, name in enumerate(names):
-        # Case insensitive
         name = name.upper()
         if name in unique:
             unique[name].append(idx)
@@ -601,11 +467,6 @@ def _par_indices(names):
 
 
 def _unique_parnames(names):
-    """
-    Given a list of parnames, including possible duplicates, returns a new list
-    of parnames with duplicates prepended by one or more underscores to make
-    them unique.  This is also case insensitive.
-    """
 
     upper_names = set()
     unique_names = []

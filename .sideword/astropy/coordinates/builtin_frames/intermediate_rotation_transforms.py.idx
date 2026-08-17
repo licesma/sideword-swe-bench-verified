@@ -1,0 +1,23 @@
+sideword/1  astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py  22 records  ~590 tok
+<module>                                                  lead  1L
+<module>                                                  doc   5L
+gcrs_to_cirs_mat                                          lead  1L
+gcrs_to_cirs_mat#return                                   lead  1L
+cirs_to_itrs_mat#assign:xp, yp                            lead  1L
+cirs_to_itrs_mat#assign:era                               lead  2L
+cirs_to_itrs_mat#return                                   lead  2L
+gcrs_to_cirs#decorator:frame_transform_graph.transform    lead  1L
+gcrs_to_cirs#assign:gcrs_coo2                             lead  1L
+gcrs_to_cirs#assign:pmat                                  lead  1L
+cirs_to_gcrs#assign:pmat                                  lead  1L
+cirs_to_gcrs#return                                       lead  1L
+cirs_to_itrs#assign:cirs_coo2                             lead  1L
+cirs_to_itrs#assign:pmat                                  lead  1L
+itrs_to_cirs#assign:pmat                                  lead  1L
+itrs_to_cirs#return                                       lead  1L
+itrs_to_itrs#return                                       lead  2L
+gcrs_to_precessedgeo#decorator:frame_transform_graph.transform lead  4L
+gcrs_to_precessedgeo#assign:gcrs_coo                      lead  1L
+gcrs_to_precessedgeo#assign:pmat                          lead  1L
+precessedgeo_to_gcrs#assign:pmat                          lead  1L
+precessedgeo_to_gcrs#return                               lead  1L

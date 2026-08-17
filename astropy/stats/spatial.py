@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module implements functions and classes for spatial statistics.
-"""
 
 
 import numpy as np
@@ -137,88 +133,18 @@ class RipleysKEstimator:
         return diff
 
     def poisson(self, radii):
-        """
-        Evaluates the Ripley K function for the homongeneous Poisson process,
-        also known as Complete State of Randomness (CSR).
-
-        Parameters
-        ----------
-        radii : 1D array
-            Set of distances in which Ripley's K function will be evaluated.
-
-        Returns
-        -------
-        output : 1D array
-            Ripley's K function evaluated at ``radii``.
-        """
 
         return np.pi * radii * radii
 
     def Lfunction(self, data, radii, mode='none'):
-        """
-        Evaluates the L function at ``radii``. For parameter description
-        see ``evaluate`` method.
-        """
 
         return np.sqrt(self.evaluate(data, radii, mode=mode) / np.pi)
 
     def Hfunction(self, data, radii, mode='none'):
-        """
-        Evaluates the H function at ``radii``. For parameter description
-        see ``evaluate`` method.
-        """
 
         return self.Lfunction(data, radii, mode=mode) - radii
 
     def evaluate(self, data, radii, mode='none'):
-        """
-        Evaluates the Ripley K estimator for a given set of values ``radii``.
-
-        Parameters
-        ----------
-        data : 2D array
-            Set of observed points in as a n by 2 array which will be used to
-            estimate Ripley's K function.
-        radii : 1D array
-            Set of distances in which Ripley's K estimator will be evaluated.
-            Usually, it's common to consider max(radii) < (area/2)**0.5.
-        mode : str
-            Keyword which indicates the method for edge effects correction.
-            Available methods are 'none', 'translation', 'ohser', 'var-width',
-            and 'ripley'.
-
-            * 'none'
-                this method does not take into account any edge effects
-                whatsoever.
-            * 'translation'
-                computes the intersection of rectangular areas centered at
-                the given points provided the upper bounds of the
-                dimensions of the rectangular area of study. It assumes that
-                all the points lie in a bounded rectangular region satisfying
-                x_min < x_i < x_max; y_min < y_i < y_max. A detailed
-                description of this method can be found on ref [4].
-            * 'ohser'
-                this method uses the isotropized set covariance function of
-                the window of study as a weigth to correct for
-                edge-effects. A detailed description of this method can be
-                found on ref [4].
-            * 'var-width'
-                this method considers the distance of each observed point to
-                the nearest boundary of the study window as a factor to
-                account for edge-effects. See [3] for a brief description of
-                this method.
-            * 'ripley'
-                this method is known as Ripley's edge-corrected estimator.
-                The weight for edge-correction is a function of the
-                proportions of circumferences centered at each data point
-                which crosses another data point of interest. See [3] for
-                a detailed description of this method.
-
-        Returns
-        -------
-        ripley : 1D array
-            Ripley's K function estimator evaluated at ``radii``.
-        """
 
         data = np.asarray(data)
 
@@ -236,7 +162,6 @@ class RipleysKEstimator:
                 ripley[r] = (distances < radii[r]).sum()
 
             ripley = self.area * 2. * ripley / (npts * (npts - 1))
-        # eq. 15.11 Stoyan book page 283
         elif mode == 'translation':
             diff = self._pairwise_diffs(data)
             distances = np.hypot(diff[:, 0], diff[:, 1])
@@ -248,7 +173,6 @@ class RipleysKEstimator:
                 ripley[r] = ((1 / intersec_area) * dist_indicator).sum()
 
             ripley = (self.area**2 / (npts * (npts - 1))) * 2 * ripley
-        # Stoyan book page 123 and eq 15.13
         elif mode == 'ohser':
             diff = self._pairwise_diffs(data)
             distances = np.hypot(diff[:, 0], diff[:, 1])
@@ -273,7 +197,6 @@ class RipleysKEstimator:
                 ripley[r] = ((1 / cov_func) * dist_indicator).sum()
 
             ripley = (self.area**2 / (npts * (npts - 1))) * 2 * ripley
-        # Cressie book eq 8.2.20 page 616
         elif mode == 'var-width':
             lt_dist = np.minimum(np.minimum(self.x_max - data[:, 0], self.y_max - data[:, 1]),
                                  np.minimum(data[:, 0] - self.x_min, data[:, 1] - self.y_min))
@@ -291,7 +214,6 @@ class RipleysKEstimator:
                     ripley[r] = ripley[r] / lt_dist_sum
 
             ripley = self.area * ripley / npts
-        # Cressie book eq 8.4.22 page 640
         elif mode == 'ripley':
             hor_dist = np.zeros(shape=(npts * (npts - 1)) // 2,
                                 dtype=np.double)

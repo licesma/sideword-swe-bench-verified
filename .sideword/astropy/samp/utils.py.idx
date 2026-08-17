@@ -1,0 +1,12 @@
+sideword/1  astropy/samp/utils.py  11 records  ~340 tok
+<module>                                                  lead   1L
+<module>                                                  doc    3L
+getattr_recursive                                         doc    3L
+_ServerProxyPoolMethod.__init__                           lead   2L
+ServerProxyPool                                           doc    3L
+ServerProxyPool.__getattr__#return                        lead   1L
+SAMPMsgReplierWrapper                                     doc    10L
+SAMPMsgReplierWrapper.__call__.wrapped_f#if:get_num_args(f) == 5 or args[2] is None trail  1L
+SAMPMsgReplierWrapper.__call__.wrapped_f#if:get_num_args(f) == 5 or args[2] is None/else trail  1L
+_HubAsClient.__getattr__#return                           lead   1L
+get_num_args                                              doc    3L

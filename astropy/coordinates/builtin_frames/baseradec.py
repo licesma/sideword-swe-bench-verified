@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from ...utils.decorators import format_doc
 from .. import representation as r
@@ -31,11 +30,6 @@ doc_components = """
 
 @format_doc(base_doc, components=doc_components, footer="")
 class BaseRADecFrame(BaseCoordinateFrame):
-    """
-    A base class that defines default representation info for frames that
-    represent longitude and latitude as Right Ascension and Declination
-    following typical "equatorial" conventions.
-    """
     frame_specific_representation_info = {
         r.SphericalRepresentation: [
             RepresentationMapping('lon', 'ra'),

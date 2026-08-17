@@ -1,0 +1,11 @@
+sideword/1  astropy/visualization/wcsaxes/frame.py  10 records  ~360 tok
+<module>                            lead  1L
+Spine                               doc   6L
+Spine._update_normal#assign:dx      lead  1L
+BaseFrame                           doc   4L
+BaseFrame.set_color                 doc   8L
+BaseFrame.set_linewidth             doc   8L
+RectangularFrame                    doc   3L
+EllipticalFrame                     doc   3L
+EllipticalFrame._update_patch_path  doc   2L
+EllipticalFrame.draw                doc   5L

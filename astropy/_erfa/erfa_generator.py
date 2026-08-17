@@ -1,16 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module's main purpose is to act as a script to create new versions
-of erfa.c when ERFA is updated (or this generator is enhanced).
-
-`Jinja2 <http://jinja.pocoo.org/>`_ must be installed for this
-module/script to function.
-
-Note that this does *not* currently automate the process of creating structs
-or dtypes for those structs.  They should be added manually in the template file.
-"""
-# note that we do *not* use unicode_literals here, because that makes the
-# generated code's strings have u'' in them on py 2.x
 
 import re
 import os.path
@@ -246,10 +233,6 @@ class Return:
 
     @property
     def nd_dtype(self):
-        """
-        This if the return type has a multi-dimensional output, like
-        double[3][3]
-        """
         return "'fi0'" in self.dtype
 
     @property
@@ -258,22 +241,6 @@ class Return:
 
 
 class Function:
-    """
-    A class representing a C function.
-
-    Parameters
-    ----------
-    name : str
-        The name of the function
-    source_path : str
-        Either a directory, which means look for the function in a
-        stand-alone file (like for the standard ERFA distribution), or a
-        file, which means look for the function in that file (as for the
-        astropy-packaged single-file erfa.c).
-    match_line : str, optional
-        If given, searching of the source file will skip until it finds
-        a line matching this string, and start from there.
-    """
 
     def __init__(self, name, source_path, match_line=None):
         self.name = name
@@ -314,22 +281,6 @@ class Function:
             self.args.append(Return(self.ret, self.doc))
 
     def args_by_inout(self, inout_filter, prop=None, join=None):
-        """
-        Gives all of the arguments and/or returned values, depending on whether
-        they are inputs, outputs, etc.
-
-        The value for `inout_filter` should be a string containing anything
-        that arguments' `inout_state` attribute produces.  Currently, that can be:
-
-          * "in" : input
-          * "out" : output
-          * "inout" : something that's could be input or output (e.g. a struct)
-          * "ret" : the return value of the C function
-          * "stat" : the return value of the C function if it is a status code
-
-        It can also be a "|"-separated string giving inout states to OR
-        together.
-        """
         result = []
         for arg in self.args:
             if arg.inout_state in inout_filter.split('|'):
@@ -355,19 +306,6 @@ class Constant:
 
 
 class ExtraFunction(Function):
-    """
-    An "extra" function - e.g. one not following the SOFA/ERFA standard format.
-
-    Parameters
-    ----------
-    cname : str
-        The name of the function in C
-    prototype : str
-        The prototype for the function (usually derived from the header)
-    pathfordoc : str
-        The path to a file that contains the prototype, with the documentation
-        as a multiline string *before* it.
-    """
 
     def __init__(self, cname, prototype, pathfordoc):
         self.name = cname
@@ -427,7 +365,6 @@ def main(srcdir, outfn, templateloc, verbose=True):
     else:
         print_ = lambda *args, **kwargs: None
 
-    # Prepare the jinja2 templating environment
     env = Environment(loader=FileSystemLoader(templateloc))
 
     def prefix(a_list, pre):
@@ -445,7 +382,6 @@ def main(srcdir, outfn, templateloc, verbose=True):
     erfa_c_in = env.get_template('core.c.templ')
     erfa_py_in = env.get_template('core.py.templ')
 
-    # Extract all the ERFA function names from erfa.h
     if os.path.isdir(srcdir):
         erfahfn = os.path.join(srcdir, 'erfa.h')
         multifilserc = True
@@ -468,20 +404,10 @@ def main(srcdir, outfn, templateloc, verbose=True):
             for name in func_names:
                 print_("{0}.{1}.{2}...".format(section, subsection, name))
                 if multifilserc:
-                    # easy because it just looks in the file itself
                     funcs[name] = Function(name, srcdir)
                 else:
-                    # Have to tell it to look for a declaration matching
-                    # the start of the header declaration, otherwise it
-                    # might find a *call* of the function instead of the
-                    # definition
                     for line in functions.split(r'\n'):
                         if name in line:
-                            # [:-1] is to remove trailing semicolon, and
-                            # splitting on '(' is because the header and
-                            # C files don't necessarily have to match
-                            # argument names and line-breaking or
-                            # whitespace
                             match_line = line[:-1].split('(')[0]
                             funcs[name] = Function(name, srcdir, match_line)
                             break
@@ -493,7 +419,6 @@ def main(srcdir, outfn, templateloc, verbose=True):
 
     funcs = list(funcs.values())
 
-    # Extract all the ERFA constants from erfam.h
     erfamhfn = os.path.join(srcdir, 'erfam.h')
     with open(erfamhfn, 'r') as f:
         erfa_m_h = f.read()
@@ -505,16 +430,6 @@ def main(srcdir, outfn, templateloc, verbose=True):
             for (name, value) in result:
                 constants.append(Constant(name, value, doc))
 
-    # TODO: re-enable this when const char* return values and non-status code integer rets are possible
-    # #Add in any "extra" functions from erfaextra.h
-    # erfaextrahfn = os.path.join(srcdir, 'erfaextra.h')
-    # with open(erfaextrahfn, 'r') as f:
-    #     for l in f:
-    #         ls = l.strip()
-    #         match = re.match('.* (era.*)\(', ls)
-    #         if match:
-    #             print_("Extra:  {0} ...".format(match.group(1)))
-    #             funcs.append(ExtraFunction(match.group(1), ls, erfaextrahfn))
 
     print_("Rendering template")
     erfa_c = erfa_c_in.render(funcs=funcs)

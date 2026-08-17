@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from distutils.core import Extension
 from os.path import dirname, join, relpath
@@ -14,7 +13,6 @@ def get_extensions():
 
 
 def get_package_data():
-    # Installs the testing data files
     return {
         'astropy.utils.tests': [
             'data/test_package/*.py',

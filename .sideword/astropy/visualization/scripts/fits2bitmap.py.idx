@@ -1,0 +1,6 @@
+sideword/1  astropy/visualization/scripts/fits2bitmap.py  5 records  ~780 tok
+<module>                                                  lead  1L
+fits2bitmap                                               doc   54L
+fits2bitmap#try~1                                         lead  1L
+fits2bitmap#assign:out_format                             lead  2L
+fits2bitmap#if:out_format.lower() == 'png' and LooseVersion(matplotlib.__version__) == LooseVersion('2.0.0') lead  2L

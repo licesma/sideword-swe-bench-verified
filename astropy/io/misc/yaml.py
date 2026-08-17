@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 """
 This module contains functions for serializing core astropy objects via the
 YAML protocol.
@@ -184,7 +183,6 @@ def _skycoord_constructor(loader, node):
     return out
 
 
-# Straight from yaml's Representer
 def _complex_representer(self, data):
     if data.imag == 0.0:
         data = u'%r' % data.real
@@ -203,16 +201,6 @@ def _complex_constructor(loader, node):
 
 
 class AstropyLoader(yaml.SafeLoader):
-    """
-    Custom SafeLoader that constructs astropy core objects as well
-    as Python tuple and unicode objects.
-
-    This class is not directly instantiated by user code, but instead is
-    used to maintain the available constructor functions that are
-    called when parsing a YAML stream.  See the `PyYaml documentation
-    <http://pyyaml.org/wiki/PyYAMLDocumentation>`_ for details of the
-    class signature.
-    """
 
     def _construct_python_tuple(self, node):
         return tuple(self.construct_sequence(node))
@@ -222,23 +210,11 @@ class AstropyLoader(yaml.SafeLoader):
 
 
 class AstropyDumper(yaml.SafeDumper):
-    """
-    Custom SafeDumper that represents astropy core objects as well
-    as Python tuple and unicode objects.
-
-    This class is not directly instantiated by user code, but instead is
-    used to maintain the available representer functions that are
-    called when generating a YAML stream from an object.  See the
-    `PyYaml documentation <http://pyyaml.org/wiki/PyYAMLDocumentation>`_
-    for details of the class signature.
-    """
 
     def _represent_tuple(self, data):
         return self.represent_sequence('tag:yaml.org,2002:python/tuple', data)
 
     if YAML_LT_3_12:
-        # pre-3.12, ignore-aliases could not deal with ndarray, so we backport
-        # the more recent ignore_alises definition.
         def ignore_aliases(self, data):
             if data is None:
                 return True
@@ -258,7 +234,6 @@ AstropyDumper.add_representer(TimeDelta, _timedelta_representer)
 AstropyDumper.add_representer(coords.SkyCoord, _skycoord_representer)
 AstropyDumper.add_representer(SerializedColumn, _serialized_column_representer)
 
-# Numpy dtypes
 AstropyDumper.add_representer(np.bool_,
                               yaml.representer.SafeRepresenter.represent_bool)
 for np_type in [np.int_, np.intc, np.intp, np.int8, np.int16, np.int32,
@@ -298,58 +273,13 @@ for cls, tag in ((u.Quantity, '!astropy.units.Quantity'),
 
 
 def load(stream):
-    """Parse the first YAML document in a stream using the AstropyLoader and
-    produce the corresponding Python object.
-
-    Parameters
-    ----------
-    stream : str or file-like object
-        YAML input
-
-    Returns
-    -------
-    obj : object
-        Object corresponding to YAML document
-    """
     return yaml.load(stream, Loader=AstropyLoader)
 
 
 def load_all(stream):
-    """Parse the all YAML documents in a stream using the AstropyLoader class and
-    produce the corresponding Python object.
-
-    Parameters
-    ----------
-    stream : str or file-like object
-        YAML input
-
-    Returns
-    -------
-    obj : object
-        Object corresponding to YAML document
-
-    """
     return yaml.load_all(stream, Loader=AstropyLoader)
 
 
 def dump(data, stream=None, **kwargs):
-    """Serialize a Python object into a YAML stream using the AstropyDumper class.
-    If stream is None, return the produced string instead.
-
-    Parameters
-    ----------
-    data: object
-        Object to serialize to YAML
-    stream : file-like object, optional
-        YAML output (if not supplied a string is returned)
-    **kwargs
-        Other keyword arguments that get passed to yaml.dump()
-
-    Returns
-    -------
-    out : str or None
-        If no ``stream`` is supplied then YAML output is returned as str
-
-    """
     kwargs['Dumper'] = AstropyDumper
     return yaml.dump(data, stream=stream, **kwargs)

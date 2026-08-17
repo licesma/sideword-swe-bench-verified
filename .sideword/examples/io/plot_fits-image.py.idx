@@ -1,0 +1,8 @@
+sideword/1  examples/io/plot_fits-image.py  7 records  ~430 tok
+<module>                            doc   19L
+<module>#import:matplotlib.pyplot   lead  2L
+<module>#import:astropy.utils.data  lead  2L
+<module>#call:fits.info             lead  2L
+image_data                          lead  4L
+<module>#call:print                 lead  3L
+<module>#call:plt.figure            lead  2L

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 # -*- coding: utf-8 -*-
 
 from asdf import tagged, yamlutil
@@ -94,7 +93,6 @@ class CompoundType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert_tree_match(a._tree.left.value, b._tree.left.value)
         assert_tree_match(a._tree.right.value, b._tree.right.value)

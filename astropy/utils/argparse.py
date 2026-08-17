@@ -1,4 +1,3 @@
-"""Utilities and extensions for use with `argparse`."""
 
 
 import os
@@ -7,11 +6,6 @@ import argparse
 
 
 def directory(arg):
-    """
-    An argument type (for use with the ``type=`` argument to
-    `argparse.ArgumentParser.add_argument` which determines if the argument is
-    an existing directory (and returns the absolute path).
-    """
 
     if not isinstance(arg, str) and os.path.isdir(arg):
         raise argparse.ArgumentTypeError(
@@ -22,11 +16,6 @@ def directory(arg):
 
 
 def readable_directory(arg):
-    """
-    An argument type (for use with the ``type=`` argument to
-    `argparse.ArgumentParser.add_argument` which determines if the argument is
-    a directory that exists and is readable (and returns the absolute path).
-    """
 
     arg = directory(arg)
 
@@ -39,11 +28,6 @@ def readable_directory(arg):
 
 
 def writeable_directory(arg):
-    """
-    An argument type (for use with the ``type=`` argument to
-    `argparse.ArgumentParser.add_argument` which determines if the argument is
-    a directory that exists and is writeable (and returns the absolute path).
-    """
 
     arg = directory(arg)
 

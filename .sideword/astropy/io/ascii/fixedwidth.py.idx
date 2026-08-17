@@ -1,0 +1,35 @@
+sideword/1  astropy/io/ascii/fixedwidth.py  34 records  ~2290 tok
+<module>                                                  lead   1L
+<module>                                                  doc    8L
+FixedWidthSplitter                                        doc    15L
+FixedWidthHeaderSplitter                                  doc    1L
+FixedWidthHeader                                          doc    3L
+FixedWidthHeader.position_line                            trail  1L
+FixedWidthHeader.get_line#for:i, line in enumerate(self.process_lines(lines))/else trail  1L
+FixedWidthHeader.get_cols                                 doc    12L
+FixedWidthHeader.get_cols#assign:start_line               lead   1L
+FixedWidthHeader.get_cols#if:start_line is None           lead   3L
+FixedWidthHeader.get_cols#if:start_line is None/else/if:position_line is not None lead   7L
+FixedWidthHeader.get_cols#if:start_line is None/else/if:position_line is not None/assign:line lead   5L
+FixedWidthHeader.get_cols#if:start_line is None/else/if:position_line is not None/if:len(set(line) - set([self.splitter.delimiter, ' '])) != 1/raise:InconsistentTableError post   5L
+FixedWidthHeader.get_cols#if:start_line is None/else/assign:line lead   1L
+FixedWidthHeader.get_cols#for:i, col in enumerate(self.cols) lead   1L
+FixedWidthHeader.get_fixedwidth_params                    doc    23L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None lead   4L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/assign:starts/arg:self.col_starts trail  1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/assign:ends trail  1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/elif:self.col_starts is None and self.col_ends is None/assign:vals~1 lead   1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/else/if:self.col_starts is not None lead   1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/else/if:self.col_starts is not None/assign:ends trail  1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/else/if:self.col_starts is not None/else trail  1L
+FixedWidthHeader.get_fixedwidth_params#if:self.col_starts is not None and self.col_ends is not None/else/if:self.col_starts is not None/else/assign:starts trail  1L
+FixedWidthHeader.write#pass                               lead   2L
+FixedWidthData                                            doc    3L
+FixedWidth                                                doc    25L
+FixedWidthNoHeaderHeader                                  doc    1L
+FixedWidthNoHeaderData                                    doc    1L
+FixedWidthNoHeader                                        doc    25L
+FixedWidthTwoLineHeader                                   doc    6L
+FixedWidthTwoLineDataSplitter                             doc    1L
+FixedWidthTwoLineData                                     doc    1L
+FixedWidthTwoLine                                         doc    24L

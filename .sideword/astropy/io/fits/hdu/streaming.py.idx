@@ -1,0 +1,15 @@
+sideword/1  astropy/io/fits/hdu/streaming.py  14 records  ~1090 tok
+<module>                                                  lead  1L
+StreamingHDU                                              doc   18L
+StreamingHDU.__init__                                     doc   28L
+StreamingHDU.__init__#assign:filename                     lead  1L
+StreamingHDU.__init__#assign:newfile                      lead  4L
+StreamingHDU.__init__#if:newfile/else/if:'SIMPLE' in self._header lead  3L
+StreamingHDU.__init__#assign:tmp_hdu                      lead  1L
+StreamingHDU.__init__#assign:tmp_hdu._header              lead  3L
+StreamingHDU.__enter__                                    lead  1L
+StreamingHDU.write                                        doc   27L
+StreamingHDU.write#if:data.dtype.str[0] != '>'/assign:output lead  1L
+StreamingHDU.write#if:self._ffo.tell() - self._data_offset == self._size/call:self._ffo.write lead  1L
+StreamingHDU.size                                         doc   3L
+StreamingHDU.close                                        doc   3L

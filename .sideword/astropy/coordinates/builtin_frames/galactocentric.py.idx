@@ -1,0 +1,18 @@
+sideword/1  astropy/coordinates/builtin_frames/galactocentric.py  17 records  ~1050 tok
+<module>                                                  lead  1L
+_ROLL0                                                    lead  4L
+Galactocentric                                            doc   41L
+Galactocentric.galcen_coord                               lead  1L
+Galactocentric.__init__#if:'galcen_ra' in kwargs or 'galcen_dec' in kwargs lead  1L
+Galactocentric.get_roll0                                  doc   6L
+Galactocentric.get_roll0#return                           lead  3L
+get_matrix_vectors                                        lead  1L
+get_matrix_vectors                                        doc   4L
+get_matrix_vectors#assign:gcf                             lead  1L
+get_matrix_vectors#assign:mat1                            lead  1L
+get_matrix_vectors#assign:mat0                            lead  1L
+get_matrix_vectors#assign:R                               lead  1L
+get_matrix_vectors#assign:translation                     lead  2L
+get_matrix_vectors#assign:A                               lead  1L
+get_matrix_vectors#assign:offset                          lead  2L
+get_matrix_vectors#if:inverse/assign:A                    lead  2L

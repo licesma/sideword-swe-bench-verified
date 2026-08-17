@@ -1,0 +1,8 @@
+sideword/1  astropy/visualization/wcsaxes/coordinates_map.py  7 records  ~1020 tok
+<module>                                                  lead  1L
+CoordinatesMap                                            doc   48L
+CoordinatesMap._axes                                      lead  1L
+CoordinatesMap._coords                                    lead  1L
+CoordinatesMap.__init__#for:coord_index in range(naxis)/if:wcs is not None lead  1L
+CoordinatesMap.__init__#for:coord_index in range(naxis)/assign:self._aliases[name.lower()] lead  1L
+CoordinatesMap.grid                                       doc   19L

@@ -1,0 +1,6 @@
+sideword/1  astropy/extern/six.py  5 records  ~180 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+_SIX_SEARCH_PATH                                          lead  3L
+_find_module                                              doc   3L
+_import_six#for:mod_name in search_path/try~2/except:(AttributeError, ValueError)/continue lead  3L

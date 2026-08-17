@@ -1,0 +1,85 @@
+sideword/1  astropy/io/fits/util.py  84 records  ~4070 tok
+<module>                                                  lead    1L
+NotifierMixin._add_listener                               doc     6L
+NotifierMixin._remove_listener                            doc     4L
+NotifierMixin._notify                                     doc     8L
+NotifierMixin._notify#for:listener in self._listeners.valuerefs()/assign:listener lead    2L
+NotifierMixin._notify#for:listener in self._listeners.valuerefs()/assign:listener trail   1L
+NotifierMixin.__getstate__                                doc     4L
+NotifierMixin.__getstate__#try                            lead    3L
+NotifierMixin.__getstate__#try/except:AttributeError/assign:state lead    1L
+itersubclasses#try/except:TypeError                       trail   1L
+ignore_sigint                                             doc     4L
+ignore_sigint.wrapped#assign:curr_thread                  lead    2L
+ignore_sigint.wrapped#if:single_thread                    lead    1L
+ignore_sigint.wrapped#if:single_thread/assign:old_handler lead    1L
+pairwise                                                  doc     4L
+pairwise#for:_ in b/break                                 lead    2L
+decode_ascii#if:isinstance(s, bytes)/elif:isinstance(s, np.ndarray) and issubclass(s.dtype.type, np.bytes_)/if:s.size == 0 lead    4L
+decode_ascii#if:isinstance(s, bytes)/elif:isinstance(s, np.ndarray) and issubclass(s.dtype.type, np.bytes_)/if:s.size == 0/assign:dt lead    3L
+decode_ascii#if:isinstance(s, bytes)/elif:isinstance(s, np.ndarray) and not issubclass(s.dtype.type, np.str_)/raise:TypeError lead    3L
+isreadable                                                doc     4L
+isreadable#if:hasattr(f, 'closed') and f.closed/raise:ValueError lead    1L
+isreadable#return                                         lead    2L
+iswritable                                                doc     4L
+iswritable#if:hasattr(f, 'closed') and f.closed/raise:ValueError lead    1L
+iswritable#return                                         lead    2L
+isfile                                                    doc     7L
+fileobj_open                                              doc     8L
+fileobj_name                                              doc     5L
+fileobj_name#if:isinstance(f, str)/elif:isinstance(f, gzip.GzipFile)/return lead    7L
+fileobj_closed                                            doc     7L
+fileobj_mode                                              doc     4L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode') lead~1  2L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode') lead~2  1L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode')/elif:hasattr(f, 'fileobj_mode') lead    2L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode')/elif:hasattr(f, 'fp') and hasattr(f.fp, 'mode') lead    1L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode')/elif:hasattr(f, 'mode') lead    1L
+fileobj_mode#if:hasattr(f, 'fileobj') and hasattr(f.fileobj, 'mode')/else lead    1L
+_fileobj_normalize_mode                                   doc     3L
+_fileobj_normalize_mode#if:isinstance(f, gzip.GzipFile)   lead    1L
+_fileobj_normalize_mode#if:isinstance(f, gzip.GzipFile)/if:mode == gzip.READ lead    1L
+_fileobj_normalize_mode#if:isinstance(f, gzip.GzipFile)/if:mode == gzip.READ/else/return trail   1L
+_fileobj_normalize_mode#if:'+' in mode                    lead    2L
+fileobj_is_binary                                         doc     4L
+fileobj_is_binary#if:hasattr(f, 'binary')                 lead    2L
+fill                                                      doc     5L
+CHUNKED_FROMFILE                                          lead    5L
+_array_from_file                                          doc     1L
+_array_from_file#if:isfile(infile)/if:CHUNKED_FROMFILE/assign:chunk_size/arg:1024 ** 3 / dtype.itemsize trail   1L
+_array_from_file#if:isfile(infile)/else/assign:read_size  lead    3L
+_array_from_file#if:isfile(infile)/else/assign:array~2    lead    2L
+_array_to_file                                            doc     15L
+_array_to_file#if:sys.platform == 'darwin' and arr.nbytes >= _OSX_WRITE_LIMIT + 1 and arr.nbytes % 4096 == 0 lead    9L
+_array_to_file#if:sys.platform == 'darwin' and arr.nbytes >= _OSX_WRITE_LIMIT + 1 and arr.nbytes % 4096 == 0/assign:chunksize lead    1L
+_array_to_file#if:sys.platform == 'darwin' and arr.nbytes >= _OSX_WRITE_LIMIT + 1 and arr.nbytes % 4096 == 0/else/return lead    1L
+_array_to_file#assign:idx                                 lead    2L
+_array_to_file_like                                       doc     4L
+_array_to_file_like#if:len(arr) == 0                      lead    2L
+_array_to_file_like#if:arr.flags.contiguous/try           lead    4L
+_array_to_file_like#if:hasattr(np, 'nditer')/for:item in np.nditer(arr) lead    1L
+_array_to_file_like#if:hasattr(np, 'nditer')/else/assign:byteorder lead    3L
+_write_string                                             doc     4L
+_write_string#assign:binmode                              lead    2L
+_convert_array                                            doc     5L
+_convert_array#if:array.dtype == dtype/elif:array.dtype.itemsize == dtype.itemsize and not (np.issubdtype(array.dtype, np.number) and np.issubdtype(dtype, np.number))/return lead    2L
+_unsigned_zero                                            doc     4L
+_str_to_num                                               doc     1L
+_str_to_num#try/except:ValueError/assign:num              lead    1L
+_words_group                                              doc     6L
+_words_group#assign:blank_loc                             lead    1L
+_words_group#for:idx in range(nmax)/if:offset <= xoffset  lead    1L
+_words_group#for:idx in range(nmax)/call:words.append     lead    1L
+_tmp_name                                                 doc     4L
+_get_array_mmap                                           doc     4L
+_extract_number                                           doc     4L
+_extract_number#try/return                                lead    2L
+get_testdata_filepath                                     doc     16L
+_rstrip_inplace                                           doc     5L
+_rstrip_inplace#assign:dt                                 lead    7L
+_rstrip_inplace#assign:bpc                                lead    2L
+_rstrip_inplace#assign:bufsize                            lead    1L
+_rstrip_inplace#if:b.ndim > 2                             lead    2L
+_rstrip_inplace#if:b.ndim > 2/try/except:AttributeError   trail   1L
+_rstrip_inplace#for:j in range(0, b.shape[0], bufsize)/assign:mask lead    1L
+_rstrip_inplace#for:j in range(0, b.shape[0], bufsize)/for:i in range(-1, -c.shape[-1], -1) lead    5L

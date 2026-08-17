@@ -1,0 +1,20 @@
+sideword/1  astropy/table/np_utils.py  19 records  ~1040 tok
+<module>                                                  doc   6L
+get_col_name_map                                          doc   12L
+get_col_name_map#for:idx, array in enumerate(arrays)/for:name in array.dtype.names/if:name in common_names/if:name not in col_name_list lead  2L
+get_col_name_map#for:idx, array in enumerate(arrays)/for:name in array.dtype.names/if:name in common_names/else/assign:others lead  2L
+get_col_name_map#assign:col_name_count                    lead  1L
+get_col_name_map#assign:col_name_map~2                    lead  1L
+get_descrs                                                doc   6L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:in_cols lead  1L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:names lead  1L
+get_descrs#for:out_name, in_names in col_name_map.items()/try lead  1L
+get_descrs#for:out_name, in_names in col_name_map.items()/try/except:TableMergeError/raise:TableMergeError lead  2L
+get_descrs#for:out_name, in_names in col_name_map.items()/assign:uniq_shapes lead  1L
+common_dtype                                              doc   6L
+common_dtype#if:len(uniq_types) > 1/assign:incompat_types lead  1L
+common_dtype#for:arr in arrs                              lead  2L
+_check_for_sequence_of_structured_arrays#for:array in arrays/if:not isinstance(array, np.ndarray) or array.dtype.names is None lead  1L
+fix_column_name                                           doc   6L
+recarray_fromrecords                                      doc   8L
+recarray_fromrecords#assign:nfields                       lead  3L

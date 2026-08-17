@@ -1,0 +1,73 @@
+sideword/1  astropy/io/fits/fitstime.py  72 records  ~3060 tok
+<module>                                                  lead    1L
+TCTYP_RE_TYPE                                             lead~1  3L
+TCTYP_RE_TYPE                                             lead~2  1L
+FITS_TIME_UNIT                                            lead    1L
+TIME_KEYWORDS                                             lead    1L
+COLUMN_TIME_KEYWORDS                                      lead    1L
+COLUMN_TIME_KEYWORD_REGEXP                                lead    1L
+is_time_column_keyword                                    doc     8L
+GLOBAL_TIME_INFO                                          lead    1L
+_verify_global_info                                       doc     9L
+_verify_global_info#assign:global_info['scale']           lead    2L
+_verify_global_info#if:global_info['scale'] not in Time.SCALES lead    1L
+_verify_global_info#if:global_info['scale'] not in Time.SCALES/if:global_info['scale'] == 'gps' lead    2L
+_verify_global_info#if:global_info['scale'] not in Time.SCALES/if:global_info['scale'] == 'gps'/assign:global_info['scale'] lead    1L
+_verify_global_info#if:global_info['scale'] not in Time.SCALES/if:global_info['scale'] == 'local'/assign:global_info['scale'] lead    1L
+_verify_global_info#if:global_info['scale'] not in Time.SCALES/else/assign:global_info['format'] lead    1L
+_verify_global_info#assign:obs_geo                        lead    1L
+_verify_global_info#if:len(obs_geo) == 3                  lead    1L
+_verify_global_info#if:len(obs_geo) == 3/assign:global_info['location']/arg:*obs_geo post    1L
+_verify_global_info#if:len(obs_geo) == 3/else/if:obs_geo  lead    1L
+_verify_global_info#if:len(obs_geo) == 3/else/assign:obs_geo lead    1L
+_verify_global_info#if:len(obs_geo) == 3/else/if:len(obs_geo) == 3/assign:global_info['location']/arg:*obs_geo post    2L
+_verify_global_info#if:len(obs_geo) == 3/else/if:len(obs_geo) == 3/else/if:obs_geo lead    1L
+_verify_global_info#for:key, format_ in (('MJDREF', 'mjd'), ('JDREF', 'jd'), ('DATEREF', 'fits')) lead    2L
+_verify_global_info#for:key, format_ in (('MJDREF', 'mjd'), ('JDREF', 'jd'), ('DATEREF', 'fits'))/else/assign:global_info['ref_time'] lead    1L
+_verify_column_info                                       doc     12L
+_verify_column_info#if:scale is not None/if:TCTYP_RE_TYPE.match(scale[:5]) and TCTYP_RE_ALGO.match(scale[5:]) lead    1L
+_verify_column_info#if:scale is not None/if:TCTYP_RE_TYPE.match(scale[:5]) and TCTYP_RE_ALGO.match(scale[5:])/elif:scale == 'TIME' lead    2L
+_verify_column_info#if:scale is not None/if:TCTYP_RE_TYPE.match(scale[:5]) and TCTYP_RE_ALGO.match(scale[5:])/else/return lead    2L
+_verify_column_info#if:scale is not None/elif:(unit is not None and unit in FITS_TIME_UNIT) or location is not None lead    2L
+_verify_column_info#if:scale is not None/else             lead    1L
+_verify_column_info#if:location is not None               lead    1L
+_verify_column_info#if:location is not None/if:location == 'TOPOCENTER' lead    2L
+_verify_column_info#if:location is not None/elif:global_info['TREFPOS'] == 'TOPOCENTER' lead    2L
+_verify_column_info#assign:column_info['ref_time']        lead    1L
+_get_info_if_time_column                                  doc     7L
+_get_info_if_time_column#if:col.info.name.upper() == 'TIME' and col.info.unit in FITS_TIME_UNIT lead    2L
+_convert_global_time                                      doc     11L
+_convert_global_time#for:key, value in global_info.items() lead    1L
+_convert_global_time#for:key, value in global_info.items()/if:key.startswith('DATE') lead    1L
+_convert_global_time#for:key, value in global_info.items()/if:key.startswith('DATE')/elif:key.startswith('MJD-') lead    1L
+_convert_time_column                                      doc     10L
+_convert_time_column#try                                  lead    1L
+_convert_time_column#try/if:col.info.dtype.kind in ['S', 'U'] lead    1L
+_convert_time_column#try/if:col.info.dtype.kind in ['S', 'U']/assign:precision lead    2L
+_convert_time_column#try/if:column_info['ref_time']['val'] == 0 and column_info['ref_time']['format'] in ['jd', 'mjd'] lead    3L
+_convert_time_column#try/if:column_info['ref_time']['val'] == 0 and column_info['ref_time']['format'] in ['jd', 'mjd']/if:col.shape[-1] == 2 and col.ndim > 1 lead    1L
+_convert_time_column#try/assign:ref_time                  lead    1L
+_convert_time_column#try/if:col.shape[-1] == 2 and col.ndim > 1 lead    1L
+fits_to_time                                              doc     20L
+fits_to_time#assign:global_info                           lead    1L
+fits_to_time#assign:time_columns                          lead    1L
+fits_to_time#assign:hcopy                                 lead    2L
+fits_to_time#for:key, value, comment in hdr.cards         lead    1L
+fits_to_time#call:_verify_global_info                     lead    1L
+fits_to_time#if:time_columns                              lead    1L
+fits_to_time#if:time_columns/for:idx, column_info in time_columns.items()/if:_verify_column_info(column_info, global_info) lead    1L
+fits_to_time#if:time_columns/for:idx, column_info in time_columns.items()/if:_verify_column_info(column_info, global_info)/assign:table[colname] lead    1L
+fits_to_time#for:idx, colname in enumerate(table.colnames) lead    1L
+time_to_fits                                              doc     19L
+time_to_fits#assign:newtable                              lead    1L
+time_to_fits#assign:hdr                                   lead    1L
+time_to_fits#assign:newtable.meta['__coordinate_columns__'] lead    1L
+time_to_fits#assign:location                              lead    1L
+time_to_fits#for:col in time_cols/if:col.info.serialize_method['fits'] == 'formatted_value' lead    3L
+time_to_fits#for:col in time_cols/assign:jd12~1           lead    2L
+time_to_fits#for:col in time_cols/assign:jd12~2           lead    2L
+time_to_fits#for:col in time_cols/assign:n                lead    1L
+time_to_fits#for:col in time_cols/assign:coord_meta[col.info.name]['coord_type'] lead    1L
+time_to_fits#for:col in time_cols/if:getattr(col, 'location') is None lead    1L
+time_to_fits#for:col in time_cols/if:getattr(col, 'location') is None/else/if:col.scale in BARYCENTRIC_SCALES lead    1L
+time_to_fits#for:col in time_cols/if:getattr(col, 'location') is None/else/if:location is None/assign:location lead    1L

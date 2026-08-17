@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 # -*- coding: utf-8 -*-
 
 import numpy as np
@@ -75,17 +74,11 @@ class TimeType(AstropyAsdfType):
 
         if node.location is not None:
             x, y, z = node.location.x, node.location.y, node.location.z
-            # Preserve backwards compatibility for writing the old schema
-            # This allows WCS to test backwards compatibility with old frames
-            # This code does get tested in CI, but we don't run a coverage test
             if cls.version == '1.0.0': # pragma: no cover
                 unit = node.location.unit
                 d['location'] = { 'x': x, 'y': y, 'z': z, 'unit': unit }
             else:
                 d['location'] = {
-                    # It seems like EarthLocations can be represented either in
-                    # terms of Cartesian coordinates or latitude and longitude, so
-                    # we rather arbitrarily choose the former for our representation
                     'x': yamlutil.custom_tree_to_tagged_tree(x, ctx),
                     'y': yamlutil.custom_tree_to_tagged_tree(y, ctx),
                     'z': yamlutil.custom_tree_to_tagged_tree(z, ctx)
@@ -108,8 +101,6 @@ class TimeType(AstropyAsdfType):
         location = node.get('location')
         if location is not None:
             unit = location.get('unit', u.m)
-            # This ensures that we can read the v.1.0.0 schema and convert it
-            # to the new EarthLocation object, which expects Quantity components
             for comp in ['x', 'y', 'z']:
                 if not isinstance(location[comp], Quantity):
                     location[comp] = Quantity(location[comp], unit=unit)

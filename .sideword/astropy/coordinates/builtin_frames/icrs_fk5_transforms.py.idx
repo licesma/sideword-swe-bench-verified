@@ -1,0 +1,7 @@
+sideword/1  astropy/coordinates/builtin_frames/icrs_fk5_transforms.py  6 records  ~150 tok
+<module>                                               lead  1L
+_icrs_to_fk5_matrix                                    doc   4L
+_ICRS_TO_FK5_J2000_MAT                                 lead  1L
+icrs_to_fk5#assign:pmat                                lead  1L
+fk5_to_icrs#decorator:frame_transform_graph.transform  lead  1L
+fk5_to_icrs#assign:pmat                                lead  1L

@@ -1,0 +1,30 @@
+sideword/1  astropy/coordinates/builtin_frames/fk4.py  29 records  ~990 tok
+<module>                                                  lead   1L
+FK4                                                       doc    8L
+fk4_to_fk4#decorator:frame_transform_graph.transform      lead   1L
+fk4_to_fk4#assign:fnoe_w_eqx1                             lead   2L
+FK4NoETerms                                               doc    6L
+FK4NoETerms._precession_matrix                            doc    16L
+fk4noe_to_fk4noe#decorator:frame_transform_graph.transform lead   1L
+fk4_e_terms                                               lead   5L
+fk4_e_terms                                               doc    8L
+fk4_e_terms#assign:k~1                                    lead   2L
+fk4_e_terms#assign:k~1                                    trail  1L
+fk4_e_terms#assign:e                                      lead   1L
+fk4_e_terms#assign:g~1                                    lead   1L
+fk4_e_terms#assign:o~1                                    lead   1L
+fk4_to_fk4_no_e#assign:rep~1                              lead   1L
+fk4_to_fk4_no_e#assign:d_orig                             lead   1L
+fk4_to_fk4_no_e#assign:eterms_a                           lead   3L
+fk4_to_fk4_no_e#assign:d_new                              lead   1L
+fk4_to_fk4_no_e#assign:rep~4                              lead   1L
+fk4_to_fk4_no_e#if:isinstance(fk4coord.data, UnitSphericalRepresentation) lead   1L
+fk4_to_fk4_no_e#assign:newobstime                         lead   1L
+fk4_to_fk4_no_e#if:fk4coord.equinox != fk4noeframe.equinox/assign:fk4noe lead   1L
+fk4_no_e_to_fk4#if:fk4noecoord.equinox != fk4frame.equinox lead   1L
+fk4_no_e_to_fk4#assign:rep~1                              lead   1L
+fk4_no_e_to_fk4#assign:d_orig                             lead   1L
+fk4_no_e_to_fk4#assign:eterms_a                           lead   3L
+fk4_no_e_to_fk4#assign:d_new                              lead   1L
+fk4_no_e_to_fk4#assign:rep~3                              lead   1L
+fk4_no_e_to_fk4#if:isinstance(fk4noecoord.data, UnitSphericalRepresentation) lead   1L

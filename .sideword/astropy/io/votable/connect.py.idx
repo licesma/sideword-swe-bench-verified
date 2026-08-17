@@ -1,0 +1,11 @@
+sideword/1  astropy/io/votable/connect.py  10 records  ~700 tok
+<module>                                                  lead  1L
+is_votable                                                doc   13L
+read_table_votable                                        doc   24L
+read_table_votable#assign:table_id_mapping                lead  1L
+read_table_votable#return                                 lead  1L
+write_table_votable                                       doc   23L
+write_table_votable#assign:unsupported_cols               lead  1L
+write_table_votable#if:isinstance(output, str) and os.path.exists(output) lead  1L
+write_table_votable#assign:table_file                     lead  1L
+write_table_votable#call:table_file.to_xml                lead  1L

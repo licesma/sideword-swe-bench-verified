@@ -1,0 +1,50 @@
+sideword/1  astropy/modeling/polynomial.py  49 records  ~4640 tok
+<module>                                                  lead  1L
+<module>                                                  doc   3L
+PolynomialBase                                            doc   7L
+PolynomialBase._param_names                               lead  2L
+PolynomialBase.param_names                                doc   11L
+PolynomialBase.__setattr__#if:attr[0] != '_' and self._param_names and attr in self._param_names lead  7L
+PolynomialBase.__setattr__#if:attr[0] != '_' and self._param_names and attr in self._param_names/call:param.__set__ lead  2L
+PolynomialModel                                           doc   7L
+PolynomialModel.degree                                    doc   1L
+PolynomialModel.get_num_coeff                             doc   3L
+PolynomialModel.get_num_coeff#if:ndim != 1                lead  2L
+OrthoPolynomialBase                                       doc   23L
+OrthoPolynomialBase.x_degree                              lead  4L
+OrthoPolynomialBase.get_num_coeff                         doc   8L
+OrthoPolynomialBase._invlex#assign:c                      lead  2L
+OrthoPolynomialBase._fcache#param:self                    post  1L
+OrthoPolynomialBase._fcache                               doc   1L
+Chebyshev1D                                               doc   32L
+Chebyshev1D.fit_deriv                                     doc   15L
+Chebyshev1D.clenshaw                                      doc   1L
+Hermite1D                                                 doc   32L
+Hermite1D.fit_deriv                                       doc   15L
+Hermite2D                                                 doc   37L
+Hermite2D._fcache                                         doc   4L
+Hermite2D.fit_deriv                                       doc   23L
+Hermite2D._hermderiv1d                                    doc   3L
+Legendre1D                                                doc   33L
+Legendre1D.fit_deriv                                      doc   15L
+Polynomial1D                                              doc   21L
+Polynomial1D.fit_deriv                                    doc   15L
+Polynomial2D                                              doc   26L
+Polynomial2D.evaluate#if:self.degree == 0                 lead  3L
+Polynomial2D.fit_deriv                                    doc   17L
+Polynomial2D.multivariate_horner                          doc   8L
+Chebyshev2D                                               doc   38L
+Chebyshev2D._fcache                                       doc   4L
+Chebyshev2D.fit_deriv                                     doc   23L
+Chebyshev2D._chebderiv1d                                  doc   3L
+Legendre2D                                                doc   44L
+Legendre2D._fcache                                        doc   4L
+Legendre2D.fit_deriv                                      doc   20L
+Legendre2D._legendderiv1d                                 doc   1L
+_SIP1D                                                    doc   6L
+_SIP1D.evaluate#assign:mcoef                              lead  2L
+_SIP1D.get_num_coeff                                      doc   3L
+_SIP1D.get_num_coeff#assign:numc                          lead  1L
+SIP                                                       doc   31L
+InverseSIP                                                doc   15L
+InverseSIP.__init__#call:ap_coeff.setdefault              lead  1L

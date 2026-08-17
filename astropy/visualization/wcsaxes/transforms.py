@@ -1,10 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
-# Note: This file incldues code dervived from pywcsgrid2
-#
-# This file contains Matplotlib transformation objects (e.g. from pixel to world
-# coordinates, but also world-to-world).
 
 import abc
 
@@ -23,28 +18,12 @@ from ...coordinates import (SkyCoord, frame_transform_graph,
 
 
 class CurvedTransform(Transform, metaclass=abc.ABCMeta):
-    """
-    Abstract base class for non-affine curved transforms
-    """
 
     input_dims = 2
     output_dims = 2
     is_separable = False
 
     def transform_path(self, path):
-        """
-        Transform a Matplotlib Path
-
-        Parameters
-        ----------
-        path : :class:`~matplotlib.path.Path`
-            The path to transform
-
-        Returns
-        -------
-        path : :class:`~matplotlib.path.Path`
-            The resulting path
-        """
         return Path(self.transform(path.vertices), path.codes)
 
     transform_path_non_affine = transform_path
@@ -59,9 +38,6 @@ class CurvedTransform(Transform, metaclass=abc.ABCMeta):
 
 
 class WCSWorld2PixelTransform(CurvedTransform):
-    """
-    WCS transformation from world to pixel coordinates
-    """
 
     has_inverse = True
 
@@ -90,12 +66,6 @@ class WCSWorld2PixelTransform(CurvedTransform):
         return self.wcs.wcs.naxis
 
     def transform(self, world):
-        """
-        Transform world to pixel coordinates. You should pass in a NxM array
-        where N is the number of points to transform, and M is the number of
-        dimensions in the WCS. This then returns the (x, y) pixel coordinates
-        as a Nx2 array.
-        """
 
         if world.shape[1] != self.wcs.wcs.naxis:
             raise ValueError("Second dimension of input values should match number of WCS coordinates")
@@ -113,16 +83,10 @@ class WCSWorld2PixelTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
         return WCSPixel2WorldTransform(self.wcs, slice=self.slice)
 
 
 class WCSPixel2WorldTransform(CurvedTransform):
-    """
-    WCS transformation from pixel to world coordinates
-    """
 
     has_inverse = True
 
@@ -143,9 +107,6 @@ class WCSPixel2WorldTransform(CurvedTransform):
         return self.wcs.wcs.naxis
 
     def get_coord_slices(self, xmin, xmax, ymin, ymax, nx, ny):
-        """
-        Get a coordinate slice
-        """
         x = np.linspace(xmin, xmax, nx)
         y = np.linspace(ymin, ymax, ny)
         Y, X = np.meshgrid(y, x)
@@ -154,12 +115,6 @@ class WCSPixel2WorldTransform(CurvedTransform):
         return X, Y, [world[:, i].reshape(nx, ny).transpose() for i in range(self.wcs.wcs.naxis)]
 
     def transform(self, pixel):
-        """
-        Transform pixel to world coordinates. You should pass in a Nx2 array
-        of (x, y) pixel coordinates to transform to world coordinates. This
-        will then return an NxM array where M is the number of dimensions in
-        the WCS
-        """
 
         if self.slice is None:
             pixel_full = pixel.copy()
@@ -181,8 +136,6 @@ class WCSPixel2WorldTransform(CurvedTransform):
         else:
             world = self.wcs.wcs_pix2world(pixel_full, 1)
 
-        # At the moment, one has to manually check that the transformation
-        # round-trips, otherwise it should be considered invalid.
         pixel_check = self.wcs.wcs_world2pix(world, 1)
         with np.errstate(invalid='ignore'):
             invalid = np.any(np.abs(pixel_check - pixel_full) > 1., axis=1)
@@ -193,9 +146,6 @@ class WCSPixel2WorldTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
         return WCSWorld2PixelTransform(self.wcs, slice=self.slice)
 
 
@@ -244,9 +194,6 @@ class CoordinateTransform(CurvedTransform):
         self._same_frames = same_frames
 
     def transform(self, input_coords):
-        """
-        Transform one set of coordinates to another
-        """
         if self.same_frames:
             return input_coords
 
@@ -256,9 +203,6 @@ class CoordinateTransform(CurvedTransform):
         c_in = SkyCoord(UnitSphericalRepresentation(x_in, y_in),
                         frame=self.input_system)
 
-        # We often need to transform arrays that contain NaN values, and filtering
-        # out the NaN values would have a performance hit, so instead we just pass
-        # on all values and just ignore Numpy warnings
         with np.errstate(all='ignore'):
             c_out = c_in.transform_to(self.output_system)
 
@@ -274,7 +218,4 @@ class CoordinateTransform(CurvedTransform):
     transform_non_affine = transform
 
     def inverted(self):
-        """
-        Return the inverse of the transform
-        """
         return CoordinateTransform(self._output_system_name, self._input_system_name)

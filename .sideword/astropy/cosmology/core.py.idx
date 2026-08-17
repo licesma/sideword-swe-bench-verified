@@ -1,0 +1,176 @@
+sideword/1  astropy/cosmology/core.py  175 records  ~13530 tok
+<module>                                                  lead    1L
+__all__                                                   lead~1  3L
+__all__                                                   lead~2  2L
+H0units_to_invs                                           lead~1  28L
+H0units_to_invs                                           lead~2  8L
+critdens_const                                            lead    1L
+a_B_c2                                                    lead    1L
+kB_evK                                                    lead    1L
+Cosmology                                                 doc     2L
+FLRW                                                      doc     52L
+FLRW._Om0                                                 lead    1L
+FLRW._Tcmb0                                               lead    1L
+FLRW._H0                                                  lead    1L
+FLRW._h                                                   lead    1L
+FLRW._hubble_distance                                     lead    1L
+FLRW.__init__#assign:H0_s                                 lead    1L
+FLRW._hubble_time                                         lead    1L
+FLRW.__init__#assign:cd0value                             lead    1L
+FLRW._nneutrinos                                          lead    1L
+FLRW._massivenu                                           lead    6L
+FLRW.__init__#if:self._nneutrinos > 0 and self._Tcmb0.value > 0/if:not isinstance(m_nu, u.Quantity) lead    2L
+FLRW.__init__#if:self._nneutrinos > 0 and self._Tcmb0.value > 0/if:m_nu.isscalar lead    5L
+FLRW.__init__#if:self._nneutrinos > 0 and self._Tcmb0.value > 0/if:m_nu.isscalar/if:m_nu.value == 0 lead    1L
+FLRW.__init__#if:self._nneutrinos > 0 and self._Tcmb0.value > 0/if:m_nu.isscalar/else/if:m_nu.value.min() < 0 lead    2L
+FLRW.__init__#if:self._nneutrinos > 0 and self._Tcmb0.value > 0/if:m_nu.isscalar/else/if:m_nu.value.max() == 0/else/assign:self._nmasslessnu lead    1L
+FLRW.__init__#if:self._Tcmb0.value > 0                    lead    3L
+FLRW._Ogamma0                                             lead    1L
+FLRW._Tnu0                                                lead    4L
+FLRW.__init__#if:self._Tcmb0.value > 0/if:self._massivenu lead    5L
+FLRW.__init__#if:self._Tcmb0.value > 0/if:self._massivenu/else/assign:self._Onu0 lead    4L
+FLRW._Ok0                                                 lead    1L
+FLRW._inv_efunc_scalar                                    lead    2L
+FLRW._namelead                                            doc     1L
+FLRW.H0#decorator:property                                lead    2L
+FLRW.H0                                                   doc     1L
+FLRW.Om0                                                  doc     1L
+FLRW.Ode0                                                 doc     1L
+FLRW.Ob0                                                  doc     1L
+FLRW.Odm0                                                 doc     1L
+FLRW.Ok0                                                  doc     2L
+FLRW.Tcmb0                                                doc     1L
+FLRW.Tnu0                                                 doc     1L
+FLRW.Neff                                                 doc     1L
+FLRW.has_massive_nu                                       doc     1L
+FLRW.m_nu                                                 doc     1L
+FLRW.m_nu#if:not self._massivenu/return                   lead    1L
+FLRW.m_nu#if:self._nmasslessnu == 0/return                lead    1L
+FLRW.m_nu#assign:numass                                   lead    1L
+FLRW.h                                                    doc     1L
+FLRW.hubble_time                                          doc     1L
+FLRW.hubble_distance                                      doc     1L
+FLRW.critical_density0                                    doc     1L
+FLRW.Ogamma0                                              doc     1L
+FLRW.Onu0                                                 doc     1L
+FLRW.clone#if:len(kwargs) == 0                            lead    2L
+FLRW.clone#assign:arglist                                 lead    1L
+FLRW.clone#assign:argdict                                 lead    5L
+FLRW.clone#for:arg in arglist/try/except:AttributeError/assign:errstr lead    1L
+FLRW.clone#for:newarg in kwargs                           lead    1L
+FLRW.w                                                    doc     21L
+FLRW.Om                                                   doc     19L
+FLRW.Ob                                                   doc     18L
+FLRW.Odm                                                  doc     22L
+FLRW.Ok                                                   doc     13L
+FLRW.Ok#if:isiterable(z)/if:self._Ok0 == 0                lead    1L
+FLRW.Ode                                                  doc     13L
+FLRW.Ode#if:isiterable(z)/if:self._Ode0 == 0              lead    1L
+FLRW.Ogamma                                               doc     13L
+FLRW.Onu                                                  doc     16L
+FLRW.Tcmb                                                 doc     12L
+FLRW.Tnu                                                  doc     12L
+FLRW.nu_relative_density                                  doc     38L
+FLRW.nu_relative_density#assign:prefac                    lead~1  3L
+FLRW.nu_relative_density#assign:prefac                    lead~2  4L
+FLRW.nu_relative_density#assign:prefac                    trail   1L
+FLRW.nu_relative_density#if:not self._massivenu           lead    2L
+FLRW.nu_relative_density#assign:p                         lead    1L
+FLRW.nu_relative_density#assign:invp                      trail   1L
+FLRW._w_integrand                                         doc     1L
+FLRW._w_integrand#assign:z                                lead    3L
+FLRW.de_density_scale                                     doc     26L
+FLRW.de_density_scale#import:scipy.integrate              lead    10L
+FLRW.efunc                                                doc     19L
+FLRW.inv_efunc                                            doc     12L
+FLRW.inv_efunc#if:isiterable(z)                           lead    1L
+FLRW._lookback_time_integrand_scalar                      doc     16L
+FLRW.lookback_time_integrand                              doc     16L
+FLRW._abs_distance_integrand_scalar                       doc     16L
+FLRW.abs_distance_integrand                               doc     16L
+FLRW.H                                                    doc     12L
+FLRW.scale_factor                                         doc     14L
+FLRW.lookback_time                                        doc     19L
+FLRW._lookback_time                                       doc     15L
+FLRW._integral_lookback_time                              doc     15L
+FLRW.lookback_distance                                    doc     16L
+FLRW.age                                                  doc     16L
+FLRW._age                                                 doc     14L
+FLRW._integral_age                                        doc     18L
+FLRW.critical_density                                     doc     12L
+FLRW.comoving_distance                                    doc     17L
+FLRW._comoving_distance_z1z2                              doc     17L
+FLRW._integral_comoving_distance_z1z2                     doc     17L
+FLRW.comoving_transverse_distance                         doc     22L
+FLRW._comoving_transverse_distance_z1z2                   doc     24L
+FLRW.angular_diameter_distance                            doc     19L
+FLRW.luminosity_distance                                  doc     24L
+FLRW.angular_diameter_distance_z1z2                       doc     15L
+FLRW.absorption_distance                                  doc     21L
+FLRW.distmod                                              doc     19L
+FLRW.distmod#assign:val                                   lead    4L
+FLRW.comoving_volume                                      doc     17L
+FLRW.comoving_volume#assign:dh                            trail   1L
+FLRW.differential_comoving_volume                         doc     19L
+FLRW.kpc_comoving_per_arcmin                              doc     14L
+FLRW.kpc_proper_per_arcmin                                doc     14L
+FLRW.arcsec_per_kpc_comoving                              doc     14L
+FLRW.arcsec_per_kpc_proper                                doc     14L
+LambdaCDM.__init__#if:self._Tcmb0.value == 0              lead    2L
+LambdaCDM.w                                               doc     20L
+LambdaCDM.de_density_scale                                doc     17L
+LambdaCDM.efunc                                           doc     16L
+LambdaCDM.efunc#assign:Om0, Ode0, Ok0                     lead    2L
+LambdaCDM.inv_efunc                                       doc     17L
+FlatLambdaCDM._Ode0                                       lead    1L
+FlatLambdaCDM.__init__#if:self._Tcmb0.value == 0          lead    2L
+FlatLambdaCDM.__init__#if:self._Tcmb0.value == 0/if:self._Om0 == 0 lead    4L
+FlatLambdaCDM._dS_comoving_distance_z1z2                  doc     19L
+FlatLambdaCDM._EdS_comoving_distance_z1z2                 doc     19L
+FlatLambdaCDM._hypergeometric_comoving_distance_z1z2      doc     22L
+FlatLambdaCDM._hypergeometric_comoving_distance_z1z2#assign:prefactor lead    1L
+FlatLambdaCDM._T_hypergeometric                           doc     11L
+FlatLambdaCDM._dS_age                                     doc     14L
+FlatLambdaCDM._EdS_age                                    doc     17L
+FlatLambdaCDM._analytic_age                               doc     17L
+FlatLambdaCDM._analytic_age#assign:prefactor              lead    2L
+FlatLambdaCDM._EdS_lookback_time                          doc     19L
+FlatLambdaCDM._dS_lookback_time                           doc     20L
+FlatLambdaCDM._analytic_lookback_time                     doc     19L
+FlatLambdaCDM.efunc                                       doc     16L
+FlatLambdaCDM.efunc#assign:Om0, Ode0                      lead    2L
+FlatLambdaCDM.inv_efunc                                   doc     16L
+wCDM.__init__#if:self._Tcmb0.value == 0                   lead    2L
+wCDM.w0                                                   doc     1L
+wCDM.w                                                    doc     20L
+wCDM.de_density_scale                                     doc     18L
+wCDM.efunc                                                doc     16L
+wCDM.inv_efunc                                            doc     16L
+FlatwCDM._Ode0                                            lead    1L
+FlatwCDM.__init__#if:self._Tcmb0.value == 0               lead    2L
+FlatwCDM.efunc                                            doc     16L
+FlatwCDM.inv_efunc                                        doc     16L
+w0waCDM.__init__#if:self._Tcmb0.value == 0                lead    2L
+w0waCDM.w0                                                doc     1L
+w0waCDM.wa                                                doc     1L
+w0waCDM.w                                                 doc     20L
+w0waCDM.de_density_scale                                  doc     23L
+Flatw0waCDM._Ode0                                         lead    1L
+Flatw0waCDM.__init__#if:self._Tcmb0.value == 0            lead    2L
+wpwaCDM.__init__#assign:apiv                              lead    2L
+wpwaCDM.wp                                                doc     1L
+wpwaCDM.wa                                                doc     1L
+wpwaCDM.zp                                                doc     1L
+wpwaCDM.w                                                 doc     21L
+wpwaCDM.de_density_scale                                  doc     24L
+w0wzCDM.__init__#if:self._Tcmb0.value == 0                lead    2L
+w0wzCDM.w0                                                doc     1L
+w0wzCDM.wz                                                doc     1L
+w0wzCDM.w                                                 doc     20L
+w0wzCDM.de_density_scale                                  doc     22L
+_float_or_none                                            doc     1L
+vectorize_if_needed                                       doc     1L
+<module>#for:key in parameters.available                  lead    5L
+<module>#del:key, par, cosmo                              lead    1L
+default_cosmology                                         lead    3L
+default_cosmology.get_cosmology_from_string               doc     2L

@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains helper functions and classes for handling metadata.
-"""
 
 from ..utils import wraps
 
@@ -33,22 +29,6 @@ MERGE_STRATEGIES = []
 
 
 def common_dtype(arrs):
-    """
-    Use numpy to find the common dtype for a list of ndarrays.
-
-    Only allow arrays within the following fundamental numpy data types:
-    ``np.bool_``, ``np.object_``, ``np.number``, ``np.character``, ``np.void``
-
-    Parameters
-    ----------
-    arrs : list of ndarray objects
-        Arrays for which to find the common dtype
-
-    Returns
-    -------
-    dtype_str : str
-        String representation of dytpe (dtype ``str`` attribute)
-    """
     def dtype(arr):
         return getattr(arr, 'dtype', np.dtype('O'))
 
@@ -56,7 +36,6 @@ def common_dtype(arrs):
     uniq_types = set(tuple(issubclass(dtype(arr).type, np_type) for np_type in np_types)
                      for arr in arrs)
     if len(uniq_types) > 1:
-        # Embed into the exception the actual list of incompatible types.
         incompat_types = [dtype(arr).name for arr in arrs]
         tme = MergeConflictError('Arrays have incompatible types {0}'
                                  .format(incompat_types))
@@ -65,8 +44,6 @@ def common_dtype(arrs):
 
     arrs = [np.empty(1, dtype=dtype(arr)) for arr in arrs]
 
-    # For string-type arrays need to explicitly fill in non-zero
-    # values or the final arr_common = .. step is unpredictable.
     for i, arr in enumerate(arrs):
         if arr.dtype.kind in ('S', 'U'):
             arrs[i] = [(u'0' if arr.dtype.kind == 'U' else b'0') *
@@ -77,16 +54,10 @@ def common_dtype(arrs):
 
 
 class MergeStrategyMeta(type):
-    """
-    Metaclass that registers MergeStrategy subclasses into the
-    MERGE_STRATEGIES registry.
-    """
 
     def __new__(mcls, name, bases, members):
         cls = super().__new__(mcls, name, bases, members)
 
-        # Wrap ``merge`` classmethod to catch any exception and re-raise as
-        # MergeConflictError.
         if 'merge' in members and isinstance(members['merge'], classmethod):
             orig_merge = members['merge'].__func__
 
@@ -99,7 +70,6 @@ class MergeStrategyMeta(type):
 
             cls.merge = classmethod(merge)
 
-        # Register merging class (except for base MergeStrategy class)
         if 'types' in members:
             types = members['types']
             if isinstance(types, tuple):
@@ -161,18 +131,11 @@ class MergeStrategy(metaclass=MergeStrategyMeta):
       ...         return [left, right]
 
     """
-    # Set ``enabled = True`` to globally enable applying this merge strategy.
-    # This is not generally recommended.
     enabled = False
 
-    # types = [(left_types, right_types), ...]
 
 
 class MergePlus(MergeStrategy):
-    """
-    Merge ``left`` and ``right`` objects using the plus operator.  This
-    merge strategy is globally enabled by default.
-    """
     types = [(list, list), (tuple, tuple)]
     enabled = True
 
@@ -182,13 +145,6 @@ class MergePlus(MergeStrategy):
 
 
 class MergeNpConcatenate(MergeStrategy):
-    """
-    Merge ``left`` and ``right`` objects using np.concatenate.  This
-    merge strategy is globally enabled by default.
-
-    This will upcast a list or tuple to np.ndarray and the output is
-    always ndarray.
-    """
     types = [(np.ndarray, np.ndarray),
              (np.ndarray, (list, tuple)),
              ((list, tuple), np.ndarray)]
@@ -197,7 +153,7 @@ class MergeNpConcatenate(MergeStrategy):
     @classmethod
     def merge(cls, left, right):
         left, right = np.asanyarray(left), np.asanyarray(right)
-        common_dtype([left, right])  # Ensure left and right have compatible dtype
+        common_dtype([left, right])
         return np.concatenate([left, right])
 
 
@@ -305,23 +261,16 @@ def _error_str_func(key, left, right):
 def merge(left, right, merge_func=None, metadata_conflicts='warn',
           warn_str_func=_warn_str_func,
           error_str_func=_error_str_func):
-    """
-    Merge the ``left`` and ``right`` metadata objects.
-
-    This is a simplistic and limited implementation at this point.
-    """
     if not _both_isinstance(left, right, dict):
         raise MergeConflictError('Can only merge two dict-based objects')
 
     out = deepcopy(left)
 
     for key, val in right.items():
-        # If no conflict then insert val into out dict and continue
         if key not in out:
             out[key] = deepcopy(val)
             continue
 
-        # There is a conflict that must be resolved
         if _both_isinstance(left[key], right[key], dict):
             out[key] = merge(left[key], right[key], merge_func,
                              metadata_conflicts=metadata_conflicts)
@@ -342,15 +291,8 @@ def merge(left, right, merge_func=None, metadata_conflicts='warn',
                     out[key] = merge_func(left[key], right[key])
             except MergeConflictError:
 
-                # Pick the metadata item that is not None, or they are both not
-                # None, then if they are equal, there is no conflict, and if
-                # they are different, there is a conflict and we pick the one
-                # on the right (or raise an error).
 
                 if left[key] is None:
-                    # This may not seem necessary since out[key] gets set to
-                    # right[key], but not all objects support != which is
-                    # needed for one of the if clauses.
                     out[key] = right[key]
                 elif right[key] is None:
                     out[key] = left[key]
@@ -371,26 +313,6 @@ def merge(left, right, merge_func=None, metadata_conflicts='warn',
 
 
 class MetaData:
-    """
-    A descriptor for classes that have a ``meta`` property.
-
-    This can be set to any valid `~collections.Mapping`.
-
-    Parameters
-    ----------
-    doc : `str`, optional
-        Documentation for the attribute of the class.
-        Default is ``""``.
-
-        .. versionadded:: 1.2
-
-    copy : `bool`, optional
-        If ``True`` the the value is deepcopied before setting, otherwise it
-        is saved as reference.
-        Default is ``True``.
-
-        .. versionadded:: 1.2
-    """
 
     def __init__(self, doc="", copy=True):
         self.__doc__ = doc

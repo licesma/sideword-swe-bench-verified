@@ -1,0 +1,14 @@
+sideword/1  astropy/visualization/wcsaxes/ticklabels.py  13 records  ~760 tok
+<module>                                                  lead    1L
+TickLabels.sort                                           doc     4L
+TickLabels.simplify_labels                                doc     3L
+TickLabels.simplify_labels#for:axis in self.world/for:i in range(1, len(self.world[axis]))/for:j in range(len(t1) - 1) lead    4L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:self.text[axis][i] == '' lead    3L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/if:np.abs(self.angle[axis][i]) < 45. lead    2L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/call:self.set_position~1 lead~1  2L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/call:self.set_position~1 lead~2  1L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/assign:width lead    3L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/assign:ax lead    1L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/if:np.abs(self.angle[axis][i]) < 45. lead    1L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:isinstance(self._frame, RectangularFrame)/else/assign:dist lead    2L
+TickLabels.draw#for:axis in self.get_visible_axes()/for:i in range(len(self.world[axis]))/if:not self._exclude_overlapping or bb.count_overlaps(bboxes) == 0 lead    3L

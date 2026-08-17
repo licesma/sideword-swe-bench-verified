@@ -1,24 +1,4 @@
-"""Utilities for writing code that runs on Python 2 and 3"""
 
-# Copyright (c) 2010-2015 Benjamin Peterson
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the "Software"), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-# SOFTWARE.
 
 from __future__ import absolute_import
 
@@ -32,7 +12,6 @@ __author__ = "Benjamin Peterson <benjamin@python.org>"
 __version__ = "1.10.0"
 
 
-# Useful for very coarse version differentiation.
 PY2 = sys.version_info[0] == 2
 PY3 = sys.version_info[0] == 3
 PY34 = sys.version_info[0:2] >= (3, 4)
@@ -53,10 +32,8 @@ else:
     binary_type = str
 
     if sys.platform.startswith("java"):
-        # Jython always uses 32 bits.
         MAXSIZE = int((1 << 31) - 1)
     else:
-        # It's possible to have sizeof(long) != sizeof(Py_ssize_t).
         class X(object):
 
             def __len__(self):
@@ -64,21 +41,17 @@ else:
         try:
             len(X())
         except OverflowError:
-            # 32-bit
             MAXSIZE = int((1 << 31) - 1)
         else:
-            # 64-bit
             MAXSIZE = int((1 << 63) - 1)
         del X
 
 
 def _add_doc(func, doc):
-    """Add documentation to a function."""
     func.__doc__ = doc
 
 
 def _import_module(name):
-    """Import module, returning the module after the last dot."""
     __import__(name)
     return sys.modules[name]
 
@@ -90,10 +63,8 @@ class _LazyDescr(object):
 
     def __get__(self, obj, tp):
         result = self._resolve()
-        setattr(obj, self.name, result)  # Invokes __set__.
+        setattr(obj, self.name, result)
         try:
-            # This is a bit ugly, but it avoids running this again by
-            # removing this descriptor.
             delattr(obj.__class__, self.name)
         except AttributeError:
             pass
@@ -132,7 +103,6 @@ class _LazyModule(types.ModuleType):
         attrs += [attr.name for attr in self._moved_attributes]
         return attrs
 
-    # Subclasses should override this
     _moved_attributes = []
 
 
@@ -163,12 +133,6 @@ class MovedAttribute(_LazyDescr):
 
 class _SixMetaPathImporter(object):
 
-    """
-    A meta path importer to import six.moves and its submodules.
-
-    This class implements a PEP302 finder and loader. It should be compatible
-    with Python 2.5 and all existing versions of Python3
-    """
 
     def __init__(self, six_module_name):
         self.name = six_module_name
@@ -194,7 +158,6 @@ class _SixMetaPathImporter(object):
 
     def load_module(self, fullname):
         try:
-            # in case of a reload
             return sys.modules[fullname]
         except KeyError:
             pass
@@ -207,29 +170,19 @@ class _SixMetaPathImporter(object):
         return mod
 
     def is_package(self, fullname):
-        """
-        Return true, if the named module is a package.
-
-        We need this method to get correct spec objects with
-        Python 3.4 (see PEP451)
-        """
         return hasattr(self.__get_module(fullname), "__path__")
 
     def get_code(self, fullname):
-        """Return None
-
-        Required, if is_package is implemented"""
-        self.__get_module(fullname)  # eventually raises ImportError
+        self.__get_module(fullname)
         return None
-    get_source = get_code  # same as get_code
+    get_source = get_code
 
 _importer = _SixMetaPathImporter(__name__)
 
 
 class _MovedItems(_LazyModule):
 
-    """Lazy loading of moved objects"""
-    __path__ = []  # mark as package
+    __path__ = []
 
 
 _moved_attributes = [
@@ -299,7 +252,6 @@ _moved_attributes = [
     MovedModule("xmlrpc_client", "xmlrpclib", "xmlrpc.client"),
     MovedModule("xmlrpc_server", "SimpleXMLRPCServer", "xmlrpc.server"),
 ]
-# Add windows specific modules.
 if sys.platform == "win32":
     _moved_attributes += [
         MovedModule("winreg", "_winreg"),
@@ -319,7 +271,7 @@ _importer._add_module(moves, "moves")
 
 class Module_six_moves_urllib_parse(_LazyModule):
 
-    """Lazy loading of moved objects in six.moves.urllib_parse"""
+    pass
 
 
 _urllib_parse_moved_attributes = [
@@ -359,7 +311,7 @@ _importer._add_module(Module_six_moves_urllib_parse(__name__ + ".moves.urllib_pa
 
 class Module_six_moves_urllib_error(_LazyModule):
 
-    """Lazy loading of moved objects in six.moves.urllib_error"""
+    pass
 
 
 _urllib_error_moved_attributes = [
@@ -379,7 +331,7 @@ _importer._add_module(Module_six_moves_urllib_error(__name__ + ".moves.urllib.er
 
 class Module_six_moves_urllib_request(_LazyModule):
 
-    """Lazy loading of moved objects in six.moves.urllib_request"""
+    pass
 
 
 _urllib_request_moved_attributes = [
@@ -429,7 +381,7 @@ _importer._add_module(Module_six_moves_urllib_request(__name__ + ".moves.urllib.
 
 class Module_six_moves_urllib_response(_LazyModule):
 
-    """Lazy loading of moved objects in six.moves.urllib_response"""
+    pass
 
 
 _urllib_response_moved_attributes = [
@@ -450,7 +402,7 @@ _importer._add_module(Module_six_moves_urllib_response(__name__ + ".moves.urllib
 
 class Module_six_moves_urllib_robotparser(_LazyModule):
 
-    """Lazy loading of moved objects in six.moves.urllib_robotparser"""
+    pass
 
 
 _urllib_robotparser_moved_attributes = [
@@ -468,8 +420,7 @@ _importer._add_module(Module_six_moves_urllib_robotparser(__name__ + ".moves.url
 
 class Module_six_moves_urllib(types.ModuleType):
 
-    """Create a six.moves.urllib namespace that resembles the Python 3 namespace"""
-    __path__ = []  # mark as package
+    __path__ = []
     parse = _importer._get_module("moves.urllib_parse")
     error = _importer._get_module("moves.urllib_error")
     request = _importer._get_module("moves.urllib_request")
@@ -484,12 +435,10 @@ _importer._add_module(Module_six_moves_urllib(__name__ + ".moves.urllib"),
 
 
 def add_move(move):
-    """Add an item to six.moves."""
     setattr(_MovedItems, move.name, move)
 
 
 def remove_move(name):
-    """Remove item from six.moves."""
     try:
         delattr(_MovedItems, name)
     except AttributeError:
@@ -641,7 +590,6 @@ if PY3:
 else:
     def b(s):
         return s
-    # Workaround for standalone backslash
 
     def u(s):
         return unicode(s.replace(r'\\', r'\\\\'), "unicode_escape")
@@ -687,7 +635,6 @@ if PY3:
 
 else:
     def exec_(_code_, _globs_=None, _locs_=None):
-        """Execute code in a namespace."""
         if _globs_ is None:
             frame = sys._getframe(1)
             _globs_ = frame.f_globals
@@ -721,7 +668,6 @@ else:
 print_ = getattr(moves.builtins, "print", None)
 if print_ is None:
     def print_(*args, **kwargs):
-        """The new-style print function for Python 2.4 and 2.5."""
         fp = kwargs.pop("file", sys.stdout)
         if fp is None:
             return
@@ -729,7 +675,6 @@ if print_ is None:
         def write(data):
             if not isinstance(data, basestring):
                 data = str(data)
-            # If the file has an encoding, encode unicode with it.
             if (isinstance(fp, file) and
                     isinstance(data, unicode) and
                     fp.encoding is not None):
@@ -798,10 +743,6 @@ else:
 
 
 def with_metaclass(meta, *bases):
-    """Create a base class with a metaclass."""
-    # This requires a bit of explanation: the basic idea is to make a dummy
-    # metaclass for one level of class instantiation that replaces itself with
-    # the actual metaclass.
     class metaclass(meta):
 
         def __new__(cls, name, this_bases, d):
@@ -810,7 +751,6 @@ def with_metaclass(meta, *bases):
 
 
 def add_metaclass(metaclass):
-    """Class decorator for creating a class with a metaclass."""
     def wrapper(cls):
         orig_vars = cls.__dict__.copy()
         slots = orig_vars.get('__slots__')
@@ -826,13 +766,6 @@ def add_metaclass(metaclass):
 
 
 def python_2_unicode_compatible(klass):
-    """
-    A decorator that defines __unicode__ and __str__ methods under Python 2.
-    Under Python 3 it does nothing.
-
-    To support Python 2 and 3 with a single code base, define a __str__ method
-    returning text and apply this decorator to the class.
-    """
     if PY2:
         if '__str__' not in klass.__dict__:
             raise ValueError("@python_2_unicode_compatible cannot be applied "
@@ -843,26 +776,15 @@ def python_2_unicode_compatible(klass):
     return klass
 
 
-# Complete the moves implementation.
-# This code is at the end of this module to speed up module loading.
-# Turn this module into a package.
-__path__ = []  # required for PEP 302 and PEP 451
-__package__ = __name__  # see PEP 366 @ReservedAssignment
+__path__ = []
+__package__ = __name__
 if globals().get("__spec__") is not None:
-    __spec__.submodule_search_locations = []  # PEP 451 @UndefinedVariable
-# Remove other six meta path importers, since they cause problems. This can
-# happen if six is removed from sys.modules and then reloaded. (Setuptools does
-# this for some reason.)
+    __spec__.submodule_search_locations = []
 if sys.meta_path:
     for i, importer in enumerate(sys.meta_path):
-        # Here's some real nastiness: Another "instance" of the six module might
-        # be floating around. Therefore, we can't use isinstance() to check for
-        # the six meta path importer, since the other six instance will have
-        # inserted an importer with different class.
         if (type(importer).__name__ == "_SixMetaPathImporter" and
                 importer.name == __name__):
             del sys.meta_path[i]
             break
     del i, importer
-# Finally, add the importer to the meta path import hook.
 sys.meta_path.append(_importer)

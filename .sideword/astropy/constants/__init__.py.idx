@@ -1,0 +1,12 @@
+sideword/1  astropy/constants/__init__.py  11 records  ~340 tok
+<module>                                                  lead  1L
+<module>#try                                              lead  1L
+_lines                                                    lead  1L
+<module>#call:_utils._set_c                               lead  1L
+set_enabled_constants#decorator:contextmanager            lead  2L
+set_enabled_constants                                     doc   11L
+set_enabled_constants#import:inspect                      lead  1L
+set_enabled_constants#if:modname == 'astropyconst13'      lead  1L
+set_enabled_constants#with:warnings.catch_warnings()      lead  1L
+set_enabled_constants#try/finally/with:warnings.catch_warnings()/call:_utils._set_c lead  1L
+<module>#del:inspect                                      lead  1L

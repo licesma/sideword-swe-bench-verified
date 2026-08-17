@@ -1,0 +1,12 @@
+sideword/1  astropy/units/cds.py  11 records  ~400 tok
+<module>                                 lead    1L
+_initialize_module#import:numpy          lead    1L
+_initialize_module#assign:prefixes~1     lead    2L
+_initialize_module#assign:prefixes~2     lead    1L
+_initialize_module#assign:mapping        lead    2L
+_initialize_module#call:core.def_unit~5  lead    3L
+<module>#import:.utils                   lead~1  2L
+<module>#import:.utils                   lead~2  2L
+enable                                   doc     10L
+enable#import:.core                      lead    1L
+enable#import:inspect                    lead    1L

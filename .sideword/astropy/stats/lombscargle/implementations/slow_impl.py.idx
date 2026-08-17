@@ -1,0 +1,7 @@
+sideword/1  astropy/stats/lombscargle/implementations/slow_impl.py  6 records  ~490 tok
+lombscargle_slow                             doc   35L
+lombscargle_slow#if:fit_mean or center_data  lead  1L
+lombscargle_slow#assign:t, y, dy, w          lead  1L
+lombscargle_slow#assign:S2                   lead  2L
+lombscargle_slow#assign:C2                   lead  1L
+lombscargle_slow#assign:omega_t_tau          lead  1L

@@ -1,0 +1,21 @@
+sideword/1  astropy/io/ascii/sextractor.py  20 records  ~980 tok
+<module>                                                  lead   1L
+<module>                                                  doc    7L
+SExtractorHeader                                          doc    1L
+SExtractorHeader.comment                                  trail  1L
+SExtractorHeader.get_cols                                 doc    11L
+SExtractorHeader.get_cols#assign:columns                  lead   3L
+SExtractorHeader.get_cols#assign:re_name_def              lead   2L
+SExtractorHeader.get_cols#for:line in lines/if:not line.startswith('#')/assign:dataline trail  1L
+SExtractorHeader.get_cols#for:line in lines/if:not line.startswith('#')/break trail  1L
+SExtractorHeader.get_cols#for:line in lines/if:not line.startswith('#')/else/if:match/assign:colunit/arg:'colunit' trail  1L
+SExtractorHeader.get_cols#assign:colnumbers~1             lead   1L
+SExtractorHeader.get_cols#if:dataline is not None         lead   4L
+SExtractorHeader.get_cols#if:dataline is not None/else/assign:n_data_cols trail  1L
+SExtractorHeader.get_cols#assign:columns[n_data_cols + 1] lead   1L
+SExtractorHeader.get_cols#if:len(columns) > 1             trail  1L
+SExtractorHeader.get_cols#assign:colnumbers~2             lead   1L
+SExtractorHeader.get_cols#assign:colnumbers~2/arg:columns trail  1L
+SExtractor                                                doc    23L
+SExtractor.read                                           doc    4L
+SExtractor.read#if:'comments' in out.meta                 lead   1L

@@ -1,0 +1,18 @@
+sideword/1  astropy/coordinates/builtin_frames/cirs_observed_transforms.py  17 records  ~590 tok
+<module>                                                  lead   1L
+<module>                                                  doc    4L
+cirs_to_altaz#if:np.any(cirs_coo.obstime != altaz_frame.obstime)/assign:cirs_coo lead   3L
+cirs_to_altaz#assign:obstime                              lead   1L
+cirs_to_altaz#assign:is_unitspherical                     lead   1L
+cirs_to_altaz#if:is_unitspherical~1/else/assign:loccirs   lead   2L
+cirs_to_altaz#assign:jd1, jd2                             lead   1L
+cirs_to_altaz#assign:astrom/arg:xp                        trail  1L
+cirs_to_altaz#assign:astrom/arg:altaz_frame.pressure.value lead   1L
+cirs_to_altaz#if:is_unitspherical~2/else/assign:locitrs   lead   2L
+altaz_to_cirs#assign:jd1, jd2                             lead   1L
+altaz_to_cirs#assign:astrom/arg:xp                        trail  1L
+altaz_to_cirs#assign:astrom/arg:altaz_coo.pressure.value  lead   1L
+altaz_to_cirs#assign:cirs_ra, cirs_dec                    lead   1L
+altaz_to_cirs#if:isinstance(altaz_coo.data, UnitSphericalRepresentation) or altaz_coo.cartesian.x.unit == u.one/assign:cirs_at_aa_time post   3L
+altaz_to_cirs#return                                      lead   1L
+altaz_to_altaz#return                                     lead   2L

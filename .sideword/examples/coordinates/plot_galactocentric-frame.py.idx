@@ -1,0 +1,18 @@
+sideword/1  examples/coordinates/plot_galactocentric-frame.py  17 records  ~1330 tok
+<module>                             doc    31L
+<module>#import:numpy                lead   3L
+<module>#import:astropy.coordinates  lead   2L
+c1                                   lead   4L
+gc1                                  lead   5L
+<module>#call:print~1                lead   4L
+v_sun                                lead   11L
+gc2                                  lead   2L
+galcen_distance                      lead   5L
+pm_gal_sgrA                          trail  1L
+vx                                   lead   3L
+ring_distances                       lead   6L
+phi_grid                             trail  1L
+<module>#assign:fig,axes             lead   5L
+<module>#call:axes[0].plot           lead   1L
+<module>#call:axes[1].plot           lead   1L
+gal_rings                            lead   3L

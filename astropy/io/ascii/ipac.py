@@ -1,12 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""An extensible ASCII table reader and writer.
-
-ipac.py:
-  Classes to read IPAC table format
-
-:Copyright: Smithsonian Astrophysical Observatory (2011)
-:Author: Tom Aldcroft (aldcroft@head.cfa.harvard.edu)
-"""
 
 
 import re
@@ -37,11 +28,6 @@ class IpacFormatError(Exception):
 
 
 class IpacHeaderSplitter(core.BaseSplitter):
-    '''Splitter for Ipac Headers.
-
-    This splitter is similar its parent when reading, but supports a
-    fixed width format (as required for Ipac table headers) for writing.
-    '''
     process_line = None
     process_val = None
     delimiter = '|'
@@ -64,12 +50,8 @@ class IpacHeaderSplitter(core.BaseSplitter):
 
 
 class IpacHeader(fixedwidth.FixedWidthHeader):
-    """IPAC table header"""
     splitter_class = IpacHeaderSplitter
 
-    # Defined ordered list of possible types.  Ordering is needed to
-    # distinguish between "d" (double) and "da" (date) as defined by
-    # the IPAC standard for abbreviations.  This gets used in get_col_type().
     col_type_list = (('integer', core.IntType),
                      ('long', core.IntType),
                      ('double', core.FloatType),
@@ -81,8 +63,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
     start_line = None
 
     def process_lines(self, lines):
-        """Generator to yield IPAC header lines, i.e. those starting and ending with
-        delimiter character (with trailing whitespace stripped)"""
         delim = self.splitter.delimiter
         for line in lines:
             line = line.rstrip()
@@ -90,15 +70,7 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 yield line.strip(delim)
 
     def update_meta(self, lines, meta):
-        """
-        Extract table-level comments and keywords for IPAC table.  See:
-        http://irsa.ipac.caltech.edu/applications/DDGEN/Doc/ipac_tbl.html#kw
-        """
         def process_keyword_value(val):
-            """
-            Take a string value and convert to float, int or str, and strip quotes
-            as needed.
-            """
             val = val.strip()
             try:
                 val = int(val)
@@ -106,8 +78,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 try:
                     val = float(val)
                 except Exception:
-                    # Strip leading/trailing quote.  The spec says that a matched pair
-                    # of quotes is required, but this code will allow a non-quoted value.
                     for quote in ('"', "'"):
                         if val.startswith(quote) and val.endswith(quote):
                             val = val[1:-1]
@@ -124,8 +94,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                                 r'\s* = (?P<value> .+) $',
                                 re.VERBOSE)
         for line in lines:
-            # Keywords and comments start with "\".  Once the first non-slash
-            # line is seen then bail out.
             if not line.startswith('\\'):
                 break
 
@@ -134,9 +102,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 name = m.group('name')
                 val = process_keyword_value(m.group('value'))
 
-                # IPAC allows for continuation keywords, e.g.
-                # \SQL     = 'WHERE '
-                # \SQL     = 'SELECT (25 column names follow in next row.)'
                 if name in keywords and isinstance(val, str):
                     prev_val = keywords[name]['value']
                     if isinstance(prev_val, str):
@@ -144,7 +109,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
 
                 keywords[name] = {'value': val}
             else:
-                # Comment is required to start with "\ "
                 if line.startswith('\\ '):
                     val = line[2:].strip()
                     if val:
@@ -159,19 +123,7 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 col.raw_type, col.name))
 
     def get_cols(self, lines):
-        """
-        Initialize the header Column objects from the table ``lines``.
-
-        Based on the previously set Header attributes find or create the column names.
-        Sets ``self.cols`` with the list of Columns.
-
-        Parameters
-        ----------
-        lines : list
-            List of table lines
-
-        """
-        header_lines = self.process_lines(lines)  # generator returning valid header lines
+        header_lines = self.process_lines(lines)
         header_vals = [vals for vals in self.splitter(header_lines)]
         if len(header_vals) == 0:
             raise ValueError('At least one header line beginning and ending with '
@@ -179,7 +131,6 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
         elif len(header_vals) > 4:
             raise ValueError('More than four header lines were found')
 
-        # Generate column definitions
         cols = []
         start = 1
         for i, name in enumerate(header_vals[0]):
@@ -190,22 +141,14 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 col.raw_type = header_vals[1][i].strip(' -')
                 col.type = self.get_col_type(col)
             if len(header_vals) > 2:
-                col.unit = header_vals[2][i].strip() or None  # Can't strip dashes here
+                col.unit = header_vals[2][i].strip() or None
             if len(header_vals) > 3:
-                # The IPAC null value corresponds to the io.ascii bad_value.
-                # In this case there isn't a fill_value defined, so just put
-                # in the minimal entry that is sure to convert properly to the
-                # required type.
-                #
-                # Strip spaces but not dashes (not allowed in NULL row per
-                # https://github.com/astropy/astropy/issues/361)
                 null = header_vals[3][i].strip()
                 fillval = '' if issubclass(col.type, core.StrType) else '0'
                 self.data.fill_values.append((null, fillval, col.name))
             start = col.end + 1
             cols.append(col)
 
-            # Correct column start/end based on definition
             if self.ipac_definition == 'right':
                 col.start -= 1
             elif self.ipac_definition == 'left':
@@ -269,28 +212,17 @@ class IpacHeader(fixedwidth.FixedWidthHeader):
                 unitlist.append('')
             else:
                 unitlist.append(str(col.info.unit))
-            # This may be incompatible with mixin columns
             null = col.fill_values[core.masked]
             try:
                 auto_format_func = get_auto_format_func(col)
                 format_func = col.info._format_funcs.get(col_format, auto_format_func)
                 nullist.append((format_func(col_format, null)).strip())
             except Exception:
-                # It is possible that null and the column values have different
-                # data types (e.g. number and null = 'null' (i.e. a string).
-                # This could cause all kinds of exceptions, so a catch all
-                # block is needed here
                 nullist.append(str(null).strip())
 
         return [namelist, dtypelist, unitlist, nullist]
 
     def write(self, lines, widths):
-        '''Write header.
-
-        The width of each column is determined in Ipac.write. Writing the header
-        must be delayed until that time.
-        This function is called from there, once the width information is
-        available.'''
 
         for vals in self.str_vals():
             lines.append(self.splitter.join(vals, widths))
@@ -304,14 +236,12 @@ class IpacDataSplitter(fixedwidth.FixedWidthSplitter):
 
 
 class IpacData(fixedwidth.FixedWidthData):
-    """IPAC table data reader"""
     comment = r'[|\\]'
     start_line = 0
     splitter_class = IpacDataSplitter
     fill_values = [(core.masked, 'null')]
 
     def write(self, lines, widths, vals_list):
-        """ IPAC writer, modified from FixedWidth writer """
         for vals in vals_list:
             lines.append(self.splitter.join(vals, widths))
         return lines
@@ -424,7 +354,6 @@ class Ipac(basic.Basic):
 
     def __init__(self, definition='ignore', DBMS=False):
         super().__init__()
-        # Usually the header is not defined in __init__, but here it need a keyword
         if definition in ['ignore', 'left', 'right']:
             self.header.ipac_definition = definition
         else:
@@ -432,41 +361,18 @@ class Ipac(basic.Basic):
         self.header.DBMS = DBMS
 
     def write(self, table):
-        """
-        Write ``table`` as list of strings.
-
-        Parameters
-        ----------
-        table : `~astropy.table.Table`
-            Input table data
-
-        Returns
-        -------
-        lines : list
-            List of strings corresponding to ASCII table
-
-        """
-        # Set a default null value for all columns by adding at the end, which
-        # is the position with the lowest priority.
-        # We have to do it this late, because the fill_value
-        # defined in the class can be overwritten by ui.write
         self.data.fill_values.append((core.masked, 'null'))
 
-        # Check column names before altering
         self.header.cols = list(table.columns.values())
         self.header.check_column_names(self.names, self.strict_names, self.guessing)
 
         core._apply_include_exclude_names(table, self.names, self.include_names, self.exclude_names)
 
-        # Now use altered columns
         new_cols = list(table.columns.values())
-        # link information about the columns to the writer object (i.e. self)
         self.header.cols = new_cols
         self.data.cols = new_cols
 
-        # Write header and data to lines list
         lines = []
-        # Write meta information
         if 'comments' in table.meta:
             for comment in table.meta['comments']:
                 if len(str(comment)) > 78:
@@ -480,7 +386,6 @@ class Ipac(basic.Basic):
                 try:
                     val = keydict[keyword]['value']
                     lines.append('\\{0}={1!r}'.format(keyword.strip(), val))
-                    # meta is not standardized: Catch some common Errors.
                 except TypeError:
                     warn("Table metadata keyword {0} has been skipped.  "
                          "IPAC metadata must be in the form {{'keywords':"
@@ -494,29 +399,22 @@ class Ipac(basic.Basic):
                  AstropyUserWarning
                 )
 
-        # Usually, this is done in data.write, but since the header is written
-        # first, we need that here.
         self.data._set_fill_values(self.data.cols)
 
-        # get header and data as strings to find width of each column
         for i, col in enumerate(table.columns.values()):
             col.headwidth = max([len(vals[i]) for vals in self.header.str_vals()])
-        # keep data_str_vals because they take some time to make
         data_str_vals = []
         col_str_iters = self.data.str_vals()
         for vals in zip(*col_str_iters):
             data_str_vals.append(vals)
 
         for i, col in enumerate(table.columns.values()):
-            # FIXME: In Python 3.4, use max([], default=0).
-            # See: https://docs.python.org/3/library/functions.html#max
             if data_str_vals:
                 col.width = max([len(vals[i]) for vals in data_str_vals])
             else:
                 col.width = 0
 
         widths = [max(col.width, col.headwidth) for col in table.columns.values()]
-        # then write table
         self.header.write(lines, widths)
         self.data.write(lines, widths, data_str_vals)
 

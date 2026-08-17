@@ -1,0 +1,108 @@
+sideword/1  astropy/modeling/fitting.py  107 records  ~7570 tok
+<module>                                                  lead   1L
+<module>                                                  doc    20L
+<module>#try                                              lead   1L
+STATISTICS                                                lead   1L
+OPTIMIZERS                                                lead   1L
+ModelsError                                               doc    1L
+ModelLinearityError                                       doc    1L
+UnsupportedConstraintError                                doc    3L
+_FitterMeta                                               doc    3L
+fitter_unit_support                                       doc    6L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/assign:input_units_equivalencies lead   2L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/if:model.input_units is not None lead   4L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/assign:model lead   4L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/assign:add_back_units lead   1L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/if:z is None lead   1L
+fitter_unit_support.wrapper#if:data_has_units or model_has_units/if:model._supports_unit_fitting/if:add_back_units lead   1L
+Fitter                                                    doc    10L
+Fitter._opt_method                                        lead   1L
+Fitter.objective_function                                 doc    19L
+Fitter.__call__                                           doc    6L
+LinearLSQFitter                                           lead   3L
+LinearLSQFitter                                           doc    11L
+LinearLSQFitter._map_domain_window                        doc    4L
+LinearLSQFitter.__call__                                  doc    36L
+LinearLSQFitter.__call__#if:has_fixed~1/assign:fixparam_indices lead   1L
+LinearLSQFitter.__call__#if:has_fixed~1/assign:fixparams  lead   3L
+LinearLSQFitter.__call__#if:len(farg) == 2/if:hasattr(model_copy, 'domain') lead   1L
+LinearLSQFitter.__call__#if:len(farg) == 2/else/if:hasattr(model_copy, 'x_domain') lead   1L
+LinearLSQFitter.__call__#if:len(farg) == 2/else/if:len(model_copy) > 1/assign:model_axis lead   1L
+LinearLSQFitter.__call__#if:len(farg) == 2/else/if:len(model_copy) > 1/if:z.ndim > 2/assign:rhs~1 lead   4L
+LinearLSQFitter.__call__#if:len(farg) == 2/else/if:len(model_copy) > 1/if:z.ndim > 2/else/assign:rhs lead   4L
+LinearLSQFitter.__call__#if:model_copy.col_fit_deriv      lead   1L
+LinearLSQFitter.__call__#if:lhs.ndim > 2                  lead   4L
+LinearLSQFitter.__call__#if:has_fixed~2                   lead   2L
+LinearLSQFitter.__call__#if:has_fixed~2/if:model_copy.col_fit_deriv/assign:fixderivs/arg:fixderivs trail  1L
+LinearLSQFitter.__call__#if:has_fixed~2/assign:rhs        trail  1L
+LinearLSQFitter.__call__#if:sum_of_implicit_terms is not None lead   2L
+LinearLSQFitter.__call__#if:sum_of_implicit_terms is not None/if:len(model_copy) > 1 lead   6L
+LinearLSQFitter.__call__#if:weights is not None/if:rhs.ndim == 2/assign:rhs lead   2L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/assign:good lead   3L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/assign:good trail  1L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/assign:lacoef, resids, rank, sval lead   1L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/else/assign:lacoef lead   4L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/else/for:model_rhs, model_lacoef in zip(rhs.T, lacoef.T) lead   7L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/else/for:model_rhs, model_lacoef in zip(rhs.T, lacoef.T)/assign:good lead   1L
+LinearLSQFitter.__call__#if:len(model_copy) == 1 or not masked/else/for:model_rhs, model_lacoef in zip(rhs.T, lacoef.T)/assign:t_coef, resids, rank, sval lead   1L
+LinearLSQFitter.__call__#if:hasattr(model_copy, '_order') and rank != model_copy._order lead   2L
+FittingWithOutlierRemoval                                 doc    24L
+FittingWithOutlierRemoval.__call__                        doc    25L
+FittingWithOutlierRemoval.__call__#if:len(model) == 1     lead   9L
+FittingWithOutlierRemoval.__call__#if:len(model) == 1/else/assign:model_set_axis lead   2L
+FittingWithOutlierRemoval.__call__#if:z is None           lead   2L
+FittingWithOutlierRemoval.__call__#if:model_set_axis is not None lead   2L
+FittingWithOutlierRemoval.__call__#if:model_set_axis is not None/if:'axis' not in self.outlier_kwargs trail  1L
+FittingWithOutlierRemoval.__call__#if:model_set_axis is not None/if:'axis' not in self.outlier_kwargs/assign:self.outlier_kwargs['axis'] lead   1L
+FittingWithOutlierRemoval.__call__#assign:fitted_model    lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter) lead   2L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/assign:model_vals lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop/try lead   2L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop/try/except:TypeError lead   2L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop/try/except:TypeError/if:model_set_axis is None/else/assign:filtered_data lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop/try/except:TypeError/if:model_set_axis is None/else/if:filtered_data.mask is np.ma.nomask lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:not loop/try/except:TypeError/if:model_set_axis is None/else/assign:data_T lead   3L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:loop/call:warnings.warn lead   2L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/assign:filtered_data lead   1L
+FittingWithOutlierRemoval.__call__#for:n in range(self.niter)/if:model_set_axis is None lead   2L
+LevMarLSQFitter                                           doc    24L
+LevMarLSQFitter.objective_function                        doc    10L
+LevMarLSQFitter.__call__                                  doc    40L
+LevMarLSQFitter.__call__#if:(len(y) > len(init_values)) and cov_x is not None lead   1L
+LevMarLSQFitter._wrap_deriv                               doc    9L
+LevMarLSQFitter._wrap_deriv#if:any(model.fixed.values()) or any(model.tied.values())/call:_fitter_to_model_params lead   1L
+SLSQPLSQFitter                                            doc    10L
+SLSQPLSQFitter.__call__                                   doc    39L
+SimplexLSQFitter                                          doc    10L
+SimplexLSQFitter.__call__                                 doc    33L
+JointFitter                                               doc    15L
+JointFitter.modeldims                                     lead   1L
+JointFitter.ndim                                          lead   1L
+JointFitter.objective_function                            doc    12L
+JointFitter.objective_function#assign:jointfitparams      lead   1L
+JointFitter.objective_function#for:model in self.models/assign:numfp lead   1L
+JointFitter.objective_function#for:model in self.models/assign:mparams lead   1L
+JointFitter.objective_function#for:model in self.models/for:param_name in model.param_names/if:param_name in joint_params/call:mparams.extend lead   2L
+JointFitter.__call__                                      doc    4L
+JointFitter.__call__#assign:jointfitparams                lead   1L
+JointFitter.__call__#for:model in self.models/assign:joint_params lead   1L
+JointFitter.__call__#for:model in self.models/assign:mparams lead   1L
+JointFitter.__call__#for:model in self.models/for:param_name in model.param_names/if:param_name in joint_params/call:mparams.extend lead   2L
+_convert_input                                            doc    1L
+_convert_input#if:n_models > 1                            lead   2L
+_convert_input#if:n_models > 1/if:z is None/assign:y      lead   8L
+_convert_input#if:n_models > 1/if:z is None/else/assign:z_shape lead   1L
+_fitter_to_model_params                                   lead   8L
+_fitter_to_model_params                                   doc    4L
+_fitter_to_model_params#if:not (has_tied or has_fixed or has_bound)/assign:model.parameters lead   1L
+_fitter_to_model_params#for:idx, name in enumerate(model.param_names)/assign:size lead   2L
+_fitter_to_model_params#for:idx, name in enumerate(model.param_names)/if:model.bounds[name] != (None, None) lead   1L
+_fitter_to_model_params#if:has_tied                       lead   4L
+_model_to_fit_params                                      doc    9L
+_validate_constraints                                     doc    1L
+_validate_model                                           doc    3L
+_validate_model#if:model.linear/elif:len(model) != 1/raise:ValueError lead   1L
+populate_entry_points                                     doc    17L
+populate_entry_points#for:entry_point in entry_points/try/except:Exception/call:warnings.warn lead   1L
+<module>#if:HAS_PKG                                       lead   1L

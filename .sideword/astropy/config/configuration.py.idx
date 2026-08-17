@@ -1,0 +1,48 @@
+sideword/1  astropy/config/configuration.py  47 records  ~3470 tok
+<module>                                                  lead   1L
+<module>                                                  doc    9L
+InvalidConfigurationItemWarning                           doc    4L
+ConfigurationMissingWarning                               doc    5L
+ConfigurationDefaultMissingError                          lead   1L
+ConfigurationDefaultMissingError                          doc    3L
+ConfigurationDefaultMissingWarning                        lead   1L
+ConfigurationDefaultMissingWarning                        doc    3L
+ConfigurationChangedWarning                               doc    3L
+ConfigNamespace                                           doc    17L
+ConfigNamespace.reload                                    doc    9L
+ConfigNamespace.reset                                     doc    9L
+ConfigItem                                                doc    49L
+ConfigItem._validator                                     lead   2L
+ConfigItem.__init__#if:cfgtype is None                    lead   1L
+ConfigItem.__init__#if:cfgtype is None/if:isiterable(defaultvalue) and not isinstance(defaultvalue, str)/assign:dvstr lead   1L
+ConfigItem.set                                            doc    16L
+ConfigItem.set_temp                                       doc    19L
+ConfigItem.reload                                         doc    8L
+ConfigItem.reload#while:cobj.parent is not cobj           lead   1L
+ConfigItem.__call__                                       doc    13L
+ConfigItem._validate_val                                  doc    5L
+ConfigItem._validate_val#return                           lead   3L
+_cfgobjs                                                  lead   2L
+get_config_filename                                       doc    4L
+_override_config_file                                     lead   3L
+get_config                                                doc    26L
+get_config#if:cobj is None or reload/if:_ASTROPY_SETUP_/assign:cobj lead   1L
+get_config#if:cobj is None or reload/if:_ASTROPY_SETUP_/else/try/if:_override_config_file is not None lead   1L
+get_config#if:cobj is None or reload/if:_ASTROPY_SETUP_/else/try/except:OSError/assign:cobj lead   2L
+get_config#if:secname                                     trail  1L
+reload_config                                             doc    14L
+reload_config#while:sec.parent is not sec                 lead   1L
+is_unedited_config_file                                   doc    12L
+is_unedited_config_file#param:content                     post   3L
+is_unedited_config_file#assign:content~2                  lead   3L
+is_unedited_config_file#assign:buffer                     lead   1L
+is_unedited_config_file#assign:known_configs              lead   2L
+is_unedited_config_file#assign:known_configs/arg:[ '7d4b4f1120304b286d71f205975b1286', '5df7e409425e5bfe7ed041513fda3288', '8355f99a01b3bdfd8761ef45d5d8b7e5', '4ea5a84de146dc3fcea2a5b93735e634' ]/item:'7d4b4f1120304b286d71f205975b1286' trail  1L
+is_unedited_config_file#assign:known_configs/arg:[ '7d4b4f1120304b286d71f205975b1286', '5df7e409425e5bfe7ed041513fda3288', '8355f99a01b3bdfd8761ef45d5d8b7e5', '4ea5a84de146dc3fcea2a5b93735e634' ]/item:'5df7e409425e5bfe7ed041513fda3288' trail  1L
+is_unedited_config_file#assign:known_configs/arg:[ '7d4b4f1120304b286d71f205975b1286', '5df7e409425e5bfe7ed041513fda3288', '8355f99a01b3bdfd8761ef45d5d8b7e5', '4ea5a84de146dc3fcea2a5b93735e634' ]/item:'8355f99a01b3bdfd8761ef45d5d8b7e5' trail  1L
+is_unedited_config_file#assign:known_configs/arg:[ '7d4b4f1120304b286d71f205975b1286', '5df7e409425e5bfe7ed041513fda3288', '8355f99a01b3bdfd8761ef45d5d8b7e5', '4ea5a84de146dc3fcea2a5b93735e634' ]/item:'4ea5a84de146dc3fcea2a5b93735e634' trail  1L
+update_default_config                                     lead   1L
+update_default_config                                     doc    29L
+update_default_config#if:not path.isfile(default_cfgfn)/return lead   3L
+update_default_config#if:'dev' not in version and cfgfn is not None lead   2L
+update_default_config#if:doupdate or needs_template/if:needs_template/if:not identical and not doupdate lead   3L

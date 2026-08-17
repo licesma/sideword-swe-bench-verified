@@ -1,0 +1,62 @@
+sideword/1  astropy/units/quantity_helper.py  61 records  ~3050 tok
+<module>                                                  lead    3L
+<module>                                                  doc     5L
+get_converter                                             doc     2L
+get_converters_and_unit#if:unit2 is None                  lead    3L
+get_converters_and_unit#if:unit2 is None/if:unit1 is None/return lead    1L
+get_converters_and_unit#if:unit2 is None/assign:unit2     lead    1L
+get_converters_and_unit#if:unit2 is None/elif:unit2 is unit1/return lead    1L
+get_converters_and_unit#if:unit1 is None                  lead    1L
+get_converters_and_unit#if:unit1 is None/try/except:UnitsError/assign:converters[1-changeable] lead    1L
+can_have_arbitrary_unit                                   doc     13L
+helper_onearg_test                                        lead    7L
+helper_multiplication                                     lead    6L
+helper_power#if:unit2 is None                             lead    2L
+helper_copysign#if:unit1 is None                          lead    1L
+helper_twoarg_invariant                                   lead    2L
+UFUNC_HELPERS                                             lead    2L
+ufunc                                                     lead    1L
+onearg_test_ufuncs                                        lead~1  1L
+onearg_test_ufuncs                                        lead~2  1L
+invariant_ufuncs                                          lead    1L
+<module>#if:isinstance(getattr(np, 'positive', None), np.ufunc) lead    1L
+dimensionless_to_dimensionless_ufuncs                     lead    1L
+dimensionless_to_radian_ufuncs                            lead    1L
+degree_to_radian_ufuncs                                   lead    1L
+radian_to_degree_ufuncs                                   lead    1L
+radian_to_dimensionless_ufuncs                            lead    1L
+<module>#assign:UFUNC_HELPERS[np.sqrt]                    lead    1L
+two_arg_dimensionless_ufuncs                              lead~1  1L
+two_arg_dimensionless_ufuncs                              lead~2  2L
+twoarg_invariant_ufuncs                                   lead    1L
+twoarg_comparison_ufuncs                                  lead    1L
+twoarg_invtrig_ufuncs                                     lead    1L
+<module>#if:isinstance(getattr(np.core.umath, '_arg', None), np.ufunc) lead    1L
+<module>#assign:UFUNC_HELPERS[np.multiply]                lead    1L
+<module>#if:isinstance(getattr(np, 'heaviside', None), np.ufunc) lead    1L
+<module>#if:isinstance(getattr(np, 'float_power', None), np.ufunc) lead    1L
+<module>#if:isinstance(getattr(np, 'divmod', None), np.ufunc) lead    1L
+<module>#try                                              lead    3L
+dimensionless_to_dimensionless_sps_ufuncs                 lead    1L
+<module>#try/else/if:minversion(scipy, "0.18")            lead    3L
+degree_to_dimensionless_sps_ufuncs                        lead    1L
+two_arg_dimensionless_sps_ufuncs                          lead    4L
+<module>#try/else/assign:UFUNC_HELPERS[sps.cbrt]          lead    1L
+converters_and_unit                                       doc     26L
+converters_and_unit#try                                   lead    4L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/assign:units lead    3L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/assign:converters, result_unit lead    1L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/if:any(converter is False for converter in converters)/assign:maybe_arbitrary_arg lead    6L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/if:any(converter is False for converter in converters)/try/except:TypeError/raise:TypeError lead    2L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/if:result_unit is False lead    4L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/if:result_unit is False/if:units[0] is None or units[0] == dimensionless_unscaled/else/try/except:ValueError/try lead    2L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/else trail   1L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/else/if:method == 'at' and nin <= 2/call:converters.insert lead    1L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/else/if:method == 'at' and nin <= 2/elif:method in {'reduce', 'accumulate', 'reduceat'} and nin == 2/if:method == 'reduceat'/assign:converters lead    1L
+converters_and_unit#if:method == '__call__' or (method == 'outer' and function.nin == 2)/else/if:unit is not None and result_unit is None lead    1L
+check_output                                              doc     25L
+check_output#if:output is None                            lead    2L
+check_output#if:hasattr(output, '__quantity_subclass__')/if:unit is None lead    2L
+check_output#if:hasattr(output, '__quantity_subclass__')/assign:output lead    2L
+check_output#if:hasattr(output, '__quantity_subclass__')/else/if:not (unit is None or unit is dimensionless_unscaled) lead    1L
+check_output#if:not np.can_cast(np.result_type(*inputs), output.dtype, casting='same_kind') lead    2L

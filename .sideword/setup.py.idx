@@ -1,0 +1,15 @@
+sideword/1  setup.py  14 records  ~420 tok
+<module>                                                  lead   1L
+__minimum_python_version__                                lead   2L
+VERSION                                                   lead   1L
+RELEASE                                                   lead   1L
+cmdclassd                                                 lead   3L
+<module>#call:generate_version_py                         lead   1L
+package_info                                              lead   3L
+<module>#call:package_info['package_data'].setdefault('astropy', []).append lead   1L
+entry_points                                              lead   1L
+<module>#assign:entry_points['console_scripts']           lead   1L
+<module>#assign:entry_points['asdf_extensions']           lead   1L
+<module>#if:not os.path.exists(os.path.join(os.path.dirname(__file__), 'PKG-INFO')) lead   2L
+<module>#if:is_distutils_display_option()                 lead   2L
+<module>#call:setup/arg:requires/item:'numpy'             trail  1L

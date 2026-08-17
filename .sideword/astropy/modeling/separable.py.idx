@@ -1,0 +1,13 @@
+sideword/1  astropy/modeling/separable.py  12 records  ~820 tok
+<module>                                         lead  1L
+<module>                                         doc   14L
+_compute_n_outputs                               doc   12L
+_arith_oper                                      doc   17L
+_arith_oper._n_inputs_outputs                    lead  1L
+_coord_matrix                                    doc   17L
+_coord_matrix#if:not model.separable/assign:mat  lead  1L
+_cstack                                          doc   14L
+_cdot                                            doc   13L
+_cdot._n_inputs_outputs                          doc   3L
+_separable                                       doc   14L
+_operators                                       lead  2L

@@ -1,0 +1,5 @@
+sideword/1  astropy/visualization/hist.py  4 records  ~370 tok
+<module>                                     lead  1L
+hist                                         doc   40L
+hist#assign:arglist                          lead  1L
+hist#if:ax is None/import:matplotlib.pyplot  lead  1L

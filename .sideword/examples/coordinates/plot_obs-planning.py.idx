@@ -1,0 +1,15 @@
+sideword/1  examples/coordinates/plot_obs-planning.py  14 records  ~1050 tok
+<module>                               doc    26L
+<module>#import:numpy                  lead   9L
+<module>#import:astropy.units          lead   3L
+m33                                    lead   5L
+bear_mountain                          lead   3L
+utcoffset                              trail  1L
+m33altaz                               lead   7L
+midnight                               lead   7L
+m33airmasss_July13night                lead   2L
+<module>#call:plt.plot~1               lead   2L
+<module>#import:astropy.coordinates~2  lead   3L
+<module>#import:astropy.coordinates~3  lead   4L
+m33altazs_July12_to_13                 lead   2L
+<module>#call:plt.plot~2               lead   3L

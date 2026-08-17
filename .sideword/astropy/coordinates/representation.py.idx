@@ -1,0 +1,178 @@
+sideword/1  astropy/coordinates/representation.py  177 records  ~15140 tok
+<module>                                                  doc     5L
+REPRESENTATION_CLASSES                                    lead    3L
+_recommended_units_deprecation                            lead    2L
+_array2string#assign:kwargs                               lead    2L
+_array2string#if:NUMPY_LT_1_12/import:numpy.core.arrayprint lead    1L
+_array2string#if:NUMPY_LT_1_12/assign:kwargs['formatter'] lead    2L
+_array2string#if:NUMPY_LT_1_12/else/if:NUMPY_LT_1_14      trail   1L
+_combine_xyz                                              doc     17L
+_combine_xyz#assign:result_ndim                           lead    2L
+_combine_xyz#assign:cls                                   lead    2L
+BaseRepresentationOrDifferential                          doc     10L
+BaseRepresentationOrDifferential.__array_priority__       lead    2L
+BaseRepresentationOrDifferential.__init__#assign:args     lead    1L
+BaseRepresentationOrDifferential.__init__#assign:attrs~2  lead    1L
+BaseRepresentationOrDifferential.__init__#for:component, attr in zip(components, attrs) lead    2L
+BaseRepresentationOrDifferential.get_name                 doc     7L
+BaseRepresentationOrDifferential.from_cartesian#decorator:classmethod lead    1L
+BaseRepresentationOrDifferential.from_cartesian           doc     12L
+BaseRepresentationOrDifferential.from_cartesian#raise:NotImplementedError lead    1L
+BaseRepresentationOrDifferential.to_cartesian             doc     9L
+BaseRepresentationOrDifferential.to_cartesian#raise:NotImplementedError lead    1L
+BaseRepresentationOrDifferential.components               doc     1L
+BaseRepresentationOrDifferential._apply                   doc     24L
+BaseRepresentationOrDifferential.shape~1                  doc     15L
+BaseRepresentationOrDifferential.shape~2#assign:reshaped  lead    3L
+BaseRepresentationOrDifferential._scale_operation#decorator:abc.abstractmethod lead    2L
+BaseRepresentationOrDifferential.__pos__                  lead    1L
+BaseRepresentationOrDifferential._combine_operation#decorator:abc.abstractmethod lead    2L
+BaseRepresentationOrDifferential._values#decorator:property lead    1L
+BaseRepresentationOrDifferential._values                  doc     4L
+BaseRepresentationOrDifferential._units                   doc     1L
+_make_getter                                              doc     8L
+_make_getter#assign:component                             lead    2L
+MetaBaseRepresentation                                    lead    4L
+MetaBaseRepresentation.__init__#if:cls.__name__ == 'BaseRepresentation' lead    1L
+MetaBaseRepresentation.__init__#if:'recommended_units' in dct/call:dct.setdefault lead    2L
+MetaBaseRepresentation.__init__#for:component in cls.attr_classes lead    1L
+BaseRepresentation                                        doc     30L
+BaseRepresentation.__init__#call:super().__init__         lead    1L
+BaseRepresentation._validate_differentials                doc     7L
+BaseRepresentation._validate_differentials#if:differentials is None lead    1L
+BaseRepresentation._validate_differentials#if:differentials is None/elif:isinstance(differentials, BaseDifferential)/if:isinstance(differentials, RadialDifferential) and isinstance(self, UnitSphericalRepresentation) lead    1L
+BaseRepresentation._validate_differentials#for:key in differentials/if:isinstance(diff, RadialDifferential) and isinstance(self, UnitSphericalRepresentation)/pass lead    4L
+BaseRepresentation._validate_differentials#for:key in differentials/if:diff.shape != self.shape lead    4L
+BaseRepresentation._validate_differentials#for:key in differentials/if:diff.shape != self.shape/raise:ValueError lead    2L
+BaseRepresentation._raise_if_has_differentials            doc     4L
+BaseRepresentation.differentials                          doc     8L
+BaseRepresentation.unit_vectors                           lead    3L
+BaseRepresentation.unit_vectors                           doc     11L
+BaseRepresentation.scale_factors                          doc     11L
+BaseRepresentation._re_represent_differentials            doc     5L
+BaseRepresentation._re_represent_differentials#if:not self.differentials and differential_class/elif:len(self.differentials) == 1 and inspect.isclass(differential_class) and issubclass(differential_class, BaseDifferential)/assign:differential_class lead    1L
+BaseRepresentation.represent_as                           doc     15L
+BaseRepresentation.represent_as#if:other_class is self.__class__ and not differential_class/else/assign:new_rep lead    1L
+BaseRepresentation.with_differentials                     doc     18L
+BaseRepresentation.with_differentials#assign:new_rep      lead    2L
+BaseRepresentation.without_differentials                  doc     8L
+BaseRepresentation.from_representation                    doc     7L
+BaseRepresentation._apply                                 doc     20L
+BaseRepresentation._scale_operation                       doc     10L
+BaseRepresentation._scale_operation#try                   lead    3L
+BaseRepresentation._combine_operation                     doc     14L
+BaseRepresentation.shape#decorator:BaseRepresentationOrDifferential.shape.setter lead    1L
+BaseRepresentation.shape#call:BaseRepresentationOrDifferential.shape.fset lead    1L
+BaseRepresentation.shape#try                              lead    1L
+BaseRepresentation.norm                                   doc     13L
+BaseRepresentation.mean                                   doc     15L
+BaseRepresentation.sum                                    doc     15L
+BaseRepresentation.dot                                    doc     19L
+BaseRepresentation.cross                                  doc     17L
+CartesianRepresentation                                   doc     30L
+CartesianRepresentation.get_xyz                           doc     13L
+CartesianRepresentation.transform#try                     lead    1L
+CartesianRepresentation.transform#assign:oldxyz           lead~1  2L
+CartesianRepresentation.transform#assign:oldxyz           lead~2  1L
+CartesianRepresentation.transform#if:self.isscalar and not matrix_shape[:-2] lead    2L
+CartesianRepresentation.transform#if:self.isscalar and not matrix_shape[:-2]/assign:newxyz lead    1L
+CartesianRepresentation.transform#if:self.isscalar and not matrix_shape[:-2]/else/if:np.__version__ == '1.14.0' lead    2L
+CartesianRepresentation.transform#if:self.isscalar and not matrix_shape[:-2]/else/if:np.__version__ == '1.14.0'/assign:newxyz lead    3L
+CartesianRepresentation.transform#if:self.differentials   lead    1L
+CartesianRepresentation.transform#if:self.differentials/assign:new_diffs lead    1L
+CartesianRepresentation.mean                              doc     9L
+CartesianRepresentation.sum                               doc     9L
+CartesianRepresentation.dot                               doc     16L
+CartesianRepresentation.cross                             doc     12L
+UnitSphericalRepresentation                               doc     25L
+UnitSphericalRepresentation.lon#decorator:property        lead    2L
+UnitSphericalRepresentation.lon                           doc     3L
+UnitSphericalRepresentation.lat                           doc     3L
+UnitSphericalRepresentation.to_cartesian                  doc     4L
+UnitSphericalRepresentation.from_cartesian                doc     4L
+UnitSphericalRepresentation.represent_as#param:self       post    1L
+UnitSphericalRepresentation.represent_as#if:inspect.isclass(other_class) and not differential_class lead    2L
+UnitSphericalRepresentation.norm                          doc     11L
+UnitSphericalRepresentation.mean                          doc     10L
+UnitSphericalRepresentation.sum                           doc     10L
+UnitSphericalRepresentation.cross                         doc     16L
+RadialRepresentation                                      doc     24L
+RadialRepresentation.distance                             doc     3L
+RadialRepresentation.unit_vectors                         doc     1L
+RadialRepresentation.to_cartesian                         doc     1L
+RadialRepresentation.from_cartesian                       doc     3L
+RadialRepresentation.norm                                 doc     9L
+SphericalRepresentation                                   doc     30L
+SphericalRepresentation.lon                               doc     3L
+SphericalRepresentation.lat                               doc     3L
+SphericalRepresentation.distance                          doc     3L
+SphericalRepresentation.represent_as#param:self           post    1L
+SphericalRepresentation.represent_as#if:inspect.isclass(other_class) and not differential_class lead    2L
+SphericalRepresentation.to_cartesian                      doc     4L
+SphericalRepresentation.to_cartesian#if:isinstance(self.distance, Distance) lead    1L
+SphericalRepresentation.from_cartesian                    doc     4L
+SphericalRepresentation.norm                              doc     11L
+PhysicsSphericalRepresentation                            doc     32L
+PhysicsSphericalRepresentation.__init__#if:copy           lead    1L
+PhysicsSphericalRepresentation.__init__#if:copy/else/call:self._phi.wrap_at lead    1L
+PhysicsSphericalRepresentation.phi                        doc     3L
+PhysicsSphericalRepresentation.theta                      doc     3L
+PhysicsSphericalRepresentation.r                          doc     3L
+PhysicsSphericalRepresentation.represent_as#param:self    post    1L
+PhysicsSphericalRepresentation.represent_as#if:inspect.isclass(other_class) and not differential_class lead    2L
+PhysicsSphericalRepresentation.to_cartesian               doc     4L
+PhysicsSphericalRepresentation.to_cartesian#if:isinstance(self.r, Distance) lead    1L
+PhysicsSphericalRepresentation.from_cartesian             doc     4L
+PhysicsSphericalRepresentation.norm                       doc     11L
+CylindricalRepresentation                                 doc     29L
+CylindricalRepresentation.rho                             doc     3L
+CylindricalRepresentation.phi                             doc     3L
+CylindricalRepresentation.z                               doc     3L
+CylindricalRepresentation.from_cartesian                  doc     4L
+CylindricalRepresentation.to_cartesian                    doc     4L
+MetaBaseDifferential                                      doc     5L
+MetaBaseDifferential.__init__#if:cls.__name__ in ('BaseDifferential', 'BaseSphericalDifferential', 'BaseSphericalCosLatDifferential') lead    1L
+MetaBaseDifferential.__init__#if:not hasattr(cls, 'attr_classes') lead    1L
+MetaBaseDifferential.__init__#if:'recommended_units' in dct/call:dct.setdefault lead    2L
+MetaBaseDifferential.__init__#for:component in cls.attr_classes lead    1L
+BaseDifferential                                          doc     24L
+BaseDifferential._get_deriv_key                           doc     4L
+BaseDifferential._get_deriv_key#call:self._check_base     lead    2L
+BaseDifferential._get_deriv_key#for:name in base.components/if:d_comp is not None/return lead    2L
+BaseDifferential._get_base_vectors                        doc     19L
+BaseDifferential.to_cartesian                             doc     12L
+BaseDifferential.from_cartesian                           doc     15L
+BaseDifferential.represent_as                             doc     14L
+BaseDifferential.represent_as#assign:self_cartesian       lead    1L
+BaseDifferential.from_representation                      doc     11L
+BaseDifferential._scale_operation                         doc     10L
+BaseDifferential._combine_operation                       doc     17L
+BaseDifferential.__sub__#if:isinstance(other, BaseRepresentation) lead    1L
+BaseDifferential.norm                                     doc     17L
+CartesianDifferential                                     doc     19L
+CartesianDifferential.get_d_xyz                           doc     13L
+BaseSphericalDifferential._d_lon_coslat                   doc     7L
+BaseSphericalDifferential._get_d_lon                      doc     9L
+BaseSphericalDifferential._combine_operation              doc     22L
+UnitSphericalDifferential                                 doc     9L
+UnitSphericalDifferential.represent_as#if:issubclass(other_class, UnitSphericalCosLatDifferential) lead    1L
+UnitSphericalDifferential.from_representation#if:isinstance(representation, SphericalDifferential) lead    2L
+SphericalDifferential                                     doc     11L
+SphericalDifferential.represent_as#if:issubclass(other_class, UnitSphericalDifferential) lead    2L
+SphericalDifferential.from_representation#if:isinstance(representation, SphericalCosLatDifferential) lead    2L
+BaseSphericalCosLatDifferential                           doc     4L
+BaseSphericalCosLatDifferential._get_base_vectors         doc     20L
+BaseSphericalCosLatDifferential._d_lon                    doc     7L
+BaseSphericalCosLatDifferential._get_d_lon_coslat         doc     9L
+BaseSphericalCosLatDifferential._combine_operation        doc     22L
+UnitSphericalCosLatDifferential                           doc     9L
+UnitSphericalCosLatDifferential.represent_as#if:issubclass(other_class, UnitSphericalDifferential) lead    1L
+UnitSphericalCosLatDifferential.from_representation#if:isinstance(representation, SphericalCosLatDifferential) lead    2L
+SphericalCosLatDifferential                               doc     11L
+SphericalCosLatDifferential.represent_as#if:issubclass(other_class, UnitSphericalCosLatDifferential) lead    2L
+SphericalCosLatDifferential.from_representation#if:isinstance(representation, SphericalDifferential) lead    2L
+RadialDifferential                                        doc     9L
+PhysicsSphericalDifferential                              doc     11L
+PhysicsSphericalDifferential.represent_as#if:issubclass(other_class, SphericalDifferential) lead    3L
+PhysicsSphericalDifferential.from_representation#if:isinstance(representation, SphericalDifferential) lead    3L
+CylindricalDifferential                                   doc     13L

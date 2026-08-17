@@ -1,0 +1,49 @@
+sideword/1  astropy/coordinates/angle_utilities.py  48 records  ~2160 tok
+<module>                                                  lead~1  1L
+<module>                                                  lead~2  9L
+<module>                                                  doc     5L
+_AngleParser                                              doc     12L
+_AngleParser.__init__#if:'_parser' not in _AngleParser.__dict__ lead    7L
+_AngleParser._get_simple_unit_names#for:unit in simple_units lead    2L
+_AngleParser._make_parser#assign:tokens                   lead    1L
+_AngleParser._make_parser.t_UFLOAT                        lead    2L
+_AngleParser._make_parser.t_UFLOAT#assign:t.value         lead    3L
+_AngleParser._make_parser.t_SIGN#if:t.value == '+'        lead    3L
+_AngleParser._make_parser#assign:t_ignore                 lead    1L
+_AngleParser._make_parser.t_error                         lead    1L
+_AngleParser._make_parser#assign:lexer                    lead    1L
+_check_hour_range                                         doc     3L
+_check_minute_range                                       doc     4L
+_check_minute_range#if:np.any(m == 60.)/elif:np.any(m < -60.) or np.any(m > 60.)/raise:IllegalMinuteError lead    1L
+_check_second_range                                       doc     4L
+_check_second_range#if:np.any(sec == 60.)/elif:np.any(sec < -60.) or np.any(sec > 60.)/raise:IllegalSecondError lead    1L
+check_hms_ranges                                          doc     4L
+parse_angle                                               doc     30L
+degrees_to_dms                                            doc     4L
+degrees_to_dms#assign:(df, d)/arg:np.abs(d)/arg:d         trail   1L
+degrees_to_dms#assign:(mf, m)/arg:df * 60.                trail   1L
+dms_to_degrees                                            doc     3L
+dms_to_degrees#assign:sign                                lead    1L
+hms_to_hours                                              doc     3L
+hms_to_hours#assign:sign                                  lead    1L
+hms_to_degrees                                            doc     3L
+hms_to_radians                                            doc     3L
+hms_to_dms                                                doc     4L
+hours_to_decimal                                          doc     3L
+hours_to_radians                                          doc     3L
+hours_to_hms                                              doc     4L
+hours_to_hms#assign:(hf, h)/arg:np.abs(h)/arg:h           trail   1L
+hours_to_hms#assign:(mf, m)/arg:hf * 60.0                 trail   1L
+radians_to_degrees                                        doc     3L
+radians_to_hours                                          doc     3L
+radians_to_hms                                            doc     3L
+radians_to_dms                                            doc     4L
+sexagesimal_to_string                                     doc     7L
+sexagesimal_to_string#assign:sign                         lead    1L
+sexagesimal_to_string#assign:values                       lead    3L
+sexagesimal_to_string#if:not sep                          trail   1L
+sexagesimal_to_string#if:precision is None                lead    4L
+hours_to_string                                           doc     6L
+degrees_to_string                                         doc     6L
+angular_separation                                        doc     24L
+position_angle                                            doc     17L

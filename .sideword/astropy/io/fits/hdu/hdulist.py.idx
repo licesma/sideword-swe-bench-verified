@@ -1,0 +1,105 @@
+sideword/1  astropy/io/fits/hdu/hdulist.py  104 records  ~7520 tok
+<module>                                                  lead   1L
+fitsopen                                                  doc    112L
+fitsopen#if:memmap is None/assign:memmap                  lead   2L
+HDUList                                                   doc    4L
+HDUList.__init__                                          doc    14L
+HDUList._open_kwargs                                      lead   2L
+HDUList.__init__#if:file is None~1                        lead   6L
+HDUList.__init__#if:file is None~1/elif:self._file is not None/assign:self._read_all lead   1L
+HDUList.__init__#if:isinstance(hdus, _ValidHDU)           lead   1L
+HDUList.__init__#if:file is None~2/call:self.update_extend lead   3L
+HDUList.__repr__#call:self.readall                        lead   2L
+HDUList.__iter__#for:idx in itertools.count()             lead   5L
+HDUList.__getitem__                                       doc    3L
+HDUList.__getitem__#if:isinstance(key, slice)             lead   2L
+HDUList.__getitem__#if:isinstance(key, slice)/if:max_idx is None lead   2L
+HDUList.__getitem__#if:isinstance(key, slice)/if:max_idx is None/assign:max_idx lead   2L
+HDUList.__getitem__#if:isinstance(key, slice)/assign:max_idx~2 lead   1L
+HDUList.__getitem__#if:isinstance(key, slice)/if:max_idx >= number_loaded/for:i in range(number_loaded, max_idx) lead   3L
+HDUList.__getitem__#if:isinstance(key, slice)/if:max_idx >= number_loaded/for:i in range(number_loaded, max_idx)/if:not self._read_next_hdu() lead   2L
+HDUList.__getitem__#if:isinstance(key, slice)/try/except:IndexError/if:self._read_all lead   1L
+HDUList.__getitem__#try                                   lead   3L
+HDUList.__getitem__#try/except:IndexError/if:self._read_all lead   1L
+HDUList.__contains__                                      doc    3L
+HDUList.__setitem__                                       doc    3L
+HDUList.__delitem__                                       doc    3L
+HDUList.__enter__                                         lead   1L
+HDUList.fromfile                                          doc    7L
+HDUList.fromstring                                        doc    26L
+HDUList.fromstring#try/call:np.ndarray                    lead   2L
+HDUList.fileinfo                                          doc    37L
+HDUList.fileinfo#if:self._file is not None/if:not output/assign:f lead   4L
+HDUList.__copy__                                          doc    9L
+HDUList.copy                                              lead   1L
+HDUList.pop                                               doc    25L
+HDUList.pop#call:self.readall                             lead   1L
+HDUList.insert                                            doc    11L
+HDUList.insert#if:index == 0 or num_hdus == 0/if:num_hdus != 0/if:isinstance(self[0], GroupsHDU) lead   2L
+HDUList.insert#if:index == 0 or num_hdus == 0/if:num_hdus != 0/call:super().insert lead   1L
+HDUList.insert#if:index == 0 or num_hdus == 0/if:not isinstance(hdu, (PrimaryHDU, _NonstandardHDU))/if:isinstance(hdu, ImageHDU) lead   3L
+HDUList.insert#if:index == 0 or num_hdus == 0/if:not isinstance(hdu, (PrimaryHDU, _NonstandardHDU))/if:isinstance(hdu, ImageHDU)/else/assign:phdu lead   3L
+HDUList.insert#if:index == 0 or num_hdus == 0/else/if:isinstance(hdu, PrimaryHDU)/assign:hdu lead   2L
+HDUList.insert#call:self.update_extend                    lead   1L
+HDUList.append                                            doc    8L
+HDUList.append#if:len(self) > 0/if:isinstance(hdu, PrimaryHDU)/assign:hdu lead   4L
+HDUList.append#if:len(self) > 0/else/if:not isinstance(hdu, (PrimaryHDU, _NonstandardHDU))/if:isinstance(hdu, ImageHDU) lead   4L
+HDUList.append#if:len(self) > 0/else/if:not isinstance(hdu, (PrimaryHDU, _NonstandardHDU))/if:isinstance(hdu, ImageHDU)/else/assign:phdu lead   3L
+HDUList.append#call:self.update_extend                    lead   1L
+HDUList.index_of                                          doc    23L
+HDUList.index_of#for:idx, hdu in enumerate(self)/if:(name == _key or (_key == 'PRIMARY' and idx == 0)) and (_ver is None or _ver == hdu.ver) lead   1L
+HDUList._positive_index_of                                doc    13L
+HDUList.readall                                           doc    3L
+HDUList.flush                                             doc    16L
+HDUList.flush#if:self._save_backup and self._file.mode in ('append', 'update')/if:os.path.exists(filename)/assign:backup lead   2L
+HDUList.flush#if:self._file.mode in ('append', 'ostream')/for:hdu in self/if:hdu._new lead   1L
+HDUList.update_extend                                     doc    4L
+HDUList.update_extend#if:not isinstance(self[0], PrimaryHDU)/return lead   2L
+HDUList.writeto                                           doc    28L
+HDUList.writeto#call:self.update_extend                   lead   1L
+HDUList.writeto#assign:closed                             lead   3L
+HDUList.writeto#assign:fileobj                            lead   4L
+HDUList.close                                             doc    18L
+HDUList.close#try/finally/for:hdu in self                 lead   1L
+HDUList.info                                              doc    13L
+HDUList.filename                                          doc    10L
+HDUList._readfrom                                         doc    5L
+HDUList._readfrom#if:fileobj is not None/if:not isinstance(fileobj, _File)/assign:fileobj lead   1L
+HDUList._readfrom#if:fileobj is not None/assign:mode      lead   2L
+HDUList._readfrom#if:fileobj is not None/else/if:mode is None/assign:mode lead   1L
+HDUList._readfrom#if:fileobj is not None/else/assign:hdulist/arg:file post   4L
+HDUList._readfrom#if:fileobj is not None and fileobj.writeonly/return lead   2L
+HDUList._readfrom#assign:read_one                         lead   1L
+HDUList._readfrom#if:not read_one and mode in ('readonly', 'denywrite') lead   2L
+HDUList._readfrom#if:not read_one and mode in ('readonly', 'denywrite')/if:hdulist._file.close_on_error lead   1L
+HDUList._readfrom#if:not lazy_load_hdus/while:hdulist._read_next_hdu() lead   1L
+HDUList._readfrom#assign:hdulist._resize                  lead   1L
+HDUList._try_while_unread_hdus                            doc    6L
+HDUList._read_next_hdu                                    doc    6L
+HDUList._read_next_hdu#try/try                            lead   1L
+HDUList._read_next_hdu#try/try/if:fileobj is not None/try/if:len(self) > 0 lead   2L
+HDUList._read_next_hdu#try/try/if:fileobj is not None/try/except:OSError/if:self._file.close_on_error lead   3L
+HDUList._read_next_hdu#try/try/if:len(self) == 1/call:self.update_extend lead   2L
+HDUList._read_next_hdu#try/try/except:(VerifyError, ValueError) lead   2L
+HDUList._verify#if:len(self) > 0 and (not isinstance(self[0], PrimaryHDU)) and (not isinstance(self[0], _NonstandardHDU)) lead   1L
+HDUList._verify#for:idx, hdu in enumerate(self)           lead   1L
+HDUList._flush_update                                     doc    1L
+HDUList._flush_update#for:hdu in self/call:hdu._prewriteto lead   2L
+HDUList._flush_update#try/if:self._resize or self._file.compression lead   2L
+HDUList._flush_update#try/if:self._resize or self._file.compression/else/for:hdu in self lead   1L
+HDUList._flush_update#try/for:hdu in self                 lead   1L
+HDUList._flush_resize                                     doc    4L
+HDUList._flush_resize#if:not self._file.file_like/if:self._file.compression == 'gzip' lead   3L
+HDUList._flush_resize#if:not self._file.file_like/with:self.fromfile(new_file, mode='append')/if:sys.platform.startswith('win')/assign:mmaps lead   2L
+HDUList._flush_resize#if:not self._file.file_like/if:sys.platform.startswith('win')~1/for:idx, mmap, arr in mmaps lead   3L
+HDUList._flush_resize#if:not self._file.file_like/call:os.rename lead   1L
+HDUList._flush_resize#if:not self._file.file_like/for:hdu in self/if:hdu._has_data and _get_array_mmap(hdu.data) is not None lead   2L
+HDUList._flush_resize#if:not self._file.file_like/if:sys.platform.startswith('win')~2/for:idx, mmap, arr in mmaps lead   10L
+HDUList._flush_resize#if:not self._file.file_like/if:sys.platform.startswith('win')~2/del:mmaps trail  1L
+HDUList._flush_resize#if:not self._file.file_like/else/call:self.writeto lead   6L
+HDUList._flush_resize#if:not self._file.file_like/else/call:hdulist.close lead   1L
+HDUList._flush_resize#assign:self._resize                 lead   1L
+HDUList._wasresized                                       doc    6L
+HDUList._wasresized#if:not self._resize/for:hdu in self   lead   1L
+HDUList._wasresized#if:not self._resize/for:hdu in self/assign:nbytes~1 lead   1L
+HDUList._wasresized#if:not self._resize/for:hdu in self/if:not hdu._has_data lead   1L

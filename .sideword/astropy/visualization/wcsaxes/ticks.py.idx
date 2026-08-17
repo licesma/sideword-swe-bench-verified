@@ -1,0 +1,14 @@
+sideword/1  astropy/visualization/wcsaxes/ticks.py  13 records  ~560 tok
+<module>                                                  lead   1L
+Ticks                                                     doc    21L
+Ticks.__init__#assign:line2d_kwargs/key:linewidth         lead   2L
+Ticks.set_tick_out                                        doc    3L
+Ticks.get_tick_out                                        doc    3L
+Ticks.set_ticksize                                        doc    3L
+Ticks.get_ticksize                                        doc    3L
+Ticks.draw                                                doc    3L
+Ticks.draw#if:self._display_minor_ticks/assign:offset     trail  1L
+Ticks._draw_ticks                                         doc    3L
+Ticks._draw_ticks#for:axis in self.get_visible_axes()/for:loc, angle in zip(pixel_array[axis], angle_array[axis])/call:marker_rotation.rotate_deg lead   1L
+Ticks._draw_ticks#for:axis in self.get_visible_axes()/for:loc, angle in zip(pixel_array[axis], angle_array[axis])/assign:locs lead   1L
+Ticks._draw_ticks#for:axis in self.get_visible_axes()/for:loc, angle in zip(pixel_array[axis], angle_array[axis])/call:marker_rotation.clear lead   1L

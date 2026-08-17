@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import collections
@@ -58,9 +57,6 @@ class Row:
 
     def __eq__(self, other):
         if self._table.masked:
-            # Sent bug report to numpy-discussion group on 2012-Oct-21, subject:
-            # "Comparing rows in a structured masked array raises exception"
-            # No response, so this is still unresolved.
             raise ValueError('Unable to compare rows for masked table due to numpy.ma bug')
         return self.as_void() == other
 
@@ -70,13 +66,6 @@ class Row:
         return self.as_void() != other
 
     def __array__(self, dtype=None):
-        """Support converting Row to np.array via np.array(table).
-
-        Coercion to a different dtype via np.array(table, dtype) is not
-        supported and will raise a ValueError.
-
-        If the parent table is masked then the mask information is dropped.
-        """
         if dtype is not None:
             raise ValueError('Datatype coercion is not allowed')
 
@@ -99,35 +88,18 @@ class Row:
         return self._index
 
     def as_void(self):
-        """
-        Returns a *read-only* copy of the row values in the form of np.void or
-        np.ma.mvoid objects.  This corresponds to the object types returned for
-        row indexing of a pure numpy structured array or masked array. This
-        method is slow and its use is discouraged when possible.
-
-        Returns
-        -------
-        void_row : np.void (unmasked) or np.ma.mvoid (masked)
-            Copy of row values
-        """
         index = self._index
         cols = self._table.columns.values()
         vals = tuple(np.asarray(col)[index] for col in cols)
         if self._table.masked:
-            # The logic here is a little complicated to work around
-            # bug in numpy < 1.8 (numpy/numpy#483).  Need to build up
-            # a np.ma.mvoid object by hand.
             from .table import descr
 
-            # Make np.void version of masks.  Use the table dtype but
-            # substitute bool for data type
             masks = tuple(col.mask[index] if hasattr(col, 'mask') else False
                           for col in cols)
             descrs = (descr(col) for col in cols)
             mask_dtypes = [(name, bool, shape) for name, type_, shape in descrs]
             row_mask = np.array([masks], dtype=mask_dtypes)[0]
 
-            # Make np.void version of values, and then the final mvoid row
             row_vals = np.array([vals], dtype=self.dtype)[0]
             void_row = np.ma.mvoid(data=row_vals, mask=row_mask)
         else:
@@ -151,9 +123,6 @@ class Row:
         return self._table.dtype
 
     def _base_repr_(self, html=False):
-        """
-        Display row as a single-line table but with appropriate header line.
-        """
         index = self.index if (self.index >= 0) else self.index + len(self._table)
         table = self._table[index:index + 1]
         descr_vals = [self.__class__.__name__,

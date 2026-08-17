@@ -1,0 +1,38 @@
+sideword/1  astropy/convolution/core.py  37 records  ~1790 tok
+<module>                                                  lead   1L
+<module>                                                  doc    15L
+Kernel                                                    doc    8L
+Kernel.truncation                                         doc    3L
+Kernel.is_bool                                            doc    6L
+Kernel.model                                              doc    3L
+Kernel.dimension                                          doc    3L
+Kernel.center                                             doc    3L
+Kernel.normalize                                          doc    12L
+Kernel.normalize#if:normalization == 0                    lead   1L
+Kernel.shape                                              doc    3L
+Kernel.separable                                          doc    11L
+Kernel.array                                              doc    3L
+Kernel.__add__                                            doc    3L
+Kernel.__sub__                                            doc    3L
+Kernel.__mul__                                            doc    3L
+Kernel.__rmul__                                           doc    3L
+Kernel.__array__                                          doc    3L
+Kernel.__array_wrap__                                     doc    3L
+Kernel1D                                                  doc    30L
+Kernel1D.__init__#if:array is None                        lead   1L
+Kernel1D.__init__#if:array is None/if:x_size % 2 == 0     lead   1L
+Kernel1D.__init__#if:array is None/if:x_size % 2 == 0     trail  1L
+Kernel1D.__init__#if:array is None/if:x_size % 2 == 0/else trail  1L
+Kernel1D.__init__#if:array is None/elif:array is not None lead   1L
+Kernel2D                                                  doc    32L
+Kernel2D.__init__#if:array is None                        lead   1L
+Kernel2D.__init__#if:array is None/if:x_size % 2 == 0     lead   1L
+Kernel2D.__init__#if:array is None/if:x_size % 2 == 0     trail  1L
+Kernel2D.__init__#if:array is None/if:x_size % 2 == 0/else trail  1L
+Kernel2D.__init__#if:array is None/if:y_size % 2 == 0     trail  1L
+Kernel2D.__init__#if:array is None/if:y_size % 2 == 0/else trail  1L
+Kernel2D.__init__#if:array is None/elif:array is not None lead   1L
+kernel_arithmetics                                        doc    18L
+kernel_arithmetics#if:isinstance(kernel, Kernel1D) and isinstance(value, Kernel1D) lead   1L
+kernel_arithmetics#if:isinstance(kernel, Kernel1D) and isinstance(value, Kernel1D)/elif:isinstance(kernel, Kernel2D) and isinstance(value, Kernel2D) lead   1L
+kernel_arithmetics#if:isinstance(kernel, Kernel1D) and isinstance(value, Kernel1D)/elif:(isinstance(kernel, Kernel1D) or isinstance(kernel, Kernel2D)) and np.isscalar(value) lead   1L
