@@ -1,0 +1,19 @@
+sideword/1  django/contrib/gis/db/backends/postgis/const.py  18 records  ~480 tok
+<module>                  doc    3L
+GDAL_TO_POSTGIS           lead   1L
+POSTGIS_TO_GDAL           lead   1L
+POSTGIS_HEADER_STRUCTURE  lead   8L
+GDAL_TO_STRUCT            lead   2L
+STRUCT_SIZE               lead   4L
+STRUCT_SIZE#key:b         trail  1L
+STRUCT_SIZE#key:B         trail  1L
+STRUCT_SIZE#key:?         trail  1L
+STRUCT_SIZE#key:h         trail  1L
+STRUCT_SIZE#key:H         trail  1L
+STRUCT_SIZE#key:i         trail  1L
+STRUCT_SIZE#key:I         trail  1L
+STRUCT_SIZE#key:l         trail  1L
+STRUCT_SIZE#key:L         trail  1L
+STRUCT_SIZE#key:f         trail  1L
+STRUCT_SIZE#key:d         trail  1L
+BANDTYPE_PIXTYPE_MASK     lead   6L

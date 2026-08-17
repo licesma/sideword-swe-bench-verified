@@ -1,0 +1,6 @@
+sideword/1  django/conf/locale/sq/formats.py  5 records  ~160 tok
+DATE_FORMAT         lead  4L
+YEAR_MONTH_FORMAT   lead  1L
+SHORT_DATE_FORMAT   post  2L
+DECIMAL_SEPARATOR   lead  5L
+THOUSAND_SEPARATOR  post  1L

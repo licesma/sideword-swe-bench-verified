@@ -1,0 +1,8 @@
+sideword/1  django/template/__init__.py  7 records  ~370 tok
+<module>                  doc     40L
+<module>#import:.engine   lead    1L
+<module>#import:.base~1   lead~1  1L
+<module>#import:.base~1   lead~2  1L
+<module>#import:.base~2   lead    1L
+<module>#import:.library  lead    1L
+<module>#import:.         lead    1L

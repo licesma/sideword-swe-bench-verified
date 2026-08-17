@@ -1,0 +1,16 @@
+sideword/1  django/contrib/auth/management/__init__.py  15 records  ~640 tok
+<module>                                                  doc   3L
+_get_all_permissions                                      doc   3L
+_get_builtin_permissions                                  doc   4L
+create_permissions#call:create_contenttypes               lead  3L
+create_permissions#assign:searched_perms                  lead  2L
+create_permissions#assign:ctypes                          lead  1L
+create_permissions#for:klass in app_config.get_models()/assign:ctype lead  2L
+create_permissions#assign:all_perms                       lead  3L
+get_system_username                                       doc   4L
+get_system_username#try/except:(ImportError, KeyError)/return lead  3L
+get_default_username                                      doc   9L
+get_default_username#import:django.contrib.auth           lead  1L
+get_default_username#if:auth_app.User._meta.swapped       lead  2L
+get_default_username#try~2                                lead  1L
+get_default_username#if:check_db and default_username     lead  1L

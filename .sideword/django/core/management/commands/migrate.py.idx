@@ -1,0 +1,23 @@
+sideword/1  django/core/management/commands/migrate.py  22 records  ~680 tok
+Command.handle#for:app_config in apps.get_app_configs()   lead  2L
+Command.handle#assign:connection                          lead  1L
+Command.handle#call:connection.prepare_database           lead  1L
+Command.handle#assign:executor                            lead  1L
+Command.handle#call:executor.loader.check_consistent_history lead  1L
+Command.handle#assign:conflicts                           lead  2L
+Command.handle#assign:run_syncdb~1                        lead  1L
+Command.handle#if:options['app_label']/assign:app_label   lead  1L
+Command.handle#assign:run_syncdb~2                        lead  1L
+Command.handle#if:self.verbosity >= 1~1                   lead  1L
+Command.handle#if:run_syncdb                              lead  1L
+Command.handle#if:self.verbosity >= 1~2                   lead  1L
+Command.handle#if:not plan/if:self.verbosity >= 1/assign:autodetector lead  1L
+Command.handle#call:post_migrate_state.clear_delayed_apps_cache lead  2L
+Command.handle#with:post_migrate_apps.bulk_update()       lead  3L
+Command.handle#call:emit_post_migrate_signal              lead  2L
+Command.sync_apps                                         doc   1L
+Command.sync_apps#assign:all_models                       lead  1L
+Command.sync_apps#if:self.verbosity >= 1                  lead  1L
+Command.sync_apps#with:connection.schema_editor()/for:app_name, model_list in manifest.items()/for:model in model_list/if:not model._meta.can_migrate(connection) lead  1L
+Command.sync_apps#with:connection.schema_editor()/if:self.verbosity >= 1 lead  1L
+Command.describe_operation                                doc   1L

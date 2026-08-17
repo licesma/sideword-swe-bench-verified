@@ -10,9 +10,6 @@ from django.utils.autoreload import (
 
 
 def get_template_directories():
-    # Iterate through each template backend and find
-    # any template_loader that has a 'get_dirs' method.
-    # Collect the directories, filtering out Django templates.
     items = set()
     for backend in engines.all():
         if not isinstance(backend, DjangoTemplates):

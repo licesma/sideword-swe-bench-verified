@@ -1,0 +1,161 @@
+sideword/1  django/db/models/query.py  160 records  ~7730 tok
+<module>                                                  doc     3L
+MAX_GET_RESULTS                                           lead    1L
+REPR_OUTPUT_SIZE                                          lead    1L
+ModelIterable                                             doc     1L
+ModelIterable.__iter__#assign:results                     lead    2L
+ModelIterable.__iter__#for:row in compiler.results_iter(results)/for:field, rel_objs, rel_getter in known_related_objects lead    1L
+ModelIterable.__iter__#for:row in compiler.results_iter(results)/for:field, rel_objs, rel_getter in known_related_objects/if:field.is_cached(obj) lead    1L
+ModelIterable.__iter__#for:row in compiler.results_iter(results)/for:field, rel_objs, rel_getter in known_related_objects/try/except:KeyError/pass trail   1L
+ValuesIterable                                            doc     3L
+ValuesIterable.__iter__#assign:names                      lead    1L
+ValuesListIterable                                        doc     4L
+ValuesListIterable.__iter__#if:queryset._fields/assign:names lead    1L
+ValuesListIterable.__iter__#if:queryset._fields/if:fields != names/assign:index_map lead    1L
+NamedValuesListIterable                                   doc     4L
+FlatValuesListIterable                                    doc     4L
+QuerySet                                                  doc     1L
+QuerySet._known_related_objects                           trail   1L
+QuerySet.as_manager#import:django.db.models.manager       lead    1L
+QuerySet.__deepcopy__                                     lead    3L
+QuerySet.__deepcopy__                                     doc     1L
+QuerySet.__getstate__#call:self._fetch_all                lead    1L
+QuerySet.__iter__                                         doc     14L
+QuerySet.__getitem__                                      doc     1L
+QuerySet._iterator                                        lead    3L
+QuerySet.iterator                                         doc     4L
+QuerySet.aggregate                                        doc     7L
+QuerySet.aggregate#for:arg in args/try                    lead    3L
+QuerySet.count                                            doc     7L
+QuerySet.get                                              doc     4L
+QuerySet.create                                           doc     4L
+QuerySet._prepare_for_bulk_create#for:obj in objs/if:obj.pk is None/assign:obj.pk lead    1L
+QuerySet.bulk_create                                      doc     7L
+QuerySet.bulk_create#assert:batch_size is None or batch_size > 0 lead    12L
+QuerySet.bulk_create#for:parent in self.model._meta.get_parent_list() lead    4L
+QuerySet.bulk_update                                      doc     3L
+QuerySet.bulk_update#assign:max_batch_size                lead    2L
+QuerySet.get_or_create                                    doc     5L
+QuerySet.get_or_create#assign:self._for_write             lead    2L
+QuerySet.get_or_create#try/except:self.model.DoesNotExist/try lead    1L
+QuerySet.update_or_create                                 doc     6L
+QuerySet.update_or_create#with:transaction.atomic(using=self.db)/assign:obj, created lead    2L
+QuerySet._extract_model_params                            doc     4L
+QuerySet._extract_model_params#for:param in params/try/except:exceptions.FieldDoesNotExist/if:not (param in property_names and getattr(self.model, param).fset) lead    1L
+QuerySet._earliest                                        doc     4L
+QuerySet.first                                            doc     1L
+QuerySet.last                                             doc     1L
+QuerySet.in_bulk                                          doc     4L
+QuerySet.in_bulk#if:id_list is not None/if:batch_size and batch_size < len(id_list) lead    2L
+QuerySet.delete                                           doc     1L
+QuerySet.delete#assign:del_query._for_write               lead    3L
+QuerySet.delete#assign:del_query.query.select_for_update  lead    1L
+QuerySet.delete#assign:self._result_cache                 lead    1L
+QuerySet._raw_delete                                      doc     4L
+QuerySet.update                                           doc     4L
+QuerySet.update#assign:query.annotations                  lead    1L
+QuerySet._update                                          doc     6L
+QuerySet._update#assign:query.annotations                 lead    1L
+QuerySet.contains                                         doc     1L
+QuerySet._prefetch_related_objects#call:prefetch_related_objects lead    1L
+QuerySet.raw                                              lead    3L
+QuerySet.dates                                            doc     4L
+QuerySet.datetimes                                        doc     4L
+QuerySet.none                                             doc     1L
+QuerySet.all                                              lead    3L
+QuerySet.all                                              doc     4L
+QuerySet.filter                                           doc     4L
+QuerySet.exclude                                          doc     4L
+QuerySet.complex_filter                                   doc     9L
+QuerySet._combinator_query#assign:clone                   lead    1L
+QuerySet._combinator_query#call:clone.query.clear_ordering lead    1L
+QuerySet.union#if:isinstance(self, EmptyQuerySet)         lead    1L
+QuerySet.intersection#if:isinstance(self, EmptyQuerySet)  lead    1L
+QuerySet.difference#if:isinstance(self, EmptyQuerySet)    lead    1L
+QuerySet.select_for_update                                doc     4L
+QuerySet.select_related                                   doc     8L
+QuerySet.prefetch_related                                 doc     8L
+QuerySet.annotate                                         doc     4L
+QuerySet.alias                                            doc     3L
+QuerySet._annotate#for:arg in args/try                    lead    1L
+QuerySet.order_by                                         doc     1L
+QuerySet.distinct                                         doc     3L
+QuerySet.extra                                            doc     1L
+QuerySet.reverse                                          doc     1L
+QuerySet.defer                                            doc     6L
+QuerySet.only                                             doc     5L
+QuerySet.only#if:fields == (None,)/raise:TypeError        lead    2L
+QuerySet.using                                            doc     1L
+QuerySet.ordered#decorator:property                       lead    3L
+QuerySet.ordered                                          doc     4L
+QuerySet.ordered#if:self.query.extra_order_by or self.query.order_by/elif:self.query.default_ordering and self.query.get_meta().ordering and not self.query.group_by/return lead    1L
+QuerySet.db                                               doc     1L
+QuerySet._insert                                          lead    3L
+QuerySet._insert                                          doc     4L
+QuerySet._batched_insert                                  doc     3L
+QuerySet._chain                                           doc     4L
+QuerySet._clone                                           doc     4L
+QuerySet._next_is_sticky                                  doc     10L
+QuerySet._merge_sanity_check                              doc     1L
+QuerySet._merge_known_related_objects                     doc     3L
+QuerySet.resolve_expression#if:self._fields and len(self._fields) > 1/raise:TypeError lead    2L
+QuerySet._add_hints                                       doc     4L
+QuerySet._has_filters                                     doc     5L
+EmptyQuerySet                                             doc     4L
+RawQuerySet                                               doc     4L
+RawQuerySet.resolve_model_init_order                      doc     1L
+RawQuerySet.prefetch_related                              doc     1L
+RawQuerySet._clone                                        doc     1L
+RawQuerySet.iterator#assign:db                            lead    1L
+RawQuerySet.iterator#try/for:values in query/assign:model_init_values lead    1L
+RawQuerySet.iterator#try/finally/if:hasattr(self.query, 'cursor') and self.query.cursor lead    1L
+RawQuerySet.db                                            doc     1L
+RawQuerySet.using                                         doc     1L
+RawQuerySet.columns                                       doc     4L
+RawQuerySet.columns#for:(query_name, model_name) in self.translations.items() lead    1L
+RawQuerySet.columns#for:(query_name, model_name) in self.translations.items()/try lead    1L
+RawQuerySet.model_fields                                  doc     1L
+Prefetch.prefetch_through                                 lead    1L
+Prefetch.prefetch_to                                      lead    1L
+Prefetch.__getstate__#if:self.queryset is not None/assign:obj_dict['queryset'] lead    1L
+normalize_prefetch_lookups                                doc     1L
+prefetch_related_objects                                  doc     4L
+prefetch_related_objects#if:not model_instances/return    trail   1L
+prefetch_related_objects#assign:done_queries              lead    3L
+prefetch_related_objects#assign:done_queries              trail   1L
+prefetch_related_objects#assign:auto_lookups              trail   1L
+prefetch_related_objects#assign:followed_descriptors      trail   1L
+prefetch_related_objects#while:all_lookups/assign:obj_list lead    2L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:not obj_list lead    1L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:prefetch_to in done_queries/assign:obj_list lead    1L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/assign:good_objects lead    1L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/for:obj in obj_list/if:not hasattr(obj, '_prefetched_objects_cache') lead    3L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/for:obj in obj_list/if:not hasattr(obj, '_prefetched_objects_cache')/try/except:(AttributeError, TypeError)/assign:good_objects lead    5L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/assign:first_obj lead~1  1L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/assign:first_obj lead~2  2L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:level == len(through_attrs) - 1 and prefetcher is None/raise:ValueError lead    3L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:obj_to_fetch/if:not (prefetch_to in done_queries and lookup in auto_lookups and descriptor in followed_descriptors) lead    4L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:obj_to_fetch/call:followed_descriptors.add/arg:descriptor post    3L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:obj_to_fetch/else/assign:new_obj_list lead    3L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:obj_to_fetch/else/for:obj in obj_list/if:through_attr in getattr(obj, '_prefetched_objects_cache', ())/assign:new_obj lead    2L
+prefetch_related_objects#while:all_lookups/for:level, through_attr in enumerate(through_attrs)/if:obj_to_fetch/else/for:obj in obj_list/if:isinstance(new_obj, list) lead    3L
+get_prefetcher                                            doc     10L
+get_prefetcher#assign:rel_obj_descriptor                  lead    3L
+get_prefetcher#if:rel_obj_descriptor is None/else/if:rel_obj_descriptor/if:hasattr(rel_obj_descriptor, 'get_prefetch_queryset') lead    2L
+get_prefetcher#if:rel_obj_descriptor is None/else/if:rel_obj_descriptor/if:hasattr(rel_obj_descriptor, 'get_prefetch_queryset')/else/assign:rel_obj lead    3L
+get_prefetcher#if:rel_obj_descriptor is None/else/if:rel_obj_descriptor/if:hasattr(rel_obj_descriptor, 'get_prefetch_queryset')/else/if:through_attr != to_attr/if:isinstance(getattr(instance.__class__, to_attr, None), cached_property) lead    2L
+prefetch_one_level                                        doc     9L
+prefetch_one_level#param:instances                        post    2L
+prefetch_one_level#assign:rel_qs, rel_obj_attr, instance_attr, single, cache_name, is_descriptor lead~1  6L
+prefetch_one_level#assign:rel_qs, rel_obj_attr, instance_attr, single, cache_name, is_descriptor lead~2  2L
+prefetch_one_level#assign:additional_lookups              lead    6L
+prefetch_one_level#if:additional_lookups/assign:rel_qs._prefetch_related_lookups lead    3L
+prefetch_one_level#if:as_attr and instances               lead    1L
+prefetch_one_level#if:as_attr and instances/assign:model  lead    2L
+prefetch_one_level#assign:leaf                            lead    1L
+prefetch_one_level#for:obj in instances/if:single/if:as_attr/call:setattr lead    1L
+prefetch_one_level#for:obj in instances/if:single/if:as_attr/elif:is_descriptor/call:setattr lead    2L
+prefetch_one_level#for:obj in instances/if:single/if:as_attr/else/assign:obj._state.fields_cache[cache_name] lead    3L
+prefetch_one_level#for:obj in instances/if:single/else/if:as_attr/else/assign:qs._prefetch_done lead    2L
+RelatedPopulator                                          doc     14L
+RelatedPopulator.__init__#assign:select_fields            lead    23L

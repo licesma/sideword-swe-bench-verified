@@ -1,7 +1,3 @@
-"""
-This module holds simple classes to convert geospatial values from the
-database.
-"""
 from decimal import Decimal
 
 from django.contrib.gis.measure import Area, Distance
@@ -9,7 +5,6 @@ from django.db import models
 
 
 class AreaField(models.FloatField):
-    "Wrapper for Area values."
     def __init__(self, geo_field):
         super().__init__()
         self.geo_field = geo_field
@@ -28,11 +23,8 @@ class AreaField(models.FloatField):
     def from_db_value(self, value, expression, connection):
         if value is None:
             return
-        # If the database returns a Decimal, convert it to a float as expected
-        # by the Python geometric objects.
         if isinstance(value, Decimal):
             value = float(value)
-        # If the units are known, convert value into area measure.
         area_att = connection.ops.get_area_att_for_field(self.geo_field)
         return Area(**{area_att: value}) if area_att else value
 
@@ -41,7 +33,6 @@ class AreaField(models.FloatField):
 
 
 class DistanceField(models.FloatField):
-    "Wrapper for Distance values."
     def __init__(self, geo_field):
         super().__init__()
         self.geo_field = geo_field

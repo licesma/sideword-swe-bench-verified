@@ -1,0 +1,31 @@
+sideword/1  django/utils/http.py  30 records  ~1510 tok
+ETAG_MATCH                                                lead   1L
+urlencode                                                 doc    4L
+urlencode#for:key, value in query/if:value is None/else/try/else/assign:query_val lead   2L
+http_date                                                 doc    10L
+parse_http_date                                           doc    8L
+parse_http_date#for:regex in RFC1123_DATE, RFC850_DATE, ASCTIME_DATE lead   3L
+parse_http_date#try/if:year < 100/if:year - (current_year % 100) > 50/assign:year lead   2L
+parse_http_date_safe                                      doc    3L
+base36_to_int                                             lead   1L
+base36_to_int                                             doc    4L
+base36_to_int#if:len(s) > 13                              lead   3L
+int_to_base36                                             doc    1L
+urlsafe_base64_encode                                     doc    4L
+urlsafe_base64_decode                                     doc    4L
+parse_etags                                               doc    5L
+parse_etags#if:etag_str.strip() == '*'/else/assign:etag_matches lead   1L
+quote_etag                                                doc    4L
+is_same_domain                                            doc    8L
+url_has_allowed_host_and_scheme                           doc    12L
+url_has_allowed_host_and_scheme#return                    lead   2L
+_urlparse                                                 lead   1L
+_urlparse                                                 doc    5L
+_urlsplit                                                 lead   2L
+_urlsplit                                                 doc    5L
+_url_has_allowed_host_and_scheme#if:url.startswith('///') lead   2L
+_url_has_allowed_host_and_scheme#try/except:ValueError    trail  1L
+_url_has_allowed_host_and_scheme#if:not url_info.netloc and url_info.scheme lead   4L
+_url_has_allowed_host_and_scheme#if:unicodedata.category(url[0])[0] == 'C' lead   3L
+_url_has_allowed_host_and_scheme#if:not url_info.scheme and url_info.netloc lead   1L
+escape_leading_slashes                                    doc    5L

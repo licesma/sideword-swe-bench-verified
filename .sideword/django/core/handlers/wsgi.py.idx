@@ -1,0 +1,16 @@
+sideword/1  django/core/handlers/wsgi.py  15 records  ~690 tok
+LimitedStream                                             doc    1L
+LimitedStream.read#if:size is None/else                   trail  1L
+LimitedStream.readline#while:b'\n' not in self.buffer and (size is None or len(self.buffer) < size)/if:size/assign:chunk lead   1L
+WSGIRequest.__init__#assign:path_info                     lead   2L
+WSGIRequest.path                                          lead   3L
+WSGIRequest.__init__#call:self._set_content_type_params   lead   1L
+WSGIRequest.GET#assign:raw_query_string                   lead   1L
+WSGIHandler.__call__#if:getattr(response, 'file_to_stream', None) is not None and environ.get('wsgi.file_wrapper')/assign:response.file_to_stream.close lead   3L
+get_path_info                                             doc    1L
+get_script_name                                           doc    7L
+get_script_name#assign:script_url                         lead   5L
+get_script_name#if:script_url/if:b'//' in script_url/assign:script_url lead   2L
+get_bytes_from_wsgi                                       doc    5L
+get_bytes_from_wsgi#return                                lead   3L
+get_str_from_wsgi                                         doc    5L

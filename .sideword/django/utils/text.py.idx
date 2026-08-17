@@ -1,0 +1,37 @@
+sideword/1  django/utils/text.py  36 records  ~1280 tok
+capfirst                                                  doc    1L
+re_words                                                  lead   1L
+re_newlines#arg:r'\r\n|\r'                                trail  1L
+wrap                                                      doc    10L
+wrap._generator#for:line in text.splitlines(True)         trail  1L
+Truncator                                                 doc    3L
+Truncator.add_truncation_text#if:text.endswith(truncate)  lead   2L
+Truncator.add_truncation_text#if:text.endswith(truncate)/return lead   2L
+Truncator.chars                                           doc    7L
+Truncator.chars#assign:truncate_len                       lead   1L
+Truncator._text_chars                                     doc    1L
+Truncator._text_chars#for:i, char in enumerate(text)/if:unicodedata.combining(char)/continue lead   2L
+Truncator._text_chars#for:i, char in enumerate(text)/if:s_len > length/return lead   1L
+Truncator._text_chars#return                              lead   1L
+Truncator.words                                           doc    5L
+Truncator._text_words                                     doc    5L
+Truncator._truncate_html                                  doc    7L
+Truncator._truncate_html#assign:pos                       lead   1L
+Truncator._truncate_html#while:current_len <= length/if:not m/break lead   1L
+Truncator._truncate_html#while:current_len <= length/if:m[1]/assign:current_len lead   1L
+Truncator._truncate_html#while:current_len <= length/assign:tag lead   1L
+Truncator._truncate_html#while:current_len <= length/if:not tag or current_len >= truncate_len/continue lead   1L
+Truncator._truncate_html#while:current_len <= length/assign:tagname lead   1L
+Truncator._truncate_html#while:current_len <= length/if:self_closing or tagname in html4_singlets/elif:closing_tag/try lead   1L
+Truncator._truncate_html#while:current_len <= length/if:self_closing or tagname in html4_singlets/elif:closing_tag/try/else/assign:open_tags lead   2L
+Truncator._truncate_html#while:current_len <= length/if:self_closing or tagname in html4_singlets/else/call:open_tags.insert lead   1L
+Truncator._truncate_html#for:tag in open_tags             lead   1L
+Truncator._truncate_html#return                           lead   1L
+normalize_newlines                                        doc    1L
+phone2numeric                                             doc    1L
+compress_sequence                                         lead   1L
+compress_sequence#with:GzipFile(mode='wb', compresslevel=6, fileobj=buf, mtime=0)/yield lead   1L
+smart_split_re                                            lead   2L
+slugify                                                   doc    6L
+camel_case_to_spaces                                      doc    3L
+_format_lazy                                              doc    4L

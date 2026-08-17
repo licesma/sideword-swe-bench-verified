@@ -1,0 +1,6 @@
+sideword/1  django/core/serializers/jsonl.py  5 records  ~85 tok
+<module>                              doc   3L
+Serializer                            doc   1L
+Serializer.end_object#call:json.dump  lead  1L
+Serializer.getvalue#return            lead  1L
+Deserializer                          doc   1L

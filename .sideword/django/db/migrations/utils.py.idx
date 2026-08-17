@@ -1,0 +1,10 @@
+sideword/1  django/db/migrations/utils.py  9 records  ~620 tok
+resolve_relation                                          doc     6L
+field_references                                          doc     9L
+field_references#if:resolve_relation(remote_field.model, *model_tuple) == reference_model_tuple/if:reference_field_name is None or to_fields is None or (None in to_fields and (reference_field is None or reference_field.primary_key)) or reference_field_name in to_fields/assign:references_to lead~1  1L
+field_references#if:resolve_relation(remote_field.model, *model_tuple) == reference_model_tuple/if:reference_field_name is None or to_fields is None or (None in to_fields and (reference_field is None or reference_field.primary_key)) or reference_field_name in to_fields/assign:references_to lead~2  1L
+field_references#if:resolve_relation(remote_field.model, *model_tuple) == reference_model_tuple/if:reference_field_name is None or to_fields is None or (None in to_fields and (reference_field is None or reference_field.primary_key)) or reference_field_name in to_fields/assign:references_to lead~3  1L
+field_references#if:through and resolve_relation(through, *model_tuple) == reference_model_tuple/if:reference_field_name is None or through_fields is None or reference_field_name in through_fields/assign:references_through lead~1  1L
+field_references#if:through and resolve_relation(through, *model_tuple) == reference_model_tuple/if:reference_field_name is None or through_fields is None or reference_field_name in through_fields/assign:references_through lead~2  1L
+get_references                                            doc     7L
+field_is_referenced                                       doc     1L

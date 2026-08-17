@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/postgis/introspection.py  5 records  ~310 tok
+PostGISIntrospection.postgis_oid_lookup                   trail  1L
+PostGISIntrospection.get_field_type#if:not self.postgis_oid_lookup/with:self.connection.cursor() lead   5L
+PostGISIntrospection.get_geometry_type                    doc    6L
+PostGISIntrospection.get_geometry_type#with:self.connection.cursor()/assign:field_type lead   2L
+PostGISIntrospection.get_geometry_type#with:self.connection.cursor()/assign:field_params lead   1L

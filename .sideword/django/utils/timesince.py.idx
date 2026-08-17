@@ -1,0 +1,7 @@
+sideword/1  django/utils/timesince.py  6 records  ~320 tok
+timesince                                          doc   19L
+timesince#if:not isinstance(d, datetime.datetime)  lead  1L
+timesince#assign:leapdays                          lead  1L
+timesince#assign:since                             lead  1L
+timesince#if:since <= 0/return                     lead  1L
+timeuntil                                          doc   3L

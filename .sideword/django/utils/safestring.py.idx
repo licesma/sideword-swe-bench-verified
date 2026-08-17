@@ -1,0 +1,7 @@
+sideword/1  django/utils/safestring.py  6 records  ~300 tok
+<module>            doc    6L
+SafeData.__html__   doc    5L
+SafeString          doc    4L
+SafeString.__add__  doc    4L
+SafeText            trail  1L
+mark_safe           doc    8L

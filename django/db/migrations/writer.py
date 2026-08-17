@@ -5,7 +5,6 @@ from importlib import import_module
 
 from django import get_version
 from django.apps import apps
-# SettingsReference imported for backwards compatibility in Django 2.2.
 from django.conf import SettingsReference  # NOQA
 from django.db import migrations
 from django.db.migrations.loader import MigrationLoader
@@ -75,9 +74,6 @@ class OperationWriter:
         name, args, kwargs = self.operation.deconstruct()
         operation_args = get_func_args(self.operation.__init__)
 
-        # See if this operation is in django.db.migrations. If it is,
-        # We can just use the fact we already have that imported,
-        # otherwise, we need to add an import for the operation class.
         if getattr(migrations, name, None) == self.operation.__class__:
             self.feed('migrations.%s(' % name)
         else:
@@ -92,9 +88,8 @@ class OperationWriter:
             _write(arg_name, arg_value)
 
         i = len(args)
-        # Only iterate over remaining arguments
         for arg_name in operation_args[i:]:
-            if arg_name in kwargs:  # Don't sort to maintain signature order
+            if arg_name in kwargs:
                 arg_value = kwargs[arg_name]
                 _write(arg_name, arg_value)
 
@@ -116,10 +111,6 @@ class OperationWriter:
 
 
 class MigrationWriter:
-    """
-    Take a Migration instance and is able to produce the contents
-    of the migration file from it.
-    """
 
     def __init__(self, migration, include_header=True):
         self.migration = migration
@@ -127,7 +118,6 @@ class MigrationWriter:
         self.needs_manual_porting = False
 
     def as_string(self):
-        """Return a string of the file contents."""
         items = {
             "replaces_str": "",
             "initial_str": "",
@@ -135,7 +125,6 @@ class MigrationWriter:
 
         imports = set()
 
-        # Deconstruct operations
         operations = []
         for operation in self.migration.operations:
             operation_string, operation_imports = OperationWriter(operation).serialize()
@@ -143,7 +132,6 @@ class MigrationWriter:
             operations.append(operation_string)
         items["operations"] = "\n".join(operations) + "\n" if operations else ""
 
-        # Format dependencies and write out swappable dependencies right
         dependencies = []
         for dependency in self.migration.dependencies:
             if dependency[0] == "__setting__":
@@ -153,8 +141,6 @@ class MigrationWriter:
                 dependencies.append("        %s," % self.serialize(dependency)[0])
         items["dependencies"] = "\n".join(dependencies) + "\n" if dependencies else ""
 
-        # Format imports nicely, swapping imports of functions from migration files
-        # for comments
         migration_imports = set()
         for line in list(imports):
             if re.match(r"^import (.*)\.\d+[^\s]*$", line):
@@ -162,16 +148,12 @@ class MigrationWriter:
                 imports.remove(line)
                 self.needs_manual_porting = True
 
-        # django.db.migrations is always used, but models import may not be.
-        # If models import exists, merge it with migrations import.
         if "from django.db import models" in imports:
             imports.discard("from django.db import models")
             imports.add("from django.db import migrations, models")
         else:
             imports.add("from django.db import migrations")
 
-        # Sort imports by the package / module to be imported (the part after
-        # "from" in "from ... import ..." or after "import" in "import ...").
         sorted_imports = sorted(imports, key=lambda i: i.split()[1])
         items["imports"] = "\n".join(sorted_imports) + "\n" if imports else ""
         if migration_imports:
@@ -181,10 +163,8 @@ class MigrationWriter:
                 "then update the\n# RunPython operations to refer to the local "
                 "versions:\n# %s"
             ) % "\n# ".join(sorted(migration_imports))
-        # If there's a replaces, make a string for it
         if self.migration.replaces:
             items['replaces_str'] = "\n    replaces = %s\n" % self.serialize(self.migration.replaces)[0]
-        # Hinting that goes into comment
         if self.include_header:
             items['migration_header'] = MIGRATION_HEADER_TEMPLATE % {
                 'version': get_version(),
@@ -209,7 +189,6 @@ class MigrationWriter:
                 "setting." % self.migration.app_label
             )
 
-        # See if we can import the migrations module directly
         try:
             migrations_module = import_module(migrations_package_name)
         except ImportError:
@@ -220,14 +199,11 @@ class MigrationWriter:
             except ValueError:
                 pass
 
-        # Alright, see if it's a direct submodule of the app
         app_config = apps.get_app_config(self.migration.app_label)
         maybe_app_name, _, migrations_package_basename = migrations_package_name.rpartition(".")
         if app_config.name == maybe_app_name:
             return os.path.join(app_config.path, migrations_package_basename)
 
-        # In case of using MIGRATION_MODULES setting and the custom package
-        # doesn't exist, create one, starting from an existing package
         existing_dirs, missing_dirs = migrations_package_name.split("."), []
         while existing_dirs:
             missing_dirs.insert(0, existing_dirs.pop(-1))

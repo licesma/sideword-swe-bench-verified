@@ -1,0 +1,6 @@
+sideword/1  django/utils/inspect.py  5 records  ~150 tok
+get_func_full_args                                        doc   5L
+get_func_full_args#for:param in params/if:name == 'self'  lead  1L
+func_accepts_kwargs                                       doc   1L
+func_accepts_var_args                                     doc   3L
+method_has_no_args                                        doc   1L

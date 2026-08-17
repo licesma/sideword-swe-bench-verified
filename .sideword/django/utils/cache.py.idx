@@ -1,0 +1,44 @@
+sideword/1  django/utils/cache.py  43 records  ~2260 tok
+<module>                                                  doc    18L
+patch_cache_control                                       doc    11L
+patch_cache_control#if:response.get('Cache-Control')/for:field in cc_delim_re.split(response.headers['Cache-Control'])/if:directive == 'no-cache'/call:cc[directive].add lead   1L
+patch_cache_control#if:'max-age' in cc and 'max_age' in kwargs lead   3L
+patch_cache_control#if:'private' in cc and 'public' in kwargs lead   1L
+patch_cache_control#for:(k, v) in kwargs.items()/if:directive == 'no-cache'/call:cc[directive].add lead   1L
+patch_cache_control#for:directive, values in cc.items()/if:isinstance(values, set)/if:True in values/assign:values lead   1L
+get_max_age                                               doc    4L
+_not_modified#if:response/for:header in ('Cache-Control', 'Content-Location', 'Date', 'ETag', 'Expires', 'Last-Modified', 'Vary') lead   2L
+_not_modified#if:response/assign:new_response.cookies     lead   5L
+get_conditional_response#if:response and not (200 <= response.status_code < 300) lead   1L
+get_conditional_response#assign:if_match_etags            lead   1L
+get_conditional_response#if:if_match_etags and not _if_match_passes(etag, if_match_etags) lead   1L
+get_conditional_response#if:not if_match_etags and if_unmodified_since and not _if_unmodified_since_passes(last_modified, if_unmodified_since) lead   1L
+get_conditional_response#if:if_none_match_etags and not _if_none_match_passes(etag, if_none_match_etags) lead   1L
+get_conditional_response#if:not if_none_match_etags and if_modified_since and not _if_modified_since_passes(last_modified, if_modified_since) and request.method in ('GET', 'HEAD') lead   1L
+get_conditional_response#return                           lead   2L
+_if_match_passes                                          doc    3L
+_if_match_passes#if:not target_etag/return                lead   1L
+_if_match_passes#if:not target_etag/elif:etags == ['*']/return lead   3L
+_if_match_passes#if:not target_etag/elif:target_etag.startswith('W/')/return lead   1L
+_if_match_passes#if:not target_etag/else/return           lead   2L
+_if_unmodified_since_passes                               doc    4L
+_if_none_match_passes                                     doc    3L
+_if_none_match_passes#if:not target_etag/return           lead   1L
+_if_none_match_passes#if:not target_etag/elif:etags == ['*']/return lead   2L
+_if_none_match_passes#if:not target_etag/else/assign:target_etag lead   2L
+_if_modified_since_passes                                 doc    3L
+patch_response_headers                                    doc    9L
+patch_response_headers#if:cache_timeout < 0/assign:cache_timeout trail  1L
+add_never_cache_headers                                   doc    3L
+patch_vary_headers                                        doc    6L
+patch_vary_headers#if:response.has_header('Vary')         lead   3L
+patch_vary_headers#assign:existing_headers                lead   1L
+has_vary_header                                           doc    3L
+_i18n_cache_key_suffix                                    doc    1L
+_i18n_cache_key_suffix#if:settings.USE_I18N/assign:cache_key lead   3L
+_generate_cache_key                                       doc    1L
+_generate_cache_header_key                                doc    1L
+get_cache_key                                             doc    9L
+learn_cache_key                                           doc    12L
+learn_cache_key#if:response.has_header('Vary')/assign:headerlist lead   4L
+learn_cache_key#if:response.has_header('Vary')/else/call:cache.set lead   2L

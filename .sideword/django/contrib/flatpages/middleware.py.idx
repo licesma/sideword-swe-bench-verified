@@ -1,0 +1,3 @@
+sideword/1  django/contrib/flatpages/middleware.py  2 records  ~95 tok
+FlatpageFallbackMiddleware.process_response#if:response.status_code != 404/return trail  1L
+FlatpageFallbackMiddleware.process_response#try/except:Http404 lead   2L

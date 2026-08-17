@@ -1,0 +1,42 @@
+sideword/1  django/contrib/auth/hashers.py  41 records  ~2140 tok
+UNUSABLE_PASSWORD_PREFIX                                  trail  1L
+UNUSABLE_PASSWORD_SUFFIX_LENGTH                           trail  1L
+is_password_usable                                        doc    4L
+check_password                                            doc    7L
+check_password#try/except:ValueError/return               lead   1L
+check_password#if:not is_correct and not hasher_changed and must_update lead   4L
+make_password                                             doc    8L
+get_hasher                                                doc    6L
+identify_hasher                                           doc    7L
+identify_hasher#if:(len(encoded) == 32 and '$' not in encoded) or (len(encoded) == 37 and encoded.startswith('md5$$')) lead   2L
+identify_hasher#if:(len(encoded) == 32 and '$' not in encoded) or (len(encoded) == 37 and encoded.startswith('md5$$'))/elif:len(encoded) == 46 and encoded.startswith('sha1$$') lead   1L
+mask_hash                                                 doc    4L
+must_update_salt#return                                   lead   1L
+BasePasswordHasher                                        doc    8L
+BasePasswordHasher.salt                                   doc    4L
+BasePasswordHasher.salt#assign:char_count                 lead   2L
+BasePasswordHasher.verify                                 doc    1L
+BasePasswordHasher.encode                                 doc    6L
+BasePasswordHasher.decode                                 doc    7L
+BasePasswordHasher.safe_summary                           doc    6L
+BasePasswordHasher.harden_runtime                         doc    10L
+PBKDF2PasswordHasher                                      doc    7L
+PBKDF2SHA1PasswordHasher                                  doc    6L
+Argon2PasswordHasher                                      doc    7L
+Argon2PasswordHasher.decode#assign:b64salt                lead   1L
+Argon2PasswordHasher.must_update#assign:new_params.salt_len lead   2L
+Argon2PasswordHasher.harden_runtime#pass                  lead   2L
+Argon2PasswordHasher.params#return                        lead   1L
+BCryptSHA256PasswordHasher                                doc    8L
+BCryptSHA256PasswordHasher.encode#if:self.digest is not None lead   2L
+BCryptSHA256PasswordHasher.encode#if:self.digest is not None/assign:password lead   1L
+BCryptSHA256PasswordHasher.harden_runtime#assign:salt     trail  1L
+BCryptSHA256PasswordHasher.harden_runtime#assign:diff     lead   1L
+BCryptPasswordHasher                                      doc    12L
+SHA1PasswordHasher                                        doc    3L
+MD5PasswordHasher                                         doc    3L
+UnsaltedSHA1PasswordHasher                                doc    8L
+UnsaltedMD5PasswordHasher                                 doc    10L
+CryptPasswordHasher                                       doc    5L
+CryptPasswordHasher.encode#assert:hash is not None        trail  1L
+CryptPasswordHasher.encode#return                         lead   1L

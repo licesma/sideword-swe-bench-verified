@@ -1,0 +1,14 @@
+sideword/1  django/db/backends/postgresql/schema.py  13 records  ~690 tok
+DatabaseSchemaEditor.sql_create_column_inline_fk          lead  2L
+DatabaseSchemaEditor.sql_delete_fk                        lead  2L
+DatabaseSchemaEditor.quote_value#return                   lead  1L
+DatabaseSchemaEditor._field_base_data_types#if:field.base_field.get_internal_type() == 'ArrayField' lead  1L
+DatabaseSchemaEditor._create_like_index_sql               doc   4L
+DatabaseSchemaEditor._create_like_index_sql#if:db_type is not None and (field.db_index or field.unique)/if:'[' in db_type lead  7L
+DatabaseSchemaEditor._alter_column_type_sql#assign:using_sql lead  1L
+DatabaseSchemaEditor._alter_column_type_sql#if:new_internal_type == 'ArrayField' and new_internal_type == old_internal_type/if:list(self._field_base_data_types(old_field)) != list(self._field_base_data_types(new_field)) lead  1L
+DatabaseSchemaEditor._alter_column_type_sql#assign:table  lead  1L
+DatabaseSchemaEditor._alter_column_type_sql#if:new_type.lower() in serial_fields_map/elif:old_field.db_parameters(connection=self.connection)['type'] in serial_fields_map/assign:column lead  1L
+DatabaseSchemaEditor._alter_field#if:(old_field.db_index or old_field.unique) and ( (old_type.startswith('varchar') and not new_type.startswith('varchar')) or (old_type.startswith('text') and not new_type.startswith('text')) or (old_type.startswith('citext') and not new_type.startswith('citext')) ) lead  2L
+DatabaseSchemaEditor._alter_field#if:(not (old_field.db_index or old_field.unique) and new_field.db_index) or (not old_field.unique and new_field.unique) lead  1L
+DatabaseSchemaEditor._alter_field#if:old_field.unique and not (new_field.db_index or new_field.unique) lead  1L

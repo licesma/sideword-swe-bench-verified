@@ -5,14 +5,10 @@ from django.core.exceptions import SuspiciousFileOperation
 
 
 def validate_file_name(name, allow_relative_path=False):
-    # Remove potentially dangerous names
     if os.path.basename(name) in {'', '.', '..'}:
         raise SuspiciousFileOperation("Could not derive file name from '%s'" % name)
 
     if allow_relative_path:
-        # Use PurePosixPath() because this branch is checked only in
-        # FileField.generate_filename() where all file paths are expected to be
-        # Unix style (with forward slashes).
         path = pathlib.PurePosixPath(name)
         if path.is_absolute() or '..' in path.parts:
             raise SuspiciousFileOperation(
@@ -25,14 +21,6 @@ def validate_file_name(name, allow_relative_path=False):
 
 
 class FileProxyMixin:
-    """
-    A mixin class used to forward file methods to an underlaying file
-    object.  The internal file object has to be called "file"::
-
-        class FileProxy(FileProxyMixin):
-            def __init__(self, file):
-                self.file = file
-    """
 
     encoding = property(lambda self: self.file.encoding)
     fileno = property(lambda self: self.file.fileno)

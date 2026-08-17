@@ -1,0 +1,20 @@
+sideword/1  django/contrib/gis/geos/polygon.py  19 records  ~620 tok
+Polygon.__init__#assign:ext_ring, *init_holes             lead  1L
+Polygon.__init__#if:n_holes == 1 and isinstance(init_holes[0], (tuple, list)) lead  1L
+Polygon.__iter__                                          doc   1L
+Polygon.__len__                                           doc   1L
+Polygon.from_bbox                                         doc   1L
+Polygon._create_polygon                                   lead  1L
+Polygon._create_polygon#if:not length                     lead  4L
+Polygon._construct_ring                                   doc   1L
+Polygon._set_list#assign:prev_ptr                         lead  2L
+Polygon._get_single_internal                              doc   11L
+Polygon._get_single_internal#if:index == 0/else/return    lead  1L
+Polygon.num_interior_rings#decorator:property             lead  1L
+Polygon.num_interior_rings                                doc   1L
+Polygon.num_interior_rings#return                         lead  1L
+Polygon._get_ext_ring                                     doc   1L
+Polygon._set_ext_ring                                     doc   1L
+Polygon.exterior_ring                                     lead  1L
+Polygon.tuple                                             doc   1L
+Polygon.kml                                               doc   1L

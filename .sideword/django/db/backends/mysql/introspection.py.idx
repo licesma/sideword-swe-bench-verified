@@ -1,0 +1,17 @@
+sideword/1  django/db/backends/mysql/introspection.py  16 records  ~740 tok
+DatabaseIntrospection.get_field_type#if:description.has_json_constraint lead  2L
+DatabaseIntrospection.get_table_list                      doc   1L
+DatabaseIntrospection.get_table_description               doc   4L
+DatabaseIntrospection.get_table_description#if:self.connection.mysql_is_mariadb and self.connection.features.can_introspect_json_field/call:cursor.execute lead  2L
+DatabaseIntrospection.get_table_description#call:cursor.execute~1 lead  1L
+DatabaseIntrospection.get_table_description#call:cursor.execute~2 lead  5L
+DatabaseIntrospection.get_sequences#for:field_info in self.get_table_description(cursor, table_name)/if:'auto_increment' in field_info.extra/return lead  1L
+DatabaseIntrospection.get_relations                       doc   4L
+DatabaseIntrospection.get_key_columns                     doc   4L
+DatabaseIntrospection.get_storage_engine                  doc   4L
+DatabaseIntrospection.get_constraints                     doc   4L
+DatabaseIntrospection.get_constraints#assign:name_query   lead  1L
+DatabaseIntrospection.get_constraints#if:self.connection.features.can_introspect_check_constraints lead  1L
+DatabaseIntrospection.get_constraints#if:self.connection.features.can_introspect_check_constraints/for:constraint, check_clause in cursor.fetchall()/if:set(constraint_columns) == {constraint} lead  3L
+DatabaseIntrospection.get_constraints#call:cursor.execute~2 lead  1L
+DatabaseIntrospection.get_constraints#for:constraint in constraints.values() lead  1L

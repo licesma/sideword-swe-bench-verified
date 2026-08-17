@@ -1,0 +1,33 @@
+sideword/1  django/core/handlers/base.py  32 records  ~1310 tok
+BaseHandler.load_middleware                               doc    5L
+BaseHandler.load_middleware#for:middleware_path in reversed(settings.MIDDLEWARE)/try/assign:adapted_handler lead   1L
+BaseHandler.load_middleware#for:middleware_path in reversed(settings.MIDDLEWARE)/if:hasattr(mw_instance, 'process_exception')/call:self._exception_middleware.append lead   2L
+BaseHandler.load_middleware#assign:handler~2              lead   1L
+BaseHandler.load_middleware#assign:self._middleware_chain lead   2L
+BaseHandler.adapt_method_mode                             doc    9L
+BaseHandler.get_response                                  doc    1L
+BaseHandler.get_response#call:set_urlconf                 lead   1L
+BaseHandler.get_response_async                            doc    7L
+BaseHandler.get_response_async#call:set_urlconf           lead   1L
+BaseHandler._get_response                                 doc    5L
+BaseHandler._get_response#for:middleware_method in self._view_middleware lead   1L
+BaseHandler._get_response#if:response is None/if:asyncio.iscoroutinefunction(wrapped_callback) lead   1L
+BaseHandler._get_response#call:self.check_response        lead   1L
+BaseHandler._get_response#if:hasattr(response, 'render') and callable(response.render) lead   2L
+BaseHandler._get_response#if:hasattr(response, 'render') and callable(response.render)/for:middleware_method in self._template_response_middleware/call:self.check_response lead   1L
+BaseHandler._get_response_async                           doc    5L
+BaseHandler._get_response_async#for:middleware_method in self._view_middleware lead   1L
+BaseHandler._get_response_async#if:response is None/if:not asyncio.iscoroutinefunction(wrapped_callback) lead   1L
+BaseHandler._get_response_async#call:self.check_response  lead   1L
+BaseHandler._get_response_async#if:hasattr(response, 'render') and callable(response.render) lead   2L
+BaseHandler._get_response_async#if:hasattr(response, 'render') and callable(response.render)/for:middleware_method in self._template_response_middleware/call:self.check_response lead   2L
+BaseHandler._get_response_async#if:asyncio.iscoroutine(response) lead   1L
+BaseHandler.resolve_request                               doc    4L
+BaseHandler.resolve_request#if:hasattr(request, 'urlconf') lead   1L
+BaseHandler.resolve_request#assign:resolver_match         lead   1L
+BaseHandler.check_response                                doc    3L
+BaseHandler.check_response#if:not name/if:isinstance(callback, types.FunctionType) trail  1L
+BaseHandler.check_response#if:not name/if:isinstance(callback, types.FunctionType)/else trail  1L
+BaseHandler.make_view_atomic                              lead   1L
+BaseHandler.process_exception_by_middleware               doc    4L
+reset_urlconf                                             doc    1L

@@ -1,0 +1,5 @@
+sideword/1  django/contrib/postgres/signals.py  4 records  ~180 tok
+get_hstore_oids                                           doc   1L
+get_citext_oids                                           doc   1L
+register_type_handlers#try~1/except:ProgrammingError/pass lead  8L
+register_type_handlers#try~2/except:ProgrammingError/pass lead  4L

@@ -1,0 +1,45 @@
+sideword/1  django/views/debug.py  44 records  ~2130 tok
+DEBUG_ENGINE                                              lead    4L
+builtin_template_path                                     doc     6L
+CallableSettingWrapper                                    doc     6L
+technical_500_response                                    doc     4L
+get_default_exception_reporter_filter#return              lead    1L
+SafeExceptionReporterFilter                               doc     4L
+SafeExceptionReporterFilter.cleanse_setting               doc     4L
+SafeExceptionReporterFilter.get_safe_settings             doc     4L
+SafeExceptionReporterFilter.get_safe_request_meta         doc     3L
+SafeExceptionReporterFilter.is_active                     doc     6L
+SafeExceptionReporterFilter.get_cleansed_multivaluedict   doc     5L
+SafeExceptionReporterFilter.get_post_parameters           doc     4L
+SafeExceptionReporterFilter.get_post_parameters#if:request is None/else/if:self.is_active(request) and sensitive_post_parameters/if:sensitive_post_parameters == '__ALL__'/for:k in cleansed lead    1L
+SafeExceptionReporterFilter.get_post_parameters#if:request is None/else/if:self.is_active(request) and sensitive_post_parameters/if:sensitive_post_parameters == '__ALL__'/else/for:param in sensitive_post_parameters lead    1L
+SafeExceptionReporterFilter.cleanse_special_types#try/assign:is_multivalue_dict lead    3L
+SafeExceptionReporterFilter.cleanse_special_types#if:is_multivalue_dict/assign:value lead    1L
+SafeExceptionReporterFilter.get_traceback_frame_variables doc     4L
+SafeExceptionReporterFilter.get_traceback_frame_variables#assign:current_frame lead    2L
+SafeExceptionReporterFilter.get_traceback_frame_variables#while:current_frame is not None/if:current_frame.f_code.co_name == 'sensitive_variables_wrapper' and 'sensitive_variables_wrapper' in current_frame.f_locals/assign:wrapper lead    2L
+SafeExceptionReporterFilter.get_traceback_frame_variables#if:self.is_active(request) and sensitive_variables/if:sensitive_variables == '__ALL__'/for:name in tb_frame.f_locals lead    1L
+SafeExceptionReporterFilter.get_traceback_frame_variables#if:self.is_active(request) and sensitive_variables/if:sensitive_variables == '__ALL__'/else/for:name, value in tb_frame.f_locals.items() lead    1L
+SafeExceptionReporterFilter.get_traceback_frame_variables#if:self.is_active(request) and sensitive_variables/else/for:name, value in tb_frame.f_locals.items() lead    2L
+SafeExceptionReporterFilter.get_traceback_frame_variables#if:tb_frame.f_code.co_name == 'sensitive_variables_wrapper' and 'sensitive_variables_wrapper' in tb_frame.f_locals/assign:cleansed['func_args'] lead    4L
+ExceptionReporter                                         doc     1L
+ExceptionReporter._get_raw_insecure_uri                   doc     4L
+ExceptionReporter.get_traceback_data                      doc     1L
+ExceptionReporter.get_traceback_data#for:i, frame in enumerate(frames)/if:'vars' in frame/for:k, v in frame['vars']/if:len(v) > 4096 lead    1L
+ExceptionReporter.get_traceback_data#if:self.request is None/else/try/except:Exception/assign:user_str lead    2L
+ExceptionReporter.get_traceback_data#if:self.exc_type     lead    1L
+ExceptionReporter.get_traceback_html                      doc     1L
+ExceptionReporter.get_traceback_text                      doc     1L
+ExceptionReporter._get_lines_from_file                    doc     4L
+ExceptionReporter._get_lines_from_file#if:isinstance(source[0], bytes) lead    3L
+ExceptionReporter._get_lines_from_file#if:isinstance(source[0], bytes)/for:line in source[:2]/assign:match lead    2L
+ExceptionReporter.get_traceback_frames#assign:exceptions  lead    1L
+ExceptionReporter.get_traceback_frames#while:exc_value/if:exc_value in exceptions/break lead    1L
+ExceptionReporter.get_traceback_frames#if:not exceptions  lead    1L
+ExceptionReporter.get_traceback_frames#assign:exc_value~2 lead    1L
+ExceptionReporter.get_exception_traceback_frames#while:tb is not None/if:tb.tb_frame.f_locals.get('__traceback_hide__') lead    2L
+technical_404_response                                    doc     1L
+technical_404_response#try~1/except:(IndexError, TypeError, KeyError)/assign:error_url trail   1L
+technical_404_response#try~2/else/if:not tried or ( request.path == '/' and len(tried) == 1 and len(tried[0]) == 1 and getattr(tried[0][0], 'app_name', '') == getattr(tried[0][0], 'namespace', '') == 'admin' ) lead~1  1L
+technical_404_response#try~2/else/if:not tried or ( request.path == '/' and len(tried) == 1 and len(tried[0]) == 1 and getattr(tried[0][0], 'app_name', '') == getattr(tried[0][0], 'namespace', '') == 'admin' ) lead~2  1L
+default_urlconf                                           doc     1L

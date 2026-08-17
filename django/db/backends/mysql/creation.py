@@ -23,7 +23,6 @@ class DatabaseCreation(BaseDatabaseCreation):
             super()._execute_create_test_db(cursor, parameters, keepdb)
         except Exception as e:
             if len(e.args) < 1 or e.args[0] != 1007:
-                # All errors except "database exists" (1007) cancel tests.
                 self.log('Got an error creating the test database: %s' % e)
                 sys.exit(2)
             else:
@@ -41,7 +40,6 @@ class DatabaseCreation(BaseDatabaseCreation):
                 self._execute_create_test_db(cursor, test_db_params, keepdb)
             except Exception:
                 if keepdb:
-                    # If the database should be kept, skip everything else.
                     return
                 try:
                     if verbosity >= 1:
@@ -64,5 +62,4 @@ class DatabaseCreation(BaseDatabaseCreation):
 
         with subprocess.Popen(dump_cmd, stdout=subprocess.PIPE, env=dump_env) as dump_proc:
             with subprocess.Popen(load_cmd, stdin=dump_proc.stdout, stdout=subprocess.DEVNULL, env=load_env):
-                # Allow dump_proc to receive a SIGPIPE if the load process exits.
                 dump_proc.stdout.close()

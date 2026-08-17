@@ -1,0 +1,10 @@
+sideword/1  django/contrib/gis/measure.py  9 records  ~650 tok
+<module>#import:decimal    lead  28L
+<module>                   doc   9L
+MeasureBase.__eq__         lead  1L
+MeasureBase.__add__        lead  1L
+MeasureBase.default_units  doc   4L
+MeasureBase.unit_attname   doc   5L
+Distance.ALIAS             lead  1L
+Area.UNITS                 lead  1L
+D                          lead  1L

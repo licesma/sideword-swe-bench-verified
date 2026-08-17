@@ -1,0 +1,8 @@
+sideword/1  django/contrib/auth/decorators.py  7 records  ~300 tok
+user_passes_test                                          doc   5L
+user_passes_test.decorator._wrapped_view#assign:login_scheme, login_netloc lead  2L
+login_required                                            doc   4L
+permission_required                                       doc   6L
+permission_required.check_perms#if:user.has_perms(perms)  lead  1L
+permission_required.check_perms#if:raise_exception        lead  1L
+permission_required.check_perms#return                    lead  1L

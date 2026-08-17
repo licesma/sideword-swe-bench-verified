@@ -1,12 +1,3 @@
-"""
- This module contains the spatial lookup types, and the `get_geo_where_clause`
- routine for Oracle Spatial.
-
- Please note that WKT support is broken on the XE version, and thus
- this backend will not work on such platforms.  Specifically, XE lacks
- support for an internal JVM, and Java libraries are required to use
- the WKT constructors.
-"""
 import re
 
 from django.contrib.gis.db import models
@@ -85,11 +76,6 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
         'Union': 'SDO_GEOM.SDO_UNION',
     }
 
-    # We want to get SDO Geometries as WKT because it is much easier to
-    # instantiate GEOS proxies from WKT than SDO_GEOMETRY(...) strings.
-    # However, this adversely affects performance (i.e., Java is called
-    # to convert to WKT on every query).  If someone wishes to write a
-    # SDO_GEOMETRY(...) parser in Python, let me know =)
     select = 'SDO_UTIL.TO_WKBGEOMETRY(%s)'
 
     gis_operators = {
@@ -97,12 +83,12 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
         'coveredby': SDOOperator(func='SDO_COVEREDBY'),
         'covers': SDOOperator(func='SDO_COVERS'),
         'disjoint': SDODisjoint(),
-        'intersects': SDOOperator(func='SDO_OVERLAPBDYINTERSECT'),  # TODO: Is this really the same as ST_Intersects()?
+        'intersects': SDOOperator(func='SDO_OVERLAPBDYINTERSECT'),
         'equals': SDOOperator(func='SDO_EQUAL'),
         'exact': SDOOperator(func='SDO_EQUAL'),
         'overlaps': SDOOperator(func='SDO_OVERLAPS'),
         'same_as': SDOOperator(func='SDO_EQUAL'),
-        'relate': SDORelate(),  # Oracle uses a different syntax, e.g., 'mask=inside+touch'
+        'relate': SDORelate(),
         'touches': SDOOperator(func='SDO_TOUCH'),
         'within': SDOOperator(func='SDO_INSIDE'),
         'dwithin': SDODWithin(),
@@ -119,13 +105,9 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
 
     def convert_extent(self, clob):
         if clob:
-            # Generally, Oracle returns a polygon for the extent -- however,
-            # it can return a single point if there's only one Point in the
-            # table.
             ext_geom = GEOSGeometry(memoryview(clob.read()))
             gtype = str(ext_geom.geom_type)
             if gtype == 'Polygon':
-                # Construct the 4-tuple from the coordinates in the polygon.
                 shell = ext_geom.shell
                 ll, ur = shell[0][:2], shell[2][:2]
             elif gtype == 'Point':
@@ -140,20 +122,9 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
             return None
 
     def geo_db_type(self, f):
-        """
-        Return the geometry database type for Oracle. Unlike other spatial
-        backends, no stored procedure is necessary and it's the same for all
-        geometry types.
-        """
         return 'MDSYS.SDO_GEOMETRY'
 
     def get_distance(self, f, value, lookup_type):
-        """
-        Return the distance parameters given the value and the lookup type.
-        On Oracle, geometry columns with a geodetic coordinate system behave
-        implicitly like a geography column, and thus meters will be used as
-        the distance parameter on them.
-        """
         if not value:
             return []
         value = value[0]
@@ -165,8 +136,6 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
         else:
             dist_param = value
 
-        # dwithin lookups on Oracle require a special string parameter
-        # that starts with "distance=".
         if lookup_type == 'dwithin':
             dist_param = 'distance=%s' % dist_param
 
@@ -178,13 +147,9 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
         return super().get_geom_placeholder(f, value, compiler)
 
     def spatial_aggregate_name(self, agg_name):
-        """
-        Return the spatial aggregate SQL name.
-        """
         agg_name = 'unionagg' if agg_name.lower() == 'union' else agg_name.lower()
         return getattr(self, agg_name)
 
-    # Routines for getting the OGC-compliant models.
     def geometry_columns(self):
         from django.contrib.gis.db.backends.oracle.models import (
             OracleGeometryColumns,
@@ -198,9 +163,6 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
         return OracleSpatialRefSys
 
     def modify_insert_params(self, placeholder, params):
-        """Drop out insert parameters for NULL placeholder. Needed for Oracle Spatial
-        backend due to #10888.
-        """
         if placeholder == 'NULL':
             return []
         return super().modify_insert_params(placeholder, params)

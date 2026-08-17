@@ -1,10 +1,3 @@
-"""
-This module converts requested URLs to callback view functions.
-
-URLResolver is the main class here. Its resolve() method takes a URL (as
-a string) and returns a ResolverMatch object which provides access to all
-attributes of the resolved URL match.
-"""
 import functools
 import inspect
 import re
@@ -38,18 +31,14 @@ class ResolverMatch:
         self.route = route
         self.tried = tried
 
-        # If a URLRegexResolver doesn't have a namespace or app_name, it passes
-        # in an empty value.
         self.app_names = [x for x in app_names if x] if app_names else []
         self.app_name = ':'.join(self.app_names)
         self.namespaces = [x for x in namespaces if x] if namespaces else []
         self.namespace = ':'.join(self.namespaces)
 
         if not hasattr(func, '__name__'):
-            # A class-based view
             self._func_path = func.__class__.__module__ + '.' + func.__class__.__name__
         else:
-            # A function-based view
             self._func_path = func.__module__ + '.' + func.__name__
 
         view_path = url_name or self._func_path
@@ -85,9 +74,6 @@ def _get_cached_resolver(urlconf=None):
 
 @functools.lru_cache(maxsize=None)
 def get_ns_resolver(ns_pattern, resolver, converters):
-    # Build a namespaced resolver for the given parent URLconf pattern.
-    # This makes it possible to have captured parameters in the parent
-    # URLconf pattern.
     pattern = RegexPattern(ns_pattern)
     pattern.converters = dict(converters)
     ns_resolver = URLResolver(pattern, resolver.url_patterns)
@@ -99,14 +85,8 @@ class LocaleRegexDescriptor:
         self.attr = attr
 
     def __get__(self, instance, cls=None):
-        """
-        Return a compiled regular expression based on the active language.
-        """
         if instance is None:
             return self
-        # As a performance optimization, if the given regex string is a regular
-        # string (not a lazily-translated string proxy), compile it once and
-        # avoid per-language compilation.
         pattern = getattr(instance, self.attr)
         if isinstance(pattern, str):
             instance.__dict__['regex'] = instance._compile(pattern)
@@ -119,22 +99,14 @@ class LocaleRegexDescriptor:
 
 class CheckURLMixin:
     def describe(self):
-        """
-        Format the URL pattern for display in warning messages.
-        """
         description = "'{}'".format(self)
         if self.name:
             description += " [name='{}']".format(self.name)
         return description
 
     def _check_pattern_startswith_slash(self):
-        """
-        Check that the pattern does not begin with a forward slash.
-        """
         regex_pattern = self.regex.pattern
         if not settings.APPEND_SLASH:
-            # Skip check as it can be useful to start a URL pattern with a slash
-            # when APPEND_SLASH=False.
             return []
         if regex_pattern.startswith(('/', '^/', '^\\/')) and not regex_pattern.endswith('/'):
             warning = Warning(
@@ -163,9 +135,6 @@ class RegexPattern(CheckURLMixin):
     def match(self, path):
         match = self.regex.search(path)
         if match:
-            # If there are any named groups, use those as kwargs, ignoring
-            # non-named groups. Otherwise, pass all non-named arguments as
-            # positional arguments.
             kwargs = match.groupdict()
             args = () if kwargs else match.groups()
             kwargs = {k: v for k, v in kwargs.items() if v is not None}
@@ -192,7 +161,6 @@ class RegexPattern(CheckURLMixin):
             return []
 
     def _compile(self, regex):
-        """Compile and return the given regular expression."""
         try:
             return re.compile(regex)
         except re.error as e:
@@ -210,12 +178,6 @@ _PATH_PARAMETER_COMPONENT_RE = _lazy_re_compile(
 
 
 def _route_to_regex(route, is_endpoint=False):
-    """
-    Convert a path pattern into a regular expression. Return the regular
-    expression and a dictionary mapping the capture names to the converters.
-    For example, 'foo/<int:pk>' returns '^foo\\/(?P<pk>[0-9]+)'
-    and {'pk': <django.urls.converters.IntConverter>}.
-    """
     original_route = route
     parts = ['^']
     converters = {}
@@ -239,7 +201,6 @@ def _route_to_regex(route, is_endpoint=False):
             )
         raw_converter = match['converter']
         if raw_converter is None:
-            # If a converter isn't specified, the default is `str`.
             raw_converter = 'str'
         try:
             converter = get_converter(raw_converter)
@@ -268,7 +229,6 @@ class RoutePattern(CheckURLMixin):
     def match(self, path):
         match = self.regex.search(path)
         if match:
-            # RoutePattern doesn't allow non-named groups so args are ignored.
             kwargs = match.groupdict()
             for key, value in kwargs.items():
                 converter = self.converters[key]
@@ -305,7 +265,6 @@ class LocalePrefixPattern:
 
     @property
     def regex(self):
-        # This is only used by reverse() and cached in _reverse_dict.
         return re.compile(self.language_prefix)
 
     @property
@@ -335,7 +294,7 @@ class LocalePrefixPattern:
 class URLPattern:
     def __init__(self, pattern, callback, default_args=None, name=None):
         self.pattern = pattern
-        self.callback = callback  # the view
+        self.callback = callback
         self.default_args = default_args or {}
         self.name = name
 
@@ -349,9 +308,6 @@ class URLPattern:
         return warnings
 
     def _check_pattern_name(self):
-        """
-        Check that the pattern name does not contain a colon.
-        """
         if self.pattern.name is not None and ":" in self.pattern.name:
             warning = Warning(
                 "Your URL pattern {} has a name including a ':'. Remove the colon, to "
@@ -382,16 +338,11 @@ class URLPattern:
         match = self.pattern.match(path)
         if match:
             new_path, args, kwargs = match
-            # Pass any extra_kwargs as **kwargs.
             kwargs.update(self.default_args)
             return ResolverMatch(self.callback, args, kwargs, self.pattern.name, route=str(self.pattern))
 
     @cached_property
     def lookup_str(self):
-        """
-        A string that identifies the view (e.g. 'path.to.view_function' or
-        'path.to.ClassBasedView').
-        """
         callback = self.callback
         if isinstance(callback, functools.partial):
             callback = callback.func
@@ -405,9 +356,6 @@ class URLPattern:
 class URLResolver:
     def __init__(self, pattern, urlconf_name, default_kwargs=None, app_name=None, namespace=None):
         self.pattern = pattern
-        # urlconf_name is the dotted Python path to the module defining
-        # urlpatterns. It may also be an object with an urlpatterns attribute
-        # or urlpatterns itself.
         self.urlconf_name = urlconf_name
         self.callback = None
         self.default_kwargs = default_kwargs or {}
@@ -416,15 +364,12 @@ class URLResolver:
         self._reverse_dict = {}
         self._namespace_dict = {}
         self._app_dict = {}
-        # set of dotted paths to all functions and classes that are used in
-        # urlpatterns
         self._callback_strs = set()
         self._populated = False
         self._local = Local()
 
     def __repr__(self):
         if isinstance(self.urlconf_name, list) and self.urlconf_name:
-            # Don't bother to output the whole list, it can be huge
             urlconf_repr = '<%s list>' % self.urlconf_name[0].__class__.__name__
         else:
             urlconf_repr = repr(self.urlconf_name)
@@ -442,8 +387,6 @@ class URLResolver:
 
     def _check_custom_error_handlers(self):
         messages = []
-        # All handlers take (request, exception) arguments except handler500
-        # which takes (request).
         for status_code, num_parameters in [(400, 2), (403, 2), (404, 2), (500, 1)]:
             try:
                 handler = self.resolve_error_handler(status_code)
@@ -471,10 +414,6 @@ class URLResolver:
         return messages
 
     def _populate(self):
-        # Short-circuit if called recursively in this thread to prevent
-        # infinite recursion. Concurrent threads may call this at the same
-        # time and will need to continue, so set 'populating' on a
-        # thread-local variable.
         if getattr(self._local, 'populating', False):
             return
         try:
@@ -499,7 +438,7 @@ class URLResolver:
                             url_pattern.name,
                             (bits, p_pattern, url_pattern.default_args, url_pattern.pattern.converters)
                         )
-                else:  # url_pattern is a URLResolver.
+                else:
                     url_pattern._populate()
                     if url_pattern.app_name:
                         apps.setdefault(url_pattern.app_name, []).append(url_pattern.namespace)
@@ -561,7 +500,6 @@ class URLResolver:
 
     @staticmethod
     def _join_route(route1, route2):
-        """Join two routes, without the starting ^ in the second route."""
         if not route1:
             return route2
         if route2.startswith('^'):
@@ -574,7 +512,7 @@ class URLResolver:
         return name in self._callback_strs
 
     def resolve(self, path):
-        path = str(path)  # path may be a reverse_lazy object
+        path = str(path)
         tried = []
         match = self.pattern.match(path)
         if match:
@@ -586,12 +524,8 @@ class URLResolver:
                     self._extend_tried(tried, pattern, e.args[0].get('tried'))
                 else:
                     if sub_match:
-                        # Merge captured arguments in match with submatch
                         sub_match_dict = {**kwargs, **self.default_kwargs}
-                        # Update the sub_match_dict with the kwargs from the sub_match.
                         sub_match_dict.update(sub_match.kwargs)
-                        # If there are *any* named groups, ignore all non-named groups.
-                        # Otherwise, pass all non-named arguments as positional arguments.
                         sub_match_args = sub_match.args
                         if not sub_match_dict:
                             sub_match_args = args + sub_match.args
@@ -620,7 +554,6 @@ class URLResolver:
 
     @cached_property
     def url_patterns(self):
-        # urlconf_module might be a valid set of patterns, so we default to it
         patterns = getattr(self.urlconf_module, "urlpatterns", self.urlconf_module)
         try:
             iter(patterns)
@@ -637,8 +570,6 @@ class URLResolver:
     def resolve_error_handler(self, view_type):
         callback = getattr(self.urlconf_module, 'handler%s' % view_type, None)
         if not callback:
-            # No handler specified in file; use lazy import, since
-            # django.conf.urls imports this file.
             from django.conf import urls
             callback = getattr(urls, 'handler%s' % view_type)
         return get_callable(callback)
@@ -667,7 +598,6 @@ class URLResolver:
                     if any(kwargs.get(k, v) != v for k, v in defaults.items()):
                         continue
                     candidate_subs = kwargs
-                # Convert the candidate subs to text using Converter.to_url().
                 text_candidate_subs = {}
                 match = True
                 for k, v in candidate_subs.items():
@@ -681,19 +611,10 @@ class URLResolver:
                         text_candidate_subs[k] = str(v)
                 if not match:
                     continue
-                # WSGI provides decoded URLs, without %xx escapes, and the URL
-                # resolver operates on such URLs. First substitute arguments
-                # without quoting to build a decoded URL and look for a match.
-                # Then, if we have a match, redo the substitution with quoted
-                # arguments in order to return a properly encoded URL.
                 candidate_pat = _prefix.replace('%', '%%') + result
                 if re.search('^%s%s' % (re.escape(_prefix), pattern), candidate_pat % text_candidate_subs):
-                    # safe characters from `pchar` definition of RFC 3986
                     url = quote(candidate_pat % text_candidate_subs, safe=RFC3986_SUBDELIMS + '/~:@')
-                    # Don't allow construction of scheme relative urls.
                     return escape_leading_slashes(url)
-        # lookup_view can be URL name or callable, but callables are not
-        # friendly in error messages.
         m = getattr(lookup_view, '__module__', None)
         n = getattr(lookup_view, '__name__', None)
         if m is not None and n is not None:

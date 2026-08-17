@@ -1,0 +1,8 @@
+sideword/1  django/utils/deprecation.py  7 records  ~340 tok
+RenameMethodsBase                                         doc   10L
+RenameMethodsBase.__new__#for:base in inspect.getmro(new_class)/for:renamed_method in cls.renamed_methods/if:not new_method and old_method lead  1L
+RenameMethodsBase.__new__#for:base in inspect.getmro(new_class)/for:renamed_method in cls.renamed_methods/if:not old_method and new_method lead  1L
+MiddlewareMixin._async_check                              doc   4L
+MiddlewareMixin._is_coroutine                             lead  2L
+MiddlewareMixin.__call__#if:asyncio.iscoroutinefunction(self.get_response) lead  1L
+MiddlewareMixin.__acall__                                 doc   4L

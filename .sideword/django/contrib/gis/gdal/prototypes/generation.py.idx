@@ -1,0 +1,19 @@
+sideword/1  django/contrib/gis/gdal/prototypes/generation.py  18 records  ~540 tok
+<module>                                              doc   4L
+bool_output                                           doc   1L
+double_output                                         doc   1L
+geom_output                                           doc   4L
+geom_output#assign:func.argtypes                      lead  1L
+geom_output#if:not offset/assign:func.restype         lead  1L
+geom_output#if:not offset/else/assign:func.restype    lead  1L
+int_output                                            doc   1L
+int64_output                                          doc   1L
+srs_output                                            doc   5L
+string_output                                         doc   7L
+string_output#if:str_result/assign:func.restype       lead  2L
+string_output#if:str_result/else/assign:func.restype  lead  1L
+string_output._check_str                              lead  2L
+void_output                                           doc   4L
+void_output#if:errcheck/assign:func.restype           lead  2L
+voidptr_output                                        doc   1L
+chararray_output                                      doc   1L

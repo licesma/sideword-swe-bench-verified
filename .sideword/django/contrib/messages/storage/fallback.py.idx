@@ -1,0 +1,7 @@
+sideword/1  django/contrib/messages/storage/fallback.py  6 records  ~260 tok
+FallbackStorage                                           doc   4L
+FallbackStorage._get                                      doc   3L
+FallbackStorage._get#for:storage in self.storages/if:messages is None lead  1L
+FallbackStorage._get#for:storage in self.storages/if:all_retrieved lead  2L
+FallbackStorage._store                                    doc   7L
+FallbackStorage._store#for:storage in self.storages/if:messages/elif:storage in self._used_storages lead  2L

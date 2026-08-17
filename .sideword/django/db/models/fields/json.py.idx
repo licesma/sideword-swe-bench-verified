@@ -1,0 +1,14 @@
+sideword/1  django/db/models/fields/json.py  13 records  ~460 tok
+JSONField.from_db_value#if:isinstance(expression, KeyTransform) and not isinstance(value, str) lead   2L
+compile_json_path#for:key_transform in key_transforms/try/except:ValueError trail  1L
+HasKeyLookup.as_sql#if:isinstance(self.lhs, KeyTransform) lead   1L
+HasKeyLookup.as_sql#assign:rhs                            lead   1L
+HasKeyLookup.as_sql#if:self.logical_operator              lead   1L
+HasKeyLookup.as_oracle#return                             lead   2L
+CaseInsensitiveMixin                                      doc    6L
+JSONExact.process_rhs#if:rhs == '%s' and rhs_params == [None] lead   1L
+KeyTransform.preprocess_lhs#if:connection.vendor == 'oracle'/assign:key_transforms lead   1L
+KeyTransformTextLookupMixin                               doc    6L
+KeyTransformIsNull.as_oracle                              lead   1L
+KeyTransformIsNull.as_oracle#assign:lhs, lhs_params, _    lead   1L
+KeyTransformExact.as_oracle#if:rhs_params == ['null']/assign:has_key_expr lead   1L

@@ -1,0 +1,23 @@
+sideword/1  django/contrib/gis/db/backends/base/models.py  22 records  ~580 tok
+SpatialRefSysMixin                                        doc   4L
+SpatialRefSysMixin.srs                                    doc   3L
+SpatialRefSysMixin.srs#if:hasattr(self, '_srs')           lead  1L
+SpatialRefSysMixin.srs#if:hasattr(self, '_srs')/return    lead  1L
+SpatialRefSysMixin.srs#if:hasattr(self, '_srs')/return    post  1L
+SpatialRefSysMixin.srs#if:hasattr(self, '_srs')/else/try~1 lead  1L
+SpatialRefSysMixin.ellipsoid                              doc   4L
+SpatialRefSysMixin.name                                   doc   1L
+SpatialRefSysMixin.spheroid                               doc   1L
+SpatialRefSysMixin.datum                                  doc   1L
+SpatialRefSysMixin.projected                              doc   1L
+SpatialRefSysMixin.local                                  doc   1L
+SpatialRefSysMixin.geographic                             doc   1L
+SpatialRefSysMixin.linear_name                            doc   1L
+SpatialRefSysMixin.linear_units                           doc   1L
+SpatialRefSysMixin.angular_name                           doc   1L
+SpatialRefSysMixin.angular_units                          doc   1L
+SpatialRefSysMixin.units                                  doc   1L
+SpatialRefSysMixin.get_units                              doc   4L
+SpatialRefSysMixin.get_spheroid                           doc   4L
+SpatialRefSysMixin.get_spheroid#if:not string/else/if:len(sphere_params) == 3 lead  1L
+SpatialRefSysMixin.__str__                                doc   3L

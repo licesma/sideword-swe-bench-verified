@@ -1,0 +1,4 @@
+sideword/1  django/db/models/functions/math.py  3 records  ~150 tok
+ATan2.as_sqlite#assign:clone  lead   5L
+Log.as_sqlite#assign:clone    lead   2L
+Round.arity                   trail  1L

@@ -1,0 +1,28 @@
+sideword/1  django/core/management/commands/makemessages.py  27 records  ~1020 tok
+BuildFile                                                 doc   3L
+BuildFile.work_path                                       doc   4L
+BuildFile.preprocess                                      doc   4L
+BuildFile.postprocess_messages                            doc   6L
+BuildFile.postprocess_messages#if:os.name == 'nt'         lead  1L
+BuildFile.postprocess_messages#if:os.name == 'nt'/assign:old_path lead  1L
+BuildFile.cleanup                                         doc   3L
+BuildFile.cleanup#if:self.is_templatized/if:os.path.exists(self.work_path) lead  3L
+normalize_eols                                            doc   7L
+normalize_eols#if:lines_list and lines_list[-1]           lead  1L
+write_pot_file                                            doc   4L
+write_pot_file#if:os.path.exists(potfile)/assign:lines    lead  1L
+write_pot_file#with:open(potfile, 'a', encoding='utf-8', newline='\n') lead  2L
+Command.handle#if:options['no_wrap']                      lead  1L
+Command.handle#if:os.path.isdir(os.path.join('conf', 'locale'))/else/if:os.path.isdir('locale') lead  1L
+Command.handle#assign:looks_like_locale                   lead  1L
+Command.handle#if:process_all                             lead  1L
+Command.handle#try/for:locale in locales                  lead  1L
+Command.gettext_version#assign:out, err, status           lead  2L
+Command.build_potfiles                                    doc   3L
+Command.find_files                                        doc   4L
+Command.process_files                                     doc   4L
+Command.process_locale_dir                                doc   6L
+Command.process_locale_dir#for:translatable in files/try/except:BaseException/for:build_file in build_files lead  1L
+Command.process_locale_dir#if:errors/if:status != STATUS_OK/elif:self.verbosity > 0/call:self.stdout.write lead  1L
+Command.write_po_file                                     doc   6L
+Command.copy_plural_forms                                 doc   5L

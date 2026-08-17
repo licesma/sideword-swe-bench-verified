@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/postgresql/creation.py  4 records  ~210 tok
+DatabaseCreation._execute_create_test_db#try/if:keepdb and self._database_exists(cursor, parameters['dbname'])/return lead  2L
+DatabaseCreation._execute_create_test_db#try/except:Exception/if:getattr(e.__cause__, 'pgcode', '') != errorcodes.DUPLICATE_DATABASE/call:self.log lead  1L
+DatabaseCreation._execute_create_test_db#try/except:Exception/if:getattr(e.__cause__, 'pgcode', '') != errorcodes.DUPLICATE_DATABASE/elif:not keepdb/raise lead  2L
+DatabaseCreation._clone_test_db#call:self.connection.close lead  2L

@@ -1,0 +1,9 @@
+sideword/1  django/contrib/gis/gdal/prototypes/raster.py  8 records  ~180 tok
+<module>                         doc     4L
+void_output                      lead~1  4L
+void_output                      lead~2  1L
+register_all                     lead    1L
+create_ds                        lead    1L
+band_io                          lead    1L
+reproject_image                  lead    1L
+create_vsi_file_from_mem_buffer  lead    2L

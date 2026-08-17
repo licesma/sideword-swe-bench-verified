@@ -8,11 +8,6 @@ from django.utils.deprecation import MiddlewareMixin
 
 
 class LocaleMiddleware(MiddlewareMixin):
-    """
-    Parse a request and decide what translation object to install in the
-    current thread context. This allows pages to be dynamically translated to
-    the language the user desires (if the language is available).
-    """
     response_redirect_class = HttpResponseRedirect
 
     def process_request(self, request):
@@ -33,8 +28,6 @@ class LocaleMiddleware(MiddlewareMixin):
 
         if (response.status_code == 404 and not language_from_path and
                 i18n_patterns_used and prefixed_default_language):
-            # Maybe the language code is missing in the URL? Try adding the
-            # language prefix and redirecting to that URL.
             language_path = '/%s%s' % (language, request.path_info)
             path_valid = is_valid_path(language_path, urlconf)
             path_needs_slash = (
@@ -46,8 +39,6 @@ class LocaleMiddleware(MiddlewareMixin):
 
             if path_valid or path_needs_slash:
                 script_prefix = get_script_prefix()
-                # Insert language after the script prefix and before the
-                # rest of the URL
                 language_url = request.get_full_path(force_append_slash=path_needs_slash).replace(
                     script_prefix,
                     '%s%s/' % (script_prefix, language),

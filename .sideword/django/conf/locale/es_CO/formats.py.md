@@ -1,0 +1,13 @@
+---
+style: plain
+---
+
+## DATE_FORMAT {lead}
+This file is distributed under the same license as the Django package.
+
+
+## DATE_INPUT_FORMATS#item:'%d/%m/%Y' {trail}
+'25/10/2006', '25/10/06'
+
+## DATE_INPUT_FORMATS#item:'%Y%m%d' {trail}
+'20061025'

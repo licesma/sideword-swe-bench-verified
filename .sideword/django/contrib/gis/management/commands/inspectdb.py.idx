@@ -1,0 +1,2 @@
+sideword/1  django/contrib/gis/management/commands/inspectdb.py  1 record  ~60 tok
+Command.get_field_type#if:field_type == 'GeometryField'/assign:field_type, geo_params lead  2L

@@ -1,0 +1,5 @@
+sideword/1  django/utils/asyncio.py  4 records  ~130 tok
+async_unsafe                                              doc   4L
+async_unsafe.decorator.inner#if:not os.environ.get('DJANGO_ALLOW_ASYNC_UNSAFE')/try lead  1L
+async_unsafe.decorator.inner#return                       lead  1L
+async_unsafe#if:callable(message)                         lead  1L

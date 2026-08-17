@@ -15,9 +15,6 @@ def check_url_config(app_configs, **kwargs):
 
 
 def check_resolver(resolver):
-    """
-    Recursively check the resolver.
-    """
     check_method = getattr(resolver, 'check', None)
     if check_method is not None:
         return check_method()
@@ -29,9 +26,6 @@ def check_resolver(resolver):
 
 @register(Tags.urls)
 def check_url_namespaces_unique(app_configs, **kwargs):
-    """
-    Warn if URL namespaces used in applications aren't unique.
-    """
     if not getattr(settings, 'ROOT_URLCONF', None):
         return []
 
@@ -51,9 +45,6 @@ def check_url_namespaces_unique(app_configs, **kwargs):
 
 
 def _load_all_namespaces(resolver, parents=()):
-    """
-    Recursively load all namespaces from URL patterns.
-    """
     url_patterns = getattr(resolver, 'url_patterns', [])
     namespaces = [
         ':'.join(parents + (url.namespace,)) for url in url_patterns
@@ -69,12 +60,6 @@ def _load_all_namespaces(resolver, parents=()):
 
 
 def get_warning_for_invalid_pattern(pattern):
-    """
-    Return a list containing a warning that the pattern is invalid.
-
-    describe_pattern() cannot be used here, because we cannot rely on the
-    urlpattern having regex or name attributes.
-    """
     if isinstance(pattern, str):
         hint = (
             "Try removing the string '{}'. The list of urlpatterns should not "

@@ -15,18 +15,12 @@ from .schema import SpatialiteSchemaEditor
 
 class DatabaseWrapper(SQLiteDatabaseWrapper):
     SchemaEditorClass = SpatialiteSchemaEditor
-    # Classes instantiated in __init__().
     client_class = SpatiaLiteClient
     features_class = DatabaseFeatures
     introspection_class = SpatiaLiteIntrospection
     ops_class = SpatiaLiteOperations
 
     def __init__(self, *args, **kwargs):
-        # Trying to find the location of the SpatiaLite library.
-        # Here we are figuring out the path to the SpatiaLite library
-        # (`libspatialite`). If it's not in the system library path (e.g., it
-        # cannot be found by `ctypes.util.find_library`), then it may be set
-        # manually in the settings via the `SPATIALITE_LIBRARY_PATH` setting.
         self.lib_spatialite_paths = [name for name in [
             getattr(settings, 'SPATIALITE_LIBRARY_PATH', None),
             'mod_spatialite.so',
@@ -37,7 +31,6 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
 
     def get_new_connection(self, conn_params):
         conn = super().get_new_connection(conn_params)
-        # Enabling extension loading on the SQLite connection.
         try:
             conn.enable_load_extension(True)
         except AttributeError:
@@ -45,7 +38,6 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
                 'SpatiaLite requires SQLite to be configured to allow '
                 'extension loading.'
             )
-        # Load the SpatiaLite library extension on the connection.
         for path in self.lib_spatialite_paths:
             try:
                 conn.load_extension(path)
@@ -67,7 +59,6 @@ class DatabaseWrapper(SQLiteDatabaseWrapper):
 
     def prepare_database(self):
         super().prepare_database()
-        # Check if spatial metadata have been initialized in the database
         with self.cursor() as cursor:
             cursor.execute("PRAGMA table_info(geometry_columns);")
             if cursor.fetchall() == []:

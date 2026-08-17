@@ -1,0 +1,17 @@
+sideword/1  django/core/serializers/__init__.py  16 records  ~1100 tok
+<module>                                                  doc   17L
+BUILTIN_SERIALIZERS                                       lead  1L
+BadSerializer                                             doc   7L
+register_serializer                                       doc   12L
+unregister_serializer                                     doc   1L
+serialize                                                 doc   4L
+deserialize                                               doc   6L
+_load_serializers                                         doc   5L
+sort_dependencies                                         doc   9L
+sort_dependencies#assign:model_dependencies               lead  1L
+sort_dependencies#for:app_config, model_list in app_list/for:model in model_list/if:hasattr(model, 'natural_key') lead  1L
+sort_dependencies#for:app_config, model_list in app_list/for:model in model_list/for:field in model._meta.fields lead  2L
+sort_dependencies#for:app_config, model_list in app_list/for:model in model_list/for:field in model._meta.many_to_many lead  3L
+sort_dependencies#assign:model_list                       lead  8L
+sort_dependencies#while:model_dependencies/while:model_dependencies/if:all(d not in models or d in model_list for d in deps) lead  3L
+sort_dependencies#while:model_dependencies/if:not changed/if:allow_cycles/assign:model, _ lead  3L

@@ -9,23 +9,12 @@ from django.utils.translation import gettext_lazy as _
 
 
 def pretty_name(name):
-    """Convert 'first_name' to 'First name'."""
     if not name:
         return ''
     return name.replace('_', ' ').capitalize()
 
 
 def flatatt(attrs):
-    """
-    Convert a dictionary of attributes to a single string.
-    The returned string will contain a leading space followed by key="value",
-    XML-style pairs. In the case of a boolean value, the key will appear
-    without a value. It is assumed that the keys do not need to be
-    XML-escaped. If the passed dictionary is empty, then return an empty
-    string.
-
-    The result is passed through 'mark_safe' (by way of 'format_html_join').
-    """
     key_value_attrs = []
     boolean_attrs = []
     for attr, value in attrs.items():
@@ -43,11 +32,6 @@ def flatatt(attrs):
 
 @html_safe
 class ErrorDict(dict):
-    """
-    A collection of errors that knows how to display itself in various formats.
-
-    The dictionary keys are the field names, and the values are the errors.
-    """
     def as_data(self):
         return {f: e.as_data() for f, e in self.items()}
 
@@ -78,9 +62,6 @@ class ErrorDict(dict):
 
 @html_safe
 class ErrorList(UserList, list):
-    """
-    A collection of errors that knows how to display itself in various formats.
-    """
     def __init__(self, initlist=None, error_class=None):
         super().__init__(initlist)
 
@@ -142,22 +123,12 @@ class ErrorList(UserList, list):
         return error
 
     def __reduce_ex__(self, *args, **kwargs):
-        # The `list` reduce function returns an iterator as the fourth element
-        # that is normally used for repopulating. Since we only inherit from
-        # `list` for `isinstance` backward compatibility (Refs #17413) we
-        # nullify this iterator as it would otherwise result in duplicate
-        # entries. (Refs #23594)
         info = super(UserList, self).__reduce_ex__(*args, **kwargs)
         return info[:3] + (None, None)
 
 
-# Utilities for time zone support in DateTimeField et al.
 
 def from_current_timezone(value):
-    """
-    When time zone support is enabled, convert naive datetimes
-    entered in the current time zone to aware datetimes.
-    """
     if settings.USE_TZ and value is not None and timezone.is_naive(value):
         current_timezone = timezone.get_current_timezone()
         try:
@@ -179,10 +150,6 @@ def from_current_timezone(value):
 
 
 def to_current_timezone(value):
-    """
-    When time zone support is enabled, convert aware datetimes
-    to naive datetimes in the current time zone for display.
-    """
     if settings.USE_TZ and value is not None and timezone.is_aware(value):
         return timezone.make_naive(value)
     return value

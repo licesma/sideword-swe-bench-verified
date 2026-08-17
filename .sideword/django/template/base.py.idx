@@ -1,0 +1,75 @@
+sideword/1  django/template/base.py  74 records  ~3730 tok
+FILTER_SEPARATOR                                          lead    1L
+UNKNOWN_SOURCE                                            lead    2L
+tag_re                                                    lead    2L
+Template.__init__#if:engine is None                       lead    4L
+Template.source#arg:template_string                       trail   1L
+Template.render                                           doc     1L
+Template.compile_nodelist                                 doc     6L
+Template.get_exception_info                               doc     36L
+Template.get_exception_info#try                           lead    2L
+Token.__init__                                            doc     18L
+Token.split_contents#for:bit in bits/if:bit.startswith(('_("', "_('")) lead    1L
+Lexer.tokenize                                            doc     3L
+Lexer.create_token                                        doc     5L
+Lexer.create_token#if:in_tag and token_string.startswith(BLOCK_TAG_START)/assign:block_content lead    4L
+DebugLexer.tokenize                                       doc     5L
+Parser.tokens                                             lead    2L
+Parser.parse                                              doc     8L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0 lead    1L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0 trail   1L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 1 trail   1L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2 trail   1L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2/if:command in parse_until/call:self.prepend_token lead    3L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2/call:self.command_stack.append lead    3L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2/try~2 lead    2L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2/try~3 lead    2L
+Parser.parse#while:self.tokens/if:token.token_type.value == 0/elif:token.token_type.value == 2/call:self.command_stack.pop lead    1L
+Parser.extend_nodelist#if:node.must_be_first and nodelist.contains_nontext lead    1L
+Parser.extend_nodelist#assign:node.token                  lead    2L
+Parser.error                                              doc     6L
+Parser.compile_filter                                     doc     3L
+constant_string                                           lead~1  3L
+constant_string                                           lead~2  1L
+constant_string                                           lead~3  1L
+FilterExpression.args_check#assign:plen                   lead    1L
+FilterExpression.args_check#assign:func                   lead    1L
+FilterExpression.args_check#if:plen < (alen - dlen) or plen > alen lead    1L
+Variable.__init__#if:not isinstance(var, str)/raise:TypeError post    5L
+Variable.__init__#try/if:'.' in var or 'e' in var.lower() lead    2L
+Variable.__init__#try/if:'.' in var or 'e' in var.lower()/if:var.endswith('.') lead    1L
+Variable.__init__#try/except:ValueError/if:var.startswith('_(') and var.endswith(')') lead    1L
+Variable.__init__#try/except:ValueError/if:var.startswith('_(') and var.endswith(')')/assign:self.translate lead    2L
+Variable.__init__#try/except:ValueError/try               lead    2L
+Variable.__init__#try/except:ValueError/try/except:ValueError/if:var.find(VARIABLE_ATTRIBUTE_SEPARATOR + '_') > -1 or var[0] == '_' lead    2L
+Variable.resolve                                          doc     1L
+Variable.resolve#if:self.lookups is not None/assign:value lead    1L
+Variable.resolve#if:self.lookups is not None/else/assign:value lead    1L
+Variable._resolve_lookup                                  doc     8L
+Variable._resolve_lookup#try                              trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try  trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/assign:current post    2L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/if:isinstance(current, BaseContext) and getattr(type(current), bit) lead    1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/if:not isinstance(current, BaseContext) and bit in dir(current) lead    1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try/except:(IndexError, ValueError, KeyError, TypeError) trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try/except:(IndexError, ValueError, KeyError, TypeError) lead~1  1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try/except:(IndexError, ValueError, KeyError, TypeError) lead~2  1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try/except:(IndexError, ValueError, KeyError, TypeError) lead~3  1L
+Variable._resolve_lookup#try/for:bit in self.lookups/try/except:(TypeError, AttributeError, KeyError, ValueError, IndexError)/try/except:(TypeError, AttributeError)/try/except:(IndexError, ValueError, KeyError, TypeError)/raise:VariableDoesNotExist trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/if:callable(current)/if:getattr(current, 'do_not_call_in_templates', False)/else/try trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/if:callable(current)/if:getattr(current, 'do_not_call_in_templates', False)/else/try/except:TypeError/try/except:TypeError trail   1L
+Variable._resolve_lookup#try/for:bit in self.lookups/if:callable(current)/if:getattr(current, 'do_not_call_in_templates', False)/else/try/except:TypeError/try/except:TypeError/assign:current trail   1L
+Node.must_be_first                                        lead    2L
+Node.render                                               doc     3L
+Node.render_annotated                                     doc     6L
+Node.render_annotated#try/except:Exception/if:context.template.engine.debug/if:not hasattr(e, '_culprit_node') lead    1L
+Node.get_nodes_by_type                                    doc     4L
+NodeList.contains_nontext                                 lead    2L
+NodeList.get_nodes_by_type                                doc     1L
+TextNode.render_annotated                                 doc     6L
+render_value_in_context                                   doc     5L
+VariableNode.render#try/except:UnicodeDecodeError/return  lead    3L
+kwarg_re                                                  lead    1L
+token_kwargs                                              doc     15L

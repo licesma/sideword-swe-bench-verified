@@ -6,7 +6,7 @@ from django.utils.functional import cached_property
 
 
 class DatabaseFeatures(BaseSpatialFeatures, SQLiteDatabaseFeatures):
-    can_alter_geometry_field = False  # Not implemented
+    can_alter_geometry_field = False
     supports_3d_storage = True
 
     @cached_property

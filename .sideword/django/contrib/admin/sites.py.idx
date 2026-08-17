@@ -1,0 +1,46 @@
+sideword/1  django/contrib/admin/sites.py  45 records  ~2000 tok
+AdminSite                                                 doc    7L
+AdminSite.site_title                                      lead   1L
+AdminSite.site_header                                     lead   1L
+AdminSite.index_title                                     lead   1L
+AdminSite.site_url                                        lead   1L
+AdminSite._registry                                       trail  1L
+AdminSite.check                                           doc    4L
+AdminSite.check#assign:app_configs/arg:app_configs        trail  1L
+AdminSite.register                                        doc    13L
+AdminSite.register#for:model in model_or_iterable/if:model in self._registry/if:registered_admin.endswith('.ModelAdmin')/assign:msg lead   1L
+AdminSite.register#for:model in model_or_iterable/if:not model._meta.swapped lead   2L
+AdminSite.register#for:model in model_or_iterable/if:not model._meta.swapped/if:options lead   2L
+AdminSite.register#for:model in model_or_iterable/if:not model._meta.swapped/if:options/assign:options['__module__'] lead   3L
+AdminSite.register#for:model in model_or_iterable/if:not model._meta.swapped/assign:self._registry[model] lead   1L
+AdminSite.unregister                                      doc    5L
+AdminSite.is_registered                                   doc    3L
+AdminSite.add_action                                      doc    3L
+AdminSite.disable_action                                  doc    3L
+AdminSite.get_action                                      doc    4L
+AdminSite.actions                                         doc    3L
+AdminSite.has_permission                                  doc    4L
+AdminSite.admin_view                                      doc    22L
+AdminSite.admin_view.inner#if:not self.has_permission(request)/import:django.contrib.auth.views lead   2L
+AdminSite.admin_view#if:not getattr(view, 'csrf_exempt', False) lead   2L
+AdminSite.get_urls#import:django.contrib.contenttypes     lead   3L
+AdminSite.get_urls#assign:urlpatterns                     lead   1L
+AdminSite.get_urls#assign:valid_app_labels                lead   2L
+AdminSite.get_urls#if:valid_app_labels                    lead   2L
+AdminSite.each_context                                    doc    7L
+AdminSite.password_change                                 doc    3L
+AdminSite.password_change_done                            doc    3L
+AdminSite.i18n_javascript                                 doc    6L
+AdminSite.logout                                          doc    5L
+AdminSite.logout#assign:defaults/key:extra_context/key:has_permission lead   2L
+AdminSite.login                                           doc    3L
+AdminSite.login#if:request.method == 'GET' and self.has_permission(request)/assign:index_path lead   1L
+AdminSite.login#import:django.contrib.admin.forms         lead   3L
+AdminSite._build_app_dict                                 doc    4L
+AdminSite._build_app_dict#for:model, model_admin in models.items()/if:True not in perms.values() lead   2L
+AdminSite.get_app_list                                    doc    4L
+AdminSite.get_app_list#assign:app_list                    lead   1L
+AdminSite.get_app_list#for:app in app_list                lead   1L
+AdminSite.index                                           doc    4L
+AdminSite.app_index#call:app_dict['models'].sort          lead   1L
+site                                                      lead   4L

@@ -1,0 +1,8 @@
+sideword/1  django/contrib/gis/forms/widgets.py  7 records  ~360 tok
+BaseGeometryWidget                                        doc    4L
+BaseGeometryWidget.template_name                          trail  1L
+BaseGeometryWidget.get_context#if:value and isinstance(value, str) lead   2L
+BaseGeometryWidget.get_context#if:value/if:value.srid and value.srid != self.map_srid lead   1L
+BaseGeometryWidget.get_context#call:context.update/arg:self.build_attrs(self.attrs, { 'name': name, 'module': 'geodjango_%s' % name.replace('-', '_'), 'serialized': self.serialize(value), 'geom_type': 'Geometry' if geom_type == 'Unknown' else geom_type, 'STATIC_URL': settings.STATIC_URL, 'LANGUAGE_BIDI': translation.get_language_bidi(), **(attrs or {}), })/arg:{ 'name': name, 'module': 'geodjango_%s' % name.replace('-', '_'), 'serialized': self.serialize(value), 'geom_type': 'Geometry' if geom_type == 'Unknown' else geom_type, 'STATIC_URL': settings.STATIC_URL, 'LANGUAGE_BIDI': translation.get_language_bidi(), **(attrs or {}), }/key:module trail  1L
+OpenLayersWidget.deserialize#if:geom and json_regex.match(value) and self.map_srid != 4326 lead   1L
+OSMWidget                                                 doc    3L

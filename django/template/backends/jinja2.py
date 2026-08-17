@@ -79,20 +79,12 @@ class Template:
 
 
 class Origin:
-    """
-    A container to hold debug information as described in the template API
-    documentation.
-    """
     def __init__(self, name, template_name):
         self.name = name
         self.template_name = template_name
 
 
 def get_exception_info(exception):
-    """
-    Format exception information for display on the debug page using the
-    structure described in the template API documentation.
-    """
     context_lines = 10
     lineno = exception.lineno
     source = exception.source

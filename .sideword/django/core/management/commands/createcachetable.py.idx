@@ -1,0 +1,3 @@
+sideword/1  django/core/management/commands/createcachetable.py  2 records  ~85 tok
+Command.handle#if:tablenames/for:tablename in tablenames  lead  1L
+Command.create_table#assign:fields/item:models.CharField(name='cache_key', max_length=255, unique=True, primary_key=True) lead  1L

@@ -1,0 +1,2 @@
+sideword/1  django/middleware/security.py  1 record  ~50 tok
+SecurityMiddleware.process_response#if:self.referrer_policy/call:response.headers.setdefault lead  2L

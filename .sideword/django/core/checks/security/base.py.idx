@@ -1,0 +1,2 @@
+sideword/1  django/core/checks/security/base.py  1 record  ~50 tok
+check_referrer_policy#if:_security_middleware()/if:isinstance(settings.SECURE_REFERRER_POLICY, str) lead  1L

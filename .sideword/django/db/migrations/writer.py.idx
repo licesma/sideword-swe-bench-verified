@@ -1,0 +1,17 @@
+sideword/1  django/db/migrations/writer.py  16 records  ~550 tok
+<module>#import:django.conf                               lead   1L
+OperationWriter.serialize#if:getattr(migrations, name, None) == self.operation.__class__ lead   3L
+OperationWriter.serialize#for:arg_name in operation_args[i:] lead   1L
+OperationWriter.serialize#for:arg_name in operation_args[i:]/if:arg_name in kwargs trail  1L
+MigrationWriter                                           doc    4L
+MigrationWriter.as_string                                 doc    1L
+MigrationWriter.as_string#assign:operations               lead   1L
+MigrationWriter.as_string#assign:dependencies             lead   1L
+MigrationWriter.as_string#assign:migration_imports        lead   2L
+MigrationWriter.as_string#if:"from django.db import models" in imports lead   2L
+MigrationWriter.as_string#assign:sorted_imports           lead   2L
+MigrationWriter.as_string#if:self.migration.replaces      lead   1L
+MigrationWriter.as_string#if:self.include_header          lead   1L
+MigrationWriter.basedir#try                               lead   1L
+MigrationWriter.basedir#assign:app_config                 lead   1L
+MigrationWriter.basedir#assign:existing_dirs, missing_dirs lead   2L

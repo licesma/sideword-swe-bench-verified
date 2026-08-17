@@ -1,0 +1,9 @@
+sideword/1  django/template/engine.py  8 records  ~320 tok
+Engine.get_default#import:django.template                 lead  3L
+Engine.from_string                                        doc   4L
+Engine.get_template                                       doc   4L
+Engine.get_template#if:not hasattr(template, 'render')/assign:template lead  1L
+Engine.render_to_string                                   doc   4L
+Engine.render_to_string#if:isinstance(context, Context)   lead  2L
+Engine.select_template                                    doc   3L
+Engine.select_template#raise:TemplateDoesNotExist         lead  1L

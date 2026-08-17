@@ -1,0 +1,22 @@
+sideword/1  django/contrib/gis/db/backends/spatialite/operations.py  21 records  ~670 tok
+<module>                                           doc   4L
+SpatiaLiteOperations.gis_operators#key:equals      lead  1L
+SpatiaLiteOperations.gis_operators#key:contained   lead  1L
+SpatiaLiteOperations.gis_operators#key:bbcontains  lead  1L
+SpatiaLiteOperations.gis_operators#key:bboverlaps  lead  1L
+SpatiaLiteOperations.gis_operators#key:same_as     lead  1L
+SpatiaLiteOperations.gis_operators#key:dwithin     lead  1L
+SpatiaLiteOperations.spatial_version               doc   1L
+SpatiaLiteOperations.convert_extent                doc   3L
+SpatiaLiteOperations.geo_db_type                   doc   4L
+SpatiaLiteOperations.get_distance                  doc   4L
+SpatiaLiteOperations._get_spatialite_func          doc   5L
+SpatiaLiteOperations.geos_version                  doc   1L
+SpatiaLiteOperations.proj_version                  doc   1L
+SpatiaLiteOperations.lwgeom_version                doc   1L
+SpatiaLiteOperations.rttopo_version                doc   1L
+SpatiaLiteOperations.geom_lib_version              doc   4L
+SpatiaLiteOperations.spatialite_version            doc   1L
+SpatiaLiteOperations.spatialite_version_tuple      doc   4L
+SpatiaLiteOperations.spatial_aggregate_name        doc   4L
+SpatiaLiteOperations.geometry_columns              lead  1L

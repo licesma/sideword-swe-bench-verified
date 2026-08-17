@@ -1,0 +1,9 @@
+sideword/1  django/forms/utils.py  8 records  ~390 tok
+pretty_name                          doc   1L
+flatatt                              doc   10L
+ErrorDict                            doc   5L
+ErrorList                            doc   3L
+ErrorList.__reduce_ex__#assign:info  lead  5L
+from_current_timezone                lead  1L
+from_current_timezone                doc   4L
+to_current_timezone                  doc   4L

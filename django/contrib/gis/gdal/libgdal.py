@@ -9,7 +9,6 @@ from django.core.exceptions import ImproperlyConfigured
 
 logger = logging.getLogger('django.contrib.gis')
 
-# Custom library path set?
 try:
     from django.conf import settings
     lib_path = settings.GDAL_LIBRARY_PATH
@@ -19,13 +18,11 @@ except (AttributeError, ImportError, ImproperlyConfigured, OSError):
 if lib_path:
     lib_names = None
 elif os.name == 'nt':
-    # Windows NT shared libraries
     lib_names = [
         'gdal302', 'gdal301', 'gdal300',
         'gdal204', 'gdal203', 'gdal202', 'gdal201', 'gdal20',
     ]
 elif os.name == 'posix':
-    # *NIX library names.
     lib_names = [
         'gdal', 'GDAL',
         'gdal3.2.0', 'gdal3.1.0', 'gdal3.0.0',
@@ -34,8 +31,6 @@ elif os.name == 'posix':
 else:
     raise ImproperlyConfigured('GDAL is unsupported on OS "%s".' % os.name)
 
-# Using the ctypes `find_library` utility  to find the
-# path to the GDAL library from the list of library names.
 if lib_names:
     for lib_name in lib_names:
         lib_path = find_library(lib_name)
@@ -49,44 +44,31 @@ if lib_path is None:
         % '", "'.join(lib_names)
     )
 
-# This loads the GDAL/OGR C library
 lgdal = CDLL(lib_path)
 
-# On Windows, the GDAL binaries have some OSR routines exported with
-# STDCALL, while others are not.  Thus, the library will also need to
-# be loaded up as WinDLL for said OSR functions that require the
-# different calling convention.
 if os.name == 'nt':
     from ctypes import WinDLL
     lwingdal = WinDLL(lib_path)
 
 
 def std_call(func):
-    """
-    Return the correct STDCALL function for certain OSR routines on Win32
-    platforms.
-    """
     if os.name == 'nt':
         return lwingdal[func]
     else:
         return lgdal[func]
 
 
-# #### Version-information functions. ####
 
-# Return GDAL library version information with the given key.
 _version_info = std_call('GDALVersionInfo')
 _version_info.argtypes = [c_char_p]
 _version_info.restype = c_char_p
 
 
 def gdal_version():
-    "Return only the GDAL version number information."
     return _version_info(b'RELEASE_NAME')
 
 
 def gdal_full_version():
-    "Return the full GDAL version information."
     return _version_info(b'')
 
 
@@ -101,7 +83,6 @@ def gdal_version_info():
 
 GDAL_VERSION = gdal_version_info()
 
-# Set library error handling so as errors are logged
 CPLErrorHandler = CFUNCTYPE(None, c_int, c_int, c_char_p)
 
 

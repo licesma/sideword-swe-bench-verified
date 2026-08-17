@@ -1,0 +1,3 @@
+sideword/1  django/core/checks/messages.py  2 records  ~70 tok
+DEBUG                                                     lead  1L
+CheckMessage.__str__#if:self.obj is None/elif:isinstance(self.obj, models.base.ModelBase)/assign:obj lead  2L

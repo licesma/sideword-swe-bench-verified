@@ -1,0 +1,19 @@
+sideword/1  django/contrib/gis/gdal/feature.py  18 records  ~450 tok
+Feature                              lead  4L
+Feature                              doc   4L
+Feature.__init__                     doc   3L
+Feature.__getitem__                  doc   6L
+Feature.__len__                      doc   1L
+Feature.__str__                      doc   1L
+Feature.__eq__                       doc   1L
+Feature.encoding#decorator:property  lead  1L
+Feature.fid                          doc   1L
+Feature.layer_name                   doc   1L
+Feature.num_fields                   doc   1L
+Feature.fields                       doc   1L
+Feature.geom                         doc   1L
+Feature.geom#assign:geom_ptr         lead  1L
+Feature.geom_type                    doc   1L
+Feature.get                          lead  1L
+Feature.get                          doc   5L
+Feature.index                        doc   1L

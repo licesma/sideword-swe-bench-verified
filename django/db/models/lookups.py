@@ -26,9 +26,7 @@ class Lookup(Expression):
         else:
             bilateral_transforms = []
         if bilateral_transforms:
-            # Warn the user as soon as possible if they are trying to apply
-            # a bilateral transformation on a nested QuerySet: that won't work.
-            from django.db.models.sql.query import (  # avoid circular import
+            from django.db.models.sql.query import (
                 Query,
             )
             if isinstance(rhs, Query):
@@ -95,7 +93,6 @@ class Lookup(Expression):
             lhs = lhs.resolve_expression(compiler.query)
         sql, params = compiler.compile(lhs)
         if isinstance(lhs, Lookup):
-            # Wrapped in parentheses to respect operator precedence.
             sql = f'({sql})'
         return sql, params
 
@@ -103,16 +100,11 @@ class Lookup(Expression):
         value = self.rhs
         if self.bilateral_transforms:
             if self.rhs_is_direct_value():
-                # Do not call get_db_prep_lookup here as the value will be
-                # transformed before being used for lookup
                 value = Value(value, output_field=self.lhs.output_field)
             value = self.apply_bilateral_transforms(value)
             value = value.resolve_expression(compiler.query)
         if hasattr(value, 'as_sql'):
             sql, params = compiler.compile(value)
-            # Ensure expression is wrapped in parentheses to respect operator
-            # precedence but avoid double wrapping as it can be misinterpreted
-            # on some backends (e.g. subqueries on SQLite).
             if sql and sql[0] != '(':
                 sql = '(%s)' % sql
             return sql, params
@@ -129,8 +121,6 @@ class Lookup(Expression):
         return cols
 
     def as_oracle(self, compiler, connection):
-        # Oracle doesn't allow EXISTS() and filters to be compared to another
-        # expression unless they're wrapped in a CASE WHEN.
         wrapped = False
         exprs = []
         for expr in (self.lhs, self.rhs):
@@ -165,19 +155,12 @@ class Lookup(Expression):
         return c
 
     def select_format(self, compiler, sql, params):
-        # Wrap filters with a CASE WHEN expression if a database backend
-        # (e.g. Oracle) doesn't support boolean expression in SELECT or GROUP
-        # BY list.
         if not compiler.connection.features.supports_boolean_expr_in_select_clause:
             sql = f'CASE WHEN {sql} THEN 1 ELSE 0 END'
         return sql, params
 
 
 class Transform(RegisterLookupMixin, Func):
-    """
-    RegisterLookupMixin() is first so that get_lookup() and get_transform()
-    first examine self and then check output_field.
-    """
     bilateral = False
     arity = 1
 
@@ -217,15 +200,9 @@ class BuiltinLookup(Lookup):
 
 
 class FieldGetDbPrepValueMixin:
-    """
-    Some lookups require Field.get_db_prep_value() to be called on their
-    inputs.
-    """
     get_db_prep_lookup_value_is_iterable = False
 
     def get_db_prep_lookup(self, value, connection):
-        # For relational fields, use the 'target_field' attribute of the
-        # output_field.
         field = getattr(self.lhs.output_field, 'target_field', None)
         get_db_prep_value = getattr(field, 'get_db_prep_value', None) or self.lhs.output_field.get_db_prep_value
         return (
@@ -237,10 +214,6 @@ class FieldGetDbPrepValueMixin:
 
 
 class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
-    """
-    Some lookups require Field.get_db_prep_value() to be called on each value
-    in an iterable.
-    """
     get_db_prep_lookup_value_is_iterable = True
 
     def get_prep_lookup(self):
@@ -249,8 +222,6 @@ class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
         prepared_values = []
         for rhs_value in self.rhs:
             if hasattr(rhs_value, 'resolve_expression'):
-                # An expression will be handled by the database but can coexist
-                # alongside real values.
                 pass
             elif self.prepare_rhs and hasattr(self.lhs.output_field, 'get_prep_value'):
                 rhs_value = self.lhs.output_field.get_prep_value(rhs_value)
@@ -259,8 +230,6 @@ class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
 
     def process_rhs(self, compiler, connection):
         if self.rhs_is_direct_value():
-            # rhs should be an iterable of values. Use batch_process_rhs()
-            # to prepare/transform those values.
             return self.batch_process_rhs(compiler, connection)
         else:
             return super().process_rhs(compiler, connection)
@@ -275,10 +244,6 @@ class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
 
     def batch_process_rhs(self, compiler, connection, rhs=None):
         pre_processed = super().batch_process_rhs(compiler, connection, rhs)
-        # The params list may contain expressions which compile to a
-        # sql/param pair. Zip them to get sql and param pairs that refer to the
-        # same argument and attempt to replace them with the result of
-        # compiling the param step.
         sql, params = zip(*(
             self.resolve_expression_parameter(compiler, connection, sql, param)
             for sql, param in zip(*pre_processed)
@@ -288,7 +253,6 @@ class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
 
 
 class PostgresOperatorLookup(FieldGetDbPrepValueMixin, Lookup):
-    """Lookup defined by operators on PostgreSQL."""
     postgres_operator = None
 
     def as_postgresql(self, compiler, connection):
@@ -317,9 +281,6 @@ class Exact(FieldGetDbPrepValueMixin, BuiltinLookup):
         return super().process_rhs(compiler, connection)
 
     def as_sql(self, compiler, connection):
-        # Avoid comparison against direct rhs if lhs is a boolean value. That
-        # turns "boolfield__exact=True" into "WHERE boolean_field" instead of
-        # "WHERE boolean_field = True" when allowed.
         if (
             isinstance(self.rhs, bool) and
             getattr(self.lhs, 'conditional', False) and
@@ -364,10 +325,6 @@ class LessThanOrEqual(FieldGetDbPrepValueMixin, BuiltinLookup):
 
 
 class IntegerFieldFloatRounding:
-    """
-    Allow floats to work as query values for IntegerField. Without this, the
-    decimal portion of the float would always be discarded.
-    """
     def get_prep_lookup(self):
         if isinstance(self.rhs, float):
             self.rhs = math.ceil(self.rhs)
@@ -397,23 +354,20 @@ class In(FieldGetDbPrepValueIterableMixin, BuiltinLookup):
             )
 
         if self.rhs_is_direct_value():
-            # Remove None from the list as NULL is never equal to anything.
             try:
                 rhs = OrderedSet(self.rhs)
                 rhs.discard(None)
-            except TypeError:  # Unhashable items in self.rhs
+            except TypeError:
                 rhs = [r for r in self.rhs if r is not None]
 
             if not rhs:
                 raise EmptyResultSet
 
-            # rhs should be an iterable; use batch_process_rhs() to
-            # prepare/transform those values.
             sqls, sqls_params = self.batch_process_rhs(compiler, connection, rhs)
             placeholder = '(' + ', '.join(sqls) + ')'
             return (placeholder, sqls_params)
         else:
-            from django.db.models.sql.query import (  # avoid circular import
+            from django.db.models.sql.query import (
                 Query,
             )
             if isinstance(self.rhs, Query):
@@ -444,8 +398,6 @@ class In(FieldGetDbPrepValueIterableMixin, BuiltinLookup):
         return super().as_sql(compiler, connection)
 
     def split_parameter_list_as_sql(self, compiler, connection):
-        # This is a special case for databases which limit the number of
-        # elements which can appear in an 'IN' clause.
         max_in_list_size = connection.ops.max_in_list_size()
         lhs, lhs_params = self.process_lhs(compiler, connection)
         rhs, rhs_params = self.batch_process_rhs(compiler, connection)
@@ -471,15 +423,6 @@ class PatternLookup(BuiltinLookup):
     prepare_rhs = False
 
     def get_rhs_op(self, connection, rhs):
-        # Assume we are in startswith. We need to produce SQL like:
-        #     col LIKE %s, ['thevalue%']
-        # For python values we can (and should) do that directly in Python,
-        # but if the value is for example reference to other column, then
-        # we need to add the % pattern match to the lookup by something like
-        #     col LIKE othercol || '%%'
-        # So, for Python values we don't need any special pattern, but for
-        # SQL reference values or SQL transformations we need the correct
-        # pattern added.
         if hasattr(self.rhs, 'as_sql') or self.bilateral_transforms:
             pattern = connection.pattern_ops[self.lookup_name].format(connection.pattern_esc)
             return pattern.format(rhs)
@@ -587,11 +530,7 @@ class YearLookup(Lookup):
         return bounds
 
     def as_sql(self, compiler, connection):
-        # Avoid the extract operation if the rhs is a direct value to allow
-        # indexes to be used.
         if self.rhs_is_direct_value():
-            # Skip the extract part by directly using the originating field,
-            # that is self.lhs.lhs.
             lhs_sql, params = self.process_lhs(compiler, connection, self.lhs.lhs)
             rhs_sql, _ = self.process_rhs(compiler, connection)
             rhs_sql = self.get_direct_rhs_sql(connection, rhs_sql)
@@ -638,10 +577,6 @@ class YearLte(YearLookup, LessThanOrEqual):
 
 
 class UUIDTextMixin:
-    """
-    Strip hyphens from a value when filtering a UUIDField on backends without
-    a native datatype for UUID.
-    """
     def process_rhs(self, qn, connection):
         if not connection.features.has_native_uuid_field:
             from django.db.models.functions import Replace

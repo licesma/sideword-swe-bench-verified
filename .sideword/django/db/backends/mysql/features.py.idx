@@ -1,0 +1,11 @@
+sideword/1  django/db/backends/mysql/features.py  10 records  ~340 tok
+DatabaseFeatures.allow_sliced_subqueries_with_in          lead  1L
+DatabaseFeatures.supports_partial_indexes                 lead  1L
+DatabaseFeatures.collate_as_index_expression              lead  2L
+DatabaseFeatures.test_collations#if:self.connection.mysql_is_mariadb and self.connection.mysql_version >= (10, 6)/assign:charset lead  1L
+DatabaseFeatures._mysql_storage_engine                    doc   1L
+DatabaseFeatures.allows_auto_pk_0                         doc   4L
+DatabaseFeatures.can_introspect_foreign_keys              doc   1L
+DatabaseFeatures.supported_explain_formats#assign:formats lead  2L
+DatabaseFeatures.supports_transactions                    doc   3L
+DatabaseFeatures.supports_default_in_lead_lag#return      lead  1L

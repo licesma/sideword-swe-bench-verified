@@ -15,10 +15,6 @@ class TimezoneMixin:
     tzinfo = None
 
     def get_tzname(self):
-        # Timezone conversions must happen to the input datetime *before*
-        # applying a function. 2015-12-31 23:00:00 -02:00 is stored in the
-        # database as 2016-01-01 01:00:00 +00:00. Any results should be
-        # based on the input datetime not the stored datetime.
         tzname = None
         if settings.USE_TZ:
             if self.tzinfo is None:
@@ -57,8 +53,6 @@ class Extract(TimezoneMixin, Transform):
                 raise ValueError('Extract requires native DurationField database support.')
             sql = connection.ops.time_extract_sql(self.lookup_name, sql)
         else:
-            # resolve_expression has already validated the output_field so this
-            # assert should never be hit.
             assert False, "Tried to Extract from an invalid type."
         return sql, params
 
@@ -72,7 +66,6 @@ class Extract(TimezoneMixin, Transform):
                 'Extract input expression must be DateField, DateTimeField, '
                 'TimeField, or DurationField.'
             )
-        # Passing dates to functions expecting datetimes is most likely a mistake.
         if type(field) == DateField and copy.lookup_name in ('hour', 'minute', 'second'):
             raise ValueError(
                 "Cannot extract time component '%s' from DateField '%s'." % (copy.lookup_name, field.name)
@@ -93,7 +86,6 @@ class ExtractYear(Extract):
 
 
 class ExtractIsoYear(Extract):
-    """Return the ISO-8601 week-numbering year."""
     lookup_name = 'iso_year'
 
 
@@ -106,24 +98,14 @@ class ExtractDay(Extract):
 
 
 class ExtractWeek(Extract):
-    """
-    Return 1-52 or 53, based on ISO-8601, i.e., Monday is the first of the
-    week.
-    """
     lookup_name = 'week'
 
 
 class ExtractWeekDay(Extract):
-    """
-    Return Sunday=1 through Saturday=7.
-
-    To replicate this in Python: (mydatetime.isoweekday() % 7) + 1
-    """
     lookup_name = 'week_day'
 
 
 class ExtractIsoWeekDay(Extract):
-    """Return Monday=1 through Sunday=7, based on ISO-8601."""
     lookup_name = 'iso_week_day'
 
 
@@ -178,9 +160,6 @@ class Now(Func):
     output_field = DateTimeField()
 
     def as_postgresql(self, compiler, connection, **extra_context):
-        # PostgreSQL's CURRENT_TIMESTAMP means "the time at the start of the
-        # transaction". Use STATEMENT_TIMESTAMP to be cross-compatible with
-        # other databases.
         return self.as_sql(compiler, connection, template='STATEMENT_TIMESTAMP()', **extra_context)
 
 
@@ -213,16 +192,11 @@ class TruncBase(TimezoneMixin, Transform):
     def resolve_expression(self, query=None, allow_joins=True, reuse=None, summarize=False, for_save=False):
         copy = super().resolve_expression(query, allow_joins, reuse, summarize, for_save)
         field = copy.lhs.output_field
-        # DateTimeField is a subclass of DateField so this works for both.
         assert isinstance(field, (DateField, TimeField)), (
             "%r isn't a DateField, TimeField, or DateTimeField." % field.name
         )
-        # If self.output_field was None, then accessing the field will trigger
-        # the resolver to assign it to self.lhs.output_field.
         if not isinstance(copy.output_field, (DateField, DateTimeField, TimeField)):
             raise ValueError('output_field must be either DateField, TimeField, or DateTimeField')
-        # Passing dates or times to functions expecting datetimes is most
-        # likely a mistake.
         class_output_field = self.__class__.output_field if isinstance(self.__class__.output_field, Field) else None
         output_field = class_output_field or copy.output_field
         has_explicit_output_field = class_output_field or field.__class__ is not copy.output_field.__class__
@@ -284,7 +258,6 @@ class TruncMonth(TruncBase):
 
 
 class TruncWeek(TruncBase):
-    """Truncate to midnight on the Monday of the week."""
     kind = 'week'
 
 
@@ -298,7 +271,6 @@ class TruncDate(TruncBase):
     output_field = DateField()
 
     def as_sql(self, compiler, connection):
-        # Cast to date rather than truncate to date.
         lhs, lhs_params = compiler.compile(self.lhs)
         tzname = self.get_tzname()
         sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
@@ -311,7 +283,6 @@ class TruncTime(TruncBase):
     output_field = TimeField()
 
     def as_sql(self, compiler, connection):
-        # Cast to time rather than truncate to time.
         lhs, lhs_params = compiler.compile(self.lhs)
         tzname = self.get_tzname()
         sql = connection.ops.datetime_cast_time_sql(lhs, tzname)

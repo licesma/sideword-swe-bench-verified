@@ -1,0 +1,15 @@
+sideword/1  django/urls/base.py  14 records  ~580 tok
+_prefixes                                                 lead  3L
+_urlconfs                                                 lead  1L
+reverse#if:not isinstance(viewname, str)/else/for:ns in path/try~1 lead  1L
+reverse#if:not isinstance(viewname, str)/else/for:ns in path/try~1/if:current_ns and current_ns in app_list lead  1L
+reverse#if:not isinstance(viewname, str)/else/for:ns in path/try~1/if:current_ns and current_ns in app_list/assign:ns lead  2L
+reverse#if:not isinstance(viewname, str)/else/for:ns in path/try~1/if:current_ns and current_ns in app_list/elif:ns not in app_list/assign:ns lead  2L
+set_script_prefix                                         doc   3L
+get_script_prefix                                         doc   5L
+clear_script_prefix                                       doc   3L
+set_urlconf                                               doc   4L
+get_urlconf                                               doc   4L
+is_valid_path                                             doc   5L
+translate_url                                             doc   5L
+translate_url#try/assign:match                            lead  1L

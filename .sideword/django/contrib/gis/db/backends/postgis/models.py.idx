@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/db/backends/postgis/models.py  5 records  ~170 tok
+<module>                               doc  3L
+PostGISGeometryColumns                 doc  4L
+PostGISGeometryColumns.table_name_col  doc  4L
+PostGISGeometryColumns.geom_col_name   doc  4L
+PostGISSpatialRefSys                   doc  4L

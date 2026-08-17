@@ -1,0 +1,6 @@
+sideword/1  django/db/backends/mysql/compiler.py  5 records  ~280 tok
+SQLDeleteCompiler.as_sql#assign:where, having             lead  4L
+SQLDeleteCompiler.as_sql#if:self.single_alias or having/return lead  2L
+SQLUpdateCompiler.as_sql#if:self.query.order_by           lead  1L
+SQLUpdateCompiler.as_sql#if:self.query.order_by/try/for:resolved, (sql, params, _) in self.get_order_by()/if:isinstance(resolved.expression, Col) and resolved.expression.alias != db_table/raise:FieldError lead  2L
+SQLUpdateCompiler.as_sql#if:self.query.order_by/try/except:FieldError/pass lead  2L

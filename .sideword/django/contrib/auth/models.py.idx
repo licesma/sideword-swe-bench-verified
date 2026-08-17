@@ -1,0 +1,25 @@
+sideword/1  django/contrib/auth/models.py  24 records  ~1320 tok
+update_last_login                                         doc    4L
+Permission                                                doc    22L
+GroupManager                                              doc    3L
+Group                                                     doc    16L
+UserManager._create_user                                  doc    3L
+UserManager._create_user#assign:GlobalUserModel           lead   3L
+_user_get_permissions                                     lead   1L
+_user_has_perm                                            doc    3L
+_user_has_module_perms                                    doc    3L
+PermissionsMixin                                          doc    4L
+PermissionsMixin.get_user_permissions                     doc    5L
+PermissionsMixin.get_group_permissions                    doc    5L
+PermissionsMixin.has_perm                                 doc    7L
+PermissionsMixin.has_perm#if:self.is_active and self.is_superuser lead   1L
+PermissionsMixin.has_perm#return                          lead   1L
+PermissionsMixin.has_perms                                doc    4L
+PermissionsMixin.has_module_perms                         doc    4L
+PermissionsMixin.has_module_perms#if:self.is_active and self.is_superuser lead   1L
+AbstractUser                                              doc    6L
+AbstractUser.get_full_name                                doc    3L
+AbstractUser.get_short_name                               doc    1L
+AbstractUser.email_user                                   doc    1L
+User                                                      doc    6L
+AnonymousUser.__hash__#return                             trail  1L

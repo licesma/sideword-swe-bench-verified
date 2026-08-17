@@ -1,0 +1,5 @@
+sideword/1  django/core/checks/urls.py  4 records  ~130 tok
+check_resolver                   doc  3L
+check_url_namespaces_unique      doc  3L
+_load_all_namespaces             doc  3L
+get_warning_for_invalid_pattern  doc  6L

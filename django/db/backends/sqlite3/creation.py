@@ -26,7 +26,6 @@ class DatabaseCreation(BaseDatabaseCreation):
         if keepdb:
             return test_database_name
         if not self.is_in_memory_db(test_database_name):
-            # Erase the old test database
             if verbosity >= 1:
                 self.log('Destroying old test database for alias %s...' % (
                     self._get_database_display_str(verbosity, test_database_name),
@@ -60,9 +59,7 @@ class DatabaseCreation(BaseDatabaseCreation):
     def _clone_test_db(self, suffix, verbosity, keepdb=False):
         source_database_name = self.connection.settings_dict['NAME']
         target_database_name = self.get_test_db_clone_settings(suffix)['NAME']
-        # Forking automatically makes a copy of an in-memory database.
         if not self.is_in_memory_db(source_database_name):
-            # Erase the old test database
             if os.access(target_database_name, os.F_OK):
                 if keepdb:
                     return
@@ -83,17 +80,9 @@ class DatabaseCreation(BaseDatabaseCreation):
 
     def _destroy_test_db(self, test_database_name, verbosity):
         if test_database_name and not self.is_in_memory_db(test_database_name):
-            # Remove the SQLite database file
             os.remove(test_database_name)
 
     def test_db_signature(self):
-        """
-        Return a tuple that uniquely identifies a test database.
-
-        This takes into account the special cases of ":memory:" and "" for
-        SQLite since the databases will be distinct despite having the same
-        TEST NAME. See https://www.sqlite.org/inmemorydb.html
-        """
         test_database_name = self._get_test_db_name()
         sig = [self.connection.settings_dict['NAME']]
         if self.is_in_memory_db(test_database_name):

@@ -1,0 +1,3 @@
+sideword/1  django/db/models/signals.py  2 records  ~70 tok
+ModelSignal                                     doc   4L
+ModelSignal._lazy_method#assign:partial_method  lead  1L

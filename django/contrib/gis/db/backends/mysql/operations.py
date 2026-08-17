@@ -36,9 +36,9 @@ class MySQLOperations(BaseSpatialOperations, DatabaseOperations):
     @cached_property
     def gis_operators(self):
         operators = {
-            'bbcontains': SpatialOperator(func='MBRContains'),  # For consistency w/PostGIS API
-            'bboverlaps': SpatialOperator(func='MBROverlaps'),  # ...
-            'contained': SpatialOperator(func='MBRWithin'),  # ...
+            'bbcontains': SpatialOperator(func='MBRContains'),
+            'bboverlaps': SpatialOperator(func='MBROverlaps'),
+            'contained': SpatialOperator(func='MBRWithin'),
             'contains': SpatialOperator(func='ST_Contains'),
             'crosses': SpatialOperator(func='ST_Crosses'),
             'disjoint': SpatialOperator(func='ST_Disjoint'),

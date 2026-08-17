@@ -38,18 +38,10 @@ class EngineMixin:
 
 
 class DjangoTemplates(EngineMixin, BaseRenderer):
-    """
-    Load Django templates from the built-in widget templates in
-    django/forms/templates and from apps' 'templates' directory.
-    """
     backend = DjangoTemplates
 
 
 class Jinja2(EngineMixin, BaseRenderer):
-    """
-    Load Jinja2 templates from the built-in widget templates in
-    django/forms/jinja2 and from apps' 'jinja2' directory.
-    """
     @cached_property
     def backend(self):
         from django.template.backends.jinja2 import Jinja2
@@ -57,9 +49,5 @@ class Jinja2(EngineMixin, BaseRenderer):
 
 
 class TemplatesSetting(BaseRenderer):
-    """
-    Load templates using template.loader.get_template() which is configured
-    based on settings.TEMPLATES.
-    """
     def get_template(self, template_name):
         return get_template(template_name)

@@ -1,0 +1,10 @@
+sideword/1  django/contrib/sessions/backends/signed_cookies.py  9 records  ~420 tok
+SessionStore.load                                        doc   5L
+SessionStore.load#try/return/arg:max_age                 lead  1L
+SessionStore.load#try/except:Exception/call:self.create  lead  2L
+SessionStore.create                                      doc   4L
+SessionStore.save                                        doc   5L
+SessionStore.exists                                      doc   5L
+SessionStore.delete                                      doc   5L
+SessionStore.cycle_key                                   doc   4L
+SessionStore._get_session_key                            doc   4L

@@ -1,0 +1,26 @@
+sideword/1  django/core/exceptions.py  25 records  ~660 tok
+<module>                                                  doc   3L
+FieldDoesNotExist                                         doc   1L
+AppRegistryNotReady                                       doc   1L
+ObjectDoesNotExist                                        doc   1L
+MultipleObjectsReturned                                   doc   1L
+SuspiciousOperation                                       doc   1L
+SuspiciousMultipartForm                                   doc   1L
+SuspiciousFileOperation                                   doc   1L
+DisallowedHost                                            doc   1L
+DisallowedRedirect                                        doc   1L
+TooManyFieldsSent                                         doc   4L
+RequestDataTooBig                                         doc   4L
+RequestAborted                                            doc   1L
+BadRequest                                                doc   1L
+PermissionDenied                                          doc   1L
+ViewDoesNotExist                                          doc   1L
+MiddlewareNotUsed                                         doc   1L
+ImproperlyConfigured                                      doc   1L
+FieldError                                                doc   1L
+ValidationError                                           doc   1L
+ValidationError.__init__                                  doc   8L
+ValidationError.__init__#if:isinstance(message, dict)/elif:isinstance(message, list)/for:message in message/if:not isinstance(message, ValidationError) lead  1L
+ValidationError.message_dict#call:getattr                 lead  2L
+EmptyResultSet                                            doc   1L
+SynchronousOnlyOperation                                  doc   1L

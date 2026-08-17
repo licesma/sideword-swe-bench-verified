@@ -1,0 +1,33 @@
+sideword/1  django/template/library.py  32 records  ~1360 tok
+Library                                                   doc   6L
+Library.tag#if:name is None and compile_function is None/return lead  1L
+Library.tag#if:name is None and compile_function is None/elif:name is not None and compile_function is None/if:callable(name)/return lead  1L
+Library.tag.dec                                           lead  1L
+Library.tag#if:name is None and compile_function is None/elif:name is not None and compile_function is not None/assign:self.tags[name] lead  1L
+Library.filter                                            doc   7L
+Library.filter.dec~1                                      lead  1L
+Library.filter#if:name is None and filter_func is None/elif:name is not None and filter_func is None/if:callable(name)/return lead  1L
+Library.filter.dec~2                                      lead  1L
+Library.filter#if:name is None and filter_func is None/elif:name is not None and filter_func is not None/assign:self.filters[name] lead  1L
+Library.filter#if:name is None and filter_func is None/elif:name is not None and filter_func is not None/for:attr in ('expects_localtime', 'is_safe', 'needs_autoescape')/if:attr in flags/call:setattr lead  1L
+Library.filter#if:name is None and filter_func is None/elif:name is not None and filter_func is not None/for:attr in ('expects_localtime', 'is_safe', 'needs_autoescape')/if:attr in flags/if:hasattr(filter_func, "_decorated_function") lead  2L
+Library.simple_tag                                        doc   7L
+Library.simple_tag#if:func is None/return                 lead  1L
+Library.simple_tag#if:func is None/elif:callable(func)/return lead  1L
+Library.inclusion_tag                                     doc   8L
+TagHelperNode                                             doc   5L
+InclusionNode.render                                      doc   5L
+InclusionNode.render#assign:csrf_token                    lead  3L
+parse_bits                                                doc   5L
+parse_bits#for:bit in bits/assign:kwarg                   lead  1L
+parse_bits#for:bit in bits/if:kwarg/assign:param, value   lead  1L
+parse_bits#for:bit in bits/if:kwarg/if:param not in params and param not in kwonly and varkw is None/raise:TemplateSyntaxError lead  1L
+parse_bits#for:bit in bits/if:kwarg/if:param not in params and param not in kwonly and varkw is None/elif:param in kwargs/raise:TemplateSyntaxError lead  1L
+parse_bits#for:bit in bits/if:kwarg/if:param not in params and param not in kwonly and varkw is None/else/assign:kwargs[str(param)] lead  1L
+parse_bits#for:bit in bits/if:kwarg/if:param not in params and param not in kwonly and varkw is None/else/if:param in unhandled_params/call:unhandled_params.remove lead  2L
+parse_bits#for:bit in bits/if:kwarg/if:param not in params and param not in kwonly and varkw is None/else/if:param in unhandled_params/elif:param in unhandled_kwargs/call:unhandled_kwargs.remove lead  1L
+parse_bits#for:bit in bits/if:kwarg/else/if:kwargs/else/call:args.append lead  1L
+parse_bits#for:bit in bits/if:kwarg/else/if:kwargs/else/try/call:unhandled_params.pop lead  1L
+parse_bits#if:defaults is not None/assign:unhandled_params lead  2L
+parse_bits#if:unhandled_params or unhandled_kwargs/raise:TemplateSyntaxError lead  1L
+import_library                                            doc   3L

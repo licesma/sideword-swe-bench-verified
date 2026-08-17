@@ -1,0 +1,4 @@
+sideword/1  django/contrib/sessions/middleware.py  3 records  ~210 tok
+SessionMiddleware.process_response                        doc   5L
+SessionMiddleware.process_response#if:settings.SESSION_COOKIE_NAME in request.COOKIES and empty lead  2L
+SessionMiddleware.process_response#if:settings.SESSION_COOKIE_NAME in request.COOKIES and empty/else/if:(modified or settings.SESSION_SAVE_EVERY_REQUEST) and not empty/if:response.status_code != 500 lead  2L

@@ -1,0 +1,12 @@
+sideword/1  django/contrib/staticfiles/handlers.py  11 records  ~400 tok
+StaticFilesHandlerMixin                                   doc   3L
+StaticFilesHandlerMixin.handles_files                     lead  2L
+StaticFilesHandlerMixin.load_middleware#pass              lead  2L
+StaticFilesHandlerMixin._should_handle                    doc   5L
+StaticFilesHandlerMixin.file_path                         doc   3L
+StaticFilesHandlerMixin.serve                             doc   1L
+StaticFilesHandler                                        doc   4L
+ASGIStaticFilesHandler                                    doc   4L
+ASGIStaticFilesHandler.__call__#if:scope['type'] == 'http' and self._should_handle(scope['path']) lead  1L
+ASGIStaticFilesHandler.__call__#if:scope['type'] == 'http' and self._should_handle(scope['path'])/return lead  2L
+ASGIStaticFilesHandler.__call__#return                    lead  1L

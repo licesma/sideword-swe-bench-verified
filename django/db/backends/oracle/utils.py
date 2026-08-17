@@ -4,11 +4,6 @@ from .base import Database
 
 
 class InsertVar:
-    """
-    A late-binding cursor variable that can be passed to Cursor.execute
-    as a parameter, in order to receive the id of the row created by an
-    insert statement.
-    """
     types = {
         'AutoField': int,
         'BigAutoField': int,
@@ -39,10 +34,6 @@ class InsertVar:
 
 
 class Oracle_datetime(datetime.datetime):
-    """
-    A datetime object, with an additional class attribute
-    to tell cx_Oracle to save the microseconds too.
-    """
     input_size = Database.TIMESTAMP
 
     @classmethod

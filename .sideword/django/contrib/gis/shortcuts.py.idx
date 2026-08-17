@@ -1,0 +1,5 @@
+sideword/1  django/contrib/gis/shortcuts.py  4 records  ~80 tok
+<module>#try   lead  1L
+compress_kml   doc   1L
+render_to_kml  doc   1L
+render_to_kmz  doc   4L

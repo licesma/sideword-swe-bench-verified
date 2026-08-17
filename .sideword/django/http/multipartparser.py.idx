@@ -1,0 +1,69 @@
+sideword/1  django/http/multipartparser.py  68 records  ~3200 tok
+<module>                                                  doc    6L
+InputStreamExhausted                                      doc    3L
+MultiPartParser                                           doc    6L
+MultiPartParser.__init__                                  doc    13L
+MultiPartParser.__init__#assign:content_type              lead   1L
+MultiPartParser.__init__#try~1                            lead   1L
+MultiPartParser.__init__#try~2                            lead   2L
+MultiPartParser.__init__#if:content_length < 0/raise:MultiPartParserError lead   1L
+MultiPartParser.__init__#assign:possible_sizes            lead   2L
+MultiPartParser.parse                                     doc    6L
+MultiPartParser.parse#if:self._content_length == 0        lead   2L
+MultiPartParser.parse#for:handler in handlers             lead   2L
+MultiPartParser.parse#for:handler in handlers/if:result is not None lead   1L
+MultiPartParser._post                                     lead   1L
+MultiPartParser.parse#assign:stream                       lead   1L
+MultiPartParser.parse#assign:old_field_name               lead   1L
+MultiPartParser.parse#assign:num_bytes_read               lead   1L
+MultiPartParser.parse#assign:num_post_keys                lead   1L
+MultiPartParser.parse#assign:read_size                    lead   1L
+MultiPartParser.parse#assign:uploaded_file                lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:old_field_name/call:self.handle_file_complete lead   3L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/assign:num_post_keys lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/if:settings.DATA_UPLOAD_MAX_MEMORY_SIZE is not None lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/if:transfer_encoding == 'base64' lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/assign:num_bytes_read lead   2L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/assign:file_name lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/try~2/for:chunk in field_stream/if:transfer_encoding == 'base64'/assign:stripped_chunk lead   3L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/try~2/for:chunk in field_stream/if:transfer_encoding == 'base64'/try/except:Exception/raise:MultiPartParserError lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/try~2/for:chunk in field_stream/for:i, handler in enumerate(handlers)/if:chunk is None/break lead   2L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/try~2/except:SkipFile/call:exhaust lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/elif:item_type == FILE/try~2/else/assign:old_field_name lead   1L
+MultiPartParser.parse#try/for:item_type, meta_data, field_stream in Parser(stream, self._boundary)/if:item_type == FIELD/else/call:exhaust lead   1L
+MultiPartParser.parse#try/else/call:exhaust               lead   1L
+MultiPartParser.parse#call:any                            lead   2L
+MultiPartParser.handle_file_complete                      doc    3L
+MultiPartParser.handle_file_complete#for:i, handler in enumerate(self._upload_handlers)/if:file_obj/call:self._files.appendlist lead   1L
+MultiPartParser.sanitize_file_name                        doc    12L
+MultiPartParser._close_files#for:handler in self._upload_handlers lead   3L
+LazyStream                                                doc    7L
+LazyStream.__init__                                       doc    6L
+LazyStream.read.parts#if:remaining is None                lead   1L
+LazyStream.read.parts#while:remaining != 0                lead   3L
+LazyStream.__next__                                       doc    6L
+LazyStream.close                                          doc    6L
+LazyStream.unget                                          doc    6L
+LazyStream._update_unget_history                          doc    7L
+ChunkIter                                                 doc    4L
+InterBoundaryIter                                         doc    3L
+BoundaryIter                                              doc    10L
+BoundaryIter._rollback                                    lead   2L
+BoundaryIter.__init__#assign:unused_char                  lead   2L
+BoundaryIter.__next__#if:boundary/else/if:not chunk[:-rollback] lead   2L
+BoundaryIter.__next__#if:boundary/else/if:not chunk[:-rollback] trail  1L
+BoundaryIter.__next__#if:boundary/else/if:not chunk[:-rollback]/assign:self._done lead   1L
+BoundaryIter._find_boundary                               doc    8L
+BoundaryIter._find_boundary#if:index < 0/else/assign:last~1 lead   1L
+exhaust                                                   doc    1L
+exhaust#call:collections.deque/arg:iterator               trail  1L
+parse_boundary_stream                                     doc    3L
+parse_boundary_stream#assign:chunk                        lead   3L
+parse_boundary_stream#assign:header_end                   lead   3L
+parse_boundary_stream#if:header_end == -1/call:stream.unget lead   2L
+parse_boundary_stream#call:stream.unget                   lead   2L
+parse_boundary_stream#for:line in header.split(b'\r\n')   lead   1L
+parse_boundary_stream#for:line in header.split(b'\r\n')/try lead   2L
+Parser.__iter__#for:sub_stream in boundarystream/yield    lead   1L
+parse_header                                              doc    6L
+parse_header#for:p in plist/if:i >= 0/if:name.endswith('*')/assign:name lead   2L

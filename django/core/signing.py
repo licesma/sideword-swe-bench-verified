@@ -50,12 +50,10 @@ BASE62_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 
 
 class BadSignature(Exception):
-    """Signature does not match."""
     pass
 
 
 class SignatureExpired(BadSignature):
-    """Signature timestamp is older than required max_age."""
     pass
 
 
@@ -99,15 +97,11 @@ def base64_hmac(salt, value, key, algorithm='sha1'):
 
 def get_cookie_signer(salt='django.core.signing.get_cookie_signer'):
     Signer = import_string(settings.SIGNING_BACKEND)
-    key = force_bytes(settings.SECRET_KEY)  # SECRET_KEY may be str or bytes.
+    key = force_bytes(settings.SECRET_KEY)
     return Signer(b'django.http.cookies' + key, salt=salt)
 
 
 class JSONSerializer:
-    """
-    Simple wrapper around json to be used in signing.dumps and
-    signing.loads.
-    """
     def dumps(self, obj):
         return json.dumps(obj, separators=(',', ':')).encode('latin-1')
 
@@ -116,31 +110,10 @@ class JSONSerializer:
 
 
 def dumps(obj, key=None, salt='django.core.signing', serializer=JSONSerializer, compress=False):
-    """
-    Return URL-safe, hmac signed base64 compressed JSON string. If key is
-    None, use settings.SECRET_KEY instead. The hmac algorithm is the default
-    Signer algorithm.
-
-    If compress is True (not the default), check if compressing using zlib can
-    save some space. Prepend a '.' to signify compression. This is included
-    in the signature, to protect against zip bombs.
-
-    Salt can be used to namespace the hash, so that a signed string is
-    only valid for a given namespace. Leaving this at the default
-    value or re-using a salt value across different parts of your
-    application without good cause is a security risk.
-
-    The serializer is expected to return a bytestring.
-    """
     return TimestampSigner(key, salt=salt).sign_object(obj, serializer=serializer, compress=compress)
 
 
 def loads(s, key=None, salt='django.core.signing', serializer=JSONSerializer, max_age=None):
-    """
-    Reverse of dumps(), raise BadSignature if signature fails.
-
-    The serializer is expected to accept a bytestring.
-    """
     return TimestampSigner(key, salt=salt).unsign_object(s, serializer=serializer, max_age=max_age)
 
 
@@ -171,21 +144,10 @@ class Signer:
         raise BadSignature('Signature "%s" does not match' % sig)
 
     def sign_object(self, obj, serializer=JSONSerializer, compress=False):
-        """
-        Return URL-safe, hmac signed base64 compressed JSON string.
-
-        If compress is True (not the default), check if compressing using zlib
-        can save some space. Prepend a '.' to signify compression. This is
-        included in the signature, to protect against zip bombs.
-
-        The serializer is expected to return a bytestring.
-        """
         data = serializer().dumps(obj)
-        # Flag for if it's been compressed or not.
         is_compressed = False
 
         if compress:
-            # Avoid zlib dependency unless compress is being used.
             compressed = zlib.compress(data)
             if len(compressed) < (len(data) - 1):
                 data = compressed
@@ -196,12 +158,9 @@ class Signer:
         return self.sign(base64d)
 
     def unsign_object(self, signed_obj, serializer=JSONSerializer, **kwargs):
-        # Signer.unsign() returns str but base64 and zlib compression operate
-        # on bytes.
         base64d = self.unsign(signed_obj, **kwargs).encode()
         decompress = base64d[:1] == b'.'
         if decompress:
-            # It's compressed; uncompress it first.
             base64d = base64d[1:]
         data = b64_decode(base64d)
         if decompress:
@@ -219,17 +178,12 @@ class TimestampSigner(Signer):
         return super().sign(value)
 
     def unsign(self, value, max_age=None):
-        """
-        Retrieve original value and check it wasn't signed more
-        than max_age seconds ago.
-        """
         result = super().unsign(value)
         value, timestamp = result.rsplit(self.sep, 1)
         timestamp = b62_decode(timestamp)
         if max_age is not None:
             if isinstance(max_age, datetime.timedelta):
                 max_age = max_age.total_seconds()
-            # Check timestamp is not older than max_age
             age = time.time() - timestamp
             if age > max_age:
                 raise SignatureExpired(

@@ -1,0 +1,37 @@
+sideword/1  django/core/mail/message.py  36 records  ~1580 tok
+utf8_charset                                              lead   2L
+<module>#assign:utf8_charset.body_encoding                trail  1L
+DEFAULT_ATTACHMENT_MIME_TYPE                              lead   2L
+ADDRESS_HEADERS                                           lead   1L
+forbid_multi_line_headers                                 doc    1L
+forbid_multi_line_headers#assign:val/arg:val              trail  1L
+sanitize_address                                          doc    3L
+sanitize_address#if:not isinstance(addr, tuple)/try/else/if:rest/raise:ValueError lead   1L
+sanitize_address#try~1                                    lead   1L
+MIMEMixin.as_string                                       doc    7L
+MIMEMixin.as_bytes                                        doc    7L
+SafeMIMEMessage.__setitem__#assign:name, val              lead   1L
+SafeMIMEText.set_payload#if:charset == 'utf-8' and not isinstance(charset, Charset.Charset)/assign:charset lead   2L
+EmailMessage                                              doc    1L
+EmailMessage.encoding                                     trail  1L
+EmailMessage.__init__                                     doc    4L
+EmailMessage.message#assign:header_names                  lead   2L
+EmailMessage.message#if:'date' not in header_names/assign:msg['Date'] lead   4L
+EmailMessage.message#if:'message-id' not in header_names/assign:msg['Message-ID'] lead   1L
+EmailMessage.message#for:name, value in self.extra_headers.items()/if:name.lower() != 'from' trail  1L
+EmailMessage.recipients                                   doc    4L
+EmailMessage.send                                         doc    1L
+EmailMessage.send#if:not self.recipients()/return         lead   2L
+EmailMessage.attach                                       doc    11L
+EmailMessage.attach#if:isinstance(filename, MIMEBase)/else/if:basetype == 'text'/if:isinstance(content, bytes)/try/except:UnicodeDecodeError/assign:mimetype lead   2L
+EmailMessage.attach_file                                  doc    10L
+EmailMessage._create_mime_attachment                      doc    6L
+EmailMessage._create_mime_attachment#if:basetype == 'text'/elif:basetype == 'message' and subtype == 'rfc822'/if:isinstance(content, EmailMessage) lead   2L
+EmailMessage._create_mime_attachment#if:basetype == 'text'/elif:basetype == 'message' and subtype == 'rfc822'/if:isinstance(content, EmailMessage)/assign:content lead   1L
+EmailMessage._create_mime_attachment#if:basetype == 'text'/elif:basetype == 'message' and subtype == 'rfc822'/if:isinstance(content, EmailMessage)/elif:not isinstance(content, Message)/assign:content lead   2L
+EmailMessage._create_mime_attachment#if:basetype == 'text'/else/assign:attachment lead   1L
+EmailMessage._create_attachment                           doc    4L
+EmailMessage._set_list_header_if_not_empty                doc    4L
+EmailMultiAlternatives                                    doc    5L
+EmailMultiAlternatives.__init__                           doc    4L
+EmailMultiAlternatives.attach_alternative                 doc    1L

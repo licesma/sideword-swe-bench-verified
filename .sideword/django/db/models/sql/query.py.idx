@@ -1,0 +1,204 @@
+sideword/1  django/db/models/sql/query.py  203 records  ~12340 tok
+<module>                                                  doc    8L
+RawQuery                                                  doc    1L
+RawQuery.__init__#assign:self.low_mark, self.high_mark    lead   2L
+RawQuery.__init__#assign:self.low_mark, self.high_mark/item:0 trail  1L
+RawQuery.__iter__#call:self._execute_query                lead   2L
+RawQuery.__iter__#if:not connections[self.using].features.can_use_chunked_reads/assign:result lead   2L
+RawQuery._execute_query#assign:params_type                lead   2L
+Query                                                     doc    1L
+Query.alias_map                                           lead   5L
+Query.alias_cols                                          lead   1L
+Query.external_aliases                                    lead   4L
+Query.table_map                                           trail  1L
+Query.select                                              lead   6L
+Query.group_by                                            lead   6L
+Query.__init__#assign:self.low_mark, self.high_mark/item:0 trail  1L
+Query.max_depth                                           lead   1L
+Query.values_select                                       lead   2L
+Query.annotations                                         lead   1L
+Query.annotations                                         trail  1L
+Query.combinator                                          lead   1L
+Query.extra                                               lead   2L
+Query.extra                                               trail  1L
+Query.deferred_loading                                    lead   3L
+Query.__str__                                             doc    7L
+Query.sql_with_params                                     doc    4L
+Query.__deepcopy__                                        doc    1L
+Query.get_meta                                            doc    5L
+Query.clone                                               doc    4L
+Query.clone#assign:obj.__dict__                           lead   1L
+Query.clone#assign:obj.alias_refcount                     lead   1L
+Query.clone#assign:obj._annotation_select_cache           lead   5L
+Query.clone#if:self.select_related is not False/assign:obj.select_related lead   2L
+Query.clone#try                                           lead   1L
+Query.chain                                               doc    4L
+Query.rewrite_cols#assign:orig_exprs                      lead   11L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref) lead   3L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/call:new_exprs.append lead   2L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/elif:isinstance(expr, (WhereNode, Lookup))/assign:new_expr, col_cnt lead   3L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/else/for:col_alias, selected_annotation in self.annotation_select.items() lead   1L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/else/for:col_alias, selected_annotation in self.annotation_select.items()/else/if:isinstance(expr, Col) or (expr.contains_aggregate and not expr.is_summary) lead   1L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/else/for:col_alias, selected_annotation in self.annotation_select.items()/else/if:isinstance(expr, Col) or (expr.contains_aggregate and not expr.is_summary)/assign:col_cnt lead   2L
+Query.rewrite_cols#for:expr in orig_exprs/if:isinstance(expr, Ref)/else/for:col_alias, selected_annotation in self.annotation_select.items()/else/if:isinstance(expr, Col) or (expr.contains_aggregate and not expr.is_summary)/else/assign:new_expr, col_cnt lead   2L
+Query.get_aggregation                                     doc    3L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator lead   11L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator/call:inner_query.clear_ordering lead   3L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator/if:not inner_query.distinct/assign:has_existing_aggregate_annotations lead   5L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator/assign:col_cnt lead   2L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator/for:alias, expression in list(inner_query.annotation_select.items())/call:inner_query.set_annotation_mask lead   1L
+Query.get_aggregation#if:isinstance(self.group_by, tuple) or self.is_sliced or existing_annotations or self.distinct or self.combinator/if:inner_query.select == () and not inner_query.default_cols and not inner_query.annotation_select_mask/assign:inner_query.select lead   3L
+Query.get_count                                           doc    3L
+Query.exists#if:not q.distinct/if:q.group_by is True/call:q.set_group_by lead   2L
+Query.combine                                             doc    8L
+Query.combine#assign:change_map                           lead   1L
+Query.combine#assign:reuse                                lead   12L
+Query.combine#call:self.get_initial_alias                 lead   2L
+Query.combine#assign:rhs_tables                           lead   2L
+Query.combine#for:alias in rhs_tables/assign:join~2       lead   2L
+Query.combine#for:alias in rhs_tables/call:reuse.discard  lead   3L
+Query.combine#for:alias in rhs_tables/if:not rhs.alias_refcount[alias]/call:self.unref_alias lead   4L
+Query.combine#assign:self.subq_aliases                    lead   2L
+Query.combine#assign:w                                    lead   2L
+Query.combine#if:rhs.select                               lead   1L
+Query.combine#if:connector == OR/if:self.extra and rhs.extra lead   3L
+Query.combine#assign:self.order_by                        lead   2L
+Query.deferred_to_data                                    doc    13L
+Query.deferred_to_data#for:field_name in field_names/for:name in parts[:-1]/if:not is_reverse_o2o(source) lead   3L
+Query.deferred_to_data#if:defer/assign:workset            lead   4L
+Query.deferred_to_data#if:defer/for:model, values in must_include.items()/if:model in workset lead   4L
+Query.deferred_to_data#if:defer/else/for:model, values in must_include.items()/if:model in seen/else/assign:seen[model] lead   3L
+Query.deferred_to_data#if:defer/else/for:model in orig_opts.get_parent_list() lead   3L
+Query.table_alias                                         doc    7L
+Query.table_alias#if:alias_list                           lead   1L
+Query.table_alias#if:alias_list/else/assign:alias         lead   1L
+Query.ref_alias                                           doc    1L
+Query.unref_alias                                         doc    1L
+Query.promote_joins                                       doc    10L
+Query.promote_joins#while:aliases/if:self.alias_map[alias].join_type is None/continue lead   3L
+Query.promote_joins#while:aliases/assert:self.alias_map[alias].join_type is not None lead   1L
+Query.promote_joins#while:aliases/if:(self.alias_map[alias].nullable or parent_louter) and not already_louter/call:aliases.extend lead   2L
+Query.demote_joins                                        doc    9L
+Query.reset_refcounts                                     doc    4L
+Query.change_aliases                                      doc    5L
+Query.change_aliases#call:self.where.relabel_aliases      lead   2L
+Query.change_aliases#for:old_alias, new_alias in change_map.items() lead   1L
+Query.change_aliases#assign:self.external_aliases         lead   1L
+Query.bump_prefix                                         doc    6L
+Query.bump_prefix.prefix_gen                              doc    8L
+Query.bump_prefix#if:self.alias_prefix != outer_query.alias_prefix/return lead   1L
+Query.bump_prefix#assign:local_recursion_limit            lead   4L
+Query.get_initial_alias                                   doc    4L
+Query.count_active_tables                                 doc    5L
+Query.join                                                doc    12L
+Query.join#if:reuse_aliases/if:join.table_alias in reuse_aliases/else/assign:reuse_alias lead   2L
+Query.join#assign:alias, _                                lead   1L
+Query.join_parent_model                                   doc    8L
+Query.join_parent_model#for:int_model in chain/if:not curr_opts.parents[int_model] lead   4L
+Query.add_annotation                                      doc    1L
+Query.resolve_expression#call:clone.bump_prefix           lead   1L
+Query.resolve_expression#for:alias, table in query.alias_map.items() lead   1L
+Query.as_sql#if:self.subquery and not connection.features.ignores_unnecessary_order_by_in_subqueries lead   2L
+Query.resolve_lookup_value#if:hasattr(value, 'resolve_expression')/elif:isinstance(value, (list, tuple))/assign:values lead   2L
+Query.resolve_lookup_value#if:hasattr(value, 'resolve_expression')/elif:isinstance(value, (list, tuple))/if:hasattr(type_, '_make') trail  1L
+Query.solve_lookup_type                                   doc    3L
+Query.check_query_object_type                             doc    4L
+Query.check_related_objects                               doc    1L
+Query.check_related_objects#if:field.is_relation/if:isinstance(value, Query) and not value.has_select_fields and not check_rel_lookup_compatibility(value.model, opts, field) lead   5L
+Query.check_filterable                                    doc    1L
+Query.build_lookup                                        doc    8L
+Query.build_lookup#assign:*transforms, lookup_name        lead   1L
+Query.build_lookup#assign:lookup_class                    lead   2L
+Query.build_lookup#if:not lookup_class/assign:lhs         lead   2L
+Query.build_lookup#if:lookup.rhs is None and not lookup.can_use_none_as_rhs lead   2L
+Query.build_lookup#if:connections[DEFAULT_DB_ALIAS].features.interprets_empty_strings_as_nulls and lookup_name == 'exact' and lookup.rhs == '' lead   4L
+Query.try_transform                                       doc    4L
+Query.build_filter                                        doc    25L
+Query.build_filter#try/if:isinstance(value, Iterator)     lead   1L
+Query._lookup_joins                                       lead   2L
+Query.build_filter#call:used_joins.update                 lead   2L
+Query.build_filter#if:join_info.final_field.is_relation/assign:num_lookups lead   1L
+Query.build_filter#if:current_negated and (lookup_type != 'isnull' or condition.rhs is False) and condition.rhs is not None/if:lookup_type != 'isnull'/if:self.is_nullable(targets[0]) or self.alias_map[join_list[-1]].join_type == LOUTER lead   9L
+Query.build_filter#if:current_negated and (lookup_type != 'isnull' or condition.rhs is False) and condition.rhs is not None/if:lookup_type != 'isnull'/if:isinstance(value, Col) and self.is_nullable(value.target) lead   2L
+Query.add_q                                               doc    4L
+Query.add_q#assign:existing_inner                         lead   6L
+Query._add_q                                              doc    1L
+Query.build_filtered_relation_q                           doc    1L
+Query.names_to_path                                       doc    14L
+Query.names_to_path#for:pos, name in enumerate(names)/if:field is not None/if:field.is_relation and not field.related_model lead   3L
+Query.names_to_path#for:pos, name in enumerate(names)/if:field is not None/try/except:AttributeError/assign:model lead   2L
+Query.names_to_path#for:pos, name in enumerate(names)/if:field is not None/else/assign:pos lead   2L
+Query.names_to_path#for:pos, name in enumerate(names)/if:model is not opts.model lead   3L
+Query.names_to_path#for:pos, name in enumerate(names)/if:hasattr(field, 'get_path_info')/else/assign:final_field lead   1L
+Query.setup_joins                                         doc    27L
+Query.setup_joins#assign:joins/item:alias                 post   4L
+Query.setup_joins#assign:last_field_exception             lead   2L
+Query.setup_joins#for:pivot in range(len(names), 0, -1)/try/except:FieldError/if:pivot == 1/raise lead   2L
+Query.setup_joins#for:pivot in range(len(names), 0, -1)/try/else/assign:transforms lead   2L
+Query.setup_joins.transform#try/except:FieldError/if:isinstance(final_field, Field) and last_field_exception lead   1L
+Query.setup_joins#for:join in path                        lead   3L
+Query.trim_joins                                          doc    12L
+Query.resolve_ref#if:annotation is not None/if:summarize/if:name not in self.annotation_select lead   4L
+Query.resolve_ref#if:annotation is not None/else/assign:transform lead   2L
+Query.split_exclude                                       doc    18L
+Query.split_exclude#assign:query                          lead   1L
+Query.split_exclude#assign:trimmed_prefix, contains_louter lead   2L
+Query.split_exclude#if:alias in can_reuse/call:query.bump_prefix lead   2L
+Query.split_exclude#if:alias in can_reuse/assign:lookup   lead   2L
+Query.split_exclude#if:contains_louter/call:condition.add/arg:or_null_condition post   6L
+Query.set_limits                                          doc    8L
+Query.clear_limits                                        doc    1L
+Query.can_filter                                          doc    5L
+Query.clear_select_clause                                 doc    1L
+Query.clear_select_fields                                 doc    5L
+Query.add_distinct_fields                                 doc    3L
+Query.add_fields                                          doc    4L
+Query.add_fields#try/for:name in field_names/assign:join_info lead   2L
+Query.add_fields#try/except:FieldError/if:LOOKUP_SEP in name/raise lead   2L
+Query.add_ordering                                        doc    8L
+Query.add_ordering#for:item in ordering/if:isinstance(item, str)/call:self.names_to_path lead   2L
+Query.clear_ordering                                      doc    6L
+Query.set_group_by                                        doc    8L
+Query.set_group_by#if:allow_aliases                       lead   1L
+Query.set_group_by#if:allow_aliases/for:join in list(self.alias_map.values())[1:] trail  1L
+Query.add_select_related                                  doc    5L
+Query.add_extra                                           doc    4L
+Query.add_extra#if:select/assign:select_pairs             lead   4L
+Query.clear_deferred_loading                              doc    1L
+Query.add_deferred_loading                                doc    7L
+Query.add_deferred_loading#assign:existing, defer         lead   4L
+Query.add_deferred_loading#if:defer/assign:self.deferred_loading lead   1L
+Query.add_deferred_loading#if:defer/else/assign:self.deferred_loading lead   1L
+Query.add_immediate_loading                               doc    9L
+Query.add_immediate_loading#if:defer/assign:self.deferred_loading lead   2L
+Query.add_immediate_loading#if:defer/else/assign:self.deferred_loading lead   1L
+Query.get_loaded_field_names                              doc    8L
+Query.get_loaded_field_names#try                          lead   2L
+Query.get_loaded_field_names_cb                           doc    1L
+Query.set_annotation_mask                                 doc    1L
+Query.set_extra_mask                                      doc    4L
+Query.set_values#if:fields/if:not self.extra and not self.annotations/assign:field_names lead   2L
+Query.set_values#if:self.group_by is True                 lead   2L
+Query.set_values#if:self.group_by is True/call:self.set_group_by lead   2L
+Query.set_values#if:self.group_by is True/elif:self.group_by/assign:group_by lead   2L
+Query.annotation_select                                   doc    4L
+Query.trim_start                                          doc    12L
+Query.trim_start#assign:lookup_tables                     lead   3L
+Query.trim_start#assign:join_field                        lead   1L
+Query.trim_start#assign:paths_in_prefix                   lead   1L
+Query.trim_start#assign:first_join                        lead   6L
+Query.trim_start#if:first_join.join_type != LOUTER and not first_join.filtered_relation/else/assign:select_fields lead   3L
+Query.trim_start#for:table in self.alias_map              lead   2L
+Query.is_nullable                                         doc    7L
+Query.is_nullable#return                                  lead   5L
+get_order_dir                                             doc    7L
+add_to_dict                                               doc    4L
+is_reverse_o2o                                            doc    4L
+JoinPromoter                                              doc    4L
+JoinPromoter.votes                                        lead   2L
+JoinPromoter.add_votes                                    doc    4L
+JoinPromoter.update_join_types                            doc    6L
+JoinPromoter.update_join_types#for:table, votes in self.votes.items() lead   2L
+JoinPromoter.update_join_types#for:table, votes in self.votes.items()/if:self.effective_connector == 'OR' and votes < self.num_children lead   10L
+JoinPromoter.update_join_types#for:table, votes in self.votes.items()/if:self.effective_connector == 'AND' or ( self.effective_connector == 'OR' and votes == self.num_children) lead   10L
+JoinPromoter.update_join_types#for:table, votes in self.votes.items()/if:self.effective_connector == 'AND' or ( self.effective_connector == 'OR' and votes == self.num_children) post   15L

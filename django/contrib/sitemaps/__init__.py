@@ -18,12 +18,6 @@ class SitemapNotFound(Exception):
 
 
 def ping_google(sitemap_url=None, ping_url=PING_URL, sitemap_uses_https=True):
-    """
-    Alert Google that the sitemap for the current site has been updated.
-    If sitemap_url is provided, it should be an absolute path to the sitemap
-    for this site -- e.g., '/sitemap.xml'. If sitemap_url is not provided, this
-    function will attempt to deduce it by using urls.reverse().
-    """
     sitemap_full_url = _get_sitemap_full_url(sitemap_url, sitemap_uses_https)
     params = urlencode({'sitemap': sitemap_full_url})
     urlopen('%s?%s' % (ping_url, params))
@@ -35,11 +29,9 @@ def _get_sitemap_full_url(sitemap_url, sitemap_uses_https=True):
 
     if sitemap_url is None:
         try:
-            # First, try to get the "index" sitemap URL.
             sitemap_url = reverse('django.contrib.sitemaps.views.index')
         except NoReverseMatch:
             try:
-                # Next, try for the "global" sitemap URL.
                 sitemap_url = reverse('django.contrib.sitemaps.views.sitemap')
             except NoReverseMatch:
                 pass
@@ -54,24 +46,16 @@ def _get_sitemap_full_url(sitemap_url, sitemap_uses_https=True):
 
 
 class Sitemap:
-    # This limit is defined by Google. See the index documentation at
-    # https://www.sitemaps.org/protocol.html#index.
     limit = 50000
 
-    # If protocol is None, the URLs in the sitemap will use the protocol
-    # with which the sitemap was requested.
     protocol = None
 
-    # Enables generating URLs for all languages.
     i18n = False
 
-    # Override list of languages to use.
     languages = None
 
-    # Enables generating alternate/hreflang links.
     alternates = False
 
-    # Add an alternate/hreflang link with value 'x-default'.
     x_default = False
 
     def _get(self, name, item, default=None):
@@ -81,8 +65,6 @@ class Sitemap:
             return default
         if callable(attr):
             if self.i18n:
-                # Split the (item, lang_code) tuples again for the location,
-                # priority, lastmod and changefreq method calls.
                 item, lang_code = item
             return attr(item)
         return attr
@@ -94,8 +76,6 @@ class Sitemap:
 
     def _items(self):
         if self.i18n:
-            # Create (item, lang_code) tuples for all items and languages.
-            # This is necessary to paginate with all languages already considered.
             items = [
                 (item, lang_code)
                 for lang_code in self._languages()
@@ -107,7 +87,6 @@ class Sitemap:
     def _location(self, item, force_lang_code=None):
         if self.i18n:
             obj, lang_code = item
-            # Activate language from item-tuple or forced one before calling location.
             with translation.override(force_lang_code or lang_code):
                 return self._get('location', item)
         return self._get('location', item)
@@ -123,7 +102,6 @@ class Sitemap:
         return item.get_absolute_url()
 
     def get_protocol(self, protocol=None):
-        # Determine protocol
         if self.protocol is None and protocol is None:
             warnings.warn(
                 "The default sitemap protocol will be changed from 'http' to "
@@ -132,12 +110,9 @@ class Sitemap:
                 category=RemovedInDjango50Warning,
                 stacklevel=2,
             )
-        # RemovedInDjango50Warning: when the deprecation ends, replace 'http'
-        # with 'https'.
         return self.protocol or protocol or 'http'
 
     def get_domain(self, site=None):
-        # Determine domain
         if site is None:
             if django_apps.is_installed('django.contrib.sites'):
                 Site = django_apps.get_model('sites.Site')
@@ -160,7 +135,7 @@ class Sitemap:
     def _urls(self, page, protocol, domain):
         urls = []
         latest_lastmod = None
-        all_items_lastmod = True  # track if all items have a lastmod
+        all_items_lastmod = True
 
         paginator_page = self.paginator.page(page)
         for item in paginator_page.object_list:
@@ -219,7 +194,6 @@ class GenericSitemap(Sitemap):
         self.protocol = self.protocol or protocol
 
     def items(self):
-        # Make sure to return a clone; we don't want premature evaluation.
         return self.queryset.filter()
 
     def lastmod(self, item):

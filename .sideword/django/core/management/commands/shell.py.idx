@@ -1,0 +1,10 @@
+sideword/1  django/core/management/commands/shell.py  9 records  ~380 tok
+Command.python#assign:imported_objects                    lead  1L
+Command.python#if:not options['no_startup']               lead  2L
+Command.python#if:not options['no_startup']/for:pythonrc in OrderedSet([os.environ.get("PYTHONSTARTUP"), os.path.expanduser('~/.pythonrc.py')])/try lead  2L
+Command.python#try~1                                      lead  3L
+Command.python#try~1/except:Exception/call:print          lead  2L
+Command.python#try~2                                      lead  2L
+Command.python#call:code.interact                         lead  1L
+Command.handle#if:options['command']                      lead  1L
+Command.handle#if:sys.platform != 'win32' and not sys.stdin.isatty() and select.select([sys.stdin], [], [], 0)[0] lead  2L

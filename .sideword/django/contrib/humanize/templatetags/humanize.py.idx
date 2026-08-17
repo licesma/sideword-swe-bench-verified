@@ -1,0 +1,19 @@
+sideword/1  django/contrib/humanize/templatetags/humanize.py  18 records  ~580 tok
+ordinal                                                   doc    4L
+ordinal#return                                            lead   1L
+intcomma                                                  doc    4L
+intword_converters                                        lead   1L
+intword                                                   doc    5L
+apnumber                                                  doc    4L
+naturalday#decorator:register.filter                      lead   2L
+naturalday                                                doc    5L
+naturalday#try/except:AttributeError/return               lead   1L
+naturaltime#decorator:register.filter                     lead   2L
+naturaltime                                               doc    4L
+NaturalTimeFormatter.time_strings#key:past-hour           lead   1L
+NaturalTimeFormatter.time_strings#key:past-minute         lead   1L
+NaturalTimeFormatter.time_strings#key:past-second         lead   1L
+NaturalTimeFormatter.time_strings#key:future-second       lead   1L
+NaturalTimeFormatter.time_strings#key:future-minute       lead   1L
+NaturalTimeFormatter.time_strings#key:future-hour         lead   1L
+NaturalTimeFormatter.string_for#if:not isinstance(value, date) trail  1L

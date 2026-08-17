@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/sqlite3/features.py  4 records  ~190 tok
+DatabaseFeatures.can_use_chunked_reads                    lead  3L
+DatabaseFeatures.can_alter_table_rename_column            lead  1L
+DatabaseFeatures.supports_pragma_foreign_key_check        lead  2L
+DatabaseFeatures.supports_atomic_references_rename#if:platform.mac_ver()[0].startswith('10.15.') and Database.sqlite_version_info == (3, 28, 0) lead  2L

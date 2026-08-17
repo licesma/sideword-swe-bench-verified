@@ -1,0 +1,18 @@
+sideword/1  django/db/backends/base/introspection.py  17 records  ~1040 tok
+TableInfo                                                 lead  1L
+FieldInfo                                                 lead  1L
+BaseDatabaseIntrospection                                 doc   1L
+BaseDatabaseIntrospection.get_field_type                  doc   7L
+BaseDatabaseIntrospection.identifier_converter            doc   5L
+BaseDatabaseIntrospection.table_names                     doc   6L
+BaseDatabaseIntrospection.get_table_list                  doc   4L
+BaseDatabaseIntrospection.get_table_description           doc   4L
+BaseDatabaseIntrospection.django_table_names              doc   6L
+BaseDatabaseIntrospection.installed_models                doc   4L
+BaseDatabaseIntrospection.sequence_list                   doc   4L
+BaseDatabaseIntrospection.sequence_list#with:self.connection.cursor()/for:model in self.get_migratable_models()/for:f in model._meta.local_many_to_many/if:f.remote_field.through._meta.auto_created lead  2L
+BaseDatabaseIntrospection.get_sequences                   doc   5L
+BaseDatabaseIntrospection.get_relations                   doc   5L
+BaseDatabaseIntrospection.get_key_columns                 doc   5L
+BaseDatabaseIntrospection.get_primary_key_column          doc   3L
+BaseDatabaseIntrospection.get_constraints                 doc   18L

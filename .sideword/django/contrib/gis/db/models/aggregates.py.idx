@@ -1,0 +1,2 @@
+sideword/1  django/contrib/gis/db/models/aggregates.py  1 record  ~50 tok
+GeoAggregate.as_sql#call:connection.ops.check_expression_support lead  2L

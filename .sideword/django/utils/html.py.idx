@@ -1,0 +1,41 @@
+sideword/1  django/utils/html.py  40 records  ~1600 tok
+<module>                                                  doc    1L
+TRAILING_PUNCTUATION_CHARS                                lead   1L
+DOTS                                                      lead   1L
+escape                                                    doc    8L
+<module>#call:_js_escapes.update                          lead   1L
+escapejs                                                  doc    1L
+json_script                                               doc    5L
+conditional_escape                                        doc    6L
+format_html                                               doc    5L
+format_html_join                                          doc    13L
+linebreaks                                                doc    1L
+_strip_once                                               doc    3L
+strip_tags                                                doc    1L
+strip_tags#assign:value                                   lead   2L
+strip_tags#while:'<' in value and '>' in value/if:value.count('<') == new_value.count('<')/break lead   1L
+strip_spaces_between_tags                                 doc    1L
+smart_urlquote                                            doc    1L
+smart_urlquote.unquote_quote#return                       lead   3L
+smart_urlquote#try~1                                      lead   1L
+smart_urlquote#try~1/except:ValueError/return             lead   1L
+smart_urlquote#try~2/assign:netloc/arg:netloc             trail  1L
+smart_urlquote#try~2/except:UnicodeError                  trail  1L
+smart_urlquote#if:query/assign:query_parts                lead   2L
+smart_urlquote#if:query/assign:query                      lead   1L
+urlize                                                    doc    15L
+urlize.trim_punctuation                                   doc    4L
+urlize.trim_punctuation#assign:trimmed_something          lead   1L
+urlize.trim_punctuation#while:trimmed_something/for:opening, closing in WRAPPING_PUNCTUATION lead   1L
+urlize.trim_punctuation#while:trimmed_something/for:opening, closing in WRAPPING_PUNCTUATION/if:middle.endswith(closing) and middle.count(closing) == middle.count(opening) + 1 lead   1L
+urlize.trim_punctuation#while:trimmed_something/assign:middle_unescaped lead   3L
+urlize.is_email_simple                                    doc    1L
+urlize.is_email_simple#if:'@' not in value or value.startswith('@') or value.endswith('@') lead   1L
+urlize.is_email_simple#try/except:ValueError/return       lead   1L
+urlize.is_email_simple#if:'.' not in p2 or p2.startswith('.') lead   1L
+urlize#for:i, word in enumerate(words)/if:'.' in word or '@' in word or ':' in word/assign:lead, middle, trail~1 lead   3L
+urlize#for:i, word in enumerate(words)/if:'.' in word or '@' in word or ':' in word/assign:lead, middle, trail~2 lead   1L
+urlize#for:i, word in enumerate(words)/if:'.' in word or '@' in word or ':' in word/assign:url lead   1L
+urlize#for:i, word in enumerate(words)/if:'.' in word or '@' in word or ':' in word/if:url lead   1L
+avoid_wrapping                                            doc    4L
+html_safe                                                 doc    4L

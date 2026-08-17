@@ -1,0 +1,29 @@
+sideword/1  django/core/cache/backends/base.py  28 records  ~1290 tok
+<module>                                                  doc   1L
+DEFAULT_TIMEOUT                                           lead  2L
+MEMCACHE_MAX_KEY_LENGTH                                   lead  1L
+default_key_func                                          doc   7L
+get_key_func                                              doc   5L
+BaseCache.get_backend_timeout                             doc   4L
+BaseCache.get_backend_timeout#if:timeout == DEFAULT_TIMEOUT/elif:timeout == 0/assign:timeout lead  1L
+BaseCache.make_key                                        doc   7L
+BaseCache.add                                             doc   7L
+BaseCache.get                                             doc   4L
+BaseCache.set                                             doc   4L
+BaseCache.touch                                           doc   4L
+BaseCache.delete                                          doc   4L
+BaseCache.get_many                                        doc   7L
+BaseCache.get_or_set                                      doc   8L
+BaseCache.get_or_set#if:val is self._missing_key/return   lead  2L
+BaseCache.has_key                                         doc   3L
+BaseCache.incr                                            doc   4L
+BaseCache.decr                                            doc   4L
+BaseCache.__contains__                                    doc   3L
+BaseCache.__contains__#return                             lead  3L
+BaseCache.set_many                                        doc   11L
+BaseCache.delete_many                                     doc   5L
+BaseCache.clear                                           doc   1L
+BaseCache.validate_key                                    doc   5L
+BaseCache.incr_version                                    doc   4L
+BaseCache.decr_version                                    doc   4L
+BaseCache.close                                           doc   1L

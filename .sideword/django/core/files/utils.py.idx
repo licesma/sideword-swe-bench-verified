@@ -1,0 +1,4 @@
+sideword/1  django/core/files/utils.py  3 records  ~160 tok
+validate_file_name#if:os.path.basename(name) in {'', '.', '..'} lead  1L
+validate_file_name#if:allow_relative_path/assign:path     lead  3L
+FileProxyMixin                                            doc   8L

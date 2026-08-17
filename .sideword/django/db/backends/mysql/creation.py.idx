@@ -1,0 +1,4 @@
+sideword/1  django/db/backends/mysql/creation.py  3 records  ~170 tok
+DatabaseCreation._execute_create_test_db#try/except:Exception/if:len(e.args) < 1 or e.args[0] != 1007/call:self.log lead  1L
+DatabaseCreation._clone_test_db#with:self._nodb_cursor()/try/except:Exception/if:keepdb/return lead  1L
+DatabaseCreation._clone_db#with:subprocess.Popen(dump_cmd, stdout=subprocess.PIPE, env=dump_env)/with:subprocess.Popen(load_cmd, stdin=dump_proc.stdout, stdout=subprocess.DEVNULL, env=load_env)/call:dump_proc.stdout.close lead  1L

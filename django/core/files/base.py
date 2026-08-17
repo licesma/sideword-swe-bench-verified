@@ -46,10 +46,6 @@ class File(FileProxyMixin):
         raise AttributeError("Unable to determine the file's size.")
 
     def chunks(self, chunk_size=None):
-        """
-        Read the file and yield chunks of ``chunk_size`` bytes (defaults to
-        ``File.DEFAULT_CHUNK_SIZE``).
-        """
         chunk_size = chunk_size or self.DEFAULT_CHUNK_SIZE
         try:
             self.seek(0)
@@ -63,34 +59,19 @@ class File(FileProxyMixin):
             yield data
 
     def multiple_chunks(self, chunk_size=None):
-        """
-        Return ``True`` if you can expect multiple chunks.
-
-        NB: If a particular file representation is in memory, subclasses should
-        always return ``False`` -- there's no good reason to read from memory in
-        chunks.
-        """
         return self.size > (chunk_size or self.DEFAULT_CHUNK_SIZE)
 
     def __iter__(self):
-        # Iterate over this file-like object by newlines
         buffer_ = None
         for chunk in self.chunks():
             for line in chunk.splitlines(True):
                 if buffer_:
                     if endswith_cr(buffer_) and not equals_lf(line):
-                        # Line split after a \r newline; yield buffer_.
                         yield buffer_
-                        # Continue with line.
                     else:
-                        # Line either split without a newline (line
-                        # continues after buffer_) or with \r\n
-                        # newline (line == b'\n').
                         line = buffer_ + line
-                    # buffer_ handled, clear it.
                     buffer_ = None
 
-                # If this is the end of a \n or \r\n line, yield.
                 if endswith_lf(line):
                     yield line
                 else:
@@ -119,9 +100,6 @@ class File(FileProxyMixin):
 
 
 class ContentFile(File):
-    """
-    A File-like object that takes just raw content, rather than an actual file.
-    """
     def __init__(self, content, name=None):
         stream_class = StringIO if isinstance(content, str) else BytesIO
         super().__init__(stream_class(content), name=name)
@@ -141,20 +119,17 @@ class ContentFile(File):
         pass
 
     def write(self, data):
-        self.__dict__.pop('size', None)  # Clear the computed size.
+        self.__dict__.pop('size', None)
         return self.file.write(data)
 
 
 def endswith_cr(line):
-    """Return True if line (a text or bytestring) ends with '\r'."""
     return line.endswith('\r' if isinstance(line, str) else b'\r')
 
 
 def endswith_lf(line):
-    """Return True if line (a text or bytestring) ends with '\n'."""
     return line.endswith('\n' if isinstance(line, str) else b'\n')
 
 
 def equals_lf(line):
-    """Return True if line (a text or bytestring) equals '\n'."""
     return line == ('\n' if isinstance(line, str) else b'\n')

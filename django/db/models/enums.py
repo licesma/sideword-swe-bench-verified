@@ -7,7 +7,6 @@ __all__ = ['Choices', 'IntegerChoices', 'TextChoices']
 
 
 class ChoicesMeta(enum.EnumMeta):
-    """A metaclass for creating a enum choices."""
 
     def __new__(metacls, classname, bases, classdict, **kwds):
         labels = []
@@ -23,8 +22,6 @@ class ChoicesMeta(enum.EnumMeta):
             else:
                 label = key.replace('_', ' ').title()
             labels.append(label)
-            # Use dict.__setitem__() to suppress defenses against double
-            # assignment in enum's classdict.
             dict.__setitem__(classdict, key, value)
         cls = super().__new__(metacls, classname, bases, classdict, **kwds)
         for member, label in zip(cls.__members__.values(), labels):
@@ -33,7 +30,6 @@ class ChoicesMeta(enum.EnumMeta):
 
     def __contains__(cls, member):
         if not isinstance(member, enum.Enum):
-            # Allow non-enums to match against member values.
             return any(x.value == member for x in cls)
         return super().__contains__(member)
 
@@ -57,7 +53,6 @@ class ChoicesMeta(enum.EnumMeta):
 
 
 class Choices(enum.Enum, metaclass=ChoicesMeta):
-    """Class for creating enumerated choices."""
 
     @DynamicClassAttribute
     def label(self):
@@ -68,24 +63,17 @@ class Choices(enum.Enum, metaclass=ChoicesMeta):
         return True
 
     def __str__(self):
-        """
-        Use value when cast to str, so that Choices set as model instance
-        attributes are rendered as expected in templates and similar contexts.
-        """
         return str(self.value)
 
-    # A similar format was proposed for Python 3.10.
     def __repr__(self):
         return f'{self.__class__.__qualname__}.{self._name_}'
 
 
 class IntegerChoices(int, Choices):
-    """Class for creating enumerated integer choices."""
     pass
 
 
 class TextChoices(str, Choices):
-    """Class for creating enumerated string choices."""
 
     def _generate_next_value_(name, start, count, last_values):
         return name

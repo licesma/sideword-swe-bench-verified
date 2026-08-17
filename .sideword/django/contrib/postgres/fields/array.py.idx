@@ -1,0 +1,8 @@
+sideword/1  django/contrib/postgres/fields/array.py  7 records  ~210 tok
+ArrayField.__init__#if:hasattr(self.base_field, 'from_db_value') lead   2L
+ArrayField.check#if:self.base_field.remote_field/else/assign:base_errors lead   1L
+ArrayField.to_python#if:isinstance(value, str)/assign:vals lead   1L
+ArrayField.get_transform#if:'_' not in name/try/else/assign:index trail  1L
+ArrayField.get_transform#try/assign:end/arg:end           trail  1L
+ArrayLenTransform.as_sql#return                           lead   1L
+ArrayInLookup.get_prep_lookup#assign:prepared_values      lead   2L

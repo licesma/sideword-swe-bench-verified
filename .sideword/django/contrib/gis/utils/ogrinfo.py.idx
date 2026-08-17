@@ -1,0 +1,4 @@
+sideword/1  django/contrib/gis/utils/ogrinfo.py  3 records  ~110 tok
+<module>                                 doc   5L
+ogrinfo                                  doc   4L
+ogrinfo#if:isinstance(data_source, str)  lead  1L

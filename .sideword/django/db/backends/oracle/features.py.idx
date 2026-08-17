@@ -1,0 +1,5 @@
+sideword/1  django/db/backends/oracle/features.py  4 records  ~170 tok
+DatabaseFeatures.allows_group_by_lob                      lead  2L
+DatabaseFeatures.supports_select_for_update_with_limit    lead  1L
+DatabaseFeatures.ignores_table_name_case                  lead  2L
+DatabaseFeatures.django_test_expected_failures#item:'annotations.tests.NonAggregateAnnotationTestCase.test_custom_functions' lead  1L

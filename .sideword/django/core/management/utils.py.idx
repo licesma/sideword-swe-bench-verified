@@ -1,0 +1,10 @@
+sideword/1  django/core/management/utils.py  9 records  ~340 tok
+popen_wrapper                    doc   5L
+find_command#if:pathext is None  lead  1L
+find_command#for:ext in pathext  lead  1L
+find_command#for:p in path       lead  1L
+get_random_secret_key            doc   3L
+parse_apps_and_model_labels      doc   6L
+get_command_line_option          doc   5L
+normalize_path_patterns          doc   1L
+is_ignored_path                  doc   4L

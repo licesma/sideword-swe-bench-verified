@@ -1,0 +1,21 @@
+sideword/1  django/middleware/common.py  20 records  ~1000 tok
+CommonMiddleware                                          doc   17L
+CommonMiddleware.process_request                          doc   4L
+CommonMiddleware.process_request#assign:user_agent        lead  1L
+CommonMiddleware.process_request#assign:host              lead  1L
+CommonMiddleware.process_request#if:self.should_redirect_with_slash(request) lead  1L
+CommonMiddleware.process_request#if:redirect_url or path != request.get_full_path() lead  1L
+CommonMiddleware.should_redirect_with_slash               doc   4L
+CommonMiddleware.get_full_path_with_slash                 doc   6L
+CommonMiddleware.get_full_path_with_slash#assign:new_path~2 lead  1L
+CommonMiddleware.process_response                         doc   4L
+CommonMiddleware.process_response#if:response.status_code == 404 and self.should_redirect_with_slash(request) lead  2L
+CommonMiddleware.process_response#if:not response.streaming and not response.has_header('Content-Length') lead  2L
+BrokenLinkEmailsMiddleware.process_response               doc   1L
+BrokenLinkEmailsMiddleware.is_internal_request            doc   4L
+BrokenLinkEmailsMiddleware.is_internal_request#return     lead  1L
+BrokenLinkEmailsMiddleware.is_ignorable_request           doc   5L
+BrokenLinkEmailsMiddleware.is_ignorable_request#if:not referer lead  1L
+BrokenLinkEmailsMiddleware.is_ignorable_request#if:settings.APPEND_SLASH and uri.endswith('/') and referer == uri[:-1] lead  2L
+BrokenLinkEmailsMiddleware.is_ignorable_request#if:not self.is_internal_request(domain, referer) and '?' in referer lead  1L
+BrokenLinkEmailsMiddleware.is_ignorable_request#assign:parsed_referer lead  2L

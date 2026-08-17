@@ -1,0 +1,14 @@
+sideword/1  django/core/management/commands/showmigrations.py  13 records  ~390 tok
+Command.handle#assign:db                                  lead  1L
+Command.show_list                                         doc   4L
+Command.show_list#assign:loader                           lead  1L
+Command.show_list#if:app_names                            lead  1L
+Command.show_list#if:app_names/else                       lead  1L
+Command.show_list#for:app_name in app_names               lead  2L
+Command.show_list#for:app_name in app_names/for:node in graph.leaf_nodes(app_name)/for:plan_node in graph.forwards_plan(node)/if:plan_node not in shown and plan_node[0] == app_name/assign:title lead  1L
+Command.show_list#for:app_name in app_names/for:node in graph.leaf_nodes(app_name)/for:plan_node in graph.forwards_plan(node)/if:plan_node not in shown and plan_node[0] == app_name/if:applied_migration lead  1L
+Command.show_list#for:app_name in app_names/if:not shown  lead  1L
+Command.show_plan                                         doc   4L
+Command.show_plan#assign:loader                           lead  1L
+Command.show_plan#for:target in targets                   lead  1L
+Command.show_plan.print_deps                              lead  1L

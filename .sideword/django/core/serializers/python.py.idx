@@ -1,0 +1,13 @@
+sideword/1  django/core/serializers/python.py  12 records  ~490 tok
+<module>                                                  doc    5L
+Serializer                                                doc    3L
+Serializer._value_from_field#return                       lead   3L
+Deserializer                                              doc    6L
+Deserializer#assign:field_names_cache                     trail  1L
+Deserializer#for:d in object_list/try                     lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in d["fields"].items() lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in d["fields"].items()/if:ignorenonexistent and field_name not in field_names/continue lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in d["fields"].items()/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel) lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in d["fields"].items()/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel)/elif:field.remote_field and isinstance(field.remote_field, models.ManyToOneRel) lead   1L
+Deserializer#for:d in object_list/for:(field_name, field_value) in d["fields"].items()/if:field.remote_field and isinstance(field.remote_field, models.ManyToManyRel)/else lead   1L
+_get_model                                                doc    1L

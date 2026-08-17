@@ -1,0 +1,15 @@
+sideword/1  django/contrib/gis/gdal/datasource.py  14 records  ~650 tok
+<module>                                                  doc   35L
+DataSource                                                lead  4L
+DataSource                                                doc   1L
+DataSource.__init__#if:write                              lead  1L
+DataSource.encoding                                       lead  1L
+DataSource.__init__#if:isinstance(ds_input, (str, Path))/assign:ds_driver lead  1L
+DataSource.__init__#if:isinstance(ds_input, (str, Path))/try/assign:ds lead  1L
+DataSource.__init__#if:isinstance(ds_input, (str, Path))/try/except:GDALException/raise:GDALException lead  2L
+DataSource.__init__#if:ds/else/raise:GDALException        lead  1L
+DataSource.__getitem__                                    doc   1L
+DataSource.__len__                                        doc   1L
+DataSource.__str__                                        doc   1L
+DataSource.layer_count                                    doc   1L
+DataSource.name                                           doc   1L

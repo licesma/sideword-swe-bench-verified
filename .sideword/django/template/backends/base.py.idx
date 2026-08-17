@@ -1,0 +1,10 @@
+sideword/1  django/template/backends/base.py  9 records  ~370 tok
+BaseEngine.__init__                                       lead  2L
+BaseEngine.__init__                                       doc   5L
+BaseEngine.from_string                                    doc   5L
+BaseEngine.get_template                                   doc   5L
+BaseEngine.template_dirs#decorator:cached_property        lead  2L
+BaseEngine.template_dirs                                  doc   3L
+BaseEngine.template_dirs#assign:template_dirs             lead  1L
+BaseEngine.iter_template_filenames                        doc   6L
+BaseEngine.iter_template_filenames#for:template_dir in self.template_dirs/try/except:SuspiciousFileOperation/pass lead  2L

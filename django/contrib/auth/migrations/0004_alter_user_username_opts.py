@@ -8,7 +8,6 @@ class Migration(migrations.Migration):
         ('auth', '0003_alter_user_email_max_length'),
     ]
 
-    # No database changes; modifies validators and error_messages (#13147).
     operations = [
         migrations.AlterField(
             model_name='user',

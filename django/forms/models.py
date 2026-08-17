@@ -1,7 +1,3 @@
-"""
-Helper functions for creating Form classes from Django models
-and database field objects.
-"""
 from itertools import chain
 
 from django.core.exceptions import (
@@ -28,10 +24,6 @@ ALL_FIELDS = '__all__'
 
 
 def construct_instance(form, instance, fields=None, exclude=None):
-    """
-    Construct and return a model instance from the bound ``form``'s
-    ``cleaned_data``, but do not save the returned instance to the database.
-    """
     from django.db import models
     opts = instance._meta
 
@@ -45,16 +37,12 @@ def construct_instance(form, instance, fields=None, exclude=None):
             continue
         if exclude and f.name in exclude:
             continue
-        # Leave defaults for fields that aren't in POST data, except for
-        # checkbox inputs because they don't appear in POST data if not checked.
         if (
             f.has_default() and
             form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name)) and
             cleaned_data.get(f.name) in form[f.name].field.empty_values
         ):
             continue
-        # Defer saving file-type fields until after the other fields, so a
-        # callable upload_to can use the values from other fields.
         if isinstance(f, models.FileField):
             file_field_list.append(f)
         else:
@@ -66,20 +54,8 @@ def construct_instance(form, instance, fields=None, exclude=None):
     return instance
 
 
-# ModelForms #################################################################
 
 def model_to_dict(instance, fields=None, exclude=None):
-    """
-    Return a dict containing the data in ``instance`` suitable for passing as
-    a Form's ``initial`` keyword argument.
-
-    ``fields`` is an optional list of field names. If provided, return only the
-    named.
-
-    ``exclude`` is an optional list of field names. If provided, exclude the
-    named from the returned dict, even if they are listed in the ``fields``
-    argument.
-    """
     opts = instance._meta
     data = {}
     for f in chain(opts.concrete_fields, opts.private_fields, opts.many_to_many):
@@ -94,7 +70,6 @@ def model_to_dict(instance, fields=None, exclude=None):
 
 
 def apply_limit_choices_to_to_formfield(formfield):
-    """Apply limit_choices_to to the formfield's queryset if needed."""
     from django.db.models import Exists, OuterRef, Q
     if hasattr(formfield, 'queryset') and hasattr(formfield, 'get_limit_choices_to'):
         limit_choices_to = formfield.get_limit_choices_to()
@@ -103,7 +78,6 @@ def apply_limit_choices_to_to_formfield(formfield):
             if not isinstance(complex_filter, Q):
                 complex_filter = Q(**limit_choices_to)
             complex_filter &= Q(pk=OuterRef('pk'))
-            # Use Exists() to avoid potential duplicates.
             formfield.queryset = formfield.queryset.filter(
                 Exists(formfield.queryset.model._base_manager.filter(complex_filter)),
             )
@@ -113,40 +87,9 @@ def fields_for_model(model, fields=None, exclude=None, widgets=None,
                      formfield_callback=None, localized_fields=None,
                      labels=None, help_texts=None, error_messages=None,
                      field_classes=None, *, apply_limit_choices_to=True):
-    """
-    Return a dictionary containing form fields for the given model.
-
-    ``fields`` is an optional list of field names. If provided, return only the
-    named fields.
-
-    ``exclude`` is an optional list of field names. If provided, exclude the
-    named fields from the returned fields, even if they are listed in the
-    ``fields`` argument.
-
-    ``widgets`` is a dictionary of model field names mapped to a widget.
-
-    ``formfield_callback`` is a callable that takes a model field and returns
-    a form field.
-
-    ``localized_fields`` is a list of names of fields which should be localized.
-
-    ``labels`` is a dictionary of model field names mapped to a label.
-
-    ``help_texts`` is a dictionary of model field names mapped to a help text.
-
-    ``error_messages`` is a dictionary of model field names mapped to a
-    dictionary of error messages.
-
-    ``field_classes`` is a dictionary of model field names mapped to a form
-    field class.
-
-    ``apply_limit_choices_to`` is a boolean indicating if limit_choices_to
-    should be applied to a field's queryset.
-    """
     field_dict = {}
     ignored = []
     opts = model._meta
-    # Avoid circular import
     from django.db.models import Field as ModelField
     sortable_private_fields = [f for f in opts.private_fields if isinstance(f, ModelField)]
     for f in sorted(chain(opts.concrete_fields, sortable_private_fields, opts.many_to_many)):
@@ -228,9 +171,6 @@ class ModelFormMetaclass(DeclarativeFieldsMetaclass):
 
         opts = new_class._meta = ModelFormOptions(getattr(new_class, 'Meta', None))
 
-        # We check if a string was passed to `fields` or `exclude`,
-        # which is likely to be a mistake where the user typed ('foo') instead
-        # of ('foo',)
         for opt in ['fields', 'exclude', 'localized_fields']:
             value = getattr(opts, opt)
             if isinstance(value, str) and value != ALL_FIELDS:
@@ -243,7 +183,6 @@ class ModelFormMetaclass(DeclarativeFieldsMetaclass):
                 raise TypeError(msg)
 
         if opts.model:
-            # If a model is defined, extract form fields from it.
             if opts.fields is None and opts.exclude is None:
                 raise ImproperlyConfigured(
                     "Creating a ModelForm without either the 'fields' attribute "
@@ -252,19 +191,15 @@ class ModelFormMetaclass(DeclarativeFieldsMetaclass):
                 )
 
             if opts.fields == ALL_FIELDS:
-                # Sentinel for fields_for_model to indicate "get the list of
-                # fields from the model"
                 opts.fields = None
 
             fields = fields_for_model(
                 opts.model, opts.fields, opts.exclude, opts.widgets,
                 formfield_callback, opts.localized_fields, opts.labels,
                 opts.help_texts, opts.error_messages, opts.field_classes,
-                # limit_choices_to will be applied during ModelForm.__init__().
                 apply_limit_choices_to=False,
             )
 
-            # make sure opts.fields doesn't specify an invalid field
             none_model_fields = {k for k, v in fields.items() if not v}
             missing_fields = none_model_fields.difference(new_class.declared_fields)
             if missing_fields:
@@ -272,8 +207,6 @@ class ModelFormMetaclass(DeclarativeFieldsMetaclass):
                 message = message % (', '.join(missing_fields),
                                      opts.model.__name__)
                 raise FieldError(message)
-            # Override default model fields with any custom declared ones
-            # (plus, include all the other declared fields).
             fields.update(new_class.declared_fields)
         else:
             fields = new_class.declared_fields
@@ -292,18 +225,13 @@ class BaseModelForm(BaseForm):
         if opts.model is None:
             raise ValueError('ModelForm has no model class specified.')
         if instance is None:
-            # if we didn't get an instance, instantiate a new one
             self.instance = opts.model()
             object_data = {}
         else:
             self.instance = instance
             object_data = model_to_dict(instance, opts.fields, opts.exclude)
-        # if initial was provided, it should override the values from instance
         if initial is not None:
             object_data.update(initial)
-        # self._validate_unique will be set to True by BaseModelForm.clean().
-        # It is False by default so overriding self.clean() and failing to call
-        # super will stop validate_unique from being called.
         self._validate_unique = False
         super().__init__(
             data, files, auto_id, prefix, object_data, error_class,
@@ -314,39 +242,20 @@ class BaseModelForm(BaseForm):
             apply_limit_choices_to_to_formfield(formfield)
 
     def _get_validation_exclusions(self):
-        """
-        For backwards-compatibility, exclude several types of fields from model
-        validation. See tickets #12507, #12521, #12553.
-        """
         exclude = []
-        # Build up a list of fields that should be excluded from model field
-        # validation and unique checks.
         for f in self.instance._meta.fields:
             field = f.name
-            # Exclude fields that aren't on the form. The developer may be
-            # adding these values to the model after form validation.
             if field not in self.fields:
                 exclude.append(f.name)
 
-            # Don't perform model validation on fields that were defined
-            # manually on the form and excluded via the ModelForm's Meta
-            # class. See #12901.
             elif self._meta.fields and field not in self._meta.fields:
                 exclude.append(f.name)
             elif self._meta.exclude and field in self._meta.exclude:
                 exclude.append(f.name)
 
-            # Exclude fields that failed form validation. There's no need for
-            # the model fields to validate them as well.
             elif field in self._errors:
                 exclude.append(f.name)
 
-            # Exclude empty fields that are not required by the form, if the
-            # underlying model field is required. This keeps the model field
-            # from raising a required error. Note: don't exclude the field from
-            # validation if the model field allows blanks. If it does, the blank
-            # value may be included in a unique check, so cannot be excluded
-            # from validation.
             else:
                 form_field = self.fields[field]
                 field_value = self.cleaned_data.get(field)
@@ -359,12 +268,8 @@ class BaseModelForm(BaseForm):
         return self.cleaned_data
 
     def _update_errors(self, errors):
-        # Override any validation error messages defined at the model level
-        # with those defined at the form level.
         opts = self._meta
 
-        # Allow the model generated by construct_instance() to raise
-        # ValidationError and have them handled in the same way as others.
         if hasattr(errors, 'error_dict'):
             error_dict = errors.error_dict
         else:
@@ -391,13 +296,6 @@ class BaseModelForm(BaseForm):
 
         exclude = self._get_validation_exclusions()
 
-        # Foreign Keys being used to represent inline relationships
-        # are excluded from basic field value validation. This is for two
-        # reasons: firstly, the value may not be supplied (#12507; the
-        # case of providing new values to the admin); secondly the
-        # object being referred to may not yet fully exist (#12749).
-        # However, these fields *must* be included in uniqueness checks,
-        # so this can't be part of _get_validation_exclusions().
         for name, field in self.fields.items():
             if isinstance(field, InlineForeignKeyField):
                 exclude.append(name)
@@ -412,15 +310,10 @@ class BaseModelForm(BaseForm):
         except ValidationError as e:
             self._update_errors(e)
 
-        # Validate uniqueness if needed.
         if self._validate_unique:
             self.validate_unique()
 
     def validate_unique(self):
-        """
-        Call the instance's validate_unique() method and update the form's
-        validation errors if any were raised.
-        """
         exclude = self._get_validation_exclusions()
         try:
             self.instance.validate_unique(exclude=exclude)
@@ -428,16 +321,10 @@ class BaseModelForm(BaseForm):
             self._update_errors(e)
 
     def _save_m2m(self):
-        """
-        Save the many-to-many fields and generic relations for this form.
-        """
         cleaned_data = self.cleaned_data
         exclude = self._meta.exclude
         fields = self._meta.fields
         opts = self.instance._meta
-        # Note that for historical reasons we want to include also
-        # private_fields here. (GenericRelation was previously a fake
-        # m2m field).
         for f in chain(opts.many_to_many, opts.private_fields):
             if not hasattr(f, 'save_form_data'):
                 continue
@@ -449,11 +336,6 @@ class BaseModelForm(BaseForm):
                 f.save_form_data(self.instance, cleaned_data[f.name])
 
     def save(self, commit=True):
-        """
-        Save this form's self.instance object if commit=True. Otherwise, add
-        a save_m2m() method to the form which can be called after the instance
-        is saved manually at a later time. Return the model instance.
-        """
         if self.errors:
             raise ValueError(
                 "The %s could not be %s because the data didn't validate." % (
@@ -462,12 +344,9 @@ class BaseModelForm(BaseForm):
                 )
             )
         if commit:
-            # If committing, save the instance and the m2m data immediately.
             self.instance.save()
             self._save_m2m()
         else:
-            # If not committing, add a method to the form to allow deferred
-            # saving of m2m data.
             self.save_m2m = self._save_m2m
         return self.instance
 
@@ -482,41 +361,7 @@ def modelform_factory(model, form=ModelForm, fields=None, exclude=None,
                       formfield_callback=None, widgets=None, localized_fields=None,
                       labels=None, help_texts=None, error_messages=None,
                       field_classes=None):
-    """
-    Return a ModelForm containing form fields for the given model. You can
-    optionally pass a `form` argument to use as a starting point for
-    constructing the ModelForm.
 
-    ``fields`` is an optional list of field names. If provided, include only
-    the named fields in the returned fields. If omitted or '__all__', use all
-    fields.
-
-    ``exclude`` is an optional list of field names. If provided, exclude the
-    named fields from the returned fields, even if they are listed in the
-    ``fields`` argument.
-
-    ``widgets`` is a dictionary of model field names mapped to a widget.
-
-    ``localized_fields`` is a list of names of fields which should be localized.
-
-    ``formfield_callback`` is a callable that takes a model field and returns
-    a form field.
-
-    ``labels`` is a dictionary of model field names mapped to a label.
-
-    ``help_texts`` is a dictionary of model field names mapped to a help text.
-
-    ``error_messages`` is a dictionary of model field names mapped to a
-    dictionary of error messages.
-
-    ``field_classes`` is a dictionary of model field names mapped to a form
-    field class.
-    """
-    # Create the inner Meta class. FIXME: ideally, we should be able to
-    # construct a ModelForm without creating and passing in a temporary
-    # inner class.
-
-    # Build up a list of attributes that the Meta object will have.
     attrs = {'model': model}
     if fields is not None:
         attrs['fields'] = fields
@@ -535,16 +380,12 @@ def modelform_factory(model, form=ModelForm, fields=None, exclude=None,
     if field_classes is not None:
         attrs['field_classes'] = field_classes
 
-    # If parent form class already has an inner Meta, the Meta we're
-    # creating needs to inherit from the parent's inner meta.
     bases = (form.Meta,) if hasattr(form, 'Meta') else ()
     Meta = type('Meta', bases, attrs)
     if formfield_callback:
         Meta.formfield_callback = staticmethod(formfield_callback)
-    # Give this new form class a reasonable name.
     class_name = model.__name__ + 'Form'
 
-    # Class attributes for the new form class.
     form_class_attrs = {
         'Meta': Meta,
         'formfield_callback': formfield_callback
@@ -557,19 +398,13 @@ def modelform_factory(model, form=ModelForm, fields=None, exclude=None,
             "'exclude' explicitly is prohibited."
         )
 
-    # Instantiate type(form) in order to use the same metaclass as form.
     return type(form)(class_name, (form,), form_class_attrs)
 
 
-# ModelFormSets ##############################################################
 
 class BaseModelFormSet(BaseFormSet):
-    """
-    A ``FormSet`` for editing a queryset and/or adding new objects to it.
-    """
     model = None
 
-    # Set of fields that must be unique among forms of this set.
     unique_fields = set()
 
     def __init__(self, data=None, files=None, auto_id='id_%s', prefix=None,
@@ -579,7 +414,6 @@ class BaseModelFormSet(BaseFormSet):
         super().__init__(**{'data': data, 'files': files, 'auto_id': auto_id, 'prefix': prefix, **kwargs})
 
     def initial_form_count(self):
-        """Return the number of forms that are required in this FormSet."""
         if not self.is_bound:
             return len(self.get_queryset())
         return super().initial_form_count()
@@ -590,10 +424,6 @@ class BaseModelFormSet(BaseFormSet):
         return self._object_dict.get(pk)
 
     def _get_to_python(self, field):
-        """
-        If the field is a related field, fetch the concrete field's (that
-        is, the ultimate pointed-to field's) to_python.
-        """
         while field.remote_field is not None:
             field = field.remote_field.get_related_field()
         return field.to_python
@@ -606,23 +436,18 @@ class BaseModelFormSet(BaseFormSet):
                 try:
                     pk = self.data[pk_key]
                 except KeyError:
-                    # The primary key is missing. The user may have tampered
-                    # with POST data.
                     pass
                 else:
                     to_python = self._get_to_python(self.model._meta.pk)
                     try:
                         pk = to_python(pk)
                     except ValidationError:
-                        # The primary key exists but is an invalid value. The
-                        # user may have tampered with POST data.
                         pass
                     else:
                         kwargs['instance'] = self._existing_object(pk)
             else:
                 kwargs['instance'] = self.get_queryset()[i]
         elif self.initial_extra:
-            # Set initial values for extra forms
             try:
                 kwargs['initial'] = self.initial_extra[i - self.initial_form_count()]
             except IndexError:
@@ -639,36 +464,23 @@ class BaseModelFormSet(BaseFormSet):
             else:
                 qs = self.model._default_manager.get_queryset()
 
-            # If the queryset isn't already ordered we need to add an
-            # artificial ordering here to make sure that all formsets
-            # constructed from this queryset have the same form order.
             if not qs.ordered:
                 qs = qs.order_by(self.model._meta.pk.name)
 
-            # Removed queryset limiting here. As per discussion re: #13023
-            # on django-dev, max_num should not prevent existing
-            # related objects/inlines from being displayed.
             self._queryset = qs
         return self._queryset
 
     def save_new(self, form, commit=True):
-        """Save and return a new model instance for the given form."""
         return form.save(commit=commit)
 
     def save_existing(self, form, instance, commit=True):
-        """Save and return an existing model instance for the given form."""
         return form.save(commit=commit)
 
     def delete_existing(self, obj, commit=True):
-        """Deletes an existing model instance."""
         if commit:
             obj.delete()
 
     def save(self, commit=True):
-        """
-        Save model instances for every form, adding and changing instances
-        as necessary, and return the list of instances.
-        """
         if not commit:
             self.saved_forms = []
 
@@ -684,7 +496,6 @@ class BaseModelFormSet(BaseFormSet):
         self.validate_unique()
 
     def validate_unique(self):
-        # Collect unique_checks and date_checks to run from all the forms.
         all_unique_checks = set()
         all_date_checks = set()
         forms_to_delete = self.deleted_forms
@@ -696,61 +507,42 @@ class BaseModelFormSet(BaseFormSet):
             all_date_checks.update(date_checks)
 
         errors = []
-        # Do each of the unique checks (unique and unique_together)
         for uclass, unique_check in all_unique_checks:
             seen_data = set()
             for form in valid_forms:
-                # Get the data for the set of fields that must be unique among the forms.
                 row_data = (
                     field if field in self.unique_fields else form.cleaned_data[field]
                     for field in unique_check if field in form.cleaned_data
                 )
-                # Reduce Model instances to their primary key values
                 row_data = tuple(
                     d._get_pk_val() if hasattr(d, '_get_pk_val')
-                    # Prevent "unhashable type: list" errors later on.
                     else tuple(d) if isinstance(d, list)
                     else d for d in row_data
                 )
                 if row_data and None not in row_data:
-                    # if we've already seen it then we have a uniqueness failure
                     if row_data in seen_data:
-                        # poke error messages into the right places and mark
-                        # the form as invalid
                         errors.append(self.get_unique_error_message(unique_check))
                         form._errors[NON_FIELD_ERRORS] = self.error_class([self.get_form_error()])
-                        # remove the data from the cleaned_data dict since it was invalid
                         for field in unique_check:
                             if field in form.cleaned_data:
                                 del form.cleaned_data[field]
-                    # mark the data as seen
                     seen_data.add(row_data)
-        # iterate over each of the date checks now
         for date_check in all_date_checks:
             seen_data = set()
             uclass, lookup, field, unique_for = date_check
             for form in valid_forms:
-                # see if we have data for both fields
                 if (form.cleaned_data and form.cleaned_data[field] is not None and
                         form.cleaned_data[unique_for] is not None):
-                    # if it's a date lookup we need to get the data for all the fields
                     if lookup == 'date':
                         date = form.cleaned_data[unique_for]
                         date_data = (date.year, date.month, date.day)
-                    # otherwise it's just the attribute on the date/datetime
-                    # object
                     else:
                         date_data = (getattr(form.cleaned_data[unique_for], lookup),)
                     data = (form.cleaned_data[field],) + date_data
-                    # if we've already seen it then we have a uniqueness failure
                     if data in seen_data:
-                        # poke error messages into the right places and mark
-                        # the form as invalid
                         errors.append(self.get_date_error_message(date_check))
                         form._errors[NON_FIELD_ERRORS] = self.error_class([self.get_form_error()])
-                        # remove the data from the cleaned_data dict since it was invalid
                         del form.cleaned_data[field]
-                    # mark the data as seen
                     seen_data.add(data)
 
         if errors:
@@ -789,10 +581,6 @@ class BaseModelFormSet(BaseFormSet):
         forms_to_delete = self.deleted_forms
         for form in self.initial_forms:
             obj = form.instance
-            # If the pk is None, it means either:
-            # 1. The object is an unexpected empty model, created by invalid
-            #    POST data such as an object outside the formset's queryset.
-            # 2. The object was already deleted from the database.
             if obj.pk is None:
                 continue
             if form in forms_to_delete:
@@ -810,8 +598,6 @@ class BaseModelFormSet(BaseFormSet):
         for form in self.extra_forms:
             if not form.has_changed():
                 continue
-            # If someone has marked an add form for deletion, don't save the
-            # object.
             if self.can_delete and self._should_delete_form(form):
                 continue
             self.new_objects.append(self.save_new(form, commit=commit))
@@ -820,14 +606,8 @@ class BaseModelFormSet(BaseFormSet):
         return self.new_objects
 
     def add_fields(self, form, index):
-        """Add a hidden field for the object's primary key."""
         from django.db.models import AutoField, ForeignKey, OneToOneField
         self._pk_field = pk = self.model._meta.pk
-        # If a pk isn't editable, then it won't be on the form, so we need to
-        # add it here so we can tell which object is which when we get the
-        # data back. Generally, pk.editable should be false, but for some
-        # reason, auto_created pk fields and AutoField's editable attribute is
-        # True, so check for that as well.
 
         def pk_is_not_editable(pk):
             return (
@@ -838,9 +618,6 @@ class BaseModelFormSet(BaseFormSet):
             )
         if pk_is_not_editable(pk) or pk.name not in form.fields:
             if form.is_bound:
-                # If we're adding the related instance, ignore its primary key
-                # as it could be an auto-generated default which isn't actually
-                # in the database.
                 pk_value = None if form.instance._state.adding else form.instance.pk
             else:
                 try:
@@ -870,7 +647,6 @@ def modelformset_factory(model, form=ModelForm, formfield_callback=None,
                          labels=None, help_texts=None, error_messages=None,
                          min_num=None, validate_min=False, field_classes=None,
                          absolute_max=None, can_delete_extra=True):
-    """Return a FormSet class for the given Django model class."""
     meta = getattr(form, 'Meta', None)
     if (getattr(meta, 'fields', fields) is None and
             getattr(meta, 'exclude', exclude) is None):
@@ -892,10 +668,8 @@ def modelformset_factory(model, form=ModelForm, formfield_callback=None,
     return FormSet
 
 
-# InlineFormSets #############################################################
 
 class BaseInlineFormSet(BaseModelFormSet):
-    """A formset for child objects related to a parent."""
     def __init__(self, data=None, files=None, instance=None,
                  save_as_new=False, prefix=None, queryset=None, **kwargs):
         if instance is None:
@@ -912,8 +686,6 @@ class BaseInlineFormSet(BaseModelFormSet):
         self.unique_fields = {self.fk.name}
         super().__init__(data, files, prefix=prefix, queryset=qs, **kwargs)
 
-        # Add the generated field to form._meta.fields if it's defined to make
-        # sure validation isn't skipped on that field.
         if self.form._meta.fields and self.fk.name not in self.form._meta.fields:
             if isinstance(self.form._meta.fields, tuple):
                 self.form._meta.fields = list(self.form._meta.fields)
@@ -928,18 +700,13 @@ class BaseInlineFormSet(BaseModelFormSet):
         form = super()._construct_form(i, **kwargs)
         if self.save_as_new:
             mutable = getattr(form.data, '_mutable', None)
-            # Allow modifying an immutable QueryDict.
             if mutable is not None:
                 form.data._mutable = True
-            # Remove the primary key from the form's data, we are only
-            # creating new instances
             form.data[form.add_prefix(self._pk_field.name)] = None
-            # Remove the foreign key from the form's data
             form.data[form.add_prefix(self.fk.name)] = None
             if mutable is not None:
                 form.data._mutable = mutable
 
-        # Set the fk value here so that the form can do its validation.
         fk_value = self.instance.pk
         if self.fk.remote_field.field_name != self.fk.remote_field.model._meta.pk.name:
             fk_value = getattr(self.instance, self.fk.remote_field.field_name)
@@ -952,9 +719,6 @@ class BaseInlineFormSet(BaseModelFormSet):
         return cls.fk.remote_field.get_accessor_name(model=cls.model).replace('+', '')
 
     def save_new(self, form, commit=True):
-        # Ensure the latest copy of the related instance is present on each
-        # form (it may have been saved after the formset was originally
-        # instantiated).
         setattr(form.instance, self.fk.name, self.instance)
         return super().save_new(form, commit=commit)
 
@@ -964,21 +728,14 @@ class BaseInlineFormSet(BaseModelFormSet):
             name = self._pk_field.name
             kwargs = {'pk_field': True}
         else:
-            # The foreign key field might not be on the form, so we poke at the
-            # Model field to get the label, since we need that for error messages.
             name = self.fk.name
             kwargs = {
                 'label': getattr(form.fields.get(name), 'label', capfirst(self.fk.verbose_name))
             }
 
-        # The InlineForeignKeyField assumes that the foreign key relation is
-        # based on the parent model's pk. If this isn't the case, set to_field
-        # to correctly resolve the initial form value.
         if self.fk.remote_field.field_name != self.fk.remote_field.model._meta.pk.name:
             kwargs['to_field'] = self.fk.remote_field.field_name
 
-        # If we're adding a new object, ignore a parent's auto-generated key
-        # as it will be regenerated on the save request.
         if self.instance._state.adding:
             if kwargs.get('to_field') is not None:
                 to_field = self.instance._meta.get_field(kwargs['to_field'])
@@ -995,14 +752,6 @@ class BaseInlineFormSet(BaseModelFormSet):
 
 
 def _get_foreign_key(parent_model, model, fk_name=None, can_fail=False):
-    """
-    Find and return the ForeignKey from model to parent if there is one
-    (return None if can_fail is True and no such field exists). If fk_name is
-    provided, assume it is the name of the ForeignKey field. Unless can_fail is
-    True, raise an exception if there isn't a ForeignKey from model to
-    parent_model.
-    """
-    # avoid circular import
     from django.db.models import ForeignKey
     opts = model._meta
     if fk_name:
@@ -1020,7 +769,6 @@ def _get_foreign_key(parent_model, model, fk_name=None, can_fail=False):
                 "'%s' has no field named '%s'." % (model._meta.label, fk_name)
             )
     else:
-        # Try to discover what the ForeignKey from model to parent_model is
         fks_to_parent = [
             f for f in opts.fields
             if isinstance(f, ForeignKey) and (
@@ -1058,14 +806,7 @@ def inlineformset_factory(parent_model, model, form=ModelForm,
                           labels=None, help_texts=None, error_messages=None,
                           min_num=None, validate_min=False, field_classes=None,
                           absolute_max=None, can_delete_extra=True):
-    """
-    Return an ``InlineFormSet`` for the given kwargs.
-
-    ``fk_name`` must be provided if ``model`` has more than one ``ForeignKey``
-    to ``parent_model``.
-    """
     fk = _get_foreign_key(parent_model, model, fk_name=fk_name)
-    # enforce a max_num=1 when the foreign key to the parent model is unique.
     if fk.unique:
         max_num = 1
     kwargs = {
@@ -1095,13 +836,8 @@ def inlineformset_factory(parent_model, model, form=ModelForm,
     return FormSet
 
 
-# Fields #####################################################################
 
 class InlineForeignKeyField(Field):
-    """
-    A basic integer field that deals with validating the given value to a
-    given parent instance in an inline.
-    """
     widget = HiddenInput
     default_error_messages = {
         'invalid_choice': _('The inline value did not match the parent instance.'),
@@ -1123,9 +859,7 @@ class InlineForeignKeyField(Field):
         if value in self.empty_values:
             if self.pk_field:
                 return None
-            # if there is no value act as we did before.
             return self.parent_instance
-        # ensure the we compare the values as equal types.
         if self.to_field:
             orig = getattr(self.parent_instance, self.to_field)
         else:
@@ -1161,16 +895,12 @@ class ModelChoiceIterator:
         if self.field.empty_label is not None:
             yield ("", self.field.empty_label)
         queryset = self.queryset
-        # Can't use iterator() when queryset uses prefetch_related()
         if not queryset._prefetch_related_lookups:
             queryset = queryset.iterator()
         for obj in queryset:
             yield self.choice(obj)
 
     def __len__(self):
-        # count() adds a query but uses less memory since the QuerySet results
-        # won't be cached. In most cases, the choices will only be iterated on,
-        # and __len__() won't be called.
         return self.queryset.count() + (1 if self.field.empty_label is not None else 0)
 
     def __bool__(self):
@@ -1184,9 +914,6 @@ class ModelChoiceIterator:
 
 
 class ModelChoiceField(ChoiceField):
-    """A ChoiceField whose choices are a model QuerySet."""
-    # This class is a subclass of ChoiceField for purity, but it doesn't
-    # actually use any of ChoiceField's implementation.
     default_error_messages = {
         'invalid_choice': _('Select a valid choice. That choice is not one of'
                             ' the available choices.'),
@@ -1197,8 +924,6 @@ class ModelChoiceField(ChoiceField):
                  required=True, widget=None, label=None, initial=None,
                  help_text='', to_field_name=None, limit_choices_to=None,
                  blank=False, **kwargs):
-        # Call Field instead of ChoiceField __init__() because we don't need
-        # ChoiceField.__init__().
         Field.__init__(
             self, required=required, widget=widget, label=label,
             initial=initial, help_text=help_text, **kwargs
@@ -1211,22 +936,16 @@ class ModelChoiceField(ChoiceField):
         else:
             self.empty_label = empty_label
         self.queryset = queryset
-        self.limit_choices_to = limit_choices_to   # limit the queryset later.
+        self.limit_choices_to = limit_choices_to
         self.to_field_name = to_field_name
 
     def get_limit_choices_to(self):
-        """
-        Return ``limit_choices_to`` for this form field.
-
-        If it is a callable, invoke it and return the result.
-        """
         if callable(self.limit_choices_to):
             return self.limit_choices_to()
         return self.limit_choices_to
 
     def __deepcopy__(self, memo):
         result = super(ChoiceField, self).__deepcopy__(memo)
-        # Need to force a new ModelChoiceIterator to be created, bug #11183
         if self.queryset is not None:
             result.queryset = self.queryset.all()
         return result
@@ -1240,29 +959,13 @@ class ModelChoiceField(ChoiceField):
 
     queryset = property(_get_queryset, _set_queryset)
 
-    # this method will be used to create object labels by the QuerySetIterator.
-    # Override it to customize the label.
     def label_from_instance(self, obj):
-        """
-        Convert objects into strings and generate the labels for the choices
-        presented by this object. Subclasses can override this method to
-        customize the display of the choices.
-        """
         return str(obj)
 
     def _get_choices(self):
-        # If self._choices is set, then somebody must have manually set
-        # the property self.choices. In this case, just return self._choices.
         if hasattr(self, '_choices'):
             return self._choices
 
-        # Otherwise, execute the QuerySet in self.queryset to determine the
-        # choices dynamically. Return a fresh ModelChoiceIterator that has not been
-        # consumed. Note that we're instantiating a new ModelChoiceIterator *each*
-        # time _get_choices() is called (and, thus, each time self.choices is
-        # accessed) so that we can ensure the QuerySet has not been consumed. This
-        # construct might look complicated but it allows for lazy evaluation of
-        # the queryset.
         return self.iterator(self)
 
     choices = property(_get_choices, ChoiceField._set_choices)
@@ -1303,7 +1006,6 @@ class ModelChoiceField(ChoiceField):
 
 
 class ModelMultipleChoiceField(ModelChoiceField):
-    """A MultipleChoiceField whose choices are a model QuerySet."""
     widget = SelectMultiple
     hidden_widget = MultipleHiddenInput
     default_error_messages = {
@@ -1333,24 +1035,14 @@ class ModelMultipleChoiceField(ModelChoiceField):
                 code='invalid_list',
             )
         qs = self._check_values(value)
-        # Since this overrides the inherited ModelChoiceField.clean
-        # we run custom validators here
         self.run_validators(value)
         return qs
 
     def _check_values(self, value):
-        """
-        Given a list of possible PK values, return a QuerySet of the
-        corresponding objects. Raise a ValidationError if a given value is
-        invalid (not a valid PK, not in the queryset, etc.)
-        """
         key = self.to_field_name or 'pk'
-        # deduplicate given values to avoid creating many querysets or
-        # requiring the database backend deduplicate efficiently.
         try:
             value = frozenset(value)
         except TypeError:
-            # list of lists isn't hashable, for example
             raise ValidationError(
                 self.error_messages['invalid_list'],
                 code='invalid_list',

@@ -13,14 +13,10 @@ from django.utils._os import safe_join
 from django.utils.functional import LazyObject, empty
 from django.utils.module_loading import import_string
 
-# To keep track on which directories the finder has searched the static files.
 searched_locations = []
 
 
 class BaseFinder:
-    """
-    A base file finder to be used for custom staticfiles finder classes.
-    """
     def check(self, **kwargs):
         raise NotImplementedError(
             'subclasses may provide a check() method to verify the finder is '
@@ -28,31 +24,15 @@ class BaseFinder:
         )
 
     def find(self, path, all=False):
-        """
-        Given a relative file path, find an absolute file path.
-
-        If the ``all`` parameter is False (default) return only the first found
-        file path; if True, return a list of all found files paths.
-        """
         raise NotImplementedError('subclasses of BaseFinder must provide a find() method')
 
     def list(self, ignore_patterns):
-        """
-        Given an optional list of paths to ignore, return a two item iterable
-        consisting of the relative path and storage instance.
-        """
         raise NotImplementedError('subclasses of BaseFinder must provide a list() method')
 
 
 class FileSystemFinder(BaseFinder):
-    """
-    A static files finder that uses the ``STATICFILES_DIRS`` setting
-    to locate files.
-    """
     def __init__(self, app_names=None, *args, **kwargs):
-        # List of locations with static files
         self.locations = []
-        # Maps dir paths to an appropriate storage instance
         self.storages = {}
         for root in settings.STATICFILES_DIRS:
             if isinstance(root, (list, tuple)):
@@ -100,9 +80,6 @@ class FileSystemFinder(BaseFinder):
         return errors
 
     def find(self, path, all=False):
-        """
-        Look for files in the extra locations as defined in STATICFILES_DIRS.
-        """
         matches = []
         for prefix, root in self.locations:
             if root not in searched_locations:
@@ -115,10 +92,6 @@ class FileSystemFinder(BaseFinder):
         return matches
 
     def find_location(self, root, path, prefix=None):
-        """
-        Find a requested static file in a location and return the found
-        absolute path (or ``None`` if no match).
-        """
         if prefix:
             prefix = '%s%s' % (prefix, os.sep)
             if not path.startswith(prefix):
@@ -129,11 +102,7 @@ class FileSystemFinder(BaseFinder):
             return path
 
     def list(self, ignore_patterns):
-        """
-        List all files in all locations.
-        """
         for prefix, root in self.locations:
-            # Skip nonexistent directories.
             if os.path.isdir(root):
                 storage = self.storages[root]
                 for path in utils.get_files(storage, ignore_patterns):
@@ -141,17 +110,11 @@ class FileSystemFinder(BaseFinder):
 
 
 class AppDirectoriesFinder(BaseFinder):
-    """
-    A static files finder that looks in the directory of each app as
-    specified in the source_dir attribute.
-    """
     storage_class = FileSystemStorage
     source_dir = 'static'
 
     def __init__(self, app_names=None, *args, **kwargs):
-        # The list of apps that are handled
         self.apps = []
-        # Mapping of app names to storage instances
         self.storages = {}
         app_configs = apps.get_app_configs()
         if app_names:
@@ -167,18 +130,12 @@ class AppDirectoriesFinder(BaseFinder):
         super().__init__(*args, **kwargs)
 
     def list(self, ignore_patterns):
-        """
-        List all files in all app storages.
-        """
         for storage in self.storages.values():
-            if storage.exists(''):  # check if storage location exists
+            if storage.exists(''):
                 for path in utils.get_files(storage, ignore_patterns):
                     yield path, storage
 
     def find(self, path, all=False):
-        """
-        Look for files in the app directories.
-        """
         matches = []
         for app in self.apps:
             app_location = self.storages[app].location
@@ -192,11 +149,7 @@ class AppDirectoriesFinder(BaseFinder):
         return matches
 
     def find_in_app(self, app, path):
-        """
-        Find a requested static file in an app's static locations.
-        """
         storage = self.storages.get(app)
-        # Only try to find a file if the source dir actually exists.
         if storage and storage.exists(path):
             matched_path = storage.path(path)
             if matched_path:
@@ -204,10 +157,6 @@ class AppDirectoriesFinder(BaseFinder):
 
 
 class BaseStorageFinder(BaseFinder):
-    """
-    A base static files finder to be used to extended
-    with an own storage class.
-    """
     storage = None
 
     def __init__(self, storage=None, *args, **kwargs):
@@ -217,15 +166,11 @@ class BaseStorageFinder(BaseFinder):
             raise ImproperlyConfigured("The staticfiles storage finder %r "
                                        "doesn't have a storage class "
                                        "assigned." % self.__class__)
-        # Make sure we have a storage instance here.
         if not isinstance(self.storage, (Storage, LazyObject)):
             self.storage = self.storage()
         super().__init__(*args, **kwargs)
 
     def find(self, path, all=False):
-        """
-        Look for files in the default file storage, if it's local.
-        """
         try:
             self.storage.path('')
         except NotImplementedError:
@@ -241,17 +186,11 @@ class BaseStorageFinder(BaseFinder):
         return []
 
     def list(self, ignore_patterns):
-        """
-        List all files of the storage.
-        """
         for path in utils.get_files(self.storage, ignore_patterns):
             yield path, self.storage
 
 
 class DefaultStorageFinder(BaseStorageFinder):
-    """
-    A static files finder that uses the default storage backend.
-    """
     storage = default_storage
 
     def __init__(self, *args, **kwargs):
@@ -264,12 +203,6 @@ class DefaultStorageFinder(BaseStorageFinder):
 
 
 def find(path, all=False):
-    """
-    Find a static file with the given path using all enabled finders.
-
-    If ``all`` is ``False`` (default), return the first matching
-    absolute path (or ``None`` if no match). Otherwise return a list.
-    """
     searched_locations[:] = []
     matches = []
     for finder in get_finders():
@@ -281,7 +214,6 @@ def find(path, all=False):
         matches.extend(result)
     if matches:
         return matches
-    # No match.
     return [] if all else None
 
 
@@ -292,10 +224,6 @@ def get_finders():
 
 @functools.lru_cache(maxsize=None)
 def get_finder(import_path):
-    """
-    Import the staticfiles finder class described by import_path, where
-    import_path is the full Python path to the class.
-    """
     Finder = import_string(import_path)
     if not issubclass(Finder, BaseFinder):
         raise ImproperlyConfigured('Finder "%s" is not a subclass of "%s"' %

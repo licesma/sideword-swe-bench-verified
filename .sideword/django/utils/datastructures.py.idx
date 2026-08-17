@@ -1,0 +1,18 @@
+sideword/1  django/utils/datastructures.py  17 records  ~610 tok
+OrderedSet                                                doc   3L
+MultiValueDict.__getitem__                                doc   4L
+MultiValueDict.get                                        doc   4L
+MultiValueDict._getlist                                   doc   6L
+MultiValueDict.getlist                                    doc   4L
+MultiValueDict.setdefault#if:key not in self/assign:self[key] post  2L
+MultiValueDict.setlistdefault#if:key not in self/call:self.setlist/arg:key post  2L
+MultiValueDict.appendlist                                 doc   1L
+MultiValueDict.items                                      doc   4L
+MultiValueDict.lists                                      doc   1L
+MultiValueDict.values                                     doc   1L
+MultiValueDict.copy                                       doc   1L
+MultiValueDict.update                                     doc   1L
+MultiValueDict.dict                                       doc   1L
+ImmutableList.__delitem__                                 lead  1L
+DictWrapper                                               doc   8L
+DictWrapper.__getitem__                                   doc   5L

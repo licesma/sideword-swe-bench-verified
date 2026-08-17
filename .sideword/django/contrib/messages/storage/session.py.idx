@@ -1,0 +1,4 @@
+sideword/1  django/contrib/messages/storage/session.py  3 records  ~110 tok
+SessionStorage         doc  3L
+SessionStorage._get    doc  5L
+SessionStorage._store  doc  3L

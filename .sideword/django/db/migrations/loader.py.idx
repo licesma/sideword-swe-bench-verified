@@ -1,0 +1,40 @@
+sideword/1  django/db/migrations/loader.py  39 records  ~2020 tok
+MigrationLoader                                           doc    23L
+MigrationLoader.migrations_module                         doc    5L
+MigrationLoader.load_disk                                 doc    1L
+MigrationLoader.load_disk#for:app_config in apps.get_app_configs()/assign:module_name, explicit lead   1L
+MigrationLoader.load_disk#for:app_config in apps.get_app_configs()/try/else/if:not hasattr(module, '__path__') lead   1L
+MigrationLoader.load_disk#for:app_config in apps.get_app_configs()/try/else/if:getattr(module, '__file__', None) is None and not isinstance(module.__path__, list) lead   3L
+MigrationLoader.load_disk#for:app_config in apps.get_app_configs()/try/else/if:was_loaded lead   1L
+MigrationLoader.load_disk#for:app_config in apps.get_app_configs()/for:migration_name in migration_names lead   1L
+MigrationLoader.get_migration                             doc    1L
+MigrationLoader.get_migration_by_prefix                   doc    3L
+MigrationLoader.get_migration_by_prefix#assign:results    lead   1L
+MigrationLoader.check_key#if:key[0] == current_app        lead   4L
+MigrationLoader.check_key#if:key[0] == current_app/return lead   1L
+MigrationLoader.check_key#if:key[0] in self.unmigrated_apps/return lead   3L
+MigrationLoader.check_key#if:key[0] in self.migrated_apps/try/if:key[1] == "__first__"/else trail  1L
+MigrationLoader.add_internal_dependencies                 doc    4L
+MigrationLoader.add_internal_dependencies#for:parent in migration.dependencies/if:parent[0] == key[0] and parent[1] != '__first__' lead   1L
+MigrationLoader.add_external_dependencies#for:parent in migration.dependencies/if:key[0] == parent[0] lead   1L
+MigrationLoader.build_graph                               doc    5L
+MigrationLoader.build_graph#call:self.load_disk           lead   1L
+MigrationLoader.build_graph#if:self.connection is None    lead   1L
+MigrationLoader.graph                                     lead   2L
+MigrationLoader.build_graph#for:key, migration in self.disk_migrations.items()~1/if:migration.replaces lead   1L
+MigrationLoader.build_graph#for:key, migration in self.disk_migrations.items()~2/call:self.add_internal_dependencies lead   1L
+MigrationLoader.build_graph#for:key, migration in self.disk_migrations.items()~3 lead   1L
+MigrationLoader.build_graph#if:self.replace_migrations    lead   1L
+MigrationLoader.build_graph#if:self.replace_migrations/for:key, migration in self.replacements.items()/assign:applied_statuses lead   2L
+MigrationLoader.build_graph#if:self.replace_migrations/for:key, migration in self.replacements.items()/if:all(applied_statuses) lead   2L
+MigrationLoader.build_graph#if:self.replace_migrations/for:key, migration in self.replacements.items()/if:all(applied_statuses) or (not any(applied_statuses)) lead   2L
+MigrationLoader.build_graph#if:self.replace_migrations/for:key, migration in self.replacements.items()/if:all(applied_statuses) or (not any(applied_statuses))/else/call:self.graph.remove_replacement_node lead   3L
+MigrationLoader.build_graph#try                           lead   1L
+MigrationLoader.build_graph#try/except:NodeNotFoundError/assign:reverse_replacements lead   5L
+MigrationLoader.build_graph#try/except:NodeNotFoundError/if:exc.node in reverse_replacements lead   1L
+MigrationLoader.check_consistent_history                  doc    4L
+MigrationLoader.check_consistent_history#for:migration in applied/if:migration not in self.graph.nodes lead   1L
+MigrationLoader.check_consistent_history#for:migration in applied/for:parent in self.graph.node_map[migration].parents/if:parent not in applied/if:parent in self.replacements lead   2L
+MigrationLoader.detect_conflicts                          doc    5L
+MigrationLoader.project_state                             doc    6L
+MigrationLoader.collect_sql                               doc    4L

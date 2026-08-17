@@ -1,0 +1,4 @@
+sideword/1  django/contrib/auth/handlers/modwsgi.py  3 records  ~120 tok
+check_password                        doc   6L
+check_password#call:db.reset_queries  lead  2L
+groups_for_user                       doc   3L

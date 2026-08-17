@@ -1,0 +1,13 @@
+sideword/1  django/db/models/sql/subqueries.py  12 records  ~500 tok
+<module>                                                  doc   3L
+DeleteQuery                                               doc   1L
+DeleteQuery.delete_batch                                  doc   6L
+DeleteQuery.delete_batch#assign:num_deleted               lead  1L
+UpdateQuery                                               doc   1L
+UpdateQuery._setup_query                                  doc   4L
+UpdateQuery.add_update_values                             doc   5L
+UpdateQuery.add_update_fields                             doc   5L
+UpdateQuery.add_update_fields#for:field, model, val in values_seq/if:hasattr(val, 'resolve_expression')/assign:val lead  1L
+UpdateQuery.add_related_update                            doc   5L
+UpdateQuery.get_related_updates                           doc   5L
+AggregateQuery                                            doc   4L

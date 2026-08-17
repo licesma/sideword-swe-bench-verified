@@ -1,0 +1,8 @@
+sideword/1  django/db/migrations/operations/fields.py  7 records  ~180 tok
+FieldOperation.references_field#if:model_name_lower == self.model_name_lower lead  1L
+FieldOperation.references_field#if:self.field is None     lead  1L
+AddField                                                  doc   1L
+RemoveField                                               doc   1L
+AlterField                                                doc   4L
+RenameField                                               doc   1L
+RenameField.reduce#return                                 lead  2L

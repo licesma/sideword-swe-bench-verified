@@ -1,0 +1,6 @@
+sideword/1  django/db/backends/base/validation.py  5 records  ~200 tok
+BaseDatabaseValidation                                    doc   1L
+BaseDatabaseValidation.check_field#if:hasattr(self, 'check_field_type') and not getattr(field, 'remote_field', None) lead  1L
+BaseDatabaseValidation.check_field#assign:errors          post  1L
+BaseDatabaseValidation.check_field#if:hasattr(self, 'check_field_type') and not getattr(field, 'remote_field', None)/assign:db_supports_all_required_features lead  1L
+BaseDatabaseValidation.check_field#if:hasattr(self, 'check_field_type') and not getattr(field, 'remote_field', None)/if:db_supports_all_required_features/if:field_type is not None lead  1L

@@ -21,68 +21,44 @@ UNQUOTE_RE = _lazy_re_compile('_(?:%s)' % '|'.join([x[1:] for x in UNQUOTE_MAP])
 
 
 class FieldIsAForeignKeyColumnName(Exception):
-    """A field is a foreign key attname, i.e. <FK>_id."""
     pass
 
 
 def lookup_spawns_duplicates(opts, lookup_path):
-    """
-    Return True if the given lookup path spawns duplicates.
-    """
     lookup_fields = lookup_path.split(LOOKUP_SEP)
-    # Go through the fields (following all relations) and look for an m2m.
     for field_name in lookup_fields:
         if field_name == 'pk':
             field_name = opts.pk.name
         try:
             field = opts.get_field(field_name)
         except FieldDoesNotExist:
-            # Ignore query lookups.
             continue
         else:
             if hasattr(field, 'get_path_info'):
-                # This field is a relation; update opts to follow the relation.
                 path_info = field.get_path_info()
                 opts = path_info[-1].to_opts
                 if any(path.m2m for path in path_info):
-                    # This field is a m2m relation so duplicates must be
-                    # handled.
                     return True
     return False
 
 
 def prepare_lookup_value(key, value):
-    """
-    Return a lookup value prepared to be used in queryset filtering.
-    """
-    # if key ends with __in, split parameter into separate values
     if key.endswith('__in'):
         value = value.split(',')
-    # if key ends with __isnull, special case '' and the string literals 'false' and '0'
     elif key.endswith('__isnull'):
         value = value.lower() not in ('', 'false', '0')
     return value
 
 
 def quote(s):
-    """
-    Ensure that primary key values do not confuse the admin URLs by escaping
-    any '/', '_' and ':' and similarly problematic characters.
-    Similar to urllib.parse.quote(), except that the quoting is slightly
-    different so that it doesn't get automatically unquoted by the Web browser.
-    """
     return s.translate(QUOTE_MAP) if isinstance(s, str) else s
 
 
 def unquote(s):
-    """Undo the effects of quote()."""
     return UNQUOTE_RE.sub(lambda m: UNQUOTE_MAP[m[0]], s)
 
 
 def flatten(fields):
-    """
-    Return a list which is a single level of flattening of the original list.
-    """
     flat = []
     for field in fields:
         if isinstance(field, (list, tuple)):
@@ -93,7 +69,6 @@ def flatten(fields):
 
 
 def flatten_fieldsets(fieldsets):
-    """Return a list of field names from an admin fieldsets structure."""
     field_names = []
     for name, opts in fieldsets:
         field_names.extend(
@@ -103,13 +78,6 @@ def flatten_fieldsets(fieldsets):
 
 
 def get_deleted_objects(objs, request, admin_site):
-    """
-    Find all objects related to ``objs`` that should also be deleted. ``objs``
-    must be a homogeneous iterable of objects (e.g. a QuerySet).
-
-    Return a nested list of strings suitable for display in the
-    template with the ``unordered_list`` filter.
-    """
     try:
         obj = objs[0]
     except IndexError:
@@ -137,17 +105,13 @@ def get_deleted_objects(objs, request, admin_site):
                                        opts.model_name),
                                     None, (quote(obj.pk),))
             except NoReverseMatch:
-                # Change url doesn't exist -- don't display link to edit
                 return no_edit_link
 
-            # Display a link to the admin page.
             return format_html('{}: <a href="{}">{}</a>',
                                capfirst(opts.verbose_name),
                                admin_url,
                                obj)
         else:
-            # Don't display link to edit, because it either has no
-            # admin or is edited inline.
             return no_edit_link
 
     to_delete = collector.nested(format_callback)
@@ -161,7 +125,7 @@ def get_deleted_objects(objs, request, admin_site):
 class NestedObjects(Collector):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.edges = {}  # {from_instance: [to_instances]}
+        self.edges = {}
         self.protected = set()
         self.model_objs = defaultdict(set)
 
@@ -206,9 +170,6 @@ class NestedObjects(Collector):
         return ret
 
     def nested(self, format_callback=None):
-        """
-        Return the graph as a nested list.
-        """
         seen = set()
         roots = []
         for root in self.edges.get(None, ()):
@@ -216,20 +177,10 @@ class NestedObjects(Collector):
         return roots
 
     def can_fast_delete(self, *args, **kwargs):
-        """
-        We always want to load the objects into memory so that we can display
-        them to the user in confirm page.
-        """
         return False
 
 
 def model_format_dict(obj):
-    """
-    Return a `dict` with keys 'verbose_name' and 'verbose_name_plural',
-    typically for use with string formatting.
-
-    `obj` may be a `Model` instance, `Model` subclass, or `QuerySet` instance.
-    """
     if isinstance(obj, (models.Model, models.base.ModelBase)):
         opts = obj._meta
     elif isinstance(obj, models.query.QuerySet):
@@ -243,14 +194,6 @@ def model_format_dict(obj):
 
 
 def model_ngettext(obj, n=None):
-    """
-    Return the appropriate `verbose_name` or `verbose_name_plural` value for
-    `obj` depending on the count `n`.
-
-    `obj` may be a `Model` instance, `Model` subclass, or `QuerySet` instance.
-    If `obj` is a `QuerySet` instance, `n` is optional and the length of the
-    `QuerySet` is used.
-    """
     if isinstance(obj, models.query.QuerySet):
         if n is None:
             n = obj.count()
@@ -265,8 +208,6 @@ def lookup_field(name, obj, model_admin=None):
     try:
         f = _get_non_gfk_field(opts, name)
     except (FieldDoesNotExist, FieldIsAForeignKeyColumnName):
-        # For non-field values, the value is either a method, property or
-        # returned via a callable.
         if callable(name):
             attr = name
             value = attr(obj)
@@ -287,20 +228,11 @@ def lookup_field(name, obj, model_admin=None):
 
 
 def _get_non_gfk_field(opts, name):
-    """
-    For historical reasons, the admin app relies on GenericForeignKeys as being
-    "not found" by get_field(). This could likely be cleaned up.
-
-    Reverse relations should also be excluded as these aren't attributes of the
-    model (rather something like `foo_set`).
-    """
     field = opts.get_field(name)
     if (field.is_relation and
-            # Generic foreign keys OR reverse relations
             ((field.many_to_one and not field.related_model) or field.one_to_many)):
         raise FieldDoesNotExist()
 
-    # Avoid coercing <FK>_id fields to FK
     if field.is_relation and not field.many_to_many and hasattr(field, 'attname') and field.attname == name:
         raise FieldIsAForeignKeyColumnName()
 
@@ -308,20 +240,12 @@ def _get_non_gfk_field(opts, name):
 
 
 def label_for_field(name, model, model_admin=None, return_attr=False, form=None):
-    """
-    Return a sensible label for a field name. The name can be a callable,
-    property (but not created with @property decorator), or the name of an
-    object's attribute, as well as a model field. If return_attr is True, also
-    return the resolved attribute (which could be a callable). This will be
-    None if (and only if) the name refers to a field.
-    """
     attr = None
     try:
         field = _get_non_gfk_field(model._meta, name)
         try:
             label = field.verbose_name
         except AttributeError:
-            # field is likely a ForeignObjectRel
             label = field.related_model._meta.verbose_name
     except FieldDoesNotExist:
         if name == "__str__":
@@ -384,8 +308,6 @@ def display_for_field(value, field, empty_value_display):
 
     if getattr(field, 'flatchoices', None):
         return dict(field.flatchoices).get(value, empty_value_display)
-    # BooleanField needs special-case null-handling, so it comes before the
-    # general null test.
     elif isinstance(field, models.BooleanField):
         return _boolean_icon(value)
     elif value is None:
@@ -442,26 +364,17 @@ def get_model_from_relation(field):
 
 
 def reverse_field_path(model, path):
-    """ Create a reversed field path.
-
-    E.g. Given (Order, "user__groups"),
-    return (Group, "user__order").
-
-    Final field must be a related model, not a data field.
-    """
     reversed_path = []
     parent = model
     pieces = path.split(LOOKUP_SEP)
     for piece in pieces:
         field = parent._meta.get_field(piece)
-        # skip trailing data field if extant:
-        if len(reversed_path) == len(pieces) - 1:  # final iteration
+        if len(reversed_path) == len(pieces) - 1:
             try:
                 get_model_from_relation(field)
             except NotRelationField:
                 break
 
-        # Field should point to another model
         if field.is_relation and not (field.auto_created and not field.concrete):
             related_name = field.related_query_name()
             parent = field.remote_field.model
@@ -473,14 +386,6 @@ def reverse_field_path(model, path):
 
 
 def get_fields_from_path(model, path):
-    """ Return list of Fields given path relative to model.
-
-    e.g. (ModelX, "user__groups__name") -> [
-        <django.db.models.fields.related.ForeignKey object at 0x...>,
-        <django.db.models.fields.related.ManyToManyField object at 0x...>,
-        <django.db.models.fields.CharField object at 0x...>,
-    ]
-    """
     pieces = path.split(LOOKUP_SEP)
     fields = []
     for piece in pieces:
@@ -493,19 +398,8 @@ def get_fields_from_path(model, path):
 
 
 def construct_change_message(form, formsets, add):
-    """
-    Construct a JSON structure describing changes from a changed object.
-    Translations are deactivated so that strings are stored untranslated.
-    Translation happens later on LogEntry access.
-    """
-    # Evaluating `form.changed_data` prior to disabling translations is required
-    # to avoid fields affected by localization from being included incorrectly,
-    # e.g. where date formats differ such as MM/DD/YYYY vs DD/MM/YYYY.
     changed_data = form.changed_data
     with translation_override(None):
-        # Deactivate translations while fetching verbose_name for form
-        # field labels and using `field_name`, if verbose_name is not provided.
-        # Translations will happen later on LogEntry access.
         changed_field_labels = _get_changed_field_labels_from_form(form, changed_data)
 
     change_message = []

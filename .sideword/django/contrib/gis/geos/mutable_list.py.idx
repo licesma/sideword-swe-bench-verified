@@ -1,0 +1,38 @@
+sideword/1  django/contrib/gis/geos/mutable_list.py  37 records  ~1090 tok
+<module>#import:functools                                 lead  2L
+<module>                                                  doc   8L
+ListMixin                                                 doc   40L
+ListMixin.__init__                                        lead  1L
+ListMixin.__getitem__                                     doc   1L
+ListMixin.__delitem__                                     doc   1L
+ListMixin.__delitem__#assign:origLen                      lead  1L
+ListMixin.__setitem__                                     doc   1L
+ListMixin.__add__                                         lead  1L
+ListMixin.__add__                                         doc   1L
+ListMixin.__radd__                                        doc   1L
+ListMixin.__iadd__                                        doc   1L
+ListMixin.__mul__                                         doc   1L
+ListMixin.__rmul__                                        doc   1L
+ListMixin.__imul__                                        doc   1L
+ListMixin.__eq__#for:i in range(olen)/try/except:IndexError/return lead  1L
+ListMixin.__lt__#for:i in range(olen)/try/except:IndexError/return lead  1L
+ListMixin.count                                           lead  2L
+ListMixin.count                                           doc   1L
+ListMixin.index                                           doc   1L
+ListMixin.append                                          lead  1L
+ListMixin.append                                          doc   1L
+ListMixin.extend                                          doc   1L
+ListMixin.insert                                          doc   1L
+ListMixin.pop                                             doc   1L
+ListMixin.remove                                          doc   1L
+ListMixin.reverse                                         doc   1L
+ListMixin.sort                                            doc   1L
+ListMixin._rebuild                                        lead  1L
+ListMixin._set_slice                                      doc   1L
+ListMixin._set_slice#if:index.step is None                lead  2L
+ListMixin._assign_extended_slice_rebuild                  doc   1L
+ListMixin._assign_extended_slice_rebuild#if:len(valueList) != len(indexList) lead  1L
+ListMixin._assign_extended_slice_rebuild#assign:newLen    lead  1L
+ListMixin._assign_extended_slice                          doc   1L
+ListMixin._assign_extended_slice#if:len(valueList) != len(indexList) lead  1L
+ListMixin._assign_simple_slice                            doc   1L

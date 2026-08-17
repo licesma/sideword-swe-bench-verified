@@ -1,0 +1,8 @@
+sideword/1  django/utils/datetime_safe.py  7 records  ~240 tok
+<module>                lead  8L
+new_date                doc   1L
+new_datetime            doc   3L
+_illegal_formatting     lead  2L
+_findall#assign:sites   lead  1L
+strftime#assign:delta   lead  2L
+strftime#assign:year~3  lead  1L

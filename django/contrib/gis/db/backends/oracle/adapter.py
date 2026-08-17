@@ -8,13 +8,6 @@ class OracleSpatialAdapter(WKTAdapter):
     input_size = CLOB
 
     def __init__(self, geom):
-        """
-        Oracle requires that polygon rings are in proper orientation. This
-        affects spatial operations and an invalid orientation may cause
-        failures. Correct orientations are:
-         * Outer ring - counter clockwise
-         * Inner ring(s) - clockwise
-        """
         if isinstance(geom, Polygon):
             if self._polygon_must_be_fixed(geom):
                 geom = self._fix_polygon(geom)
@@ -37,7 +30,6 @@ class OracleSpatialAdapter(WKTAdapter):
 
     @classmethod
     def _fix_polygon(cls, poly, clone=True):
-        """Fix single polygon orientation as described in __init__()."""
         if clone:
             poly = poly.clone()
 
@@ -52,10 +44,6 @@ class OracleSpatialAdapter(WKTAdapter):
 
     @classmethod
     def _fix_geometry_collection(cls, coll):
-        """
-        Fix polygon orientations in geometry collections as described in
-        __init__().
-        """
         coll = coll.clone()
         for i, geom in enumerate(coll):
             if isinstance(geom, Polygon):

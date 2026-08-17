@@ -1,0 +1,20 @@
+sideword/1  django/dispatch/dispatcher.py  19 records  ~1480 tok
+NO_RECEIVERS                                              lead  1L
+Signal                                                    doc   8L
+Signal.__init__                                           doc   3L
+Signal.sender_receivers_cache                             lead  5L
+Signal.connect                                            doc   32L
+Signal.connect#if:settings.configured and settings.DEBUG  lead  1L
+Signal.connect#if:settings.configured and settings.DEBUG/if:not func_accepts_kwargs(receiver) lead  1L
+Signal.connect#if:weak/if:hasattr(receiver, '__self__') and hasattr(receiver, '__func__') lead  1L
+Signal.disconnect                                         doc   18L
+Signal.send                                               doc   17L
+Signal.send_robust                                        doc   18L
+Signal.send_robust#assign:responses                       lead  2L
+Signal._clear_dead_receivers#if:self._dead_receivers      lead  1L
+Signal._live_receivers                                    doc   6L
+Signal._live_receivers#if:self.use_caching and not self._dead_receivers/if:receivers is NO_RECEIVERS lead  2L
+Signal._live_receivers#if:receivers is None/with:self.lock/if:self.use_caching/if:not receivers/else/assign:self.sender_receivers_cache[sender] lead  1L
+Signal._live_receivers#for:receiver in receivers/if:isinstance(receiver, weakref.ReferenceType)/assign:receiver lead  1L
+Signal._remove_receiver#assign:self._dead_receivers       lead  6L
+receiver                                                  doc   12L

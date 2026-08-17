@@ -1,0 +1,13 @@
+sideword/1  django/core/management/color.py  12 records  ~360 tok
+<module>                                                  doc     3L
+supports_color                                            doc     4L
+supports_color.vt_codes_enabled_in_windows_registry       doc     4L
+supports_color.vt_codes_enabled_in_windows_registry#try/import:winreg lead    1L
+supports_color#assign:is_a_tty                            lead    1L
+supports_color#return                                     lead~1  1L
+supports_color#return                                     lead~2  1L
+make_style                                                doc     5L
+make_style#for:role in termcolors.PALETTES[termcolors.NOCOLOR_PALETTE] lead    3L
+make_style#assign:style.ERROR_OUTPUT                      lead    2L
+no_style                                                  doc     3L
+color_style                                               doc     3L

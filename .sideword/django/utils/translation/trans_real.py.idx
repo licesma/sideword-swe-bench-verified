@@ -1,0 +1,51 @@
+sideword/1  django/utils/translation/trans_real.py  50 records  ~2130 tok
+<module>                                                  doc    1L
+_translations                                             lead   2L
+_default                                                  lead   1L
+CONTEXT_SEPARATOR                                         lead   1L
+accept_language_re                                        lead   2L
+reset_cache                                               doc    4L
+TranslationCatalog                                        doc    4L
+TranslationCatalog.update#for:cat, plural in zip(self._catalogs, self._plurals) lead   1L
+DjangoTranslation                                         doc    8L
+DjangoTranslation.__init__                                doc    1L
+DjangoTranslation.plural                                  lead   2L
+DjangoTranslation.__init__#if:self.domain == 'django'/if:localedirs is not None/call:warnings.warn lead   1L
+DjangoTranslation.__init__#if:self.__language == settings.LANGUAGE_CODE and self.domain == 'django' and self._catalog is None/raise:OSError lead   1L
+DjangoTranslation.__init__#if:self._catalog is None/assign:self._catalog lead   1L
+DjangoTranslation._new_gnu_trans                          doc    7L
+DjangoTranslation._init_translation_catalog               doc    1L
+DjangoTranslation._add_installed_apps_translations        doc    1L
+DjangoTranslation._add_local_translations                 doc    1L
+DjangoTranslation._add_fallback                           doc    1L
+DjangoTranslation._add_fallback#if:self.__language == settings.LANGUAGE_CODE or self.__language.startswith('en') lead   2L
+DjangoTranslation._add_fallback#if:self.domain == 'django'/assign:default_translation lead   1L
+DjangoTranslation.merge                                   doc    1L
+DjangoTranslation.merge#if:not getattr(other, '_catalog', None)/return trail  1L
+DjangoTranslation.merge#if:self._catalog is None/assign:self.plural lead   1L
+DjangoTranslation.language                                doc    1L
+DjangoTranslation.to_language                             doc    1L
+translation                                               doc    3L
+activate                                                  doc    4L
+deactivate                                                doc    4L
+deactivate_all                                            doc    5L
+get_language                                              doc    1L
+get_language#return                                       lead   1L
+get_language_bidi                                         doc    6L
+catalog                                                   doc    5L
+gettext                                                   doc    5L
+gettext#if:eol_message/else/assign:result                 lead   2L
+pgettext#if:CONTEXT_SEPARATOR in result/assign:result     lead   1L
+gettext_noop                                              doc    6L
+ngettext                                                  doc    4L
+npgettext#if:CONTEXT_SEPARATOR in result/assign:result    lead   1L
+all_locale_paths                                          doc    3L
+check_for_language                                        doc    9L
+check_for_language#if:lang_code is None or not language_code_re.search(lang_code) lead   1L
+get_languages                                             doc    3L
+get_supported_language_variant                            doc    11L
+get_supported_language_variant#if:lang_code/assign:possible_lang_codes lead   2L
+get_supported_language_variant#if:lang_code/if:not strict/for:supported_code in supported_lang_codes lead   1L
+get_language_from_path                                    doc    6L
+get_language_from_request                                 doc    9L
+parse_accept_lang_header                                  doc    6L

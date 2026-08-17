@@ -1,0 +1,13 @@
+sideword/1  django/core/files/uploadedfile.py  12 records  ~420 tok
+<module>                                                  doc   3L
+UploadedFile                                              doc   7L
+UploadedFile._set_name#if:name is not None                lead  1L
+UploadedFile._set_name#if:name is not None/assign:name~1  lead  1L
+UploadedFile._set_name#if:name is not None/if:len(name) > 255 lead  1L
+TemporaryUploadedFile                                     doc   3L
+TemporaryUploadedFile.temporary_file_path                 doc   1L
+TemporaryUploadedFile.close#try/except:FileNotFoundError/pass lead  3L
+InMemoryUploadedFile                                      doc   3L
+InMemoryUploadedFile.multiple_chunks#return               lead  1L
+SimpleUploadedFile                                        doc   3L
+SimpleUploadedFile.from_dict                              doc   6L

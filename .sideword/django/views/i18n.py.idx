@@ -1,0 +1,10 @@
+sideword/1  django/views/i18n.py  9 records  ~620 tok
+set_language                                              doc   10L
+get_formats                                               doc   1L
+JavaScriptCatalog                                         doc   11L
+JavaScriptCatalog.get#assign:packages~1                   lead  2L
+JavaScriptCatalog.get_paths#return                        lead  1L
+JavaScriptCatalog._num_plurals                            doc   4L
+JavaScriptCatalog._plural_string                          doc   4L
+JavaScriptCatalog.get_plural#if:plural is not None/assign:plural lead  3L
+JSONCatalog                                               doc   16L

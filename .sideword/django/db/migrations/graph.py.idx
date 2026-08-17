@@ -1,0 +1,21 @@
+sideword/1  django/db/migrations/graph.py  20 records  ~1350 tok
+Node                                                      doc   4L
+DummyNode                                                 doc   7L
+MigrationGraph                                            doc   21L
+MigrationGraph.add_dependency                             doc   5L
+MigrationGraph.remove_replaced_nodes                      doc   5L
+MigrationGraph.remove_replaced_nodes#assign:replaced      lead  1L
+MigrationGraph.remove_replaced_nodes#for:replaced_key in replaced/if:replaced_node/for:child in replaced_node.children/if:child.key not in replaced lead  3L
+MigrationGraph.remove_replaced_nodes#for:replaced_key in replaced/if:replaced_node/for:parent in replaced_node.parents/if:parent.key not in replaced lead  1L
+MigrationGraph.remove_replacement_node                    doc   6L
+MigrationGraph.remove_replacement_node#assign:replaced_nodes~2 lead  2L
+MigrationGraph.remove_replacement_node#for:parent in replacement_node.parents/call:parent.children.remove/arg:replacement_node post  2L
+MigrationGraph.validate_consistency                       doc   1L
+MigrationGraph.forwards_plan                              doc   5L
+MigrationGraph.backwards_plan                             doc   5L
+MigrationGraph.iterative_dfs                              doc   1L
+MigrationGraph.root_nodes                                 doc   4L
+MigrationGraph.leaf_nodes                                 doc   7L
+MigrationGraph.ensure_not_cyclic#assign:todo              lead  2L
+MigrationGraph.ensure_not_cyclic#while:todo/while:stack/for:child in self.node_map[top].children/assign:node lead  2L
+MigrationGraph.make_state                                 doc   5L

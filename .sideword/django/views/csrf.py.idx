@@ -1,0 +1,6 @@
+sideword/1  django/views/csrf.py  5 records  ~230 tok
+CSRF_FAILURE_TEMPLATE                                     lead~1  3L
+CSRF_FAILURE_TEMPLATE                                     lead~2  3L
+csrf_failure                                              doc     3L
+csrf_failure#try/except:TemplateDoesNotExist/if:template_name == CSRF_FAILURE_TEMPLATE_NAME/assign:t lead    1L
+csrf_failure#try/except:TemplateDoesNotExist/if:template_name == CSRF_FAILURE_TEMPLATE_NAME/else/raise lead    1L

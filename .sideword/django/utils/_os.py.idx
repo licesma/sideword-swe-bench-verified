@@ -1,0 +1,5 @@
+sideword/1  django/utils/_os.py  4 records  ~300 tok
+safe_join                                                 doc   7L
+safe_join#if:not normcase(final_path).startswith(normcase(base_path + sep)) and normcase(final_path) != normcase(base_path) and dirname(normcase(base_path)) != normcase(base_path) lead  7L
+symlinks_supported                                        doc   5L
+to_path                                                   doc   1L

@@ -1,0 +1,5 @@
+sideword/1  django/contrib/postgres/forms/hstore.py  4 records  ~130 tok
+HStoreField                                          doc   3L
+HStoreField.to_python#for:key, val in value.items()  lead  1L
+HStoreField.has_changed                              doc   3L
+HStoreField.has_changed#assign:initial_value         lead  3L

@@ -1,0 +1,4 @@
+sideword/1  setup.py  3 records  ~180 tok
+overlay_warning                                           lead  3L
+<module>#if:"install" in sys.argv/if:lib_paths[0].startswith("/usr/lib/")/call:lib_paths.append lead  2L
+<module>#if:"install" in sys.argv/for:lib_path in lib_paths/if:os.path.exists(existing_path)/assign:overlay_warning lead  2L

@@ -1,0 +1,21 @@
+sideword/1  django/template/smartif.py  20 records  ~610 tok
+<module>                                                  doc    3L
+<module>                                                  lead   5L
+TokenBase                                                 doc    4L
+TokenBase.id                                              trail  1L
+TokenBase.value                                           trail  1L
+TokenBase#assign:first                                    trail  1L
+TokenBase.nud#raise:parser.error_class                    lead   1L
+TokenBase.led#raise:parser.error_class                    lead   1L
+TokenBase.display                                         doc    3L
+infix                                                     doc    4L
+infix.Operator.eval#try/except:Exception/return           lead   3L
+prefix                                                    doc    4L
+OPERATORS                                                 lead   3L
+<module>#for:key, op in OPERATORS.items()                 lead   1L
+Literal                                                   doc    3L
+Literal.id                                                lead   3L
+IfParser.__init__#assign:num_tokens                       lead   1L
+IfParser.__init__#while:i < num_tokens/if:token == "is" and i + 1 < num_tokens and tokens[i + 1] == "not"/assign:i trail  1L
+IfParser.__init__#while:i < num_tokens/if:token == "is" and i + 1 < num_tokens and tokens[i + 1] == "not"/elif:token == "not" and i + 1 < num_tokens and tokens[i + 1] == "in"/assign:i trail  1L
+IfParser.parse#if:self.current_token is not EndToken      lead   1L

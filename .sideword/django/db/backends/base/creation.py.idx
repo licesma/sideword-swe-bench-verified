@@ -1,0 +1,38 @@
+sideword/1  django/db/backends/base/creation.py  37 records  ~1720 tok
+TEST_DATABASE_PREFIX                                      lead  2L
+BaseDatabaseCreation                                      doc   4L
+BaseDatabaseCreation.create_test_db                       doc   4L
+BaseDatabaseCreation.create_test_db#import:django.core.management lead  1L
+BaseDatabaseCreation.create_test_db#call:self._create_test_db lead  5L
+BaseDatabaseCreation.create_test_db#try/if:self.connection.settings_dict['TEST']['MIGRATE'] is False/assign:old_migration_modules lead  1L
+BaseDatabaseCreation.create_test_db#try/call:call_command lead  3L
+BaseDatabaseCreation.create_test_db#if:serialize          lead  4L
+BaseDatabaseCreation.create_test_db#call:self.connection.ensure_connection lead  1L
+BaseDatabaseCreation.set_as_test_mirror                   doc   4L
+BaseDatabaseCreation.serialize_db_to_string               doc   5L
+BaseDatabaseCreation.serialize_db_to_string.get_objects   lead  1L
+BaseDatabaseCreation.serialize_db_to_string#assign:out    lead  1L
+BaseDatabaseCreation.deserialize_db_from_string           doc   4L
+BaseDatabaseCreation.deserialize_db_from_string#with:atomic(using=self.connection.alias) lead  1L
+BaseDatabaseCreation.deserialize_db_from_string#with:atomic(using=self.connection.alias)/with:self.connection.constraint_checks_disabled() lead  2L
+BaseDatabaseCreation.deserialize_db_from_string#with:atomic(using=self.connection.alias)/call:self.connection.check_constraints lead  2L
+BaseDatabaseCreation._get_database_display_str            doc   3L
+BaseDatabaseCreation._get_test_db_name                    doc   6L
+BaseDatabaseCreation._create_test_db                      doc   3L
+BaseDatabaseCreation._create_test_db#with:self._nodb_cursor() lead  1L
+BaseDatabaseCreation._create_test_db#with:self._nodb_cursor()/try/except:Exception/if:keepdb lead  2L
+BaseDatabaseCreation.clone_test_db                        doc   3L
+BaseDatabaseCreation.clone_test_db#call:self._clone_test_db lead  2L
+BaseDatabaseCreation.get_test_db_clone_settings           doc   3L
+BaseDatabaseCreation.get_test_db_clone_settings#assign:orig_settings_dict lead  3L
+BaseDatabaseCreation._clone_test_db                       doc   3L
+BaseDatabaseCreation.destroy_test_db                      doc   4L
+BaseDatabaseCreation.destroy_test_db#if:not keepdb        lead  2L
+BaseDatabaseCreation.destroy_test_db#if:old_database_name is not None lead  1L
+BaseDatabaseCreation._destroy_test_db                     doc   3L
+BaseDatabaseCreation._destroy_test_db#with:self._nodb_cursor() lead  4L
+BaseDatabaseCreation.mark_expected_failures_and_skips     doc   4L
+BaseDatabaseCreation.mark_expected_failures_and_skips#for:test_name in self.connection.features.django_test_expected_failures/if:test_app in settings.INSTALLED_APPS lead  1L
+BaseDatabaseCreation.mark_expected_failures_and_skips#for:reason, tests in self.connection.features.django_test_skips.items()/for:test_name in tests/if:test_app in settings.INSTALLED_APPS lead  1L
+BaseDatabaseCreation.sql_table_creation_suffix            doc   3L
+BaseDatabaseCreation.test_db_signature                    doc   5L

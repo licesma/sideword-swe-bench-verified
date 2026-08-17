@@ -1,0 +1,21 @@
+sideword/1  django/db/backends/postgresql/base.py  20 records  ~910 tok
+<module>                                                  doc   5L
+<module>#import:.client                                   lead  1L
+INETARRAY_OID                                             lead  2L
+DatabaseWrapper.data_types                                lead  4L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper._named_cursor_idx                         lead  1L
+DatabaseWrapper.get_connection_params#if:settings_dict['NAME'] == '' and not settings_dict.get('OPTIONS', {}).get('service') lead  1L
+DatabaseWrapper.get_connection_params#if:settings_dict['NAME']/elif:settings_dict['NAME'] is None/call:settings_dict.get('OPTIONS', {}).pop lead  1L
+DatabaseWrapper.get_new_connection#assign:options         lead  5L
+DatabaseWrapper.get_new_connection#try/else/if:self.isolation_level != connection.isolation_level lead  1L
+DatabaseWrapper.get_new_connection#call:psycopg2.extras.register_default_jsonb lead  3L
+DatabaseWrapper.init_connection_state#if:timezone_changed/if:not self.get_autocommit() lead  1L
+DatabaseWrapper.create_cursor#if:name/assign:cursor       lead  2L
+DatabaseWrapper.chunked_cursor#try                        lead  5L
+DatabaseWrapper.chunked_cursor#if:current_task            lead  1L
+DatabaseWrapper.chunked_cursor#return                     lead  1L
+DatabaseWrapper.chunked_cursor#return/arg:name            lead  1L
+DatabaseWrapper.check_constraints                         doc   4L
+DatabaseWrapper.is_usable#try/with:self.connection.cursor() lead  1L

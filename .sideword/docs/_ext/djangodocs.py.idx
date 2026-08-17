@@ -1,0 +1,22 @@
+sideword/1  docs/_ext/djangodocs.py  21 records  ~770 tok
+<module>                                                  doc    3L
+simple_option_desc_re                                     lead   1L
+VersionDirective.run#try/except:ExtensionError/call:env.note_versionchange lead   1L
+DjangoHTMLTranslator                                      doc    3L
+DjangoHTMLTranslator.visit_table                          lead   1L
+DjangoHTMLTranslator._table_row_index                     trail  1L
+DjangoHTMLTranslator.visit_desc_parameterlist#call:self.body.append/arg:'(' trail  1L
+DjangoHTMLTranslator.version_text                         lead   9L
+DjangoHTMLTranslator.visit_section                        lead   1L
+DjangoStandaloneHTMLBuilder                               doc    3L
+ConsoleNode                                               doc    4L
+visit_console_dummy                                       doc    1L
+depart_console_dummy                                      doc    1L
+visit_console_html                                        doc    1L
+visit_console_html#if:self.builder.name in ('djangohtml', 'json') and node['win_console_text']/assign:self.document._console_directive_used_flag lead   2L
+ConsoleDirective                                          doc    5L
+ConsoleDirective.WIN_PROMPT                               lead   3L
+ConsoleDirective.run#if:env.app.builder.name not in ('djangohtml', 'json') lead   2L
+ConsoleDirective.run#assign:win_content                   lead   2L
+ConsoleDirective.run#return                               lead   2L
+html_page_context_hook#assign:context['include_console_assets'] lead   4L

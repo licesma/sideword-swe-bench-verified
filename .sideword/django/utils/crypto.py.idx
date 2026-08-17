@@ -1,0 +1,9 @@
+sideword/1  django/utils/crypto.py  8 records  ~370 tok
+<module>                doc   3L
+InvalidAlgorithm        doc   1L
+salted_hmac             doc   7L
+salted_hmac#assign:key  lead  2L
+salted_hmac#return      lead  4L
+get_random_string       doc   10L
+constant_time_compare   doc   1L
+pbkdf2                  doc   1L

@@ -1,0 +1,14 @@
+sideword/1  django/contrib/auth/middleware.py  13 records  ~800 tok
+RemoteUserMiddleware                                      doc    12L
+RemoteUserMiddleware.header                               lead   3L
+RemoteUserMiddleware.process_request#if:not hasattr(request, 'user') lead   1L
+RemoteUserMiddleware.process_request#try/except:KeyError/if:self.force_logout_if_no_header and request.user.is_authenticated lead   3L
+RemoteUserMiddleware.process_request#if:request.user.is_authenticated lead   3L
+RemoteUserMiddleware.process_request#if:request.user.is_authenticated/if:request.user.get_username() == self.clean_username(username, request)/else/call:self._remove_invalid_user lead   2L
+RemoteUserMiddleware.process_request#assign:user          lead   2L
+RemoteUserMiddleware.process_request#if:user/assign:request.user lead   2L
+RemoteUserMiddleware.clean_username                       doc    4L
+RemoteUserMiddleware.clean_username#try/except:AttributeError trail  1L
+RemoteUserMiddleware._remove_invalid_user                 doc    4L
+RemoteUserMiddleware._remove_invalid_user#try/except:ImportError/call:auth.logout lead   1L
+PersistentRemoteUserMiddleware                            doc    9L

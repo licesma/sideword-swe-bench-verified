@@ -1,0 +1,44 @@
+sideword/1  django/db/backends/oracle/base.py  43 records  ~2400 tok
+<module>                                                  doc   5L
+_setup_environment#if:platform.system().upper().startswith('CYGWIN') lead  2L
+<module>#call:_setup_environment/arg:[ ('NLS_LANG', '.AL32UTF8'), ('ORA_NCHAR_LITERAL_REPLACE', 'TRUE'), ]/item:('NLS_LANG', '.AL32UTF8') lead  1L
+<module>#call:_setup_environment/arg:[ ('NLS_LANG', '.AL32UTF8'), ('ORA_NCHAR_LITERAL_REPLACE', 'TRUE'), ]/item:('ORA_NCHAR_LITERAL_REPLACE', 'TRUE') lead  2L
+<module>#import:.client                                   lead  1L
+wrap_oracle_errors#try/except:Database.DatabaseError/assign:x lead  10L
+_UninitializedOperatorsDescriptor.__get__#if:instance is None lead  3L
+_UninitializedOperatorsDescriptor.__get__#call:instance.cursor().close lead  1L
+DatabaseWrapper.data_types                                lead  7L
+DatabaseWrapper._limited_data_types                       lead  1L
+DatabaseWrapper.pattern_esc                               lead  8L
+DatabaseWrapper.client_class                              lead  1L
+DatabaseWrapper.init_connection_state#call:cursor.execute~1 lead  4L
+DatabaseWrapper.init_connection_state#call:cursor.execute~2 lead  4L
+DatabaseWrapper.init_connection_state#if:'operators' not in self.__dict__/assign:cursor lead  5L
+DatabaseWrapper.init_connection_state#if:not self.get_autocommit() lead  1L
+DatabaseWrapper._savepoint_commit                         lead  2L
+DatabaseWrapper.check_constraints                         doc   4L
+OracleParam                                               doc   8L
+OracleParam.__init__#if:settings.USE_TZ and (isinstance(param, datetime.datetime) and not isinstance(param, Oracle_datetime)) lead  2L
+OracleParam.__init__#if:param is True                     lead  1L
+OracleParam.__init__#if:hasattr(param, 'bind_parameter')/else/assign:self.force_bytes lead  2L
+OracleParam.__init__#if:hasattr(param, 'bind_parameter')/else/if:isinstance(self.force_bytes, str)/assign:string_size lead  1L
+OracleParam.input_size                                    lead  1L
+OracleParam.__init__#if:hasattr(param, 'input_size')/elif:string_size > 4000/assign:self.input_size lead  1L
+VariableWrapper                                           doc   6L
+FormatStylePlaceholderCursor                              doc   5L
+FormatStylePlaceholderCursor._output_type_handler         doc   4L
+FormatStylePlaceholderCursor._output_type_handler#if:defaultType == Database.NUMBER/if:scale == -127/if:precision == 0/assign:outconverter lead  3L
+FormatStylePlaceholderCursor._output_type_handler#if:defaultType == Database.NUMBER/if:scale == -127/if:precision == 0/else/assign:outconverter lead  2L
+FormatStylePlaceholderCursor._output_type_handler#if:defaultType == Database.NUMBER/if:scale == -127/elif:precision > 0/assign:outconverter lead  2L
+FormatStylePlaceholderCursor._output_type_handler#if:defaultType == Database.NUMBER/if:scale == -127/else/assign:outconverter lead  3L
+FormatStylePlaceholderCursor._guess_input_sizes#if:hasattr(params_list[0], 'keys') lead  1L
+FormatStylePlaceholderCursor._guess_input_sizes#if:hasattr(params_list[0], 'keys')/else/assign:sizes lead  1L
+FormatStylePlaceholderCursor._param_generator#if:hasattr(params, 'items') lead  1L
+FormatStylePlaceholderCursor._fix_for_params#if:query.endswith(';') or query.endswith('/') lead  4L
+FormatStylePlaceholderCursor._fix_for_params#if:params is None/elif:hasattr(params, 'keys')/assign:args lead  1L
+FormatStylePlaceholderCursor._fix_for_params#if:params is None/elif:unify_by_values and params/assign:params_dict lead  7L
+FormatStylePlaceholderCursor._fix_for_params#if:params is None/else/assign:args lead  1L
+FormatStylePlaceholderCursor.executemany#if:not params/return lead  1L
+FormatStylePlaceholderCursor.executemany#assign:params_iter lead  1L
+FormatStylePlaceholderCursor.executemany#assign:formatted lead  2L
+FormatStylePlaceholderCursor.close#try/except:Database.InterfaceError/pass lead  1L

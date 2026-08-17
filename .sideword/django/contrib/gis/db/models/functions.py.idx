@@ -1,0 +1,13 @@
+sideword/1  django/contrib/gis/db/models/functions.py  12 records  ~490 tok
+GeoFuncMixin.__init__#for:pos in self.geom_param_pos      lead  1L
+GeoFuncMixin.resolve_expression#assign:source_fields      lead  1L
+GeoFuncMixin.resolve_expression#for:pos in self.geom_param_pos[1:]/if:expr_srid != base_srid/assign:res.source_expressions[pos] lead  1L
+SQLiteDecimalToFloatMixin                                 doc   4L
+Distance.as_postgresql#if:not geography and self.geo_field.geodetic(connection)/if:self.spheroid lead  1L
+Distance.as_postgresql#if:not geography and self.geo_field.geodetic(connection)/if:self.spheroid/assign:function lead  1L
+Distance.as_postgresql#if:not geography and self.geo_field.geodetic(connection)/if:self.spheroid/call:clone.source_expressions.append lead  1L
+Distance.as_sqlite#if:self.geo_field.geodetic(connection)/assign:extra_context['template'] lead  1L
+GeoHash.as_mysql#if:len(clone.source_expressions) < 2     lead  1L
+Length.as_postgresql#if:self.source_is_geography()/elif:self.geo_field.geodetic(connection)/assign:function lead  1L
+SnapToGrid.__init__#if:nargs in (1, 2)/elif:nargs == 4/assign:expressions lead  1L
+Translate.as_sqlite#if:len(self.source_expressions) < 4/call:clone.source_expressions.append lead  1L

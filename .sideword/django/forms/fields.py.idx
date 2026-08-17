@@ -1,0 +1,73 @@
+sideword/1  django/forms/fields.py  72 records  ~3440 tok
+<module>                                                  doc    3L
+Field.widget                                              trail  1L
+Field.hidden_widget                                       trail  1L
+Field.default_validators                                  trail  1L
+Field.default_error_messages                              lead   2L
+Field.__init__#assign:self.required, self.label, self.initial lead   23L
+Field.localize                                            lead   1L
+Field.__init__#assign:widget.is_required                  lead   1L
+Field.__init__#assign:extra_attrs                         lead   1L
+Field.clean                                               doc    4L
+Field.bound_data                                          doc    8L
+Field.widget_attrs                                        doc    5L
+Field.has_changed                                         doc    1L
+Field.has_changed#if:self.disabled                        lead   2L
+Field.has_changed#assign:initial_value                    lead   3L
+Field.get_bound_field                                     doc    4L
+CharField.to_python                                       doc    1L
+CharField.widget_attrs#if:self.max_length is not None and not widget.is_hidden/assign:attrs['maxlength'] lead   1L
+CharField.widget_attrs#if:self.min_length is not None and not widget.is_hidden/assign:attrs['minlength'] lead   1L
+IntegerField.__init__#if:kwargs.get('localize') and self.widget == NumberInput/call:kwargs.setdefault lead   1L
+IntegerField.to_python                                    doc    4L
+IntegerField.to_python#try                                lead   1L
+FloatField.to_python                                      doc    4L
+DecimalField.to_python                                    doc    6L
+DecimalField.widget_attrs#if:isinstance(widget, NumberInput) and 'step' not in widget.attrs/if:self.decimal_places is not None/assign:step lead   2L
+BaseTemporalField.to_python#for:format in self.input_formats lead   1L
+DateField.to_python                                       doc    4L
+TimeField.to_python                                       doc    4L
+DateTimeField.to_python                                   doc    4L
+RegexField.__init__                                       doc    3L
+FileField.to_python#try                                   lead   1L
+FileField.clean#if:data is FILE_INPUT_CONTRADICTION       lead   1L
+FileField.clean#if:data is False                          lead   2L
+FileField.clean#if:data is False/assign:data              lead   5L
+ImageField.to_python                                      doc    4L
+ImageField.to_python#if:hasattr(data, 'temporary_file_path') lead   2L
+ImageField.to_python#try/assign:image                     lead   2L
+ImageField.to_python#try/call:image.verify                lead   1L
+ImageField.to_python#try/assign:f.image                   lead   1L
+ImageField.to_python#try/assign:f.content_type            lead   2L
+ImageField.to_python#try/except:Exception/raise:ValidationError lead   1L
+URLField.to_python.split_url                              doc    4L
+URLField.to_python.split_url#try/except:ValueError/raise:ValidationError lead   2L
+URLField.to_python#if:value/if:not url_fields[0]/assign:url_fields[0] lead   1L
+URLField.to_python#if:value/if:not url_fields[1]/assign:url_fields[1] lead   2L
+URLField.to_python#if:value/if:not url_fields[1]/assign:url_fields lead   2L
+BooleanField.to_python                                    doc    1L
+BooleanField.to_python#if:isinstance(value, str) and value.lower() in ('false', '0') lead   4L
+BooleanField.has_changed#return                           lead   2L
+NullBooleanField                                          doc    4L
+NullBooleanField.to_python                                doc    8L
+ChoiceField._set_choices#if:callable(value)               lead   3L
+ChoiceField.to_python                                     doc    1L
+ChoiceField.validate                                      doc    1L
+ChoiceField.valid_value                                   doc    1L
+ChoiceField.valid_value#for:k, v in self.choices/if:isinstance(v, (list, tuple))/for:k2, v2 in v lead   1L
+TypedChoiceField._coerce                                  doc    3L
+MultipleChoiceField.validate                              doc    1L
+MultipleChoiceField.validate#for:val in value             lead   1L
+TypedMultipleChoiceField._coerce                          doc    4L
+ComboField                                                doc    3L
+ComboField.__init__#for:f in fields                       lead   3L
+ComboField.clean                                          doc    4L
+MultiValueField                                           doc    16L
+MultiValueField.__init__#for:f in fields/if:self.require_all_fields/assign:f.required lead   3L
+MultiValueField.clean                                     doc    8L
+MultiValueField.clean#for:i, field in enumerate(self.fields)/if:field_value in self.empty_values/if:self.require_all_fields/if:self.required lead   2L
+MultiValueField.clean#for:i, field in enumerate(self.fields)/if:field_value in self.empty_values/if:self.require_all_fields/elif:field.required/if:field.error_messages['incomplete'] not in errors lead   3L
+MultiValueField.clean#for:i, field in enumerate(self.fields)/try~2/except:ValidationError/call:errors.extend lead   3L
+MultiValueField.compress                                  doc    8L
+SplitDateTimeField.compress#if:data_list/if:data_list[0] in self.empty_values lead   2L
+JSONField.has_changed#return                              lead   2L

@@ -1,0 +1,7 @@
+sideword/1  django/template/backends/django.py  6 records  ~290 tok
+DjangoTemplates.get_templatetag_libraries                 doc   4L
+copy_exception                                            doc   5L
+reraise                                                   doc   3L
+get_installed_libraries                                   doc   6L
+get_installed_libraries#for:candidate in candidates/try/except:ImportError/continue lead  1L
+get_package_libraries                                     doc   4L

@@ -5,18 +5,10 @@ from django.views.generic.list import BaseListView
 
 
 class AutocompleteJsonView(BaseListView):
-    """Handle AutocompleteWidget's AJAX requests for data."""
     paginate_by = 20
     admin_site = None
 
     def get(self, request, *args, **kwargs):
-        """
-        Return a JsonResponse with search results of the form:
-        {
-            results: [{id: "123" text: "foo"}],
-            pagination: {more: true}
-        }
-        """
         self.term, self.model_admin, self.source_field, to_field_name = self.process_request(request)
 
         if not self.has_perm(request):
@@ -33,11 +25,9 @@ class AutocompleteJsonView(BaseListView):
         })
 
     def get_paginator(self, *args, **kwargs):
-        """Use the ModelAdmin's paginator."""
         return self.model_admin.get_paginator(self.request, *args, **kwargs)
 
     def get_queryset(self):
-        """Return queryset based on ModelAdmin.get_search_results()."""
         qs = self.model_admin.get_queryset(self.request)
         qs = qs.complex_filter(self.source_field.get_limit_choices_to())
         qs, search_use_distinct = self.model_admin.get_search_results(self.request, qs, self.term)
@@ -46,16 +36,6 @@ class AutocompleteJsonView(BaseListView):
         return qs
 
     def process_request(self, request):
-        """
-        Validate request integrity, extract and return request parameters.
-
-        Since the subsequent view permission check requires the target model
-        admin, which is determined here, raise PermissionDenied if the
-        requested app, model or field are malformed.
-
-        Raise Http404 if the target model admin is not configured properly with
-        search_fields.
-        """
         term = request.GET.get('term', '')
         try:
             app_label = request.GET['app_label']
@@ -64,7 +44,6 @@ class AutocompleteJsonView(BaseListView):
         except KeyError as e:
             raise PermissionDenied from e
 
-        # Retrieve objects from parameters.
         try:
             source_model = apps.get_model(app_label, model_name)
         except LookupError as e:
@@ -83,7 +62,6 @@ class AutocompleteJsonView(BaseListView):
         except KeyError as e:
             raise PermissionDenied from e
 
-        # Validate suitability of objects.
         if not model_admin.get_search_fields(request):
             raise Http404(
                 '%s must have search_fields for the autocomplete_view.' %
@@ -98,5 +76,4 @@ class AutocompleteJsonView(BaseListView):
         return term, model_admin, source_field, to_field_name
 
     def has_perm(self, request, obj=None):
-        """Check if user has permission to access the related model."""
         return self.model_admin.has_view_permission(request, obj=obj)

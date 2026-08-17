@@ -1,0 +1,54 @@
+sideword/1  django/db/models/expressions.py  53 records  ~2380 tok
+SQLiteNumericMixin                                        doc    4L
+Combinable                                                doc    4L
+Combinable.ADD                                            lead   1L
+Combinable.MOD                                            lead   2L
+Combinable.BITAND                                         lead   3L
+Combinable._combine#if:not hasattr(other, 'resolve_expression')/assign:other lead   1L
+Combinable.__neg__                                        lead   3L
+BaseExpression                                            doc    1L
+BaseExpression.is_summary                                 lead   1L
+BaseExpression.filterable                                 lead   1L
+BaseExpression.window_compatible                          lead   1L
+BaseExpression.as_sql                                     doc    25L
+BaseExpression.resolve_expression                         doc    14L
+BaseExpression.output_field                               doc    1L
+BaseExpression._output_field_or_none                      doc    4L
+BaseExpression._resolve_output_field                      doc    13L
+BaseExpression.convert_value                              doc    5L
+BaseExpression.get_source_fields                          doc    1L
+BaseExpression.flatten                                    doc    4L
+BaseExpression.select_format                              doc    4L
+Expression                                                doc    1L
+CombinedExpression.as_sql#assign:expression_wrapper       lead   1L
+DurationExpression.as_sql#assign:expression_wrapper       lead   1L
+F                                                         doc    1L
+F.__init__                                                doc    4L
+ResolvedOuterRef                                          doc    6L
+ResolvedOuterRef.resolve_expression#assign:col.possibly_multivalued lead   3L
+Func                                                      doc    1L
+Func.arity                                                trail  1L
+Func._get_repr_options                                    doc    1L
+Func.as_sql#if:function is not None                       lead   3L
+Value                                                     doc    1L
+Value.for_save                                            lead   2L
+Value.__init__                                            doc    8L
+Value.as_sql#if:val is None/return                        lead   3L
+RawSQL.resolve_expression#for:parent in query.model._meta.get_parent_list() lead   1L
+Ref                                                       doc    4L
+Ref.resolve_expression#return                             lead   2L
+ExpressionList                                            doc    5L
+ExpressionList.as_sqlite#return                           lead   1L
+ExpressionWrapper                                         doc    4L
+ExpressionWrapper.get_group_by_cols#return                lead   2L
+When.conditional                                          lead   1L
+When.get_source_fields#return                             lead   1L
+When.get_group_by_cols#assign:cols                        lead   1L
+Case                                                      doc    11L
+Subquery                                                  doc    4L
+Subquery.query                                            lead   1L
+Exists.select_format#if:not compiler.connection.features.supports_boolean_expr_in_select_clause lead   3L
+OrderBy.as_oracle#if:connection.ops.conditional_expression_supported_in_where_clause(self.expression) lead   2L
+Window.contains_aggregate                                 lead   3L
+Window.as_sqlite#if:isinstance(self.output_field, fields.DecimalField)/assign:copy lead   1L
+WindowFrame                                               doc    7L

@@ -1,0 +1,6 @@
+sideword/1  django/contrib/staticfiles/utils.py  5 records  ~160 tok
+matches_patterns                                          doc   4L
+get_files                                                 doc   4L
+get_files#for:fn in files/if:matches_patterns(fn, ignore_patterns) lead  1L
+get_files#for:fn in files/if:location/if:matches_patterns(fn, ignore_patterns) lead  1L
+check_settings                                            doc   3L

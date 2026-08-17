@@ -1,6 +1,3 @@
-"""
-Sphinx plugins for Django documentation.
-"""
 import json
 import os
 import re
@@ -18,7 +15,6 @@ from sphinx.util.console import bold
 from sphinx.writers.html import HTMLTranslator
 
 logger = logging.getLogger(__name__)
-# RE for option descriptions without a '--' prefix
 simple_option_desc_re = re.compile(
     r'([-_a-zA-Z0-9]+)(\s*.*?)(?=,\s+(?:/|-|--)|$)')
 
@@ -101,21 +97,16 @@ class VersionDirective(Directive):
         try:
             env.get_domain('changeset').note_changeset(node)
         except ExtensionError:
-            # Sphinx < 1.8: Domain 'changeset' is not registered
             env.note_versionchange(node['type'], node['version'], node, self.lineno)
         return ret
 
 
 class DjangoHTMLTranslator(HTMLTranslator):
-    """
-    Django-specific reST to HTML tweaks.
-    """
 
-    # Don't use border=1, which docutils does by default.
     def visit_table(self, node):
         self.context.append(self.compact_p)
         self.compact_p = True
-        self._table_row_index = 0  # Needed by Sphinx
+        self._table_row_index = 0
         self.body.append(self.starttag(node, 'table', CLASS='docutils'))
 
     def depart_table(self, node):
@@ -123,7 +114,7 @@ class DjangoHTMLTranslator(HTMLTranslator):
         self.body.append('</table>\n')
 
     def visit_desc_parameterlist(self, node):
-        self.body.append('(')  # by default sphinx puts <big> around the "("
+        self.body.append('(')
         self.first_param = 1
         self.optional_param_level = 0
         self.param_separator = node.child_text_separator
@@ -132,15 +123,6 @@ class DjangoHTMLTranslator(HTMLTranslator):
     def depart_desc_parameterlist(self, node):
         self.body.append(')')
 
-    #
-    # Turn the "new in version" stuff (versionadded/versionchanged) into a
-    # better callout -- the Sphinx default is just a little span,
-    # which is a bit less obvious that I'd like.
-    #
-    # FIXME: these messages are all hardcoded in English. We need to change
-    # that to accommodate other language docs, but I can't work out how to make
-    # that work.
-    #
     version_text = {
         'versionchanged': 'Changed in Django %s',
         'versionadded': 'New in Django %s',
@@ -161,7 +143,6 @@ class DjangoHTMLTranslator(HTMLTranslator):
     def depart_versionmodified(self, node):
         self.body.append("</div>\n")
 
-    # Give each section a unique ID -- nice for custom CSS hooks
     def visit_section(self, node):
         old_ids = node.get('ids', [])
         node['ids'] = ['s-' + i for i in old_ids]
@@ -179,9 +160,6 @@ def parse_django_admin_node(env, sig, signode):
 
 
 class DjangoStandaloneHTMLBuilder(StandaloneHTMLBuilder):
-    """
-    Subclass to add some extra things we need.
-    """
 
     name = 'djangohtml'
 
@@ -207,10 +185,6 @@ class DjangoStandaloneHTMLBuilder(StandaloneHTMLBuilder):
 
 
 class ConsoleNode(nodes.literal_block):
-    """
-    Custom node to override the visit/depart event handlers at registration
-    time. Wrap a literal_block object and defer to it.
-    """
     tagname = 'ConsoleNode'
 
     def __init__(self, litblk_obj):
@@ -223,20 +197,15 @@ class ConsoleNode(nodes.literal_block):
 
 
 def visit_console_dummy(self, node):
-    """Defer to the corresponding parent's handler."""
     self.visit_literal_block(node)
 
 
 def depart_console_dummy(self, node):
-    """Defer to the corresponding parent's handler."""
     self.depart_literal_block(node)
 
 
 def visit_console_html(self, node):
-    """Generate HTML for the console directive."""
     if self.builder.name in ('djangohtml', 'json') and node['win_console_text']:
-        # Put a mark on the document object signaling the fact the directive
-        # has been used on it.
         self.document._console_directive_used_flag = True
         uid = node['uid']
         self.body.append('''\
@@ -272,15 +241,7 @@ def visit_console_html(self, node):
 
 
 class ConsoleDirective(CodeBlock):
-    """
-    A reStructuredText directive which renders a two-tab code block in which
-    the second tab shows a Windows command line equivalent of the usual
-    Unix-oriented examples.
-    """
     required_arguments = 0
-    # The 'doscon' Pygments formatter needs a prompt like this. '>' alone
-    # won't do it because then it simply paints the whole command line as a
-    # grey comment with no highlighting at all.
     WIN_PROMPT = r'...\> '
 
     def run(self):
@@ -346,14 +307,10 @@ class ConsoleDirective(CodeBlock):
         self.arguments = ['console']
         lit_blk_obj = super().run()[0]
 
-        # Only do work when the djangohtml HTML Sphinx builder is being used,
-        # invoke the default behavior for the rest.
         if env.app.builder.name not in ('djangohtml', 'json'):
             return [lit_blk_obj]
 
         lit_blk_obj['uid'] = str(env.new_serialno('console'))
-        # Only add the tabbed UI if there is actually a Windows-specific
-        # version of the CLI example.
         win_content = code_block_to_win(self.content)
         if win_content is None:
             lit_blk_obj['win_console_text'] = None
@@ -361,16 +318,10 @@ class ConsoleDirective(CodeBlock):
             self.content = win_content
             lit_blk_obj['win_console_text'] = super().run()[0].rawsource
 
-        # Replace the literal_node object returned by Sphinx's CodeBlock with
-        # the ConsoleNode wrapper.
         return [ConsoleNode(lit_blk_obj)]
 
 
 def html_page_context_hook(app, pagename, templatename, context, doctree):
-    # Put a bool on the context used to render the template. It's used to
-    # control inclusion of console-tabs.css and activation of the JavaScript.
-    # This way it's include only from HTML files rendered from reST files where
-    # the ConsoleDirective is used.
     context['include_console_assets'] = getattr(doctree, '_console_directive_used_flag', False)
 
 

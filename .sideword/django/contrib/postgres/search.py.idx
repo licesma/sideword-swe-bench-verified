@@ -1,0 +1,3 @@
+sideword/1  django/contrib/postgres/search.py  2 records  ~95 tok
+SearchQueryCombinable.__or__                              lead  3L
+SearchHeadline.as_sql#if:self.options/call:options_params.append lead  1L

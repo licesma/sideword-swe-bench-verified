@@ -1,0 +1,2 @@
+sideword/1  django/contrib/auth/apps.py  1 record  ~40 tok
+AuthConfig.ready#if:isinstance(last_login_field, DeferredAttribute) lead  1L

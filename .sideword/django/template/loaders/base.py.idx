@@ -1,0 +1,4 @@
+sideword/1  django/template/loaders/base.py  3 records  ~150 tok
+Loader.get_template          doc  6L
+Loader.get_template_sources  doc  4L
+Loader.reset                 doc  4L

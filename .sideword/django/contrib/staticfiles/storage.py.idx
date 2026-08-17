@@ -1,0 +1,49 @@
+sideword/1  django/contrib/staticfiles/storage.py  48 records  ~2080 tok
+StaticFilesStorage                                        doc    6L
+StaticFilesStorage.__init__#if:not location               lead   2L
+HashedFilesMixin.file_hash                                doc    3L
+HashedFilesMixin.hashed_name#assign:parsed_name           lead   2L
+HashedFilesMixin.hashed_name#if:opened/try/except:OSError/return lead   1L
+HashedFilesMixin.hashed_name#if:'?#' in name and not unparsed_name[3] lead   2L
+HashedFilesMixin._url                                     doc    3L
+HashedFilesMixin._url#if:settings.DEBUG and not force/else/if:urlsplit(clean_name).path.endswith('/') trail  1L
+HashedFilesMixin._url#assign:query_fragment               lead   2L
+HashedFilesMixin._url#assign:query_fragment               trail  1L
+HashedFilesMixin.url                                      doc    3L
+HashedFilesMixin.url_converter                            doc    3L
+HashedFilesMixin.url_converter.converter                  doc    6L
+HashedFilesMixin.url_converter.converter#if:re.match(r'^[a-z]+:', url) lead   1L
+HashedFilesMixin.url_converter.converter#if:url.startswith('/') and not url.startswith(settings.STATIC_URL) lead   2L
+HashedFilesMixin.url_converter.converter#assign:url_path, fragment lead   1L
+HashedFilesMixin.url_converter.converter#if:url_path.startswith('/')/assert:url_path.startswith(settings.STATIC_URL) lead   1L
+HashedFilesMixin.url_converter.converter#if:url_path.startswith('/')/else/assign:source_name lead   1L
+HashedFilesMixin.url_converter.converter#assign:hashed_url lead   1L
+HashedFilesMixin.url_converter.converter#if:fragment      lead   1L
+HashedFilesMixin.url_converter.converter#assign:matches['url'] lead   1L
+HashedFilesMixin.post_process                             doc    13L
+HashedFilesMixin.post_process#if:dry_run                  lead   1L
+HashedFilesMixin.post_process#assign:hashed_files         lead   1L
+HashedFilesMixin.post_process#assign:adjustable_paths     lead   1L
+HashedFilesMixin.post_process#assign:processed_adjustable_paths lead   1L
+HashedFilesMixin.post_process#for:name, hashed_name, processed, _ in self._post_process(paths, adjustable_paths, hashed_files) lead   2L
+HashedFilesMixin.post_process#for:i in range(self.max_post_process_passes)/for:name, hashed_name, processed, subst in self._post_process(paths, adjustable_paths, hashed_files)/assign:processed_adjustable_paths[name] lead   1L
+HashedFilesMixin.post_process#call:self.hashed_files.update lead   1L
+HashedFilesMixin.post_process#yield                       lead   1L
+HashedFilesMixin._post_process.path_level                 lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/assign:storage, path lead   2L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:hash_key not in hashed_files lead   2L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:hasattr(original_file, 'seek') lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths/assign:content_file lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths/if:self.keep_intermediate_files/call:self._save lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:name in adjustable_paths/if:old_hashed_name == hashed_name lead   1L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/if:not processed/if:not hashed_file_exists lead   2L
+HashedFilesMixin._post_process#for:name in sorted(paths, key=path_level, reverse=True)/with:storage.open(path)/assign:hashed_files[hash_key] lead   1L
+HashedFilesMixin._stored_name#assign:name                 lead   3L
+HashedFilesMixin.stored_name#assign:intermediate_name     lead   1L
+HashedFilesMixin.stored_name#for:i in range(self.max_post_process_passes + 1)/if:intermediate_name == cache_name/assign:self.hashed_files[hash_key] lead   1L
+HashedFilesMixin.stored_name#for:i in range(self.max_post_process_passes + 1)/if:intermediate_name == cache_name/else/assign:intermediate_name lead   1L
+HashedFilesMixin.stored_name#raise:ValueError             lead   2L
+ManifestFilesMixin.manifest_version                       trail  1L
+ManifestFilesMixin.stored_name#if:'?#' in name and not unparsed_name[3] lead   2L
+ManifestStaticFilesStorage                                doc    4L

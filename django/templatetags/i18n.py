@@ -36,8 +36,6 @@ class GetLanguageInfoListNode(Node):
         self.variable = variable
 
     def get_language_info(self, language):
-        # ``language`` is either a language code string or a sequence
-        # with the language code as its first item
         if len(language[0]) > 1:
             return translation.get_language_info(language[0])
         else:
@@ -85,8 +83,6 @@ class TranslateNode(Node):
                 self.message_context.resolve(context))
         output = self.filter_expression.resolve(context)
         value = render_value_in_context(output, context)
-        # Restore percent signs. Percent signs in template text are doubled
-        # so they are not interpreted as string format flags.
         is_safe = isinstance(value, SafeData)
         value = value.replace('%%', '%')
         value = mark_safe(value) if is_safe else value
@@ -138,8 +134,6 @@ class BlockTranslateNode(Node):
             message_context = self.message_context.resolve(context)
         else:
             message_context = None
-        # Update() works like a push(), so corresponding context.pop() is at
-        # the end of function
         context.update({var: val.resolve(context) for var, val in self.extra_context.items()})
         singular, vars = self.render_token_list(self.singular)
         if self.plural and self.countervar and self.counter:
@@ -177,7 +171,6 @@ class BlockTranslateNode(Node):
             result = result % data
         except (KeyError, ValueError):
             if nested:
-                # Either string is malformed, or it's a bug
                 raise TemplateSyntaxError(
                     '%r is unable to format string returned by gettext: %r '
                     'using %r' % (self.tag_name, result, data)
@@ -204,19 +197,6 @@ class LanguageNode(Node):
 
 @register.tag("get_available_languages")
 def do_get_available_languages(parser, token):
-    """
-    Store a list of available languages in the context.
-
-    Usage::
-
-        {% get_available_languages as languages %}
-        {% for language in languages %}
-        ...
-        {% endfor %}
-
-    This puts settings.LANGUAGES into the named variable.
-    """
-    # token.split_contents() isn't useful here because this tag doesn't accept variable as arguments
     args = token.contents.split()
     if len(args) != 3 or args[1] != 'as':
         raise TemplateSyntaxError("'get_available_languages' requires 'as variable' (got %r)" % args)
@@ -225,19 +205,6 @@ def do_get_available_languages(parser, token):
 
 @register.tag("get_language_info")
 def do_get_language_info(parser, token):
-    """
-    Store the language information dictionary for the given language code in a
-    context variable.
-
-    Usage::
-
-        {% get_language_info for LANGUAGE_CODE as l %}
-        {{ l.code }}
-        {{ l.name }}
-        {{ l.name_translated }}
-        {{ l.name_local }}
-        {{ l.bidi|yesno:"bi-directional,uni-directional" }}
-    """
     args = token.split_contents()
     if len(args) != 5 or args[1] != 'for' or args[3] != 'as':
         raise TemplateSyntaxError("'%s' requires 'for string as variable' (got %r)" % (args[0], args[1:]))
@@ -246,23 +213,6 @@ def do_get_language_info(parser, token):
 
 @register.tag("get_language_info_list")
 def do_get_language_info_list(parser, token):
-    """
-    Store a list of language information dictionaries for the given language
-    codes in a context variable. The language codes can be specified either as
-    a list of strings or a settings.LANGUAGES style list (or any sequence of
-    sequences whose first items are language codes).
-
-    Usage::
-
-        {% get_language_info_list for LANGUAGES as langs %}
-        {% for l in langs %}
-          {{ l.code }}
-          {{ l.name }}
-          {{ l.name_translated }}
-          {{ l.name_local }}
-          {{ l.bidi|yesno:"bi-directional,uni-directional" }}
-        {% endfor %}
-    """
     args = token.split_contents()
     if len(args) != 5 or args[1] != 'for' or args[3] != 'as':
         raise TemplateSyntaxError("'%s' requires 'for sequence as variable' (got %r)" % (args[0], args[1:]))
@@ -292,17 +242,6 @@ def language_bidi(lang_code):
 
 @register.tag("get_current_language")
 def do_get_current_language(parser, token):
-    """
-    Store the current language in the context.
-
-    Usage::
-
-        {% get_current_language as language %}
-
-    This fetches the currently active language and puts its value into the
-    ``language`` context variable.
-    """
-    # token.split_contents() isn't useful here because this tag doesn't accept variable as arguments
     args = token.contents.split()
     if len(args) != 3 or args[1] != 'as':
         raise TemplateSyntaxError("'get_current_language' requires 'as variable' (got %r)" % args)
@@ -311,18 +250,6 @@ def do_get_current_language(parser, token):
 
 @register.tag("get_current_language_bidi")
 def do_get_current_language_bidi(parser, token):
-    """
-    Store the current language layout in the context.
-
-    Usage::
-
-        {% get_current_language_bidi as bidi %}
-
-    This fetches the currently active language's layout and puts its value into
-    the ``bidi`` context variable. True indicates right-to-left layout,
-    otherwise left-to-right.
-    """
-    # token.split_contents() isn't useful here because this tag doesn't accept variable as arguments
     args = token.contents.split()
     if len(args) != 3 or args[1] != 'as':
         raise TemplateSyntaxError("'get_current_language_bidi' requires 'as variable' (got %r)" % args)
@@ -332,45 +259,6 @@ def do_get_current_language_bidi(parser, token):
 @register.tag("translate")
 @register.tag("trans")
 def do_translate(parser, token):
-    """
-    Mark a string for translation and translate the string for the current
-    language.
-
-    Usage::
-
-        {% translate "this is a test" %}
-
-    This marks the string for translation so it will be pulled out by
-    makemessages into the .po files and runs the string through the translation
-    engine.
-
-    There is a second form::
-
-        {% translate "this is a test" noop %}
-
-    This marks the string for translation, but returns the string unchanged.
-    Use it when you need to store values into forms that should be translated
-    later on.
-
-    You can use variables instead of constant strings
-    to translate stuff you marked somewhere else::
-
-        {% translate variable %}
-
-    This tries to translate the contents of the variable ``variable``. Make
-    sure that the string in there is something that is in the .po file.
-
-    It is possible to store the translated string into a variable::
-
-        {% translate "this is a test" as var %}
-        {{ var }}
-
-    Contextual translations are also supported::
-
-        {% translate "this is a test" context "greeting" %}
-
-    This is equivalent to calling pgettext instead of (u)gettext.
-    """
     bits = token.split_contents()
     if len(bits) < 2:
         raise TemplateSyntaxError("'%s' takes at least one argument" % bits[0])
@@ -426,46 +314,6 @@ def do_translate(parser, token):
 @register.tag("blocktranslate")
 @register.tag("blocktrans")
 def do_block_translate(parser, token):
-    """
-    Translate a block of text with parameters.
-
-    Usage::
-
-        {% blocktranslate with bar=foo|filter boo=baz|filter %}
-        This is {{ bar }} and {{ boo }}.
-        {% endblocktranslate %}
-
-    Additionally, this supports pluralization::
-
-        {% blocktranslate count count=var|length %}
-        There is {{ count }} object.
-        {% plural %}
-        There are {{ count }} objects.
-        {% endblocktranslate %}
-
-    This is much like ngettext, only in template syntax.
-
-    The "var as value" legacy format is still supported::
-
-        {% blocktranslate with foo|filter as bar and baz|filter as boo %}
-        {% blocktranslate count var|length as count %}
-
-    The translated string can be stored in a variable using `asvar`::
-
-        {% blocktranslate with bar=foo|filter boo=baz|filter asvar var %}
-        This is {{ bar }} and {{ boo }}.
-        {% endblocktranslate %}
-        {{ var }}
-
-    Contextual translations are supported::
-
-        {% blocktranslate with bar=foo|filter context "greeting" %}
-            This is {{ bar }}.
-        {% endblocktranslate %}
-
-    This is equivalent to calling pgettext/npgettext instead of
-    (u)gettext/(u)ngettext.
-    """
     bits = token.split_contents()
 
     options = {}
@@ -549,15 +397,6 @@ def do_block_translate(parser, token):
 
 @register.tag
 def language(parser, token):
-    """
-    Enable the given language just for this block.
-
-    Usage::
-
-        {% language "de" %}
-            This is {{ bar }} and {{ boo }}.
-        {% endlanguage %}
-    """
     bits = token.split_contents()
     if len(bits) != 2:
         raise TemplateSyntaxError("'%s' takes one argument (language)" % bits[0])

@@ -1,0 +1,16 @@
+sideword/1  django/core/cache/backends/filebased.py  15 records  ~470 tok
+<module>                                                  doc    1L
+FileBasedCache.set#call:self._createdir                   trail  1L
+FileBasedCache.set#call:self._cull                        trail  1L
+FileBasedCache._delete#try/except:FileNotFoundError/return lead   1L
+FileBasedCache._cull                                      doc    5L
+FileBasedCache._cull#if:num_entries < self._max_entries/return trail  1L
+FileBasedCache._cull#if:self._cull_frequency == 0/return  trail  1L
+FileBasedCache._cull#assign:filelist~2                    lead   1L
+FileBasedCache._createdir#assign:old_umask                lead   2L
+FileBasedCache._key_to_file                               doc    4L
+FileBasedCache.clear                                      doc    3L
+FileBasedCache._is_expired                                doc    3L
+FileBasedCache._is_expired#try/except:EOFError/assign:exp trail  1L
+FileBasedCache._is_expired#if:exp is not None and exp < time.time()/call:f.close trail  1L
+FileBasedCache._list_cache_files                          doc    4L

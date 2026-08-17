@@ -19,18 +19,6 @@ from django.views import debug
 
 
 def convert_exception_to_response(get_response):
-    """
-    Wrap the given get_response callable in exception-to-response conversion.
-
-    All exceptions will be converted. All known 4xx exceptions (Http404,
-    PermissionDenied, MultiPartParserError, SuspiciousOperation) will be
-    converted to the appropriate response, and all other exceptions will be
-    converted to 500 responses.
-
-    This decorator is automatically applied to all middleware to ensure that
-    no middleware leaks an exception and that the next middleware in the stack
-    can rely on getting a response instead of an exception.
-    """
     if asyncio.iscoroutinefunction(get_response):
         @wraps(get_response)
         async def inner(request):
@@ -89,12 +77,8 @@ def response_for_exception(request, exc):
         )
     elif isinstance(exc, SuspiciousOperation):
         if isinstance(exc, (RequestDataTooBig, TooManyFieldsSent)):
-            # POST data can't be accessed again, otherwise the original
-            # exception would be raised.
             request._mark_post_parse_error()
 
-        # The request logger receives events for any problematic request
-        # The security logger receives events for all SuspiciousOperations
         security_logger = logging.getLogger('django.security.%s' % exc.__class__.__name__)
         security_logger.error(
             str(exc),
@@ -115,7 +99,6 @@ def response_for_exception(request, exc):
             exc_info=sys.exc_info(),
         )
 
-    # Force a TemplateResponse to be rendered.
     if not getattr(response, 'is_rendered', True) and callable(getattr(response, 'render', None)):
         response = response.render()
 
@@ -134,16 +117,11 @@ def get_exception_response(request, resolver, status_code, exception):
 
 
 def handle_uncaught_exception(request, resolver, exc_info):
-    """
-    Processing for any otherwise uncaught exceptions (those that will
-    generate HTTP 500 responses).
-    """
     if settings.DEBUG_PROPAGATE_EXCEPTIONS:
         raise
 
     if settings.DEBUG:
         return debug.technical_500_response(request, *exc_info)
 
-    # Return an HttpResponse that displays a friendly error message.
     callback = resolver.resolve_error_handler(500)
     return callback(request)

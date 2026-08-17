@@ -1,0 +1,6 @@
+sideword/1  django/contrib/gis/sitemaps/views.py  5 records  ~160 tok
+kml                                                       doc   5L
+kml#if:connection.features.has_AsKML_function/assign:placemarks lead  1L
+kml#if:connection.features.has_AsKML_function/else/assign:placemarks lead  2L
+kml#if:compress                                           lead  1L
+kmz                                                       doc   3L

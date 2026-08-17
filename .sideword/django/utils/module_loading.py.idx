@@ -1,0 +1,11 @@
+sideword/1  django/utils/module_loading.py  10 records  ~500 tok
+import_string                                             doc   4L
+autodiscover_modules                                      doc   9L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try lead  1L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try/except:Exception/if:register_to lead  4L
+autodiscover_modules#for:app_config in apps.get_app_configs()/for:module_to_search in args/try/except:Exception/if:module_has_submodule(app_config.module, module_to_search) lead  3L
+module_has_submodule                                      doc   1L
+module_has_submodule#try~1/except:AttributeError/return   lead  1L
+module_has_submodule#try~2/except:ModuleNotFoundError/return lead  2L
+module_dir                                                doc   6L
+module_dir#assign:paths                                   lead  1L

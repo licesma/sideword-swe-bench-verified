@@ -1,0 +1,43 @@
+sideword/1  django/core/handlers/asgi.py  42 records  ~1220 tok
+ASGIRequest                                               doc   4L
+ASGIRequest.body_receive_timeout                          lead  2L
+ASGIRequest.path_info                                     lead  1L
+ASGIRequest.__init__#if:self.script_name                  lead  2L
+ASGIRequest.method                                        lead  1L
+ASGIRequest.__init__#assign:query_string                  lead  1L
+ASGIRequest.META#key:wsgi.multithread                     lead  1L
+ASGIRequest.__init__#for:name, value in self.scope.get('headers', []) lead  1L
+ASGIRequest.__init__#for:name, value in self.scope.get('headers', [])/assign:value lead  2L
+ASGIRequest.__init__#call:self._set_content_type_params   lead  1L
+ASGIRequest._stream                                       lead  1L
+ASGIRequest.__init__#assign:self.resolver_match~2         lead  1L
+ASGIHandler                                               doc   1L
+ASGIHandler.chunk_size                                    lead  1L
+ASGIHandler.__call__                                      doc   3L
+ASGIHandler.__call__#if:scope['type'] != 'http'           lead  2L
+ASGIHandler.handle                                        doc   3L
+ASGIHandler.handle#try                                    lead  1L
+ASGIHandler.handle#call:set_script_prefix                 lead  1L
+ASGIHandler.handle#assign:request, error_response         lead  1L
+ASGIHandler.handle#assign:response                        lead  1L
+ASGIHandler.handle#if:isinstance(response, FileResponse)  lead  2L
+ASGIHandler.handle#call:self.send_response                lead  1L
+ASGIHandler.read_body                                     doc   1L
+ASGIHandler.read_body#assign:body_file                    lead  1L
+ASGIHandler.read_body#while:True/if:message['type'] == 'http.disconnect'/raise:RequestAborted lead  1L
+ASGIHandler.read_body#while:True/if:'body' in message     lead  1L
+ASGIHandler.read_body#while:True/if:not message.get('more_body', False) lead  1L
+ASGIHandler.create_request                                doc   4L
+ASGIHandler.handle_uncaught_exception                     doc   1L
+ASGIHandler.handle_uncaught_exception#try                 lead  2L
+ASGIHandler.send_response                                 doc   1L
+ASGIHandler.send_response#assign:response_headers         lead  2L
+ASGIHandler.send_response#call:send                       lead  1L
+ASGIHandler.send_response#if:response.streaming           lead  1L
+ASGIHandler.send_response#if:response.streaming/for:part in response lead  2L
+ASGIHandler.send_response#if:response.streaming/for:part in response/for:chunk, _ in self.chunk_bytes(part)/call:send lead  2L
+ASGIHandler.send_response#if:response.streaming/call:send lead  1L
+ASGIHandler.send_response#if:response.streaming/else      lead  1L
+ASGIHandler.send_response#if:response.streaming/else/for:chunk, last in self.chunk_bytes(response.content) lead  1L
+ASGIHandler.chunk_bytes                                   doc   4L
+ASGIHandler.get_script_prefix                             doc   3L

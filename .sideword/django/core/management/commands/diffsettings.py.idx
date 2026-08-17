@@ -1,0 +1,4 @@
+sideword/1  django/core/management/commands/diffsettings.py  3 records  ~75 tok
+module_to_dict                             doc   1L
+Command.handle#if:not settings.configured  lead  1L
+Command.output_hash#assign:output          lead  1L

@@ -1,0 +1,7 @@
+sideword/1  django/contrib/gis/ptr.py  6 records  ~200 tok
+CPointerBase                                              doc    4L
+CPointerBase._ptr                                         trail  1L
+CPointerBase.ptr~1#if:self._ptr                           lead   2L
+CPointerBase.ptr~2#if:not (ptr is None or isinstance(ptr, self.ptr_type)) lead   2L
+CPointerBase.__del__                                      doc    3L
+CPointerBase.__del__#if:self.destructor and self._ptr/try/except:(AttributeError, ImportError, TypeError)/pass trail  1L

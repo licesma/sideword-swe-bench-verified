@@ -1,0 +1,5 @@
+sideword/1  django/conf/locale/vi/formats.py  4 records  ~150 tok
+DATE_FORMAT            lead  4L
+SHORT_DATETIME_FORMAT  post  1L
+DECIMAL_SEPARATOR      lead  5L
+THOUSAND_SEPARATOR     post  1L

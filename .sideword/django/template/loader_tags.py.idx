@@ -1,0 +1,23 @@
+sideword/1  django/template/loader_tags.py  22 records  ~980 tok
+BlockContext.blocks                                       lead   1L
+BlockNode.render#with:context.push()/if:block_context is None/else/assign:block lead   1L
+ExtendsNode.find_template                                 doc    6L
+ExtendsNode.get_parent#if:isinstance(parent, Template)/return lead   1L
+ExtendsNode.get_parent#if:isinstance(getattr(parent, 'template', None), Template)/return lead   1L
+ExtendsNode.render#call:block_context.add_blocks          lead   1L
+ExtendsNode.render#for:node in compiled_parent.nodelist   lead   2L
+ExtendsNode.render#for:node in compiled_parent.nodelist/if:not isinstance(node, TextNode) lead   1L
+ExtendsNode.render#with:context.render_context.push_state(compiled_parent, isolated_context=False) lead   2L
+IncludeNode.render                                        doc    5L
+IncludeNode.render#if:not callable(getattr(template, 'render', None)) lead   1L
+IncludeNode.render#if:not callable(getattr(template, 'render', None))/assign:template_name lead   1L
+IncludeNode.render#if:not callable(getattr(template, 'render', None))/elif:hasattr(template, 'template') lead   1L
+do_block                                                  doc    3L
+do_block#assign:bits                                      lead   1L
+do_block#try                                              lead   2L
+do_block#try/except:AttributeError                        trail  1L
+do_block#assign:endblock                                  lead   1L
+construct_relative_path                                   doc    4L
+construct_relative_path#if:not new_name.startswith(('./', '../'))/return lead   2L
+do_extends                                                doc    9L
+do_include                                                doc    15L

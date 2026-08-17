@@ -1,0 +1,23 @@
+sideword/1  django/template/context.py  22 records  ~830 tok
+_builtin_context_processors                               lead  1L
+ContextPopException                                       doc   1L
+BaseContext.__setitem__                                   doc   1L
+BaseContext.set_upward                                    doc   4L
+BaseContext.__getitem__                                   doc   1L
+BaseContext.__delitem__                                   doc   1L
+BaseContext.new                                           doc   4L
+BaseContext.flatten                                       doc   3L
+BaseContext.__eq__                                        doc   3L
+BaseContext.__eq__#return                                 lead  1L
+Context                                                   doc   1L
+Context.template                                          lead  2L
+Context.update                                            doc   1L
+RenderContext                                             doc   14L
+RequestContext                                            doc   6L
+RequestContext.__init__#call:self.update~1                lead  1L
+RequestContext.__init__#call:self.update~2                lead  2L
+RequestContext.bind_template#assign:processors            lead  1L
+RequestContext.bind_template#try/finally/assign:self.dicts[self._processors_index] lead  1L
+RequestContext.new#if:hasattr(new_context, '_processors_index') lead  2L
+make_context                                              doc   3L
+make_context#if:request is None/else/assign:original_context lead  2L

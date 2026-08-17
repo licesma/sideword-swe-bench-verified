@@ -1,0 +1,18 @@
+sideword/1  django/contrib/gis/utils/ogrinspect.py  17 records  ~690 tok
+<module>                                                  doc   5L
+mapping                                                   doc   13L
+mapping#if:isinstance(data_source, str)/assign:data_source lead  1L
+mapping#assign:_mapping                                   lead  1L
+mapping#for:field in data_source[layer_key].fields        lead  1L
+_ogrinspect                                               doc   4L
+_ogrinspect#if:isinstance(data_source, str)               lead  1L
+_ogrinspect#assign:layer                                  lead  2L
+_ogrinspect.process_kwarg                                 lead  2L
+_ogrinspect.get_kwargs_str                                lead  1L
+_ogrinspect#if:imports                                    lead  1L
+_ogrinspect#for:field_name, width, precision, field_type in zip( ogr_fields, layer.field_widths, layer.field_precisions, layer.field_types)/assign:mfield lead  1L
+_ogrinspect#for:field_name, width, precision, field_type in zip( ogr_fields, layer.field_widths, layer.field_precisions, layer.field_types)/assign:kwargs_str lead  1L
+_ogrinspect#for:field_name, width, precision, field_type in zip( ogr_fields, layer.field_widths, layer.field_precisions, layer.field_types)/if:field_type is OFTReal/if:field_name.lower() in decimal_fields lead  3L
+_ogrinspect#assign:gtype                                  lead  1L
+_ogrinspect#if:srid is None                               lead  1L
+_ogrinspect#if:srid is None/if:layer.srs is None/else/if:srid is None/elif:srid == 4326/assign:srid_str lead  1L
