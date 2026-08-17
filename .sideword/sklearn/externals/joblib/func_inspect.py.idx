@@ -1,0 +1,36 @@
+sideword/1  sklearn/externals/joblib/func_inspect.py  35 records  ~1550 tok
+<module>                                                  doc   3L
+<module>#import:itertools                                 lead  3L
+get_func_code                                             doc   20L
+get_func_code#try/if:not os.path.exists(source_file)/assign:source_code lead  2L
+get_func_code#try/with:open_py_source(source_file)        lead  1L
+get_func_code#try/with:open_py_source(source_file)/assign:source_lines lead  1L
+get_func_code#try/except:*/if:hasattr(func, '__code__')   lead  2L
+get_func_code#try/except:*/if:hasattr(func, '__code__')/return lead  1L
+get_func_code#try/except:*/if:hasattr(func, '__code__')/else/return lead  4L
+_clean_win_chars                                          doc   1L
+_clean_win_chars#if:hasattr(urllib, 'quote')/else/import:urllib.parse lead  1L
+get_func_name                                             doc   13L
+get_func_name#if:module is None/assign:module             lead  1L
+get_func_name#if:module == '__main__'/if:filename is not None/assign:parts lead  1L
+get_func_name#if:module == '__main__'/if:filename is not None/if:parts[-1].startswith('<ipython-input')/assign:parts[-1] lead  3L
+get_func_name#if:resolv_alias                             lead  1L
+get_func_name#if:resolv_alias/if:hasattr(func, 'func_globals') and name in func.func_globals lead  1L
+get_func_name#if:inspect.ismethod(func)/if:hasattr(func, 'im_class') lead  1L
+get_func_name#if:os.name == 'nt' and win_characters/assign:name lead  1L
+getfullargspec                                            doc   7L
+_signature_str                                            doc   1L
+_signature_str#assign:arg_spec_for_format                 lead  2L
+_function_called_str                                      doc   1L
+filter_args                                               doc   20L
+filter_args#if:isinstance(ignore_lst, _basestring)/raise:ValueError lead  1L
+filter_args#if:not inspect.ismethod(func) and not inspect.isfunction(func) lead  1L
+filter_args#if:inspect.ismethod(func)/assign:args         lead  2L
+filter_args#if:inspect.ismethod(func)                     post  2L
+filter_args#for:arg_position, arg_name in enumerate(arg_names)/if:arg_position < len(args)/if:arg_name not in arg_spec.kwonlyargs lead  1L
+filter_args#for:arg_position, arg_name in enumerate(arg_names)/if:arg_position < len(args)/else/if:arg_name in kwargs/else/try/except:(IndexError, KeyError)/raise:ValueError lead  1L
+filter_args#for:item in ignore_lst                        lead  1L
+filter_args#return                                        lead  1L
+format_signature#assign:module, name                      lead  1L
+format_call                                               doc   3L
+format_call#return                                        post  2L

@@ -1,0 +1,76 @@
+sideword/1  sklearn/externals/joblib/_parallel_backends.py  75 records  ~3530 tok
+<module>                                                  doc    3L
+<module>#if:mp is not None/import:multiprocessing         lead   1L
+ParallelBackendBase                                       doc    1L
+ParallelBackendBase.effective_n_jobs                      doc    15L
+ParallelBackendBase.apply_async                           doc    1L
+ParallelBackendBase.configure                             doc    5L
+ParallelBackendBase.start_call                            doc    1L
+ParallelBackendBase.stop_call                             doc    1L
+ParallelBackendBase.terminate                             doc    1L
+ParallelBackendBase.compute_batch_size                    doc    1L
+ParallelBackendBase.batch_completed                       doc    1L
+ParallelBackendBase.get_exceptions                        doc    1L
+ParallelBackendBase.abort_everything                      doc    19L
+ParallelBackendBase.abort_everything#pass                 lead   2L
+ParallelBackendBase.get_nested_backend                    doc    6L
+ParallelBackendBase.retrieval_context                     doc    13L
+ParallelBackendBase.limit_clib_threads                    doc    6L
+SequentialBackend                                         doc    5L
+SequentialBackend.effective_n_jobs                        doc    1L
+SequentialBackend.apply_async                             doc    1L
+SequentialBackend.get_nested_backend#import:.parallel     lead   1L
+SequentialBackend.get_nested_backend#return               lead   2L
+PoolManagerMixin                                          doc    1L
+PoolManagerMixin.effective_n_jobs                         doc    1L
+PoolManagerMixin.effective_n_jobs#if:n_jobs == 0/elif:mp is None or n_jobs is None/return lead   2L
+PoolManagerMixin.terminate                                doc    1L
+PoolManagerMixin.terminate#if:self._pool is not None/call:self._pool.terminate trail  1L
+PoolManagerMixin._get_pool                                doc    1L
+PoolManagerMixin.apply_async                              doc    1L
+PoolManagerMixin.abort_everything                         doc    1L
+AutoBatchingMixin                                         doc    1L
+AutoBatchingMixin.MIN_IDEAL_BATCH_DURATION                lead   4L
+AutoBatchingMixin.MAX_IDEAL_BATCH_DURATION                lead   2L
+AutoBatchingMixin._DEFAULT_EFFECTIVE_BATCH_SIZE           lead   1L
+AutoBatchingMixin.compute_batch_size                      doc    1L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/assign:ideal_batch_size lead   3L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/assign:batch_size lead   1L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/elif:batch_duration > self.MAX_IDEAL_BATCH_DURATION and old_batch_size >= 2/assign:batch_size lead   5L
+AutoBatchingMixin.compute_batch_size#if:batch_duration > 0 and batch_duration < self.MIN_IDEAL_BATCH_DURATION/else/assign:batch_size lead   1L
+AutoBatchingMixin.compute_batch_size#if:batch_size != old_batch_size/assign:self._smoothed_batch_duration lead   5L
+AutoBatchingMixin.batch_completed                         doc    1L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/assign:old_duration lead   2L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/if:old_duration == self._DEFAULT_SMOOTHED_BATCH_DURATION/assign:new_duration lead   2L
+AutoBatchingMixin.batch_completed#if:batch_size == self._effective_batch_size/if:old_duration == self._DEFAULT_SMOOTHED_BATCH_DURATION/else/assign:new_duration lead   2L
+AutoBatchingMixin.reset_batch_stats                       doc    4L
+ThreadingBackend                                          doc    13L
+ThreadingBackend.configure                                doc    1L
+ThreadingBackend.configure#if:n_jobs == 1/raise:FallbackToBackend lead   1L
+ThreadingBackend._get_pool                                doc    5L
+MultiprocessingBackend                                    doc    6L
+MultiprocessingBackend.JOBLIB_SPAWNED_PROCESS             lead   1L
+MultiprocessingBackend.effective_n_jobs                   doc    5L
+MultiprocessingBackend.effective_n_jobs#if:mp.current_process().daemon/if:n_jobs != 1 lead   1L
+MultiprocessingBackend.effective_n_jobs#if:process_executor._CURRENT_DEPTH > 0/if:n_jobs != 1 lead   1L
+MultiprocessingBackend.effective_n_jobs#if:not isinstance(threading.current_thread(), threading._MainThread)/if:n_jobs != 1 lead   1L
+MultiprocessingBackend.configure                          doc    1L
+MultiprocessingBackend.configure#assign:os.environ[self.JOBLIB_SPAWNED_PROCESS] lead   1L
+MultiprocessingBackend.configure#call:gc.collect          lead   1L
+MultiprocessingBackend.terminate                          doc    1L
+LokyBackend                                               doc    1L
+LokyBackend.configure                                     doc    1L
+LokyBackend.effective_n_jobs                              doc    1L
+LokyBackend.effective_n_jobs#if:n_jobs == 0/elif:mp is None or n_jobs is None/return lead   2L
+LokyBackend.effective_n_jobs#if:n_jobs == 0/elif:mp.current_process().daemon/if:n_jobs != 1 lead   1L
+LokyBackend.effective_n_jobs#if:n_jobs == 0/elif:not isinstance(threading.current_thread(), threading._MainThread)/if:n_jobs != 1 lead   1L
+LokyBackend.apply_async                                   doc    1L
+LokyBackend.wrap_future_result                            doc    2L
+LokyBackend.terminate#if:self._workers is not None/call:delete_folder lead   3L
+LokyBackend.abort_everything                              doc    2L
+ImmediateResult.results                                   lead   2L
+SafeFunction                                              doc    6L
+SafeFunction.__call__#try/except:KeyboardInterrupt/raise:WorkerInterrupt lead   3L
+SafeFunction.__call__#try/except:BaseException/if:PY27/assign:e_type, e_value, e_tb lead   2L
+SafeFunction.__call__#try/except:BaseException/if:PY27/else/raise lead   1L
+FallbackToBackend                                         doc    1L

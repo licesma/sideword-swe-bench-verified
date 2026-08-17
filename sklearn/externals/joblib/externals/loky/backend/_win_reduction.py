@@ -1,11 +1,3 @@
-###############################################################################
-# Extra reducers for Windows system and connections objects
-#
-# author: Thomas Moreau and Olivier Grisel
-#
-# adapted from multiprocessing/reduction.py (17/02/2017)
-#  * Add adapted reduction for LokyProcesses and socket/PipeConnection
-#
 import os
 import sys
 import socket
@@ -23,7 +15,6 @@ if sys.platform == 'win32':
 if sys.version_info[:2] >= (3, 4) and sys.platform == 'win32':
     class DupHandle(object):
         def __init__(self, handle, access, pid=None):
-            # duplicate handle for process with given pid
             if pid is None:
                 pid = os.getpid()
             proc = _winapi.OpenProcess(_winapi.PROCESS_DUP_HANDLE, False, pid)
@@ -37,7 +28,6 @@ if sys.version_info[:2] >= (3, 4) and sys.platform == 'win32':
             self._pid = pid
 
         def detach(self):
-            # retrieve handle from process which currently owns it
             if self._pid == os.getpid():
                 return self._handle
             proc = _winapi.OpenProcess(_winapi.PROCESS_DUP_HANDLE, False,
@@ -62,7 +52,6 @@ if sys.version_info[:2] >= (3, 4) and sys.platform == 'win32':
     register(PipeConnection, reduce_pipe_connection)
 
 elif sys.platform == 'win32':
-    # Older Python versions
     from multiprocessing.reduction import reduce_pipe_connection
     register(PipeConnection, reduce_pipe_connection)
 

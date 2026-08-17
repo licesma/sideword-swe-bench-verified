@@ -1,0 +1,6 @@
+sideword/1  sklearn/metrics/base.py  5 records  ~580 tok
+<module>                                                  doc   4L
+<module>                                                  lead  9L
+_average_binary_score                                     doc   42L
+_average_binary_score#if:average == "micro"/elif:average == 'samples'/assign:average_weight lead  1L
+_average_binary_score#if:average is not None              lead  1L

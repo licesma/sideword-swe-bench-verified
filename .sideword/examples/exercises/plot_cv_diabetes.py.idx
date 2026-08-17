@@ -1,0 +1,6 @@
+sideword/1  examples/exercises/plot_cv_diabetes.py  5 records  ~270 tok
+<module>                        doc     10L
+std_error                       lead    1L
+<module>#call:plt.fill_between  lead    1L
+lasso_cv                        lead~1  2L
+lasso_cv                        lead~2  5L

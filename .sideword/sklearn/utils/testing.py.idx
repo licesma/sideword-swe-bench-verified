@@ -1,0 +1,69 @@
+sideword/1  sklearn/utils/testing.py  68 records  ~3900 tok
+<module>                                                  doc    1L
+<module>#import:os                                        lead   10L
+<module>#try~1                                            lead   1L
+assert_raises_regexp                                      lead   3L
+assert_warns                                              doc    20L
+assert_warns#with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead   1L
+assert_warns#with:warnings.catch_warnings(record=True)/assign:result lead   1L
+assert_warns#with:warnings.catch_warnings(record=True)/if:hasattr(np, 'VisibleDeprecationWarning')/assign:w lead   1L
+assert_warns#with:warnings.catch_warnings(record=True)/if:not len(w) > 0 lead   1L
+assert_warns_message#call:clean_warning_registry          lead   1L
+assert_warns_message                                      doc    24L
+assert_warns_message#with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/if:hasattr(np, 'VisibleDeprecationWarning')/call:warnings.simplefilter lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/assign:result lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/if:not len(w) > 0 lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/for:index in [i for i, x in enumerate(found) if x] lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/for:index in [i for i, x in enumerate(found) if x]/assign:msg~1 lead   1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/for:index in [i for i, x in enumerate(found) if x]/assign:msg~1 trail  1L
+assert_warns_message#with:warnings.catch_warnings(record=True)/for:index in [i for i, x in enumerate(found) if x]/if:callable(message) trail  1L
+assert_warns_div0                                         doc    10L
+assert_warns_div0#with:np.errstate(divide='warn', invalid='warn')/try/except:AssertionError/return lead   1L
+assert_no_warnings                                        lead   1L
+assert_no_warnings                                        doc    7L
+assert_no_warnings#call:clean_warning_registry            lead   1L
+assert_no_warnings#with:warnings.catch_warnings(record=True)/if:hasattr(np, 'VisibleDeprecationWarning')/assign:w lead   1L
+ignore_warnings#if:isinstance(obj, type) and issubclass(obj, Warning)/assign:warning_name lead   2L
+_IgnoreWarnings                                           doc    11L
+_IgnoreWarnings.__call__                                  doc    1L
+assert_raise_message                                      doc    22L
+assert_raise_message#try/else/if:isinstance(exceptions, tuple) lead   1L
+assert_allclose_dense_sparse                              doc    24L
+assert_allclose_dense_sparse#if:sp.sparse.issparse(x) and sp.sparse.issparse(y)/elif:not sp.sparse.issparse(x) and not sp.sparse.issparse(y)/call:assert_allclose lead   1L
+fake_mldata                                               doc    24L
+fake_mldata#for:name in datasets                          lead   1L
+fake_mldata#assign:datasets['mldata_descr_ordering']      lead   2L
+mock_mldata_urlopen                                       doc    18L
+mock_mldata_urlopen.__call__                              doc    6L
+install_mldata_mock                                       doc    10L
+install_mldata_mock#import:sklearn                        lead   1L
+uninstall_mldata_mock#import:sklearn                      lead   1L
+META_ESTIMATORS                                           lead   1L
+OTHER                                                     lead   1L
+DONT_TEST                                                 lead   1L
+DONT_TEST#item:'ZeroEstimator'                            lead   2L
+all_estimators                                            doc    36L
+all_estimators#assign:path                                lead   1L
+all_estimators#assign:estimators~2                        lead   1L
+all_estimators#if:not include_meta_estimators             lead   1L
+all_estimators#if:type_filter is not None/if:not isinstance(type_filter, list)/else/assign:type_filter/arg:type_filter trail  1L
+all_estimators#return                                     lead   3L
+set_random_state                                          doc    12L
+if_matplotlib                                             doc    6L
+if_matplotlib.run_test#try/import:matplotlib.pyplot       lead   1L
+if_safe_multiprocessing_with_blas                         lead   18L
+clean_warning_registry                                    doc    7L
+_delete_folder                                            doc    4L
+_delete_folder#try/if:os.path.exists(folder_path)/call:shutil.rmtree lead   2L
+TempMemmap                                                doc    6L
+create_memmap_backed_data                                 doc    7L
+_get_args                                                 lead   1L
+_get_args                                                 doc    1L
+_get_args#try/except:ValueError/return                    lead   1L
+_get_func_name                                            doc    15L
+check_docstring_parameters                                doc    19L
+check_docstring_parameters#if:inspect.isdatadescriptor(func) lead   1L
+check_docstring_parameters#if:func_name.split('.')[-1] in ('setup_module', 'teardown_module') lead   1L
+check_docstring_parameters#if:func_name.split('.')[2] == 'estimator_checks' lead   1L
+check_docstring_parameters#if:len(args) > 0 and args[0] == 'self' lead   1L

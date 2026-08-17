@@ -1,0 +1,23 @@
+sideword/1  sklearn/utils/sparsefuncs.py  22 records  ~1920 tok
+<module>#import:scipy.sparse                              lead  5L
+_raise_typeerror                                          doc   1L
+inplace_csr_column_scale                                  doc   13L
+inplace_csr_row_scale                                     doc   13L
+mean_variance_axis                                        doc   20L
+incr_mean_variance_axis                                   doc   42L
+inplace_column_scale                                      doc   13L
+inplace_row_scale                                         doc   13L
+inplace_swap_row_csc                                      doc   14L
+inplace_swap_row_csr                                      doc   14L
+inplace_swap_row_csr#if:m > n                             lead  2L
+inplace_swap_row_csr#if:nz_m != nz_n/assign:X.indptr[m + 2:n] lead  1L
+inplace_swap_row                                          doc   14L
+inplace_swap_column                                       doc   14L
+min_max_axis                                              doc   25L
+count_nonzero                                             doc   15L
+count_nonzero#if:axis is None                             lead  4L
+count_nonzero#if:axis is None/elif:axis == 1/if:sample_weight is None/return lead  1L
+_get_median                                               doc   4L
+_get_elem_at_rank                                         doc   1L
+csc_median_axis_0                                         doc   14L
+csc_median_axis_0#for:f_ind, (start, end) in enumerate(zip(indptr[:-1], indptr[1:]))/assign:data lead  1L

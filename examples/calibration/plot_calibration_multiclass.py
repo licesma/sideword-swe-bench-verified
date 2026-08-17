@@ -1,30 +1,5 @@
-"""
-==================================================
-Probability Calibration for 3-class classification
-==================================================
-
-This example illustrates how sigmoid calibration changes predicted
-probabilities for a 3-class classification problem. Illustrated is the
-standard 2-simplex, where the three corners correspond to the three classes.
-Arrows point from the probability vectors predicted by an uncalibrated
-classifier to the probability vectors predicted by the same classifier after
-sigmoid calibration on a hold-out validation set. Colors indicate the true
-class of an instance (red: class 1, green: class 2, blue: class 3).
-
-The base classifier is a random forest classifier with 25 base estimators
-(trees). If this classifier is trained on all 800 training datapoints, it is
-overly confident in its predictions and thus incurs a large log-loss.
-Calibrating an identical classifier, which was trained on 600 datapoints, with
-method='sigmoid' on the remaining 200 datapoints reduces the confidence of the
-predictions, i.e., moves the probability vectors from the edges of the simplex
-towards the center. This calibration results in a lower log-loss. Note that an
-alternative would have been to increase the number of base estimators which
-would have resulted in a similar decrease in log-loss.
-"""
 print(__doc__)
 
-# Author: Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD Style.
 
 
 import matplotlib.pyplot as plt
@@ -38,7 +13,6 @@ from sklearn.metrics import log_loss
 
 np.random.seed(0)
 
-# Generate data
 X, y = make_blobs(n_samples=1000, n_features=2, random_state=42,
                   cluster_std=5.0)
 X_train, y_train = X[:600], y[:600]
@@ -46,15 +20,11 @@ X_valid, y_valid = X[600:800], y[600:800]
 X_train_valid, y_train_valid = X[:800], y[:800]
 X_test, y_test = X[800:], y[800:]
 
-# Train uncalibrated random forest classifier on whole train and validation
-# data and evaluate on test data
 clf = RandomForestClassifier(n_estimators=25)
 clf.fit(X_train_valid, y_train_valid)
 clf_probs = clf.predict_proba(X_test)
 score = log_loss(y_test, clf_probs)
 
-# Train random forest classifier, calibrate on validation data and evaluate
-# on test data
 clf = RandomForestClassifier(n_estimators=25)
 clf.fit(X_train, y_train)
 clf_probs = clf.predict_proba(X_test)
@@ -63,7 +33,6 @@ sig_clf.fit(X_valid, y_valid)
 sig_clf_probs = sig_clf.predict_proba(X_test)
 sig_score = log_loss(y_test, sig_clf_probs)
 
-# Plot changes in predicted probabilities via arrows
 plt.figure(0)
 colors = ["r", "g", "b"]
 for i in range(clf_probs.shape[0]):
@@ -72,15 +41,12 @@ for i in range(clf_probs.shape[0]):
               sig_clf_probs[i, 1] - clf_probs[i, 1],
               color=colors[y_test[i]], head_width=1e-2)
 
-# Plot perfect predictions
 plt.plot([1.0], [0.0], 'ro', ms=20, label="Class 1")
 plt.plot([0.0], [1.0], 'go', ms=20, label="Class 2")
 plt.plot([0.0], [0.0], 'bo', ms=20, label="Class 3")
 
-# Plot boundaries of unit simplex
 plt.plot([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], 'k', label="Simplex")
 
-# Annotate points on the simplex
 plt.annotate(r'($\frac{1}{3}$, $\frac{1}{3}$, $\frac{1}{3}$)',
              xy=(1.0/3, 1.0/3), xytext=(1.0/3, .23), xycoords='data',
              arrowprops=dict(facecolor='black', shrink=0.05),
@@ -110,7 +76,6 @@ plt.annotate(r'($0$, $1$, $0$)',
              xy=(0, 1), xytext=(.1, 1), xycoords='data',
              arrowprops=dict(facecolor='black', shrink=0.05),
              horizontalalignment='center', verticalalignment='center')
-# Add grid
 plt.grid(False)
 for x in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]:
     plt.plot([0, x], [x, 0], 'k', alpha=0.2)
@@ -130,9 +95,7 @@ print(" * uncalibrated classifier trained on 800 datapoints: %.3f "
 print(" * classifier trained on 600 datapoints and calibrated on "
       "200 datapoint: %.3f" % sig_score)
 
-# Illustrate calibrator
 plt.figure(1)
-# generate grid over 2-simplex
 p1d = np.linspace(0, 1, 20)
 p0, p1 = np.meshgrid(p1d, p1d)
 p2 = 1 - p0 - p1
@@ -145,12 +108,10 @@ prediction = np.vstack([calibrator.predict(this_p)
                         zip(calibrated_classifier.calibrators_, p.T)]).T
 prediction /= prediction.sum(axis=1)[:, None]
 
-# Plot modifications of calibrator
 for i in range(prediction.shape[0]):
     plt.arrow(p[i, 0], p[i, 1],
               prediction[i, 0] - p[i, 0], prediction[i, 1] - p[i, 1],
               head_width=1e-2, color=colors[np.argmax(p[i])])
-# Plot boundaries of unit simplex
 plt.plot([0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], 'k', label="Simplex")
 
 plt.grid(False)

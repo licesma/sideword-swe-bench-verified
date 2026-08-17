@@ -1,0 +1,8 @@
+sideword/1  examples/linear_model/plot_lasso_and_elasticnet.py  7 records  ~230 tok
+<module>                                doc    10L
+<module>#call:np.random.seed            lead   2L
+<module>#assign:coef[inds[10:]]         trail  1L
+<module>#assign:y~2                     lead   1L
+n_samples                               lead   1L
+<module>#import:sklearn.linear_model~1  lead   2L
+<module>#import:sklearn.linear_model~2  lead   2L

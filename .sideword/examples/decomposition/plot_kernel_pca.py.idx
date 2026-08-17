@@ -1,0 +1,5 @@
+sideword/1  examples/decomposition/plot_kernel_pca.py  4 records  ~110 tok
+<module>                  doc   8L
+<module>#import:numpy     lead  3L
+<module>#call:plt.figure  lead  1L
+Z_grid                    lead  1L

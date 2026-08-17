@@ -1,0 +1,38 @@
+sideword/1  sklearn/datasets/openml.py  37 records  ~3020 tok
+_retry_with_clean_cache                                   doc   4L
+_open_openml_url                                          doc   18L
+_open_openml_url#if:not os.path.exists(local_path)/try~1/except:OSError/pass lead  1L
+_open_openml_url#return                                   lead  2L
+_get_json_content_from_openml_api                         doc   29L
+_get_json_content_from_openml_api#try/except:HTTPError/if:error.code != 412 lead  2L
+_get_json_content_from_openml_api#if:raise_if_error       lead  1L
+_split_sparse_columns                                     doc   21L
+_sparse_data_to_array#assign:num_obs                      lead  2L
+_sparse_data_to_array#assign:y                            lead  1L
+_convert_arff_data                                        doc   23L
+_convert_arff_data#if:isinstance(arff_data, list)/else/raise:ValueError lead  1L
+_get_data_info_by_name                                    doc   27L
+_get_data_info_by_name#if:version == "active"/assign:url  lead  1L
+_get_data_info_by_name#assign:url                         lead  1L
+_get_data_info_by_name#if:json_data is None/assign:url    lead  4L
+_get_data_description_by_id#assign:url                    lead  1L
+_get_data_features#assign:url                             lead  2L
+_download_data_arff#assign:url                            lead  4L
+_verify_target_data_type#if:not isinstance(target_columns, list) lead  2L
+_verify_target_data_type#for:target_column in target_columns/if:features_dict[target_column]['is_ignore'] == 'true' lead  1L
+_valid_data_column_names#assign:valid_data_column_names   lead  4L
+fetch_openml                                              doc   87L
+fetch_openml#if:cache is False/assign:data_home           lead  1L
+fetch_openml#if:name is not None                          lead  2L
+fetch_openml#if:name is not None/assign:name              lead  2L
+fetch_openml#if:name is not None/elif:data_id is not None/if:version is not "active" lead  1L
+fetch_openml#assign:features_list                         lead  1L
+fetch_openml#if:target_column == "default-target"/assign:target_column lead  3L
+fetch_openml#if:target_column == "default-target"/elif:isinstance(target_column, str)/assign:target_column lead  1L
+fetch_openml#assign:features_dict                         lead  1L
+fetch_openml#call:_verify_target_data_type                lead  1L
+fetch_openml#assign:return_sparse                         lead  1L
+fetch_openml#assign:arff                                  lead  1L
+fetch_openml#assign:nominal_attributes                    lead  3L
+fetch_openml#if:not is_classification/pass                lead  1L
+fetch_openml#if:y.shape[1] == 1                           lead  2L

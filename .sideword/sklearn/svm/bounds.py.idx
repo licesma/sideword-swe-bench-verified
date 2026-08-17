@@ -1,0 +1,6 @@
+sideword/1  sklearn/svm/bounds.py  5 records  ~430 tok
+<module>                                  doc    1L
+<module>                                  lead   2L
+l1_min_c                                  doc    38L
+l1_min_c#assign:den                       lead   1L
+l1_min_c#if:loss == 'squared_hinge'/else  trail  1L

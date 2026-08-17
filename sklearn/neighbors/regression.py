@@ -1,14 +1,4 @@
-"""Nearest Neighbor Regression"""
 
-# Authors: Jake Vanderplas <vanderplas@astro.washington.edu>
-#          Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#          Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Sparseness support by Lars Buitinck
-#          Multi-output support by Arnaud Joly <a.joly@ulg.ac.be>
-#          Empty radius support by Andreas Bjerre-Nielsen
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam,
-#                           University of Copenhagen
 
 import warnings
 
@@ -134,19 +124,6 @@ class KNeighborsRegressor(NeighborsBase, KNeighborsMixin,
         self.weights = _check_weights(weights)
 
     def predict(self, X):
-        """Predict the target for the provided data
-
-        Parameters
-        ----------
-        X : array-like, shape (n_query, n_features), \
-                or (n_query, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        y : array of int, shape = [n_samples] or [n_samples, n_outputs]
-            Target values
-        """
         if issparse(X) and self.metric == 'precomputed':
             raise ValueError(
                 "Sparse matrices not supported for prediction with "
@@ -285,19 +262,6 @@ class RadiusNeighborsRegressor(NeighborsBase, RadiusNeighborsMixin,
         self.weights = _check_weights(weights)
 
     def predict(self, X):
-        """Predict the target for the provided data
-
-        Parameters
-        ----------
-        X : array-like, shape (n_query, n_features), \
-                or (n_query, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        y : array of float, shape = [n_samples] or [n_samples, n_outputs]
-            Target values
-        """
         X = check_array(X, accept_sparse='csr')
 
         neigh_dist, neigh_ind = self.radius_neighbors(X)

@@ -1,0 +1,6 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/_posix_wait.py  5 records  ~200 tok
+<module>                                                  lead   8L
+<module>#if:SYSTEM == 'Darwin' and ctypes is not None/elif:SYSTEM == 'Linux' and ctypes is not None/import:ctypes lead   2L
+CLOCK_MONOTONIC                                           trail  1L
+_poll~1#if:timeout is not None/assign:timeout/arg:timeout * 1000 trail  1L
+wait                                                      doc    4L

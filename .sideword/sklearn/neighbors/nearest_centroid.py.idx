@@ -1,0 +1,16 @@
+sideword/1  sklearn/neighbors/nearest_centroid.py  15 records  ~660 tok
+<module>                                                  doc    3L
+<module>#import:warnings                                  lead   4L
+NearestCentroid.fit                                       doc    12L
+NearestCentroid.fit#if:self.metric == 'manhattan'         lead   2L
+NearestCentroid.centroids_                                lead   1L
+NearestCentroid.fit#assign:nk                             lead   1L
+NearestCentroid.fit#for:cur_class in range(n_classes)/if:self.metric == "manhattan" lead   1L
+NearestCentroid.fit#for:cur_class in range(n_classes)/if:self.metric == "manhattan"/if:not is_X_sparse lead   1L
+NearestCentroid.fit#if:self.shrink_threshold/assign:m     lead   1L
+NearestCentroid.fit#if:self.shrink_threshold/assign:variance~1 lead   1L
+NearestCentroid.fit#if:self.shrink_threshold/assign:s~2/arg:s trail  1L
+NearestCentroid.fit#if:self.shrink_threshold/assign:mm/arg:len(m)/arg:m trail  1L
+NearestCentroid.fit#if:self.shrink_threshold/assign:signs lead   2L
+NearestCentroid.fit#if:self.shrink_threshold/assign:msd   lead   1L
+NearestCentroid.predict                                   doc    18L

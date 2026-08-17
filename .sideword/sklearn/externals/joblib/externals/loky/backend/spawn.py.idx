@@ -1,0 +1,17 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/spawn.py  16 records  ~680 tok
+<module>#import:os                                        lead  8L
+get_preparation_data                                      doc   3L
+get_preparation_data#if:sys.platform != "win32"/import:.  lead  1L
+get_preparation_data#if:init_main_module                  lead  2L
+get_preparation_data#if:init_main_module/if:main_mod_name is not None/elif:sys.platform != 'win32' or (not WINEXE and not WINSERVICE)/if:main_path is not None/assign:d['main_path'] lead  1L
+old_main_modules                                          lead  3L
+prepare                                                   doc   3L
+_fixup_main_from_name                                     lead  2L
+_fixup_main_from_name#assign:current_main                 lead  4L
+_fixup_main_from_name#if:getattr(current_main.__spec__, "name", None) == mod_name lead  1L
+_fixup_main_from_name#call:old_main_modules.append        lead  3L
+_fixup_main_from_path#assign:current_main                 lead  1L
+_fixup_main_from_path#assign:main_name                    lead  4L
+_fixup_main_from_path#if:getattr(current_main, '__file__', None) == main_path lead  2L
+_fixup_main_from_path#call:old_main_modules.append        lead  3L
+import_main_path                                          doc   3L

@@ -1,0 +1,6 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/compat_win32.py  5 records  ~160 tok
+<module>#if:sys.platform == "win32"/if:sys.version_info[:2] >= (3, 4)~1 lead~1  2L
+<module>#if:sys.platform == "win32"/if:sys.version_info[:2] >= (3, 4)~1 lead~2  1L
+<module>#if:sys.platform == "win32"/if:sys.version_info[:2] < (3, 3) lead    1L
+<module>#if:sys.platform == "win32"/if:sys.version_info[:2] >= (3, 4)~2 lead    1L
+_winapi.CloseHandle#if:isinstance(h, numbers.Integral)/assign:h lead    1L

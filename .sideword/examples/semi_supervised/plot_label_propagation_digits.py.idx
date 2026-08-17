@@ -1,0 +1,8 @@
+sideword/1  examples/semi_supervised/plot_label_propagation_digits.py  7 records  ~350 tok
+<module>               doc   16L
+<module>#import:numpy  lead  2L
+y_train                lead  2L
+lp_model               lead  2L
+pred_entropies         lead  2L
+uncertainty_index      lead  2L
+f                      lead  2L

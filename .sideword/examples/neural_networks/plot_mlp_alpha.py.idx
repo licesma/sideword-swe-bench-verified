@@ -1,0 +1,14 @@
+sideword/1  examples/neural_networks/plot_mlp_alpha.py  13 records  ~500 tok
+<module>                                                  doc    17L
+<module>#import:numpy                                     lead   2L
+h                                                         trail  1L
+<module>#for:X, y in datasets                             lead   1L
+X                                                         lead   1L
+cm                                                        lead   1L
+<module>#for:X, y in datasets/call:ax.scatter~1           lead   1L
+<module>#for:X, y in datasets/call:ax.scatter~2           lead   1L
+<module>#for:X, y in datasets/for:name, clf in zip(names, classifiers) lead   1L
+<module>#for:X, y in datasets/for:name, clf in zip(names, classifiers)/if:hasattr(clf, "decision_function") lead   2L
+<module>#for:X, y in datasets/for:name, clf in zip(names, classifiers)/assign:Z lead   1L
+<module>#for:X, y in datasets/for:name, clf in zip(names, classifiers)/call:ax.scatter~1 lead   1L
+<module>#for:X, y in datasets/for:name, clf in zip(names, classifiers)/call:ax.scatter~2 lead   1L

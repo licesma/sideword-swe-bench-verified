@@ -1,0 +1,41 @@
+sideword/1  sklearn/manifold/t_sne.py  40 records  ~3910 tok
+<module>                                                  lead    4L
+<module>#import:warnings                                  lead    4L
+_joint_probabilities                                      doc     20L
+_joint_probabilities#assign:distances                     lead    2L
+_joint_probabilities_nn                                   doc     26L
+_joint_probabilities_nn#assign:n_samples, k               lead    2L
+_joint_probabilities_nn#assign:P~1                        lead    1L
+_joint_probabilities_nn#assign:sum_P                      lead    1L
+_kl_divergence                                            doc     37L
+_kl_divergence#assign:dist~1                              lead    1L
+_kl_divergence#if:compute_error                           lead~1  2L
+_kl_divergence#if:compute_error                           lead~2  1L
+_kl_divergence#assign:grad~1                              lead    2L
+_kl_divergence_bh                                         doc     52L
+_gradient_descent                                         doc     66L
+_gradient_descent#for:i in range(it, n_iter)/assign:kwargs['compute_error'] lead    1L
+trustworthiness                                           doc     52L
+trustworthiness#call:np.fill_diagonal                     lead    2L
+trustworthiness#assign:ind_X_embedded                     lead    1L
+trustworthiness#assign:n_samples                          lead    3L
+TSNE._EXPLORATION_N_ITER                                  lead    1L
+TSNE._N_ITER_CHECK                                        lead    1L
+TSNE._fit                                                 doc     21L
+TSNE._fit#if:self.method == "exact"/if:self.metric == "precomputed" lead    2L
+TSNE._fit#if:self.method == "exact"/assign:P              lead    1L
+TSNE._fit#if:self.method == "exact"/else/assign:k         lead    4L
+TSNE._fit#if:self.method == "exact"/else/assign:knn       lead    1L
+TSNE._fit#if:self.method == "exact"/else/del:knn          lead    1L
+TSNE._fit#if:self.method == "exact"/else/if:self.metric == "euclidean"/assign:distances_nn lead    5L
+TSNE._fit#if:self.method == "exact"/else/assign:P         lead    1L
+TSNE._fit#if:isinstance(self.init, np.ndarray)/elif:self.init == 'random'/assign:X_embedded lead    2L
+TSNE._fit#assign:degrees_of_freedom                       lead    4L
+TSNE._tsne                                                doc     1L
+TSNE._tsne#assign:params                                  lead    5L
+TSNE._tsne#if:self.method == 'barnes_hut'/assign:opt_args['kwargs']['verbose'] lead    1L
+TSNE._tsne#assign:P~1                                     lead    2L
+TSNE._tsne#assign:P~2                                     lead    2L
+TSNE.n_iter_                                              lead    1L
+TSNE.fit_transform                                        doc     16L
+TSNE.fit                                                  doc     12L

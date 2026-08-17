@@ -1,0 +1,19 @@
+sideword/1  doc/tutorial/machine_learning_map/parse_path.py  18 records  ~420 tok
+<module>                                                  doc     4L
+Command                                                   lead    1L
+Command                                                   doc     1L
+CaselessPreservingLiteral                                 doc     3L
+CaselessPreservingLiteral.parseImpl#assign:exc            lead    1L
+Sequence                                                  doc     1L
+floatingPointConstant                                     lead    4L
+nonnegativeNumber                                         lead    1L
+maybeComma                                                lead    1L
+lineTo                                                    lead    1L
+arcRadius                                                 lead~1  1L
+arcRadius                                                 lead~2  1L
+ellipticalArcArgument#arg:arcRadius + maybeComma + number + maybeComma + arcFlags + coordinatePair lead~1  1L
+ellipticalArcArgument#arg:arcRadius + maybeComma + number + maybeComma + arcFlags + coordinatePair lead~2  1L
+ellipticalArcArgument#arg:arcRadius + maybeComma + number + maybeComma + arcFlags + coordinatePair lead~3  1L
+ellipticalArcArgument#arg:arcRadius + maybeComma + number + maybeComma + arcFlags + coordinatePair trail   1L
+horizontalLine                                            lead    1L
+moveToDrawToCommands                                      lead    1L

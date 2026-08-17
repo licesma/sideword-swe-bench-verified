@@ -1,0 +1,18 @@
+sideword/1  benchmarks/bench_sample_without_replacement.py  17 records  ~700 tok
+<module>                                                  doc    4L
+compute_time#assign:mu_second                             trail  1L
+bench_sample#assign:t_start                               lead   1L
+bench_sample#assign:time                                  lead   1L
+op                                                        lead   3L
+<module>#if:__name__ == "__main__"/assign:(opts, args)    lead   3L
+sampling_algorithm                                        lead   6L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["python-core-sample"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["custom-auto"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["custom-tracking-selection"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["custom-reservoir-sampling"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["custom-pool"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm["numpy-permutation"] lead   2L
+<module>#if:__name__ == "__main__"/assign:sampling_algorithm~2 lead   2L
+time                                                      lead   3L
+<module>#if:__name__ == "__main__"/call:print~5           lead   2L
+<module>#if:__name__ == "__main__"/assign:handles, labels lead   1L

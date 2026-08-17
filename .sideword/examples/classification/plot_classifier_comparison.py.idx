@@ -1,0 +1,14 @@
+sideword/1  examples/classification/plot_classifier_comparison.py  13 records  ~560 tok
+<module>                                                  doc    19L
+<module>#import:numpy                                     lead   4L
+h                                                         trail  1L
+<module>#for:ds_cnt, ds in enumerate(datasets)            lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/assign:X, y lead   1L
+cm                                                        lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/call:ax.scatter~1 lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/call:ax.scatter~2 lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/for:name, clf in zip(names, classifiers) lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/for:name, clf in zip(names, classifiers)/if:hasattr(clf, "decision_function") lead   2L
+<module>#for:ds_cnt, ds in enumerate(datasets)/for:name, clf in zip(names, classifiers)/assign:Z lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/for:name, clf in zip(names, classifiers)/call:ax.scatter~1 lead   1L
+<module>#for:ds_cnt, ds in enumerate(datasets)/for:name, clf in zip(names, classifiers)/call:ax.scatter~2 lead   1L

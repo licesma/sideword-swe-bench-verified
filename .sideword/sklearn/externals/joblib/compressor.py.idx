@@ -1,0 +1,49 @@
+sideword/1  sklearn/externals/joblib/compressor.py  48 records  ~2020 tok
+<module>                                                  doc    1L
+_COMPRESSORS                                              lead   1L
+_ZFILE_PREFIX                                             lead   1L
+_ZFILE_PREFIX                                             trail  1L
+register_compressor                                       doc    9L
+CompressorWrapper                                         doc    14L
+CompressorWrapper.compressor_file                         doc    1L
+CompressorWrapper.decompressor_file                       doc    1L
+BZ2CompressorWrapper.compressor_file                      doc    1L
+BZ2CompressorWrapper.decompressor_file                    doc    1L
+BZ2CompressorWrapper.decompressor_file#if:PY3_OR_LATER/else/assign:fileobj lead   2L
+LZMACompressorWrapper.compressor_file                     doc    1L
+LZMACompressorWrapper.decompressor_file                   doc    1L
+LZMACompressorWrapper.decompressor_file#if:PY3_OR_LATER and lzma is not None/return lead   5L
+XZCompressorWrapper.compressor_file                       doc    1L
+LZ4CompressorWrapper.compressor_file                      doc    1L
+LZ4CompressorWrapper.decompressor_file                    doc    1L
+_MODE_CLOSED                                              lead   2L
+BinaryZlibFile                                            doc    21L
+BinaryZlibFile._lock                                      lead   2L
+BinaryZlibFile.close                                      doc    5L
+BinaryZlibFile.closed                                     doc    1L
+BinaryZlibFile.fileno                                     doc    1L
+BinaryZlibFile.seekable                                   doc    1L
+BinaryZlibFile.readable                                   doc    1L
+BinaryZlibFile.writable                                   doc    1L
+BinaryZlibFile._check_not_closed                          lead   1L
+BinaryZlibFile._fill_buffer                               lead   1L
+BinaryZlibFile._fill_buffer#while:self._buffer_offset == len(self._buffer) lead   2L
+BinaryZlibFile._fill_buffer#while:self._buffer_offset == len(self._buffer)/try/except:EOFError/assign:self._mode lead   1L
+BinaryZlibFile._read_all                                  lead   2L
+BinaryZlibFile._read_all#assign:self._buffer              lead   1L
+BinaryZlibFile._read_block                                lead   2L
+BinaryZlibFile._read_block#assign:end                     lead   1L
+BinaryZlibFile._read_block#assign:self._buffer            lead   1L
+BinaryZlibFile.read                                       doc    5L
+BinaryZlibFile.readinto                                   doc    4L
+BinaryZlibFile.write                                      doc    6L
+BinaryZlibFile.write#with:self._lock/if:isinstance(data, memoryview) lead   1L
+BinaryZlibFile._rewind                                    lead   1L
+BinaryZlibFile.seek                                       doc    14L
+BinaryZlibFile.seek#with:self._lock/if:whence == 0        lead   1L
+BinaryZlibFile.seek#with:self._lock/if:whence == 0/elif:whence == 2/if:self._size < 0 lead   1L
+BinaryZlibFile.seek#with:self._lock/if:offset < self._pos lead   1L
+BinaryZlibFile.seek#with:self._lock/call:self._read_block lead   1L
+BinaryZlibFile.tell                                       doc    1L
+BinaryGzipFile                                            doc    12L
+BinaryGzipFile.wbits                                      trail  1L

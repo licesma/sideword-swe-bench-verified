@@ -1,0 +1,13 @@
+sideword/1  sklearn/preprocessing/_discretization.py  12 records  ~640 tok
+<module>                                                  lead   2L
+<module>#import:numbers                                   lead   1L
+KBinsDiscretizer.fit                                      doc    13L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == 'uniform'/elif:self.strategy == 'kmeans'/import:..cluster/item:KMeans trail  1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == 'uniform'/elif:self.strategy == 'kmeans'/assign:uniform_edges lead   1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == 'uniform'/elif:self.strategy == 'kmeans'/assign:km lead   1L
+KBinsDiscretizer.fit#for:jj in range(n_features)/if:self.strategy == 'uniform'/elif:self.strategy == 'kmeans'/call:centers.sort lead   1L
+KBinsDiscretizer.fit#if:'onehot' in self.encode/call:self._encoder.fit lead   2L
+KBinsDiscretizer._validate_n_bins                         doc    2L
+KBinsDiscretizer.transform                                doc    12L
+KBinsDiscretizer.transform#for:jj in range(Xt.shape[1])/assign:rtol lead   4L
+KBinsDiscretizer.inverse_transform                        doc    15L

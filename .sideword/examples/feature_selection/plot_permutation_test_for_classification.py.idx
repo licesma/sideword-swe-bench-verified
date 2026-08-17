@@ -1,0 +1,8 @@
+sideword/1  examples/feature_selection/plot_permutation_test_for_classification.py  7 records  ~360 tok
+<module>                  doc   12L
+<module>#call:print~1     lead  2L
+iris                      lead  2L
+random                    lead  1L
+<module>#assign:X~2       lead  1L
+<module>#call:plt.hist    lead  2L
+<module>#call:plt.plot~1  lead  6L

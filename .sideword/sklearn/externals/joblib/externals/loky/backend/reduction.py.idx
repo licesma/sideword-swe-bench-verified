@@ -1,0 +1,22 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/reduction.py  21 records  ~810 tok
+<module>#import:io                                        lead  10L
+<module>#try~1/import:cPickle                             lead  1L
+_ReducerRegistry                                          lead  6L
+_ReducerRegistry                                          doc   7L
+_ReducerRegistry.dispatch_table                           lead  5L
+_ReducerRegistry.register                                 doc   1L
+_ReducerRegistry.register.dispatcher                      lead  2L
+register                                                  lead  2L
+_reduce_method                                            lead  1L
+_reduce_method_descriptor                                 lead  1L
+_reduce_partial                                           lead  1L
+<module>#try~2                                            lead  1L
+<module>#try~2/except:ImportError/assign:DEFAULT_ENV      lead  1L
+set_loky_pickler#if:loky_pickler in ["", None]            lead  1L
+set_loky_pickler.CustomizablePickler._dispatch            lead  2L
+set_loky_pickler.CustomizablePickler._dispatch_table      lead  2L
+set_loky_pickler.CustomizablePickler.register             doc   2L
+set_loky_pickler.CustomizablePickler.register.dispatcher  lead  2L
+<module>#call:set_loky_pickler                            lead  1L
+loads#if:sys.version_info < (3, 3) and isinstance(buf, io.BytesIO) lead  1L
+dump                                                      doc   1L

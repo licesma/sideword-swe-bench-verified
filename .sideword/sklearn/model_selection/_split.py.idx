@@ -1,0 +1,66 @@
+sideword/1  sklearn/model_selection/_split.py  65 records  ~6730 tok
+<module>                                                  doc    4L
+<module>#import:collections.abc                           lead   5L
+BaseCrossValidator                                        doc    4L
+BaseCrossValidator.split                                  doc    23L
+BaseCrossValidator._iter_test_masks                       lead   2L
+BaseCrossValidator._iter_test_masks                       doc    4L
+BaseCrossValidator._iter_test_indices                     doc    1L
+BaseCrossValidator.get_n_splits                           doc    1L
+LeaveOneOut.get_n_splits                                  doc    19L
+LeavePOut.get_n_splits                                    doc    14L
+_BaseKFold                                                doc    1L
+_BaseKFold.split                                          doc    23L
+_BaseKFold.get_n_splits                                   doc    18L
+GroupKFold._iter_test_indices#assign:n_samples_per_group~1 lead   1L
+GroupKFold._iter_test_indices#assign:indices~1            lead   1L
+GroupKFold._iter_test_indices#assign:n_samples_per_fold   lead   1L
+GroupKFold._iter_test_indices#assign:group_to_fold        lead   1L
+GroupKFold._iter_test_indices#for:group_index, weight in enumerate(n_samples_per_group) lead   1L
+GroupKFold.split                                          doc    23L
+StratifiedKFold._make_test_folds#assign:per_cls_cvs       lead   6L
+StratifiedKFold._make_test_folds#for:test_fold_indices, per_cls_splits in enumerate(zip(*per_cls_cvs))/for:cls, (_, test_split) in zip(unique_y, per_cls_splits)/assign:test_split lead   5L
+StratifiedKFold.split                                     doc    33L
+TimeSeriesSplit.split                                     doc    22L
+LeaveOneGroupOut._iter_test_masks#assign:groups           lead   1L
+LeaveOneGroupOut.get_n_splits                             doc    21L
+LeaveOneGroupOut.split                                    doc    23L
+LeavePGroupsOut.get_n_splits                              doc    21L
+LeavePGroupsOut.split                                     doc    23L
+_RepeatedSplits                                           doc    23L
+_RepeatedSplits.split                                     doc    23L
+_RepeatedSplits.get_n_splits                              doc    21L
+BaseShuffleSplit                                          doc    1L
+BaseShuffleSplit.split                                    doc    29L
+BaseShuffleSplit._iter_indices                            doc    1L
+BaseShuffleSplit.get_n_splits                             doc    18L
+ShuffleSplit._iter_indices#for:i in range(self.n_splits)/assign:permutation lead   1L
+GroupShuffleSplit                                         doc    49L
+GroupShuffleSplit._iter_indices#assign:classes, group_indices/arg:groups post   2L
+GroupShuffleSplit.split                                   doc    29L
+_approximate_mode#assign:continuous                       lead   2L
+_approximate_mode#assign:floored                          lead   1L
+_approximate_mode#assign:need_to_add                      lead   2L
+_approximate_mode#if:need_to_add > 0/for:value in values  lead   2L
+_approximate_mode#if:need_to_add > 0/for:value in values/assign:add_now lead   4L
+StratifiedShuffleSplit._iter_indices#if:y.ndim == 2/assign:y lead   2L
+StratifiedShuffleSplit._iter_indices#assign:class_indices lead   2L
+StratifiedShuffleSplit._iter_indices#for:_ in range(self.n_splits)/assign:n_i lead   2L
+StratifiedShuffleSplit.split                              doc    33L
+_validate_shuffle_split_init                              doc    5L
+_validate_shuffle_split_init#if:test_size is not None/if:np.asarray(test_size).dtype.kind == 'f'/elif:np.asarray(test_size).dtype.kind != 'i'/raise:ValueError lead   1L
+_validate_shuffle_split_init#if:train_size is not None/if:np.asarray(train_size).dtype.kind == 'f'/elif:np.asarray(train_size).dtype.kind != 'i'/raise:ValueError lead   1L
+_validate_shuffle_split                                   doc    4L
+PredefinedSplit.split                                     doc    21L
+PredefinedSplit._iter_test_masks                          doc    1L
+PredefinedSplit.get_n_splits                              doc    18L
+_CVIterableWrapper                                        doc    1L
+_CVIterableWrapper.get_n_splits                           doc    18L
+_CVIterableWrapper.split                                  doc    21L
+check_cv                                                  doc    36L
+check_cv#return                                           trail  1L
+_build_repr#assign:cls                                    lead   1L
+_build_repr#assign:init_signature                         lead   1L
+_build_repr#if:init is object.__init__                    lead   1L
+_build_repr#for:key in args/call:warnings.simplefilter    lead   4L
+_build_repr#for:key in args/try/if:len(w) and w[0].category == DeprecationWarning/continue lead   1L

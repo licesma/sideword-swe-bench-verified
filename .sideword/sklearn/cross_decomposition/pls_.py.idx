@@ -1,0 +1,61 @@
+sideword/1  sklearn/cross_decomposition/pls_.py  60 records  ~3400 tok
+<module>                                                  doc    3L
+<module>#import:warnings                                  lead   2L
+_nipals_twoblocks_inner_loop                              doc    7L
+_nipals_twoblocks_inner_loop#while:True                   lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~1  lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~1/if:X_pinv is None/assign:X_pinv lead   2L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~1/else trail  1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~1/else/assign:x_weights lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:np.dot(x_weights.T, x_weights) < eps lead   3L
+_nipals_twoblocks_inner_loop#while:True/assign:x_weights  lead   1L
+_nipals_twoblocks_inner_loop#while:True/assign:x_score    lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~2  lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~2/if:Y_pinv is None/assign:Y_pinv/arg:Y trail  1L
+_nipals_twoblocks_inner_loop#while:True/if:mode == "B"~2/else/assign:y_weights lead   1L
+_nipals_twoblocks_inner_loop#while:True/if:norm_y_weights lead   1L
+_nipals_twoblocks_inner_loop#while:True/assign:y_score    lead   1L
+_nipals_twoblocks_inner_loop#while:True/assign:x_weights_diff lead   1L
+_center_scale_xy                                          doc    6L
+_center_scale_xy#assign:x_mean                            lead   1L
+_center_scale_xy#if:scale                                 lead   1L
+_PLS                                                      doc    98L
+_PLS.fit                                                  doc    12L
+_PLS.fit#call:check_consistent_length                     lead   1L
+_PLS.fit#assign:X, Y, self.x_mean_, self.y_mean_, self.x_std_, self.y_std_ lead   1L
+_PLS.fit#assign:Xk                                        lead   1L
+_PLS.x_scores_                                            lead   1L
+_PLS.fit#for:k in range(self.n_components)                lead   1L
+_PLS.fit#for:k in range(self.n_components)/if:np.all(np.dot(Yk.T, Yk) < np.finfo(np.double).eps)/call:warnings.warn lead   1L
+_PLS.fit#for:k in range(self.n_components)/if:self.algorithm == "nipals" lead   2L
+_PLS.fit#for:k in range(self.n_components)/assign:x_weights, y_weights lead   3L
+_PLS.fit#for:k in range(self.n_components)/assign:x_scores lead   1L
+_PLS.fit#for:k in range(self.n_components)/if:np.dot(x_scores.T, x_scores) < np.finfo(np.double).eps lead   1L
+_PLS.fit#for:k in range(self.n_components)/assign:x_loadings lead   8L
+_PLS.fit#for:k in range(self.n_components)/assign:Xk      lead   1L
+_PLS.fit#for:k in range(self.n_components)/if:self.deflation_mode == "canonical"/assign:y_loadings lead   1L
+_PLS.fit#for:k in range(self.n_components)/if:self.deflation_mode == "regression"/assign:y_loadings lead   1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.x_scores_[:, k] lead   1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.x_scores_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.y_scores_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.x_weights_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.y_weights_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.x_loadings_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)/assign:self.y_loadings_[:, k] trail  1L
+_PLS.fit#for:k in range(self.n_components)                post   1L
+_PLS.x_rotations_                                         lead   3L
+_PLS.coef_                                                lead   7L
+_PLS.transform                                            doc    19L
+_PLS.transform#assign:X~2                                 lead   1L
+_PLS.transform#assign:x_scores                            lead   1L
+_PLS.predict                                              doc    16L
+_PLS.predict#assign:X~2                                   lead   1L
+_PLS.fit_transform                                        doc    16L
+PLSSVD.fit                                                doc    12L
+PLSSVD.fit#call:check_consistent_length                   lead   1L
+PLSSVD.fit#assign:X, Y, self.x_mean_, self.y_mean_, self.x_std_, self.y_std_ lead   1L
+PLSSVD.fit#assign:C                                       lead   1L
+PLSSVD.fit#if:self.n_components >= np.min(C.shape)        lead   4L
+PLSSVD.fit#assign:U, V                                    lead   1L
+PLSSVD.transform                                          doc    13L
+PLSSVD.fit_transform                                      doc    16L

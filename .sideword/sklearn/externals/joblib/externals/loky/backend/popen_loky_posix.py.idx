@@ -1,0 +1,7 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/popen_loky_posix.py  6 records  ~190 tok
+<module>#import:os                                        lead  5L
+_DupFd                                                    lead  3L
+<module>#if:sys.platform != "win32"~2/call:__all__.append lead  3L
+Popen.poll#if:self.returncode is None/while:True/try/except:OSError/return lead  2L
+Popen.wait#if:self.returncode is None/return              lead  1L
+Popen._launch#try~2/assign:child_r, parent_w              post  2L

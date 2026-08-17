@@ -1,4 +1,3 @@
-"""Unsupervised nearest neighbors learner"""
 
 from .base import NeighborsBase
 from .base import KNeighborsMixin

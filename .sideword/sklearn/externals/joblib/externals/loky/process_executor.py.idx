@@ -1,0 +1,85 @@
+sideword/1  sklearn/externals/joblib/externals/loky/process_executor.py  84 records  ~5840 tok
+<module>                                                  lead  14L
+<module>                                                  doc   41L
+<module>#if:sys.version_info[0] == 2                      lead  1L
+_threads_wakeups                                          lead  13L
+MAX_DEPTH                                                 lead  3L
+_MEMORY_LEAK_CHECK_DELAY                                  lead  1L
+_MAX_MEMORY_LEAK_SIZE                                     lead  1L
+_ThreadWakeup.wakeup#if:sys.platform == "win32" and sys.version_info[:2] < (3, 4)/call:self._writer.send_bytes lead  2L
+_ExecutorFlags                                            doc   6L
+process_pool_executor_at_exit                             lead  1L
+EXTRA_QUEUED_CALLS                                        lead  4L
+_RemoteTraceback                                          doc   2L
+_CallItem.loky_pickler                                    lead  1L
+_SafeQueue                                                doc   1L
+_SafeQueue._on_queue_feeder_error#if:isinstance(obj, _CallItem)/if:isinstance(e, struct.error) lead  1L
+_SafeQueue._on_queue_feeder_error#if:isinstance(obj, _CallItem)/if:work_item is not None lead  3L
+_get_chunks                                               doc   1L
+_process_chunk                                            doc   8L
+_sendback_result                                          doc   1L
+_process_worker                                           doc   19L
+_process_worker#if:initializer is not None/try/except:BaseException/return lead  2L
+_process_worker#global:_CURRENT_DEPTH                     lead  1L
+_process_worker#while:True/try~1/except:BaseException/try/except:BaseException/call:print lead  2L
+_process_worker#while:True/if:call_item is None/call:result_queue.put lead  1L
+_process_worker#while:True/del:call_item                  lead  2L
+_process_worker#while:True/if:_USE_PSUTIL/if:_process_reference_size is None/assign:_process_reference_size lead  1L
+_process_worker#while:True/if:_USE_PSUTIL/if:time() - _last_memory_leak_check > _MEMORY_LEAK_CHECK_DELAY/if:mem_usage - _process_reference_size < _MAX_MEMORY_LEAK_SIZE~1/continue lead  1L
+_process_worker#while:True/if:_USE_PSUTIL/if:time() - _last_memory_leak_check > _MEMORY_LEAK_CHECK_DELAY/assign:mem_usage~2 lead  3L
+_process_worker#while:True/if:_USE_PSUTIL/if:time() - _last_memory_leak_check > _MEMORY_LEAK_CHECK_DELAY/if:mem_usage - _process_reference_size < _MAX_MEMORY_LEAK_SIZE~2/continue lead  1L
+_process_worker#while:True/if:_USE_PSUTIL/if:time() - _last_memory_leak_check > _MEMORY_LEAK_CHECK_DELAY/call:mp.util.info lead  2L
+_process_worker#while:True/if:_USE_PSUTIL/else/if:(_last_memory_leak_check is None) or (time() - _last_memory_leak_check > _MEMORY_LEAK_CHECK_DELAY) lead  2L
+_add_call_item_to_queue                                   doc   14L
+_queue_management_worker                                  doc   24L
+_queue_management_worker.is_shutting_down#return          lead  6L
+_queue_management_worker.shutdown_all_workers#with:processes_management_lock lead  4L
+_queue_management_worker.shutdown_all_workers#while:n_sentinels_sent < n_children_to_stop and n_children_alive > 0 lead  2L
+_queue_management_worker.shutdown_all_workers#call:mp.util.debug~2 lead  5L
+_queue_management_worker.shutdown_all_workers#while:processes lead  2L
+_queue_management_worker#while:True/assign:worker_sentinels lead  5L
+_queue_management_worker#while:True/if:broken is not None/if:issubclass(exc_type, TerminatedWorkerError) and (sys.platform != "win32")/assign:msg lead  3L
+_queue_management_worker#while:True/if:broken is not None/call:executor_flags.flag_as_broken lead  1L
+_queue_management_worker#while:True/if:broken is not None/for:work_id, work_item in pending_work_items.items() lead  1L
+_queue_management_worker#while:True/if:broken is not None/for:work_id, work_item in pending_work_items.items()/del:work_item lead  1L
+_queue_management_worker#while:True/if:broken is not None/while:processes lead  2L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/with:processes_management_lock lead  3L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/if:p is not None lead  1L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/assign:n_pending lead  4L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/elif:result_item is not None/if:work_item is not None lead  1L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/elif:result_item is not None/if:work_item is not None/del:work_item lead  1L
+_queue_management_worker#while:True/if:isinstance(result_item, int)/elif:result_item is not None/del:result_item lead  1L
+_queue_management_worker#while:True/assign:executor~1     lead  1L
+_queue_management_worker#while:True/if:is_shutting_down() lead  4L
+_queue_management_worker#while:True/if:is_shutting_down()/with:executor_flags.shutdown_lock lead  2L
+_queue_management_worker#while:True/if:is_shutting_down()/if:executor_flags.kill_workers/while:processes lead  2L
+_queue_management_worker#while:True/if:is_shutting_down()/if:not pending_work_items lead  2L
+_check_system_limits#try/except:(AttributeError, ValueError)/return lead  1L
+_check_system_limits#if:nsems_max == -1/return            lead  2L
+_check_system_limits#if:nsems_max >= 256/return           lead  2L
+_chain_from_iterable_of_lists                             doc   5L
+_check_max_depth#global:_CURRENT_DEPTH                    lead  1L
+LokyRecursionError                                        doc   2L
+BrokenProcessPool                                         doc   6L
+TerminatedWorkerError                                     doc   4L
+BrokenExecutor                                            lead  2L
+ShutdownExecutorError                                     doc   4L
+ProcessPoolExecutor.__init__                              doc   21L
+ProcessPoolExecutor._timeout                              lead  1L
+ProcessPoolExecutor._processes                            lead  1L
+ProcessPoolExecutor._queue_management_thread_wakeup       lead  6L
+ProcessPoolExecutor._flags                                lead  2L
+ProcessPoolExecutor.__init__#call:self._setup_queues      lead  1L
+ProcessPoolExecutor._setup_queues#if:queue_size is None   lead  3L
+ProcessPoolExecutor._setup_queues#assign:self._call_queue._ignore_epipe lead  3L
+ProcessPoolExecutor._start_queue_management_thread.weakref_cb lead  3L
+ProcessPoolExecutor._start_queue_management_thread#if:self._queue_management_thread is None/assign:self._queue_management_thread lead  1L
+ProcessPoolExecutor._start_queue_management_thread#if:self._queue_management_thread is None/assign:_threads_wakeups[self._queue_management_thread] lead  2L
+ProcessPoolExecutor._start_queue_management_thread#if:self._queue_management_thread is None/if:process_pool_executor_at_exit is None/assign:process_pool_executor_at_exit lead  3L
+ProcessPoolExecutor._ensure_executor_running              doc   2L
+ProcessPoolExecutor.submit#with:self._flags.shutdown_lock/if:_global_shutdown lead  2L
+ProcessPoolExecutor.submit#with:self._flags.shutdown_lock/call:self._queue_management_thread_wakeup.wakeup lead  1L
+ProcessPoolExecutor.map                                   doc   21L
+ProcessPoolExecutor.shutdown#if:qmt/if:qmtw is not None   lead  1L
+ProcessPoolExecutor.shutdown#if:qmt/if:qmtw is not None/try/except:OSError/pass lead  1L
+ProcessPoolExecutor.shutdown#if:qmtw/try/except:OSError/pass lead  1L

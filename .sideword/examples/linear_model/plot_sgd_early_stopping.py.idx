@@ -1,0 +1,11 @@
+sideword/1  examples/linear_model/plot_sgd_early_stopping.py  10 records  ~690 tok
+<module>                 doc   37L
+<module>#import:time     lead  3L
+load_mnist               doc   1L
+load_mnist#assign:mnist  lead  1L
+load_mnist#assign:mask   lead  1L
+fit_and_score            doc   1L
+estimator_dict           lead  1L
+<module>#assign:X, y     lead  1L
+columns                  lead  1L
+lines                    lead  1L

@@ -1,0 +1,11 @@
+sideword/1  examples/linear_model/plot_bayesian_ridge.py  10 records  ~440 tok
+<module>                      doc    24L
+<module>#call:np.random.seed  lead   2L
+X#arg:n_samples               trail  1L
+lambda_                       lead   1L
+relevant_features             lead   1L
+alpha_                        lead   1L
+y                             lead   1L
+clf                           lead   2L
+lw                            lead   3L
+f                             lead   1L

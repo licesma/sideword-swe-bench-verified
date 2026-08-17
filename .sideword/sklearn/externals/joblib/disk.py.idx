@@ -1,0 +1,13 @@
+sideword/1  sklearn/externals/joblib/disk.py  12 records  ~510 tok
+<module>                                                  doc   3L
+<module>                                                  lead  4L
+disk_used                                                 doc   1L
+disk_used#for:file in os.listdir(path) + ['.']/if:hasattr(stat, 'st_blocks')/else/assign:size lead  2L
+disk_used#return                                          lead  2L
+memstr_to_bytes                                           doc   2L
+mkdirp                                                    doc   3L
+RM_SUBDIRS_RETRY_TIME                                     lead  4L
+rm_subdirs                                                doc   11L
+rm_subdirs#assign:names                                   lead  2L
+delete_folder                                             doc   1L
+delete_folder#if:os.path.isdir(folder_path)/if:onerror is not None/else/assign:err_count lead  2L

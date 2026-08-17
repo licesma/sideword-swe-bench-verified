@@ -1,7 +1,3 @@
-"""
-The :mod:`sklearn.ensemble` module includes ensemble-based methods for
-classification, regression and anomaly detection.
-"""
 
 from .base import BaseEnsemble
 from .forest import RandomForestClassifier

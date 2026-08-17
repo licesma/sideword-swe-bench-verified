@@ -1,0 +1,62 @@
+sideword/1  sklearn/base.py  61 records  ~3090 tok
+<module>                                                  doc    1L
+<module>#import:copy                                      lead   2L
+clone                                                     doc    16L
+clone#if:estimator_type in (list, tuple, set, frozenset)  lead   1L
+clone#for:name in new_object_params                       lead   1L
+_pprint                                                   lead   1L
+_pprint                                                   doc    15L
+_pprint#assign:options                                    lead   1L
+_pprint#for:i, (k, v) in enumerate(sorted(params.items()))/if:type(v) is float/assign:this_repr lead   3L
+_pprint#for:i, (k, v) in enumerate(sorted(params.items()))/if:type(v) is float/else/assign:this_repr lead   1L
+_pprint#assign:lines~2                                    lead   1L
+BaseEstimator                                             lead   1L
+BaseEstimator                                             doc    8L
+BaseEstimator._get_param_names                            doc    1L
+BaseEstimator._get_param_names#assign:init                lead   2L
+BaseEstimator._get_param_names#if:init is object.__init__/return lead   1L
+BaseEstimator._get_param_names#assign:init_signature      lead   2L
+BaseEstimator._get_param_names#assign:parameters          lead   1L
+BaseEstimator._get_param_names#return                     lead   1L
+BaseEstimator.get_params                                  doc    13L
+BaseEstimator.set_params                                  doc    11L
+BaseEstimator.set_params#if:not params/return             lead   1L
+BaseEstimator.set_params#assign:nested_params/arg:dict    trail  1L
+BaseEstimator.__repr__#assign:N_CHAR_MAX                  trail  1L
+BaseEstimator.__repr__#assign:N_MAX_ELEMENTS_TO_SHOW      trail  1L
+BaseEstimator.__repr__#assign:pp                          lead   1L
+BaseEstimator.__repr__#if:len(''.join(repr_.split())) > N_CHAR_MAX lead   1L
+BaseEstimator.__repr__#if:len(''.join(repr_.split())) > N_CHAR_MAX trail  1L
+ClassifierMixin                                           lead   1L
+ClassifierMixin                                           doc    1L
+ClassifierMixin.score                                     doc    23L
+RegressorMixin                                            lead   1L
+RegressorMixin                                            doc    1L
+RegressorMixin.score                                      doc    29L
+ClusterMixin                                              lead   1L
+ClusterMixin                                              doc    1L
+ClusterMixin.fit_predict                                  doc    15L
+ClusterMixin.fit_predict#call:self.fit                    lead   2L
+BiclusterMixin                                            doc    1L
+BiclusterMixin.biclusters_                                doc    4L
+BiclusterMixin.get_indices                                doc    17L
+BiclusterMixin.get_shape                                  doc    12L
+BiclusterMixin.get_submatrix                              doc    19L
+TransformerMixin                                          lead   1L
+TransformerMixin                                          doc    1L
+TransformerMixin.fit_transform                            doc    19L
+TransformerMixin.fit_transform#if:y is None               lead   2L
+TransformerMixin.fit_transform#if:y is None/return        lead   1L
+TransformerMixin.fit_transform#if:y is None/else/return   lead   1L
+DensityMixin                                              doc    1L
+DensityMixin.score                                        doc    10L
+OutlierMixin                                              doc    1L
+OutlierMixin.fit_predict                                  doc    17L
+OutlierMixin.fit_predict#return                           lead   1L
+MetaEstimatorMixin                                        lead   1L
+MetaEstimatorMixin                                        doc    1L
+MetaEstimatorMixin                                        post   1L
+is_classifier                                             lead   1L
+is_classifier                                             doc    12L
+is_regressor                                              doc    12L
+is_outlier_detector                                       doc    12L

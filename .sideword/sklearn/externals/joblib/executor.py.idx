@@ -1,0 +1,7 @@
+sideword/1  sklearn/externals/joblib/executor.py  6 records  ~260 tok
+<module>                                                  doc   6L
+<module>                                                  lead  3L
+get_memmapping_executor                                   doc   3L
+get_memmapping_executor#if:not hasattr(_executor, "_temp_folder") lead  3L
+_TestingMemmappingExecutor                                doc   3L
+_TestingMemmappingExecutor.apply_async                    doc   1L

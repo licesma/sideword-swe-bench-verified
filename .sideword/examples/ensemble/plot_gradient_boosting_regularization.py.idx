@@ -1,0 +1,6 @@
+sideword/1  examples/ensemble/plot_gradient_boosting_regularization.py  5 records  ~430 tok
+<module>                                                  doc   21L
+<module>#import:numpy                                     lead  3L
+<module>#assign:labels, y                                 lead  1L
+test_deviance                                             lead  1L
+<module>#for:label, color, setting in [('No shrinkage', 'orange', {'learning_rate': 1.0, 'subsample': 1.0}), ('learning_rate=0.1', 'turquoise', {'learning_rate': 0.1, 'subsample': 1.0}), ('subsample=0.5', 'blue', {'learning_rate': 1.0, 'subsample': 0.5}), ('learning_rate=0.1, subsample=0.5', 'gray', {'learning_rate': 0.1, 'subsample': 0.5}), ('learning_rate=0.1, max_features=2', 'magenta', {'learning_rate': 0.1, 'max_features': 2})]/for:i, y_pred in enumerate(clf.staged_decision_function(X_test))/assign:test_deviance[i] lead  1L

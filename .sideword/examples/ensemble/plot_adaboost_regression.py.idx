@@ -1,0 +1,8 @@
+sideword/1  examples/ensemble/plot_adaboost_regression.py  7 records  ~210 tok
+<module>                  doc     14L
+<module>#import:numpy     lead~1  3L
+<module>#import:numpy     lead~2  1L
+rng                       lead    1L
+regr_1                    lead    1L
+y_1                       lead    1L
+<module>#call:plt.figure  lead    1L

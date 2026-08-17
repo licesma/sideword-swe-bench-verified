@@ -1,6 +1,3 @@
-# Authors: Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Joris Van den Bossche <jorisvandenbossche@gmail.com>
-# License: BSD 3 clause
 
 
 import numbers
@@ -27,20 +24,8 @@ __all__ = [
 
 
 class _BaseEncoder(BaseEstimator, TransformerMixin):
-    """
-    Base class for encoders that includes the code to categorize and
-    transform the input features.
-
-    """
 
     def _check_X(self, X):
-        """
-        Perform custom check_array:
-        - convert list of strings to object dtype
-        - check for missing values for object dtype data (check_array does
-          not do that)
-
-        """
         X_temp = check_array(X, dtype=None)
         if not hasattr(X, 'dtype') and np.issubdtype(X_temp.dtype, np.str_):
             X = check_array(X, dtype=np.object)
@@ -103,12 +88,7 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
                            " during transform".format(diff, i))
                     raise ValueError(msg)
                 else:
-                    # Set the problematic rows to an acceptable value and
-                    # continue `The rows are marked `X_mask` and will be
-                    # removed later.
                     X_mask[:, i] = valid_mask
-                    # cast Xi into the largest string type necessary
-                    # to handle different lengths of numpy strings
                     if (self.categories_[i].dtype.kind in ('U', 'S')
                             and self.categories_[i].itemsize > Xi.itemsize):
                         Xi = Xi.astype(self.categories_[i].dtype)
@@ -283,7 +263,6 @@ class OneHotEncoder(_BaseEncoder):
         self.n_values = n_values
         self.categorical_features = categorical_features
 
-    # Deprecated attributes
 
     @property
     @deprecated("The ``active_features_`` attribute was deprecated in version "
@@ -307,19 +286,16 @@ class OneHotEncoder(_BaseEncoder):
         return self._n_values_
 
     def _handle_deprecations(self, X):
-        # internal version of the attributes to handle deprecations
         self._n_values = self.n_values
         self._categories = getattr(self, '_categories', None)
         self._categorical_features = getattr(self, '_categorical_features',
                                              None)
 
-        # user manually set the categories or second fit -> never legacy mode
         if self.categories is not None or self._categories is not None:
             self._legacy_mode = False
             if self.categories is not None:
                 self._categories = self.categories
 
-        # categories not set -> infer if we need legacy mode or not
         elif self.n_values is not None and self.n_values != 'auto':
             msg = (
                 "Passing 'n_values' is deprecated in version 0.20 and will be "
@@ -329,16 +305,12 @@ class OneHotEncoder(_BaseEncoder):
             warnings.warn(msg, DeprecationWarning)
             self._legacy_mode = True
 
-        else:  # n_values = 'auto'
-            # n_values can also be None (default to catch usage), so set
-            # _n_values to 'auto' explicitly
+        else:
             self._n_values = 'auto'
             if self.handle_unknown == 'ignore':
-                # no change in behaviour, no need to raise deprecation warning
                 self._legacy_mode = False
                 self._categories = 'auto'
                 if self.n_values == 'auto':
-                    # user manually specified this
                     msg = (
                         "Passing 'n_values' is deprecated in version 0.20 and "
                         "will be removed in 0.22. n_values='auto' can be "
@@ -347,7 +319,6 @@ class OneHotEncoder(_BaseEncoder):
                     warnings.warn(msg, DeprecationWarning)
             else:
 
-                # check if we have integer or categorical input
                 try:
                     check_array(X, dtype=np.int)
                 except ValueError:
@@ -369,7 +340,6 @@ class OneHotEncoder(_BaseEncoder):
                     warnings.warn(msg, FutureWarning)
                     self._legacy_mode = True
 
-        # if user specified categorical_features -> always use legacy mode
         if self.categorical_features is not None:
             if (isinstance(self.categorical_features, str)
                     and self.categorical_features == 'all'):
@@ -388,7 +358,6 @@ class OneHotEncoder(_BaseEncoder):
                     "The 'categorical_features' keyword is deprecated in "
                     "version 0.20 and will be removed in 0.22. You can "
                     "use the ColumnTransformer instead.", DeprecationWarning)
-                # Set categories_ to empty list if no categorical columns exist
                 n_features = X.shape[1]
                 sel = np.zeros(n_features, dtype=bool)
                 sel[np.asarray(self.categorical_features)] = True
@@ -400,17 +369,6 @@ class OneHotEncoder(_BaseEncoder):
             self._categorical_features = 'all'
 
     def fit(self, X, y=None):
-        """Fit OneHotEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to determine the categories of each feature.
-
-        Returns
-        -------
-        self
-        """
         if self.handle_unknown not in ('error', 'ignore'):
             msg = ("handle_unknown should be either 'error' or 'ignore', "
                    "got {0}.".format(self.handle_unknown))
@@ -428,7 +386,6 @@ class OneHotEncoder(_BaseEncoder):
             return self
 
     def _legacy_fit_transform(self, X):
-        """Assumes X contains only categorical features."""
         dtype = getattr(X, 'dtype', None)
         X = check_array(X, dtype=np.int)
         if np.any(X < 0):
@@ -487,20 +444,6 @@ class OneHotEncoder(_BaseEncoder):
         return out if self.sparse else out.toarray()
 
     def fit_transform(self, X, y=None):
-        """Fit OneHotEncoder to X, then transform X.
-
-        Equivalent to fit(X).transform(X) but more convenient.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix if sparse=True else a 2-d array
-            Transformed input.
-        """
         if self.handle_unknown not in ('error', 'ignore'):
             msg = ("handle_unknown should be either 'error' or 'ignore', "
                    "got {0}.".format(self.handle_unknown))
@@ -516,7 +459,6 @@ class OneHotEncoder(_BaseEncoder):
             return self.fit(X).transform(X)
 
     def _legacy_transform(self, X):
-        """Assumes X contains only categorical features."""
         X = check_array(X, dtype=np.int)
         if np.any(X < 0):
             raise ValueError("OneHotEncoder in legacy mode cannot handle "
@@ -532,11 +474,6 @@ class OneHotEncoder(_BaseEncoder):
                              " Expected %d, got %d."
                              % (indices.shape[0] - 1, n_features))
 
-        # We use only those categorical features of X that are known using fit.
-        # i.e lesser than n_values_ using mask.
-        # This means, if self.handle_unknown is "ignore", the row_indices and
-        # col_indices corresponding to the unknown categorical feature are
-        # ignored.
         mask = (X < self._n_values_).ravel()
         if np.any(~mask):
             if self.handle_unknown not in ['error', 'ignore']:
@@ -560,7 +497,6 @@ class OneHotEncoder(_BaseEncoder):
         return out if self.sparse else out.toarray()
 
     def _transform_new(self, X):
-        """New implementation assuming categorical input"""
         X_temp = check_array(X, dtype=None)
         if not hasattr(X, 'dtype') and np.issubdtype(X_temp.dtype, np.str_):
             X = check_array(X, dtype=np.object)
@@ -590,18 +526,6 @@ class OneHotEncoder(_BaseEncoder):
             return out
 
     def transform(self, X):
-        """Transform X using one-hot encoding.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix if sparse=True else a 2-d array
-            Transformed input.
-        """
         check_is_fitted(self, 'categories_')
         if self._legacy_mode:
             return _transform_selected(X, self._legacy_transform, self.dtype,
@@ -611,24 +535,6 @@ class OneHotEncoder(_BaseEncoder):
             return self._transform_new(X)
 
     def inverse_transform(self, X):
-        """Convert the back data to the original representation.
-
-        In case unknown categories are encountered (all zero's in the
-        one-hot encoding), ``None`` is used to represent this category.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_encoded_features]
-            The transformed data.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Inverse transformed array.
-
-        """
-        # if self._legacy_mode:
-        #     raise ValueError("only supported for categorical features")
 
         check_is_fitted(self, 'categories_')
         X = check_array(X, accept_sparse='csr')
@@ -637,13 +543,11 @@ class OneHotEncoder(_BaseEncoder):
         n_features = len(self.categories_)
         n_transformed_features = sum([len(cats) for cats in self.categories_])
 
-        # validate shape of passed X
         msg = ("Shape of the passed X data is not correct. Expected {0} "
                "columns, got {1}.")
         if X.shape[1] != n_transformed_features:
             raise ValueError(msg.format(n_transformed_features, X.shape[1]))
 
-        # create resulting array of appropriate dtype
         dt = np.find_common_type([cat.dtype for cat in self.categories_], [])
         X_tr = np.empty((n_samples, n_features), dtype=dt)
 
@@ -654,20 +558,16 @@ class OneHotEncoder(_BaseEncoder):
             n_categories = len(self.categories_[i])
             sub = X[:, j:j + n_categories]
 
-            # for sparse X argmax returns 2D matrix, ensure 1D array
             labels = np.asarray(_argmax(sub, axis=1)).flatten()
             X_tr[:, i] = self.categories_[i][labels]
 
             if self.handle_unknown == 'ignore':
-                # ignored unknown categories: we have a row of all zero's
                 unknown = np.asarray(sub.sum(axis=1) == 0).flatten()
                 if unknown.any():
                     found_unknown[i] = unknown
 
             j += n_categories
 
-        # if ignored are found: potentially need to upcast result to
-        # insert None values
         if found_unknown:
             if X_tr.dtype != object:
                 X_tr = X_tr.astype(object)
@@ -678,19 +578,6 @@ class OneHotEncoder(_BaseEncoder):
         return X_tr
 
     def get_feature_names(self, input_features=None):
-        """Return feature names for output features.
-
-        Parameters
-        ----------
-        input_features : list of string, length n_features, optional
-            String names for input features if available. By default,
-            "x0", "x1", ... "xn_features" is used.
-
-        Returns
-        -------
-        output_feature_names : array of string, length n_output_features
-
-        """
         check_is_fitted(self, 'categories_')
         cats = self.categories_
         if input_features is None:
@@ -776,69 +663,27 @@ class OrdinalEncoder(_BaseEncoder):
         self.dtype = dtype
 
     def fit(self, X, y=None):
-        """Fit the OrdinalEncoder to X.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to determine the categories of each feature.
-
-        Returns
-        -------
-        self
-
-        """
-        # base classes uses _categories to deal with deprecations in
-        # OneHoteEncoder: can be removed once deprecations are removed
         self._categories = self.categories
         self._fit(X)
 
         return self
 
     def transform(self, X):
-        """Transform X to ordinal codes.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            The data to encode.
-
-        Returns
-        -------
-        X_out : sparse matrix or a 2-d array
-            Transformed input.
-
-        """
         X_int, _ = self._transform(X)
         return X_int.astype(self.dtype, copy=False)
 
     def inverse_transform(self, X):
-        """Convert the data back to the original representation.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape [n_samples, n_encoded_features]
-            The transformed data.
-
-        Returns
-        -------
-        X_tr : array-like, shape [n_samples, n_features]
-            Inverse transformed array.
-
-        """
         check_is_fitted(self, 'categories_')
         X = check_array(X, accept_sparse='csr')
 
         n_samples, _ = X.shape
         n_features = len(self.categories_)
 
-        # validate shape of passed X
         msg = ("Shape of the passed X data is not correct. Expected {0} "
                "columns, got {1}.")
         if X.shape[1] != n_features:
             raise ValueError(msg.format(n_features, X.shape[1]))
 
-        # create resulting array of appropriate dtype
         dt = np.find_common_type([cat.dtype for cat in self.categories_], [])
         X_tr = np.empty((n_samples, n_features), dtype=dt)
 

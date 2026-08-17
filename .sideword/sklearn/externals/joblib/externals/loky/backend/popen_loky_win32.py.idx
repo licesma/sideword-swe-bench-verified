@@ -1,0 +1,14 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/popen_loky_win32.py  13 records  ~390 tok
+<module>#if:sys.platform == "win32"/import:msvcrt         lead  2L
+TERMINATE                                                 lead  3L
+Popen                                                     lead  4L
+Popen                                                     doc   3L
+Popen.__init__#assign:rhandle, wfd                        lead  2L
+Popen.__init__#try/with:open(wfd, 'wb')/try~1             lead  1L
+Popen.pid                                                 lead  1L
+Popen.__init__#try/with:open(wfd, 'wb')/call:set_spawning_popen lead  1L
+Popen.__init__#try/except:IOError/if:exc.errno != 22      lead  2L
+<module>#if:sys.version_info[:2] >= (3, 4)/import:multiprocessing.spawn/item:get_command_line post  3L
+get_command_line                                          doc   3L
+is_forking                                                doc   3L
+main                                                      doc   3L

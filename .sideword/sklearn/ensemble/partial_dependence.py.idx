@@ -1,0 +1,22 @@
+sideword/1  sklearn/ensemble/partial_dependence.py  21 records  ~820 tok
+<module>                                                  doc   1L
+<module>#import:itertools                                 lead  2L
+_grid_from_X                                              doc   25L
+_grid_from_X#for:col in range(X.shape[1])/if:uniques.shape[0] < grid_resolution/assign:axis lead  1L
+_grid_from_X#for:col in range(X.shape[1])/if:uniques.shape[0] < grid_resolution/else/assign:axis lead  1L
+partial_dependence#if:X is not None/else/assign:axes      lead  1L
+partial_dependence#if:X is not None/else/if:grid.ndim == 1 lead  1L
+plot_partial_dependence#if:hasattr(gbrt, 'classes_') and np.size(gbrt.classes_) > 2 lead  1L
+plot_partial_dependence#if:hasattr(gbrt, 'classes_') and np.size(gbrt.classes_) > 2/else/assign:label_idx lead  1L
+plot_partial_dependence#if:feature_names is None          lead  1L
+plot_partial_dependence#if:feature_names is None/assign:feature_names lead  1L
+plot_partial_dependence#assign:tmp_features               lead  1L
+plot_partial_dependence#try/for:fxs in features/for:i in fxs lead  1L
+plot_partial_dependence#assign:pd_result                  lead  1L
+plot_partial_dependence#assign:pdp_lim                    lead  1L
+plot_partial_dependence#if:2 in pdp_lim                   lead  1L
+plot_partial_dependence#for:i, fx, name, (pdp, axes) in zip(count(), features, names, pd_result)/if:len(axes) == 1~1/else/assert:len(axes) == 2 lead  1L
+plot_partial_dependence#for:i, fx, name, (pdp, axes) in zip(count(), features, names, pd_result)/assign:deciles lead  1L
+plot_partial_dependence#for:i, fx, name, (pdp, axes) in zip(count(), features, names, pd_result)/call:ax.xaxis.set_major_locator lead  1L
+plot_partial_dependence#for:i, fx, name, (pdp, axes) in zip(count(), features, names, pd_result)/if:len(axes) > 1/assign:deciles lead  1L
+plot_partial_dependence#for:i, fx, name, (pdp, axes) in zip(count(), features, names, pd_result)/if:len(axes) > 1/call:ax.set_xlim lead  1L

@@ -1,0 +1,24 @@
+sideword/1  examples/preprocessing/plot_all_scaling.py  23 records  ~2360 tok
+<module>                                             doc   40L
+<module>#import:numpy                                lead  4L
+X                                                    lead  3L
+y                                                    lead  1L
+cmap                                                 lead  1L
+create_axes#assign:left, width~1                     lead  1L
+create_axes#assign:left                              lead  1L
+create_axes#assign:left, width~2                     lead  1L
+plot_distribution#assign:colors                      lead  1L
+plot_distribution#call:ax.spines['top'].set_visible  lead  2L
+plot_distribution#call:hist_X1.set_ylim              lead  1L
+plot_distribution#call:hist_X0.set_xlim              lead  1L
+make_plot                                            lead  6L
+make_plot#assign:zoom_in_percentile_range            lead  1L
+<module>#call:make_plot~1                            lead  15L
+<module>#call:make_plot~2                            lead  15L
+<module>#call:make_plot~3                            lead  11L
+<module>#call:make_plot~4                            lead  8L
+<module>#call:make_plot~5                            lead  13L
+<module>#call:make_plot~6                            lead  13L
+<module>#call:make_plot~8                            lead  8L
+<module>#call:make_plot~9                            lead  15L
+<module>#call:make_plot~10                           lead  10L

@@ -1,0 +1,11 @@
+sideword/1  examples/preprocessing/plot_map_data_to_normal.py  10 records  ~510 tok
+<module>                      doc   32L
+<module>#import:numpy         lead  3L
+X_lognormal                   lead  1L
+df                            lead  1L
+a                             lead  1L
+loc                           lead  1L
+X_uniform                     lead  1L
+<module>#assign:loc_a, loc_b  lead  1L
+distributions                 lead  1L
+X_trans_bc                    lead  1L

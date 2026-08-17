@@ -1,50 +1,16 @@
-# Authors: Andreas Mueller
-#          Manoj Kumar
-# License: BSD 3 clause
 
 import numpy as np
 
 
 def compute_class_weight(class_weight, classes, y):
-    """Estimate class weights for unbalanced datasets.
-
-    Parameters
-    ----------
-    class_weight : dict, 'balanced' or None
-        If 'balanced', class weights will be given by
-        ``n_samples / (n_classes * np.bincount(y))``.
-        If a dictionary is given, keys are classes and values
-        are corresponding class weights.
-        If None is given, the class weights will be uniform.
-
-    classes : ndarray
-        Array of the classes occurring in the data, as given by
-        ``np.unique(y_org)`` with ``y_org`` the original class labels.
-
-    y : array-like, shape (n_samples,)
-        Array of original class labels per sample;
-
-    Returns
-    -------
-    class_weight_vect : ndarray, shape (n_classes,)
-        Array with class_weight_vect[i] the weight for i-th class
-
-    References
-    ----------
-    The "balanced" heuristic is inspired by
-    Logistic Regression in Rare Events Data, King, Zen, 2001.
-    """
-    # Import error caused by circular imports.
     from ..preprocessing import LabelEncoder
 
     if set(y) - set(classes):
         raise ValueError("classes should include all valid labels that can "
                          "be in y")
     if class_weight is None or len(class_weight) == 0:
-        # uniform class weights
         weight = np.ones(classes.shape[0], dtype=np.float64, order='C')
     elif class_weight == 'balanced':
-        # Find the weight of each class as present in y.
         le = LabelEncoder()
         y_ind = le.fit_transform(y)
         if not all(np.in1d(classes, le.classes_)):
@@ -54,7 +20,6 @@ def compute_class_weight(class_weight, classes, y):
                                np.bincount(y_ind).astype(np.float64))
         weight = recip_freq[le.transform(classes)]
     else:
-        # user-defined dictionary
         weight = np.ones(classes.shape[0], dtype=np.float64, order='C')
         if not isinstance(class_weight, dict):
             raise ValueError("class_weight must be dict, 'balanced', or None,"
@@ -70,43 +35,6 @@ def compute_class_weight(class_weight, classes, y):
 
 
 def compute_sample_weight(class_weight, y, indices=None):
-    """Estimate sample weights by class for unbalanced datasets.
-
-    Parameters
-    ----------
-    class_weight : dict, list of dicts, "balanced", or None, optional
-        Weights associated with classes in the form ``{class_label: weight}``.
-        If not given, all classes are supposed to have weight one. For
-        multi-output problems, a list of dicts can be provided in the same
-        order as the columns of y.
-
-        Note that for multioutput (including multilabel) weights should be
-        defined for each class of every column in its own dict. For example,
-        for four-class multilabel classification weights should be
-        [{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of
-        [{1:1}, {2:5}, {3:1}, {4:1}].
-
-        The "balanced" mode uses the values of y to automatically adjust
-        weights inversely proportional to class frequencies in the input data:
-        ``n_samples / (n_classes * np.bincount(y))``.
-
-        For multi-output, the weights of each column of y will be multiplied.
-
-    y : array-like, shape = [n_samples] or [n_samples, n_outputs]
-        Array of original class labels per sample.
-
-    indices : array-like, shape (n_subsample,), or None
-        Array of indices to be used in a subsample. Can be of length less than
-        n_samples in the case of a subsample, or equal to n_samples in the
-        case of a bootstrap subsample with repeated indices. If None, the
-        sample weight will be calculated over the full sample. Only "balanced"
-        is supported for class_weight if this is provided.
-
-    Returns
-    -------
-    sample_weight_vect : ndarray, shape (n_samples,)
-        Array with sample weights as applied to the original y
-    """
 
     y = np.atleast_1d(y)
     if y.ndim == 1:
@@ -143,9 +71,6 @@ def compute_sample_weight(class_weight, y, indices=None):
             class_weight_k = class_weight[k]
 
         if indices is not None:
-            # Get class weights for the subsample, covering all classes in
-            # case some labels that were present in the original data are
-            # missing from the sample.
             y_subsample = y[indices, k]
             classes_subsample = np.unique(y_subsample)
 
@@ -165,7 +90,6 @@ def compute_sample_weight(class_weight, y, indices=None):
         weight_k = weight_k[np.searchsorted(classes_full, y_full)]
 
         if classes_missing:
-            # Make missing classes' weight zero
             weight_k[np.in1d(y_full, list(classes_missing))] = 0.
 
         expanded_class_weight.append(weight_k)

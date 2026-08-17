@@ -1,0 +1,7 @@
+sideword/1  sklearn/preprocessing/base.py  6 records  ~420 tok
+<module>                                                  doc   1L
+_transform_selected                                       doc   32L
+_transform_selected#if:n_selected == 0/return             lead  1L
+_transform_selected#if:n_selected == 0/elif:n_selected == n_features/return lead  1L
+_transform_selected#if:n_selected == 0/else/assign:X_not_sel lead  3L
+_transform_selected#if:retain_order/assign:X[:, ind[sel]] lead  1L

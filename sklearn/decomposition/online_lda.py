@@ -1,15 +1,4 @@
-"""
 
-=============================================================
-Online Latent Dirichlet Allocation with variational inference
-=============================================================
-
-This implementation is modified from Matthew D. Hoffman's onlineldavb code
-Link: https://github.com/blei-lab/onlineldavb
-"""
-
-# Author: Chyi-Kwei Yau
-# Author: Matthew D. Hoffman (original onlineldavb implementation)
 
 import numpy as np
 import scipy.sparse as sp
@@ -32,46 +21,6 @@ EPS = np.finfo(np.float).eps
 def _update_doc_distribution(X, exp_topic_word_distr, doc_topic_prior,
                              max_iters,
                              mean_change_tol, cal_sstats, random_state):
-    """E-step: update document-topic distribution.
-
-    Parameters
-    ----------
-    X : array-like or sparse matrix, shape=(n_samples, n_features)
-        Document word matrix.
-
-    exp_topic_word_distr : dense matrix, shape=(n_topics, n_features)
-        Exponential value of expectation of log topic word distribution.
-        In the literature, this is `exp(E[log(beta)])`.
-
-    doc_topic_prior : float
-        Prior of document topic distribution `theta`.
-
-    max_iters : int
-        Max number of iterations for updating document topic distribution in
-        the E-step.
-
-    mean_change_tol : float
-        Stopping tolerance for updating document topic distribution in E-setp.
-
-    cal_sstats : boolean
-        Parameter that indicate to calculate sufficient statistics or not.
-        Set `cal_sstats` to `True` when we need to run M-step.
-
-    random_state : RandomState instance or None
-        Parameter that indicate how to initialize document topic distribution.
-        Set `random_state` to None will initialize document topic distribution
-        to a constant number.
-
-    Returns
-    -------
-    (doc_topic_distr, suff_stats) :
-        `doc_topic_distr` is unnormalized topic distribution for each document.
-        In the literature, this is `gamma`. we can calculate `E[log(theta)]`
-        from it.
-        `suff_stats` is expected sufficient statistics for the M-step.
-            When `cal_sstats == False`, this will be None.
-
-    """
     is_sparse_x = sp.issparse(X)
     n_samples, n_features = X.shape
     n_topics = exp_topic_word_distr.shape[0]
@@ -81,10 +30,8 @@ def _update_doc_distribution(X, exp_topic_word_distr, doc_topic_prior,
     else:
         doc_topic_distr = np.ones((n_samples, n_topics))
 
-    # In the literature, this is `exp(E[log(theta)])`
     exp_doc_topic = np.exp(_dirichlet_expectation_2d(doc_topic_distr))
 
-    # diff on `component_` (only calculate it when `cal_diff` is True)
     suff_stats = np.zeros(exp_topic_word_distr.shape) if cal_sstats else None
 
     if is_sparse_x:
@@ -101,21 +48,16 @@ def _update_doc_distribution(X, exp_topic_word_distr, doc_topic_prior,
             cnts = X[idx_d, ids]
 
         doc_topic_d = doc_topic_distr[idx_d, :]
-        # The next one is a copy, since the inner loop overwrites it.
         exp_doc_topic_d = exp_doc_topic[idx_d, :].copy()
         exp_topic_word_d = exp_topic_word_distr[:, ids]
 
-        # Iterate between `doc_topic_d` and `norm_phi` until convergence
         for _ in range(0, max_iters):
             last_d = doc_topic_d
 
-            # The optimal phi_{dwk} is proportional to
-            # exp(E[log(theta_{dk})]) * exp(E[log(beta_{dw})]).
             norm_phi = np.dot(exp_doc_topic_d, exp_topic_word_d) + EPS
 
             doc_topic_d = (exp_doc_topic_d *
                            np.dot(cnts / norm_phi, exp_topic_word_d.T))
-            # Note: adds doc_topic_prior to doc_topic_d, in-place.
             _dirichlet_expectation_1d(doc_topic_d, doc_topic_prior,
                                       exp_doc_topic_d)
 
@@ -123,8 +65,6 @@ def _update_doc_distribution(X, exp_topic_word_distr, doc_topic_prior,
                 break
         doc_topic_distr[idx_d, :] = doc_topic_d
 
-        # Contribution of document d to the expected sufficient
-        # statistics for the M step.
         if cal_sstats:
             norm_phi = np.dot(exp_doc_topic_d, exp_topic_word_d) + EPS
             suff_stats[:, ids] += np.outer(exp_doc_topic_d, cnts / norm_phi)
@@ -298,7 +238,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         self.random_state = random_state
 
     def _check_params(self):
-        """Check model parameters."""
         if self.n_components <= 0:
             raise ValueError("Invalid 'n_components' parameter: %r"
                              % self.n_components)
@@ -316,7 +255,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
                              % self.learning_method)
 
     def _init_latent_vars(self, n_features):
-        """Initialize latent variables."""
 
         self.random_state_ = check_random_state(self.random_state)
         self.n_batch_iter_ = 1
@@ -334,48 +272,16 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
 
         init_gamma = 100.
         init_var = 1. / init_gamma
-        # In the literature, this is called `lambda`
         self.components_ = self.random_state_.gamma(
             init_gamma, init_var, (self.n_components, n_features))
 
-        # In the literature, this is `exp(E[log(beta)])`
         self.exp_dirichlet_component_ = np.exp(
             _dirichlet_expectation_2d(self.components_))
 
     def _e_step(self, X, cal_sstats, random_init, parallel=None):
-        """E-step in EM update.
 
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        cal_sstats : boolean
-            Parameter that indicate whether to calculate sufficient statistics
-            or not. Set ``cal_sstats`` to True when we need to run M-step.
-
-        random_init : boolean
-            Parameter that indicate whether to initialize document topic
-            distribution randomly in the E-step. Set it to True in training
-            steps.
-
-        parallel : joblib.Parallel (optional)
-            Pre-initialized instance of joblib.Parallel.
-
-        Returns
-        -------
-        (doc_topic_distr, suff_stats) :
-            `doc_topic_distr` is unnormalized topic distribution for each
-            document. In the literature, this is called `gamma`.
-            `suff_stats` is expected sufficient statistics for the M-step.
-            When `cal_sstats == False`, it will be None.
-
-        """
-
-        # Run e-step in parallel
         random_state = self.random_state_ if random_init else None
 
-        # TODO: make Parallel._effective_n_jobs public instead?
         n_jobs = effective_n_jobs(self.n_jobs)
         if parallel is None:
             parallel = Parallel(n_jobs=n_jobs, verbose=max(0,
@@ -389,13 +295,10 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
                                               random_state)
             for idx_slice in gen_even_slices(X.shape[0], n_jobs))
 
-        # merge result
         doc_topics, sstats_list = zip(*results)
         doc_topic_distr = np.vstack(doc_topics)
 
         if cal_sstats:
-            # This step finishes computing the sufficient statistics for the
-            # M-step.
             suff_stats = np.zeros(self.components_.shape)
             for sstats in sstats_list:
                 suff_stats += sstats
@@ -406,42 +309,13 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         return (doc_topic_distr, suff_stats)
 
     def _em_step(self, X, total_samples, batch_update, parallel=None):
-        """EM update for 1 iteration.
 
-        update `_component` by batch VB or online VB.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        total_samples : integer
-            Total number of documents. It is only used when
-            batch_update is `False`.
-
-        batch_update : boolean
-            Parameter that controls updating method.
-            `True` for batch learning, `False` for online learning.
-
-        parallel : joblib.Parallel
-            Pre-initialized instance of joblib.Parallel
-
-        Returns
-        -------
-        doc_topic_distr : array, shape=(n_samples, n_components)
-            Unnormalized document topic distribution.
-        """
-
-        # E-step
         _, suff_stats = self._e_step(X, cal_sstats=True, random_init=True,
                                      parallel=parallel)
 
-        # M-step
         if batch_update:
             self.components_ = self.topic_word_prior_ + suff_stats
         else:
-            # online update
-            # In the literature, the weight is `rho`
             weight = np.power(self.learning_offset + self.n_batch_iter_,
                               -self.learning_decay)
             doc_ratio = float(total_samples) / X.shape[0]
@@ -449,47 +323,23 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
             self.components_ += (weight * (self.topic_word_prior_
                                            + doc_ratio * suff_stats))
 
-        # update `component_` related variables
         self.exp_dirichlet_component_ = np.exp(
             _dirichlet_expectation_2d(self.components_))
         self.n_batch_iter_ += 1
         return
 
     def _check_non_neg_array(self, X, whom):
-        """check X format
-
-        check X format and make sure no negative value in X.
-
-        Parameters
-        ----------
-        X :  array-like or sparse matrix
-
-        """
         X = check_array(X, accept_sparse='csr')
         check_non_negative(X, whom)
         return X
 
     def partial_fit(self, X, y=None):
-        """Online VB with Mini-Batch update.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        y : Ignored
-
-        Returns
-        -------
-        self
-        """
         self._check_params()
         X = self._check_non_neg_array(X,
                                       "LatentDirichletAllocation.partial_fit")
         n_samples, n_features = X.shape
         batch_size = self.batch_size
 
-        # initialize parameters or check
         if not hasattr(self, 'components_'):
             self._init_latent_vars(n_features)
 
@@ -511,22 +361,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         return self
 
     def fit(self, X, y=None):
-        """Learn model for the data X with variational Bayes method.
-
-        When `learning_method` is 'online', use mini-batch update.
-        Otherwise, use batch update.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        y : Ignored
-
-        Returns
-        -------
-        self
-        """
         self._check_params()
         X = self._check_non_neg_array(X, "LatentDirichletAllocation.fit")
         n_samples, n_features = X.shape
@@ -536,9 +370,7 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
 
         batch_size = self.batch_size
 
-        # initialize parameters
         self._init_latent_vars(n_features)
-        # change to perplexity later
         last_bound = None
         n_jobs = effective_n_jobs(self.n_jobs)
         with Parallel(n_jobs=n_jobs, verbose=max(0,
@@ -549,11 +381,9 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
                         self._em_step(X[idx_slice, :], total_samples=n_samples,
                                       batch_update=False, parallel=parallel)
                 else:
-                    # batch update
                     self._em_step(X, total_samples=n_samples,
                                   batch_update=True, parallel=parallel)
 
-                # check perplexity
                 if evaluate_every > 0 and (i + 1) % evaluate_every == 0:
                     doc_topics_distr, _ = self._e_step(X, cal_sstats=False,
                                                        random_init=False,
@@ -572,7 +402,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
                     print('iteration: %d of max_iter: %d' % (i + 1, max_iter))
                 self.n_iter_ += 1
 
-        # calculate final perplexity value on train set
         doc_topics_distr, _ = self._e_step(X, cal_sstats=False,
                                            random_init=False,
                                            parallel=parallel)
@@ -582,23 +411,10 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         return self
 
     def _unnormalized_transform(self, X):
-        """Transform data X according to fitted model.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        Returns
-        -------
-        doc_topic_distr : shape=(n_samples, n_components)
-            Document topic distribution for X.
-        """
         if not hasattr(self, 'components_'):
             raise NotFittedError("no 'components_' attribute in model."
                                  " Please fit model first.")
 
-        # make sure feature size is the same in fitted model and in X
         X = self._check_non_neg_array(X, "LatentDirichletAllocation.transform")
         n_samples, n_features = X.shape
         if n_features != self.components_.shape[1]:
@@ -613,53 +429,13 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         return doc_topic_distr
 
     def transform(self, X):
-        """Transform data X according to the fitted model.
-
-           .. versionchanged:: 0.18
-              *doc_topic_distr* is now normalized
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        Returns
-        -------
-        doc_topic_distr : shape=(n_samples, n_components)
-            Document topic distribution for X.
-        """
         doc_topic_distr = self._unnormalized_transform(X)
         doc_topic_distr /= doc_topic_distr.sum(axis=1)[:, np.newaxis]
         return doc_topic_distr
 
     def _approx_bound(self, X, doc_topic_distr, sub_sampling):
-        """Estimate the variational bound.
-
-        Estimate the variational bound over "all documents" using only the
-        documents passed in as X. Since log-likelihood of each word cannot
-        be computed directly, we use this bound to estimate it.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        doc_topic_distr : array, shape=(n_samples, n_components)
-            Document topic distribution. In the literature, this is called
-            gamma.
-
-        sub_sampling : boolean, optional, (default=False)
-            Compensate for subsampling of documents.
-            It is used in calculate bound in online learning.
-
-        Returns
-        -------
-        score : float
-
-        """
 
         def _loglikelihood(prior, distr, dirichlet_distr, size):
-            # calculate log-likelihood
             score = np.sum((prior - distr) * dirichlet_distr)
             score += np.sum(gammaln(distr) - gammaln(prior))
             score += np.sum(gammaln(prior * size) - gammaln(np.sum(distr, 1)))
@@ -680,7 +456,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
             X_indices = X.indices
             X_indptr = X.indptr
 
-        # E[log p(docs | theta, beta)]
         for idx_d in range(0, n_samples):
             if is_sparse_x:
                 ids = X_indices[X_indptr[idx_d]:X_indptr[idx_d + 1]]
@@ -693,36 +468,19 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
             norm_phi = logsumexp(temp, axis=0)
             score += np.dot(cnts, norm_phi)
 
-        # compute E[log p(theta | alpha) - log q(theta | gamma)]
         score += _loglikelihood(doc_topic_prior, doc_topic_distr,
                                 dirichlet_doc_topic, self.n_components)
 
-        # Compensate for the subsampling of the population of documents
         if sub_sampling:
             doc_ratio = float(self.total_samples) / n_samples
             score *= doc_ratio
 
-        # E[log p(beta | eta) - log q (beta | lambda)]
         score += _loglikelihood(topic_word_prior, self.components_,
                                 dirichlet_component_, n_features)
 
         return score
 
     def score(self, X, y=None):
-        """Calculate approximate log-likelihood as score.
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, shape=(n_samples, n_features)
-            Document word matrix.
-
-        y : Ignored
-
-        Returns
-        -------
-        score : float
-            Use approximate bound as score.
-        """
         X = self._check_non_neg_array(X, "LatentDirichletAllocation.score")
 
         doc_topic_distr = self._unnormalized_transform(X)
@@ -731,25 +489,6 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
 
     def _perplexity_precomp_distr(self, X, doc_topic_distr=None,
                                   sub_sampling=False):
-        """Calculate approximate perplexity for data X with ability to accept
-        precomputed doc_topic_distr
-
-        Perplexity is defined as exp(-1. * log-likelihood per word)
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, [n_samples, n_features]
-            Document word matrix.
-
-        doc_topic_distr : None or array, shape=(n_samples, n_components)
-            Document topic distribution.
-            If it is None, it will be generated by applying transform on X.
-
-        Returns
-        -------
-        score : float
-            Perplexity score.
-        """
         if not hasattr(self, 'components_'):
             raise NotFittedError("no 'components_' attribute in model."
                                  " Please fit model first.")
@@ -780,25 +519,4 @@ class LatentDirichletAllocation(BaseEstimator, TransformerMixin):
         return np.exp(-1.0 * perword_bound)
 
     def perplexity(self, X, sub_sampling=False):
-        """Calculate approximate perplexity for data X.
-
-        Perplexity is defined as exp(-1. * log-likelihood per word)
-
-        .. versionchanged:: 0.19
-           *doc_topic_distr* argument has been deprecated and is ignored
-           because user no longer has access to unnormalized distribution
-
-        Parameters
-        ----------
-        X : array-like or sparse matrix, [n_samples, n_features]
-            Document word matrix.
-
-        sub_sampling : bool
-            Do sub-sampling or not.
-
-        Returns
-        -------
-        score : float
-            Perplexity score.
-        """
         return self._perplexity_precomp_distr(X, sub_sampling=sub_sampling)

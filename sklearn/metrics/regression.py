@@ -1,25 +1,4 @@
-"""Metrics to assess performance on regression task
 
-Functions named as ``*_score`` return a scalar value to maximize: the higher
-the better
-
-Function named as ``*_error`` or ``*_loss`` return a scalar value to minimize:
-the lower the better
-"""
-
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Karan Desai <karandesai281196@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Manoj Kumar <manojkumarsivaraj334@gmail.com>
-#          Michael Eickenberg <michael.eickenberg@gmail.com>
-#          Konstantin Shmelkov <konstantin.shmelkov@polytechnique.edu>
-# License: BSD 3 clause
 
 
 import numpy as np
@@ -43,37 +22,6 @@ __ALL__ = [
 
 
 def _check_reg_targets(y_true, y_pred, multioutput):
-    """Check that y_true and y_pred belong to the same regression task
-
-    Parameters
-    ----------
-    y_true : array-like
-
-    y_pred : array-like
-
-    multioutput : array-like or string in ['raw_values', uniform_average',
-        'variance_weighted'] or None
-        None is accepted due to backward compatibility of r2_score().
-
-    Returns
-    -------
-    type_true : one of {'continuous', continuous-multioutput'}
-        The type of the true target data, as output by
-        'utils.multiclass.type_of_target'
-
-    y_true : array-like of shape = (n_samples, n_outputs)
-        Ground truth (correct) target values.
-
-    y_pred : array-like of shape = (n_samples, n_outputs)
-        Estimated target values.
-
-    multioutput : array-like of shape = (n_outputs) or string in ['raw_values',
-        uniform_average', 'variance_weighted'] or None
-        Custom output weights if ``multioutput`` is array-like or
-        just the corresponding argument if ``multioutput`` is a
-        correct keyword.
-
-    """
     check_consistent_length(y_true, y_pred)
     y_true = check_array(y_true, ensure_2d=False)
     y_pred = check_array(y_pred, ensure_2d=False)
@@ -177,7 +125,6 @@ def mean_absolute_error(y_true, y_pred,
         if multioutput == 'raw_values':
             return output_errors
         elif multioutput == 'uniform_average':
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -246,7 +193,6 @@ def mean_squared_error(y_true, y_pred,
         if multioutput == 'raw_values':
             return output_errors
         elif multioutput == 'uniform_average':
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -434,10 +380,8 @@ def explained_variance_score(y_true, y_pred,
     output_scores[nonzero_numerator & ~nonzero_denominator] = 0.
     if isinstance(multioutput, str):
         if multioutput == 'raw_values':
-            # return scores individually
             return output_scores
         elif multioutput == 'uniform_average':
-            # passing to np.average() None as weights results is uniform mean
             avg_weights = None
         elif multioutput == 'variance_weighted':
             avg_weights = denominator
@@ -561,19 +505,14 @@ def r2_score(y_true, y_pred, sample_weight=None,
     output_scores = np.ones([y_true.shape[1]])
     output_scores[valid_score] = 1 - (numerator[valid_score] /
                                       denominator[valid_score])
-    # arbitrary set to zero to avoid -inf scores, having a constant
-    # y_true is not interesting for scoring a regression anyway
     output_scores[nonzero_numerator & ~nonzero_denominator] = 0.
     if isinstance(multioutput, str):
         if multioutput == 'raw_values':
-            # return scores individually
             return output_scores
         elif multioutput == 'uniform_average':
-            # passing None as weights results is uniform mean
             avg_weights = None
         elif multioutput == 'variance_weighted':
             avg_weights = denominator
-            # avoid fail on constant y or one-element arrays
             if not np.any(nonzero_denominator):
                 if not np.any(nonzero_numerator):
                     return 1.0

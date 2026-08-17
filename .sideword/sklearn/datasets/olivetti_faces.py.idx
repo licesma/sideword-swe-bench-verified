@@ -1,0 +1,8 @@
+sideword/1  sklearn/datasets/olivetti_faces.py  7 records  ~710 tok
+<module>                                                  doc   11L
+<module>#import:os.path                                   lead  2L
+FACES                                                     lead  2L
+fetch_olivetti_faces                                      doc   51L
+fetch_olivetti_faces#if:not exists(filepath)/call:remove  lead  1L
+fetch_olivetti_faces#assign:faces~1                       lead  2L
+fetch_olivetti_faces#assign:target                        lead  1L

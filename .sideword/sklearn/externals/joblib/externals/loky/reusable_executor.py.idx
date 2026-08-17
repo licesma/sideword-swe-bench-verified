@@ -1,0 +1,13 @@
+sideword/1  sklearn/externals/joblib/externals/loky/reusable_executor.py  12 records  ~840 tok
+<module>#import:time                                      lead  5L
+STRING_TYPE                                               lead  1L
+_executor_lock                                            lead  1L
+_get_next_executor_id                                     doc   5L
+get_reusable_executor                                     doc   33L
+get_reusable_executor#with:_executor_lock/if:executor is None/else/if:executor._flags.broken or executor._flags.shutdown or not reuse/return lead  1L
+_ReusablePoolExecutor._max_workers                        lead  3L
+_ReusablePoolExecutor._resize#with:self._submit_resize_lock/with:self._processes_management_lock lead  3L
+_ReusablePoolExecutor._wait_job_completion                doc   1L
+_ReusablePoolExecutor._wait_job_completion#if:len(self._pending_work_items) > 0 lead  1L
+_ReusablePoolExecutor._wait_job_completion#while:len(self._pending_work_items) > 0 lead  1L
+_ReusablePoolExecutor._setup_queues#assign:queue_size     lead  2L

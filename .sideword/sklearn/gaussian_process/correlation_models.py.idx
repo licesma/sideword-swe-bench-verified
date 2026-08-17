@@ -1,0 +1,9 @@
+sideword/1  sklearn/gaussian_process/correlation_models.py  8 records  ~1220 tok
+<module>                 lead  3L
+<module>                 doc   3L
+absolute_exponential     doc   25L
+squared_exponential      doc   25L
+generalized_exponential  doc   26L
+pure_nugget              doc   25L
+cubic                    doc   25L
+linear                   doc   25L

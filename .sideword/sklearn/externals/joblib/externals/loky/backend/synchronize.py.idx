@@ -1,0 +1,28 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/synchronize.py  27 records  ~770 tok
+<module>                                                  lead   11L
+<module>#try                                              lead   3L
+<module>#assign:RECURSIVE_MUTEX, SEMAPHORE                lead   3L
+SemLock                                                   lead   3L
+SemLock.__init__#assign:unlink_now                        lead   1L
+SemLock.__init__#call:semaphore_tracker.register          lead   2L
+SemLock._make_name#return                                 lead   1L
+Semaphore                                                 lead   3L
+BoundedSemaphore                                          lead   3L
+Lock                                                      lead   3L
+RLock                                                     lead   3L
+Condition                                                 lead   3L
+Condition.wait#call:self._sleeping_count.release          lead   1L
+Condition.wait#assign:count                               lead   1L
+Condition.wait#try/return                                 lead   1L
+Condition.wait#try/finally/call:self._woken_count.release lead   1L
+Condition.wait#try/finally/for:i in range(count)          lead   1L
+Condition.notify#while:self._woken_count.acquire(False)   lead   2L
+Condition.notify#if:self._sleeping_count.acquire(False)   trail  1L
+Condition.notify#if:self._sleeping_count.acquire(False)/call:self._wait_semaphore.release trail  1L
+Condition.notify#if:self._sleeping_count.acquire(False)/call:self._woken_count.acquire trail  1L
+Condition.notify#if:self._sleeping_count.acquire(False)/call:self._wait_semaphore.acquire lead   1L
+Condition.notify_all#while:self._woken_count.acquire(False) lead   2L
+Condition.notify_all#while:self._sleeping_count.acquire(False)/call:self._wait_semaphore.release trail  1L
+Condition.notify_all#if:sleepers/for:i in range(sleepers)/call:self._woken_count.acquire trail  1L
+Condition.notify_all#if:sleepers/while:self._wait_semaphore.acquire(False) lead   1L
+Event                                                     lead   3L

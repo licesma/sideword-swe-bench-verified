@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_polynomial_interpolation.py  6 records  ~300 tok
+<module>               doc   22L
+<module>#import:numpy  lead  3L
+f                      doc   1L
+x_plot                 lead  1L
+x                      lead  1L
+X                      lead  1L

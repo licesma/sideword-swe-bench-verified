@@ -1,0 +1,9 @@
+sideword/1  sklearn/externals/joblib/externals/loky/cloudpickle_wrapper.py  8 records  ~370 tok
+CloudpickledObjectWrapper.__getattr__#if:attr not in ['_obj', '_keep_wrapper'] lead  2L
+CallableObjectWrapper                                     lead  1L
+_wrap_objects_when_needed#if:not cloudpickle              lead  2L
+_wrap_objects_when_needed#if:callable(obj)/assign:func_code lead  2L
+_wrap_objects_when_needed#if:callable(obj)/assign:func_name lead  1L
+wrap_non_picklable_objects                                doc   8L
+wrap_non_picklable_objects#if:inspect.isclass(obj)        lead  2L
+wrap_non_picklable_objects#return                         lead  2L

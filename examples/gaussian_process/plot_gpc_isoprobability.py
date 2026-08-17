@@ -1,20 +1,8 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-"""
-=================================================================
-Iso-probability lines for Gaussian Processes classification (GPC)
-=================================================================
-
-A two-dimensional classification example showing iso-probability lines for
-the predicted probabilities.
-"""
 print(__doc__)
 
-# Author: Vincent Dubourg <vincent.dubourg@gmail.com>
-# Adapted to GaussianProcessClassifier:
-#         Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD 3 clause
 
 import numpy as np
 
@@ -24,16 +12,12 @@ from matplotlib import cm
 from sklearn.gaussian_process import GaussianProcessClassifier
 from sklearn.gaussian_process.kernels import DotProduct, ConstantKernel as C
 
-# A few constants
 lim = 8
 
 
 def g(x):
-    """The function to predict (classification will then consist in predicting
-    whether g(x) <= 0 or not)"""
     return 5. - x[:, 1] - .5 * x[:, 0] ** 2.
 
-# Design of experiments
 X = np.array([[-4.61611719, -6.00099547],
               [4.10469096, 5.32782448],
               [0.00000000, -0.50000000],
@@ -43,16 +27,13 @@ X = np.array([[-4.61611719, -6.00099547],
               [-2.87600388, 6.74310541],
               [5.21301203, 4.26386883]])
 
-# Observations
 y = np.array(g(X) > 0, dtype=int)
 
-# Instantiate and fit Gaussian Process Model
 kernel = C(0.1, (1e-5, np.inf)) * DotProduct(sigma_0=0.1) ** 2
 gp = GaussianProcessClassifier(kernel=kernel)
 gp.fit(X, y)
 print("Learned kernel: %s " % gp.kernel_)
 
-# Evaluate real function and the predicted probability
 res = 50
 x1, x2 = np.meshgrid(np.linspace(- lim, lim, res),
                      np.linspace(- lim, lim, res))
@@ -63,7 +44,6 @@ y_prob = gp.predict_proba(xx)[:, 1]
 y_true = y_true.reshape((res, res))
 y_prob = y_prob.reshape((res, res))
 
-# Plot the probabilistic classification iso-values
 fig = plt.figure(1)
 ax = fig.gca()
 ax.axes.set_aspect('equal')

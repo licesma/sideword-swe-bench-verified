@@ -1,11 +1,3 @@
-###############################################################################
-# Compat for wait function on UNIX based system
-#
-# author: Thomas Moreau and Olivier Grisel
-#
-# adapted from multiprocessing/connection.py (17/02/2017)
-#  * Backport wait function to python2.7
-#
 
 import platform
 import select
@@ -33,12 +25,10 @@ if SYSTEM == 'Darwin' and ctypes is not None:
         return absolute_to_nanoseconds(mach_absolute_time()) * 1e-9
 
 elif SYSTEM == 'Linux' and ctypes is not None:
-    # from stackoverflow:
-    # questions/1205722/how-do-i-get-monotonic-time-durations-in-python
     import ctypes
     import os
 
-    CLOCK_MONOTONIC = 1  # see <linux/time.h>
+    CLOCK_MONOTONIC = 1
 
     class timespec(ctypes.Structure):
         _fields_ = [
@@ -65,7 +55,7 @@ else:  # pragma: no cover
 if hasattr(select, 'poll'):
     def _poll(fds, timeout):
         if timeout is not None:
-            timeout = int(timeout * 1000)  # timeout is in milliseconds
+            timeout = int(timeout * 1000)
         fd_map = {}
         pollster = select.poll()
         for fd in fds:
@@ -86,10 +76,6 @@ else:
 
 
 def wait(object_list, timeout=None):
-    '''
-    Wait till an object in object_list is ready/readable.
-    Returns list of those objects which are ready/readable.
-    '''
     if timeout is not None:
         if timeout <= 0:
             return _poll(object_list, 0)

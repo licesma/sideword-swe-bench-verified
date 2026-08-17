@@ -1,0 +1,23 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/queues.py  22 records  ~780 tok
+<module>#import:os                                        lead  11L
+Queue.__init__#if:sys.version_info[:2] >= (3, 4)/else/if:maxsize <= 0/assign:maxsize lead  1L
+Queue._ignore_epipe                                       lead  1L
+Queue.__getstate__                                        lead  1L
+Queue._start_thread                                       lead  1L
+Queue._start_thread#call:self._buffer.clear               lead  1L
+Queue._start_thread#assign:created_by_this_process        lead  6L
+Queue._close                                              lead  1L
+Queue._feed#decorator:staticmethod                        lead  1L
+Queue._feed#while:1/try/try~2/while:1/assign:obj_         lead  1L
+Queue._feed#while:1/try/try~2/while:1/del:obj, obj_       lead  1L
+Queue._feed#while:1/try/except:BaseException/if:util.is_exiting() lead  4L
+Queue._on_queue_feeder_error                              doc   4L
+Queue._after_fork                                         lead  1L
+SimpleQueue.__init__#if:sys.version_info[:2] >= (3, 4)/else/if:ctx is None lead  1L
+SimpleQueue._reducers                                     lead  1L
+SimpleQueue.__getstate__                                  lead  1L
+SimpleQueue.get                                           lead  2L
+SimpleQueue.get#return                                    lead  1L
+SimpleQueue.put                                           lead  1L
+SimpleQueue.put#assign:obj                                lead  1L
+SimpleQueue.put#if:self._wlock is None/call:self._writer.send_bytes lead  1L

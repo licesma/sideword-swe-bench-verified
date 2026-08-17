@@ -1,0 +1,7 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/managers.py  6 records  ~200 tok
+<module>                                    lead  10L
+LokyManager.start                           doc   1L
+LokyManager.start#assign:reader, writer     lead  1L
+LokyManager._process                        lead  1L
+LokyManager.start#call:writer.close         lead  1L
+LokyManager.start#assign:self._state.value  lead  1L

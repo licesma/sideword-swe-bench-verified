@@ -1,0 +1,7 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/_win_wait.py  6 records  ~280 tok
+<module>                                                  lead  8L
+<module>#if:sys.platform == 'win32' and sys.version_info[:2] < (3, 3)/try/import:time/item:monotonic post  2L
+GetTickCount64                                            lead  2L
+monotonic                                                 doc   1L
+wait                                                      doc   8L
+wait#while:True/assign:ready                              lead  1L

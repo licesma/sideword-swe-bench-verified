@@ -1,0 +1,9 @@
+sideword/1  examples/linear_model/plot_theilsen.py  8 records  ~590 tok
+<module>                        doc   35L
+<module>#import:time            lead  2L
+<module>#call:np.random.seed~1  lead  2L
+x                               lead  1L
+<module>#assign:y[-20:]~1       lead  1L
+<module>#call:np.random.seed~2  lead  2L
+<module>#assign:x~2             lead  1L
+<module>#assign:x[-20:]         lead  1L

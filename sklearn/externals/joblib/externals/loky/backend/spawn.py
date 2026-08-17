@@ -1,11 +1,3 @@
-###############################################################################
-# Prepares and processes the data to setup the new process environment
-#
-# author: Thomas Moreau and Olivier Grisel
-#
-# adapted from multiprocessing/spawn.py (17/02/2017)
-#  * Improve logging data
-#
 import os
 import sys
 import runpy
@@ -51,9 +43,6 @@ def _check_not_importing_main():
 
 
 def get_preparation_data(name, init_main_module=True):
-    '''
-    Return info about parent needed by child to unpickle process object
-    '''
     _check_not_importing_main()
     d = dict(
         log_to_stderr=util._log_to_stderr,
@@ -83,13 +72,10 @@ def get_preparation_data(name, init_main_module=True):
     )
 
     if sys.platform != "win32":
-        # Pass the semaphore_tracker pid to avoid re-spawning it in every child
         from . import semaphore_tracker
         semaphore_tracker.ensure_running()
         d['tracker_pid'] = semaphore_tracker._semaphore_tracker._pid
 
-    # Figure out whether to initialise main in the subprocess as a module
-    # or through direct execution (or to leave it alone entirely)
     if init_main_module:
         main_module = sys.modules['__main__']
         try:
@@ -105,22 +91,15 @@ def get_preparation_data(name, init_main_module=True):
                         process.ORIGINAL_DIR is not None):
                     main_path = os.path.join(process.ORIGINAL_DIR, main_path)
                 d['init_main_from_path'] = os.path.normpath(main_path)
-                # Compat for python2.7
                 d['main_path'] = d['init_main_from_path']
 
     return d
 
 
-#
-# Prepare current process
-#
 old_main_modules = []
 
 
 def prepare(data):
-    '''
-    Try to get current process ready to unpickle process object
-    '''
     if 'name' in data:
         process.current_process().name = data['name']
 
@@ -161,24 +140,14 @@ def prepare(data):
         _fixup_main_from_path(data['init_main_from_path'])
 
 
-# Multiprocessing module helpers to fix up the main module in
-# spawned subprocesses
 def _fixup_main_from_name(mod_name):
-    # __main__.py files for packages, directories, zip archives, etc, run
-    # their "main only" code unconditionally, so we don't even try to
-    # populate anything in __main__, nor do we make any changes to
-    # __main__ attributes
     current_main = sys.modules['__main__']
     if mod_name == "__main__" or mod_name.endswith(".__main__"):
         return
 
-    # If this process was forked, __main__ may already be populated
     if getattr(current_main.__spec__, "name", None) == mod_name:
         return
 
-    # Otherwise, __main__ may contain some non-main code where we need to
-    # support unpickling it properly. We rerun it as __mp_main__ and make
-    # the normal __main__ an alias to that
     old_main_modules.append(current_main)
     main_module = types.ModuleType("__mp_main__")
     main_content = runpy.run_module(mod_name,
@@ -189,25 +158,15 @@ def _fixup_main_from_name(mod_name):
 
 
 def _fixup_main_from_path(main_path):
-    # If this process was forked, __main__ may already be populated
     current_main = sys.modules['__main__']
 
-    # Unfortunately, the main ipython launch script historically had no
-    # "if __name__ == '__main__'" guard, so we work around that
-    # by treating it like a __main__.py file
-    # See https://github.com/ipython/ipython/issues/4698
     main_name = os.path.splitext(os.path.basename(main_path))[0]
     if main_name == 'ipython':
         return
 
-    # Otherwise, if __file__ already has the setting we expect,
-    # there's nothing more to do
     if getattr(current_main, '__file__', None) == main_path:
         return
 
-    # If the parent process has sent a path through rather than a module
-    # name we assume it is an executable script that may contain
-    # non-main code that needs to be executed
     old_main_modules.append(current_main)
     main_module = types.ModuleType("__mp_main__")
     main_content = runpy.run_path(main_path,
@@ -217,7 +176,4 @@ def _fixup_main_from_path(main_path):
 
 
 def import_main_path(main_path):
-    '''
-    Set sys.modules['__main__'] to module at main_path
-    '''
     _fixup_main_from_path(main_path)

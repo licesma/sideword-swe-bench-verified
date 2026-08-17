@@ -1,0 +1,5 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/_win_reduction.py  4 records  ~180 tok
+<module>#import:os                                        lead  8L
+DupHandle.__init__#if:pid is None                         lead  1L
+DupHandle.detach#if:self._pid == os.getpid()              lead  1L
+<module>#if:sys.version_info[:2] >= (3, 4) and sys.platform == 'win32'/elif:sys.platform == 'win32'/import:multiprocessing.reduction lead  1L

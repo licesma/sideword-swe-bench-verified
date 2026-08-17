@@ -1,0 +1,6 @@
+sideword/1  examples/cluster/plot_digits_linkage.py  5 records  ~380 tok
+<module>                   doc   19L
+<module>#call:print~1      lead  2L
+nudge_images#assign:shift  lead  4L
+plot_clustering            lead  2L
+<module>#call:print~2      lead  2L

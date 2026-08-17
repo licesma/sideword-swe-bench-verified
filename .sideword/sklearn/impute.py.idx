@@ -1,0 +1,39 @@
+sideword/1  sklearn/impute.py  38 records  ~1810 tok
+<module>                                                  doc     1L
+<module>                                                  lead    3L
+_get_mask                                                 doc     1L
+_get_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/elif:X.dtype.kind in ("i", "u")/return lead    1L
+_get_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/else/return lead    1L
+_get_mask#if:is_scalar_nan(value_to_mask)/else/return     lead    2L
+_most_frequent                                            doc     3L
+_most_frequent#if:array.size > 0                          lead    1L
+_most_frequent#if:array.size > 0/with:warnings.catch_warnings()/call:warnings.simplefilter lead    3L
+_most_frequent#if:most_frequent_count == 0 and n_repeat == 0 lead    1L
+_most_frequent#if:most_frequent_count == 0 and n_repeat == 0/elif:most_frequent_count == n_repeat/if:most_frequent_value < extra_value lead    1L
+SimpleImputer.fit                                         doc     12L
+SimpleImputer.fit#if:self.fill_value is None              lead    2L
+SimpleImputer.fit#if:self.strategy == "constant" and X.dtype.kind in ("i", "u", "f") and not isinstance(fill_value, numbers.Real) lead    1L
+SimpleImputer.fit#if:sparse.issparse(X)/if:self.missing_values == 0 lead    2L
+SimpleImputer._sparse_fit                                 doc     1L
+SimpleImputer._sparse_fit#if:strategy == "constant"/call:statistics.fill lead    2L
+SimpleImputer._sparse_fit#if:strategy == "constant"/else/for:i in range(X.shape[1])/assign:mask_zeros lead    1L
+SimpleImputer._dense_fit                                  doc     1L
+SimpleImputer._dense_fit#if:strategy == "mean"            lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/assign:mean lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "median" lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "median"/assign:median lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent" lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent"/assign:X lead~1  4L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "most_frequent"/assign:X lead~2  1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "constant" lead    1L
+SimpleImputer._dense_fit#if:strategy == "mean"/elif:strategy == "constant"/return lead    2L
+SimpleImputer.transform                                   doc     7L
+SimpleImputer.transform#if:self.strategy == "constant"    lead    1L
+SimpleImputer.transform#if:self.strategy == "constant"/else/assign:invalid_mask lead    1L
+SimpleImputer.transform#if:sparse.issparse(X)             lead    1L
+MissingIndicator._get_missing_features_info               doc     19L
+MissingIndicator._get_missing_features_info#if:sparse.issparse(X) and self.missing_values != 0/assign:sparse_constructor lead    2L
+MissingIndicator._get_missing_features_info#if:sparse.issparse(X) and self.missing_values != 0/else/if:sparse.issparse(X)/assign:X lead    2L
+MissingIndicator.fit                                      doc     13L
+MissingIndicator.transform                                doc     14L
+MissingIndicator.fit_transform                            doc     14L

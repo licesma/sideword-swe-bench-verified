@@ -1,0 +1,27 @@
+sideword/1  sklearn/externals/joblib/numpy_pickle_compat.py  26 records  ~1200 tok
+<module>                                                  doc   1L
+hex_str                                                   doc   1L
+read_zfile                                                doc   6L
+read_zfile#assign:next_byte                               lead  5L
+read_zfile#if:next_byte != b' '/call:file_handle.seek     lead  2L
+read_zfile#assign:data                                    lead  2L
+write_zfile                                               doc   6L
+write_zfile#call:file_handle.write~2                      lead  1L
+NDArrayWrapper                                            lead  2L
+NDArrayWrapper                                            doc   5L
+NDArrayWrapper.__init__                                   doc   1L
+NDArrayWrapper.read                                       doc   1L
+NDArrayWrapper.read#assign:allow_mmap                     lead  3L
+NDArrayWrapper.read#if:hasattr(array, '__array_prepare__') and self.subclass not in (unpickler.np.ndarray, unpickler.np.memmap) lead  2L
+NDArrayWrapper.read#if:hasattr(array, '__array_prepare__') and self.subclass not in (unpickler.np.ndarray, unpickler.np.memmap)/assign:new_array lead  1L
+ZNDArrayWrapper                                           doc   13L
+ZNDArrayWrapper.__init__                                  doc   1L
+ZNDArrayWrapper.read                                      doc   1L
+ZNDArrayWrapper.read#assign:filename                      lead  2L
+ZipNumpyUnpickler                                         doc   1L
+ZipNumpyUnpickler.__init__                                doc   1L
+ZipNumpyUnpickler.load_build                              doc   6L
+ZipNumpyUnpickler#if:PY3_OR_LATER                         lead  1L
+load_compatibility                                        doc   25L
+load_compatibility#with:open(filename, 'rb')/assign:unpickler lead  4L
+load_compatibility#with:open(filename, 'rb')/try/except:UnicodeDecodeError/if:PY3_OR_LATER lead  1L

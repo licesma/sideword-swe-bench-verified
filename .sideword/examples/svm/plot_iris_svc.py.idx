@@ -1,0 +1,10 @@
+sideword/1  examples/svm/plot_iris_svc.py  9 records  ~590 tok
+<module>                  doc    35L
+make_meshgrid             doc    12L
+plot_contours             doc    10L
+iris                      lead   1L
+X                         lead   1L
+C                         lead   2L
+C                         trail  1L
+titles                    lead   1L
+<module>#assign:fig, sub  lead   1L

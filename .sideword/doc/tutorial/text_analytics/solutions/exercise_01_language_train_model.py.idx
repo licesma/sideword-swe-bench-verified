@@ -1,0 +1,13 @@
+sideword/1  doc/tutorial/text_analytics/solutions/exercise_01_language_train_model.py  12 records  ~340 tok
+<module>                                                doc     8L
+<module>                                                lead    2L
+languages_data_folder                                   lead    1L
+<module>#assign:docs_train, docs_test, y_train, y_test  lead    1L
+vectorizer                                              lead    2L
+clf                                                     lead    2L
+<module>#call:clf.fit                                   lead    1L
+y_predicted                                             lead    1L
+<module>#call:print~1                                   lead    1L
+cm                                                      lead    1L
+sentences                                               lead~1  3L
+sentences                                               lead~2  1L

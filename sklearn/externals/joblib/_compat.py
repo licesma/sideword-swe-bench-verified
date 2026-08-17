@@ -1,6 +1,3 @@
-"""
-Compatibility layer for Python 3/Python 2 single codebase
-"""
 import sys
 
 PY3_OR_LATER = sys.version_info[0] >= 3
@@ -15,5 +12,4 @@ except NameError:
 
 
 def with_metaclass(meta, *bases):
-    """Create a base class with a metaclass."""
     return meta("NewBase", bases, {})

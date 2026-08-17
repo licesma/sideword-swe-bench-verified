@@ -1,0 +1,42 @@
+sideword/1  sklearn/externals/joblib/_store_backends.py  41 records  ~1660 tok
+<module>                                                  doc   1L
+concurrency_safe_write                                    doc   1L
+StoreBackendBase                                          doc   2L
+StoreBackendBase._open_item                               doc   16L
+StoreBackendBase._item_exists                             doc   14L
+StoreBackendBase._move_item                               doc   11L
+StoreBackendBase.create_location                          doc   8L
+StoreBackendBase.clear_location                           doc   8L
+StoreBackendBase.get_items                                doc   7L
+StoreBackendBase.configure                                doc   13L
+StoreBackendMixin                                         doc   8L
+StoreBackendMixin.load_item                               doc   2L
+StoreBackendMixin.load_item#if:mmap_mode is None          lead  1L
+StoreBackendMixin.dump_item                               doc   2L
+StoreBackendMixin.clear_item                              doc   1L
+StoreBackendMixin.contains_item                           doc   2L
+StoreBackendMixin.get_item_info                           doc   1L
+StoreBackendMixin.get_metadata                            doc   1L
+StoreBackendMixin.store_metadata                          doc   1L
+StoreBackendMixin.contains_path                           doc   1L
+StoreBackendMixin.clear_path                              doc   1L
+StoreBackendMixin.store_cached_func_code                  doc   1L
+StoreBackendMixin.get_cached_func_code                    doc   1L
+StoreBackendMixin.get_cached_func_info                    doc   1L
+StoreBackendMixin.clear                                   doc   1L
+StoreBackendMixin.reduce_store_size                       doc   1L
+StoreBackendMixin.reduce_store_size#for:item in items_to_delete/try/except:OSError/pass lead  4L
+StoreBackendMixin._get_items_to_delete                    doc   1L
+StoreBackendMixin._get_items_to_delete#call:items.sort    lead  2L
+StoreBackendMixin._concurrency_safe_write                 doc   1L
+StoreBackendMixin.__repr__                                doc   1L
+FileSystemStoreBackend                                    doc   1L
+FileSystemStoreBackend.clear_location                     doc   1L
+FileSystemStoreBackend.create_location                    doc   1L
+FileSystemStoreBackend.get_items                          doc   1L
+FileSystemStoreBackend.get_items#for:dirpath, _, filenames in os.walk(self.location)/if:is_cache_hash_dir/try~1/except:OSError/try/except:OSError/continue lead  1L
+FileSystemStoreBackend.get_items#for:dirpath, _, filenames in os.walk(self.location)/if:is_cache_hash_dir/try~2/except:OSError/continue lead  3L
+FileSystemStoreBackend.configure                          doc   4L
+FileSystemStoreBackend.location                           lead  1L
+FileSystemStoreBackend.compress                           lead  1L
+FileSystemStoreBackend.configure#assign:mmap_mode         lead  2L

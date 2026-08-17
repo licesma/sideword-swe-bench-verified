@@ -1,0 +1,8 @@
+sideword/1  sklearn/svm/setup.py  7 records  ~170 tok
+configuration#call:config.add_library                     lead~1  1L
+configuration#call:config.add_library                     lead~2  1L
+configuration#call:config.add_library/arg:extra_link_args lead    2L
+configuration#assign:cblas_libs, blas_info                lead    1L
+configuration#call:config.add_extension~2                 lead    1L
+configuration#assign:libsvm_sparse_sources                lead~1  1L
+configuration#assign:libsvm_sparse_sources                lead~2  1L

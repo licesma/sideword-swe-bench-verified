@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_optics.py  8 records  ~260 tok
+<module>                      doc   17L
+<module>                      lead  3L
+<module>#call:np.random.seed  lead  1L
+<module>#call:clust.fit       lead  1L
+color                         lead  1L
+<module>#assign:color~2       lead  1L
+<module>#assign:color~3       lead  1L
+<module>#assign:color~4       lead  1L

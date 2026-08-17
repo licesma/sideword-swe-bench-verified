@@ -1,0 +1,13 @@
+sideword/1  doc/tutorial/text_analytics/solutions/exercise_02_sentiment.py  12 records  ~480 tok
+<module>                                                  doc     10L
+<module>                                                  lead    2L
+movie_reviews_data_folder                                 lead~1  5L
+movie_reviews_data_folder                                 lead~2  1L
+<module>#if:__name__ == "__main__"/assign:docs_train, docs_test, y_train, y_test lead    1L
+pipeline                                                  lead    2L
+parameters                                                lead    3L
+n_candidates                                              lead    2L
+y_predicted                                               lead    2L
+<module>#if:__name__ == "__main__"/call:print~2           lead    1L
+cm                                                        lead    1L
+<module>#if:__name__ == "__main__"/call:print~3/arg:cm    post    3L

@@ -1,0 +1,14 @@
+sideword/1  examples/ensemble/plot_bias_variance.py  13 records  ~1150 tok
+<module>                                                  doc    63L
+<module>#import:numpy                                     lead   2L
+n_repeat                                                  lead   1L
+n_repeat                                                  trail  1L
+n_train                                                   trail  1L
+n_test                                                    trail  1L
+noise                                                     trail  1L
+estimators                                                lead   4L
+f                                                         lead   1L
+<module>#for:n, (name, estimator) in enumerate(estimators) lead   1L
+y_predict                                                 lead   1L
+y_error                                                   lead   1L
+<module>#for:n, (name, estimator) in enumerate(estimators)/call:plt.subplot~1 lead   1L

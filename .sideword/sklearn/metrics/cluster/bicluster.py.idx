@@ -1,0 +1,5 @@
+sideword/1  sklearn/metrics/cluster/bicluster.py  4 records  ~340 tok
+_check_rows_and_columns  doc  1L
+_jaccard                 doc  1L
+_pairwise_similarity     doc  6L
+consensus_score          doc  30L

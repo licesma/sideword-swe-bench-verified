@@ -1,0 +1,19 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/semaphore_tracker.py  18 records  ~780 tok
+<module>                                                  lead  10L
+<module>#import:os                                        lead  12L
+SemaphoreTracker.ensure_running                           doc   4L
+SemaphoreTracker.ensure_running#with:self._lock/if:self._fd is not None/if:self._check_alive() lead  1L
+SemaphoreTracker.ensure_running#with:self._lock/if:self._fd is not None/if:self._check_alive()/return lead  1L
+SemaphoreTracker.ensure_running#with:self._lock/if:self._fd is not None/call:os.close lead  1L
+SemaphoreTracker.ensure_running#with:self._lock/try~2/assign:exe lead  1L
+SemaphoreTracker.ensure_running#with:self._lock/try~2/if:sys.version_info[:2] <= (3, 3) lead  3L
+SemaphoreTracker._check_alive                             doc   1L
+SemaphoreTracker.register                                 doc   1L
+SemaphoreTracker.unregister                               doc   1L
+SemaphoreTracker._send#if:len(name) > 512/raise:ValueError lead  2L
+main                                                      doc   1L
+main#call:signal.signal~1                                 lead  1L
+main#try/with:os.fdopen(fd, 'rb')                         lead  1L
+main#try/finally/if:cache                                 lead  1L
+main#try/finally/for:name in cache/try                    lead  3L
+spawnv_passfds                                            lead  3L

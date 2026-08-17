@@ -1,0 +1,8 @@
+sideword/1  benchmarks/bench_mnist.py  7 records  ~440 tok
+<module>                doc   27L
+<module>#import:os      lead  3L
+memory                  lead  2L
+load_data               doc   1L
+load_data#call:print~1  lead  2L
+load_data#assign:X~2    lead  1L
+load_data#call:print~2  lead  1L

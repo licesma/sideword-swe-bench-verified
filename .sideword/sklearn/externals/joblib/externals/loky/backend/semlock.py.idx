@@ -1,0 +1,14 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/semlock.py  13 records  ~500 tok
+<module>#import:os                                        lead  12L
+SEM_FAILURE                                               lead  3L
+RECURSIVE_MUTEX                                           lead  1L
+SEM_OFLAG                                                 lead  1L
+_sem_open                                                 doc   5L
+_sem_timedwait#assign:deadline                            lead  3L
+_sem_timedwait#while:True/assign:res                      lead  1L
+_sem_timedwait#while:True/assign:now                      lead  1L
+_sem_timedwait#while:True/assign:difference               lead  2L
+_sem_timedwait#while:True/call:time.sleep                 lead  1L
+SemLock                                                   doc   1L
+SemLock.release#if:self.kind == RECURSIVE_MUTEX/else/if:sys.platform == 'darwin'/if:self.maxvalue == 1 lead  2L
+SemLock._is_zero#if:sys.platform == 'darwin'/if:pthread.sem_trywait(self.handle) < 0 lead  2L

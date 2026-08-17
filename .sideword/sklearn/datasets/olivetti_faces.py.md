@@ -1,0 +1,87 @@
+---
+style: numpy
+---
+
+## <module> {doc}
+Modified Olivetti faces dataset.
+
+The original database was available from (now defunct)
+
+    https://www.cl.cam.ac.uk/research/dtg/attarchive/facedatabase.html
+
+The version retrieved here comes in MATLAB format from the personal
+web page of Sam Roweis:
+
+    https://cs.nyu.edu/~roweis/
+
+
+## <module>#import:os.path {lead}
+Copyright (c) 2011 David Warde-Farley <wardefar at iro dot umontreal dot ca>
+License: BSD 3 clause
+
+## FACES {lead}
+The original data can be found at:
+https://cs.nyu.edu/~roweis/data/olivettifaces.mat
+
+## fetch_olivetti_faces {doc}
+Load the Olivetti faces data-set from AT&T (classification).
+
+    Download it if necessary.
+
+    =================   =====================
+    Classes                                40
+    Samples total                         400
+    Dimensionality                       4096
+    Features            real, between 0 and 1
+    =================   =====================
+
+    Read more in the :ref:`User Guide <olivetti_faces_dataset>`.
+
+    Parameters
+    ----------
+    data_home : optional, default: None
+        Specify another download and cache folder for the datasets. By default
+        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
+
+    shuffle : boolean, optional
+        If True the order of the dataset is shuffled to avoid having
+        images of the same person grouped.
+
+    random_state : int, RandomState instance or None (default=0)
+        Determines random number generation for dataset shuffling. Pass an int
+        for reproducible output across multiple function calls.
+        See :term:`Glossary <random_state>`.
+
+    download_if_missing : optional, True by default
+        If False, raise a IOError if the data is not locally available
+        instead of trying to download the data from the source site.
+
+    Returns
+    -------
+    An object with the following attributes:
+
+    data : numpy array of shape (400, 4096)
+        Each row corresponds to a ravelled face image of original size
+        64 x 64 pixels.
+
+    images : numpy array of shape (400, 64, 64)
+        Each row is a face image corresponding to one of the 40 subjects
+        of the dataset.
+
+    target : numpy array of shape (400, )
+        Labels associated to each face image. Those labels are ranging from
+        0-39 and correspond to the Subject IDs.
+
+    DESCR : string
+        Description of the modified Olivetti Faces Dataset.
+    
+
+## fetch_olivetti_faces#if:not exists(filepath)/call:remove {lead}
+delete raw .mat data
+
+## fetch_olivetti_faces#assign:faces~1 {lead}
+We want floating point data, but float32 is enough (there is only
+one byte of precision in the original uint8s anyway)
+
+## fetch_olivetti_faces#assign:target {lead}
+10 images per class, 400 images total, each class is contiguous.

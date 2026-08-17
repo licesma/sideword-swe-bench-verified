@@ -1,0 +1,5 @@
+sideword/1  examples/cluster/plot_dict_face_patches.py  4 records  ~320 tok
+<module>                  doc   20L
+<module>#call:print~2     lead  2L
+index                     lead  1L
+<module>#call:plt.figure  lead  2L

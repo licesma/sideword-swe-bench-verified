@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_coin_ward_segmentation.py  9 records  ~360 tok
+<module>                                                 doc    9L
+<module>#call:print~1                                    lead   3L
+<module>#if:LooseVersion(skimage.__version__) >= '0.14'  lead   1L
+orig_coins                                               lead   2L
+smoothened_coins                                         lead   3L
+connectivity                                             lead   2L
+<module>#call:print~2                                    lead   2L
+n_clusters                                               trail  1L
+<module>#call:plt.figure                                 lead   2L

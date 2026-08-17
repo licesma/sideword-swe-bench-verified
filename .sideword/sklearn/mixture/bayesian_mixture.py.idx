@@ -1,0 +1,39 @@
+sideword/1  sklearn/mixture/bayesian_mixture.py  38 records  ~5030 tok
+<module>                                                  doc   1L
+<module>                                                  lead  3L
+_log_dirichlet_norm                                       doc   12L
+_log_wishart_norm                                         doc   19L
+_log_wishart_norm#return                                  lead  1L
+BayesianGaussianMixture                                   doc   242L
+BayesianGaussianMixture._check_parameters                 doc   6L
+BayesianGaussianMixture._check_weights_parameters         doc   1L
+BayesianGaussianMixture._check_means_parameters           doc   6L
+BayesianGaussianMixture._check_precision_parameters       doc   6L
+BayesianGaussianMixture._checkcovariance_prior_parameter  doc   6L
+BayesianGaussianMixture._checkcovariance_prior_parameter#if:self.covariance_prior is None/elif:self.covariance_prior > 0. lead  1L
+BayesianGaussianMixture._initialize                       doc   8L
+BayesianGaussianMixture._estimate_weights                 doc   6L
+BayesianGaussianMixture.weight_concentration_             lead  2L
+BayesianGaussianMixture._estimate_weights#if:self.weight_concentration_prior_type == 'dirichlet_process'/else/assign:self.weight_concentration_ lead  1L
+BayesianGaussianMixture._estimate_means                   doc   8L
+BayesianGaussianMixture._estimate_precisions              doc   15L
+BayesianGaussianMixture._estimate_wishart_full            doc   12L
+BayesianGaussianMixture.degrees_of_freedom_               lead  3L
+BayesianGaussianMixture._estimate_wishart_full#assign:self.covariances_~2 lead  1L
+BayesianGaussianMixture._estimate_wishart_tied            doc   12L
+BayesianGaussianMixture._estimate_wishart_tied#assign:self.degrees_of_freedom_ lead  3L
+BayesianGaussianMixture._estimate_wishart_tied#assign:self.covariances_~2 lead  1L
+BayesianGaussianMixture._estimate_wishart_diag            doc   12L
+BayesianGaussianMixture._estimate_wishart_diag#assign:self.degrees_of_freedom_ lead  3L
+BayesianGaussianMixture._estimate_wishart_diag#assign:self.covariances_~2 lead  1L
+BayesianGaussianMixture._estimate_wishart_spherical       doc   12L
+BayesianGaussianMixture._estimate_wishart_spherical#assign:self.degrees_of_freedom_ lead  3L
+BayesianGaussianMixture._estimate_wishart_spherical#assign:self.covariances_~2 lead  1L
+BayesianGaussianMixture._m_step                           doc   10L
+BayesianGaussianMixture._estimate_log_weights#if:self.weight_concentration_prior_type == 'dirichlet_process'/else/return lead  1L
+BayesianGaussianMixture._estimate_log_prob#assign:log_gauss lead  2L
+BayesianGaussianMixture._compute_lower_bound              doc   21L
+BayesianGaussianMixture._compute_lower_bound#assign:n_features, lead  2L
+BayesianGaussianMixture._compute_lower_bound#assign:log_det_precisions_chol lead  2L
+BayesianGaussianMixture._set_parameters#if:self.weight_concentration_prior_type == "dirichlet_process" lead  1L
+BayesianGaussianMixture._set_parameters#if:self.covariance_type == 'full' lead  1L

@@ -1,0 +1,36 @@
+sideword/1  sklearn/cluster/birch.py  35 records  ~2080 tok
+<module>                                                  lead  4L
+_iterate_sparse_X                                         doc   4L
+_split_node                                               doc   9L
+_CFNode                                                   doc   46L
+_CFNode.subclusters_                                      lead  2L
+_CFNode.centroids_                                        lead  3L
+_CFNode.update_split_subclusters                          doc   3L
+_CFNode.insert_cf_subcluster                              doc   1L
+_CFNode.insert_cf_subcluster#assign:dist_matrix~1         lead  2L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None lead  1L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None/if:not split_child/call:closest_subcluster.update lead  2L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None/if:not split_child/else lead  3L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None/else lead  1L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None/else/if:merged/elif:len(self.subclusters_) < self.branching_factor lead  2L
+_CFNode.insert_cf_subcluster#if:closest_subcluster.child_ is not None/else/if:merged/else lead  2L
+_CFSubcluster                                             doc   34L
+_CFSubcluster.merge_subcluster                            doc   3L
+_CFSubcluster.radius                                      doc   1L
+Birch.fit                                                 doc   11L
+Birch._fit#assign:partial_fit                             lead  2L
+Birch.root_                                               lead  1L
+Birch.dummy_leaf_                                         lead  1L
+Birch._fit#if:not sparse.issparse(X)                      lead  1L
+Birch._get_leaves                                         doc   8L
+Birch.partial_fit                                         doc   12L
+Birch.partial_fit#if:X is None/call:self._global_clustering lead  1L
+Birch._check_fit#assign:has_partial_fit                   lead  1L
+Birch._check_fit#if:not (is_fitted or has_partial_fit)    lead  1L
+Birch.predict                                             doc   15L
+Birch.transform                                           doc   16L
+Birch._global_clustering                                  doc   3L
+Birch._global_clustering#assign:not_enough_centroids      lead  1L
+Birch._global_clustering#if:isinstance(clusterer, int)/if:len(centroids) < self.n_clusters lead  1L
+Birch._subcluster_norms                                   lead  1L
+Birch._global_clustering#if:clusterer is None or not_enough_centroids/else/assign:self.subcluster_labels_ lead  3L

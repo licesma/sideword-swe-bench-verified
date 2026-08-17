@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_segmentation_toy.py  8 records  ~550 tok
+<module>                      doc   26L
+<module>#import:numpy         lead  3L
+img                           lead  2L
+mask                          lead  3L
+graph                         lead  2L
+<module>#assign:graph.data~1  lead  2L
+labels                        lead  2L
+<module>#assign:img~4         lead  2L

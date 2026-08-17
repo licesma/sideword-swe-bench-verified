@@ -1,0 +1,9 @@
+sideword/1  examples/neighbors/plot_digits_kde_sampling.py  8 records  ~220 tok
+<module>                    doc   11L
+digits                      lead  1L
+pca                         lead  1L
+params                      lead  1L
+kde                         lead  1L
+new_data                    lead  1L
+<module>#assign:new_data~3  lead  1L
+<module>#assign:fig, ax     lead  1L

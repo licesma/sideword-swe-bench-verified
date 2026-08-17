@@ -1,0 +1,43 @@
+sideword/1  sklearn/cluster/optics_.py  42 records  ~6290 tok
+<module>                                                  doc    10L
+optics                                                    doc    148L
+OPTICS                                                    doc    165L
+OPTICS.fit                                                doc    18L
+OPTICS.reachability_                                      lead   1L
+OPTICS.labels_                                            lead   1L
+OPTICS.core_distances_                                    lead   2L
+OPTICS.fit#assign:self.core_distances_[self.core_distances_ > self.max_eps] lead   1L
+OPTICS._compute_core_distances_                           lead   1L
+OPTICS._compute_core_distances_                           doc    22L
+OPTICS._calculate_optics_order#assign:processed           lead   4L
+OPTICS._calculate_optics_order#for:ordering_idx in range(X.shape[0])/assign:index lead   2L
+OPTICS._set_reach_dist#assign:indices                     lead   3L
+OPTICS._set_reach_dist#assign:unproc                      lead   1L
+OPTICS._set_reach_dist#if:not unproc.size                 lead   1L
+OPTICS._set_reach_dist#if:self.metric == 'precomputed'    lead   1L
+OPTICS.extract_dbscan                                     doc    22L
+OPTICS.extract_dbscan#if:eps * 5.0 > (self.max_eps * 1.05) post   1L
+_extract_dbscan                                           doc    21L
+_extract_optics                                           doc    52L
+_extract_optics#if:np.all(np.isinf(reachability))         lead   3L
+_extract_optics#assign:clustid                            lead   1L
+_extract_optics#for:leaf in leaves                        lead   1L
+_automatic_cluster                                        doc    9L
+_automatic_cluster#if:neighborhood_size < min_neighborhood_size lead   1L
+_TreeNode.__init__                                        lead   1L
+_find_local_maxima#for:i in range(1, len(reachability_plot) - 1) lead   2L
+_find_local_maxima#for:i in range(1, len(reachability_plot) - 1)/if:reachability_plot[i] > reachability_plot[i - 1] and reachability_plot[i] >= reachability_plot[i + 1] and _is_local_maxima(i, np.array(reachability_plot), neighborhood_size) == 1 lead   3L
+_cluster_tree                                             doc    7L
+_cluster_tree#if:len(local_maxima_points) == 0/return     trail  1L
+_cluster_tree#assign:s                                    lead   1L
+_cluster_tree#assign:node_1                               lead   1L
+_cluster_tree#if:reachability_plot[s] < significant_min/return lead   1L
+_cluster_tree#assign:check_ratio                          lead   3L
+_cluster_tree#if:(avg_reach1 / maxima_ratio) > reachability_plot[s] or (avg_reach2 / maxima_ratio) > reachability_plot[s]/if:(avg_reach1 / rejection_ratio) < reachability_plot[s]/call:node_list.remove lead   1L
+_cluster_tree#if:(avg_reach1 / maxima_ratio) > reachability_plot[s] or (avg_reach2 / maxima_ratio) > reachability_plot[s]/if:(avg_reach2 / rejection_ratio) < reachability_plot[s]/call:node_list.remove lead   1L
+_cluster_tree#if:(avg_reach1 / maxima_ratio) > reachability_plot[s] or (avg_reach2 / maxima_ratio) > reachability_plot[s]/if:(avg_reach1 / rejection_ratio) >= reachability_plot[s] and (avg_reach2 / rejection_ratio) >= reachability_plot[s]/assign:node.split_point lead   2L
+_cluster_tree#if:len(node_1.points) < min_cluster_size and node_list.count((node_1, local_max_1)) > 0 lead   1L
+_cluster_tree#if:len(node_1.points) < min_cluster_size and node_list.count((node_1, local_max_1)) > 0/call:node_list.remove lead   1L
+_cluster_tree#if:len(node_2.points) < min_cluster_size and node_list.count((node_2, local_max_2)) > 0/call:node_list.remove lead   1L
+_cluster_tree#if:not node_list/assign:node.split_point    lead   1L
+_cluster_tree#assign:bypass_node                          lead   2L

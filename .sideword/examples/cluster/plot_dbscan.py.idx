@@ -1,0 +1,8 @@
+sideword/1  examples/cluster/plot_dbscan.py  7 records  ~190 tok
+<module>                           doc   8L
+centers                            lead  2L
+db                                 lead  2L
+n_clusters_                        lead  1L
+<module>#import:matplotlib.pyplot  lead  2L
+unique_labels                      lead  1L
+col                                lead  1L

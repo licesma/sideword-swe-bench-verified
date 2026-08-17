@@ -1,8 +1,4 @@
-"""Module :mod:`sklearn.kernel_ridge` implements kernel ridge regression."""
 
-# Authors: Mathieu Blondel <mathieu@mblondel.org>
-#          Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD 3 clause
 
 import numpy as np
 
@@ -129,26 +125,6 @@ class KernelRidge(BaseEstimator, RegressorMixin):
         return self.kernel == "precomputed"
 
     def fit(self, X, y=None, sample_weight=None):
-        """Fit Kernel Ridge regression model
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training data. If kernel == "precomputed" this is instead
-            a precomputed kernel matrix, shape = [n_samples,
-            n_samples].
-
-        y : array-like, shape = [n_samples] or [n_samples, n_targets]
-            Target values
-
-        sample_weight : float or array-like of shape [n_samples]
-            Individual weights for each sample, ignored if None is passed.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
-        # Convert data
         X, y = check_X_y(X, y, accept_sparse=("csr", "csc"), multi_output=True,
                          y_numeric=True)
         if sample_weight is not None and not isinstance(sample_weight, float):
@@ -174,21 +150,6 @@ class KernelRidge(BaseEstimator, RegressorMixin):
         return self
 
     def predict(self, X):
-        """Predict using the kernel ridge model
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Samples. If kernel == "precomputed" this is instead a
-            precomputed kernel matrix, shape = [n_samples,
-            n_samples_fitted], where n_samples_fitted is the number of
-            samples used in the fitting for this estimator.
-
-        Returns
-        -------
-        C : array, shape = [n_samples] or [n_samples, n_targets]
-            Returns predicted values.
-        """
         check_is_fitted(self, ["X_fit_", "dual_coef_"])
         K = self._get_kernel(X, self.X_fit_)
         return np.dot(K, self.dual_coef_)

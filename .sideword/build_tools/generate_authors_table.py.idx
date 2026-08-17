@@ -1,0 +1,19 @@
+sideword/1  build_tools/generate_authors_table.py  18 records  ~410 tok
+<module>                                                  doc    8L
+<module>#try/call:print                                   lead   1L
+<module>#try/except:IndexError/assign:auth                lead   1L
+group_iterable                                            doc    1L
+get_contributors                                          doc    1L
+get_contributors#assign:members                           lead   1L
+get_contributors#for:team in [11523, 33471]/for:page in [1, 2] trail  1L
+get_contributors#assign:logins~1                          lead   1L
+get_contributors#call:logins.extend~1                     lead   1L
+get_contributors#call:logins.extend~2                     lead   1L
+get_contributors#assign:logins~2                          lead   1L
+get_contributors#call:logins.remove                       lead   1L
+get_contributors#assign:profiles~1                        lead   1L
+get_contributors#assign:profiles~2                        lead   1L
+get_profile                                               doc    1L
+get_profile#if:'name' not in profile/return               lead   1L
+get_profile#if:'name' not in profile/else/assign:missing_names lead   1L
+key                                                       doc    1L

@@ -1,0 +1,39 @@
+sideword/1  sklearn/externals/joblib/hashing.py  38 records  ~1770 tok
+<module>                                                  doc   4L
+<module>#import:pickle                                    lead  3L
+_ConsistentSet                                            doc   3L
+_ConsistentSet.__init__#try                               lead  1L
+_ConsistentSet._sequence                                  lead  4L
+_ConsistentSet.__init__#try/except:(TypeError, decimal.InvalidOperation)/assign:self._sequence lead  2L
+_MyHash                                                   doc   1L
+Hasher                                                    doc   3L
+Hasher.__init__#assign:protocol                           lead  2L
+Hasher._hash                                              lead  1L
+Hasher.save#if:isinstance(obj, (types.MethodType, type({}.pop)))/if:hasattr(obj, '__func__') lead  2L
+Hasher.save#if:isinstance(obj, (types.MethodType, type({}.pop)))/if:type(inst) == type(pickle)/elif:inst is None/assign:obj lead  1L
+Hasher.memoize#if:isinstance(obj, _bytes_or_unicode)      lead  4L
+Hasher.save_global                                        lead  2L
+Hasher.save_global#assign:kwargs                          lead  3L
+Hasher.save_global#try/except:pickle.PicklingError/if:module == '__main__'/if:not hasattr(mod, my_name)/call:setattr lead  2L
+Hasher#assign:dispatch[type(len)]                         lead  1L
+Hasher#assign:dispatch[type(object)]                      lead  1L
+Hasher#assign:dispatch[type(Pickler)]                     lead  1L
+Hasher#assign:dispatch[type(pickle.dump)]                 lead  1L
+Hasher._batch_setitems#try                                lead  1L
+Hasher._batch_setitems#try/call:Pickler._batch_setitems   lead  4L
+Hasher._batch_setitems#try/except:TypeError/call:Pickler._batch_setitems lead  2L
+Hasher.save_set#call:Pickler.save                         lead  1L
+NumpyHasher                                               doc   2L
+NumpyHasher.__init__                                      doc   9L
+NumpyHasher.__init__#import:numpy                         lead  1L
+NumpyHasher.save                                          doc   4L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:obj.shape == () lead  2L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:obj.shape == ()/assign:obj_c_contiguous lead  2L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:obj.shape == ()/else/assign:obj_c_contiguous lead  3L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/call:self._hash.update lead  4L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:self.coerce_mmap and isinstance(obj, self.np.memmap) lead  3L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:self.coerce_mmap and isinstance(obj, self.np.memmap)/assign:klass lead  3L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/if:self.coerce_mmap and isinstance(obj, self.np.memmap)/else post  2L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/assign:obj lead  1L
+NumpyHasher.save#if:isinstance(obj, self.np.ndarray) and not obj.dtype.hasobject/elif:isinstance(obj, self.np.dtype)/assign:klass lead  11L
+hash                                                      doc   12L

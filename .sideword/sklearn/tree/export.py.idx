@@ -1,0 +1,68 @@
+sideword/1  sklearn/tree/export.py  67 records  ~2150 tok
+<module>                                                  doc    3L
+<module>#import:warnings                                  lead   9L
+_color_brew                                               doc    12L
+_color_brew#assign:s, v                                   lead   1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:h_bar lead   1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:rgb~1 lead   1L
+_color_brew#for:h in np.arange(25, 385, 360. / n).astype(int)/assign:rgb~2 lead   1L
+_BaseTreeExporter.get_color#if:self.colors['bounds'] is None lead   1L
+_BaseTreeExporter.get_color#if:self.colors['bounds'] is None/assign:color lead   1L
+_BaseTreeExporter.get_color#if:self.colors['bounds'] is None/else/assign:color lead   1L
+_BaseTreeExporter.get_color#assign:alpha                  lead   1L
+_BaseTreeExporter.get_color#assign:color                  lead   1L
+_BaseTreeExporter.get_color#return                        lead   1L
+_BaseTreeExporter.get_fill_color#if:'rgb' not in self.colors lead   1L
+_BaseTreeExporter.get_fill_color#if:'rgb' not in self.colors/assign:self.colors['rgb'] lead   1L
+_BaseTreeExporter.get_fill_color#if:'rgb' not in self.colors/if:tree.n_outputs != 1/assign:self.colors['bounds'] lead   1L
+_BaseTreeExporter.get_fill_color#if:'rgb' not in self.colors/if:tree.n_outputs != 1/elif:tree.n_classes[0] == 1 and len(np.unique(tree.value)) != 1/assign:self.colors['bounds'] lead   1L
+_BaseTreeExporter.get_fill_color#if:tree.n_outputs == 1/if:tree.n_classes[0] == 1/assign:node_val lead   1L
+_BaseTreeExporter.get_fill_color#if:tree.n_outputs == 1/else/assign:node_val lead   1L
+_BaseTreeExporter.node_to_str#if:tree.n_outputs == 1      lead   1L
+_BaseTreeExporter.node_to_str#assign:labels               lead   1L
+_BaseTreeExporter.node_to_str#if:self.node_ids            lead   1L
+_BaseTreeExporter.node_to_str#if:tree.children_left[node_id] != _tree.TREE_LEAF lead   1L
+_BaseTreeExporter.node_to_str#if:tree.children_left[node_id] != _tree.TREE_LEAF/if:self.feature_names is not None lead   1L
+_BaseTreeExporter.node_to_str#if:self.impurity            lead   1L
+_BaseTreeExporter.node_to_str#if:labels~1                 lead   1L
+_BaseTreeExporter.node_to_str#if:self.proportion and tree.n_classes[0] != 1 lead   1L
+_BaseTreeExporter.node_to_str#if:self.proportion and tree.n_classes[0] != 1/assign:value lead   1L
+_BaseTreeExporter.node_to_str#if:tree.n_classes[0] == 1/assign:value_text lead   1L
+_BaseTreeExporter.node_to_str#if:tree.n_classes[0] == 1/elif:self.proportion/assign:value_text lead   1L
+_BaseTreeExporter.node_to_str#if:tree.n_classes[0] == 1/elif:np.all(np.equal(np.mod(value, 1), 0))/assign:value_text lead   1L
+_BaseTreeExporter.node_to_str#if:tree.n_classes[0] == 1/else/assign:value_text lead   1L
+_BaseTreeExporter.node_to_str#assign:value_text~1         lead   1L
+_BaseTreeExporter.node_to_str#if:self.class_names is not None and tree.n_classes[0] != 1 and tree.n_outputs == 1 lead   1L
+_BaseTreeExporter.node_to_str#if:self.class_names is not None and tree.n_classes[0] != 1 and tree.n_outputs == 1/if:labels lead   1L
+_BaseTreeExporter.node_to_str#if:node_string.endswith(characters[4]) lead   1L
+_DOTTreeExporter.__init__#if:special_characters           lead   1L
+_DOTTreeExporter.__init__#if:isinstance(precision, Integral) lead   1L
+_DOTTreeExporter.ranks                                    lead   1L
+_DOTTreeExporter.colors                                   lead   1L
+_DOTTreeExporter.export#if:self.feature_names is not None lead   3L
+_DOTTreeExporter.export#call:self.head                    lead   1L
+_DOTTreeExporter.export#if:isinstance(decision_tree, _tree.Tree) lead   1L
+_DOTTreeExporter.tail#if:self.leaves_parallel             lead   1L
+_DOTTreeExporter.head#call:self.out_file.write~2          lead   1L
+_DOTTreeExporter.head#if:self.leaves_parallel             lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/if:left_child == _tree.TREE_LEAF lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/if:parent is not None/call:self.out_file.write~1 lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/if:parent is not None/if:parent == 0/assign:angles lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/else/if:self.filled/call:self.out_file.write lead   1L
+_DOTTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/else/if:parent is not None/call:self.out_file.write lead   1L
+_MPLTreeExporter.__init__#if:isinstance(precision, Integral) lead   1L
+_MPLTreeExporter.ranks                                    lead   1L
+_MPLTreeExporter.colors                                   lead   1L
+_MPLTreeExporter.__init__#if:self.rounded/else/assign:self.bbox_args['boxstyle'] lead   1L
+_MPLTreeExporter._make_tree#assign:name                   lead   2L
+_MPLTreeExporter.export#assign:max_x, max_y               lead   4L
+_MPLTreeExporter.export#assign:renderer                   lead   1L
+_MPLTreeExporter.export#if:self.fontsize is None/try      lead   3L
+_MPLTreeExporter.export#if:self.fontsize is None/try/assign:size lead   1L
+_MPLTreeExporter.export#if:self.fontsize is None/try/except:AttributeError/call:warnings.warn lead   1L
+_MPLTreeExporter.recurse#assign:kwargs                    lead   1L
+_MPLTreeExporter.recurse#assign:xy                        lead   1L
+_MPLTreeExporter.recurse#if:self.max_depth is None or depth <= self.max_depth/if:node.parent is None/call:ax.annotate lead   1L
+_compute_depth                                            doc    3L
+export_text.print_tree_recurse#if:depth <= max_depth+1/if:tree_.feature[node] != _tree.TREE_UNDEFINED/else trail  1L

@@ -1,7 +1,3 @@
-"""Benchmarks of Lasso regularization path computation using Lars and CD
-
-The input data is mostly low rank but is a fat infinite tail.
-"""
 from collections import defaultdict
 import gc
 import sys
@@ -32,7 +28,6 @@ def compute_bench(samples_range, features_range):
                 'n_features': n_features,
                 'n_informative': n_features // 10,
                 'effective_rank': min(n_samples, n_features) / 10,
-                #'effective_rank': None,
                 'bias': 0.0,
             }
             print("n_samples: %d" % n_samples)
@@ -43,7 +38,7 @@ def compute_bench(samples_range, features_range):
             print("benchmarking lars_path (with Gram):", end='')
             sys.stdout.flush()
             tstart = time()
-            G = np.dot(X.T, X)  # precomputed Gram matrix
+            G = np.dot(X.T, X)
             Xy = np.dot(X.T, y)
             lars_path(X, y, Xy=Xy, Gram=G, method='lasso')
             delta = time() - tstart
@@ -81,7 +76,7 @@ def compute_bench(samples_range, features_range):
 
 
 if __name__ == '__main__':
-    from mpl_toolkits.mplot3d import axes3d  # register the 3d projection
+    from mpl_toolkits.mplot3d import axes3d
     import matplotlib.pyplot as plt
 
     samples_range = np.linspace(10, 2000, 5).astype(np.int)
@@ -98,18 +93,13 @@ if __name__ == '__main__':
         Z = np.asarray(timings).reshape(samples_range.shape[0],
                                         features_range.shape[0])
 
-        # plot the actual surface
         ax.plot_surface(X, Y, Z.T, cstride=1, rstride=1, color=c, alpha=0.8)
 
-        # dummy point plot to stick the legend to since surface plot do not
-        # support legends (yet?)
-        # ax.plot([1], [1], [1], color=c, label=label)
 
         ax.set_xlabel('n_samples')
         ax.set_ylabel('n_features')
         ax.set_zlabel('Time (s)')
         ax.set_zlim3d(0.0, max_time * 1.1)
         ax.set_title(label)
-        # ax.legend()
         i += 1
     plt.show()

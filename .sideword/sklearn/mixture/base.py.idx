@@ -1,0 +1,30 @@
+sideword/1  sklearn/mixture/base.py  29 records  ~2230 tok
+<module>                                                  doc   1L
+<module>#import:warnings                                  lead  3L
+_check_shape                                              doc   10L
+_check_X                                                  doc   12L
+BaseMixture                                               doc   5L
+BaseMixture._check_initial_parameters                     doc   6L
+BaseMixture._check_initial_parameters#call:self._check_parameters lead  1L
+BaseMixture._check_parameters                             doc   6L
+BaseMixture._initialize_parameters                        doc   9L
+BaseMixture._initialize                                   doc   8L
+BaseMixture.fit                                           doc   21L
+BaseMixture.fit_predict                                   doc   22L
+BaseMixture.fit_predict#assign:do_init                    lead  1L
+BaseMixture.fit_predict#assign:_, log_resp                lead  3L
+BaseMixture._e_step                                       doc   15L
+BaseMixture._m_step                                       doc   10L
+BaseMixture.score_samples                                 doc   13L
+BaseMixture.score                                         doc   13L
+BaseMixture.predict                                       doc   13L
+BaseMixture.predict_proba                                 doc   14L
+BaseMixture.sample                                        doc   16L
+BaseMixture._estimate_weighted_log_prob                   doc   10L
+BaseMixture._estimate_log_weights                         doc   6L
+BaseMixture._estimate_log_prob                            doc   12L
+BaseMixture._estimate_log_prob_resp                       doc   18L
+BaseMixture._estimate_log_prob_resp#with:np.errstate(under='ignore')/assign:log_resp lead  1L
+BaseMixture._print_verbose_msg_init_beg                   doc   1L
+BaseMixture._print_verbose_msg_iter_end                   doc   1L
+BaseMixture._print_verbose_msg_init_end                   doc   1L

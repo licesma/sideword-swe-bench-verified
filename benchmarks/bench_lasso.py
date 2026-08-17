@@ -1,16 +1,3 @@
-"""
-Benchmarks of Lasso vs LassoLars
-
-First, we fix a training set and increase the number of
-samples. Then we plot the computation time as function of
-the number of samples.
-
-In the second benchmark, we increase the number of dimensions of the
-training set. Then we plot the computation time as function of
-the number of dimensions.
-
-In both cases, only 10% of the features are informative.
-"""
 import gc
 from time import time
 import numpy as np
@@ -36,7 +23,7 @@ def compute_bench(alpha, n_samples, n_features, precompute):
                                           n_informative=n_informative,
                                           noise=0.1, coef=True)
 
-            X /= np.sqrt(np.sum(X ** 2, axis=0))  # Normalize data
+            X /= np.sqrt(np.sum(X ** 2, axis=0))
 
             gc.collect()
             print("- benchmarking Lasso")
@@ -61,7 +48,7 @@ if __name__ == '__main__':
     from sklearn.linear_model import Lasso, LassoLars
     import matplotlib.pyplot as plt
 
-    alpha = 0.01  # regularization parameter
+    alpha = 0.01
 
     n_features = 10
     list_n_samples = np.linspace(100, 1000000, 5).astype(np.int)

@@ -1,26 +1,8 @@
-"""
-Exceptions
-"""
-# Author: Gael Varoquaux < gael dot varoquaux at normalesup dot org >
-# Copyright: 2010, Gael Varoquaux
-# License: BSD 3 clause
 from ._compat import PY3_OR_LATER
 
 
 class JoblibException(Exception):
-    """A simple exception with an error message that you can get to."""
     def __init__(self, *args):
-        # We need to implement __init__ so that it is picked in the
-        # multiple heritance hierarchy in the class created in
-        # _mk_exception. Note: in Python 2, if you implement __init__
-        # in your exception class you need to set .args correctly,
-        # otherwise you can dump an exception instance with pickle but
-        # not load it (at load time an empty .args will be passed to
-        # the constructor). Also we want to be explicit and not use
-        # 'super' here. Using 'super' can cause a sibling class method
-        # to be called and we have no control the sibling class method
-        # constructor signature in the exception returned by
-        # _mk_exception.
         Exception.__init__(self, *args)
 
     def __repr__(self):
@@ -36,13 +18,8 @@ class JoblibException(Exception):
 
 
 class TransportableException(JoblibException):
-    """An exception containing all the info to wrap an original
-        exception and recreate it.
-    """
 
     def __init__(self, message, etype):
-        # The next line set the .args correctly. This is needed to
-        # make the exception loadable with pickle
         JoblibException.__init__(self, message, etype)
         self.message = message
         self.etype = etype
@@ -54,15 +31,11 @@ class TransportableException(JoblibException):
 Joblib worker traceback:
 ---------------------------------------------------------------------------
 %s""" % (context_message, self.message)
-        # Unwrap the exception to a JoblibException
         exception_type = _mk_exception(self.etype)[0]
         return exception_type(report)
 
 
 class WorkerInterrupt(Exception):
-    """ An exception that is not KeyboardInterrupt to allow subprocesses
-        to be interrupted.
-    """
     pass
 
 
@@ -71,31 +44,21 @@ _exception_mapping = dict()
 
 def _mk_exception(exception, name=None):
     if issubclass(exception, JoblibException):
-        # No need to wrap recursively JoblibException
         return exception, exception.__name__
 
-    # Create an exception inheriting from both JoblibException
-    # and that exception
     if name is None:
         name = exception.__name__
     this_name = 'Joblib%s' % name
     if this_name in _exception_mapping:
-        # Avoid creating twice the same exception
         this_exception = _exception_mapping[this_name]
     else:
         if exception is Exception:
-            # JoblibException is already a subclass of Exception. No
-            # need to use multiple inheritance
             return JoblibException, this_name
         try:
             this_exception = type(
                 this_name, (JoblibException, exception), {})
             _exception_mapping[this_name] = this_exception
         except TypeError:
-            # This happens if "Cannot create a consistent method
-            # resolution order", e.g. because 'exception' is a
-            # subclass of JoblibException or 'exception' is not an
-            # acceptable base class
             this_exception = JoblibException
 
     return this_exception, this_name
@@ -120,6 +83,4 @@ def _mk_common_exceptions():
     return namespace
 
 
-# Updating module locals so that the exceptions pickle right. AFAIK this
-# works only at module-creation time
 locals().update(_mk_common_exceptions())

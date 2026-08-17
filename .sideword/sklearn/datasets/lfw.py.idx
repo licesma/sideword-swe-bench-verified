@@ -1,0 +1,36 @@
+sideword/1  sklearn/datasets/lfw.py  35 records  ~2710 tok
+<module>                                                  doc    7L
+<module>                                                  lead   2L
+ARCHIVE                                                   lead   2L
+FUNNELED_ARCHIVE                                          lead   2L
+TARGETS                                                   lead   4L
+scale_face                                                doc    16L
+_check_fetch_lfw                                          lead   4L
+_check_fetch_lfw                                          doc    1L
+_load_imgs                                                doc    1L
+_load_imgs#import:..externals._pilutil                    lead   1L
+_load_imgs#assign:default_slice                           lead   2L
+_load_imgs#assign:n_faces                                 lead   1L
+_load_imgs#for:i, file_path in enumerate(file_paths)      lead   2L
+_load_imgs#for:i, file_path in enumerate(file_paths)/assign:img lead   2L
+_load_imgs#for:i, file_path in enumerate(file_paths)/assign:face~2 trail  1L
+_load_imgs#for:i, file_path in enumerate(file_paths)/if:not color/assign:face lead   2L
+_fetch_lfw_people                                         lead   3L
+_fetch_lfw_people                                         doc    4L
+_fetch_lfw_people#assign:person_names, file_paths         lead   2L
+_fetch_lfw_people#assign:indices                          lead   4L
+fetch_lfw_people                                          doc    77L
+fetch_lfw_people#if:LooseVersion(_joblib.__version__) < LooseVersion('0.12') lead   2L
+fetch_lfw_people#if:LooseVersion(_joblib.__version__) < LooseVersion('0.12')/assign:m lead   1L
+fetch_lfw_people#assign:faces, target, target_names       lead   1L
+fetch_lfw_people#return                                   lead   1L
+_fetch_lfw_pairs                                          lead   3L
+_fetch_lfw_pairs                                          doc    4L
+_fetch_lfw_pairs#with:open(index_file_path, 'rb')         lead   2L
+_fetch_lfw_pairs#assign:target                            lead   2L
+fetch_lfw_pairs                                           doc    78L
+fetch_lfw_pairs#if:LooseVersion(_joblib.__version__) < LooseVersion('0.12') lead   2L
+fetch_lfw_pairs#if:LooseVersion(_joblib.__version__) < LooseVersion('0.12')/assign:m lead   1L
+fetch_lfw_pairs#assign:label_filenames                    lead   1L
+fetch_lfw_pairs#assign:pairs, target, target_names        lead   1L
+fetch_lfw_pairs#return                                    lead   1L

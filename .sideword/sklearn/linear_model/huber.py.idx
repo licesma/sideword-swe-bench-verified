@@ -1,0 +1,16 @@
+sideword/1  sklearn/linear_model/huber.py  15 records  ~790 tok
+<module>                                                  lead  2L
+_huber_loss_and_gradient                                  doc   34L
+_huber_loss_and_gradient#assign:linear_loss               lead  2L
+_huber_loss_and_gradient#assign:outliers                  lead  2L
+_huber_loss_and_gradient#assign:outliers_sw               lead  2L
+_huber_loss_and_gradient#assign:non_outliers              lead  2L
+_huber_loss_and_gradient#assign:X_non_outliers            lead  1L
+_huber_loss_and_gradient#assign:signed_outliers           lead  1L
+_huber_loss_and_gradient#assign:grad[:n_features]~3       lead  1L
+_huber_loss_and_gradient#assign:grad[-1]~1                lead  1L
+_huber_loss_and_gradient#if:fit_intercept~4               lead  1L
+HuberRegressor.fit                                        doc   18L
+HuberRegressor.fit#if:self.warm_start and hasattr(self, 'coef_')/else/assign:parameters[-1] lead  2L
+HuberRegressor.fit#assign:bounds                          lead  3L
+HuberRegressor.n_iter_                                    lead  2L

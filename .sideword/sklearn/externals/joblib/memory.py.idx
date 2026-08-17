@@ -1,0 +1,80 @@
+sideword/1  sklearn/externals/joblib/memory.py  79 records  ~4940 tok
+<module>                                                  doc     5L
+<module>                                                  lead    3L
+<module>#import:.                                         lead    1L
+extract_first_line                                        lead~1  8L
+extract_first_line                                        lead~2  2L
+extract_first_line                                        doc     3L
+JobLibCollisionWarning                                    doc     2L
+register_store_backend                                    doc     17L
+_store_backend_factory                                    doc     1L
+_store_backend_factory#if:isinstance(location, StoreBackendBase)/elif:isinstance(location, _basestring)/for:backend_key, backend_obj in _STORE_BACKENDS.items() lead    3L
+_store_backend_factory#if:isinstance(location, StoreBackendBase)/elif:isinstance(location, _basestring)/if:obj is None lead    2L
+_store_backend_factory#if:isinstance(location, StoreBackendBase)/elif:isinstance(location, _basestring)/call:obj.configure lead    2L
+_get_func_fullname                                        doc     1L
+_build_func_identifier                                    doc     1L
+_build_func_identifier#return                             lead    1L
+_format_load_msg                                          doc     2L
+_FUNCTION_HASHES                                          lead    2L
+MemorizedResult                                           lead    3L
+MemorizedResult                                           doc     29L
+MemorizedResult.get                                       doc     1L
+MemorizedResult.get#try/except:(ValueError, KeyError)/assign:new_exc lead    1L
+MemorizedResult.clear                                     doc     1L
+NotMemorizedResult                                        doc     4L
+NotMemorizedResult.__getstate__                           lead    1L
+NotMemorizedFunc                                          lead    3L
+NotMemorizedFunc                                          doc     10L
+NotMemorizedFunc.__init__                                 lead    1L
+NotMemorizedFunc.clear#pass                               lead    1L
+MemorizedFunc                                             lead    3L
+MemorizedFunc                                             doc     37L
+MemorizedFunc.__init__                                    lead    3L
+MemorizedFunc.store_backend                               lead    1L
+MemorizedFunc.__init__#if:self.store_backend is not None/call:self.store_backend. store_cached_func_code lead    1L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/assign:doc~2 lead    1L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/assign:doc~3 lead    1L
+MemorizedFunc.__init__#if:inspect.isfunction(func)/else/assign:doc lead    1L
+MemorizedFunc._cached_call                                doc     27L
+MemorizedFunc._cached_call#assign:must_call               lead    1L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and self.store_backend.contains_item([func_id, args_id])) lead    3L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and self.store_backend.contains_item([func_id, args_id]))/else/try/if:not shelving/assign:out lead    1L
+MemorizedFunc._cached_call#if:not (self._check_previous_func_code(stacklevel=4) and self.store_backend.contains_item([func_id, args_id]))/else/try/except:Exception/assign:_, signature lead    1L
+MemorizedFunc._cached_call#if:must_call/if:self.mmap_mode is not None/if:self._verbose lead    2L
+MemorizedFunc.call_and_shelve                             doc     14L
+MemorizedFunc.__getstate__                                doc     3L
+MemorizedFunc._get_argument_hash                          lead    3L
+MemorizedFunc._get_output_identifiers                     doc     1L
+MemorizedFunc._hash_func                                  doc     1L
+MemorizedFunc._write_func_code                            doc     2L
+MemorizedFunc._write_func_code#assign:func_id             lead    5L
+MemorizedFunc._write_func_code#assign:is_named_callable   lead    1L
+MemorizedFunc._write_func_code#if:is_named_callable/assign:func_hash lead    2L
+MemorizedFunc._write_func_code#if:is_named_callable/try/except:TypeError/pass lead    1L
+MemorizedFunc._check_previous_func_code                   doc     4L
+MemorizedFunc._check_previous_func_code#try~1             lead    4L
+MemorizedFunc._check_previous_func_code#try~1/if:self.func in _FUNCTION_HASHES/assign:func_hash lead    3L
+MemorizedFunc._check_previous_func_code#try~1/except:TypeError/pass lead    1L
+MemorizedFunc._check_previous_func_code#assign:func_code, source_file, first_line lead    3L
+MemorizedFunc._check_previous_func_code#try~2/except:(IOError, OSError) trail   1L
+MemorizedFunc._check_previous_func_code#assign:_, func_name lead    3L
+MemorizedFunc._check_previous_func_code#if:not old_first_line == first_line and source_file is not None lead    4L
+MemorizedFunc._check_previous_func_code#if:self._verbose > 10 lead    2L
+MemorizedFunc.clear                                       doc     1L
+MemorizedFunc.call                                        doc     3L
+MemorizedFunc._persist_input                              doc     16L
+MemorizedFunc._persist_input#assign:metadata              lead    2L
+MemorizedFunc._persist_input#if:this_duration > this_duration_limit/call:warnings.warn lead    6L
+MemorizedFunc.__repr__                                    lead~1  1L
+MemorizedFunc.__repr__                                    lead~2  3L
+Memory                                                    lead    3L
+Memory                                                    doc     50L
+Memory.__init__                                           lead    3L
+Memory.__init__#call:Logger.__init__                      lead    1L
+Memory.cache                                              doc     25L
+Memory.cache#if:func is None/return                       lead    2L
+Memory.clear                                              doc     2L
+Memory.reduce_size                                        doc     1L
+Memory.eval                                               doc     8L
+Memory.__repr__                                           lead    3L
+Memory.__getstate__                                       doc     3L

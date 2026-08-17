@@ -1,0 +1,9 @@
+sideword/1  sklearn/externals/joblib/_multiprocessing_helpers.py  8 records  ~280 tok
+<module>                                                  doc    5L
+mp                                                        lead   3L
+<module>#if:mp is not None~1                              lead   2L
+<module>#if:mp is not None~1/try/if:sys.version_info < (3, 3) lead   1L
+ctx                                                       lead   3L
+<module>#if:mp is not None~1/try/del:_sem                 trail  1L
+<module>#if:mp is not None~2                              lead   1L
+<module>#if:mp is not None~2/try/import:multiprocessing.context lead   1L

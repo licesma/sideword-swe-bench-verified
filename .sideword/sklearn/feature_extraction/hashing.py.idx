@@ -1,0 +1,8 @@
+sideword/1  sklearn/feature_extraction/hashing.py  7 records  ~400 tok
+<module>                                                  lead   2L
+_iteritems                                                doc    1L
+FeatureHasher._validate_params#if:not isinstance(n_features, (numbers.Integral, np.integer)) lead   2L
+FeatureHasher.fit                                         doc    14L
+FeatureHasher.fit#call:self._validate_params              lead   1L
+FeatureHasher.transform                                   doc    17L
+FeatureHasher.transform#call:X.sum_duplicates             trail  1L

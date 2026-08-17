@@ -1,0 +1,6 @@
+sideword/1  examples/manifold/plot_swissroll.py  5 records  ~170 tok
+<module>                              doc   8L
+<module>#call:print~1                 lead  2L
+<module>#import:mpl_toolkits.mplot3d  lead  1L
+<module>#import:sklearn               lead  2L
+fig                                   lead  2L

@@ -1,0 +1,38 @@
+sideword/1  sklearn/preprocessing/_encoders.py  37 records  ~1930 tok
+<module>                                                  lead   3L
+_BaseEncoder                                              doc    5L
+_BaseEncoder._check_X                                     doc    7L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == 'error'/else/assign:X_mask[:, i] lead   3L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == 'error'/else/if:self.categories_[i].dtype.kind in ('U', 'S') and self.categories_[i].itemsize > Xi.itemsize lead   2L
+OneHotEncoder.active_features_#decorator:property         lead   1L
+OneHotEncoder._n_values                                   lead   1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None lead   1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/elif:self.n_values is not None and self.n_values != 'auto' lead   1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/else trail  1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/else/assign:self._n_values lead   2L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/else/if:self.handle_unknown == 'ignore'/assign:self._legacy_mode lead   1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/else/if:self.handle_unknown == 'ignore'/if:self.n_values == 'auto'/assign:msg lead   1L
+OneHotEncoder._handle_deprecations#if:self.categories is not None or self._categories is not None/else/if:self.handle_unknown == 'ignore'/else/try lead   1L
+OneHotEncoder._handle_deprecations#if:self.categorical_features is not None lead   1L
+OneHotEncoder._handle_deprecations#if:self.categorical_features is not None/if:isinstance(self.categorical_features, str) and self.categorical_features == 'all'/else/assign:n_features lead   1L
+OneHotEncoder.fit                                         doc    11L
+OneHotEncoder._legacy_fit_transform                       doc    1L
+OneHotEncoder.fit_transform                               doc    14L
+OneHotEncoder._legacy_transform                           doc    1L
+OneHotEncoder._legacy_transform#assign:mask               lead   5L
+OneHotEncoder._transform_new                              doc    1L
+OneHotEncoder.transform                                   doc    12L
+OneHotEncoder.inverse_transform                           doc    16L
+OneHotEncoder.inverse_transform#param:self                post   2L
+OneHotEncoder.inverse_transform#assign:msg                lead   1L
+OneHotEncoder.inverse_transform#assign:dt                 lead   1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/assign:labels lead   1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == 'ignore'/assign:unknown lead   1L
+OneHotEncoder.inverse_transform#if:found_unknown          lead   2L
+OneHotEncoder.get_feature_names                           doc    13L
+OrdinalEncoder.fit                                        doc    12L
+OrdinalEncoder._categories                                lead   2L
+OrdinalEncoder.transform                                  doc    13L
+OrdinalEncoder.inverse_transform                          doc    13L
+OrdinalEncoder.inverse_transform#assign:msg               lead   1L
+OrdinalEncoder.inverse_transform#assign:dt                lead   1L

@@ -1,0 +1,13 @@
+sideword/1  examples/linear_model/plot_lasso_model_selection.py  12 records  ~810 tok
+<module>                                                  doc     43L
+<module>#import:time                                      lead    2L
+EPSILON                                                   lead    1L
+<module>#assign:X~2/item:rng.randn(X.shape[0], 14)/arg:X.shape[0] trail   1L
+<module>#assign:X~3                                       lead    1L
+model_bic                                                 lead    2L
+<module>#call:print~2                                     lead~1  2L
+<module>#call:print~2                                     lead~2  1L
+m_log_alphas                                              lead    1L
+<module>#call:print~3                                     lead~1  2L
+<module>#call:print~3                                     lead~2  1L
+<module>#assign:m_log_alphas~2                            lead    1L

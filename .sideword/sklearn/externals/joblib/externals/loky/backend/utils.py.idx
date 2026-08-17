@@ -1,0 +1,18 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/utils.py  17 records  ~770 tok
+_flag_current_thread_clean_exit                           doc   1L
+_recursive_terminate_with_psutil#for:child in children[::-1] lead  2L
+_recursive_terminate_without_psutil                       doc   2L
+_recursive_terminate_without_psutil#try/except:OSError/call:process.terminate lead  2L
+_recursive_terminate                                      doc   2L
+_recursive_terminate#if:sys.platform == "win32"/try       lead  2L
+_recursive_terminate#if:sys.platform == "win32"/try/except:subprocess.CalledProcessError/if:e.returncode not in [1, 128, 255] lead  2L
+_recursive_terminate#if:sys.platform == "win32"/try/except:subprocess.CalledProcessError/if:e.returncode not in [1, 128, 255]/elif:e.returncode == 1/try lead  4L
+_recursive_terminate#if:sys.platform == "win32"/else/try~1/except:subprocess.CalledProcessError/if:e.returncode == 1 lead  1L
+_recursive_terminate#if:sys.platform == "win32"/else/assign:children_pids lead  1L
+_recursive_terminate#if:sys.platform == "win32"/else/try~2/except:OSError/if:e.errno != errno.ESRCH lead  3L
+get_exitcodes_terminated_worker                           doc   5L
+get_exitcodes_terminated_worker#assign:exitcodes          lead  3L
+_format_exitcodes                                         doc   1L
+_get_exitcode_name#if:sys.platform == "win32"/return      lead  2L
+_get_exitcode_name#if:exitcode < 0/try/for:v, k in signal.__dict__.items() lead  1L
+_get_exitcode_name#if:exitcode < 0/elif:exitcode != 255/return lead  2L

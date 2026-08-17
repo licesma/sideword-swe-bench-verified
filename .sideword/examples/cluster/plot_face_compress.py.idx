@@ -1,0 +1,11 @@
+sideword/1  examples/cluster/plot_face_compress.py  10 records  ~220 tok
+<module>                          doc    10L
+<module>#import:numpy             lead   3L
+<module>#try                      trail  1L
+X#arg:(-1, 1)/item:-1             trail  1L
+face_compressed                   lead   1L
+<module>#call:plt.figure~1        lead   1L
+<module>#call:plt.figure~2        lead   1L
+regular_values                    lead   1L
+<module>#assign:regular_values~2  trail  1L
+<module>#call:plt.figure~4        lead   1L

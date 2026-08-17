@@ -1,0 +1,5 @@
+sideword/1  examples/linear_model/plot_logistic_path.py  4 records  ~350 tok
+<module>              doc    26L
+<module>#import:time  lead   2L
+<module>#assign:X~3   trail  1L
+cs                    lead   2L

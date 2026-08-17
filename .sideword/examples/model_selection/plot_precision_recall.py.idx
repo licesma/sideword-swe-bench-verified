@@ -1,0 +1,20 @@
+sideword/1  examples/model_selection/plot_precision_recall.py  19 records  ~1700 tok
+<module>                                                doc   92L
+<module>#import:sklearn                                 lead  8L
+random_state                                            lead  1L
+<module>#assign:X_train, X_test, y_train, y_test        lead  1L
+classifier                                              lead  1L
+<module>#import:sklearn.metrics~1                       lead  3L
+<module>#import:sklearn.metrics~2                       lead  3L
+step_kwargs                                             lead  1L
+<module>#import:sklearn.preprocessing                   lead  9L
+Y                                                       lead  1L
+<module>#assign:X_train, X_test, Y_train, Y_test        lead  1L
+<module>#import:sklearn.multiclass                      lead  1L
+<module>#assign:classifier~2                            lead  1L
+<module>#import:sklearn.metrics~3                       lead  3L
+precision                                               lead  1L
+<module>#assign:precision["micro"], recall["micro"], _  lead  1L
+<module>#call:plt.figure~1                              lead  4L
+<module>#import:itertools                               lead  4L
+colors                                                  lead  1L

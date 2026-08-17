@@ -1,0 +1,15 @@
+sideword/1  examples/ensemble/plot_gradient_boosting_oob.py  14 records  ~540 tok
+<module>                      doc   25L
+<module>#import:numpy         lead  3L
+n_samples                     lead  1L
+params                        lead  1L
+heldout_score                 doc   1L
+cv_score                      lead  1L
+test_score                    lead  1L
+cumsum                        lead  1L
+oob_best_iter                 lead  1L
+<module>#assign:test_score~2  lead  1L
+<module>#assign:cv_score~2    lead  1L
+oob_color                     lead  1L
+<module>#call:plt.plot~1      lead  1L
+xticks                        lead  1L

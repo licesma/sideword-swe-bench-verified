@@ -1,20 +1,9 @@
-###############################################################################
-# Customizable Pickler with some basic reducers
-#
-# author: Thomas Moreau
-#
-# adapted from multiprocessing/reduction.py (17/02/2017)
-#  * Replace the ForkingPickler with a similar _LokyPickler,
-#  * Add CustomizableLokyPickler to allow customizing pickling process
-#    on the fly.
-#
 import io
 import os
 import sys
 import functools
 from multiprocessing import util
 try:
-    # Python 2 compat
     from cPickle import loads as pickle_loads
 except ImportError:
     from pickle import loads as pickle_loads
@@ -30,36 +19,15 @@ if sys.platform == "win32":
         from multiprocessing.forking import duplicate
 
 
-###############################################################################
-# Enable custom pickling in Loky.
-# To allow instance customization of the pickling process, we use 2 classes.
-# _ReducerRegistry gives module level customization and CustomizablePickler
-# permits to use instance base custom reducers. Only CustomizablePickler
-# should be used.
 
 class _ReducerRegistry(object):
-    """Registry for custom reducers.
 
-    HIGHEST_PROTOCOL is selected by default as this pickler is used
-    to pickle ephemeral datastructures for interprocess communication
-    hence no backward compatibility is required.
-
-    """
-
-    # We override the pure Python pickler as its the only way to be able to
-    # customize the dispatch table without side effects in Python 2.6
-    # to 3.2. For Python 3.3+ leverage the new dispatch_table
-    # feature from http://bugs.python.org/issue14166 that makes it possible
-    # to use the C implementation of the Pickler which is faster.
 
     dispatch_table = {}
 
     @classmethod
     def register(cls, type, reduce_func):
-        """Attach a reducer function to a given type in the dispatch table."""
         if sys.version_info < (3,):
-            # Python 2 pickler dispatching is not explicitly customizable.
-            # Let us use a closure to workaround this limitation.
             def dispatcher(cls, obj):
                 reduced = reduce_func(obj)
                 cls.save_reduce(obj=obj, *reduced)
@@ -68,13 +36,10 @@ class _ReducerRegistry(object):
             cls.dispatch_table[type] = reduce_func
 
 
-###############################################################################
-# Registers extra pickling routines to improve picklization  for loky
 
 register = _ReducerRegistry.register
 
 
-# make methods picklable
 def _reduce_method(m):
     if m.__self__ is None:
         return getattr, (m.__class__, m.__func__.__name__)
@@ -96,7 +61,6 @@ register(type(_C.h), _reduce_method)
 
 
 if not hasattr(sys, "pypy_version_info"):
-    # PyPy uses functions instead of method_descriptors and wrapper_descriptors
     def _reduce_method_descriptor(m):
         return getattr, (m.__objclass__, m.__name__)
 
@@ -104,7 +68,6 @@ if not hasattr(sys, "pypy_version_info"):
     register(type(int.__add__), _reduce_method_descriptor)
 
 
-# Make partial func pickable
 def _reduce_partial(p):
     return _rebuild_partial, (p.func, p.args, p.keywords or {})
 
@@ -120,12 +83,10 @@ if sys.platform != "win32":
 else:
     from . import _win_reduction  # noqa: F401
 
-# global variable to change the pickler behavior
 try:
     from sklearn.externals.joblib.externals import cloudpickle  # noqa: F401
     DEFAULT_ENV = "cloudpickle"
 except ImportError:
-    # If cloudpickle is not present, fallback to pickle
     DEFAULT_ENV = "pickle"
 
 ENV_LOKY_PICKLER = os.environ.get("LOKY_PICKLER", DEFAULT_ENV)
@@ -141,7 +102,6 @@ def set_loky_pickler(loky_pickler=None):
 
     loky_pickler_cls = None
 
-    # The default loky_pickler is cloudpickle
     if loky_pickler in ["", None]:
         loky_pickler = "cloudpickle"
 
@@ -171,13 +131,9 @@ def set_loky_pickler(loky_pickler=None):
         _loky_pickler_cls = loky_pickler_cls
 
         if sys.version_info < (3,):
-            # Make the dispatch registry an instance level attribute instead of
-            # a reference to the class dictionary under Python 2
             _dispatch = loky_pickler_cls.dispatch.copy()
             _dispatch.update(_ReducerRegistry.dispatch_table)
         else:
-            # Under Python 3 initialize the dispatch table with a copy of the
-            # default registry
             _dispatch_table = copyreg.dispatch_table.copy()
             _dispatch_table.update(_ReducerRegistry.dispatch_table)
 
@@ -193,11 +149,7 @@ def set_loky_pickler(loky_pickler=None):
                 self.register(type, reduce_func)
 
         def register(self, type, reduce_func):
-            """Attach a reducer function to a given type in the dispatch table.
-            """
             if sys.version_info < (3,):
-                # Python 2 pickler dispatching is not explicitly customizable.
-                # Let us use a closure to workaround this limitation.
                     def dispatcher(self, obj):
                         reduced = reduce_func(obj)
                         self.save_reduce(obj=obj, *reduced)
@@ -219,19 +171,16 @@ def get_loky_pickler():
     return _LokyPickler
 
 
-# Set it to its default value
 set_loky_pickler()
 
 
 def loads(buf):
-    # Compat for python2.7 version
     if sys.version_info < (3, 3) and isinstance(buf, io.BytesIO):
         buf = buf.getvalue()
     return pickle_loads(buf)
 
 
 def dump(obj, file, reducers=None, protocol=None):
-    '''Replacement for pickle.dump() using _LokyPickler.'''
     global _LokyPickler
     _LokyPickler(file, reducers=reducers, protocol=protocol).dump(obj)
 

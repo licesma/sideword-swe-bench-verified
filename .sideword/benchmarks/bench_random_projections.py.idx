@@ -1,0 +1,15 @@
+sideword/1  benchmarks/bench_random_projections.py  14 records  ~480 tok
+<module>                                           doc    8L
+compute_time#assign:mu_second                      trail  1L
+bench_scikit_transformer#assign:t_start~1          lead   1L
+bench_scikit_transformer#assign:time_to_fit        lead   1L
+bench_scikit_transformer#assign:t_start~2          lead   1L
+bench_scikit_transformer#assign:time_to_transform  lead   1L
+make_sparse_random_data                            lead   2L
+op                                                 lead   3L
+n_nonzeros                                         lead   3L
+transformers                                       lead   3L
+gaussian_matrix_params                             lead   2L
+sparse_matrix_params                               lead   2L
+time_fit                                           lead   3L
+<module>#if:__name__ == "__main__"/call:print~14   lead   3L

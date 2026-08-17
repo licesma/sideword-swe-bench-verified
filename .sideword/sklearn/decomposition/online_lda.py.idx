@@ -1,0 +1,46 @@
+sideword/1  sklearn/decomposition/online_lda.py  45 records  ~2980 tok
+<module>                                                  doc   9L
+<module>#import:numpy                                     lead  2L
+_update_doc_distribution                                  doc   40L
+_update_doc_distribution#assign:exp_doc_topic             lead  1L
+_update_doc_distribution#assign:suff_stats                lead  1L
+_update_doc_distribution#for:idx_d in range(n_samples)/assign:exp_doc_topic_d lead  1L
+_update_doc_distribution#for:idx_d in range(n_samples)/for:_ in range(0, max_iters) lead  1L
+_update_doc_distribution#for:idx_d in range(n_samples)/for:_ in range(0, max_iters)/assign:norm_phi lead  2L
+_update_doc_distribution#for:idx_d in range(n_samples)/for:_ in range(0, max_iters)/call:_dirichlet_expectation_1d lead  1L
+_update_doc_distribution#for:idx_d in range(n_samples)/if:cal_sstats lead  2L
+LatentDirichletAllocation._check_params                   doc   1L
+LatentDirichletAllocation._init_latent_vars               doc   1L
+LatentDirichletAllocation.components_                     lead  1L
+LatentDirichletAllocation.exp_dirichlet_component_        lead  1L
+LatentDirichletAllocation._e_step                         doc   28L
+LatentDirichletAllocation._e_step#assign:random_state     lead  1L
+LatentDirichletAllocation._e_step#assign:n_jobs           lead  1L
+LatentDirichletAllocation._e_step#assign:doc_topics, sstats_list lead  1L
+LatentDirichletAllocation._e_step#if:cal_sstats/assign:suff_stats~1 lead  2L
+LatentDirichletAllocation._em_step                        doc   25L
+LatentDirichletAllocation._em_step#assign:_, suff_stats   lead  1L
+LatentDirichletAllocation._em_step#if:batch_update        lead  1L
+LatentDirichletAllocation._em_step#if:batch_update/else/assign:weight lead  2L
+LatentDirichletAllocation._em_step#assign:self.exp_dirichlet_component_ lead  1L
+LatentDirichletAllocation._check_non_neg_array            doc   9L
+LatentDirichletAllocation.partial_fit                     doc   13L
+LatentDirichletAllocation.partial_fit#if:not hasattr(self, 'components_') lead  1L
+LatentDirichletAllocation.fit                             doc   16L
+LatentDirichletAllocation.fit#call:self._init_latent_vars lead  1L
+LatentDirichletAllocation.fit#assign:last_bound           lead  1L
+LatentDirichletAllocation.fit#with:Parallel(n_jobs=n_jobs, verbose=max(0, self.verbose - 1))/for:i in range(max_iter)/if:learning_method == 'online'/else/call:self._em_step lead  1L
+LatentDirichletAllocation.fit#with:Parallel(n_jobs=n_jobs, verbose=max(0, self.verbose - 1))/for:i in range(max_iter)/if:evaluate_every > 0 and (i + 1) % evaluate_every == 0 lead  1L
+LatentDirichletAllocation.fit#assign:doc_topics_distr, _  lead  1L
+LatentDirichletAllocation._unnormalized_transform         doc   12L
+LatentDirichletAllocation._unnormalized_transform#assign:X lead  1L
+LatentDirichletAllocation.transform                       doc   15L
+LatentDirichletAllocation._approx_bound                   doc   24L
+LatentDirichletAllocation._approx_bound._loglikelihood#assign:score~1 lead  1L
+LatentDirichletAllocation._approx_bound#for:idx_d in range(0, n_samples) lead  1L
+LatentDirichletAllocation._approx_bound#assign:score~2    lead  1L
+LatentDirichletAllocation._approx_bound#if:sub_sampling   lead  1L
+LatentDirichletAllocation._approx_bound#assign:score~3    lead  1L
+LatentDirichletAllocation.score                           doc   14L
+LatentDirichletAllocation._perplexity_precomp_distr       doc   19L
+LatentDirichletAllocation.perplexity                      doc   21L

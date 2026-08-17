@@ -1,8 +1,4 @@
-"""Gaussian processes regression. """
 
-# Authors: Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-#
-# License: BSD 3 clause
 
 import warnings
 from operator import itemgetter
@@ -158,21 +154,7 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
         self.random_state = random_state
 
     def fit(self, X, y):
-        """Fit Gaussian process regression model.
-
-        Parameters
-        ----------
-        X : array-like, shape = (n_samples, n_features)
-            Training data
-
-        y : array-like, shape = (n_samples, [n_output_dims])
-            Target values
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
-        if self.kernel is None:  # Use an RBF kernel as default
+        if self.kernel is None:
             self.kernel_ = C(1.0, constant_value_bounds="fixed") \
                 * RBF(1.0, length_scale_bounds="fixed")
         else:
@@ -182,10 +164,8 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
 
         X, y = check_X_y(X, y, multi_output=True, y_numeric=True)
 
-        # Normalize target value
         if self.normalize_y:
             self._y_train_mean = np.mean(y, axis=0)
-            # demean y
             y = y - self._y_train_mean
         else:
             self._y_train_mean = np.zeros(1)
@@ -203,8 +183,6 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
         self.y_train_ = np.copy(y) if self.copy_X_train else y
 
         if self.optimizer is not None and self.kernel_.n_dims > 0:
-            # Choose hyperparameters based on maximizing the log-marginal
-            # likelihood (potentially starting from several initial values)
             def obj_func(theta, eval_gradient=True):
                 if eval_gradient:
                     lml, grad = self.log_marginal_likelihood(
@@ -213,13 +191,10 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
                 else:
                     return -self.log_marginal_likelihood(theta)
 
-            # First optimize starting from theta specified in kernel
             optima = [(self._constrained_optimization(obj_func,
                                                       self.kernel_.theta,
                                                       self.kernel_.bounds))]
 
-            # Additional runs are performed from log-uniform chosen initial
-            # theta
             if self.n_restarts_optimizer > 0:
                 if not np.isfinite(self.kernel_.bounds).all():
                     raise ValueError(
@@ -232,8 +207,6 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
                     optima.append(
                         self._constrained_optimization(obj_func, theta_initial,
                                                        bounds))
-            # Select result from run with minimal (negative) log-marginal
-            # likelihood
             lml_values = list(map(itemgetter(1), optima))
             self.kernel_.theta = optima[np.argmin(lml_values)][0]
             self.log_marginal_likelihood_value_ = -np.min(lml_values)
@@ -241,13 +214,10 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
             self.log_marginal_likelihood_value_ = \
                 self.log_marginal_likelihood(self.kernel_.theta)
 
-        # Precompute quantities required for predictions which are independent
-        # of actual query points
         K = self.kernel_(self.X_train_)
         K[np.diag_indices_from(K)] += self.alpha
         try:
-            self.L_ = cholesky(K, lower=True)  # Line 2
-            # self.L_ changed, self._K_inv needs to be recomputed
+            self.L_ = cholesky(K, lower=True)
             self._K_inv = None
         except np.linalg.LinAlgError as exc:
             exc.args = ("The kernel, %s, is not returning a "
@@ -256,43 +226,10 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
                         "GaussianProcessRegressor estimator."
                         % self.kernel_,) + exc.args
             raise
-        self.alpha_ = cho_solve((self.L_, True), self.y_train_)  # Line 3
+        self.alpha_ = cho_solve((self.L_, True), self.y_train_)
         return self
 
     def predict(self, X, return_std=False, return_cov=False):
-        """Predict using the Gaussian process regression model
-
-        We can also predict based on an unfitted model by using the GP prior.
-        In addition to the mean of the predictive distribution, also its
-        standard deviation (return_std=True) or covariance (return_cov=True).
-        Note that at most one of the two can be requested.
-
-        Parameters
-        ----------
-        X : array-like, shape = (n_samples, n_features)
-            Query points where the GP is evaluated
-
-        return_std : bool, default: False
-            If True, the standard-deviation of the predictive distribution at
-            the query points is returned along with the mean.
-
-        return_cov : bool, default: False
-            If True, the covariance of the joint predictive distribution at
-            the query points is returned along with the mean
-
-        Returns
-        -------
-        y_mean : array, shape = (n_samples, [n_output_dims])
-            Mean of predictive distribution a query points
-
-        y_std : array, shape = (n_samples,), optional
-            Standard deviation of predictive distribution at query points.
-            Only returned when return_std is True.
-
-        y_cov : array, shape = (n_samples, n_samples), optional
-            Covariance of joint predictive distribution a query points.
-            Only returned when return_cov is True.
-        """
         if return_std and return_cov:
             raise RuntimeError(
                 "Not returning standard deviation of predictions when "
@@ -300,7 +237,7 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
 
         X = check_array(X)
 
-        if not hasattr(self, "X_train_"):  # Unfitted;predict based on GP prior
+        if not hasattr(self, "X_train_"):
             if self.kernel is None:
                 kernel = (C(1.0, constant_value_bounds="fixed") *
                           RBF(1.0, length_scale_bounds="fixed"))
@@ -315,30 +252,24 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
                 return y_mean, np.sqrt(y_var)
             else:
                 return y_mean
-        else:  # Predict based on GP posterior
+        else:
             K_trans = self.kernel_(X, self.X_train_)
-            y_mean = K_trans.dot(self.alpha_)  # Line 4 (y_mean = f_star)
-            y_mean = self._y_train_mean + y_mean  # undo normal.
+            y_mean = K_trans.dot(self.alpha_)
+            y_mean = self._y_train_mean + y_mean
             if return_cov:
-                v = cho_solve((self.L_, True), K_trans.T)  # Line 5
-                y_cov = self.kernel_(X) - K_trans.dot(v)  # Line 6
+                v = cho_solve((self.L_, True), K_trans.T)
+                y_cov = self.kernel_(X) - K_trans.dot(v)
                 return y_mean, y_cov
             elif return_std:
-                # cache result of K_inv computation
                 if self._K_inv is None:
-                    # compute inverse K_inv of K based on its Cholesky
-                    # decomposition L and its inverse L_inv
                     L_inv = solve_triangular(self.L_.T,
                                              np.eye(self.L_.shape[0]))
                     self._K_inv = L_inv.dot(L_inv.T)
 
-                # Compute variance of predictive distribution
                 y_var = self.kernel_.diag(X)
                 y_var -= np.einsum("ij,ij->i",
                                    np.dot(K_trans, self._K_inv), K_trans)
 
-                # Check if any of the variances is negative because of
-                # numerical issues. If yes: set the variance to 0.
                 y_var_negative = y_var < 0
                 if np.any(y_var_negative):
                     warnings.warn("Predicted variances smaller than 0. "
@@ -349,28 +280,6 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
                 return y_mean
 
     def sample_y(self, X, n_samples=1, random_state=0):
-        """Draw samples from Gaussian process and evaluate at X.
-
-        Parameters
-        ----------
-        X : array-like, shape = (n_samples_X, n_features)
-            Query points where the GP samples are evaluated
-
-        n_samples : int, default: 1
-            The number of samples drawn from the Gaussian process
-
-        random_state : int, RandomState instance or None, optional (default=0)
-            If int, random_state is the seed used by the random number
-            generator; If RandomState instance, random_state is the
-            random number generator; If None, the random number
-            generator is the RandomState instance used by `np.random`.
-
-        Returns
-        -------
-        y_samples : array, shape = (n_samples_X, [n_output_dims], n_samples)
-            Values of n_samples samples drawn from Gaussian process and
-            evaluated at query points.
-        """
         rng = check_random_state(random_state)
 
         y_mean, y_cov = self.predict(X, return_cov=True)
@@ -385,30 +294,6 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
         return y_samples
 
     def log_marginal_likelihood(self, theta=None, eval_gradient=False):
-        """Returns log-marginal likelihood of theta for training data.
-
-        Parameters
-        ----------
-        theta : array-like, shape = (n_kernel_params,) or None
-            Kernel hyperparameters for which the log-marginal likelihood is
-            evaluated. If None, the precomputed log_marginal_likelihood
-            of ``self.kernel_.theta`` is returned.
-
-        eval_gradient : bool, default: False
-            If True, the gradient of the log-marginal likelihood with respect
-            to the kernel hyperparameters at position theta is returned
-            additionally. If True, theta must not be None.
-
-        Returns
-        -------
-        log_likelihood : float
-            Log-marginal likelihood of theta for training data.
-
-        log_likelihood_gradient : array, shape = (n_kernel_params,), optional
-            Gradient of the log-marginal likelihood with respect to the kernel
-            hyperparameters at position theta.
-            Only returned when eval_gradient is True.
-        """
         if theta is None:
             if eval_gradient:
                 raise ValueError(
@@ -424,30 +309,25 @@ class GaussianProcessRegressor(BaseEstimator, RegressorMixin):
 
         K[np.diag_indices_from(K)] += self.alpha
         try:
-            L = cholesky(K, lower=True)  # Line 2
+            L = cholesky(K, lower=True)
         except np.linalg.LinAlgError:
             return (-np.inf, np.zeros_like(theta)) \
                 if eval_gradient else -np.inf
 
-        # Support multi-dimensional output of self.y_train_
         y_train = self.y_train_
         if y_train.ndim == 1:
             y_train = y_train[:, np.newaxis]
 
-        alpha = cho_solve((L, True), y_train)  # Line 3
+        alpha = cho_solve((L, True), y_train)
 
-        # Compute log-likelihood (compare line 7)
         log_likelihood_dims = -0.5 * np.einsum("ik,ik->k", y_train, alpha)
         log_likelihood_dims -= np.log(np.diag(L)).sum()
         log_likelihood_dims -= K.shape[0] / 2 * np.log(2 * np.pi)
-        log_likelihood = log_likelihood_dims.sum(-1)  # sum over dimensions
+        log_likelihood = log_likelihood_dims.sum(-1)
 
-        if eval_gradient:  # compare Equation 5.9 from GPML
-            tmp = np.einsum("ik,jk->ijk", alpha, alpha)  # k: output-dimension
+        if eval_gradient:
+            tmp = np.einsum("ik,jk->ijk", alpha, alpha)
             tmp -= cho_solve((L, True), np.eye(K.shape[0]))[:, :, np.newaxis]
-            # Compute "0.5 * trace(tmp.dot(K_gradient))" without
-            # constructing the full matrix tmp.dot(K_gradient) since only
-            # its diagonal is required
             log_likelihood_gradient_dims = \
                 0.5 * np.einsum("ijl,ijk->kl", tmp, K_gradient)
             log_likelihood_gradient = log_likelihood_gradient_dims.sum(-1)

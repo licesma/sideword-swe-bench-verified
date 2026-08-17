@@ -1,0 +1,12 @@
+sideword/1  sklearn/metrics/regression.py  11 records  ~850 tok
+<module>                                                  doc   8L
+<module>                                                  lead  13L
+_check_reg_targets                                        doc   31L
+mean_absolute_error#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:multioutput lead  1L
+mean_squared_error#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:multioutput lead  1L
+explained_variance_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/return lead  1L
+explained_variance_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:avg_weights lead  1L
+r2_score#assign:output_scores[nonzero_numerator & ~nonzero_denominator] lead  2L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/return lead  1L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:avg_weights lead  1L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'variance_weighted'/if:not np.any(nonzero_denominator) lead  1L

@@ -1,0 +1,26 @@
+sideword/1  sklearn/metrics/ranking.py  25 records  ~2090 tok
+<module>                                                  doc   8L
+<module>                                                  lead  9L
+auc#if:reorder is True/assign:order                       lead  2L
+auc#if:isinstance(area, np.memmap)/assign:area            lead  3L
+average_precision_score._binary_uninterpolated_average_precision#return lead  3L
+roc_auc_score._binary_roc_auc_score#assign:stop           lead  1L
+roc_auc_score._binary_roc_auc_score#assign:min_area       lead  2L
+_binary_clf_curve                                         doc   33L
+_binary_clf_curve#assign:y_type                           lead  1L
+_binary_clf_curve#assign:classes                          lead  1L
+_binary_clf_curve#assign:y_true~2                         lead  1L
+_binary_clf_curve#assign:desc_score_indices               lead  1L
+_binary_clf_curve#assign:distinct_value_indices           lead  3L
+_binary_clf_curve#assign:tps                              lead  1L
+_binary_clf_curve#if:sample_weight is not None~3/assign:fps lead  2L
+precision_recall_curve#assign:last_ind                    lead  2L
+roc_curve#if:drop_intermediate and len(fps) > 2           lead  9L
+roc_curve#if:tps.size == 0 or fps[0] != 0 or tps[0] != 0/assign:tps lead  2L
+label_ranking_average_precision_score#assign:y_type       lead  1L
+label_ranking_average_precision_score#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/if:relevant.size == 0 or relevant.size == n_labels/assign:out lead  2L
+coverage_error                                            doc   39L
+label_ranking_loss                                        doc   39L
+label_ranking_loss#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/assign:unique_scores, unique_inverse lead  1L
+label_ranking_loss#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/assign:loss[i] lead  4L
+label_ranking_loss#assign:loss[np.logical_or(n_positives == 0, n_positives == n_labels)] lead  2L

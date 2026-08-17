@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_sgd_weighted_samples.py  6 records  ~130 tok
+<module>                            doc   8L
+<module>#call:np.random.seed        lead  1L
+<module>#assign:sample_weight[:10]  lead  1L
+<module>#assign:xx, yy              lead  1L
+clf                                 lead  1L
+<module>#assign:clf~2               lead  1L

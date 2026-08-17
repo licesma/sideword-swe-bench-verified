@@ -1,0 +1,5 @@
+sideword/1  examples/model_selection/plot_learning_curve.py  4 records  ~860 tok
+<module>              doc   15L
+plot_learning_curve   doc   53L
+cv                    lead  2L
+<module>#assign:cv~2  lead  1L

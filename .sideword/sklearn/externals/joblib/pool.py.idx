@@ -1,0 +1,17 @@
+sideword/1  sklearn/externals/joblib/pool.py  16 records  ~1970 tok
+<module>                                                  doc   11L
+<module>                                                  lead  3L
+<module>#import:pickle~1                                  lead  2L
+<module>#import:multiprocessing.pool                      lead  2L
+CustomizablePickler                                       lead  2L
+CustomizablePickler                                       doc   14L
+CustomizablePickler.__init__                              lead  5L
+CustomizablePickler.dispatch                              lead  2L
+CustomizablePickler.dispatch_table                        lead  2L
+CustomizablePickler.register                              doc   1L
+CustomizablePickler.register.dispatcher                   lead  2L
+CustomizablePicklingQueue                                 doc   15L
+CustomizablePicklingQueue.put                             lead  1L
+PicklingPool                                              doc   15L
+MemmappingPool                                            doc   71L
+MemmappingPool.terminate#for:i in range(n_retries)/try/except:OSError/if:isinstance(e, WindowsError)/call:sleep lead  2L

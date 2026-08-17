@@ -1,0 +1,10 @@
+sideword/1  examples/gaussian_process/plot_gpc_isoprobability.py  9 records  ~240 tok
+<module>               doc   8L
+<module>#import:numpy  lead  4L
+lim                    lead  1L
+g                      doc   2L
+X                      lead  1L
+y                      lead  1L
+kernel                 lead  1L
+res                    lead  1L
+fig                    lead  1L

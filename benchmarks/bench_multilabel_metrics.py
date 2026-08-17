@@ -1,7 +1,4 @@
 #!/usr/bin/env python
-"""
-A comparison of multilabel target formats and metrics over them
-"""
 
 from timeit import timeit
 from functools import partial
@@ -40,34 +37,6 @@ def benchmark(metrics=tuple(v for k, v in sorted(METRICS.items())),
               formats=tuple(v for k, v in sorted(FORMATS.items())),
               samples=1000, classes=4, density=.2,
               n_times=5):
-    """Times metric calculations for a number of inputs
-
-    Parameters
-    ----------
-    metrics : array-like of callables (1d or 0d)
-        The metric functions to time.
-
-    formats : array-like of callables (1d or 0d)
-        These may transform a dense indicator matrix into multilabel
-        representation.
-
-    samples : array-like of ints (1d or 0d)
-        The number of samples to generate as input.
-
-    classes : array-like of ints (1d or 0d)
-        The number of classes in the input.
-
-    density : array-like of ints (1d or 0d)
-        The density of positive labels in the input.
-
-    n_times : int
-        Time calling the metric n_times times.
-
-    Returns
-    -------
-    array of floats shaped like (metrics, formats, samples, classes, density)
-        Time in seconds.
-    """
     metrics = np.atleast_1d(metrics)
     samples = np.atleast_1d(samples)
     classes = np.atleast_1d(classes)
@@ -94,10 +63,6 @@ def benchmark(metrics=tuple(v for k, v in sorted(METRICS.items())),
 
 
 def _tabulate(results, metrics, formats):
-    """Prints results by metric and format
-
-    Uses the last ([-1]) value of other fields
-    """
     column_width = max(max(len(k) for k in formats) + 1, 8)
     first_width = max(len(k) for k in metrics)
     head_fmt = ('{:<{fw}s}' + '{:>{cw}s}' * len(formats))
@@ -112,10 +77,6 @@ def _tabulate(results, metrics, formats):
 def _plot(results, metrics, formats, title, x_ticks, x_label,
           format_markers=('x', '|', 'o', '+'),
           metric_colors=('c', 'm', 'y', 'k', 'g', 'r', 'b')):
-    """
-    Plot the results by metric, format and some other variable given by
-    x_label
-    """
     fig = plt.figure('scikit-learn multilabel metrics benchmarks')
     plt.title(title)
     ax = fig.add_subplot(111)

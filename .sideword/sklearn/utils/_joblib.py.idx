@@ -1,0 +1,4 @@
+sideword/1  sklearn/utils/_joblib.py  3 records  ~110 tok
+<module>#import:os                                        lead  2L
+<module>#if:_os.environ.get('SKLEARN_SITE_JOBLIB', False) lead  1L
+<module>#if:_os.environ.get('SKLEARN_SITE_JOBLIB', False)/with:_warnings.catch_warnings()/import:joblib~1 lead  2L

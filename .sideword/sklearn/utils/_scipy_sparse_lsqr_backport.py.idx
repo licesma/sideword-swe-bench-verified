@@ -1,0 +1,20 @@
+sideword/1  sklearn/utils/_scipy_sparse_lsqr_backport.py  19 records  ~2900 tok
+<module>                                      doc    50L
+_sym_ortho                                    doc    17L
+lsqr                                          doc    152L
+lsqr#assign:__xm/arg:m                        trail  1L
+lsqr#assign:__xn/arg:n                        trail  1L
+lsqr#assign:arnorm                            lead   2L
+lsqr#while:itn < iter_lim                     lead   1L
+lsqr#while:itn < iter_lim/assign:rhobar1      lead   2L
+lsqr#while:itn < iter_lim/assign:cs, sn, rho  lead   2L
+lsqr#while:itn < iter_lim/assign:t1~1         lead   1L
+lsqr#while:itn < iter_lim/assign:delta        lead   3L
+lsqr#while:itn < iter_lim/assign:acond        lead   3L
+lsqr#while:itn < iter_lim/assign:r1sq         lead   7L
+lsqr#while:itn < iter_lim/assign:test1        lead   2L
+lsqr#while:itn < iter_lim/if:itn >= iter_lim  lead   5L
+lsqr#while:itn < iter_lim/if:test3 <= ctol    lead   1L
+lsqr#while:itn < iter_lim/assign:prnt         lead   1L
+lsqr#while:itn < iter_lim/if:test3 <= 2*ctol  lead   1L
+lsqr#if:show~3                                lead   2L

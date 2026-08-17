@@ -1,0 +1,16 @@
+sideword/1  sklearn/externals/joblib/_dask.py  15 records  ~720 tok
+_WeakKeyDictionary                                        doc    9L
+_WeakKeyDictionary.__getitem__#if:ref() is not obj/raise:KeyError lead   1L
+_WeakKeyDictionary.__setitem__#try/if:ref() is not obj/raise:KeyError lead   1L
+_WeakKeyDictionary.__setitem__.on_destroy                 lead   3L
+DaskDistributedBackend._scatter                           lead   1L
+DaskDistributedBackend.stop_call#call:self.call_data_futures.clear lead   2L
+DaskDistributedBackend._to_func_args#assign:call_data_futures lead   2L
+DaskDistributedBackend._to_func_args.maybe_to_futures#for:arg in args/if:f is None and call_data_futures is not None/try/except:KeyError/if:is_weakrefable(arg) and sizeof(arg) > 1e3/assign:[f] lead   5L
+DaskDistributedBackend.apply_async.callback_wrapper#if:callback is not None/call:callback/arg:result trail  1L
+DaskDistributedBackend.apply_async#assign:ref/arg:future  trail  1L
+DaskDistributedBackend.apply_async#assign:future.get      trail  1L
+DaskDistributedBackend.abort_everything                   doc    4L
+DaskDistributedBackend.retrieval_context                  doc    5L
+DaskDistributedBackend.retrieval_context#if:hasattr(thread_state, 'execution_state')~1 lead   2L
+DaskDistributedBackend.retrieval_context#if:hasattr(thread_state, 'execution_state')~1/call:secede lead   1L

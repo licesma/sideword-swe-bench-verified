@@ -1,22 +1,4 @@
-"""
-The :mod:`sklearn.metrics.scorer` submodule implements a flexible
-interface for model selection and evaluation using
-arbitrary score functions.
 
-A scorer object is a callable that can be passed to
-:class:`sklearn.model_selection.GridSearchCV` or
-:func:`sklearn.model_selection.cross_val_score` as the ``scoring``
-parameter, to specify how a model should be evaluated.
-
-The signature of the call is ``(estimator, X, y)`` where ``estimator``
-is the model to be evaluated, ``X`` is the test data and ``y`` is the
-ground truth labeling (or ``None`` in the case of unsupervised models).
-"""
-
-# Authors: Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Lars Buitinck
-#          Arnaud Joly <arnaud.v.joly@gmail.com>
-# License: Simplified BSD
 
 from abc import ABCMeta
 from collections.abc import Iterable
@@ -58,34 +40,11 @@ class _BaseScorer(metaclass=ABCMeta):
                    self._factory_args(), kwargs_string))
 
     def _factory_args(self):
-        """Return non-default make_scorer arguments for repr."""
         return ""
 
 
 class _PredictScorer(_BaseScorer):
     def __call__(self, estimator, X, y_true, sample_weight=None):
-        """Evaluate predicted target values for X relative to y_true.
-
-        Parameters
-        ----------
-        estimator : object
-            Trained estimator to use for scoring. Must have a predict_proba
-            method; the output of that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to estimator.predict.
-
-        y_true : array-like
-            Gold standard target values for X.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
 
         y_pred = estimator.predict(X)
         if sample_weight is not None:
@@ -99,29 +58,6 @@ class _PredictScorer(_BaseScorer):
 
 class _ProbaScorer(_BaseScorer):
     def __call__(self, clf, X, y, sample_weight=None):
-        """Evaluate predicted probabilities for X relative to y_true.
-
-        Parameters
-        ----------
-        clf : object
-            Trained classifier to use for scoring. Must have a predict_proba
-            method; the output of that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to clf.predict_proba.
-
-        y : array-like
-            Gold standard target values for X. These must be class labels,
-            not probabilities.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
         y_type = type_of_target(y)
         y_pred = clf.predict_proba(X)
         if y_type == "binary":
@@ -145,31 +81,6 @@ class _ProbaScorer(_BaseScorer):
 
 class _ThresholdScorer(_BaseScorer):
     def __call__(self, clf, X, y, sample_weight=None):
-        """Evaluate decision function output for X relative to y_true.
-
-        Parameters
-        ----------
-        clf : object
-            Trained classifier to use for scoring. Must have either a
-            decision_function method or a predict_proba method; the output of
-            that is used to compute the score.
-
-        X : array-like or sparse matrix
-            Test data that will be fed to clf.decision_function or
-            clf.predict_proba.
-
-        y : array-like
-            Gold standard target values for X. These must be class labels,
-            not decision function values.
-
-        sample_weight : array-like, optional (default=None)
-            Sample weights.
-
-        Returns
-        -------
-        score : float
-            Score function applied to prediction of estimator on X.
-        """
         y_type = type_of_target(y)
         if y_type not in ("binary", "multilabel-indicator"):
             raise ValueError("{0} format is not supported".format(y_type))
@@ -180,7 +91,6 @@ class _ThresholdScorer(_BaseScorer):
             try:
                 y_pred = clf.decision_function(X)
 
-                # For multi-output multi-class estimator
                 if isinstance(y_pred, list):
                     y_pred = np.vstack([p for p in y_pred]).T
 
@@ -211,18 +121,6 @@ class _ThresholdScorer(_BaseScorer):
 
 
 def get_scorer(scoring):
-    """Get a scorer from string
-
-    Parameters
-    ----------
-    scoring : str | callable
-        scoring method as string. If callable it is returned as is.
-
-    Returns
-    -------
-    scorer : callable
-        The scorer.
-    """
     if isinstance(scoring, str):
         try:
             scorer = SCORERS[scoring]
@@ -236,42 +134,16 @@ def get_scorer(scoring):
 
 
 def _passthrough_scorer(estimator, *args, **kwargs):
-    """Function that wraps estimator.score"""
     return estimator.score(*args, **kwargs)
 
 
 def check_scoring(estimator, scoring=None, allow_none=False):
-    """Determine scorer from user options.
-
-    A TypeError will be thrown if the estimator cannot be scored.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    scoring : string, callable or None, optional, default: None
-        A string (see model evaluation documentation) or
-        a scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-
-    allow_none : boolean, optional, default: False
-        If no scoring is specified and the estimator has no score function, we
-        can either return None or raise an exception.
-
-    Returns
-    -------
-    scoring : callable
-        A scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-    """
     if not hasattr(estimator, 'fit'):
         raise TypeError("estimator should be an estimator implementing "
                         "'fit' method, %r was passed" % estimator)
     if isinstance(scoring, str):
         return get_scorer(scoring)
     elif callable(scoring):
-        # Heuristic to ensure user has not passed a metric
         module = getattr(scoring, '__module__', None)
         if hasattr(module, 'startswith') and \
            module.startswith('sklearn.metrics.') and \
@@ -303,40 +175,6 @@ def check_scoring(estimator, scoring=None, allow_none=False):
 
 
 def _check_multimetric_scoring(estimator, scoring=None):
-    """Check the scoring parameter in cases when multiple metrics are allowed
-
-    Parameters
-    ----------
-    estimator : sklearn estimator instance
-        The estimator for which the scoring will be applied.
-
-    scoring : string, callable, list/tuple, dict or None, default: None
-        A single string (see :ref:`scoring_parameter`) or a callable
-        (see :ref:`scoring`) to evaluate the predictions on the test set.
-
-        For evaluating multiple metrics, either give a list of (unique) strings
-        or a dict with names as keys and callables as values.
-
-        NOTE that when using custom scorers, each scorer should return a single
-        value. Metric functions returning a list/array of values can be wrapped
-        into multiple scorers that return one value each.
-
-        See :ref:`multimetric_grid_search` for an example.
-
-        If None the estimator's default scorer (if available) is used.
-        The return value in that case will be ``{'score': <default_scorer>}``.
-        If the estimator's default scorer is not available, a ``TypeError``
-        is raised.
-
-    Returns
-    -------
-    scorers_dict : dict
-        A dict mapping each scorer name to its validated scorer.
-
-    is_multimetric : bool
-        True if scorer is a list/tuple or dict of callables
-        False if scorer is None/str/callable
-    """
     if callable(scoring) or scoring is None or isinstance(scoring,
                                                           str):
         scorers = {"score": check_scoring(estimator, scoring=scoring)}
@@ -463,7 +301,6 @@ def make_scorer(score_func, greater_is_better=True, needs_proba=False,
     return cls(score_func, sign, kwargs)
 
 
-# Standard regression scores
 explained_variance_scorer = make_scorer(explained_variance_score)
 r2_scorer = make_scorer(r2_score)
 max_error_scorer = make_scorer(max_error,
@@ -478,12 +315,10 @@ neg_mean_absolute_error_scorer = make_scorer(mean_absolute_error,
 neg_median_absolute_error_scorer = make_scorer(median_absolute_error,
                                                greater_is_better=False)
 
-# Standard Classification Scores
 accuracy_scorer = make_scorer(accuracy_score)
 f1_scorer = make_scorer(f1_score)
 balanced_accuracy_scorer = make_scorer(balanced_accuracy_score)
 
-# Score functions that need decision values
 roc_auc_scorer = make_scorer(roc_auc_score, greater_is_better=True,
                              needs_threshold=True)
 average_precision_scorer = make_scorer(average_precision_score,
@@ -491,7 +326,6 @@ average_precision_scorer = make_scorer(average_precision_score,
 precision_scorer = make_scorer(precision_score)
 recall_scorer = make_scorer(recall_score)
 
-# Score function for probabilistic classification
 neg_log_loss_scorer = make_scorer(log_loss, greater_is_better=False,
                                   needs_proba=True)
 brier_score_loss_scorer = make_scorer(brier_score_loss,
@@ -499,7 +333,6 @@ brier_score_loss_scorer = make_scorer(brier_score_loss,
                                       needs_proba=True)
 
 
-# Clustering scores
 adjusted_rand_scorer = make_scorer(adjusted_rand_score)
 homogeneity_scorer = make_scorer(homogeneity_score)
 completeness_scorer = make_scorer(completeness_score)
@@ -522,7 +355,6 @@ SCORERS = dict(explained_variance=explained_variance_scorer,
                average_precision=average_precision_scorer,
                neg_log_loss=neg_log_loss_scorer,
                brier_score_loss=brier_score_loss_scorer,
-               # Cluster metrics that use supervised evaluation
                adjusted_rand_score=adjusted_rand_scorer,
                homogeneity_score=homogeneity_scorer,
                completeness_score=completeness_scorer,

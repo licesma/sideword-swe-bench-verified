@@ -1,0 +1,50 @@
+sideword/1  sklearn/compose/_column_transformer.py  49 records  ~2630 tok
+<module>                                                  doc   5L
+<module>                                                  lead  3L
+ColumnTransformer._transformers~1                         doc   6L
+ColumnTransformer.get_params                              doc   13L
+ColumnTransformer.set_params                              doc   8L
+ColumnTransformer._iter                                   doc   8L
+ColumnTransformer._iter#if:fitted/else/assign:transformers lead  1L
+ColumnTransformer._iter#if:fitted/else/if:self._remainder[2] is not None lead  1L
+ColumnTransformer._iter#for:name, trans, column in transformers/if:replace_strings/if:trans == 'passthrough' lead  2L
+ColumnTransformer._validate_transformers#call:self._validate_names lead  1L
+ColumnTransformer._validate_transformers#for:t in transformers lead  1L
+ColumnTransformer._validate_column_callables              doc   3L
+ColumnTransformer._validate_remainder                     doc   4L
+ColumnTransformer.named_transformers_                     doc   7L
+ColumnTransformer.named_transformers_#return              lead  1L
+ColumnTransformer.get_feature_names                       doc   7L
+ColumnTransformer._update_fitted_transformers#assign:fitted_transformers lead  1L
+ColumnTransformer._update_fitted_transformers#for:name, old, column, _ in self._iter()/if:old == 'drop'/elif:old == 'passthrough'/call:next lead  2L
+ColumnTransformer._update_fitted_transformers#assert:not list(fitted_transformers) lead  1L
+ColumnTransformer._validate_output                        doc   4L
+ColumnTransformer._fit_transform                          doc   7L
+ColumnTransformer.fit                                     doc   17L
+ColumnTransformer.fit#call:self.fit_transform             lead  2L
+ColumnTransformer.fit_transform                           doc   20L
+ColumnTransformer.fit_transform#if:not result/return      lead  1L
+ColumnTransformer.fit_transform#if:any(sparse.issparse(X) for X in Xs) lead  1L
+ColumnTransformer.transform                               doc   16L
+ColumnTransformer.transform#if:not Xs/return              lead  1L
+ColumnTransformer._hstack                                 doc   9L
+ColumnTransformer._hstack#if:self.sparse_output_/try/assign:converted_Xs lead  3L
+_check_X                                                  doc   1L
+_check_key_type                                           doc   14L
+_check_key_type#if:hasattr(key, 'dtype')/if:superclass is int/else/return lead  1L
+_get_column                                               doc   20L
+_get_column#if:_check_key_type(key, int)                  lead  1L
+_get_column#if:_check_key_type(key, int)/elif:hasattr(key, 'dtype') and np.issubdtype(key.dtype, np.bool_)/assign:column_names lead  1L
+_get_column#if:_check_key_type(key, int)/elif:hasattr(key, 'dtype') and np.issubdtype(key.dtype, np.bool_)/if:hasattr(X, 'loc')/assign:column_names lead  1L
+_get_column#if:column_names/if:hasattr(X, 'loc')/return   lead  1L
+_get_column#if:column_names/else/if:hasattr(X, 'iloc')/return lead  1L
+_get_column#if:column_names/else/if:hasattr(X, 'iloc')/else/return lead  1L
+_get_column_indices                                       doc   6L
+_get_column_indices#if:_check_key_type(key, int) or hasattr(key, 'dtype') and np.issubdtype(key.dtype, np.bool_)/assign:idx lead  1L
+_get_column_indices#if:_check_key_type(key, int) or hasattr(key, 'dtype') and np.issubdtype(key.dtype, np.bool_)/elif:_check_key_type(key, str)/if:isinstance(key, str)/elif:isinstance(key, slice)/if:stop is not None/assign:stop lead  1L
+_is_empty_column_selection                                doc   5L
+_validate_transformers                                    doc   5L
+_is_deprecated_tuple_order                                doc   10L
+_get_transformer_list                                     doc   4L
+_get_transformer_list#if:_is_deprecated_tuple_order(estimators) lead  1L
+make_column_transformer#assign:n_jobs                     lead  2L

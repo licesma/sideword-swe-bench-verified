@@ -1,0 +1,15 @@
+sideword/1  examples/neural_networks/plot_rbm_logistic_classification.py  14 records  ~660 tok
+<module>                                   doc     26L
+<module>#import:numpy                      lead    2L
+nudge_dataset                              lead    2L
+nudge_dataset                              doc     4L
+digits                                     lead    1L
+<module>#assign:X~2                        trail   1L
+logistic                                   lead    1L
+<module>#assign:rbm.learning_rate          lead~1  2L
+<module>#assign:rbm.learning_rate          lead~2  3L
+<module>#assign:rbm.n_components           lead    2L
+<module>#call:rbm_features_classifier.fit  lead    1L
+raw_pixel_classifier                       lead    1L
+Y_pred                                     lead    2L
+<module>#call:plt.figure                   lead    2L

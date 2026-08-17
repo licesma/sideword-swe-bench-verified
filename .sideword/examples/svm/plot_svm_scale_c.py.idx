@@ -1,0 +1,9 @@
+sideword/1  examples/svm/plot_svm_scale_c.py  8 records  ~870 tok
+<module>                                                 doc    78L
+<module>#import:numpy                                    lead   3L
+n_samples                                                lead   1L
+<module>#assign:X_1, y_1                                 lead   1L
+y_2                                                      lead   1L
+<module>#for:clf, cs, X, y in clf_sets/assign:fig, axes  lead   1L
+grid                                                     lead   2L
+grid_cs                                                  trail  1L

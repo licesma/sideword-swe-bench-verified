@@ -1,0 +1,9 @@
+sideword/1  examples/covariance/plot_sparse_cov.py  8 records  ~810 tok
+<module>                         doc   50L
+<module>#call:print/arg:__doc__  post  3L
+n_samples                        lead  2L
+emp_cov                          lead  2L
+<module>#call:plt.figure~1       lead  2L
+covs                             lead  1L
+precs                            lead  1L
+<module>#call:plt.figure~2       lead  1L

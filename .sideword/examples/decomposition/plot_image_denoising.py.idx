@@ -1,0 +1,11 @@
+sideword/1  examples/decomposition/plot_image_denoising.py  10 records  ~620 tok
+<module>                doc    33L
+<module>#try            trail  1L
+<module>#assign:face~1  lead   2L
+<module>#assign:face~2  lead   1L
+<module>#call:print~2   lead   1L
+<module>#call:print~3   lead   1L
+<module>#call:print~5   lead   2L
+show_with_diff          lead   2L
+show_with_diff          doc    1L
+<module>#call:print~7   lead   2L

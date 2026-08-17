@@ -1,0 +1,11 @@
+sideword/1  benchmarks/bench_rcv1_logreg_convergence.py  10 records  ~240 tok
+<module>                     lead  4L
+get_loss                     lead  1L
+bench_one#decorator:m.cache  lead  3L
+get_max_squared_sum          doc   1L
+ccat_idx                     lead  1L
+C                            lead  1L
+sgd_iter_range               lead  1L
+max_squared_sum              lead  1L
+X_csc                        lead  2L
+n                            lead  2L

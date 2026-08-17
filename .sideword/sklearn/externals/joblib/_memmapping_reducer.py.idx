@@ -1,0 +1,50 @@
+sideword/1  sklearn/externals/joblib/_memmapping_reducer.py  49 records  ~2850 tok
+<module>                                                  doc     3L
+<module>                                                  lead    3L
+<module>#try~2/import:cPickle~1                           lead    1L
+SYSTEM_SHARED_MEM_FS                                      lead    2L
+SYSTEM_SHARED_MEM_FS_MIN_SIZE                             lead    2L
+FOLDER_PERMISSIONS                                        lead    3L
+_WeakArrayKeyMap                                          doc     6L
+_WeakArrayKeyMap.get#if:ref() is not obj/raise:KeyError   lead    2L
+_WeakArrayKeyMap.set#try/if:ref() is not obj/raise:KeyError lead    2L
+_WeakArrayKeyMap.set.on_destroy                           lead    3L
+_get_backing_memmap                                       lead    2L
+_get_backing_memmap                                       doc     1L
+_get_backing_memmap#if:b is None/return                   lead    2L
+_get_backing_memmap#if:b is None/elif:isinstance(b, mmap)/return lead    1L
+_get_backing_memmap#if:b is None/else/return              lead    1L
+_get_temp_dir                                             doc     29L
+_get_temp_dir#if:temp_folder is None~2/if:os.path.exists(SYSTEM_SHARED_MEM_FS)/try/if:available_nbytes > SYSTEM_SHARED_MEM_FS_MIN_SIZE/assign:temp_folder lead    3L
+_get_temp_dir#if:temp_folder is None~2/if:os.path.exists(SYSTEM_SHARED_MEM_FS)/try/except:(IOError, OSError)/assign:temp_folder lead    2L
+_get_temp_dir#if:temp_folder is None~3/assign:temp_folder lead    1L
+has_shareable_memory                                      doc     1L
+_strided_from_memmap                                      doc     1L
+_strided_from_memmap#if:mode == 'w+'/assign:mode          lead    1L
+_strided_from_memmap#if:strides is None/return            lead    1L
+_strided_from_memmap#if:strides is None/else/assign:base  lead    2L
+_reduce_memmap_backed                                     doc     6L
+_reduce_memmap_backed#assign:a_start, a_end               lead    1L
+_reduce_memmap_backed#assign:offset~2                     lead    1L
+_reduce_memmap_backed#if:m.flags['F_CONTIGUOUS']/else/assign:order lead    2L
+_reduce_memmap_backed#if:a.flags['F_CONTIGUOUS'] or a.flags['C_CONTIGUOUS']/assign:strides lead    1L
+_reduce_memmap_backed#if:a.flags['F_CONTIGUOUS'] or a.flags['C_CONTIGUOUS']/else/assign:strides lead    2L
+reduce_memmap                                             doc     1L
+reduce_memmap#if:m is not None/return                     lead    2L
+reduce_memmap#if:m is not None/else/return                lead    3L
+ArrayMemmapReducer                                        doc     22L
+ArrayMemmapReducer.__reduce__#assign:args                 lead    4L
+ArrayMemmapReducer.__call__#if:m is not None/return       lead    1L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/try~1 lead    2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/try~2/except:KeyError/assign:basename lead    4L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename) lead~1  2L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename) lead~2  3L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/if:not os.path.exists(filename)/if:self._prewarm/call:load(filename, mmap_mode=self._mmap_mode).max lead    5L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/return lead    1L
+ArrayMemmapReducer.__call__#if:not a.dtype.hasobject and self._max_nbytes is not None and a.nbytes > self._max_nbytes/else/if:self.verbose > 1 lead    2L
+get_memmapping_reducers                                   doc     6L
+get_memmapping_reducers#assign:pool_folder_name           lead    3L
+get_memmapping_reducers#assign:pool_module_name           lead    5L
+get_memmapping_reducers._cleanup#assign:delete_folder     lead    8L
+get_memmapping_reducers#if:np is not None/if:prewarm == "auto" lead    3L
+get_memmapping_reducers#if:np is not None/assign:backward_reduce_ndarray lead    4L

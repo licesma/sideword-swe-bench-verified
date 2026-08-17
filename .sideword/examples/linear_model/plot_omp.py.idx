@@ -1,0 +1,9 @@
+sideword/1  examples/linear_model/plot_omp.py  8 records  ~220 tok
+<module>                  doc     8L
+<module>#assign:y, X, w   lead~1  2L
+<module>#assign:y, X, w   lead~2  2L
+y_noisy                   lead    2L
+<module>#call:plt.figure  lead    2L
+omp                       lead    2L
+<module>#call:omp.fit~2   lead    2L
+omp_cv                    lead    2L

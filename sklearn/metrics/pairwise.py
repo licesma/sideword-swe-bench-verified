@@ -1,13 +1,5 @@
 # -*- coding: utf-8 -*-
 
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Robert Layton <robertlayton@gmail.com>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Philippe Gervais <philippe.gervais@inria.fr>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-# License: BSD 3 clause
 
 import itertools
 from functools import partial
@@ -32,12 +24,7 @@ from ..utils._joblib import effective_n_jobs
 from .pairwise_fast import _chi2_kernel_fast, _sparse_manhattan
 
 
-# Utility Functions
 def _return_float_dtype(X, Y):
-    """
-    1. If dtype of X and Y is float32, then dtype float32 is returned.
-    2. Else dtype float is returned.
-    """
     if not issparse(X) and not isinstance(X, np.ndarray):
         X = np.asarray(X)
 
@@ -58,45 +45,6 @@ def _return_float_dtype(X, Y):
 
 
 def check_pairwise_arrays(X, Y, precomputed=False, dtype=None):
-    """ Set X and Y appropriately and checks inputs
-
-    If Y is None, it is set as a pointer to X (i.e. not a copy).
-    If Y is given, this does not happen.
-    All distance metrics should use this function first to assert that the
-    given parameters are correct and safe to use.
-
-    Specifically, this function first ensures that both X and Y are arrays,
-    then checks that they are at least two dimensional while ensuring that
-    their elements are floats (or dtype if provided). Finally, the function
-    checks that the size of the second dimension of the two arrays is equal, or
-    the equivalent check for a precomputed distance matrix.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape (n_samples_a, n_features)
-
-    Y : {array-like, sparse matrix}, shape (n_samples_b, n_features)
-
-    precomputed : bool
-        True if X is to be treated as precomputed distances to the samples in
-        Y.
-
-    dtype : string, type, list of types or None (default=None)
-        Data type required for X and Y. If None, the dtype will be an
-        appropriate float type selected by _return_float_dtype.
-
-        .. versionadded:: 0.18
-
-    Returns
-    -------
-    safe_X : {array-like, sparse matrix}, shape (n_samples_a, n_features)
-        An array equal to X, guaranteed to be a numpy array.
-
-    safe_Y : {array-like, sparse matrix}, shape (n_samples_b, n_features)
-        An array equal to Y if Y was not None, guaranteed to be a numpy array.
-        If Y was None, safe_Y will be a pointer to X.
-
-    """
     X, Y, dtype_float = _return_float_dtype(X, Y)
 
     warn_on_dtype = dtype is not None
@@ -128,32 +76,6 @@ def check_pairwise_arrays(X, Y, precomputed=False, dtype=None):
 
 
 def check_paired_arrays(X, Y):
-    """ Set X and Y appropriately and checks inputs for paired distances
-
-    All paired distance metrics should use this function first to assert that
-    the given parameters are correct and safe to use.
-
-    Specifically, this function first ensures that both X and Y are arrays,
-    then checks that they are at least two dimensional while ensuring that
-    their elements are floats. Finally, the function checks that the size
-    of the dimensions of the two arrays are equal.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape (n_samples_a, n_features)
-
-    Y : {array-like, sparse matrix}, shape (n_samples_b, n_features)
-
-    Returns
-    -------
-    safe_X : {array-like, sparse matrix}, shape (n_samples_a, n_features)
-        An array equal to X, guaranteed to be a numpy array.
-
-    safe_Y : {array-like, sparse matrix}, shape (n_samples_b, n_features)
-        An array equal to Y if Y was not None, guaranteed to be a numpy array.
-        If Y was None, safe_Y will be a pointer to X.
-
-    """
     X, Y = check_pairwise_arrays(X, Y)
     if X.shape != Y.shape:
         raise ValueError("X and Y should be of same shape. They were "
@@ -161,7 +83,6 @@ def check_paired_arrays(X, Y):
     return X, Y
 
 
-# Pairwise distances
 def euclidean_distances(X, Y=None, Y_norm_squared=None, squared=False,
                         X_norm_squared=None):
     """
@@ -234,7 +155,7 @@ def euclidean_distances(X, Y=None, Y_norm_squared=None, squared=False,
     else:
         XX = row_norms(X, squared=True)[:, np.newaxis]
 
-    if X is Y:  # shortcut in the common case euclidean_distances(X, X)
+    if X is Y:
         YY = XX.T
     elif Y_norm_squared is not None:
         YY = np.atleast_2d(Y_norm_squared)
@@ -252,8 +173,6 @@ def euclidean_distances(X, Y=None, Y_norm_squared=None, squared=False,
     np.maximum(distances, 0, out=distances)
 
     if X is Y:
-        # Ensure that distances between vectors and themselves are set to 0.0.
-        # This may not be the case due to floating point rounding errors.
         distances.flat[::distances.shape[0] + 1] = 0.0
 
     return distances if squared else np.sqrt(distances, out=distances)
@@ -267,78 +186,6 @@ def _argmin_min_reduce(dist, start):
 
 def pairwise_distances_argmin_min(X, Y, axis=1, metric="euclidean",
                                   batch_size=None, metric_kwargs=None):
-    """Compute minimum distances between one point and a set of points.
-
-    This function computes for each row in X, the index of the row of Y which
-    is closest (according to the specified distance). The minimal distances are
-    also returned.
-
-    This is mostly equivalent to calling:
-
-        (pairwise_distances(X, Y=Y, metric=metric).argmin(axis=axis),
-         pairwise_distances(X, Y=Y, metric=metric).min(axis=axis))
-
-    but uses much less memory, and is faster for large arrays.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}, shape (n_samples1, n_features)
-        Array containing points.
-
-    Y : {array-like, sparse matrix}, shape (n_samples2, n_features)
-        Arrays containing points.
-
-    axis : int, optional, default 1
-        Axis along which the argmin and distances are to be computed.
-
-    metric : string or callable, default 'euclidean'
-        metric to use for distance computation. Any metric from scikit-learn
-        or scipy.spatial.distance can be used.
-
-        If metric is a callable function, it is called on each
-        pair of instances (rows) and the resulting value recorded. The callable
-        should take two arrays as input and return one value indicating the
-        distance between them. This works for Scipy's metrics, but is less
-        efficient than passing the metric name as a string.
-
-        Distance matrices are not supported.
-
-        Valid values for metric are:
-
-        - from scikit-learn: ['cityblock', 'cosine', 'euclidean', 'l1', 'l2',
-          'manhattan']
-
-        - from scipy.spatial.distance: ['braycurtis', 'canberra', 'chebyshev',
-          'correlation', 'dice', 'hamming', 'jaccard', 'kulsinski',
-          'mahalanobis', 'minkowski', 'rogerstanimoto', 'russellrao',
-          'seuclidean', 'sokalmichener', 'sokalsneath', 'sqeuclidean',
-          'yule']
-
-        See the documentation for scipy.spatial.distance for details on these
-        metrics.
-
-    batch_size : integer
-        .. deprecated:: 0.20
-            Deprecated for removal in 0.22.
-            Use sklearn.set_config(working_memory=...) instead.
-
-    metric_kwargs : dict, optional
-        Keyword arguments to pass to specified metric function.
-
-    Returns
-    -------
-    argmin : numpy.ndarray
-        Y[argmin[i], :] is the row in Y that is closest to X[i, :].
-
-    distances : numpy.ndarray
-        distances[i] is the distance between the i-th row in X and the
-        argmin[i]-th row in Y.
-
-    See also
-    --------
-    sklearn.metrics.pairwise_distances
-    sklearn.metrics.pairwise_distances_argmin
-    """
     if batch_size is not None:
         warnings.warn("'batch_size' is ignored. It was deprecated in version "
                       "0.20 and will be removed in version 0.22. "
@@ -363,76 +210,6 @@ def pairwise_distances_argmin_min(X, Y, axis=1, metric="euclidean",
 
 def pairwise_distances_argmin(X, Y, axis=1, metric="euclidean",
                               batch_size=None, metric_kwargs=None):
-    """Compute minimum distances between one point and a set of points.
-
-    This function computes for each row in X, the index of the row of Y which
-    is closest (according to the specified distance).
-
-    This is mostly equivalent to calling:
-
-        pairwise_distances(X, Y=Y, metric=metric).argmin(axis=axis)
-
-    but uses much less memory, and is faster for large arrays.
-
-    This function works with dense 2D arrays only.
-
-    Parameters
-    ----------
-    X : array-like
-        Arrays containing points. Respective shapes (n_samples1, n_features)
-        and (n_samples2, n_features)
-
-    Y : array-like
-        Arrays containing points. Respective shapes (n_samples1, n_features)
-        and (n_samples2, n_features)
-
-    axis : int, optional, default 1
-        Axis along which the argmin and distances are to be computed.
-
-    metric : string or callable
-        metric to use for distance computation. Any metric from scikit-learn
-        or scipy.spatial.distance can be used.
-
-        If metric is a callable function, it is called on each
-        pair of instances (rows) and the resulting value recorded. The callable
-        should take two arrays as input and return one value indicating the
-        distance between them. This works for Scipy's metrics, but is less
-        efficient than passing the metric name as a string.
-
-        Distance matrices are not supported.
-
-        Valid values for metric are:
-
-        - from scikit-learn: ['cityblock', 'cosine', 'euclidean', 'l1', 'l2',
-          'manhattan']
-
-        - from scipy.spatial.distance: ['braycurtis', 'canberra', 'chebyshev',
-          'correlation', 'dice', 'hamming', 'jaccard', 'kulsinski',
-          'mahalanobis', 'minkowski', 'rogerstanimoto', 'russellrao',
-          'seuclidean', 'sokalmichener', 'sokalsneath', 'sqeuclidean',
-          'yule']
-
-        See the documentation for scipy.spatial.distance for details on these
-        metrics.
-
-    batch_size : integer
-        .. deprecated:: 0.20
-            Deprecated for removal in 0.22.
-            Use sklearn.set_config(working_memory=...) instead.
-
-    metric_kwargs : dict
-        keyword arguments to pass to specified metric function.
-
-    Returns
-    -------
-    argmin : numpy.ndarray
-        Y[argmin[i], :] is the row in Y that is closest to X[i, :].
-
-    See also
-    --------
-    sklearn.metrics.pairwise_distances
-    sklearn.metrics.pairwise_distances_argmin_min
-    """
     if metric_kwargs is None:
         metric_kwargs = {}
 
@@ -515,78 +292,21 @@ def manhattan_distances(X, Y=None, sum_over_features=True):
 
 
 def cosine_distances(X, Y=None):
-    """Compute cosine distance between samples in X and Y.
-
-    Cosine distance is defined as 1.0 minus the cosine similarity.
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array_like, sparse matrix
-        with shape (n_samples_X, n_features).
-
-    Y : array_like, sparse matrix (optional)
-        with shape (n_samples_Y, n_features).
-
-    Returns
-    -------
-    distance matrix : array
-        An array with shape (n_samples_X, n_samples_Y).
-
-    See also
-    --------
-    sklearn.metrics.pairwise.cosine_similarity
-    scipy.spatial.distance.cosine (dense matrices only)
-    """
-    # 1.0 - cosine_similarity(X, Y) without copy
     S = cosine_similarity(X, Y)
     S *= -1
     S += 1
     np.clip(S, 0, 2, out=S)
     if X is Y or Y is None:
-        # Ensure that distances between vectors and themselves are set to 0.0.
-        # This may not be the case due to floating point rounding errors.
         S[np.diag_indices_from(S)] = 0.0
     return S
 
 
-# Paired distances
 def paired_euclidean_distances(X, Y):
-    """
-    Computes the paired euclidean distances between X and Y
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-
-    Y : array-like, shape (n_samples, n_features)
-
-    Returns
-    -------
-    distances : ndarray (n_samples, )
-    """
     X, Y = check_paired_arrays(X, Y)
     return row_norms(X - Y)
 
 
 def paired_manhattan_distances(X, Y):
-    """Compute the L1 distances between the vectors in X and Y.
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-
-    Y : array-like, shape (n_samples, n_features)
-
-    Returns
-    -------
-    distances : ndarray (n_samples, )
-    """
     X, Y = check_paired_arrays(X, Y)
     diff = X - Y
     if issparse(diff):
@@ -597,26 +317,6 @@ def paired_manhattan_distances(X, Y):
 
 
 def paired_cosine_distances(X, Y):
-    """
-    Computes the paired cosine distances between X and Y
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array-like, shape (n_samples, n_features)
-
-    Y : array-like, shape (n_samples, n_features)
-
-    Returns
-    -------
-    distances : ndarray, shape (n_samples, )
-
-    Notes
-    ------
-    The cosine distance is equivalent to the half the squared
-    euclidean distance if each sample is normalized to unit norm
-    """
     X, Y = check_paired_arrays(X, Y)
     return .5 * row_norms(normalize(X) - normalize(Y), squared=True)
 
@@ -677,7 +377,6 @@ def paired_distances(X, Y, metric="euclidean", **kwds):
         func = PAIRED_DISTANCES[metric]
         return func(X, Y)
     elif callable(metric):
-        # Check the matrix first (it is usually done by the metric)
         X, Y = check_paired_arrays(X, Y)
         distances = np.zeros(len(X))
         for i in range(len(X)):
@@ -687,58 +386,12 @@ def paired_distances(X, Y, metric="euclidean", **kwds):
         raise ValueError('Unknown distance %s' % metric)
 
 
-# Kernels
 def linear_kernel(X, Y=None, dense_output=True):
-    """
-    Compute the linear kernel between X and Y.
-
-    Read more in the :ref:`User Guide <linear_kernel>`.
-
-    Parameters
-    ----------
-    X : array of shape (n_samples_1, n_features)
-
-    Y : array of shape (n_samples_2, n_features)
-
-    dense_output : boolean (optional), default True
-        Whether to return dense output even when the input is sparse. If
-        ``False``, the output is sparse if both input arrays are sparse.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    Gram matrix : array of shape (n_samples_1, n_samples_2)
-    """
     X, Y = check_pairwise_arrays(X, Y)
     return safe_sparse_dot(X, Y.T, dense_output=dense_output)
 
 
 def polynomial_kernel(X, Y=None, degree=3, gamma=None, coef0=1):
-    """
-    Compute the polynomial kernel between X and Y::
-
-        K(X, Y) = (gamma <X, Y> + coef0)^degree
-
-    Read more in the :ref:`User Guide <polynomial_kernel>`.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples_1, n_features)
-
-    Y : ndarray of shape (n_samples_2, n_features)
-
-    degree : int, default 3
-
-    gamma : float, default None
-        if None, defaults to 1.0 / n_features
-
-    coef0 : float, default 1
-
-    Returns
-    -------
-    Gram matrix : array of shape (n_samples_1, n_samples_2)
-    """
     X, Y = check_pairwise_arrays(X, Y)
     if gamma is None:
         gamma = 1.0 / X.shape[1]
@@ -751,28 +404,6 @@ def polynomial_kernel(X, Y=None, degree=3, gamma=None, coef0=1):
 
 
 def sigmoid_kernel(X, Y=None, gamma=None, coef0=1):
-    """
-    Compute the sigmoid kernel between X and Y::
-
-        K(X, Y) = tanh(gamma <X, Y> + coef0)
-
-    Read more in the :ref:`User Guide <sigmoid_kernel>`.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples_1, n_features)
-
-    Y : ndarray of shape (n_samples_2, n_features)
-
-    gamma : float, default None
-        If None, defaults to 1.0 / n_features
-
-    coef0 : float, default 1
-
-    Returns
-    -------
-    Gram matrix : array of shape (n_samples_1, n_samples_2)
-    """
     X, Y = check_pairwise_arrays(X, Y)
     if gamma is None:
         gamma = 1.0 / X.shape[1]
@@ -780,111 +411,32 @@ def sigmoid_kernel(X, Y=None, gamma=None, coef0=1):
     K = safe_sparse_dot(X, Y.T, dense_output=True)
     K *= gamma
     K += coef0
-    np.tanh(K, K)   # compute tanh in-place
+    np.tanh(K, K)
     return K
 
 
 def rbf_kernel(X, Y=None, gamma=None):
-    """
-    Compute the rbf (gaussian) kernel between X and Y::
-
-        K(x, y) = exp(-gamma ||x-y||^2)
-
-    for each pair of rows x in X and y in Y.
-
-    Read more in the :ref:`User Guide <rbf_kernel>`.
-
-    Parameters
-    ----------
-    X : array of shape (n_samples_X, n_features)
-
-    Y : array of shape (n_samples_Y, n_features)
-
-    gamma : float, default None
-        If None, defaults to 1.0 / n_features
-
-    Returns
-    -------
-    kernel_matrix : array of shape (n_samples_X, n_samples_Y)
-    """
     X, Y = check_pairwise_arrays(X, Y)
     if gamma is None:
         gamma = 1.0 / X.shape[1]
 
     K = euclidean_distances(X, Y, squared=True)
     K *= -gamma
-    np.exp(K, K)    # exponentiate K in-place
+    np.exp(K, K)
     return K
 
 
 def laplacian_kernel(X, Y=None, gamma=None):
-    """Compute the laplacian kernel between X and Y.
-
-    The laplacian kernel is defined as::
-
-        K(x, y) = exp(-gamma ||x-y||_1)
-
-    for each pair of rows x in X and y in Y.
-    Read more in the :ref:`User Guide <laplacian_kernel>`.
-
-    .. versionadded:: 0.17
-
-    Parameters
-    ----------
-    X : array of shape (n_samples_X, n_features)
-
-    Y : array of shape (n_samples_Y, n_features)
-
-    gamma : float, default None
-        If None, defaults to 1.0 / n_features
-
-    Returns
-    -------
-    kernel_matrix : array of shape (n_samples_X, n_samples_Y)
-    """
     X, Y = check_pairwise_arrays(X, Y)
     if gamma is None:
         gamma = 1.0 / X.shape[1]
 
     K = -gamma * manhattan_distances(X, Y)
-    np.exp(K, K)    # exponentiate K in-place
+    np.exp(K, K)
     return K
 
 
 def cosine_similarity(X, Y=None, dense_output=True):
-    """Compute cosine similarity between samples in X and Y.
-
-    Cosine similarity, or the cosine kernel, computes similarity as the
-    normalized dot product of X and Y:
-
-        K(X, Y) = <X, Y> / (||X||*||Y||)
-
-    On L2-normalized data, this function is equivalent to linear_kernel.
-
-    Read more in the :ref:`User Guide <cosine_similarity>`.
-
-    Parameters
-    ----------
-    X : ndarray or sparse array, shape: (n_samples_X, n_features)
-        Input data.
-
-    Y : ndarray or sparse array, shape: (n_samples_Y, n_features)
-        Input data. If ``None``, the output will be the pairwise
-        similarities between all samples in ``X``.
-
-    dense_output : boolean (optional), default True
-        Whether to return dense output even when the input is sparse. If
-        ``False``, the output is sparse if both input arrays are sparse.
-
-        .. versionadded:: 0.17
-           parameter ``dense_output`` for dense output.
-
-    Returns
-    -------
-    kernel matrix : array
-        An array with shape (n_samples_X, n_samples_Y).
-    """
-    # to avoid recursive import
 
     X, Y = check_pairwise_arrays(X, Y)
 
@@ -901,53 +453,6 @@ def cosine_similarity(X, Y=None, dense_output=True):
 
 
 def additive_chi2_kernel(X, Y=None):
-    """Computes the additive chi-squared kernel between observations in X and Y
-
-    The chi-squared kernel is computed between each pair of rows in X and Y.  X
-    and Y have to be non-negative. This kernel is most commonly applied to
-    histograms.
-
-    The chi-squared kernel is given by::
-
-        k(x, y) = -Sum [(x - y)^2 / (x + y)]
-
-    It can be interpreted as a weighted difference per entry.
-
-    Read more in the :ref:`User Guide <chi2_kernel>`.
-
-    Notes
-    -----
-    As the negative of a distance, this kernel is only conditionally positive
-    definite.
-
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples_X, n_features)
-
-    Y : array of shape (n_samples_Y, n_features)
-
-    Returns
-    -------
-    kernel_matrix : array of shape (n_samples_X, n_samples_Y)
-
-    References
-    ----------
-    * Zhang, J. and Marszalek, M. and Lazebnik, S. and Schmid, C.
-      Local features and kernels for classification of texture and object
-      categories: A comprehensive study
-      International Journal of Computer Vision 2007
-      https://research.microsoft.com/en-us/um/people/manik/projects/trade-off/papers/ZhangIJCV06.pdf
-
-
-    See also
-    --------
-    chi2_kernel : The exponentiated version of the kernel, which is usually
-        preferable.
-
-    sklearn.kernel_approximation.AdditiveChi2Sampler : A Fourier approximation
-        to this kernel.
-    """
     if issparse(X) or issparse(Y):
         raise ValueError("additive_chi2 does not support sparse matrices.")
     X, Y = check_pairwise_arrays(X, Y)
@@ -962,96 +467,27 @@ def additive_chi2_kernel(X, Y=None):
 
 
 def chi2_kernel(X, Y=None, gamma=1.):
-    """Computes the exponential chi-squared kernel X and Y.
-
-    The chi-squared kernel is computed between each pair of rows in X and Y.  X
-    and Y have to be non-negative. This kernel is most commonly applied to
-    histograms.
-
-    The chi-squared kernel is given by::
-
-        k(x, y) = exp(-gamma Sum [(x - y)^2 / (x + y)])
-
-    It can be interpreted as a weighted difference per entry.
-
-    Read more in the :ref:`User Guide <chi2_kernel>`.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples_X, n_features)
-
-    Y : array of shape (n_samples_Y, n_features)
-
-    gamma : float, default=1.
-        Scaling parameter of the chi2 kernel.
-
-    Returns
-    -------
-    kernel_matrix : array of shape (n_samples_X, n_samples_Y)
-
-    References
-    ----------
-    * Zhang, J. and Marszalek, M. and Lazebnik, S. and Schmid, C.
-      Local features and kernels for classification of texture and object
-      categories: A comprehensive study
-      International Journal of Computer Vision 2007
-      https://research.microsoft.com/en-us/um/people/manik/projects/trade-off/papers/ZhangIJCV06.pdf
-
-    See also
-    --------
-    additive_chi2_kernel : The additive version of this kernel
-
-    sklearn.kernel_approximation.AdditiveChi2Sampler : A Fourier approximation
-        to the additive version of this kernel.
-    """
     K = additive_chi2_kernel(X, Y)
     K *= gamma
     return np.exp(K, K)
 
 
-# Helper functions - distance
 PAIRWISE_DISTANCE_FUNCTIONS = {
-    # If updating this dictionary, update the doc in both distance_metrics()
-    # and also in pairwise_distances()!
     'cityblock': manhattan_distances,
     'cosine': cosine_distances,
     'euclidean': euclidean_distances,
     'l2': euclidean_distances,
     'l1': manhattan_distances,
     'manhattan': manhattan_distances,
-    'precomputed': None,  # HACK: precomputed is always allowed, never called
+    'precomputed': None,
 }
 
 
 def distance_metrics():
-    """Valid metrics for pairwise_distances.
-
-    This function simply returns the valid pairwise distance metrics.
-    It exists to allow for a description of the mapping for
-    each of the valid strings.
-
-    The valid distance metrics, and the function they map to, are:
-
-    ============     ====================================
-    metric           Function
-    ============     ====================================
-    'cityblock'      metrics.pairwise.manhattan_distances
-    'cosine'         metrics.pairwise.cosine_distances
-    'euclidean'      metrics.pairwise.euclidean_distances
-    'l1'             metrics.pairwise.manhattan_distances
-    'l2'             metrics.pairwise.euclidean_distances
-    'manhattan'      metrics.pairwise.manhattan_distances
-    ============     ====================================
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    """
     return PAIRWISE_DISTANCE_FUNCTIONS
 
 
 def _parallel_pairwise(X, Y, func, n_jobs, **kwds):
-    """Break the pairwise matrix in n_jobs even slices
-    and compute them in parallel"""
 
     if Y is None:
         Y = X
@@ -1059,7 +495,6 @@ def _parallel_pairwise(X, Y, func, n_jobs, **kwds):
     if effective_n_jobs(n_jobs) == 1:
         return func(X, Y, **kwds)
 
-    # TODO: in some cases, backend='threading' may be appropriate
     fd = delayed(func)
     ret = Parallel(n_jobs=n_jobs, verbose=0)(
         fd(X, Y[s], **kwds)
@@ -1069,29 +504,21 @@ def _parallel_pairwise(X, Y, func, n_jobs, **kwds):
 
 
 def _pairwise_callable(X, Y, metric, **kwds):
-    """Handle the callable case for pairwise_{distances,kernels}
-    """
     X, Y = check_pairwise_arrays(X, Y)
 
     if X is Y:
-        # Only calculate metric for upper triangle
         out = np.zeros((X.shape[0], Y.shape[0]), dtype='float')
         iterator = itertools.combinations(range(X.shape[0]), 2)
         for i, j in iterator:
             out[i, j] = metric(X[i], Y[j], **kwds)
 
-        # Make symmetric
-        # NB: out += out.T will produce incorrect results
         out = out + out.T
 
-        # Calculate diagonal
-        # NB: nonzero diagonals are allowed for both metrics and kernels
         for i in range(X.shape[0]):
             x = X[i]
             out[i, i] = metric(x, x, **kwds)
 
     else:
-        # Calculate all cells
         out = np.empty((X.shape[0], Y.shape[0]), dtype='float')
         iterator = itertools.product(range(X.shape[0]), range(Y.shape[0]))
         for i, j in iterator:
@@ -1109,8 +536,6 @@ _VALID_METRICS = ['euclidean', 'l2', 'l1', 'manhattan', 'cityblock',
 
 
 def _check_chunk_size(reduced, chunk_size):
-    """Checks chunk is a sequence of expected size or a tuple of same
-    """
     is_tuple = isinstance(reduced, tuple)
     if not is_tuple:
         reduced = (reduced,)
@@ -1128,8 +553,6 @@ def _check_chunk_size(reduced, chunk_size):
 
 
 def _precompute_metric_params(X, Y, metric=None, **kwds):
-    """Precompute data-derived metric parameters if not provided
-    """
     if metric == "seuclidean" and 'V' not in kwds:
         if X is Y:
             V = np.var(X, axis=0, ddof=1)
@@ -1268,27 +691,17 @@ def pairwise_distances_chunked(X, Y=None, reduce_func=None,
     else:
         if Y is None:
             Y = X
-        # We get as many rows as possible within our working_memory budget to
-        # store len(Y) distances in each row of output.
-        #
-        # Note:
-        #  - this will get at least 1 row, even if 1 row of distances will
-        #    exceed working_memory.
-        #  - this does not account for any temporary memory usage while
-        #    calculating distances (e.g. difference of vectors in manhattan
-        #    distance.
         chunk_n_rows = get_chunk_n_rows(row_bytes=8 * _num_samples(Y),
                                         max_n_rows=n_samples_X,
                                         working_memory=working_memory)
         slices = gen_batches(n_samples_X, chunk_n_rows)
 
-    # precompute data-derived metric params
     params = _precompute_metric_params(X, Y, metric=metric, **kwds)
     kwds.update(**params)
 
     for sl in slices:
         if sl.start == 0 and sl.stop == n_samples_X:
-            X_chunk = X  # enable optimised paths for X is Y
+            X_chunk = X
         else:
             X_chunk = X[sl]
         D_chunk = pairwise_distances(X_chunk, Y, metric=metric,
@@ -1296,8 +709,6 @@ def pairwise_distances_chunked(X, Y=None, reduce_func=None,
         if ((X is Y or Y is None)
                 and PAIRWISE_DISTANCE_FUNCTIONS.get(metric, None)
                 is euclidean_distances):
-            # zeroing diagonal, taking care of aliases of "euclidean",
-            # i.e. "l2"
             D_chunk.flat[sl.start::_num_samples(X) + 1] = 0
         if reduce_func is not None:
             chunk_size = D_chunk.shape[0]
@@ -1307,91 +718,6 @@ def pairwise_distances_chunked(X, Y=None, reduce_func=None,
 
 
 def pairwise_distances(X, Y=None, metric="euclidean", n_jobs=None, **kwds):
-    """ Compute the distance matrix from a vector array X and optional Y.
-
-    This method takes either a vector array or a distance matrix, and returns
-    a distance matrix. If the input is a vector array, the distances are
-    computed. If the input is a distances matrix, it is returned instead.
-
-    This method provides a safe way to take a distance matrix as input, while
-    preserving compatibility with many other algorithms that take a vector
-    array.
-
-    If Y is given (default is None), then the returned matrix is the pairwise
-    distance between the arrays from both X and Y.
-
-    Valid values for metric are:
-
-    - From scikit-learn: ['cityblock', 'cosine', 'euclidean', 'l1', 'l2',
-      'manhattan']. These metrics support sparse matrix inputs.
-
-    - From scipy.spatial.distance: ['braycurtis', 'canberra', 'chebyshev',
-      'correlation', 'dice', 'hamming', 'jaccard', 'kulsinski', 'mahalanobis',
-      'minkowski', 'rogerstanimoto', 'russellrao', 'seuclidean',
-      'sokalmichener', 'sokalsneath', 'sqeuclidean', 'yule']
-      See the documentation for scipy.spatial.distance for details on these
-      metrics. These metrics do not support sparse matrix inputs.
-
-    Note that in the case of 'cityblock', 'cosine' and 'euclidean' (which are
-    valid scipy.spatial.distance metrics), the scikit-learn implementation
-    will be used, which is faster and has support for sparse matrices (except
-    for 'cityblock'). For a verbose description of the metrics from
-    scikit-learn, see the __doc__ of the sklearn.pairwise.distance_metrics
-    function.
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array [n_samples_a, n_samples_a] if metric == "precomputed", or, \
-             [n_samples_a, n_features] otherwise
-        Array of pairwise distances between samples, or a feature array.
-
-    Y : array [n_samples_b, n_features], optional
-        An optional second feature array. Only allowed if
-        metric != "precomputed".
-
-    metric : string, or callable
-        The metric to use when calculating distance between instances in a
-        feature array. If metric is a string, it must be one of the options
-        allowed by scipy.spatial.distance.pdist for its metric parameter, or
-        a metric listed in pairwise.PAIRWISE_DISTANCE_FUNCTIONS.
-        If metric is "precomputed", X is assumed to be a distance matrix.
-        Alternatively, if metric is a callable function, it is called on each
-        pair of instances (rows) and the resulting value recorded. The callable
-        should take two arrays from X as input and return a value indicating
-        the distance between them.
-
-    n_jobs : int or None, optional (default=None)
-        The number of jobs to use for the computation. This works by breaking
-        down the pairwise matrix into n_jobs even slices and computing them in
-        parallel.
-
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    **kwds : optional keyword parameters
-        Any further parameters are passed directly to the distance function.
-        If using a scipy.spatial.distance metric, the parameters are still
-        metric dependent. See the scipy docs for usage examples.
-
-    Returns
-    -------
-    D : array [n_samples_a, n_samples_a] or [n_samples_a, n_samples_b]
-        A distance matrix D such that D_{i, j} is the distance between the
-        ith and jth vectors of the given matrix X, if Y is None.
-        If Y is not None, then D_{i, j} is the distance between the ith array
-        from X and the jth array from Y.
-
-    See also
-    --------
-    pairwise_distances_chunked : performs the same calculation as this
-        function, but returns a generator of chunks of the distance matrix, in
-        order to limit memory usage.
-    paired_distances : Computes the distances between corresponding
-                       elements of two arrays
-    """
     if (metric not in _VALID_METRICS and
             not callable(metric) and metric != "precomputed"):
         raise ValueError("Unknown metric %s. "
@@ -1417,7 +743,6 @@ def pairwise_distances(X, Y=None, metric="euclidean", n_jobs=None, **kwds):
         dtype = bool if metric in PAIRWISE_BOOLEAN_FUNCTIONS else None
         X, Y = check_pairwise_arrays(X, Y, dtype=dtype)
 
-        # precompute data-derived metric params
         params = _precompute_metric_params(X, Y, metric=metric, **kwds)
         kwds.update(**params)
 
@@ -1429,7 +754,6 @@ def pairwise_distances(X, Y=None, metric="euclidean", n_jobs=None, **kwds):
     return _parallel_pairwise(X, Y, func, n_jobs, **kwds)
 
 
-# These distances recquire boolean arrays, when using scipy.spatial.distance
 PAIRWISE_BOOLEAN_FUNCTIONS = [
     'dice',
     'jaccard',
@@ -1443,10 +767,7 @@ PAIRWISE_BOOLEAN_FUNCTIONS = [
 ]
 
 
-# Helper functions - distance
 PAIRWISE_KERNEL_FUNCTIONS = {
-    # If updating this dictionary, update the doc in both distance_metrics()
-    # and also in pairwise_distances()!
     'additive_chi2': additive_chi2_kernel,
     'chi2': chi2_kernel,
     'linear': linear_kernel,
@@ -1459,29 +780,6 @@ PAIRWISE_KERNEL_FUNCTIONS = {
 
 
 def kernel_metrics():
-    """ Valid metrics for pairwise_kernels
-
-    This function simply returns the valid pairwise distance metrics.
-    It exists, however, to allow for a verbose description of the mapping for
-    each of the valid strings.
-
-    The valid distance metrics, and the function they map to, are:
-      ===============   ========================================
-      metric            Function
-      ===============   ========================================
-      'additive_chi2'   sklearn.pairwise.additive_chi2_kernel
-      'chi2'            sklearn.pairwise.chi2_kernel
-      'linear'          sklearn.pairwise.linear_kernel
-      'poly'            sklearn.pairwise.polynomial_kernel
-      'polynomial'      sklearn.pairwise.polynomial_kernel
-      'rbf'             sklearn.pairwise.rbf_kernel
-      'laplacian'       sklearn.pairwise.laplacian_kernel
-      'sigmoid'         sklearn.pairwise.sigmoid_kernel
-      'cosine'          sklearn.pairwise.cosine_similarity
-      ===============   ========================================
-
-    Read more in the :ref:`User Guide <metrics>`.
-    """
     return PAIRWISE_KERNEL_FUNCTIONS
 
 
@@ -1500,72 +798,6 @@ KERNEL_PARAMS = {
 
 def pairwise_kernels(X, Y=None, metric="linear", filter_params=False,
                      n_jobs=None, **kwds):
-    """Compute the kernel between arrays X and optional array Y.
-
-    This method takes either a vector array or a kernel matrix, and returns
-    a kernel matrix. If the input is a vector array, the kernels are
-    computed. If the input is a kernel matrix, it is returned instead.
-
-    This method provides a safe way to take a kernel matrix as input, while
-    preserving compatibility with many other algorithms that take a vector
-    array.
-
-    If Y is given (default is None), then the returned matrix is the pairwise
-    kernel between the arrays from both X and Y.
-
-    Valid values for metric are::
-        ['rbf', 'sigmoid', 'polynomial', 'poly', 'linear', 'cosine']
-
-    Read more in the :ref:`User Guide <metrics>`.
-
-    Parameters
-    ----------
-    X : array [n_samples_a, n_samples_a] if metric == "precomputed", or, \
-             [n_samples_a, n_features] otherwise
-        Array of pairwise kernels between samples, or a feature array.
-
-    Y : array [n_samples_b, n_features]
-        A second feature array only if X has shape [n_samples_a, n_features].
-
-    metric : string, or callable
-        The metric to use when calculating kernel between instances in a
-        feature array. If metric is a string, it must be one of the metrics
-        in pairwise.PAIRWISE_KERNEL_FUNCTIONS.
-        If metric is "precomputed", X is assumed to be a kernel matrix.
-        Alternatively, if metric is a callable function, it is called on each
-        pair of instances (rows) and the resulting value recorded. The callable
-        should take two arrays from X as input and return a value indicating
-        the distance between them.
-
-    filter_params : boolean
-        Whether to filter invalid parameters or not.
-
-    n_jobs : int or None, optional (default=None)
-        The number of jobs to use for the computation. This works by breaking
-        down the pairwise matrix into n_jobs even slices and computing them in
-        parallel.
-
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    **kwds : optional keyword parameters
-        Any further parameters are passed directly to the kernel function.
-
-    Returns
-    -------
-    K : array [n_samples_a, n_samples_a] or [n_samples_a, n_samples_b]
-        A kernel matrix K such that K_{i, j} is the kernel between the
-        ith and jth vectors of the given matrix X, if Y is None.
-        If Y is not None, then K_{i, j} is the kernel between the ith array
-        from X and the jth array from Y.
-
-    Notes
-    -----
-    If metric is 'precomputed', Y is ignored and X is returned.
-
-    """
-    # import GPKernel locally to prevent circular imports
     from ..gaussian_process.kernels import Kernel as GPKernel
 
     if metric == "precomputed":

@@ -1,0 +1,33 @@
+sideword/1  sklearn/linear_model/bayes.py  32 records  ~1520 tok
+<module>                                                  doc   3L
+<module>#import:math                                      lead  2L
+BayesianRidge                                             lead  2L
+BayesianRidge.fit                                         doc   19L
+BayesianRidge.fit#if:sample_weight is not None/assign:X, y lead  1L
+BayesianRidge.fit#assign:eps                              lead  1L
+BayesianRidge.fit#assign:alpha_                           lead  2L
+BayesianRidge.fit#for:iter_ in range(self.n_iter)         lead  1L
+BayesianRidge.fit#for:iter_ in range(self.n_iter)/assign:coef_, rmse_ lead  2L
+BayesianRidge.fit#for:iter_ in range(self.n_iter)/if:self.compute_score/assign:s lead  1L
+BayesianRidge.fit#for:iter_ in range(self.n_iter)/assign:gamma_ lead  1L
+BayesianRidge.fit#for:iter_ in range(self.n_iter)/if:iter_ != 0 and np.sum(np.abs(coef_old_ - coef_)) < self.tol lead  1L
+BayesianRidge.alpha_                                      lead  2L
+BayesianRidge.fit#if:self.compute_score/assign:s          lead  1L
+BayesianRidge.fit#assign:scaled_sigma_                    lead  1L
+BayesianRidge.predict                                     doc   21L
+BayesianRidge._update_coef_                               doc   6L
+BayesianRidge._log_marginal_likelihood                    doc   1L
+BayesianRidge._log_marginal_likelihood#if:n_samples > n_features lead  3L
+ARDRegression                                             lead  2L
+ARDRegression.fit                                         doc   17L
+ARDRegression.fit#assign:keep_lambda                      lead  1L
+ARDRegression.fit#assign:eps                              lead  1L
+ARDRegression.fit#assign:alpha_                           lead  2L
+ARDRegression.fit.update_sigma                            lead  1L
+ARDRegression.fit#for:iter_ in range(self.n_iter)         lead  1L
+ARDRegression.fit#for:iter_ in range(self.n_iter)/assign:rmse_ lead  1L
+ARDRegression.fit#for:iter_ in range(self.n_iter)/assign:keep_lambda lead  1L
+ARDRegression.fit#for:iter_ in range(self.n_iter)/if:self.compute_score lead  1L
+ARDRegression.fit#for:iter_ in range(self.n_iter)/if:iter_ > 0 and np.sum(np.abs(coef_old_ - coef_)) < self.tol lead  1L
+ARDRegression.fit#assign:sigma_                           lead  1L
+ARDRegression.predict                                     doc   21L

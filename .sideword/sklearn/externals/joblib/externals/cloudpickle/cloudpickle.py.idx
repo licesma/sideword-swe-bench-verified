@@ -1,0 +1,106 @@
+sideword/1  sklearn/externals/joblib/externals/cloudpickle/cloudpickle.py  105 records  ~4880 tok
+<module>                                                  doc     42L
+DEFAULT_PROTOCOL                                          lead    3L
+_dynamic_modules_globals                                  lead    2L
+_DynamicModuleFuncGlobals                                 doc     7L
+_make_cell_set_template_code                              doc     23L
+_make_cell_set_template_code.inner#expr:lambda: cell      trail   1L
+_make_cell_set_template_code#if:not PY3                   lead    3L
+_make_cell_set_template_code#if:not PY3/return/arg:co.co_cellvars trail   1L
+_make_cell_set_template_code#if:not PY3/else/return/arg:co.co_cellvars trail   1L
+cell_set                                                  doc     2L
+STORE_GLOBAL                                              lead    1L
+_get_dict_new                                             lead    1L
+_BUILTIN_TYPE_CONSTRUCTORS                                lead    2L
+_walk_global_ops~1                                        doc     4L
+_walk_global_ops~2                                        doc     4L
+CloudPickler.modules                                      lead    1L
+CloudPickler.globals_ref                                  lead    1L
+CloudPickler.save_module                                  doc     3L
+CloudPickler.save_codeobject                              doc     3L
+CloudPickler.save_function                                doc     5L
+CloudPickler.save_function#try~1/except:TypeError/assign:should_special_case lead    1L
+CloudPickler.save_function#if:should_special_case/return  lead    9L
+CloudPickler.save_function#try~2/assign:modname           lead    2L
+CloudPickler.save_function#try~3                          lead    1L
+CloudPickler.save_function#try~3/except:KeyError/assign:modname lead    1L
+CloudPickler.save_function#if:not hasattr(obj, '__code__') lead    7L
+CloudPickler.save_function#if:islambda(obj) or getattr(obj.__code__, 'co_filename', None) == '<stdin>' or themodule is None lead    3L
+CloudPickler.save_function#if:islambda(obj) or getattr(obj.__code__, 'co_filename', None) == '<stdin>' or themodule is None/else/if:lookedup_by_name is None or lookedup_by_name is not obj lead    1L
+CloudPickler.save_function#if:obj.__dict__/call:self.save~1 lead    1L
+CloudPickler._save_subimports                             doc     4L
+CloudPickler._save_subimports#for:x in top_level_dependencies lead    1L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/assign:prefix lead    1L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/for:name in list(sys.modules) lead    2L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/for:name in list(sys.modules)/if:name is not None and name.startswith(prefix) lead    1L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/for:name in list(sys.modules)/if:name is not None and name.startswith(prefix)/assign:tokens lead    1L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/for:name in list(sys.modules)/if:name is not None and name.startswith(prefix)/if:not tokens - set(code.co_names)/call:self.save lead    1L
+CloudPickler._save_subimports#for:x in top_level_dependencies/if:isinstance(x, types.ModuleType) and hasattr(x, '__package__') and x.__package__/for:name in list(sys.modules)/if:name is not None and name.startswith(prefix)/if:not tokens - set(code.co_names)/call:self.write lead    1L
+CloudPickler.save_dynamic_class                           doc     7L
+CloudPickler.save_dynamic_class#assign:clsdict/arg:obj.__dict__ trail   1L
+CloudPickler.save_dynamic_class#if:"_abc_impl" in clsdict lead    3L
+CloudPickler.save_dynamic_class#assign:type_kwargs        lead    3L
+CloudPickler.save_dynamic_class#assign:__dict__           lead    2L
+CloudPickler.save_dynamic_class#call:save~1               lead~1  11L
+CloudPickler.save_dynamic_class#call:save~1               lead~2  1L
+CloudPickler.save_dynamic_class#call:write~1              lead    1L
+CloudPickler.save_dynamic_class#assign:tp                 lead    1L
+CloudPickler.save_dynamic_class#call:save~2               lead    2L
+CloudPickler.save_dynamic_class#call:write~2              lead    1L
+CloudPickler.save_dynamic_class#call:write~3              lead    1L
+CloudPickler.save_function_tuple                          doc     11L
+CloudPickler.save_function_tuple#call:save~1/arg:_fill_function trail   1L
+CloudPickler.save_function_tuple#call:write~1/arg:pickle.MARK trail   1L
+CloudPickler.save_function_tuple#call:save~2              lead    1L
+CloudPickler.save_function_tuple#assign:state             lead    1L
+CloudPickler.save_function_tuple#call:write~4/arg:pickle.REDUCE trail   1L
+CloudPickler.extract_code_globals                         doc     3L
+CloudPickler.extract_code_globals#if:out_names is None/try/except:AttributeError/assign:out_names lead    1L
+CloudPickler.extract_code_globals#if:out_names is None/try/else/if:co.co_consts lead    1L
+CloudPickler.extract_func_data                            doc     4L
+CloudPickler.extract_func_data#assign:func_global_refs    lead    1L
+CloudPickler.extract_func_data#assign:f_globals           lead    1L
+CloudPickler.extract_func_data#assign:defaults            lead    1L
+CloudPickler.extract_func_data#assign:closure             lead    1L
+CloudPickler.extract_func_data#assign:dct                 lead    1L
+CloudPickler.extract_func_data#if:base_globals is None/if:hasattr(func, '__module__') and func.__module__ is not None lead    4L
+CloudPickler.save_global                                  doc     6L
+CloudPickler.save_instancemethod#if:obj.__self__ is None  lead    1L
+CloudPickler.save_inst                                    doc     1L
+CloudPickler.save_inst#assign:f                           lead    1L
+CloudPickler.save_inst#if:f/call:f/arg:self               trail   1L
+CloudPickler.save_inst#if:hasattr(obj, '__getinitargs__')/call:len/arg:args trail   1L
+CloudPickler.save_property#call:self.save_reduce          lead    1L
+CloudPickler.save_itemgetter                              doc     1L
+CloudPickler.save_attrgetter                              doc     1L
+CloudPickler.save_file                                    doc     1L
+CloudPickler.save_file#try~1/import:StringIO              trail   1L
+CloudPickler.save_file#try~2/assign:curloc                lead    1L
+CloudPickler#try                                          trail   1L
+CloudPickler#try/except:NameError                         trail   1L
+CloudPickler.inject_addons                                doc     1L
+is_tornado_coroutine                                      lead    1L
+is_tornado_coroutine                                      doc     4L
+is_tornado_coroutine#if:not hasattr(gen, "is_coroutine_function")/return lead    1L
+dump                                                      lead    1L
+dump                                                      doc     9L
+dumps                                                     doc     9L
+load                                                      lead    1L
+subimport                                                 lead    1L
+_restore_attr                                             lead    1L
+_modules_to_main                                          doc     1L
+_genpartial                                               lead    1L
+_get_cell_contents#try/except:ValueError/return           lead    1L
+instance                                                  doc     12L
+_empty_cell_value                                         doc     2L
+_fill_function                                            doc     4L
+_fill_function#if:len(args) == 2/elif:len(args) == 5/assign:func lead    2L
+_fill_function#if:len(args) == 2/elif:len(args) == 6/assign:func lead    2L
+_fill_function#for:k, v in state['globals'].items()       lead    1L
+_make_empty_cell#if:False/assign:cell                     lead    1L
+_make_skel_func                                           doc     4L
+_make_skel_func#if:base_globals is None/elif:isinstance(base_globals, str)/try/assign:base_globals lead    3L
+_rehydrate_skeleton_class                                 doc     4L
+_is_dynamic                                               doc     4L
+_is_dynamic#if:hasattr(module, '__file__')                lead    1L
+_is_dynamic#if:hasattr(module, '__spec__')/else/import:imp lead    1L

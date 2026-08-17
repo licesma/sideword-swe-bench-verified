@@ -1,0 +1,7 @@
+sideword/1  examples/text/plot_hashing_vs_dict_vectorizer.py  6 records  ~290 tok
+<module>                     doc   16L
+<module>#import:collections  lead  2L
+n_nonzero_columns            doc   1L
+tokens                       doc   5L
+token_freqs                  doc   1L
+categories                   post  2L

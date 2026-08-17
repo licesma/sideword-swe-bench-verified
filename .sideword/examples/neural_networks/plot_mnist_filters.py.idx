@@ -1,0 +1,6 @@
+sideword/1  examples/neural_networks/plot_mnist_filters.py  5 records  ~370 tok
+<module>                         doc   22L
+<module>#assign:X, y             lead  1L
+<module>#assign:X_train, X_test  lead  1L
+mlp                              lead  2L
+<module>#assign:vmin, vmax       lead  1L

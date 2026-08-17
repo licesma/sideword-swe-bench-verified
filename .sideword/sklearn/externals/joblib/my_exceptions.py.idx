@@ -1,0 +1,15 @@
+sideword/1  sklearn/externals/joblib/my_exceptions.py  14 records  ~610 tok
+<module>                                                  doc   3L
+<module>#import:._compat                                  lead  3L
+JoblibException                                           doc   1L
+JoblibException.__init__#call:Exception.__init__          lead  11L
+TransportableException                                    doc   3L
+TransportableException.__init__#call:JoblibException.__init__ lead  2L
+TransportableException.unwrap#assign:exception_type       lead  1L
+WorkerInterrupt                                           doc   3L
+_mk_exception#if:issubclass(exception, JoblibException)/return lead  1L
+_mk_exception#if:name is None                             lead  2L
+_mk_exception#if:this_name in _exception_mapping/assign:this_exception lead  1L
+_mk_exception#if:this_name in _exception_mapping/else/if:exception is Exception/return lead  2L
+_mk_exception#if:this_name in _exception_mapping/else/try/except:TypeError/assign:this_exception lead  4L
+<module>#call:locals().update                             lead  2L

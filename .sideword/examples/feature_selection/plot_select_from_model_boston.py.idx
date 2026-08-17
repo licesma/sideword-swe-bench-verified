@@ -1,0 +1,8 @@
+sideword/1  examples/feature_selection/plot_select_from_model_boston.py  7 records  ~210 tok
+<module>                       doc   8L
+<module>                       lead  2L
+boston                         lead  1L
+clf                            lead  1L
+sfm                            lead  1L
+<module>#while:n_features > 2  lead  3L
+<module>#call:plt.title        lead  1L

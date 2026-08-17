@@ -1,0 +1,5 @@
+sideword/1  sklearn/externals/joblib/testing.py  4 records  ~100 tok
+<module>                                        doc   3L
+warnings_to_stdout                              doc   2L
+warnings_to_stdout#assign:warnings.showwarning  post  1L
+check_subprocess_call                           doc   5L

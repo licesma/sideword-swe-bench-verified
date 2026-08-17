@@ -1,0 +1,21 @@
+sideword/1  examples/manifold/plot_lle_digits.py  20 records  ~930 tok
+<module>                                                  doc    18L
+<module>#call:print~1                                     lead   5L
+plot_embedding                                            lead   2L
+plot_embedding#if:hasattr(offsetbox, 'AnnotationBbox')/assign:shown_images lead   1L
+plot_embedding#if:hasattr(offsetbox, 'AnnotationBbox')/assign:shown_images/arg:[[1., 1.]]/item:[1., 1.]/item:1.~1 trail  1L
+plot_embedding#if:hasattr(offsetbox, 'AnnotationBbox')/for:i in range(X.shape[0])/if:np.min(dist) < 4e-3/continue lead   1L
+n_img_per_row                                             lead   2L
+<module>#call:print~2                                     lead   2L
+<module>#call:print~3                                     lead   2L
+<module>#call:print~4                                     lead   2L
+<module>#assign:X2.flat[::X.shape[1] + 1]                 trail  1L
+<module>#call:print~5                                     lead   2L
+<module>#call:print~7                                     lead   2L
+<module>#call:print~9                                     lead   2L
+<module>#call:print~11                                    lead   2L
+<module>#call:print~13                                    lead   2L
+<module>#call:print~15                                    lead   2L
+<module>#call:print~17                                    lead   2L
+<module>#call:print~18                                    lead   2L
+<module>#call:print~19                                    lead   2L

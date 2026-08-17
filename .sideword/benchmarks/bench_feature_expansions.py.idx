@@ -1,0 +1,5 @@
+sideword/1  benchmarks/bench_feature_expansions.py  4 records  ~75 tok
+t0                                                        lead   1L
+<module>#for:trial in range(trials)/for:density in densities/for:dim_index, dim in enumerate(dimensionalities)/assign:t0~2 lead   1L
+csr_linestyle#item:(3, 1, 1, 1, 1, 1)/item:3              trail  1L
+dense_linestyle#item:0                                    trail  1L

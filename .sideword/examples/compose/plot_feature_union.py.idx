@@ -1,0 +1,8 @@
+sideword/1  examples/compose/plot_feature_union.py  7 records  ~300 tok
+<module>                          doc   16L
+<module>#import:sklearn.pipeline  lead  3L
+pca                               lead  1L
+selection                         lead  1L
+combined_features                 lead  1L
+X_features                        lead  1L
+pipeline                          lead  1L

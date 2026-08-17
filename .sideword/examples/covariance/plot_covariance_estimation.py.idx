@@ -1,0 +1,17 @@
+sideword/1  examples/covariance/plot_covariance_estimation.py  16 records  ~820 tok
+<module>                               doc     43L
+<module>#assign:n_features, n_samples  lead    2L
+coloring_matrix                        lead    1L
+shrinkages                             lead~1  2L
+shrinkages                             lead~2  1L
+real_cov                               lead    2L
+tuned_parameters                       lead~1  2L
+tuned_parameters                       lead~2  1L
+lw                                     lead    1L
+oa                                     lead    1L
+fig                                    lead    2L
+<module>#call:plt.loglog               lead    1L
+lik_max                                lead    1L
+<module>#call:plt.vlines~1             lead    1L
+<module>#call:plt.vlines~2             lead    1L
+<module>#call:plt.vlines~3             lead    1L

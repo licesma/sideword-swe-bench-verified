@@ -1,9 +1,4 @@
-"""Orthogonal matching pursuit algorithms
-"""
 
-# Author: Vlad Niculae
-#
-# License: BSD 3 clause
 
 import warnings
 from math import sqrt
@@ -25,51 +20,9 @@ dependence in the dictionary. The requested precision might not have been met.
 
 def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
                   return_path=False):
-    """Orthogonal Matching Pursuit step using the Cholesky decomposition.
-
-    Parameters
-    ----------
-    X : array, shape (n_samples, n_features)
-        Input dictionary. Columns are assumed to have unit norm.
-
-    y : array, shape (n_samples,)
-        Input targets
-
-    n_nonzero_coefs : int
-        Targeted number of non-zero elements
-
-    tol : float
-        Targeted squared error, if not None overrides n_nonzero_coefs.
-
-    copy_X : bool, optional
-        Whether the design matrix X must be copied by the algorithm. A false
-        value is only helpful if X is already Fortran-ordered, otherwise a
-        copy is made anyway.
-
-    return_path : bool, optional. Default: False
-        Whether to return every value of the nonzero coefficients along the
-        forward path. Useful for cross-validation.
-
-    Returns
-    -------
-    gamma : array, shape (n_nonzero_coefs,)
-        Non-zero elements of the solution
-
-    idx : array, shape (n_nonzero_coefs,)
-        Indices of the positions of the elements in gamma within the solution
-        vector
-
-    coef : array, shape (n_features, n_nonzero_coefs)
-        The first k values of column k correspond to the coefficient value
-        for the active features at that step. The lower left triangle contains
-        garbage. Only returned if ``return_path=True``.
-
-    n_active : int
-        Number of active features at convergence.
-    """
     if copy_X:
         X = X.copy('F')
-    else:  # even if we are allowed to overwrite, still copy it if bad order
+    else:
         X = np.asfortranarray(X)
 
     min_float = np.finfo(X.dtype).eps
@@ -80,7 +33,7 @@ def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
     residual = y
     gamma = np.empty(0)
     n_active = 0
-    indices = np.arange(X.shape[1])  # keeping track of swapping
+    indices = np.arange(X.shape[1])
 
     max_features = X.shape[1] if tol is not None else n_nonzero_coefs
 
@@ -92,12 +45,10 @@ def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
     while True:
         lam = np.argmax(np.abs(np.dot(X.T, residual)))
         if lam < n_active or alpha[lam] ** 2 < min_float:
-            # atom already selected or inner product too small
             warnings.warn(premature, RuntimeWarning, stacklevel=2)
             break
 
         if n_active > 0:
-            # Updates the Cholesky decomposition of X' X
             L[n_active, :n_active] = np.dot(X[:, :n_active].T, X[:, lam])
             linalg.solve_triangular(L[:n_active, :n_active],
                                     L[n_active, :n_active],
@@ -106,7 +57,7 @@ def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
                                     check_finite=False)
             v = nrm2(L[n_active, :n_active]) ** 2
             Lkk = linalg.norm(X[:, lam]) ** 2 - v
-            if Lkk <= min_float:  # selected atoms are dependent
+            if Lkk <= min_float:
                 warnings.warn(premature, RuntimeWarning, stacklevel=2)
                 break
             L[n_active, n_active] = sqrt(Lkk)
@@ -118,7 +69,6 @@ def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
         indices[n_active], indices[lam] = indices[lam], indices[n_active]
         n_active += 1
 
-        # solves LL'x = X'y as a composition of two triangular systems
         gamma, _ = potrs(L[:n_active, :n_active], alpha[:n_active], lower=True,
                          overwrite_b=False)
 
@@ -138,57 +88,6 @@ def _cholesky_omp(X, y, n_nonzero_coefs, tol=None, copy_X=True,
 
 def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
               copy_Gram=True, copy_Xy=True, return_path=False):
-    """Orthogonal Matching Pursuit step on a precomputed Gram matrix.
-
-    This function uses the Cholesky decomposition method.
-
-    Parameters
-    ----------
-    Gram : array, shape (n_features, n_features)
-        Gram matrix of the input data matrix
-
-    Xy : array, shape (n_features,)
-        Input targets
-
-    n_nonzero_coefs : int
-        Targeted number of non-zero elements
-
-    tol_0 : float
-        Squared norm of y, required if tol is not None.
-
-    tol : float
-        Targeted squared error, if not None overrides n_nonzero_coefs.
-
-    copy_Gram : bool, optional
-        Whether the gram matrix must be copied by the algorithm. A false
-        value is only helpful if it is already Fortran-ordered, otherwise a
-        copy is made anyway.
-
-    copy_Xy : bool, optional
-        Whether the covariance vector Xy must be copied by the algorithm.
-        If False, it may be overwritten.
-
-    return_path : bool, optional. Default: False
-        Whether to return every value of the nonzero coefficients along the
-        forward path. Useful for cross-validation.
-
-    Returns
-    -------
-    gamma : array, shape (n_nonzero_coefs,)
-        Non-zero elements of the solution
-
-    idx : array, shape (n_nonzero_coefs,)
-        Indices of the positions of the elements in gamma within the solution
-        vector
-
-    coefs : array, shape (n_features, n_nonzero_coefs)
-        The first k values of column k correspond to the coefficient value
-        for the active features at that step. The lower left triangle contains
-        garbage. Only returned if ``return_path=True``.
-
-    n_active : int
-        Number of active features at convergence.
-    """
     Gram = Gram.copy('F') if copy_Gram else np.asfortranarray(Gram)
 
     if copy_Xy or not Xy.flags.writeable:
@@ -198,7 +97,7 @@ def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
     nrm2, swap = linalg.get_blas_funcs(('nrm2', 'swap'), (Gram,))
     potrs, = get_lapack_funcs(('potrs',), (Gram,))
 
-    indices = np.arange(len(Gram))  # keeping track of swapping
+    indices = np.arange(len(Gram))
     alpha = Xy
     tol_curr = tol_0
     delta = 0
@@ -216,7 +115,6 @@ def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
     while True:
         lam = np.argmax(np.abs(alpha))
         if lam < n_active or alpha[lam] ** 2 < min_float:
-            # selected same atom twice, or inner product too small
             warnings.warn(premature, RuntimeWarning, stacklevel=3)
             break
         if n_active > 0:
@@ -228,7 +126,7 @@ def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
                                     check_finite=False)
             v = nrm2(L[n_active, :n_active]) ** 2
             Lkk = Gram[lam, lam] - v
-            if Lkk <= min_float:  # selected atoms are dependent
+            if Lkk <= min_float:
                 warnings.warn(premature, RuntimeWarning, stacklevel=3)
                 break
             L[n_active, n_active] = sqrt(Lkk)
@@ -240,7 +138,6 @@ def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
         indices[n_active], indices[lam] = indices[lam], indices[n_active]
         Xy[n_active], Xy[lam] = Xy[lam], Xy[n_active]
         n_active += 1
-        # solves LL'x = X'y as a composition of two triangular systems
         gamma, _ = potrs(L[:n_active, :n_active], Xy[:n_active], lower=True,
                          overwrite_b=False)
         if return_path:
@@ -265,94 +162,14 @@ def _gram_omp(Gram, Xy, n_nonzero_coefs, tol_0=None, tol=None,
 def orthogonal_mp(X, y, n_nonzero_coefs=None, tol=None, precompute=False,
                   copy_X=True, return_path=False,
                   return_n_iter=False):
-    r"""Orthogonal Matching Pursuit (OMP)
-
-    Solves n_targets Orthogonal Matching Pursuit problems.
-    An instance of the problem has the form:
-
-    When parametrized by the number of non-zero coefficients using
-    `n_nonzero_coefs`:
-    argmin ||y - X\gamma||^2 subject to ||\gamma||_0 <= n_{nonzero coefs}
-
-    When parametrized by error using the parameter `tol`:
-    argmin ||\gamma||_0 subject to ||y - X\gamma||^2 <= tol
-
-    Read more in the :ref:`User Guide <omp>`.
-
-    Parameters
-    ----------
-    X : array, shape (n_samples, n_features)
-        Input data. Columns are assumed to have unit norm.
-
-    y : array, shape (n_samples,) or (n_samples, n_targets)
-        Input targets
-
-    n_nonzero_coefs : int
-        Desired number of non-zero entries in the solution. If None (by
-        default) this value is set to 10% of n_features.
-
-    tol : float
-        Maximum norm of the residual. If not None, overrides n_nonzero_coefs.
-
-    precompute : {True, False, 'auto'},
-        Whether to perform precomputations. Improves performance when n_targets
-        or n_samples is very large.
-
-    copy_X : bool, optional
-        Whether the design matrix X must be copied by the algorithm. A false
-        value is only helpful if X is already Fortran-ordered, otherwise a
-        copy is made anyway.
-
-    return_path : bool, optional. Default: False
-        Whether to return every value of the nonzero coefficients along the
-        forward path. Useful for cross-validation.
-
-    return_n_iter : bool, optional default False
-        Whether or not to return the number of iterations.
-
-    Returns
-    -------
-    coef : array, shape (n_features,) or (n_features, n_targets)
-        Coefficients of the OMP solution. If `return_path=True`, this contains
-        the whole coefficient path. In this case its shape is
-        (n_features, n_features) or (n_features, n_targets, n_features) and
-        iterating over the last axis yields coefficients in increasing order
-        of active features.
-
-    n_iters : array-like or int
-        Number of active features across every target. Returned only if
-        `return_n_iter` is set to True.
-
-    See also
-    --------
-    OrthogonalMatchingPursuit
-    orthogonal_mp_gram
-    lars_path
-    decomposition.sparse_encode
-
-    Notes
-    -----
-    Orthogonal matching pursuit was introduced in S. Mallat, Z. Zhang,
-    Matching pursuits with time-frequency dictionaries, IEEE Transactions on
-    Signal Processing, Vol. 41, No. 12. (December 1993), pp. 3397-3415.
-    (http://blanche.polytechnique.fr/~mallat/papiers/MallatPursuit93.pdf)
-
-    This implementation is based on Rubinstein, R., Zibulevsky, M. and Elad,
-    M., Efficient Implementation of the K-SVD Algorithm using Batch Orthogonal
-    Matching Pursuit Technical Report - CS Technion, April 2008.
-    https://www.cs.technion.ac.il/~ronrubin/Publications/KSVD-OMP-v2.pdf
-
-    """
     X = check_array(X, order='F', copy=copy_X)
     copy_X = False
     if y.ndim == 1:
         y = y.reshape(-1, 1)
     y = check_array(y)
-    if y.shape[1] > 1:  # subsequent targets will be affected
+    if y.shape[1] > 1:
         copy_X = True
     if n_nonzero_coefs is None and tol is None:
-        # default for n_nonzero_coefs is 0.1 * n_features
-        # but at least one.
         n_nonzero_coefs = max(int(0.1 * X.shape[1]), 1)
     if tol is not None and tol < 0:
         raise ValueError("Epsilon cannot be negative")
@@ -408,91 +225,15 @@ def orthogonal_mp_gram(Gram, Xy, n_nonzero_coefs=None, tol=None,
                        norms_squared=None, copy_Gram=True,
                        copy_Xy=True, return_path=False,
                        return_n_iter=False):
-    """Gram Orthogonal Matching Pursuit (OMP)
-
-    Solves n_targets Orthogonal Matching Pursuit problems using only
-    the Gram matrix X.T * X and the product X.T * y.
-
-    Read more in the :ref:`User Guide <omp>`.
-
-    Parameters
-    ----------
-    Gram : array, shape (n_features, n_features)
-        Gram matrix of the input data: X.T * X
-
-    Xy : array, shape (n_features,) or (n_features, n_targets)
-        Input targets multiplied by X: X.T * y
-
-    n_nonzero_coefs : int
-        Desired number of non-zero entries in the solution. If None (by
-        default) this value is set to 10% of n_features.
-
-    tol : float
-        Maximum norm of the residual. If not None, overrides n_nonzero_coefs.
-
-    norms_squared : array-like, shape (n_targets,)
-        Squared L2 norms of the lines of y. Required if tol is not None.
-
-    copy_Gram : bool, optional
-        Whether the gram matrix must be copied by the algorithm. A false
-        value is only helpful if it is already Fortran-ordered, otherwise a
-        copy is made anyway.
-
-    copy_Xy : bool, optional
-        Whether the covariance vector Xy must be copied by the algorithm.
-        If False, it may be overwritten.
-
-    return_path : bool, optional. Default: False
-        Whether to return every value of the nonzero coefficients along the
-        forward path. Useful for cross-validation.
-
-    return_n_iter : bool, optional default False
-        Whether or not to return the number of iterations.
-
-    Returns
-    -------
-    coef : array, shape (n_features,) or (n_features, n_targets)
-        Coefficients of the OMP solution. If `return_path=True`, this contains
-        the whole coefficient path. In this case its shape is
-        (n_features, n_features) or (n_features, n_targets, n_features) and
-        iterating over the last axis yields coefficients in increasing order
-        of active features.
-
-    n_iters : array-like or int
-        Number of active features across every target. Returned only if
-        `return_n_iter` is set to True.
-
-    See also
-    --------
-    OrthogonalMatchingPursuit
-    orthogonal_mp
-    lars_path
-    decomposition.sparse_encode
-
-    Notes
-    -----
-    Orthogonal matching pursuit was introduced in G. Mallat, Z. Zhang,
-    Matching pursuits with time-frequency dictionaries, IEEE Transactions on
-    Signal Processing, Vol. 41, No. 12. (December 1993), pp. 3397-3415.
-    (http://blanche.polytechnique.fr/~mallat/papiers/MallatPursuit93.pdf)
-
-    This implementation is based on Rubinstein, R., Zibulevsky, M. and Elad,
-    M., Efficient Implementation of the K-SVD Algorithm using Batch Orthogonal
-    Matching Pursuit Technical Report - CS Technion, April 2008.
-    https://www.cs.technion.ac.il/~ronrubin/Publications/KSVD-OMP-v2.pdf
-
-    """
     Gram = check_array(Gram, order='F', copy=copy_Gram)
     Xy = np.asarray(Xy)
     if Xy.ndim > 1 and Xy.shape[1] > 1:
-        # or subsequent target will be affected
         copy_Gram = True
     if Xy.ndim == 1:
         Xy = Xy[:, np.newaxis]
         if tol is not None:
             norms_squared = [norms_squared]
     if copy_Xy or not Xy.flags.writeable:
-        # Make the copy once instead of many times in _gram_omp itself.
         Xy = Xy.copy()
 
     if n_nonzero_coefs is None and tol is None:
@@ -625,22 +366,6 @@ class OrthogonalMatchingPursuit(LinearModel, RegressorMixin):
         self.precompute = precompute
 
     def fit(self, X, y):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data.
-
-        y : array-like, shape (n_samples,) or (n_samples, n_targets)
-            Target values. Will be cast to X's dtype if necessary
-
-
-        Returns
-        -------
-        self : object
-            returns an instance of self.
-        """
         X, y = check_X_y(X, y, multi_output=True, y_numeric=True)
         n_features = X.shape[1]
 
@@ -652,8 +377,6 @@ class OrthogonalMatchingPursuit(LinearModel, RegressorMixin):
             y = y[:, np.newaxis]
 
         if self.n_nonzero_coefs is None and self.tol is None:
-            # default for n_nonzero_coefs is 0.1 * n_features
-            # but at least one.
             self.n_nonzero_coefs_ = max(int(0.1 * n_features), 1)
         else:
             self.n_nonzero_coefs_ = self.n_nonzero_coefs
@@ -678,48 +401,6 @@ class OrthogonalMatchingPursuit(LinearModel, RegressorMixin):
 
 def _omp_path_residues(X_train, y_train, X_test, y_test, copy=True,
                        fit_intercept=True, normalize=True, max_iter=100):
-    """Compute the residues on left-out data for a full LARS path
-
-    Parameters
-    -----------
-    X_train : array, shape (n_samples, n_features)
-        The data to fit the LARS on
-
-    y_train : array, shape (n_samples)
-        The target variable to fit LARS on
-
-    X_test : array, shape (n_samples, n_features)
-        The data to compute the residues on
-
-    y_test : array, shape (n_samples)
-        The target variable to compute the residues on
-
-    copy : boolean, optional
-        Whether X_train, X_test, y_train and y_test should be copied.  If
-        False, they may be overwritten.
-
-    fit_intercept : boolean
-        whether to calculate the intercept for this model. If set
-        to false, no intercept will be used in calculations
-        (e.g. data is expected to be already centered).
-
-    normalize : boolean, optional, default True
-        This parameter is ignored when ``fit_intercept`` is set to False.
-        If True, the regressors X will be normalized before regression by
-        subtracting the mean and dividing by the l2-norm.
-        If you wish to standardize, please use
-        :class:`sklearn.preprocessing.StandardScaler` before calling ``fit``
-        on an estimator with ``normalize=False``.
-
-    max_iter : integer, optional
-        Maximum numbers of iterations to perform, therefore maximum features
-        to include. 100 by default.
-
-    Returns
-    -------
-    residues : array, shape (n_samples, max_features)
-        Residues of the prediction on the test data
-    """
 
     if copy:
         X_train = X_train.copy()
@@ -865,21 +546,6 @@ class OrthogonalMatchingPursuitCV(LinearModel, RegressorMixin):
         self.verbose = verbose
 
     def fit(self, X, y):
-        """Fit the model using X, y as training data.
-
-        Parameters
-        ----------
-        X : array-like, shape [n_samples, n_features]
-            Training data.
-
-        y : array-like, shape [n_samples]
-            Target values. Will be cast to X's dtype if necessary
-
-        Returns
-        -------
-        self : object
-            returns an instance of self.
-        """
         X, y = check_X_y(X, y, y_numeric=True, ensure_min_features=2,
                          estimator=self)
         X = as_float_array(X, copy=False, force_all_finite=False)

@@ -1,0 +1,22 @@
+sideword/1  sklearn/externals/joblib/externals/loky/backend/context.py  21 records  ~880 tok
+<module>#import:__future__                                lead  12L
+get_context~1#assign:method                               lead  1L
+get_context~1#if:method == "fork"/call:warnings.warn      lead  2L
+_tls                                                      lead  1L
+cpu_count                                                 doc   13L
+cpu_count#assign:cpu_count_affinity                       lead  1L
+cpu_count#assign:cpu_count_cfs                            lead  2L
+cpu_count#if:os.path.exists(cfs_quota_fname) and os.path.exists(cfs_period_fname)/if:cfs_quota_us > 0 and cfs_period_us > 0/assign:cpu_count_cfs lead  2L
+cpu_count#assign:cpu_count_loky                           lead  1L
+LokyContext                                               doc   1L
+LokyContext.Queue                                         doc   1L
+LokyContext.SimpleQueue                                   doc   1L
+LokyContext.Pipe                                          doc   1L
+LokyContext.Manager                                       doc   1L
+LokyContext.Semaphore                                     doc   1L
+LokyContext.BoundedSemaphore                              doc   1L
+LokyContext.Lock                                          doc   1L
+LokyContext.RLock                                         doc   1L
+LokyContext.Condition                                     doc   1L
+LokyContext.Event                                         doc   1L
+LokyInitMainContext                                       doc   13L

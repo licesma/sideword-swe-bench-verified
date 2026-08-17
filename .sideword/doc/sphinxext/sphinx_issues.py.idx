@@ -1,0 +1,7 @@
+sideword/1  doc/sphinxext/sphinx_issues.py  6 records  ~490 tok
+<module>                           doc   22L
+user_role                          doc   8L
+issue_role                         doc   8L
+setup#call:app.add_config_value~1  lead  2L
+setup#call:app.add_config_value~2  lead  1L
+setup#call:app.add_config_value~3  lead  2L

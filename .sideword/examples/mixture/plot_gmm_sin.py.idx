@@ -1,0 +1,9 @@
+sideword/1  examples/mixture/plot_gmm_sin.py  8 records  ~770 tok
+<module>                                                  doc    40L
+plot_results#for:i, (mean, covar, color) in enumerate(zip( means, covariances, color_iter))/if:not np.any(Y == i) lead   3L
+plot_results#for:i, (mean, covar, color) in enumerate(zip( means, covariances, color_iter))/assign:angle~1 lead   1L
+plot_results#for:i, (mean, covar, color) in enumerate(zip( means, covariances, color_iter))/assign:angle~2 trail  1L
+plot_samples#for:i, color in zip(range(n_components), color_iter)/if:not np.any(Y == i) lead   3L
+n_samples                                                 lead   1L
+<module>#call:np.random.seed                              lead   1L
+gmm                                                       lead   1L

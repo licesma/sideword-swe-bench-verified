@@ -1,6 +1,3 @@
-"""
-Helper for testing.
-"""
 
 import sys
 import warnings
@@ -25,24 +22,16 @@ timeout = pytest.mark.timeout
 
 
 def warnings_to_stdout():
-    """ Redirect all warnings to stdout.
-    """
     showwarning_orig = warnings.showwarning
 
     def showwarning(msg, cat, fname, lno, file=None, line=0):
         showwarning_orig(msg, cat, os.path.basename(fname), line, sys.stdout)
 
     warnings.showwarning = showwarning
-    # warnings.simplefilter('always')
 
 
 def check_subprocess_call(cmd, timeout=5, stdout_regex=None,
                           stderr_regex=None):
-    """Runs a command in a subprocess with timeout in seconds.
-
-    Also checks returncode is zero, stdout if stdout_regex is set, and
-    stderr if stderr_regex is set.
-    """
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE)
 

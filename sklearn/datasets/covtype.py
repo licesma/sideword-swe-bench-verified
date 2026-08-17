@@ -1,18 +1,4 @@
-"""Forest covertype dataset.
 
-A classic dataset for classification benchmarks, featuring categorical and
-real-valued features.
-
-The dataset page is available from UCI Machine Learning Repository
-
-    https://archive.ics.uci.edu/ml/datasets/Covertype
-
-Courtesy of Jock A. Blackard and Colorado State University.
-"""
-
-# Author: Lars Buitinck
-#         Peter Prettenhofer <peter.prettenhofer@gmail.com>
-# License: BSD 3 clause
 
 from gzip import GzipFile
 import logging
@@ -29,8 +15,6 @@ from .base import _pkl_filepath
 from ..utils import _joblib
 from ..utils import check_random_state
 
-# The original data can be found in:
-# https://archive.ics.uci.edu/ml/machine-learning-databases/covtype/covtype.data.gz
 ARCHIVE = RemoteFileMetadata(
     filename='covtype.data.gz',
     url='https://ndownloader.figshare.com/files/5976039',
@@ -42,61 +26,6 @@ logger = logging.getLogger(__name__)
 
 def fetch_covtype(data_home=None, download_if_missing=True,
                   random_state=None, shuffle=False, return_X_y=False):
-    """Load the covertype dataset (classification).
-
-    Download it if necessary.
-
-    =================   ============
-    Classes                        7
-    Samples total             581012
-    Dimensionality                54
-    Features                     int
-    =================   ============
-
-    Read more in the :ref:`User Guide <covtype_dataset>`.
-
-    Parameters
-    ----------
-    data_home : string, optional
-        Specify another download and cache folder for the datasets. By default
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-
-    download_if_missing : boolean, default=True
-        If False, raise a IOError if the data is not locally available
-        instead of trying to download the data from the source site.
-
-    random_state : int, RandomState instance or None (default)
-        Determines random number generation for dataset shuffling. Pass an int
-        for reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    shuffle : bool, default=False
-        Whether to shuffle dataset.
-
-    return_X_y : boolean, default=False.
-        If True, returns ``(data.data, data.target)`` instead of a Bunch
-        object.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    dataset : dict-like object with the following attributes:
-
-    dataset.data : numpy array of shape (581012, 54)
-        Each row corresponds to the 54 features in the dataset.
-
-    dataset.target : numpy array of shape (581012,)
-        Each value corresponds to one of the 7 forest covertypes with values
-        ranging between 1 to 7.
-
-    dataset.DESCR : string
-        Description of the forest covertype dataset.
-
-    (data, target) : tuple if ``return_X_y`` is True
-
-        .. versionadded:: 0.20
-    """
 
     data_home = get_data_home(data_home=data_home)
     covtype_dir = join(data_home, "covertype")
@@ -111,7 +40,6 @@ def fetch_covtype(data_home=None, download_if_missing=True,
 
         archive_path = _fetch_remote(ARCHIVE, dirname=covtype_dir)
         Xy = np.genfromtxt(GzipFile(filename=archive_path), delimiter=',')
-        # delete archive
         remove(archive_path)
 
         X = Xy[:, :-1]

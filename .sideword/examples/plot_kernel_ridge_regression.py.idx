@@ -1,0 +1,10 @@
+sideword/1  examples/plot_kernel_ridge_regression.py  9 records  ~640 tok
+<module>                    doc   32L
+<module>                    lead  2L
+X                           lead  2L
+<module>#assign:y[::5]~1    lead  1L
+train_size                  lead  2L
+sv_ind                      lead  2L
+<module>#call:plt.figure~1  lead  1L
+<module>#assign:X~2         lead  1L
+<module>#call:plt.figure~2  lead  1L

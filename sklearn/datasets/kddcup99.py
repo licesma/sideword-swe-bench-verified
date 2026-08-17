@@ -1,12 +1,3 @@
-"""KDDCUP 99 dataset.
-
-A classic dataset for anomaly detection.
-
-The dataset page is available from UCI Machine Learning Repository
-
-https://archive.ics.uci.edu/ml/machine-learning-databases/kddcup99-mld/kddcup.data.gz
-
-"""
 
 import errno
 from gzip import GzipFile
@@ -25,16 +16,12 @@ from ..utils import _joblib
 from ..utils import check_random_state
 from ..utils import shuffle as shuffle_method
 
-# The original data can be found at:
-# https://archive.ics.uci.edu/ml/machine-learning-databases/kddcup99-mld/kddcup.data.gz
 ARCHIVE = RemoteFileMetadata(
     filename='kddcup99_data',
     url='https://ndownloader.figshare.com/files/5976045',
     checksum=('3b6c942aa0356c0ca35b7b595a26c89d'
               '343652c9db428893e7494f837b274292'))
 
-# The original data can be found at:
-# https://archive.ics.uci.edu/ml/machine-learning-databases/kddcup99-mld/kddcup.data_10_percent.gz
 ARCHIVE_10_PERCENT = RemoteFileMetadata(
     filename='kddcup99_10_data',
     url='https://ndownloader.figshare.com/files/5976042',
@@ -47,66 +34,6 @@ logger = logging.getLogger(__name__)
 def fetch_kddcup99(subset=None, data_home=None, shuffle=False,
                    random_state=None,
                    percent10=True, download_if_missing=True, return_X_y=False):
-    """Load the kddcup99 dataset (classification).
-
-    Download it if necessary.
-
-    =================   ====================================
-    Classes                                               23
-    Samples total                                    4898431
-    Dimensionality                                        41
-    Features            discrete (int) or continuous (float)
-    =================   ====================================
-
-    Read more in the :ref:`User Guide <kddcup99_dataset>`.
-
-    .. versionadded:: 0.18
-
-    Parameters
-    ----------
-    subset : None, 'SA', 'SF', 'http', 'smtp'
-        To return the corresponding classical subsets of kddcup 99.
-        If None, return the entire kddcup 99 dataset.
-
-    data_home : string, optional
-        Specify another download and cache folder for the datasets. By default
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-        .. versionadded:: 0.19
-
-    shuffle : bool, default=False
-        Whether to shuffle dataset.
-
-    random_state : int, RandomState instance or None (default)
-        Determines random number generation for dataset shuffling and for
-        selection of abnormal samples if `subset='SA'`. Pass an int for
-        reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    percent10 : bool, default=True
-        Whether to load only 10 percent of the data.
-
-    download_if_missing : bool, default=True
-        If False, raise a IOError if the data is not locally available
-        instead of trying to download the data from the source site.
-
-    return_X_y : boolean, default=False.
-        If True, returns ``(data, target)`` instead of a Bunch object. See
-        below for more information about the `data` and `target` object.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    data : Bunch
-        Dictionary-like object, the interesting attributes are:
-         - 'data', the data to learn.
-         - 'target', the regression target for each sample.
-         - 'DESCR', a description of the dataset.
-
-    (data, target) : tuple if ``return_X_y`` is True
-
-        .. versionadded:: 0.20
-    """
     data_home = get_data_home(data_home=data_home)
     kddcup99 = _fetch_brute_kddcup99(data_home=data_home,
                                      percent10=percent10,
@@ -124,7 +51,6 @@ def fetch_kddcup99(subset=None, data_home=None, shuffle=False,
         abnormal_targets = target[t]
 
         n_samples_abnormal = abnormal_samples.shape[0]
-        # selected abnormal samples:
         random_state = check_random_state(random_state)
         r = random_state.randint(0, n_samples_abnormal, 3377)
         abnormal_samples = abnormal_samples[r]
@@ -134,7 +60,6 @@ def fetch_kddcup99(subset=None, data_home=None, shuffle=False,
         target = np.r_[normal_targets, abnormal_targets]
 
     if subset == 'SF' or subset == 'http' or subset == 'smtp':
-        # select all samples with positive logged_in attribute:
         s = data[:, 11] == 1
         data = np.c_[data[s, :11], data[s, 12:]]
         target = target[s]
@@ -174,33 +99,6 @@ def fetch_kddcup99(subset=None, data_home=None, shuffle=False,
 def _fetch_brute_kddcup99(data_home=None,
                           download_if_missing=True, percent10=True):
 
-    """Load the kddcup99 dataset, downloading it if necessary.
-
-    Parameters
-    ----------
-    data_home : string, optional
-        Specify another download and cache folder for the datasets. By default
-        all scikit-learn data is stored in '~/scikit_learn_data' subfolders.
-
-    download_if_missing : boolean, default=True
-        If False, raise a IOError if the data is not locally available
-        instead of trying to download the data from the source site.
-
-    percent10 : bool, default=True
-        Whether to load only 10 percent of the data.
-
-    Returns
-    -------
-    dataset : dict-like object with the following attributes:
-        dataset.data : numpy array of shape (494021, 41)
-            Each row corresponds to the 41 features in the dataset.
-        dataset.target : numpy array of shape (494021,)
-            Each value corresponds to one of the 21 attack types or to the
-            label 'normal.'.
-        dataset.DESCR : string
-            Description of the kddcup99 dataset.
-
-    """
 
     data_home = get_data_home(data_home=data_home)
     dir_suffix = "-py3"
@@ -280,9 +178,6 @@ def _fetch_brute_kddcup99(data_home=None,
 
         X = Xy[:, :-1]
         y = Xy[:, -1]
-        # XXX bug when compress!=0:
-        # (error: 'Incorrect data length while decompressing[...] the file
-        #  could be corrupted.')
 
         _joblib.dump(X, samples_path, compress=0)
         _joblib.dump(y, targets_path, compress=0)
@@ -300,9 +195,6 @@ def _fetch_brute_kddcup99(data_home=None,
 
 
 def _mkdirp(d):
-    """Ensure directory d exists (like mkdir -p on Unix)
-    No guarantee that the directory is writable.
-    """
     try:
         os.makedirs(d)
     except OSError as e:

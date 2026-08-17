@@ -1,14 +1,3 @@
-###############################################################################
-# Synchronization primitives based on our SemLock implementation
-#
-# author: Thomas Moreau and Olivier Grisel
-#
-# adapted from multiprocessing/synchronize.py (17/02/2017)
-#  * Remove ctx argument for compatibility reason
-#  * Implementation of Condition/Event are necessary for compatibility
-#    with python2.7/3.3, Barrier should be reimplemented to for those
-#    version (but it is not used in loky).
-#
 
 import os
 import sys
@@ -25,9 +14,6 @@ from multiprocessing import util
 __all__ = [
     'Lock', 'RLock', 'Semaphore', 'BoundedSemaphore', 'Condition', 'Event'
     ]
-# Try to import the mp.synchronize module cleanly, if it fails
-# raise ImportError for platforms lacking a working sem_open implementation.
-# See issue 3770
 try:
     if sys.version_info < (3, 4):
         from .semlock import SemLock as _SemLock
@@ -44,24 +30,17 @@ except (ImportError):
 if sys.version_info[:2] < (3, 3):
     FileExistsError = OSError
 
-#
-# Constants
-#
 
 RECURSIVE_MUTEX, SEMAPHORE = list(range(2))
 SEM_VALUE_MAX = _multiprocessing.SemLock.SEM_VALUE_MAX
 
 
-#
-# Base class for semaphores and mutexes; wraps `_multiprocessing.SemLock`
-#
 
 class SemLock(object):
 
     _rand = tempfile._RandomNameSequence()
 
     def __init__(self, kind, value, maxvalue):
-        # unlink_now is only used on win32 or when we are using fork.
         unlink_now = False
         for i in range(100):
             try:
@@ -85,8 +64,6 @@ class SemLock(object):
 
         util.register_after_fork(self, _after_fork)
 
-        # When the object is garbage collected or the
-        # process shuts down we unlink the semaphore name
         semaphore_tracker.register(self._semlock.name)
         util.Finalize(self, SemLock._cleanup, (self._semlock.name,),
                       exitpriority=0)
@@ -120,13 +97,9 @@ class SemLock(object):
 
     @staticmethod
     def _make_name():
-        # OSX does not support long names for semaphores
         return '/loky-%i-%s' % (os.getpid(), next(SemLock._rand))
 
 
-#
-# Semaphore
-#
 
 class Semaphore(SemLock):
 
@@ -146,9 +119,6 @@ class Semaphore(SemLock):
         return '<%s(value=%s)>' % (self.__class__.__name__, value)
 
 
-#
-# Bounded semaphore
-#
 
 class BoundedSemaphore(Semaphore):
 
@@ -164,9 +134,6 @@ class BoundedSemaphore(Semaphore):
                (self.__class__.__name__, value, self._semlock.maxvalue)
 
 
-#
-# Non-recursive lock
-#
 
 class Lock(SemLock):
 
@@ -190,9 +157,6 @@ class Lock(SemLock):
         return '<%s(owner=%s)>' % (self.__class__.__name__, name)
 
 
-#
-# Recursive lock
-#
 
 class RLock(SemLock):
 
@@ -217,9 +181,6 @@ class RLock(SemLock):
         return '<%s(%s, %s)>' % (self.__class__.__name__, name, count)
 
 
-#
-# Condition variable
-#
 
 class Condition(object):
 
@@ -263,22 +224,17 @@ class Condition(object):
         assert self._lock._semlock._is_mine(), \
                'must acquire() condition before using wait()'
 
-        # indicate that this thread is going to sleep
         self._sleeping_count.release()
 
-        # release lock
         count = self._lock._semlock._count()
         for i in range(count):
             self._lock.release()
 
         try:
-            # wait for notification or timeout
             return self._wait_semaphore.acquire(True, timeout)
         finally:
-            # indicate that this thread has woken
             self._woken_count.release()
 
-            # reacquire lock
             for i in range(count):
                 self._lock.acquire()
 
@@ -286,39 +242,33 @@ class Condition(object):
         assert self._lock._semlock._is_mine(), 'lock is not owned'
         assert not self._wait_semaphore.acquire(False)
 
-        # to take account of timeouts since last notify() we subtract
-        # woken_count from sleeping_count and rezero woken_count
         while self._woken_count.acquire(False):
             res = self._sleeping_count.acquire(False)
             assert res
 
-        if self._sleeping_count.acquire(False):  # try grabbing a sleeper
-            self._wait_semaphore.release()       # wake up one sleeper
-            self._woken_count.acquire()          # wait for the sleeper to wake
+        if self._sleeping_count.acquire(False):
+            self._wait_semaphore.release()
+            self._woken_count.acquire()
 
-            # rezero _wait_semaphore in case a timeout just happened
             self._wait_semaphore.acquire(False)
 
     def notify_all(self):
         assert self._lock._semlock._is_mine(), 'lock is not owned'
         assert not self._wait_semaphore.acquire(False)
 
-        # to take account of timeouts since last notify*() we subtract
-        # woken_count from sleeping_count and rezero woken_count
         while self._woken_count.acquire(False):
             res = self._sleeping_count.acquire(False)
             assert res
 
         sleepers = 0
         while self._sleeping_count.acquire(False):
-            self._wait_semaphore.release()        # wake up one sleeper
+            self._wait_semaphore.release()
             sleepers += 1
 
         if sleepers:
             for i in range(sleepers):
-                self._woken_count.acquire()       # wait for a sleeper to wake
+                self._woken_count.acquire()
 
-            # rezero wait_semaphore in case some timeouts just happened
             while self._wait_semaphore.acquire(False):
                 pass
 
@@ -341,9 +291,6 @@ class Condition(object):
         return result
 
 
-#
-# Event
-#
 
 class Event(object):
 

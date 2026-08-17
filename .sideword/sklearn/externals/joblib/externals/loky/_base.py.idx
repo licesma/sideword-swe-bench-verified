@@ -1,0 +1,36 @@
+sideword/1  sklearn/externals/joblib/externals/loky/_base.py  35 records  ~2460 tok
+<module>                                                  lead  11L
+PENDING                                                   lead  1L
+CANCELLED                                                 lead  1L
+CANCELLED_AND_NOTIFIED                                    lead  1L
+LOGGER                                                    lead  1L
+Error                                                     doc   1L
+CancelledError                                            doc   1L
+TimeoutError                                              doc   1L
+_Waiter                                                   doc   1L
+_AsCompletedWaiter                                        doc   1L
+_FirstCompletedWaiter                                     doc   1L
+_AllCompletedWaiter                                       doc   1L
+_AcquireFutures                                           doc   2L
+as_completed                                              doc   17L
+wait                                                      doc   24L
+_BaseFuture                                               doc   1L
+_BaseFuture.__init__                                      doc   1L
+_BaseFuture.cancel                                        doc   5L
+_BaseFuture.cancelled                                     doc   1L
+_BaseFuture.running                                       doc   1L
+_BaseFuture.done                                          doc   2L
+_BaseFuture.add_done_callback                             doc   11L
+_BaseFuture.result                                        doc   17L
+_BaseFuture.exception                                     doc   17L
+_BaseFuture.set_running_or_notify_cancel                  lead  1L
+_BaseFuture.set_running_or_notify_cancel                  doc   23L
+_BaseFuture.set_running_or_notify_cancel#with:self._condition/if:self._state == CANCELLED/return lead  2L
+_BaseFuture.set_result                                    doc   4L
+_BaseFuture.set_exception                                 doc   4L
+Executor                                                  doc   2L
+Executor.submit                                           doc   9L
+Executor.map                                              doc   21L
+Executor.map.result_iterator                              lead  2L
+Executor.shutdown                                         doc   10L
+Future                                                    lead  3L

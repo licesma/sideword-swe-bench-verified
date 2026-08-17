@@ -1,12 +1,4 @@
-"""
-Ridge regression
-"""
 
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-#         Reuben Fletcher-Costin <reuben.fletchercostin@gmail.com>
-#         Fabian Pedregosa <fabian@fseoane.net>
-#         Michael Eickenberg <michael.eickenberg@nsup.org>
-# License: BSD 3 clause
 
 
 from abc import ABCMeta, abstractmethod
@@ -54,29 +46,21 @@ def _solve_sparse_cg(X, y, alpha, max_iter=None, tol=1e-3, verbose=0):
 
         mv = create_mv(alpha[i])
         if n_features > n_samples:
-            # kernel ridge
-            # w = X.T * inv(X X^t + alpha*Id) y
             C = sp_linalg.LinearOperator(
                 (n_samples, n_samples), matvec=mv, dtype=X.dtype)
-            # FIXME atol
             try:
                 coef, info = sp_linalg.cg(C, y_column, tol=tol, atol='legacy')
             except TypeError:
-                # old scipy
                 coef, info = sp_linalg.cg(C, y_column, tol=tol)
             coefs[i] = X1.rmatvec(coef)
         else:
-            # linear ridge
-            # w = inv(X^t X + alpha*Id) * X.T y
             y_column = X1.rmatvec(y_column)
             C = sp_linalg.LinearOperator(
                 (n_features, n_features), matvec=mv, dtype=X.dtype)
-            # FIXME atol
             try:
                 coefs[i], info = sp_linalg.cg(C, y_column, maxiter=max_iter,
                                               tol=tol, atol='legacy')
             except TypeError:
-                # old scipy
                 coefs[i], info = sp_linalg.cg(C, y_column, maxiter=max_iter,
                                               tol=tol)
 
@@ -95,7 +79,6 @@ def _solve_lsqr(X, y, alpha, max_iter=None, tol=1e-3):
     coefs = np.empty((y.shape[1], n_features), dtype=X.dtype)
     n_iter = np.empty(y.shape[1], dtype=np.int32)
 
-    # According to the lsqr documentation, alpha = damp^2.
     sqrt_alpha = np.sqrt(alpha)
 
     for i in range(y.shape[1]):
@@ -109,7 +92,6 @@ def _solve_lsqr(X, y, alpha, max_iter=None, tol=1e-3):
 
 
 def _solve_cholesky(X, y, alpha):
-    # w = inv(X^t X + alpha*Id) * X.T y
     n_samples, n_features = X.shape
     n_targets = y.shape[1]
 
@@ -133,7 +115,6 @@ def _solve_cholesky(X, y, alpha):
 
 
 def _solve_cholesky_kernel(K, y, alpha, sample_weight=None, copy=False):
-    # dual_coef = inv(X X^t + alpha*Id) y
     n_samples = K.shape[0]
     n_targets = y.shape[1]
 
@@ -146,20 +127,14 @@ def _solve_cholesky_kernel(K, y, alpha, sample_weight=None, copy=False):
         or sample_weight not in [1.0, None]
 
     if has_sw:
-        # Unlike other solvers, we need to support sample_weight directly
-        # because K might be a pre-computed kernel.
         sw = np.sqrt(np.atleast_1d(sample_weight))
         y = y * sw[:, np.newaxis]
         K *= np.outer(sw, sw)
 
     if one_alpha:
-        # Only one penalty, we can solve multi-target problems in one time.
         K.flat[::n_samples + 1] += alpha[0]
 
         try:
-            # Note: we must use overwrite_a=False in order to be able to
-            #       use the fall-back solution below in case a LinAlgError
-            #       is raised
             dual_coef = linalg.solve(K, y, sym_pos=True,
                                      overwrite_a=False)
         except np.linalg.LinAlgError:
@@ -167,8 +142,6 @@ def _solve_cholesky_kernel(K, y, alpha, sample_weight=None, copy=False):
                           "least-squares solution instead.")
             dual_coef = linalg.lstsq(K, y)[0]
 
-        # K is expensive to compute and store in memory so change it back in
-        # case it was user-given.
         K.flat[::n_samples + 1] -= alpha[0]
 
         if has_sw:
@@ -176,7 +149,6 @@ def _solve_cholesky_kernel(K, y, alpha, sample_weight=None, copy=False):
 
         return dual_coef
     else:
-        # One penalty per target. We need to solve each target separately.
         dual_coefs = np.empty([n_targets, n_samples], K.dtype)
 
         for dual_coef, target, current_alpha in zip(dual_coefs, y.T, alpha):
@@ -195,7 +167,7 @@ def _solve_cholesky_kernel(K, y, alpha, sample_weight=None, copy=False):
 
 def _solve_svd(X, y, alpha):
     U, s, Vt = linalg.svd(X, full_matrices=False)
-    idx = s > 1e-15  # same default value as scipy.linalg.pinv
+    idx = s > 1e-15
     s_nnz = s[idx][:, np.newaxis]
     UTy = np.dot(U.T, y)
     d = np.zeros((s.size, alpha.size), dtype=X.dtype)
@@ -207,125 +179,6 @@ def _solve_svd(X, y, alpha):
 def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
                      max_iter=None, tol=1e-3, verbose=0, random_state=None,
                      return_n_iter=False, return_intercept=False):
-    """Solve the ridge equation by the method of normal equations.
-
-    Read more in the :ref:`User Guide <ridge_regression>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix, LinearOperator},
-        shape = [n_samples, n_features]
-        Training data
-
-    y : array-like, shape = [n_samples] or [n_samples, n_targets]
-        Target values
-
-    alpha : {float, array-like},
-        shape = [n_targets] if array-like
-        Regularization strength; must be a positive float. Regularization
-        improves the conditioning of the problem and reduces the variance of
-        the estimates. Larger values specify stronger regularization.
-        Alpha corresponds to ``C^-1`` in other linear models such as
-        LogisticRegression or LinearSVC. If an array is passed, penalties are
-        assumed to be specific to the targets. Hence they must correspond in
-        number.
-
-    sample_weight : float or numpy array of shape [n_samples]
-        Individual weights for each sample. If sample_weight is not None and
-        solver='auto', the solver will be set to 'cholesky'.
-
-        .. versionadded:: 0.17
-
-    solver : {'auto', 'svd', 'cholesky', 'lsqr', 'sparse_cg', 'sag', 'saga'}
-        Solver to use in the computational routines:
-
-        - 'auto' chooses the solver automatically based on the type of data.
-
-        - 'svd' uses a Singular Value Decomposition of X to compute the Ridge
-          coefficients. More stable for singular matrices than
-          'cholesky'.
-
-        - 'cholesky' uses the standard scipy.linalg.solve function to
-          obtain a closed-form solution via a Cholesky decomposition of
-          dot(X.T, X)
-
-        - 'sparse_cg' uses the conjugate gradient solver as found in
-          scipy.sparse.linalg.cg. As an iterative algorithm, this solver is
-          more appropriate than 'cholesky' for large-scale data
-          (possibility to set `tol` and `max_iter`).
-
-        - 'lsqr' uses the dedicated regularized least-squares routine
-          scipy.sparse.linalg.lsqr. It is the fastest and uses an iterative
-          procedure.
-
-        - 'sag' uses a Stochastic Average Gradient descent, and 'saga' uses
-          its improved, unbiased version named SAGA. Both methods also use an
-          iterative procedure, and are often faster than other solvers when
-          both n_samples and n_features are large. Note that 'sag' and
-          'saga' fast convergence is only guaranteed on features with
-          approximately the same scale. You can preprocess the data with a
-          scaler from sklearn.preprocessing.
-
-
-        All last five solvers support both dense and sparse data. However, only
-        'sag' and 'saga' supports sparse input when`fit_intercept` is True.
-
-        .. versionadded:: 0.17
-           Stochastic Average Gradient descent solver.
-        .. versionadded:: 0.19
-           SAGA solver.
-
-    max_iter : int, optional
-        Maximum number of iterations for conjugate gradient solver.
-        For the 'sparse_cg' and 'lsqr' solvers, the default value is determined
-        by scipy.sparse.linalg. For 'sag' and saga solver, the default value is
-        1000.
-
-    tol : float
-        Precision of the solution.
-
-    verbose : int
-        Verbosity level. Setting verbose > 0 will display additional
-        information depending on the solver used.
-
-    random_state : int, RandomState instance or None, optional, default None
-        The seed of the pseudo random number generator to use when shuffling
-        the data.  If int, random_state is the seed used by the random number
-        generator; If RandomState instance, random_state is the random number
-        generator; If None, the random number generator is the RandomState
-        instance used by `np.random`. Used when ``solver`` == 'sag'.
-
-    return_n_iter : boolean, default False
-        If True, the method also returns `n_iter`, the actual number of
-        iteration performed by the solver.
-
-        .. versionadded:: 0.17
-
-    return_intercept : boolean, default False
-        If True and if X is sparse, the method also returns the intercept,
-        and the solver is automatically changed to 'sag'. This is only a
-        temporary fix for fitting the intercept with sparse data. For dense
-        data, use sklearn.linear_model._preprocess_data before your regression.
-
-        .. versionadded:: 0.17
-
-    Returns
-    -------
-    coef : array, shape = [n_features] or [n_targets, n_features]
-        Weight vector(s).
-
-    n_iter : int, optional
-        The actual number of iteration performed by the solver.
-        Only returned if `return_n_iter` is True.
-
-    intercept : float or array, shape = [n_targets]
-        The intercept of the model. Only returned if `return_intercept`
-        is True and if X is a scipy sparse array.
-
-    Notes
-    -----
-    This function won't compute the intercept.
-    """
     if return_intercept and sparse.issparse(X) and solver != 'sag':
         if solver != 'auto':
             warnings.warn("In Ridge, only 'sag' solver can currently fit the "
@@ -335,7 +188,6 @@ def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
 
     _dtype = [np.float64, np.float32]
 
-    # SAG needs X and y columns to be C-contiguous and np.float64
     if solver in ['sag', 'saga']:
         X = check_array(X, accept_sparse=['csr'],
                         dtype=np.float64, order='C')
@@ -365,7 +217,6 @@ def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
     has_sw = sample_weight is not None
 
     if solver == 'auto':
-        # cholesky if it's a dense array and cg in any other case
         if not sparse.issparse(X) or has_sw:
             solver = 'cholesky'
         else:
@@ -376,11 +227,8 @@ def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
             raise ValueError("Sample weights must be 1D array or scalar")
 
         if solver not in ['sag', 'saga']:
-            # SAG supports sample_weight directly. For other solvers,
-            # we implement sample_weight via a simple rescaling.
             X, y = _rescale_data(X, y, sample_weight)
 
-    # There should be either 1 or n_targets penalties
     alpha = np.asarray(alpha, dtype=X.dtype).ravel()
     if alpha.size not in [1, n_targets]:
         raise ValueError("Number of targets and number of penalties "
@@ -408,18 +256,15 @@ def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
 
                 coef = safe_sparse_dot(X.T, dual_coef, dense_output=True).T
             except linalg.LinAlgError:
-                # use SVD solver if matrix is singular
                 solver = 'svd'
 
         else:
             try:
                 coef = _solve_cholesky(X, y, alpha)
             except linalg.LinAlgError:
-                # use SVD solver if matrix is singular
                 solver = 'svd'
 
     elif solver in ['sag', 'saga']:
-        # precompute max_squared_sum for all targets
         max_squared_sum = row_norms(X, squared=True).max()
 
         coef = np.empty((y.shape[1], n_features))
@@ -450,7 +295,6 @@ def ridge_regression(X, y, alpha, sample_weight=None, solver='auto',
         coef = _solve_svd(X, y, alpha)
 
     if ravel:
-        # When y was passed as a 1d-array, we flatten the coefficients.
         coef = coef.ravel()
 
     if return_n_iter and return_intercept:
@@ -483,7 +327,6 @@ class _BaseRidge(LinearModel, metaclass=ABCMeta):
         if self.solver in ('sag', 'saga'):
             _dtype = np.float64
         else:
-            # all other solvers work at both float precision levels
             _dtype = [np.float64, np.float32]
 
         X, y = check_X_y(X, y, ['csr', 'csc', 'coo'], dtype=_dtype,
@@ -497,7 +340,6 @@ class _BaseRidge(LinearModel, metaclass=ABCMeta):
             X, y, self.fit_intercept, self.normalize, self.copy_X,
             sample_weight=sample_weight)
 
-        # temporary fix for fitting the intercept with sparse data using 'sag'
         if sparse.issparse(X) and self.fit_intercept:
             self.coef_, self.n_iter_, self.intercept_ = ridge_regression(
                 X, y, alpha=self.alpha, sample_weight=sample_weight,
@@ -660,23 +502,6 @@ class Ridge(_BaseRidge, RegressorMixin):
             random_state=random_state)
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Ridge regression model
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training data
-
-        y : array-like, shape = [n_samples] or [n_samples, n_targets]
-            Target values
-
-        sample_weight : float or numpy array of shape [n_samples]
-            Individual weights for each sample
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         return super().fit(X, y, sample_weight=sample_weight)
 
 
@@ -810,26 +635,6 @@ class RidgeClassifier(LinearClassifierMixin, _BaseRidge):
         self.class_weight = class_weight
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Ridge regression model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples,n_features]
-            Training data
-
-        y : array-like, shape = [n_samples]
-            Target values
-
-        sample_weight : float or numpy array of shape (n_samples,)
-            Sample weight.
-
-            .. versionadded:: 0.17
-               *sample_weight* support to Classifier.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         check_X_y(X, y, accept_sparse=['csr', 'csc', 'coo'],
                   multi_output=True)
 
@@ -838,7 +643,6 @@ class RidgeClassifier(LinearClassifierMixin, _BaseRidge):
         if not self._label_binarizer.y_type_.startswith('multilabel'):
             y = column_or_1d(y, warn=True)
         else:
-            # we don't (yet) support multi-label classification in Ridge
             raise ValueError(
                 "%s doesn't support multi-label classification" % (
                     self.__class__.__name__))
@@ -846,7 +650,6 @@ class RidgeClassifier(LinearClassifierMixin, _BaseRidge):
         if self.class_weight:
             if sample_weight is None:
                 sample_weight = 1.
-            # modify the sample weights with the corresponding class weight
             sample_weight = (sample_weight *
                              compute_sample_weight(self.class_weight, y))
 
@@ -859,43 +662,6 @@ class RidgeClassifier(LinearClassifierMixin, _BaseRidge):
 
 
 class _RidgeGCV(LinearModel):
-    """Ridge regression with built-in Generalized Cross-Validation
-
-    It allows efficient Leave-One-Out cross-validation.
-
-    This class is not intended to be used directly. Use RidgeCV instead.
-
-    Notes
-    -----
-
-    We want to solve (K + alpha*Id)c = y,
-    where K = X X^T is the kernel matrix.
-
-    Let G = (K + alpha*Id)^-1.
-
-    Dual solution: c = Gy
-    Primal solution: w = X^T c
-
-    Compute eigendecomposition K = Q V Q^T.
-    Then G = Q (V + alpha*Id)^-1 Q^T,
-    where (V + alpha*Id) is diagonal.
-    It is thus inexpensive to inverse for many alphas.
-
-    Let loov be the vector of prediction values for each example
-    when the model was fitted with all examples but this example.
-
-    loov = (KGY - diag(KG)Y) / diag(I-KG)
-
-    Let looe be the vector of prediction errors for each example
-    when the model was fitted with all examples but this example.
-
-    looe = y - loov = c / diag(G)
-
-    References
-    ----------
-    http://cbcl.mit.edu/publications/ps/MIT-CSAIL-TR-2007-025.pdf
-    https://www.mit.edu/~9.520/spring07/Classes/rlsslides.pdf
-    """
 
     def __init__(self, alphas=(0.1, 1.0, 10.0),
                  fit_intercept=True, normalize=False,
@@ -910,11 +676,7 @@ class _RidgeGCV(LinearModel):
         self.store_cv_values = store_cv_values
 
     def _pre_compute(self, X, y, centered_kernel=True):
-        # even if X is very sparse, K is usually very dense
         K = safe_sparse_dot(X, X.T, dense_output=True)
-        # the following emulates an additional constant regressor
-        # corresponding to fit_intercept=True
-        # but this is done only when the features have been centered
         if centered_kernel:
             K += np.ones_like(K)
         v, Q = linalg.eigh(K)
@@ -922,32 +684,20 @@ class _RidgeGCV(LinearModel):
         return v, Q, QT_y
 
     def _decomp_diag(self, v_prime, Q):
-        # compute diagonal of the matrix: dot(Q, dot(diag(v_prime), Q^T))
         return (v_prime * Q ** 2).sum(axis=-1)
 
     def _diag_dot(self, D, B):
-        # compute dot(diag(D), B)
         if len(B.shape) > 1:
-            # handle case where B is > 1-d
             D = D[(slice(None), ) + (np.newaxis, ) * (len(B.shape) - 1)]
         return D * B
 
     def _errors_and_values_helper(self, alpha, y, v, Q, QT_y):
-        """Helper function to avoid code duplication between self._errors and
-        self._values.
-
-        Notes
-        -----
-        We don't construct matrix G, instead compute action on y & diagonal.
-        """
         w = 1. / (v + alpha)
         constant_column = np.var(Q, 0) < 1.e-12
-        # detect constant columns
-        w[constant_column] = 0  # cancel the regularization for the intercept
+        w[constant_column] = 0
 
         c = np.dot(Q, self._diag_dot(w, QT_y))
         G_diag = self._decomp_diag(w, Q)
-        # handle case where y is 2-d
         if len(y.shape) != 1:
             G_diag = G_diag[:, np.newaxis]
         return G_diag, c
@@ -965,26 +715,18 @@ class _RidgeGCV(LinearModel):
             raise TypeError("SVD not supported for sparse matrices")
         if centered_kernel:
             X = np.hstack((X, np.ones((X.shape[0], 1))))
-        # to emulate fit_intercept=True situation, add a column on ones
-        # Note that by centering, the other columns are orthogonal to that one
         U, s, _ = linalg.svd(X, full_matrices=0)
         v = s ** 2
         UT_y = np.dot(U.T, y)
         return v, U, UT_y
 
     def _errors_and_values_svd_helper(self, alpha, y, v, U, UT_y):
-        """Helper function to avoid code duplication between self._errors_svd
-        and self._values_svd.
-        """
         constant_column = np.var(U, 0) < 1.e-12
-        # detect columns colinear to ones
         w = ((v + alpha) ** -1) - (alpha ** -1)
         w[constant_column] = - (alpha ** -1)
-        # cancel the regularization for the intercept
         c = np.dot(U, self._diag_dot(w, UT_y)) + (alpha ** -1) * y
         G_diag = self._decomp_diag(w, U) + (alpha ** -1)
         if len(y.shape) != 1:
-            # handle case where y is 2-d
             G_diag = G_diag[:, np.newaxis]
         return G_diag, c
 
@@ -997,23 +739,6 @@ class _RidgeGCV(LinearModel):
         return y - (c / G_diag), c
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Ridge regression model
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training data
-
-        y : array-like, shape = [n_samples] or [n_samples, n_targets]
-            Target values. Will be cast to X's dtype if necessary
-
-        sample_weight : float or array-like of shape [n_samples]
-            Sample weight
-
-        Returns
-        -------
-        self : object
-        """
         X, y = check_X_y(X, y, ['csr', 'csc', 'coo'], dtype=np.float64,
                          multi_output=True, y_numeric=True)
         if sample_weight is not None and not isinstance(sample_weight, float):
@@ -1033,7 +758,6 @@ class _RidgeGCV(LinearModel):
             else:
                 gcv_mode = 'svd'
         elif gcv_mode == "svd" and with_sw:
-            # FIXME non-uniform sample weights not yet supported
             warnings.warn("non-uniform sample weights unsupported for svd, "
                           "forcing usage of eigen")
             gcv_mode = 'eigen'
@@ -1043,7 +767,6 @@ class _RidgeGCV(LinearModel):
             _errors = self._errors
             _values = self._values
         elif gcv_mode == 'svd':
-            # assert n_samples >= n_features
             _pre_compute = self._pre_compute_svd
             _errors = self._errors_svd
             _values = self._values_svd
@@ -1079,9 +802,6 @@ class _RidgeGCV(LinearModel):
         if error:
             best = cv_values.mean(axis=0).argmin()
         else:
-            # The scorer want an object that will make the predictions but
-            # they are already computed efficiently by _RidgeGCV. This
-            # identity_estimator will just return them
             def identity_estimator():
                 pass
             identity_estimator.decision_function = lambda y_predict: y_predict
@@ -1121,23 +841,6 @@ class _BaseRidgeCV(LinearModel):
         self.store_cv_values = store_cv_values
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Ridge regression model
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-            Training data
-
-        y : array-like, shape = [n_samples] or [n_samples, n_targets]
-            Target values. Will be cast to X's dtype if necessary
-
-        sample_weight : float or array-like of shape [n_samples]
-            Sample weight
-
-        Returns
-        -------
-        self : object
-        """
         if self.cv is None:
             estimator = _RidgeGCV(self.alphas,
                                   fit_intercept=self.fit_intercept,
@@ -1392,24 +1095,6 @@ class RidgeClassifierCV(LinearClassifierMixin, _BaseRidgeCV):
         self.class_weight = class_weight
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the ridge classifier.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target values. Will be cast to X's dtype if necessary
-
-        sample_weight : float or numpy array of shape (n_samples,)
-            Sample weight.
-
-        Returns
-        -------
-        self : object
-        """
         check_X_y(X, y, accept_sparse=['csr', 'csc', 'coo'],
                   multi_output=True)
 
@@ -1421,7 +1106,6 @@ class RidgeClassifierCV(LinearClassifierMixin, _BaseRidgeCV):
         if self.class_weight:
             if sample_weight is None:
                 sample_weight = 1.
-            # modify the sample weights with the corresponding class weight
             sample_weight = (sample_weight *
                              compute_sample_weight(self.class_weight, y))
 

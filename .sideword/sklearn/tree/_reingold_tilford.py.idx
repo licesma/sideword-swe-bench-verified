@@ -1,0 +1,10 @@
+sideword/1  sklearn/tree/_reingold_tilford.py  9 records  ~390 tok
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  11L
+<module>#import:numpy                                     lead    1L
+DrawTree.number                                           lead    1L
+first_walk#if:len(v.children) == 0/else/call:execute_shifts lead    1L
+apportion#if:w is not None/assign:vir                     lead    2L
+move_subtree#assign:wr.change                             lead    3L
+execute_shifts#for:w in v.children[::-1]/assign:w.x       lead    1L
+ancestor#if:vil.ancestor in v.parent.children             lead    4L

@@ -1,0 +1,6 @@
+sideword/1  examples/ensemble/plot_random_forest_regression_multioutput.py  5 records  ~290 tok
+<module>                  doc   22L
+<module>#import:numpy     lead  3L
+rng                       lead  1L
+y_multirf                 lead  1L
+<module>#call:plt.figure  lead  1L

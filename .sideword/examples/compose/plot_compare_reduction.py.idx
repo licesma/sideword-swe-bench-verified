@@ -1,0 +1,12 @@
+sideword/1  examples/compose/plot_compare_reduction.py  11 records  ~790 tok
+<module>                                                  doc   20L
+<module>                                                  lead  5L
+<module>#import:numpy                                     lead  1L
+pipe#arg:[ ('reduce_dim', 'passthrough'), ('classify', LinearSVC(dual=False, max_iter=10000)) ]/item:('reduce_dim', 'passthrough') lead  1L
+<module>#assign:mean_scores~2                             lead  1L
+<module>#assign:mean_scores~3                             lead  1L
+<module>#import:tempfile                                  lead  12L
+cachedir                                                  lead  1L
+<module>#assign:grid~2                                    lead  1L
+<module>#call:rmtree                                      lead  1L
+<module>                                                  post  7L

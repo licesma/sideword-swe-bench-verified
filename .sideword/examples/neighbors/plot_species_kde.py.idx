@@ -1,0 +1,11 @@
+sideword/1  examples/neighbors/plot_species_kde.py  10 records  ~550 tok
+<module>                               doc    37L
+<module>                               lead   3L
+<module>#try                           lead   2L
+data                                   lead   1L
+<module>#assign:Xtrain~2               trail  1L
+<module>#assign:xgrid, ygrid           lead   1L
+fig                                    lead   1L
+<module>#for:i in range(2)/call:print  lead   1L
+Z                                      lead   1L
+levels                                 lead   1L

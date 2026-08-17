@@ -1,0 +1,12 @@
+sideword/1  examples/svm/plot_separating_hyperplane_unbalanced.py  11 records  ~370 tok
+<module>                   doc   26L
+n_samples_1                lead  1L
+clf                        lead  1L
+wclf                       lead  1L
+<module>#call:plt.scatter  lead  1L
+ax                         lead  1L
+xx                         lead  1L
+Z                          lead  1L
+a                          lead  1L
+<module>#assign:Z~2        lead  1L
+b                          lead  1L

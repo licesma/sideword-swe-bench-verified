@@ -1,0 +1,7 @@
+sideword/1  examples/cluster/plot_kmeans_assumptions.py  6 records  ~210 tok
+<module>                            doc   11L
+<module>#import:numpy               lead  2L
+y_pred                              lead  1L
+transformation                      lead  1L
+<module>#assign:X_varied, y_varied  lead  1L
+X_filtered                          lead  1L

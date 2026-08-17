@@ -1,0 +1,11 @@
+sideword/1  examples/tree/plot_unveil_tree_structure.py  10 records  ~590 tok
+<module>                                                  doc     17L
+n_nodes                                                   lead~1  13L
+n_nodes                                                   lead~2  1L
+node_depth                                                lead    2L
+stack#item:(0, -1)/item:0                                 trail   1L
+<module>#while:len(stack) > 0/if:children_left[node_id] != children_right[node_id] lead    1L
+node_indicator                                            lead    4L
+leave_id                                                  lead    1L
+sample_id                                                 lead    2L
+sample_ids                                                lead    1L

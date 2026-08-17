@@ -1,6 +1,3 @@
-"""
-The :mod:`sklearn.utils` module includes various utilities.
-"""
 from collections.abc import Sequence
 import numbers
 import platform
@@ -23,15 +20,9 @@ from .validation import (as_float_array,
 from .. import get_config
 
 
-# Do not deprecate parallel_backend and register_parallel_backend as they are
-# needed to tune `scikit-learn` behavior and have different effect if called
-# from the vendored version or or the site-package version. The other are
-# utilities that are independent of scikit-learn so they are not part of
-# scikit-learn public API.
 parallel_backend = _joblib.parallel_backend
 register_parallel_backend = _joblib.register_parallel_backend
 
-# deprecate the joblib API in sklearn in favor of using directly joblib
 msg = ("deprecated in version 0.20.1 to be removed in version 0.23. "
        "Please import this functionality directly from joblib, which can "
        "be installed with: pip install joblib.")
@@ -43,8 +34,6 @@ hash = deprecate(_joblib.hash)
 effective_n_jobs = deprecate(_joblib.effective_n_jobs)
 
 
-# for classes, deprecated will change the object in _joblib module so we need
-# to subclass them.
 @deprecate
 class Memory(_joblib.Memory):
     pass
@@ -105,32 +94,10 @@ class Bunch(dict):
             raise AttributeError(key)
 
     def __setstate__(self, state):
-        # Bunch pickles generated with scikit-learn 0.16.* have an non
-        # empty __dict__. This causes a surprising behaviour when
-        # loading these pickles scikit-learn 0.17: reading bunch.key
-        # uses __dict__ but assigning to bunch.key use __setattr__ and
-        # only changes bunch['key']. More details can be found at:
-        # https://github.com/scikit-learn/scikit-learn/issues/6196.
-        # Overriding __setstate__ to be a noop has the effect of
-        # ignoring the pickled __dict__
         pass
 
 
 def safe_mask(X, mask):
-    """Return a mask which is safe to use on X.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        Data on which to apply mask.
-
-    mask : array
-        Mask to be used on X.
-
-    Returns
-    -------
-        mask
-    """
     mask = np.asarray(mask)
     if np.issubdtype(mask.dtype, np.signedinteger):
         return mask
@@ -142,78 +109,23 @@ def safe_mask(X, mask):
 
 
 def axis0_safe_slice(X, mask, len_mask):
-    """
-    This mask is safer than safe_mask since it returns an
-    empty array, when a sparse matrix is sliced with a boolean mask
-    with all False, instead of raising an unhelpful error in older
-    versions of SciPy.
-
-    See: https://github.com/scipy/scipy/issues/5361
-
-    Also note that we can avoid doing the dot product by checking if
-    the len_mask is not zero in _huber_loss_and_gradient but this
-    is not going to be the bottleneck, since the number of outliers
-    and non_outliers are typically non-zero and it makes the code
-    tougher to follow.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        Data on which to apply mask.
-
-    mask : array
-        Mask to be used on X.
-
-    len_mask : int
-        The length of the mask.
-
-    Returns
-    -------
-        mask
-    """
     if len_mask != 0:
         return X[safe_mask(X, mask), :]
     return np.zeros(shape=(0, X.shape[1]))
 
 
 def safe_indexing(X, indices):
-    """Return items or rows from X using indices.
-
-    Allows simple indexing of lists or arrays.
-
-    Parameters
-    ----------
-    X : array-like, sparse-matrix, list, pandas.DataFrame, pandas.Series.
-        Data from which to sample rows or items.
-    indices : array-like of int
-        Indices according to which X will be subsampled.
-
-    Returns
-    -------
-    subset
-        Subset of X on first axis
-
-    Notes
-    -----
-    CSR, CSC, and LIL sparse matrices are supported. COO sparse matrices are
-    not supported.
-    """
     if hasattr(X, "iloc"):
-        # Work-around for indexing with read-only indices in pandas
         indices = indices if indices.flags.writeable else indices.copy()
-        # Pandas Dataframes and Series
         try:
             return X.iloc[indices]
         except ValueError:
-            # Cython typed memoryviews internally used in pandas do not support
-            # readonly buffers.
             warnings.warn("Copying input dataframe for slicing.",
                           DataConversionWarning)
             return X.copy().iloc[indices]
     elif hasattr(X, "shape"):
         if hasattr(X, 'take') and (hasattr(indices, 'dtype') and
                                    indices.dtype.kind == 'i'):
-            # This is often substantially faster than X[indices]
             return X.take(indices, axis=0)
         else:
             return X[indices]
@@ -323,11 +235,9 @@ def resample(*arrays, **options):
         random_state.shuffle(indices)
         indices = indices[:max_n_samples]
 
-    # convert sparse matrices to CSR for row-based indexing
     arrays = [a.tocsr() if issparse(a) else a for a in arrays]
     resampled_arrays = [safe_indexing(a, indices) for a in arrays]
     if len(resampled_arrays) == 1:
-        # syntactic sugar for the unit argument case
         return resampled_arrays[0]
     else:
         return resampled_arrays
@@ -405,20 +315,6 @@ def shuffle(*arrays, **options):
 
 
 def safe_sqr(X, copy=True):
-    """Element wise squaring of array-likes and sparse matrices.
-
-    Parameters
-    ----------
-    X : array like, matrix, sparse matrix
-
-    copy : boolean, optional, default True
-        Whether to create a copy of X and operate on it or to perform
-        inplace computation (default behaviour).
-
-    Returns
-    -------
-    X ** 2 : element wise square
-    """
     X = check_array(X, accept_sparse=['csr', 'csc', 'coo'], ensure_2d=False)
     if issparse(X):
         if copy:
@@ -521,12 +417,6 @@ def gen_even_slices(n, n_packs, n_samples=None):
 
 
 def tosequence(x):
-    """Cast iterable x to a Sequence, avoiding a copy if possible.
-
-    Parameters
-    ----------
-    x : iterable
-    """
     if isinstance(x, np.ndarray):
         return np.asarray(x)
     elif isinstance(x, Sequence):
@@ -569,28 +459,6 @@ def indices_to_mask(indices, mask_length):
 
 def get_chunk_n_rows(row_bytes, max_n_rows=None,
                      working_memory=None):
-    """Calculates how many rows can be processed within working_memory
-
-    Parameters
-    ----------
-    row_bytes : int
-        The expected number of bytes of memory that will be consumed
-        during the processing of each row.
-    max_n_rows : int, optional
-        The maximum return value.
-    working_memory : int or float, optional
-        The number of rows to fit inside this number of MiB will be returned.
-        When None (default), the value of
-        ``sklearn.get_config()['working_memory']`` is used.
-
-    Returns
-    -------
-    int or the value of n_samples
-
-    Warns
-    -----
-    Issues a UserWarning if ``row_bytes`` exceeds ``working_memory`` MiB.
-    """
 
     if working_memory is None:
         working_memory = get_config()['working_memory']
@@ -633,6 +501,4 @@ def is_scalar_nan(x):
     >>> is_scalar_nan([np.nan])
     False
     """
-    # convert from numpy.bool_ to python bool to ensure that testing
-    # is_scalar_nan(x) is True does not fail.
     return bool(isinstance(x, numbers.Real) and np.isnan(x))

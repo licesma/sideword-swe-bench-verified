@@ -1,0 +1,9 @@
+sideword/1  examples/classification/plot_lda.py  8 records  ~230 tok
+<module>                         doc    7L
+n_train                          trail  1L
+n_test                           trail  1L
+n_averages                       trail  1L
+n_features_max                   trail  1L
+step                             trail  1L
+generate_data                    doc    8L
+generate_data#if:n_features > 1  lead   1L

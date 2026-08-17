@@ -1,0 +1,8 @@
+sideword/1  examples/compose/plot_column_transformer_mixed_types.py  7 records  ~540 tok
+<module>                doc     21L
+<module>#import:pandas  lead    3L
+titanic_url             lead    1L
+numeric_features        lead~1  8L
+numeric_features        lead~2  1L
+clf                     lead    2L
+param_grid              lead    9L

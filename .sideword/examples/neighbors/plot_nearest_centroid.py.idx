@@ -1,0 +1,10 @@
+sideword/1  examples/neighbors/plot_nearest_centroid.py  9 records  ~230 tok
+<module>                                                  doc    8L
+iris                                                      lead   1L
+X                                                         lead   2L
+h                                                         trail  1L
+cmap_light                                                lead   1L
+clf                                                       lead   1L
+<module>#for:shrinkage in [None, .2]/assign:x_min, x_max  lead   2L
+<module>#for:shrinkage in [None, .2]/assign:Z~2           lead   1L
+<module>#for:shrinkage in [None, .2]/call:plt.scatter     lead   1L

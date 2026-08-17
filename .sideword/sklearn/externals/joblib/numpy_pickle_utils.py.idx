@@ -1,0 +1,26 @@
+sideword/1  sklearn/externals/joblib/numpy_pickle_utils.py  25 records  ~1220 tok
+<module>                                                  doc    1L
+<module>#import:pickle                                    lead   3L
+<module>#try~2/import:bz2                                 lead   4L
+_IO_BUFFER_SIZE                                           lead   1L
+_is_raw_file                                              doc    1L
+_get_prefixes_max_len#assign:prefixes~1                   lead   1L
+_detect_compressor                                        lead   2L
+_detect_compressor                                        doc    10L
+_detect_compressor#assign:max_prefix_len                  lead   1L
+_detect_compressor#if:hasattr(fileobj, 'peek')/assign:first_bytes lead   2L
+_detect_compressor#if:hasattr(fileobj, 'peek')/else/assign:first_bytes lead   1L
+_buffered_read_file                                       doc    1L
+_buffered_read_file#if:PY27 and bz2 is not None and isinstance(fobj, bz2.BZ2File)/return lead   2L
+_buffered_write_file                                      doc    1L
+_buffered_write_file#if:PY27 and bz2 is not None and isinstance(fobj, bz2.BZ2File)/return lead   4L
+_read_fileobject                                          doc    26L
+_read_fileobject#assign:compressor                        lead   1L
+_read_fileobject#if:compressor == 'compat'/call:warnings.warn lead   3L
+_read_fileobject#if:compressor == 'compat'/else/if:compressor in _COMPRESSORS/assign:compressor_wrapper lead   2L
+_read_fileobject#if:compressor == 'compat'/else/if:mmap_mode is not None lead   3L
+_write_fileobject                                         doc    1L
+BUFFER_SIZE                                               lead   3L
+BUFFER_SIZE                                               trail  1L
+_read_bytes                                               doc    22L
+_read_bytes#while:True/try                                lead   3L
