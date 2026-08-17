@@ -1,11 +1,3 @@
-"""
-================
-GTK4 spreadsheet
-================
-
-Example of embedding Matplotlib in an application and interacting with a
-treeview to store data.  Double-click on an entry to update plot data.
-"""
 
 import gi
 
@@ -15,7 +7,7 @@ from gi.repository import Gtk
 
 from numpy.random import random
 
-from matplotlib.backends.backend_gtk4agg import FigureCanvas  # or gtk4cairo.
+from matplotlib.backends.backend_gtk4agg import FigureCanvas
 from matplotlib.figure import Figure
 
 
@@ -49,20 +41,19 @@ class DataManager(Gtk.ApplicationWindow):
         self.treeview.connect('row-activated', self.plot_row)
         sw.set_child(self.treeview)
 
-        # Matplotlib stuff
         fig = Figure(figsize=(6, 4), layout='constrained')
 
-        self.canvas = FigureCanvas(fig)  # a Gtk.DrawingArea
+        self.canvas = FigureCanvas(fig)
         self.canvas.set_hexpand(True)
         self.canvas.set_vexpand(True)
         vbox.append(self.canvas)
         ax = fig.add_subplot()
-        self.line, = ax.plot(self.data[0, :], 'go')  # plot the first row
+        self.line, = ax.plot(self.data[0, :], 'go')
 
         self.add_columns()
 
     def plot_row(self, treeview, path, view_column):
-        ind, = path  # get the index into data
+        ind, = path
         points = self.data[ind, :]
         self.line.set_ydata(points)
         self.canvas.draw()
@@ -76,7 +67,6 @@ class DataManager(Gtk.ApplicationWindow):
         types = [float] * self.num_cols
         store = Gtk.ListStore(*types)
         for row in self.data:
-            # Gtk.ListStore.append is broken in PyGObject, so insert manually.
             it = store.insert(-1)
             store.set(it, {i: val for i, val in enumerate(row)})
         return store

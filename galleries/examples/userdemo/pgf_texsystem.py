@@ -1,8 +1,3 @@
-"""
-=============
-PGF texsystem
-=============
-"""
 
 import matplotlib.pyplot as plt
 

@@ -1,20 +1,10 @@
-"""
-===============
-Tricontour Demo
-===============
-
-Contour plots of unstructured triangular grids.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
 import matplotlib.tri as tri
 
 # %%
-# Creating a Triangulation without specifying the triangles results in the
-# Delaunay triangulation of the points.
 
-# First create the x and y coordinates of the points.
 n_angles = 48
 n_radii = 8
 min_radius = 0.25
@@ -28,16 +18,13 @@ x = (radii * np.cos(angles)).flatten()
 y = (radii * np.sin(angles)).flatten()
 z = (np.cos(radii) * np.cos(3 * angles)).flatten()
 
-# Create the Triangulation; no triangles so Delaunay triangulation created.
 triang = tri.Triangulation(x, y)
 
-# Mask off unwanted triangles.
 triang.set_mask(np.hypot(x[triang.triangles].mean(axis=1),
                          y[triang.triangles].mean(axis=1))
                 < min_radius)
 
 # %%
-# pcolor plot.
 
 fig1, ax1 = plt.subplots()
 ax1.set_aspect('equal')
@@ -48,7 +35,6 @@ ax1.set_title('Contour plot of Delaunay triangulation')
 
 
 # %%
-# You could also specify hatching patterns along with different cmaps.
 
 fig2, ax2 = plt.subplots()
 ax2.set_aspect("equal")
@@ -63,7 +49,6 @@ ax2.tricontour(triang, z, linestyles="solid", colors="k", linewidths=2.0)
 ax2.set_title("Hatched Contour plot of Delaunay triangulation")
 
 # %%
-# You could also generate hatching patterns labeled with no color.
 
 fig3, ax3 = plt.subplots()
 n_levels = 7
@@ -77,15 +62,10 @@ tcf = ax3.tricontourf(
 ax3.tricontour(triang, z, n_levels, colors="black", linestyles="-")
 
 
-# create a legend for the contour set
 artists, labels = tcf.legend_elements(str_format="{:2.1f}".format)
 ax3.legend(artists, labels, handleheight=2, framealpha=1)
 
 # %%
-# You can specify your own triangulation rather than perform a Delaunay
-# triangulation of the points, where each triangle is given by the indices of
-# the three points that make up the triangle, ordered in either a clockwise or
-# anticlockwise manner.
 
 xy = np.asarray([
     [-0.101, 0.872], [-0.080, 0.883], [-0.069, 0.888], [-0.054, 0.890],
@@ -132,10 +112,6 @@ triangles = np.asarray([
     [33, 38, 34], [37, 35, 38], [34, 38, 35], [35, 37, 36]])
 
 # %%
-# Rather than create a Triangulation object, can simply pass x, y and triangles
-# arrays to tripcolor directly.  It would be better to use a Triangulation
-# object if the same triangulation was to be used more than once to save
-# duplicated calculations.
 
 fig4, ax4 = plt.subplots()
 ax4.set_aspect('equal')
@@ -148,14 +124,3 @@ ax4.set_ylabel('Latitude (degrees)')
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.tricontourf` / `matplotlib.pyplot.tricontourf`
-#    - `matplotlib.tri.Triangulation`
-#    - `matplotlib.figure.Figure.colorbar` / `matplotlib.pyplot.colorbar`
-#    - `matplotlib.axes.Axes.legend` / `matplotlib.pyplot.legend`
-#    - `matplotlib.contour.ContourSet.legend_elements`

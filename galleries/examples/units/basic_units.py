@@ -1,9 +1,3 @@
-"""
-===========
-Basic Units
-===========
-
-"""
 
 import math
 
@@ -80,8 +74,6 @@ class ConvertAllProxy(PassThroughProxy):
         arg_units = [self.unit]
         for a in args:
             if hasattr(a, 'get_unit') and not hasattr(a, 'convert_to'):
-                # If this argument has a unit type but no conversion ability,
-                # this operation is prohibited.
                 return NotImplemented
 
             if hasattr(a, 'convert_to'):
@@ -119,7 +111,6 @@ class TaggedValue(metaclass=TaggedValueMeta):
                 '__len__': PassThroughProxy}
 
     def __new__(cls, value, unit):
-        # generate a new subclass for value
         value_class = type(value)
         try:
             subcls = type(f'TaggedValue_of_{value_class.__name__}',
@@ -164,9 +155,6 @@ class TaggedValue(metaclass=TaggedValueMeta):
             return TaggedValue(self.value[key], self.unit)
 
     def __iter__(self):
-        # Return a generator expression rather than use `yield`, so that
-        # TypeError is raised by iter(self) if appropriate when checking for
-        # iterability.
         return (TaggedValue(inner, self.unit) for inner in self.value)
 
     def get_compressed_copy(self, mask):
@@ -298,7 +286,6 @@ secs.add_conversion_fn(hertz, lambda x: 1./x)
 secs.add_conversion_factor(minutes, 1/60.0)
 
 
-# radians formatting
 def rad_fn(x, pos=None):
     if x >= 0:
         n = int((x / np.pi) * 2.0 + 0.25)
@@ -324,7 +311,6 @@ def rad_fn(x, pos=None):
 class BasicUnitConverter(units.ConversionInterface):
     @staticmethod
     def axisinfo(unit, axis):
-        """Return AxisInfo instance for x and unit."""
 
         if unit == radians:
             return units.AxisInfo(
@@ -367,7 +353,6 @@ class BasicUnitConverter(units.ConversionInterface):
 
     @staticmethod
     def default_units(x, axis):
-        """Return the default unit for x or None."""
         if np.iterable(x):
             for thisx in x:
                 return thisx.unit

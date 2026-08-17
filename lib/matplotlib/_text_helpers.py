@@ -1,6 +1,3 @@
-"""
-Low-level text helper utilities.
-"""
 
 import dataclasses
 
@@ -36,31 +33,11 @@ def warn_on_missing_glyph(codepoint):
 
 
 def layout(string, font, *, kern_mode=KERNING_DEFAULT):
-    """
-    Render *string* with *font*.  For each character in *string*, yield a
-    (glyph-index, x-position) pair.  When such a pair is yielded, the font's
-    glyph is set to the corresponding character.
-
-    Parameters
-    ----------
-    string : str
-        The string to be rendered.
-    font : FT2Font
-        The font.
-    kern_mode : int
-        A FreeType kerning mode.
-
-    Yields
-    ------
-    glyph_index : int
-    x_position : float
-    """
     x = 0
     prev_glyph_idx = None
     char_to_font = font._get_fontmap(string)
     base_font = font
     for char in string:
-        # This has done the fallback logic
         font = char_to_font.get(char, base_font)
         glyph_idx = font.get_char_index(ord(char))
         kern = (

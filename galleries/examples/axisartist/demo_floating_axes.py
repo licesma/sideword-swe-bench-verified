@@ -1,19 +1,3 @@
-"""
-==========================
-``floating_axes`` features
-==========================
-
-Demonstration of features of the :mod:`.floating_axes` module:
-
-* Using `~.axes.Axes.scatter` and `~.axes.Axes.bar` with changing the shape of
-  the plot.
-* Using `~.floating_axes.GridHelperCurveLinear` to rotate the plot and set the
-  plot boundary.
-* Using `~.Figure.add_subplot` to create a subplot using the return value from
-  `~.floating_axes.GridHelperCurveLinear`.
-* Making a sector plot by adding more features to
-  `~.floating_axes.GridHelperCurveLinear`.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,14 +9,10 @@ import mpl_toolkits.axisartist.floating_axes as floating_axes
 from mpl_toolkits.axisartist.grid_finder import (DictFormatter, FixedLocator,
                                                  MaxNLocator)
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
 def setup_axes1(fig, rect):
-    """
-    A simple one.
-    """
     tr = Affine2D().scale(2, 1).rotate_deg(30)
 
     grid_helper = floating_axes.GridHelperCurveLinear(
@@ -50,10 +30,6 @@ def setup_axes1(fig, rect):
 
 
 def setup_axes2(fig, rect):
-    """
-    With custom locator and formatter.
-    Note that the extreme values are swapped.
-    """
     tr = PolarAxes.PolarTransform()
 
     pi = np.pi
@@ -76,27 +52,18 @@ def setup_axes2(fig, rect):
         rect, axes_class=floating_axes.FloatingAxes, grid_helper=grid_helper)
     ax1.grid()
 
-    # create a parasite axes whose transData in RA, cz
     aux_ax = ax1.get_aux_axes(tr)
 
-    aux_ax.patch = ax1.patch  # for aux_ax to have a clip path as in ax
-    ax1.patch.zorder = 0.9  # but this has a side effect that the patch is
-    # drawn twice, and possibly over some other
-    # artists. So, we decrease the zorder a bit to
-    # prevent this.
+    aux_ax.patch = ax1.patch
+    ax1.patch.zorder = 0.9
 
     return ax1, aux_ax
 
 
 def setup_axes3(fig, rect):
-    """
-    Sometimes, things like axis_direction need to be adjusted.
-    """
 
-    # rotate a bit for better orientation
     tr_rotate = Affine2D().translate(-95, 0)
 
-    # scale degree to radians
     tr_scale = Affine2D().scale(np.pi/180., 1.)
 
     tr = tr_rotate + tr_scale + PolarAxes.PolarTransform()
@@ -106,9 +73,7 @@ def setup_axes3(fig, rect):
 
     grid_locator2 = MaxNLocator(3)
 
-    # Specify theta limits in degrees
     ra0, ra1 = 8.*15, 14.*15
-    # Specify radial limits
     cz0, cz1 = 0, 14000
     grid_helper = floating_axes.GridHelperCurveLinear(
         tr, extremes=(ra0, ra1, cz0, cz1),
@@ -120,7 +85,6 @@ def setup_axes3(fig, rect):
     ax1 = fig.add_subplot(
         rect, axes_class=floating_axes.FloatingAxes, grid_helper=grid_helper)
 
-    # adjust axis
     ax1.axis["left"].set_axis_direction("bottom")
     ax1.axis["right"].set_axis_direction("top")
 
@@ -134,14 +98,10 @@ def setup_axes3(fig, rect):
     ax1.axis["top"].label.set_text(r"$\alpha_{1950}$")
     ax1.grid()
 
-    # create a parasite axes whose transData in RA, cz
     aux_ax = ax1.get_aux_axes(tr)
 
-    aux_ax.patch = ax1.patch  # for aux_ax to have a clip path as in ax
-    ax1.patch.zorder = 0.9  # but this has a side effect that the patch is
-    # drawn twice, and possibly over some other
-    # artists. So, we decrease the zorder a bit to
-    # prevent this.
+    aux_ax.patch = ax1.patch
+    ax1.patch.zorder = 0.9
 
     return ax1, aux_ax
 
@@ -160,7 +120,7 @@ aux_ax2.scatter(theta, radius)
 
 ax3, aux_ax3 = setup_axes3(fig, 133)
 
-theta = (8 + np.random.rand(10)*(14 - 8))*15.  # in degrees
+theta = (8 + np.random.rand(10)*(14 - 8))*15.
 radius = np.random.rand(10)*14000.
 aux_ax3.scatter(theta, radius)
 

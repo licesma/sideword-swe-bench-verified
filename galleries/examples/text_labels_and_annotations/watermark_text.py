@@ -1,14 +1,6 @@
-"""
-==============
-Text watermark
-==============
-
-A watermark effect can be achieved by drawing a semi-transparent text.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 
@@ -23,10 +15,3 @@ ax.text(0.5, 0.5, 'created with matplotlib', transform=ax.transAxes,
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.figure.Figure.text`

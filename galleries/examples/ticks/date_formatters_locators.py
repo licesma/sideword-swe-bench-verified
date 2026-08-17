@@ -1,11 +1,3 @@
-"""
-=================================
-Date tick locators and formatters
-=================================
-
-This example illustrates the usage and effect of the various date locators and
-formatters.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -40,7 +32,6 @@ formatters = [
 
 
 def plot_axis(ax, locator=None, xmax='2002-02-01', fmt=None, formatter=None):
-    """Set up common parameters for the Axes in the example."""
     ax.spines.right.set_visible(False)
     ax.spines.left.set_visible(False)
     ax.spines.top.set_visible(False)
@@ -71,23 +62,3 @@ for i, fmt in enumerate(formatters):
 
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.dates.AutoDateLocator`
-#    - `matplotlib.dates.YearLocator`
-#    - `matplotlib.dates.MonthLocator`
-#    - `matplotlib.dates.DayLocator`
-#    - `matplotlib.dates.WeekdayLocator`
-#    - `matplotlib.dates.HourLocator`
-#    - `matplotlib.dates.MinuteLocator`
-#    - `matplotlib.dates.SecondLocator`
-#    - `matplotlib.dates.MicrosecondLocator`
-#    - `matplotlib.dates.RRuleLocator`
-#    - `matplotlib.dates.rrulewrapper`
-#    - `matplotlib.dates.DateFormatter`
-#    - `matplotlib.dates.AutoDateFormatter`
-#    - `matplotlib.dates.ConciseDateFormatter`

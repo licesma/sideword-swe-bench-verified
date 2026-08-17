@@ -1,16 +1,7 @@
-"""
-=====================
-Hexagonal binned plot
-=====================
-
-`~.Axes.hexbin` is a 2D histogram plot, in which the bins are hexagons and
-the color represents the number of data points within each bin.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 n = 100_000
@@ -34,10 +25,3 @@ cb = fig.colorbar(hb, ax=ax1, label='log10(N)')
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.hexbin` / `matplotlib.pyplot.hexbin`

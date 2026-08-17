@@ -1,18 +1,3 @@
-"""
-==================
-Colormap reference
-==================
-
-Reference for colormaps included with Matplotlib.
-
-A reversed version of each of these colormaps is available by appending
-``_r`` to the name, as shown in :ref:`reverse-cmap`.
-
-See :doc:`/tutorials/colors/colormaps` for an in-depth discussion about
-colormaps, including colorblind-friendliness, and
-:doc:`/tutorials/colors/colormap-manipulation` for a guide to creating
-colormaps.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -46,7 +31,6 @@ gradient = np.vstack((gradient, gradient))
 
 
 def plot_color_gradients(cmap_category, cmap_list):
-    # Create figure and adjust figure height to number of colormaps
     nrows = len(cmap_list)
     figh = 0.35 + 0.15 + (nrows + (nrows-1)*0.1)*0.22
     fig, axs = plt.subplots(nrows=nrows, figsize=(6.4, figh))
@@ -59,7 +43,6 @@ def plot_color_gradients(cmap_category, cmap_list):
         ax.text(-.01, .5, cmap_name, va='center', ha='right', fontsize=10,
                 transform=ax.transAxes)
 
-    # Turn off *all* ticks & spines, not just the ones with colormaps.
     for ax in axs:
         ax.set_axis_off()
 
@@ -69,28 +52,9 @@ for cmap_category, cmap_list in cmaps:
 
 
 # %%
-# .. _reverse-cmap:
-#
-# Reversed colormaps
-# ------------------
-#
-# Append ``_r`` to the name of any built-in colormap to get the reversed
-# version:
 
 plot_color_gradients("Original and reversed ", ['viridis', 'viridis_r'])
 
 # %%
-# The built-in reversed colormaps are generated using `.Colormap.reversed`.
-# For an example, see :ref:`reversing-colormap`
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.colors`
-#    - `matplotlib.axes.Axes.imshow`
-#    - `matplotlib.figure.Figure.text`
-#    - `matplotlib.axes.Axes.set_axis_off`

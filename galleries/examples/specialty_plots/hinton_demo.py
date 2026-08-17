@@ -1,21 +1,8 @@
-"""
-===============
-Hinton diagrams
-===============
-
-Hinton diagrams are useful for visualizing the values of a 2D array (e.g.
-a weight matrix): Positive and negative values are represented by white and
-black squares, respectively, and the size of each square represents the
-magnitude of each value.
-
-Initial idea from David Warde-Farley on the SciPy Cookbook
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
 
 def hinton(matrix, max_weight=None, ax=None):
-    """Draw Hinton diagram for visualizing a weight matrix."""
     ax = ax if ax is not None else plt.gca()
 
     if not max_weight:
@@ -38,7 +25,6 @@ def hinton(matrix, max_weight=None, ax=None):
 
 
 if __name__ == '__main__':
-    # Fixing random state for reproducibility
     np.random.seed(19680801)
 
     hinton(np.random.rand(20, 20) - 0.5)

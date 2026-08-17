@@ -1,12 +1,3 @@
-"""
-===========================================
-Changing colors of lines intersecting a box
-===========================================
-
-The lines intersecting the rectangle are colored in red, while the others
-are left as blue lines. This example showcases the `.intersects_bbox` function.
-
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -14,7 +5,6 @@ import numpy as np
 from matplotlib.path import Path
 from matplotlib.transforms import Bbox
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 

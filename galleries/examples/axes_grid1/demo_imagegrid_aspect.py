@@ -1,8 +1,3 @@
-"""
-=========================================
-Setting a fixed aspect on ImageGrid cells
-=========================================
-"""
 
 import matplotlib.pyplot as plt
 

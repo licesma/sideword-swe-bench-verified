@@ -1,14 +1,4 @@
 #!/usr/bin/env python
-"""
-Simple tools to query github.com and gather stats about issues.
-
-To generate a report for Matplotlib 3.0.0, run:
-
-    python github_stats.py --milestone 3.0.0 --since-tag v2.0.0
-"""
-# -----------------------------------------------------------------------------
-# Imports
-# -----------------------------------------------------------------------------
 
 import sys
 
@@ -20,9 +10,6 @@ from gh_api import (
     get_paged_request, make_auth_header, get_pull_request, is_pull_request,
     get_milestone_id, get_issues_list, get_authors,
 )
-# -----------------------------------------------------------------------------
-# Globals
-# -----------------------------------------------------------------------------
 
 ISO8601 = "%Y-%m-%dT%H:%M:%SZ"
 PER_PAGE = 100
@@ -68,9 +55,6 @@ Issues ({n_issues}):
 {issue_report}
 """
 
-# -----------------------------------------------------------------------------
-# Functions
-# -----------------------------------------------------------------------------
 
 
 def round_hour(dt):
@@ -78,17 +62,14 @@ def round_hour(dt):
 
 
 def _parse_datetime(s):
-    """Parse dates in the format returned by the GitHub API."""
     return datetime.strptime(s, ISO8601) if s else datetime.fromtimestamp(0)
 
 
 def issues2dict(issues):
-    """Convert a list of issues to a dict, keyed by issue number."""
     return {i['number']: i for i in issues}
 
 
 def split_pulls(all_issues, project="matplotlib/matplotlib"):
-    """Split a list of closed issues into non-PR Issues and Pull Requests."""
     pulls = []
     issues = []
     for i in all_issues:
@@ -102,12 +83,6 @@ def split_pulls(all_issues, project="matplotlib/matplotlib"):
 
 def issues_closed_since(period=timedelta(days=365),
                         project='matplotlib/matplotlib', pulls=False):
-    """
-    Get all issues closed since a particular point in time.
-
-    *period* can either be a datetime object, or a timedelta object. In the
-    latter case, it is used as a time before the present.
-    """
 
     which = 'pulls' if pulls else 'issues'
 
@@ -128,7 +103,6 @@ def issues_closed_since(period=timedelta(days=365),
     if pulls:
         filtered = (i for i in filtered
                     if _parse_datetime(i['merged_at']) > since)
-        # filter out PRs not against main (backports)
         filtered = (i for i in filtered if i['base']['ref'] == 'main')
     else:
         filtered = (i for i in filtered if not is_pull_request(i))
@@ -137,12 +111,10 @@ def issues_closed_since(period=timedelta(days=365),
 
 
 def sorted_by_field(issues, field='closed_at', reverse=False):
-    """Return a list of issues sorted by closing date date."""
     return sorted(issues, key=lambda i: i[field], reverse=reverse)
 
 
 def report(issues, show_urls=False):
-    """Summary report about a list of issues, printing number and title."""
     lines = []
     if show_urls:
         for i in issues:
@@ -157,12 +129,8 @@ def report(issues, show_urls=False):
             lines.append('* {number}: {title}')
     return '\n'.join(lines)
 
-# -----------------------------------------------------------------------------
-# Main script
-# -----------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    # Whether to add reST urls for all issues in printout.
     show_urls = True
 
     parser = ArgumentParser()
@@ -186,7 +154,6 @@ if __name__ == "__main__":
     opts = parser.parse_args()
     tag = opts.since_tag
 
-    # set `since` from days or git tag
     if opts.days:
         since = datetime.utcnow() - timedelta(days=opts.days)
     else:
@@ -221,7 +188,6 @@ if __name__ == "__main__":
         issues = issues_closed_since(since, project=project, pulls=False)
         pulls = issues_closed_since(since, project=project, pulls=True)
 
-    # For regular reports, it's nice to show them in reverse chronological order.
     issues = sorted_by_field(issues, reverse=True)
     pulls = sorted_by_field(pulls, reverse=True)
 
@@ -236,7 +202,6 @@ if __name__ == "__main__":
     ncommits = 0
     all_authors = []
     if tag:
-        # print git info, in addition to GitHub info:
         since_tag = f'{tag}..'
         cmd = ['git', 'log', '--oneline', since_tag]
         ncommits += len(check_output(cmd).splitlines())
@@ -269,7 +234,6 @@ if __name__ == "__main__":
     else:
         links = ''
 
-    # Print summary report we can directly include into release notes.
     print(REPORT_TEMPLATE.format(title=title, title_underline='=' * len(title),
                                  since_day=since_day, tag=tag,
                                  today=today.strftime('%Y/%m/%d'),

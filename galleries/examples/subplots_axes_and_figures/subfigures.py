@@ -1,22 +1,3 @@
-"""
-=================
-Figure subfigures
-=================
-
-Sometimes it is desirable to have a figure with two different layouts in it.
-This can be achieved with
-:doc:`nested gridspecs</gallery/subplots_axes_and_figures/gridspec_nested>`,
-but having a virtual figure with its own artists is helpful, so
-Matplotlib also has "subfigures", accessed by calling
-`matplotlib.figure.Figure.add_subfigure` in a way that is analogous to
-`matplotlib.figure.Figure.add_subplot`, or
-`matplotlib.figure.Figure.subfigures` to make an array of subfigures.  Note
-that subfigures can also have their own child subfigures.
-
-.. note::
-    ``subfigure`` is new in v3.4, and the API is still provisional.
-
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -30,7 +11,6 @@ def example_plot(ax, fontsize=12, hide_labels=False):
     return pc
 
 np.random.seed(19680808)
-# gridspec inside gridspec
 fig = plt.figure(layout='constrained', figsize=(10, 4))
 subfigs = fig.subfigures(1, 2, wspace=0.07)
 
@@ -58,22 +38,16 @@ fig.suptitle('Figure suptitle', fontsize='xx-large')
 plt.show()
 
 # %%
-# It is possible to mix subplots and subfigures using
-# `matplotlib.figure.Figure.add_subfigure`.  This requires getting
-# the gridspec that the subplots are laid out on.
 
 fig, axs = plt.subplots(2, 3, layout='constrained', figsize=(10, 4))
 gridspec = axs[0, 0].get_subplotspec().get_gridspec()
 
-# clear the left column for the subfigure:
 for a in axs[:, 0]:
     a.remove()
 
-# plot data in remaining axes:
 for a in axs[:, 1:].flat:
     a.plot(np.arange(10))
 
-# make the subfigure in the empty gridspec slots:
 subfig = fig.add_subfigure(gridspec[:, 0])
 
 axsLeft = subfig.subplots(1, 2, sharey=True)
@@ -87,8 +61,6 @@ fig.suptitle('Figure suptitle', fontsize='xx-large')
 plt.show()
 
 # %%
-# Subfigures can have different widths and heights.  This is exactly the
-# same example as the first example, but *width_ratios* has been changed:
 
 fig = plt.figure(layout='constrained', figsize=(10, 4))
 subfigs = fig.subfigures(1, 2, wspace=0.07, width_ratios=[2, 1])
@@ -117,7 +89,6 @@ fig.suptitle('Figure suptitle', fontsize='xx-large')
 plt.show()
 
 # %%
-# Subfigures can be also be nested:
 
 fig = plt.figure(layout='constrained', figsize=(10, 8))
 

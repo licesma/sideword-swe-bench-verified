@@ -1,10 +1,3 @@
-"""
-============
-Findobj Demo
-============
-
-Recursively find all objects that match some criteria
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -26,7 +19,6 @@ plt.ylabel('Message length --->')
 plt.title('Minimum Message Length')
 
 
-# match on arbitrary function
 def myfunc(x):
     return hasattr(x, 'set_color') and not hasattr(x, 'set_facecolor')
 
@@ -34,7 +26,6 @@ def myfunc(x):
 for o in fig.findobj(myfunc):
     o.set_color('blue')
 
-# match on class instances
 for o in fig.findobj(text.Text):
     o.set_fontstyle('italic')
 

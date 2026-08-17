@@ -1,11 +1,3 @@
-"""
-=================
-Embedding in GTK4
-=================
-
-Demonstrate adding a FigureCanvasGTK4Agg widget to a Gtk.ScrolledWindow using
-GTK4 accessed via pygobject.
-"""
 
 import gi
 
@@ -30,12 +22,11 @@ def on_activate(app):
     s = np.sin(2*np.pi*t)
     ax.plot(t, s)
 
-    # A scrolled margin goes outside the scrollbars and viewport.
     sw = Gtk.ScrolledWindow(margin_top=10, margin_bottom=10,
                             margin_start=10, margin_end=10)
     win.set_child(sw)
 
-    canvas = FigureCanvas(fig)  # a Gtk.DrawingArea
+    canvas = FigureCanvas(fig)
     canvas.set_size_request(800, 600)
     sw.set_child(canvas)
 

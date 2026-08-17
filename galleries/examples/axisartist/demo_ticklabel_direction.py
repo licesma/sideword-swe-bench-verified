@@ -1,9 +1,3 @@
-"""
-===================
-Ticklabel direction
-===================
-
-"""
 
 import matplotlib.pyplot as plt
 
@@ -23,7 +17,6 @@ fig.subplots_adjust(bottom=0.2)
 ax = setup_axes(fig, 131)
 for axis in ax.axis.values():
     axis.major_ticks.set_tick_out(True)
-# or you can simply do "ax.axis[:].major_ticks.set_tick_out(True)"
 
 ax = setup_axes(fig, 132)
 ax.axis["left"].set_axis_direction("right")

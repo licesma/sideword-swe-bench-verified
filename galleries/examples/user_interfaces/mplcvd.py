@@ -1,11 +1,3 @@
-"""
-mplcvd -- an example of figure hook
-===================================
-
-To use this hook, ensure that this module is in your ``PYTHONPATH``, and set
-``rcParams["figure.hooks"] = ["mplcvd:setup"]``.  This hook depends on
-the ``colorspacious`` third-party module.
-"""
 
 import functools
 from pathlib import Path
@@ -26,35 +18,6 @@ _MENU_ENTRIES = {
 
 
 def _get_color_filter(name):
-    """
-    Given a color filter name, create a color filter function.
-
-    Parameters
-    ----------
-    name : str
-        The color filter name, one of the following:
-
-        - ``"none"``: ...
-        - ``"greyscale"``: Convert the input to luminosity.
-        - ``"deuteranopia"``: Simulate the most common form of red-green
-          colorblindness.
-        - ``"protanopia"``: Simulate a rarer form of red-green colorblindness.
-        - ``"tritanopia"``: Simulate the rare form of blue-yellow
-          colorblindness.
-
-        Color conversions use `colorspacious`_.
-
-    Returns
-    -------
-    callable
-        A color filter function that has the form:
-
-        def filter(input: np.ndarray[M, N, D])-> np.ndarray[M, N, D]
-
-        where (M, N) are the image dimensions, and D is the color depth (3 for
-        RGB, 4 for RGBA). Alpha is passed through unchanged and otherwise
-        ignored.
-    """
     if name not in _MENU_ENTRIES:
         raise ValueError(f"Unsupported filter name: {name!r}")
     name = _MENU_ENTRIES[name]
@@ -129,7 +92,6 @@ def _setup_gtk(tb):
             str(Path(__file__).parent / "images/eye-symbolic.svg")),
         Gtk.IconSize.LARGE_TOOLBAR)
 
-    # The type of menu is progressively downgraded depending on GTK version.
     if Gtk.check_version(3, 6, 0) is None:
 
         group = Gio.SimpleActionGroup.new()
@@ -183,9 +145,9 @@ def _setup_qt(tb):
 
     menu = QtWidgets.QMenu()
     try:
-        QActionGroup = QtGui.QActionGroup  # Qt6
+        QActionGroup = QtGui.QActionGroup
     except AttributeError:
-        QActionGroup = QtWidgets.QActionGroup  # Qt5
+        QActionGroup = QtWidgets.QActionGroup
     group = QActionGroup(menu)
     group.triggered.connect(lambda action: _set_menu_entry(tb, action.text()))
 
@@ -202,7 +164,6 @@ def _setup_qt(tb):
 
     tb.insertSeparator(before)
     button = QtWidgets.QToolButton()
-    # FIXME: _icon needs public API.
     button.setIcon(tb._icon(str(Path(__file__).parent / "images/eye.png")))
     button.setText(_BUTTON_NAME)
     button.setToolTip(_BUTTON_HELP)
@@ -214,11 +175,10 @@ def _setup_qt(tb):
 def _setup_tk(tb):
     import tkinter as tk
 
-    tb._Spacer()  # FIXME: _Spacer needs public API.
+    tb._Spacer()
 
     button = tk.Menubutton(master=tb, relief="raised")
     button._image_file = str(Path(__file__).parent / "images/eye.png")
-    # FIXME: _set_image_for_button needs public API (perhaps like _icon).
     tb._set_image_for_button(button)
     button.pack(side=tk.LEFT)
 
@@ -238,9 +198,7 @@ def _setup_wx(tb):
     tb.InsertSeparator(idx)
     tool = tb.InsertTool(
         idx + 1, -1, _BUTTON_NAME,
-        # FIXME: _icon needs public API.
         tb._icon(str(Path(__file__).parent / "images/eye.png")),
-        # FIXME: ITEM_DROPDOWN is not supported on macOS.
         kind=wx.ITEM_DROPDOWN, shortHelp=_BUTTON_HELP)
 
     menu = wx.Menu()
@@ -288,7 +246,6 @@ if __name__ == '__main__':
     )
     fig.colorbar(imt)
 
-    # A sample image
     with cbook.get_sample_data('grace_hopper.jpg') as image_file:
         photo = plt.imread(image_file)
     axd['photo'].imshow(photo)

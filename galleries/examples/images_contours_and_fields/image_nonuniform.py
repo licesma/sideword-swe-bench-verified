@@ -1,12 +1,3 @@
-"""
-================
-Image nonuniform
-================
-
-This illustrates the NonUniformImage class.  It is not
-available via an Axes method, but it is easily added to an
-Axes instance as shown here.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,10 +7,8 @@ from matplotlib.image import NonUniformImage
 
 interp = 'nearest'
 
-# Linear x array for cell centers:
 x = np.linspace(-4, 4, 9)
 
-# Highly nonlinear x array:
 x2 = x**3
 
 y = np.linspace(-4, 4, 9)

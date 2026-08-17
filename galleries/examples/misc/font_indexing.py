@@ -1,10 +1,3 @@
-"""
-=============
-Font indexing
-=============
-
-This example shows how the font tables relate to one another.
-"""
 
 import os
 
@@ -18,14 +11,12 @@ font.set_charmap(0)
 
 codes = font.get_charmap().items()
 
-# make a charname to charcode and glyphind dictionary
 coded = {}
 glyphd = {}
 for ccode, glyphind in codes:
     name = font.get_glyph_name(glyphind)
     coded[name] = ccode
     glyphd[name] = glyphind
-    # print(glyphind, ccode, hex(int(ccode)), name)
 
 code = coded['A']
 glyph = font.load_char(code)

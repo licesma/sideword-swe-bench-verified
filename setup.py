@@ -1,15 +1,8 @@
-"""
-The Matplotlib build options can be modified with a mplsetup.cfg file. See
-mplsetup.cfg.template for more information.
-"""
 
-# NOTE: This file must remain Python 2 compatible for the foreseeable future,
-# to ensure that we error out properly for people with outdated setuptools
-# and/or pip.
 import sys
 
-py_min_version = (3, 9)  # minimal supported python version
-since_mpl_version = (3, 8)  # py_min_version is required since this mpl version
+py_min_version = (3, 9)
+since_mpl_version = (3, 8)
 
 if sys.version_info < py_min_version:
     error = """
@@ -34,14 +27,12 @@ import setuptools.command.build_ext
 import setuptools.command.build_py
 import setuptools.command.sdist
 
-# sys.path modified to find setupext.py during pyproject.toml builds.
 sys.path.append(str(Path(__file__).resolve().parent))
 
 import setupext
 from setupext import print_raw, print_status
 
 
-# These are the packages in the order we want to display them.
 mpl_packages = [
     setupext.Matplotlib(),
     setupext.Python(),
@@ -53,16 +44,13 @@ mpl_packages = [
     ]
 
 
-# From https://bugs.python.org/issue26689
 def has_flag(self, flagname):
-    """Return whether a flag name is supported on the specified compiler."""
     import tempfile
     with tempfile.NamedTemporaryFile('w', suffix='.cpp') as f:
         f.write('int main (int argc, char **argv) { return 0; }')
         try:
             self.compile([f.name], extra_postargs=[flagname])
         except Exception as exc:
-            # https://github.com/pypa/setuptools/issues/2698
             if type(exc).__name__ != "CompileError":
                 raise
             return False
@@ -71,8 +59,6 @@ def has_flag(self, flagname):
 
 class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
     def finalize_options(self):
-        # If coverage is enabled then need to keep the .o and .gcno files in a
-        # non-temporary directory otherwise coverage info not collected.
         cppflags = os.getenv('CPPFLAGS')
         if cppflags and '--coverage' in cppflags:
             self.build_temp = 'build'
@@ -85,14 +71,6 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
         super().finalize_options()
 
     def add_optimization_flags(self):
-        """
-        Add optional optimization flags to extension.
-
-        This adds flags for LTO and hidden visibility to both compiled
-        extensions, and to the environment variables so that vendored libraries
-        will also use them. If the compiler does not support these flags, then
-        none are added.
-        """
 
         env = os.environ.copy()
         if sys.platform == 'win32':
@@ -101,12 +79,6 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
                                                 fallback=None)
 
         def prepare_flags(name, enable_lto):
-            """
-            Prepare *FLAGS from the environment.
-
-            If set, return them, and also check whether LTO is disabled in each
-            one, raising an error if Matplotlib config explicitly enabled LTO.
-            """
             if name in os.environ:
                 if '-fno-lto' in os.environ[name]:
                     if enable_lto is True:
@@ -116,7 +88,7 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
                 return [os.environ[name]], enable_lto
             return [], enable_lto
 
-        _, enable_lto = prepare_flags('CFLAGS', enable_lto)  # Only check lto.
+        _, enable_lto = prepare_flags('CFLAGS', enable_lto)
         cppflags, enable_lto = prepare_flags('CPPFLAGS', enable_lto)
         cxxflags, enable_lto = prepare_flags('CXXFLAGS', enable_lto)
         ldflags, enable_lto = prepare_flags('LDFLAGS', enable_lto)
@@ -158,7 +130,6 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
                 ext.extra_compile_args.append('-flto')
             cppflags.append('-flto')
             ldflags.append('-flto')
-            # Needed so FreeType static library doesn't lose its LTO objects.
             if isinstance(ranlib, str):
                 env['RANLIB'] = ranlib
 
@@ -171,10 +142,6 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
     def build_extensions(self):
         if (self.compiler.compiler_type == 'msvc' and
                 os.environ.get('MPL_DISABLE_FH4')):
-            # Disable FH4 Exception Handling implementation so that we don't
-            # require VCRUNTIME140_1.dll. For more details, see:
-            # https://devblogs.microsoft.com/cppblog/making-cpp-exception-handling-smaller-x64/
-            # https://github.com/joerick/cibuildwheel/issues/423#issuecomment-677763904
             for ext in self.extensions:
                 ext.extra_compile_args.append('/d2FH4-')
 
@@ -184,12 +151,6 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
         return super().build_extensions()
 
     def build_extension(self, ext):
-        # When C coverage is enabled, the path to the object file is saved.
-        # Since we re-use source files in multiple extensions, libgcov will
-        # complain at runtime that it is trying to save coverage for the same
-        # object file at different timestamps (since each source is compiled
-        # again for each extension). Thus, we need to use unique temporary
-        # build directories to store object files for each extension.
         orig_build_temp = self.build_temp
         self.build_temp = os.path.join(self.build_temp, ext.name)
         try:
@@ -199,12 +160,8 @@ class BuildExtraLibraries(setuptools.command.build_ext.build_ext):
 
 
 def update_matplotlibrc(path):
-    # If packagers want to change the default backend, insert a `#backend: ...`
-    # line.  Otherwise, use the default `##backend: Agg` which has no effect
-    # even after decommenting, which allows _auto_backend_sentinel to be filled
-    # in at import time.
     template_lines = path.read_text(encoding="utf-8").splitlines(True)
-    backend_line_idx, = [  # Also asserts that there is a single such line.
+    backend_line_idx, = [
         idx for idx, line in enumerate(template_lines)
         if "#backend:" in line]
     template_lines[backend_line_idx] = (
@@ -229,15 +186,11 @@ class Sdist(setuptools.command.sdist.sdist):
             Path(base_dir, "lib/matplotlib/mpl-data/matplotlibrc"))
 
 
-package_data = {}  # Will be filled below by the various components.
+package_data = {}
 
-# If the user just queries for information, don't bother figuring out which
-# packages to build or install.
 if not (any('--' + opt in sys.argv
             for opt in Distribution.display_option_names + ['help'])
         or 'clean' in sys.argv):
-    # Go through all of the packages and figure out which ones we are
-    # going to build/install.
     print_raw()
     print_raw("Edit mplsetup.cfg to change the build options; "
               "suppress output with --quiet.")
@@ -258,16 +211,13 @@ if not (any('--' + opt in sys.argv
 
     print_raw()
 
-    # Now collect all of the information we need to build all of the packages.
     for package in good_packages:
-        # Extension modules only get added in build_ext, as numpy will have
-        # been installed (as setup_requires) at that point.
         data = package.get_package_data()
         for key, val in data.items():
             package_data.setdefault(key, [])
             package_data[key] = list(set(val + package_data[key]))
 
-setup(  # Finally, pass this all along to setuptools to do the heavy lifting.
+setup(
     name="matplotlib",
     description="Python plotting package",
     author="John D. Hunter, Michael Droettboom",
@@ -303,19 +253,10 @@ setup(  # Finally, pass this all along to setuptools to do the heavy lifting.
     packages=find_packages("lib"),
     namespace_packages=["mpl_toolkits"],
     py_modules=["pylab"],
-    # Dummy extension to trigger build_ext, which will swap it out with
-    # real extensions that can depend on numpy for the build.
     ext_modules=[Extension("", [])],
     package_data=package_data,
 
     python_requires='>={}'.format('.'.join(str(n) for n in py_min_version)),
-    # When updating the list of dependencies, add an api_changes/development
-    # entry and also update the following places:
-    # - lib/matplotlib/__init__.py (matplotlib._check_versions())
-    # - requirements/testing/minver.txt
-    # - doc/devel/dependencies.rst
-    # - .github/workflows/tests.yml
-    # - environment.yml
     install_requires=[
         "contourpy>=1.0.1",
         "cycler>=0.10",
@@ -327,7 +268,6 @@ setup(  # Finally, pass this all along to setuptools to do the heavy lifting.
         "pyparsing>=2.3.1",
         "python-dateutil>=2.7",
     ] + (
-        # Installing from a git checkout that is not producing a wheel.
         ["setuptools_scm>=7"] if (
             Path(__file__).with_name(".git").exists() and
             os.environ.get("CIBUILDWHEEL", "0") != "1"

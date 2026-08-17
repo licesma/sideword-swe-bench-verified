@@ -77,9 +77,9 @@ y1 = np.sin(2*np.pi*x)
 y2 = np.sin(4*np.pi*x)
 lines = plt.plot(x, y1, x, y2)
 l1, l2 = lines
-plt.setp(lines, linestyle='--')       # set both to dashed
-plt.setp(l1, linewidth=2, color='r')  # line1 is thick and red
-plt.setp(l2, linewidth=1, color='g')  # line2 is thinner and green
+plt.setp(lines, linestyle='--')
+plt.setp(l1, linewidth=2, color='r')
+plt.setp(l2, linewidth=1, color='g')
 
 
 print('Line setters')

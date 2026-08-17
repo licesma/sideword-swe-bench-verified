@@ -1,8 +1,3 @@
-"""
-===============
-Parasite Simple
-===============
-"""
 
 import matplotlib.pyplot as plt
 

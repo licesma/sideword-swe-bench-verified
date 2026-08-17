@@ -1,10 +1,3 @@
-"""
-===============
-Watermark image
-===============
-
-Using a PNG file as a watermark.
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -24,12 +17,3 @@ fig.figimage(im, 10, 10, zorder=3, alpha=.5)
 plt.show()
 
 # %%
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.image`
-#    - `matplotlib.image.imread` / `matplotlib.pyplot.imread`
-#    - `matplotlib.figure.Figure.figimage`

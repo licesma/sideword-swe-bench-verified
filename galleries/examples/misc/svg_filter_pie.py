@@ -1,14 +1,3 @@
-"""
-==============
-SVG filter pie
-==============
-
-Demonstrate SVG filtering effects which might be used with Matplotlib.
-The pie chart drawing code is borrowed from pie_demo.py
-
-Note that the filtering effects are only effective if your SVG renderer
-support it.
-"""
 
 import io
 import xml.etree.ElementTree as ET
@@ -17,7 +6,6 @@ import matplotlib.pyplot as plt
 
 from matplotlib.patches import Shadow
 
-# make a square figure and axes
 fig = plt.figure(figsize=(6, 6))
 ax = fig.add_axes([0.1, 0.1, 0.8, 0.8])
 
@@ -26,36 +14,25 @@ fracs = [15, 30, 45, 10]
 
 explode = (0, 0.05, 0, 0)
 
-# We want to draw the shadow for each pie, but we will not use "shadow"
-# option as it doesn't save the references to the shadow patches.
 pies = ax.pie(fracs, explode=explode, labels=labels, autopct='%1.1f%%')
 
 for w in pies[0]:
-    # set the id with the label.
     w.set_gid(w.get_label())
 
-    # we don't want to draw the edge of the pie
     w.set_edgecolor("none")
 
 for w in pies[0]:
-    # create shadow patch
     s = Shadow(w, -0.01, -0.01)
     s.set_gid(w.get_gid() + "_shadow")
     s.set_zorder(w.get_zorder() - 0.1)
     ax.add_patch(s)
 
 
-# save
 f = io.BytesIO()
 plt.savefig(f, format="svg")
 
 
-# Filter definition for shadow using a gaussian blur and lighting effect.
-# The lighting filter is copied from http://www.w3.org/TR/SVG/filters.html
 
-# I tested it with Inkscape and Firefox3. "Gaussian blur" is supported
-# in both, but the lighting effect only in Inkscape. Also note
-# that, Inkscape's exporting also may not support it.
 
 filter_def = """
   <defs xmlns='http://www.w3.org/2000/svg'
@@ -83,7 +60,6 @@ filter_def = """
 
 tree, xmlid = ET.XMLID(f.getvalue())
 
-# insert the filter definition in the svg dom tree.
 tree.insert(0, ET.XML(filter_def))
 
 for i, pie_name in enumerate(labels):
