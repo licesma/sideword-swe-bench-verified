@@ -49,22 +49,11 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return field_type
 
     def get_table_list(self, cursor):
-        """
-        Returns a list of table and view names in the current database.
-        """
         cursor.execute("SHOW FULL TABLES")
         return [TableInfo(row[0], {'BASE TABLE': 't', 'VIEW': 'v'}.get(row[1]))
                 for row in cursor.fetchall()]
 
     def get_table_description(self, cursor, table_name):
-        """
-        Returns a description of the table, with the DB-API cursor.description interface."
-        """
-        # information_schema database gives more accurate results for some figures:
-        # - varchar length returned by cursor.description is an internal length,
-        #   not visible length (#5725)
-        # - precision and scale (for decimal fields) (#5014)
-        # - auto_increment is not available in cursor.description
         cursor.execute("""
             SELECT column_name, data_type, character_maximum_length, numeric_precision,
                    numeric_scale, extra, column_default
@@ -97,10 +86,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return fields
 
     def get_relations(self, cursor, table_name):
-        """
-        Returns a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         constraints = self.get_key_columns(cursor, table_name)
         relations = {}
         for my_fieldname, other_table, other_field in constraints:
@@ -108,10 +93,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return relations
 
     def get_key_columns(self, cursor, table_name):
-        """
-        Returns a list of (column_name, referenced_table_name, referenced_column_name) for all
-        key columns in given table.
-        """
         key_columns = []
         cursor.execute("""
             SELECT column_name, referenced_table_name, referenced_column_name
@@ -129,9 +110,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             RemovedInDjango21Warning, stacklevel=2
         )
         cursor.execute("SHOW INDEX FROM %s" % self.connection.ops.quote_name(table_name))
-        # Do a two-pass search for indexes: on first pass check which indexes
-        # are multicolumn, on second pass check which single-column indexes
-        # are present.
         rows = list(cursor.fetchall())
         multicol_indexes = set()
         for row in rows:
@@ -143,7 +121,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 continue
             if row[4] not in indexes:
                 indexes[row[4]] = {'primary_key': False, 'unique': False}
-            # It's possible to have the unique and PK constraints in separate indexes.
             if row[2] == 'PRIMARY':
                 indexes[row[4]]['primary_key'] = True
             if not row[1]:
@@ -151,10 +128,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return indexes
 
     def get_storage_engine(self, cursor, table_name):
-        """
-        Retrieves the storage engine for a given table. Returns the default
-        storage engine if the table doesn't exist.
-        """
         cursor.execute(
             "SELECT engine "
             "FROM information_schema.tables "
@@ -165,11 +138,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return result[0]
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieves any constraints or keys (unique, pk, fk, check, index) across one or more columns.
-        """
         constraints = {}
-        # Get the actual constraint names and columns
         name_query = """
             SELECT kc.`constraint_name`, kc.`column_name`,
                 kc.`referenced_table_name`, kc.`referenced_column_name`
@@ -190,7 +159,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     'foreign_key': (ref_table, ref_column) if ref_column else None,
                 }
             constraints[constraint]['columns'].add(column)
-        # Now get the constraint types
         type_query = """
             SELECT c.constraint_name, c.constraint_type
             FROM information_schema.table_constraints AS c
@@ -205,7 +173,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 constraints[constraint]['unique'] = True
             elif kind.lower() == "unique":
                 constraints[constraint]['unique'] = True
-        # Now add in the indexes
         cursor.execute("SHOW INDEX FROM %s" % self.connection.ops.quote_name(table_name))
         for table, non_unique, index, colseq, column, type_ in [x[:5] + (x[10],) for x in cursor.fetchall()]:
             if index not in constraints:
@@ -219,7 +186,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             constraints[index]['index'] = True
             constraints[index]['type'] = type_.lower()
             constraints[index]['columns'].add(column)
-        # Convert the sorted sets to lists
         for constraint in constraints.values():
             constraint['columns'] = list(constraint['columns'])
         return constraints

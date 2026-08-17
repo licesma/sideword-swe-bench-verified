@@ -7,19 +7,12 @@ from django.utils.encoding import force_text
 
 
 class AccessMixin(object):
-    """
-    Abstract CBV mixin that gives access mixins the same customizable
-    functionality.
-    """
     login_url = None
     permission_denied_message = ''
     raise_exception = False
     redirect_field_name = REDIRECT_FIELD_NAME
 
     def get_login_url(self):
-        """
-        Override this method to override the login_url attribute.
-        """
         login_url = self.login_url or settings.LOGIN_URL
         if not login_url:
             raise ImproperlyConfigured(
@@ -29,15 +22,9 @@ class AccessMixin(object):
         return force_text(login_url)
 
     def get_permission_denied_message(self):
-        """
-        Override this method to override the permission_denied_message attribute.
-        """
         return self.permission_denied_message
 
     def get_redirect_field_name(self):
-        """
-        Override this method to override the redirect_field_name attribute.
-        """
         return self.redirect_field_name
 
     def handle_no_permission(self):
@@ -47,9 +34,6 @@ class AccessMixin(object):
 
 
 class LoginRequiredMixin(AccessMixin):
-    """
-    CBV mixin which verifies that the current user is authenticated.
-    """
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
@@ -57,17 +41,9 @@ class LoginRequiredMixin(AccessMixin):
 
 
 class PermissionRequiredMixin(AccessMixin):
-    """
-    CBV mixin which verifies that the current user has all specified
-    permissions.
-    """
     permission_required = None
 
     def get_permission_required(self):
-        """
-        Override this method to override the permission_required attribute.
-        Must return an iterable.
-        """
         if self.permission_required is None:
             raise ImproperlyConfigured(
                 '{0} is missing the permission_required attribute. Define {0}.permission_required, or override '
@@ -80,9 +56,6 @@ class PermissionRequiredMixin(AccessMixin):
         return perms
 
     def has_permission(self):
-        """
-        Override this method to customize the way permissions are checked.
-        """
         perms = self.get_permission_required()
         return self.request.user.has_perms(perms)
 
@@ -93,10 +66,6 @@ class PermissionRequiredMixin(AccessMixin):
 
 
 class UserPassesTestMixin(AccessMixin):
-    """
-    CBV Mixin that allows you to define a test function which must return True
-    if the current user can access the view.
-    """
 
     def test_func(self):
         raise NotImplementedError(
@@ -104,9 +73,6 @@ class UserPassesTestMixin(AccessMixin):
         )
 
     def get_test_func(self):
-        """
-        Override this method to use a different test_func method.
-        """
         return self.test_func
 
     def dispatch(self, request, *args, **kwargs):

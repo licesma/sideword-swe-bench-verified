@@ -17,7 +17,6 @@ from .utils import InsertIdVar, Oracle_datetime, convert_unicode
 class DatabaseOperations(BaseDatabaseOperations):
     compiler_module = "django.db.backends.oracle.compiler"
 
-    # Oracle uses NUMBER(11) and NUMBER(19) for integer fields.
     integer_field_ranges = {
         'SmallIntegerField': (-99999999999, 99999999999),
         'IntegerField': (-99999999999, 99999999999),
@@ -26,7 +25,6 @@ class DatabaseOperations(BaseDatabaseOperations):
         'PositiveIntegerField': (0, 99999999999),
     }
 
-    # TODO: colorize this SQL code with style.SQL_KEYWORD(), etc.
     _sequence_reset_sql = """
 DECLARE
     table_value integer;
@@ -42,8 +40,6 @@ END;
 /"""
 
     def autoinc_sql(self, table, column):
-        # To simulate auto-incrementing primary keys in Oracle, we have to
-        # create a sequence and a trigger.
         args = {
             'sq_name': self._get_sequence_name(table),
             'tr_name': self._get_trigger_name(table),
@@ -82,18 +78,11 @@ WHEN (new.%(col_name)s IS NULL)
 
     def date_extract_sql(self, lookup_type, field_name):
         if lookup_type == 'week_day':
-            # TO_CHAR(field, 'D') returns an integer from 1-7, where 1=Sunday.
             return "TO_CHAR(%s, 'D')" % field_name
         else:
-            # http://docs.oracle.com/cd/B19306_01/server.102/b14200/functions050.htm
             return "EXTRACT(%s FROM %s)" % (lookup_type.upper(), field_name)
 
     def date_interval_sql(self, timedelta):
-        """
-        Implements the interval functionality for expressions
-        format for Oracle:
-        INTERVAL '3 00:03:20.000000' DAY(1) TO SECOND(6)
-        """
         minutes, seconds = divmod(timedelta.seconds, 60)
         hours, minutes = divmod(minutes, 60)
         days = str(timedelta.days)
@@ -102,16 +91,11 @@ WHEN (new.%(col_name)s IS NULL)
         return fmt % (days, hours, minutes, seconds, timedelta.microseconds, day_precision), []
 
     def date_trunc_sql(self, lookup_type, field_name):
-        # http://docs.oracle.com/cd/B19306_01/server.102/b14200/functions230.htm#i1002084
         if lookup_type in ('year', 'month'):
             return "TRUNC(%s, '%s')" % (field_name, lookup_type.upper())
         else:
             return "TRUNC(%s)" % field_name
 
-    # Oracle crashes with "ORA-03113: end-of-file on communication channel"
-    # if the time zone name is passed in parameter. Use interpolation instead.
-    # https://groups.google.com/forum/#!msg/django-developers/zwQju7hbG78/9l934yelwfsJ
-    # This regexp matches all time zone names from the zoneinfo database.
     _tzname_re = re.compile(r'^[\w/:+-]+$')
 
     def _convert_field_to_tz(self, field_name, tzname):
@@ -119,8 +103,6 @@ WHEN (new.%(col_name)s IS NULL)
             return field_name
         if not self._tzname_re.match(tzname):
             raise ValueError("Invalid time zone name: %s" % tzname)
-        # Convert from UTC to local time, returning TIMESTAMP WITH TIME ZONE
-        # and cast it back to TIMESTAMP to strip the TIME ZONE details.
         return "CAST((FROM_TZ(%s, '0:00') AT TIME ZONE '%s') AS TIMESTAMP)" % (field_name, tzname)
 
     def datetime_cast_date_sql(self, field_name, tzname):
@@ -129,8 +111,6 @@ WHEN (new.%(col_name)s IS NULL)
         return sql, []
 
     def datetime_cast_time_sql(self, field_name, tzname):
-        # Since `TimeField` values are stored as TIMESTAMP where only the date
-        # part is ignored, convert the field to the specified timezone.
         field_name = self._convert_field_to_tz(field_name, tzname)
         return field_name, []
 
@@ -141,7 +121,6 @@ WHEN (new.%(col_name)s IS NULL)
 
     def datetime_trunc_sql(self, lookup_type, field_name, tzname):
         field_name = self._convert_field_to_tz(field_name, tzname)
-        # http://docs.oracle.com/cd/B19306_01/server.102/b14200/functions230.htm#i1002084
         if lookup_type in ('year', 'month'):
             sql = "TRUNC(%s, '%s')" % (field_name, lookup_type.upper())
         elif lookup_type == 'day':
@@ -151,19 +130,16 @@ WHEN (new.%(col_name)s IS NULL)
         elif lookup_type == 'minute':
             sql = "TRUNC(%s, 'MI')" % field_name
         else:
-            sql = "CAST(%s AS DATE)" % field_name  # Cast to DATE removes sub-second precision.
+            sql = "CAST(%s AS DATE)" % field_name
         return sql, []
 
     def time_trunc_sql(self, lookup_type, field_name):
-        # The implementation is similar to `datetime_trunc_sql` as both
-        # `DateTimeField` and `TimeField` are stored as TIMESTAMP where
-        # the date part of the later is ignored.
         if lookup_type == 'hour':
             sql = "TRUNC(%s, 'HH24')" % field_name
         elif lookup_type == 'minute':
             sql = "TRUNC(%s, 'MI')" % field_name
         elif lookup_type == 'second':
-            sql = "CAST(%s AS DATE)" % field_name  # Cast to DATE removes sub-second precision.
+            sql = "CAST(%s AS DATE)" % field_name
         return sql
 
     def get_db_converters(self, expression):
@@ -201,9 +177,6 @@ WHEN (new.%(col_name)s IS NULL)
             value = bool(value)
         return value
 
-    # cx_Oracle always returns datetime.datetime objects for
-    # DATE and TIMESTAMP columns, but Django wants to see a
-    # python datetime.date, .time, or .datetime.
 
     def convert_datetimefield_value(self, value, expression, connection, context):
         if value is not None:
@@ -227,10 +200,6 @@ WHEN (new.%(col_name)s IS NULL)
         return value
 
     def convert_empty_values(self, value, expression, connection, context):
-        # Oracle stores empty strings as null. We need to undo this in
-        # order to adhere to the Django convention of using the empty
-        # string instead of null, but only if the field accepts the
-        # empty string.
         field = expression.output_field
         if value is None and field.empty_strings_allowed:
             value = ''
@@ -251,13 +220,9 @@ WHEN (new.%(col_name)s IS NULL)
             return "%s"
 
     def last_executed_query(self, cursor, sql, params):
-        # https://cx-oracle.readthedocs.io/en/latest/cursor.html#Cursor.statement
-        # The DB API definition does not define this attribute.
         statement = cursor.statement
         if statement and six.PY2 and not isinstance(statement, unicode):  # NOQA: unicode undefined on PY3
             statement = statement.decode('utf-8')
-        # Unlike Psycopg's `query` and MySQLdb`'s `_last_executed`, CxOracle's
-        # `statement` doesn't contain the query parameters. refs #20010.
         return super(DatabaseOperations, self).last_executed_query(cursor, statement, params)
 
     def last_insert_id(self, cursor, table_name, pk_name):
@@ -288,15 +253,8 @@ WHEN (new.%(col_name)s IS NULL)
         return force_text(value.read())
 
     def quote_name(self, name):
-        # SQL92 requires delimited (quoted) names to be case-sensitive.  When
-        # not quoted, Oracle has case-insensitive behavior for identifiers, but
-        # always defaults to uppercase.
-        # We simplify things by making Oracle identifiers always uppercase.
         if not name.startswith('"') and not name.endswith('"'):
             name = '"%s"' % truncate_name(name.upper(), self.max_name_length())
-        # Oracle puts the query text into a (query % args) construct, so % signs
-        # in names need to be escaped. The '%%' will be collapsed back to '%' at
-        # that stage so we aren't really making the name longer here.
         name = name.replace('%', '%%')
         return name.upper()
 
@@ -320,18 +278,12 @@ WHEN (new.%(col_name)s IS NULL)
         return convert_unicode("ROLLBACK TO SAVEPOINT " + self.quote_name(sid))
 
     def sql_flush(self, style, tables, sequences, allow_cascade=False):
-        # Return a list of 'TRUNCATE x;', 'TRUNCATE y;',
-        # 'TRUNCATE z;'... style SQL statements
         if tables:
-            # Oracle does support TRUNCATE, but it seems to get us into
-            # FK referential trouble, whereas DELETE FROM table works.
             sql = ['%s %s %s;' % (
                 style.SQL_KEYWORD('DELETE'),
                 style.SQL_KEYWORD('FROM'),
                 style.SQL_FIELD(self.quote_name(table))
             ) for table in tables]
-            # Since we've just deleted all the rows, running our sequence
-            # ALTER code will reset the sequence to 0.
             sql.extend(self.sequence_reset_by_name_sql(style, sequences))
             return sql
         else:
@@ -364,8 +316,6 @@ WHEN (new.%(col_name)s IS NULL)
                     output.append(query % {'sequence': sequence_name,
                                            'table': table_name,
                                            'column': column_name})
-                    # Only one AutoField is allowed per model, so don't
-                    # continue to loop
                     break
             for f in model._meta.many_to_many:
                 if not f.remote_field.through:
@@ -387,32 +337,16 @@ WHEN (new.%(col_name)s IS NULL)
             return "TABLESPACE %s" % self.quote_name(tablespace)
 
     def adapt_datefield_value(self, value):
-        """
-        Transform a date value to an object compatible with what is expected
-        by the backend driver for date columns.
-        The default implementation transforms the date to text, but that is not
-        necessary for Oracle.
-        """
         return value
 
     def adapt_datetimefield_value(self, value):
-        """
-        Transform a datetime value to an object compatible with what is expected
-        by the backend driver for datetime columns.
-
-        If naive datetime is passed assumes that is in UTC. Normally Django
-        models.DateTimeField makes sure that if USE_TZ is True passed datetime
-        is timezone aware.
-        """
 
         if value is None:
             return None
 
-        # Expression values are adapted by the database.
         if hasattr(value, 'resolve_expression'):
             return value
 
-        # cx_Oracle doesn't support tz-aware datetimes
         if timezone.is_aware(value):
             if settings.USE_TZ:
                 value = timezone.make_naive(value, self.connection.timezone)
@@ -425,14 +359,12 @@ WHEN (new.%(col_name)s IS NULL)
         if value is None:
             return None
 
-        # Expression values are adapted by the database.
         if hasattr(value, 'resolve_expression'):
             return value
 
         if isinstance(value, six.string_types):
             return datetime.datetime.strptime(value, '%H:%M:%S')
 
-        # Oracle doesn't support tz-aware times
         if timezone.is_aware(value):
             raise ValueError("Oracle backend does not support timezone-aware times.")
 
@@ -440,7 +372,6 @@ WHEN (new.%(col_name)s IS NULL)
                                value.second, value.microsecond)
 
     def combine_expression(self, connector, sub_expressions):
-        "Oracle requires special cases for %% and & operators in query expressions"
         if connector == '%%':
             return 'MOD(%s)' % ','.join(sub_expressions)
         elif connector == '&':

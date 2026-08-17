@@ -16,7 +16,6 @@ class DatabaseClient(BaseDatabaseClient):
         port = settings_dict['OPTIONS'].get('port', settings_dict['PORT'])
         cert = settings_dict['OPTIONS'].get('ssl', {}).get('ca')
         defaults_file = settings_dict['OPTIONS'].get('read_default_file')
-        # Seems to be no good way to set sql_mode with CLI.
 
         if defaults_file:
             args += ["--defaults-file=%s" % defaults_file]

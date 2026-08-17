@@ -6,7 +6,6 @@ from django.utils.encoding import force_bytes
 
 __all__ = [str('Index')]
 
-# The max length of the names of the indexes (restricted to 30 due to Oracle)
 MAX_NAME_LENGTH = 30
 
 
@@ -19,7 +18,6 @@ class Index(object):
         if not fields:
             raise ValueError('At least one field is required to define an index.')
         self.fields = fields
-        # A list of 2-tuple with the field name and ordering ('' or 'DESC').
         self.fields_orders = [
             (field_name[1:], 'DESC') if field_name.startswith('-') else (field_name, '')
             for field_name in self.fields
@@ -34,11 +32,9 @@ class Index(object):
 
     def check_name(self):
         errors = []
-        # Name can't start with an underscore on Oracle; prepend D if needed.
         if self.name[0] == '_':
             errors.append('Index names cannot start with an underscore (_).')
             self.name = 'D%s' % self.name[1:]
-        # Name can't start with a number on Oracle; prepend D if needed.
         elif self.name[0].isdigit():
             errors.append('Index names cannot start with a number (0-9).')
             self.name = 'D%s' % self.name[1:]
@@ -74,23 +70,12 @@ class Index(object):
 
     @staticmethod
     def _hash_generator(*args):
-        """
-        Generate a 32-bit digest of a set of arguments that can be used to
-        shorten identifying names.
-        """
         h = hashlib.md5()
         for arg in args:
             h.update(force_bytes(arg))
         return h.hexdigest()[:6]
 
     def set_name_with_model(self, model):
-        """
-        Generate a unique name for the index.
-
-        The name is divided into 3 parts - table name (12 chars), field name
-        (8 chars) and unique hash + suffix (10 chars). Each part is made to
-        fit its size by truncating the excess length.
-        """
         table_name = model._meta.db_table
         column_names = [model._meta.get_field(field_name).column for field_name, order in self.fields_orders]
         column_names_with_order = [

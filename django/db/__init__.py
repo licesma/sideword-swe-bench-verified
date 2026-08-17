@@ -18,17 +18,7 @@ connections = ConnectionHandler()
 router = ConnectionRouter()
 
 
-# DatabaseWrapper.__init__() takes a dictionary, not a settings module, so we
-# manually create the dictionary from the settings, passing only the settings
-# that the database backends care about.
-# We load all these up for backwards compatibility, you should use
-# connections['default'] instead.
 class DefaultConnectionProxy(object):
-    """
-    Proxy for accessing the default DatabaseWrapper object's attributes. If you
-    need to access the DatabaseWrapper object itself, use
-    connections[DEFAULT_DB_ALIAS] instead.
-    """
     def __getattr__(self, item):
         return getattr(connections[DEFAULT_DB_ALIAS], item)
 
@@ -47,15 +37,12 @@ class DefaultConnectionProxy(object):
 connection = DefaultConnectionProxy()
 
 
-# Register an event to reset saved queries when a Django request is started.
 def reset_queries(**kwargs):
     for conn in connections.all():
         conn.queries_log.clear()
 signals.request_started.connect(reset_queries)
 
 
-# Register an event to reset transaction state and close connections past
-# their lifetime.
 def close_old_connections(**kwargs):
     for conn in connections.all():
         conn.close_if_unusable_or_obsolete()

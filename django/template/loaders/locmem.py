@@ -1,6 +1,3 @@
-"""
-Wrapper for loading templates from a plain Python dict.
-"""
 
 import warnings
 

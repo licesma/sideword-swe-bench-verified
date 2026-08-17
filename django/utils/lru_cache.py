@@ -2,10 +2,6 @@ try:
     from functools import lru_cache
 
 except ImportError:
-    # backport of Python's 3.3 lru_cache, written by Raymond Hettinger and
-    # licensed under MIT license, from:
-    # <http://code.activestate.com/recipes/578078-py26-and-py30-backport-of-python-33s-lru-cache/>
-    # Should be removed when Django only supports Python 3.2 and above.
 
     from collections import namedtuple
     from functools import update_wrapper
@@ -27,7 +23,6 @@ except ImportError:
                  kwd_mark = (object(),),
                  fasttypes = {int, str, frozenset, type(None)},
                  sorted=sorted, tuple=tuple, type=type, len=len):
-        'Make a cache key from optionally typed positional and keyword arguments'
         key = args
         if kwds:
             sorted_items = sorted(kwds.items())
@@ -43,47 +38,25 @@ except ImportError:
         return _HashedSeq(key)
 
     def lru_cache(maxsize=100, typed=False):
-        """Least-recently-used cache decorator.
 
-        If *maxsize* is set to None, the LRU features are disabled and the cache
-        can grow without bound.
-
-        If *typed* is True, arguments of different types will be cached separately.
-        For example, f(3.0) and f(3) will be treated as distinct calls with
-        distinct results.
-
-        Arguments to the cached function must be hashable.
-
-        View the cache statistics named tuple (hits, misses, maxsize, currsize) with
-        f.cache_info().  Clear the cache and statistics with f.cache_clear().
-        Access the underlying function with f.__wrapped__.
-
-        See:  https://en.wikipedia.org/wiki/Cache_algorithms#Least_Recently_Used
-        """
-
-        # Users should only access the lru_cache through its public API:
-        #       cache_info, cache_clear, and f.__wrapped__
-        # The internals of the lru_cache are encapsulated for thread safety and
-        # to allow the implementation to change (including a possible C version).
 
         def decorating_function(user_function):
 
             cache = dict()
-            stats = [0, 0]                  # make statistics updateable non-locally
-            HITS, MISSES = 0, 1             # names for the stats fields
+            stats = [0, 0]
+            HITS, MISSES = 0, 1
             make_key = _make_key
-            cache_get = cache.get           # bound method to lookup key or return None
-            _len = len                      # localize the global len() function
-            lock = RLock()                  # because linkedlist updates aren't threadsafe
-            root = []                       # root of the circular doubly linked list
-            root[:] = [root, root, None, None]      # initialize by pointing to self
-            nonlocal_root = [root]                  # make updateable non-locally
-            PREV, NEXT, KEY, RESULT = 0, 1, 2, 3    # names for the link fields
+            cache_get = cache.get
+            _len = len
+            lock = RLock()
+            root = []
+            root[:] = [root, root, None, None]
+            nonlocal_root = [root]
+            PREV, NEXT, KEY, RESULT = 0, 1, 2, 3
 
             if maxsize == 0:
 
                 def wrapper(*args, **kwds):
-                    # no caching, just do a statistics update after a successful call
                     result = user_function(*args, **kwds)
                     stats[MISSES] += 1
                     return result
@@ -91,9 +64,8 @@ except ImportError:
             elif maxsize is None:
 
                 def wrapper(*args, **kwds):
-                    # simple caching without ordering or size limit
                     key = make_key(args, kwds, typed)
-                    result = cache_get(key, root)   # root used here as a unique not-found sentinel
+                    result = cache_get(key, root)
                     if result is not root:
                         stats[HITS] += 1
                         return result
@@ -105,12 +77,10 @@ except ImportError:
             else:
 
                 def wrapper(*args, **kwds):
-                    # size limited caching that tracks accesses by recency
                     key = make_key(args, kwds, typed) if kwds or typed else args
                     with lock:
                         link = cache_get(key)
                         if link is not None:
-                            # record recent use of the key by moving it to the front of the list
                             root, = nonlocal_root
                             link_prev, link_next, key, result = link
                             link_prev[NEXT] = link_next
@@ -125,26 +95,18 @@ except ImportError:
                     with lock:
                         root, = nonlocal_root
                         if key in cache:
-                            # getting here means that this same key was added to the
-                            # cache while the lock was released.  since the link
-                            # update is already done, we need only return the
-                            # computed result and update the count of misses.
                             pass
                         elif _len(cache) >= maxsize:
-                            # use the old root to store the new key and result
                             oldroot = root
                             oldroot[KEY] = key
                             oldroot[RESULT] = result
-                            # empty the oldest link and make it the new root
                             root = nonlocal_root[0] = oldroot[NEXT]
                             oldkey = root[KEY]
                             oldvalue = root[RESULT]
                             root[KEY] = root[RESULT] = None
-                            # now update the cache dictionary for the new links
                             del cache[oldkey]
                             cache[key] = oldroot
                         else:
-                            # put result in a new link at the front of the list
                             last = root[PREV]
                             link = [last, root, key, result]
                             last[NEXT] = root[PREV] = cache[key] = link
@@ -152,12 +114,10 @@ except ImportError:
                     return result
 
             def cache_info():
-                """Report cache statistics"""
                 with lock:
                     return _CacheInfo(stats[HITS], stats[MISSES], maxsize, len(cache))
 
             def cache_clear():
-                """Clear the cache and cache statistics"""
                 with lock:
                     cache.clear()
                     root = nonlocal_root[0]

@@ -12,6 +12,4 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Ensure the contenttypes migration is applied before sending
-        # post_migrate signals (which create ContentTypes).
     ]

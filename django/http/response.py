@@ -29,23 +29,12 @@ class BadHeaderError(ValueError):
 
 
 class HttpResponseBase(six.Iterator):
-    """
-    An HTTP response base class with dictionary-accessed headers.
-
-    This class doesn't handle content. It should not be used directly.
-    Use the HttpResponse and StreamingHttpResponse subclasses instead.
-    """
 
     status_code = 200
 
     def __init__(self, content_type=None, status=None, reason=None, charset=None):
-        # _headers is a mapping of the lower-case name to the original case of
-        # the header (required for working with legacy systems) and the header
-        # value. Both the name of the header and its value are ASCII strings.
         self._headers = {}
         self._closable_objects = []
-        # This parameter is set by the handler. It's necessary to preserve the
-        # historical behavior of request_finished.
         self._handler_class = None
         self.cookies = SimpleCookie()
         self.closed = False
@@ -68,8 +57,6 @@ class HttpResponseBase(six.Iterator):
     def reason_phrase(self):
         if self._reason_phrase is not None:
             return self._reason_phrase
-        # Leave self._reason_phrase unset in order to use the default
-        # reason phrase for status code.
         return responses.get(self.status_code, 'Unknown Status Code')
 
     @reason_phrase.setter
@@ -83,7 +70,6 @@ class HttpResponseBase(six.Iterator):
         content_type = self.get('Content-Type', '')
         matched = _charset_from_content_type_re.search(content_type)
         if matched:
-            # Extract the charset and strip its double quotes
             return matched.group('charset').replace('"', '')
         return settings.DEFAULT_CHARSET
 
@@ -92,7 +78,6 @@ class HttpResponseBase(six.Iterator):
         self._charset = value
 
     def serialize_headers(self):
-        """HTTP headers as a bytestring."""
         def to_bytes(val, encoding):
             return val if isinstance(val, bytes) else val.encode(encoding)
 
@@ -108,12 +93,6 @@ class HttpResponseBase(six.Iterator):
         __str__ = serialize_headers
 
     def _convert_to_charset(self, value, charset, mime_encode=False):
-        """Converts headers key/value to ascii/latin-1 native strings.
-
-        `charset` must be 'ascii' or 'latin-1'. If `mime_encode` is True and
-        `value` can't be represented in the given charset, MIME-encoding
-        is applied.
-        """
         if not isinstance(value, (bytes, six.text_type)):
             value = str(value)
         if ((isinstance(value, bytes) and (b'\n' in value or b'\r' in value)) or
@@ -122,21 +101,16 @@ class HttpResponseBase(six.Iterator):
         try:
             if six.PY3:
                 if isinstance(value, str):
-                    # Ensure string is valid in given charset
                     value.encode(charset)
                 else:
-                    # Convert bytestring using given charset
                     value = value.decode(charset)
             else:
                 if isinstance(value, str):
-                    # Ensure string is valid in given charset
                     value.decode(charset)
                 else:
-                    # Convert unicode string to given charset
                     value = value.encode(charset)
         except UnicodeError as e:
             if mime_encode:
-                # Wrapping in str() is a workaround for #12422 under Python 2.
                 value = str(Header(value, 'utf-8', maxlinelen=sys.maxsize).encode())
             else:
                 e.reason += ', HTTP response headers must be in %s format' % charset
@@ -158,7 +132,6 @@ class HttpResponseBase(six.Iterator):
         return self._headers[header.lower()][1]
 
     def has_header(self, header):
-        """Case-insensitive check for a header."""
         return header.lower() in self._headers
 
     __contains__ = has_header
@@ -171,15 +144,6 @@ class HttpResponseBase(six.Iterator):
 
     def set_cookie(self, key, value='', max_age=None, expires=None, path='/',
                    domain=None, secure=False, httponly=False):
-        """
-        Sets a cookie.
-
-        ``expires`` can be:
-        - a string in the correct format,
-        - a naive ``datetime.datetime`` object in UTC,
-        - an aware ``datetime.datetime`` object in any time zone.
-        If it is a ``datetime.datetime`` object then ``max_age`` will be calculated.
-        """
         value = force_str(value)
         self.cookies[key] = value
         if expires is not None:
@@ -187,11 +151,7 @@ class HttpResponseBase(six.Iterator):
                 if timezone.is_aware(expires):
                     expires = timezone.make_naive(expires, timezone.utc)
                 delta = expires - expires.utcnow()
-                # Add one second so the date matches exactly (a fraction of
-                # time gets lost between converting to a timedelta and
-                # then the date string).
                 delta = delta + datetime.timedelta(seconds=1)
-                # Just set max_age - the max_age logic will set expires.
                 expires = None
                 max_age = max(0, delta.days * 86400 + delta.seconds)
             else:
@@ -200,7 +160,6 @@ class HttpResponseBase(six.Iterator):
             self.cookies[key]['expires'] = ''
         if max_age is not None:
             self.cookies[key]['max-age'] = max_age
-            # IE requires expires, so set it if hasn't been already.
             if not expires:
                 self.cookies[key]['expires'] = cookie_date(time.time() +
                                                            max_age)
@@ -214,7 +173,6 @@ class HttpResponseBase(six.Iterator):
             self.cookies[key]['httponly'] = True
 
     def setdefault(self, key, value):
-        """Sets a header unless it has already been set."""
         if key not in self:
             self[key] = value
 
@@ -226,30 +184,17 @@ class HttpResponseBase(six.Iterator):
         self.set_cookie(key, max_age=0, path=path, domain=domain,
                         expires='Thu, 01-Jan-1970 00:00:00 GMT')
 
-    # Common methods used by subclasses
 
     def make_bytes(self, value):
-        """Turn a value into a bytestring encoded in the output charset."""
-        # Per PEP 3333, this response body must be bytes. To avoid returning
-        # an instance of a subclass, this function returns `bytes(value)`.
-        # This doesn't make a copy when `value` already contains bytes.
 
-        # Handle string types -- we can't rely on force_bytes here because:
-        # - under Python 3 it attempts str conversion first
-        # - when self._charset != 'utf-8' it re-encodes the content
         if isinstance(value, bytes):
             return bytes(value)
         if isinstance(value, six.text_type):
             return bytes(value.encode(self.charset))
 
-        # Handle non-string types (#16494)
         return force_bytes(value, self.charset)
 
-    # These methods partially implement the file-like object interface.
-    # See https://docs.python.org/3/library/io.html#io.IOBase
 
-    # The WSGI server must call this method upon completion of the request.
-    # See http://blog.dscpl.com.au/2012/10/obligations-for-calling-close-on.html
     def close(self):
         for closable in self._closable_objects:
             try:
@@ -268,8 +213,6 @@ class HttpResponseBase(six.Iterator):
     def tell(self):
         raise IOError("This %s instance cannot tell its position" % self.__class__.__name__)
 
-    # These methods partially implement a stream-like object interface.
-    # See https://docs.python.org/library/io.html#io.IOBase
 
     def readable(self):
         return False
@@ -285,17 +228,11 @@ class HttpResponseBase(six.Iterator):
 
 
 class HttpResponse(HttpResponseBase):
-    """
-    An HTTP response class with a string as content.
-
-    This content that can be read, appended to or replaced.
-    """
 
     streaming = False
 
     def __init__(self, content=b'', *args, **kwargs):
         super(HttpResponse, self).__init__(*args, **kwargs)
-        # Content is a bytestring. See the `content` property methods.
         self.content = content
 
     def __repr__(self):
@@ -306,7 +243,6 @@ class HttpResponse(HttpResponseBase):
         }
 
     def serialize(self):
-        """Full HTTP message, including headers, as a bytestring."""
         return self.serialize_headers() + b'\r\n\r\n' + self.content
 
     if six.PY3:
@@ -320,7 +256,6 @@ class HttpResponse(HttpResponseBase):
 
     @content.setter
     def content(self, value):
-        # Consume iterators upon assignment to allow repeated iteration.
         if hasattr(value, '__iter__') and not isinstance(value, (bytes, six.string_types)):
             content = b''.join(self.make_bytes(chunk) for chunk in value)
             if hasattr(value, 'close'):
@@ -330,7 +265,6 @@ class HttpResponse(HttpResponseBase):
                     pass
         else:
             content = self.make_bytes(value)
-        # Create a list of properly encoded bytestrings to support write().
         self._container = [content]
 
     def __iter__(self):
@@ -354,20 +288,11 @@ class HttpResponse(HttpResponseBase):
 
 
 class StreamingHttpResponse(HttpResponseBase):
-    """
-    A streaming HTTP response class with an iterator as content.
-
-    This should only be iterated once, when the response is streamed to the
-    client. However, it can be appended to or replaced with a new iterator
-    that wraps the original content (or yields entirely new content).
-    """
 
     streaming = True
 
     def __init__(self, streaming_content=(), *args, **kwargs):
         super(StreamingHttpResponse, self).__init__(*args, **kwargs)
-        # `streaming_content` should be an iterable of bytestrings.
-        # See the `streaming_content` property methods.
         self.streaming_content = streaming_content
 
     @property
@@ -386,7 +311,6 @@ class StreamingHttpResponse(HttpResponseBase):
         self._set_streaming_content(value)
 
     def _set_streaming_content(self, value):
-        # Ensure we can never iterate on "value" more than once.
         self._iterator = iter(value)
         if hasattr(value, 'close'):
             self._closable_objects.append(value)
@@ -399,9 +323,6 @@ class StreamingHttpResponse(HttpResponseBase):
 
 
 class FileResponse(StreamingHttpResponse):
-    """
-    A streaming HTTP response class optimized for files.
-    """
     block_size = 4096
 
     def _set_streaming_content(self, value):
@@ -500,18 +421,6 @@ class Http404(Exception):
 
 
 class JsonResponse(HttpResponse):
-    """
-    An HTTP response class that consumes data to be serialized to JSON.
-
-    :param data: Data to be dumped into json. By default only ``dict`` objects
-      are allowed to be passed due to a security flaw before EcmaScript 5. See
-      the ``safe`` parameter for more information.
-    :param encoder: Should be an json encoder class. Defaults to
-      ``django.core.serializers.json.DjangoJSONEncoder``.
-    :param safe: Controls if only ``dict`` objects may be serialized. Defaults
-      to ``True``.
-    :param json_dumps_params: A dictionary of kwargs passed to json.dumps().
-    """
 
     def __init__(self, data, encoder=DjangoJSONEncoder, safe=True,
                  json_dumps_params=None, **kwargs):

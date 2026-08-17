@@ -25,11 +25,8 @@ class PostGISSchemaEditor(DatabaseSchemaEditor):
         field_column = self.quote_name(field.column)
 
         if field.geom_type == 'RASTER':
-            # For raster fields, wrap index creation SQL statement with ST_ConvexHull.
-            # Indexes on raster columns are based on the convex hull of the raster.
             field_column = self.rast_index_wrapper % field_column
         elif field.dim > 2 and not field.geography:
-            # Use "nd" ops which are fast on multidimensional cases
             field_column = "%s %s" % (field_column, self.geom_index_ops_nd)
 
         return self.sql_create_index % {
@@ -41,9 +38,6 @@ class PostGISSchemaEditor(DatabaseSchemaEditor):
         }
 
     def _alter_column_type_sql(self, table, old_field, new_field, new_type):
-        """
-        Special case when dimension changed.
-        """
         if not hasattr(old_field, 'dim') or not hasattr(new_field, 'dim'):
             return super(PostGISSchemaEditor, self)._alter_column_type_sql(
                 table, old_field, new_field, new_type

@@ -1,8 +1,3 @@
-"""
-YAML serializer.
-
-Requires PyYaml (http://pyyaml.org/), but that's checked for in __init__.
-"""
 
 import collections
 import decimal
@@ -18,7 +13,6 @@ from django.core.serializers.python import (
 from django.db import models
 from django.utils import six
 
-# Use the C (faster) implementation if possible
 try:
     from yaml import CSafeLoader as SafeLoader
     from yaml import CSafeDumper as SafeDumper
@@ -38,19 +32,10 @@ DjangoSafeDumper.add_representer(collections.OrderedDict, DjangoSafeDumper.repre
 
 
 class Serializer(PythonSerializer):
-    """
-    Convert a queryset to YAML.
-    """
 
     internal_use_only = False
 
     def handle_field(self, obj, field):
-        # A nasty special case: base YAML doesn't support serialization of time
-        # types (as opposed to dates or datetimes, which it does support). Since
-        # we want to use the "safe" serializer for better interoperability, we
-        # need to do something with those pesky times. Converting 'em to strings
-        # isn't perfect, but it's better than a "!!python/time" type which would
-        # halt deserialization under any other language.
         if isinstance(field, models.TimeField) and getattr(obj, field.name) is not None:
             self._current[field.name] = str(getattr(obj, field.name))
         else:
@@ -60,14 +45,10 @@ class Serializer(PythonSerializer):
         yaml.dump(self.objects, self.stream, Dumper=DjangoSafeDumper, **self.options)
 
     def getvalue(self):
-        # Grand-parent super
         return super(PythonSerializer, self).getvalue()
 
 
 def Deserializer(stream_or_string, **options):
-    """
-    Deserialize a stream or string of YAML data.
-    """
     if isinstance(stream_or_string, bytes):
         stream_or_string = stream_or_string.decode('utf-8')
     if isinstance(stream_or_string, six.string_types):
@@ -80,5 +61,4 @@ def Deserializer(stream_or_string, **options):
     except GeneratorExit:
         raise
     except Exception as e:
-        # Map to deserializer error
         six.reraise(DeserializationError, DeserializationError(e), sys.exc_info()[2])

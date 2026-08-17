@@ -46,9 +46,9 @@ class MySQLOperations(BaseSpatialOperations, DatabaseOperations):
     def gis_operators(self):
         MBREquals = 'MBREqual' if self.is_mysql_5_6 else 'MBREquals'
         return {
-            'bbcontains': SpatialOperator(func='MBRContains'),  # For consistency w/PostGIS API
-            'bboverlaps': SpatialOperator(func='MBROverlaps'),  # ...
-            'contained': SpatialOperator(func='MBRWithin'),  # ...
+            'bbcontains': SpatialOperator(func='MBRContains'),
+            'bboverlaps': SpatialOperator(func='MBROverlaps'),
+            'contained': SpatialOperator(func='MBRWithin'),
             'contains': SpatialOperator(func='MBRContains'),
             'disjoint': SpatialOperator(func='MBRDisjoint'),
             'equals': SpatialOperator(func=MBREquals),
@@ -85,11 +85,6 @@ class MySQLOperations(BaseSpatialOperations, DatabaseOperations):
         return f.geom_type
 
     def get_geom_placeholder(self, f, value, compiler):
-        """
-        The placeholder here has to include MySQL's WKT constructor.  Because
-        MySQL does not support spatial transformations, there is no need to
-        modify the placeholder based on the contents of the given value.
-        """
         if hasattr(value, 'as_sql'):
             placeholder, _ = compiler.compile(value)
         else:
@@ -102,8 +97,6 @@ class MySQLOperations(BaseSpatialOperations, DatabaseOperations):
             converters.append(self.convert_invalid_empty_geometry_collection)
         return converters
 
-    # https://dev.mysql.com/doc/refman/en/spatial-function-argument-handling.html
-    # MySQL 5.7.5 adds support for the empty geometry collections, but they are represented with invalid WKT.
     def convert_invalid_empty_geometry_collection(self, value, expression, connection, context):
         if value == b'GEOMETRYCOLLECTION()':
             return b'GEOMETRYCOLLECTION EMPTY'

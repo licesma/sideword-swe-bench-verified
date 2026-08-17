@@ -1,6 +1,3 @@
-"""
-Form Widget classes specific to the Django admin site.
-"""
 from __future__ import unicode_literals
 
 import copy
@@ -21,12 +18,6 @@ from django.utils.translation import ugettext as _
 
 
 class FilteredSelectMultiple(forms.SelectMultiple):
-    """
-    A SelectMultiple with a JavaScript filter interface.
-
-    Note that the resulting JavaScript assumes that the jsi18n
-    catalog has been loaded in the page
-    """
     @property
     def media(self):
         js = ["core.js", "SelectBox.js", "SelectFilter2.js"]
@@ -77,13 +68,8 @@ class AdminTimeWidget(forms.TimeInput):
 
 
 class AdminSplitDateTime(forms.SplitDateTimeWidget):
-    """
-    A SplitDateTime Widget that has some admin-specific styling.
-    """
     def __init__(self, attrs=None):
         widgets = [AdminDateWidget, AdminTimeWidget]
-        # Note that we're calling MultiWidget, not SplitDateTimeWidget, because
-        # we want to define widgets.
         forms.MultiWidget.__init__(self, widgets, attrs)
 
     def format_output(self, rendered_widgets):
@@ -94,7 +80,6 @@ class AdminSplitDateTime(forms.SplitDateTimeWidget):
 
 class AdminRadioFieldRenderer(RadioFieldRenderer):
     def render(self):
-        """Outputs a <ul> for this set of radio fields."""
         return format_html('<ul{}>\n{}\n</ul>',
                            flatatt(self.attrs),
                            format_html_join('\n', '<li>{}</li>',
@@ -115,10 +100,6 @@ class AdminFileWidget(forms.ClearableFileInput):
 
 
 def url_params_from_lookup_dict(lookups):
-    """
-    Converts the type of lookups specified in a ForeignKey limit_choices_to
-    attribute to a dictionary of query parameters
-    """
     params = {}
     if lookups and hasattr(lookups, 'items'):
         items = []
@@ -137,10 +118,6 @@ def url_params_from_lookup_dict(lookups):
 
 
 class ForeignKeyRawIdWidget(forms.TextInput):
-    """
-    A Widget for displaying ForeignKeys in the "raw_id" interface rather than
-    in a <select> box.
-    """
     def __init__(self, rel, admin_site, attrs=None, using=None):
         self.rel = rel
         self.admin_site = admin_site
@@ -153,7 +130,6 @@ class ForeignKeyRawIdWidget(forms.TextInput):
             attrs = {}
         extra = []
         if rel_to in self.admin_site._registry:
-            # The related object is registered with the same AdminSite
             related_url = reverse(
                 'admin:%s_%s_changelist' % (
                     rel_to._meta.app_label,
@@ -168,9 +144,7 @@ class ForeignKeyRawIdWidget(forms.TextInput):
             else:
                 url = ''
             if "class" not in attrs:
-                attrs['class'] = 'vForeignKeyRawIdAdminField'  # The JavaScript code looks for this hook.
-            # TODO: "lookup_id_" is hard-coded here. This should instead use
-            # the correct API to determine the ID dynamically.
+                attrs['class'] = 'vForeignKeyRawIdAdminField'
             extra.append(
                 '<a href="%s%s" class="related-lookup" id="lookup_id_%s" title="%s"></a>'
                 % (related_url, url, name, _('Lookup'))
@@ -211,7 +185,7 @@ class ForeignKeyRawIdWidget(forms.TextInput):
                 args=(obj.pk,)
             )
         except NoReverseMatch:
-            pass  # Admin not registered for target model.
+            pass
         else:
             text = format_html('<a href="{}">{}</a>', change_url, text)
 
@@ -219,15 +193,10 @@ class ForeignKeyRawIdWidget(forms.TextInput):
 
 
 class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
-    """
-    A Widget for displaying ManyToMany ids in the "raw_id" interface rather than
-    in a <select multiple> box.
-    """
     def render(self, name, value, attrs=None):
         if attrs is None:
             attrs = {}
         if self.rel.model in self.admin_site._registry:
-            # The related object is registered with the same AdminSite
             attrs['class'] = 'vManyToManyRawIdAdminField'
         if value:
             value = ','.join(force_text(v) for v in value)
@@ -248,10 +217,6 @@ class ManyToManyRawIdWidget(ForeignKeyRawIdWidget):
 
 
 class RelatedFieldWidgetWrapper(forms.Widget):
-    """
-    This class is a wrapper to a given widget to add the add icon for the
-    admin interface.
-    """
     template = 'admin/related_widget_wrapper.html'
 
     def __init__(self, widget, rel, admin_site, can_add_related=None,
@@ -261,18 +226,13 @@ class RelatedFieldWidgetWrapper(forms.Widget):
         self.choices = widget.choices
         self.widget = widget
         self.rel = rel
-        # Backwards compatible check for whether a user can add related
-        # objects.
         if can_add_related is None:
             can_add_related = rel.model in admin_site._registry
         self.can_add_related = can_add_related
-        # XXX: The UX does not support multiple selected values.
         multiple = getattr(widget, 'allow_multiple_selected', False)
         self.can_change_related = not multiple and can_change_related
-        # XXX: The deletion UX can be confusing when dealing with cascading deletion.
         cascade = getattr(rel, 'on_delete', None) is CASCADE
         self.can_delete_related = not multiple and not cascade and can_delete_related
-        # so we can check if the related object is registered with this AdminSite
         self.admin_site = admin_site
 
     def __deepcopy__(self, memo):
@@ -330,7 +290,6 @@ class RelatedFieldWidgetWrapper(forms.Widget):
         return mark_safe(render_to_string(self.template, context))
 
     def build_attrs(self, extra_attrs=None, **kwargs):
-        "Helper function for building an attribute dictionary."
         self.attrs = self.widget.build_attrs(extra_attrs=None, **kwargs)
         return self.attrs
 

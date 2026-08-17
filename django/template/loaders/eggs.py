@@ -1,4 +1,3 @@
-# Wrapper for loading templates from eggs via pkg_resources.resource_string.
 from __future__ import unicode_literals
 
 import warnings
@@ -56,11 +55,6 @@ class Loader(BaseLoader):
             )
 
     def load_template_source(self, template_name, template_dirs=None):
-        """
-        Loads templates from Python eggs via pkg_resource.resource_string.
-
-        For every installed app, it tries to get the resource (app, template_name).
-        """
         warnings.warn(
             'The load_template_sources() method is deprecated. Use '
             'get_template() or get_contents() instead.',

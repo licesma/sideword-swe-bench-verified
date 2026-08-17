@@ -52,16 +52,10 @@ _SEP_UNSAFE = re.compile(r'^[A-z0-9-_=]*$')
 
 
 class BadSignature(Exception):
-    """
-    Signature does not match
-    """
     pass
 
 
 class SignatureExpired(BadSignature):
-    """
-    Signature timestamp is older than required max_age
-    """
     pass
 
 
@@ -85,10 +79,6 @@ def get_cookie_signer(salt='django.core.signing.get_cookie_signer'):
 
 
 class JSONSerializer(object):
-    """
-    Simple wrapper around json to be used in signing.dumps and
-    signing.loads.
-    """
     def dumps(self, obj):
         return json.dumps(obj, separators=(',', ':')).encode('latin-1')
 
@@ -97,28 +87,11 @@ class JSONSerializer(object):
 
 
 def dumps(obj, key=None, salt='django.core.signing', serializer=JSONSerializer, compress=False):
-    """
-    Returns URL-safe, sha1 signed base64 compressed JSON string. If key is
-    None, settings.SECRET_KEY is used instead.
-
-    If compress is True (not the default) checks if compressing using zlib can
-    save some space. Prepends a '.' to signify compression. This is included
-    in the signature, to protect against zip bombs.
-
-    Salt can be used to namespace the hash, so that a signed string is
-    only valid for a given namespace. Leaving this at the default
-    value or re-using a salt value across different parts of your
-    application without good cause is a security risk.
-
-    The serializer is expected to return a bytestring.
-    """
     data = serializer().dumps(obj)
 
-    # Flag for if it's been compressed or not
     is_compressed = False
 
     if compress:
-        # Avoid zlib dependency unless compress is being used
         compressed = zlib.compress(data)
         if len(compressed) < (len(data) - 1):
             data = compressed
@@ -130,17 +103,9 @@ def dumps(obj, key=None, salt='django.core.signing', serializer=JSONSerializer, 
 
 
 def loads(s, key=None, salt='django.core.signing', serializer=JSONSerializer, max_age=None):
-    """
-    Reverse of dumps(), raises BadSignature if signature fails.
-
-    The serializer is expected to accept a bytestring.
-    """
-    # TimestampSigner.unsign always returns unicode but base64 and zlib
-    # compression operate on bytes.
     base64d = force_bytes(TimestampSigner(key, salt=salt).unsign(s, max_age=max_age))
     decompress = False
     if base64d[:1] == b'.':
-        # It's compressed; uncompress it first
         base64d = base64d[1:]
         decompress = True
     data = b64_decode(base64d)
@@ -152,7 +117,6 @@ def loads(s, key=None, salt='django.core.signing', serializer=JSONSerializer, ma
 class Signer(object):
 
     def __init__(self, key=None, sep=':', salt=None):
-        # Use of native strings in all versions of Python
         self.key = key or settings.SECRET_KEY
         self.sep = force_str(sep)
         if _SEP_UNSAFE.match(self.sep):
@@ -164,7 +128,6 @@ class Signer(object):
 
     def signature(self, value):
         signature = base64_hmac(self.salt + 'signer', value, self.key)
-        # Convert the signature from bytes to str only on Python 3
         return force_str(signature)
 
     def sign(self, value):
@@ -192,17 +155,12 @@ class TimestampSigner(Signer):
         return super(TimestampSigner, self).sign(value)
 
     def unsign(self, value, max_age=None):
-        """
-        Retrieve original value and check it wasn't signed more
-        than max_age seconds ago.
-        """
         result = super(TimestampSigner, self).unsign(value)
         value, timestamp = result.rsplit(self.sep, 1)
         timestamp = baseconv.base62.decode(timestamp)
         if max_age is not None:
             if isinstance(max_age, datetime.timedelta):
                 max_age = max_age.total_seconds()
-            # Check timestamp is not older than max_age
             age = time.time() - timestamp
             if age > max_age:
                 raise SignatureExpired(

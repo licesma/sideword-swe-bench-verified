@@ -39,9 +39,6 @@ class FieldOperation(Operation):
 
 
 class AddField(FieldOperation):
-    """
-    Adds a field to a model.
-    """
 
     def __init__(self, model_name, name, field, preserve_default=True):
         self.field = field
@@ -63,7 +60,6 @@ class AddField(FieldOperation):
         )
 
     def state_forwards(self, app_label, state):
-        # If preserve default is off, don't use the default for future state
         if not self.preserve_default:
             field = self.field.clone()
             field.default = NOT_PROVIDED
@@ -118,9 +114,6 @@ class AddField(FieldOperation):
 
 
 class RemoveField(FieldOperation):
-    """
-    Removes a field from a model.
-    """
 
     def deconstruct(self):
         kwargs = {
@@ -157,9 +150,6 @@ class RemoveField(FieldOperation):
 
 
 class AlterField(FieldOperation):
-    """
-    Alters a field's database column (e.g. null, max_length) to the provided new field
-    """
 
     def __init__(self, model_name, name, field, preserve_default=True):
         self.field = field
@@ -227,9 +217,6 @@ class AlterField(FieldOperation):
 
 
 class RenameField(FieldOperation):
-    """
-    Renames a field on the model. Might affect db_column too.
-    """
 
     def __init__(self, model_name, old_name, new_name):
         self.old_name = old_name
@@ -257,12 +244,10 @@ class RenameField(FieldOperation):
         )
 
     def state_forwards(self, app_label, state):
-        # Rename the field
         state.models[app_label, self.model_name_lower].fields = [
             (self.new_name if n == self.old_name else n, f)
             for n, f in state.models[app_label, self.model_name_lower].fields
         ]
-        # Fix index/unique_together to refer to the new field
         options = state.models[app_label, self.model_name_lower].options
         for option in ('index_together', 'unique_together'):
             if option in options:
@@ -312,8 +297,6 @@ class RenameField(FieldOperation):
                     operation.new_name,
                 ),
             ]
-        # Skip `FieldOperation.reduce` as we want to run `references_field`
-        # against self.new_name.
         return (
             super(FieldOperation, self).reduce(operation, in_between, app_label=app_label) or
             not operation.references_field(self.model_name, self.new_name, app_label)

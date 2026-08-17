@@ -1,6 +1,3 @@
-"""
-Sets up the terminal color scheme.
-"""
 
 import os
 import sys
@@ -9,14 +6,9 @@ from django.utils import lru_cache, termcolors
 
 
 def supports_color():
-    """
-    Returns True if the running system's terminal supports color,
-    and False otherwise.
-    """
     plat = sys.platform
     supported_platform = plat != 'Pocket PC' and (plat != 'win32' or 'ANSICON' in os.environ)
 
-    # isatty is not always implemented, #6223.
     is_a_tty = hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()
     if not supported_platform or not is_a_tty:
         return False
@@ -28,19 +20,11 @@ class Style(object):
 
 
 def make_style(config_string=''):
-    """
-    Create a Style object from the given config_string.
-
-    If config_string is empty django.utils.termcolors.DEFAULT_PALETTE is used.
-    """
 
     style = Style()
 
     color_settings = termcolors.parse_color_setting(config_string)
 
-    # The nocolor palette has all available roles.
-    # Use that palette as the basis for populating
-    # the palette as defined in the environment.
     for role in termcolors.PALETTES[termcolors.NOCOLOR_PALETTE]:
         if color_settings:
             format = color_settings.get(role, {})
@@ -50,8 +34,6 @@ def make_style(config_string=''):
                 return x
         setattr(style, role, style_func)
 
-    # For backwards compatibility,
-    # set style for ERROR_OUTPUT == ERROR
     style.ERROR_OUTPUT = style.ERROR
 
     return style
@@ -59,16 +41,10 @@ def make_style(config_string=''):
 
 @lru_cache.lru_cache(maxsize=None)
 def no_style():
-    """
-    Returns a Style object with no color scheme.
-    """
     return make_style('nocolor')
 
 
 def color_style():
-    """
-    Returns a Style object from the Django color scheme.
-    """
     if not supports_color():
         return no_style()
     return make_style(os.environ.get('DJANGO_COLORS', ''))

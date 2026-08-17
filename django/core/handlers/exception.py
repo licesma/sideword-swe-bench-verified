@@ -20,18 +20,6 @@ logger = logging.getLogger('django.request')
 
 
 def convert_exception_to_response(get_response):
-    """
-    Wrap the given get_response callable in exception-to-response conversion.
-
-    All exceptions will be converted. All known 4xx exceptions (Http404,
-    PermissionDenied, MultiPartParserError, SuspiciousOperation) will be
-    converted to the appropriate response, and all other exceptions will be
-    converted to 500 responses.
-
-    This decorator is automatically applied to all middleware to ensure that
-    no middleware leaks an exception and that the next middleware in the stack
-    can rely on getting a response instead of an exception.
-    """
     @wraps(get_response, assigned=available_attrs(get_response))
     def inner(request):
         try:
@@ -64,8 +52,6 @@ def response_for_exception(request, exc):
         response = get_exception_response(request, get_resolver(get_urlconf()), 400, exc)
 
     elif isinstance(exc, SuspiciousOperation):
-        # The request logger receives events for any problematic request
-        # The security logger receives events for all SuspiciousOperations
         security_logger = logging.getLogger('django.security.%s' % exc.__class__.__name__)
         security_logger.error(
             force_text(exc),
@@ -77,14 +63,12 @@ def response_for_exception(request, exc):
             response = get_exception_response(request, get_resolver(get_urlconf()), 400, exc)
 
     elif isinstance(exc, SystemExit):
-        # Allow sys.exit() to actually exit. See tickets #1023 and #4701
         raise
 
     else:
         signals.got_request_exception.send(sender=None, request=request)
         response = handle_uncaught_exception(request, get_resolver(get_urlconf()), sys.exc_info())
 
-    # Force a TemplateResponse to be rendered.
     if not getattr(response, 'is_rendered', True) and callable(getattr(response, 'render', None)):
         response = response.render()
 
@@ -94,9 +78,6 @@ def response_for_exception(request, exc):
 def get_exception_response(request, resolver, status_code, exception, sender=None):
     try:
         callback, param_dict = resolver.resolve_error_handler(status_code)
-        # Unfortunately, inspect.getargspec result is not trustable enough
-        # depending on the callback wrapping in decorators (frequent for handlers).
-        # Falling back on try/except:
         try:
             response = callback(request, **dict(param_dict, exception=exception))
         except TypeError:
@@ -114,10 +95,6 @@ def get_exception_response(request, resolver, status_code, exception, sender=Non
 
 
 def handle_uncaught_exception(request, resolver, exc_info):
-    """
-    Processing for any otherwise uncaught exceptions (those that will
-    generate HTTP 500 responses).
-    """
     if settings.DEBUG_PROPAGATE_EXCEPTIONS:
         raise
 
@@ -130,6 +107,5 @@ def handle_uncaught_exception(request, resolver, exc_info):
     if settings.DEBUG:
         return debug.technical_500_response(request, *exc_info)
 
-    # Return an HttpResponse that displays a friendly error message.
     callback, param_dict = resolver.resolve_error_handler(500)
     return callback(request, **param_dict)

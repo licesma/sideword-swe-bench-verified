@@ -33,16 +33,6 @@ class warn_about_renamed_method(object):
 
 
 class RenameMethodsBase(type):
-    """
-    Handles the deprecation paths when renaming a method.
-
-    It does the following:
-        1) Define the new method if missing and complain about it.
-        2) Define the old method if missing.
-        3) Complain whenever an old method is called.
-
-    See #15363 for more details.
-    """
 
     renamed_methods = ()
 
@@ -59,7 +49,6 @@ class RenameMethodsBase(type):
                 deprecation_warning = renamed_method[2]
                 wrapper = warn_about_renamed_method(class_name, *renamed_method)
 
-                # Define the new method if missing and complain about it
                 if not new_method and old_method:
                     warnings.warn(
                         "`%s.%s` method should be renamed `%s`." %
@@ -68,7 +57,6 @@ class RenameMethodsBase(type):
                     setattr(base, new_method_name, old_method)
                     setattr(base, old_method_name, wrapper(old_method))
 
-                # Define the old method as a wrapped call to the new method.
                 if not old_method and new_method:
                     setattr(base, old_method_name, wrapper(new_method))
 
@@ -85,9 +73,6 @@ class DeprecationInstanceCheck(type):
 
 
 class CallableBool:
-    """
-    An boolean-like object that is also callable for backwards compatibility.
-    """
     do_not_call_in_templates = True
 
     def __init__(self, value):
@@ -104,7 +89,7 @@ class CallableBool:
         )
         return self.value
 
-    def __nonzero__(self):  # Python 2 compatibility
+    def __nonzero__(self):
         return self.value
 
     def __repr__(self):

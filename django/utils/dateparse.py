@@ -1,9 +1,4 @@
-"""Functions to parse datetime objects."""
 
-# We're using regular expressions rather than time.strptime because:
-# - They provide both validation and parsing.
-# - They're more flexible for datetimes.
-# - The date/datetime/time constructors produce friendlier error messages.
 
 import datetime
 import re
@@ -37,8 +32,6 @@ standard_duration_re = re.compile(
     r'$'
 )
 
-# Support the sections of ISO 8601 date representation that are accepted by
-# timedelta
 iso8601_duration_re = re.compile(
     r'^(?P<sign>[-+]?)'
     r'P'
@@ -53,11 +46,6 @@ iso8601_duration_re = re.compile(
 
 
 def parse_date(value):
-    """Parses a string and return a datetime.date.
-
-    Raises ValueError if the input is well formatted but not a valid date.
-    Returns None if the input isn't well formatted.
-    """
     match = date_re.match(value)
     if match:
         kw = {k: int(v) for k, v in six.iteritems(match.groupdict())}
@@ -65,14 +53,6 @@ def parse_date(value):
 
 
 def parse_time(value):
-    """Parses a string and return a datetime.time.
-
-    This function doesn't support time zone offsets.
-
-    Raises ValueError if the input is well formatted but not a valid time.
-    Returns None if the input isn't well formatted, in particular if it
-    contains an offset.
-    """
     match = time_re.match(value)
     if match:
         kw = match.groupdict()
@@ -83,14 +63,6 @@ def parse_time(value):
 
 
 def parse_datetime(value):
-    """Parses a string and return a datetime.datetime.
-
-    This function supports time zone offsets. When the input contains one,
-    the output uses a timezone with a fixed offset from UTC.
-
-    Raises ValueError if the input is well formatted but not a valid datetime.
-    Returns None if the input isn't well formatted.
-    """
     match = datetime_re.match(value)
     if match:
         kw = match.groupdict()
@@ -111,12 +83,6 @@ def parse_datetime(value):
 
 
 def parse_duration(value):
-    """Parses a duration string and returns a datetime.timedelta.
-
-    The preferred format for durations in Django is '%d %H:%M:%S.%f'.
-
-    Also supports ISO 8601 representation.
-    """
     match = standard_duration_re.match(value)
     if not match:
         match = iso8601_duration_re.match(value)

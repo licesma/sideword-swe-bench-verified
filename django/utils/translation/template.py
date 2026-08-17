@@ -17,20 +17,13 @@ dot_re = re.compile(r'\S')
 
 
 def blankout(src, char):
-    """
-    Change every non-whitespace character to the given char.
-    Used in the templatize function.
-    """
     return dot_re.sub(char, src)
 
 
 context_re = re.compile(r"""^\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?'))\s*""")
 inline_re = re.compile(
-    # Match the trans 'some text' part
     r"""^\s*trans\s+((?:"[^"]*?")|(?:'[^']*?'))"""
-    # Match and ignore optional filters
     r"""(?:\s*\|\s*[^\s:]+(?::(?:[^\s'":]+|(?:"[^"]*?")|(?:'[^']*?')))?)*"""
-    # Match the optional context part
     r"""(\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?')))?\s*"""
 )
 block_re = re.compile(r"""^\s*blocktrans(\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?')))?(?:\s+|$)""")
@@ -40,11 +33,6 @@ constant_re = re.compile(r"""_\(((?:".*?")|(?:'.*?'))\)""")
 
 
 def templatize(src, origin=None, charset='utf-8'):
-    """
-    Turn a Django template into something that is understood by xgettext. It
-    does so by translating the Django translation tags into standard gettext
-    function invocations.
-    """
     src = force_text(src, charset)
     out = StringIO('')
     message_context = None
@@ -57,8 +45,6 @@ def templatize(src, origin=None, charset='utf-8'):
     comment = []
     lineno_comment_map = {}
     comment_lineno_cache = None
-    # Adding the u prefix allows gettext to recognize the Unicode string
-    # (#26093).
     raw_prefix = 'u' if six.PY3 else ''
 
     def join_tokens(tokens, trim=False):
@@ -148,8 +134,6 @@ def templatize(src, origin=None, charset='utf-8'):
                 else:
                     singular.append(contents)
         else:
-            # Handle comment tokens (`{# ... #}`) plus other constructs on
-            # the same line:
             if comment_lineno_cache is not None:
                 cur_lineno = t.lineno + t.contents.count('\n')
                 if comment_lineno_cache == cur_lineno:
@@ -181,7 +165,6 @@ def templatize(src, origin=None, charset='utf-8'):
                         g = g.strip("'")
                     g = g.replace('%', '%%')
                     if imatch.group(2):
-                        # A context is provided
                         context_match = context_re.match(imatch.group(2))
                         message_context = context_match.group(1)
                         if message_context[0] == '"':
@@ -198,7 +181,6 @@ def templatize(src, origin=None, charset='utf-8'):
                     for fmatch in constant_re.findall(t.contents):
                         out.write(' _(%s) ' % fmatch)
                     if bmatch.group(1):
-                        # A context is provided
                         context_match = context_re.match(bmatch.group(1))
                         message_context = context_match.group(1)
                         if message_context[0] == '"':

@@ -8,13 +8,8 @@ from django.utils.lru_cache import lru_cache
 
 
 def get_version(version=None):
-    "Returns a PEP 440-compliant version number from VERSION."
     version = get_complete_version(version)
 
-    # Now build the two parts of the version number:
-    # main = X.Y[.Z]
-    # sub = .devN - for pre-alpha releases
-    #     | {a|b|rc}N - for alpha, beta, and rc releases
 
     main = get_main_version(version)
 
@@ -32,16 +27,12 @@ def get_version(version=None):
 
 
 def get_main_version(version=None):
-    "Returns main version (X.Y[.Z]) from VERSION."
     version = get_complete_version(version)
     parts = 2 if version[2] == 0 else 3
     return '.'.join(str(x) for x in version[:parts])
 
 
 def get_complete_version(version=None):
-    """Returns a tuple of the django version. If version argument is non-empty,
-    then checks for correctness of the tuple provided.
-    """
     if version is None:
         from django import VERSION as version
     else:
@@ -61,12 +52,6 @@ def get_docs_version(version=None):
 
 @lru_cache()
 def get_git_changeset():
-    """Returns a numeric identifier of the latest git changeset.
-
-    The result is the UTC timestamp of the changeset in YYYYMMDDHHMMSS format.
-    This value isn't guaranteed to be unique, but collisions are very unlikely,
-    so it's sufficient for generating the development version numbers.
-    """
     repo_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     git_log = subprocess.Popen(
         'git log --pretty=format:%ct --quiet -1 HEAD',

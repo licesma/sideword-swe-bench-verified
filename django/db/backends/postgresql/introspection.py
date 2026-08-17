@@ -13,7 +13,6 @@ FieldInfo = namedtuple('FieldInfo', FieldInfo._fields + ('default',))
 
 
 class DatabaseIntrospection(BaseDatabaseIntrospection):
-    # Maps type codes to Django Field types.
     data_types_reverse = {
         16: 'BooleanField',
         17: 'BinaryField',
@@ -24,7 +23,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         700: 'FloatField',
         701: 'FloatField',
         869: 'GenericIPAddressField',
-        1042: 'CharField',  # blank-padded
+        1042: 'CharField',
         1043: 'CharField',
         1082: 'DateField',
         1083: 'TimeField',
@@ -57,9 +56,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return field_type
 
     def get_table_list(self, cursor):
-        """
-        Returns a list of table and view names in the current database.
-        """
         cursor.execute("""
             SELECT c.relname, c.relkind
             FROM pg_catalog.pg_class c
@@ -72,9 +68,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 if row[0] not in self.ignored_tables]
 
     def get_table_description(self, cursor, table_name):
-        "Returns a description of the table, with the DB-API cursor.description interface."
-        # As cursor.description does not return reliably the nullable property,
-        # we have to query the information_schema (#7783)
         cursor.execute("""
             SELECT column_name, is_nullable, column_default
             FROM information_schema.columns
@@ -90,10 +83,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         ]
 
     def get_relations(self, cursor, table_name):
-        """
-        Returns a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         cursor.execute("""
             SELECT c2.relname, a1.attname, a2.attname
             FROM pg_constraint con
@@ -130,20 +119,13 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             "get_indexes() is deprecated in favor of get_constraints().",
             RemovedInDjango21Warning, stacklevel=2
         )
-        # This query retrieves each index on the given table, including the
-        # first associated field name
         cursor.execute(self._get_indexes_query, [table_name])
         indexes = {}
         for row in cursor.fetchall():
-            # row[1] (idx.indkey) is stored in the DB as an array. It comes out as
-            # a string of space-separated integers. This designates the field
-            # indexes (1-based) of the fields that have indexes on the table.
-            # Here, we skip any indexes across multiple fields.
             if ' ' in row[1]:
                 continue
             if row[0] not in indexes:
                 indexes[row[0]] = {'primary_key': False, 'unique': False}
-            # It's possible to have the unique and PK constraints in separate indexes.
             if row[3]:
                 indexes[row[0]]['primary_key'] = True
             if row[2]:
@@ -151,17 +133,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return indexes
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieve any constraints or keys (unique, pk, fk, check, index) across
-        one or more columns. Also retrieve the definition of expression-based
-        indexes.
-        """
         constraints = {}
-        # Loop over the key table, collecting things as constraints. The column
-        # array must return column names in the same order in which they were
-        # created.
-        # The subquery containing generate_series can be replaced with
-        # "WITH ORDINALITY" when support for PostgreSQL 9.3 is dropped.
         cursor.execute("""
             SELECT
                 c.conname,
@@ -195,7 +167,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                 "index": False,
                 "definition": None,
             }
-        # Now get indexes
         cursor.execute("""
             SELECT
                 indexname, array_agg(attname), indisunique, indisprimary,

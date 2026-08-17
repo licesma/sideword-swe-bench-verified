@@ -33,12 +33,6 @@ class BaseHandler(object):
         self._middleware_chain = None
 
     def load_middleware(self):
-        """
-        Populate middleware lists from settings.MIDDLEWARE (or the deprecated
-        MIDDLEWARE_CLASSES).
-
-        Must be called after the environment is fixed (see __call__ in subclasses).
-        """
         self._request_middleware = []
         self._view_middleware = []
         self._template_response_middleware = []
@@ -102,8 +96,6 @@ class BaseHandler(object):
 
                 handler = convert_exception_to_response(mw_instance)
 
-        # We only assign to this when initialization is complete as it is used
-        # as a flag for initialization being complete.
         self._middleware_chain = handler
 
     def make_view_atomic(self, view):
@@ -117,32 +109,24 @@ class BaseHandler(object):
         return get_exception_response(request, resolver, status_code, exception, self.__class__)
 
     def get_response(self, request):
-        """Return an HttpResponse object for the given HttpRequest."""
-        # Setup default url resolver for this thread
         set_urlconf(settings.ROOT_URLCONF)
 
         response = self._middleware_chain(request)
 
-        # This block is only needed for legacy MIDDLEWARE_CLASSES; if
-        # MIDDLEWARE is used, self._response_middleware will be empty.
         try:
-            # Apply response middleware, regardless of the response
             for middleware_method in self._response_middleware:
                 response = middleware_method(request, response)
-                # Complain if the response middleware returned None (a common error).
                 if response is None:
                     raise ValueError(
                         "%s.process_response didn't return an "
                         "HttpResponse object. It returned None instead."
                         % (middleware_method.__self__.__class__.__name__))
-        except Exception:  # Any exception should be gathered and handled
+        except Exception:
             signals.got_request_exception.send(sender=self.__class__, request=request)
             response = self.handle_uncaught_exception(request, get_resolver(get_urlconf()), sys.exc_info())
 
         response._closable_objects.append(request)
 
-        # If the exception handler returns a TemplateResponse that has not
-        # been rendered, force it to be rendered.
         if not getattr(response, 'is_rendered', True) and callable(getattr(response, 'render', None)):
             response = response.render()
 
@@ -155,11 +139,6 @@ class BaseHandler(object):
         return response
 
     def _get_response(self, request):
-        """
-        Resolve and call the view, then apply view, exception, and
-        template_response middleware. This method is everything that happens
-        inside the request/response middleware.
-        """
         response = None
 
         if hasattr(request, 'urlconf'):
@@ -173,7 +152,6 @@ class BaseHandler(object):
         callback, callback_args, callback_kwargs = resolver_match
         request.resolver_match = resolver_match
 
-        # Apply view middleware
         for middleware_method in self._view_middleware:
             response = middleware_method(request, callback, callback_args, callback_kwargs)
             if response:
@@ -186,11 +164,10 @@ class BaseHandler(object):
             except Exception as e:
                 response = self.process_exception_by_middleware(e, request)
 
-        # Complain if the view returned None (a common error).
         if response is None:
-            if isinstance(callback, types.FunctionType):    # FBV
+            if isinstance(callback, types.FunctionType):
                 view_name = callback.__name__
-            else:                                           # CBV
+            else:
                 view_name = callback.__class__.__name__ + '.__call__'
 
             raise ValueError(
@@ -198,12 +175,9 @@ class BaseHandler(object):
                 "returned None instead." % (callback.__module__, view_name)
             )
 
-        # If the response supports deferred rendering, apply template
-        # response middleware and then render the response
         elif hasattr(response, 'render') and callable(response.render):
             for middleware_method in self._template_response_middleware:
                 response = middleware_method(request, response)
-                # Complain if the template response middleware returned None (a common error).
                 if response is None:
                     raise ValueError(
                         "%s.process_template_response didn't return an "
@@ -219,10 +193,6 @@ class BaseHandler(object):
         return response
 
     def process_exception_by_middleware(self, exception, request):
-        """
-        Pass the exception to the exception middleware. If no middleware
-        return a response for this exception, raise it.
-        """
         for middleware_method in self._exception_middleware:
             response = middleware_method(request, exception)
             if response:
@@ -230,16 +200,10 @@ class BaseHandler(object):
         raise
 
     def handle_uncaught_exception(self, request, resolver, exc_info):
-        """Allow subclasses to override uncaught exception handling."""
         return handle_uncaught_exception(request, resolver, exc_info)
 
     def _legacy_get_response(self, request):
-        """
-        Apply process_request() middleware and call the main _get_response(),
-        if needed. Used only for legacy MIDDLEWARE_CLASSES.
-        """
         response = None
-        # Apply request middleware
         for middleware_method in self._request_middleware:
             response = middleware_method(request)
             if response:

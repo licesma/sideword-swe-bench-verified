@@ -23,10 +23,6 @@ RECURSION_DEPTH_WARNING = (
 @python_2_unicode_compatible
 @total_ordering
 class Node(object):
-    """
-    A single node in the migration graph. Contains direct links to adjacent
-    nodes in either direction.
-    """
     def __init__(self, key):
         self.key = key
         self.children = set()
@@ -56,11 +52,7 @@ class Node(object):
     def add_parent(self, parent):
         self.parents.add(parent)
 
-    # Use manual caching, @cached_property effectively doubles the
-    # recursion depth for each recursion.
     def ancestors(self):
-        # Use self.key instead of self to speed up the frequent hashing
-        # when constructing an OrderedSet.
         if '_ancestors' not in self.__dict__:
             ancestors = deque([self.key])
             for parent in sorted(self.parents):
@@ -68,11 +60,7 @@ class Node(object):
             self.__dict__['_ancestors'] = list(OrderedSet(ancestors))
         return self.__dict__['_ancestors']
 
-    # Use manual caching, @cached_property effectively doubles the
-    # recursion depth for each recursion.
     def descendants(self):
-        # Use self.key instead of self to speed up the frequent hashing
-        # when constructing an OrderedSet.
         if '_descendants' not in self.__dict__:
             descendants = deque([self.key])
             for child in sorted(self.children):
@@ -91,11 +79,6 @@ class DummyNode(Node):
         return '<DummyNode: (%r, %r)>' % self.key
 
     def promote(self):
-        """
-        Transition dummy to a normal node and clean off excess attribs.
-        Creating a Node object from scratch would be too much of a
-        hassle as many dependendies would need to be remapped.
-        """
         del self.origin
         del self.error_message
         self.__class__ = Node
@@ -106,27 +89,6 @@ class DummyNode(Node):
 
 @python_2_unicode_compatible
 class MigrationGraph(object):
-    """
-    Represents the digraph of all migrations in a project.
-
-    Each migration is a node, and each dependency is an edge. There are
-    no implicit dependencies between numbered migrations - the numbering is
-    merely a convention to aid file listing. Every new numbered migration
-    has a declared dependency to the previous number, meaning that VCS
-    branch merges can be detected and resolved.
-
-    Migrations files can be marked as replacing another set of migrations -
-    this is to support the "squash" feature. The graph handler isn't responsible
-    for these; instead, the code to load them in here should examine the
-    migration files and if the replaced migrations are all either unapplied
-    or not present, it should ignore the replaced ones, load in just the
-    replacing migration, and repoint any dependencies that pointed to the
-    replaced migrations to point to the replacing one.
-
-    A node should be a tuple: (app_path, migration_name). The tree special-cases
-    things within an app - namely, root nodes and leaf nodes ignore dependencies
-    to other apps.
-    """
 
     def __init__(self):
         self.node_map = {}
@@ -134,10 +96,8 @@ class MigrationGraph(object):
         self.cached = False
 
     def add_node(self, key, migration):
-        # If the key already exists, then it must be a dummy node.
         dummy_node = self.node_map.get(key)
         if dummy_node:
-            # Promote DummyNode to Node.
             dummy_node.promote()
         else:
             node = Node(key)
@@ -151,10 +111,6 @@ class MigrationGraph(object):
         self.nodes[key] = None
 
     def add_dependency(self, migration, child, parent, skip_validation=False):
-        """
-        This may create dummy nodes if they don't yet exist.
-        If `skip_validation` is set, validate_consistency should be called afterwards.
-        """
         if child not in self.nodes:
             error_message = (
                 "Migration %s dependencies reference nonexistent"
@@ -174,12 +130,6 @@ class MigrationGraph(object):
         self.clear_cache()
 
     def remove_replaced_nodes(self, replacement, replaced):
-        """
-        Removes each of the `replaced` nodes (when they exist). Any
-        dependencies that were referencing them are changed to reference the
-        `replacement` node instead.
-        """
-        # Cast list of replaced keys to set to speed up lookup later.
         replaced = set(replaced)
         try:
             replacement_node = self.node_map[replacement]
@@ -199,27 +149,17 @@ class MigrationGraph(object):
             if replaced_node:
                 for child in replaced_node.children:
                     child.parents.remove(replaced_node)
-                    # We don't want to create dependencies between the replaced
-                    # node and the replacement node as this would lead to
-                    # self-referencing on the replacement node at a later iteration.
                     if child.key not in replaced:
                         replacement_node.add_child(child)
                         child.add_parent(replacement_node)
                 for parent in replaced_node.parents:
                     parent.children.remove(replaced_node)
-                    # Again, to avoid self-referencing.
                     if parent.key not in replaced:
                         replacement_node.add_parent(parent)
                         parent.add_child(replacement_node)
         self.clear_cache()
 
     def remove_replacement_node(self, replacement, replaced):
-        """
-        The inverse operation to `remove_replaced_nodes`. Almost. Removes the
-        replacement node `replacement` and remaps its child nodes to
-        `replaced` - the list of nodes it would have replaced. Its parent
-        nodes are not remapped as they are expected to be correct already.
-        """
         self.nodes.pop(replacement, None)
         try:
             replacement_node = self.node_map.pop(replacement)
@@ -240,8 +180,6 @@ class MigrationGraph(object):
             if replaced_node:
                 replaced_nodes.add(replaced_node)
                 replaced_nodes_parents |= replaced_node.parents
-        # We're only interested in the latest replaced node, so filter out
-        # replaced nodes that are parents of other replaced nodes.
         replaced_nodes -= replaced_nodes_parents
         for child in replacement_node.children:
             child.parents.remove(replacement_node)
@@ -250,14 +188,9 @@ class MigrationGraph(object):
                 child.add_parent(replaced_node)
         for parent in replacement_node.parents:
             parent.children.remove(replacement_node)
-            # NOTE: There is no need to remap parent dependencies as we can
-            # assume the replaced nodes already have the correct ancestry.
         self.clear_cache()
 
     def validate_consistency(self):
-        """
-        Ensure there are no dummy nodes remaining in the graph.
-        """
         [n.raise_error() for n in self.node_map.values() if isinstance(n, DummyNode)]
 
     def clear_cache(self):
@@ -268,49 +201,30 @@ class MigrationGraph(object):
             self.cached = False
 
     def forwards_plan(self, target):
-        """
-        Given a node, returns a list of which previous nodes (dependencies)
-        must be applied, ending with the node itself.
-        This is the list you would follow if applying the migrations to
-        a database.
-        """
         if target not in self.nodes:
             raise NodeNotFoundError("Node %r not a valid node" % (target, ), target)
-        # Use parent.key instead of parent to speed up the frequent hashing in ensure_not_cyclic
         self.ensure_not_cyclic(target, lambda x: (parent.key for parent in self.node_map[x].parents))
         self.cached = True
         node = self.node_map[target]
         try:
             return node.ancestors()
         except RuntimeError:
-            # fallback to iterative dfs
             warnings.warn(RECURSION_DEPTH_WARNING, RuntimeWarning)
             return self.iterative_dfs(node)
 
     def backwards_plan(self, target):
-        """
-        Given a node, returns a list of which dependent nodes (dependencies)
-        must be unapplied, ending with the node itself.
-        This is the list you would follow if removing the migrations from
-        a database.
-        """
         if target not in self.nodes:
             raise NodeNotFoundError("Node %r not a valid node" % (target, ), target)
-        # Use child.key instead of child to speed up the frequent hashing in ensure_not_cyclic
         self.ensure_not_cyclic(target, lambda x: (child.key for child in self.node_map[x].children))
         self.cached = True
         node = self.node_map[target]
         try:
             return node.descendants()
         except RuntimeError:
-            # fallback to iterative dfs
             warnings.warn(RECURSION_DEPTH_WARNING, RuntimeWarning)
             return self.iterative_dfs(node, forwards=False)
 
     def iterative_dfs(self, start, forwards=True):
-        """
-        Iterative depth first search, for finding dependencies.
-        """
         visited = deque()
         visited.append(start)
         if forwards:
@@ -324,17 +238,11 @@ class MigrationGraph(object):
                 children = sorted(node.parents, reverse=True)
             else:
                 children = sorted(node.children, reverse=True)
-            # reverse sorting is needed because prepending using deque.extendleft
-            # also effectively reverses values
             stack.extendleft(children)
 
         return list(OrderedSet(visited))
 
     def root_nodes(self, app=None):
-        """
-        Returns all root nodes - that is, nodes with no dependencies inside
-        their app. These are the starting point for an app.
-        """
         roots = set()
         for node in self.nodes:
             if not any(key[0] == node[0] for key in self.node_map[node].parents) and (not app or app == node[0]):
@@ -342,13 +250,6 @@ class MigrationGraph(object):
         return sorted(roots)
 
     def leaf_nodes(self, app=None):
-        """
-        Returns all leaf nodes - that is, nodes with no dependents in their app.
-        These are the "most current" version of an app's schema.
-        Having more than one per app is technically an error, but one that
-        gets handled further up, in the interactive command - it's usually the
-        result of a VCS merge and needs some user input.
-        """
         leaves = set()
         for node in self.nodes:
             if not any(key[0] == node[0] for key in self.node_map[node].children) and (not app or app == node[0]):
@@ -356,8 +257,6 @@ class MigrationGraph(object):
         return sorted(leaves)
 
     def ensure_not_cyclic(self, start, get_children):
-        # Algo from GvR:
-        # http://neopythonic.blogspot.co.uk/2009/01/detecting-cycles-in-directed-graph.html
         todo = set(self.nodes)
         while todo:
             node = todo.pop()
@@ -386,11 +285,6 @@ class MigrationGraph(object):
         return len(self.nodes), sum(len(node.parents) for node in self.node_map.values())
 
     def make_state(self, nodes=None, at_end=True, real_apps=None):
-        """
-        Given a migration node or nodes, returns a complete ProjectState for it.
-        If at_end is False, returns the state before the migration has run.
-        If nodes is not provided, returns the overall most current project state.
-        """
         if nodes is None:
             nodes = list(self.leaf_nodes())
         if len(nodes) == 0:

@@ -3,17 +3,9 @@ from .prototypes import prepared as capi
 
 
 class PreparedGeometry(GEOSBase):
-    """
-    A geometry that is prepared for performing certain operations.
-    At the moment this includes the contains covers, and intersects
-    operations.
-    """
     ptr_type = capi.PREPGEOM_PTR
 
     def __init__(self, geom):
-        # Keeping a reference to the original geometry object to prevent it
-        # from being garbage collected which could then crash the prepared one
-        # See #21662
         self._base_geom = geom
         from .geometry import GEOSGeometry
         if not isinstance(geom, GEOSGeometry):
@@ -24,7 +16,7 @@ class PreparedGeometry(GEOSBase):
         try:
             capi.prepared_destroy(self._ptr)
         except (AttributeError, TypeError):
-            pass  # Some part might already have been garbage collected
+            pass
 
     def contains(self, other):
         return capi.prepared_contains(self.ptr, other.ptr)

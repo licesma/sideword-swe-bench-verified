@@ -51,17 +51,8 @@ class NotSupportedError(DatabaseError):
 
 
 class DatabaseErrorWrapper(object):
-    """
-    Context manager and decorator that re-throws backend-specific database
-    exceptions using Django's common wrappers.
-    """
 
     def __init__(self, wrapper):
-        """
-        wrapper is a database wrapper.
-
-        It must have a Database attribute defining PEP-249 exceptions.
-        """
         self.wrapper = wrapper
 
     def __enter__(self):
@@ -87,15 +78,11 @@ class DatabaseErrorWrapper(object):
                 dj_exc_value.__cause__ = exc_value
                 if not hasattr(exc_value, '__traceback__'):
                     exc_value.__traceback__ = traceback
-                # Only set the 'errors_occurred' flag for errors that may make
-                # the connection unusable.
                 if dj_exc_type not in (DataError, IntegrityError):
                     self.wrapper.errors_occurred = True
                 six.reraise(dj_exc_type, dj_exc_value, traceback)
 
     def __call__(self, func):
-        # Note that we are intentionally not using @wraps here for performance
-        # reasons. Refs #21109.
         def inner(*args, **kwargs):
             with self:
                 return func(*args, **kwargs)
@@ -103,19 +90,12 @@ class DatabaseErrorWrapper(object):
 
 
 def load_backend(backend_name):
-    """
-    Return a database backend's "base" module given a fully qualified database
-    backend name, or raise an error if it doesn't exist.
-    """
-    # This backend was renamed in Django 1.9.
     if backend_name == 'django.db.backends.postgresql_psycopg2':
         backend_name = 'django.db.backends.postgresql'
 
     try:
         return import_module('%s.base' % backend_name)
     except ImportError as e_user:
-        # The database backend wasn't found. Display a helpful error message
-        # listing all possible (built-in) database backends.
         backend_dir = os.path.join(os.path.dirname(upath(__file__)), 'backends')
         try:
             builtin_backends = [
@@ -133,7 +113,6 @@ def load_backend(backend_name):
                          (backend_name, ", ".join(backend_reprs), e_user))
             raise ImproperlyConfigured(error_msg)
         else:
-            # If there's some other error, this must be an error in Django
             raise
 
 
@@ -143,10 +122,6 @@ class ConnectionDoesNotExist(Exception):
 
 class ConnectionHandler(object):
     def __init__(self, databases=None):
-        """
-        databases is an optional dictionary of database definitions (structured
-        like settings.DATABASES).
-        """
         self._databases = databases
         self._connections = local()
 
@@ -168,10 +143,6 @@ class ConnectionHandler(object):
         return self._databases
 
     def ensure_defaults(self, alias):
-        """
-        Puts the defaults into the settings dictionary for a given connection
-        where no settings is provided.
-        """
         try:
             conn = self.databases[alias]
         except KeyError:
@@ -189,9 +160,6 @@ class ConnectionHandler(object):
             conn.setdefault(setting, '')
 
     def prepare_test_settings(self, alias):
-        """
-        Makes sure the test settings are available in the 'TEST' sub-dictionary.
-        """
         try:
             conn = self.databases[alias]
         except KeyError:
@@ -236,9 +204,6 @@ class ConnectionHandler(object):
 
 class ConnectionRouter(object):
     def __init__(self, routers=None):
-        """
-        If routers is not specified, will default to settings.DATABASE_ROUTERS.
-        """
         self._routers = routers
 
     @cached_property
@@ -261,7 +226,6 @@ class ConnectionRouter(object):
                 try:
                     method = getattr(router, action)
                 except AttributeError:
-                    # If the router doesn't have a method, skip to the next one.
                     pass
                 else:
                     chosen_db = method(model, **hints)
@@ -281,7 +245,6 @@ class ConnectionRouter(object):
             try:
                 method = router.allow_relation
             except AttributeError:
-                # If the router doesn't have a method, skip to the next one.
                 pass
             else:
                 allow = method(obj1, obj2, **hints)
@@ -294,7 +257,6 @@ class ConnectionRouter(object):
             try:
                 method = router.allow_migrate
             except AttributeError:
-                # If the router doesn't have a method, skip to the next one.
                 continue
 
             allow = method(db, app_label, **hints)
@@ -312,8 +274,5 @@ class ConnectionRouter(object):
         )
 
     def get_migratable_models(self, app_config, db, include_auto_created=False):
-        """
-        Return app models allowed to be synchronized on provided db.
-        """
         models = app_config.get_models(include_auto_created=include_auto_created)
         return [model for model in models if self.allow_migrate_model(db, model)]

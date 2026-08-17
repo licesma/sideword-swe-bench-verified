@@ -12,12 +12,8 @@ from .exceptions import NoReverseMatch, Resolver404
 from .resolvers import get_ns_resolver, get_resolver
 from .utils import get_callable
 
-# SCRIPT_NAME prefixes for each thread are stored here. If there's no entry for
-# the current thread (which is the only one we ever access), it is assumed to
-# be empty.
 _prefixes = local()
 
-# Overridden URLconfs for each thread are stored here.
 _urlconfs = local()
 
 
@@ -55,17 +51,11 @@ def reverse(viewname, urlconf=None, args=None, kwargs=None, current_app=None):
         while path:
             ns = path.pop()
             current_ns = current_path.pop() if current_path else None
-            # Lookup the name to see if it could be an app identifier.
             try:
                 app_list = resolver.app_dict[ns]
-                # Yes! Path part matches an app in the current Resolver.
                 if current_ns and current_ns in app_list:
-                    # If we are reversing for a particular app, use that
-                    # namespace.
                     ns = current_ns
                 elif ns not in app_list:
-                    # The name isn't shared by one of the instances (i.e.,
-                    # the default) so pick the first instance as the default.
                     ns = app_list[0]
             except KeyError:
                 pass
@@ -100,27 +90,16 @@ def clear_url_caches():
 
 
 def set_script_prefix(prefix):
-    """
-    Set the script prefix for the current thread.
-    """
     if not prefix.endswith('/'):
         prefix += '/'
     _prefixes.value = prefix
 
 
 def get_script_prefix():
-    """
-    Return the currently active script prefix. Useful for client code that
-    wishes to construct their own URLs manually (although accessing the request
-    instance is normally going to be a lot cleaner).
-    """
     return getattr(_prefixes, "value", '/')
 
 
 def clear_script_prefix():
-    """
-    Unset the script prefix for the current thread.
-    """
     try:
         del _prefixes.value
     except AttributeError:
@@ -128,10 +107,6 @@ def clear_script_prefix():
 
 
 def set_urlconf(urlconf_name):
-    """
-    Set the URLconf for the current thread (overriding the default one in
-    settings). If urlconf_name is None, revert back to the default.
-    """
     if urlconf_name:
         _urlconfs.value = urlconf_name
     else:
@@ -140,19 +115,10 @@ def set_urlconf(urlconf_name):
 
 
 def get_urlconf(default=None):
-    """
-    Return the root URLconf to use for the current thread if it has been
-    changed from the default one.
-    """
     return getattr(_urlconfs, "value", default)
 
 
 def is_valid_path(path, urlconf=None):
-    """
-    Return True if the given path resolves against the default URL resolver,
-    False otherwise. This is a convenience method to make working with "is
-    this a match?" cases easier, avoiding try...except blocks.
-    """
     try:
         resolve(path, urlconf)
         return True
@@ -161,11 +127,6 @@ def is_valid_path(path, urlconf=None):
 
 
 def translate_url(url, lang_code):
-    """
-    Given a URL (absolute or relative), try to get its translated version in
-    the `lang_code` language (either by i18n_patterns or by translated regex).
-    Return the original URL if no translated version is found.
-    """
     parsed = urlsplit(url)
     try:
         match = resolve(parsed.path)

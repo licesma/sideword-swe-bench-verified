@@ -17,10 +17,6 @@ class TimezoneMixin(object):
     tzinfo = None
 
     def get_tzname(self):
-        # Timezone conversions must happen to the input datetime *before*
-        # applying a function. 2015-12-31 23:00:00 -02:00 is stored in the
-        # database as 2016-01-01 01:00:00 +00:00. Any results should be
-        # based on the input datetime not the stored datetime.
         tzname = None
         if settings.USE_TZ:
             if self.tzinfo is None:
@@ -53,8 +49,6 @@ class Extract(TimezoneMixin, Transform):
         elif isinstance(lhs_output_field, TimeField):
             sql = connection.ops.time_extract_sql(self.lookup_name, sql)
         else:
-            # resolve_expression has already validated the output_field so this
-            # assert should never be hit.
             assert False, "Tried to Extract from an invalid type."
         return sql, params
 
@@ -63,7 +57,6 @@ class Extract(TimezoneMixin, Transform):
         field = copy.lhs.output_field
         if not isinstance(field, (DateField, DateTimeField, TimeField)):
             raise ValueError('Extract input expression must be DateField, DateTimeField, or TimeField.')
-        # Passing dates to functions expecting datetimes is most likely a mistake.
         if type(field) == DateField and copy.lookup_name in ('hour', 'minute', 'second'):
             raise ValueError(
                 "Cannot extract time component '%s' from DateField '%s'. " % (copy.lookup_name, field.name)
@@ -88,11 +81,6 @@ class ExtractDay(Extract):
 
 
 class ExtractWeekDay(Extract):
-    """
-    Return Sunday=1 through Saturday=7.
-
-    To replicate this in Python: (mydatetime.isoweekday() % 7) + 1
-    """
     lookup_name = 'week_day'
 
 
@@ -143,7 +131,6 @@ class TruncBase(TimezoneMixin, Transform):
 
     def as_sql(self, compiler, connection):
         inner_sql, inner_params = compiler.compile(self.lhs)
-        # Escape any params because trunc_sql will format the string.
         inner_sql = inner_sql.replace('%s', '%%s')
         if isinstance(self.output_field, DateTimeField):
             tzname = self.get_tzname()
@@ -161,16 +148,11 @@ class TruncBase(TimezoneMixin, Transform):
     def resolve_expression(self, query=None, allow_joins=True, reuse=None, summarize=False, for_save=False):
         copy = super(TruncBase, self).resolve_expression(query, allow_joins, reuse, summarize, for_save)
         field = copy.lhs.output_field
-        # DateTimeField is a subclass of DateField so this works for both.
         assert isinstance(field, (DateField, TimeField)), (
             "%r isn't a DateField, TimeField, or DateTimeField." % field.name
         )
-        # If self.output_field was None, then accessing the field will trigger
-        # the resolver to assign it to self.lhs.output_field.
         if not isinstance(copy.output_field, (DateField, DateTimeField, TimeField)):
             raise ValueError('output_field must be either DateField, TimeField, or DateTimeField')
-        # Passing dates or times to functions expecting datetimes is most
-        # likely a mistake.
         output_field = copy.output_field
         explicit_output_field = field.__class__ != copy.output_field.__class__
         if type(field) == DateField and (
@@ -231,7 +213,6 @@ class TruncDate(TruncBase):
         return DateField()
 
     def as_sql(self, compiler, connection):
-        # Cast to date rather than truncate to date.
         lhs, lhs_params = compiler.compile(self.lhs)
         tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
         sql, tz_params = connection.ops.datetime_cast_date_sql(lhs, tzname)
@@ -248,7 +229,6 @@ class TruncTime(TruncBase):
         return TimeField()
 
     def as_sql(self, compiler, connection):
-        # Cast to date rather than truncate to date.
         lhs, lhs_params = compiler.compile(self.lhs)
         tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
         sql, tz_params = connection.ops.datetime_cast_time_sql(lhs, tzname)

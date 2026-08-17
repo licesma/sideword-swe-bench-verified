@@ -1,4 +1,3 @@
-"This is the locale selecting middleware that will look at accept headers"
 
 from django.conf import settings
 from django.conf.urls.i18n import is_language_prefix_patterns_used
@@ -10,13 +9,6 @@ from django.utils.deprecation import MiddlewareMixin
 
 
 class LocaleMiddleware(MiddlewareMixin):
-    """
-    This is a very simple middleware that parses a request
-    and decides what translation object to install in the current
-    thread context. This allows pages to be dynamically
-    translated to the language the user desires (if the language
-    is available, of course).
-    """
     response_redirect_class = HttpResponseRedirect
 
     def process_request(self, request):
@@ -47,8 +39,6 @@ class LocaleMiddleware(MiddlewareMixin):
 
             if path_valid or path_needs_slash:
                 script_prefix = get_script_prefix()
-                # Insert language after the script prefix and before the
-                # rest of the URL
                 language_url = request.get_full_path(force_append_slash=path_needs_slash).replace(
                     script_prefix,
                     '%s%s/' % (script_prefix, language),

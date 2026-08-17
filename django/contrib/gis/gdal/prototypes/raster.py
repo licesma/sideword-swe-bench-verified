@@ -1,7 +1,3 @@
-"""
-This module houses the ctypes function prototypes for GDAL DataSource (raster)
-related data structures.
-"""
 from ctypes import POINTER, c_char_p, c_double, c_int, c_void_p
 from functools import partial
 
@@ -11,23 +7,17 @@ from django.contrib.gis.gdal.prototypes.generation import (
     voidptr_output,
 )
 
-# For more detail about c function names and definitions see
-# http://gdal.org/gdal_8h.html
-# http://gdal.org/gdalwarper_8h.html
 
-# Prepare partial functions that use cpl error codes
 void_output = partial(void_output, cpl=True)
 const_string_output = partial(const_string_output, cpl=True)
 double_output = partial(double_output, cpl=True)
 
-# Raster Driver Routines
 register_all = void_output(std_call('GDALAllRegister'), [])
 get_driver = voidptr_output(std_call('GDALGetDriver'), [c_int])
 get_driver_by_name = voidptr_output(std_call('GDALGetDriverByName'), [c_char_p], errcheck=False)
 get_driver_count = int_output(std_call('GDALGetDriverCount'), [])
 get_driver_description = const_string_output(std_call('GDALGetDescription'), [c_void_p])
 
-# Raster Data Source Routines
 create_ds = voidptr_output(std_call('GDALCreate'), [c_void_p, c_char_p, c_int, c_int, c_int, c_int, c_void_p])
 open_ds = voidptr_output(std_call('GDALOpen'), [c_char_p, c_int])
 if GDAL_VERSION >= (2, 0):
@@ -51,7 +41,6 @@ set_ds_projection_ref = void_output(std_call('GDALSetProjection'), [c_void_p, c_
 get_ds_geotransform = void_output(std_call('GDALGetGeoTransform'), [c_void_p, POINTER(c_double * 6)], errcheck=False)
 set_ds_geotransform = void_output(std_call('GDALSetGeoTransform'), [c_void_p, POINTER(c_double * 6)])
 
-# Raster Band Routines
 band_io = void_output(
     std_call('GDALRasterIO'),
     [c_void_p, c_int, c_int, c_int, c_int, c_int, c_void_p, c_int, c_int, c_int, c_int, c_int]
@@ -80,7 +69,6 @@ compute_band_statistics = void_output(
     [c_void_p, c_int, POINTER(c_double), POINTER(c_double), POINTER(c_double), POINTER(c_double), c_void_p, c_void_p],
 )
 
-# Reprojection routine
 reproject_image = void_output(
     std_call('GDALReprojectImage'),
     [c_void_p, c_char_p, c_void_p, c_char_p, c_int, c_double, c_double, c_void_p, c_void_p, c_void_p]

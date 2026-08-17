@@ -1,7 +1,3 @@
-"""
-This module holds simple classes to convert geospatial values from the
-database.
-"""
 from __future__ import unicode_literals
 
 from decimal import Decimal
@@ -22,18 +18,14 @@ class BaseField(object):
 
 
 class AreaField(BaseField):
-    "Wrapper for Area values."
     def __init__(self, area_att=None):
         self.area_att = area_att
 
     def from_db_value(self, value, expression, connection, context):
         if connection.features.interprets_empty_strings_as_nulls and value == '':
             value = None
-        # If the database returns a Decimal, convert it to a float as expected
-        # by the Python geometric objects.
         if isinstance(value, Decimal):
             value = float(value)
-        # If the units are known, convert value into area measure.
         if value is not None and self.area_att:
             value = Area(**{self.area_att: value})
         return value
@@ -43,7 +35,6 @@ class AreaField(BaseField):
 
 
 class DistanceField(BaseField):
-    "Wrapper for Distance values."
     def __init__(self, distance_att):
         self.distance_att = distance_att
 
@@ -57,11 +48,6 @@ class DistanceField(BaseField):
 
 
 class GeomField(GeoSelectFormatMixin, BaseField):
-    """
-    Wrapper for Geometry values.  It is a lightweight alternative to
-    using GeometryField (which requires an SQL query upon instantiation).
-    """
-    # Hacky marker for get_db_converters()
     geom_type = None
 
     def from_db_value(self, value, expression, connection, context):
@@ -74,9 +60,6 @@ class GeomField(GeoSelectFormatMixin, BaseField):
 
 
 class GMLField(BaseField):
-    """
-    Wrapper for GML to be used by Oracle to ensure Database.LOB conversion.
-    """
 
     def get_internal_type(self):
         return 'GMLField'

@@ -78,7 +78,6 @@ class Command(BaseCommand):
                 RemovedInDjango20Warning
             )
 
-        # Make sure the app they asked for exists
         app_labels = set(app_labels)
         bad_app_labels = set()
         for app_label in app_labels:
@@ -91,29 +90,21 @@ class Command(BaseCommand):
                 self.stderr.write("App '%s' could not be found. Is it in INSTALLED_APPS?" % app_label)
             sys.exit(2)
 
-        # Load the current graph state. Pass in None for the connection so
-        # the loader doesn't try to resolve replaced migrations from DB.
         loader = MigrationLoader(None, ignore_no_migrations=True)
 
-        # Raise an error if any migrations are applied before their dependencies.
         consistency_check_labels = set(config.label for config in apps.get_app_configs())
-        # Non-default databases are only checked if database routers used.
         aliases_to_check = connections if settings.DATABASE_ROUTERS else [DEFAULT_DB_ALIAS]
         for alias in sorted(aliases_to_check):
             connection = connections[alias]
             if (connection.settings_dict['ENGINE'] != 'django.db.backends.dummy' and any(
-                    # At least one model must be migrated to the database.
                     router.allow_migrate(connection.alias, app_label, model_name=model._meta.object_name)
                     for app_label in consistency_check_labels
                     for model in apps.get_models(app_label)
             )):
                 loader.check_consistent_history(connection)
 
-        # Before anything else, see if there's conflicting apps and drop out
-        # hard if there are any and they don't want to merge
         conflicts = loader.detect_conflicts()
 
-        # If app_labels is specified, filter out conflicting migrations for unspecified apps
         if app_labels:
             conflicts = {
                 app_label: conflict for app_label, conflict in iteritems(conflicts)
@@ -131,13 +122,10 @@ class Command(BaseCommand):
                 "'python manage.py makemigrations --merge'" % name_str
             )
 
-        # If they want to merge and there's nothing to merge, then politely exit
         if self.merge and not conflicts:
             self.stdout.write("No conflicts detected to merge.")
             return
 
-        # If they want to merge and there is something to merge, then
-        # divert into the merge code
         if self.merge and conflicts:
             return self.handle_merge(loader, conflicts)
 
@@ -145,18 +133,15 @@ class Command(BaseCommand):
             questioner = InteractiveMigrationQuestioner(specified_apps=app_labels, dry_run=self.dry_run)
         else:
             questioner = NonInteractiveMigrationQuestioner(specified_apps=app_labels, dry_run=self.dry_run)
-        # Set up autodetector
         autodetector = MigrationAutodetector(
             loader.project_state(),
             ProjectState.from_apps(apps),
             questioner,
         )
 
-        # If they want to make an empty migration, make one for each app
         if self.empty:
             if not app_labels:
                 raise CommandError("You must supply at least one app label when using --empty.")
-            # Make a fake changes() result we can pass to arrange_for_graph
             changes = {
                 app: [Migration("custom", app)]
                 for app in app_labels
@@ -169,7 +154,6 @@ class Command(BaseCommand):
             self.write_migration_files(changes)
             return
 
-        # Detect changes
         changes = autodetector.changes(
             graph=loader.graph,
             trim_to_apps=app_labels or None,
@@ -178,7 +162,6 @@ class Command(BaseCommand):
         )
 
         if not changes:
-            # No changes? Tell them.
             if self.verbosity >= 1:
                 if len(app_labels) == 1:
                     self.stdout.write("No changes detected in app '%s'" % app_labels.pop())
@@ -195,19 +178,13 @@ class Command(BaseCommand):
                 sys.exit(1)
 
     def write_migration_files(self, changes):
-        """
-        Takes a changes dict and writes them out as migration files.
-        """
         directory_created = {}
         for app_label, app_migrations in changes.items():
             if self.verbosity >= 1:
                 self.stdout.write(self.style.MIGRATE_HEADING("Migrations for '%s':" % app_label) + "\n")
             for migration in app_migrations:
-                # Describe the migration
                 writer = MigrationWriter(migration)
                 if self.verbosity >= 1:
-                    # Display a relative path if it's below the current working
-                    # directory, or an absolute path otherwise.
                     try:
                         migration_string = os.path.relpath(writer.path)
                     except ValueError:
@@ -218,7 +195,6 @@ class Command(BaseCommand):
                     for operation in migration.operations:
                         self.stdout.write("    - %s\n" % operation.describe())
                 if not self.dry_run:
-                    # Write the migrations file to the disk.
                     migrations_directory = os.path.dirname(writer.path)
                     if not directory_created.get(app_label):
                         if not os.path.isdir(migrations_directory):
@@ -226,33 +202,23 @@ class Command(BaseCommand):
                         init_path = os.path.join(migrations_directory, "__init__.py")
                         if not os.path.isfile(init_path):
                             open(init_path, "w").close()
-                        # We just do this once per app
                         directory_created[app_label] = True
                     migration_string = writer.as_string()
                     with io.open(writer.path, "w", encoding='utf-8') as fh:
                         fh.write(migration_string)
                 elif self.verbosity == 3:
-                    # Alternatively, makemigrations --dry-run --verbosity 3
-                    # will output the migrations to stdout rather than saving
-                    # the file to the disk.
                     self.stdout.write(self.style.MIGRATE_HEADING(
                         "Full migrations file '%s':" % writer.filename) + "\n"
                     )
                     self.stdout.write("%s\n" % writer.as_string())
 
     def handle_merge(self, loader, conflicts):
-        """
-        Handles merging together conflicted migrations interactively,
-        if it's safe; otherwise, advises on how to fix it.
-        """
         if self.interactive:
             questioner = InteractiveMigrationQuestioner()
         else:
             questioner = MigrationQuestioner(defaults={'ask_merge': True})
 
         for app_label, migration_names in conflicts.items():
-            # Grab out the migrations in question, and work out their
-            # common ancestor.
             merge_migrations = []
             for migration_name in migration_names:
                 migration = loader.get_migration(app_label, migration_name)
@@ -270,15 +236,11 @@ class Command(BaseCommand):
                                         in takewhile(all_items_equal, merge_migrations_generations))
             if not common_ancestor_count:
                 raise ValueError("Could not find common ancestor of %s" % migration_names)
-            # Now work out the operations along each divergent branch
             for migration in merge_migrations:
                 migration.branch = migration.ancestry[common_ancestor_count:]
                 migrations_ops = (loader.get_migration(node_app, node_name).operations
                                   for node_app, node_name in migration.branch)
                 migration.merged_operations = sum(migrations_ops, [])
-            # In future, this could use some of the Optimizer code
-            # (can_optimize_through) to automatically see if they're
-            # mergeable. For now, we always just prompt the user.
             if self.verbosity > 0:
                 self.stdout.write(self.style.MIGRATE_HEADING("Merging %s" % app_label))
                 for migration in merge_migrations:
@@ -286,8 +248,6 @@ class Command(BaseCommand):
                     for operation in migration.merged_operations:
                         self.stdout.write("    - %s\n" % operation.describe())
             if questioner.ask_merge(app_label):
-                # If they still want to merge it, then write out an empty
-                # file depending on the migrations needing merging.
                 numbers = [
                     MigrationAutodetector.parse_number(migration.name)
                     for migration in merge_migrations
@@ -307,15 +267,11 @@ class Command(BaseCommand):
                 writer = MigrationWriter(new_migration)
 
                 if not self.dry_run:
-                    # Write the merge migrations file to the disk
                     with io.open(writer.path, "w", encoding='utf-8') as fh:
                         fh.write(writer.as_string())
                     if self.verbosity > 0:
                         self.stdout.write("\nCreated new merge migration %s" % writer.path)
                 elif self.verbosity == 3:
-                    # Alternatively, makemigrations --merge --dry-run --verbosity 3
-                    # will output the merge migrations to stdout rather than saving
-                    # the file to the disk.
                     self.stdout.write(self.style.MIGRATE_HEADING(
                         "Full merge migrations file '%s':" % writer.filename) + "\n"
                     )

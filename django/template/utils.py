@@ -16,10 +16,6 @@ class InvalidTemplateEngineError(ImproperlyConfigured):
 
 class EngineHandler(object):
     def __init__(self, templates=None):
-        """
-        templates is an optional list of template engine definitions
-        (structured like settings.TEMPLATES).
-        """
         self._templates = templates
         self._engines = {}
 
@@ -33,8 +29,6 @@ class EngineHandler(object):
         for tpl in self._templates:
             tpl = tpl.copy()
             try:
-                # This will raise an exception if 'BACKEND' doesn't exist or
-                # isn't a string containing at least one dot.
                 default_name = tpl['BACKEND'].rsplit('.', 2)[-2]
             except Exception:
                 invalid_backend = tpl.get('BACKEND', '<not defined>')
@@ -71,9 +65,6 @@ class EngineHandler(object):
                     "Could not find config for '{}' "
                     "in settings.TEMPLATES".format(alias))
 
-            # If importing or initializing the backend raises an exception,
-            # self._engines[alias] isn't set and this code may get executed
-            # again, so we must preserve the original params. See #24265.
             params = params.copy()
             backend = params.pop('BACKEND')
             engine_cls = import_string(backend)
@@ -91,12 +82,6 @@ class EngineHandler(object):
 
 @lru_cache.lru_cache()
 def get_app_template_dirs(dirname):
-    """
-    Return an iterable of paths of directories to load app templates from.
-
-    dirname is the name of the subdirectory containing templates inside
-    installed applications.
-    """
     template_dirs = []
     for app_config in apps.get_app_configs():
         if not app_config.path:
@@ -104,5 +89,4 @@ def get_app_template_dirs(dirname):
         template_dir = os.path.join(app_config.path, dirname)
         if os.path.isdir(template_dir):
             template_dirs.append(upath(template_dir))
-    # Immutable return value because it will be cached and shared by callers.
     return tuple(template_dirs)

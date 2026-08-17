@@ -32,9 +32,6 @@ def _get_app_label_and_model_name(model, app_label=''):
 
 
 def _get_related_models(m):
-    """
-    Return all models that have a direct relationship to the given model.
-    """
     related_models = [
         subclass for subclass in m.__subclasses__()
         if issubclass(subclass, models.Model)
@@ -44,8 +41,6 @@ def _get_related_models(m):
         if f.is_relation and f.related_model is not None and not isinstance(f.related_model, six.string_types):
             related_fields_models.add(f.model)
             related_models.append(f.related_model)
-    # Reverse accessors of foreign keys to proxy models are attached to their
-    # concrete proxied model.
     opts = m._meta
     if opts.proxy and m in related_fields_models:
         related_models.append(opts.concrete_model)
@@ -53,16 +48,6 @@ def _get_related_models(m):
 
 
 def get_related_models_recursive(model):
-    """
-    Return all models that have a direct or indirect relationship
-    to the given model.
-
-    Relationships are either defined by explicit relational fields, like
-    ForeignKey, ManyToManyField or OneToOneField, or by inheriting from another
-    model (a superclass is related to its subclasses, but not vice versa). Note,
-    however, that a model inheriting from a concrete model is also related to
-    its superclass through the implicit *_ptr OneToOneField on the subclass.
-    """
     seen = set()
     queue = _get_related_models(model)
     for rel_mod in queue:
@@ -75,46 +60,33 @@ def get_related_models_recursive(model):
 
 
 class ProjectState(object):
-    """
-    Represents the entire project's overall state.
-    This is the item that is passed around - we do it here rather than at the
-    app level so that cross-app FKs/etc. resolve properly.
-    """
 
     def __init__(self, models=None, real_apps=None):
         self.models = models or {}
-        # Apps to include from main registry, usually unmigrated ones
         self.real_apps = real_apps or []
 
     def add_model(self, model_state):
         app_label, model_name = model_state.app_label, model_state.name_lower
         self.models[(app_label, model_name)] = model_state
-        if 'apps' in self.__dict__:  # hasattr would cache the property
+        if 'apps' in self.__dict__:
             self.reload_model(app_label, model_name)
 
     def remove_model(self, app_label, model_name):
         del self.models[app_label, model_name]
-        if 'apps' in self.__dict__:  # hasattr would cache the property
+        if 'apps' in self.__dict__:
             self.apps.unregister_model(app_label, model_name)
-            # Need to do this explicitly since unregister_model() doesn't clear
-            # the cache automatically (#24513)
             self.apps.clear_cache()
 
     def reload_model(self, app_label, model_name):
-        if 'apps' in self.__dict__:  # hasattr would cache the property
+        if 'apps' in self.__dict__:
             try:
                 old_model = self.apps.get_model(app_label, model_name)
             except LookupError:
                 related_models = set()
             else:
-                # Get all relations to and from the old model before reloading,
-                # as _meta.apps may change
                 related_models = get_related_models_recursive(old_model)
 
-            # Get all outgoing references from the model to be rendered
             model_state = self.models[(app_label, model_name)]
-            # Directly related models are the models pointed to by ForeignKeys,
-            # OneToOneFields, and ManyToManyFields.
             direct_related_models = set()
             for name, field in model_state.fields:
                 if field.is_relation:
@@ -123,7 +95,6 @@ class ProjectState(object):
                     rel_app_label, rel_model_name = _get_app_label_and_model_name(field.related_model, app_label)
                     direct_related_models.add((rel_app_label, rel_model_name.lower()))
 
-            # For all direct related models recursively get all related models.
             related_models.update(direct_related_models)
             for rel_app_label, rel_model_name in direct_related_models:
                 try:
@@ -133,23 +104,17 @@ class ProjectState(object):
                 else:
                     related_models.update(get_related_models_recursive(rel_model))
 
-            # Include the model itself
             related_models.add((app_label, model_name))
 
-            # Unregister all related models
             with self.apps.bulk_update():
                 for rel_app_label, rel_model_name in related_models:
                     self.apps.unregister_model(rel_app_label, rel_model_name)
 
             states_to_be_rendered = []
-            # Gather all models states of those models that will be rerendered.
-            # This includes:
-            # 1. All related models of unmigrated apps
             for model_state in self.apps.real_models:
                 if (model_state.app_label, model_state.name_lower) in related_models:
                     states_to_be_rendered.append(model_state)
 
-            # 2. All related models of migrated apps
             for rel_app_label, rel_model_name in related_models:
                 try:
                     model_state = self.models[rel_app_label, rel_model_name]
@@ -158,11 +123,9 @@ class ProjectState(object):
                 else:
                     states_to_be_rendered.append(model_state)
 
-            # Render all models
             self.apps.render_multiple(states_to_be_rendered)
 
     def clone(self):
-        "Returns an exact copy of this ProjectState"
         new_state = ProjectState(
             models={k: v.clone() for k, v in self.models.items()},
             real_apps=self.real_apps,
@@ -182,7 +145,6 @@ class ProjectState(object):
 
     @classmethod
     def from_apps(cls, apps):
-        "Takes in an Apps and returns a ProjectState matching it"
         app_models = {}
         for model in apps.get_models(include_swapped=True):
             model_state = ModelState.from_model(model)
@@ -201,17 +163,10 @@ class ProjectState(object):
 
 
 class AppConfigStub(AppConfig):
-    """
-    Stubs a Django AppConfig. Only provides a label, and a dict of models.
-    """
-    # Not used, but required by AppConfig.__init__
     path = ''
 
     def __init__(self, label):
         self.label = label
-        # App-label and app-name are not the same thing, so technically passing
-        # in the label here is wrong. In practice, migrations don't care about
-        # the app name, but we need something unique, and the label works fine.
         super(AppConfigStub, self).__init__(label, None)
 
     def import_models(self):
@@ -219,33 +174,20 @@ class AppConfigStub(AppConfig):
 
 
 class StateApps(Apps):
-    """
-    Subclass of the global Apps registry class to better handle dynamic model
-    additions and removals.
-    """
     def __init__(self, real_apps, models, ignore_swappable=False):
-        # Any apps in self.real_apps should have all their models included
-        # in the render. We don't use the original model instances as there
-        # are some variables that refer to the Apps object.
-        # FKs/M2Ms from real apps are also not included as they just
-        # mess things up with partial states (due to lack of dependencies)
         self.real_models = []
         for app_label in real_apps:
             app = global_apps.get_app_config(app_label)
             for model in app.get_models():
                 self.real_models.append(ModelState.from_model(model, exclude_rels=True))
-        # Populate the app registry with a stub for each application.
         app_labels = {model_state.app_label for model_state in models.values()}
         app_configs = [AppConfigStub(label) for label in sorted(real_apps + list(app_labels))]
         super(StateApps, self).__init__(app_configs)
 
-        # The lock gets in the way of copying as implemented in clone(), which
-        # is called whenever Django duplicates a StateApps before updating it.
         self._lock = None
 
         self.render_multiple(list(models.values()) + self.real_models)
 
-        # There shouldn't be any operations pending at this point.
         from django.core.checks.model_checks import _check_lazy_references
         ignore = {make_model_tuple(settings.AUTH_USER_MODEL)} if ignore_swappable else set()
         errors = _check_lazy_references(self, ignore=ignore)
@@ -254,8 +196,6 @@ class StateApps(Apps):
 
     @contextmanager
     def bulk_update(self):
-        # Avoid clearing each model's cache for each change. Instead, clear
-        # all caches when we're finished updating the model instances.
         ready = self.ready
         self.ready = False
         try:
@@ -265,13 +205,8 @@ class StateApps(Apps):
             self.clear_cache()
 
     def render_multiple(self, model_states):
-        # We keep trying to render the models in a loop, ignoring invalid
-        # base errors, until the size of the unrendered models doesn't
-        # decrease by at least one, meaning there's a base dependency loop/
-        # missing base.
         if not model_states:
             return
-        # Prevent that all model caches are expired for each render.
         with self.bulk_update():
             unrendered_models = model_states
             while unrendered_models:
@@ -291,16 +226,11 @@ class StateApps(Apps):
                 unrendered_models = new_unrendered_models
 
     def clone(self):
-        """
-        Return a clone of this registry, mainly used by the migration framework.
-        """
         clone = StateApps([], {})
         clone.all_models = copy.deepcopy(self.all_models)
         clone.app_configs = copy.deepcopy(self.app_configs)
-        # Set the pointer to the correct app registry.
         for app_config in clone.app_configs.values():
             app_config.apps = clone
-        # No need to actually clone them, they'll never change
         clone.real_models = self.real_models
         return clone
 
@@ -323,15 +253,6 @@ class StateApps(Apps):
 
 
 class ModelState(object):
-    """
-    Represents a Django Model. We don't use the actual Model class
-    as it's not designed to have its options changed - instead, we
-    mutate this one and then render it into a Model as required.
-
-    Note that while you are allowed to mutate .fields, you are not allowed
-    to mutate the Field instances inside there themselves - you must instead
-    assign new ones, as these are not detached during a clone.
-    """
 
     def __init__(self, app_label, name, fields, options=None, bases=None, managers=None):
         self.app_label = app_label
@@ -341,16 +262,13 @@ class ModelState(object):
         self.options.setdefault('indexes', [])
         self.bases = bases or (models.Model, )
         self.managers = managers or []
-        # Sanity-check that fields is NOT a dict. It must be ordered.
         if isinstance(self.fields, dict):
             raise ValueError("ModelState.fields cannot be a dict - it must be a list of 2-tuples.")
         for name, field in fields:
-            # Sanity-check that fields are NOT already bound to a model.
             if hasattr(field, 'model'):
                 raise ValueError(
                     'ModelState.fields cannot be bound to a model - "%s" is.' % name
                 )
-            # Sanity-check that relation fields are NOT referring to a model class.
             if field.is_relation and hasattr(field.related_model, '_meta'):
                 raise ValueError(
                     'ModelState.fields cannot refer to a model class - "%s.to" does. '
@@ -361,7 +279,6 @@ class ModelState(object):
                     'ModelState.fields cannot refer to a model class - "%s.through" does. '
                     'Use a string reference instead.' % name
                 )
-        # Sanity-check that indexes have their name set.
         for index in self.options['indexes']:
             if not index.name:
                 raise ValueError(
@@ -375,10 +292,6 @@ class ModelState(object):
 
     @classmethod
     def from_model(cls, model, exclude_rels=False):
-        """
-        Feed me a model, get a ModelState representing it out.
-        """
-        # Deconstruct the fields
         fields = []
         for field in model._meta.local_fields:
             if getattr(field, "remote_field", None) and exclude_rels:
@@ -405,10 +318,8 @@ class ModelState(object):
                         model._meta.object_name,
                         e,
                     ))
-        # Extract the options
         options = {}
         for name in DEFAULT_NAMES:
-            # Ignore some special options
             if name in ["apps", "app_label"]:
                 continue
             elif name in model._meta.original_attrs:
@@ -420,15 +331,11 @@ class ModelState(object):
                     options[name] = set(normalize_together(it))
                 else:
                     options[name] = model._meta.original_attrs[name]
-        # Force-convert all options to text_type (#23226)
         options = cls.force_text_recursive(options)
-        # If we're ignoring relationships, remove all field-listing model
-        # options (that option basically just means "make a stub model")
         if exclude_rels:
             for key in ["unique_together", "index_together", "order_with_respect_to"]:
                 if key in options:
                     del options[key]
-        # Private fields are ignored, so remove options that refer to them.
         elif options.get('order_with_respect_to') in {field.name for field in model._meta.private_fields}:
             del options['order_with_respect_to']
 
@@ -441,14 +348,8 @@ class ModelState(object):
                     bases.append(base)
             return bases
 
-        # We can't rely on __mro__ directly because we only want to flatten
-        # abstract models and not the whole tree. However by recursing on
-        # __bases__ we may end up with duplicates and ordering issues, we
-        # therefore discard any duplicates and reorder the bases according
-        # to their index in the MRO.
         flattened_bases = sorted(set(flatten_bases(model)), key=lambda x: model.__mro__.index(x))
 
-        # Make our record
         bases = tuple(
             (
                 base._meta.label_lower
@@ -457,7 +358,6 @@ class ModelState(object):
             )
             for base in flattened_bases
         )
-        # Ensure at least one base inherits from models.Model
         if not any((isinstance(base, six.string_types) or issubclass(base, models.Model)) for base in bases):
             bases = (models.Model,)
 
@@ -467,14 +367,11 @@ class ModelState(object):
         for manager in model._meta.managers:
             manager_name = force_text(manager.name)
             if manager_name in manager_names:
-                # Skip overridden managers.
                 continue
             elif manager.use_in_migrations:
-                # Copy managers usable in migrations.
                 new_manager = copy.copy(manager)
                 new_manager._set_creation_counter()
             elif manager is model._base_manager or manager is model._default_manager:
-                # Shim custom managers used as default and base managers.
                 new_manager = models.Manager()
                 new_manager.model = manager.model
                 new_manager.name = manager.name
@@ -485,11 +382,9 @@ class ModelState(object):
             manager_names.add(manager_name)
             managers.append((manager_name, new_manager))
 
-        # Ignore a shimmed default manager called objects if it's the only one.
         if managers == [('objects', default_manager_shim)]:
             managers = []
 
-        # Construct the new ModelState
         return cls(
             model._meta.app_label,
             model._meta.object_name,
@@ -517,8 +412,6 @@ class ModelState(object):
         return value
 
     def construct_managers(self):
-        "Deep-clone the managers using deconstruction"
-        # Sort all managers by their creation counter
         sorted_managers = sorted(self.managers, key=lambda v: v[1].creation_counter)
         for mgr_name, manager in sorted_managers:
             mgr_name = force_text(mgr_name)
@@ -531,7 +424,6 @@ class ModelState(object):
                 yield mgr_name, manager_class(*args, **kwargs)
 
     def clone(self):
-        "Returns an exact copy of this ModelState"
         return self.__class__(
             app_label=self.app_label,
             name=self.name,
@@ -542,12 +434,9 @@ class ModelState(object):
         )
 
     def render(self, apps):
-        "Creates a Model object from our current state into the given apps"
-        # First, make a Meta object
         meta_contents = {'app_label': self.app_label, "apps": apps}
         meta_contents.update(self.options)
         meta = type(str("Meta"), tuple(), meta_contents)
-        # Then, work out our bases
         try:
             bases = tuple(
                 (apps.get_model(base) if isinstance(base, six.string_types) else base)
@@ -555,12 +444,10 @@ class ModelState(object):
             )
         except LookupError:
             raise InvalidBasesError("Cannot resolve one or more bases from %r" % (self.bases,))
-        # Turn fields into a dict for the body, add other bits
         body = {name: field.clone() for name, field in self.fields}
         body['Meta'] = meta
         body['__module__'] = "__fake__"
 
-        # Restore managers
         body.update(self.construct_managers())
 
         with warnings.catch_warnings():
@@ -568,7 +455,6 @@ class ModelState(object):
                 "ignore", "Managers from concrete parents will soon qualify as default managers",
                 RemovedInDjango20Warning)
 
-            # Then, make a Model object (apps.register_model is called in __new__)
             return type(
                 str(self.name),
                 bases,

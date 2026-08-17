@@ -32,7 +32,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def _mysql_storage_engine(self):
-        "Internal method used in Django tests. Don't rely on this from your code"
         with self.connection.cursor() as cursor:
             cursor.execute("SELECT ENGINE FROM INFORMATION_SCHEMA.ENGINES WHERE SUPPORT = 'DEFAULT'")
             result = cursor.fetchone()
@@ -40,18 +39,14 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def can_introspect_foreign_keys(self):
-        "Confirm support for introspected foreign keys"
         return self._mysql_storage_engine != 'MyISAM'
 
     @cached_property
     def supports_microsecond_precision(self):
-        # See https://github.com/farcepest/MySQLdb1/issues/24 for the reason
-        # about requiring MySQLdb 1.2.5
         return self.connection.mysql_version >= (5, 6, 4) and Database.version_info >= (1, 2, 5)
 
     @cached_property
     def has_zoneinfo_database(self):
-        # Test if the time zone definitions are installed.
         with self.connection.cursor() as cursor:
             cursor.execute("SELECT 1 FROM mysql.time_zone LIMIT 1")
             return cursor.fetchone() is not None
@@ -68,7 +63,4 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supports_transactions(self):
-        """
-        All storage engines except MyISAM support transactions.
-        """
         return self._mysql_storage_engine != 'MyISAM'

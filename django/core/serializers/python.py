@@ -1,8 +1,3 @@
-"""
-A Python "serializer". Doesn't do much serializing per se -- just converts to
-and from basic Python data types (lists, dicts, strings, etc.). Useful as a basis for
-other serializers.
-"""
 from __future__ import unicode_literals
 
 from collections import OrderedDict
@@ -16,9 +11,6 @@ from django.utils.encoding import force_text, is_protected_type
 
 
 class Serializer(base.Serializer):
-    """
-    Serializes a QuerySet to basic Python objects.
-    """
 
     internal_use_only = True
 
@@ -45,9 +37,6 @@ class Serializer(base.Serializer):
 
     def handle_field(self, obj, field):
         value = field.value_from_object(obj)
-        # Protected types (i.e., primitives like None, numbers, dates,
-        # and Decimals) are passed through as is. All other values are
-        # converted to string first.
         if is_protected_type(value):
             self._current[field.name] = value
         else:
@@ -83,18 +72,11 @@ class Serializer(base.Serializer):
 
 
 def Deserializer(object_list, **options):
-    """
-    Deserialize simple Python objects back into Django ORM instances.
-
-    It's expected that you pass the Python objects themselves (instead of a
-    stream or a string) to the constructor
-    """
     db = options.pop('using', DEFAULT_DB_ALIAS)
     ignore = options.pop('ignorenonexistent', False)
-    field_names_cache = {}  # Model: <list of field_names>
+    field_names_cache = {}
 
     for d in object_list:
-        # Look up the model and starting build a dict of data for it.
         try:
             Model = _get_model(d["model"])
         except base.DeserializationError:
@@ -114,11 +96,9 @@ def Deserializer(object_list, **options):
             field_names_cache[Model] = {f.name for f in Model._meta.get_fields()}
         field_names = field_names_cache[Model]
 
-        # Handle each field
         for (field_name, field_value) in six.iteritems(d["fields"]):
 
             if ignore and field_name not in field_names:
-                # skip fields no longer on model
                 continue
 
             if isinstance(field_value, str):
@@ -128,7 +108,6 @@ def Deserializer(object_list, **options):
 
             field = Model._meta.get_field(field_name)
 
-            # Handle M2M relations
             if field.remote_field and isinstance(field.remote_field, models.ManyToManyRel):
                 model = field.remote_field.model
                 if hasattr(model._default_manager, 'get_by_natural_key'):
@@ -148,7 +127,6 @@ def Deserializer(object_list, **options):
                 except Exception as e:
                     raise base.DeserializationError.WithData(e, d['model'], d.get('pk'), pk)
 
-            # Handle FK fields
             elif field.remote_field and isinstance(field.remote_field, models.ManyToOneRel):
                 model = field.remote_field.model
                 if field_value is not None:
@@ -159,8 +137,6 @@ def Deserializer(object_list, **options):
                             if hasattr(field_value, '__iter__') and not isinstance(field_value, six.text_type):
                                 obj = default_manager.db_manager(db).get_by_natural_key(*field_value)
                                 value = getattr(obj, field.remote_field.field_name)
-                                # If this is a natural foreign key to an object that
-                                # has a FK/O2O as the foreign key, use the FK value
                                 if model._meta.pk.remote_field:
                                     value = value.pk
                             else:
@@ -173,7 +149,6 @@ def Deserializer(object_list, **options):
                 else:
                     data[field.attname] = None
 
-            # Handle all other fields
             else:
                 try:
                     data[field.name] = field.to_python(field_value)
@@ -185,9 +160,6 @@ def Deserializer(object_list, **options):
 
 
 def _get_model(model_identifier):
-    """
-    Helper to look up a model from an "app_label.model_name" string.
-    """
     try:
         return apps.get_model(model_identifier)
     except (LookupError, TypeError):

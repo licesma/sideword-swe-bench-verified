@@ -1,4 +1,3 @@
-"Misc. utility functions/classes for admin documentation generator."
 
 import re
 from email.errors import HeaderParseError
@@ -19,14 +18,8 @@ else:
 
 
 def trim_docstring(docstring):
-    """
-    Uniformly trim leading/trailing whitespace from docstrings.
-
-    Based on https://www.python.org/dev/peps/pep-0257/#handling-docstring-indentation
-    """
     if not docstring or not docstring.strip():
         return ''
-    # Convert tabs to spaces and split into lines
     lines = docstring.expandtabs().splitlines()
     indent = min(len(line) - len(line.lstrip()) for line in lines if line.lstrip())
     trimmed = [lines[0].lstrip()] + [line[indent:].rstrip() for line in lines[1:]]
@@ -34,9 +27,6 @@ def trim_docstring(docstring):
 
 
 def parse_docstring(docstring):
-    """
-    Parse out the parts of a docstring.  Return (title, body, metadata).
-    """
     docstring = trim_docstring(docstring)
     parts = re.split(r'\n{2,}', docstring)
     title = parts[0]
@@ -60,9 +50,6 @@ def parse_docstring(docstring):
 
 
 def parse_rst(text, default_reference_context, thing_being_parsed=None):
-    """
-    Convert the string from reST to an XHTML fragment.
-    """
     overrides = {
         'doctitle_xform': True,
         'initial_header_level': 3,
@@ -73,8 +60,6 @@ def parse_rst(text, default_reference_context, thing_being_parsed=None):
     }
     if thing_being_parsed:
         thing_being_parsed = force_bytes("<%s>" % thing_being_parsed)
-    # Wrap ``text`` in some reST that sets the default role to ``cmsreference``,
-    # then restores it.
     source = """
 .. default-role:: cmsreference
 
@@ -89,9 +74,6 @@ def parse_rst(text, default_reference_context, thing_being_parsed=None):
     )
     return mark_safe(parts['fragment'])
 
-#
-# reST roles
-#
 ROLES = {
     'model': '%s/models/%s/',
     'view': '%s/views/%s/',

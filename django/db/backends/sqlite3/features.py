@@ -9,10 +9,6 @@ from .base import Database
 
 
 class DatabaseFeatures(BaseDatabaseFeatures):
-    # SQLite cannot handle us only partially reading from a cursor's result set
-    # and then writing the same rows to the database in another cursor. This
-    # setting ensures we always read result sets fully into memory all in one
-    # go.
     can_use_chunked_reads = False
     test_db_allows_multiple_connections = False
     supports_unspecified_pk = True
@@ -57,13 +53,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supports_stddev(self):
-        """Confirm support for STDDEV and related stats functions
-
-        SQLite supports STDDEV as an extension package; so
-        connection.ops.check_expression_support() can't unilaterally
-        rule out support for STDDEV. We need to manually check
-        whether the call works.
-        """
         with self.connection.cursor() as cursor:
             cursor.execute('CREATE TABLE STDDEV_TEST (X INT)')
             try:

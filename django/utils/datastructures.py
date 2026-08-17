@@ -5,10 +5,6 @@ from django.utils import six
 
 
 class OrderedSet(object):
-    """
-    A set which keeps the ordering of the inserted items.
-    Currently backs onto OrderedDict.
-    """
 
     def __init__(self, iterable=None):
         self.dict = OrderedDict(((x, None) for x in iterable) if iterable else [])
@@ -34,7 +30,7 @@ class OrderedSet(object):
     def __bool__(self):
         return bool(self.dict)
 
-    def __nonzero__(self):      # Python 2 compatibility
+    def __nonzero__(self):
         return type(self).__bool__(self)
 
     def __len__(self):
@@ -75,10 +71,6 @@ class MultiValueDict(dict):
                              super(MultiValueDict, self).__repr__())
 
     def __getitem__(self, key):
-        """
-        Returns the last data value for this key, or [] if it's an empty list;
-        raises KeyError if not found.
-        """
         try:
             list_ = super(MultiValueDict, self).__getitem__(key)
         except KeyError:
@@ -119,10 +111,6 @@ class MultiValueDict(dict):
         self.__dict__.update(obj_dict)
 
     def get(self, key, default=None):
-        """
-        Returns the last data value for the passed key. If key doesn't exist
-        or value is an empty list, then default is returned.
-        """
         try:
             val = self[key]
         except KeyError:
@@ -132,12 +120,6 @@ class MultiValueDict(dict):
         return val
 
     def _getlist(self, key, default=None, force_list=False):
-        """
-        Return a list of values for the key.
-
-        Used internally to manipulate values list. If force_list is True,
-        return a new copy of values.
-        """
         try:
             values = super(MultiValueDict, self).__getitem__(key)
         except KeyError:
@@ -150,10 +132,6 @@ class MultiValueDict(dict):
             return values
 
     def getlist(self, key, default=None):
-        """
-        Return the list of values for the key. If key doesn't exist, return a
-        default value.
-        """
         return self._getlist(key, default, force_list=True)
 
     def setlist(self, key, list_):
@@ -162,8 +140,6 @@ class MultiValueDict(dict):
     def setdefault(self, key, default=None):
         if key not in self:
             self[key] = default
-            # Do not return default here because __setitem__() may store
-            # another value -- QueryDict.__setitem__() does. Look it up.
         return self[key]
 
     def setlistdefault(self, key, default_list=None):
@@ -171,28 +147,19 @@ class MultiValueDict(dict):
             if default_list is None:
                 default_list = []
             self.setlist(key, default_list)
-            # Do not return default_list here because setlist() may store
-            # another value -- QueryDict.setlist() does. Look it up.
         return self._getlist(key)
 
     def appendlist(self, key, value):
-        """Appends an item to the internal list associated with key."""
         self.setlistdefault(key).append(value)
 
     def _iteritems(self):
-        """
-        Yields (key, value) pairs, where value is the last item in the list
-        associated with the key.
-        """
         for key in self:
             yield key, self[key]
 
     def _iterlists(self):
-        """Yields (key, list) pairs."""
         return six.iteritems(super(MultiValueDict, self))
 
     def _itervalues(self):
-        """Yield the last value on every key list."""
         for key in self:
             yield self[key]
 
@@ -215,14 +182,9 @@ class MultiValueDict(dict):
             return list(self.itervalues())
 
     def copy(self):
-        """Returns a shallow copy of this object."""
         return copy.copy(self)
 
     def update(self, *args, **kwargs):
-        """
-        update() extends rather than replaces existing key lists.
-        Also accepts keyword args.
-        """
         if len(args) > 1:
             raise TypeError("update expected at most 1 arguments, got %d" % len(args))
         if args:
@@ -240,9 +202,6 @@ class MultiValueDict(dict):
             self.setlistdefault(key).append(value)
 
     def dict(self):
-        """
-        Returns current object as a dict with singular values.
-        """
         return {key: self[key] for key in self}
 
 
@@ -275,7 +234,6 @@ class ImmutableList(tuple):
         else:
             raise AttributeError(self.warning)
 
-    # All list mutation functions complain.
     __delitem__ = complain
     __delslice__ = complain
     __iadd__ = complain
@@ -292,25 +250,12 @@ class ImmutableList(tuple):
 
 
 class DictWrapper(dict):
-    """
-    Wraps accesses to a dictionary so that certain values (those starting with
-    the specified prefix) are passed through a function before being returned.
-    The prefix is removed before looking up the real value.
-
-    Used by the SQL construction code to ensure that values are correctly
-    quoted before being used.
-    """
     def __init__(self, data, func, prefix):
         super(DictWrapper, self).__init__(data)
         self.func = func
         self.prefix = prefix
 
     def __getitem__(self, key):
-        """
-        Retrieves the real value after stripping the prefix string (if
-        present). If the prefix is present, pass the value through self.func
-        before returning, otherwise return the raw value.
-        """
         if key.startswith(self.prefix):
             use_func = True
             key = key[len(self.prefix):]

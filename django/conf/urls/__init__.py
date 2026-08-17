@@ -27,7 +27,6 @@ def include(arg, namespace=None, app_name=None):
         )
 
     if isinstance(arg, tuple):
-        # callable returning a namespace hint
         try:
             urlconf_module, app_name = arg
         except ValueError:
@@ -43,7 +42,6 @@ def include(arg, namespace=None, app_name=None):
             )
             urlconf_module, app_name, namespace = arg
     else:
-        # No namespace hint - use manually provided namespace
         urlconf_module = arg
 
     if isinstance(urlconf_module, six.string_types):
@@ -61,12 +59,8 @@ def include(arg, namespace=None, app_name=None):
 
     namespace = namespace or app_name
 
-    # Make sure we can iterate through the patterns (without this, some
-    # testcases will break).
     if isinstance(patterns, (list, tuple)):
         for url_pattern in patterns:
-            # Test if the LocaleRegexURLResolver is used within the include;
-            # this should throw an error since this is not allowed!
             if isinstance(url_pattern, LocaleRegexURLResolver):
                 raise ImproperlyConfigured(
                     'Using i18n_patterns in an included URLconf is not allowed.')
@@ -76,7 +70,6 @@ def include(arg, namespace=None, app_name=None):
 
 def url(regex, view, kwargs=None, name=None):
     if isinstance(view, (list, tuple)):
-        # For include(...) processing.
         urlconf_module, app_name, namespace = view
         return RegexURLResolver(regex, urlconf_module, kwargs, app_name=app_name, namespace=namespace)
     elif callable(view):

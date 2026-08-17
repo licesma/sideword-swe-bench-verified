@@ -18,7 +18,6 @@ class RangeField(models.Field):
     empty_strings_allowed = False
 
     def __init__(self, *args, **kwargs):
-        # Initializing base_field here ensures that its model matches the model for self.
         if hasattr(self, 'base_field'):
             self.base_field = self.base_field()
         super(RangeField, self).__init__(*args, **kwargs)
@@ -46,7 +45,6 @@ class RangeField(models.Field):
 
     def to_python(self, value):
         if isinstance(value, six.string_types):
-            # Assume we're deserializing
             vals = json.loads(value)
             for end in ('lower', 'upper'):
                 if end in vals:

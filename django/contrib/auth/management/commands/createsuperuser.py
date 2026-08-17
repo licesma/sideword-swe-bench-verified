@@ -1,6 +1,3 @@
-"""
-Management utility to create superusers.
-"""
 from __future__ import unicode_literals
 
 import getpass
@@ -59,21 +56,17 @@ class Command(BaseCommand):
             )
 
     def execute(self, *args, **options):
-        self.stdin = options.get('stdin', sys.stdin)  # Used for testing
+        self.stdin = options.get('stdin', sys.stdin)
         return super(Command, self).execute(*args, **options)
 
     def handle(self, *args, **options):
         username = options[self.UserModel.USERNAME_FIELD]
         database = options['database']
 
-        # If not provided, create the user with an unusable password
         password = None
         user_data = {}
-        # Same as user_data but with foreign keys as fake model instances
-        # instead of raw IDs.
         fake_user_data = {}
 
-        # Do quick and dirty validation if --noinput
         if not options['interactive']:
             try:
                 if not username:
@@ -90,16 +83,12 @@ class Command(BaseCommand):
                 raise CommandError('; '.join(e.messages))
 
         else:
-            # Prompt for username/password, and any other required fields.
-            # Enclose this whole thing in a try/except to catch
-            # KeyboardInterrupt and exit gracefully.
             default_username = get_default_username()
             try:
 
                 if hasattr(self.stdin, 'isatty') and not self.stdin.isatty():
                     raise NotRunningInTTYException("Not running in a TTY")
 
-                # Get a username
                 verbose_field_name = self.username_field.verbose_name
                 while username is None:
                     input_msg = capfirst(verbose_field_name)
@@ -140,24 +129,20 @@ class Command(BaseCommand):
                         user_data[field_name] = input_value
                         fake_user_data[field_name] = input_value
 
-                        # Wrap any foreign keys in fake model instances
                         if field.remote_field:
                             fake_user_data[field_name] = field.remote_field.model(input_value)
 
-                # Get a password
                 while password is None:
                     password = getpass.getpass()
                     password2 = getpass.getpass(force_str('Password (again): '))
                     if password != password2:
                         self.stderr.write("Error: Your passwords didn't match.")
                         password = None
-                        # Don't validate passwords that don't match.
                         continue
 
                     if password.strip() == '':
                         self.stderr.write("Error: Blank passwords aren't allowed.")
                         password = None
-                        # Don't validate blank passwords.
                         continue
 
                     try:
@@ -185,10 +170,6 @@ class Command(BaseCommand):
                 self.stdout.write("Superuser created successfully.")
 
     def get_input_data(self, field, message, default=None):
-        """
-        Override this method if you want to customize data inputs or
-        validation exceptions.
-        """
         raw_value = input(message)
         if default and raw_value == '':
             raw_value = default

@@ -22,18 +22,13 @@ from django.utils.inspect import (
 from django.utils.translation import ugettext as _
 from django.views.generic import TemplateView
 
-# Exclude methods starting with these strings from documentation
 MODEL_METHODS_EXCLUDE = ('_', 'add_', 'delete', 'save', 'set_')
 
 
 class BaseAdminDocsView(TemplateView):
-    """
-    Base view for admindocs views.
-    """
     @method_decorator(staff_member_required)
     def dispatch(self, request, *args, **kwargs):
         if not utils.docutils_is_available:
-            # Display an error message for people without docutils
             self.template_name = 'admin_doc/missing_docutils.html'
             return self.render_to_response(admin.site.each_context(request))
         return super(BaseAdminDocsView, self).dispatch(request, *args, **kwargs)
@@ -64,7 +59,6 @@ class TemplateTagIndexView(BaseAdminDocsView):
         try:
             engine = Engine.get_default()
         except ImproperlyConfigured:
-            # Non-trivial TEMPLATES settings aren't supported (#24125).
             pass
         else:
             app_libs = sorted(engine.template_libraries.items())
@@ -98,7 +92,6 @@ class TemplateFilterIndexView(BaseAdminDocsView):
         try:
             engine = Engine.get_default()
         except ImproperlyConfigured:
-            # Non-trivial TEMPLATES settings aren't supported (#24125).
             pass
         else:
             app_libs = sorted(engine.template_libraries.items())
@@ -133,7 +126,6 @@ class ViewIndexView(BaseAdminDocsView):
         if six.PY3:
             return '%s.%s' % (mod_name, func.__qualname__)
         else:
-            # PY2 does not support __qualname__
             func_name = getattr(func, '__name__', func.__class__.__name__)
             return '%s.%s' % (mod_name, func_name)
 
@@ -162,22 +154,11 @@ class ViewDetailView(BaseAdminDocsView):
         if get_resolver(urlconf)._is_callback(view):
             mod, func = get_mod_func(view)
             try:
-                # Separate the module and function, e.g.
-                # 'mymodule.views.myview' -> 'mymodule.views', 'myview').
                 return getattr(import_module(mod), func)
             except ImportError:
-                # Import may fail because view contains a class name, e.g.
-                # 'mymodule.views.ViewContainer.my_view', so mod takes the form
-                # 'mymodule.views.ViewContainer'. Parse it again to separate
-                # the module and class.
                 mod, klass = get_mod_func(mod)
                 return getattr(getattr(import_module(mod), klass), func)
             except AttributeError:
-                # PY2 generates incorrect paths for views that are methods,
-                # e.g. 'mymodule.views.ViewContainer.my_view' will be
-                # listed as 'mymodule.views.my_view' because the class name
-                # can't be detected. This causes an AttributeError when
-                # trying to resolve the view.
                 return None
 
     def get_context_data(self, **kwargs):
@@ -215,7 +196,6 @@ class ModelDetailView(BaseAdminDocsView):
 
     def get_context_data(self, **kwargs):
         model_name = self.kwargs['model_name']
-        # Get the model class.
         try:
             app_config = apps.get_app_config(self.kwargs['app_label'])
         except LookupError:
@@ -233,11 +213,8 @@ class ModelDetailView(BaseAdminDocsView):
         if body:
             body = utils.parse_rst(body, 'model', _('model:') + model_name)
 
-        # Gather fields/field descriptions.
         fields = []
         for field in opts.fields:
-            # ForeignKey is a special case since the field will actually be a
-            # descriptor that returns the other object
             if isinstance(field, models.ForeignKey):
                 data_type = field.remote_field.model.__name__
                 app_label = field.remote_field.model._meta.app_label
@@ -258,7 +235,6 @@ class ModelDetailView(BaseAdminDocsView):
                 'help_text': field.help_text,
             })
 
-        # Gather many-to-many fields.
         for field in opts.many_to_many:
             data_type = field.remote_field.model.__name__
             app_label = field.remote_field.model._meta.app_label
@@ -278,7 +254,6 @@ class ModelDetailView(BaseAdminDocsView):
             })
 
         methods = []
-        # Gather model methods.
         for func_name, func in model.__dict__.items():
             if inspect.isfunction(func):
                 try:
@@ -290,8 +265,6 @@ class ModelDetailView(BaseAdminDocsView):
                 verbose = func.__doc__
                 if verbose:
                     verbose = utils.parse_rst(utils.trim_docstring(verbose), 'model', _('model:') + opts.model_name)
-                # If a method has no arguments, show it as a 'field', otherwise
-                # as a 'method with arguments'.
                 if func_has_no_args(func) and not func_accepts_kwargs(func) and not func_accepts_var_args(func):
                     fields.append({
                         'name': func_name,
@@ -301,9 +274,6 @@ class ModelDetailView(BaseAdminDocsView):
                 else:
                     arguments = get_func_full_args(func)
                     print_arguments = arguments
-                    # Join arguments with ', ' and in case of default value,
-                    # join it with '='. Use repr() so that strings will be
-                    # correctly displayed.
                     print_arguments = ', '.join([
                         '='.join(list(arg_el[:1]) + [repr(el) for el in arg_el[1:]])
                         for arg_el in arguments
@@ -314,7 +284,6 @@ class ModelDetailView(BaseAdminDocsView):
                         'verbose': verbose or '',
                     })
 
-        # Gather related objects
         for rel in opts.related_objects:
             verbose = _("related `%(app_label)s.%(object_name)s` objects") % {
                 'app_label': rel.related_model._meta.app_label,
@@ -350,10 +319,8 @@ class TemplateDetailView(BaseAdminDocsView):
         try:
             default_engine = Engine.get_default()
         except ImproperlyConfigured:
-            # Non-trivial TEMPLATES settings aren't supported (#24125).
             pass
         else:
-            # This doesn't account for template loaders (#24128).
             for index, directory in enumerate(default_engine.dirs):
                 template_file = os.path.join(directory, template)
                 if os.path.exists(template_file):
@@ -374,13 +341,9 @@ class TemplateDetailView(BaseAdminDocsView):
         return super(TemplateDetailView, self).get_context_data(**kwargs)
 
 
-####################
-# Helper functions #
-####################
 
 
 def get_return_data_type(func_name):
-    """Return a somewhat-helpful data type given a function name"""
     if func_name.startswith('get_'):
         if func_name.endswith('_list'):
             return 'List'
@@ -390,19 +353,11 @@ def get_return_data_type(func_name):
 
 
 def get_readable_field_data_type(field):
-    """Returns the description for a given field type, if it exists,
-    Fields' descriptions can contain format strings, which will be interpolated
-    against the values of field.__dict__ before being output."""
 
     return field.description % field.__dict__
 
 
 def extract_views_from_urlpatterns(urlpatterns, base='', namespace=None):
-    """
-    Return a list of views from a list of urlpatterns.
-
-    Each object in the returned list is a two-tuple: (view_func, regex)
-    """
     views = []
     for p in urlpatterns:
         if hasattr(p, 'url_patterns'):
@@ -430,18 +385,10 @@ non_named_group_matcher = re.compile(r'\(.*?\)')
 
 
 def simplify_regex(pattern):
-    r"""
-    Clean up urlpattern regexes into something more readable by humans. For
-    example, turn "^(?P<sport_slug>\w+)/athletes/(?P<athlete_slug>\w+)/$"
-    into "/<sport_slug>/athletes/<athlete_slug>/".
-    """
-    # handle named groups first
     pattern = named_group_matcher.sub(lambda m: m.group(1), pattern)
 
-    # handle non-named groups
     pattern = non_named_group_matcher.sub("<var>", pattern)
 
-    # clean up any outstanding regex-y characters.
     pattern = pattern.replace('^', '').replace('$', '').replace('?', '').replace('//', '/').replace('\\', '')
     if not pattern.startswith('/'):
         pattern = '/' + pattern

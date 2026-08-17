@@ -6,10 +6,6 @@ from django.core.exceptions import ImproperlyConfigured
 
 
 def matches_patterns(path, patterns=None):
-    """
-    Return True or False depending on whether the ``path`` should be
-    ignored (if it matches any pattern in ``ignore_patterns``).
-    """
     if patterns is None:
         patterns = []
     for pattern in patterns:
@@ -19,10 +15,6 @@ def matches_patterns(path, patterns=None):
 
 
 def get_files(storage, ignore_patterns=None, location=''):
-    """
-    Recursively walk the storage directories yielding the paths
-    of all files that should be copied.
-    """
     if ignore_patterns is None:
         ignore_patterns = []
     directories, files = storage.listdir(location)
@@ -42,9 +34,6 @@ def get_files(storage, ignore_patterns=None, location=''):
 
 
 def check_settings(base_url=None):
-    """
-    Checks if the staticfiles settings have sane values.
-    """
     if base_url is None:
         base_url = settings.STATIC_URL
     if not base_url:

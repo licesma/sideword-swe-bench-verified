@@ -19,8 +19,8 @@ from django.utils.encoding import force_bytes, force_str, force_text
 from django.utils.module_loading import import_string
 from django.utils.translation import ugettext_noop as _
 
-UNUSABLE_PASSWORD_PREFIX = '!'  # This will never be a valid encoded hash
-UNUSABLE_PASSWORD_SUFFIX_LENGTH = 40  # number of random chars to add after UNUSABLE_PASSWORD_PREFIX
+UNUSABLE_PASSWORD_PREFIX = '!'
+UNUSABLE_PASSWORD_SUFFIX_LENGTH = 40
 
 
 def is_password_usable(encoded):
@@ -34,13 +34,6 @@ def is_password_usable(encoded):
 
 
 def check_password(password, encoded, setter=None, preferred='default'):
-    """
-    Returns a boolean of whether the raw password matches the three
-    part encoded digest.
-
-    If setter is specified, it'll be called when you need to
-    regenerate the password.
-    """
     if password is None or not is_password_usable(encoded):
         return False
 
@@ -51,10 +44,6 @@ def check_password(password, encoded, setter=None, preferred='default'):
     must_update = hasher_changed or preferred.must_update(encoded)
     is_correct = hasher.verify(password, encoded)
 
-    # If the hasher didn't change (we don't protect against enumeration if it
-    # does) and the password should get updated, try to close the timing gap
-    # between the work factor of the current encoded password and the default
-    # work factor.
     if not is_correct and not hasher_changed and must_update:
         hasher.harden_runtime(password, encoded)
 
@@ -64,16 +53,6 @@ def check_password(password, encoded, setter=None, preferred='default'):
 
 
 def make_password(password, salt=None, hasher='default'):
-    """
-    Turn a plain-text password into a hash for database storage
-
-    Same as encode() but generates a new random salt.
-    If password is None then a concatenation of
-    UNUSABLE_PASSWORD_PREFIX and a random string will be returned
-    which disallows logins. Additional random string reduces chances
-    of gaining access to staff or superuser accounts.
-    See ticket #20079 for more info.
-    """
     if password is None:
         return UNUSABLE_PASSWORD_PREFIX + get_random_string(UNUSABLE_PASSWORD_SUFFIX_LENGTH)
     hasher = get_hasher(hasher)
@@ -110,13 +89,6 @@ def reset_hashers(**kwargs):
 
 
 def get_hasher(algorithm='default'):
-    """
-    Returns an instance of a loaded password hasher.
-
-    If algorithm is 'default', the default hasher will be returned.
-    This function will also lazy import hashers specified in your
-    settings file if needed.
-    """
     if hasattr(algorithm, 'algorithm'):
         return algorithm
 
@@ -134,19 +106,9 @@ def get_hasher(algorithm='default'):
 
 
 def identify_hasher(encoded):
-    """
-    Returns an instance of a loaded password hasher.
-
-    Identifies hasher algorithm by examining encoded hash, and calls
-    get_hasher() to return hasher. Raises ValueError if
-    algorithm cannot be identified, or if hasher is not loaded.
-    """
-    # Ancient versions of Django created plain MD5 passwords and accepted
-    # MD5 passwords with an empty salt.
     if ((len(encoded) == 32 and '$' not in encoded) or
             (len(encoded) == 37 and encoded.startswith('md5$$'))):
         algorithm = 'unsalted_md5'
-    # Ancient versions of Django accepted SHA1 passwords with an empty salt.
     elif len(encoded) == 46 and encoded.startswith('sha1$$'):
         algorithm = 'unsalted_sha1'
     else:
@@ -155,24 +117,12 @@ def identify_hasher(encoded):
 
 
 def mask_hash(hash, show=6, char="*"):
-    """
-    Returns the given hash, with only the first ``show`` number shown. The
-    rest are masked with ``char`` for security reasons.
-    """
     masked = hash[:show]
     masked += char * len(hash[show:])
     return masked
 
 
 class BasePasswordHasher(object):
-    """
-    Abstract base class for password hashers
-
-    When creating your own hasher, you need to override algorithm,
-    verify(), encode() and safe_summary().
-
-    PasswordHasher objects are immutable.
-    """
     algorithm = None
     library = None
 
@@ -192,60 +142,25 @@ class BasePasswordHasher(object):
                          self.__class__.__name__)
 
     def salt(self):
-        """
-        Generates a cryptographically secure nonce salt in ASCII
-        """
         return get_random_string()
 
     def verify(self, password, encoded):
-        """
-        Checks if the given password is correct
-        """
         raise NotImplementedError('subclasses of BasePasswordHasher must provide a verify() method')
 
     def encode(self, password, salt):
-        """
-        Creates an encoded database value
-
-        The result is normally formatted as "algorithm$salt$hash" and
-        must be fewer than 128 characters.
-        """
         raise NotImplementedError('subclasses of BasePasswordHasher must provide an encode() method')
 
     def safe_summary(self, encoded):
-        """
-        Returns a summary of safe values
-
-        The result is a dictionary and will be used where the password field
-        must be displayed to construct a safe representation of the password.
-        """
         raise NotImplementedError('subclasses of BasePasswordHasher must provide a safe_summary() method')
 
     def must_update(self, encoded):
         return False
 
     def harden_runtime(self, password, encoded):
-        """
-        Bridge the runtime gap between the work factor supplied in `encoded`
-        and the work factor suggested by this hasher.
-
-        Taking PBKDF2 as an example, if `encoded` contains 20000 iterations and
-        `self.iterations` is 30000, this method should run password through
-        another 10000 iterations of PBKDF2. Similar approaches should exist
-        for any hasher that has a work factor. If not, this method should be
-        defined as a no-op to silence the warning.
-        """
         warnings.warn('subclasses of BasePasswordHasher should provide a harden_runtime() method')
 
 
 class PBKDF2PasswordHasher(BasePasswordHasher):
-    """
-    Secure password hashing using the PBKDF2 algorithm (recommended)
-
-    Configured to use PBKDF2 + HMAC + SHA256.
-    The result is a 64 byte binary string.  Iterations may be changed
-    safely but you must rename the algorithm if you change SHA256.
-    """
     algorithm = "pbkdf2_sha256"
     iterations = 36000
     digest = hashlib.sha256
@@ -287,24 +202,11 @@ class PBKDF2PasswordHasher(BasePasswordHasher):
 
 
 class PBKDF2SHA1PasswordHasher(PBKDF2PasswordHasher):
-    """
-    Alternate PBKDF2 hasher which uses SHA1, the default PRF
-    recommended by PKCS #5. This is compatible with other
-    implementations of PBKDF2, such as openssl's
-    PKCS5_PBKDF2_HMAC_SHA1().
-    """
     algorithm = "pbkdf2_sha1"
     digest = hashlib.sha1
 
 
 class Argon2PasswordHasher(BasePasswordHasher):
-    """
-    Secure password hashing using the argon2 algorithm.
-
-    This is the winner of the Password Hashing Competition 2013-2015
-    (https://password-hashing.net). It requires the argon2-cffi library which
-    depends on native C code and might cause portability issues.
-    """
     algorithm = 'argon2'
     library = 'argon2'
 
@@ -366,20 +268,11 @@ class Argon2PasswordHasher(BasePasswordHasher):
         )
 
     def harden_runtime(self, password, encoded):
-        # The runtime for Argon2 is too complicated to implement a sensible
-        # hardening algorithm.
         pass
 
     def _decode(self, encoded):
-        """
-        Split an encoded hash and return: (
-            algorithm, variety, version, time_cost, memory_cost,
-            parallelism, salt, data,
-        ).
-        """
         bits = encoded.split('$')
         if len(bits) == 5:
-            # Argon2 < 1.3
             algorithm, variety, raw_params, salt, data = bits
             version = 0x10
         else:
@@ -399,14 +292,6 @@ class Argon2PasswordHasher(BasePasswordHasher):
 
 
 class BCryptSHA256PasswordHasher(BasePasswordHasher):
-    """
-    Secure password hashing using the bcrypt algorithm (recommended)
-
-    This is considered by many to be the most secure algorithm but you
-    must first install the bcrypt library.  Please be warned that
-    this library depends on native C code and might cause portability
-    issues.
-    """
     algorithm = "bcrypt_sha256"
     digest = hashlib.sha256
     library = ("bcrypt", "bcrypt")
@@ -418,11 +303,7 @@ class BCryptSHA256PasswordHasher(BasePasswordHasher):
 
     def encode(self, password, salt):
         bcrypt = self._load_library()
-        # Hash the password prior to using bcrypt to prevent password
-        # truncation as described in #20138.
         if self.digest is not None:
-            # Use binascii.hexlify() because a hex encoded bytestring is
-            # Unicode on Python 3.
             password = binascii.hexlify(self.digest(force_bytes(password)).digest())
         else:
             password = force_bytes(password)
@@ -453,9 +334,8 @@ class BCryptSHA256PasswordHasher(BasePasswordHasher):
 
     def harden_runtime(self, password, encoded):
         _, data = encoded.split('$', 1)
-        salt = data[:29]  # Length of the salt in bcrypt.
+        salt = data[:29]
         rounds = data.split('$')[2]
-        # work factor is logarithmic, adding one doubles the load.
         diff = 2**(self.rounds - int(rounds)) - 1
         while diff > 0:
             self.encode(password, force_bytes(salt))
@@ -463,28 +343,11 @@ class BCryptSHA256PasswordHasher(BasePasswordHasher):
 
 
 class BCryptPasswordHasher(BCryptSHA256PasswordHasher):
-    """
-    Secure password hashing using the bcrypt algorithm
-
-    This is considered by many to be the most secure algorithm but you
-    must first install the bcrypt library.  Please be warned that
-    this library depends on native C code and might cause portability
-    issues.
-
-    This hasher does not first hash the password which means it is subject to
-    the 72 character bcrypt password truncation, most use cases should prefer
-    the BCryptSHA256PasswordHasher.
-
-    See: https://code.djangoproject.com/ticket/20138
-    """
     algorithm = "bcrypt"
     digest = None
 
 
 class SHA1PasswordHasher(BasePasswordHasher):
-    """
-    The SHA1 password hashing algorithm (not recommended)
-    """
     algorithm = "sha1"
 
     def encode(self, password, salt):
@@ -513,9 +376,6 @@ class SHA1PasswordHasher(BasePasswordHasher):
 
 
 class MD5PasswordHasher(BasePasswordHasher):
-    """
-    The Salted MD5 password hashing algorithm (not recommended)
-    """
     algorithm = "md5"
 
     def encode(self, password, salt):
@@ -544,14 +404,6 @@ class MD5PasswordHasher(BasePasswordHasher):
 
 
 class UnsaltedSHA1PasswordHasher(BasePasswordHasher):
-    """
-    Very insecure algorithm that you should *never* use; stores SHA1 hashes
-    with an empty salt.
-
-    This class is implemented because Django used to accept such password
-    hashes. Some older Django installs still have these values lingering
-    around so we need to handle and upgrade them properly.
-    """
     algorithm = "unsalted_sha1"
 
     def salt(self):
@@ -579,16 +431,6 @@ class UnsaltedSHA1PasswordHasher(BasePasswordHasher):
 
 
 class UnsaltedMD5PasswordHasher(BasePasswordHasher):
-    """
-    Incredibly insecure algorithm that you should *never* use; stores unsalted
-    MD5 hashes without the algorithm prefix, also accepts MD5 hashes with an
-    empty salt.
-
-    This class is implemented because Django used to store passwords this way
-    and to accept such password hashes. Some older Django installs still have
-    these values lingering around so we need to handle and upgrade them
-    properly.
-    """
     algorithm = "unsalted_md5"
 
     def salt(self):
@@ -615,11 +457,6 @@ class UnsaltedMD5PasswordHasher(BasePasswordHasher):
 
 
 class CryptPasswordHasher(BasePasswordHasher):
-    """
-    Password hashing using UNIX crypt (not recommended)
-
-    The crypt module is not supported on all platforms.
-    """
     algorithm = "crypt"
     library = "crypt"
 
@@ -630,8 +467,7 @@ class CryptPasswordHasher(BasePasswordHasher):
         crypt = self._load_library()
         assert len(salt) == 2
         data = crypt.crypt(force_str(password), salt)
-        assert data is not None  # A platform like OpenBSD with a dummy crypt module.
-        # we don't need to store the salt, but Django used to do this
+        assert data is not None
         return "%s$%s$%s" % (self.algorithm, '', data)
 
     def verify(self, password, encoded):

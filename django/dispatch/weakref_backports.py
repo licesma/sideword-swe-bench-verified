@@ -1,23 +1,7 @@
-"""
-weakref_backports is a partial backport of the weakref module for python
-versions below 3.4.
-
-Copyright (C) 2013 Python Software Foundation, see LICENSE.python for details.
-
-The following changes were made to the original sources during backporting:
-
- * Added `self` to `super` calls.
- * Removed `from None` when raising exceptions.
-
-"""
 from weakref import ref
 
 
 class WeakMethod(ref):
-    """
-    A custom `weakref.ref` subclass which simulates a weak reference to
-    a bound method, working around the lifetime problem of bound methods.
-    """
 
     __slots__ = "_func_ref", "_meth_type", "_alive", "__weakref__"
 
@@ -29,8 +13,6 @@ class WeakMethod(ref):
             raise TypeError("argument should be a bound method, not {}"
                             .format(type(meth)))
         def _cb(arg):
-            # The self-weakref trick is needed to avoid creating a reference
-            # cycle.
             self = self_wr()
             if self._alive:
                 self._alive = False

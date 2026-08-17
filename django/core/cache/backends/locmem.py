@@ -1,4 +1,3 @@
-"Thread-safe in-memory cache backend."
 
 import time
 from contextlib import contextmanager
@@ -12,8 +11,6 @@ except ImportError:
     import pickle
 
 
-# Global in-memory store of cache data. Keyed by name, to provide
-# multiple named local memory caches.
 _caches = {}
 _expire_info = {}
 _locks = {}
@@ -21,7 +18,6 @@ _locks = {}
 
 @contextmanager
 def dummy():
-    """A context manager that does nothing special."""
     yield
 
 

@@ -1,10 +1,3 @@
-"""
-An interpreted text role to link docs to Trac tickets.
-
-To use: :ticket:`XXXXX`
-
-Based on code from psycopg2 by Daniele Varrazzo.
-"""
 from docutils import nodes, utils
 from docutils.parsers.rst import roles
 

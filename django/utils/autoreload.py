@@ -1,32 +1,3 @@
-# Autoreloading launcher.
-# Borrowed from Peter Hunt and the CherryPy project (http://www.cherrypy.org).
-# Some taken from Ian Bicking's Paste (http://pythonpaste.org/).
-#
-# Portions copyright (c) 2004, CherryPy Team (team@cherrypy.org)
-# All rights reserved.
-#
-# Redistribution and use in source and binary forms, with or without modification,
-# are permitted provided that the following conditions are met:
-#
-#     * Redistributions of source code must retain the above copyright notice,
-#       this list of conditions and the following disclaimer.
-#     * Redistributions in binary form must reproduce the above copyright notice,
-#       this list of conditions and the following disclaimer in the documentation
-#       and/or other materials provided with the distribution.
-#     * Neither the name of the CherryPy Team nor the names of its contributors
-#       may be used to endorse or promote products derived from this software
-#       without specific prior written permission.
-#
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
-# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
-# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import os
 import signal
@@ -41,8 +12,6 @@ from django.utils import six
 from django.utils._os import npath
 from django.utils.six.moves import _thread as thread
 
-# This import does nothing, but it's necessary to avoid some race conditions
-# in the threading module. See http://code.djangoproject.com/ticket/2330 .
 try:
     import threading  # NOQA
 except ImportError:
@@ -55,7 +24,6 @@ except ImportError:
 
 USE_INOTIFY = False
 try:
-    # Test whether inotify is enabled and likely to work
     import pyinotify
 
     fd = pyinotify.INotifyWrapper.create().inotify_init()
@@ -80,18 +48,10 @@ _cached_filenames = []
 
 
 def gen_filenames(only_new=False):
-    """
-    Returns a list of filenames referenced in sys.modules and translation
-    files.
-    """
-    # N.B. ``list(...)`` is needed, because this runs in parallel with
-    # application code which might be mutating ``sys.modules``, and this will
-    # fail with RuntimeError: cannot mutate dictionary while iterating
     global _cached_modules, _cached_filenames
     module_values = set(sys.modules.values())
     _cached_filenames = clean_files(_cached_filenames)
     if _cached_modules == module_values:
-        # No changes in module list, short-circuit the function
         if only_new:
             return []
         else:
@@ -103,8 +63,6 @@ def gen_filenames(only_new=False):
          if hasattr(filename, '__file__')])
 
     if not _cached_filenames and settings.USE_I18N:
-        # Add the names of the .mo files that can be generated
-        # by compilemessages management command to the list of files watched.
         basedirs = [os.path.join(os.path.dirname(os.path.dirname(__file__)),
                                  'conf', 'locale'),
                     'locale']
@@ -151,10 +109,6 @@ def reset_translations():
 
 
 def inotify_code_changed():
-    """
-    Checks for changed code using inotify. After being called
-    it blocks until a change event has been fired.
-    """
     class EventHandler(pyinotify.ProcessEvent):
         modified_code = None
 
@@ -169,8 +123,6 @@ def inotify_code_changed():
 
     def update_watch(sender=None, **kwargs):
         if sender and getattr(sender, 'handles_files', False):
-            # No need to update watches when request serves files.
-            # (sender is supposed to be a django.core.handlers.BaseHandler subclass)
             return
         mask = (
             pyinotify.IN_MODIFY |
@@ -185,17 +137,14 @@ def inotify_code_changed():
         for path in gen_filenames(only_new=True):
             wm.add_watch(path, mask)
 
-    # New modules may get imported when a request is processed.
     request_finished.connect(update_watch)
 
-    # Block until an event happens.
     update_watch()
     notifier.check_events(timeout=None)
     notifier.read_events()
     notifier.process_events()
     notifier.stop()
 
-    # If we are here the code must have changed.
     return EventHandler.modified_code
 
 
@@ -230,7 +179,6 @@ def check_errors(fn):
             et, ev, tb = _exception
 
             if getattr(ev, 'filename', None) is None:
-                # get the filename from the last item in the stack
                 filename = traceback.extract_tb(tb)[-1][0]
             else:
                 filename = ev.filename
@@ -274,7 +222,7 @@ def reloader_thread():
     while RUN_RELOADER:
         change = fn()
         if change == FILE_MODIFIED:
-            sys.exit(3)  # force reload
+            sys.exit(3)
         elif change == I18N_MODIFIED:
             reset_translations()
         time.sleep(1)

@@ -10,7 +10,6 @@ from django.utils.encoding import force_text
 
 
 class DatabaseIntrospection(BaseDatabaseIntrospection):
-    # Maps type objects to Django Field types.
     data_types_reverse = {
         cx_Oracle.BLOB: 'BinaryField',
         cx_Oracle.CLOB: 'TextField',
@@ -35,7 +34,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
     cache_bust_counter = 1
 
     def get_field_type(self, data_type, description):
-        # If it's a NUMBER with scale == 0, consider it an IntegerField
         if data_type == cx_Oracle.NUMBER:
             precision, scale = description[4:6]
             if scale == 0:
@@ -51,42 +49,29 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return super(DatabaseIntrospection, self).get_field_type(data_type, description)
 
     def get_table_list(self, cursor):
-        """
-        Returns a list of table and view names in the current database.
-        """
         cursor.execute("SELECT TABLE_NAME, 't' FROM USER_TABLES UNION ALL "
                        "SELECT VIEW_NAME, 'v' FROM USER_VIEWS")
         return [TableInfo(row[0].lower(), row[1]) for row in cursor.fetchall()]
 
     def get_table_description(self, cursor, table_name):
-        "Returns a description of the table, with the DB-API cursor.description interface."
         self.cache_bust_counter += 1
         cursor.execute("SELECT * FROM {} WHERE ROWNUM < 2 AND {} > 0".format(
             self.connection.ops.quote_name(table_name),
             self.cache_bust_counter))
         description = []
         for desc in cursor.description:
-            name = force_text(desc[0])  # cx_Oracle always returns a 'str' on both Python 2 and 3
-            name = name % {}  # cx_Oracle, for some reason, doubles percent signs.
+            name = force_text(desc[0])
+            name = name % {}
             description.append(FieldInfo(*(name.lower(),) + desc[1:]))
         return description
 
     def table_name_converter(self, name):
-        "Table name comparison is case insensitive under Oracle"
         return name.lower()
 
     def _name_to_index(self, cursor, table_name):
-        """
-        Returns a dictionary of {field_name: field_index} for the given table.
-        Indexes are 0-based.
-        """
         return {d[0]: i for i, d in enumerate(self.get_table_description(cursor, table_name))}
 
     def get_relations(self, cursor, table_name):
-        """
-        Returns a dictionary of {field_name: (field_name_other_table, other_table)}
-        representing all relationships to the given table.
-        """
         table_name = table_name.upper()
         cursor.execute("""
     SELECT ta.column_name, tb.table_name, tb.column_name
@@ -154,11 +139,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         return indexes
 
     def get_constraints(self, cursor, table_name):
-        """
-        Retrieves any constraints or keys (unique, pk, fk, check, index) across one or more columns.
-        """
         constraints = {}
-        # Loop over the constraints, getting PKs, uniques, and checks
         cursor.execute("""
             SELECT
                 user_constraints.constraint_name,
@@ -195,7 +176,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             ORDER BY cols.position
         """, [table_name])
         for constraint, column, pk, unique, check, index in cursor.fetchall():
-            # If we're the first column, make the record
             if constraint not in constraints:
                 constraints[constraint] = {
                     "columns": [],
@@ -203,11 +183,9 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     "unique": unique,
                     "foreign_key": None,
                     "check": check,
-                    "index": index,  # All P and U come with index
+                    "index": index,
                 }
-            # Record the details
             constraints[constraint]['columns'].append(column)
-        # Foreign key constraints
         cursor.execute("""
             SELECT
                 cons.constraint_name,
@@ -228,7 +206,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             ORDER BY cols.position
         """, [table_name])
         for constraint, column, other_table, other_column in cursor.fetchall():
-            # If we're the first column, make the record
             if constraint not in constraints:
                 constraints[constraint] = {
                     "columns": [],
@@ -238,9 +215,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     "check": False,
                     "index": False,
                 }
-            # Record the details
             constraints[constraint]['columns'].append(column)
-        # Now get indexes
         cursor.execute("""
             SELECT
                 cols.index_name, LOWER(cols.column_name), cols.descend,
@@ -257,7 +232,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
             ORDER BY cols.column_position
         """, [table_name])
         for constraint, column, order, type_ in cursor.fetchall():
-            # If we're the first column, make the record
             if constraint not in constraints:
                 constraints[constraint] = {
                     "columns": [],
@@ -269,7 +243,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                     "index": True,
                     "type": 'btree' if type_ == 'normal' else type_,
                 }
-            # Record the details
             constraints[constraint]['columns'].append(column)
             constraints[constraint]['orders'].append(order)
         return constraints

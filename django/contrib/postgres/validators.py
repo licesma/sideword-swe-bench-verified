@@ -25,7 +25,6 @@ class ArrayMinLengthValidator(MinLengthValidator):
 
 @deconstructible
 class KeysValidator(object):
-    """A validator designed for HStore to require/restrict keys."""
 
     messages = {
         'missing_keys': _('Some keys were missing: %(keys)s'),

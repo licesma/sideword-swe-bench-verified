@@ -22,7 +22,6 @@ __all__ = ('LOCK_EX', 'LOCK_SH', 'LOCK_NB', 'lock', 'unlock')
 
 
 def _fd(f):
-    """Get a filedescriptor from something which could be a file or an fd."""
     return f.fileno() if hasattr(f, 'fileno') else f
 
 
@@ -32,19 +31,16 @@ if os.name == 'nt':
                         Structure, Union, POINTER, windll, byref)
     from ctypes.wintypes import BOOL, DWORD, HANDLE
 
-    LOCK_SH = 0  # the default
-    LOCK_NB = 0x1  # LOCKFILE_FAIL_IMMEDIATELY
-    LOCK_EX = 0x2  # LOCKFILE_EXCLUSIVE_LOCK
+    LOCK_SH = 0
+    LOCK_NB = 0x1
+    LOCK_EX = 0x2
 
-    # --- Adapted from the pyserial project ---
-    # detect size of ULONG_PTR
     if sizeof(c_ulong) != sizeof(c_void_p):
         ULONG_PTR = c_int64
     else:
         ULONG_PTR = c_ulong
     PVOID = c_void_p
 
-    # --- Union inside Structure by stackoverflow:3480240 ---
     class _OFFSET(Structure):
         _fields_ = [
             ('Offset', DWORD),
@@ -66,7 +62,6 @@ if os.name == 'nt':
 
     LPOVERLAPPED = POINTER(OVERLAPPED)
 
-    # --- Define function prototypes for extra safety ---
     LockFileEx = windll.kernel32.LockFileEx
     LockFileEx.restype = BOOL
     LockFileEx.argtypes = [HANDLE, DWORD, DWORD, DWORD, DWORD, LPOVERLAPPED]
@@ -88,20 +83,16 @@ if os.name == 'nt':
 else:
     try:
         import fcntl
-        LOCK_SH = fcntl.LOCK_SH  # shared lock
-        LOCK_NB = fcntl.LOCK_NB  # non-blocking
+        LOCK_SH = fcntl.LOCK_SH
+        LOCK_NB = fcntl.LOCK_NB
         LOCK_EX = fcntl.LOCK_EX
     except (ImportError, AttributeError):
-        # File locking is not supported.
         LOCK_EX = LOCK_SH = LOCK_NB = 0
 
-        # Dummy functions that don't do anything.
         def lock(f, flags):
-            # File is not locked
             return False
 
         def unlock(f):
-            # File is unlocked
             return True
     else:
         def lock(f, flags):

@@ -1,13 +1,3 @@
-"""
-"Rel objects" for related fields.
-
-"Rel objects" (for lack of a better name) carry information about the relation
-modeled by a related field and provide some utility functions. They're stored
-in the ``remote_field`` attribute of the field.
-
-They also act as reverse fields for the purposes of the Meta API because
-they're the closest concept currently available.
-"""
 
 from __future__ import unicode_literals
 
@@ -22,21 +12,12 @@ from . import BLANK_CHOICE_DASH
 
 
 class ForeignObjectRel(object):
-    """
-    Used by ForeignObject to store information about the relation.
 
-    ``_meta.get_fields()`` returns this class to provide access to the field
-    flags for the reverse relation.
-    """
-
-    # Field flags
     auto_created = True
     concrete = False
     editable = False
     is_relation = True
 
-    # Reverse relations are always nullable (Django can't enforce that a
-    # foreign key on the related model points to this model).
     null = True
 
     def __init__(self, field, to, related_name=None, related_query_name=None,
@@ -52,10 +33,6 @@ class ForeignObjectRel(object):
         self.symmetrical = False
         self.multiple = True
 
-    # Some of the following cached_properties can't be initialized in
-    # __init__ as the field doesn't have its model yet. Calling these methods
-    # before field.contribute_to_class() has been called will result in
-    # AttributeError
     @property
     def to(self):
         warnings.warn(
@@ -78,10 +55,6 @@ class ForeignObjectRel(object):
 
     @property
     def target_field(self):
-        """
-        When filtering against this relation, returns the field on the remote
-        model against which the filtering should happen.
-        """
         target_fields = self.get_path_info()[-1].target_fields
         if len(target_fields) > 1:
             raise exceptions.FieldError("Can't use target_field for multicolumn relations.")
@@ -128,19 +101,11 @@ class ForeignObjectRel(object):
         )
 
     def get_choices(self, include_blank=True, blank_choice=BLANK_CHOICE_DASH):
-        """
-        Return choices with a default blank choices included, for use as
-        SelectField choices for this field.
-
-        Analog of django.db.models.fields.Field.get_choices(), provided
-        initially for utilization by RelatedFieldListFilter.
-        """
         return (blank_choice if include_blank else []) + [
             (x._get_pk_val(), force_text(x)) for x in self.related_model._default_manager.all()
         ]
 
     def is_hidden(self):
-        "Should the related object be hidden?"
         return bool(self.related_name) and self.related_name[-1] == '+'
 
     def get_joining_columns(self):
@@ -150,26 +115,12 @@ class ForeignObjectRel(object):
         return self.field.get_extra_restriction(where_class, related_alias, alias)
 
     def set_field_name(self):
-        """
-        Set the related field's name, this is not available until later stages
-        of app loading, so set_field_name is called from
-        set_attributes_from_rel()
-        """
-        # By default foreign object doesn't relate to any remote field (for
-        # example custom multicolumn joins currently have no remote field).
         self.field_name = None
 
     def get_accessor_name(self, model=None):
-        # This method encapsulates the logic that decides what name to give an
-        # accessor descriptor that retrieves related many-to-one or
-        # many-to-many objects. It uses the lower-cased object_name + "_set",
-        # but this can be overridden with the "related_name" option.
-        # Due to backwards compatibility ModelForms need to be able to provide
-        # an alternate model. See BaseInlineFormSet.get_default_prefix().
         opts = model._meta if model else self.related_model._meta
         model = model or self.related_model
         if self.multiple:
-            # If this is a symmetrical m2m relation on self, there is no reverse accessor.
             if self.symmetrical and model == self.model:
                 return None
         if self.related_name:
@@ -184,19 +135,6 @@ class ForeignObjectRel(object):
 
 
 class ManyToOneRel(ForeignObjectRel):
-    """
-    Used by the ForeignKey field to store information about the relation.
-
-    ``_meta.get_fields()`` returns this class to provide access to the field
-    flags for the reverse relation.
-
-    Note: Because we somewhat abuse the Rel objects by using them as reverse
-    fields we get the funny situation where
-    ``ManyToOneRel.many_to_one == False`` and
-    ``ManyToOneRel.one_to_many == True``. This is unfortunate but the actual
-    ManyToOneRel class is a private API and there is work underway to turn
-    reverse relations into actual fields.
-    """
 
     def __init__(self, field, to, field_name, related_name=None, related_query_name=None,
                  limit_choices_to=None, parent_link=False, on_delete=None):
@@ -217,9 +155,6 @@ class ManyToOneRel(ForeignObjectRel):
         return state
 
     def get_related_field(self):
-        """
-        Return the Field in the 'to' object to which this relationship is tied.
-        """
         field = self.model._meta.get_field(self.field_name)
         if not field.concrete:
             raise exceptions.FieldDoesNotExist("No related field named '%s'" % self.field_name)
@@ -230,12 +165,6 @@ class ManyToOneRel(ForeignObjectRel):
 
 
 class OneToOneRel(ManyToOneRel):
-    """
-    Used by OneToOneField to store information about the relation.
-
-    ``_meta.get_fields()`` returns this class to provide access to the field
-    flags for the reverse relation.
-    """
 
     def __init__(self, field, to, field_name, related_name=None, related_query_name=None,
                  limit_choices_to=None, parent_link=False, on_delete=None):
@@ -252,12 +181,6 @@ class OneToOneRel(ManyToOneRel):
 
 
 class ManyToManyRel(ForeignObjectRel):
-    """
-    Used by ManyToManyField to store information about the relation.
-
-    ``_meta.get_fields()`` returns this class to provide access to the field
-    flags for the reverse relation.
-    """
 
     def __init__(self, field, to, related_name=None, related_query_name=None,
                  limit_choices_to=None, symmetrical=True, through=None,
@@ -281,10 +204,6 @@ class ManyToManyRel(ForeignObjectRel):
         self.db_constraint = db_constraint
 
     def get_related_field(self):
-        """
-        Return the field in the 'to' object to which this relationship is tied.
-        Provided for symmetry with ManyToOneRel.
-        """
         opts = self.through._meta
         if self.through_fields:
             field = opts.get_field(self.through_fields[0])

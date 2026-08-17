@@ -13,10 +13,6 @@ logger = logging.getLogger('django.contrib.gis')
 
 
 class BaseGeometryWidget(Widget):
-    """
-    The base class for rich geometry widgets.
-    Renders a map using the WKT of the geometry.
-    """
     geom_type = 'GEOMETRY'
     map_srid = 4326
     map_width = 600
@@ -24,7 +20,7 @@ class BaseGeometryWidget(Widget):
     display_raw = False
 
     supports_3d = False
-    template_name = ''  # set on subclasses
+    template_name = ''
 
     def __init__(self, attrs=None):
         self.attrs = {}
@@ -44,13 +40,10 @@ class BaseGeometryWidget(Widget):
         return None
 
     def render(self, name, value, attrs=None):
-        # If a string reaches here (via a validation error on another
-        # field) then just reconstruct the Geometry.
         if value and isinstance(value, six.string_types):
             value = self.deserialize(value)
 
         if value:
-            # Check that srid of value and map match
             if value.srid != self.map_srid:
                 try:
                     ogr = value.ogr
@@ -65,7 +58,7 @@ class BaseGeometryWidget(Widget):
         context = self.build_attrs(
             attrs,
             name=name,
-            module='geodjango_%s' % name.replace('-', '_'),  # JS-safe
+            module='geodjango_%s' % name.replace('-', '_'),
             serialized=self.serialize(value),
             geom_type=gdal.OGRGeomType(self.attrs['geom_type']),
             STATIC_URL=settings.STATIC_URL,
@@ -85,9 +78,6 @@ class OpenLayersWidget(BaseGeometryWidget):
 
 
 class OSMWidget(BaseGeometryWidget):
-    """
-    An OpenLayers/OpenStreetMap-based widget.
-    """
     template_name = 'gis/openlayers-osm.html'
     default_lon = 5
     default_lat = 47

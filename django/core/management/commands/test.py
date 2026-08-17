@@ -15,11 +15,6 @@ class Command(BaseCommand):
         super(Command, self).__init__()
 
     def run_from_argv(self, argv):
-        """
-        Pre-parse the command line to extract the value of the --testrunner
-        option. This allows a test runner to define additional command line
-        arguments.
-        """
         option = '--testrunner='
         for arg in argv[2:]:
             if arg.startswith(option):

@@ -13,8 +13,6 @@ using the decorator multiple times, is harmless and efficient.
 
 
 class _EnsureCsrfToken(CsrfViewMiddleware):
-    # We need this to behave just like the CsrfViewMiddleware, but not reject
-    # requests or log warnings.
     def _reject(self, request, reason):
         return None
 
@@ -34,7 +32,6 @@ class _EnsureCsrfCookie(CsrfViewMiddleware):
 
     def process_view(self, request, callback, callback_args, callback_kwargs):
         retval = super(_EnsureCsrfCookie, self).process_view(request, callback, callback_args, callback_kwargs)
-        # Forces process_response to send the cookie
         get_token(request)
         return retval
 
@@ -48,12 +45,6 @@ uses the csrf_token template tag, or the CsrfViewMiddleware is used.
 
 
 def csrf_exempt(view_func):
-    """
-    Marks a view function as being exempt from the CSRF view protection.
-    """
-    # We could just do view_func.csrf_exempt = True, but decorators
-    # are nicer if they don't have side-effects, so we return a new
-    # function.
     def wrapped_view(*args, **kwargs):
         return view_func(*args, **kwargs)
     wrapped_view.csrf_exempt = True

@@ -4,7 +4,7 @@ import json
 import sys
 
 from django.conf import settings
-from django.core.exceptions import ValidationError  # backwards compatibility
+from django.core.exceptions import ValidationError
 from django.utils import six, timezone
 from django.utils.encoding import force_text, python_2_unicode_compatible
 from django.utils.html import escape, format_html, format_html_join, html_safe
@@ -12,28 +12,17 @@ from django.utils.translation import ugettext_lazy as _
 
 try:
     from collections import UserList
-except ImportError:  # Python 2
+except ImportError:
     from UserList import UserList
 
 
 def pretty_name(name):
-    """Converts 'first_name' to 'First name'"""
     if not name:
         return ''
     return name.replace('_', ' ').capitalize()
 
 
 def flatatt(attrs):
-    """
-    Convert a dictionary of attributes to a single string.
-    The returned string will contain a leading space followed by key="value",
-    XML-style pairs. In the case of a boolean value, the key will appear
-    without a value. It is assumed that the keys do not need to be
-    XML-escaped. If the passed dictionary is empty, then return an empty
-    string.
-
-    The result is passed through 'mark_safe' (by way of 'format_html_join').
-    """
     key_value_attrs = []
     boolean_attrs = []
     for attr, value in attrs.items():
@@ -52,11 +41,6 @@ def flatatt(attrs):
 @html_safe
 @python_2_unicode_compatible
 class ErrorDict(dict):
-    """
-    A collection of errors that knows how to display itself in various formats.
-
-    The dictionary keys are the field names, and the values are the errors.
-    """
     def as_data(self):
         return {f: e.as_data() for f, e in self.items()}
 
@@ -85,9 +69,6 @@ class ErrorDict(dict):
 @html_safe
 @python_2_unicode_compatible
 class ErrorList(UserList, list):
-    """
-    A collection of errors that knows how to display itself in various formats.
-    """
     def __init__(self, initlist=None, error_class=None):
         super(ErrorList, self).__init__(initlist)
 
@@ -147,22 +128,12 @@ class ErrorList(UserList, list):
         return force_text(error)
 
     def __reduce_ex__(self, *args, **kwargs):
-        # The `list` reduce function returns an iterator as the fourth element
-        # that is normally used for repopulating. Since we only inherit from
-        # `list` for `isinstance` backward compatibility (Refs #17413) we
-        # nullify this iterator as it would otherwise result in duplicate
-        # entries. (Refs #23594)
         info = super(UserList, self).__reduce_ex__(*args, **kwargs)
         return info[:3] + (None, None)
 
 
-# Utilities for time zone support in DateTimeField et al.
 
 def from_current_timezone(value):
-    """
-    When time zone support is enabled, convert naive datetimes
-    entered in the current time zone to aware datetimes.
-    """
     if settings.USE_TZ and value is not None and timezone.is_naive(value):
         current_timezone = timezone.get_current_timezone()
         try:
@@ -183,10 +154,6 @@ def from_current_timezone(value):
 
 
 def to_current_timezone(value):
-    """
-    When time zone support is enabled, convert aware datetimes
-    to naive datetimes in the current time zone for display.
-    """
     if settings.USE_TZ and value is not None and timezone.is_aware(value):
         current_timezone = timezone.get_current_timezone()
         return timezone.make_naive(value, current_timezone)
