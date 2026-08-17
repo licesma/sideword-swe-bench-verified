@@ -1,0 +1,17 @@
+sideword/1  examples/model_selection/plot_cv_indices.py  16 records  ~890 tok
+<module>                                                  doc     12L
+n_points                                                  lead~1  13L
+n_points                                                  lead~2  1L
+groups                                                    lead    1L
+visualize_groups#assign:fig, ax                           lead    1L
+plot_cv_indices                                           lead    8L
+plot_cv_indices                                           doc     1L
+plot_cv_indices#for:ii, (tr, tt) in enumerate(cv.split(X=X, y=y, groups=group)) lead    1L
+plot_cv_indices#for:ii, (tr, tt) in enumerate(cv.split(X=X, y=y, groups=group))/assign:indices lead    1L
+plot_cv_indices#for:ii, (tr, tt) in enumerate(cv.split(X=X, y=y, groups=group))/call:ax.scatter lead    1L
+plot_cv_indices#call:ax.scatter~1                         lead    1L
+plot_cv_indices#assign:yticklabels                        lead    1L
+<module>#assign:fig, ax~1                                 lead    3L
+<module>#assign:fig, ax~2                                 lead    4L
+cvs                                                       lead    13L
+<module>#for:cv in cvs/call:plt.tight_layout              lead    1L

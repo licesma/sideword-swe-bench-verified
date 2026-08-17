@@ -1,9 +1,3 @@
-"""
-Utility methods to print system info for debugging
-
-adapted from :func:`pandas.show_versions`
-"""
-# License: BSD 3 clause
 
 import platform
 import sys
@@ -11,14 +5,6 @@ import importlib
 
 
 def _get_sys_info():
-    """System information
-
-    Return
-    ------
-    sys_info : dict
-        system and Python version information
-
-    """
     python = sys.version.replace('\n', ' ')
 
     blob = [
@@ -31,14 +17,6 @@ def _get_sys_info():
 
 
 def _get_deps_info():
-    """Overview of the installed version of main dependencies
-
-    Returns
-    -------
-    deps_info: dict
-        version information on relevant Python libraries
-
-    """
     deps = [
         "pip",
         "setuptools",
@@ -71,7 +49,6 @@ def _get_deps_info():
 
 
 def show_versions():
-    "Print useful debugging information"
 
     sys_info = _get_sys_info()
     deps_info = _get_deps_info()

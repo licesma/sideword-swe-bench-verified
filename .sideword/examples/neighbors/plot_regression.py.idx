@@ -1,0 +1,6 @@
+sideword/1  examples/neighbors/plot_regression.py  5 records  ~200 tok
+<module>                doc     10L
+<module>#import:numpy   lead~1  4L
+<module>#import:numpy   lead~2  2L
+<module>#assign:y[::5]  lead    1L
+n_neighbors             lead    2L

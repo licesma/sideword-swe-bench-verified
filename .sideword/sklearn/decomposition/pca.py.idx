@@ -1,0 +1,34 @@
+sideword/1  sklearn/decomposition/pca.py  33 records  ~1470 tok
+<module>                                                  doc    2L
+<module>#import:math                                      lead   8L
+_assess_dimension_                                        doc    26L
+_infer_dimension_                                         doc    4L
+PCA.fit                                                   doc    15L
+PCA.fit_transform                                         doc    19L
+PCA.fit_transform#if:self.whiten/assign:U                 lead   1L
+PCA.fit_transform#if:self.whiten/else/assign:U            lead   1L
+PCA._fit                                                  doc    1L
+PCA._fit#if:issparse(X)                                   lead   2L
+PCA._fit#if:self.n_components is None                     lead   1L
+PCA._fit_svd_solver                                       lead   1L
+PCA._fit#if:self._fit_svd_solver == 'auto'/if:max(X.shape) <= 500 or n_components == 'mle' lead   1L
+PCA._fit#if:self._fit_svd_solver == 'auto'/if:max(X.shape) <= 500 or n_components == 'mle'/else lead   1L
+PCA._fit#if:self._fit_svd_solver == 'full'                lead   1L
+PCA._fit_full                                             doc    1L
+PCA.mean_                                                 lead   1L
+PCA._fit_full#assign:U, V                                 lead   1L
+PCA._fit_full#assign:explained_variance_                  lead   1L
+PCA._fit_full#assign:singular_values_                     trail  1L
+PCA._fit_full#if:n_components == 'mle'~2                  lead   1L
+PCA._fit_full#if:n_components == 'mle'~2/elif:0 < n_components < 1.0/assign:ratio_cumsum lead   2L
+PCA._fit_full#if:n_components < min(n_features, n_samples) lead   2L
+PCA._fit_truncated                                        doc    3L
+PCA._fit_truncated#assign:self.mean_                      lead   1L
+PCA._fit_truncated#if:svd_solver == 'arpack'/assign:v0    lead   1L
+PCA._fit_truncated#if:svd_solver == 'arpack'/assign:S     lead   2L
+PCA._fit_truncated#if:svd_solver == 'arpack'/assign:U, V  lead   1L
+PCA._fit_truncated#if:svd_solver == 'arpack'/elif:svd_solver == 'randomized'/assign:U, S, V lead   1L
+PCA._fit_truncated#assign:self.explained_variance_        lead   1L
+PCA._fit_truncated#assign:self.singular_values_           trail  1L
+PCA.score_samples                                         doc    16L
+PCA.score                                                 doc    18L

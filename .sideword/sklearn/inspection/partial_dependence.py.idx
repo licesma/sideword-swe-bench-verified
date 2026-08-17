@@ -1,0 +1,31 @@
+sideword/1  sklearn/inspection/partial_dependence.py  30 records  ~2610 tok
+<module>                                                  doc     1L
+<module>#import:itertools~1                               lead    4L
+_grid_from_X                                              doc     29L
+_grid_from_X#for:feature in range(X.shape[1])/if:uniques.shape[0] < grid_resolution/assign:axis lead    1L
+_grid_from_X#for:feature in range(X.shape[1])/if:uniques.shape[0] < grid_resolution/else/assign:emp_percentiles lead    1L
+_partial_dependence_brute#if:is_regressor(est)            lead    1L
+_partial_dependence_brute#if:is_regressor(est)/else/if:response_method == 'auto'/assign:prediction_method lead    1L
+_partial_dependence_brute#for:new_values in grid/call:averaged_predictions.append lead~1  6L
+_partial_dependence_brute#for:new_values in grid/call:averaged_predictions.append lead~2  1L
+_partial_dependence_brute#assign:averaged_predictions~2   lead    5L
+_partial_dependence_brute#if:is_regressor(est) and averaged_predictions.ndim == 1/assign:averaged_predictions lead    1L
+_partial_dependence_brute#if:is_regressor(est) and averaged_predictions.ndim == 1/elif:is_classifier(est) and averaged_predictions.shape[0] == 2/assign:averaged_predictions~1 lead    2L
+partial_dependence#assign:averaged_predictions            lead    2L
+plot_partial_dependence#if:hasattr(estimator, 'classes_') and np.size(estimator.classes_) > 2 lead    1L
+plot_partial_dependence#if:hasattr(estimator, 'classes_') and np.size(estimator.classes_) > 2/else/assign:target_idx lead    1L
+plot_partial_dependence#if:feature_names is None          lead    1L
+plot_partial_dependence#if:feature_names is None/assign:feature_names lead    1L
+plot_partial_dependence#assign:tmp_features               lead    1L
+plot_partial_dependence#assign:pd_results                 lead    1L
+plot_partial_dependence#assign:avg_preds, _               lead    5L
+plot_partial_dependence#assign:avg_preds, _               trail   1L
+plot_partial_dependence#assign:pdp_lim                    lead    1L
+PartialDependenceDisplay                                  doc     75L
+PartialDependenceDisplay.plot                             doc     30L
+PartialDependenceDisplay.plot#if:isinstance(ax, plt.Axes)/if:not ax.get_visible() lead    2L
+PartialDependenceDisplay.plot#if:isinstance(ax, plt.Axes)/else trail   1L
+PartialDependenceDisplay.plot#if:2 in self.pdp_lim        lead    1L
+PartialDependenceDisplay.plot#for:i, axi, fx, (avg_preds, values) in zip(count(), self.axes_.ravel(), self.features, self.pd_results)/if:len(values) == 1~1/else/assign:XX, YY lead    1L
+PartialDependenceDisplay.plot#for:i, axi, fx, (avg_preds, values) in zip(count(), self.axes_.ravel(), self.features, self.pd_results)/if:len(values) == 1~2/else/assign:trans lead    1L
+PartialDependenceDisplay.plot#for:i, axi, fx, (avg_preds, values) in zip(count(), self.axes_.ravel(), self.features, self.pd_results)/if:len(values) == 1~2/else/call:axi.set_ylabel lead    1L

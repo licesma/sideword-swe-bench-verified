@@ -1,0 +1,37 @@
+sideword/1  sklearn/model_selection/_validation.py  36 records  ~5710 tok
+<module>                                                  doc    4L
+<module>                                                  lead   5L
+cross_validate#assign:parallel                            lead   2L
+cross_val_score#assign:scorer                             lead   1L
+_fit_and_score                                            doc    84L
+_fit_and_score#assign:fit_params~1                        lead   1L
+_fit_and_score#try/except:Exception/assign:fit_time       lead   1L
+_score                                                    doc    5L
+_score#if:isinstance(scorer, dict)/assign:scorer          lead   1L
+_score#if:isinstance(scores, dict)/for:name, score in scores.items()/if:hasattr(score, 'item')/with:suppress(ValueError)/assign:score lead   1L
+_score#if:isinstance(scores, dict)/else                   trail  1L
+_score#if:isinstance(scores, dict)/else/if:hasattr(scores, 'item')/with:suppress(ValueError)/assign:scores lead   1L
+cross_val_predict#assign:encode                           lead   2L
+cross_val_predict#assign:parallel                         lead   2L
+cross_val_predict#assign:predictions                      lead   1L
+cross_val_predict#if:sp.issparse(predictions[0])/elif:encode and isinstance(predictions[0], list)/assign:n_labels lead   4L
+_fit_and_predict                                          doc    39L
+_fit_and_predict#assign:fit_params~1                      lead   1L
+_fit_and_predict#if:method in ['decision_function', 'predict_proba', 'predict_log_proba']/if:isinstance(predictions, list)/else/assign:n_classes lead   1L
+_enforce_prediction_order                                 doc    12L
+_enforce_prediction_order#if:n_classes != len(classes)/if:method == 'decision_function'/if:predictions.ndim == 2 and predictions.shape[1] != len(classes)/raise:ValueError lead   4L
+_enforce_prediction_order#if:n_classes != len(classes)/if:method == 'decision_function'/if:len(classes) <= 2/raise:ValueError lead   1L
+_check_is_permutation                                     doc    14L
+_index_param_value                                        doc    1L
+_index_param_value#if:not _is_arraylike(v) or _num_samples(v) != _num_samples(X)/return lead   1L
+permutation_test_score                                    doc    96L
+permutation_test_score#assign:score                       lead   2L
+_permutation_test_score                                   doc    1L
+_shuffle                                                  doc    1L
+learning_curve                                            doc    128L
+learning_curve#assign:cv_iter                             lead   1L
+learning_curve#assign:train_sizes_abs                     lead   3L
+_translate_train_sizes                                    doc    23L
+_incremental_fit_estimator                                doc    1L
+validation_curve                                          doc    92L
+validation_curve#assign:out~1                             lead   1L

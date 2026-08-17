@@ -1,28 +1,9 @@
-"""
-To run this, you'll need to have installed.
-
-  * glmnet-python
-  * scikit-learn (of course)
-
-Does two benchmarks
-
-First, we fix a training set and increase the number of
-samples. Then we plot the computation time as function of
-the number of samples.
-
-In the second benchmark, we increase the number of dimensions of the
-training set. Then we plot the computation time as function of
-the number of dimensions.
-
-In both cases, only 10% of the features are informative.
-"""
 import numpy as np
 import gc
 from time import time
 from sklearn.datasets.samples_generator import make_regression
 
 alpha = 0.1
-# alpha = 0.01
 
 
 def rmse(a, b):
@@ -32,11 +13,9 @@ def rmse(a, b):
 def bench(factory, X, Y, X_test, Y_test, ref_coef):
     gc.collect()
 
-    # start time
     tstart = time()
     clf = factory(alpha=alpha).fit(X, Y)
     delta = (time() - tstart)
-    # stop time
 
     print("duration: %0.3fs" % delta)
     print("rmse: %f" % rmse(Y_test, clf.predict(X_test)))
@@ -47,7 +26,6 @@ def bench(factory, X, Y, X_test, Y_test, ref_coef):
 if __name__ == '__main__':
     from glmnet.elastic_net import Lasso as GlmnetLasso
     from sklearn.linear_model import Lasso as ScikitLasso
-    # Delayed import of matplotlib.pyplot
     import matplotlib.pyplot as plt
 
     scikit_results = []
@@ -86,8 +64,6 @@ if __name__ == '__main__':
     plt.ylabel('Time (s)')
     plt.show()
 
-    # now do a benchmark where the number of points is fixed
-    # and the variable is the number of features
 
     scikit_results = []
     glmnet_results = []

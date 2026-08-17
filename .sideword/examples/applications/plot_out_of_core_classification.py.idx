@@ -1,0 +1,30 @@
+sideword/1  examples/applications/plot_out_of_core_classification.py  29 records  ~1210 tok
+<module>                                                  doc   14L
+<module>#import:glob                                      lead  3L
+_not_in_sphinx#return                                     lead  1L
+ReutersParser                                             lead  7L
+ReutersParser                                             doc   1L
+stream_reuters_documents                                  doc   9L
+vectorizer                                                lead  6L
+data_stream                                               lead  1L
+all_classes                                               lead  4L
+partial_fit_classifiers                                   lead  1L
+get_minibatch                                             doc   5L
+iter_minibatches                                          doc   1L
+test_stats                                                lead  1L
+n_test_documents                                          lead  1L
+progress                                                  doc   1L
+<module>#call:get_minibatch/arg:data_stream               post  1L
+minibatch_size                                            lead  3L
+minibatch_iterators                                       lead  2L
+<module>#for:i, (X_train_text, y_train) in enumerate(minibatch_iterators) lead  1L
+<module>#for:i, (X_train_text, y_train) in enumerate(minibatch_iterators)/for:cls_name, cls in partial_fit_classifiers.items()/call:cls.partial_fit lead  1L
+<module>#for:i, (X_train_text, y_train) in enumerate(minibatch_iterators)/for:cls_name, cls in partial_fit_classifiers.items()/assign:cls_stats[cls_name]['total_fit_time'] lead  1L
+plot_accuracy                                             lead  10L
+plot_accuracy                                             doc   1L
+<module>#call:plt.figure~1                                lead  1L
+<module>#for:_, stats in sorted(cls_stats.items())~1/assign:accuracy, n_examples lead  1L
+<module>#for:_, stats in sorted(cls_stats.items())~2/assign:accuracy, runtime lead  1L
+<module>#call:plt.figure~3                                lead  1L
+autolabel                                                 doc   1L
+<module>#call:plt.figure~4                                lead  1L

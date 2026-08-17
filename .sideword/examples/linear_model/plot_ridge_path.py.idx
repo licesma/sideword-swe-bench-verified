@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_ridge_path.py  6 records  ~420 tok
+<module>                                           doc    27L
+<module>#call:print                                lead   2L
+X                                                  lead   1L
+n_alphas                                           lead   2L
+ax                                                 lead   2L
+<module>#call:ax.set_xlim/arg:ax.get_xlim()[::-1]  trail  1L

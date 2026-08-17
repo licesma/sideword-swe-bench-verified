@@ -1,7 +1,4 @@
-"""Kernel Principal Components Analysis"""
 
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-# License: BSD 3 clause
 
 import numpy as np
 from scipy import linalg
@@ -180,8 +177,6 @@ class KernelPCA(TransformerMixin, BaseEstimator):
                                 **params)
 
     def _fit_transform(self, K):
-        """ Fit's using kernel K"""
-        # center kernel
         K = self._centerer.fit_transform(K)
 
         if self.n_components is None:
@@ -189,7 +184,6 @@ class KernelPCA(TransformerMixin, BaseEstimator):
         else:
             n_components = min(K.shape[0], self.n_components)
 
-        # compute eigenvectors
         if self.eigen_solver == 'auto':
             if K.shape[0] > 200 and n_components < 10:
                 eigen_solver = 'arpack'
@@ -203,7 +197,6 @@ class KernelPCA(TransformerMixin, BaseEstimator):
                 K, eigvals=(K.shape[0] - n_components, K.shape[0] - 1))
         elif eigen_solver == 'arpack':
             random_state = check_random_state(self.random_state)
-            # initialize with [-1,1] as in ARPACK
             v0 = random_state.uniform(-1, 1, K.shape[0])
             self.lambdas_, self.alphas_ = eigsh(K, n_components,
                                                 which="LA",
@@ -211,38 +204,17 @@ class KernelPCA(TransformerMixin, BaseEstimator):
                                                 maxiter=self.max_iter,
                                                 v0=v0)
 
-        # flip eigenvectors' sign to enforce deterministic output
         self.alphas_, _ = svd_flip(self.alphas_,
                                    np.empty_like(self.alphas_).T)
 
-        # sort eigenvectors in descending order
         indices = self.lambdas_.argsort()[::-1]
         self.lambdas_ = self.lambdas_[indices]
         self.alphas_ = self.alphas_[:, indices]
 
-        # remove eigenvectors with a zero eigenvalue (null space) if required
         if self.remove_zero_eig or self.n_components is None:
             self.alphas_ = self.alphas_[:, self.lambdas_ > 0]
             self.lambdas_ = self.lambdas_[self.lambdas_ > 0]
 
-        # Maintenance note on Eigenvectors normalization
-        # ----------------------------------------------
-        # there is a link between
-        # the eigenvectors of K=Phi(X)'Phi(X) and the ones of Phi(X)Phi(X)'
-        # if v is an eigenvector of K
-        #     then Phi(X)v  is an eigenvector of Phi(X)Phi(X)'
-        # if u is an eigenvector of Phi(X)Phi(X)'
-        #     then Phi(X)'u is an eigenvector of Phi(X)Phi(X)'
-        #
-        # At this stage our self.alphas_ (the v) have norm 1, we need to scale
-        # them so that eigenvectors in kernel feature space (the u) have norm=1
-        # instead
-        #
-        # We COULD scale them here:
-        #       self.alphas_ = self.alphas_ / np.sqrt(self.lambdas_)
-        #
-        # But choose to perform that LATER when needed, in `fit()` and in
-        # `transform()`.
 
         return K
 
@@ -258,26 +230,12 @@ class KernelPCA(TransformerMixin, BaseEstimator):
         self.X_transformed_fit_ = X_transformed
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         X = check_array(X, accept_sparse='csr', copy=self.copy_X)
         self._centerer = KernelCenterer()
         K = self._get_kernel(X)
         self._fit_transform(K)
 
         if self.fit_inverse_transform:
-            # no need to use the kernel to transform X, use shortcut expression
             X_transformed = self.alphas_ * np.sqrt(self.lambdas_)
 
             self._fit_inverse_transform(X_transformed, X)
@@ -286,21 +244,8 @@ class KernelPCA(TransformerMixin, BaseEstimator):
         return self
 
     def fit_transform(self, X, y=None, **params):
-        """Fit the model from data in X and transform X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         self.fit(X, **params)
 
-        # no need to use the kernel to transform X, use shortcut expression
         X_transformed = self.alphas_ * np.sqrt(self.lambdas_)
 
         if self.fit_inverse_transform:
@@ -309,45 +254,18 @@ class KernelPCA(TransformerMixin, BaseEstimator):
         return X_transformed
 
     def transform(self, X):
-        """Transform X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         check_is_fitted(self)
 
-        # Compute centered gram matrix between X and training data X_fit_
         K = self._centerer.transform(self._get_kernel(X, self.X_fit_))
 
-        # scale eigenvectors (properly account for null-space for dot product)
         non_zeros = np.flatnonzero(self.lambdas_)
         scaled_alphas = np.zeros_like(self.alphas_)
         scaled_alphas[:, non_zeros] = (self.alphas_[:, non_zeros]
                                        / np.sqrt(self.lambdas_[non_zeros]))
 
-        # Project with a scalar product between K and the scaled eigenvectors
         return np.dot(K, scaled_alphas)
 
     def inverse_transform(self, X):
-        """Transform X back to original space.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_components)
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_features)
-
-        References
-        ----------
-        "Learning to Find Pre-Images", G BakIr et al, 2004.
-        """
         if not self.fit_inverse_transform:
             raise NotFittedError("The fit_inverse_transform parameter was not"
                                  " set to True when instantiating and hence "

@@ -1,0 +1,9 @@
+sideword/1  examples/cluster/plot_agglomerative_dendrogram.py  8 records  ~240 tok
+<module>                                                  lead   2L
+<module>                                                  doc    7L
+plot_dendrogram#param:model                               post   1L
+plot_dendrogram#assign:counts                             lead   1L
+plot_dendrogram#for:i, merge in enumerate(model.children_)/for:child_idx in merge/if:child_idx < n_samples/assign:current_count trail  1L
+plot_dendrogram#call:dendrogram                           lead   1L
+model                                                     lead   1L
+<module>#call:plot_dendrogram                             lead   1L

@@ -1,0 +1,13 @@
+sideword/1  doc/tutorial/text_analytics/skeletons/exercise_02_sentiment.py  12 records  ~510 tok
+<module>                                                  doc     10L
+<module>                                                  lead    2L
+movie_reviews_data_folder                                 lead~1  5L
+movie_reviews_data_folder                                 lead~2  1L
+<module>#if:__name__ == "__main__"/assign:docs_train, docs_test, y_train, y_test lead    1L
+<module>#if:__name__ == "__main__"/call:print~2           lead~1  2L
+<module>#if:__name__ == "__main__"/call:print~2           lead~2  3L
+<module>#if:__name__ == "__main__"/call:print~2           lead~3  2L
+<module>#if:__name__ == "__main__"/call:print~2           lead~4  2L
+<module>#if:__name__ == "__main__"/call:print~2           lead~5  1L
+cm                                                        lead    1L
+<module>#if:__name__ == "__main__"/call:print~3/arg:cm    post    3L

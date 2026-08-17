@@ -1,0 +1,9 @@
+sideword/1  examples/plot_multioutput_face_completion.py  8 records  ~220 tok
+<module>                       doc    13L
+<module>#assign:data, targets  lead   1L
+test                           trail  1L
+n_faces                        lead   1L
+X_train                        lead   1L
+y_train                        lead   1L
+ESTIMATORS                     lead   1L
+image_shape                    lead   1L

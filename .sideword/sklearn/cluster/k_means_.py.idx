@@ -1,0 +1,101 @@
+sideword/1  sklearn/cluster/k_means_.py  100 records  ~8260 tok
+<module>                                                  doc     1L
+<module>#import:warnings                                  lead    10L
+_k_init                                                   lead    2L
+_k_init                                                   doc     35L
+_k_init#if:n_local_trials is None                         lead    1L
+_k_init#if:n_local_trials is None/assign:n_local_trials   lead    3L
+_k_init#assign:center_id                                  lead    1L
+_k_init#assign:closest_dist_sq                            lead    1L
+_k_init#for:c in range(1, n_clusters)                     lead    1L
+_k_init#for:c in range(1, n_clusters)/assign:rand_vals    lead    2L
+_k_init#for:c in range(1, n_clusters)/call:np.clip        lead    1L
+_k_init#for:c in range(1, n_clusters)/assign:distance_to_candidates lead    1L
+_k_init#for:c in range(1, n_clusters)/call:np.minimum     lead    1L
+_k_init#for:c in range(1, n_clusters)/assign:best_candidate~1 lead    1L
+_k_init#for:c in range(1, n_clusters)/if:sp.issparse(X)   lead    1L
+_validate_center_shape                                    lead    2L
+_validate_center_shape                                    doc     1L
+_tolerance                                                doc     1L
+_check_normalize_sample_weight                            doc     1L
+_check_normalize_sample_weight#if:not sample_weight_was_none/assign:n_samples lead    2L
+k_means                                                   doc     109L
+_kmeans_single_elkan#assign:centers~1                     lead    1L
+_kmeans_single_lloyd                                      doc     66L
+_kmeans_single_lloyd#assign:centers                       lead    1L
+_kmeans_single_lloyd#assign:distances                     lead    2L
+_kmeans_single_lloyd#for:i in range(max_iter)             lead    1L
+_kmeans_single_lloyd#for:i in range(max_iter)/assign:labels, inertia lead    1L
+_kmeans_single_lloyd#for:i in range(max_iter)/if:sp.issparse(X) lead    1L
+_kmeans_single_lloyd#if:center_shift_total > 0/assign:best_labels, best_inertia lead    2L
+_labels_inertia_precompute_dense                          doc     30L
+_labels_inertia_precompute_dense#assign:labels, mindist   lead    3L
+_labels_inertia_precompute_dense#assign:labels            lead    1L
+_labels_inertia_precompute_dense#if:n_samples == distances.shape[0]/assign:distances[:] lead    1L
+_labels_inertia                                           doc     35L
+_labels_inertia#assign:labels                             lead    2L
+_labels_inertia#if:sp.issparse(X)                         lead    1L
+_init_centroids                                           doc     32L
+_init_centroids#if:isinstance(init, str) and init == 'k-means++'/elif:hasattr(init, '__array__')/assign:centers lead    2L
+KMeans.fit                                                doc     17L
+KMeans.fit#assign:order                                   lead    1L
+KMeans.fit#if:_num_samples(X) < self.n_clusters           lead    1L
+KMeans.fit#assign:precompute_distances                    lead    5L
+KMeans.fit#assign:init                                    lead    1L
+KMeans.fit#if:not sp.issparse(X)~1                        lead    1L
+KMeans.fit#if:not sp.issparse(X)~1/assign:X               lead    1L
+KMeans.fit#assign:x_squared_norms                         lead    1L
+KMeans.fit#if:self.n_clusters == 1/assign:algorithm       lead    2L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/for:seed in seeds lead    3L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/for:seed in seeds/assign:labels, inertia, centers, n_iter_ lead    1L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/for:seed in seeds/if:best_inertia is None or inertia < best_inertia lead    1L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/else/assign:results lead    1L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/else/assign:results/arg:delayed(kmeans_single)( X, sample_weight, self.n_clusters, max_iter=self.max_iter, init=init, verbose=self.verbose, tol=tol, precompute_distances=precompute_distances, x_squared_norms=x_squared_norms, random_state=seed ) for seed in seeds lead    1L
+KMeans.fit#if:effective_n_jobs(self.n_jobs) == 1/else/assign:labels, inertia, centers, n_iters lead    1L
+KMeans.fit_predict                                        doc     22L
+KMeans.fit_transform                                      doc     21L
+KMeans.fit_transform#return                               lead    4L
+KMeans.transform                                          doc     16L
+KMeans._transform                                         doc     1L
+KMeans.predict                                            doc     20L
+KMeans.score                                              doc     19L
+_mini_batch_step                                          doc     61L
+_mini_batch_step#assign:nearest_center, inertia           lead    1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/assign:to_reassign lead    1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/if:to_reassign.sum() > .5 * X.shape[0] lead    1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/if:n_reassigns/assign:new_centers lead    1L
+_mini_batch_step#if:random_reassign and reassignment_ratio > 0/assign:weight_sums[to_reassign] lead    3L
+_mini_batch_step#if:sp.issparse(X)                        lead    2L
+_mini_batch_step#assign:k                                 lead    1L
+_mini_batch_step#for:center_idx in range(k)/assign:center_mask lead    1L
+_mini_batch_step#for:center_idx in range(k)/if:wsum > 0/assign:centers[center_idx]~1 lead    1L
+_mini_batch_step#for:center_idx in range(k)/if:wsum > 0/assign:centers[center_idx]~2 lead    1L
+_mini_batch_step#for:center_idx in range(k)/if:wsum > 0/assign:weight_sums[center_idx] lead    1L
+_mini_batch_step#for:center_idx in range(k)/if:wsum > 0/assign:centers[center_idx]~3 lead    3L
+_mini_batch_step#for:center_idx in range(k)/if:wsum > 0/if:compute_squared_diff~2 lead    1L
+_mini_batch_convergence                                   doc     1L
+_mini_batch_convergence#assign:batch_inertia              lead    2L
+_mini_batch_convergence#assign:ewa_diff                   lead    4L
+_mini_batch_convergence#if:verbose                        lead    1L
+_mini_batch_convergence#if:tol > 0.0 and ewa_diff <= tol  lead    2L
+_mini_batch_convergence#assign:ewa_inertia_min            lead    1L
+_mini_batch_convergence#assign:context['ewa_diff']        lead    1L
+MiniBatchKMeans.fit                                       doc     17L
+MiniBatchKMeans.fit#if:self.tol > 0.0/assign:old_center_buffer lead    3L
+MiniBatchKMeans.fit#if:self.tol > 0.0/else/assign:old_center_buffer lead    2L
+MiniBatchKMeans.fit#assign:best_inertia                   lead    1L
+MiniBatchKMeans.fit#for:init_idx in range(n_init)/assign:cluster_centers lead~1  2L
+MiniBatchKMeans.fit#for:init_idx in range(n_init)/assign:cluster_centers lead~2  2L
+MiniBatchKMeans.fit#for:init_idx in range(n_init)/call:_mini_batch_step lead    1L
+MiniBatchKMeans.fit#for:init_idx in range(n_init)/assign:_, inertia lead    2L
+MiniBatchKMeans.fit#assign:convergence_context            lead    1L
+MiniBatchKMeans.fit#for:iteration_idx in range(n_iter)    lead    2L
+MiniBatchKMeans.fit#for:iteration_idx in range(n_iter)/assign:minibatch_indices lead    1L
+MiniBatchKMeans.fit#for:iteration_idx in range(n_iter)/assign:batch_inertia, centers_squared_diff lead    1L
+MiniBatchKMeans.fit#for:iteration_idx in range(n_iter)/assign:batch_inertia, centers_squared_diff/arg:random_reassign lead    5L
+MiniBatchKMeans.fit#for:iteration_idx in range(n_iter)/if:_mini_batch_convergence( self, iteration_idx, n_iter, tol, n_samples, centers_squared_diff, batch_inertia, convergence_context, verbose=self.verbose) lead    1L
+MiniBatchKMeans._labels_inertia_minibatch                 doc     21L
+MiniBatchKMeans.partial_fit                               doc     16L
+MiniBatchKMeans.partial_fit#if:not hasattr(self, 'counts_') or not hasattr(self, 'cluster_centers_')/assign:self.cluster_centers_ lead    2L
+MiniBatchKMeans.partial_fit#if:not hasattr(self, 'counts_') or not hasattr(self, 'cluster_centers_')/else/assign:random_reassign lead    3L
+MiniBatchKMeans.predict                                   doc     20L

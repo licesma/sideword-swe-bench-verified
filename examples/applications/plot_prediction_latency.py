@@ -1,20 +1,4 @@
-"""
-==================
-Prediction Latency
-==================
 
-This is an example showing the prediction latency of various scikit-learn
-estimators.
-
-The goal is to measure the latency one can expect when doing predictions
-either in bulk or atomic (i.e. one by one) mode.
-
-The plots represent the distribution of the prediction latency as a boxplot.
-
-"""
-
-# Authors: Eustache Diemert <eustache@diemert.fr>
-# License: BSD 3 clause
 
 from collections import defaultdict
 
@@ -34,12 +18,10 @@ from sklearn.utils import shuffle
 
 
 def _not_in_sphinx():
-    # Hack to detect whether we are running by the sphinx builder
     return '__file__' in globals()
 
 
 def atomic_benchmark_estimator(estimator, X_test, verbose=False):
-    """Measure runtime prediction of each instance."""
     n_instances = X_test.shape[0]
     runtimes = np.zeros(n_instances, dtype=np.float)
     for i in range(n_instances):
@@ -54,7 +36,6 @@ def atomic_benchmark_estimator(estimator, X_test, verbose=False):
 
 
 def bulk_benchmark_estimator(estimator, X_test, n_bulk_repeats, verbose):
-    """Measure runtime prediction of the whole input."""
     n_instances = X_test.shape[0]
     runtimes = np.zeros(n_bulk_repeats, dtype=np.float)
     for i in range(n_bulk_repeats):
@@ -69,21 +50,6 @@ def bulk_benchmark_estimator(estimator, X_test, n_bulk_repeats, verbose):
 
 
 def benchmark_estimator(estimator, X_test, n_bulk_repeats=30, verbose=False):
-    """
-    Measure runtimes of prediction in both atomic and bulk mode.
-
-    Parameters
-    ----------
-    estimator : already trained estimator supporting `predict()`
-    X_test : test input
-    n_bulk_repeats : how many times to repeat when evaluating bulk mode
-
-    Returns
-    -------
-    atomic_runtimes, bulk_runtimes : a pair of `np.array` which contain the
-    runtimes in seconds.
-
-    """
     atomic_runtimes = atomic_benchmark_estimator(estimator, X_test, verbose)
     bulk_runtimes = bulk_benchmark_estimator(estimator, X_test, n_bulk_repeats,
                                              verbose)
@@ -91,7 +57,6 @@ def benchmark_estimator(estimator, X_test, n_bulk_repeats=30, verbose=False):
 
 
 def generate_dataset(n_train, n_test, n_features, noise=0.1, verbose=False):
-    """Generate a regression dataset with the given parameters."""
     if verbose:
         print("generating dataset...")
 
@@ -118,16 +83,6 @@ def generate_dataset(n_train, n_test, n_features, noise=0.1, verbose=False):
 
 
 def boxplot_runtimes(runtimes, pred_type, configuration):
-    """
-    Plot a new `Figure` with boxplots of prediction runtimes.
-
-    Parameters
-    ----------
-    runtimes : list of `np.array` of latencies in micro-seconds
-    cls_names : list of estimator class names that generated the runtimes
-    pred_type : 'bulk' or 'atomic'
-
-    """
 
     fig, ax1 = plt.subplots(figsize=(10, 6))
     bp = plt.boxplot(runtimes, )
@@ -155,7 +110,6 @@ def boxplot_runtimes(runtimes, pred_type, configuration):
 
 
 def benchmark(configuration):
-    """Run the whole benchmark."""
     X_train, y_train, X_test, y_test = generate_dataset(
         configuration['n_train'], configuration['n_test'],
         configuration['n_features'])
@@ -178,25 +132,6 @@ def benchmark(configuration):
 
 
 def n_feature_influence(estimators, n_train, n_test, n_features, percentile):
-    """
-    Estimate influence of the number of features on prediction time.
-
-    Parameters
-    ----------
-
-    estimators : dict of (name (str), estimator) to benchmark
-    n_train : nber of training instances (int)
-    n_test : nber of testing instances (int)
-    n_features : list of feature-space dimensionality to test (int)
-    percentile : percentile at which to measure the speed (int [0-100])
-
-    Returns:
-    --------
-
-    percentiles : dict(estimator_name,
-                       dict(n_features, percentile_perf_in_us))
-
-    """
     percentiles = defaultdict(defaultdict)
     for n in n_features:
         print("benchmarking with %d features" % n)
@@ -227,7 +162,6 @@ def plot_n_features_influence(percentiles, percentile):
 
 
 def benchmark_throughputs(configuration, duration_secs=0.1):
-    """benchmark throughput for different estimators."""
     X_train, y_train, X_test, y_test = generate_dataset(
         configuration['n_train'], configuration['n_test'],
         configuration['n_features'])
@@ -264,13 +198,9 @@ def plot_benchmark_throughput(throughputs, configuration):
     plt.show()
 
 
-# #############################################################################
-# Main code
 
 start_time = time.time()
 
-# #############################################################################
-# Benchmark bulk/atomic prediction speed for various regressors
 configuration = {
     'n_train': int(1e3),
     'n_test': int(1e2),
@@ -293,7 +223,6 @@ configuration = {
 }
 benchmark(configuration)
 
-# benchmark n_features influence on prediction speed
 percentile = 90
 percentiles = n_feature_influence({'ridge': Ridge()},
                                   configuration['n_train'],
@@ -301,7 +230,6 @@ percentiles = n_feature_influence({'ridge': Ridge()},
                                   [100, 250, 500], percentile)
 plot_n_features_influence(percentiles, percentile)
 
-# benchmark throughput
 throughputs = benchmark_throughputs(configuration)
 plot_benchmark_throughput(throughputs, configuration)
 

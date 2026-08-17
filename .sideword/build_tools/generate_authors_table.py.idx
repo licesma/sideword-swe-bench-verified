@@ -1,0 +1,18 @@
+sideword/1  build_tools/generate_authors_table.py  17 records  ~380 tok
+<module>                                doc    8L
+group_iterable                          doc    1L
+get_contributors                        doc    1L
+get_contributors#assign:core_devs~1     lead   1L
+get_contributors#for:page in [1, 2]~1   trail  1L
+get_contributors#assign:members~1       lead   1L
+get_contributors#for:page in [1, 2]~2   trail  1L
+get_contributors#assign:core_devs~2     lead   1L
+get_contributors#call:members.extend~1  lead   1L
+get_contributors#call:members.extend~2  lead   1L
+get_contributors#call:members.remove~1  lead   1L
+get_contributors#assign:core_devs~3     lead   1L
+get_contributors#assign:core_devs~4     lead   1L
+get_contributors#assign:core_devs~5     lead   1L
+get_profile                             doc    1L
+get_profile#assign:missing_names        lead   1L
+key                                     doc    1L

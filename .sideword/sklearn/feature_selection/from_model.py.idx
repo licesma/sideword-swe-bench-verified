@@ -1,0 +1,10 @@
+sideword/1  sklearn/feature_selection/from_model.py  9 records  ~1010 tok
+<module>                                                  lead  2L
+_get_feature_importances                                  doc   1L
+_calculate_threshold                                      doc   1L
+_calculate_threshold#if:threshold is None/assign:est_name lead  1L
+_calculate_threshold#if:threshold is None/if:(hasattr(estimator, "penalty") and estimator.penalty == "l1") or "Lasso" in est_name/assign:threshold lead  1L
+SelectFromModel                                           doc   52L
+SelectFromModel._get_support_mask#if:self.prefit          lead  1L
+SelectFromModel.fit                                       doc   17L
+SelectFromModel.partial_fit                               doc   17L

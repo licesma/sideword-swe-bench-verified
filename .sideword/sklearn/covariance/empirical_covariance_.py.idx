@@ -1,0 +1,21 @@
+sideword/1  sklearn/covariance/empirical_covariance_.py  20 records  ~1490 tok
+<module>                                                  doc     4L
+<module>#import:warnings                                  lead~1  5L
+<module>#import:warnings                                  lead~2  1L
+log_likelihood                                            doc     18L
+empirical_covariance                                      doc     20L
+EmpiricalCovariance._set_covariance                       doc     12L
+EmpiricalCovariance.covariance_                           lead    1L
+EmpiricalCovariance._set_covariance#if:self.store_precision lead    1L
+EmpiricalCovariance.get_precision                         doc     8L
+EmpiricalCovariance.fit                                   doc     17L
+EmpiricalCovariance.score                                 doc     21L
+EmpiricalCovariance.score#assign:test_cov                 lead    1L
+EmpiricalCovariance.score#assign:res                      lead    1L
+EmpiricalCovariance.error_norm                            doc     29L
+EmpiricalCovariance.error_norm#assign:error               lead    1L
+EmpiricalCovariance.error_norm#if:norm == "frobenius"     lead    1L
+EmpiricalCovariance.error_norm#if:scaling                 lead    1L
+EmpiricalCovariance.error_norm#if:squared                 lead    1L
+EmpiricalCovariance.mahalanobis                           doc     15L
+EmpiricalCovariance.mahalanobis#assign:dist               lead    1L

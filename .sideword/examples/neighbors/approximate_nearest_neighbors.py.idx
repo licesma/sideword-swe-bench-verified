@@ -1,0 +1,15 @@
+sideword/1  examples/neighbors/approximate_nearest_neighbors.py  14 records  ~860 tok
+<module>                                                  doc   44L
+<module>#import:time                                      lead  3L
+NMSlibTransformer                                         doc   1L
+NMSlibTransformer.fit#assign:space                        lead  2L
+NMSlibTransformer.transform#assign:n_neighbors            lead  2L
+AnnoyTransformer                                          doc   1L
+AnnoyTransformer._transform                               doc   1L
+AnnoyTransformer._transform#assign:n_neighbors            lead  2L
+test_transformers                                         doc   2L
+load_mnist                                                doc   1L
+run_benchmark#assign:n_neighbors                          lead  3L
+run_benchmark#assign:nrows                                lead  1L
+run_benchmark#for:dataset_name, (X, y) in datasets/for:transformer_name, transformer in transformers/assign:longest lead  1L
+run_benchmark#for:dataset_name, (X, y) in datasets/for:transformer_name, transformer in transformers/if:'TSNE' in transformer_name lead  1L

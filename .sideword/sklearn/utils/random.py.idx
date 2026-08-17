@@ -1,0 +1,7 @@
+sideword/1  sklearn/utils/random.py  6 records  ~410 tok
+<module>#import:numpy                                     lead  3L
+_random_choice_csc                                        doc   25L
+_random_choice_csc#for:j in range(len(classes))/if:class_probability is None lead  1L
+_random_choice_csc#for:j in range(len(classes))/if:0 not in classes[j] lead  1L
+_random_choice_csc#for:j in range(len(classes))/assign:rng lead  1L
+_random_choice_csc#for:j in range(len(classes))/if:classes[j].shape[0] > 1/assign:classes_j_nonzero lead  1L

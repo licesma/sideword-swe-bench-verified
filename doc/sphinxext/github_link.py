@@ -41,7 +41,6 @@ def _linkcode_resolve(domain, info, package, url_fmt, revision):
 
     class_name = info['fullname'].split('.')[0]
     if type(class_name) != str:
-        # Python 2 only
         class_name = class_name.encode('utf-8')
     module = __import__(info['module'], fromlist=[class_name])
     obj = attrgetter(info['fullname'])(module)
@@ -69,16 +68,6 @@ def _linkcode_resolve(domain, info, package, url_fmt, revision):
 
 
 def make_linkcode_resolve(package, url_fmt):
-    """Returns a linkcode_resolve function for the given URL format
-
-    revision is a git commit reference (hash or name)
-
-    package is the name of the root module of the package
-
-    url_fmt is along the lines of ('https://github.com/USER/PROJECT/'
-                                   'blob/{revision}/{package}/'
-                                   '{path}#L{lineno}')
-    """
     revision = _get_git_revision()
     return partial(_linkcode_resolve, revision=revision, package=package,
                    url_fmt=url_fmt)

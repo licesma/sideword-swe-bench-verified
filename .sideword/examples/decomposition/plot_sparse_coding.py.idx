@@ -1,0 +1,11 @@
+sideword/1  examples/decomposition/plot_sparse_coding.py  10 records  ~430 tok
+<module>                                                  doc    16L
+ricker_function                                           doc    1L
+ricker_matrix                                             doc    1L
+subsampling                                               trail  1L
+D_fixed                                                   lead   1L
+y                                                         lead   1L
+estimators                                                lead   3L
+lstsq_rcond                                               lead   1L
+<module>#for:subplot, (D, title) in enumerate(zip((D_fixed, D_multi), ('fixed width', 'multiple widths')))/for:title, algo, alpha, n_nonzero, color in estimators lead   1L
+<module>#for:subplot, (D, title) in enumerate(zip((D_fixed, D_multi), ('fixed width', 'multiple widths')))/assign:coder lead   1L

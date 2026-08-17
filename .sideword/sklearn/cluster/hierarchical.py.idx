@@ -1,0 +1,72 @@
+sideword/1  sklearn/cluster/hierarchical.py  71 records  ~4230 tok
+<module>                                                  doc    9L
+_fix_connectivity                                         lead   2L
+_fix_connectivity                                         doc    8L
+_fix_connectivity#assign:connectivity                     lead   1L
+_fix_connectivity#if:not sparse.isspmatrix_lil(connectivity) lead   1L
+_fix_connectivity#assign:n_connected_components, labels   lead   1L
+_fix_connectivity#if:n_connected_components > 1/for:i in range(n_connected_components) lead   1L
+_single_linkage_tree                                      doc    5L
+_single_linkage_tree#assign:connectivity                  lead   1L
+_single_linkage_tree#assign:epsilon_value                 lead   1L
+_single_linkage_tree#assign:mst~1                         lead   1L
+_single_linkage_tree#assign:mst~2                         lead   1L
+_single_linkage_tree#assign:mst.data[mst.data == epsilon_value] lead   1L
+_single_linkage_tree#assign:mst_array~2                   lead   1L
+_single_linkage_tree#assign:single_linkage_tree           lead   1L
+_single_linkage_tree#assign:parent                        lead   1L
+ward_tree                                                 lead   2L
+ward_tree                                                 doc    80L
+ward_tree#if:connectivity is None/import:scipy.cluster/item:hierarchy trail  1L
+ward_tree#assign:coord_row~1                              lead   1L
+ward_tree#for:ind, row in enumerate(connectivity.rows)/assign:row lead   2L
+ward_tree#assign:moments_1                                lead   1L
+ward_tree#assign:parent                                   lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)              lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)/while:True   lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)/if:return_distance trail  1L
+ward_tree#for:k in range(n_samples, n_nodes)/assign:moments_1[k] lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)/assign:coord_col~1 lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)/expr:[A[l].append(k) for l in coord_col] lead   1L
+ward_tree#for:k in range(n_samples, n_nodes)/expr:[heappush(inertia, (ini[idx], k, coord_col[idx])) for idx in range(n_additions)] lead   1L
+ward_tree#assign:n_leaves                                 lead   1L
+ward_tree#assign:children~2                               lead   1L
+ward_tree#assign:children~3/arg:children                  trail  1L
+ward_tree#if:return_distance~2/assign:distances           lead   1L
+linkage_tree                                              lead   1L
+linkage_tree                                              doc    75L
+linkage_tree#assign:linkage_choices/key:single            trail  1L
+linkage_tree#if:connectivity is None/import:scipy.cluster/item:hierarchy trail  1L
+linkage_tree#if:connectivity is None/if:affinity == 'precomputed'/assign:i, j lead   4L
+linkage_tree#if:connectivity is None/if:affinity == 'precomputed'/elif:affinity == 'l2'/assign:affinity lead   1L
+linkage_tree#assign:diag_mask                             lead   1L
+linkage_tree#if:affinity == 'precomputed'/else/assign:distances lead   2L
+linkage_tree#assign:A                                     lead   1L
+linkage_tree#assign:connectivity~2                        lead   2L
+linkage_tree#for:ind, (data, row) in enumerate(zip(connectivity.data, connectivity.rows)) lead   1L
+linkage_tree#for:ind, (data, row) in enumerate(zip(connectivity.data, connectivity.rows))/call:inertia.extend lead   2L
+linkage_tree#assign:parent                                lead   1L
+linkage_tree#for:k in range(n_samples, n_nodes)           lead   1L
+linkage_tree#for:k in range(n_samples, n_nodes)/while:True lead   1L
+linkage_tree#for:k in range(n_samples, n_nodes)/if:return_distance/assign:distances[k - n_samples] lead   1L
+linkage_tree#for:k in range(n_samples, n_nodes)/assign:n_i lead   1L
+linkage_tree#for:k in range(n_samples, n_nodes)/assign:coord_col lead   2L
+linkage_tree#for:k in range(n_samples, n_nodes)/for:l, d in coord_col/call:heappush lead   2L
+linkage_tree#for:k in range(n_samples, n_nodes)/assign:A[i] lead   1L
+linkage_tree#assign:n_leaves                              lead   1L
+linkage_tree#assign:children~2                            lead   1L
+_complete_linkage                                         lead   1L
+_hc_cut                                                   lead   2L
+_hc_cut                                                   doc    24L
+_hc_cut#assign:nodes                                      lead   5L
+_hc_cut#for:_ in range(n_clusters - 1)/assign:these_children lead   1L
+_hc_cut#for:_ in range(n_clusters - 1)/call:heappush      lead   1L
+AgglomerativeClustering                                   lead   1L
+AgglomerativeClustering.fit                               doc    15L
+AgglomerativeClustering.fit#if:compute_full_tree == 'auto'/if:self.distance_threshold is not None/else/assign:compute_full_tree lead   3L
+AgglomerativeClustering.fit#assign:kwargs                 lead   1L
+AgglomerativeClustering.fit#if:compute_full_tree~2        lead   1L
+AgglomerativeClustering.fit#if:compute_full_tree~2/else/assign:labels~2 lead   1L
+AgglomerativeClustering.fit#if:compute_full_tree~2/else/assign:self.labels_ lead   1L
+AgglomerativeClustering.fit_predict                       doc    17L
+FeatureAgglomeration.fit                                  doc    13L

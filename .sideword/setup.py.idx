@@ -1,0 +1,15 @@
+sideword/1  setup.py  14 records  ~670 tok
+<module>                                                  lead   4L
+<module>#try~1/except:ImportError/import:__builtin__      lead   1L
+<module>#assign:builtins.__SKLEARN_SETUP__                lead   6L
+<module>#import:sklearn                                   lead   2L
+SETUPTOOLS_COMMANDS                                       lead   4L
+extra_setuptools_args#arg:zip_safe                        trail  1L
+CleanCommand                                              lead   1L
+CleanCommand.run#assign:cwd                               lead   1L
+<module>#try~2                                            lead   3L
+<module>#try~2/except:ImportError/pass                    lead   2L
+WHEELHOUSE_UPLOADER_COMMANDS                              lead   6L
+configuration#call:config.set_options                     lead   2L
+get_numpy_status                                          doc    5L
+setup_package#if:len(sys.argv) == 1 or ( len(sys.argv) >= 2 and ('--help' in sys.argv[1:] or sys.argv[1] in ('--help-commands', 'egg_info', '--version', 'clean')))/try lead   5L

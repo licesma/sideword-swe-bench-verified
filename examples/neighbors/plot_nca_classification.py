@@ -1,20 +1,4 @@
-"""
-=============================================================================
-Comparing Nearest Neighbors with and without Neighborhood Components Analysis
-=============================================================================
 
-An example comparing nearest neighbors classification with and without
-Neighborhood Components Analysis.
-
-It will plot the class decision boundaries given by a Nearest Neighbors
-classifier when using the Euclidean distance on the original features, versus
-using the Euclidean distance after the transformation learned by Neighborhood
-Components Analysis. The latter aims to find a linear transformation that
-maximises the (stochastic) nearest neighbor classification accuracy on the
-training set.
-"""
-
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -34,16 +18,13 @@ n_neighbors = 1
 dataset = datasets.load_iris()
 X, y = dataset.data, dataset.target
 
-# we only take two features. We could avoid this ugly
-# slicing by using a two-dim dataset
 X = X[:, [0, 2]]
 
 X_train, X_test, y_train, y_test = \
     train_test_split(X, y, stratify=y, test_size=0.7, random_state=42)
 
-h = .01  # step size in the mesh
+h = .01
 
-# Create color maps
 cmap_light = ListedColormap(['#FFAAAA', '#AAFFAA', '#AAAAFF'])
 cmap_bold = ListedColormap(['#FF0000', '#00FF00', '#0000FF'])
 
@@ -68,16 +49,12 @@ for name, clf in zip(names, classifiers):
     clf.fit(X_train, y_train)
     score = clf.score(X_test, y_test)
 
-    # Plot the decision boundary. For that, we will assign a color to each
-    # point in the mesh [x_min, x_max]x[y_min, y_max].
     Z = clf.predict(np.c_[xx.ravel(), yy.ravel()])
 
-    # Put the result into a color plot
     Z = Z.reshape(xx.shape)
     plt.figure()
     plt.pcolormesh(xx, yy, Z, cmap=cmap_light, alpha=.8)
 
-    # Plot also the training and testing points
     plt.scatter(X[:, 0], X[:, 1], c=y, cmap=cmap_bold, edgecolor='k', s=20)
     plt.xlim(xx.min(), xx.max())
     plt.ylim(yy.min(), yy.max())

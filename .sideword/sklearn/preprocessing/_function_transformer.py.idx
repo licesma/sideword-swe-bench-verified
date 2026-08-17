@@ -1,0 +1,7 @@
+sideword/1  sklearn/preprocessing/_function_transformer.py  6 records  ~880 tok
+_identity                                     doc  2L
+FunctionTransformer                           doc  58L
+FunctionTransformer._check_inverse_transform  doc  1L
+FunctionTransformer.fit                       doc  13L
+FunctionTransformer.transform                 doc  12L
+FunctionTransformer.inverse_transform         doc  12L

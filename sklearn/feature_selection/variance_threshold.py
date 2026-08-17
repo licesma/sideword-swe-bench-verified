@@ -1,5 +1,3 @@
-# Author: Lars Buitinck
-# License: 3-clause BSD
 
 import numpy as np
 from ..base import BaseEstimator
@@ -46,24 +44,9 @@ class VarianceThreshold(SelectorMixin, BaseEstimator):
         self.threshold = threshold
 
     def fit(self, X, y=None):
-        """Learn empirical variances from X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Sample vectors from which to compute variances.
-
-        y : any
-            Ignored. This parameter exists only for compatibility with
-            sklearn.pipeline.Pipeline.
-
-        Returns
-        -------
-        self
-        """
         X = check_array(X, ('csr', 'csc'), dtype=np.float64)
 
-        if hasattr(X, "toarray"):   # sparse matrix
+        if hasattr(X, "toarray"):
             _, self.variances_ = mean_variance_axis(X, axis=0)
             if self.threshold == 0:
                 mins, maxes = min_max_axis(X, axis=0)
@@ -74,8 +57,6 @@ class VarianceThreshold(SelectorMixin, BaseEstimator):
                 peak_to_peaks = np.ptp(X, axis=0)
 
         if self.threshold == 0:
-            # Use peak-to-peak to avoid numeric precision issues
-            # for constant features
             self.variances_ = np.minimum(self.variances_, peak_to_peaks)
 
         if np.all(self.variances_ <= self.threshold):

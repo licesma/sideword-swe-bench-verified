@@ -1,0 +1,55 @@
+sideword/1  sklearn/pipeline.py  54 records  ~3640 tok
+<module>                                                  doc   4L
+<module>                                                  lead  6L
+Pipeline._required_parameters                             lead  1L
+Pipeline.get_params                                       doc   13L
+Pipeline.set_params                                       doc   8L
+Pipeline._validate_steps#call:self._validate_names        lead  1L
+Pipeline._validate_steps#assign:transformers              lead  1L
+Pipeline._validate_steps#if:estimator is not None and estimator != 'passthrough' and not hasattr(estimator, "fit") lead  1L
+Pipeline._iter                                            doc   6L
+Pipeline.__len__                                          doc   3L
+Pipeline.__getitem__                                      doc   8L
+Pipeline.__getitem__#try/except:TypeError/return          lead  1L
+Pipeline.named_steps#return                               lead  1L
+Pipeline._fit                                             lead  1L
+Pipeline._fit#assign:self.steps                           lead  1L
+Pipeline._fit#assign:memory                               lead  1L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/if:hasattr(memory, 'location')/if:memory.location is None lead  1L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/if:hasattr(memory, 'location')/if:memory.location is None/assign:cloned_transformer lead  2L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/if:hasattr(memory, 'location')/elif:hasattr(memory, 'cachedir')/if:memory.cachedir is None lead  1L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/if:hasattr(memory, 'location')/elif:hasattr(memory, 'cachedir')/if:memory.cachedir is None/assign:cloned_transformer lead  2L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/assign:X, fitted_transformer lead  1L
+Pipeline._fit#for:(step_idx, name, transformer) in self._iter(with_final=False, filter_passthrough=False)/assign:self.steps[step_idx] lead  3L
+Pipeline.fit                                              doc   25L
+Pipeline.fit_transform                                    doc   26L
+Pipeline.predict                                          doc   20L
+Pipeline.fit_predict                                      doc   25L
+Pipeline.predict_proba                                    doc   12L
+Pipeline.decision_function                                doc   12L
+Pipeline.score_samples                                    doc   12L
+Pipeline.predict_log_proba                                doc   12L
+Pipeline.transform                                        doc   15L
+Pipeline.transform#if:self._final_estimator != 'passthrough' lead  2L
+Pipeline.inverse_transform                                doc   16L
+Pipeline.inverse_transform#for:_, _, transform in self._iter() lead  2L
+Pipeline.score                                            doc   20L
+Pipeline._pairwise#return                                 lead  1L
+_name_estimators                                          doc   1L
+_transform_one#if:weight is None                          lead  1L
+_fit_transform_one                                        doc   5L
+_fit_one                                                  doc   3L
+FeatureUnion.get_params                                   doc   13L
+FeatureUnion.set_params                                   doc   8L
+FeatureUnion._validate_transformers#call:self._validate_names lead  1L
+FeatureUnion._validate_transformers#for:t in transformers lead  1L
+FeatureUnion._iter                                        doc   4L
+FeatureUnion.get_feature_names                            doc   7L
+FeatureUnion.fit                                          doc   15L
+FeatureUnion.fit#if:not transformers/return               lead  1L
+FeatureUnion.fit_transform                                doc   16L
+FeatureUnion.fit_transform#if:not results/return          lead  1L
+FeatureUnion._parallel_func                               doc   1L
+FeatureUnion.transform                                    doc   13L
+FeatureUnion.transform#if:not Xs/return                   lead  1L
+make_union#if:kwargs/raise:TypeError                      lead  2L

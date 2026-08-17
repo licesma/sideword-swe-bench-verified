@@ -1,0 +1,8 @@
+sideword/1  examples/compose/plot_digits_pipe.py  7 records  ~240 tok
+<module>               doc   11L
+<module>#import:numpy  lead  3L
+pca                    lead  2L
+logistic               lead  1L
+param_grid             lead  1L
+<module>#call:pca.fit  lead  1L
+results                lead  1L

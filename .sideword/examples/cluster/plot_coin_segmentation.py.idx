@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_coin_segmentation.py  9 records  ~440 tok
+<module>                                                 doc   19L
+<module>#import:time                                     lead  2L
+<module>#if:LooseVersion(skimage.__version__) >= '0.14'  lead  1L
+orig_coins                                               lead  1L
+smoothened_coins                                         lead  3L
+graph                                                    lead  2L
+beta                                                     lead  3L
+N_REGIONS                                                lead  2L
+<module>#for:assign_labels in ('kmeans', 'discretize')   lead  2L

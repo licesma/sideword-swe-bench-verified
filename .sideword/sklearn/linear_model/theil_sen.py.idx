@@ -1,0 +1,14 @@
+sideword/1  sklearn/linear_model/theil_sen.py  13 records  ~1070 tok
+<module>                                                  doc    3L
+<module>                                                  lead   3L
+_modified_weiszfeld_step                                  doc    26L
+_modified_weiszfeld_step#assign:is_x_old_in_X             lead   1L
+_modified_weiszfeld_step#if:quotient_norm > _EPSILON      trail  1L
+_spatial_median                                           doc    33L
+_spatial_median#assign:tol                                trail  1L
+_breakdown_point                                          doc    15L
+_lstsq                                                    doc    26L
+_lstsq#assign:y_subpopulation                             lead   1L
+TheilSenRegressor._check_subparams#if:n_subsamples is not None/if:n_samples >= n_features/else trail  1L
+TheilSenRegressor.fit                                     doc    13L
+TheilSenRegressor.fit#if:np.rint(binom(n_samples, n_subsamples)) <= self.max_subpopulation lead   1L

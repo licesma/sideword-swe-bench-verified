@@ -1,0 +1,10 @@
+sideword/1  examples/neighbors/plot_classification.py  9 records  ~240 tok
+<module>                                                  doc    8L
+iris                                                      lead   1L
+X                                                         lead   2L
+h                                                         trail  1L
+cmap_light                                                lead   1L
+clf                                                       lead   1L
+<module>#for:weights in ['uniform', 'distance']/assign:x_min, x_max lead   2L
+<module>#for:weights in ['uniform', 'distance']/assign:Z~2 lead   1L
+<module>#for:weights in ['uniform', 'distance']/call:plt.scatter lead   1L

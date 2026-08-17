@@ -1,0 +1,48 @@
+sideword/1  sklearn/linear_model/stochastic_gradient.py  47 records  ~3230 tok
+<module>                                                  lead   4L
+<module>                                                  doc    1L
+DEFAULT_EPSILON                                           post   1L
+_ValidationScoreCallback                                  doc    1L
+_ValidationScoreCallback.__init__#assign:self.estimator.t_ trail  1L
+BaseSGD                                                   doc    1L
+BaseSGD.__init__#call:self._validate_params               lead   2L
+BaseSGD.fit                                               doc    1L
+BaseSGD._validate_params                                  doc    1L
+BaseSGD._validate_params#call:self._get_penalty_type      lead   1L
+BaseSGD._get_loss_function                                doc    1L
+BaseSGD._allocate_parameter_mem                           doc    1L
+BaseSGD._allocate_parameter_mem#if:n_classes > 2/if:coef_init is not None lead   1L
+BaseSGD._allocate_parameter_mem#if:n_classes > 2/if:intercept_init is not None lead   1L
+BaseSGD._allocate_parameter_mem#if:n_classes > 2/else/if:coef_init is not None lead   1L
+BaseSGD._allocate_parameter_mem#if:n_classes > 2/else/if:intercept_init is not None lead   1L
+BaseSGD._allocate_parameter_mem#if:self.average > 0       lead   1L
+BaseSGD._make_validation_split                            doc    12L
+BaseSGD._make_validation_split#if:not self.early_stopping/return lead   1L
+_prepare_fit_binary                                       doc    4L
+fit_binary                                                doc    50L
+fit_binary#assign:y_i, coef, intercept, average_coef, average_intercept lead   2L
+fit_binary#assign:seed                                    lead   2L
+BaseSGDClassifier._expanded_class_weight                  lead   1L
+BaseSGDClassifier._partial_fit#if:n_classes > 2           lead   1L
+BaseSGDClassifier._fit#assign:classes                     lead   2L
+BaseSGDClassifier._fit#assign:self.t_                     lead   1L
+BaseSGDClassifier._fit_binary                             doc    1L
+BaseSGDClassifier._fit_binary#if:self.average > 0         lead   1L
+BaseSGDClassifier._fit_binary#if:self.average > 0/else/assign:self.intercept_ lead   1L
+BaseSGDClassifier._fit_multiclass                         doc    5L
+BaseSGDClassifier._fit_multiclass#assign:validation_mask  lead   2L
+BaseSGDClassifier._fit_multiclass#assign:random_state     lead   4L
+BaseSGDClassifier._fit_multiclass#assign:n_iter_          lead   1L
+BaseSGDClassifier.partial_fit                             doc    31L
+BaseSGDClassifier.fit                                     doc    26L
+SGDClassifier.predict_proba                               doc    34L
+SGDClassifier._predict_proba#if:self.loss == "log"/elif:self.loss == "modified_huber"/if:binary~2/else/assign:prob_sum lead   3L
+SGDClassifier._predict_proba#if:self.loss == "log"/elif:self.loss == "modified_huber"/if:binary~2/else/assign:prob lead   1L
+SGDClassifier.predict_log_proba                           doc    20L
+BaseSGDRegressor._partial_fit#if:getattr(self, "coef_", None) is None lead   1L
+BaseSGDRegressor.partial_fit                              doc    23L
+BaseSGDRegressor.t_                                       lead   1L
+BaseSGDRegressor.fit                                      doc    23L
+BaseSGDRegressor._decision_function                       doc    11L
+BaseSGDRegressor.predict                                  doc    11L
+BaseSGDRegressor._fit_regressor#assign:seed               lead   2L

@@ -1,8 +1,3 @@
-"""
-Utilities useful during the build.
-"""
-# author: Andy Mueller, Gael Varoquaux
-# license: BSD
 
 
 import os
@@ -14,16 +9,10 @@ from .openmp_helpers import check_openmp_support
 
 
 DEFAULT_ROOT = 'sklearn'
-# on conda, this is the latest for python 3.5
 CYTHON_MIN_VERSION = '0.28.5'
 
 
 def build_from_c_and_cpp_files(extensions):
-    """Modify the extensions to build from the .c and .cpp files.
-
-    This is useful for releases, this way cython is not required to
-    run python setup.py install.
-    """
     for extension in extensions:
         sources = []
         for sfile in extension.sources:
@@ -39,7 +28,6 @@ def build_from_c_and_cpp_files(extensions):
 
 
 def maybe_cythonize_extensions(top_path, config):
-    """Tweaks for building extensions between release and development mode."""
     with_openmp = check_openmp_support()
 
     is_release = os.path.exists(os.path.join(top_path, 'PKG-INFO'))
@@ -65,9 +53,6 @@ def maybe_cythonize_extensions(top_path, config):
         with contextlib.suppress(ImportError):
             import joblib
             if LooseVersion(joblib.__version__) > LooseVersion("0.13.0"):
-                # earlier joblib versions don't account for CPU affinity
-                # constraints, and may over-estimate the number of available
-                # CPU particularly in CI (cf loky#114)
                 n_jobs = joblib.effective_n_jobs()
 
         config.ext_modules = cythonize(

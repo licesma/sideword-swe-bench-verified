@@ -1,0 +1,9 @@
+sideword/1  sklearn/feature_selection/base.py  8 records  ~650 tok
+<module>                                                  doc   1L
+<module>#import:abc                                       lead  2L
+SelectorMixin                                             doc   7L
+SelectorMixin.get_support                                 doc   19L
+SelectorMixin._get_support_mask                           doc   9L
+SelectorMixin.transform                                   doc   12L
+SelectorMixin.inverse_transform                           doc   14L
+SelectorMixin.inverse_transform#if:issparse(X)/assign:it  lead  3L

@@ -1,0 +1,7 @@
+sideword/1  examples/model_selection/plot_roc_crossval.py  6 records  ~470 tok
+<module>      doc     31L
+iris          lead~1  2L
+iris          lead~2  1L
+random_state  lead    1L
+cv            lead~1  2L
+cv            lead~2  1L

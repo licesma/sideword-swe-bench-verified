@@ -1,0 +1,54 @@
+sideword/1  sklearn/utils/validation.py  53 records  ~5810 tok
+<module>                                                  doc    1L
+<module>#import:warnings                                  lead   7L
+<module>#call:warnings.simplefilter                       lead   2L
+_assert_all_finite                                        doc    1L
+_assert_all_finite#import:.extmath                        lead   1L
+_assert_all_finite#assign:is_float                        lead   4L
+_assert_all_finite#if:is_float and (np.isfinite(_safe_accumulator_op(np.sum, X)))/elif:X.dtype == np.dtype('object') and not allow_nan lead   1L
+assert_all_finite                                         doc    8L
+as_float_array                                            doc    31L
+as_float_array#if:isinstance(X, np.matrix) or (not isinstance(X, np.ndarray) and not sp.issparse(X))/elif:X.dtype in [np.float32, np.float64] trail  1L
+_is_arraylike                                             doc    1L
+_num_samples                                              doc    1L
+_num_samples#if:hasattr(x, 'fit') and callable(x.fit)/raise:TypeError lead   1L
+_num_samples#if:hasattr(x, 'shape') and x.shape is not None/if:isinstance(x.shape[0], numbers.Integral) lead   2L
+check_memory                                              doc    19L
+check_consistent_length                                   doc    9L
+indexable                                                 doc    11L
+_ensure_sparse_format                                     doc    40L
+_ensure_sparse_format#call:_check_large_sparse            lead   1L
+_ensure_sparse_format#if:accept_sparse is False/elif:isinstance(accept_sparse, (list, tuple))/if:spmatrix.format not in accept_sparse lead   1L
+_ensure_sparse_format#if:accept_sparse is False/elif:isinstance(accept_sparse, (list, tuple))/if:spmatrix.format not in accept_sparse/assign:spmatrix lead   1L
+_ensure_sparse_format#if:accept_sparse is False/elif:accept_sparse is not True/raise:ValueError lead   1L
+_ensure_sparse_format#if:dtype != spmatrix.dtype/assign:spmatrix lead   1L
+_ensure_sparse_format#if:dtype != spmatrix.dtype/elif:copy and not changed_format/assign:spmatrix lead   1L
+check_array                                               doc    89L
+check_array#if:warn_on_dtype is not None                  lead   1L
+check_array#assign:array_orig                             lead   2L
+check_array#assign:dtype_numeric                          lead   1L
+check_array#if:not hasattr(dtype_orig, 'kind')/assign:dtype_orig lead   1L
+check_array#assign:dtypes_orig                            lead   2L
+check_array#if:dtype_numeric/if:dtype_orig is not None and dtype_orig.kind == "O"/assign:dtype lead   1L
+check_array#if:isinstance(dtype, (list, tuple))/if:dtype_orig is not None and dtype_orig in dtype/assign:dtype lead   1L
+check_array#if:isinstance(dtype, (list, tuple))/if:dtype_orig is not None and dtype_orig in dtype/else/assign:dtype lead   2L
+check_array#if:sp.issparse(array)/else/with:warnings.catch_warnings() lead   5L
+check_array#if:sp.issparse(array)/else/with:warnings.catch_warnings()/try/if:dtype is not None and np.dtype(dtype).kind in 'iu'/assign:array~1 lead   3L
+check_array#if:sp.issparse(array)/else/call:_ensure_no_complex_data lead   4L
+check_array#if:sp.issparse(array)/else/if:ensure_2d/if:array.ndim == 0 lead   1L
+check_array#if:sp.issparse(array)/else/if:ensure_2d/if:array.ndim == 1 lead   1L
+check_array#if:sp.issparse(array)/else/if:dtype_numeric and np.issubdtype(array.dtype, np.flexible) lead   1L
+check_array#if:sp.issparse(array)/else/if:dtype_numeric and array.dtype.kind == "O" lead   1L
+check_array#if:warn_on_dtype and dtypes_orig is not None and {array.dtype} != set(dtypes_orig)/assign:msg lead   3L
+_check_large_sparse                                       doc    2L
+check_X_y                                                 doc    103L
+column_or_1d                                              doc    14L
+check_random_state                                        doc    10L
+check_symmetric                                           doc    25L
+check_symmetric#if:sp.issparse(array)/if:diff.format not in ['csr', 'csc', 'coo'] lead   1L
+check_is_fitted                                           doc    39L
+check_non_negative                                        doc    11L
+check_non_negative#if:sp.issparse(X)                      lead   1L
+check_scalar                                              doc    29L
+_check_sample_weight                                      doc    27L
+_allclose_dense_sparse                                    doc    21L

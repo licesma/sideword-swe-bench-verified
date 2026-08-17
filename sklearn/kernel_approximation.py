@@ -1,11 +1,4 @@
-"""
-The :mod:`sklearn.kernel_approximation` module implements several
-approximate kernel feature maps base on Fourier transforms.
-"""
 
-# Author: Andreas Mueller <amueller@ais.uni-bonn.de>
-#
-# License: BSD 3 clause
 
 import warnings
 
@@ -75,21 +68,6 @@ class RBFSampler(TransformerMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the model with X.
-
-        Samples random projection according to n_features.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns the transformer.
-        """
 
         X = check_array(X, accept_sparse='csr')
         random_state = check_random_state(self.random_state)
@@ -103,18 +81,6 @@ class RBFSampler(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Apply the approximate feature map to X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            New data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         check_is_fitted(self)
 
         X = check_array(X, accept_sparse='csr')
@@ -181,27 +147,11 @@ class SkewedChi2Sampler(TransformerMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the model with X.
-
-        Samples random projection according to n_features.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns the transformer.
-        """
 
         X = check_array(X)
         random_state = check_random_state(self.random_state)
         n_features = X.shape[1]
         uniform = random_state.uniform(size=(n_features, self.n_components))
-        # transform by inverse CDF of sech
         self.random_weights_ = (1. / np.pi
                                 * np.log(np.tan(np.pi / 2. * uniform)))
         self.random_offset_ = random_state.uniform(0, 2 * np.pi,
@@ -209,19 +159,6 @@ class SkewedChi2Sampler(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Apply the approximate feature map to X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            New data, where n_samples in the number of samples
-            and n_features is the number of features. All values of X must be
-            strictly greater than "-skewedness".
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-        """
         check_is_fitted(self)
 
         X = as_float_array(X, copy=True)
@@ -311,22 +248,8 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         self.sample_interval = sample_interval
 
     def fit(self, X, y=None):
-        """Set the parameters
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data, where n_samples in the number of samples
-            and n_features is the number of features.
-
-        Returns
-        -------
-        self : object
-            Returns the transformer.
-        """
         check_array(X, accept_sparse='csr')
         if self.sample_interval is None:
-            # See reference, figure 2 c)
             if self.sample_steps == 1:
                 self.sample_interval_ = 0.8
             elif self.sample_steps == 2:
@@ -341,19 +264,6 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Apply approximate feature map to X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = (n_samples, n_features)
-
-        Returns
-        -------
-        X_new : {array, sparse matrix}, \
-               shape = (n_samples, n_features * (2*sample_steps + 1))
-            Whether the return value is an array of sparse matrix depends on
-            the type of the input X.
-        """
         msg = ("%(name)s is not fitted. Call fit to set the parameters before"
                " calling transform")
         check_is_fitted(self, msg=msg)
@@ -361,12 +271,8 @@ class AdditiveChi2Sampler(TransformerMixin, BaseEstimator):
         X = check_array(X, accept_sparse='csr')
         sparse = sp.issparse(X)
 
-        # check if X has negative values. Doesn't play well with np.log.
         if ((X.data if sparse else X) < 0).any():
             raise ValueError("Entries of X must be non-negative.")
-        # zeroth component
-        # 1/cosh = sech
-        # cosh(0) = 1.0
 
         transf = self._transform_sparse if sparse else self._transform_dense
         return transf(X)
@@ -530,23 +436,11 @@ class Nystroem(TransformerMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit estimator to data.
-
-        Samples a subset of training points, computes kernel
-        on these and computes normalization matrix.
-
-        Parameters
-        ----------
-        X : array-like, shape=(n_samples, n_feature)
-            Training data.
-        """
         X = check_array(X, accept_sparse='csr')
         rnd = check_random_state(self.random_state)
         n_samples = X.shape[0]
 
-        # get basis vectors
         if self.n_components > n_samples:
-            # XXX should we just bail?
             n_components = n_samples
             warnings.warn("n_components > n_samples. This is not possible.\n"
                           "n_components was set to n_samples, which results"
@@ -563,7 +457,6 @@ class Nystroem(TransformerMixin, BaseEstimator):
                                         filter_params=True,
                                         **self._get_kernel_params())
 
-        # sqrt of kernel matrix on basis vectors
         U, S, V = svd(basis_kernel)
         S = np.maximum(S, 1e-12)
         self.normalization_ = np.dot(U / np.sqrt(S), V)
@@ -572,21 +465,6 @@ class Nystroem(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Apply feature map to X.
-
-        Computes an approximate feature map using the kernel
-        between some training points and X.
-
-        Parameters
-        ----------
-        X : array-like, shape=(n_samples, n_features)
-            Data to transform.
-
-        Returns
-        -------
-        X_transformed : array, shape=(n_samples, n_components)
-            Transformed data.
-        """
         check_is_fitted(self)
         X = check_array(X, accept_sparse='csr')
 

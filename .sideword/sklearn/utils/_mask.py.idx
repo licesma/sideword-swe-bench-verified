@@ -1,0 +1,5 @@
+sideword/1  sklearn/utils/_mask.py  4 records  ~130 tok
+_get_mask                                                 doc   1L
+_get_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/elif:X.dtype.kind in ("i", "u")/return lead  1L
+_get_mask#if:is_scalar_nan(value_to_mask)/if:X.dtype.kind == "f"/else/return lead  1L
+_get_mask#if:is_scalar_nan(value_to_mask)/else/return     lead  2L

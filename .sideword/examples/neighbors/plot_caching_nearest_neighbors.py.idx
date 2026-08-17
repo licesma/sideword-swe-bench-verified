@@ -1,0 +1,6 @@
+sideword/1  examples/neighbors/plot_caching_nearest_neighbors.py  5 records  ~350 tok
+<module>                           doc   18L
+<module>#import:matplotlib.pyplot  lead  3L
+graph_model                        lead  3L
+full_model                         lead  1L
+<module>#assign:fig, axes          lead  1L

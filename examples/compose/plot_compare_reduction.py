@@ -1,33 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-=================================================================
-Selecting dimensionality reduction with Pipeline and GridSearchCV
-=================================================================
 
-This example constructs a pipeline that does dimensionality
-reduction followed by prediction with a support vector
-classifier. It demonstrates the use of ``GridSearchCV`` and
-``Pipeline`` to optimize over different classes of estimators in a
-single CV run -- unsupervised ``PCA`` and ``NMF`` dimensionality
-reductions are compared to univariate feature selection during
-the grid search.
-
-Additionally, ``Pipeline`` can be instantiated with the ``memory``
-argument to memoize the transformers within the pipeline, avoiding to fit
-again the same transformers over and over.
-
-Note that the use of ``memory`` to enable caching becomes interesting when the
-fitting of a transformer is costly.
-
-###############################################################################
-Illustration of ``Pipeline`` and ``GridSearchCV``
-###############################################################################
-
-This section illustrates the use of a ``Pipeline`` with ``GridSearchCV``
-"""
-
-# Authors: Robert McGibbon, Joel Nothman, Guillaume Lemaitre
 
 
 import numpy as np
@@ -42,7 +15,6 @@ from sklearn.feature_selection import SelectKBest, chi2
 print(__doc__)
 
 pipe = Pipeline([
-    # the reduce_dim stage is populated by the param_grid
     ('reduce_dim', 'passthrough'),
     ('classify', LinearSVC(dual=False, max_iter=10000))
 ])
@@ -68,9 +40,7 @@ X, y = load_digits(return_X_y=True)
 grid.fit(X, y)
 
 mean_scores = np.array(grid.cv_results_['mean_test_score'])
-# scores are in the order of param_grid iteration, which is alphabetical
 mean_scores = mean_scores.reshape(len(C_OPTIONS), -1, len(N_FEATURES_OPTIONS))
-# select score for best C
 mean_scores = mean_scores.max(axis=0)
 bar_offsets = (np.arange(len(N_FEATURES_OPTIONS)) *
                (len(reducer_labels) + 1) + .5)
@@ -89,40 +59,18 @@ plt.legend(loc='upper left')
 
 plt.show()
 
-###############################################################################
-# Caching transformers within a ``Pipeline``
-###############################################################################
-# It is sometimes worthwhile storing the state of a specific transformer
-# since it could be used again. Using a pipeline in ``GridSearchCV`` triggers
-# such situations. Therefore, we use the argument ``memory`` to enable caching.
-#
-# .. warning::
-#     Note that this example is, however, only an illustration since for this
-#     specific case fitting PCA is not necessarily slower than loading the
-#     cache. Hence, use the ``memory`` constructor parameter when the fitting
-#     of a transformer is costly.
 
 from joblib import Memory
 from shutil import rmtree
 
-# Create a temporary folder to store the transformers of the pipeline
 location = 'cachedir'
 memory = Memory(location=location, verbose=10)
 cached_pipe = Pipeline([('reduce_dim', PCA()),
                         ('classify', LinearSVC(dual=False, max_iter=10000))],
                        memory=memory)
 
-# This time, a cached pipeline will be used within the grid search
 
 
-# Delete the temporary cache before exiting
 memory.clear(warn=False)
 rmtree(location)
 
-###############################################################################
-# The ``PCA`` fitting is only computed at the evaluation of the first
-# configuration of the ``C`` parameter of the ``LinearSVC`` classifier. The
-# other configurations of ``C`` will trigger the loading of the cached ``PCA``
-# estimator data, leading to save processing time. Therefore, the use of
-# caching the pipeline using ``memory`` is highly beneficial when fitting
-# a transformer is costly.

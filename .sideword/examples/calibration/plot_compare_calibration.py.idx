@@ -1,0 +1,7 @@
+sideword/1  examples/calibration/plot_compare_calibration.py  6 records  ~840 tok
+<module>                                                  doc    49L
+<module>#import:numpy                                     lead   2L
+train_samples                                             trail  1L
+lr                                                        lead   1L
+<module>#call:plt.figure                                  lead   2L
+<module>#for:clf, name in [(lr, 'Logistic'), (gnb, 'Naive Bayes'), (svc, 'Support Vector Classification'), (rfc, 'Random Forest')]/if:hasattr(clf, "predict_proba")/else trail  1L

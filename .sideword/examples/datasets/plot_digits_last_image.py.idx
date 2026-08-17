@@ -1,0 +1,5 @@
+sideword/1  examples/datasets/plot_digits_last_image.py  4 records  ~190 tok
+<module>                  doc   14L
+<module>#import:sklearn   lead  3L
+digits                    lead  1L
+<module>#call:plt.figure  lead  1L

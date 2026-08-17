@@ -1,23 +1,4 @@
-"""
-======================================================
-Classification of text documents using sparse features
-======================================================
 
-This is an example showing how scikit-learn can be used to classify documents
-by topics using a bag-of-words approach. This example uses a scipy.sparse
-matrix to store the features and demonstrates various classifiers that can
-efficiently handle sparse matrices.
-
-The dataset used in this example is the 20 newsgroups dataset. It will be
-automatically downloaded, then cached.
-
-"""
-
-# Author: Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Mathieu Blondel <mathieu@mblondel.org>
-#         Lars Buitinck
-# License: BSD 3 clause
 import logging
 import numpy as np
 from optparse import OptionParser
@@ -44,7 +25,6 @@ from sklearn.utils.extmath import density
 from sklearn import metrics
 
 
-# Display progress logs on stdout
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s')
 
@@ -81,7 +61,6 @@ def is_interactive():
     return not hasattr(sys.modules['__main__'], '__file__')
 
 
-# work-around for Jupyter notebook and IPython console
 argv = [] if is_interactive() else sys.argv[1:]
 (opts, args) = op.parse_args(argv)
 if len(args) > 0:
@@ -93,12 +72,6 @@ op.print_help()
 print()
 
 
-##############################################################################
-# Load data from the training set
-# ------------------------------------
-# Let's load data from the newsgroups dataset which comprises around 18000
-# newsgroups posts on 20 topics split in two subsets: one for training (or
-# development) and the other one for testing (or for performance evaluation).
 if opts.all_categories:
     categories = None
 else:
@@ -126,7 +99,6 @@ data_test = fetch_20newsgroups(subset='test', categories=categories,
                                remove=remove)
 print('data loaded')
 
-# order of labels in `target_names` can be different from `categories`
 target_names = data_train.target_names
 
 
@@ -144,7 +116,6 @@ print("%d documents - %0.3fMB (test set)" % (
 print("%d categories" % len(target_names))
 print()
 
-# split a training set and a test set
 y_train, y_test = data_train.target, data_test.target
 
 print("Extracting features from the training data using a sparse vectorizer")
@@ -170,7 +141,6 @@ print("done in %fs at %0.3fMB/s" % (duration, data_test_size_mb / duration))
 print("n_samples: %d, n_features: %d" % X_test.shape)
 print()
 
-# mapping from integer feature name to original token string
 if opts.use_hashing:
     feature_names = None
 else:
@@ -184,7 +154,6 @@ if opts.select_chi2:
     X_train = ch2.fit_transform(X_train, y_train)
     X_test = ch2.transform(X_test)
     if feature_names:
-        # keep selected feature names
         feature_names = [feature_names[i] for i
                          in ch2.get_support(indices=True)]
     print("done in %fs" % (time() - t0))
@@ -195,15 +164,9 @@ if feature_names:
 
 
 def trim(s):
-    """Trim string to fit on terminal (assuming 80-column display)"""
     return s if len(s) <= 80 else s[:77] + "..."
 
 
-##############################################################################
-# Benchmark classifiers
-# ------------------------------------
-# We train and test the datasets with 15 different classification models
-# and get performance results for each model.
 def benchmark(clf):
     print('_' * 80)
     print("Training: ")
@@ -261,26 +224,21 @@ for clf, name in (
 for penalty in ["l2", "l1"]:
     print('=' * 80)
     print("%s penalty" % penalty.upper())
-    # Train Liblinear model
     results.append(benchmark(LinearSVC(penalty=penalty, dual=False,
                                        tol=1e-3)))
 
-    # Train SGD model
     results.append(benchmark(SGDClassifier(alpha=.0001, max_iter=50,
                                            penalty=penalty)))
 
-# Train SGD with Elastic Net penalty
 print('=' * 80)
 print("Elastic-Net penalty")
 results.append(benchmark(SGDClassifier(alpha=.0001, max_iter=50,
                                        penalty="elasticnet")))
 
-# Train NearestCentroid without threshold
 print('=' * 80)
 print("NearestCentroid (aka Rocchio classifier)")
 results.append(benchmark(NearestCentroid()))
 
-# Train sparse Naive Bayes classifiers
 print('=' * 80)
 print("Naive Bayes")
 results.append(benchmark(MultinomialNB(alpha=.01)))
@@ -289,19 +247,12 @@ results.append(benchmark(ComplementNB(alpha=.1)))
 
 print('=' * 80)
 print("LinearSVC with L1-based feature selection")
-# The smaller C, the stronger the regularization.
-# The more regularization, the more sparsity.
 results.append(benchmark(Pipeline([
   ('feature_selection', SelectFromModel(LinearSVC(penalty="l1", dual=False,
                                                   tol=1e-3))),
   ('classification', LinearSVC(penalty="l2"))])))
 
 
-##############################################################################
-# Add plots
-# ------------------------------------
-# The bar plot indicates the accuracy, training time (normalized) and test time
-# (normalized) of each classifier.
 indices = np.arange(len(results))
 
 results = [[x[i] for x in results] for i in range(4)]

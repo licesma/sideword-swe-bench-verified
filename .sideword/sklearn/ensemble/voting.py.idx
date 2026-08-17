@@ -1,0 +1,18 @@
+sideword/1  sklearn/ensemble/voting.py  17 records  ~1320 tok
+<module>                                                doc    7L
+<module>#import:abc                                     lead   6L
+_BaseVoting                                             doc    5L
+_BaseVoting._weights_not_none                           doc    1L
+_BaseVoting._predict                                    doc    1L
+_BaseVoting.fit                                         doc    3L
+_BaseVoting.get_params                                  doc    8L
+VotingClassifier.fit                                    doc    20L
+VotingClassifier.predict                                doc    12L
+VotingClassifier.predict#if:self.voting == 'soft'/else  trail  1L
+VotingClassifier._collect_probas                        doc    1L
+VotingClassifier._predict_proba                         doc    1L
+VotingClassifier.predict_proba                          doc    12L
+VotingClassifier.transform                              doc    21L
+VotingRegressor.fit                                     doc    20L
+VotingRegressor.predict                                 doc    15L
+VotingRegressor.transform                               doc    13L

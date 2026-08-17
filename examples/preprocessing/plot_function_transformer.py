@@ -1,13 +1,3 @@
-"""
-=========================================================
-Using FunctionTransformer to select columns
-=========================================================
-
-Shows how to use a function transformer in a pipeline. If you know your
-dataset's first principle component is irrelevant for a classification task,
-you can use the FunctionTransformer to select all but the first column of the
-PCA transformed data.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -22,10 +12,6 @@ def _generate_vector(shift=0.5, noise=15):
 
 
 def generate_dataset():
-    """
-    This dataset is two lines with a slope ~ 1, where one has
-    a y offset of ~100
-    """
     return np.vstack((
         np.vstack((
             _generate_vector(),
@@ -43,10 +29,6 @@ def all_but_first_column(X):
 
 
 def drop_first_component(X, y):
-    """
-    Create a pipeline with PCA and the column selector and use it to
-    transform the dataset.
-    """
     pipeline = make_pipeline(
         PCA(), FunctionTransformer(all_but_first_column),
     )

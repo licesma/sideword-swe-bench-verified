@@ -1,0 +1,30 @@
+sideword/1  sklearn/manifold/spectral_embedding_.py  29 records  ~3060 tok
+<module>                                                  doc   1L
+<module>                                                  lead  3L
+_graph_connected_component                                doc   19L
+_graph_connected_component#if:sparse.issparse(graph)/assign:graph lead  1L
+_graph_is_connected                                       doc   13L
+_graph_is_connected#if:sparse.isspmatrix(graph)/assign:n_connected_components, _ lead  1L
+_graph_is_connected#if:sparse.isspmatrix(graph)/else/return lead  1L
+_set_diag                                                 doc   19L
+_set_diag#if:not sparse.isspmatrix(laplacian)             lead  1L
+_set_diag#if:not sparse.isspmatrix(laplacian)/else/assign:n_diags lead  3L
+_set_diag#if:not sparse.isspmatrix(laplacian)/else/if:n_diags <= 7/assign:laplacian lead  1L
+_set_diag#if:not sparse.isspmatrix(laplacian)/else/if:n_diags <= 7/else/assign:laplacian lead  2L
+spectral_embedding                                        doc   74L
+spectral_embedding#if:drop_first~1                        lead  1L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/assign:laplacian lead  6L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/try lead  14L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/try/assign:laplacian lead  2L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/try/except:RuntimeError/assign:eigen_solver lead  2L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/try/except:RuntimeError/assign:laplacian lead  1L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/elif:eigen_solver == 'amg'/if:not sparse.issparse(laplacian) lead  2L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/elif:eigen_solver == 'amg'/assign:laplacian~1 lead  1L
+spectral_embedding#if:eigen_solver == 'arpack' or eigen_solver != 'lobpcg' and (not sparse.isspmatrix(laplacian) or n_nodes < 5 * n_components)/elif:eigen_solver == 'amg'/assign:diag_shift lead  9L
+spectral_embedding#if:eigen_solver == "lobpcg"/assign:laplacian lead  1L
+spectral_embedding#if:eigen_solver == "lobpcg"/if:n_nodes < 5 * n_components + 1/if:sparse.isspmatrix(laplacian) lead  3L
+spectral_embedding#if:eigen_solver == "lobpcg"/if:n_nodes < 5 * n_components + 1/else/assign:X lead  2L
+SpectralEmbedding._get_affinity_matrix                    doc   18L
+SpectralEmbedding._get_affinity_matrix#if:self.affinity == 'nearest_neighbors'/if:sparse.issparse(X)/else/assign:self.affinity_matrix_~2 lead  1L
+SpectralEmbedding.fit                                     doc   18L
+SpectralEmbedding.fit_transform                           doc   17L

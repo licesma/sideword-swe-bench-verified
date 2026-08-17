@@ -1,0 +1,5 @@
+sideword/1  examples/exercises/plot_iris_exercise.py  4 records  ~150 tok
+<module>                                                  doc   10L
+<module>#for:kernel in ('linear', 'rbf', 'poly')          lead  1L
+<module>#for:kernel in ('linear', 'rbf', 'poly')/call:plt.scatter~2 lead  1L
+<module>#for:kernel in ('linear', 'rbf', 'poly')/assign:Z~2 lead  1L

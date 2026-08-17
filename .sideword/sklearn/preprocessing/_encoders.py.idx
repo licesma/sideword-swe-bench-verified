@@ -1,0 +1,31 @@
+sideword/1  sklearn/preprocessing/_encoders.py  30 records  ~1730 tok
+<module>                                                  lead  3L
+_BaseEncoder                                              doc   5L
+_BaseEncoder._check_X                                     doc   11L
+_BaseEncoder._check_X#if:not (hasattr(X, 'iloc') and getattr(X, 'ndim', 0) == 2)/assign:X_temp lead  1L
+_BaseEncoder._check_X#if:not (hasattr(X, 'iloc') and getattr(X, 'ndim', 0) == 2)/else/assign:needs_validation lead  2L
+_BaseEncoder._get_feature#if:hasattr(X, 'iloc')/return    lead  1L
+_BaseEncoder._get_feature#return                          lead  1L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == 'error'/else/assign:X_mask[:, i] lead  3L
+_BaseEncoder._transform#for:i in range(n_features)/if:not np.all(valid_mask)/if:handle_unknown == 'error'/else/if:self.categories_[i].dtype.kind in ('U', 'S') and self.categories_[i].itemsize > Xi.itemsize lead  2L
+_BaseEncoder._transform#for:i in range(n_features)/assign:_, encoded lead  2L
+OneHotEncoder._validate_keywords#if:self.drop is not None and self.handle_unknown != 'error' lead  3L
+OneHotEncoder.fit                                         doc   11L
+OneHotEncoder.fit_transform                               doc   14L
+OneHotEncoder.transform                                   doc   12L
+OneHotEncoder.transform#assign:X_int, X_mask              lead  1L
+OneHotEncoder.transform#if:self.drop is not None/assign:keep_cells lead  2L
+OneHotEncoder.inverse_transform                           doc   16L
+OneHotEncoder.inverse_transform#assign:msg                lead  1L
+OneHotEncoder.inverse_transform#assign:dt                 lead  1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:n_categories == 0 lead  3L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/assign:labels lead  1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == 'ignore'/if:unknown.any() lead  1L
+OneHotEncoder.inverse_transform#for:i in range(n_features)/if:self.handle_unknown == 'ignore'/elif:self.drop is not None lead  3L
+OneHotEncoder.inverse_transform#if:found_unknown          lead  2L
+OneHotEncoder.get_feature_names                           doc   13L
+OrdinalEncoder.fit                                        doc   12L
+OrdinalEncoder.transform                                  doc   13L
+OrdinalEncoder.inverse_transform                          doc   13L
+OrdinalEncoder.inverse_transform#assign:msg               lead  1L
+OrdinalEncoder.inverse_transform#assign:dt                lead  1L

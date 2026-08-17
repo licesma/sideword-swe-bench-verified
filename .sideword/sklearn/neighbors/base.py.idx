@@ -1,0 +1,44 @@
+sideword/1  sklearn/neighbors/base.py  43 records  ~2890 tok
+<module>                                                  doc     1L
+<module>#import:functools                                 lead    7L
+VALID_METRICS#arg:brute                                   lead    2L
+_check_weights                                            doc     1L
+_get_weights                                              doc     14L
+_get_weights#if:weights in (None, 'uniform')/elif:weights == 'distance'/if:dist.dtype is np.dtype(object) lead    3L
+_get_weights#if:weights in (None, 'uniform')/elif:weights == 'distance'/if:dist.dtype is np.dtype(object)/for:point_dist_i, point_dist in enumerate(dist)/if:hasattr(point_dist, '__contains__') and 0. in point_dist lead    3L
+_is_sorted_by_data                                        doc     18L
+_check_precomputed                                        doc     17L
+_check_precomputed#if:not _is_sorted_by_data(graph)/assign:row_nnz lead    1L
+_kneighbors_from_graph                                    doc     21L
+_kneighbors_from_graph#assign:row_nnz                     lead    1L
+_kneighbors_from_graph.extract#if:row_nnz.max() == row_nnz_min lead    1L
+_radius_neighbors_from_graph                              doc     21L
+NeighborsBase                                             doc     1L
+NeighborsBase._check_algorithm_metric#if:callable(self.metric)/if:self.algorithm == 'kd_tree'/raise:ValueError lead    1L
+NeighborsBase._fit#if:self.metric == 'minkowski'          lead    1L
+NeighborsBase._fit#if:self.metric == 'precomputed' and X.shape[0] != X.shape[1] lead    1L
+NeighborsBase._fit#if:self._fit_method == 'auto'/if:(self.n_neighbors is None or self.n_neighbors < self._fit_X.shape[0] // 2) and self.metric != 'precomputed' lead    2L
+NeighborsBase._pairwise#return                            lead    1L
+_tree_query_parallel_helper                               doc     5L
+KNeighborsMixin                                           doc     1L
+KNeighborsMixin._kneighbors_reduce_func                   doc     18L
+KNeighborsMixin._kneighbors_reduce_func#assign:neigh_ind~3 lead    1L
+KNeighborsMixin.kneighbors#if:X is not None/else/assign:n_neighbors lead    2L
+KNeighborsMixin.kneighbors#if:self._fit_method == 'brute' and self.effective_metric_ == 'precomputed' and issparse(X)/elif:self._fit_method == 'brute'/if:self.effective_metric_ == 'euclidean' lead    1L
+KNeighborsMixin.kneighbors#if:self._fit_method == 'brute' and self.effective_metric_ == 'precomputed' and issparse(X)/elif:self._fit_method in ['ball_tree', 'kd_tree']/if:old_joblib/assign:check_pickle lead    1L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/if:return_distance~1 lead    3L
+KNeighborsMixin.kneighbors#if:not query_is_train/else/assign:dup_gr_nbrs lead    4L
+KNeighborsMixin.kneighbors_graph#if:mode == 'connectivity' lead~1  1L
+KNeighborsMixin.kneighbors_graph#if:mode == 'connectivity' lead~2  1L
+_tree_query_radius_parallel_helper                        doc     5L
+RadiusNeighborsMixin                                      doc     1L
+RadiusNeighborsMixin._radius_neighbors_reduce_func        doc     18L
+RadiusNeighborsMixin.radius_neighbors#if:self._fit_method == 'brute' and self.effective_metric_ == 'precomputed' and issparse(X)/elif:self._fit_method == 'brute'/if:self.effective_metric_ == 'euclidean' lead    1L
+RadiusNeighborsMixin.radius_neighbors#if:self._fit_method == 'brute' and self.effective_metric_ == 'precomputed' and issparse(X)/elif:self._fit_method == 'brute'/if:return_distance/assign:neigh_dist lead    2L
+RadiusNeighborsMixin.radius_neighbors#if:self._fit_method == 'brute' and self.effective_metric_ == 'precomputed' and issparse(X)/elif:self._fit_method in ['ball_tree', 'kd_tree']/if:LooseVersion(joblib.__version__) < LooseVersion('0.12')/assign:delayed_query lead    1L
+RadiusNeighborsMixin.radius_neighbors#if:not query_is_train/else/if:return_distance~1 lead    3L
+RadiusNeighborsMixin.radius_neighbors_graph#if:radius is None lead    1L
+RadiusNeighborsMixin.radius_neighbors_graph#if:mode == 'connectivity' lead    1L
+SupervisedFloatMixin.fit                                  doc     12L
+SupervisedIntegerMixin.fit                                doc     12L
+UnsupervisedMixin.fit                                     doc     8L

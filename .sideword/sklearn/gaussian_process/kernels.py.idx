@@ -1,0 +1,104 @@
+sideword/1  sklearn/gaussian_process/kernels.py  103 records  ~10120 tok
+<module>                                                  doc    14L
+<module>                                                  lead   2L
+<module>#import:abc                                       lead   2L
+Hyperparameter                                            doc    33L
+Hyperparameter.__slots__                                  lead   8L
+Hyperparameter.__new__#if:not isinstance(bounds, str) or bounds != "fixed"/if:n_elements > 1 trail  1L
+Hyperparameter.__eq__                                     lead   2L
+Kernel                                                    doc    4L
+Kernel.get_params                                         doc    13L
+Kernel.get_params#assign:cls                              lead   2L
+Kernel.set_params                                         doc    10L
+Kernel.set_params#if:not params/return                    lead   1L
+Kernel.set_params#for:key, value in params.items()/if:len(split) > 1/assign:name, sub_name lead   1L
+Kernel.set_params#for:key, value in params.items()/if:len(split) > 1/else/if:key not in valid_params lead   1L
+Kernel.clone_with_theta                                   doc    7L
+Kernel.n_dims                                             doc    1L
+Kernel.hyperparameters                                    doc    1L
+Kernel.theta~1                                            doc    12L
+Kernel.theta~2                                            doc    7L
+Kernel.theta~2#for:hyperparameter in self.hyperparameters/if:hyperparameter.n_elements > 1/assign:params[hyperparameter.name] lead   1L
+Kernel.bounds                                             doc    7L
+Kernel.__call__                                           doc    1L
+Kernel.diag                                               doc    16L
+Kernel.is_stationary                                      doc    1L
+NormalizedKernelMixin                                     doc    4L
+NormalizedKernelMixin.diag                                doc    16L
+StationaryKernelMixin                                     doc    4L
+StationaryKernelMixin.is_stationary                       doc    1L
+CompoundKernel                                            doc    9L
+CompoundKernel.get_params                                 doc    13L
+CompoundKernel.theta~1                                    doc    12L
+CompoundKernel.theta~2                                    doc    7L
+CompoundKernel.bounds                                     doc    7L
+CompoundKernel.__call__                                   doc    28L
+CompoundKernel.is_stationary                              doc    1L
+CompoundKernel.diag                                       doc    16L
+KernelOperator                                            doc    4L
+KernelOperator.get_params                                 doc    13L
+KernelOperator.hyperparameters                            doc    1L
+KernelOperator.theta~1                                    doc    12L
+KernelOperator.theta~2                                    doc    7L
+KernelOperator.bounds                                     doc    7L
+KernelOperator.is_stationary                              doc    1L
+Sum                                                       doc    16L
+Sum.__call__                                              doc    25L
+Sum.diag                                                  doc    16L
+Product                                                   doc    16L
+Product.__call__                                          doc    25L
+Product.diag                                              doc    16L
+Exponentiation                                            doc    16L
+Exponentiation.get_params                                 doc    13L
+Exponentiation.hyperparameters                            doc    1L
+Exponentiation.theta~1                                    doc    12L
+Exponentiation.theta~2                                    doc    7L
+Exponentiation.bounds                                     doc    7L
+Exponentiation.__call__                                   doc    25L
+Exponentiation.diag                                       doc    16L
+Exponentiation.is_stationary                              doc    1L
+ConstantKernel                                            doc    20L
+ConstantKernel.__call__                                   doc    25L
+ConstantKernel.diag                                       doc    16L
+WhiteKernel                                               doc    19L
+WhiteKernel.__call__                                      doc    25L
+WhiteKernel.diag                                          doc    16L
+RBF                                                       doc    27L
+RBF.__call__                                              doc    25L
+RBF.__call__#if:Y is None/assign:K~2                      lead   1L
+RBF.__call__#if:eval_gradient/if:self.hyperparameter_length_scale.fixed/return lead   1L
+RBF.__call__#if:eval_gradient/if:self.hyperparameter_length_scale.fixed/elif:self.anisotropic/assign:K_gradient~1 lead   1L
+RBF.__repr__#if:self.anisotropic/else                     trail  1L
+Matern                                                    doc    38L
+Matern.__call__                                           doc    25L
+Matern.__call__#if:self.nu == 0.5/else                    trail  1L
+Matern.__call__#if:self.nu == 0.5/else/assign:K[K == 0.0]/arg:float trail  1L
+Matern.__call__#if:Y is None~2/assign:K                   lead   1L
+Matern.__call__#if:eval_gradient/if:self.hyperparameter_length_scale.fixed/assign:K_gradient lead   1L
+Matern.__call__#if:eval_gradient/if:self.anisotropic      lead   1L
+Matern.__call__.f                                         lead   1L
+Matern.__call__.f                                         trail  1L
+RationalQuadratic                                         doc    27L
+RationalQuadratic.__call__                                doc    25L
+RationalQuadratic.__call__#if:eval_gradient/if:not self.hyperparameter_length_scale.fixed lead   1L
+RationalQuadratic.__call__#if:eval_gradient/if:not self.hyperparameter_length_scale.fixed/else trail  1L
+RationalQuadratic.__call__#if:eval_gradient/if:not self.hyperparameter_alpha.fixed lead   1L
+RationalQuadratic.__call__#if:eval_gradient/if:not self.hyperparameter_alpha.fixed/else trail  1L
+ExpSineSquared                                            doc    27L
+ExpSineSquared.__call__                                   doc    25L
+ExpSineSquared.__call__#if:eval_gradient/if:not self.hyperparameter_length_scale.fixed lead   1L
+ExpSineSquared.__call__#if:eval_gradient/if:not self.hyperparameter_length_scale.fixed/else trail  1L
+ExpSineSquared.__call__#if:eval_gradient/if:not self.hyperparameter_periodicity.fixed lead   1L
+ExpSineSquared.__call__#if:eval_gradient/if:not self.hyperparameter_periodicity.fixed/else trail  1L
+DotProduct                                                doc    26L
+DotProduct.__call__                                       doc    25L
+DotProduct.diag                                           doc    16L
+DotProduct.is_stationary                                  doc    1L
+_approx_fprime                                            lead   1L
+PairwiseKernel                                            doc    36L
+PairwiseKernel.__call__                                   doc    25L
+PairwiseKernel.__call__.f                                 lead   1L
+PairwiseKernel.__call__.f                                 trail  1L
+PairwiseKernel.diag                                       doc    16L
+PairwiseKernel.diag#return                                lead   1L
+PairwiseKernel.is_stationary                              doc    1L

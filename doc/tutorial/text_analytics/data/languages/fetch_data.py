@@ -1,6 +1,4 @@
 
-# simple python script to collect text paragraphs from various languages on the
-# same topic namely the Wikipedia encyclopedia itself
 
 import os
 from urllib.request import Request, build_opener
@@ -23,7 +21,6 @@ pages = {
     'pl': 'http://pl.wikipedia.org/wiki/Wikipedia',
     'pt': 'http://pt.wikipedia.org/wiki/Wikip%C3%A9dia',
     'ru': 'http://ru.wikipedia.org/wiki/%D0%92%D0%B8%D0%BA%D0%B8%D0%BF%D0%B5%D0%B4%D0%B8%D1%8F',  # noqa: E501
-#    u'zh': u'http://zh.wikipedia.org/wiki/Wikipedia',
 }
 
 html_folder = 'html'
@@ -50,14 +47,10 @@ for lang, page in pages.items():
     if not os.path.exists(html_filename):
         print("Downloading %s" % page)
         request = Request(page)
-        # change the User Agent to avoid being blocked by Wikipedia
-        # downloading a couple of articles should not be considered abusive
         request.add_header('User-Agent', 'OpenAnything/1.0')
         html_content = opener.open(request).read()
         open(html_filename, 'wb').write(html_content)
 
-    # decode the payload explicitly as UTF-8 since lxml is confused for some
-    # reason
     with codecs.open(html_filename,'r','utf-8') as html_file:
         html_content = html_file.read()
     tree = ElementTree(lxml.html.document_fromstring(html_content))
@@ -66,8 +59,6 @@ for lang, page in pages.items():
     for p in tree.findall('//p'):
         content = p.text_content()
         if len(content) < 100:
-            # skip paragraphs that are too short - probably too noisy and not
-            # representative of the actual language
             continue
 
         text_filename = os.path.join(text_lang_folder,
@@ -76,10 +67,7 @@ for lang, page in pages.items():
         open(text_filename, 'wb').write(content.encode('utf-8', 'ignore'))
         i += 1
 
-        # split the paragraph into fake smaller paragraphs to make the
-        # problem harder e.g. more similar to tweets
         if lang in ('zh', 'ja'):
-        # FIXME: whitespace tokenizing does not work on chinese and japanese
             continue
         words = content.split()
         n_groups = len(words) / n_words_per_short_text

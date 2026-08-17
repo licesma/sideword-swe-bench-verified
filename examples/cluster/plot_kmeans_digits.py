@@ -1,30 +1,3 @@
-"""
-===========================================================
-A demo of K-Means clustering on the handwritten digits data
-===========================================================
-
-In this example we compare the various initialization strategies for
-K-means in terms of runtime and quality of the results.
-
-As the ground truth is known here, we also apply different cluster
-quality metrics to judge the goodness of fit of the cluster labels to the
-ground truth.
-
-Cluster quality metrics evaluated (see :ref:`clustering_evaluation` for
-definitions and discussions of the metrics):
-
-=========== ========================================================
-Shorthand    full name
-=========== ========================================================
-homo         homogeneity score
-compl        completeness score
-v-meas       V measure
-ARI          adjusted Rand index
-AMI          adjusted mutual information
-silhouette   silhouette coefficient
-=========== ========================================================
-
-"""
 print(__doc__)
 
 from time import time
@@ -76,33 +49,25 @@ bench_k_means(KMeans(init='k-means++', n_clusters=n_digits, n_init=10),
 bench_k_means(KMeans(init='random', n_clusters=n_digits, n_init=10),
               name="random", data=data)
 
-# in this case the seeding of the centers is deterministic, hence we run the
-# kmeans algorithm only once with n_init=1
 pca = PCA(n_components=n_digits).fit(data)
 bench_k_means(KMeans(init=pca.components_, n_clusters=n_digits, n_init=1),
               name="PCA-based",
               data=data)
 print(82 * '_')
 
-# #############################################################################
-# Visualize the results on PCA-reduced data
 
 reduced_data = PCA(n_components=2).fit_transform(data)
 kmeans = KMeans(init='k-means++', n_clusters=n_digits, n_init=10)
 kmeans.fit(reduced_data)
 
-# Step size of the mesh. Decrease to increase the quality of the VQ.
-h = .02     # point in the mesh [x_min, x_max]x[y_min, y_max].
+h = .02
 
-# Plot the decision boundary. For that, we will assign a color to each
 x_min, x_max = reduced_data[:, 0].min() - 1, reduced_data[:, 0].max() + 1
 y_min, y_max = reduced_data[:, 1].min() - 1, reduced_data[:, 1].max() + 1
 xx, yy = np.meshgrid(np.arange(x_min, x_max, h), np.arange(y_min, y_max, h))
 
-# Obtain labels for each point in mesh. Use last trained model.
 Z = kmeans.predict(np.c_[xx.ravel(), yy.ravel()])
 
-# Put the result into a color plot
 Z = Z.reshape(xx.shape)
 plt.figure(1)
 plt.clf()
@@ -112,7 +77,6 @@ plt.imshow(Z, interpolation='nearest',
            aspect='auto', origin='lower')
 
 plt.plot(reduced_data[:, 0], reduced_data[:, 1], 'k.', markersize=2)
-# Plot the centroids as a white X
 centroids = kmeans.cluster_centers_
 plt.scatter(centroids[:, 0], centroids[:, 1],
             marker='x', s=169, linewidths=3,

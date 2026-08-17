@@ -13,12 +13,9 @@ def configuration(parent_package='', top_path=None):
 
     config = Configuration('sklearn', parent_package, top_path)
 
-    # submodules with build utilities
     config.add_subpackage('__check_build')
     config.add_subpackage('_build_utils')
 
-    # submodules which do not have their own setup.py
-    # we must manually add sub-submodules & tests
     config.add_subpackage('compose')
     config.add_subpackage('compose/tests')
     config.add_subpackage('covariance')
@@ -48,7 +45,6 @@ def configuration(parent_package='', top_path=None):
     config.add_subpackage('ensemble/_hist_gradient_boosting')
     config.add_subpackage('ensemble/_hist_gradient_boosting/tests')
 
-    # submodules which have their own setup.py
     config.add_subpackage('cluster')
     config.add_subpackage('datasets')
     config.add_subpackage('decomposition')
@@ -63,14 +59,12 @@ def configuration(parent_package='', top_path=None):
     config.add_subpackage('svm')
     config.add_subpackage('linear_model')
 
-    # add cython extension module for isotonic regression
     config.add_extension('_isotonic',
                          sources=['_isotonic.pyx'],
                          include_dirs=[numpy.get_include()],
                          libraries=libraries,
                          )
 
-    # add the test directory
     config.add_subpackage('tests')
 
     maybe_cythonize_extensions(top_path, config)

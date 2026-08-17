@@ -1,0 +1,10 @@
+sideword/1  examples/svm/plot_svm_margin.py  9 records  ~350 tok
+<module>                                                  doc   14L
+<module>#import:numpy                                     lead  3L
+<module>#call:np.random.seed                              lead  1L
+fignum                                                    lead  1L
+<module>#for:name, penalty in (('unreg', 1), ('reg', 0.05)) lead  1L
+w                                                         lead  1L
+margin                                                    lead  4L
+<module>#for:name, penalty in (('unreg', 1), ('reg', 0.05))/call:plt.figure~1 lead  1L
+<module>#for:name, penalty in (('unreg', 1), ('reg', 0.05))/assign:Z~2 lead  1L

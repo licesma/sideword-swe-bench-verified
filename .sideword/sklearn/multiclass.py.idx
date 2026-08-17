@@ -1,0 +1,34 @@
+sideword/1  sklearn/multiclass.py  33 records  ~4070 tok
+<module>                                                  doc   29L
+<module>#import:array                                     lead  4L
+_fit_binary                                               doc   1L
+_partial_fit_binary                                       doc   1L
+_predict_binary                                           doc   1L
+_predict_binary#try/except:(AttributeError, NotImplementedError)/assign:score lead  1L
+_check_estimator                                          doc   1L
+OneVsRestClassifier                                       doc   51L
+OneVsRestClassifier.fit                                   doc   15L
+OneVsRestClassifier.label_binarizer_                      lead  4L
+OneVsRestClassifier.estimators_                           lead  3L
+OneVsRestClassifier.partial_fit                           doc   25L
+OneVsRestClassifier.partial_fit#if:_check_partial_fit_first_call(self, classes)/assign:self.label_binarizer_ lead  4L
+OneVsRestClassifier.predict                               doc   12L
+OneVsRestClassifier.predict_proba                         doc   22L
+OneVsRestClassifier.predict_proba#assign:Y                lead  2L
+OneVsRestClassifier.predict_proba#if:len(self.estimators_) == 1/assign:Y lead  2L
+OneVsRestClassifier.predict_proba#if:not self.multilabel_/assign:Y lead  1L
+OneVsRestClassifier.decision_function                     doc   12L
+OneVsRestClassifier.multilabel_                           doc   1L
+OneVsRestClassifier._pairwise                             doc   1L
+_fit_ovo_binary                                           doc   1L
+_partial_fit_ovo_binary                                   doc   1L
+OneVsOneClassifier                                        doc   41L
+OneVsOneClassifier.fit                                    doc   14L
+OneVsOneClassifier.partial_fit                            doc   26L
+OneVsOneClassifier.predict                                doc   16L
+OneVsOneClassifier.decision_function                      doc   15L
+OneVsOneClassifier._pairwise                              doc   1L
+OutputCodeClassifier                                      doc   66L
+OutputCodeClassifier.fit                                  doc   14L
+OutputCodeClassifier.code_book_                           lead  2L
+OutputCodeClassifier.predict                              doc   12L

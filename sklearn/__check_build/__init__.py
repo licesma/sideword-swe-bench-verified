@@ -1,6 +1,3 @@
-""" Module to give helpful messages to the user that did not
-compile scikit-learn properly.
-"""
 import os
 
 INPLACE_MSG = """
@@ -14,13 +11,9 @@ Python version, your operating system and your platform."""
 
 
 def raise_build_error(e):
-    # Raise a comprehensible error and list the contents of the
-    # directory to help debugging on the mailing list.
     local_dir = os.path.split(__file__)[0]
     msg = STANDARD_MSG
     if local_dir == "sklearn/__check_build":
-        # Picking up the local install: this will work only if the
-        # install is an 'inplace build'
         msg = INPLACE_MSG
     dir_content = list()
     for i, filename in enumerate(os.listdir(local_dir)):

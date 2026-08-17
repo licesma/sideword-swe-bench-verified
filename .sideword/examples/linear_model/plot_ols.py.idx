@@ -1,0 +1,14 @@
+sideword/1  examples/linear_model/plot_ols.py  13 records  ~370 tok
+<module>                                doc   15L
+<module>#import:matplotlib.pyplot       lead  2L
+<module>#assign:diabetes_X, diabetes_y  lead  1L
+diabetes_X                              lead  1L
+diabetes_X_train                        lead  1L
+diabetes_y_train                        lead  1L
+regr                                    lead  1L
+<module>#call:regr.fit                  lead  1L
+diabetes_y_pred                         lead  1L
+<module>#call:print~2                   lead  1L
+<module>#call:print~3                   lead  1L
+<module>#call:print~4                   lead  1L
+<module>#call:plt.scatter               lead  1L

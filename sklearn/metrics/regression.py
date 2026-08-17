@@ -1,26 +1,4 @@
-"""Metrics to assess performance on regression task
 
-Functions named as ``*_score`` return a scalar value to maximize: the higher
-the better
-
-Function named as ``*_error`` or ``*_loss`` return a scalar value to minimize:
-the lower the better
-"""
-
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Karan Desai <karandesai281196@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Manoj Kumar <manojkumarsivaraj334@gmail.com>
-#          Michael Eickenberg <michael.eickenberg@gmail.com>
-#          Konstantin Shmelkov <konstantin.shmelkov@polytechnique.edu>
-#          Christian Lorentzen <lorentzen.ch@googlemail.com>
-# License: BSD 3 clause
 
 
 import numpy as np
@@ -48,39 +26,6 @@ __ALL__ = [
 
 
 def _check_reg_targets(y_true, y_pred, multioutput, dtype="numeric"):
-    """Check that y_true and y_pred belong to the same regression task
-
-    Parameters
-    ----------
-    y_true : array-like
-
-    y_pred : array-like
-
-    multioutput : array-like or string in ['raw_values', uniform_average',
-        'variance_weighted'] or None
-        None is accepted due to backward compatibility of r2_score().
-
-    Returns
-    -------
-    type_true : one of {'continuous', continuous-multioutput'}
-        The type of the true target data, as output by
-        'utils.multiclass.type_of_target'
-
-    y_true : array-like of shape = (n_samples, n_outputs)
-        Ground truth (correct) target values.
-
-    y_pred : array-like of shape = (n_samples, n_outputs)
-        Estimated target values.
-
-    multioutput : array-like of shape = (n_outputs) or string in ['raw_values',
-        uniform_average', 'variance_weighted'] or None
-        Custom output weights if ``multioutput`` is array-like or
-        just the corresponding argument if ``multioutput`` is a
-        correct keyword.
-    dtype: str or list, default="numeric"
-        the dtype argument passed to check_array
-
-    """
     check_consistent_length(y_true, y_pred)
     y_true = check_array(y_true, ensure_2d=False, dtype=dtype)
     y_pred = check_array(y_pred, ensure_2d=False, dtype=dtype)
@@ -183,7 +128,6 @@ def mean_absolute_error(y_true, y_pred,
         if multioutput == 'raw_values':
             return output_errors
         elif multioutput == 'uniform_average':
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -257,7 +201,6 @@ def mean_squared_error(y_true, y_pred,
         if multioutput == 'raw_values':
             return output_errors
         elif multioutput == 'uniform_average':
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     mse = np.average(output_errors, weights=multioutput)
@@ -442,10 +385,8 @@ def explained_variance_score(y_true, y_pred,
     output_scores[nonzero_numerator & ~nonzero_denominator] = 0.
     if isinstance(multioutput, str):
         if multioutput == 'raw_values':
-            # return scores individually
             return output_scores
         elif multioutput == 'uniform_average':
-            # passing to np.average() None as weights results is uniform mean
             avg_weights = None
         elif multioutput == 'variance_weighted':
             avg_weights = denominator
@@ -569,19 +510,14 @@ def r2_score(y_true, y_pred, sample_weight=None,
     output_scores = np.ones([y_true.shape[1]])
     output_scores[valid_score] = 1 - (numerator[valid_score] /
                                       denominator[valid_score])
-    # arbitrary set to zero to avoid -inf scores, having a constant
-    # y_true is not interesting for scoring a regression anyway
     output_scores[nonzero_numerator & ~nonzero_denominator] = 0.
     if isinstance(multioutput, str):
         if multioutput == 'raw_values':
-            # return scores individually
             return output_scores
         elif multioutput == 'uniform_average':
-            # passing None as weights results is uniform mean
             avg_weights = None
         elif multioutput == 'variance_weighted':
             avg_weights = denominator
-            # avoid fail on constant y or one-element arrays
             if not np.any(nonzero_denominator):
                 if not np.any(nonzero_numerator):
                     return 1.0
@@ -687,7 +623,6 @@ def mean_tweedie_deviance(y_true, y_pred, sample_weight=None, power=0):
     message = ("Mean Tweedie deviance error with power={} can only be used on "
                .format(power))
     if power < 0:
-        # 'Extreme stable', y_true any realy number, y_pred > 0
         if (y_pred <= 0).any():
             raise ValueError(message + "strictly positive y_pred.")
         dev = 2 * (np.power(np.maximum(y_true, 0), 2 - power)
@@ -695,25 +630,21 @@ def mean_tweedie_deviance(y_true, y_pred, sample_weight=None, power=0):
                    - y_true * np.power(y_pred, 1 - power)/(1 - power)
                    + np.power(y_pred, 2 - power)/(2 - power))
     elif power == 0:
-        # Normal distribution, y_true and y_pred any real number
         dev = (y_true - y_pred)**2
     elif power < 1:
         raise ValueError("Tweedie deviance is only defined for power<=0 and "
                          "power>=1.")
     elif power == 1:
-        # Poisson distribution, y_true >= 0, y_pred > 0
         if (y_true < 0).any() or (y_pred <= 0).any():
             raise ValueError(message + "non-negative y_true and strictly "
                              "positive y_pred.")
         dev = 2 * (xlogy(y_true, y_true/y_pred) - y_true + y_pred)
     elif power == 2:
-        # Gamma distribution, y_true and y_pred > 0
         if (y_true <= 0).any() or (y_pred <= 0).any():
             raise ValueError(message + "strictly positive y_true and y_pred.")
         dev = 2 * (np.log(y_pred/y_true) + y_true/y_pred - 1)
     else:
         if power < 2:
-            # 1 < p < 2 is Compound Poisson, y_true >= 0, y_pred > 0
             if (y_true < 0).any() or (y_pred <= 0).any():
                 raise ValueError(message + "non-negative y_true and strictly "
                                            "positive y_pred.")

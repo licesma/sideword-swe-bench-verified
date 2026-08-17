@@ -1,0 +1,11 @@
+sideword/1  examples/inspection/plot_partial_dependence.py  10 records  ~1550 tok
+<module>                    doc     28L
+cal_housing                 lead    7L
+<module>#call:print~2       lead    6L
+<module>#call:print~5       lead    20L
+features                    lead    2L
+<module>#call:print~7       lead    6L
+<module>#call:print~10      lead    13L
+<module>#assign:fig~3       lead~1  29L
+<module>#assign:fig~3       lead~2  6L
+<module>#call:ax.view_init  lead    1L

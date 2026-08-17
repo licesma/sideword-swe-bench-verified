@@ -1,0 +1,12 @@
+sideword/1  sklearn/__init__.py  11 records  ~660 tok
+<module>                                                  doc    14L
+<module>#call:warnings.filterwarnings                     lead   1L
+__version__                                               lead   16L
+<module>#call:os.environ.setdefault~1                     lead   8L
+<module>#call:os.environ.setdefault~2                     lead   2L
+<module>#try/expr:__SKLEARN_SETUP__                       lead   3L
+<module>#if:__SKLEARN_SETUP__/call:sys.stderr.write/arg:'Partial import of sklearn during the build process.\n' post   2L
+<module>#if:__SKLEARN_SETUP__/else/expr:__check_build     trail  1L
+__all__#item:'clone'                                      lead   1L
+setup_module                                              doc    1L
+setup_module#assign:_random_seed~1                        lead   1L

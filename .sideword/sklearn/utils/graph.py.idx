@@ -1,0 +1,11 @@
+sideword/1  sklearn/utils/graph.py  10 records  ~330 tok
+<module>                                                  doc    6L
+<module>#import:scipy                                     lead   4L
+single_source_shortest_path_length                        lead   3L
+single_source_shortest_path_length#assign:seen            trail  1L
+single_source_shortest_path_length#assign:level           trail  1L
+single_source_shortest_path_length#assign:next_level/item:source trail  1L
+single_source_shortest_path_length#while:next_level/assign:this_level trail  1L
+single_source_shortest_path_length#while:next_level/assign:next_level trail  1L
+single_source_shortest_path_length#while:next_level/for:v in this_level/if:v not in seen/assign:seen[v] trail  1L
+single_source_shortest_path_length#return                 trail  1L

@@ -1,0 +1,15 @@
+sideword/1  sklearn/cluster/bicluster.py  14 records  ~520 tok
+<module>                                                  doc   1L
+<module>                                                  lead  2L
+_scale_normalize                                          doc   6L
+_bistochastic_normalize                                   doc   5L
+_bistochastic_normalize#assign:X                          lead  2L
+_log_normalize                                            doc   1L
+BaseSpectral                                              doc   1L
+BaseSpectral.fit                                          doc   9L
+BaseSpectral._svd                                         doc   4L
+BaseSpectral._svd#if:self.svd_method == 'randomized'/elif:self.svd_method == 'arpack'/if:np.any(np.isnan(vt))/assign:A lead  3L
+BaseSpectral._svd#if:self.svd_method == 'randomized'/elif:self.svd_method == 'arpack'/if:np.any(np.isnan(vt))/assign:v0 lead  1L
+BaseSpectral._svd#if:self.svd_method == 'randomized'/elif:self.svd_method == 'arpack'/if:np.any(np.isnan(u))/assign:v0 lead  1L
+SpectralBiclustering._fit_best_piecewise                  doc   7L
+SpectralBiclustering._project_and_cluster                 doc   1L

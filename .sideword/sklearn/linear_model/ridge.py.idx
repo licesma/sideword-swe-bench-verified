@@ -1,0 +1,80 @@
+sideword/1  sklearn/linear_model/ridge.py  79 records  ~5610 tok
+<module>                                                  doc    3L
+<module>                                                  lead   5L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/assign:C lead   2L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/try lead   1L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/try/except:TypeError/assign:coef, info lead   1L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/else/assign:y_column lead   2L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/else/try lead   1L
+_solve_sparse_cg#for:i in range(y.shape[1])/if:n_features > n_samples/else/try/except:TypeError/assign:coefs[i], info lead   1L
+_solve_lsqr#assign:sqrt_alpha                             lead   1L
+_solve_cholesky#assign:n_samples, n_features              lead   1L
+_solve_cholesky_kernel#assign:n_samples                   lead   1L
+_solve_cholesky_kernel#if:has_sw/assign:sw                lead   2L
+_solve_cholesky_kernel#if:one_alpha/assign:K.flat[::n_samples + 1]~1 lead   1L
+_solve_cholesky_kernel#if:one_alpha/try/assign:dual_coef  lead   3L
+_solve_cholesky_kernel#if:one_alpha/assign:K.flat[::n_samples + 1]~2 lead   2L
+_solve_cholesky_kernel#if:one_alpha/else/assign:dual_coefs lead   1L
+_solve_svd#assign:idx                                     trail  1L
+ridge_regression                                          doc    125L
+_ridge_regression#if:solver == 'auto'/if:return_intercept/assign:solver lead   1L
+_ridge_regression#if:has_sw/if:solver not in ['sag', 'saga']/assign:X, y lead   2L
+_ridge_regression#assign:alpha                            lead   1L
+_ridge_regression#if:solver == 'sparse_cg'/elif:solver == 'cholesky'/if:n_features > n_samples/try/except:linalg.LinAlgError/assign:solver lead   1L
+_ridge_regression#if:solver == 'sparse_cg'/elif:solver == 'cholesky'/if:n_features > n_samples/else/try/except:linalg.LinAlgError/assign:solver lead   1L
+_ridge_regression#if:solver == 'sparse_cg'/elif:solver in ['sag', 'saga']/assign:max_squared_sum lead   1L
+_ridge_regression#if:ravel/assign:coef                    lead   1L
+_BaseRidge.fit#assign:_dtype                              lead   1L
+_BaseRidge.fit#assign:X, y, X_offset, y_offset, X_scale   lead   1L
+_BaseRidge.fit#if:solver == 'sag' and sparse.issparse(X) and self.fit_intercept/assign:self.intercept_ lead   1L
+_BaseRidge.fit#if:solver == 'sag' and sparse.issparse(X) and self.fit_intercept/else/if:sparse.issparse(X) and self.fit_intercept/assign:params lead   1L
+_BaseRidge.fit#if:solver == 'sag' and sparse.issparse(X) and self.fit_intercept/else/if:sparse.issparse(X) and self.fit_intercept/else/assign:params lead   1L
+Ridge.fit                                                 doc    17L
+RidgeClassifier.fit                                       doc    20L
+RidgeClassifier.fit#if:not self._label_binarizer.y_type_.startswith('multilabel')/else/raise:ValueError lead   1L
+RidgeClassifier.fit#if:self.class_weight/assign:sample_weight lead   1L
+_check_gcv_mode#if:X.shape[0] > X.shape[1]                lead   2L
+_find_smallest_angle                                      doc    12L
+_X_CenterStackOp                                          doc    5L
+_XT_CenterStackOp                                         doc    5L
+_RidgeGCV                                                 doc    37L
+_RidgeGCV._decomp_diag#return                             lead   1L
+_RidgeGCV._diag_dot#if:len(B.shape) > 1                   lead   1L
+_RidgeGCV._diag_dot#if:len(B.shape) > 1/assign:D          lead   1L
+_RidgeGCV._compute_gram                                   doc    30L
+_RidgeGCV._compute_gram#if:not center/assign:X_mean       lead   2L
+_RidgeGCV._compute_gram#assign:n_samples                  lead   1L
+_RidgeGCV._compute_covariance                             doc    27L
+_RidgeGCV._compute_covariance#if:not self.fit_intercept/assign:X_mean lead   2L
+_RidgeGCV._compute_covariance#assign:n_samples            lead   1L
+_RidgeGCV._sparse_multidot_diag                           doc    20L
+_RidgeGCV._eigen_decompose_gram                           doc    1L
+_RidgeGCV._eigen_decompose_gram#assign:K, X_mean          lead   1L
+_RidgeGCV._eigen_decompose_gram#if:self.fit_intercept/assign:K lead   4L
+_RidgeGCV._solve_eigen_gram                               doc    4L
+_RidgeGCV._solve_eigen_gram#if:self.fit_intercept/assign:normalized_sw lead   5L
+_RidgeGCV._solve_eigen_gram#if:self.fit_intercept/assign:w[intercept_dim] trail  1L
+_RidgeGCV._solve_eigen_gram#if:len(y.shape) != 1          lead   1L
+_RidgeGCV._eigen_decompose_covariance                     doc    3L
+_RidgeGCV._eigen_decompose_covariance#if:not self.fit_intercept/else lead   5L
+_RidgeGCV._eigen_decompose_covariance#assign:eigvals      lead   1L
+_RidgeGCV._solve_eigen_covariance_no_intercept            doc    5L
+_RidgeGCV._solve_eigen_covariance_no_intercept#if:len(y.shape) != 1/assign:hat_diag lead   1L
+_RidgeGCV._solve_eigen_covariance_intercept               doc    6L
+_RidgeGCV._solve_eigen_covariance_intercept#assign:intercept_sv lead   5L
+_RidgeGCV._solve_eigen_covariance_intercept#assign:X_op   lead   1L
+_RidgeGCV._solve_eigen_covariance_intercept#if:len(y.shape) != 1 lead   1L
+_RidgeGCV._solve_eigen_covariance_intercept#if:len(y.shape) != 1/assign:hat_diag lead   1L
+_RidgeGCV._solve_eigen_covariance                         doc    5L
+_RidgeGCV._svd_decompose_design_matrix#assign:X_mean      lead   1L
+_RidgeGCV._svd_decompose_design_matrix#if:self.fit_intercept/assign:intercept_column lead   3L
+_RidgeGCV._solve_svd_design_matrix                        doc    5L
+_RidgeGCV._solve_svd_design_matrix#if:self.fit_intercept/assign:normalized_sw lead   1L
+_RidgeGCV._solve_svd_design_matrix#if:self.fit_intercept/assign:w[intercept_dim] lead   1L
+_RidgeGCV._solve_svd_design_matrix#if:len(y.shape) != 1/assign:G_inverse_diag lead   1L
+_RidgeGCV.fit                                             doc    17L
+_RidgeGCV.fit.identity_estimator                          lead   3L
+_RidgeGCV.fit#if:error/else/assign:out                    lead   1L
+_BaseRidgeCV.fit                                          doc    26L
+RidgeClassifierCV.fit                                     doc    19L
+RidgeClassifierCV.fit#if:self.class_weight/assign:sample_weight lead   1L

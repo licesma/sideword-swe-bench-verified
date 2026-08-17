@@ -1,10 +1,3 @@
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Hamzeh Alsalhi <ha258@cornell.edu>
-# License: BSD 3 clause
 
 from collections import defaultdict
 import itertools
@@ -34,13 +27,11 @@ __all__ = [
 
 
 def _encode_numpy(values, uniques=None, encode=False, check_unknown=True):
-    # only used in _encode below, see docstring there for details
     if uniques is None:
         if encode:
             uniques, encoded = np.unique(values, return_inverse=True)
             return uniques, encoded
         else:
-            # unique sorts
             return np.unique(values)
     if encode:
         if check_unknown:
@@ -55,7 +46,6 @@ def _encode_numpy(values, uniques=None, encode=False, check_unknown=True):
 
 
 def _encode_python(values, uniques=None, encode=False):
-    # only used in _encode below, see docstring there for details
     if uniques is None:
         uniques = sorted(set(values))
         uniques = np.array(uniques, dtype=values.dtype)
@@ -72,41 +62,6 @@ def _encode_python(values, uniques=None, encode=False):
 
 
 def _encode(values, uniques=None, encode=False, check_unknown=True):
-    """Helper function to factorize (find uniques) and encode values.
-
-    Uses pure python method for object dtype, and numpy method for
-    all other dtypes.
-    The numpy method has the limitation that the `uniques` need to
-    be sorted. Importantly, this is not checked but assumed to already be
-    the case. The calling method needs to ensure this for all non-object
-    values.
-
-    Parameters
-    ----------
-    values : array
-        Values to factorize or encode.
-    uniques : array, optional
-        If passed, uniques are not determined from passed values (this
-        can be because the user specified categories, or because they
-        already have been determined in fit).
-    encode : bool, default False
-        If True, also encode the values into integer codes based on `uniques`.
-    check_unknown : bool, default True
-        If True, check for values in ``values`` that are not in ``unique``
-        and raise an error. This is ignored for object dtype, and treated as
-        True in this case. This parameter is useful for
-        _BaseEncoder._transform() to avoid calling _encode_check_unknown()
-        twice.
-
-    Returns
-    -------
-    uniques
-        If ``encode=False``. The unique values are sorted if the `uniques`
-        parameter was None (and thus inferred from the data).
-    (uniques, encoded)
-        If ``encode=True``.
-
-    """
     if values.dtype == object:
         try:
             res = _encode_python(values, uniques, encode)
@@ -119,31 +74,6 @@ def _encode(values, uniques=None, encode=False, check_unknown=True):
 
 
 def _encode_check_unknown(values, uniques, return_mask=False):
-    """
-    Helper function to check for unknowns in values to be encoded.
-
-    Uses pure python method for object dtype, and numpy method for
-    all other dtypes.
-
-    Parameters
-    ----------
-    values : array
-        Values to check for unknowns.
-    uniques : array
-        Allowed uniques values.
-    return_mask : bool, default False
-        If True, return a mask of the same shape as `values` indicating
-        the valid values.
-
-    Returns
-    -------
-    diff : list
-        The unique values present in `values` and not in `uniques` (the
-        unknown values).
-    valid_mask : boolean array
-        Additionally returned if ``return_mask=True``.
-
-    """
     if values.dtype == object:
         uniques_set = set(uniques)
         diff = list(set(values) - uniques_set)
@@ -219,52 +149,18 @@ class LabelEncoder(TransformerMixin, BaseEstimator):
     """
 
     def fit(self, y):
-        """Fit label encoder
-
-        Parameters
-        ----------
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         y = column_or_1d(y, warn=True)
         self.classes_ = _encode(y)
         return self
 
     def fit_transform(self, y):
-        """Fit label encoder and return encoded labels
-
-        Parameters
-        ----------
-        y : array-like of shape [n_samples]
-            Target values.
-
-        Returns
-        -------
-        y : array-like of shape [n_samples]
-        """
         y = column_or_1d(y, warn=True)
         self.classes_, y = _encode(y, encode=True)
         return y
 
     def transform(self, y):
-        """Transform labels to normalized encoding.
-
-        Parameters
-        ----------
-        y : array-like of shape [n_samples]
-            Target values.
-
-        Returns
-        -------
-        y : array-like of shape [n_samples]
-        """
         check_is_fitted(self)
         y = column_or_1d(y, warn=True)
-        # transform of empty array is empty array
         if _num_samples(y) == 0:
             return np.array([])
 
@@ -272,20 +168,8 @@ class LabelEncoder(TransformerMixin, BaseEstimator):
         return y
 
     def inverse_transform(self, y):
-        """Transform labels back to original encoding.
-
-        Parameters
-        ----------
-        y : numpy array of shape [n_samples]
-            Target values.
-
-        Returns
-        -------
-        y : numpy array of shape [n_samples]
-        """
         check_is_fitted(self)
         y = column_or_1d(y, warn=True)
-        # inverse transform of empty array is empty array
         if _num_samples(y) == 0:
             return np.array([])
 
@@ -407,18 +291,6 @@ class LabelBinarizer(TransformerMixin, BaseEstimator):
         self.sparse_output = sparse_output
 
     def fit(self, y):
-        """Fit label binarizer
-
-        Parameters
-        ----------
-        y : array of shape [n_samples,] or [n_samples, n_classes]
-            Target values. The 2-d matrix should only contain 0 and 1,
-            represents multilabel classification.
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         self.y_type_ = type_of_target(y)
         if 'multioutput' in self.y_type_:
             raise ValueError("Multioutput target data is not supported with "
@@ -431,46 +303,9 @@ class LabelBinarizer(TransformerMixin, BaseEstimator):
         return self
 
     def fit_transform(self, y):
-        """Fit label binarizer and transform multi-class labels to binary
-        labels.
-
-        The output of transform is sometimes referred to as
-        the 1-of-K coding scheme.
-
-        Parameters
-        ----------
-        y : array or sparse matrix of shape [n_samples,] or \
-            [n_samples, n_classes]
-            Target values. The 2-d matrix should only contain 0 and 1,
-            represents multilabel classification. Sparse matrix can be
-            CSR, CSC, COO, DOK, or LIL.
-
-        Returns
-        -------
-        Y : array or CSR matrix of shape [n_samples, n_classes]
-            Shape will be [n_samples, 1] for binary problems.
-        """
         return self.fit(y).transform(y)
 
     def transform(self, y):
-        """Transform multi-class labels to binary labels
-
-        The output of transform is sometimes referred to by some authors as
-        the 1-of-K coding scheme.
-
-        Parameters
-        ----------
-        y : array or sparse matrix of shape [n_samples,] or \
-            [n_samples, n_classes]
-            Target values. The 2-d matrix should only contain 0 and 1,
-            represents multilabel classification. Sparse matrix can be
-            CSR, CSC, COO, DOK, or LIL.
-
-        Returns
-        -------
-        Y : numpy array or CSR matrix of shape [n_samples, n_classes]
-            Shape will be [n_samples, 1] for binary problems.
-        """
         check_is_fitted(self)
 
         y_is_multilabel = type_of_target(y).startswith('multilabel')
@@ -484,36 +319,6 @@ class LabelBinarizer(TransformerMixin, BaseEstimator):
                               sparse_output=self.sparse_output)
 
     def inverse_transform(self, Y, threshold=None):
-        """Transform binary labels back to multi-class labels
-
-        Parameters
-        ----------
-        Y : numpy array or sparse matrix with shape [n_samples, n_classes]
-            Target values. All sparse matrices are converted to CSR before
-            inverse transformation.
-
-        threshold : float or None
-            Threshold used in the binary and multi-label cases.
-
-            Use 0 when ``Y`` contains the output of decision_function
-            (classifier).
-            Use 0.5 when ``Y`` contains the output of predict_proba.
-
-            If None, the threshold is assumed to be half way between
-            neg_label and pos_label.
-
-        Returns
-        -------
-        y : numpy array or CSR matrix of shape [n_samples] Target values.
-
-        Notes
-        -----
-        In the case when the binary labels are fractional
-        (probabilistic), inverse_transform chooses the class with the
-        greatest value. Typically, this allows to use the output of a
-        linear model's decision_function method directly as the input
-        of inverse_transform.
-        """
         check_is_fitted(self)
 
         if threshold is None:
@@ -596,8 +401,6 @@ def label_binarize(y, classes, neg_label=0, pos_label=1, sparse_output=False):
         allow for fitting to classes independently of the transform operation
     """
     if not isinstance(y, list):
-        # XXX Workaround that will be removed when list of list format is
-        # dropped
         y = check_array(y, accept_sparse='csr', ensure_2d=False, dtype=None)
     else:
         if _num_samples(y) == 0:
@@ -612,7 +415,6 @@ def label_binarize(y, classes, neg_label=0, pos_label=1, sparse_output=False):
                          "pos_label={0} and neg_label={1}"
                          "".format(pos_label, neg_label))
 
-    # To account for pos_label == 0 in the dense case
     pos_switch = pos_label == 0
     if pos_switch:
         pos_label = -neg_label
@@ -647,7 +449,6 @@ def label_binarize(y, classes, neg_label=0, pos_label=1, sparse_output=False):
     if y_type in ("binary", "multiclass"):
         y = column_or_1d(y)
 
-        # pick out the known labels from y
         y_in_classes = np.in1d(y, classes)
         y_seen = y[y_in_classes]
         indices = np.searchsorted(sorted_class, y_seen)
@@ -679,7 +480,6 @@ def label_binarize(y, classes, neg_label=0, pos_label=1, sparse_output=False):
     else:
         Y.data = Y.data.astype(int, copy=False)
 
-    # preserve label ordering
     if np.any(classes != sorted_class):
         indices = np.searchsorted(sorted_class, classes)
         Y = Y[:, indices]
@@ -694,14 +494,9 @@ def label_binarize(y, classes, neg_label=0, pos_label=1, sparse_output=False):
 
 
 def _inverse_binarize_multiclass(y, classes):
-    """Inverse label binarization transformation for multiclass.
-
-    Multiclass uses the maximal score instead of a threshold.
-    """
     classes = np.asarray(classes)
 
     if sp.issparse(y):
-        # Find the argmax for each row in y where y is a CSR matrix
 
         y = y.tocsr()
         n_samples, n_outputs = y.shape
@@ -710,22 +505,16 @@ def _inverse_binarize_multiclass(y, classes):
         row_nnz = np.diff(y.indptr)
 
         y_data_repeated_max = np.repeat(row_max, row_nnz)
-        # picks out all indices obtaining the maximum per row
         y_i_all_argmax = np.flatnonzero(y_data_repeated_max == y.data)
 
-        # For corner case where last row has a max of 0
         if row_max[-1] == 0:
             y_i_all_argmax = np.append(y_i_all_argmax, [len(y.data)])
 
-        # Gets the index of the first argmax in each row from y_i_all_argmax
         index_first_argmax = np.searchsorted(y_i_all_argmax, y.indptr[:-1])
-        # first argmax of each row
         y_ind_ext = np.append(y.indices, [0])
         y_i_argmax = y_ind_ext[y_i_all_argmax[index_first_argmax]]
-        # Handle rows of all 0
         y_i_argmax[np.where(row_nnz == 0)[0]] = 0
 
-        # Handles rows with max of 0 that contain negative numbers
         samples = np.arange(n_samples)[(row_nnz > 0) &
                                        (row_max.ravel() == 0)]
         for i in samples:
@@ -738,7 +527,6 @@ def _inverse_binarize_multiclass(y, classes):
 
 
 def _inverse_binarize_thresholding(y, output_type, classes, threshold):
-    """Inverse label binarization transformation using thresholding."""
 
     if output_type == "binary" and y.ndim == 2 and y.shape[1] > 2:
         raise ValueError("output_type='binary', but y.shape = {0}".
@@ -750,7 +538,6 @@ def _inverse_binarize_thresholding(y, output_type, classes, threshold):
 
     classes = np.asarray(classes)
 
-    # Perform thresholding
     if sp.issparse(y):
         if threshold > 0:
             if y.format not in ('csr', 'csc'):
@@ -762,7 +549,6 @@ def _inverse_binarize_thresholding(y, output_type, classes, threshold):
     else:
         y = np.array(y > threshold, dtype=np.int)
 
-    # Inverse transform data
     if output_type == "binary":
         if sp.issparse(y):
             y = y.toarray()
@@ -848,19 +634,6 @@ class MultiLabelBinarizer(TransformerMixin, BaseEstimator):
         self.sparse_output = sparse_output
 
     def fit(self, y):
-        """Fit the label sets binarizer, storing :term:`classes_`
-
-        Parameters
-        ----------
-        y : iterable of iterables
-            A set of labels (any orderable and hashable object) for each
-            sample. If the `classes` parameter is set, `y` will not be
-            iterated.
-
-        Returns
-        -------
-        self : returns this MultiLabelBinarizer instance
-        """
         self._cached_dict = None
         if self.classes is None:
             classes = sorted(set(itertools.chain.from_iterable(y)))
@@ -876,40 +649,21 @@ class MultiLabelBinarizer(TransformerMixin, BaseEstimator):
         return self
 
     def fit_transform(self, y):
-        """Fit the label sets binarizer and transform the given label sets
-
-        Parameters
-        ----------
-        y : iterable of iterables
-            A set of labels (any orderable and hashable object) for each
-            sample. If the `classes` parameter is set, `y` will not be
-            iterated.
-
-        Returns
-        -------
-        y_indicator : array or CSR matrix, shape (n_samples, n_classes)
-            A matrix such that `y_indicator[i, j] = 1` iff `classes_[j]` is in
-            `y[i]`, and 0 otherwise.
-        """
         self._cached_dict = None
 
         if self.classes is not None:
             return self.fit(y).transform(y)
 
-        # Automatically increment on new class
         class_mapping = defaultdict(int)
         class_mapping.default_factory = class_mapping.__len__
         yt = self._transform(y, class_mapping)
 
-        # sort classes and reorder columns
         tmp = sorted(class_mapping, key=class_mapping.get)
 
-        # (make safe for tuples)
         dtype = np.int if all(isinstance(c, int) for c in tmp) else object
         class_mapping = np.empty(len(tmp), dtype=dtype)
         class_mapping[:] = tmp
         self.classes_, inverse = np.unique(class_mapping, return_inverse=True)
-        # ensure yt.indices keeps its current dtype
         yt.indices = np.array(inverse[yt.indices], dtype=yt.indices.dtype,
                               copy=False)
 
@@ -919,21 +673,6 @@ class MultiLabelBinarizer(TransformerMixin, BaseEstimator):
         return yt
 
     def transform(self, y):
-        """Transform the given label sets
-
-        Parameters
-        ----------
-        y : iterable of iterables
-            A set of labels (any orderable and hashable object) for each
-            sample. If the `classes` parameter is set, `y` will not be
-            iterated.
-
-        Returns
-        -------
-        y_indicator : array or CSR matrix, shape (n_samples, n_classes)
-            A matrix such that `y_indicator[i, j] = 1` iff `classes_[j]` is in
-            `y[i]`, and 0 otherwise.
-        """
         check_is_fitted(self)
 
         class_to_index = self._build_cache()
@@ -952,19 +691,6 @@ class MultiLabelBinarizer(TransformerMixin, BaseEstimator):
         return self._cached_dict
 
     def _transform(self, y, class_mapping):
-        """Transforms the label sets with a given mapping
-
-        Parameters
-        ----------
-        y : iterable of iterables
-        class_mapping : Mapping
-            Maps from label to column index in label indicator matrix
-
-        Returns
-        -------
-        y_indicator : sparse CSR matrix, shape (n_samples, n_classes)
-            Label indicator matrix
-        """
         indices = array.array('i')
         indptr = array.array('i', [0])
         unknown = set()
@@ -986,19 +712,6 @@ class MultiLabelBinarizer(TransformerMixin, BaseEstimator):
                              shape=(len(indptr) - 1, len(class_mapping)))
 
     def inverse_transform(self, yt):
-        """Transform the given indicator matrix into label sets
-
-        Parameters
-        ----------
-        yt : array or sparse matrix of shape (n_samples, n_classes)
-            A matrix containing only 1s ands 0s.
-
-        Returns
-        -------
-        y : list of tuples
-            The set of labels for each sample such that `y[i]` consists of
-            `classes_[j]` for each `yt[i, j] == 1`.
-        """
         check_is_fitted(self)
 
         if yt.shape[1] != len(self.classes_):

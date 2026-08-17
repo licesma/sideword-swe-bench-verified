@@ -52,9 +52,6 @@ Learning (2006), pp. 193-216
 Non-Parametric Function Induction in Semi-Supervised Learning. AISTAT 2005
 """
 
-# Authors: Clay Woolam <clay@woolam.org>
-#          Utkarsh Upadhyay <mail@musicallyut.in>
-# License: BSD
 from abc import ABCMeta, abstractmethod
 
 import warnings
@@ -72,38 +69,6 @@ from ..exceptions import ConvergenceWarning
 
 
 class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
-    """Base class for label propagation module.
-
-    Parameters
-    ----------
-    kernel : {'knn', 'rbf', callable}
-        String identifier for kernel function to use or the kernel function
-        itself. Only 'rbf' and 'knn' strings are valid inputs. The function
-        passed should take two inputs, each of shape [n_samples, n_features],
-        and return a [n_samples, n_samples] shaped weight matrix
-
-    gamma : float
-        Parameter for rbf kernel
-
-    n_neighbors : integer > 0
-        Parameter for knn kernel
-
-    alpha : float
-        Clamping factor
-
-    max_iter : integer
-        Change maximum number of iterations allowed
-
-    tol : float
-        Convergence tolerance: threshold to consider the system at steady
-        state
-
-   n_jobs : int or None, optional (default=None)
-        The number of parallel jobs to run.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-    """
 
     def __init__(self, kernel='rbf', gamma=20, n_neighbors=7,
                  alpha=1, max_iter=30, tol=1e-3, n_jobs=None):
@@ -111,12 +76,10 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
         self.max_iter = max_iter
         self.tol = tol
 
-        # kernel parameters
         self.kernel = kernel
         self.gamma = gamma
         self.n_neighbors = n_neighbors
 
-        # clamping factor
         self.alpha = alpha
 
         self.n_jobs = n_jobs
@@ -153,37 +116,10 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
                                   " to fit a label propagation model.")
 
     def predict(self, X):
-        """Performs inductive inference across the model.
-
-        Parameters
-        ----------
-        X : array_like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        y : array_like, shape = [n_samples]
-            Predictions for input data
-        """
         probas = self.predict_proba(X)
         return self.classes_[np.argmax(probas, axis=1)].ravel()
 
     def predict_proba(self, X):
-        """Predict probability for each possible outcome.
-
-        Compute the probability estimates for each single sample in X
-        and each possible outcome seen during training (categorical
-        distribution).
-
-        Parameters
-        ----------
-        X : array_like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        probabilities : array, shape = [n_samples, n_classes]
-            Normalized probability distributions across
-            class labels
-        """
         check_is_fitted(self)
 
         X_2d = check_array(X, accept_sparse=['csc', 'csr', 'coo', 'dok',
@@ -201,34 +137,12 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
         return probabilities
 
     def fit(self, X, y):
-        """Fit a semi-supervised label propagation model based
-
-        All the input data is provided matrix X (labeled and unlabeled)
-        and corresponding label matrix y with a dedicated marker value for
-        unlabeled samples.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-            A {n_samples by n_samples} size matrix will be created from this
-
-        y : array_like, shape = [n_samples]
-            n_labeled_samples (unlabeled points are marked as -1)
-            All unlabeled samples will be transductively assigned labels
-
-        Returns
-        -------
-        self : returns an instance of self.
-        """
         X, y = check_X_y(X, y)
         self.X_ = X
         check_classification_targets(y)
 
-        # actual graph construction (implementations should override this)
         graph_matrix = self._build_graph()
 
-        # label construction
-        # construct a categorical distribution for classification only
         classes = np.unique(y)
         classes = (classes[classes != -1])
         self.classes_ = classes
@@ -243,17 +157,14 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
         y = np.asarray(y)
         unlabeled = y == -1
 
-        # initialize distributions
         self.label_distributions_ = np.zeros((n_samples, n_classes))
         for label in classes:
             self.label_distributions_[y == label, classes == label] = 1
 
         y_static = np.copy(self.label_distributions_)
         if self._variant == 'propagation':
-            # LabelPropagation
             y_static[unlabeled] = 0
         else:
-            # LabelSpreading
             y_static *= 1 - alpha
 
         l_previous = np.zeros((self.X_.shape[0], n_classes))
@@ -278,7 +189,6 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
                                                      self.label_distributions_,
                                                      y_static)
             else:
-                # clamp
                 self.label_distributions_ = np.multiply(
                     alpha, self.label_distributions_) + y_static
         else:
@@ -291,7 +201,6 @@ class BaseLabelPropagation(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
         normalizer = np.sum(self.label_distributions_, axis=1)[:, np.newaxis]
         self.label_distributions_ /= normalizer
 
-        # set the transduction item
         transduction = self.classes_[np.argmax(self.label_distributions_,
                                                axis=1)]
         self.transduction_ = transduction.ravel()
@@ -381,11 +290,6 @@ class LabelPropagation(BaseLabelPropagation):
                          tol=tol, n_jobs=n_jobs, alpha=None)
 
     def _build_graph(self):
-        """Matrix representing a fully connected graph between each sample
-
-        This basic implementation creates a non-stochastic affinity matrix, so
-        class distributions will exceed 1 (normalization may be desired).
-        """
         if self.kernel == 'knn':
             self.nn_fit = None
         affinity_matrix = self._get_kernel(self.X_)
@@ -490,14 +394,11 @@ class LabelSpreading(BaseLabelPropagation):
     def __init__(self, kernel='rbf', gamma=20, n_neighbors=7, alpha=0.2,
                  max_iter=30, tol=1e-3, n_jobs=None):
 
-        # this one has different base parameters
         super().__init__(kernel=kernel, gamma=gamma,
                          n_neighbors=n_neighbors, alpha=alpha,
                          max_iter=max_iter, tol=tol, n_jobs=n_jobs)
 
     def _build_graph(self):
-        """Graph matrix for Label Spreading computes the graph laplacian"""
-        # compute affinity matrix (or gram matrix)
         if self.kernel == 'knn':
             self.nn_fit = None
         n_samples = self.X_.shape[0]
@@ -508,5 +409,5 @@ class LabelSpreading(BaseLabelPropagation):
             diag_mask = (laplacian.row == laplacian.col)
             laplacian.data[diag_mask] = 0.0
         else:
-            laplacian.flat[::n_samples + 1] = 0.0  # set diag to 0.0
+            laplacian.flat[::n_samples + 1] = 0.0
         return laplacian

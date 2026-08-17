@@ -1,9 +1,4 @@
-"""Nearest Neighbors graph functions"""
 
-# Author: Jake Vanderplas <vanderplas@astro.washington.edu>
-#         Tom Dupre la Tour
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam
 from .base import KNeighborsMixin, RadiusNeighborsMixin
 from .base import NeighborsBase
 from .base import UnsupervisedMixin
@@ -13,7 +8,6 @@ from ..utils.validation import check_is_fitted
 
 
 def _check_params(X, metric, p, metric_params):
-    """Check the validity of the input parameters"""
     params = zip(['metric', 'p', 'metric_params'],
                  [metric, p, metric_params])
     est_params = X.get_params()
@@ -26,11 +20,9 @@ def _check_params(X, metric, p, metric_params):
 
 
 def _query_include_self(X, include_self, mode):
-    """Return the query based on include_self param"""
     if include_self == 'auto':
         include_self = mode == 'connectivity'
 
-    # it does not include each sample as its own neighbors
     if not include_self:
         X = None
 
@@ -289,45 +281,12 @@ class KNeighborsTransformer(NeighborsBase, KNeighborsMixin,
         self.mode = mode
 
     def transform(self, X):
-        """Computes the (weighted) graph of Neighbors for points in X
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_transform, n_features)
-            Sample data
-
-        Returns
-        -------
-        Xt : CSR sparse graph of shape (n_samples_transform, n_samples_fit)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-        """
         check_is_fitted(self)
         add_one = self.mode == 'distance'
         return self.kneighbors_graph(X, mode=self.mode,
                                      n_neighbors=self.n_neighbors + add_one)
 
     def fit_transform(self, X, y=None):
-        """Fit to data, then transform it.
-
-        Fits transformer to X and y with optional parameters fit_params
-        and returns a transformed version of X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : ignored
-
-        Returns
-        -------
-        Xt : CSR sparse graph of shape (n_samples, n_samples)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-        """
         return self.fit(X).transform(X)
 
 
@@ -428,42 +387,9 @@ class RadiusNeighborsTransformer(NeighborsBase, RadiusNeighborsMixin,
         self.mode = mode
 
     def transform(self, X):
-        """Computes the (weighted) graph of Neighbors for points in X
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_transform, n_features)
-            Sample data
-
-        Returns
-        -------
-        Xt : CSR sparse graph of shape (n_samples_transform, n_samples_fit)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-        """
         check_is_fitted(self)
         return self.radius_neighbors_graph(X, mode=self.mode,
                                            sort_results=True)
 
     def fit_transform(self, X, y=None):
-        """Fit to data, then transform it.
-
-        Fits transformer to X and y with optional parameters fit_params
-        and returns a transformed version of X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training set.
-
-        y : ignored
-
-        Returns
-        -------
-        Xt : CSR sparse graph, shape (n_samples, n_samples)
-            Xt[i, j] is assigned the weight of edge that connects i to j.
-            Only the neighbors have an explicit value.
-            The diagonal is always explicit.
-        """
         return self.fit(X).transform(X)

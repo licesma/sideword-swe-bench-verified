@@ -1,0 +1,5 @@
+sideword/1  examples/linear_model/plot_sgd_separating_hyperplane.py  4 records  ~120 tok
+<module>              doc   9L
+<module>#assign:X, Y  lead  1L
+clf                   lead  1L
+xx                    lead  1L

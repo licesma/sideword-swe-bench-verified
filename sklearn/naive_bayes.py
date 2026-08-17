@@ -1,20 +1,6 @@
 # -*- coding: utf-8 -*-
 
-"""
-The :mod:`sklearn.naive_bayes` module implements Naive Bayes algorithms. These
-are supervised learning methods based on applying Bayes' theorem with strong
-(naive) feature independence assumptions.
-"""
 
-# Author: Vincent Michel <vincent.michel@inria.fr>
-#         Minor fixes by Fabian Pedregosa
-#         Amit Aides <amitibo@tx.technion.ac.il>
-#         Yehuda Finkelstein <yehudaf@tx.technion.ac.il>
-#         Lars Buitinck
-#         Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-#         (parts based on earlier work by Mathieu Blondel)
-#
-# License: BSD 3 clause
 import warnings
 
 from abc import ABCMeta, abstractmethod
@@ -38,80 +24,29 @@ __all__ = ['BernoulliNB', 'GaussianNB', 'MultinomialNB', 'ComplementNB',
 
 
 class BaseNB(ClassifierMixin, BaseEstimator, metaclass=ABCMeta):
-    """Abstract base class for naive Bayes estimators"""
 
     @abstractmethod
     def _joint_log_likelihood(self, X):
-        """Compute the unnormalized posterior log probability of X
-
-        I.e. ``log P(c) + log P(x|c)`` for all rows x of X, as an array-like of
-        shape [n_classes, n_samples].
-
-        Input is passed to _joint_log_likelihood as-is by predict,
-        predict_proba and predict_log_proba.
-        """
+        pass
 
     @abstractmethod
     def _check_X(self, X):
-        """Validate input X
-        """
         pass
 
     def predict(self, X):
-        """
-        Perform classification on an array of test vectors X.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        C : array, shape = [n_samples]
-            Predicted target values for X
-        """
         check_is_fitted(self)
         X = self._check_X(X)
         jll = self._joint_log_likelihood(X)
         return self.classes_[np.argmax(jll, axis=1)]
 
     def predict_log_proba(self, X):
-        """
-        Return log-probability estimates for the test vector X.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        C : array-like, shape = [n_samples, n_classes]
-            Returns the log-probability of the samples for each class in
-            the model. The columns correspond to the classes in sorted
-            order, as they appear in the attribute :term:`classes_`.
-        """
         check_is_fitted(self)
         X = self._check_X(X)
         jll = self._joint_log_likelihood(X)
-        # normalize by P(x) = P(f_1, ..., f_n)
         log_prob_x = logsumexp(jll, axis=1)
         return jll - np.atleast_2d(log_prob_x).T
 
     def predict_proba(self, X):
-        """
-        Return probability estimates for the test vector X.
-
-        Parameters
-        ----------
-        X : array-like, shape = [n_samples, n_features]
-
-        Returns
-        -------
-        C : array-like, shape = [n_samples, n_classes]
-            Returns the probability of the samples for each class in
-            the model. The columns correspond to the classes in sorted
-            order, as they appear in the attribute :term:`classes_`.
-        """
         return np.exp(self.predict_log_proba(X))
 
 
@@ -183,27 +118,6 @@ class GaussianNB(BaseNB):
         self.var_smoothing = var_smoothing
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Gaussian Naive Bayes according to X, y
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples
-            and n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like, shape (n_samples,), optional (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-            .. versionadded:: 0.17
-               Gaussian Naive Bayes supports fitting with *sample_weight*.
-
-        Returns
-        -------
-        self : object
-        """
         return self._partial_fit(X, y, np.unique(y), _refit=True,
                                  sample_weight=sample_weight)
 
@@ -212,48 +126,9 @@ class GaussianNB(BaseNB):
 
     @staticmethod
     def _update_mean_variance(n_past, mu, var, X, sample_weight=None):
-        """Compute online update of Gaussian mean and variance.
-
-        Given starting sample count, mean, and variance, a new set of
-        points X, and optionally sample weights, return the updated mean and
-        variance. (NB - each dimension (column) in X is treated as independent
-        -- you get variance, not covariance).
-
-        Can take scalar mean and variance, or vector mean and variance to
-        simultaneously update a number of independent Gaussians.
-
-        See Stanford CS tech report STAN-CS-79-773 by Chan, Golub, and LeVeque:
-
-        http://i.stanford.edu/pub/cstr/reports/cs/tr/79/773/CS-TR-79-773.pdf
-
-        Parameters
-        ----------
-        n_past : int
-            Number of samples represented in old mean and variance. If sample
-            weights were given, this should contain the sum of sample
-            weights represented in old mean and variance.
-
-        mu : array-like, shape (number of Gaussians,)
-            Means for Gaussians in original set.
-
-        var : array-like, shape (number of Gaussians,)
-            Variances for Gaussians in original set.
-
-        sample_weight : array-like, shape (n_samples,), optional (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        total_mu : array-like, shape (number of Gaussians,)
-            Updated mean for each Gaussian over the combined set.
-
-        total_var : array-like, shape (number of Gaussians,)
-            Updated variance for each Gaussian over the combined set.
-        """
         if X.shape[0] == 0:
             return mu, var
 
-        # Compute (potentially weighted) mean and variance of new datapoints
         if sample_weight is not None:
             n_new = float(sample_weight.sum())
             new_mu = np.average(X, axis=0, weights=sample_weight)
@@ -269,13 +144,8 @@ class GaussianNB(BaseNB):
 
         n_total = float(n_past + n_new)
 
-        # Combine mean of old and new data, taking into consideration
-        # (weighted) number of observations
         total_mu = (n_new * new_mu + n_past * mu) / n_total
 
-        # Combine variance of old and new data, taking into consideration
-        # (weighted) number of observations. This is achieved by combining
-        # the sum-of-squared-differences (ssd)
         old_ssd = n_past * var
         new_ssd = n_new * new_var
         total_ssd = (old_ssd + new_ssd +
@@ -285,94 +155,22 @@ class GaussianNB(BaseNB):
         return total_mu, total_var
 
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Incremental fit on a batch of samples.
-
-        This method is expected to be called several times consecutively
-        on different chunks of a dataset so as to implement out-of-core
-        or online learning.
-
-        This is especially useful when the whole dataset is too big to fit in
-        memory at once.
-
-        This method has some performance and numerical stability overhead,
-        hence it is better to call partial_fit on chunks of data that are
-        as large as possible (as long as fitting in the memory budget) to
-        hide the overhead.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target values.
-
-        classes : array-like, shape (n_classes,), optional (default=None)
-            List of all the classes that can possibly appear in the y vector.
-
-            Must be provided at the first call to partial_fit, can be omitted
-            in subsequent calls.
-
-        sample_weight : array-like, shape (n_samples,), optional (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-            .. versionadded:: 0.17
-
-        Returns
-        -------
-        self : object
-        """
         return self._partial_fit(X, y, classes, _refit=False,
                                  sample_weight=sample_weight)
 
     def _partial_fit(self, X, y, classes=None, _refit=False,
                      sample_weight=None):
-        """Actual implementation of Gaussian NB fitting.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target values.
-
-        classes : array-like, shape (n_classes,), optional (default=None)
-            List of all the classes that can possibly appear in the y vector.
-
-            Must be provided at the first call to partial_fit, can be omitted
-            in subsequent calls.
-
-        _refit : bool, optional (default=False)
-            If true, act as though this were the first time we called
-            _partial_fit (ie, throw away any past fitting and start over).
-
-        sample_weight : array-like, shape (n_samples,), optional (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-        """
         X, y = check_X_y(X, y)
         if sample_weight is not None:
             sample_weight = check_array(sample_weight, ensure_2d=False)
             check_consistent_length(y, sample_weight)
 
-        # If the ratio of data variance between dimensions is too small, it
-        # will cause numerical errors. To address this, we artificially
-        # boost the variance by epsilon, a small fraction of the standard
-        # deviation of the largest dimension.
         self.epsilon_ = self.var_smoothing * np.var(X, axis=0).max()
 
         if _refit:
             self.classes_ = None
 
         if _check_partial_fit_first_call(self, classes):
-            # This is the first call to partial_fit:
-            # initialize various cumulative counters
             n_features = X.shape[1]
             n_classes = len(self.classes_)
             self.theta_ = np.zeros((n_classes, n_features))
@@ -380,30 +178,23 @@ class GaussianNB(BaseNB):
 
             self.class_count_ = np.zeros(n_classes, dtype=np.float64)
 
-            # Initialise the class prior
-            # Take into account the priors
             if self.priors is not None:
                 priors = np.asarray(self.priors)
-                # Check that the provide prior match the number of classes
                 if len(priors) != n_classes:
                     raise ValueError('Number of priors must match number of'
                                      ' classes.')
-                # Check that the sum is 1
                 if not np.isclose(priors.sum(), 1.0):
                     raise ValueError('The sum of the priors should be 1.')
-                # Check that the prior are non-negative
                 if (priors < 0).any():
                     raise ValueError('Priors must be non-negative.')
                 self.class_prior_ = priors
             else:
-                # Initialize the priors to zeros for each class
                 self.class_prior_ = np.zeros(len(self.classes_),
                                              dtype=np.float64)
         else:
             if X.shape[1] != self.theta_.shape[1]:
                 msg = "Number of features %d does not match previous data %d."
                 raise ValueError(msg % (X.shape[1], self.theta_.shape[1]))
-            # Put epsilon back in each time
             self.sigma_[:, :] -= self.epsilon_
 
         classes = self.classes_
@@ -437,9 +228,7 @@ class GaussianNB(BaseNB):
 
         self.sigma_[:, :] += self.epsilon_
 
-        # Update if only no priors is provided
         if self.priors is None:
-            # Empirical prior, with sample_weight taken into account
             self.class_prior_ = self.class_count_ / self.class_count_.sum()
 
         return self
@@ -461,13 +250,6 @@ _ALPHA_MIN = 1e-10
 
 
 class BaseDiscreteNB(BaseNB):
-    """Abstract base class for naive Bayes on discrete/categorical data
-
-    Any estimator based on this class should provide:
-
-    __init__
-    _joint_log_likelihood(X) as per BaseNB
-    """
 
     def _check_X(self, X):
         return check_array(X, accept_sparse='csr')
@@ -484,12 +266,9 @@ class BaseDiscreteNB(BaseNB):
             self.class_log_prior_ = np.log(class_prior)
         elif self.fit_prior:
             with warnings.catch_warnings():
-                # silence the warning when count is 0 because class was not yet
-                # observed
                 warnings.simplefilter("ignore", RuntimeWarning)
                 log_class_count = np.log(self.class_count_)
 
-            # empirical prior, with sample_weight taken into account
             self.class_log_prior_ = (log_class_count -
                                      np.log(self.class_count_.sum()))
         else:
@@ -510,47 +289,10 @@ class BaseDiscreteNB(BaseNB):
         return self.alpha
 
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Incremental fit on a batch of samples.
-
-        This method is expected to be called several times consecutively
-        on different chunks of a dataset so as to implement out-of-core
-        or online learning.
-
-        This is especially useful when the whole dataset is too big to fit in
-        memory at once.
-
-        This method has some performance overhead hence it is better to call
-        partial_fit on chunks of data that are as large as possible
-        (as long as fitting in the memory budget) to hide the overhead.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape = [n_samples]
-            Target values.
-
-        classes : array-like, shape = [n_classes] (default=None)
-            List of all the classes that can possibly appear in the y vector.
-
-            Must be provided at the first call to partial_fit, can be omitted
-            in subsequent calls.
-
-        sample_weight : array-like, shape = [n_samples] (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-        """
         X, y = self._check_X_y(X, y)
         _, n_features = X.shape
 
         if _check_partial_fit_first_call(self, classes):
-            # This is the first call to partial_fit:
-            # initialize various cumulative counters
             n_effective_classes = len(classes) if len(classes) > 1 else 2
             self._init_counters(n_effective_classes, n_features)
             self.n_features_ = n_features
@@ -566,8 +308,6 @@ class BaseDiscreteNB(BaseNB):
             msg = "X.shape[0]=%d and y.shape[0]=%d are incompatible."
             raise ValueError(msg % (X.shape[0], y.shape[0]))
 
-        # label_binarize() returns arrays with dtype=np.int64.
-        # We convert it to np.float64 to support sample_weight consistently
         Y = Y.astype(np.float64, copy=False)
         if sample_weight is not None:
             sample_weight = np.atleast_2d(sample_weight)
@@ -575,38 +315,14 @@ class BaseDiscreteNB(BaseNB):
 
         class_prior = self.class_prior
 
-        # Count raw events from data before updating the class log prior
-        # and feature log probas
         self._count(X, Y)
 
-        # XXX: OPTIM: we could introduce a public finalization method to
-        # be called by the user explicitly just once after several consecutive
-        # calls to partial_fit and prior any call to predict[_[log_]proba]
-        # to avoid computing the smooth log probas at each call to partial fit
         alpha = self._check_alpha()
         self._update_feature_log_prob(alpha)
         self._update_class_log_prior(class_prior=class_prior)
         return self
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Naive Bayes classifier according to X, y
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape = [n_samples]
-            Target values.
-
-        sample_weight : array-like, shape = [n_samples], (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-        """
         X, y = self._check_X_y(X, y)
         _, n_features = X.shape
         self.n_features_ = n_features
@@ -617,9 +333,6 @@ class BaseDiscreteNB(BaseNB):
         if Y.shape[1] == 1:
             Y = np.concatenate((1 - Y, Y), axis=1)
 
-        # LabelBinarizer().fit_transform() returns arrays with dtype=np.int64.
-        # We convert it to np.float64 to support sample_weight consistently;
-        # this means we also don't have to cast X to floating point
         if sample_weight is not None:
             Y = Y.astype(np.float64, copy=False)
             sample_weight = np.atleast_2d(sample_weight)
@@ -627,8 +340,6 @@ class BaseDiscreteNB(BaseNB):
 
         class_prior = self.class_prior
 
-        # Count raw events from data before updating the class log prior
-        # and feature log probas
         n_effective_classes = Y.shape[1]
 
         self._init_counters(n_effective_classes, n_features)
@@ -643,8 +354,6 @@ class BaseDiscreteNB(BaseNB):
         self.feature_count_ = np.zeros((n_effective_classes, n_features),
                                        dtype=np.float64)
 
-    # XXX The following is a stopgap measure; we need to set the dimensions
-    # of class_log_prior_ and feature_log_prob_ correctly.
     def _get_coef(self):
         return (self.feature_log_prob_[1:]
                 if len(self.classes_) == 2 else self.feature_log_prob_)
@@ -755,13 +464,11 @@ class MultinomialNB(BaseDiscreteNB):
         return {'requires_positive_X': True}
 
     def _count(self, X, Y):
-        """Count and smooth feature occurrences."""
         check_non_negative(X, "MultinomialNB (input X)")
         self.feature_count_ += safe_sparse_dot(Y.T, X)
         self.class_count_ += Y.sum(axis=0)
 
     def _update_feature_log_prob(self, alpha):
-        """Apply smoothing to raw counts and recompute log probabilities"""
         smoothed_fc = self.feature_count_ + alpha
         smoothed_cc = smoothed_fc.sum(axis=1)
 
@@ -769,7 +476,6 @@ class MultinomialNB(BaseDiscreteNB):
                                   np.log(smoothed_cc.reshape(-1, 1)))
 
     def _joint_log_likelihood(self, X):
-        """Calculate the posterior log probability of the samples X"""
         return (safe_sparse_dot(X, self.feature_log_prob_.T) +
                 self.class_log_prior_)
 
@@ -862,17 +568,14 @@ class ComplementNB(BaseDiscreteNB):
         return {'requires_positive_X': True}
 
     def _count(self, X, Y):
-        """Count feature occurrences."""
         check_non_negative(X, "ComplementNB (input X)")
         self.feature_count_ += safe_sparse_dot(Y.T, X)
         self.class_count_ += Y.sum(axis=0)
         self.feature_all_ = self.feature_count_.sum(axis=0)
 
     def _update_feature_log_prob(self, alpha):
-        """Apply smoothing to raw counts and compute the weights."""
         comp_count = self.feature_all_ + alpha - self.feature_count_
         logged = np.log(comp_count / comp_count.sum(axis=1, keepdims=True))
-        # BaseNB.predict uses argmax, but ComplementNB operates with argmin.
         if self.norm:
             summed = logged.sum(axis=1, keepdims=True)
             feature_log_prob = logged / summed
@@ -881,7 +584,6 @@ class ComplementNB(BaseDiscreteNB):
         self.feature_log_prob_ = feature_log_prob
 
     def _joint_log_likelihood(self, X):
-        """Calculate the class scores for the samples in X."""
         jll = safe_sparse_dot(X, self.feature_log_prob_.T)
         if len(self.classes_) == 1:
             jll += self.class_log_prior_
@@ -989,12 +691,10 @@ class BernoulliNB(BaseDiscreteNB):
         return X, y
 
     def _count(self, X, Y):
-        """Count and smooth feature occurrences."""
         self.feature_count_ += safe_sparse_dot(Y.T, X)
         self.class_count_ += Y.sum(axis=0)
 
     def _update_feature_log_prob(self, alpha):
-        """Apply smoothing to raw counts and recompute log probabilities"""
         smoothed_fc = self.feature_count_ + alpha
         smoothed_cc = self.class_count_ + alpha * 2
 
@@ -1002,7 +702,6 @@ class BernoulliNB(BaseDiscreteNB):
                                   np.log(smoothed_cc.reshape(-1, 1)))
 
     def _joint_log_likelihood(self, X):
-        """Calculate the posterior log probability of the samples X"""
         n_classes, n_features = self.feature_log_prob_.shape
         n_samples, n_features_X = X.shape
 
@@ -1011,7 +710,6 @@ class BernoulliNB(BaseDiscreteNB):
                              % (n_features, n_features_X))
 
         neg_prob = np.log(1 - np.exp(self.feature_log_prob_))
-        # Compute  neg_prob · (1 - X).T  as  ∑neg_prob - X · neg_prob
         jll = safe_sparse_dot(X, (self.feature_log_prob_ - neg_prob).T)
         jll += self.class_log_prior_ + neg_prob.sum(axis=1)
 
@@ -1083,79 +781,13 @@ class CategoricalNB(BaseDiscreteNB):
         self.class_prior = class_prior
 
     def fit(self, X, y, sample_weight=None):
-        """Fit Naive Bayes classifier according to X, y
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features. Here, each feature of X is
-            assumed to be from a different categorical distribution.
-            It is further assumed that all categories of each feature are
-            represented by the numbers 0, ..., n - 1, where n refers to the
-            total number of categories for the given feature. This can, for
-            instance, be achieved with the help of OrdinalEncoder.
-
-        y : array-like, shape = [n_samples]
-            Target values.
-
-        sample_weight : array-like, shape = [n_samples], (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-        """
         return super().fit(X, y, sample_weight=sample_weight)
 
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Incremental fit on a batch of samples.
-
-        This method is expected to be called several times consecutively
-        on different chunks of a dataset so as to implement out-of-core
-        or online learning.
-
-        This is especially useful when the whole dataset is too big to fit in
-        memory at once.
-
-        This method has some performance overhead hence it is better to call
-        partial_fit on chunks of data that are as large as possible
-        (as long as fitting in the memory budget) to hide the overhead.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features. Here, each feature of X is
-            assumed to be from a different categorical distribution.
-            It is further assumed that all categories of each feature are
-            represented by the numbers 0, ..., n - 1, where n refers to the
-            total number of categories for the given feature. This can, for
-            instance, be achieved with the help of OrdinalEncoder.
-
-        y : array-like, shape = [n_samples]
-            Target values.
-
-        classes : array-like, shape = [n_classes] (default=None)
-            List of all the classes that can possibly appear in the y vector.
-
-            Must be provided at the first call to partial_fit, can be omitted
-            in subsequent calls.
-
-        sample_weight : array-like, shape = [n_samples], (default=None)
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-        """
         return super().partial_fit(X, y, classes,
                                    sample_weight=sample_weight)
 
     def _check_X(self, X):
-        # FIXME: we can avoid calling check_array twice after #14872 is merged.
-        # X = check_array(X, y, dtype='int', accept_sparse=False,
-        #                 force_all_finite=True)
         X = check_array(X, accept_sparse=False, force_all_finite=True)
         X = check_array(X, dtype='int')
         if np.any(X < 0):
@@ -1163,9 +795,6 @@ class CategoricalNB(BaseDiscreteNB):
         return X
 
     def _check_X_y(self, X, y):
-        # FIXME: we can avoid calling check_array twice after #14872 is merged.
-        # X, y = check_array(X, y, dtype='int', accept_sparse=False,
-        #                    force_all_finite=True)
         X, y = check_X_y(X, y, accept_sparse=False, force_all_finite=True)
         X, y = check_X_y(X, y, dtype='int')
         if np.any(X < 0):
@@ -1181,7 +810,6 @@ class CategoricalNB(BaseDiscreteNB):
         def _update_cat_count_dims(cat_count, highest_feature):
             diff = highest_feature + 1 - cat_count.shape[1]
             if diff > 0:
-                # we append a column full of zeros for each new category
                 return np.pad(cat_count, [(0, 0), (0, diff)], 'constant')
             return cat_count
 

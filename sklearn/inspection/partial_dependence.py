@@ -1,9 +1,4 @@
-"""Partial dependence plots for regression and classification models."""
 
-# Authors: Peter Prettenhofer
-#          Trevor Stephens
-#          Nicolas Hug
-# License: BSD 3 clause
 
 from itertools import chain
 from itertools import count
@@ -32,35 +27,6 @@ __all__ = ['partial_dependence', 'plot_partial_dependence',
 
 
 def _grid_from_X(X, percentiles, grid_resolution):
-    """Generate a grid of points based on the percentiles of X.
-
-    The grid is a cartesian product between the columns of ``values``. The
-    ith column of ``values`` consists in ``grid_resolution`` equally-spaced
-    points between the percentiles of the jth column of X.
-    If ``grid_resolution`` is bigger than the number of unique values in the
-    jth column of X, then those unique values will be used instead.
-
-    Parameters
-    ----------
-    X : ndarray, shape (n_samples, n_target_features)
-        The data
-    percentiles : tuple of floats
-        The percentiles which are used to construct the extreme values of
-        the grid. Must be in [0, 1].
-    grid_resolution : int
-        The number of equally spaced points to be placed on the grid for each
-        feature.
-
-    Returns
-    -------
-    grid : ndarray, shape (n_points, n_target_features)
-        A value for each feature at each point in the grid. ``n_points`` is
-        always ``<= grid_resolution ** X.shape[1]``.
-    values : list of 1d ndarrays
-        The values with which the grid has been created. The size of each
-        array ``values[j]`` is either ``grid_resolution``, or the number of
-        unique values in ``X[:, j]``, whichever is smaller.
-    """
     if not isinstance(percentiles, Iterable) or len(percentiles) != 2:
         raise ValueError("'percentiles' must be a sequence of 2 elements.")
     if not all(0 <= x <= 1 for x in percentiles):
@@ -76,10 +42,8 @@ def _grid_from_X(X, percentiles, grid_resolution):
     for feature in range(X.shape[1]):
         uniques = np.unique(X[:, feature])
         if uniques.shape[0] < grid_resolution:
-            # feature has low resolution use unique vals
             axis = uniques
         else:
-            # create axis based on percentiles and grid resolution
             emp_percentiles = mquantiles(X[:, feature], prob=percentiles,
                                          axis=0)
             if np.allclose(emp_percentiles[0],
@@ -103,14 +67,12 @@ def _partial_dependence_recursion(est, grid, features):
 def _partial_dependence_brute(est, grid, features, X, response_method):
     averaged_predictions = []
 
-    # define the prediction_method (predict, predict_proba, decision_function).
     if is_regressor(est):
         prediction_method = est.predict
     else:
         predict_proba = getattr(est, 'predict_proba', None)
         decision_function = getattr(est, 'decision_function', None)
         if response_method == 'auto':
-            # try predict_proba, then decision_function if it doesn't exist
             prediction_method = predict_proba or decision_function
         else:
             prediction_method = (predict_proba if response_method ==
@@ -138,28 +100,13 @@ def _partial_dependence_brute(est, grid, features, X, response_method):
             raise ValueError(
                 "'estimator' parameter must be a fitted estimator")
 
-        # Note: predictions is of shape
-        # (n_points,) for non-multioutput regressors
-        # (n_points, n_tasks) for multioutput regressors
-        # (n_points, 1) for the regressors in cross_decomposition (I think)
-        # (n_points, 2)  for binary classifaction
-        # (n_points, n_classes) for multiclass classification
 
-        # average over samples
         averaged_predictions.append(np.mean(predictions, axis=0))
 
-    # reshape to (n_targets, n_points) where n_targets is:
-    # - 1 for non-multioutput regression and binary classification (shape is
-    #   already correct in those cases)
-    # - n_tasks for multi-output regression
-    # - n_classes for multiclass classification.
     averaged_predictions = np.array(averaged_predictions).T
     if is_regressor(est) and averaged_predictions.ndim == 1:
-        # non-multioutput regression, shape is (n_points,)
         averaged_predictions = averaged_predictions.reshape(1, -1)
     elif is_classifier(est) and averaged_predictions.shape[0] == 2:
-        # Binary classification, shape is (2, n_points).
-        # we output the effect of **positive** class
         averaged_predictions = averaged_predictions[1]
         averaged_predictions = averaged_predictions.reshape(1, -1)
 
@@ -365,8 +312,6 @@ def partial_dependence(estimator, X, features, response_method='auto',
         averaged_predictions = _partial_dependence_recursion(estimator, grid,
                                                              features)
 
-    # reshape averaged_predictions to
-    # (n_outputs, n_values_feature_0, n_values_feature_1, ...)
     averaged_predictions = averaged_predictions.reshape(
         -1, *[val.shape[0] for val in values])
 
@@ -539,7 +484,6 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
     from matplotlib.ticker import MaxNLocator  # noqa
     from matplotlib.ticker import ScalarFormatter  # noqa
 
-    # set target_idx for multi-class estimators
     if hasattr(estimator, 'classes_') and np.size(estimator.classes_) > 2:
         if target is None:
             raise ValueError('target must be specified for multi-class')
@@ -549,15 +493,12 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
             raise ValueError('target not in est.classes_, got {}'.format(
                 target))
     else:
-        # regression and binary classification
         target_idx = 0
 
     X = check_array(X)
     n_features = X.shape[1]
 
-    # convert feature_names to list
     if feature_names is None:
-        # if feature_names is None, use feature indices as name
         feature_names = [str(i) for i in range(n_features)]
     elif isinstance(feature_names, np.ndarray):
         feature_names = feature_names.tolist()
@@ -572,7 +513,6 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
                 raise ValueError('Feature %s not in feature_names' % fx)
         return int(fx)
 
-    # convert features into a seq of int tuples
     tmp_features = []
     for fxs in features:
         if isinstance(fxs, (numbers.Integral, str)):
@@ -601,7 +541,6 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
                              'len(feature_names) = {0}, got {1}.'
                              .format(len(feature_names), i))
 
-    # compute averaged predictions
     pd_results = Parallel(n_jobs=n_jobs, verbose=verbose)(
         delayed(partial_dependence)(estimator, X, fxs,
                                     response_method=response_method,
@@ -610,12 +549,7 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
                                     percentiles=percentiles)
         for fxs in features)
 
-    # For multioutput regression, we can only check the validity of target
-    # now that we have the predictions.
-    # Also note: as multiclass-multioutput classifiers are not supported,
-    # multiclass and multioutput scenario are mutually exclusive. So there is
-    # no risk of overwriting target_idx here.
-    avg_preds, _ = pd_results[0]  # checking the first result is enough
+    avg_preds, _ = pd_results[0]
     if is_regressor(estimator) and avg_preds.shape[0] > 1:
         if target is None:
             raise ValueError(
@@ -625,7 +559,6 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
                 'target must be in [0, n_tasks], got {}.'.format(target))
         target_idx = target
 
-    # get global min and max average predictions of PD grouped by plot type
     pdp_lim = {}
     for avg_preds, values in pd_results:
         min_pd = avg_preds[target_idx].min()
@@ -655,81 +588,6 @@ def plot_partial_dependence(estimator, X, features, feature_names=None,
 
 
 class PartialDependenceDisplay:
-    """Partial Dependence Plot (PDP) visualization.
-
-    It is recommended to use
-    :func:`~sklearn.inspection.plot_partial_dependence` to create a
-    :class:`~sklearn.inspection.PartialDependenceDisplay`. All parameters are
-    stored as attributes.
-
-    Read more in
-    :ref:`sphx_glr_auto_examples_plot_partial_dependence_visualization_api.py`
-    and the :ref:`User Guide <visualizations>`.
-
-        .. versionadded:: 0.22
-
-    Parameters
-    ----------
-    pd_results : list of (ndarray, ndarray)
-        Results of :func:`~sklearn.inspection.partial_dependence` for
-        ``features``. Each tuple corresponds to a (averaged_predictions, grid).
-
-    features : list of (int,) or list of (int, int)
-        Indices of features for a given plot. A tuple of one integer will plot
-        a partial dependence curve of one feature. A tuple of two integers will
-        plot a two-way partial dependence curve as a contour plot.
-
-    feature_names : list of str
-        Feature names corrsponding to the indicies in ``features``.
-
-    target_idx : int
-        - In a multiclass setting, specifies the class for which the PDPs
-          should be computed. Note that for binary classification, the
-          positive class (index 1) is always used.
-        - In a multioutput setting, specifies the task for which the PDPs
-          should be computed.
-        Ignored in binary classification or classical regression settings.
-
-    pdp_lim : dict
-        Global min and max average predictions, such that all plots will have
-        the same scale and y limits. `pdp_lim[1]` is the global min and max for
-        single partial dependence curves. `pdp_lim[2]` is the global min and
-        max for two-way partial dependence curves.
-
-    deciles : dict
-        Deciles for feature indices in ``features``.
-
-    Attributes
-    ----------
-    bounding_ax_ : matplotlib Axes or None
-        If `ax` is an axes or None, the `bounding_ax_` is the axes where the
-        grid of partial dependence plots are drawn. If `ax` is a list of axes
-        or a numpy array of axes, `bounding_ax_` is None.
-
-    axes_ : ndarray of matplotlib Axes
-        If `ax` is an axes or None, `axes_[i, j]` is the axes on the i-th row
-        and j-th column. If `ax` is a list of axes, `axes_[i]` is the i-th item
-        in `ax`. Elements that are None corresponds to a nonexisting axes in
-        that position.
-
-    lines_ : ndarray of matplotlib Artists
-        If `ax` is an axes or None, `line_[i, j]` is the partial dependence
-        curve on the i-th row and j-th column. If `ax` is a list of axes,
-        `lines_[i]` is the partial dependence curve corresponding to the i-th
-        item in `ax`. Elements that are None corresponds to a nonexisting axes
-        or an axes that does not include a line plot.
-
-    contours_ : ndarray of matplotlib Artists
-        If `ax` is an axes or None, `contours_[i, j]` is the partial dependence
-        plot on the i-th row and j-th column. If `ax` is a list of axes,
-        `contours_[i]` is the partial dependence plot corresponding to the i-th
-        item in `ax`. Elements that are None corresponds to a nonexisting axes
-        or an axes that does not include a contour plot.
-
-    figure_ : matplotlib Figure
-        Figure containing partial dependence plots.
-
-    """
     def __init__(self, pd_results, features, feature_names, target_idx,
                  pdp_lim, deciles):
         self.pd_results = pd_results
@@ -740,36 +598,6 @@ class PartialDependenceDisplay:
         self.deciles = deciles
 
     def plot(self, ax=None, n_cols=3, line_kw=None, contour_kw=None):
-        """Plot partial dependence plots.
-
-        Parameters
-        ----------
-        ax : Matplotlib axes or array-like of Matplotlib axes, default=None
-            - If a single axis is passed in, it is treated as a bounding axes
-                and a grid of partial depedendence plots will be drawn within
-                these bounds. The `n_cols` parameter controls the number of
-                columns in the grid.
-            - If an array-like of axes are passed in, the partial dependence
-                plots will be drawn directly into these axes.
-            - If `None`, a figure and a bounding axes is created and treated
-                as the single axes case.
-
-        n_cols : int, default=3
-            The maximum number of columns in the grid plot. Only active when
-            `ax` is a single axes or `None`.
-
-        line_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.plot` call.
-            For one-way partial dependence plots.
-
-        contour_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.contourf`
-            call for two-way partial dependence plots.
-
-        Returns
-        -------
-        display: :class:`~sklearn.inspection.PartialDependenceDisplay`
-        """
 
         check_matplotlib_support("plot_partial_dependence")
         import matplotlib.pyplot as plt  # noqa
@@ -792,8 +620,6 @@ class PartialDependenceDisplay:
         n_features = len(self.features)
 
         if isinstance(ax, plt.Axes):
-            # If ax has visible==False, it has most likely been set to False
-            # by a previous call to plot.
             if not ax.get_visible():
                 raise ValueError("The ax was already used in another plot "
                                  "function, please set ax=display.axes_ "
@@ -818,7 +644,7 @@ class PartialDependenceDisplay:
             for i, spec in zip(range(n_features), gs):
                 axes_ravel[i] = self.figure_.add_subplot(spec)
 
-        else:  # array-like
+        else:
             ax = check_array(ax, dtype=object, ensure_2d=False)
 
             if ax.ndim == 1 and ax.shape[0] != n_features:
@@ -830,7 +656,6 @@ class PartialDependenceDisplay:
             self.lines_ = np.empty_like(ax, dtype=np.object)
             self.contours_ = np.empty_like(ax, dtype=np.object)
 
-        # create contour levels for two-way plots
         if 2 in self.pdp_lim:
             Z_level = np.linspace(*self.pdp_lim[2], num=8)
         lines_ravel = self.lines_.ravel(order='C')
@@ -845,7 +670,6 @@ class PartialDependenceDisplay:
                                           avg_preds[self.target_idx].ravel(),
                                           **line_kw)[0]
             else:
-                # contour plot
                 XX, YY = np.meshgrid(values[0], values[1])
                 Z = avg_preds[self.target_idx].T
                 CS = axi.contour(XX, YY, Z, levels=Z_level, linewidths=0.5,
@@ -869,13 +693,11 @@ class PartialDependenceDisplay:
                 axi.set_ylabel('Partial dependence')
                 axi.set_ylim(self.pdp_lim[1])
             else:
-                # contour plot
                 trans = transforms.blended_transform_factory(axi.transAxes,
                                                              axi.transData)
                 xlim = axi.get_xlim()
                 axi.hlines(self.deciles[fx[1]], 0, 0.05, transform=trans,
                            color='k')
-                # hline erases xlim
                 axi.set_ylabel(self.feature_names[fx[1]])
                 axi.set_xlim(xlim)
         return self

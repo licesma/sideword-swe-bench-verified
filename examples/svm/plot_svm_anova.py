@@ -1,13 +1,3 @@
-"""
-=================================================
-SVM-Anova: SVM with univariate feature selection
-=================================================
-
-This example shows how to perform univariate feature selection before running a
-SVC (support vector classifier) to improve the classification scores. We use
-the iris dataset (4 features) and add 36 non-informative features. We can find
-that our model achieves best performance when we select around 10% of features.
-"""
 print(__doc__)
 
 import numpy as np
@@ -20,22 +10,14 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
 
-# #############################################################################
-# Import some data to play with
 X, y = load_iris(return_X_y=True)
-# Add non-informative features
 np.random.seed(0)
 X = np.hstack((X, 2 * np.random.random((X.shape[0], 36))))
 
-# #############################################################################
-# Create a feature-selection transform, a scaler and an instance of SVM that we
-# combine together to have an full-blown estimator
 clf = Pipeline([('anova', SelectPercentile(chi2)),
                 ('scaler', StandardScaler()),
                 ('svc', SVC(gamma="auto"))])
 
-# #############################################################################
-# Plot the cross-validation score as a function of percentile of features
 score_means = list()
 score_stds = list()
 percentiles = (1, 3, 6, 10, 15, 20, 30, 40, 60, 80, 100)

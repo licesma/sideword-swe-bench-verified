@@ -1,0 +1,12 @@
+sideword/1  examples/covariance/plot_robust_vs_empirical_covariance.py  11 records  ~840 tok
+<module>                                                  doc   54L
+n_samples                                                 lead  1L
+err_loc_mcd                                               lead  1L
+<module>#for:i, n_outliers in enumerate(range_n_outliers) lead  1L
+X                                                         lead  1L
+outliers_index                                            lead  1L
+mcd                                                       lead  1L
+<module>#for:i, n_outliers in enumerate(range_n_outliers)/for:j in range(repeat)/assign:err_loc_mcd[i, j] lead  1L
+<module>#for:i, n_outliers in enumerate(range_n_outliers)/for:j in range(repeat)/assign:err_loc_emp_full[i, j] lead  2L
+pure_X                                                    lead  2L
+font_prop                                                 lead  1L

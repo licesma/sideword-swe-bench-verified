@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_ward_structured_vs_unstructured.py  9 records  ~490 tok
+<module>                           doc   20L
+<module>#call:print~1              lead  4L
+n_samples                          lead  2L
+<module>#assign:X[:, 1]            lead  1L
+<module>#call:print~2              lead  2L
+fig                                lead  2L
+<module>#import:sklearn.neighbors  lead  2L
+<module>#call:print~5              lead  2L
+<module>#assign:fig~2              lead  2L

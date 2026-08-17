@@ -1,0 +1,30 @@
+sideword/1  sklearn/utils/multiclass.py  29 records  ~1440 tok
+<module>#import:collections.abc                           lead   3L
+<module>                                                  doc    5L
+unique_labels#if:not ys                                   post   1L
+unique_labels#if:label_type == "multilabel-indicator" and len(set(check_array(y, ['csr', 'csc', 'coo']).shape[1] for y in ys)) > 1 lead   1L
+unique_labels#assign:_unique_labels                       lead   1L
+unique_labels#if:len(set(isinstance(label, str) for label in ys_labels)) > 1 lead   1L
+is_multilabel#if:issparse(y)/return                       lead   1L
+is_multilabel#if:issparse(y)/else/return                  lead   1L
+check_classification_targets                              doc    10L
+type_of_target#try~1/except:ValueError/return             lead   1L
+type_of_target#try~2                                      lead   1L
+type_of_target#if:y.ndim > 2 or (y.dtype == object and len(y) and not isinstance(y.flat[0], str)) lead   1L
+type_of_target#if:y.ndim > 2 or (y.dtype == object and len(y) and not isinstance(y.flat[0], str))/return trail  1L
+type_of_target#if:y.ndim == 2 and y.shape[1] == 0/return  trail  1L
+type_of_target#if:y.ndim == 2 and y.shape[1] > 1/assign:suffix trail  1L
+type_of_target#if:y.ndim == 2 and y.shape[1] > 1/else/assign:suffix trail  1L
+type_of_target#if:y.dtype.kind == 'f' and np.any(y != y.astype(int)) lead   1L
+type_of_target#if:y.dtype.kind == 'f' and np.any(y != y.astype(int))/call:_assert_all_finite lead   1L
+type_of_target#if:(len(np.unique(y)) > 2) or (y.ndim >= 2 and len(y[0]) > 1)/return trail  1L
+type_of_target#if:(len(np.unique(y)) > 2) or (y.ndim >= 2 and len(y[0]) > 1)/else/return trail  1L
+_check_partial_fit_first_call                             doc    13L
+_check_partial_fit_first_call#if:getattr(clf, 'classes_', None) is None and classes is None/elif:classes is not None/if:getattr(clf, 'classes_', None) is not None/else/assign:clf.classes_ lead   1L
+_check_partial_fit_first_call#return                      lead   2L
+class_distribution                                        doc    22L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:sample_weight is not None lead   1L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:0 in classes_k lead   2L
+class_distribution#if:issparse(y)/for:k in range(n_outputs)/if:0 not in classes_k and y_nnz[k] < y.shape[0] lead   2L
+_ovr_decision_function                                    doc    18L
+_ovr_decision_function#assign:transformed_confidences     lead   7L

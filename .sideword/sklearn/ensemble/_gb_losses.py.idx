@@ -1,0 +1,56 @@
+sideword/1  sklearn/ensemble/_gb_losses.py  55 records  ~4060 tok
+<module>                                                  doc    3L
+LossFunction                                              doc    14L
+LossFunction.init_estimator                               doc    1L
+LossFunction.__call__                                     doc    13L
+LossFunction.negative_gradient                            doc    11L
+LossFunction.update_terminal_regions                      doc    28L
+LossFunction.update_terminal_regions#assign:terminal_regions lead   1L
+LossFunction.update_terminal_regions#assign:masked_terminal_regions lead   1L
+LossFunction.update_terminal_regions#for:leaf in np.where(tree.children_left == TREE_LEAF)[0] lead   1L
+LossFunction.update_terminal_regions#assign:raw_predictions[:, k] lead   1L
+LossFunction._update_terminal_region                      doc    1L
+LossFunction.get_init_raw_predictions                     doc    17L
+RegressionLossFunction                                    doc    7L
+RegressionLossFunction.check_init_estimator               doc    7L
+LeastSquaresError                                         doc    8L
+LeastSquaresError.__call__                                doc    13L
+LeastSquaresError.negative_gradient                       doc    11L
+LeastSquaresError.update_terminal_regions                 doc    27L
+LeastSquaresError.update_terminal_regions#assign:raw_predictions[:, k] lead   1L
+LeastAbsoluteError                                        doc    7L
+LeastAbsoluteError.__call__                               doc    13L
+LeastAbsoluteError.negative_gradient                      doc    13L
+LeastAbsoluteError._update_terminal_region                doc    1L
+HuberLossFunction                                         doc    17L
+HuberLossFunction.__call__                                doc    14L
+HuberLossFunction.negative_gradient                       doc    14L
+QuantileLossFunction                                      doc    13L
+QuantileLossFunction.__call__                             doc    14L
+QuantileLossFunction.negative_gradient                    doc    11L
+ClassificationLossFunction                                doc    1L
+ClassificationLossFunction._raw_prediction_to_proba       doc    13L
+ClassificationLossFunction._raw_prediction_to_decision    doc    13L
+ClassificationLossFunction.check_init_estimator           doc    7L
+BinomialDeviance                                          doc    10L
+BinomialDeviance.__init__#call:super().__init__           lead   1L
+BinomialDeviance.init_estimator#return                    lead   2L
+BinomialDeviance.__call__                                 doc    14L
+BinomialDeviance.__call__#assign:raw_predictions          lead   1L
+BinomialDeviance.negative_gradient                        doc    11L
+BinomialDeviance._update_terminal_region                  doc    8L
+BinomialDeviance._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+BinomialDeviance.get_init_raw_predictions#assign:raw_predictions lead   1L
+MultinomialDeviance                                       doc    10L
+MultinomialDeviance.__call__                              doc    14L
+MultinomialDeviance.__call__#assign:Y                     lead   1L
+MultinomialDeviance.negative_gradient                     doc    14L
+MultinomialDeviance._update_terminal_region               doc    1L
+MultinomialDeviance._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+ExponentialLoss                                           doc    13L
+ExponentialLoss.__init__#call:super().__init__            lead   1L
+ExponentialLoss.__call__                                  doc    14L
+ExponentialLoss.negative_gradient                         doc    11L
+ExponentialLoss._update_terminal_region#if:abs(denominator) < 1e-150 lead   1L
+ExponentialLoss.get_init_raw_predictions#assign:raw_predictions lead   3L
+LOSS_FUNCTIONS#key:deviance                               trail  1L

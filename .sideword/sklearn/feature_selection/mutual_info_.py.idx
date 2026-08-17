@@ -1,0 +1,13 @@
+sideword/1  sklearn/feature_selection/mutual_info_.py  12 records  ~2970 tok
+<module>                                          lead  2L
+_compute_mi_cc                                    doc   29L
+_compute_mi_cc#assign:nn                          lead  1L
+_compute_mi_cc#call:nn.set_params                 lead  2L
+_compute_mi_cd                                    doc   31L
+_compute_mi_cd#assign:mask                        lead  1L
+_compute_mi                                       doc   5L
+_iterate_columns                                  doc   15L
+_estimate_mi                                      doc   50L
+_estimate_mi#if:np.any(continuous_mask)/assign:X  lead  1L
+mutual_info_regression                            doc   73L
+mutual_info_classif                               doc   73L

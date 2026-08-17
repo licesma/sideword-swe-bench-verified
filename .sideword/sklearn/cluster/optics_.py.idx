@@ -1,0 +1,45 @@
+sideword/1  sklearn/cluster/optics_.py  44 records  ~6860 tok
+<module>                                                  doc    11L
+OPTICS                                                    doc    171L
+OPTICS.fit                                                doc    20L
+OPTICS.fit#if:self.cluster_method == 'xi'                 lead   1L
+_compute_core_distances_                                  lead   1L
+_compute_core_distances_                                  doc    22L
+compute_optics_graph                                      doc    104L
+compute_optics_graph#assign:reachability_                 lead   1L
+compute_optics_graph#assign:core_distances_               lead   3L
+compute_optics_graph#assign:core_distances_[core_distances_ > max_eps] lead   1L
+compute_optics_graph#assign:processed                     lead   4L
+compute_optics_graph#for:ordering_idx in range(X.shape[0])/assign:index lead   2L
+_set_reach_dist#assign:indices                            lead   3L
+_set_reach_dist#assign:unproc                             lead   1L
+_set_reach_dist#if:not unproc.size                        lead   1L
+_set_reach_dist#if:metric == 'precomputed'                lead   1L
+_set_reach_dist#if:metric == 'precomputed'/else/if:metric == 'minkowski' and 'p' not in _params/assign:_params['p'] lead   2L
+cluster_optics_dbscan                                     doc    28L
+cluster_optics_xi                                         doc    47L
+_extend_region                                            doc    40L
+_extend_region#while:index < n_samples                    lead   1L
+_extend_region#while:index < n_samples/if:steep_point[index]/elif:not xward_point[index]/assign:non_xward_points lead   1L
+_extend_region#while:index < n_samples/if:steep_point[index]/elif:not xward_point[index]/if:non_xward_points > min_samples lead   2L
+_update_filter_sdas                                       doc    3L
+_correct_predecessor                                      doc    10L
+_xi_cluster                                               doc    37L
+_xi_cluster#assign:reachability_plot                      lead   3L
+_xi_cluster#assign:sdas                                   trail  1L
+_xi_cluster#assign:mib                                    trail  1L
+_xi_cluster#with:np.errstate(invalid='ignore')            lead   4L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward)) lead   2L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_index < index lead   2L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index] lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:reachability_plot[c_end + 1] * xi_complement < D['mib'] lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/assign:D_max lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:D_max * xi_complement >= reachability_plot[c_end + 1]/while:reachability_plot[c_start + 1] > reachability_plot[c_end + 1] and c_start < D['end'] lead   2L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:D_max * xi_complement >= reachability_plot[c_end + 1]/elif:reachability_plot[c_end + 1] * xi_complement >= D_max/while:reachability_plot[c_end - 1] > D_max and c_end > U_start lead   6L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:predecessor_correction lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:c_end - c_start + 1 < min_cluster_size lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:c_start > D['end'] lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/for:D in sdas/if:c_end < U_start lead   1L
+_xi_cluster#for:steep_index in iter(np.flatnonzero(steep_upward | steep_downward))/if:steep_downward[steep_index]/else/call:U_clusters.reverse lead   1L
+_extract_xi_labels                                        doc    17L

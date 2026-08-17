@@ -1,0 +1,11 @@
+sideword/1  examples/neighbors/plot_kde_1d.py  10 records  ~580 tok
+<module>                                                  doc   28L
+<module>#import:numpy                                     lead  2L
+<module>#if:LooseVersion(matplotlib.__version__) >= '2.1' lead  1L
+<module>#call:np.random.seed~1                            lead  2L
+<module>#call:ax[0, 0].hist                               lead  1L
+<module>#call:ax[0, 1].hist                               lead  1L
+kde                                                       lead  1L
+<module>#assign:kde~2                                     lead  1L
+<module>#assign:X_plot~2                                  lead  2L
+<module>#assign:N~2                                       lead  2L

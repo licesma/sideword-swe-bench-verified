@@ -1,10 +1,4 @@
-"""Truncated SVD for sparse matrices, aka latent semantic analysis (LSA).
-"""
 
-# Author: Lars Buitinck
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Michael Becker <mike@beckerfuffle.com>
-# License: 3-clause BSD.
 
 import numpy as np
 import scipy.sparse as sp
@@ -124,46 +118,16 @@ class TruncatedSVD(TransformerMixin, BaseEstimator):
         self.tol = tol
 
     def fit(self, X, y=None):
-        """Fit LSI model on training data X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-
-        Returns
-        -------
-        self : object
-            Returns the transformer object.
-        """
         self.fit_transform(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit LSI model to X and perform dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-
-        Returns
-        -------
-        X_new : array, shape (n_samples, n_components)
-            Reduced version of X. This will always be a dense array.
-        """
         X = check_array(X, accept_sparse=['csr', 'csc'],
                         ensure_min_features=2)
         random_state = check_random_state(self.random_state)
 
         if self.algorithm == "arpack":
             U, Sigma, VT = svds(X, k=self.n_components, tol=self.tol)
-            # svds doesn't abide by scipy.linalg.svd/randomized_svd
-            # conventions, so reverse its outputs.
             Sigma = Sigma[::-1]
             U, VT = svd_flip(U[:, ::-1], VT[::-1])
 
@@ -181,7 +145,6 @@ class TruncatedSVD(TransformerMixin, BaseEstimator):
 
         self.components_ = VT
 
-        # Calculate explained variance & explained variance ratio
         X_transformed = U * Sigma
         self.explained_variance_ = exp_var = np.var(X_transformed, axis=0)
         if sp.issparse(X):
@@ -190,40 +153,14 @@ class TruncatedSVD(TransformerMixin, BaseEstimator):
         else:
             full_var = np.var(X, axis=0).sum()
         self.explained_variance_ratio_ = exp_var / full_var
-        self.singular_values_ = Sigma  # Store the singular values.
+        self.singular_values_ = Sigma
 
         return X_transformed
 
     def transform(self, X):
-        """Perform dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            New data.
-
-        Returns
-        -------
-        X_new : array, shape (n_samples, n_components)
-            Reduced version of X. This will always be a dense array.
-        """
         X = check_array(X, accept_sparse='csr')
         return safe_sparse_dot(X, self.components_.T)
 
     def inverse_transform(self, X):
-        """Transform X back to its original space.
-
-        Returns an array X_original whose transform would be X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_components)
-            New data.
-
-        Returns
-        -------
-        X_original : array, shape (n_samples, n_features)
-            Note that this is always a dense array.
-        """
         X = check_array(X)
         return np.dot(X, self.components_)

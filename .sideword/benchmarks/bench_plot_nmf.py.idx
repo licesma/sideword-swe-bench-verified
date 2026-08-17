@@ -1,0 +1,26 @@
+sideword/1  benchmarks/bench_plot_nmf.py  25 records  ~1330 tok
+<module>                                                  doc    3L
+<module>                                                  lead   4L
+_norm                                                     lead   7L
+_norm                                                     doc    3L
+_nls_subproblem                                           doc    49L
+_nls_subproblem#assign:gamma                              lead   1L
+_nls_subproblem#for:n_iter in range(1, max_iter + 1)/if:_norm(grad * np.logical_or(grad < 0, H > 0)) < tol lead   2L
+_nls_subproblem#for:n_iter in range(1, max_iter + 1)/for:inner_iter in range(20)/assign:Hn~1 lead   1L
+_nls_subproblem#for:n_iter in range(1, max_iter + 1)/for:inner_iter in range(20)/assign:Hn~2 lead   1L
+_fit_projected_gradient#assign:tolW                       lead   1L
+_fit_projected_gradient#for:n_iter in range(1, max_iter + 1)/assign:proj_grad_W lead   1L
+_fit_projected_gradient#for:n_iter in range(1, max_iter + 1)/assign:Wt, gradWt, iterW lead   1L
+_fit_projected_gradient#for:n_iter in range(1, max_iter + 1)/assign:H, gradH, iterH lead   1L
+_fit_projected_gradient#assign:H[H == 0]                  trail  1L
+_PGNMF                                                    doc    6L
+_PGNMF._fit_transform#if:self.init == 'custom' and update_H lead   1L
+_PGNMF._fit_transform#if:update_H                         trail  1L
+_PGNMF._fit_transform#if:update_H/else                    trail  1L
+plot_results                                              lead   3L
+bench_one#decorator:mem.cache                             lead   2L
+run_bench#for:name, clf_type, iter_range, clf_params in clfs/for:rs, init in enumerate(('nndsvd', 'nndsvdar', 'random'))/for:max_iter in iter_range/call:print lead   1L
+run_bench#assign:results_df                               lead   1L
+run_bench#call:plot_results                               lead   1L
+plot_name                                                 lead   1L
+<module>#if:__name__ == '__main__'/assign:plot_name~2     lead   1L

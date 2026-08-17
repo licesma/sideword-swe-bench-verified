@@ -88,44 +88,17 @@ class KNNImputer(TransformerMixin, BaseEstimator):
 
     def _calc_impute(self, dist_pot_donors, n_neighbors,
                      fit_X_col, mask_fit_X_col):
-        """Helper function to impute a single column.
-
-        Parameters
-        ----------
-        dist_pot_donors : ndarray of shape (n_receivers, n_potential_donors)
-            Distance matrix between the receivers and potential donors from
-            training set. There must be at least one non-nan distance between
-            a receiver and a potential donor.
-
-        n_neighbors : int
-            Number of neighbors to consider.
-
-        fit_X_col : ndarray of shape (n_potential_donors,)
-            Column of potential donors from training set.
-
-        mask_fit_X_col : ndarray of shape (n_potential_donors,)
-            Missing mask for fit_X_col.
-
-        Returns
-        -------
-        imputed_values: ndarray of shape (n_receivers,)
-            Imputed values for receiver.
-        """
-        # Get donors
         donors_idx = np.argpartition(dist_pot_donors, n_neighbors - 1,
                                      axis=1)[:, :n_neighbors]
 
-        # Get weight matrix from from distance matrix
         donors_dist = dist_pot_donors[
             np.arange(donors_idx.shape[0])[:, None], donors_idx]
 
         weight_matrix = _get_weights(donors_dist, self.weights)
 
-        # fill nans with zeros
         if weight_matrix is not None:
             weight_matrix[np.isnan(weight_matrix)] = 0.0
 
-        # Retrieve donor values and calculate kNN average
         donors = fit_X_col.take(donors_idx)
         donors_mask = mask_fit_X_col.take(donors_idx)
         donors = np.ma.array(donors, mask=donors_mask)
@@ -133,20 +106,7 @@ class KNNImputer(TransformerMixin, BaseEstimator):
         return np.ma.average(donors, axis=1, weights=weight_matrix).data
 
     def fit(self, X, y=None):
-        """Fit the imputer on X.
 
-        Parameters
-        ----------
-        X : array-like shape of (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        self : object
-        """
-
-        # Check data integrity and calling arguments
         if not is_scalar_nan(self.missing_values):
             force_all_finite = True
         else:
@@ -168,19 +128,6 @@ class KNNImputer(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Impute all missing values in X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        X : array-like of shape (n_samples, n_output_features)
-            The imputed dataset. `n_output_features` is the number of features
-            that is not always missing during `fit`.
-        """
 
         check_is_fitted(self)
         if not is_scalar_nan(self.missing_values):
@@ -197,36 +144,30 @@ class KNNImputer(TransformerMixin, BaseEstimator):
         mask = _get_mask(X, self.missing_values)
         mask_fit_X = self._mask_fit_X
 
-        # Removes columns where the training data is all nan
         if not np.any(mask):
             valid_mask = ~np.all(mask_fit_X, axis=0)
             return X[:, valid_mask]
 
         row_missing_idx = np.flatnonzero(mask.any(axis=1))
 
-        # Pairwise distances between receivers and fitted samples
         dist = pairwise_distances(X[row_missing_idx, :], self._fit_X,
                                   metric=self.metric,
                                   missing_values=self.missing_values,
                                   force_all_finite=force_all_finite)
 
-        # Maps from indices from X to indices in dist matrix
         dist_idx_map = np.zeros(X.shape[0], dtype=np.int)
         dist_idx_map[row_missing_idx] = np.arange(row_missing_idx.shape[0])
 
         non_missing_fix_X = np.logical_not(mask_fit_X)
 
-        # Find and impute missing
         valid_idx = []
         for col in range(X.shape[1]):
 
             potential_donors_idx = np.flatnonzero(non_missing_fix_X[:, col])
 
-            # column was all missing during training
             if len(potential_donors_idx) == 0:
                 continue
 
-            # column has no missing values
             if not np.any(mask[:, col]):
                 valid_idx.append(col)
                 continue
@@ -235,11 +176,9 @@ class KNNImputer(TransformerMixin, BaseEstimator):
 
             receivers_idx = np.flatnonzero(mask[:, col])
 
-            # distances for samples that needed imputation for column
             dist_subset = (dist[dist_idx_map[receivers_idx]]
                                [:, potential_donors_idx])
 
-            # receivers with all nan distances impute with mean
             all_nan_dist_mask = np.isnan(dist_subset).all(axis=1)
             all_nan_receivers_idx = receivers_idx[all_nan_dist_mask]
 
@@ -249,10 +188,8 @@ class KNNImputer(TransformerMixin, BaseEstimator):
                 X[all_nan_receivers_idx, col] = col_mean
 
                 if len(all_nan_receivers_idx) == len(receivers_idx):
-                    # all receivers imputed with mean
                     continue
 
-                # receivers with at least one defined distance
                 receivers_idx = receivers_idx[~all_nan_dist_mask]
                 dist_subset = (dist[dist_idx_map[receivers_idx]]
                                    [:, potential_donors_idx])

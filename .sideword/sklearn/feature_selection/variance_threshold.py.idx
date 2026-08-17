@@ -1,0 +1,5 @@
+sideword/1  sklearn/feature_selection/variance_threshold.py  4 records  ~180 tok
+<module>                                                  lead   2L
+VarianceThreshold.fit                                     doc    15L
+VarianceThreshold.fit#if:hasattr(X, "toarray")            trail  1L
+VarianceThreshold.fit#if:self.threshold == 0/assign:self.variances_ lead   2L

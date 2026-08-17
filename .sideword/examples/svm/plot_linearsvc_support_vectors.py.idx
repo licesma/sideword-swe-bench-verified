@@ -1,0 +1,5 @@
+sideword/1  examples/svm/plot_linearsvc_support_vectors.py  4 records  ~150 tok
+<module>                doc   10L
+clf                     lead  1L
+decision_function       lead  1L
+support_vector_indices  lead  2L

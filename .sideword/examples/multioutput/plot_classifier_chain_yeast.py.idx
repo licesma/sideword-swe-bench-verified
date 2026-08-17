@@ -1,0 +1,7 @@
+sideword/1  examples/multioutput/plot_classifier_chain_yeast.py  6 records  ~620 tok
+<module>                 doc   33L
+<module>#import:numpy    lead  2L
+<module>#assign:X, Y     lead  1L
+base_lr                  lead  2L
+chains                   lead  2L
+<module>#assign:fig, ax  lead  3L

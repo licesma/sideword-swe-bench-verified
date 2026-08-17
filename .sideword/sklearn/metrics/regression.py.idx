@@ -1,0 +1,17 @@
+sideword/1  sklearn/metrics/regression.py  16 records  ~1070 tok
+<module>                                                  doc   8L
+<module>                                                  lead  14L
+_check_reg_targets                                        doc   33L
+mean_absolute_error#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:multioutput lead  1L
+mean_squared_error#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:multioutput lead  1L
+explained_variance_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/return lead  1L
+explained_variance_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:avg_weights lead  1L
+r2_score#assign:output_scores[nonzero_numerator & ~nonzero_denominator] lead  2L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/return lead  1L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'uniform_average'/assign:avg_weights lead  1L
+r2_score#if:isinstance(multioutput, str)/if:multioutput == 'raw_values'/elif:multioutput == 'variance_weighted'/if:not np.any(nonzero_denominator) lead  1L
+mean_tweedie_deviance#if:power < 0/if:(y_pred <= 0).any() lead  1L
+mean_tweedie_deviance#if:power < 0/elif:power == 0/assign:dev lead  1L
+mean_tweedie_deviance#if:power < 0/elif:power == 1/if:(y_true < 0).any() or (y_pred <= 0).any() lead  1L
+mean_tweedie_deviance#if:power < 0/elif:power == 2/if:(y_true <= 0).any() or (y_pred <= 0).any() lead  1L
+mean_tweedie_deviance#if:power < 0/else/if:power < 2/if:(y_true < 0).any() or (y_pred <= 0).any() lead  1L

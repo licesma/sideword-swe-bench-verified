@@ -1,0 +1,11 @@
+sideword/1  examples/plot_anomaly_comparison.py  10 records  ~960 tok
+<module>                                                  doc    52L
+<module>#import:time                                      lead   3L
+n_samples                                                 lead   1L
+anomaly_algorithms                                        lead   1L
+blobs_params                                              lead   1L
+<module>#assign:xx, yy                                    lead   1L
+X                                                         lead   1L
+<module>#for:i_dataset, X in enumerate(datasets)/for:name, algorithm in anomaly_algorithms/if:name == "Local Outlier Factor" lead   1L
+<module>#for:i_dataset, X in enumerate(datasets)/for:name, algorithm in anomaly_algorithms/if:name != "Local Outlier Factor" lead   1L
+<module>#for:i_dataset, X in enumerate(datasets)/for:name, algorithm in anomaly_algorithms/if:name != "Local Outlier Factor" trail  1L

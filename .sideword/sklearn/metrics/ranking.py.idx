@@ -1,0 +1,37 @@
+sideword/1  sklearn/metrics/ranking.py  36 records  ~3720 tok
+<module>                                                  doc    8L
+<module>                                                  lead   9L
+auc#if:isinstance(area, np.memmap)/assign:area            lead   3L
+average_precision_score._binary_uninterpolated_average_precision#return lead   3L
+_binary_roc_auc_score                                     doc    1L
+_binary_roc_auc_score#assign:stop                         lead   1L
+_binary_roc_auc_score#assign:min_area                     lead   2L
+roc_auc_score#if:y_type == "multiclass" or (y_type == "binary" and y_score.ndim == 2 and y_score.shape[1] > 2)/if:max_fpr is not None and max_fpr != 1. lead   1L
+roc_auc_score#if:y_type == "multiclass" or (y_type == "binary" and y_score.ndim == 2 and y_score.shape[1] > 2)/else trail  1L
+_multiclass_roc_auc_score                                 doc    39L
+_multiclass_roc_auc_score#if:not np.allclose(1, y_score.sum(axis=1)) lead   1L
+_multiclass_roc_auc_score#assign:average_options          lead   1L
+_multiclass_roc_auc_score#if:multi_class == "ovo"/return  lead   1L
+_multiclass_roc_auc_score#if:multi_class == "ovo"/else/assign:y_true_multilabel lead   1L
+_binary_clf_curve                                         doc    33L
+_binary_clf_curve#assign:y_type                           lead   1L
+_binary_clf_curve#assign:classes                          lead   1L
+_binary_clf_curve#assign:y_true~2                         lead   1L
+_binary_clf_curve#assign:desc_score_indices               lead   1L
+_binary_clf_curve#assign:distinct_value_indices           lead   3L
+_binary_clf_curve#assign:tps                              lead   1L
+_binary_clf_curve#if:sample_weight is not None~3/assign:fps lead   2L
+precision_recall_curve#assign:last_ind                    lead   2L
+roc_curve#if:drop_intermediate and len(fps) > 2           lead   9L
+roc_curve#assign:tps                                      lead   2L
+label_ranking_average_precision_score#assign:y_type       lead   1L
+label_ranking_average_precision_score#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/if:relevant.size == 0 or relevant.size == n_labels/assign:aux lead   2L
+coverage_error                                            doc    39L
+label_ranking_loss                                        doc    39L
+label_ranking_loss#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/assign:unique_scores, unique_inverse lead   1L
+label_ranking_loss#for:i, (start, stop) in enumerate(zip(y_true.indptr, y_true.indptr[1:]))/assign:loss[i] lead   4L
+label_ranking_loss#assign:loss[np.logical_or(n_positives == 0, n_positives == n_labels)] lead   2L
+_dcg_sample_scores                                        doc    44L
+_tie_averaged_dcg                                         doc    36L
+_ndcg_sample_scores                                       doc    39L
+_ndcg_sample_scores#assign:normalizing_gain               lead   3L

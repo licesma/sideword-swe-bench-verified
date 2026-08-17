@@ -1,0 +1,127 @@
+sideword/1  sklearn/preprocessing/data.py  126 records  ~9570 tok
+<module>                                                  lead    8L
+_handle_zeros_in_scale                                    doc     3L
+_handle_zeros_in_scale#if:np.isscalar(scale)              lead    1L
+_handle_zeros_in_scale#if:np.isscalar(scale)/elif:isinstance(scale, np.ndarray)/if:copy/assign:scale lead    1L
+scale                                                     doc     58L
+scale#if:sparse.issparse(X)/else/assign:Xr                lead    2L
+scale#if:sparse.issparse(X)/else/if:with_mean~2/if:not np.allclose(mean_1, 0) lead    5L
+scale#if:sparse.issparse(X)/else/if:with_std~2/if:with_mean/if:not np.allclose(mean_2, 0) lead    5L
+MinMaxScaler._reset                                       doc     4L
+MinMaxScaler._reset#if:hasattr(self, 'scale_')            lead    2L
+MinMaxScaler.fit                                          doc     8L
+MinMaxScaler.fit#call:self._reset                         lead    1L
+MinMaxScaler.partial_fit                                  doc     14L
+MinMaxScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_') lead    1L
+MinMaxScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_')/else lead    1L
+MinMaxScaler.transform                                    doc     7L
+MinMaxScaler.inverse_transform                            doc     7L
+minmax_scale                                              doc     54L
+minmax_scale#assign:X                                     lead    2L
+StandardScaler._reset                                     doc     4L
+StandardScaler._reset#if:hasattr(self, 'scale_')          lead    2L
+StandardScaler.fit                                        doc     11L
+StandardScaler.fit#call:self._reset                       lead    1L
+StandardScaler.partial_fit                                doc     19L
+StandardScaler.partial_fit#if:hasattr(self, 'n_samples_seen_') and isinstance(self.n_samples_seen_, numbers.Integral) lead~1  3L
+StandardScaler.partial_fit#if:hasattr(self, 'n_samples_seen_') and isinstance(self.n_samples_seen_, numbers.Integral) lead~2  3L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, 'scale_') lead    1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/if:self.with_std/if:not hasattr(self, 'scale_')/else lead    1L
+StandardScaler.partial_fit#if:sparse.issparse(X)/else/if:not hasattr(self, 'scale_') lead    1L
+StandardScaler.partial_fit#if:np.ptp(self.n_samples_seen_) == 0 lead    3L
+StandardScaler.transform                                  doc     9L
+StandardScaler.inverse_transform                          doc     14L
+MaxAbsScaler._reset                                       doc     4L
+MaxAbsScaler._reset#if:hasattr(self, 'scale_')            lead    2L
+MaxAbsScaler.fit                                          doc     8L
+MaxAbsScaler.fit#call:self._reset                         lead    1L
+MaxAbsScaler.partial_fit                                  doc     14L
+MaxAbsScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_') lead    1L
+MaxAbsScaler.partial_fit#if:not hasattr(self, 'n_samples_seen_')/else lead    1L
+MaxAbsScaler.transform                                    doc     7L
+MaxAbsScaler.inverse_transform                            doc     7L
+maxabs_scale                                              doc     35L
+maxabs_scale#param:X                                      post    1L
+maxabs_scale#assign:X                                     lead    1L
+RobustScaler.fit                                          doc     8L
+RobustScaler.fit#assign:X                                 lead    2L
+RobustScaler.transform                                    doc     7L
+RobustScaler.inverse_transform                            doc     7L
+robust_scale                                              doc     57L
+PolynomialFeatures.get_feature_names                      doc     14L
+PolynomialFeatures.fit                                    doc     13L
+PolynomialFeatures.transform                              doc     26L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:sparse.isspmatrix(X)/else/if:self.include_bias lead    12L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:sparse.isspmatrix(X)/else/assign:XP[:, current_col:current_col + n_features] lead    1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:sparse.isspmatrix(X)/else/for:_ in range(1, self.degree) lead    1L
+PolynomialFeatures.transform#if:sparse.isspmatrix_csr(X)/else/if:sparse.isspmatrix(X)/else/for:_ in range(1, self.degree)/for:feature_idx in range(n_features)/call:np.multiply lead    2L
+normalize                                                 doc     49L
+Normalizer.fit                                            doc     9L
+Normalizer.transform                                      doc     10L
+binarize                                                  doc     25L
+Binarizer.fit                                             doc     9L
+Binarizer.transform                                       doc     12L
+KernelCenterer.__init__#pass                              lead    1L
+KernelCenterer.fit                                        doc     11L
+KernelCenterer.transform                                  doc     14L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~1 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:col~2 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:row lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/assign:data lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~1 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indptr~2 lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:indices lead    1L
+add_dummy_feature#if:sparse.issparse(X)/if:sparse.isspmatrix_coo(X)/elif:sparse.isspmatrix_csc(X)/assign:data lead    1L
+QuantileTransformer._dense_fit                            doc     7L
+QuantileTransformer._sparse_fit                           doc     8L
+QuantileTransformer._sparse_fit#for:feature_idx in range(n_features)/if:not column_data.size/call:self.quantiles_.append lead    2L
+QuantileTransformer.fit                                   doc     14L
+QuantileTransformer.references_                           lead    1L
+QuantileTransformer._transform_col                        doc     1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid='ignore') lead    1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid='ignore') trail   1L
+QuantileTransformer._transform_col#if:not inverse~1/else/with:np.errstate(invalid='ignore')/if:output_distribution == 'normal' post    1L
+QuantileTransformer._transform_col#with:np.errstate(invalid='ignore') lead    1L
+QuantileTransformer._transform_col#with:np.errstate(invalid='ignore') trail   1L
+QuantileTransformer._transform_col#if:not inverse~2/assign:X_col[isfinite_mask] lead    7L
+QuantileTransformer._transform_col#if:not inverse~3       lead    1L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid='ignore') trail   1L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid='ignore')/if:output_distribution == 'normal'/assign:clip_min lead    3L
+QuantileTransformer._transform_col#if:not inverse~3/with:np.errstate(invalid='ignore')/if:output_distribution == 'normal' post    2L
+QuantileTransformer._check_inputs                         doc     1L
+QuantileTransformer._check_inputs#with:np.errstate(invalid='ignore') lead    2L
+QuantileTransformer._check_inputs#with:np.errstate(invalid='ignore') trail   1L
+QuantileTransformer._check_inputs#if:self.output_distribution not in ('normal', 'uniform') lead    1L
+QuantileTransformer._check_is_fitted                      doc     1L
+QuantileTransformer._check_is_fitted#if:X.shape[1] != self.quantiles_.shape[1] lead    1L
+QuantileTransformer._transform                            doc     16L
+QuantileTransformer.transform                             doc     15L
+QuantileTransformer.inverse_transform                     doc     15L
+PowerTransformer.fit                                      doc     16L
+PowerTransformer._fit#if:not self.copy and not force_transform trail   1L
+PowerTransformer._fit#if:not self.copy and not force_transform/assign:X trail   1L
+PowerTransformer._fit#with:np.errstate(invalid='ignore')  trail   1L
+PowerTransformer._fit#if:self.standardize or force_transform/for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid='ignore') trail   1L
+PowerTransformer.transform                                doc     12L
+PowerTransformer.transform#for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid='ignore') trail   1L
+PowerTransformer.inverse_transform                        doc     30L
+PowerTransformer.inverse_transform#for:i, lmbda in enumerate(self.lambdas_)/with:np.errstate(invalid='ignore') trail   1L
+PowerTransformer._box_cox_inverse_tranform                doc     3L
+PowerTransformer._yeo_johnson_inverse_transform           doc     3L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda) < np.spacing(1.) lead    1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda) < np.spacing(1.)/else trail   1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda - 2) > np.spacing(1.) lead    1L
+PowerTransformer._yeo_johnson_inverse_transform#if:abs(lmbda - 2) > np.spacing(1.)/else trail   1L
+PowerTransformer._yeo_johnson_transform                   doc     3L
+PowerTransformer._yeo_johnson_transform#assign:pos        trail   1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda) < np.spacing(1.) lead    1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda) < np.spacing(1.)/else trail   1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda - 2) > np.spacing(1.) lead    1L
+PowerTransformer._yeo_johnson_transform#if:abs(lmbda - 2) > np.spacing(1.)/else trail   1L
+PowerTransformer._box_cox_optimize                        doc     5L
+PowerTransformer._box_cox_optimize#assign:_, lmbda        lead    2L
+PowerTransformer._yeo_johnson_optimize                    doc     5L
+PowerTransformer._yeo_johnson_optimize._neg_log_likelihood doc     2L
+PowerTransformer._yeo_johnson_optimize#assign:x           lead    2L
+PowerTransformer._yeo_johnson_optimize#return             lead    1L
+PowerTransformer._check_input                             doc     16L

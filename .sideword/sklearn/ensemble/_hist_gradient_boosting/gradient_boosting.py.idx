@@ -1,0 +1,68 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py  67 records  ~3490 tok
+<module>                                                  doc    1L
+<module>                                                  lead   1L
+BaseHistGradientBoosting                                  doc    1L
+BaseHistGradientBoosting._validate_parameters             doc    4L
+BaseHistGradientBoosting.fit                              doc    14L
+BaseHistGradientBoosting.fit#assign:acc_find_split_time   trail  1L
+BaseHistGradientBoosting.fit#assign:acc_apply_split_time  trail  1L
+BaseHistGradientBoosting.fit#assign:acc_compute_hist_time trail  1L
+BaseHistGradientBoosting.fit#assign:acc_prediction_time   lead   1L
+BaseHistGradientBoosting.fit#if:not (self.warm_start and self._is_fitted()) lead   3L
+BaseHistGradientBoosting.n_features_                      trail  1L
+BaseHistGradientBoosting._in_fit                          lead   8L
+BaseHistGradientBoosting._use_validation_data             lead   1L
+BaseHistGradientBoosting.fit#if:self.do_early_stopping_ and self._use_validation_data/assign:stratify lead   1L
+BaseHistGradientBoosting.fit#if:self.do_early_stopping_ and self._use_validation_data/assign:X_train, X_val, y_train, y_val lead   3L
+BaseHistGradientBoosting.fit#assign:n_bins                lead   8L
+BaseHistGradientBoosting.fit#assign:n_bins                trail  1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start) lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/call:self._clear_state lead   1L
+BaseHistGradientBoosting._baseline_prediction             lead   5L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/assign:gradients, hessians lead   2L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/assign:self._predictors lead   2L
+BaseHistGradientBoosting.scorer_                          lead   1L
+BaseHistGradientBoosting.scorer_                          trail  1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/assign:raw_predictions_val trail  1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/if:self.do_early_stopping_/if:self.scoring == 'loss' lead   2L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/if:self.do_early_stopping_/if:self.scoring == 'loss'/if:self._use_validation_data lead   8L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/if:self.do_early_stopping_/if:self.scoring == 'loss'/else/assign:self.scorer_/arg:self post   6L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/if:self.do_early_stopping_/if:self.scoring == 'loss'/else/assign:(X_binned_small_train, y_small_train) lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/if:self.max_iter < self.n_iter_ lead   2L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/assign:self.train_score_ lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/assign:raw_predictions lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/if:self.do_early_stopping_ and self.scoring != 'loss'/assign:X_binned_small_train, y_small_train lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/assign:gradients, hessians lead   1L
+BaseHistGradientBoosting.fit#if:not (self._is_fitted() and self.warm_start)/else/assign:predictors lead   1L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/call:self.loss_.update_gradients_and_hessians lead   1L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/call:predictors.append lead   1L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/for:k in range(self.n_trees_per_iteration_) lead   1L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/for:k in range(self.n_trees_per_iteration_)/assign:tic_pred lead   2L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/if:self.do_early_stopping_/if:self.scoring == 'loss'/if:self._use_validation_data lead   1L
+BaseHistGradientBoosting.fit#for:iteration in range(begin_at_stage, self.max_iter)/if:should_early_stop lead   1L
+BaseHistGradientBoosting.fit#del:self._in_fit             trail  1L
+BaseHistGradientBoosting._clear_state                     doc    1L
+BaseHistGradientBoosting._get_small_trainset              doc    5L
+BaseHistGradientBoosting._check_early_stopping_scorer     doc    4L
+BaseHistGradientBoosting._check_early_stopping_loss       doc    4L
+BaseHistGradientBoosting._should_stop                     doc    4L
+BaseHistGradientBoosting._should_stop#assign:tol          lead   4L
+BaseHistGradientBoosting._bin_data                        doc    5L
+BaseHistGradientBoosting._bin_data#if:is_training_data/assign:X_binned/arg:X trail  1L
+BaseHistGradientBoosting._bin_data#if:is_training_data/else/assign:X_binned~1/arg:X trail  1L
+BaseHistGradientBoosting._bin_data#if:is_training_data/else/assign:X_binned~2 lead   2L
+BaseHistGradientBoosting._print_iteration_stats           doc    1L
+BaseHistGradientBoosting._print_iteration_stats#if:self.do_early_stopping_/if:self.scoring == 'loss'/assign:factor trail  1L
+BaseHistGradientBoosting._raw_predict                     doc    12L
+BaseHistGradientBoosting._compute_partial_dependence_recursion doc    17L
+BaseHistGradientBoosting._compute_partial_dependence_recursion#for:predictors_of_ith_iteration in self._predictors post   2L
+HistGradientBoostingRegressor.predict                     doc    12L
+HistGradientBoostingRegressor.predict#return              lead   2L
+HistGradientBoostingRegressor.n_trees_per_iteration_      lead   1L
+HistGradientBoostingClassifier.predict                    doc    12L
+HistGradientBoostingClassifier.predict#assign:encoded_classes lead   1L
+HistGradientBoostingClassifier.predict_proba              doc    12L
+HistGradientBoostingClassifier.decision_function          doc    15L
+HistGradientBoostingClassifier._encode_y#call:check_classification_targets lead   2L
+HistGradientBoostingClassifier.n_trees_per_iteration_     lead   2L

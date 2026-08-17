@@ -1,0 +1,20 @@
+sideword/1  sklearn/decomposition/kernel_pca.py  19 records  ~890 tok
+<module>                                                  doc   1L
+<module>#import:numpy                                     lead  2L
+KernelPCA._fit_transform                                  doc   1L
+KernelPCA._fit_transform#assign:K                         lead  1L
+KernelPCA._fit_transform#if:self.eigen_solver == 'auto'   lead  1L
+KernelPCA._fit_transform#if:eigen_solver == 'dense'/elif:eigen_solver == 'arpack'/assign:v0 lead  1L
+KernelPCA._fit_transform#assign:self.alphas_, _           lead  1L
+KernelPCA._fit_transform#assign:indices                   lead  1L
+KernelPCA._fit_transform#if:self.remove_zero_eig or self.n_components is None lead  1L
+KernelPCA._fit_transform#return                           lead  18L
+KernelPCA.fit                                             doc   13L
+KernelPCA.fit#if:self.fit_inverse_transform/assign:X_transformed lead  1L
+KernelPCA.fit_transform                                   doc   12L
+KernelPCA.fit_transform#assign:X_transformed              lead  1L
+KernelPCA.transform                                       doc   10L
+KernelPCA.transform#assign:K                              lead  1L
+KernelPCA.transform#assign:non_zeros                      lead  1L
+KernelPCA.transform#return                                lead  1L
+KernelPCA.inverse_transform                               doc   14L

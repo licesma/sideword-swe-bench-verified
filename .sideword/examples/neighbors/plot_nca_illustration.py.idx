@@ -1,0 +1,7 @@
+sideword/1  examples/neighbors/plot_nca_illustration.py  6 records  ~370 tok
+<module>                                   doc    10L
+<module>#import:numpy                      lead   1L
+<module>#assign:X, y                       lead   7L
+<module>#call:ax.axis/arg:'equal'          trail  1L
+link_thickness_i#assign:exp_dist_embedded  lead   2L
+nca                                        lead   6L

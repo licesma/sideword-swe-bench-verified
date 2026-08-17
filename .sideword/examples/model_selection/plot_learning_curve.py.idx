@@ -1,0 +1,8 @@
+sideword/1  examples/model_selection/plot_learning_curve.py  7 records  ~1010 tok
+<module>                               doc   17L
+plot_learning_curve                    doc   57L
+plot_learning_curve#call:axes[0].grid  lead  1L
+plot_learning_curve#call:axes[1].grid  lead  1L
+plot_learning_curve#call:axes[2].grid  lead  1L
+cv                                     lead  2L
+<module>#assign:cv~2                   lead  1L

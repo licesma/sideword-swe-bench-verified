@@ -1,0 +1,15 @@
+sideword/1  examples/gaussian_process/plot_gpr_co2.py  14 records  ~1040 tok
+<module>                                                  doc    59L
+<module>                                                  lead   3L
+load_mauna_loa_atmospheric_co2#for:month, ppmv in zip(month_float, ppmvs)/if:not months or month != months[-1]/else/assign:ppmv_sums[-1] lead   1L
+k1                                                        lead   1L
+k1                                                        trail  1L
+k2                                                        trail  1L
+k3                                                        lead   1L
+k4                                                        trail  1L
+<module>#assign:k1~2                                      lead   1L
+<module>#assign:k1~2                                      trail  1L
+<module>#assign:k2~2                                      trail  1L
+<module>#assign:k3~2                                      lead   1L
+<module>#assign:k4~2                                      trail  1L
+<module>#call:plt.scatter                                 lead   1L

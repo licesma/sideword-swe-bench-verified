@@ -1,0 +1,55 @@
+sideword/1  sklearn/decomposition/dict_learning.py  54 records  ~8680 tok
+<module>                                                  doc    2L
+<module>                                                  lead   2L
+_sparse_encode                                            doc    70L
+_sparse_encode#if:cov is None and algorithm != 'lasso_cd'/assign:copy_cov lead   1L
+_sparse_encode#if:algorithm == 'lasso_lars'/assign:alpha  trail  1L
+_sparse_encode#if:algorithm == 'lasso_lars'/try/assign:lasso_lars lead   2L
+_sparse_encode#if:algorithm == 'lasso_lars'/elif:algorithm == 'lasso_cd'/assign:alpha trail  1L
+_sparse_encode#if:algorithm == 'lasso_lars'/elif:algorithm == 'lasso_cd'/assign:clf lead   3L
+_sparse_encode#if:algorithm == 'lasso_lars'/elif:algorithm == 'lars'/try/assign:lars lead   2L
+sparse_encode                                             lead   1L
+sparse_encode                                             doc    90L
+sparse_encode#assign:code                                 lead   1L
+_update_dict                                              doc    37L
+_update_dict#assign:gemm,                                 lead   1L
+_update_dict#assign:R                                     lead   3L
+_update_dict#for:k in range(n_components)/assign:R        lead   1L
+_update_dict#for:k in range(n_components)/assign:atom_norm lead   2L
+_update_dict#for:k in range(n_components)/if:atom_norm < 1e-10/assign:code[k, :] lead   1L
+_update_dict#for:k in range(n_components)/if:atom_norm < 1e-10/assign:atom_norm lead   1L
+_update_dict#for:k in range(n_components)/if:atom_norm < 1e-10/else/assign:R lead   1L
+dict_learning                                             doc    102L
+dict_learning#assign:alpha                                lead   1L
+dict_learning#if:code_init is not None and dict_init is not None lead   1L
+dict_learning#if:code_init is not None and dict_init is not None/assign:dictionary lead   1L
+dict_learning#if:n_components <= r                        trail  1L
+dict_learning#assign:dictionary                           lead   1L
+dict_learning#assign:ii                                   lead   1L
+dict_learning#for:ii in range(max_iter)/assign:code       lead   1L
+dict_learning#for:ii in range(max_iter)/assign:dictionary, residuals lead   1L
+dict_learning#for:ii in range(max_iter)/assign:current_cost lead   1L
+dict_learning#for:ii in range(max_iter)/if:ii > 0/if:dE < tol * errors[-1] lead   1L
+dict_learning#for:ii in range(max_iter)/if:ii > 0/if:dE < tol * errors[-1]/if:verbose == 1/call:print lead   1L
+dict_learning_online                                      doc    122L
+dict_learning_online#assign:alpha                         lead   1L
+dict_learning_online#if:dict_init is not None             lead   1L
+dict_learning_online#if:inner_stats is None               lead   1L
+dict_learning_online#if:inner_stats is None/assign:B      lead   1L
+dict_learning_online#assign:ii                            lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/if:ii < batch_size - 1 lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/assign:dictionary lead   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/assign:dictionary post   1L
+dict_learning_online#for:ii, batch in zip(range(iter_offset, iter_offset + n_iter), batches)/if:callback is not None lead   2L
+SparseCodingMixin                                         doc    1L
+SparseCodingMixin.transform                               doc    17L
+SparseCodingMixin.transform#if:self.split_sign/assign:n_samples, n_features lead   1L
+SparseCoder                                               doc    79L
+SparseCoder.fit                                           doc    16L
+DictionaryLearning                                        doc    133L
+DictionaryLearning.fit                                    doc    15L
+MiniBatchDictionaryLearning                               doc    141L
+MiniBatchDictionaryLearning.fit                           doc    15L
+MiniBatchDictionaryLearning.inner_stats_                  lead   2L
+MiniBatchDictionaryLearning.partial_fit                   doc    21L
+MiniBatchDictionaryLearning.partial_fit#assign:self.inner_stats_ lead   2L

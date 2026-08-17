@@ -1,0 +1,7 @@
+sideword/1  examples/linear_model/plot_sparse_logistic_regression_mnist.py  6 records  ~300 tok
+<module>               doc     18L
+t0                     lead~1  2L
+t0                     lead~2  1L
+<module>#assign:X, y   lead    1L
+clf                    lead    1L
+<module>#call:print~2  lead    1L

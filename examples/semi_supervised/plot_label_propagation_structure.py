@@ -1,26 +1,11 @@
-"""
-==============================================
-Label Propagation learning a complex structure
-==============================================
-
-Example of LabelPropagation learning a complex internal structure
-to demonstrate "manifold learning". The outer circle should be
-labeled "red" and the inner circle "blue". Because both label groups
-lie inside their own distinct shape, we can see that the labels
-propagate correctly around the circle.
-"""
 print(__doc__)
 
-# Authors: Clay Woolam <clay@woolam.org>
-#          Andreas Mueller <amueller@ais.uni-bonn.de>
-# License: BSD
 
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.semi_supervised import label_propagation
 from sklearn.datasets import make_circles
 
-# generate ring with inner box
 n_samples = 200
 X, y = make_circles(n_samples=n_samples, shuffle=False)
 outer, inner = 0, 1
@@ -28,13 +13,9 @@ labels = np.full(n_samples, -1.)
 labels[0] = outer
 labels[-1] = inner
 
-# #############################################################################
-# Learn with LabelSpreading
 label_spread = label_propagation.LabelSpreading(kernel='knn', alpha=0.8)
 label_spread.fit(X, labels)
 
-# #############################################################################
-# Plot output labels
 output_labels = label_spread.transduction_
 plt.figure(figsize=(8.5, 4))
 plt.subplot(1, 2, 1)

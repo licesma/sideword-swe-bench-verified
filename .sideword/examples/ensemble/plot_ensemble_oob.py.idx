@@ -1,0 +1,9 @@
+sideword/1  examples/ensemble/plot_ensemble_oob.py  8 records  ~440 tok
+<module>                                           doc   21L
+<module>#call:print                                lead  5L
+<module>#assign:X, y                               lead  1L
+ensemble_clfs                                      lead  3L
+error_rate                                         lead  1L
+min_estimators                                     lead  1L
+oob_error                                          lead  1L
+<module>#for:label, clf_err in error_rate.items()  lead  1L

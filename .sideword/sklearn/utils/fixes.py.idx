@@ -1,0 +1,16 @@
+sideword/1  sklearn/utils/fixes.py  15 records  ~760 tok
+<module>                                                  doc    5L
+<module>                                                  lead   6L
+_parse_version#for:x in version_string.split('.')/try/except:ValueError/call:version.append lead   1L
+<module>#try                                              trail  1L
+<module>#if:sp_version >= (1, 4)/else/import:..externals._lobpcg lead   2L
+<module>#if:sp_version >= (1, 3)/import:..externals._scipy_linalg lead   2L
+_argmax~1                                                 post   2L
+_arg_min_or_max#if:axis is None                           lead   1L
+parallel_helper                                           doc    10L
+MaskedArray.__getstate__                                  lead   3L
+MaskedArray.__getstate__                                  doc    4L
+<module>#if:np_version < (1, 13)                          lead   4L
+_astype_copy_false                                        lead   1L
+_astype_copy_false                                        doc    4L
+_joblib_parallel_args                                     doc    20L

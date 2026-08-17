@@ -1,0 +1,17 @@
+sideword/1  sklearn/ensemble/base.py  16 records  ~830 tok
+<module>                                           doc   3L
+<module>#import:numpy                              lead  2L
+_parallel_fit_estimator                            doc   1L
+_set_random_states                                 doc   28L
+BaseEnsemble                                       doc   25L
+BaseEnsemble._required_parameters                  lead  1L
+BaseEnsemble.base_estimator                        lead  1L
+BaseEnsemble.estimator_params                      post  3L
+BaseEnsemble._validate_estimator                   doc   2L
+BaseEnsemble._make_estimator                       doc   5L
+BaseEnsemble.__len__                               doc   1L
+BaseEnsemble.__getitem__                           doc   1L
+BaseEnsemble.__iter__                              doc   1L
+_partition_estimators                              doc   1L
+_partition_estimators#assign:n_jobs                lead  1L
+_partition_estimators#assign:n_estimators_per_job  lead  1L

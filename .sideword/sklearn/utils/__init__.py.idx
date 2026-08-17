@@ -1,0 +1,43 @@
+sideword/1  sklearn/utils/__init__.py  42 records  ~2480 tok
+<module>                                                  doc   3L
+parallel_backend                                          lead  5L
+msg                                                       lead  1L
+Memory#decorator:deprecate                                lead  2L
+Bunch.__setstate__#pass                                   lead  8L
+safe_mask                                                 doc   14L
+axis0_safe_slice                                          doc   29L
+_array_indexing                                           doc   1L
+_array_indexing#if:np_version < (1, 12) or issparse(array)/if:key_dtype == 'bool' lead  2L
+_pandas_indexing                                          doc   1L
+_pandas_indexing#if:hasattr(key, 'shape')/assign:key~1    lead  2L
+_pandas_indexing#assign:indexer                           lead  1L
+_list_indexing                                            doc   1L
+_list_indexing#if:np.isscalar(key) or isinstance(key, slice)/return lead  1L
+_list_indexing#if:key_dtype == 'bool'/return              lead  1L
+_list_indexing#return                                     lead  1L
+_determine_key_type                                       doc   12L
+safe_indexing                                             doc   34L
+_get_column_indices                                       doc   5L
+_get_column_indices#if:isinstance(key, list) and not key/return lead  1L
+_get_column_indices#if:isinstance(key, list) and not key/elif:key_dtype in ('bool', 'int')/try lead  1L
+_get_column_indices#if:isinstance(key, list) and not key/elif:key_dtype == 'str'/if:isinstance(key, str)/elif:isinstance(key, slice)/if:stop is not None/assign:stop lead  1L
+resample#if:stratify is None/else/assign:y                lead  1L
+resample#if:stratify is None/else/if:y.ndim == 2/assign:y lead  2L
+resample#if:stratify is None/else/assign:class_indices    lead  2L
+resample#assign:arrays                                    lead  1L
+resample#if:len(resampled_arrays) == 1/return             lead  1L
+safe_sqr                                                  doc   14L
+_chunk_generator                                          doc   2L
+tosequence                                                doc   6L
+_message_with_time                                        doc   13L
+_message_with_time#if:time > 60                           lead  2L
+_print_elapsed_time                                       doc   15L
+get_chunk_n_rows                                          doc   22L
+is_scalar_nan#return                                      lead  2L
+_approximate_mode#assign:continuous                       lead  2L
+_approximate_mode#assign:floored                          lead  1L
+_approximate_mode#assign:need_to_add                      lead  2L
+_approximate_mode#if:need_to_add > 0/for:value in values  lead  2L
+_approximate_mode#if:need_to_add > 0/for:value in values/assign:add_now lead  4L
+check_matplotlib_support                                  doc   10L
+check_pandas_support                                      doc   11L

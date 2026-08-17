@@ -1,0 +1,14 @@
+sideword/1  examples/cross_decomposition/plot_compare_cross_decomposition.py  13 records  ~510 tok
+<module>                     doc     20L
+n                            lead    2L
+l1                           lead    1L
+plsca                        lead~1  2L
+plsca                        lead~2  2L
+<module>#call:plt.figure     lead    3L
+<module>#call:plt.subplot~3  lead    1L
+<module>#assign:n~2          lead    2L
+<module>#assign:Y~2          lead    1L
+<module>#call:print~8        lead    1L
+<module>#assign:n~3          lead    1L
+<module>#call:print~10       lead    1L
+cca                          lead    2L

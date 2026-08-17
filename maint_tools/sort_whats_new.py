@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# Sorts what's new entries with per-module headings.
-# Pass what's new entries on stdin.
 
 import sys
 import re
@@ -17,7 +15,6 @@ def entry_sort_key(s):
         return -1
 
 
-# discard headings and other non-entry lines
 text = ''.join(l for l in sys.stdin
                if l.startswith('- ') or l.startswith(' '))
 

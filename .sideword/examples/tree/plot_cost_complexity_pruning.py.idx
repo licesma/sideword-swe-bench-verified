@@ -1,0 +1,7 @@
+sideword/1  examples/tree/plot_cost_complexity_pruning.py  6 records  ~780 tok
+<module>                   doc   18L
+<module>#assign:X, y       lead  11L
+<module>#assign:fig, ax~1  lead  3L
+clfs                       lead  4L
+<module>#assign:clfs~2     lead  5L
+train_scores               lead  8L

@@ -1,0 +1,11 @@
+sideword/1  sklearn/datasets/california_housing.py  10 records  ~800 tok
+<module>                                                  doc   20L
+<module>                                                  lead  2L
+ARCHIVE                                                   lead  2L
+fetch_california_housing                                  doc   53L
+fetch_california_housing#if:not exists(filepath)/with:tarfile.open(mode="r:gz", name=archive_path)/assign:columns_index lead  2L
+fetch_california_housing#if:not exists(filepath)/else/assign:cal_housing/arg:[filepath]/item:filepath post  2L
+fetch_california_housing#assign:data[:, 2]                lead  1L
+fetch_california_housing#assign:data[:, 3]                lead  1L
+fetch_california_housing#assign:data[:, 5]                lead  1L
+fetch_california_housing#assign:target                    lead  1L

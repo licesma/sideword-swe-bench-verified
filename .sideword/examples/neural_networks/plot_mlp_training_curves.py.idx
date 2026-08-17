@@ -1,0 +1,7 @@
+sideword/1  examples/neural_networks/plot_mlp_training_curves.py  6 records  ~290 tok
+<module>                                                  doc   14L
+params                                                    lead  1L
+plot_on_dataset#call:print                                lead  1L
+plot_on_dataset#if:name == "digits"/assign:max_iter       lead  1L
+plot_on_dataset#for:label, param in zip(labels, params)/with:warnings.catch_warnings() lead  2L
+iris                                                      lead  1L

@@ -1,0 +1,8 @@
+sideword/1  examples/cluster/plot_inductive_clustering.py  7 records  ~380 tok
+<module>                      doc   20L
+<module>#call:print           lead  2L
+<module>#assign:X, y          lead  1L
+clusterer                     lead  1L
+<module>#assign:X_new, y_new  lead  1L
+classifier                    lead  2L
+<module>#assign:x_min, x_max  lead  1L

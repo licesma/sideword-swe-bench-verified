@@ -1,0 +1,14 @@
+sideword/1  sklearn/datasets/svmlight_format.py  13 records  ~3060 tok
+<module>                                                  doc    11L
+<module>#import:contextlib                                lead   4L
+load_svmlight_file                                        doc    111L
+_gen_open#if:isinstance(f, int)                           trail  1L
+_open_and_load#if:not multilabel                          lead   1L
+_open_and_load#assign:indptr/arg:indptr                   trail  1L
+_open_and_load#assign:data~2/arg:data                     trail  1L
+load_svmlight_files                                       doc    84L
+load_svmlight_files#if:(offset != 0 or length > 0) and zero_based == "auto"/assign:zero_based lead   2L
+dump_svmlight_file                                        doc    47L
+dump_svmlight_file#if:comment is not None/if:isinstance(comment, bytes) lead   4L
+dump_svmlight_file#if:comment is not None/if:isinstance(comment, bytes)/call:comment.decode/arg:"ascii" trail  1L
+dump_svmlight_file#if:yval is y and hasattr(yval, "sorted_indices") lead   3L

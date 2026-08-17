@@ -1,7 +1,4 @@
-"""Stacking classifier and regressor."""
 
-# Authors: Guillaume Lemaitre <g.lemaitre58@gmail.com>
-# License: BSD 3 clause
 
 from abc import ABCMeta, abstractmethod
 from copy import deepcopy
@@ -34,7 +31,6 @@ from ..utils.validation import column_or_1d
 
 class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
                     metaclass=ABCMeta):
-    """Base class for stacking method."""
     _required_parameters = ['estimators']
 
     @abstractmethod
@@ -96,34 +92,16 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
         return self
 
     def get_params(self, deep=True):
-        """Get the parameters of the stacking estimator.
-
-        Parameters
-        ----------
-        deep : bool
-            Setting it to True gets the various classifiers and the parameters
-            of the classifiers as well.
-        """
         return super()._get_params('estimators', deep=deep)
 
     def _concatenate_predictions(self, predictions):
-        """Concatenate the predictions of each first layer learner.
-
-        This helper is in charge of ensuring the preditions are 2D arrays and
-        it will drop one of the probability column when using probabilities
-        in the binary case. Indeed, the p(y|c=0) = 1 - p(y|c=1)
-        """
         X_meta = []
         for est_idx, preds in enumerate(predictions):
-            # case where the the estimator returned a 1D array
             if preds.ndim == 1:
                 X_meta.append(preds.reshape(-1, 1))
             else:
                 if (self.stack_method_[est_idx] == 'predict_proba' and
                         len(self.classes_) == 2):
-                    # Remove the first column when using probabilities in
-                    # binary classification because both features are perfectly
-                    # collinear.
                     X_meta.append(preds[:, 1:])
                 else:
                     X_meta.append(preds)
@@ -147,28 +125,6 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
             return method
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,) or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-        Returns
-        -------
-        self : object
-        """
-        # all_estimators contains all estimators, the one to be fitted and the
-        # 'drop' string.
         names, all_estimators = self._validate_estimators()
         self._validate_final_estimator()
 
@@ -181,9 +137,6 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
 
         stack_method = [self.stack_method] * len(all_estimators)
 
-        # Fit the base estimators on the whole training data. Those
-        # base estimators will be used in transform, predict, and
-        # predict_proba. They are exposed publicly.
         self.estimators_ = Parallel(n_jobs=self.n_jobs)(
             delayed(_parallel_fit_estimator)(clone(est), X, y, sample_weight)
             for est in all_estimators if est != 'drop'
@@ -197,12 +150,7 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
                     est_fitted_idx]
                 est_fitted_idx += 1
 
-        # To train the meta-classifier using the most data as possible, we use
-        # a cross-validation to obtain the output of the stacked estimators.
 
-        # To ensure that the data provided to each estimator are the same, we
-        # need to set the random state of the cv if there is one and we need to
-        # take a copy.
         cv = check_cv(self.cv, y=y, classifier=is_classifier(self))
         if hasattr(cv, 'random_state') and cv.random_state is None:
             cv.random_state = np.random.RandomState()
@@ -220,8 +168,6 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
             if est != 'drop'
         )
 
-        # Only not None or not 'drop' estimators will be used in transform.
-        # Remove the None from the method as well.
         self.stack_method_ = [
             meth for (meth, est) in zip(self.stack_method_, all_estimators)
             if est != 'drop'
@@ -247,7 +193,6 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
         return self
 
     def _transform(self, X):
-        """Concatenate and return the predictions of the estimators."""
         check_is_fitted(self)
         predictions = [
             getattr(est, meth)(X)
@@ -258,25 +203,6 @@ class _BaseStacking(TransformerMixin, MetaEstimatorMixin, _BaseComposition,
 
     @if_delegate_has_method(delegate='final_estimator_')
     def predict(self, X, **predict_params):
-        """Predict target for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        **predict_params : dict of str -> obj
-            Parameters to the `predict` called by the `final_estimator`. Note
-            that this may be used to return uncertainties from some estimators
-            with `return_std` or `return_cov`. Be aware that it will only
-            accounts for uncertainty in the final estimator.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_output)
-            Predicted targets.
-        """
 
         check_is_fitted(self)
         return self.final_estimator_.predict(
@@ -435,26 +361,6 @@ class StackingClassifier(ClassifierMixin, _BaseStacking):
             )
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,) or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-        Returns
-        -------
-        self : object
-        """
         check_classification_targets(y)
         self._le = LabelEncoder().fit(y)
         self.classes_ = self._le.classes_
@@ -462,83 +368,20 @@ class StackingClassifier(ClassifierMixin, _BaseStacking):
 
     @if_delegate_has_method(delegate='final_estimator_')
     def predict(self, X, **predict_params):
-        """Predict target for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        **predict_params : dict of str -> obj
-            Parameters to the `predict` called by the `final_estimator`. Note
-            that this may be used to return uncertainties from some estimators
-            with `return_std` or `return_cov`. Be aware that it will only
-            accounts for uncertainty in the final estimator.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_output)
-            Predicted targets.
-        """
         y_pred = super().predict(X, **predict_params)
         return self._le.inverse_transform(y_pred)
 
     @if_delegate_has_method(delegate='final_estimator_')
     def predict_proba(self, X):
-        """Predict class probabilities for X using
-        `final_estimator_.predict_proba`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        Returns
-        -------
-        probabilities : ndarray of shape (n_samples, n_classes) or \
-            list of ndarray of shape (n_output,)
-            The class probabilities of the input samples.
-        """
         check_is_fitted(self)
         return self.final_estimator_.predict_proba(self.transform(X))
 
     @if_delegate_has_method(delegate='final_estimator_')
     def decision_function(self, X):
-        """Predict decision function for samples in X using
-        `final_estimator_.decision_function`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        Returns
-        -------
-        decisions : ndarray of shape (n_samples,), (n_samples, n_classes), \
-            or (n_samples, n_classes * (n_classes-1) / 2)
-            The decision function computed the final estimator.
-        """
         check_is_fitted(self)
         return self.final_estimator_.decision_function(self.transform(X))
 
     def transform(self, X):
-        """Return class labels or probabilities for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        y_preds : ndarray of shape (n_samples, n_estimators) or \
-                (n_samples, n_classes * n_estimators)
-            Prediction outputs for each estimator.
-        """
         return self._transform(X)
 
 
@@ -670,41 +513,8 @@ class StackingRegressor(RegressorMixin, _BaseStacking):
             )
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the estimators.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        sample_weight : array-like of shape (n_samples,) or None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if all underlying estimators
-            support sample weights.
-
-        Returns
-        -------
-        self : object
-        """
         y = column_or_1d(y, warn=True)
         return super().fit(X, y, sample_weight)
 
     def transform(self, X):
-        """Return the predictions for X for each estimator.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        y_preds : ndarray of shape (n_samples, n_estimators)
-            Prediction outputs for each estimator.
-        """
         return self._transform(X)

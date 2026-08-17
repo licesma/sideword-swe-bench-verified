@@ -1,12 +1,4 @@
-"""Nearest Neighbor Classification"""
 
-# Authors: Jake Vanderplas <vanderplas@astro.washington.edu>
-#          Fabian Pedregosa <fabian.pedregosa@inria.fr>
-#          Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Sparseness support by Lars Buitinck
-#          Multi-output support by Arnaud Joly <a.joly@ulg.ac.be>
-#
-# License: BSD 3 clause (C) INRIA, University of Amsterdam
 
 import numpy as np
 from scipy import stats
@@ -156,19 +148,6 @@ class KNeighborsClassifier(NeighborsBase, KNeighborsMixin,
         self.weights = _check_weights(weights)
 
     def predict(self, X):
-        """Predict the class labels for the provided data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_queries, n_features), \
-                or (n_queries, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        y : array of shape [n_queries] or [n_queries, n_outputs]
-            Class labels for each data sample.
-        """
         X = check_array(X, accept_sparse='csr')
 
         neigh_dist, neigh_ind = self.kneighbors(X)
@@ -198,21 +177,6 @@ class KNeighborsClassifier(NeighborsBase, KNeighborsMixin,
         return y_pred
 
     def predict_proba(self, X):
-        """Return probability estimates for the test data X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_queries, n_features), \
-                or (n_queries, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        p : array of shape = [n_queries, n_classes], or a list of n_outputs
-            of such arrays if n_outputs > 1.
-            The class probabilities of the input samples. Classes are ordered
-            by lexicographic order.
-        """
         X = check_array(X, accept_sparse='csr')
 
         neigh_dist, neigh_ind = self.kneighbors(X)
@@ -235,11 +199,9 @@ class KNeighborsClassifier(NeighborsBase, KNeighborsMixin,
             pred_labels = _y[:, k][neigh_ind]
             proba_k = np.zeros((n_queries, classes_k.size))
 
-            # a simple ':' index doesn't work right
-            for i, idx in enumerate(pred_labels.T):  # loop is O(n_neighbors)
+            for i, idx in enumerate(pred_labels.T):
                 proba_k[all_rows, idx] += weights[:, i]
 
-            # normalize 'votes' into real [0,1] probabilities
             normalizer = proba_k.sum(axis=1)[:, np.newaxis]
             normalizer[normalizer == 0.0] = 1.0
             proba_k /= normalizer
@@ -389,18 +351,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
         self.outlier_label = outlier_label
 
     def fit(self, X, y):
-        """Fit the model using X as training data and y as target values
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix, BallTree, KDTree}
-            Training data. If array or matrix, shape [n_samples, n_features],
-            or [n_samples, n_samples] if metric='precomputed'.
-
-        y : {array-like, sparse matrix}
-            Target values of shape = [n_samples] or [n_samples, n_outputs]
-
-        """
 
         SupervisedIntegerMixin.fit(self, X, y)
 
@@ -415,8 +365,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
 
         elif self.outlier_label == 'most_frequent':
             outlier_label_ = []
-            # iterate over multi-output, get the most frequest label for each
-            # output.
             for k, classes_k in enumerate(classes_):
                 label_count = np.bincount(_y[:, k])
                 outlier_label_.append(classes_k[label_count.argmax()])
@@ -436,12 +384,10 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
             for classes, label in zip(classes_, outlier_label_):
                 if (_is_arraylike(label) and
                    not isinstance(label, string_types)):
-                    # ensure the outlier lable for each output is a scalar.
                     raise TypeError("The outlier_label of classes {} is "
                                     "supposed to be a scalar, got "
                                     "{}.".format(classes, label))
                 if np.append(classes, label).dtype != classes.dtype:
-                    # ensure the dtype of outlier label is consistent with y.
                     raise TypeError("The dtype of outlier_label {} is "
                                     "inconsistent with classes {} in "
                                     "y.".format(label, classes))
@@ -450,19 +396,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
         return self
 
     def predict(self, X):
-        """Predict the class labels for the provided data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_queries, n_features), \
-                or (n_queries, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        y : array of shape [n_queries] or [n_queries, n_outputs]
-            Class labels for each data sample.
-        """
 
         probs = self.predict_proba(X)
         classes_ = self.classes_
@@ -476,8 +409,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
         y_pred = np.empty((n_queries, n_outputs), dtype=classes_[0].dtype)
 
         for k, prob in enumerate(probs):
-            # iterate over multi-output, assign labels based on probabilities
-            # of each output.
             max_prob_index = prob.argmax(axis=1)
             y_pred[:, k] = classes_[k].take(max_prob_index)
 
@@ -492,21 +423,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
         return y_pred
 
     def predict_proba(self, X):
-        """Return probability estimates for the test data X.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_queries, n_features), \
-                or (n_queries, n_indexed) if metric == 'precomputed'
-            Test samples.
-
-        Returns
-        -------
-        p : array of shape = [n_queries, n_classes], or a list of n_outputs
-            of such arrays if n_outputs > 1.
-            The class probabilities of the input samples. Classes are ordered
-            by lexicographic order.
-        """
 
         X = check_array(X, accept_sparse='csr')
         n_queries = _num_samples(X)
@@ -535,7 +451,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
             weights = weights[inliers]
 
         probabilities = []
-        # iterate over multi-output, measure probabilities of the k-th output.
         for k, classes_k in enumerate(classes_):
             pred_labels = np.zeros(len(neigh_ind), dtype=object)
             pred_labels[:] = [_y[ind, k] for ind in neigh_ind]
@@ -543,7 +458,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
             proba_k = np.zeros((n_queries, classes_k.size))
             proba_inl = np.zeros((len(inliers), classes_k.size))
 
-            # samples have different size of neighbors within the same radius
             if weights is None:
                 for i, idx in enumerate(pred_labels[inliers]):
                     proba_inl[i, :] = np.bincount(idx,
@@ -566,7 +480,6 @@ class RadiusNeighborsClassifier(NeighborsBase, RadiusNeighborsMixin,
                                   'outliers will be assigned with 0.'
                                   ''.format(self.outlier_label_[k]))
 
-            # normalize 'votes' into real [0,1] probabilities
             normalizer = proba_k.sum(axis=1)[:, np.newaxis]
             normalizer[normalizer == 0.0] = 1.0
             proba_k /= normalizer

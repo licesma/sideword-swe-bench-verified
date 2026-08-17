@@ -1,0 +1,28 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/loss.py  27 records  ~1880 tok
+<module>                                                  doc    6L
+<module>                                                  lead   1L
+<module>#try                                              trail  1L
+BaseLoss                                                  doc    1L
+BaseLoss.need_update_leaves_values                        lead   8L
+BaseLoss.init_gradients_and_hessians                      doc    24L
+BaseLoss.init_gradients_and_hessians#if:self.hessians_are_constant/assign:hessians lead   4L
+BaseLoss.get_baseline_prediction                          doc    15L
+BaseLoss.update_gradients_and_hessians                    doc    19L
+LeastSquares                                              doc    10L
+LeastSquares.__call__#assign:raw_predictions              lead   2L
+LeastSquares.update_gradients_and_hessians#assign:raw_predictions lead   2L
+LeastAbsoluteDeviation                                    doc    6L
+LeastAbsoluteDeviation.need_update_leaves_values          lead   8L
+LeastAbsoluteDeviation.__call__#assign:raw_predictions    lead   2L
+LeastAbsoluteDeviation.update_gradients_and_hessians#assign:raw_predictions lead   2L
+LeastAbsoluteDeviation.update_leaves_values#param:self    post   3L
+LeastAbsoluteDeviation.update_leaves_values#for:leaf in grower.finalized_leaves lead   3L
+LeastAbsoluteDeviation.update_leaves_values#for:leaf in grower.finalized_leaves/assign:leaf.value post   1L
+BinaryCrossEntropy                                        doc    10L
+BinaryCrossEntropy.__call__#assign:raw_predictions        lead   2L
+BinaryCrossEntropy.__call__#assign:loss                   lead   1L
+BinaryCrossEntropy.get_baseline_prediction#return         lead   2L
+BinaryCrossEntropy.update_gradients_and_hessians#assign:raw_predictions lead   2L
+BinaryCrossEntropy.predict_proba#assign:raw_predictions   lead   2L
+CategoricalCrossEntropy                                   doc    6L
+CategoricalCrossEntropy.predict_proba#assign:proba        lead   2L

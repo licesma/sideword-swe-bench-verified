@@ -1,0 +1,11 @@
+sideword/1  doc/sphinxext/custom_references_resolver.py  10 records  ~710 tok
+<module>                                                  doc   35L
+CustomReferencesResolver.resolve_anyref                   doc   1L
+CustomReferencesResolver.resolve_anyref#if:"py:class" in node lead  1L
+CustomReferencesResolver.resolve_anyref#assign:term_ref   lead  1L
+CustomReferencesResolver.resolve_anyref#if:term_ref/if:not isinstance(term_ref[0], nodes.inline) lead  1L
+CustomReferencesResolver.resolve_anyref#assign:std_ref    lead  1L
+CustomReferencesResolver.resolve_anyref#for:domain in self.env.domains.values()/try/except:NotImplementedError/for:role in domain.roles lead  2L
+CustomReferencesResolver.resolve_anyref#assign:contnode['classes'] lead  1L
+CustomReferencesResolver.create_node#assign:res_domain    lead  2L
+setup#if:hasattr(app.registry, "get_post_transforms") and callable(app.registry.get_post_transforms)/else/assign:post_transforms lead  1L

@@ -1,0 +1,14 @@
+sideword/1  sklearn/cluster/dbscan_.py  13 records  ~2050 tok
+<module>                                                  doc    3L
+<module>#import:numpy                                     lead   5L
+dbscan                                                    doc    113L
+DBSCAN.fit                                                doc    24L
+DBSCAN.fit#if:self.metric == 'precomputed' and sparse.issparse(X) lead   3L
+DBSCAN.fit#if:self.metric == 'precomputed' and sparse.issparse(X)/with:warnings.catch_warnings() lead   2L
+DBSCAN.fit#if:self.metric == 'precomputed' and sparse.issparse(X)/with:warnings.catch_warnings()/call:X.setdiag/arg:X.diagonal() trail  1L
+DBSCAN.fit#assign:neighborhoods                           lead   1L
+DBSCAN.fit#assign:labels                                  lead   1L
+DBSCAN.fit#assign:core_samples                            lead   1L
+DBSCAN.components_                                        lead   1L
+DBSCAN.fit#if:len(self.core_sample_indices_)/else/assign:self.components_ lead   1L
+DBSCAN.fit_predict                                        doc    25L

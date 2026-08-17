@@ -1,0 +1,10 @@
+sideword/1  examples/covariance/plot_mahalanobis_distances.py  9 records  ~790 tok
+<module>                doc   54L
+gen_cov                 lead  1L
+outliers_cov            lead  1L
+robust_cov              lead  1L
+emp_cov                 lead  1L
+fig                     lead  2L
+subfig1                 lead  1L
+<module>#assign:xx, yy  lead  1L
+emp_mahal               lead  1L

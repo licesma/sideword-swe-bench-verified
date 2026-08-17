@@ -1,0 +1,9 @@
+sideword/1  examples/compose/plot_column_transformer_mixed_types.py  8 records  ~590 tok
+<module>               doc     21L
+<module>#import:numpy  lead    3L
+<module>#assign:X, y   lead    1L
+numeric_features       lead~1  3L
+numeric_features       lead~2  8L
+numeric_features       lead~3  1L
+clf                    lead    2L
+param_grid             lead    9L

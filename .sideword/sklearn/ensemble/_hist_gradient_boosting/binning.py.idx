@@ -1,0 +1,11 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/binning.py  10 records  ~1350 tok
+<module>                                                  doc   7L
+<module>                                                  lead  1L
+_find_binning_thresholds                                  doc   28L
+_find_binning_thresholds#for:f_idx in range(data.shape[1])/assign:missing_mask lead  1L
+_find_binning_thresholds#for:f_idx in range(data.shape[1])/if:len(distinct_values) <= max_bins/else/assign:percentiles~1 lead  5L
+_find_binning_thresholds#for:f_idx in range(data.shape[1])/call:np.clip lead  2L
+_BinMapper                                                doc   47L
+_BinMapper.fit                                            doc   16L
+_BinMapper.fit#if:not (3 <= self.n_bins <= 256)/raise:ValueError lead  1L
+_BinMapper.transform                                      doc   14L

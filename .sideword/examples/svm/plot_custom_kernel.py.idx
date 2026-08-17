@@ -1,0 +1,11 @@
+sideword/1  examples/svm/plot_custom_kernel.py  10 records  ~240 tok
+<module>                      doc    9L
+iris                          lead   1L
+X#item::                      trail  1L
+X#item::                      post   1L
+my_kernel                     doc    7L
+h                             trail  1L
+clf                           lead   1L
+<module>#assign:x_min, x_max  lead   2L
+<module>#assign:Z~2           lead   1L
+<module>#call:plt.scatter     lead   1L

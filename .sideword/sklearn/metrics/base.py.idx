@@ -1,0 +1,9 @@
+sideword/1  sklearn/metrics/base.py  8 records  ~1110 tok
+<module>                                                  doc   4L
+<module>                                                  lead  9L
+_average_binary_score                                     doc   42L
+_average_binary_score#if:average == "micro"/elif:average == 'samples'/assign:average_weight lead  1L
+_average_binary_score#if:average is not None              lead  1L
+_average_binary_score#if:average is not None/if:average_weight is not None/assign:average_weight lead  2L
+_average_multiclass_ovo_score                             doc   39L
+_average_multiclass_ovo_score#for:ix, (a, b) in enumerate(combinations(y_true_unique, 2)) lead  2L

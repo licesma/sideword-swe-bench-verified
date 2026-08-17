@@ -1,23 +1,6 @@
-"""
-==========================
-Model Complexity Influence
-==========================
-
-Demonstrate how model complexity influences both prediction accuracy and
-computational performance.
-
-The dataset is the Boston Housing dataset (resp. 20 Newsgroups) for
-regression (resp. classification).
-
-For each class of models we make the model complexity vary through the choice
-of relevant model parameters and measure the influence on both computational
-performance (latency) and predictive power (MSE or Hamming Loss).
-"""
 
 print(__doc__)
 
-# Author: Eustache Diemert <eustache@diemert.fr>
-# License: BSD 3 clause
 
 import time
 import numpy as np
@@ -34,16 +17,12 @@ from sklearn.ensemble.gradient_boosting import GradientBoostingRegressor
 from sklearn.linear_model.stochastic_gradient import SGDClassifier
 from sklearn.metrics import hamming_loss
 
-# #############################################################################
-# Routines
 
 
-# Initialize random generator
 np.random.seed(0)
 
 
 def generate_data(case, sparse=False):
-    """Generate regression/classification data."""
     if case == 'regression':
         X, y = datasets.load_boston(return_X_y=True)
     elif case == 'classification':
@@ -67,9 +46,6 @@ def generate_data(case, sparse=False):
 
 
 def benchmark_influence(conf):
-    """
-    Benchmark influence of :changing_param: on both MSE and latency.
-    """
     prediction_times = []
     prediction_powers = []
     complexities = []
@@ -96,9 +72,6 @@ def benchmark_influence(conf):
 
 
 def plot_influence(conf, mse_values, prediction_times, complexities):
-    """
-    Plot influence of model complexity on both accuracy and latency.
-    """
     plt.figure(figsize=(12, 6))
     host = host_subplot(111, axes_class=Axes)
     plt.subplots_adjust(right=0.75)
@@ -122,8 +95,6 @@ def _count_nonzero_coefficients(estimator):
     a = estimator.coef_.toarray()
     return np.count_nonzero(a)
 
-# #############################################################################
-# Main code
 regression_data = generate_data('regression')
 classification_data = generate_data('classification', sparse=True)
 configurations = [

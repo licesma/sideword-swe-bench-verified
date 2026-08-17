@@ -1,0 +1,13 @@
+sideword/1  examples/svm/plot_rbf_parameters.py  12 records  ~1470 tok
+<module>                                                  doc   71L
+MidpointNormalize                                         lead  2L
+iris                                                      lead  4L
+X_2d                                                      lead  3L
+scaler                                                    lead  4L
+C_range                                                   lead  6L
+C_2d_range                                                lead  2L
+<module>#call:plt.figure~1                                lead  4L
+Z                                                         lead  1L
+<module>#for:(k, (C, gamma, clf)) in enumerate(classifiers)/call:plt.subplot lead  1L
+<module>#for:(k, (C, gamma, clf)) in enumerate(classifiers)/call:plt.pcolormesh lead  1L
+<module>#call:plt.figure~2                                lead  8L

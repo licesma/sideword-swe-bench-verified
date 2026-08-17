@@ -1,0 +1,27 @@
+sideword/1  sklearn/calibration.py  26 records  ~3100 tok
+<module>                                                  doc    1L
+<module>#import:warnings                                  lead   6L
+CalibratedClassifierCV                                    doc    76L
+CalibratedClassifierCV.fit                                doc    18L
+CalibratedClassifierCV.fit#assign:n_folds                 lead   2L
+CalibratedClassifierCV.fit#if:self.base_estimator is None/assign:base_estimator lead   2L
+CalibratedClassifierCV.predict_proba                      doc    15L
+CalibratedClassifierCV.predict_proba#assign:mean_proba~1  lead   2L
+CalibratedClassifierCV.predict                            doc    13L
+_CalibratedClassifier                                     doc    42L
+_CalibratedClassifier.fit                                 doc    18L
+_CalibratedClassifier.predict_proba                       doc    15L
+_CalibratedClassifier.predict_proba#if:n_classes == 2     lead   1L
+_CalibratedClassifier.predict_proba#assign:proba[np.isnan(proba)] lead   1L
+_CalibratedClassifier.predict_proba#assign:proba[(1.0 < proba) & (proba <= 1.0 + 1e-5)] lead   1L
+_sigmoid_calibration                                      doc    25L
+_sigmoid_calibration#assign:F                             trail  1L
+_sigmoid_calibration#assign:prior0                        lead   1L
+_sigmoid_calibration.objective#assign:P                   lead   1L
+_sigmoid_calibration.grad#assign:P                        lead   1L
+_SigmoidCalibration                                       doc    10L
+_SigmoidCalibration.fit                                   doc    18L
+_SigmoidCalibration.predict                               doc    12L
+calibration_curve                                         doc    49L
+calibration_curve#if:normalize                            trail  1L
+calibration_curve#if:strategy == 'quantile'               trail  1L

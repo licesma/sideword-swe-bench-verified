@@ -1,0 +1,32 @@
+sideword/1  sklearn/ensemble/_hist_gradient_boosting/grower.py  31 records  ~2410 tok
+<module>                                                  doc    6L
+<module>                                                  lead   1L
+EPS#arg:Y_DTYPE                                           trail  1L
+TreeNode                                                  doc    44L
+TreeNode.partition_start                                  lead   8L
+TreeNode.__lt__                                           doc    13L
+TreeGrower                                                doc    49L
+TreeGrower.total_find_split_time                          trail  1L
+TreeGrower.total_compute_hist_time                        trail  1L
+TreeGrower.total_apply_split_time                         trail  1L
+TreeGrower._validate_parameters                           doc    4L
+TreeGrower.grow                                           doc    1L
+TreeGrower._intilialize_root                              doc    1L
+TreeGrower._intilialize_root#if:self.root.n_samples < 2 * self.min_samples_leaf/call:self._finalize_leaf lead   1L
+TreeGrower._compute_best_split_and_push                   doc    7L
+TreeGrower._compute_best_split_and_push#if:node.split_info.gain <= 0 trail  1L
+TreeGrower.split_next                                     doc    9L
+TreeGrower.split_next#assign:node                         lead   1L
+TreeGrower.split_next#assign:left_child_node.partition_start lead   1L
+TreeGrower.split_next#if:not self.has_missing_values[node.split_info.feature_idx]/assign:node.split_info.missing_go_to_left lead   3L
+TreeGrower.split_next#assign:should_split_left            lead   2L
+TreeGrower.split_next#assign:should_split_left            trail  1L
+TreeGrower.split_next#if:should_split_left or should_split_right/assign:n_samples_left lead   3L
+TreeGrower.split_next#if:should_split_left or should_split_right/assign:tic~1 lead   3L
+TreeGrower._finalize_leaf                                 doc    9L
+TreeGrower._finalize_splittable_nodes                     doc    4L
+TreeGrower.make_predictor                                 doc    11L
+_fill_predictor_node_array                                doc    1L
+_fill_predictor_node_array#if:grower_node.value is not None/assign:node['is_leaf'] lead   1L
+_fill_predictor_node_array#if:grower_node.value is not None/else/assign:split_info lead   1L
+_fill_predictor_node_array#if:grower_node.value is not None/else/if:split_info.bin_idx == n_bins_non_missing[feature_idx] - 1/assign:node['threshold'] lead   2L

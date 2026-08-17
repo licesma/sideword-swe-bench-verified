@@ -1,32 +1,11 @@
-"""
-=================================
-Combine predictors using stacking
-=================================
-
-Stacking refers to a method to blend estimators. In this strategy, some
-estimators are individually fitted on some training data while a final
-estimator is trained using the stacked predictions of these base estimators.
-
-In this example, we illustrate the use case in which different regressors are
-stacked together and a final linear penalized regressor is used to output the
-prediction. We compare the performance of each individual regressor with the
-stacking strategy. Stacking slightly improves the overall performance.
-
-"""
 print(__doc__)
 
-# Authors: Guillaume Lemaitre <g.lemaitre58@gmail.com>
-# License: BSD 3 clause
 
-###############################################################################
-# The function ``plot_regression_results`` is used to plot the predicted and
-# true targets.
 
 import matplotlib.pyplot as plt
 
 
 def plot_regression_results(ax, y_true, y_pred, title, scores, elapsed_time):
-    """Scatter plot of the predicted vs true targets."""
     ax.plot([y_true.min(), y_true.max()],
             [y_true.min(), y_true.max()],
             '--r', linewidth=2)
@@ -49,17 +28,6 @@ def plot_regression_results(ax, y_true, y_pred, title, scores, elapsed_time):
     ax.set_title(title)
 
 
-###############################################################################
-# Stack of predictors on a single data set
-###############################################################################
-# It is sometimes tedious to find the model which will best perform on a given
-# dataset. Stacking provide an alternative by combining the outputs of several
-# learners, without the need to choose a model specifically. The performance of
-# stacking is usually close to the best model and sometimes it can outperform
-# the prediction performance of each individual model.
-#
-# Here, we combine 3 learners (linear and non-linear) and use a ridge regressor
-# to combine their outputs together.
 
 from sklearn.ensemble import StackingRegressor
 from sklearn.ensemble import RandomForestRegressor
@@ -78,10 +46,6 @@ stacking_regressor = StackingRegressor(
 )
 
 
-###############################################################################
-# We used the Boston data set (prediction of house prices). We check the
-# performance of each individual predictor as well as the stack of the
-# regressors.
 
 import time
 import numpy as np
@@ -117,7 +81,3 @@ plt.tight_layout()
 plt.subplots_adjust(top=0.9)
 plt.show()
 
-###############################################################################
-# The stacked regressor will combine the strengths of the different regressors.
-# However, we also see that training the stacked regressor is much more
-# computationally expensive.

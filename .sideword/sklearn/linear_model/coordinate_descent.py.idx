@@ -1,0 +1,51 @@
+sideword/1  sklearn/linear_model/coordinate_descent.py  50 records  ~3670 tok
+<module>                                                  lead   6L
+_alpha_grid                                               lead   2L
+_alpha_grid                                               doc    41L
+_alpha_grid#if:Xy is None/if:not X_sparse/assign:X, y, _, _, _ lead   1L
+_alpha_grid#if:Xy is None/if:sparse_center/assign:_, _, X_offset, _, X_scale lead   2L
+enet_path                                                 doc    111L
+enet_path#if:check_input~1                                lead   2L
+enet_path#if:check_input~1/if:Xy is not None/assign:Xy    lead   1L
+enet_path#if:not multi_output and sparse.isspmatrix(X)    lead   1L
+enet_path#if:not multi_output and sparse.isspmatrix(X)/if:'X_offset' in params/assign:X_sparse_scaling~1 lead   2L
+enet_path#if:check_input~2                                lead   2L
+enet_path#if:alphas is None/assign:alphas                 lead   2L
+enet_path#if:alphas is None/else/assign:alphas/arg:alphas trail  1L
+enet_path#for:i, alpha in enumerate(alphas)/if:not multi_output and sparse.isspmatrix(X)/elif:isinstance(precompute, np.ndarray)/if:check_input lead   2L
+ElasticNet                                                lead   2L
+ElasticNet.fit                                            doc    24L
+ElasticNet.fit#assign:X_copied                            lead   1L
+ElasticNet.fit#if:check_input                             lead   2L
+ElasticNet.fit#assign:should_copy                         lead   1L
+ElasticNet.fit#assign:self.coef_                          lead   1L
+ElasticNet.fit#return                                     lead   1L
+ElasticNet.sparse_coef_                                   doc    1L
+ElasticNet._decision_function                             doc    11L
+Lasso                                                     lead   2L
+_path_residuals                                           lead   2L
+_path_residuals                                           doc    41L
+_path_residuals#if:y.ndim == 1~1/else/assign:precompute   lead   2L
+_path_residuals#assign:X_train~2                          lead   2L
+_path_residuals#if:y.ndim == 1~2/assign:coefs             lead   1L
+LinearModelCV                                             doc    1L
+LinearModelCV.fit                                         doc    14L
+LinearModelCV.fit#assign:copy_X                           lead   4L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/assign:reference_to_old_X lead   1L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/assign:X lead   3L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/if:sparse.isspmatrix(X)/if:hasattr(reference_to_old_X, "data") and not np.may_share_memory(reference_to_old_X.data, X.data)/assign:copy_X lead   1L
+LinearModelCV.fit#if:isinstance(X, np.ndarray) or sparse.isspmatrix(X)/if:sparse.isspmatrix(X)/elif:not np.may_share_memory(reference_to_old_X, X)/assign:copy_X lead   1L
+LinearModelCV.fit#assign:path_params                      lead   1L
+LinearModelCV.fit#if:'l1_ratio' in path_params/assign:path_params['l1_ratio'] lead   1L
+LinearModelCV.fit#if:alphas is None/else/assign:alphas    lead   1L
+LinearModelCV.fit#assign:n_alphas                         lead   1L
+LinearModelCV.fit#if:effective_n_jobs(self.n_jobs) > 1    lead   2L
+LinearModelCV.fit#assign:cv                               lead   1L
+LinearModelCV.fit#assign:folds                            lead   1L
+LinearModelCV.fit#assign:jobs                             lead   2L
+LinearModelCV.fit#if:self.alphas is None/else             lead   1L
+LinearModelCV.fit#assign:common_params                    lead   1L
+MultiTaskElasticNet                                       lead   2L
+MultiTaskElasticNet.fit                                   doc    19L
+MultiTaskElasticNet.fit#assign:self.coef_/arg:self.coef_  trail  1L
+MultiTaskElasticNet.fit#return                            lead   1L

@@ -1,0 +1,15 @@
+sideword/1  examples/calibration/plot_calibration_multiclass.py  14 records  ~590 tok
+<module>                                      doc   23L
+<module>#import:matplotlib.pyplot             lead  2L
+<module>#assign:X, y                          lead  1L
+clf                                           lead  2L
+<module>#assign:clf~2                         lead  2L
+<module>#call:plt.figure~1                    lead  1L
+<module>#call:plt.plot~1                      lead  1L
+<module>#call:plt.plot~4                      lead  1L
+<module>#call:plt.annotate~1                  lead  1L
+<module>#call:plt.grid~1                      lead  1L
+<module>#call:plt.figure~2                    lead  1L
+p1d                                           lead  1L
+<module>#for:i in range(prediction.shape[0])  lead  1L
+<module>#call:plt.plot~6                      lead  1L

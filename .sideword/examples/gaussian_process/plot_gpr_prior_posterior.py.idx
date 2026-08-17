@@ -1,0 +1,7 @@
+sideword/1  examples/gaussian_process/plot_gpr_prior_posterior.py  6 records  ~190 tok
+<module>                                           doc   9L
+<module>#import:numpy                              lead  3L
+gp                                                 lead  1L
+<module>#for:kernel in kernels/call:plt.figure     lead  1L
+rng                                                lead  1L
+<module>#for:kernel in kernels/call:plt.subplot~2  lead  1L

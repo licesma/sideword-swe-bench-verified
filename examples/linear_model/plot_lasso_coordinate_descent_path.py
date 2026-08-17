@@ -1,17 +1,5 @@
-"""
-=====================
-Lasso and Elastic Net
-=====================
-
-Lasso and elastic net (L1 and L2 penalisation) implemented using a
-coordinate descent.
-
-The coefficients can be forced to be positive.
-"""
 print(__doc__)
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-# License: BSD 3 clause
 
 from itertools import cycle
 import numpy as np
@@ -24,11 +12,10 @@ from sklearn import datasets
 X, y = datasets.load_diabetes(return_X_y=True)
 
 
-X /= X.std(axis=0)  # Standardize data (easier to set the l1_ratio parameter)
+X /= X.std(axis=0)
 
-# Compute paths
 
-eps = 5e-3  # the smaller it is the longer is the path
+eps = 5e-3
 
 print("Computing regularization path using the lasso...")
 alphas_lasso, coefs_lasso, _ = lasso_path(X, y, eps, fit_intercept=False)
@@ -44,7 +31,6 @@ print("Computing regularization path using the positive elastic net...")
 alphas_positive_enet, coefs_positive_enet, _ = enet_path(
     X, y, eps=eps, l1_ratio=0.8, positive=True, fit_intercept=False)
 
-# Display results
 
 plt.figure(1)
 colors = cycle(['b', 'r', 'g', 'c', 'k'])

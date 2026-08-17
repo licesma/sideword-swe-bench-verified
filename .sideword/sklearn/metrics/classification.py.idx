@@ -1,0 +1,43 @@
+sideword/1  sklearn/metrics/classification.py  42 records  ~2590 tok
+<module>                                                  doc    8L
+<module>                                                  lead   13L
+_check_targets                                            doc    26L
+_check_targets#assign:y_type~2                            lead   1L
+_check_targets#if:y_type not in ["binary", "multiclass", "multilabel-indicator"] lead   1L
+accuracy_score#assign:y_type, y_true, y_pred              lead   1L
+confusion_matrix#assign:y_pred~1                          lead   1L
+confusion_matrix#assign:ind                               lead   1L
+confusion_matrix#assign:sample_weight                     lead   1L
+confusion_matrix#if:sample_weight.dtype.kind in {'i', 'u', 'b'} lead   1L
+multilabel_confusion_matrix#if:y_true.ndim == 1/assign:tp lead   1L
+multilabel_confusion_matrix#if:y_true.ndim == 1/if:len(tp_bins)/else/assign:true_sum lead   1L
+multilabel_confusion_matrix#if:y_true.ndim == 1/assign:indices lead   1L
+multilabel_confusion_matrix#if:y_true.ndim == 1/else/if:not np.array_equal(labels, present_labels) lead   2L
+multilabel_confusion_matrix#if:y_true.ndim == 1/else/assign:true_and_pred lead   1L
+cohen_kappa_score                                         doc    55L
+jaccard_similarity_score                                  doc    50L
+jaccard_similarity_score#assign:y_type, y_true, y_pred    lead   1L
+jaccard_similarity_score#if:y_type.startswith('multilabel')/with:np.errstate(divide='ignore', invalid='ignore')/assign:pred_or_true lead   1L
+jaccard_score#if:average == 'weighted'/if:not np.any(weights)/assign:weights lead   1L
+_prf_divide                                               doc    8L
+_prf_divide#assign:denominator[mask]                      trail  1L
+_prf_divide#assign:axis0                                  lead   3L
+_check_set_wise_labels                                    doc    4L
+precision_recall_fscore_support#assign:samplewise         lead   1L
+precision_recall_fscore_support#assign:beta2              lead   1L
+precision_recall_fscore_support#assign:precision          lead   1L
+precision_recall_fscore_support#if:np.isposinf(beta)/else/assign:denom lead   2L
+precision_recall_fscore_support#if:np.isposinf(beta)/else/assign:denom[denom == 0.] trail  1L
+precision_recall_fscore_support#if:average == 'weighted'  lead   1L
+precision_recall_fscore_support#if:average is not None/assign:true_sum trail  1L
+classification_report#assign:micro_is_accuracy            lead   1L
+classification_report#assign:p, r, f1, s                  lead   1L
+classification_report#for:average in average_options      lead   1L
+classification_report#for:average in average_options/assign:avg_p, avg_r, avg_f1, _ lead   1L
+log_loss#assign:y_pred~2                                  lead   1L
+log_loss#if:y_pred.ndim == 1                              lead   2L
+log_loss#assign:transformed_labels~2                      lead   1L
+log_loss#assign:y_pred~3                                  lead   1L
+hinge_loss#if:y_true_unique.size > 2/else/assign:pred_decision~1 lead   3L
+hinge_loss#call:np.clip                                   lead   1L
+brier_score_loss#if:pos_label is None                     lead   5L

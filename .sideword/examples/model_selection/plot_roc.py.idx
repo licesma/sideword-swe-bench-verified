@@ -1,0 +1,16 @@
+sideword/1  examples/model_selection/plot_roc.py  15 records  ~760 tok
+<module>                                          doc     34L
+iris                                              lead    1L
+<module>#assign:y~2                               lead    1L
+random_state                                      lead    1L
+<module>#assign:X_train, X_test, y_train, y_test  lead    1L
+classifier                                        lead    1L
+fpr                                               lead    1L
+<module>#assign:fpr["micro"], tpr["micro"], _     lead    1L
+<module>#call:plt.figure~1                        lead    2L
+all_fpr                                           lead~1  4L
+all_fpr                                           lead~2  1L
+mean_tpr                                          lead    1L
+<module>#assign:mean_tpr~2                        lead    1L
+<module>#call:plt.figure~2                        lead    1L
+y_prob                                            lead    8L

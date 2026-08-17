@@ -1,0 +1,19 @@
+sideword/1  sklearn/impute/_knn.py  18 records  ~830 tok
+KNNImputer._calc_impute                                   doc   23L
+KNNImputer._calc_impute#assign:donors_idx                 lead  1L
+KNNImputer._calc_impute#assign:donors_dist                lead  1L
+KNNImputer._calc_impute#if:weight_matrix is not None      lead  1L
+KNNImputer._calc_impute#assign:donors~1                   lead  1L
+KNNImputer.fit                                            doc   12L
+KNNImputer.fit#if:not is_scalar_nan(self.missing_values)  lead  1L
+KNNImputer.transform                                      doc   13L
+KNNImputer.transform#if:not np.any(mask)                  lead  1L
+KNNImputer.transform#assign:dist                          lead  1L
+KNNImputer.transform#assign:dist_idx_map                  lead  1L
+KNNImputer.transform#assign:valid_idx                     lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/if:len(potential_donors_idx) == 0 lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/if:not np.any(mask[:, col]) lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/assign:dist_subset lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/assign:all_nan_dist_mask lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/if:all_nan_receivers_idx.size/if:len(all_nan_receivers_idx) == len(receivers_idx)/continue lead  1L
+KNNImputer.transform#for:col in range(X.shape[1])/if:all_nan_receivers_idx.size/assign:receivers_idx lead  1L

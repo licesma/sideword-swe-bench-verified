@@ -1,18 +1,5 @@
-"""
-============================
-Faces dataset decompositions
-============================
-
-This example applies to :ref:`olivetti_faces_dataset` different unsupervised
-matrix decomposition (dimension reduction) methods from the module
-:py:mod:`sklearn.decomposition` (see the documentation chapter
-:ref:`decompositions`) .
-
-"""
 print(__doc__)
 
-# Authors: Vlad Niculae, Alexandre Gramfort
-# License: BSD 3 clause
 
 import logging
 from time import time
@@ -24,7 +11,6 @@ from sklearn.datasets import fetch_olivetti_faces
 from sklearn.cluster import MiniBatchKMeans
 from sklearn import decomposition
 
-# Display progress logs on stdout
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s')
 n_row, n_col = 2, 3
@@ -32,16 +18,12 @@ n_components = n_row * n_col
 image_shape = (64, 64)
 rng = RandomState(0)
 
-# #############################################################################
-# Load faces data
 faces, _ = fetch_olivetti_faces(return_X_y=True, shuffle=True,
                                 random_state=rng)
 n_samples, n_features = faces.shape
 
-# global centering
 faces_centered = faces - faces.mean(axis=0)
 
-# local centering
 faces_centered -= faces_centered.mean(axis=1).reshape(n_samples, -1)
 
 print("Dataset consists of %d faces" % n_samples)
@@ -60,9 +42,6 @@ def plot_gallery(title, images, n_col=n_col, n_row=n_row, cmap=plt.cm.gray):
         plt.yticks(())
     plt.subplots_adjust(0.01, 0.05, 0.99, 0.93, 0.04, 0.)
 
-# #############################################################################
-# List of the different estimators, whether to center and transpose the
-# problem, and whether the transformer uses the clustering API.
 estimators = [
     ('Eigenfaces - PCA using randomized SVD',
      decomposition.PCA(n_components=n_components, svd_solver='randomized',
@@ -100,13 +79,9 @@ estimators = [
 ]
 
 
-# #############################################################################
-# Plot a sample of the input data
 
 plot_gallery("First centered Olivetti faces", faces_centered[:n_components])
 
-# #############################################################################
-# Do the estimation and plot it
 
 for name, estimator, center in estimators:
     print("Extracting the top %d %s..." % (n_components, name))
@@ -122,13 +97,8 @@ for name, estimator, center in estimators:
     else:
         components_ = estimator.components_
 
-    # Plot an image representing the pixelwise variance provided by the
-    # estimator e.g its noise_variance_ attribute. The Eigenfaces estimator,
-    # via the PCA decomposition, also provides a scalar noise_variance_
-    # (the mean of pixelwise variance) that cannot be displayed as an image
-    # so we skip it.
     if (hasattr(estimator, 'noise_variance_') and
-            estimator.noise_variance_.ndim > 0):  # Skip the Eigenfaces case
+            estimator.noise_variance_.ndim > 0):
         plot_gallery("Pixelwise variance",
                      estimator.noise_variance_.reshape(1, -1), n_col=1,
                      n_row=1)
@@ -137,8 +107,6 @@ for name, estimator, center in estimators:
 
 plt.show()
 
-# #############################################################################
-# Various positivity constraints applied to dictionary learning.
 estimators = [
     ('Dictionary learning',
         decomposition.MiniBatchDictionaryLearning(n_components=15, alpha=0.1,
@@ -169,14 +137,10 @@ estimators = [
 ]
 
 
-# #############################################################################
-# Plot a sample of the input data
 
 plot_gallery("First centered Olivetti faces", faces_centered[:n_components],
              cmap=plt.cm.RdBu)
 
-# #############################################################################
-# Do the estimation and plot it
 
 for name, estimator, center in estimators:
     print("Extracting the top %d %s..." % (n_components, name))

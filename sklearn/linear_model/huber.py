@@ -1,5 +1,3 @@
-# Authors: Manoj Kumar mks542@nyu.edu
-# License: BSD 3 clause
 
 import numpy as np
 
@@ -15,40 +13,6 @@ from ..utils.optimize import _check_optimize_result
 
 
 def _huber_loss_and_gradient(w, X, y, epsilon, alpha, sample_weight=None):
-    """Returns the Huber loss and the gradient.
-
-    Parameters
-    ----------
-    w : ndarray, shape (n_features + 1,) or (n_features + 2,)
-        Feature vector.
-        w[:n_features] gives the coefficients
-        w[-1] gives the scale factor and if the intercept is fit w[-2]
-        gives the intercept factor.
-
-    X : ndarray, shape (n_samples, n_features)
-        Input data.
-
-    y : ndarray, shape (n_samples,)
-        Target vector.
-
-    epsilon : float
-        Robustness of the Huber estimator.
-
-    alpha : float
-        Regularization parameter.
-
-    sample_weight : ndarray, shape (n_samples,), optional
-        Weight assigned to each sample.
-
-    Returns
-    -------
-    loss : float
-        Huber loss.
-
-    gradient : ndarray, shape (len(w))
-        Returns the derivative of the Huber loss with respect to each
-        coefficient, intercept and the scale as a vector.
-    """
     _, n_features = X.shape
     fit_intercept = (n_features + 2 == w.shape[0])
     if fit_intercept:
@@ -57,29 +21,21 @@ def _huber_loss_and_gradient(w, X, y, epsilon, alpha, sample_weight=None):
     w = w[:n_features]
     n_samples = np.sum(sample_weight)
 
-    # Calculate the values where |y - X'w -c / sigma| > epsilon
-    # The values above this threshold are outliers.
     linear_loss = y - safe_sparse_dot(X, w)
     if fit_intercept:
         linear_loss -= intercept
     abs_linear_loss = np.abs(linear_loss)
     outliers_mask = abs_linear_loss > epsilon * sigma
 
-    # Calculate the linear loss due to the outliers.
-    # This is equal to (2 * M * |y - X'w -c / sigma| - M**2) * sigma
     outliers = abs_linear_loss[outliers_mask]
     num_outliers = np.count_nonzero(outliers_mask)
     n_non_outliers = X.shape[0] - num_outliers
 
-    # n_sq_outliers includes the weight give to the outliers while
-    # num_outliers is just the number of outliers.
     outliers_sw = sample_weight[outliers_mask]
     n_sw_outliers = np.sum(outliers_sw)
     outlier_loss = (2. * epsilon * np.sum(outliers_sw * outliers) -
                     sigma * n_sw_outliers * epsilon ** 2)
 
-    # Calculate the quadratic loss due to the non-outliers.-
-    # This is equal to |(y - X'w - c)**2 / sigma**2| * sigma
     non_outliers = linear_loss[~outliers_mask]
     weighted_non_outliers = sample_weight[~outliers_mask] * non_outliers
     weighted_loss = np.dot(weighted_non_outliers.T, non_outliers)
@@ -90,12 +46,10 @@ def _huber_loss_and_gradient(w, X, y, epsilon, alpha, sample_weight=None):
     else:
         grad = np.zeros(n_features + 1)
 
-    # Gradient due to the squared loss.
     X_non_outliers = -axis0_safe_slice(X, ~outliers_mask, n_non_outliers)
     grad[:n_features] = (
         2. / sigma * safe_sparse_dot(weighted_non_outliers, X_non_outliers))
 
-    # Gradient due to the linear loss.
     signed_outliers = np.ones_like(outliers)
     signed_outliers_mask = linear_loss[outliers_mask] < 0
     signed_outliers[signed_outliers_mask] = -1.0
@@ -104,15 +58,12 @@ def _huber_loss_and_gradient(w, X, y, epsilon, alpha, sample_weight=None):
     grad[:n_features] -= 2. * epsilon * (
         safe_sparse_dot(sw_outliers, X_outliers))
 
-    # Gradient due to the penalty.
     grad[:n_features] += alpha * 2. * w
 
-    # Gradient due to sigma.
     grad[-1] = n_samples
     grad[-1] -= n_sw_outliers * epsilon ** 2
     grad[-1] -= squared_loss / sigma
 
-    # Gradient due to the intercept.
     if fit_intercept:
         grad[-2] = -2. * np.sum(weighted_non_outliers) / sigma
         grad[-2] -= 2. * epsilon * np.sum(sw_outliers)
@@ -234,24 +185,6 @@ class HuberRegressor(LinearModel, RegressorMixin, BaseEstimator):
         self.tol = tol
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training vector, where n_samples in the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape (n_samples,)
-            Target vector relative to X.
-
-        sample_weight : array-like, shape (n_samples,)
-            Weight given to each sample.
-
-        Returns
-        -------
-        self : object
-        """
         X, y = check_X_y(
             X, y, copy=False, accept_sparse=['csr'], y_numeric=True,
             dtype=[np.float64, np.float32])
@@ -271,13 +204,8 @@ class HuberRegressor(LinearModel, RegressorMixin, BaseEstimator):
                 parameters = np.zeros(X.shape[1] + 2)
             else:
                 parameters = np.zeros(X.shape[1] + 1)
-            # Make sure to initialize the scale parameter to a strictly
-            # positive value:
             parameters[-1] = 1
 
-        # Sigma or the scale factor should be non-negative.
-        # Setting it to be zero might cause undefined bounds hence we set it
-        # to a value close to zero.
         bounds = np.tile([-np.inf, np.inf], (parameters.shape[0], 1))
         bounds[-1][0] = np.finfo(np.float64).eps * 10
 

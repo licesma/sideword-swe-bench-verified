@@ -1,0 +1,13 @@
+sideword/1  doc/tutorial/text_analytics/skeletons/exercise_01_language_train_model.py  12 records  ~350 tok
+<module>                                                doc     8L
+<module>                                                lead    2L
+languages_data_folder                                   lead    1L
+<module>#assign:docs_train, docs_test, y_train, y_test  lead    1L
+<module>#call:print~1                                   lead~1  2L
+<module>#call:print~1                                   lead~2  2L
+<module>#call:print~1                                   lead~3  1L
+<module>#call:print~1                                   lead~4  1L
+<module>#call:print~1                                   lead~5  1L
+cm                                                      lead    1L
+sentences                                               lead~1  3L
+sentences                                               lead~2  1L

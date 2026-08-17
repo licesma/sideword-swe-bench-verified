@@ -1,0 +1,24 @@
+sideword/1  sklearn/linear_model/ransac.py  23 records  ~1160 tok
+<module>#import:numpy                                     lead   3L
+_dynamic_max_trials                                       doc    23L
+RANSACRegressor.fit                                       doc    23L
+RANSACRegressor.fit#if:self.min_samples is None/assign:min_samples lead   1L
+RANSACRegressor.fit#if:self.residual_threshold is None/assign:residual_threshold lead   1L
+RANSACRegressor.fit#try                                   trail  1L
+RANSACRegressor.fit#assign:n_samples                      lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:subset_idxs lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:self.is_data_valid is not None and not self.is_data_valid(X_subset, y_subset) lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:sample_weight is None lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:self.is_model_valid is not None and not self.is_model_valid(base_estimator, X_subset, y_subset) lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:y_pred lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:inlier_mask_subset lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:n_inliers_subset < n_inliers_best lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:inlier_idxs_subset lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:score_subset lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:n_inliers_subset == n_inliers_best and score_subset < score_best lead   2L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/assign:n_inliers_best lead   1L
+RANSACRegressor.fit#while:self.n_trials_ < max_trials/if:n_inliers_best >= self.stop_n_inliers or score_best >= self.stop_score lead   1L
+RANSACRegressor.fit#if:inlier_mask_best is None           lead   1L
+RANSACRegressor.fit#call:base_estimator.fit               lead   1L
+RANSACRegressor.predict                                   doc    13L
+RANSACRegressor.score                                     doc    17L

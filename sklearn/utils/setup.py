@@ -41,13 +41,11 @@ def configuration(parent_package='', top_path=None):
                          include_dirs=[numpy.get_include()],
                          libraries=libraries)
 
-    # generate files from a template
     pyx_templates = ['sklearn/utils/seq_dataset.pyx.tp',
                      'sklearn/utils/seq_dataset.pxd.tp']
 
     for pyxfiles in pyx_templates:
         outfile = pyxfiles.replace('.tp', '')
-        # if .pyx.tp is not updated, no need to output .pyx
         if (os.path.exists(outfile) and
                 os.stat(pyxfiles).st_mtime < os.stat(outfile).st_mtime):
             continue

@@ -1,0 +1,10 @@
+sideword/1  examples/cluster/plot_kmeans_digits.py  9 records  ~440 tok
+<module>                      doc    27L
+pca                           lead   2L
+reduced_data                  lead   2L
+h                             lead   1L
+h                             trail  1L
+<module>#assign:x_min, x_max  lead   1L
+Z                             lead   1L
+<module>#assign:Z~2           lead   1L
+centroids                     lead   1L

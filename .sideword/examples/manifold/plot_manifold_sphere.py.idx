@@ -1,0 +1,13 @@
+sideword/1  examples/manifold/plot_manifold_sphere.py  12 records  ~490 tok
+<module>               doc   25L
+<module>#call:print~1  lead  2L
+<module>#expr:Axes3D   lead  1L
+n_neighbors            lead  1L
+random_state           lead  1L
+indices                lead  1L
+fig                    lead  1L
+methods                lead  1L
+<module>#assign:t0~1   lead  1L
+<module>#assign:t0~2   lead  1L
+<module>#assign:t0~3   lead  1L
+<module>#assign:t0~4   lead  1L

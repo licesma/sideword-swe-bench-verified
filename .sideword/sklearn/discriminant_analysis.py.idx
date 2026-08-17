@@ -1,0 +1,46 @@
+sideword/1  sklearn/discriminant_analysis.py  45 records  ~2850 tok
+<module>                                                  doc    3L
+<module>                                                  lead   4L
+<module>#import:warnings                                  lead   1L
+_cov                                                      doc    18L
+_cov#if:isinstance(shrinkage, str)/if:shrinkage == 'auto'/assign:sc trail  1L
+_cov#if:isinstance(shrinkage, str)/if:shrinkage == 'auto'/assign:s~2 lead   1L
+_class_means                                              doc    15L
+_class_cov                                                doc    24L
+LinearDiscriminantAnalysis.store_covariance               trail  1L
+LinearDiscriminantAnalysis.tol                            trail  1L
+LinearDiscriminantAnalysis._solve_lsqr                    doc    32L
+LinearDiscriminantAnalysis._solve_eigen                   doc    31L
+LinearDiscriminantAnalysis._solve_eigen#assign:Sw         trail  1L
+LinearDiscriminantAnalysis._solve_eigen#assign:St/arg:X   trail  1L
+LinearDiscriminantAnalysis._solve_eigen#assign:Sb         trail  1L
+LinearDiscriminantAnalysis._solve_eigen#assign:evecs/item:np.argsort(evals)[::-1]/arg:evals trail  1L
+LinearDiscriminantAnalysis._solve_svd                     doc    10L
+LinearDiscriminantAnalysis._solve_svd#assign:std          lead   1L
+LinearDiscriminantAnalysis._solve_svd#assign:std[std == 0] lead   1L
+LinearDiscriminantAnalysis._solve_svd#assign:X~1          lead   1L
+LinearDiscriminantAnalysis._solve_svd#assign:U, S, V      lead   1L
+LinearDiscriminantAnalysis._solve_svd#assign:scalings     lead   1L
+LinearDiscriminantAnalysis._solve_svd#assign:X~2          lead   2L
+LinearDiscriminantAnalysis._solve_svd#assign:_, S, V      lead   3L
+LinearDiscriminantAnalysis.fit                            doc    17L
+LinearDiscriminantAnalysis.fit#assign:X, y                lead   1L
+LinearDiscriminantAnalysis.fit#if:self.priors is None     trail  1L
+LinearDiscriminantAnalysis.fit#if:self.priors is None/assign:_, y_t/arg:y trail  1L
+LinearDiscriminantAnalysis.fit#assign:max_components      lead   2L
+LinearDiscriminantAnalysis.fit#if:self.classes_.size == 2 trail  1L
+LinearDiscriminantAnalysis.transform                      doc    12L
+LinearDiscriminantAnalysis.predict_proba                  doc    12L
+LinearDiscriminantAnalysis.predict_log_proba              doc    12L
+QuadraticDiscriminantAnalysis.fit                         doc    18L
+QuadraticDiscriminantAnalysis.fit#for:ind in range(n_classes)/assign:U, S, Vt lead   1L
+QuadraticDiscriminantAnalysis.fit#for:ind in range(n_classes)/if:self.store_covariance or store_covariance/call:cov.append lead   1L
+QuadraticDiscriminantAnalysis._decision_function#assign:norm2~2/arg:norm2 trail  1L
+QuadraticDiscriminantAnalysis.decision_function           doc    14L
+QuadraticDiscriminantAnalysis.decision_function#if:len(self.classes_) == 2 lead   1L
+QuadraticDiscriminantAnalysis.predict                     doc    12L
+QuadraticDiscriminantAnalysis.predict_proba               doc    12L
+QuadraticDiscriminantAnalysis.predict_proba#assign:likelihood lead   2L
+QuadraticDiscriminantAnalysis.predict_proba#return        lead   1L
+QuadraticDiscriminantAnalysis.predict_log_proba           doc    12L
+QuadraticDiscriminantAnalysis.predict_log_proba#assign:probas_ lead   1L

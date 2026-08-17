@@ -1,0 +1,8 @@
+sideword/1  sklearn/manifold/isomap.py  7 records  ~690 tok
+<module>                               doc   1L
+<module>#import:numpy                  lead  2L
+Isomap.reconstruction_error            doc   18L
+Isomap.fit                             doc   15L
+Isomap.fit_transform                   doc   14L
+Isomap.transform                       doc   21L
+Isomap.transform#assign:n_samples_fit  lead  4L

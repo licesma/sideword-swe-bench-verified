@@ -1,0 +1,23 @@
+sideword/1  sklearn/ensemble/_stacking.py  22 records  ~2030 tok
+<module>                                                  doc     1L
+<module>#import:abc                                       lead    2L
+_BaseStacking                                             doc     1L
+_BaseStacking.get_params                                  doc     8L
+_BaseStacking._concatenate_predictions                    doc     6L
+_BaseStacking._concatenate_predictions#for:est_idx, preds in enumerate(predictions)/if:preds.ndim == 1 lead    1L
+_BaseStacking._concatenate_predictions#for:est_idx, preds in enumerate(predictions)/if:preds.ndim == 1/else/if:self.stack_method_[est_idx] == 'predict_proba' and len(self.classes_) == 2/call:X_meta.append lead    3L
+_BaseStacking.fit                                         doc     20L
+_BaseStacking.fit#assign:names, all_estimators            lead    2L
+_BaseStacking.estimators_                                 lead    3L
+_BaseStacking.fit#assign:cv                               lead~1  2L
+_BaseStacking.fit#assign:cv                               lead~2  3L
+_BaseStacking.fit#assign:self.stack_method_~2             lead    2L
+_BaseStacking._transform                                  doc     1L
+_BaseStacking.predict                                     doc     19L
+StackingClassifier.fit                                    doc     20L
+StackingClassifier.predict                                doc     19L
+StackingClassifier.predict_proba                          doc     15L
+StackingClassifier.decision_function                      doc     15L
+StackingClassifier.transform                              doc     14L
+StackingRegressor.fit                                     doc     20L
+StackingRegressor.transform                               doc     13L

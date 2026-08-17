@@ -1,0 +1,17 @@
+sideword/1  sklearn/utils/metaestimators.py  16 records  ~1040 tok
+<module>                                                  doc   1L
+<module>                                                  lead  3L
+_BaseComposition                                          doc   2L
+_BaseComposition._set_params#if:attr in params            lead  2L
+_BaseComposition._set_params#assign:items                 lead  1L
+_BaseComposition._set_params#call:super().set_params      lead  1L
+_BaseComposition._replace_estimator#assign:new_estimators lead  1L
+_IffHasAttrDescriptor                                     doc   14L
+_IffHasAttrDescriptor.__init__#call:update_wrapper        lead  1L
+_IffHasAttrDescriptor.__get__#if:obj is not None          lead  1L
+_IffHasAttrDescriptor.__get__#if:obj is not None/for:delegate_name in self.delegate_names lead  2L
+_IffHasAttrDescriptor.__get__#assign:out                  lead  1L
+_IffHasAttrDescriptor.__get__#call:update_wrapper         lead  1L
+if_delegate_has_method                                    doc   13L
+_safe_split                                               doc   43L
+_safe_split#if:getattr(estimator, "_pairwise", False)/if:X.shape[0] != X.shape[1] lead  1L

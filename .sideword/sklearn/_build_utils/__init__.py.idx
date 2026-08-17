@@ -1,0 +1,7 @@
+sideword/1  sklearn/_build_utils/__init__.py  6 records  ~210 tok
+<module>                                                  doc   3L
+<module>                                                  lead  2L
+CYTHON_MIN_VERSION                                        lead  1L
+build_from_c_and_cpp_files                                doc   5L
+maybe_cythonize_extensions                                doc   1L
+maybe_cythonize_extensions#if:is_release/else/with:contextlib.suppress(ImportError)/if:LooseVersion(joblib.__version__) > LooseVersion("0.13.0")/assign:n_jobs lead  3L

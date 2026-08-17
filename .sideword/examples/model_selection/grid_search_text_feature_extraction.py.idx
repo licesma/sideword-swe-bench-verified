@@ -1,0 +1,14 @@
+sideword/1  examples/model_selection/grid_search_text_feature_extraction.py  13 records  ~680 tok
+<module>                                               doc     42L
+<module>#import:pprint                                 lead    4L
+<module>#call:logging.basicConfig                      lead    1L
+categories                                             lead    2L
+categories                                             post    2L
+pipeline                                               lead    3L
+parameters                                             lead~1  2L
+parameters#key:vect__ngram_range                       lead    1L
+parameters#key:vect__ngram_range/item:(1, 1)/item:1~1  trail   1L
+parameters#key:clf__max_iter                           lead    2L
+parameters                                             lead~2  1L
+grid_search                                            lead~1  2L
+grid_search                                            lead~2  2L

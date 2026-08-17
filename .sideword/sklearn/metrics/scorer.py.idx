@@ -1,0 +1,27 @@
+sideword/1  sklearn/metrics/scorer.py  26 records  ~2270 tok
+<module>                                                  doc    14L
+<module>#import:collections.abc                           lead   4L
+_cached_call                                              doc    1L
+_MultimetricScorer                                        doc    12L
+_MultimetricScorer.__call__                               doc    1L
+_MultimetricScorer._use_cache                             doc    12L
+_MultimetricScorer._use_cache#if:len(self._scorers) == 1  trail  1L
+_BaseScorer._deprecation_msg                              lead   2L
+_BaseScorer.__call__                                      doc    22L
+_BaseScorer._factory_args                                 doc    1L
+_PredictScorer._score                                     doc    26L
+_ProbaScorer._score                                       doc    27L
+_ThresholdScorer._score                                   doc    29L
+_ThresholdScorer._score#if:is_regressor(clf)/else/try/if:isinstance(y_pred, list) lead   1L
+get_scorer                                                doc    12L
+get_scorer#if:isinstance(scoring, str)/try/if:scoring == 'brier_score_loss'/assign:scorer lead   1L
+_passthrough_scorer                                       doc    1L
+check_scoring                                             doc    24L
+check_scoring#if:isinstance(scoring, str)/elif:callable(scoring)/assign:module lead   1L
+_check_multimetric_scoring                                doc    34L
+explained_variance_scorer                                 lead   1L
+accuracy_scorer                                           lead   1L
+roc_auc_scorer                                            lead   1L
+neg_log_loss_scorer                                       lead   1L
+adjusted_rand_scorer                                      lead   1L
+SCORERS#arg:adjusted_rand_score                           lead   1L

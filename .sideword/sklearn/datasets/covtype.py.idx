@@ -1,0 +1,7 @@
+sideword/1  sklearn/datasets/covtype.py  6 records  ~690 tok
+<module>                                                  doc   11L
+<module>#import:gzip                                      lead  3L
+ARCHIVE                                                   lead  2L
+fetch_covtype                                             doc   55L
+fetch_covtype#if:download_if_missing and not available/call:remove lead  1L
+fetch_covtype#try/except:NameError/assign:X, y/arg:[samples_path, targets_path]/item:samples_path post  3L

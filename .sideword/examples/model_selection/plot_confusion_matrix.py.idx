@@ -1,0 +1,14 @@
+sideword/1  examples/model_selection/plot_confusion_matrix.py  13 records  ~530 tok
+<module>                                           doc   25L
+iris                                               lead  1L
+<module>#assign:X_train, X_test, y_train, y_test   lead  1L
+classifier                                         lead  2L
+plot_confusion_matrix                              doc   4L
+plot_confusion_matrix#assign:cm                    lead  1L
+plot_confusion_matrix#assign:classes               lead  1L
+plot_confusion_matrix#call:ax.set                  lead  1L
+plot_confusion_matrix#call:ax.set/arg:xticklabels  lead  1L
+plot_confusion_matrix#call:plt.setp                lead  1L
+plot_confusion_matrix#assign:fmt                   lead  1L
+<module>#call:plot_confusion_matrix~1              lead  1L
+<module>#call:plot_confusion_matrix~2              lead  1L

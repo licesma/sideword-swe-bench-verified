@@ -1,0 +1,5 @@
+sideword/1  benchmarks/bench_plot_incremental_pca.py  4 records  ~140 tok
+<module>                                                  doc   8L
+fixed_batch_size_comparison#assign:all_times              lead  1L
+variable_batch_size_comparison#for:n_components in [i.astype(int) for i in np.linspace(data.shape[1] // 10, data.shape[1], num=4)]/call:all_times['pca'].extend lead  1L
+X                                                         lead  1L

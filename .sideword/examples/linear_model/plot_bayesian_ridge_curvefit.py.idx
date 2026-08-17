@@ -1,0 +1,8 @@
+sideword/1  examples/linear_model/plot_bayesian_ridge_curvefit.py  7 records  ~450 tok
+<module>                                           doc    26L
+<module>#import:numpy                              lead   1L
+size                                               lead   2L
+n_order                                            lead   2L
+reg                                                lead   2L
+<module>#for:i, ax in enumerate(axes)/if:i == 0~1  lead   1L
+init#item:1 / np.var(y_train)                      trail  1L

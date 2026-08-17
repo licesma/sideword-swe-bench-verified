@@ -1,0 +1,8 @@
+sideword/1  examples/ensemble/plot_adaboost_twoclass.py  7 records  ~340 tok
+<module>                                                  doc   18L
+<module>#import:numpy                                     lead  3L
+<module>#assign:X1, y1                                    lead  1L
+bdt                                                       lead  1L
+<module>#call:plt.subplot~1                               lead  1L
+<module>#for:i, n, c in zip(range(2), class_names, plot_colors)~1 lead  1L
+twoclass_output                                           lead  1L

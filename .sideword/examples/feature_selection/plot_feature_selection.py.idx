@@ -1,0 +1,9 @@
+sideword/1  examples/feature_selection/plot_feature_selection.py  8 records  ~430 tok
+<module>                                          doc     21L
+<module>#assign:X, y                              lead~1  2L
+<module>#assign:X, y                              lead~2  1L
+E                                                 lead    1L
+X                                                 lead    1L
+<module>#assign:X_train, X_test, y_train, y_test  lead    1L
+selector                                          lead    4L
+clf                                               lead    2L

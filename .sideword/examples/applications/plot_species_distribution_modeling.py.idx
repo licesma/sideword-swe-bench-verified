@@ -1,0 +1,23 @@
+sideword/1  examples/applications/plot_species_distribution_modeling.py  22 records  ~990 tok
+<module>                                                  doc   36L
+<module>#import:time                                      lead  4L
+<module>#try                                              lead  2L
+create_species_bunch                                      doc   5L
+create_species_bunch#for:label, pts in points.items()/assign:pts lead  1L
+create_species_bunch#for:label, pts in points.items()/assign:ix lead  1L
+plot_species_distribution                                 doc   3L
+plot_species_distribution#assign:data                     lead  1L
+plot_species_distribution#assign:xgrid, ygrid             lead  1L
+plot_species_distribution#assign:X, Y                     lead  1L
+plot_species_distribution#assign:BV_bunch                 lead  1L
+plot_species_distribution#call:np.random.seed             lead  1L
+plot_species_distribution#assign:land_reference           lead  2L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch]) lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:mean lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:print~3 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.subplot lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:Z~1 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:idx lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.contourf lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/call:plt.scatter~1 lead  1L
+plot_species_distribution#for:i, species in enumerate([BV_bunch, MM_bunch])/assign:pred_background lead  1L

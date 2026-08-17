@@ -1,0 +1,10 @@
+sideword/1  examples/mixture/plot_gmm_covariances.py  9 records  ~530 tok
+<module>                                                  doc    27L
+<module>#import:matplotlib                                lead   3L
+make_ellipses#for:n, color in enumerate(colors)/assign:angle~2 trail  1L
+skf                                                       lead   2L
+<module>#assign:train_index, test_index                   lead   1L
+estimators                                                lead   1L
+<module>#for:index, (name, estimator) in enumerate(estimators.items())/assign:estimator.means_init lead   2L
+<module>#for:index, (name, estimator) in enumerate(estimators.items())/call:estimator.fit lead   1L
+<module>#for:index, (name, estimator) in enumerate(estimators.items())/for:n, color in enumerate(colors)~2 lead   1L

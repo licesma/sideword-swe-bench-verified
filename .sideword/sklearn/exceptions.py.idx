@@ -1,0 +1,10 @@
+sideword/1  sklearn/exceptions.py  9 records  ~690 tok
+<module>                   doc  4L
+ChangedBehaviorWarning     doc  5L
+ConvergenceWarning         doc  5L
+DataConversionWarning      doc  15L
+DataDimensionalityWarning  doc  11L
+EfficiencyWarning          doc  8L
+NonBLASDotWarning          doc  8L
+SkipTestWarning            doc  6L
+UndefinedMetricWarning     doc  5L

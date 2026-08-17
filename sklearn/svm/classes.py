@@ -194,27 +194,6 @@ else [n_classes, n_features]
         self.loss = loss
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vector, where n_samples in the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape = [n_samples]
-            Target vector relative to X
-
-        sample_weight : array-like, shape = [n_samples], optional
-            Array of weights that are assigned to individual
-            samples. If not provided,
-            then each sample is given unit weight.
-
-        Returns
-        -------
-        self : object
-        """
-        # FIXME Remove l1/l2 support in 0.23 ----------------------------------
         msg = ("loss='%s' has been deprecated in favor of "
                "loss='%s' as of 0.16. Backward compatibility"
                " for the loss='%s' will be removed in %s")
@@ -224,7 +203,6 @@ else [n_classes, n_features]
             self.loss = {'l1': 'hinge', 'l2': 'squared_hinge'}.get(self.loss)
             warnings.warn(msg % (old_loss, self.loss, old_loss, '0.23'),
                           DeprecationWarning)
-        # ---------------------------------------------------------------------
 
         if self.C < 0:
             raise ValueError("Penalty term must be positive; got (C=%r)"
@@ -381,27 +359,6 @@ class LinearSVR(RegressorMixin, LinearModel):
         self.loss = loss
 
     def fit(self, X, y, sample_weight=None):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape = [n_samples, n_features]
-            Training vector, where n_samples in the number of samples and
-            n_features is the number of features.
-
-        y : array-like, shape = [n_samples]
-            Target vector relative to X
-
-        sample_weight : array-like, shape = [n_samples], optional
-            Array of weights that are assigned to individual
-            samples. If not provided,
-            then each sample is given unit weight.
-
-        Returns
-        -------
-        self : object
-        """
-        # FIXME Remove l1/l2 support in 0.23 ----------------------------------
         msg = ("loss='%s' has been deprecated in favor of "
                "loss='%s' as of 0.16. Backward compatibility"
                " for the loss='%s' will be removed in %s")
@@ -413,7 +370,6 @@ class LinearSVR(RegressorMixin, LinearModel):
                          }.get(self.loss)
             warnings.warn(msg % (old_loss, self.loss, old_loss, '0.23'),
                           DeprecationWarning)
-        # ---------------------------------------------------------------------
 
         if self.C < 0:
             raise ValueError("Penalty term must be positive; got (C=%r)"
@@ -422,7 +378,7 @@ class LinearSVR(RegressorMixin, LinearModel):
         X, y = check_X_y(X, y, accept_sparse='csr',
                          dtype=np.float64, order="C",
                          accept_large_sparse=False)
-        penalty = 'l2'  # SVR only accepts l2 penalty
+        penalty = 'l2'
         self.coef_, self.intercept_, self.n_iter_ = _fit_liblinear(
             X, y, self.C, self.fit_intercept, self.intercept_scaling,
             None, penalty, self.dual, self.verbose,
@@ -1227,83 +1183,18 @@ class OneClassSVM(OutlierMixin, BaseLibSVM):
             random_state=None)
 
     def fit(self, X, y=None, sample_weight=None, **params):
-        """
-        Detects the soft boundary of the set of samples X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Set of samples, where n_samples is the number of samples and
-            n_features is the number of features.
-
-        sample_weight : array-like, shape (n_samples,)
-            Per-sample weights. Rescale C per sample. Higher weights
-            force the classifier to put more emphasis on these points.
-
-        y : Ignored
-            not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-
-        Notes
-        -----
-        If X is not a C-ordered contiguous array it is copied.
-
-        """
         super().fit(X, np.ones(_num_samples(X)),
                     sample_weight=sample_weight, **params)
         self.offset_ = -self._intercept_
         return self
 
     def decision_function(self, X):
-        """Signed distance to the separating hyperplane.
-
-        Signed distance is positive for an inlier and negative for an outlier.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        Returns
-        -------
-        dec : array-like, shape (n_samples,)
-            Returns the decision function of the samples.
-        """
         dec = self._decision_function(X).ravel()
         return dec
 
     def score_samples(self, X):
-        """Raw scoring function of the samples.
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-
-        Returns
-        -------
-        score_samples : array-like, shape (n_samples,)
-            Returns the (unshifted) scoring function of the samples.
-        """
         return self.decision_function(X) + self.offset_
 
     def predict(self, X):
-        """
-        Perform classification on samples in X.
-
-        For a one-class model, +1 or -1 is returned.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            For kernel="precomputed", the expected shape of X is
-            [n_samples_test, n_samples_train]
-
-        Returns
-        -------
-        y_pred : array, shape (n_samples,)
-            Class labels for samples in X.
-        """
         y = super().predict(X)
         return np.asarray(y, dtype=np.intp)

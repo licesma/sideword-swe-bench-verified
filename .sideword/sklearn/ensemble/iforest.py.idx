@@ -1,0 +1,22 @@
+sideword/1  sklearn/ensemble/iforest.py  21 records  ~3000 tok
+<module>                                                  lead   3L
+IsolationForest                                           doc    135L
+IsolationForest.__init__#call:super().__init__/arg:bootstrap lead   1L
+IsolationForest._parallel_args#return                     lead   4L
+IsolationForest.fit                                       doc    19L
+IsolationForest.fit#if:issparse(X)/call:X.sort_indices    lead   2L
+IsolationForest.fit#assign:n_samples                      lead   1L
+IsolationForest.fit#if:isinstance(self.max_samples, str)/else trail  1L
+IsolationForest.offset_                                   lead   2L
+IsolationForest.fit#assign:self.offset_                   lead   1L
+IsolationForest.predict                                   doc    15L
+IsolationForest.decision_function                         doc    26L
+IsolationForest.decision_function#param:self              post   2L
+IsolationForest.score_samples                             doc    22L
+IsolationForest.score_samples#call:check_is_fitted        lead   1L
+IsolationForest.score_samples#assign:X                    lead   1L
+IsolationForest.score_samples#return                      lead   2L
+IsolationForest._compute_chunked_score_samples#assign:chunk_n_rows lead   10L
+IsolationForest._compute_chunked_score_samples#for:sl in slices/assign:scores[sl] lead   1L
+IsolationForest._compute_score_samples                    doc    9L
+_average_path_length                                      doc    14L

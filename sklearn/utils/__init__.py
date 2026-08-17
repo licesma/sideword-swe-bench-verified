@@ -1,6 +1,3 @@
-"""
-The :mod:`sklearn.utils` module includes various utilities.
-"""
 from collections.abc import Sequence
 from contextlib import contextmanager
 from itertools import compress
@@ -28,15 +25,9 @@ from .validation import (as_float_array,
 from .. import get_config
 
 
-# Do not deprecate parallel_backend and register_parallel_backend as they are
-# needed to tune `scikit-learn` behavior and have different effect if called
-# from the vendored version or or the site-package version. The other are
-# utilities that are independent of scikit-learn so they are not part of
-# scikit-learn public API.
 parallel_backend = _joblib.parallel_backend
 register_parallel_backend = _joblib.register_parallel_backend
 
-# deprecate the joblib API in sklearn in favor of using directly joblib
 msg = ("deprecated in version 0.20.1 to be removed in version 0.23. "
        "Please import this functionality directly from joblib, which can "
        "be installed with: pip install joblib.")
@@ -48,8 +39,6 @@ hash = deprecate(_joblib.hash)
 effective_n_jobs = deprecate(_joblib.effective_n_jobs)
 
 
-# for classes, deprecated will change the object in _joblib module so we need
-# to subclass them.
 @deprecate
 class Memory(_joblib.Memory):
     pass
@@ -110,32 +99,10 @@ class Bunch(dict):
             raise AttributeError(key)
 
     def __setstate__(self, state):
-        # Bunch pickles generated with scikit-learn 0.16.* have an non
-        # empty __dict__. This causes a surprising behaviour when
-        # loading these pickles scikit-learn 0.17: reading bunch.key
-        # uses __dict__ but assigning to bunch.key use __setattr__ and
-        # only changes bunch['key']. More details can be found at:
-        # https://github.com/scikit-learn/scikit-learn/issues/6196.
-        # Overriding __setstate__ to be a noop has the effect of
-        # ignoring the pickled __dict__
         pass
 
 
 def safe_mask(X, mask):
-    """Return a mask which is safe to use on X.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        Data on which to apply mask.
-
-    mask : array
-        Mask to be used on X.
-
-    Returns
-    -------
-        mask
-    """
     mask = np.asarray(mask)
     if np.issubdtype(mask.dtype, np.signedinteger):
         return mask
@@ -147,87 +114,35 @@ def safe_mask(X, mask):
 
 
 def axis0_safe_slice(X, mask, len_mask):
-    """
-    This mask is safer than safe_mask since it returns an
-    empty array, when a sparse matrix is sliced with a boolean mask
-    with all False, instead of raising an unhelpful error in older
-    versions of SciPy.
-
-    See: https://github.com/scipy/scipy/issues/5361
-
-    Also note that we can avoid doing the dot product by checking if
-    the len_mask is not zero in _huber_loss_and_gradient but this
-    is not going to be the bottleneck, since the number of outliers
-    and non_outliers are typically non-zero and it makes the code
-    tougher to follow.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix}
-        Data on which to apply mask.
-
-    mask : array
-        Mask to be used on X.
-
-    len_mask : int
-        The length of the mask.
-
-    Returns
-    -------
-        mask
-    """
     if len_mask != 0:
         return X[safe_mask(X, mask), :]
     return np.zeros(shape=(0, X.shape[1]))
 
 
 def _array_indexing(array, key, key_dtype, axis):
-    """Index an array or scipy.sparse consistently across NumPy version."""
     if np_version < (1, 12) or issparse(array):
-        # FIXME: Remove the check for NumPy when using >= 1.12
-        # check if we have an boolean array-likes to make the proper indexing
         if key_dtype == 'bool':
             key = np.asarray(key)
     return array[key] if axis == 0 else array[:, key]
 
 
 def _pandas_indexing(X, key, key_dtype, axis):
-    """Index a pandas dataframe or a series."""
     if hasattr(key, 'shape'):
-        # Work-around for indexing with read-only key in pandas
-        # FIXME: solved in pandas 0.25
         key = np.asarray(key)
         key = key if key.flags.writeable else key.copy()
-    # check whether we should index with loc or iloc
     indexer = X.iloc if key_dtype == 'int' else X.loc
     return indexer[:, key] if axis else indexer[key]
 
 
 def _list_indexing(X, key, key_dtype):
-    """Index a Python list."""
     if np.isscalar(key) or isinstance(key, slice):
-        # key is a slice or a scalar
         return X[key]
     if key_dtype == 'bool':
-        # key is a boolean array-like
         return list(compress(X, key))
-    # key is a integer array-like of key
     return [X[idx] for idx in key]
 
 
 def _determine_key_type(key):
-    """Determine the data type of key.
-
-    Parameters
-    ----------
-    key : scalar, slice or array-like
-        The key from which we want to infer the data type.
-
-    Returns
-    -------
-    dtype : {'int', 'str', 'bool', None}
-        Returns the data type of key.
-    """
     err_msg = ("No valid specification of the columns. Only a scalar, list or "
                "slice of all integers or all strings, or boolean mask is "
                "allowed")
@@ -271,40 +186,6 @@ def _determine_key_type(key):
 
 
 def safe_indexing(X, indices, axis=0):
-    """Return rows, items or columns of X using indices.
-
-    Parameters
-    ----------
-    X : array-like, sparse-matrix, list, pandas.DataFrame, pandas.Series
-        Data from which to sample rows, items or columns. `list` are only
-        supported when `axis=0`.
-    indices : bool, int, str, slice, array-like
-        - If `axis=0`, boolean and integer array-like, integer slice,
-          and scalar integer are supported.
-        - If `axis=1`:
-            - to select a single column, `indices` can be of `int` type for
-              all `X` types and `str` only for dataframe. The selected subset
-              will be 1D, unless `X` is a sparse matrix in which case it will
-              be 2D.
-            - to select multiples columns, `indices` can be one of the
-              following: `list`, `array`, `slice`. The type used in
-              these containers can be one of the following: `int`, 'bool' and
-              `str`. However, `str` is only supported when `X` is a dataframe.
-              The selected subset will be 2D.
-    axis : int, default=0
-        The axis along which `X` will be subsampled. `axis=0` will select
-        rows while `axis=1` will select columns.
-
-    Returns
-    -------
-    subset
-        Subset of X on axis 0 or 1.
-
-    Notes
-    -----
-    CSR, CSC, and LIL sparse matrices are supported. COO sparse matrices are
-    not supported.
-    """
     if indices is None:
         return X
 
@@ -343,20 +224,13 @@ def safe_indexing(X, indices, axis=0):
 
 
 def _get_column_indices(X, key):
-    """Get feature column indices for input data X and key.
-
-    For accepted values of `key`, see the docstring of
-    :func:`_safe_indexing_column`.
-    """
     n_columns = X.shape[1]
 
     key_dtype = _determine_key_type(key)
 
     if isinstance(key, list) and not key:
-        # we get an empty list
         return []
     elif key_dtype in ('bool', 'int'):
-        # Convert key into positive indexes
         try:
             idx = safe_indexing(np.arange(n_columns), key)
         except IndexError as e:
@@ -378,7 +252,6 @@ def _get_column_indices(X, key):
             if start is not None:
                 start = all_columns.index(start)
             if stop is not None:
-                # pandas indexing with strings is endpoint included
                 stop = all_columns.index(stop) + 1
             else:
                 stop = n_columns + 1
@@ -518,11 +391,8 @@ def resample(*arrays, **options):
             random_state.shuffle(indices)
             indices = indices[:max_n_samples]
     else:
-        # Code adapted from StratifiedShuffleSplit()
         y = check_array(stratify, ensure_2d=False, dtype=None)
         if y.ndim == 2:
-            # for multi-label y, map each distinct row to a string repr
-            # using join because str(row) uses an ellipsis if len(row) > 1000
             y = np.array([' '.join(row.astype('str')) for row in y])
 
         classes, y_indices = np.unique(y, return_inverse=True)
@@ -530,8 +400,6 @@ def resample(*arrays, **options):
 
         class_counts = np.bincount(y_indices)
 
-        # Find the sorted list of instances for each class:
-        # (np.unique above performs a sort, so code is O(n logn) already)
         class_indices = np.split(np.argsort(y_indices, kind='mergesort'),
                                  np.cumsum(class_counts)[:-1])
 
@@ -547,11 +415,9 @@ def resample(*arrays, **options):
         indices = random_state.permutation(indices)
 
 
-    # convert sparse matrices to CSR for row-based indexing
     arrays = [a.tocsr() if issparse(a) else a for a in arrays]
     resampled_arrays = [safe_indexing(a, indices) for a in arrays]
     if len(resampled_arrays) == 1:
-        # syntactic sugar for the unit argument case
         return resampled_arrays[0]
     else:
         return resampled_arrays
@@ -629,20 +495,6 @@ def shuffle(*arrays, **options):
 
 
 def safe_sqr(X, copy=True):
-    """Element wise squaring of array-likes and sparse matrices.
-
-    Parameters
-    ----------
-    X : array like, matrix, sparse matrix
-
-    copy : boolean, optional, default True
-        Whether to create a copy of X and operate on it or to perform
-        inplace computation (default behaviour).
-
-    Returns
-    -------
-    X ** 2 : element wise square
-    """
     X = check_array(X, accept_sparse=['csr', 'csc', 'coo'], ensure_2d=False)
     if issparse(X):
         if copy:
@@ -657,8 +509,6 @@ def safe_sqr(X, copy=True):
 
 
 def _chunk_generator(gen, chunksize):
-    """Chunk generator, ``gen`` into lists of length ``chunksize``. The last
-    chunk may have a length less than ``chunksize``."""
     while True:
         chunk = list(islice(gen, chunksize))
         if chunk:
@@ -756,12 +606,6 @@ def gen_even_slices(n, n_packs, n_samples=None):
 
 
 def tosequence(x):
-    """Cast iterable x to a Sequence, avoiding a copy if possible.
-
-    Parameters
-    ----------
-    x : iterable
-    """
     if isinstance(x, np.ndarray):
         return np.asarray(x)
     elif isinstance(x, Sequence):
@@ -803,23 +647,8 @@ def indices_to_mask(indices, mask_length):
 
 
 def _message_with_time(source, message, time):
-    """Create one line message for logging purposes
-
-    Parameters
-    ----------
-    source : str
-        String indicating the source or the reference of the message
-
-    message : str
-        Short message
-
-    time : int
-        Time in seconds
-    """
     start_message = "[%s] " % source
 
-    # adapted from joblib.logger.short_format_time without the Windows -.1s
-    # adjustment
     if time > 60:
         time_str = "%4.1fmin" % (time / 60)
     else:
@@ -831,21 +660,6 @@ def _message_with_time(source, message, time):
 
 @contextmanager
 def _print_elapsed_time(source, message=None):
-    """Log elapsed time to stdout when the context is exited
-
-    Parameters
-    ----------
-    source : str
-        String indicating the source or the reference of the message
-
-    message : str or None
-        Short message. If None, nothing will be printed
-
-    Returns
-    -------
-    context_manager
-        Prints elapsed time upon exit if verbose
-    """
     if message is None:
         yield
     else:
@@ -858,28 +672,6 @@ def _print_elapsed_time(source, message=None):
 
 def get_chunk_n_rows(row_bytes, max_n_rows=None,
                      working_memory=None):
-    """Calculates how many rows can be processed within working_memory
-
-    Parameters
-    ----------
-    row_bytes : int
-        The expected number of bytes of memory that will be consumed
-        during the processing of each row.
-    max_n_rows : int, optional
-        The maximum return value.
-    working_memory : int or float, optional
-        The number of rows to fit inside this number of MiB will be returned.
-        When None (default), the value of
-        ``sklearn.get_config()['working_memory']`` is used.
-
-    Returns
-    -------
-    int or the value of n_samples
-
-    Warns
-    -----
-    Issues a UserWarning if ``row_bytes`` exceeds ``working_memory`` MiB.
-    """
 
     if working_memory is None:
         working_memory = get_config()['working_memory']
@@ -922,8 +714,6 @@ def is_scalar_nan(x):
     >>> is_scalar_nan([np.nan])
     False
     """
-    # convert from numpy.bool_ to python bool to ensure that testing
-    # is_scalar_nan(x) is True does not fail.
     return bool(isinstance(x, numbers.Real) and np.isnan(x))
 
 
@@ -968,25 +758,14 @@ def _approximate_mode(class_counts, n_draws, rng):
     array([1, 1, 0, 0])
     """
     rng = check_random_state(rng)
-    # this computes a bad approximation to the mode of the
-    # multivariate hypergeometric given by class_counts and n_draws
     continuous = n_draws * class_counts / class_counts.sum()
-    # floored means we don't overshoot n_samples, but probably undershoot
     floored = np.floor(continuous)
-    # we add samples according to how much "left over" probability
-    # they had, until we arrive at n_samples
     need_to_add = int(n_draws - floored.sum())
     if need_to_add > 0:
         remainder = continuous - floored
         values = np.sort(np.unique(remainder))[::-1]
-        # add according to remainder, but break ties
-        # randomly to avoid biases
         for value in values:
             inds, = np.where(remainder == value)
-            # if we need_to_add less than what's in inds
-            # we draw randomly from them.
-            # if we need to add more, we add them all and
-            # go to the next value
             add_now = min(len(inds), need_to_add)
             inds = rng.choice(inds, size=add_now, replace=False)
             floored[inds] += 1
@@ -997,16 +776,6 @@ def _approximate_mode(class_counts, n_draws, rng):
 
 
 def check_matplotlib_support(caller_name):
-    """Raise ImportError with detailed error message if mpl is not installed.
-
-    Plot utilities like :func:`plot_partial_dependence` should lazily import
-    matplotlib and call this helper before any computation.
-
-    Parameters
-    ----------
-    caller_name : str
-        The name of the caller that requires matplotlib.
-    """
     try:
         import matplotlib  # noqa
     except ImportError as e:
@@ -1017,17 +786,6 @@ def check_matplotlib_support(caller_name):
 
 
 def check_pandas_support(caller_name):
-    """Raise ImportError with detailed error message if pandsa is not
-    installed.
-
-    Plot utilities like :func:`fetch_openml` should lazily import
-    pandas and call this helper before any computation.
-
-    Parameters
-    ----------
-    caller_name : str
-        The name of the caller that requires pandas.
-    """
     try:
         import pandas  # noqa
         return pandas

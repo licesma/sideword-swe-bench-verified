@@ -1,16 +1,4 @@
-"""
-This module defines export functions for decision trees.
-"""
 
-# Authors: Gilles Louppe <g.louppe@gmail.com>
-#          Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#          Brian Holt <bdholt1@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Satrajit Gosh <satrajit.ghosh@gmail.com>
-#          Trevor Stephens <trev.stephens@gmail.com>
-#          Li Li <aiki.nogard@gmail.com>
-#          Giuseppe Vettigli <vettigli@gmail.com>
-# License: BSD 3 clause
 from io import StringIO
 
 from numbers import Integral
@@ -27,30 +15,15 @@ from . import DecisionTreeClassifier
 
 
 def _color_brew(n):
-    """Generate n colors with equally spaced hues.
-
-    Parameters
-    ----------
-    n : int
-        The number of colors required.
-
-    Returns
-    -------
-    color_list : list, length n
-        List of n tuples of form (R, G, B) being the components of each color.
-    """
     color_list = []
 
-    # Initialize saturation & value; calculate chroma & value shift
     s, v = 0.75, 0.9
     c = s * v
     m = v - c
 
     for h in np.arange(25, 385, 360. / n).astype(int):
-        # Calculate some intermediate values
         h_bar = h / 60.
         x = c * (1 - abs((h_bar % 2) - 1))
-        # Initialize RGB with same hue & chroma as our color
         rgb = [(c, x, 0),
                (x, c, 0),
                (0, c, x),
@@ -59,7 +32,6 @@ def _color_brew(n):
                (c, 0, x),
                (c, x, 0)]
         r, g, b = rgb[int(h_bar)]
-        # Shift the initial RGB values to match value and store
         rgb = [(int(255 * (r + m))),
                (int(255 * (g + m))),
                (int(255 * (b + m)))]
@@ -197,9 +169,7 @@ class _BaseTreeExporter:
         self.fontsize = fontsize
 
     def get_color(self, value):
-        # Find the appropriate color & intensity for a node
         if self.colors['bounds'] is None:
-            # Classification tree
             color = list(self.colors['rgb'][np.argmax(value)])
             sorted_values = sorted(value, reverse=True)
             if len(sorted_values) == 1:
@@ -208,64 +178,49 @@ class _BaseTreeExporter:
                 alpha = ((sorted_values[0] - sorted_values[1])
                          / (1 - sorted_values[1]))
         else:
-            # Regression tree or multi-output
             color = list(self.colors['rgb'][0])
             alpha = ((value - self.colors['bounds'][0]) /
                      (self.colors['bounds'][1] - self.colors['bounds'][0]))
-        # unpack numpy scalars
         alpha = float(alpha)
-        # compute the color as alpha against white
         color = [int(round(alpha * c + (1 - alpha) * 255, 0)) for c in color]
-        # Return html color code in #RRGGBB format
         return '#%2x%2x%2x' % tuple(color)
 
     def get_fill_color(self, tree, node_id):
-        # Fetch appropriate color for node
         if 'rgb' not in self.colors:
-            # Initialize colors and bounds if required
             self.colors['rgb'] = _color_brew(tree.n_classes[0])
             if tree.n_outputs != 1:
-                # Find max and min impurities for multi-output
                 self.colors['bounds'] = (np.min(-tree.impurity),
                                          np.max(-tree.impurity))
             elif (tree.n_classes[0] == 1 and
                   len(np.unique(tree.value)) != 1):
-                # Find max and min values in leaf nodes for regression
                 self.colors['bounds'] = (np.min(tree.value),
                                          np.max(tree.value))
         if tree.n_outputs == 1:
             node_val = (tree.value[node_id][0, :] /
                         tree.weighted_n_node_samples[node_id])
             if tree.n_classes[0] == 1:
-                # Regression
                 node_val = tree.value[node_id][0, :]
         else:
-            # If multi-output color node by impurity
             node_val = -tree.impurity[node_id]
         return self.get_color(node_val)
 
     def node_to_str(self, tree, node_id, criterion):
-        # Generate the node content string
         if tree.n_outputs == 1:
             value = tree.value[node_id][0, :]
         else:
             value = tree.value[node_id]
 
-        # Should labels be shown?
         labels = (self.label == 'root' and node_id == 0) or self.label == 'all'
 
         characters = self.characters
         node_string = characters[-1]
 
-        # Write node ID
         if self.node_ids:
             if labels:
                 node_string += 'node '
             node_string += characters[0] + str(node_id) + characters[4]
 
-        # Write decision criteria
         if tree.children_left[node_id] != _tree.TREE_LEAF:
-            # Always write node decision criteria, except for leaves
             if self.feature_names is not None:
                 feature = self.feature_names[tree.feature[node_id]]
             else:
@@ -278,7 +233,6 @@ class _BaseTreeExporter:
                                                  self.precision),
                                            characters[4])
 
-        # Write impurity
         if self.impurity:
             if isinstance(criterion, _criterion.FriedmanMSE):
                 criterion = "friedman_mse"
@@ -289,7 +243,6 @@ class _BaseTreeExporter:
             node_string += (str(round(tree.impurity[node_id], self.precision))
                             + characters[4])
 
-        # Write node sample count
         if labels:
             node_string += 'samples = '
         if self.proportion:
@@ -301,25 +254,18 @@ class _BaseTreeExporter:
             node_string += (str(tree.n_node_samples[node_id]) +
                             characters[4])
 
-        # Write node class distribution / regression value
         if self.proportion and tree.n_classes[0] != 1:
-            # For classification this will show the proportion of samples
             value = value / tree.weighted_n_node_samples[node_id]
         if labels:
             node_string += 'value = '
         if tree.n_classes[0] == 1:
-            # Regression
             value_text = np.around(value, self.precision)
         elif self.proportion:
-            # Classification
             value_text = np.around(value, self.precision)
         elif np.all(np.equal(np.mod(value, 1), 0)):
-            # Classification without floating-point weights
             value_text = value.astype(int)
         else:
-            # Classification with floating-point weights
             value_text = np.around(value, self.precision)
-        # Strip whitespace
         value_text = str(value_text.astype('S32')).replace("b'", "'")
         value_text = value_text.replace("' '", ", ").replace("'", "")
         if tree.n_classes[0] == 1 and tree.n_outputs == 1:
@@ -327,11 +273,9 @@ class _BaseTreeExporter:
         value_text = value_text.replace("\n ", characters[4])
         node_string += value_text + characters[4]
 
-        # Write node majority class
         if (self.class_names is not None and
                 tree.n_classes[0] != 1 and
                 tree.n_outputs == 1):
-            # Only done for single-output classification trees
             if labels:
                 node_string += 'class = '
             if self.class_names is not True:
@@ -342,7 +286,6 @@ class _BaseTreeExporter:
                                           characters[2])
             node_string += class_name
 
-        # Clean up any trailing newlines
         if node_string.endswith(characters[4]):
             node_string = node_string[:-len(characters[4])]
 
@@ -367,14 +310,12 @@ class _DOTTreeExporter(_BaseTreeExporter):
         self.out_file = out_file
         self.special_characters = special_characters
 
-        # PostScript compatibility for special characters
         if special_characters:
             self.characters = ['&#35;', '<SUB>', '</SUB>', '&le;', '<br/>',
                                '>', '<']
         else:
             self.characters = ['#', '[', ']', '<=', '\\n', '"', '"']
 
-        # validate
         if isinstance(precision, Integral):
             if precision < 0:
                 raise ValueError("'precision' should be greater or equal to 0."
@@ -383,24 +324,17 @@ class _DOTTreeExporter(_BaseTreeExporter):
             raise ValueError("'precision' should be an integer. Got {}"
                              " instead.".format(type(precision)))
 
-        # The depth of each node for plotting with 'leaf' option
         self.ranks = {'leaves': []}
-        # The colors to render each node with
         self.colors = {'bounds': None}
 
     def export(self, decision_tree):
-        # Check length of feature_names before getting into the tree node
-        # Raise error if length of feature_names does not match
-        # n_features_ in the decision_tree
         if self.feature_names is not None:
             if len(self.feature_names) != decision_tree.n_features_:
                 raise ValueError("Length of feature_names, %d "
                                  "does not match number of features, %d"
                                  % (len(self.feature_names),
                                     decision_tree.n_features_))
-        # each part writes to out_file
         self.head()
-        # Now recurse the tree and add node & edge attributes
         if isinstance(decision_tree, _tree.Tree):
             self.recurse(decision_tree, 0, criterion="impurity")
         else:
@@ -410,7 +344,6 @@ class _DOTTreeExporter(_BaseTreeExporter):
         self.tail()
 
     def tail(self):
-        # If required, draw leaf nodes at same depth as each other
         if self.leaves_parallel:
             for rank in sorted(self.ranks):
                 self.out_file.write(
@@ -421,7 +354,6 @@ class _DOTTreeExporter(_BaseTreeExporter):
     def head(self):
         self.out_file.write('digraph Tree {\n')
 
-        # Specify node aesthetics
         self.out_file.write('node [shape=box')
         rounded_filled = []
         if self.filled:
@@ -436,7 +368,6 @@ class _DOTTreeExporter(_BaseTreeExporter):
             self.out_file.write(', fontname=helvetica')
         self.out_file.write('] ;\n')
 
-        # Specify graph & edge aesthetics
         if self.leaves_parallel:
             self.out_file.write(
                 'graph [ranksep=equally, splines=polyline] ;\n')
@@ -452,10 +383,8 @@ class _DOTTreeExporter(_BaseTreeExporter):
         left_child = tree.children_left[node_id]
         right_child = tree.children_right[node_id]
 
-        # Add node with description
         if self.max_depth is None or depth <= self.max_depth:
 
-            # Collect ranks for 'leaf' option in plot_options
             if left_child == _tree.TREE_LEAF:
                 self.ranks['leaves'].append(str(node_id))
             elif str(depth) not in self.ranks:
@@ -473,10 +402,8 @@ class _DOTTreeExporter(_BaseTreeExporter):
             self.out_file.write('] ;\n')
 
             if parent is not None:
-                # Add edge to parent
                 self.out_file.write('%d -> %d' % (parent, node_id))
                 if parent == 0:
-                    # Draw True/False labels if parent is root node
                     angles = np.array([45, -45]) * ((self.rotate - .5) * -2)
                     self.out_file.write(' [labeldistance=2.5, labelangle=')
                     if node_id == 1:
@@ -498,12 +425,10 @@ class _DOTTreeExporter(_BaseTreeExporter):
 
             self.out_file.write('%d [label="(...)"' % node_id)
             if self.filled:
-                # color cropped nodes grey
                 self.out_file.write(', fillcolor="#C0C0C0"')
             self.out_file.write('] ;\n' % node_id)
 
             if parent is not None:
-                # Add edge to parent
                 self.out_file.write('%d -> %d ;\n' % (parent, node_id))
 
 
@@ -521,7 +446,6 @@ class _MPLTreeExporter(_BaseTreeExporter):
             rotate=rotate, rounded=rounded, precision=precision)
         self.fontsize = fontsize
 
-        # validate
         if isinstance(precision, Integral):
             if precision < 0:
                 raise ValueError("'precision' should be greater or equal to 0."
@@ -530,9 +454,7 @@ class _MPLTreeExporter(_BaseTreeExporter):
             raise ValueError("'precision' should be an integer. Got {}"
                              " instead.".format(type(precision)))
 
-        # The depth of each node for plotting with 'leaf' option
         self.ranks = {'leaves': []}
-        # The colors to render each node with
         self.colors = {'bounds': None}
 
         self.characters = ['#', '[', ']', '<=', '\n', '', '']
@@ -544,8 +466,6 @@ class _MPLTreeExporter(_BaseTreeExporter):
         self.arrow_args = dict(arrowstyle="<-")
 
     def _make_tree(self, node_id, et, criterion, depth=0):
-        # traverses _tree.Tree recursively, builds intermediate
-        # "_reingold_tilford.Tree" object
         name = self.node_to_str(et, node_id, criterion=criterion)
         if (et.children_left[node_id] != _tree.TREE_LEAF
                 and (self.max_depth is None or depth <= self.max_depth)):
@@ -568,10 +488,6 @@ class _MPLTreeExporter(_BaseTreeExporter):
                                   decision_tree.criterion)
         draw_tree = buchheim(my_tree)
 
-        # important to make sure we're still
-        # inside the axis after drawing the box
-        # this makes sense because the width of a box
-        # is about the same as the distance between boxes
         max_x, max_y = draw_tree.max_extents() + 1
         ax_width = ax.get_window_extent().width
         ax_height = ax.get_window_extent().height
@@ -585,21 +501,16 @@ class _MPLTreeExporter(_BaseTreeExporter):
         anns = [ann for ann in ax.get_children()
                 if isinstance(ann, Annotation)]
 
-        # update sizes of all bboxes
         renderer = ax.figure.canvas.get_renderer()
 
         for ann in anns:
             ann.update_bbox_position_size(renderer)
 
         if self.fontsize is None:
-            # get figure to data transform
-            # adjust fontsize to avoid overlap
-            # get max box width and height
             extents = [ann.get_bbox_patch().get_window_extent()
                        for ann in anns]
             max_width = max([extent.width for extent in extents])
             max_height = max([extent.height for extent in extents])
-            # width should be around scale_x in axis coordinates
             size = anns[0].get_fontsize() * min(scale_x / max_width,
                                                 scale_y / max_height)
             for ann in anns:
@@ -614,7 +525,6 @@ class _MPLTreeExporter(_BaseTreeExporter):
         if self.fontsize is not None:
             kwargs['fontsize'] = self.fontsize
 
-        # offset things by .5 to center them in plot
         xy = ((node.x + .5) * scale_x, height - (node.y + .5) * scale_y)
 
         if self.max_depth is None or depth <= self.max_depth:
@@ -622,7 +532,6 @@ class _MPLTreeExporter(_BaseTreeExporter):
                 kwargs['bbox']['fc'] = self.get_fill_color(tree,
                                                            node.tree.node_id)
             if node.parent is None:
-                # root
                 ax.annotate(node.tree.label, xy, **kwargs)
             else:
                 xy_parent = ((node.parent.x + .5) * scale_x,
@@ -773,9 +682,6 @@ def export_graphviz(decision_tree, out_file=None, max_depth=None,
 
 
 def _compute_depth(tree, node):
-    """
-    Returns the depth of the subtree rooted in node.
-    """
     def compute_depth_(current_node, current_depth,
                        children_left, children_right, depths):
         depths += [current_depth]
@@ -933,7 +839,7 @@ def export_text(decision_tree, feature_names=None, max_depth=10,
                                                             threshold)
                 export_text.report += info_fmt_right
                 print_tree_recurse(tree_.children_right[node], depth+1)
-            else:  # leaf
+            else:
                 _add_leaf(value, class_name, indent)
         else:
             subtree_depth = _compute_depth(tree_, node)

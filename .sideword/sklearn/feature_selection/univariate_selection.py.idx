@@ -1,0 +1,29 @@
+sideword/1  sklearn/feature_selection/univariate_selection.py  28 records  ~2190 tok
+<module>                                                  doc     1L
+<module>                                                  lead    3L
+_clean_nans                                               doc     4L
+_clean_nans#assign:scores                                 lead    2L
+f_oneway                                                  lead~1  2L
+f_oneway                                                  lead~2  3L
+f_oneway                                                  doc     50L
+f_oneway#assign:f~2                                       lead    1L
+f_classif                                                 doc     25L
+_chisquare                                                doc     5L
+_chisquare#assign:chisq~1                                 lead    1L
+chi2                                                      doc     38L
+chi2#assign:X                                             lead    2L
+chi2#assign:observed/arg:Y.T                              trail   1L
+f_regression                                              doc     47L
+f_regression#if:center                                    lead    3L
+f_regression#if:center/assign:X_norms                     lead    1L
+f_regression#assign:corr~1                                lead    1L
+f_regression#assign:degrees_of_freedom                    lead    1L
+_BaseFilter                                               lead    2L
+_BaseFilter                                               doc     8L
+_BaseFilter.fit                                           doc     15L
+SelectPercentile                                          lead    3L
+SelectPercentile._get_support_mask#if:self.percentile == 100 lead    1L
+SelectKBest._get_support_mask#if:self.k == 'all'/else/assign:mask[np.argsort(scores, kind="mergesort")[-self.k:]] lead    2L
+GenericUnivariateSelect                                   lead~1  3L
+GenericUnivariateSelect                                   lead~2  2L
+GenericUnivariateSelect._make_selector#assign:possible_params lead    2L

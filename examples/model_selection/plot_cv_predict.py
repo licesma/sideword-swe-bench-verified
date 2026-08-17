@@ -1,13 +1,3 @@
-"""
-====================================
-Plotting Cross-Validated Predictions
-====================================
-
-This example shows how to use
-:func:`~sklearn.model_selection.cross_val_predict` to visualize prediction
-errors.
-
-"""
 from sklearn import datasets
 from sklearn.model_selection import cross_val_predict
 from sklearn import linear_model
@@ -16,8 +6,6 @@ import matplotlib.pyplot as plt
 lr = linear_model.LinearRegression()
 X, y = datasets.load_boston(return_X_y=True)
 
-# cross_val_predict returns an array of the same size as `y` where each entry
-# is a prediction obtained by cross validation:
 predicted = cross_val_predict(lr, X, y, cv=10)
 
 fig, ax = plt.subplots()

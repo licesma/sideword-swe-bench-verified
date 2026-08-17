@@ -1,0 +1,3 @@
+sideword/1  sklearn/utils/setup.py  2 records  ~70 tok
+configuration#assign:pyx_templates                        lead  1L
+configuration#for:pyxfiles in pyx_templates/if:os.path.exists(outfile) and os.stat(pyxfiles).st_mtime < os.stat(outfile).st_mtime lead  1L

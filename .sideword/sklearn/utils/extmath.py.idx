@@ -1,0 +1,37 @@
+sideword/1  sklearn/utils/extmath.py  36 records  ~3990 tok
+<module>                                                  doc    3L
+<module>                                                  lead   9L
+squared_norm                                              doc    14L
+row_norms                                                 doc    19L
+fast_logdet                                               doc    10L
+density                                                   doc    12L
+safe_sparse_dot                                           doc    15L
+safe_sparse_dot#if:a.ndim > 2 or b.ndim > 2/if:sparse.issparse(a)/assign:b_ lead   2L
+safe_sparse_dot#if:a.ndim > 2 or b.ndim > 2/if:sparse.issparse(a)/elif:sparse.issparse(b)/assign:a_2d lead   2L
+randomized_range_finder                                   doc    48L
+randomized_range_finder#assign:Q                          lead   1L
+randomized_range_finder#if:A.dtype.kind == 'f'/assign:Q   lead   1L
+randomized_range_finder#if:power_iteration_normalizer == 'auto' lead   1L
+randomized_range_finder#for:i in range(n_iter)            lead   2L
+randomized_range_finder#assign:Q, _                       lead   2L
+randomized_svd                                            doc    79L
+randomized_svd#if:n_iter == 'auto'/assign:n_iter          lead   2L
+randomized_svd#if:transpose~1/assign:M                    lead   1L
+randomized_svd#assign:B                                   lead   1L
+randomized_svd#assign:Uhat, s, V                          lead   1L
+randomized_svd#if:flip_sign/if:not transpose/else/assign:U, V lead   2L
+randomized_svd#if:transpose~2/return                      lead   1L
+weighted_mode#assign:scores/arg:np.ravel(a)/arg:a         trail  1L
+svd_flip                                                  doc    28L
+svd_flip#if:u_based_decision/assign:max_abs_cols          lead   1L
+svd_flip#if:u_based_decision/else/assign:max_abs_rows     lead   1L
+log_logistic                                              doc    28L
+softmax                                                   doc    23L
+safe_min                                                  doc    16L
+make_nonnegative                                          doc    19L
+_safe_accumulator_op                                      lead   3L
+_safe_accumulator_op                                      doc    21L
+_incremental_mean_and_var                                 doc    45L
+_incremental_mean_and_var#assign:last_sum                 lead   3L
+_deterministic_vector_sign_flip                           doc    15L
+stable_cumsum                                             doc    14L

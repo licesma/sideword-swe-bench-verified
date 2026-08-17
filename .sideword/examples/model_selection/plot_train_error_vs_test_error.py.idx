@@ -1,0 +1,10 @@
+sideword/1  examples/model_selection/plot_train_error_vs_test_error.py  9 records  ~360 tok
+<module>                                                  doc    13L
+<module>#import:numpy                                     lead   2L
+<module>#assign:n_samples_train, n_samples_test, n_features lead   2L
+<module>#assign:coef[50:]                                 trail  1L
+<module>#assign:X_train, X_test                           lead   1L
+alphas                                                    lead   2L
+<module>#call:enet.set_params                             lead   1L
+<module>#import:matplotlib.pyplot                         lead   2L
+<module>#call:plt.subplot~2                               lead   1L

@@ -1,0 +1,19 @@
+sideword/1  examples/text/plot_document_classification_20newsgroups.py  18 records  ~720 tok
+<module>                                                  doc   14L
+<module>#import:logging                                   lead  5L
+<module>#call:logging.basicConfig                         lead  1L
+argv                                                      lead  1L
+<module>#if:opts.all_categories                           lead  6L
+target_names                                              lead  1L
+<module>#assign:y_train, y_test                           lead  1L
+<module>#if:opts.use_hashing~2                            lead  1L
+<module>#if:opts.select_chi2/if:feature_names/assign:feature_names lead  1L
+trim                                                      doc   1L
+benchmark                                                 lead  5L
+<module>#for:penalty in ["l2", "l1"]/call:results.append~1 lead  1L
+<module>#for:penalty in ["l2", "l1"]/call:results.append~2 lead  1L
+<module>#call:print~18                                    lead  1L
+<module>#call:print~20                                    lead  1L
+<module>#call:print~22                                    lead  1L
+<module>#call:results.append~6                            lead  2L
+indices                                                   lead  5L

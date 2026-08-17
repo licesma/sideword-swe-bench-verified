@@ -1,0 +1,50 @@
+sideword/1  sklearn/ensemble/forest.py  49 records  ~10130 tok
+<module>                                                  doc   33L
+<module>                                                  lead  6L
+_get_n_samples_bootstrap                                  doc   18L
+_generate_sample_indices                                  doc   1L
+_generate_unsampled_indices                               doc   1L
+_parallel_build_trees                                     doc   1L
+BaseForest                                                doc   5L
+BaseForest.apply                                          doc   15L
+BaseForest.decision_path                                  doc   22L
+BaseForest.fit                                            doc   24L
+BaseForest.fit#assign:X                                   lead  1L
+BaseForest.fit#if:issparse(X)/call:X.sort_indices         lead  2L
+BaseForest.n_features_                                    lead  1L
+BaseForest.fit#if:y.ndim == 1/assign:y                    lead  2L
+BaseForest.fit#assign:n_samples_bootstrap                 lead  1L
+BaseForest.fit#call:self._validate_estimator              lead  1L
+BaseForest.estimators_                                    lead  1L
+BaseForest.fit#if:n_more_estimators < 0/else/if:self.warm_start and len(self.estimators_) > 0/call:random_state.randint lead  2L
+BaseForest.fit#if:n_more_estimators < 0/else/assign:trees~2 lead  6L
+BaseForest.fit#if:n_more_estimators < 0/else/call:self.estimators_.extend lead  1L
+BaseForest.fit#if:hasattr(self, "classes_") and self.n_outputs_ == 1 lead  1L
+BaseForest._set_oob_score                                 doc   1L
+BaseForest._validate_y_class_weight#return                lead  1L
+BaseForest._validate_X_predict                            doc   1L
+BaseForest.feature_importances_                           doc   10L
+_accumulate_prediction                                    doc   5L
+ForestClassifier                                          doc   5L
+ForestClassifier._set_oob_score                           doc   1L
+ForestClassifier.predict                                  doc   19L
+ForestClassifier.predict#if:self.n_outputs_ == 1/else/assign:class_type lead  1L
+ForestClassifier.predict_proba                            doc   21L
+ForestClassifier.predict_proba#assign:X                   lead  1L
+ForestClassifier.predict_proba#assign:n_jobs, _, _        lead  1L
+ForestClassifier.predict_proba#assign:all_proba           lead  1L
+ForestClassifier.predict_log_proba                        doc   20L
+ForestRegressor                                           doc   5L
+ForestRegressor.predict                                   doc   17L
+ForestRegressor.predict#assign:X                          lead  1L
+ForestRegressor.predict#assign:n_jobs, _, _               lead  1L
+ForestRegressor.predict#if:self.n_outputs_ > 1            lead  1L
+ForestRegressor.predict#assign:lock                       lead  1L
+ForestRegressor._set_oob_score                            doc   1L
+ExtraTreesClassifier                                      doc   236L
+ExtraTreesRegressor                                       doc   203L
+RandomTreesEmbedding                                      doc   149L
+RandomTreesEmbedding.fit                                  doc   21L
+RandomTreesEmbedding.fit_transform                        doc   20L
+RandomTreesEmbedding.fit_transform#if:issparse(X)/call:X.sort_indices lead  2L
+RandomTreesEmbedding.transform                            doc   14L

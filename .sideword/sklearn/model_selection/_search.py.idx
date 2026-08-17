@@ -1,0 +1,48 @@
+sideword/1  sklearn/model_selection/_search.py  47 records  ~3200 tok
+<module>                                                  doc   4L
+<module>#import:abc                                       lead  6L
+ParameterGrid.__init__#if:isinstance(param_grid, Mapping)/assign:param_grid lead  2L
+ParameterGrid.__init__#for:grid in param_grid             lead  1L
+ParameterGrid.__iter__                                    doc   8L
+ParameterGrid.__iter__#for:p in self.param_grid/assign:items lead  1L
+ParameterGrid.__len__                                     doc   1L
+ParameterGrid.__len__#assign:product                      lead  1L
+ParameterGrid.__getitem__                                 doc   12L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid lead  2L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:not sub_grid lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/assign:keys, values_lists lead  1L
+ParameterGrid.__getitem__#for:sub_grid in self.param_grid/if:ind >= total/assign:ind lead  1L
+ParameterSampler.__init__#if:isinstance(param_distributions, Mapping)/assign:param_distributions lead  2L
+ParameterSampler.__iter__#assign:all_lists                lead  2L
+ParameterSampler.__iter__#if:all_lists/assign:param_grid  lead  1L
+ParameterSampler.__iter__#if:all_lists/else/for:_ in range(self.n_iter)/assign:items lead  1L
+ParameterSampler.__len__                                  doc   1L
+fit_grid_point                                            doc   54L
+fit_grid_point#call:check_scoring                         lead  2L
+BaseSearchCV                                              doc   2L
+BaseSearchCV.score                                        doc   19L
+BaseSearchCV.predict                                      doc   12L
+BaseSearchCV.predict_proba                                doc   12L
+BaseSearchCV.predict_log_proba                            doc   12L
+BaseSearchCV.decision_function                            doc   12L
+BaseSearchCV.transform                                    doc   12L
+BaseSearchCV.inverse_transform                            doc   12L
+BaseSearchCV._run_search                                  doc   31L
+BaseSearchCV.fit                                          doc   21L
+BaseSearchCV.fit#assign:scorers, self.multimetric_/arg:self.estimator post  1L
+BaseSearchCV.fit#if:self.refit or not self.multimetric_   lead  3L
+BaseSearchCV.fit#if:self.refit or not self.multimetric_/if:callable(self.refit) lead  2L
+BaseSearchCV.scorer_                                      lead  1L
+BaseSearchCV._format_results#if:self.return_train_score~1 lead  1L
+BaseSearchCV._format_results#assign:test_scores           lead  2L
+BaseSearchCV._format_results._store                       doc   1L
+BaseSearchCV._format_results._store#assign:array          lead  2L
+BaseSearchCV._format_results._store#if:splits/for:split_i in range(n_splits)/assign:results["split%d_%s" % (split_i, key_name)] lead  1L
+BaseSearchCV._format_results._store#assign:array_stds     lead  1L
+BaseSearchCV._format_results#assign:param_results         lead  3L
+BaseSearchCV._format_results#for:cand_i, params in enumerate(candidate_params)/for:name, value in params.items()/assign:param_results["param_%s" % name][cand_i] lead  3L
+BaseSearchCV._format_results#assign:results['params']     lead  1L
+BaseSearchCV._format_results#assign:test_sample_counts    lead  1L
+BaseSearchCV._format_results#for:scorer_name in scorers.keys()/call:_store lead  1L
+GridSearchCV._run_search                                  doc   1L
+RandomizedSearchCV._run_search                            doc   1L

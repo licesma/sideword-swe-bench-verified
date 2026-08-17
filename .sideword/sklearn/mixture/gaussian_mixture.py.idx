@@ -1,0 +1,31 @@
+sideword/1  sklearn/mixture/gaussian_mixture.py  30 records  ~3810 tok
+<module>                                                  doc   1L
+<module>#import:numpy                                     lead  3L
+_check_weights                                            lead  2L
+_check_weights                                            doc   14L
+_check_weights#if:any(np.less(weights, 0.)) or any(np.greater(weights, 1.)) lead  1L
+_check_weights#if:not np.allclose(np.abs(1. - np.sum(weights)), 0.) lead  1L
+_check_means                                              doc   17L
+_check_precision_positivity                               doc   1L
+_check_precision_matrix                                   doc   1L
+_check_precisions_full                                    doc   1L
+_check_precisions                                         doc   22L
+_estimate_gaussian_covariances_full                       lead  2L
+_estimate_gaussian_covariances_full                       doc   19L
+_estimate_gaussian_covariances_tied                       doc   19L
+_estimate_gaussian_covariances_diag                       doc   19L
+_estimate_gaussian_covariances_spherical                  doc   19L
+_estimate_gaussian_parameters                             doc   28L
+_compute_precision_cholesky                               doc   17L
+_compute_log_det_cholesky                                 lead  2L
+_compute_log_det_cholesky                                 doc   21L
+_estimate_log_gaussian_prob                               doc   21L
+_estimate_log_gaussian_prob#assign:log_det                lead  1L
+GaussianMixture                                           doc   152L
+GaussianMixture._check_parameters                         doc   1L
+GaussianMixture._initialize                               doc   8L
+GaussianMixture._m_step                                   doc   10L
+GaussianMixture._set_parameters#assign:_, n_features      lead  1L
+GaussianMixture._n_parameters                             doc   1L
+GaussianMixture.bic                                       doc   11L
+GaussianMixture.aic                                       doc   11L

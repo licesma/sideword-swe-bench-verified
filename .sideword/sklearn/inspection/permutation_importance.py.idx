@@ -1,0 +1,7 @@
+sideword/1  sklearn/inspection/permutation_importance.py  6 records  ~720 tok
+<module>                                               doc    1L
+_safe_column_setting                                   doc    1L
+_safe_column_indexing                                  doc    1L
+_calculate_permutation_scores                          doc    1L
+permutation_importance                                 doc    60L
+permutation_importance#if:hasattr(X, "iloc")/assign:X  trail  1L

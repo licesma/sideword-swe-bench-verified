@@ -1,0 +1,28 @@
+sideword/1  sklearn/decomposition/fastica_.py  27 records  ~2400 tok
+<module>                                            doc    6L
+<module>#import:warnings                            lead   3L
+_gs_decorrelation                                   doc    20L
+_sym_decorrelation                                  doc    3L
+_sym_decorrelation#return                           lead   2L
+_ica_def                                            doc    4L
+_ica_def#for:j in range(n_components)               lead   1L
+_ica_par                                            doc    5L
+_ica_par#for:ii in range(max_iter)/assign:lim       lead   1L
+_logcosh                                            lead   2L
+_logcosh#assign:alpha/arg:'alpha'                   trail  1L
+_logcosh#assign:gx/arg:x~1                          trail  1L
+_logcosh#for:i, gx_i in enumerate(gx)               lead   1L
+_logcosh#for:i, gx_i in enumerate(gx)               trail  1L
+fastica                                             doc    116L
+FastICA._fit                                        doc    16L
+FastICA._fit#assign:X                               lead   2L
+FastICA._fit#if:self.whiten~1/assign:X_mean         lead   1L
+FastICA._fit#if:self.whiten~1/assign:u, d, _        lead   1L
+FastICA._fit#if:self.whiten~1/assign:K              trail  1L
+FastICA._fit#if:self.whiten~1/assign:X1~2           lead   2L
+FastICA._fit#if:self.whiten~1/else/assign:X1        lead   2L
+FastICA._fit#if:self.whiten~1/else/assign:X1/arg:X  trail  1L
+FastICA.fit_transform                               doc    14L
+FastICA.fit                                         doc    14L
+FastICA.transform                                   doc    15L
+FastICA.inverse_transform                           doc    14L

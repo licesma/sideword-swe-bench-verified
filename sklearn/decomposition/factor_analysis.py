@@ -1,23 +1,5 @@
-"""Factor Analysis.
 
-A latent linear variable model.
 
-FactorAnalysis is similar to probabilistic PCA implemented by PCA.score
-While PCA assumes Gaussian noise with the same variance for each
-feature, the FactorAnalysis model assumes different variances for
-each of them.
-
-This implementation is based on David Barber's Book,
-Bayesian Reasoning and Machine Learning,
-http://www.cs.ucl.ac.uk/staff/d.barber/brml,
-Algorithm 21.1
-"""
-
-# Author: Christian Osendorfer <osendorf@gmail.com>
-#         Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Denis A. Engemann <denis-alexander.engemann@inria.fr>
-
-# License: BSD3
 
 import warnings
 from math import sqrt, log
@@ -154,19 +136,6 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Fit the FactorAnalysis model to X using SVD based approach
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-
-        Returns
-        -------
-        self
-        """
         X = check_array(X, copy=self.copy, dtype=np.float64)
 
         n_samples, n_features = X.shape
@@ -176,7 +145,6 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
 
-        # some constant terms
         nsqrt = sqrt(n_samples)
         llconst = n_features * log(2. * np.pi) + n_components
         var = np.var(X, axis=0)
@@ -194,8 +162,6 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         old_ll = -np.inf
         SMALL = 1e-12
 
-        # we'll modify svd outputs to return unexplained variance
-        # to allow for unified computation of loglikelihood
         if self.svd_method == 'lapack':
             def my_svd(X):
                 _, s, V = linalg.svd(X, full_matrices=False)
@@ -214,16 +180,13 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
                              ' the documentation' % self.svd_method)
 
         for i in range(self.max_iter):
-            # SMALL helps numerics
             sqrt_psi = np.sqrt(psi) + SMALL
             s, V, unexp_var = my_svd(X / (sqrt_psi * nsqrt))
             s **= 2
-            # Use 'maximum' here to avoid sqrt problems.
             W = np.sqrt(np.maximum(s - 1., 0.))[:, np.newaxis] * V
             del V
             W *= sqrt_psi
 
-            # loglikelihood
             ll = llconst + np.sum(np.log(s))
             ll += unexp_var + np.sum(np.log(psi))
             ll *= -n_samples / 2.
@@ -246,21 +209,6 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X):
-        """Apply dimensionality reduction to X using the model.
-
-        Compute the expected mean of the latent variables.
-        See Barber, 21.2.33 (or Bishop, 12.66).
-
-        Parameters
-        ----------
-        X : array-like, shape (n_samples, n_features)
-            Training data.
-
-        Returns
-        -------
-        X_new : array-like, shape (n_samples, n_components)
-            The latent variables of X.
-        """
         check_is_fitted(self)
 
         X = check_array(X)
@@ -276,40 +224,22 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         return X_transformed
 
     def get_covariance(self):
-        """Compute data covariance with the FactorAnalysis model.
-
-        ``cov = components_.T * components_ + diag(noise_variance)``
-
-        Returns
-        -------
-        cov : array, shape (n_features, n_features)
-            Estimated covariance of data.
-        """
         check_is_fitted(self)
 
         cov = np.dot(self.components_.T, self.components_)
-        cov.flat[::len(cov) + 1] += self.noise_variance_  # modify diag inplace
+        cov.flat[::len(cov) + 1] += self.noise_variance_
         return cov
 
     def get_precision(self):
-        """Compute data precision matrix with the FactorAnalysis model.
-
-        Returns
-        -------
-        precision : array, shape (n_features, n_features)
-            Estimated precision of data.
-        """
         check_is_fitted(self)
 
         n_features = self.components_.shape[1]
 
-        # handle corner cases first
         if self.n_components == 0:
             return np.diag(1. / self.noise_variance_)
         if self.n_components == n_features:
             return linalg.inv(self.get_covariance())
 
-        # Get precision using matrix inversion lemma
         components_ = self.components_
         precision = np.dot(components_ / self.noise_variance_, components_.T)
         precision.flat[::len(precision) + 1] += 1.
@@ -321,18 +251,6 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         return precision
 
     def score_samples(self, X):
-        """Compute the log-likelihood of each sample
-
-        Parameters
-        ----------
-        X : array, shape (n_samples, n_features)
-            The data
-
-        Returns
-        -------
-        ll : array, shape (n_samples,)
-            Log-likelihood of each sample under the current model
-        """
         check_is_fitted(self)
 
         Xr = X - self.mean_
@@ -344,18 +262,4 @@ class FactorAnalysis(TransformerMixin, BaseEstimator):
         return log_like
 
     def score(self, X, y=None):
-        """Compute the average log-likelihood of the samples
-
-        Parameters
-        ----------
-        X : array, shape (n_samples, n_features)
-            The data
-
-        y : Ignored
-
-        Returns
-        -------
-        ll : float
-            Average log-likelihood of the samples under the current model
-        """
         return np.mean(self.score_samples(X))

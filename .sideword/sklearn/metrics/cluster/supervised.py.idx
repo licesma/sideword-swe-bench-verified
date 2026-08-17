@@ -1,0 +1,29 @@
+sideword/1  sklearn/metrics/cluster/supervised.py  28 records  ~2320 tok
+<module>                                                  doc   5L
+<module>                                                  lead  9L
+_comb2#return                                             lead  2L
+check_clusterings                                         doc   10L
+check_clusterings#if:labels_true.ndim != 1                lead  1L
+_generalized_average                                      doc   1L
+contingency_matrix                                        doc   30L
+contingency_matrix#assign:contingency                     lead  3L
+contingency_matrix#if:sparse/else/if:eps is not None/assign:contingency lead  1L
+adjusted_rand_score                                       lead  1L
+adjusted_rand_score#if:n_classes == n_clusters == 1 or n_classes == n_clusters == 0 or n_classes == n_clusters == n_samples lead  3L
+adjusted_rand_score#assign:contingency                    lead  1L
+homogeneity_completeness_v_measure                        doc   58L
+mutual_info_score                                         doc   52L
+mutual_info_score#if:isinstance(contingency, np.ndarray)/assign:nzx, nzy lead  1L
+mutual_info_score#if:isinstance(contingency, np.ndarray)/elif:sp.issparse(contingency)/assign:nzx, nzy, nz_val lead  1L
+mutual_info_score#assign:outer                            lead  1L
+adjusted_mutual_info_score#if:classes.shape[0] == clusters.shape[0] == 1 or classes.shape[0] == clusters.shape[0] == 0 lead  2L
+adjusted_mutual_info_score#assign:mi                      lead  1L
+adjusted_mutual_info_score#assign:emi                     lead  1L
+adjusted_mutual_info_score#assign:h_true, h_pred          lead  1L
+adjusted_mutual_info_score#if:denominator < 0             lead  4L
+normalized_mutual_info_score#if:classes.shape[0] == clusters.shape[0] == 1 or classes.shape[0] == clusters.shape[0] == 0 lead  2L
+normalized_mutual_info_score#assign:mi                    lead  1L
+normalized_mutual_info_score#assign:h_true, h_pred        lead  2L
+normalized_mutual_info_score#assign:normalizer~2          lead  1L
+entropy                                                   doc   11L
+entropy#return                                            lead  2L

@@ -1,0 +1,10 @@
+sideword/1  examples/linear_model/plot_iris_logistic.py  9 records  ~280 tok
+<module>                      doc    11L
+<module>#import:numpy         lead   3L
+iris                          lead   1L
+X#item::                      trail  1L
+<module>#call:logreg.fit      lead   1L
+<module>#assign:x_min, x_max  lead   2L
+h                             trail  1L
+<module>#assign:Z~2           lead   1L
+<module>#call:plt.scatter     lead   1L
