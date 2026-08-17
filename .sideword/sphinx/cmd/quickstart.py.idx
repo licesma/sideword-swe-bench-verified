@@ -1,0 +1,21 @@
+sideword/1  sphinx/cmd/quickstart.py  20 records  ~680 tok
+<module>                                                  doc    9L
+<module>#try                                              lead   1L
+TERM_ENCODING#arg:sys.stdin                               trail  1L
+COLOR_QUESTION                                            lead   1L
+term_input                                                lead   1L
+term_input#if:sys.platform == 'win32'/call:print          lead   3L
+ValidationError                                           doc    1L
+term_decode#if:TERM_ENCODING                              lead   1L
+term_decode#if:text.decode('ascii', 'replace').encode('ascii', 'replace') == text lead   1L
+do_prompt#while:True/if:USE_LIBEDIT/pass                  lead   3L
+convert_python_source#call:warnings.warn                  lead   1L
+ask_user                                                  doc    18L
+ask_user#if:'extensions' not in d/if:{'sphinx.ext.imgmath', 'sphinx.ext.mathjax'}.issubset(d['extensions']) lead   1L
+generate                                                  doc    1L
+generate#if:d['makefile'] is True/call:write_file         lead   1L
+main#assign:parser                                        lead   1L
+main#assign:d~2                                           lead   1L
+main#call:d.setdefault                                    lead   1L
+main#try~2/if:{'quiet', 'project', 'author'}.issubset(d)/call:d.setdefault~1 lead   1L
+main#try~2/except:(KeyboardInterrupt, EOFError)/return    trail  1L

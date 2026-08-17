@@ -1,0 +1,15 @@
+sideword/1  sphinx/util/parallel.py  14 records  ~360 tok
+<module>                                               doc   9L
+parallel_available                                     lead  4L
+SerialTasks                                            doc   1L
+ParallelTasks                                          doc   1L
+ParallelTasks._result_funcs                            lead  1L
+ParallelTasks._args                                    lead  1L
+ParallelTasks._procs                                   lead  1L
+ParallelTasks._precvs                                  lead  1L
+ParallelTasks._precvsWaiting                           lead  1L
+ParallelTasks._pworking                                lead  1L
+ParallelTasks._taskid                                  lead  1L
+make_chunks#assign:nargs                               lead  1L
+make_chunks#if:chunksize >= maxbatch/assign:chunksize  lead  1L
+make_chunks#return                                     lead  1L

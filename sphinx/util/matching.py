@@ -1,12 +1,3 @@
-"""
-    sphinx.util.matching
-    ~~~~~~~~~~~~~~~~~~~~
-
-    Pattern-matching utility functions for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from typing import Callable, Dict, Iterable, List, Match, Pattern
@@ -15,11 +6,6 @@ from sphinx.util.osutil import canon_path
 
 
 def _translate_pattern(pat: str) -> str:
-    """Translate a shell-style glob pattern to a regular expression.
-
-    Adapted from the fnmatch module, but enhanced so that single stars don't
-    match slashes.
-    """
     i, n = 0, len(pat)
     res = ''  # type: str
     while i < n:
@@ -27,14 +13,11 @@ def _translate_pattern(pat: str) -> str:
         i += 1
         if c == '*':
             if i < n and pat[i] == '*':
-                # double star matches slashes too
                 i += 1
                 res = res + '.*'
             else:
-                # single star doesn't match slashes
                 res = res + '[^/]*'
         elif c == '?':
-            # question mark doesn't match slashes too
             res = res + '[^/]'
         elif c == '[':
             j = i
@@ -50,7 +33,6 @@ def _translate_pattern(pat: str) -> str:
                 stuff = pat[i:j].replace('\\', '\\\\')
                 i = j + 1
                 if stuff[0] == '!':
-                    # negative pattern mustn't match slashes too
                     stuff = '^/' + stuff[1:]
                 elif stuff[0] == '^':
                     stuff = '\\' + stuff
@@ -65,11 +47,6 @@ def compile_matchers(patterns: List[str]) -> List[Callable[[str], Match[str]]]:
 
 
 class Matcher:
-    """A pattern matcher for Multiple shell-style glob patterns.
-
-    Note: this modifies the patterns to work with copy_asset().
-          For example, "**/index.rst" matches with "index.rst"
-    """
 
     def __init__(self, patterns: List[str]) -> None:
         expanded = [pat[3:] for pat in patterns if pat.startswith('**/')]
@@ -90,17 +67,12 @@ _pat_cache = {}  # type: Dict[str, Pattern]
 
 
 def patmatch(name: str, pat: str) -> Match[str]:
-    """Return if name matches pat.  Adapted from fnmatch module."""
     if pat not in _pat_cache:
         _pat_cache[pat] = re.compile(_translate_pattern(pat))
     return _pat_cache[pat].match(name)
 
 
 def patfilter(names: Iterable[str], pat: str) -> List[str]:
-    """Return the subset of the list NAMES that match PAT.
-
-    Adapted from fnmatch module.
-    """
     if pat not in _pat_cache:
         _pat_cache[pat] = re.compile(_translate_pattern(pat))
     match = _pat_cache[pat].match

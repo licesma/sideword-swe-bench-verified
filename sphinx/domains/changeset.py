@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.changeset
-    ~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The changeset domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from collections import namedtuple
 from typing import Any, Dict, List, cast
@@ -20,7 +11,6 @@ from sphinx.locale import _
 from sphinx.util.docutils import SphinxDirective
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
     from sphinx.environment import BuildEnvironment
 
@@ -38,15 +28,11 @@ versionlabel_classes = {
 }
 
 
-# TODO: move to typing.NamedTuple after dropping py35 support (see #5958)
 ChangeSet = namedtuple('ChangeSet',
                        ['type', 'docname', 'lineno', 'module', 'descname', 'content'])
 
 
 class VersionChange(SphinxDirective):
-    """
-    Directive to describe a change/addition/deprecation in a specific version.
-    """
     has_content = True
     required_arguments = 1
     optional_arguments = 1
@@ -97,18 +83,17 @@ class VersionChange(SphinxDirective):
 
 
 class ChangeSetDomain(Domain):
-    """Domain for changesets."""
 
     name = 'changeset'
     label = 'changeset'
 
     initial_data = {
-        'changes': {},      # version -> list of ChangeSet
+        'changes': {},
     }  # type: Dict
 
     @property
     def changesets(self) -> Dict[str, List[ChangeSet]]:
-        return self.data.setdefault('changes', {})  # version -> list of ChangeSet
+        return self.data.setdefault('changes', {})
 
     def note_changeset(self, node: addnodes.versionmodified) -> None:
         version = node['version']
@@ -125,7 +110,6 @@ class ChangeSetDomain(Domain):
                     changes.remove(changeset)
 
     def merge_domaindata(self, docnames: List[str], otherdata: Dict) -> None:
-        # XXX duplicates?
         for version, otherchanges in otherdata['changes'].items():
             changes = self.changesets.setdefault(version, [])
             for changeset in otherchanges:
@@ -133,7 +117,7 @@ class ChangeSetDomain(Domain):
                     changes.append(changeset)
 
     def process_doc(self, env: "BuildEnvironment", docname: str, document: nodes.document) -> None:  # NOQA
-        pass  # nothing to do here. All changesets are registered on calling directive.
+        pass
 
     def get_changesets_for(self, version: str) -> List[ChangeSet]:
         return self.changesets.get(version, [])

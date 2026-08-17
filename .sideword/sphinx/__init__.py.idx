@@ -1,0 +1,11 @@
+sideword/1  sphinx/__init__.py  10 records  ~400 tok
+<module>                                                  doc    9L
+<module>#import:os~1                                      lead   2L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:'PYTHONWARNINGS' not in os.environ            lead   2L
+<module>#call:warnings.filterwarnings                     lead   1L
+__released__                                              trail  1L
+version_info                                              lead   8L
+__display_version__                                       trail  1L
+<module>#if:__version__.endswith('+')/assign:__display_version__ lead   3L
+<module>#if:__version__.endswith('+')/assign:__version__  trail  1L

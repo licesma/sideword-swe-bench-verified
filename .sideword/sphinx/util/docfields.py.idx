@@ -1,0 +1,27 @@
+sideword/1  sphinx/util/docfields.py  26 records  ~1350 tok
+<module>                                                  doc    10L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+_is_single_paragraph                                      doc    1L
+Field                                                     doc    12L
+GroupedField                                              doc    12L
+TypedField                                                doc    18L
+TypedField.make_field.handle_item#if:fieldarg in types/assign:fieldtype lead   3L
+DocFieldTransformer                                       doc    4L
+DocFieldTransformer.__init__#try/except:Exception/call:warnings.warn lead   1L
+DocFieldTransformer.transform_all                         doc    1L
+DocFieldTransformer.transform_all#for:child in node       lead   1L
+DocFieldTransformer.transform                             doc    1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node) lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/try/assign:fieldtype_name, fieldarg lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/try/except:ValueError/assign:fieldtype_name, fieldarg lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:_is_single_paragraph(field_body) lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:typedesc is None or typedesc.has_arg != bool(fieldarg) lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:typedesc is None or typedesc.has_arg != bool(fieldarg)/assign:new_fieldname lead   2L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:typedesc is None or typedesc.has_arg != bool(fieldarg)/if:typedesc and is_typefield and content and len(content) == 1 and isinstance(content[0], nodes.Text) lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:is_typefield lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:is_typefield/assign:content lead   2L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:typedesc.is_typed lead   1L
+DocFieldTransformer.transform#for:field in cast(List[nodes.field], node)/if:typedesc.is_grouped lead   2L
+DocFieldTransformer.transform#assign:new_list             lead   1L
+DocFieldTransformer.transform#for:entry in entries/if:isinstance(entry, nodes.field)/assign:new_list lead   1L

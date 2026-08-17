@@ -1,0 +1,50 @@
+sideword/1  sphinx/util/__init__.py  49 records  ~1540 tok
+<module>                                                  doc    9L
+<module>#import:sphinx.util.osutil                        lead   2L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+ws_re                                                     lead   1L
+docname_join                                              lead   1L
+path_stabilize                                            doc    1L
+get_matching_files                                        doc    4L
+get_matching_files#assign:dirname                         lead   1L
+get_matching_files#assign:dirlen                          trail  1L
+get_matching_docs                                         doc    5L
+get_filetype#for:suffix, filetype in source_suffix.items()/if:filename.endswith(suffix)/return lead   1L
+FilenameUniqDict                                          doc    5L
+md5                                                       doc    8L
+sha1                                                      doc    6L
+DownloadFiles                                             doc    5L
+save_traceback                                            doc    1L
+get_module_source                                         doc    5L
+get_full_modname#if:modname is None/return                lead   2L
+get_full_modname#assign:value                             lead   2L
+_coding_re                                                lead   1L
+detect_encoding                                           doc    1L
+detect_encoding.get_normal_name                           doc    1L
+detect_encoding.get_normal_name#assign:enc                lead   1L
+UnicodeDecodeErrorHandler                                 doc    1L
+Tee                                                       lead   1L
+Tee                                                       doc    3L
+parselinenos                                              doc    3L
+parselinenos#for:part in parts/try/if:['', ''] == begend/elif:len(begend) == 2/assign:start/arg:begend[0] or 1 trail  1L
+parselinenos#for:part in parts/try/if:['', ''] == begend/elif:len(begend) == 2/assign:end/arg:begend[1] or max(start, total) trail  1L
+parselinenos#for:part in parts/try/if:['', ''] == begend/elif:len(begend) == 2/if:start > end trail  1L
+force_decode                                              doc    1L
+force_decode#if:isinstance(string, bytes)/try/if:encoding/else/assign:string lead   1L
+force_decode#if:isinstance(string, bytes)/try/except:UnicodeError/assign:string lead   1L
+rpartition                                                doc    1L
+split_into                                                doc    1L
+split_index_msg#if:type == 'single'                       lead   1L
+format_exception_cut_frames                               doc    1L
+format_exception_cut_frames#assign:res~1                  lead   1L
+PeekableIterator                                          doc    4L
+PeekableIterator.__next__                                 doc    1L
+PeekableIterator.next                                     trail  1L
+PeekableIterator.push                                     doc    3L
+PeekableIterator.peek                                     doc    1L
+import_object                                             doc    1L
+split_full_qualified_name                                 doc    13L
+status_iterator                                           lead   1L
+epoch_to_rfc1123                                          doc    1L
+xmlname_checker#assign:name_start_chars                   lead   1L

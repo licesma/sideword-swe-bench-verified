@@ -1,0 +1,20 @@
+sideword/1  sphinx/jinja2glue.py  19 records  ~500 tok
+<module>                                                  doc    9L
+<module>#if:False/import:sphinx.builders                  lead   1L
+_todim                                                    doc    10L
+_slice_index#for:value in values/assign:length            trail  1L
+_slice_index#for:slice_number in range(slices)/if:slices == slice_number + 1 trail  1L
+accesskey                                                 doc    1L
+idgen.next                                                trail  1L
+warning#return                                            trail  1L
+SphinxFileSystemLoader                                    doc    4L
+BuiltinTemplateLoader                                     doc    3L
+BuiltinTemplateLoader.init                                lead   1L
+BuiltinTemplateLoader.init#if:theme                       lead   1L
+BuiltinTemplateLoader.init#if:theme/assign:pathchain      lead   1L
+BuiltinTemplateLoader.init#if:theme/assign:loaderchain    lead   1L
+BuiltinTemplateLoader.templatepathlen                     lead   1L
+BuiltinTemplateLoader.pathchain                           lead   1L
+BuiltinTemplateLoader.loaders                             lead   1L
+BuiltinTemplateLoader.get_source                          lead   1L
+BuiltinTemplateLoader.get_source#if:template.startswith('!') lead   1L

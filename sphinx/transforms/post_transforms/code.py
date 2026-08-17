@@ -1,12 +1,3 @@
-"""
-    sphinx.transforms.post_transforms.code
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    transforms for code-blocks.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import sys
 from typing import Any, Dict, List, NamedTuple
@@ -26,13 +17,6 @@ HighlightSetting = NamedTuple('HighlightSetting', [('language', str),
 
 
 class HighlightLanguageTransform(SphinxTransform):
-    """
-    Apply highlight_language to all literal_block nodes.
-
-    This refers both :confval:`highlight_language` setting and
-    :rst:dir:`highlightlang` directive.  After processing, this transform
-    removes ``highlightlang`` node from doctree.
-    """
     default_priority = 400
 
     def apply(self, **kwargs: Any) -> None:
@@ -84,11 +68,6 @@ class HighlightLanguageVisitor(nodes.NodeVisitor):
 
 
 class TrimDoctestFlagsTransform(SphinxTransform):
-    """
-    Trim doctest flags like ``# doctest: +FLAG`` from python code-blocks.
-
-    see :confval:`trim_doctest_flags` for more information.
-    """
     default_priority = HighlightLanguageTransform.default_priority + 1
 
     def apply(self, **kwargs: Any) -> None:
@@ -112,7 +91,7 @@ class TrimDoctestFlagsTransform(SphinxTransform):
     @staticmethod
     def is_pyconsole(node: nodes.literal_block) -> bool:
         if node.rawsource != node.astext():
-            return False  # skip parsed-literal node
+            return False
 
         language = node.get('language')
         if language in ('pycon', 'pycon3'):

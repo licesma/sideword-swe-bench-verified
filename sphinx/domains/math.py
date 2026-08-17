@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.math
-    ~~~~~~~~~~~~~~~~~~~
-
-    The math domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import warnings
 from typing import Any, Dict, Iterable, List, Tuple
@@ -24,7 +15,6 @@ from sphinx.util import logging
 from sphinx.util.nodes import make_refnode
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
     from sphinx.builders import Builder
 
@@ -40,18 +30,17 @@ class MathReferenceRole(XRefRole):
 
 
 class MathDomain(Domain):
-    """Mathematics domain."""
     name = 'math'
     label = 'mathematics'
 
     initial_data = {
-        'objects': {},  # labelid -> (docname, eqno)
-        'has_equations': {},  # docname -> bool
+        'objects': {},
+        'has_equations': {},
     }  # type: Dict
     dangling_warnings = {
         'eq': 'equation not found: %(target)s',
     }
-    enumerable_nodes = {  # node_class -> (figtype, title_getter)
+    enumerable_nodes = {
         nodes.math_block: ('displaymath', None),
     }
     roles = {
@@ -60,7 +49,7 @@ class MathDomain(Domain):
 
     @property
     def equations(self) -> Dict[str, Tuple[str, int]]:
-        return self.data.setdefault('objects', {})  # labelid -> (docname, eqno)
+        return self.data.setdefault('objects', {})
 
     def note_equation(self, docname: str, labelid: str, location: Any = None) -> None:
         if labelid in self.equations:
@@ -104,7 +93,6 @@ class MathDomain(Domain):
         assert typ in ('eq', 'numref')
         docname, number = self.equations.get(target, (None, None))
         if docname:
-            # TODO: perhaps use rather a sphinx-core provided prefix here?
             node_id = make_id('equation-%s' % target)
             if env.config.math_numfig and env.config.numfig:
                 if docname in env.toc_fignumbers:

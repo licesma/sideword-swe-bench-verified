@@ -1,12 +1,3 @@
-"""
-    sphinx.writers.texinfo
-    ~~~~~~~~~~~~~~~~~~~~~~
-
-    Custom docutils writer for Texinfo.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 import textwrap
@@ -30,7 +21,6 @@ from sphinx.util.i18n import format_date
 from sphinx.writers.latex import collected_footnote
 
 if False:
-    # For type annotation
     from sphinx.builders.texinfo import TexinfoBuilder
 
 
@@ -93,7 +83,6 @@ TEMPLATE = """\
 
 
 def find_subsections(section: Element) -> List[nodes.section]:
-    """Return a list of subsections for the given ``section``."""
     result = []
     for child in section:
         if isinstance(child, nodes.section):
@@ -105,8 +94,6 @@ def find_subsections(section: Element) -> List[nodes.section]:
 
 
 def smart_capwords(s: str, sep: str = None) -> str:
-    """Like string.capwords() but does not capitalize words that already
-    contain a capital letter."""
     words = s.split(sep)
     for i, word in enumerate(words):
         if all(x.islower() for x in word):
@@ -115,7 +102,6 @@ def smart_capwords(s: str, sep: str = None) -> str:
 
 
 class TexinfoWriter(writers.Writer):
-    """Texinfo writer for generating Texinfo documents."""
     supported = ('texinfo', 'texi')
 
     settings_spec = (
@@ -170,19 +156,12 @@ class TexinfoTranslator(SphinxTranslator):
         self.init_settings()
 
         self.written_ids = set()        # type: Set[str]
-                                        # node names and anchors in output
-        # node names and anchors that should be in output
         self.referenced_ids = set()     # type: Set[str]
         self.indices = []               # type: List[Tuple[str, str]]
-                                        # (node name, content)
         self.short_ids = {}             # type: Dict[str, str]
-                                        # anchors --> short ids
         self.node_names = {}            # type: Dict[str, str]
-                                        # node name --> node's name to display
         self.node_menus = {}            # type: Dict[str, List[str]]
-                                        # node name --> node's menu entries
         self.rellinks = {}              # type: Dict[str, List[str]]
-                                        # node name --> (next, previous, up)
 
         self.collect_indices()
         self.collect_node_names()
@@ -214,7 +193,6 @@ class TexinfoTranslator(SphinxTranslator):
             self.body.append('@unnumbered %s\n\n%s\n' % (name, content))
 
         while self.referenced_ids:
-            # handle xrefs with missing anchors
             r = self.referenced_ids.pop()
             if r not in self.written_ids:
                 self.body.append('@anchor{%s}@w{%s}\n' % (r, ' ' * 30))
@@ -223,15 +201,12 @@ class TexinfoTranslator(SphinxTranslator):
         self.elements['body'] = self.fragment
         self.output = TEMPLATE % self.elements
 
-    # -- Helper routines
 
     def init_settings(self) -> None:
         elements = self.elements = self.default_elements.copy()
         elements.update({
-            # if empty, the title is set to the first section title
             'title': self.settings.title,
             'author': self.settings.author,
-            # if empty, use basename of input file
             'filename': self.settings.texinfo_filename,
             'release': self.escape(self.builder.config.release),
             'project': self.escape(self.builder.config.project),
@@ -240,19 +215,16 @@ class TexinfoTranslator(SphinxTranslator):
                                 format_date(self.builder.config.today_fmt or _('%b %d, %Y'),
                                             language=self.builder.config.language))
         })
-        # title
         title = self.settings.title  # type: str
         if not title:
             title_node = self.document.next_node(nodes.title)
             title = title_node.astext() if title_node else '<untitled>'
         elements['title'] = self.escape_id(title) or '<untitled>'
-        # filename
         if not elements['filename']:
             elements['filename'] = self.document.get('source') or 'untitled'
             if elements['filename'][-4:] in ('.txt', '.rst'):  # type: ignore
                 elements['filename'] = elements['filename'][:-4]  # type: ignore
             elements['filename'] += '.info'  # type: ignore
-        # direntry
         if self.settings.texinfo_dir_entry:
             entry = self.format_menu_entry(
                 self.escape_menu(self.settings.texinfo_dir_entry),
@@ -264,13 +236,9 @@ class TexinfoTranslator(SphinxTranslator):
                                     '@end direntry\n') % (
                 self.escape_id(self.settings.texinfo_dir_category), entry)
         elements['copying'] = COPYING % elements
-        # allow the user to override them all
         elements.update(self.settings.texinfo_elements)
 
     def collect_node_names(self) -> None:
-        """Generates a unique id for each section.
-
-        Assigns the attribute ``node_name`` to each section."""
 
         def add_node_name(name: str) -> str:
             node_id = self.escape_id(name)
@@ -284,21 +252,17 @@ class TexinfoTranslator(SphinxTranslator):
             self.node_names[node_id] = name
             return node_id
 
-        # must have a "Top" node
         self.document['node_name'] = 'Top'
         add_node_name('Top')
         add_node_name('top')
-        # each index is a node
         self.indices = [(add_node_name(name), content)
                         for name, content in self.indices]
-        # each section is also a node
         for section in self.document.traverse(nodes.section):
             title = cast(nodes.TextElement, section.next_node(nodes.Titular))
             name = title.astext() if title else '<untitled>'
             section['node_name'] = add_node_name(name)
 
     def collect_node_menus(self) -> None:
-        """Collect the menu entries for each "node" section."""
         node_menus = self.node_menus
         targets = [self.document]  # type: List[Element]
         targets.extend(self.document.traverse(nodes.section))
@@ -306,7 +270,6 @@ class TexinfoTranslator(SphinxTranslator):
             assert 'node_name' in node and node['node_name']
             entries = [s['node_name'] for s in find_subsections(node)]
             node_menus[node['node_name']] = entries
-        # try to find a suitable "Top" node
         title = self.document.next_node(nodes.title)
         top = title.parent if title else self.document
         if not isinstance(top, (nodes.document, nodes.section)):
@@ -317,31 +280,24 @@ class TexinfoTranslator(SphinxTranslator):
             node_menus['Top'] = entries
             del node_menus[top['node_name']]
             top['node_name'] = 'Top'
-        # handle the indices
         for name, content in self.indices:
             node_menus[name] = []
             node_menus['Top'].append(name)
 
     def collect_rellinks(self) -> None:
-        """Collect the relative links (next, previous, up) for each "node"."""
         rellinks = self.rellinks
         node_menus = self.node_menus
         for id, entries in node_menus.items():
             rellinks[id] = ['', '', '']
-        # up's
         for id, entries in node_menus.items():
             for e in entries:
                 rellinks[e][2] = id
-        # next's and prev's
         for id, entries in node_menus.items():
             for i, id in enumerate(entries):
-                # First child's prev is empty
                 if i != 0:
                     rellinks[id][1] = entries[i - 1]
-                # Last child's next is empty
                 if i != len(entries) - 1:
                     rellinks[id][0] = entries[i + 1]
-        # top's next is its first child
         try:
             first = node_menus['Top'][0]
         except IndexError:
@@ -350,51 +306,37 @@ class TexinfoTranslator(SphinxTranslator):
             rellinks['Top'][0] = first
             rellinks[first][1] = 'Top'
 
-    # -- Escaping
-    # Which characters to escape depends on the context.  In some cases,
-    # namely menus and node names, it's not possible to escape certain
-    # characters.
 
     def escape(self, s: str) -> str:
-        """Return a string with Texinfo command characters escaped."""
         s = s.replace('@', '@@')
         s = s.replace('{', '@{')
         s = s.replace('}', '@}')
-        # prevent `` and '' quote conversion
         s = s.replace('``', "`@w{`}")
         s = s.replace("''", "'@w{'}")
         return s
 
     def escape_arg(self, s: str) -> str:
-        """Return an escaped string suitable for use as an argument
-        to a Texinfo command."""
         s = self.escape(s)
-        # commas are the argument delimiters
         s = s.replace(',', '@comma{}')
-        # normalize white space
         s = ' '.join(s.split()).strip()
         return s
 
     def escape_id(self, s: str) -> str:
-        """Return an escaped string suitable for node names and anchors."""
         bad_chars = ',:()'
         for bc in bad_chars:
             s = s.replace(bc, ' ')
         if re.search('[^ .]', s):
-            # remove DOTs if name contains other characters
             s = s.replace('.', ' ')
         s = ' '.join(s.split()).strip()
         return self.escape(s)
 
     def escape_menu(self, s: str) -> str:
-        """Return an escaped string suitable for menu entries."""
         s = self.escape_arg(s)
         s = s.replace(':', ';')
         s = ' '.join(s.split()).strip()
         return s
 
     def ensure_eol(self) -> None:
-        """Ensure the last line in body is terminated by new line."""
         if self.body and self.body[-1][-1:] != '\n':
             self.body.append('\n')
 
@@ -412,11 +354,9 @@ class TexinfoTranslator(SphinxTranslator):
                          ) -> None:
         for entry in entries:
             name = self.node_names[entry]
-            # special formatting for entries that are divided by an em-dash
             try:
                 parts = reg.split(name, 1)
             except TypeError:
-                # could be a gettext proxy
                 parts = [name]
             if len(parts) == 2:
                 name, desc = parts
@@ -457,15 +397,12 @@ class TexinfoTranslator(SphinxTranslator):
     def tex_image_length(self, width_str: str) -> str:
         match = re.match(r'(\d*\.?\d*)\s*(\S*)', width_str)
         if not match:
-            # fallback
             return width_str
         res = width_str
         amount, unit = match.groups()[:2]
         if not unit or unit == "px":
-            # pixels: let TeX alone
             return ''
         elif unit == "%":
-            # a4paper: textwidth=418.25368pt
             res = "%d.0pt" % (float(amount) * 4.1825368)
         return res
 
@@ -498,15 +435,12 @@ class TexinfoTranslator(SphinxTranslator):
                         continue
                     self.indices.append((indexcls.localname,
                                          generate(content, collapsed)))
-        # only add the main Index if it's not empty
         domain = cast(IndexDomain, self.builder.env.get_domain('index'))
         for docname in self.builder.docnames:
             if domain.entries[docname]:
                 self.indices.append((_('Index'), '\n@printindex ge\n'))
                 break
 
-    # this is copied from the latex writer
-    # TODO: move this to sphinx.util
 
     def collect_footnotes(self, node: Element) -> Dict[str, List[Union[collected_footnote, bool]]]:  # NOQA
         def footnotes_under(n: Element) -> Iterator[nodes.footnote]:
@@ -525,12 +459,8 @@ class TexinfoTranslator(SphinxTranslator):
             fnotes[num] = [collected_footnote('', *fn.children), False]
         return fnotes
 
-    # -- xref handling
 
     def get_short_id(self, id: str) -> str:
-        """Return a shorter 'id' associated with ``id``."""
-        # Shorter ids improve paragraph filling in places
-        # that the id is hidden by Emacs.
         try:
             sid = self.short_ids[id]
         except KeyError:
@@ -556,7 +486,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.referenced_ids.add(sid)
         self.referenced_ids.add(self.escape_id(id))
 
-    # -- Visiting
 
     def visit_document(self, node: Element) -> None:
         self.footnotestack.append(self.collect_footnotes(node))
@@ -573,7 +502,6 @@ class TexinfoTranslator(SphinxTranslator):
         if self.escape_newlines:
             s = s.replace('\n', ' ')
         if self.escape_hyphens:
-            # prevent "--" and "---" conversion
             s = s.replace('-', '@w{-}')
         self.body.append(s)
 
@@ -660,17 +588,13 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_subtitle(self, node: Element) -> None:
         self.body.append('\n\n')
 
-    # -- References
 
     def visit_target(self, node: Element) -> None:
-        # postpone the labels until after the sectioning command
         parindex = node.parent.index(node)
         try:
             try:
                 next = node.parent[parindex + 1]
             except IndexError:
-                # last node in parent, look at next after parent
-                # (for section of equal level)
                 next = node.parent.parent[node.parent.parent.index(node.parent)]
             if isinstance(next, nodes.section):
                 if node.get('refid'):
@@ -690,8 +614,6 @@ class TexinfoTranslator(SphinxTranslator):
         pass
 
     def visit_reference(self, node: Element) -> None:
-        # an xref's target is displayed in Info so we ignore a few
-        # cases for the sake of appearance
         if isinstance(node.parent, (nodes.title, addnodes.desc_type)):
             return
         if isinstance(node[0], nodes.image):
@@ -710,21 +632,16 @@ class TexinfoTranslator(SphinxTranslator):
             else:
                 self.body.append('@email{%s,%s}' % (uri, name))
         elif uri.startswith('#'):
-            # references to labels in the same document
             id = self.curfilestack[-1] + ':' + uri[1:]
             self.add_xref(id, name, node)
         elif uri.startswith('%'):
-            # references to documents or labels inside documents
             hashindex = uri.find('#')
             if hashindex == -1:
-                # reference to the document
                 id = uri[1:] + '::doc'
             else:
-                # reference to a label
                 id = uri[1:].replace('#', ':')
             self.add_xref(id, name, node)
         elif uri.startswith('info:'):
-            # references to an external Info file
             uri = uri[5:].replace('_', ' ')
             uri = self.escape_arg(uri)
             id = 'Top'
@@ -765,7 +682,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('@cite{%s}' % self.escape_arg(text))
         raise nodes.SkipNode
 
-    # -- Blocks
 
     def visit_paragraph(self, node: Element) -> None:
         self.body.append('\n')
@@ -807,7 +723,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('@w{ }\n')
         self.escape_newlines -= 1
 
-    # -- Inline
 
     def visit_strong(self, node: Element) -> None:
         self.body.append('@strong{')
@@ -839,7 +754,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_subscript(self, node: Element) -> None:
         self.body.append(']}')
 
-    # -- Footnotes
 
     def visit_footnote(self, node: Element) -> None:
         raise nodes.SkipNode
@@ -858,7 +772,6 @@ class TexinfoTranslator(SphinxTranslator):
             footnode, used = self.footnotestack[-1][num]
         except (KeyError, IndexError) as exc:
             raise nodes.SkipNode from exc
-        # footnotes are repeated for each reference
         footnode.walkabout(self)  # type: ignore
         raise nodes.SkipChildren
 
@@ -877,7 +790,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_citation_reference(self, node: Element) -> None:
         self.body.append(']}')
 
-    # -- Lists
 
     def visit_bullet_list(self, node: Element) -> None:
         bullet = node.get('bullet', '*')
@@ -888,7 +800,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('@end itemize\n')
 
     def visit_enumerated_list(self, node: Element) -> None:
-        # doesn't support Roman numerals
         enum = node.get('enumtype', 'arabic')
         starters = {'arabic': '',
                     'loweralpha': 'a',
@@ -906,7 +817,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_list_item(self, node: Element) -> None:
         pass
 
-    # -- Option List
 
     def visit_option_list(self, node: Element) -> None:
         self.body.append('\n\n@table @option\n')
@@ -953,7 +863,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_description(self, node: Element) -> None:
         pass
 
-    # -- Definitions
 
     def visit_definition_list(self, node: Element) -> None:
         self.body.append('\n\n@table @asis\n')
@@ -971,7 +880,6 @@ class TexinfoTranslator(SphinxTranslator):
     def visit_term(self, node: Element) -> None:
         for id in node.get('ids'):
             self.add_anchor(id, node)
-        # anchors and indexes need to go in front
         for n in node[::]:
             if isinstance(n, (addnodes.index, nodes.target)):
                 n.walkabout(self)
@@ -994,7 +902,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_definition(self, node: Element) -> None:
         pass
 
-    # -- Tables
 
     def visit_table(self, node: Element) -> None:
         self.entry_sep = '@item'
@@ -1052,7 +959,6 @@ class TexinfoTranslator(SphinxTranslator):
         for i in range(node.get('morecols', 0)):
             self.body.append('\n@tab\n')
 
-    # -- Field Lists
 
     def visit_field_list(self, node: Element) -> None:
         pass
@@ -1079,7 +985,6 @@ class TexinfoTranslator(SphinxTranslator):
     def depart_field_body(self, node: Element) -> None:
         pass
 
-    # -- Admonitions
 
     def visit_admonition(self, node: Element, name: str = '') -> None:
         if not name:
@@ -1115,7 +1020,6 @@ class TexinfoTranslator(SphinxTranslator):
     visit_warning = _visit_named_admonition
     depart_warning = depart_admonition
 
-    # -- Misc
 
     def visit_docinfo(self, node: Element) -> None:
         raise nodes.SkipNode
@@ -1144,7 +1048,6 @@ class TexinfoTranslator(SphinxTranslator):
         pass
 
     def visit_topic(self, node: Element) -> None:
-        # ignore TOC's since we have to have a "menu" anyway
         if 'contents' in node.get('classes', []):
             raise nodes.SkipNode
         title = cast(nodes.title, node[0])
@@ -1198,16 +1101,13 @@ class TexinfoTranslator(SphinxTranslator):
         if node['uri'] in self.builder.images:
             uri = self.builder.images[node['uri']]
         else:
-            # missing image!
             if self.ignore_missing_images:
                 return
             uri = node['uri']
         if uri.find('://') != -1:
-            # ignore remote images
             return
         name, ext = path.splitext(uri)
         attrs = node.attributes
-        # width and height ignored in non-tex output
         width = self.tex_image_length(attrs.get('width', ''))
         height = self.tex_image_length(attrs.get('height', ''))
         alt = self.escape_arg(attrs.get('alt', ''))
@@ -1280,7 +1180,6 @@ class TexinfoTranslator(SphinxTranslator):
     def unknown_departure(self, node: Node) -> None:
         pass
 
-    # -- Sphinx specific
 
     def visit_productionlist(self, node: Element) -> None:
         self.visit_literal_block(None)
@@ -1320,7 +1219,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('}')
 
     def visit_index(self, node: Element) -> None:
-        # terminate the line but don't prevent paragraph breaks
         if isinstance(node.parent, nodes.paragraph):
             self.ensure_eol()
         else:
@@ -1337,7 +1235,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('\n')
 
     def visit_start_of_file(self, node: Element) -> None:
-        # add a document target
         self.next_section_ids.add(':doc')
         self.curfilestack.append(node['docname'])
         self.footnotestack.append(self.collect_footnotes(node))
@@ -1375,7 +1272,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append('\n\n')
         raise nodes.SkipNode
 
-    # -- Desc
 
     def visit_desc(self, node: addnodes.desc) -> None:
         self.descs.append(node)
@@ -1392,7 +1288,6 @@ class TexinfoTranslator(SphinxTranslator):
         if objtype != 'describe':
             for id in node.get('ids'):
                 self.add_anchor(id, node)
-        # use the full name of the objtype for the category
         try:
             domain = self.builder.env.get_domain(node.parent['domain'])
             primary = self.builder.config.primary_domain
@@ -1400,7 +1295,6 @@ class TexinfoTranslator(SphinxTranslator):
                                         primary == domain.name)
         except (KeyError, ExtensionError):
             name = objtype
-        # by convention, the deffn category should be capitalized like a title
         category = self.escape_arg(smart_capwords(name))
         self.body.append('\n%s {%s} ' % (self.at_deffnx, category))
         self.at_deffnx = '@deffnx'
@@ -1454,7 +1348,6 @@ class TexinfoTranslator(SphinxTranslator):
         else:
             self.first_param = 0
         text = self.escape(node.astext())
-        # replace no-break spaces with normal ones
         text = text.replace(' ', '@w{ }')
         self.body.append(text)
         raise nodes.SkipNode
@@ -1466,11 +1359,6 @@ class TexinfoTranslator(SphinxTranslator):
         self.body.append(']')
 
     def visit_desc_annotation(self, node: Element) -> None:
-        # Try to avoid duplicating info already displayed by the deffn category.
-        # e.g.
-        #     @deffn {Class} Foo
-        #     -- instead of --
-        #     @deffn {Class} class Foo
         txt = node.astext().strip()
         if ((self.descs and txt == self.descs[-1]['objtype']) or
                 (self.desc_type_name and txt in self.desc_type_name.split())):

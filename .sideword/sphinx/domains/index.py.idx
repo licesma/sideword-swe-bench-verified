@@ -1,0 +1,8 @@
+sideword/1  sphinx/domains/index.py  7 records  ~190 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.application               lead  1L
+IndexDomain                                               doc   1L
+IndexDomain.process_doc                                   doc   1L
+IndexDirective                                            doc   3L
+IndexRole.run#if:self.has_explicit_title/assign:title     lead  1L
+IndexRole.run#if:self.has_explicit_title/else/if:self.target.startswith('!') lead  1L

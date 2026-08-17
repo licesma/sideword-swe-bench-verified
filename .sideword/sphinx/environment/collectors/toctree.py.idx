@@ -1,0 +1,21 @@
+sideword/1  sphinx/environment/collectors/toctree.py  20 records  ~930 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+TocTreeCollector.process_doc                              doc    1L
+TocTreeCollector.process_doc#assign:numentries/item:0     trail  1L
+TocTreeCollector.process_doc.traverse_in_section          doc    1L
+TocTreeCollector.process_doc.build_toc#for:sectionnode in node/if:isinstance(sectionnode, nodes.section) lead   3L
+TocTreeCollector.process_doc.build_toc#for:sectionnode in node/if:isinstance(sectionnode, nodes.section)/assign:visitor lead   2L
+TocTreeCollector.process_doc.build_toc#for:sectionnode in node/if:isinstance(sectionnode, nodes.section)/if:not numentries[0]/assign:anchorname lead   2L
+TocTreeCollector.process_doc.build_toc#for:sectionnode in node/if:isinstance(sectionnode, nodes.section)/assign:reference lead   2L
+TocTreeCollector.process_doc.build_toc#for:sectionnode in node/if:isinstance(sectionnode, nodes.section)/elif:isinstance(sectionnode, nodes.Element)/for:toctreenode in traverse_in_section(sectionnode, addnodes.toctree)/call:TocTree(app.env).note lead   1L
+TocTreeCollector.assign_section_numbers                   doc    1L
+TocTreeCollector.assign_section_numbers#assign:rewrite_needed lead   1L
+TocTreeCollector.assign_section_numbers._walk_toc#for:subnode in node.children lead   2L
+TocTreeCollector.assign_section_numbers._walk_toc#for:subnode in node.children/if:isinstance(subnode, nodes.bullet_list)/elif:isinstance(subnode, addnodes.only)/call:_walk_toc lead   3L
+TocTreeCollector.assign_section_numbers._walk_toctree#for:(title, ref) in toctreenode['entries']/if:url_re.match(ref) or ref == 'self'/continue lead   1L
+TocTreeCollector.assign_section_numbers#for:docname in env.numbered_toctrees/for:toctreenode in doctree.traverse(addnodes.toctree)/if:depth/assign:numstack lead   1L
+TocTreeCollector.assign_figure_numbers                    doc    1L
+TocTreeCollector.assign_figure_numbers.get_figtype#for:domain in env.domains.values()/if:domain.name == 'std' and not domain.get_numfig_title(node)/continue lead   1L
+TocTreeCollector.assign_figure_numbers._walk_doctree#for:subnode in doctree.children/if:isinstance(subnode, nodes.section)/elif:isinstance(subnode, addnodes.toctree)/for:title, subdocname in subnode['entries']/if:url_re.match(subdocname) or subdocname == 'self'/continue lead   1L

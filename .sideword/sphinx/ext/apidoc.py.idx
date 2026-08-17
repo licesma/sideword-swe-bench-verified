@@ -1,0 +1,44 @@
+sideword/1  sphinx/ext/apidoc.py  43 records  ~1430 tok
+<module>                                                  doc   15L
+<module>#if:'SPHINX_APIDOC_OPTIONS' in os.environ         lead  1L
+<module>#if:'SPHINX_APIDOC_OPTIONS' in os.environ/else/assign:OPTIONS/item:'show-inheritance' lead  1L
+makename                                                  doc   1L
+makename#if:package                                       lead  1L
+is_initpy                                                 doc   1L
+module_join                                               doc   1L
+is_packagedir                                             doc   1L
+write_file                                                doc   1L
+format_heading                                            doc   1L
+format_directive                                          doc   1L
+create_module_file                                        doc   1L
+create_package_file                                       doc   1L
+create_package_file#assign:subpackages                    lead  1L
+create_package_file#assign:submodules~1                   lead  1L
+create_modules_toc_file                                   doc   1L
+create_modules_toc_file#for:module in modules[:]/if:module.startswith(prev_module + '.') lead  1L
+shall_skip                                                doc   1L
+shall_skip#if:not opts.implicit_namespaces and not path.exists(module) lead  1L
+shall_skip#if:is_initpy(module)                           lead  1L
+shall_skip#if:is_initpy(module)/assign:all_skipped        lead  1L
+shall_skip#if:is_initpy(module)/for:submodule in glob.glob(path.join(basemodule, '*.py'))/if:not is_excluded(path.join(basemodule, submodule), excludes)/assign:all_skipped lead  1L
+shall_skip#assign:filename                                lead  1L
+is_skipped_package                                        doc   1L
+is_skipped_package#if:not regular_package and not opts.implicit_namespaces/return lead  1L
+is_skipped_package#if:all(is_excluded(path.join(dirname, f), excludes) for f in files) lead  1L
+is_skipped_package#if:all(is_excluded(path.join(dirname, f), excludes) for f in files)/return lead  1L
+is_skipped_module                                         doc   1L
+is_skipped_module#if:not path.exists(filename)/return     lead  1L
+is_skipped_module#if:not path.exists(filename)/elif:path.basename(filename).startswith('_') and not opts.includeprivate/return lead  1L
+recurse_tree                                              doc   4L
+recurse_tree#if:is_packagedir(rootpath) or implicit_namespaces lead  1L
+recurse_tree#if:is_packagedir(rootpath) or implicit_namespaces/else/assign:root_package lead  1L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/assign:py_files lead  1L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/if:is_pkg/elif:root != rootpath/if:not implicit_namespaces lead  1L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/if:includeprivate lead  2L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/if:is_pkg or is_namespace/if:subs or len(py_files) > 1 or not is_skipped_package(root, opts) lead  1L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/if:is_pkg or is_namespace/if:subs or len(py_files) > 1 or not is_skipped_package(root, opts)/if:not is_namespace or len(py_files) > 0 lead  2L
+recurse_tree#for:root, subs, files in os.walk(rootpath, followlinks=followlinks)/if:is_pkg or is_namespace/else/assert:root == rootpath and root_package is None lead  1L
+is_excluded                                               doc   5L
+main                                                      doc   1L
+main#if:args.header is None                               lead  1L
+<module>#if:__name__ == "__main__"                        lead  1L

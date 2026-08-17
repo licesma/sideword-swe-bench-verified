@@ -1,0 +1,4 @@
+sideword/1  sphinx/builders/text.py  3 records  ~120 tok
+<module>                                                  doc   9L
+TextBuilder.secnumbers                                    lead  1L
+TextBuilder.get_outdated_docs#for:docname in self.env.found_docs/try~2/except:OSError/pass lead  1L

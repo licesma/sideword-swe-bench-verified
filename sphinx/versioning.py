@@ -1,13 +1,3 @@
-"""
-    sphinx.versioning
-    ~~~~~~~~~~~~~~~~~
-
-    Implements the low-level algorithms Sphinx uses for the versioning of
-    doctrees.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 import pickle
 from itertools import product, zip_longest
 from operator import itemgetter
@@ -20,7 +10,6 @@ from docutils.nodes import Node
 from sphinx.transforms import SphinxTransform
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 try:
@@ -29,48 +18,27 @@ try:
 except ImportError:
     IS_SPEEDUP = False
 
-# anything below that ratio is considered equal/changed
 VERSIONING_RATIO = 65
 
 
 def add_uids(doctree: Node, condition: Any) -> Iterator[Node]:
-    """Add a unique id to every node in the `doctree` which matches the
-    condition and yield the nodes.
-
-    :param doctree:
-        A :class:`docutils.nodes.document` instance.
-
-    :param condition:
-        A callable which returns either ``True`` or ``False`` for a given node.
-    """
     for node in doctree.traverse(condition):
         node.uid = uuid4().hex
         yield node
 
 
 def merge_doctrees(old: Node, new: Node, condition: Any) -> Iterator[Node]:
-    """Merge the `old` doctree with the `new` one while looking at nodes
-    matching the `condition`.
-
-    Each node which replaces another one or has been added to the `new` doctree
-    will be yielded.
-
-    :param condition:
-        A callable which returns either ``True`` or ``False`` for a given node.
-    """
     old_iter = old.traverse(condition)
     new_iter = new.traverse(condition)
     old_nodes = []
     new_nodes = []
     ratios = {}
     seen = set()
-    # compare the nodes each doctree in order
     for old_node, new_node in zip_longest(old_iter, new_iter):
         if old_node is None:
             new_nodes.append(new_node)
             continue
         if not getattr(old_node, 'uid', None):
-            # maybe config.gettext_uuid has been changed.
             old_node.uid = uuid4().hex
         if new_node is None:
             old_nodes.append(old_node)
@@ -83,8 +51,6 @@ def merge_doctrees(old: Node, new: Node, condition: Any) -> Iterator[Node]:
             ratios[old_node, new_node] = ratio
             old_nodes.append(old_node)
             new_nodes.append(new_node)
-    # calculate the ratios for each unequal pair of nodes, should we stumble
-    # on a pair which is equal we set the uid and add it to the seen ones
     for old_node, new_node in product(old_nodes, new_nodes):
         if new_node in seen or (old_node, new_node) in ratios:
             continue
@@ -94,9 +60,6 @@ def merge_doctrees(old: Node, new: Node, condition: Any) -> Iterator[Node]:
             seen.add(new_node)
         else:
             ratios[old_node, new_node] = ratio
-    # choose the old node with the best ratio for each new node and set the uid
-    # as long as the ratio is under a certain value, in which case we consider
-    # them not changed but different
     ratios = sorted(ratios.items(), key=itemgetter(1))  # type: ignore
     for (old_node, new_node), ratio in ratios:
         if new_node in seen:
@@ -108,17 +71,12 @@ def merge_doctrees(old: Node, new: Node, condition: Any) -> Iterator[Node]:
         else:
             new_node.uid = uuid4().hex
             yield new_node
-    # create new uuids for any new node we left out earlier, this happens
-    # if one or more nodes are simply added.
     for new_node in set(new_nodes) - seen:
         new_node.uid = uuid4().hex
         yield new_node
 
 
 def get_ratio(old: str, new: str) -> float:
-    """Return a "similarity ratio" (in percent) representing the similarity
-    between the two strings where 0 is equal and anything above less than equal.
-    """
     if not all([old, new]):
         return VERSIONING_RATIO
 
@@ -129,7 +87,6 @@ def get_ratio(old: str, new: str) -> float:
 
 
 def levenshtein_distance(a: str, b: str) -> int:
-    """Return the Levenshtein edit distance between two strings *a* and *b*."""
     if a == b:
         return 0
     if len(a) < len(b):
@@ -149,7 +106,6 @@ def levenshtein_distance(a: str, b: str) -> int:
 
 
 class UIDTransform(SphinxTransform):
-    """Add UIDs to doctree for versioning."""
     default_priority = 880
 
     def apply(self, **kwargs: Any) -> None:
@@ -159,7 +115,6 @@ class UIDTransform(SphinxTransform):
             return
 
         if env.versioning_compare:
-            # get old doctree
             try:
                 filename = path.join(env.doctreedir, env.docname + '.doctree')
                 with open(filename, 'rb') as f:
@@ -167,7 +122,6 @@ class UIDTransform(SphinxTransform):
             except OSError:
                 pass
 
-        # add uids for versioning
         if not env.versioning_compare or old_doctree is None:
             list(add_uids(self.document, env.versioning_condition))
         else:

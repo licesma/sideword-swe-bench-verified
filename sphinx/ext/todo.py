@@ -1,15 +1,3 @@
-"""
-    sphinx.ext.todo
-    ~~~~~~~~~~~~~~~
-
-    Allow todos to be inserted into your documentation.  Inclusion of todos can
-    be switched of by a configuration variable.  The todolist directive collects
-    all todos of your project and lists them along with a backlink to the
-    original location.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import warnings
 from typing import Any, Dict, Iterable, List, Tuple, cast
@@ -44,9 +32,6 @@ class todolist(nodes.General, nodes.Element):
 
 
 class Todo(BaseAdmonition, SphinxDirective):
-    """
-    A todo entry, displayed (if configured) in the form of an admonition.
-    """
 
     node_class = todo_node
     has_content = True
@@ -73,7 +58,7 @@ class Todo(BaseAdmonition, SphinxDirective):
             self.state.document.note_explicit_target(todo)
             return [todo]
         else:
-            raise RuntimeError  # never reached here
+            raise RuntimeError
 
 
 class TodoDomain(Domain):
@@ -105,9 +90,6 @@ class TodoDomain(Domain):
 
 def process_todos(app: Sphinx, doctree: nodes.document) -> None:
     warnings.warn('process_todos() is deprecated.', RemovedInSphinx40Warning, stacklevel=2)
-    # collect all todos in the environment
-    # this is not done in the directive itself because it some transformations
-    # must have already been run, e.g. substitutions
     env = app.builder.env
     if not hasattr(env, 'todo_all_todos'):
         env.todo_all_todos = []  # type: ignore
@@ -131,9 +113,6 @@ def process_todos(app: Sphinx, doctree: nodes.document) -> None:
 
 
 class TodoList(SphinxDirective):
-    """
-    A list of all todo entries.
-    """
 
     has_content = False
     required_arguments = 0
@@ -142,8 +121,6 @@ class TodoList(SphinxDirective):
     option_spec = {}  # type: Dict
 
     def run(self) -> List[Node]:
-        # Simply insert an empty todolist node which will be replaced later
-        # when process_todo_nodes is called
         return [todolist('')]
 
 
@@ -170,13 +147,9 @@ class TodoListProcessor:
                 content = []
 
             for todo in todos:
-                # Create a copy of the todo node
                 new_todo = todo.deepcopy()
                 new_todo['ids'].clear()
 
-                # (Recursively) resolve references in the todo content
-                #
-                # Note: To resolve references, it is needed to wrap it with document node
                 document += new_todo
                 self.env.resolve_references(document, todo['docname'], self.builder)
                 document.remove(new_todo)
@@ -200,14 +173,12 @@ class TodoListProcessor:
         para = nodes.paragraph(classes=['todo-source'])
         para += nodes.Text(prefix, prefix)
 
-        # Create a reference
         linktext = nodes.emphasis(_('original entry'), _('original entry'))
         reference = nodes.reference('', '', linktext, internal=True)
         try:
             reference['refuri'] = self.builder.get_relative_uri(docname, todo['docname'])
             reference['refuri'] += '#' + todo['ids'][0]
         except NoUri:
-            # ignore if no URI can be determined, e.g. for LaTeX output
             pass
 
         para += reference
@@ -217,9 +188,6 @@ class TodoListProcessor:
 
 
 def process_todo_nodes(app: Sphinx, doctree: nodes.document, fromdocname: str) -> None:
-    """Replace all todolist nodes with a list of the collected todos.
-    Augment each todo with a backlink to the original location.
-    """
     warnings.warn('process_todo_nodes() is deprecated.',
                   RemovedInSphinx40Warning, stacklevel=2)
 
@@ -249,23 +217,19 @@ def process_todo_nodes(app: Sphinx, doctree: nodes.document, fromdocname: str) -
             desc2 = description[description.find('>>') + 2:]
             para += nodes.Text(desc1, desc1)
 
-            # Create a reference
             innernode = nodes.emphasis(_('original entry'), _('original entry'))
             try:
                 para += make_refnode(app.builder, fromdocname, todo_info['docname'],
                                      todo_info['ids'][0], innernode)
             except NoUri:
-                # ignore if no URI can be determined, e.g. for LaTeX output
                 pass
             para += nodes.Text(desc2, desc2)
 
             todo_entry = todo_info.deepcopy()
             todo_entry['ids'].clear()
 
-            # (Recursively) resolve references in the todo content
             app.env.resolve_references(todo_entry, todo_info['docname'], app.builder)  # type: ignore  # NOQA
 
-            # Insert into the todolist
             content.append(todo_entry)
             content.append(para)
 

@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.c
-    ~~~~~~~~~~~~~~~~
-
-    The C language domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from typing import (Any, Callable, Dict, Generator, Iterator, List, Tuple, Type, TypeVar,
@@ -48,7 +39,6 @@ DeclarationType = Union[
     "ASTType", "ASTTypeWithInit", "ASTMacro",
 ]
 
-# https://en.cppreference.com/w/c/keyword
 _keywords = [
     'auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', 'double',
     'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'inline', 'int', 'long',
@@ -60,7 +50,6 @@ _keywords = [
     '_Thread_local', 'thread_local',
 ]
 
-# these are ordered by preceedence
 _expression_bin_ops = [
     ['||', 'or'],
     ['&&', 'and'],
@@ -80,8 +69,6 @@ _expression_assignment_ops = ["=", "*=", "/=", "%=", "+=", "-=",
 
 _max_id = 1
 _id_prefix = [None, 'c.', 'Cv2.']
-# Ids are used in lookup keys which are used across pickled files,
-# so when _max_id changes, make sure to update the ENV_VERSION.
 
 _string_re = re.compile(r"[LuU8]?('([^'\\]*(?:\\.[^'\\]*)*)'"
                         r'|"([^"\\]*(?:\\.[^"\\]*)*)")', re.S)
@@ -104,8 +91,6 @@ class ASTBase(ASTBaseBase):
         raise NotImplementedError(repr(self))
 
 
-# Names
-################################################################################
 
 class ASTIdentifier(ASTBaseBase):
     def __init__(self, identifier: str) -> None:
@@ -119,7 +104,6 @@ class ASTIdentifier(ASTBaseBase):
     def is_anon(self) -> bool:
         return self.identifier[0] == '@'
 
-    # and this is where we finally make a difference between __str__ and the display string
 
     def __str__(self) -> str:
         return self.identifier
@@ -129,7 +113,6 @@ class ASTIdentifier(ASTBaseBase):
 
     def describe_signature(self, signode: TextElement, mode: str, env: "BuildEnvironment",
                            prefix: str, symbol: "Symbol") -> None:
-        # note: slightly different signature of describe_signature due to the prefix
         verify_description_mode(mode)
         if mode == 'markType':
             targetText = prefix + self.identifier
@@ -181,23 +164,15 @@ class ASTNestedName(ASTBase):
     def describe_signature(self, signode: TextElement, mode: str,
                            env: "BuildEnvironment", symbol: "Symbol") -> None:
         verify_description_mode(mode)
-        # just print the name part, with template args, not template params
         if mode == 'noneIsName':
             signode += nodes.Text(str(self))
         elif mode == 'param':
             name = str(self)
             signode += nodes.emphasis(name, name)
         elif mode == 'markType' or mode == 'lastIsName' or mode == 'markName':
-            # Each element should be a pending xref targeting the complete
-            # prefix.
             prefix = ''
             first = True
             names = self.names[:-1] if mode == 'lastIsName' else self.names
-            # If lastIsName, then wrap all of the prefix in a desc_addname,
-            # else append directly to signode.
-            # TODO: also for C?
-            #  NOTE: Breathe previously relied on the prefix being in the desc_addname node,
-            #       so it can remove it in inner declarations.
             dest = signode
             if mode == 'lastIsName':
                 dest = addnodes.desc_addname()
@@ -226,16 +201,11 @@ class ASTNestedName(ASTBase):
             raise Exception('Unknown description mode: %s' % mode)
 
 
-################################################################################
-# Expressions
-################################################################################
 
 class ASTExpression(ASTBase):
     pass
 
 
-# Primary expressions
-################################################################################
 
 class ASTLiteral(ASTExpression):
     pass
@@ -271,7 +241,7 @@ class ASTNumberLiteral(ASTLiteral):
 
 class ASTCharLiteral(ASTLiteral):
     def __init__(self, prefix: str, data: str) -> None:
-        self.prefix = prefix  # may be None when no prefix
+        self.prefix = prefix
         self.data = data
         decoded = data.encode().decode('unicode-escape')
         if len(decoded) == 1:
@@ -306,7 +276,6 @@ class ASTStringLiteral(ASTLiteral):
 
 class ASTIdExpression(ASTExpression):
     def __init__(self, name: ASTNestedName):
-        # note: this class is basically to cast a nested name as an expression
         self.name = name
 
     def _stringify(self, transform: StringifyTransform) -> str:
@@ -337,8 +306,6 @@ class ASTParenExpr(ASTExpression):
         signode.append(nodes.Text(')', ')'))
 
 
-# Postfix expressions
-################################################################################
 
 class ASTPostfixOp(ASTBase):
     pass
@@ -432,8 +399,6 @@ class ASTPostfixExpr(ASTExpression):
             p.describe_signature(signode, mode, env, symbol)
 
 
-# Unary expressions
-################################################################################
 
 class ASTUnaryOpExpr(ASTExpression):
     def __init__(self, op: str, expr: ASTExpression):
@@ -495,8 +460,6 @@ class ASTAlignofExpr(ASTExpression):
         signode.append(nodes.Text(')'))
 
 
-# Other expressions
-################################################################################
 
 class ASTCastExpr(ASTExpression):
     def __init__(self, typ: "ASTType", expr: ASTExpression):
@@ -587,9 +550,6 @@ class ASTFallbackExpr(ASTExpression):
         signode += nodes.Text(self.expr)
 
 
-################################################################################
-# Types
-################################################################################
 
 class ASTTrailingTypeSpec(ASTBase):
     pass
@@ -638,7 +598,6 @@ class ASTFunctionParameter(ASTBase):
         self.ellipsis = ellipsis
 
     def get_id(self, version: int, objectType: str, symbol: "Symbol") -> str:
-        # the anchor will be our parent
         return symbol.parent.declaration.get_id(version, prefixed=False)
 
     def _stringify(self, transform: StringifyTransform) -> str:
@@ -686,7 +645,7 @@ class ASTParameters(ASTBase):
         paramlist = addnodes.desc_parameterlist()
         for arg in self.args:
             param = addnodes.desc_parameter('', '', noemph=True)
-            if mode == 'lastIsName':  # i.e., outer-function params
+            if mode == 'lastIsName':
                 arg.describe_signature(param, 'param', env, symbol=symbol)
             else:
                 arg.describe_signature(param, 'markType', env, symbol=symbol)
@@ -765,8 +724,6 @@ class ASTDeclSpecs(ASTBase):
                  leftSpecs: ASTDeclSpecsSimple,
                  rightSpecs: ASTDeclSpecsSimple,
                  trailing: ASTTrailingTypeSpec) -> None:
-        # leftSpecs and rightSpecs are used for output
-        # allSpecs are used for id generation TODO: remove?
         self.outer = outer
         self.leftSpecs = leftSpecs
         self.rightSpecs = rightSpecs
@@ -816,8 +773,6 @@ class ASTDeclSpecs(ASTBase):
                 signode += m
 
 
-# Declarator
-################################################################################
 
 class ASTArray(ASTBase):
     def __init__(self, static: bool, const: bool, volatile: bool, restrict: bool,
@@ -906,7 +861,6 @@ class ASTDeclaratorNameParam(ASTDeclarator):
     def function_params(self) -> List[ASTFunctionParameter]:
         return self.param.function_params
 
-    # ------------------------------------------------------------------------
 
     def require_space_after_declSpecs(self) -> bool:
         return self.declId is not None
@@ -941,7 +895,6 @@ class ASTDeclaratorNameBitField(ASTDeclarator):
     def name(self) -> ASTNestedName:
         return self.declId
 
-    # ------------------------------------------------------------------------
 
     def require_space_after_declSpecs(self) -> bool:
         return self.declId is not None
@@ -1042,7 +995,6 @@ class ASTDeclaratorParen(ASTDeclarator):
         assert next
         self.inner = inner
         self.next = next
-        # TODO: we assume the name and params are in inner
 
     @property
     def name(self) -> ASTNestedName:
@@ -1071,8 +1023,6 @@ class ASTDeclaratorParen(ASTDeclarator):
         self.next.describe_signature(signode, "noneIsName", env, symbol)
 
 
-# Initializer
-################################################################################
 
 class ASTParenExprList(ASTBaseParenExprList):
     def __init__(self, exprs: List[ASTExpression]) -> None:
@@ -1183,8 +1133,6 @@ class ASTType(ASTBase):
         if (self.decl.require_space_after_declSpecs() and
                 len(str(self.declSpecs)) > 0):
             signode += nodes.Text(' ')
-        # for parameters that don't really declare new names we get 'markType',
-        # this should not be propagated, but be 'noneIsName'.
         if mode == 'markType':
             mode = 'noneIsName'
         self.decl.describe_signature(signode, mode, env, symbol)
@@ -1365,7 +1313,6 @@ class ASTDeclaration(ASTBaseBase):
         self.semicolon = semicolon
 
         self.symbol = None  # type: Symbol
-        # set by CObject._add_enumerator_to_parent
         self.enumeratorScopedSymbol = None  # type: Symbol
 
     def clone(self) -> "ASTDeclaration":
@@ -1406,10 +1353,7 @@ class ASTDeclaration(ASTBaseBase):
                            env: "BuildEnvironment", options: Dict) -> None:
         verify_description_mode(mode)
         assert self.symbol
-        # The caller of the domain added a desc_signature node.
-        # Always enable multiline:
         signode['is_multiline'] = True
-        # Put each line in a desc_signature_line node.
         mainDeclNode = addnodes.desc_signature_line()
         mainDeclNode.sphinx_line_type = 'declarator'
         mainDeclNode['add_permalink'] = not self.symbol.isRedeclaration
@@ -1465,13 +1409,12 @@ class Symbol:
     debug_show_tree = False
 
     def __copy__(self):
-        assert False  # shouldn't happen
+        assert False
 
     def __deepcopy__(self, memo):
         if self.parent:
-            assert False  # shouldn't happen
+            assert False
         else:
-            # the domain base class makes a copy of the initial data, which is fine
             return Symbol(None, None, None, None, None)
 
     @staticmethod
@@ -1481,7 +1424,6 @@ class Symbol:
 
     def _assert_invariants(self) -> None:
         if not self.parent:
-            # parent == None means global scope, so declaration means a parent
             assert not self.declaration
             assert not self.docname
         else:
@@ -1497,7 +1439,6 @@ class Symbol:
     def __init__(self, parent: "Symbol", ident: ASTIdentifier,
                  declaration: ASTDeclaration, docname: str, line: int) -> None:
         self.parent = parent
-        # declarations in a single directive are linked together
         self.siblingAbove = None  # type: Symbol
         self.siblingBelow = None  # type: Symbol
         self.ident = ident
@@ -1507,16 +1448,13 @@ class Symbol:
         self.isRedeclaration = False
         self._assert_invariants()
 
-        # Remember to modify Symbol.remove if modifications to the parent change.
         self._children = []  # type: List[Symbol]
         self._anonChildren = []  # type: List[Symbol]
-        # note: _children includes _anonChildren
         if self.parent:
             self.parent._children.append(self)
         if self.declaration:
             self.declaration.symbol = self
 
-        # Do symbol addition after self._children has been initialised.
         self._add_function_params()
 
     def _fill_empty(self, declaration: ASTDeclaration, docname: str, line: int) -> None:
@@ -1532,17 +1470,13 @@ class Symbol:
         self.docname = docname
         self.line = line
         self._assert_invariants()
-        # and symbol addition should be done as well
         self._add_function_params()
 
     def _add_function_params(self) -> None:
         if Symbol.debug_lookup:
             Symbol.debug_indent += 1
             Symbol.debug_print("_add_function_params:")
-        # Note: we may be called from _fill_empty, so the symbols we want
-        #       to add may actually already be present (as empty symbols).
 
-        # add symbols for function parameters, if any
         if self.declaration is not None and self.declaration.function_params is not None:
             for p in self.declaration.function_params:
                 if p.arg is None:
@@ -1550,7 +1484,6 @@ class Symbol:
                 nn = p.arg.name
                 if nn is None:
                     continue
-                # (comparing to the template params: we have checked that we are a declaration)
                 decl = ASTDeclaration('functionParam', None, p)
                 assert not nn.rooted
                 assert len(nn.names) == 1
@@ -1599,10 +1532,6 @@ class Symbol:
             yield from c.children_recurse_anon
 
     def get_lookup_key(self) -> "LookupKey":
-        # The pickle files for the environment and for each document are distinct.
-        # The environment has all the symbols, but the documents has xrefs that
-        # must know their scope. A lookup key is essentially a specification of
-        # how to find a specific symbol.
         symbols = []
         s = self
         while s.parent:
@@ -1612,7 +1541,6 @@ class Symbol:
         key = []
         for s in symbols:
             if s.declaration is not None:
-                # TODO: do we need the ID?
                 key.append((s.ident, s.declaration.get_newest_id()))
             else:
                 key.append((s.ident, None))
@@ -1632,7 +1560,6 @@ class Symbol:
 
     def _find_first_named_symbol(self, ident: ASTIdentifier,
                                  matchSelf: bool, recurseInAnon: bool) -> "Symbol":
-        # TODO: further simplification from C++ to C
         if Symbol.debug_lookup:
             Symbol.debug_print("_find_first_named_symbol ->")
         res = self._find_named_symbols(ident, matchSelf, recurseInAnon,
@@ -1645,7 +1572,6 @@ class Symbol:
     def _find_named_symbols(self, ident: ASTIdentifier,
                             matchSelf: bool, recurseInAnon: bool,
                             searchInSiblings: bool) -> Iterator["Symbol"]:
-        # TODO: further simplification from C++ to C
         if Symbol.debug_lookup:
             Symbol.debug_indent += 1
             Symbol.debug_print("_find_named_symbols:")
@@ -1696,8 +1622,6 @@ class Symbol:
                        onMissingQualifiedSymbol: Callable[["Symbol", ASTIdentifier], "Symbol"],  # NOQA
                        ancestorLookupType: str, matchSelf: bool,
                        recurseInAnon: bool, searchInSiblings: bool) -> SymbolLookupResult:
-        # TODO: further simplification from C++ to C
-        # ancestorLookupType: if not None, specifies the target type of the lookup
         if Symbol.debug_lookup:
             Symbol.debug_indent += 1
             Symbol.debug_print("_symbol_lookup:")
@@ -1712,13 +1636,11 @@ class Symbol:
 
         names = nestedName.names
 
-        # find the right starting point for lookup
         parentSymbol = self
         if nestedName.rooted:
             while parentSymbol.parent:
                 parentSymbol = parentSymbol.parent
         if ancestorLookupType is not None:
-            # walk up until we find the first identifier
             firstName = names[0]
             while parentSymbol.parent:
                 if parentSymbol.find_identifier(firstName,
@@ -1732,7 +1654,6 @@ class Symbol:
             Symbol.debug_print("starting point:")
             print(parentSymbol.to_string(Symbol.debug_indent + 1), end="")
 
-        # and now the actual lookup
         for ident in names[:-1]:
             symbol = parentSymbol._find_first_named_symbol(
                 ident, matchSelf=matchSelf, recurseInAnon=recurseInAnon)
@@ -1742,9 +1663,6 @@ class Symbol:
                     if Symbol.debug_lookup:
                         Symbol.debug_indent -= 2
                     return None
-            # We have now matched part of a nested name, and need to match more
-            # so even if we should matchSelf before, we definitely shouldn't
-            # even more. (see also issue #2666)
             matchSelf = False
             parentSymbol = symbol
 
@@ -1752,7 +1670,6 @@ class Symbol:
             Symbol.debug_print("handle last name from:")
             print(parentSymbol.to_string(Symbol.debug_indent + 1), end="")
 
-        # handle the last name
         ident = names[-1]
 
         symbols = parentSymbol._find_named_symbols(
@@ -1766,9 +1683,6 @@ class Symbol:
 
     def _add_symbols(self, nestedName: ASTNestedName,
                      declaration: ASTDeclaration, docname: str, line: int) -> "Symbol":
-        # TODO: further simplification from C++ to C
-        # Used for adding a whole path of symbols, where the last may or may not
-        # be an actual declaration.
 
         if Symbol.debug_lookup:
             Symbol.debug_indent += 1
@@ -1794,7 +1708,7 @@ class Symbol:
                                            matchSelf=False,
                                            recurseInAnon=False,
                                            searchInSiblings=False)
-        assert lookupResult is not None  # we create symbols all the way, so that can't happen
+        assert lookupResult is not None
         symbols = list(lookupResult.symbols)
         if len(symbols) == 0:
             if Symbol.debug_lookup:
@@ -1822,8 +1736,6 @@ class Symbol:
             if Symbol.debug_lookup:
                 Symbol.debug_print("no declaration")
                 Symbol.debug_indent -= 2
-            # good, just a scope creation
-            # TODO: what if we have more than one symbol?
             return symbols[0]
 
         noDecl = []
@@ -1841,14 +1753,7 @@ class Symbol:
             Symbol.debug_print("#withDecl:", len(withDecl))
             Symbol.debug_print("#dupDecl: ", len(dupDecl))
 
-        # With partial builds we may start with a large symbol tree stripped of declarations.
-        # Essentially any combination of noDecl, withDecl, and dupDecls seems possible.
-        # TODO: make partial builds fully work. What should happen when the primary symbol gets
-        #  deleted, and other duplicates exist? The full document should probably be rebuild.
 
-        # First check if one of those with a declaration matches.
-        # If it's a function, we need to compare IDs,
-        # otherwise there should be only one symbol with a declaration.
         def makeCandSymbol() -> "Symbol":
             if Symbol.debug_lookup:
                 Symbol.debug_print("begin: creating candidate symbol")
@@ -1871,19 +1776,13 @@ class Symbol:
                     Symbol.debug_print("redeclaration")
                     Symbol.debug_indent -= 1
                     Symbol.debug_indent -= 2
-                # Redeclaration of the same symbol.
-                # Let the new one be there, but raise an error to the client
-                # so it can use the real symbol as subscope.
-                # This will probably result in a duplicate id warning.
                 candSymbol.isRedeclaration = True
                 raise _DuplicateSymbolError(symbol, declaration)
 
             if declaration.objectType != "function":
                 assert len(withDecl) <= 1
                 handleDuplicateDeclaration(withDecl[0], candSymbol)
-                # (not reachable)
 
-            # a function, so compare IDs
             candId = declaration.get_newest_id()
             if Symbol.debug_lookup:
                 Symbol.debug_print("candId:", candId)
@@ -1893,9 +1792,6 @@ class Symbol:
                     Symbol.debug_print("oldId: ", oldId)
                 if candId == oldId:
                     handleDuplicateDeclaration(symbol, candSymbol)
-                    # (not reachable)
-            # no candidate symbol found with matching ID
-        # if there is an empty symbol, fill that one
         if len(noDecl) == 0:
             if Symbol.debug_lookup:
                 Symbol.debug_print("no match, no empty, candSybmol is not None?:", candSymbol is not None)  # NOQA
@@ -1912,15 +1808,7 @@ class Symbol:
                 Symbol.debug_indent -= 2
             if candSymbol is not None:
                 candSymbol.remove()
-            # assert len(noDecl) == 1
-            # TODO: enable assertion when we at some point find out how to do cleanup
-            # for now, just take the first one, it should work fine ... right?
             symbol = noDecl[0]
-            # If someone first opened the scope, and then later
-            # declares it, e.g,
-            # .. namespace:: Test
-            # .. namespace:: nullptr
-            # .. class:: Test
             symbol._fill_empty(declaration, docname, line)
             return symbol
 
@@ -1935,7 +1823,6 @@ class Symbol:
                 ident=otherChild.ident, matchSelf=False,
                 recurseInAnon=False)
             if ourChild is None:
-                # TODO: hmm, should we prune by docnames?
                 self._children.append(otherChild)
                 otherChild.parent = self
                 otherChild._assert_invariants()
@@ -1952,9 +1839,6 @@ class Symbol:
                                  ourChild.declaration.directiveType, name)
                     logger.warning(msg, location=(otherChild.docname, otherChild.line))
                 else:
-                    # Both have declarations, and in the same docname.
-                    # This can apparently happen, it should be safe to
-                    # just ignore it, right?
                     pass
             ourChild.merge_with(otherChild, docnames, env)
         if Symbol.debug_lookup:
@@ -2044,7 +1928,6 @@ class Symbol:
 
     def find_declaration(self, nestedName: ASTNestedName, typ: str,
                          matchSelf: bool, recurseInAnon: bool) -> "Symbol":
-        # templateShorthand: missing template parameter lists for templates is ok
         if Symbol.debug_lookup:
             Symbol.debug_indent += 1
             Symbol.debug_print("find_declaration:")
@@ -2098,8 +1981,6 @@ class Symbol:
 
 
 class DefinitionParser(BaseParser):
-    # those without signedness and size modifiers
-    # see https://en.cppreference.com/w/cpp/language/types
     _simple_fundamental_types = (
         'void', '_Bool', 'bool', 'char', 'int', 'float', 'double',
         '__int64',
@@ -2139,11 +2020,6 @@ class DefinitionParser(BaseParser):
         return self.definition[startPos:self.pos]
 
     def _parse_literal(self) -> ASTLiteral:
-        # -> integer-literal
-        #  | character-literal
-        #  | floating-literal
-        #  | string-literal
-        #  | boolean-literal -> "false" | "true"
         self.skip_ws()
         if self.skip_word('true'):
             return ASTBooleanLiteral(True)
@@ -2163,9 +2039,8 @@ class DefinitionParser(BaseParser):
         if string is not None:
             return ASTStringLiteral(string)
 
-        # character-literal
         if self.match(char_literal_re):
-            prefix = self.last_match.group(1)  # may be None when no prefix
+            prefix = self.last_match.group(1)
             data = self.last_match.group(2)
             try:
                 return ASTCharLiteral(prefix, data)
@@ -2177,7 +2052,6 @@ class DefinitionParser(BaseParser):
         return None
 
     def _parse_paren_expression(self) -> ASTExpression:
-        # "(" expression ")"
         if self.current_char != '(':
             return None
         self.pos += 1
@@ -2188,9 +2062,6 @@ class DefinitionParser(BaseParser):
         return ASTParenExpr(res)
 
     def _parse_primary_expression(self) -> ASTExpression:
-        # literal
-        # "(" expression ")"
-        # id-expression -> we parse this with _parse_nested_name
         self.skip_ws()
         res = self._parse_literal()  # type: ASTExpression
         if res is not None:
@@ -2205,10 +2076,6 @@ class DefinitionParser(BaseParser):
 
     def _parse_initializer_list(self, name: str, open: str, close: str
                                 ) -> Tuple[List[ASTExpression], bool]:
-        # Parse open and close with the actual initializer-list inbetween
-        # -> initializer-clause '...'[opt]
-        #  | initializer-list ',' initializer-clause '...'[opt]
-        # TODO: designators
         self.skip_ws()
         if not self.skip_string_and_ws(open):
             return None, None
@@ -2234,12 +2101,6 @@ class DefinitionParser(BaseParser):
         return exprs, trailingComma
 
     def _parse_paren_expression_list(self) -> ASTParenExprList:
-        # -> '(' expression-list ')'
-        # though, we relax it to also allow empty parens
-        # as it's needed in some cases
-        #
-        # expression-list
-        # -> initializer-list
         exprs, trailingComma = self._parse_initializer_list("parenthesized expression-list",
                                                             '(', ')')
         if exprs is None:
@@ -2247,26 +2108,15 @@ class DefinitionParser(BaseParser):
         return ASTParenExprList(exprs)
 
     def _parse_braced_init_list(self) -> ASTBracedInitList:
-        # -> '{' initializer-list ','[opt] '}'
-        #  | '{' '}'
         exprs, trailingComma = self._parse_initializer_list("braced-init-list", '{', '}')
         if exprs is None:
             return None
         return ASTBracedInitList(exprs, trailingComma)
 
     def _parse_postfix_expression(self) -> ASTPostfixExpr:
-        # -> primary
-        #  | postfix "[" expression "]"
-        #  | postfix "[" braced-init-list [opt] "]"
-        #  | postfix "(" expression-list [opt] ")"
-        #  | postfix "." id-expression
-        #  | postfix "->" id-expression
-        #  | postfix "++"
-        #  | postfix "--"
 
         prefix = self._parse_primary_expression()
 
-        # and now parse postfixes
         postFixes = []  # type: List[ASTPostfixOp]
         while True:
             self.skip_ws()
@@ -2279,10 +2129,8 @@ class DefinitionParser(BaseParser):
                 continue
             if self.skip_string('.'):
                 if self.skip_string('*'):
-                    # don't steal the dot
                     self.pos -= 2
                 elif self.skip_string('..'):
-                    # don't steal the dot
                     self.pos -= 3
                 else:
                     name = self._parse_nested_name()
@@ -2290,7 +2138,6 @@ class DefinitionParser(BaseParser):
                     continue
             if self.skip_string('->'):
                 if self.skip_string('*'):
-                    # don't steal the arrow
                     self.pos -= 3
                 else:
                     name = self._parse_nested_name()
@@ -2310,17 +2157,8 @@ class DefinitionParser(BaseParser):
         return ASTPostfixExpr(prefix, postFixes)
 
     def _parse_unary_expression(self) -> ASTExpression:
-        # -> postfix
-        #  | "++" cast
-        #  | "--" cast
-        #  | unary-operator cast -> (* | & | + | - | ! | ~) cast
-        # The rest:
-        #  | "sizeof" unary
-        #  | "sizeof" "(" type-id ")"
-        #  | "alignof" "(" type-id ")"
         self.skip_ws()
         for op in _expression_unary_ops:
-            # TODO: hmm, should we be able to backtrack here?
             if op[0] in 'cn':
                 res = self.skip_word(op)
             else:
@@ -2348,7 +2186,6 @@ class DefinitionParser(BaseParser):
         return self._parse_postfix_expression()
 
     def _parse_cast_expression(self) -> ASTExpression:
-        # -> unary  | "(" type-id ")" cast
         pos = self.pos
         self.skip_ws()
         if self.skip_string('('):
@@ -2372,17 +2209,6 @@ class DefinitionParser(BaseParser):
             return self._parse_unary_expression()
 
     def _parse_logical_or_expression(self) -> ASTExpression:
-        # logical-or     = logical-and      ||
-        # logical-and    = inclusive-or     &&
-        # inclusive-or   = exclusive-or     |
-        # exclusive-or   = and              ^
-        # and            = equality         &
-        # equality       = relational       ==, !=
-        # relational     = shift            <, >, <=, >=
-        # shift          = additive         <<, >>
-        # additive       = multiplicative   +, -
-        # multiplicative = pm               *, /, %
-        # pm             = cast             .*, ->*
         def _parse_bin_op_expr(self, opId):
             if opId + 1 == len(_expression_bin_ops):
                 def parser() -> ASTExpression:
@@ -2405,9 +2231,7 @@ class DefinitionParser(BaseParser):
                         if not self.skip_string(op):
                             continue
                     if op == '&' and self.current_char == '&':
-                        # don't split the && 'token'
                         self.pos -= 1
-                        # and btw. && has lower precedence, so we are done
                         break
                     try:
                         expr = parser()
@@ -2423,21 +2247,13 @@ class DefinitionParser(BaseParser):
         return _parse_bin_op_expr(self, 0)
 
     def _parse_conditional_expression_tail(self, orExprHead: Any) -> ASTExpression:
-        # -> "?" expression ":" assignment-expression
         return None
 
     def _parse_assignment_expression(self) -> ASTExpression:
-        # -> conditional-expression
-        #  | logical-or-expression assignment-operator initializer-clause
-        # -> conditional-expression ->
-        #     logical-or-expression
-        #   | logical-or-expression "?" expression ":" assignment-expression
-        #   | logical-or-expression assignment-operator initializer-clause
         exprs = []
         ops = []
         orExpr = self._parse_logical_or_expression()
         exprs.append(orExpr)
-        # TODO: handle ternary with _parse_conditional_expression_tail
         while True:
             oneMore = False
             self.skip_ws()
@@ -2457,44 +2273,32 @@ class DefinitionParser(BaseParser):
         return ASTAssignmentExpr(exprs, ops)
 
     def _parse_constant_expression(self) -> ASTExpression:
-        # -> conditional-expression
         orExpr = self._parse_logical_or_expression()
-        # TODO: use _parse_conditional_expression_tail
         return orExpr
 
     def _parse_expression(self) -> ASTExpression:
-        # -> assignment-expression
-        #  | expression "," assignment-expresion
-        # TODO: actually parse the second production
         return self._parse_assignment_expression()
 
     def _parse_expression_fallback(
             self, end: List[str],
             parser: Callable[[], ASTExpression],
             allow: bool = True) -> ASTExpression:
-        # Stupidly "parse" an expression.
-        # 'end' should be a list of characters which ends the expression.
 
-        # first try to use the provided parser
         prevPos = self.pos
         try:
             return parser()
         except DefinitionError as e:
-            # some places (e.g., template parameters) we really don't want to use fallback,
-            # and for testing we may want to globally disable it
             if not allow or not self.allowFallbackExpressionParsing:
                 raise
             self.warn("Parsing of expression failed. Using fallback parser."
                       " Error was:\n%s" % e)
             self.pos = prevPos
-        # and then the fallback scanning
         assert end is not None
         self.skip_ws()
         startPos = self.pos
         if self.match(_string_re):
             value = self.matched_text
         else:
-            # TODO: add handling of more bracket-like things, and quote handling
             brackets = {'(': ')', '{': '}', '[': ']'}
             symbols = []  # type: List[str]
             while not self.eof:
@@ -2523,7 +2327,6 @@ class DefinitionParser(BaseParser):
             if not self.match(identifier_re):
                 self.fail("Expected identifier in nested name.")
             identifier = self.matched_text
-            # make sure there isn't a keyword
             if identifier in _keywords:
                 self.fail("Expected identifier in nested name, "
                           "got keyword: %s" % identifier)
@@ -2536,13 +2339,11 @@ class DefinitionParser(BaseParser):
         return ASTNestedName(names, rooted)
 
     def _parse_trailing_type_spec(self) -> ASTTrailingTypeSpec:
-        # fundamental types
         self.skip_ws()
         for t in self._simple_fundamental_types:
             if self.skip_word(t):
                 return ASTTrailingTypeSpecFundamental(t)
 
-        # TODO: this could/should be more strict
         elements = []
         if self.skip_word_and_ws('signed'):
             elements.append('signed')
@@ -2566,7 +2367,6 @@ class DefinitionParser(BaseParser):
         if len(elements) > 0:
             return ASTTrailingTypeSpecFundamental(' '.join(elements))
 
-        # prefixed
         prefix = None
         self.skip_ws()
         for k in self._prefix_keys:
@@ -2596,10 +2396,7 @@ class DefinitionParser(BaseParser):
                     if not self.skip_string(')'):
                         self.fail('Expected ")" after "..." in parameters.')
                     break
-                # note: it seems that function arguments can always be named,
-                # even in function pointers and similar.
                 arg = self._parse_type_with_init(outer=None, named='single')
-                # TODO: parse default parameters # TODO: didn't we just do that?
                 args.append(ASTFunctionParameter(arg))
 
                 self.skip_ws()
@@ -2622,7 +2419,6 @@ class DefinitionParser(BaseParser):
         return ASTParameters(args, attrs)
 
     def _parse_decl_specs_simple(self, outer: str, typed: bool) -> ASTDeclSpecsSimple:
-        """Just parse the simple ones."""
         storage = None
         threadLocal = None
         inline = None
@@ -2630,7 +2426,7 @@ class DefinitionParser(BaseParser):
         volatile = None
         const = None
         attrs = []
-        while 1:  # accept any permutation of a subset of some decl-specs
+        while 1:
             self.skip_ws()
             if not storage:
                 if outer == 'member':
@@ -2696,7 +2492,6 @@ class DefinitionParser(BaseParser):
     def _parse_declarator_name_suffix(
             self, named: Union[bool, str], paramMode: str, typed: bool
     ) -> ASTDeclarator:
-        # now we should parse the name, and then suffixes
         if named == 'maybe':
             pos = self.pos
             try:
@@ -2762,7 +2557,6 @@ class DefinitionParser(BaseParser):
                 break
         param = self._parse_parameters(paramMode)
         if param is None and len(arrayOps) == 0:
-            # perhaps a bit-field
             if named and paramMode == 'type' and typed:
                 self.skip_ws()
                 if self.skip_string(':'):
@@ -2773,7 +2567,6 @@ class DefinitionParser(BaseParser):
 
     def _parse_declarator(self, named: Union[bool, str], paramMode: str,
                           typed: bool = True) -> ASTDeclarator:
-        # 'typed' here means 'parse return type stuff'
         if paramMode not in ('type', 'function'):
             raise Exception(
                 "Internal error, unknown paramMode '%s'." % paramMode)
@@ -2807,12 +2600,9 @@ class DefinitionParser(BaseParser):
             return ASTDeclaratorPtr(next=next,
                                     restrict=restrict, volatile=volatile, const=const,
                                     attrs=attrs)
-        if typed and self.current_char == '(':  # note: peeking, not skipping
-            # maybe this is the beginning of params, try that first,
-            # otherwise assume it's noptr->declarator > ( ptr-declarator )
+        if typed and self.current_char == '(':
             pos = self.pos
             try:
-                # assume this is params
                 res = self._parse_declarator_name_suffix(named, paramMode,
                                                          typed)
                 return res
@@ -2825,9 +2615,6 @@ class DefinitionParser(BaseParser):
                 try:
                     assert self.current_char == '('
                     self.skip_string('(')
-                    # TODO: hmm, if there is a name, it must be in inner, right?
-                    # TODO: hmm, if there must be parameters, they must b
-                    # inside, right?
                     inner = self._parse_declarator(named, paramMode, typed)
                     if not self.skip_string(')'):
                         self.fail("Expected ')' in \"( ptr-declarator )\"")
@@ -2855,7 +2642,7 @@ class DefinitionParser(BaseParser):
     def _parse_initializer(self, outer: str = None, allowFallback: bool = True
                            ) -> ASTInitializer:
         self.skip_ws()
-        if outer == 'member' and False:  # TODO
+        if outer == 'member' and False:
             bracedInit = self._parse_braced_init_list()
             if bracedInit is not None:
                 return ASTInitializer(bracedInit, hasAssign=False)
@@ -2869,7 +2656,7 @@ class DefinitionParser(BaseParser):
 
         if outer == 'member':
             fallbackEnd = []  # type: List[str]
-        elif outer is None:  # function parameter
+        elif outer is None:
             fallbackEnd = [',', ')']
         else:
             self.fail("Internal error, initializer for outer '%s' not "
@@ -2882,20 +2669,14 @@ class DefinitionParser(BaseParser):
         return ASTInitializer(value)
 
     def _parse_type(self, named: Union[bool, str], outer: str = None) -> ASTType:
-        """
-        named=False|'maybe'|True: 'maybe' is e.g., for function objects which
-        doesn't need to name the arguments
-        """
-        if outer:  # always named
+        if outer:
             if outer not in ('type', 'member', 'function'):
                 raise Exception('Internal error, unknown outer "%s".' % outer)
             assert named
 
         if outer == 'type':
-            # We allow type objects to just be a name.
             prevErrors = []
             startPos = self.pos
-            # first try without the type
             try:
                 declSpecs = self._parse_decl_specs(outer=outer, typed=False)
                 decl = self._parse_declarator(named=True, paramMode=outer,
@@ -2912,18 +2693,11 @@ class DefinitionParser(BaseParser):
                     self.pos = startPos
                     desc = "If typedef-like declaration"
                     prevErrors.append((exTyped, desc))
-                    # Retain the else branch for easier debugging.
-                    # TODO: it would be nice to save the previous stacktrace
-                    #       and output it here.
                     if True:
                         header = "Type must be either just a name or a "
                         header += "typedef-like declaration."
                         raise self._make_multi_error(prevErrors, header) from exTyped
                     else:
-                        # For testing purposes.
-                        # do it again to get the proper traceback (how do you
-                        # reliably save a traceback when an exception is
-                        # constructed?)
                         self.pos = startPos
                         typed = True
                         declSpecs = self._parse_decl_specs(outer=outer, typed=typed)
@@ -2934,7 +2708,7 @@ class DefinitionParser(BaseParser):
             decl = self._parse_declarator(named=True, paramMode=outer)
         else:
             paramMode = 'type'
-            if outer == 'member':  # i.e., member
+            if outer == 'member':
                 named = True
             declSpecs = self._parse_decl_specs(outer=outer)
             decl = self._parse_declarator(named=named, paramMode=paramMode)
@@ -2969,8 +2743,6 @@ class DefinitionParser(BaseParser):
             if not self.match(identifier_re):
                 self.fail("Expected identifier in macro parameters.")
             nn = ASTNestedName([ASTIdentifier(self.matched_text)], rooted=False)
-            # Allow named variadic args:
-            # https://gcc.gnu.org/onlinedocs/cpp/Variadic-Macros.html
             self.skip_ws()
             if self.skip_string_and_ws('...'):
                 args.append(ASTMacroParameter(nn, False, True))
@@ -3069,7 +2841,6 @@ class DefinitionParser(BaseParser):
 
     def parse_xref_object(self) -> ASTNestedName:
         name = self._parse_nested_name()
-        # if there are '()' left, just skip them
         self.skip_ws()
         self.skip_string('()')
         self.assert_end()
@@ -3102,9 +2873,6 @@ def _make_phony_error_name() -> ASTNestedName:
 
 
 class CObject(ObjectDescription):
-    """
-    Description of a C language object.
-    """
 
     doc_field_types = [
         TypedField('parameter', label=_('Parameters'),
@@ -3122,25 +2890,17 @@ class CObject(ObjectDescription):
 
     def _add_enumerator_to_parent(self, ast: ASTDeclaration) -> None:
         assert ast.objectType == 'enumerator'
-        # find the parent, if it exists && is an enum
-        #                  then add the name to the parent scope
         symbol = ast.symbol
         assert symbol
         assert symbol.ident is not None
         parentSymbol = symbol.parent
         assert parentSymbol
         if parentSymbol.parent is None:
-            # TODO: we could warn, but it is somewhat equivalent to
-            # enumeratorss, without the enum
-            return  # no parent
+            return
         parentDecl = parentSymbol.declaration
         if parentDecl is None:
-            # the parent is not explicitly declared
-            # TODO: we could warn, but?
             return
         if parentDecl.objectType != 'enum':
-            # TODO: maybe issue a warning, enumerators in non-enums is weird,
-            # but it is somewhat equivalent to enumeratorss, without the enum
             return
         if parentDecl.directiveType != 'enum':
             return
@@ -3149,7 +2909,6 @@ class CObject(ObjectDescription):
         s = targetSymbol.find_identifier(symbol.ident, matchSelf=False, recurseInAnon=True,
                                          searchInSiblings=False)
         if s is not None:
-            # something is already declared with that name
             return
         declClone = symbol.declaration.clone()
         declClone.enumeratorScopedSymbol = symbol
@@ -3166,19 +2925,16 @@ class CObject(ObjectDescription):
                 ids.append(id)
             except NoOldIdError:
                 assert i < _max_id
-        # let's keep the newest first
         ids = list(reversed(ids))
         newestId = ids[0]
-        assert newestId  # shouldn't be None
+        assert newestId
 
         name = ast.symbol.get_full_nested_name().get_display_string().lstrip('.')
         if newestId not in self.state.document.ids:
-            # always add the newest id
             assert newestId
             signode['ids'].append(newestId)
-            # only add compatibility ids when there are no conflicts
             for id in ids[1:]:
-                if not id:  # is None when the element didn't exist in that version
+                if not id:
                     continue
                 if id not in self.state.document.ids:
                     signode['ids'].append(id)
@@ -3210,15 +2966,12 @@ class CObject(ObjectDescription):
         ast.describe_signature(signode, 'lastIsName', self.env, options)
 
     def run(self) -> List[Node]:
-        env = self.state.document.settings.env  # from ObjectDescription.run
+        env = self.state.document.settings.env
         if 'c:parent_symbol' not in env.temp_data:
             root = env.domaindata['c']['root_symbol']
             env.temp_data['c:parent_symbol'] = root
             env.ref_context['c:parent_key'] = root.get_lookup_key()
 
-        # When multiple declarations are made in the same directive
-        # they need to know about each other to provide symbol lookup for function parameters.
-        # We use last_symbol to store the latest added declaration in a directive.
         env.temp_data['c:last_symbol'] = None
         return super().run()
 
@@ -3250,8 +3003,6 @@ class CObject(ObjectDescription):
                     logger.warning(msg, location=signode)
         except DefinitionError as e:
             logger.warning(e, location=signode)
-            # It is easier to assume some phony name than handling the error in
-            # the possibly inner declarations.
             name = _make_phony_error_name()
             symbol = parentSymbol.add_name(name)
             self.env.temp_data['c:last_symbol'] = symbol
@@ -3260,7 +3011,6 @@ class CObject(ObjectDescription):
         try:
             symbol = parentSymbol.add_declaration(
                 ast, docname=self.env.docname, line=self.get_source_info()[1])
-            # append the new declaration to the sibling list
             assert symbol.siblingAbove is None
             assert symbol.siblingBelow is None
             symbol.siblingAbove = self.env.temp_data['c:last_symbol']
@@ -3269,8 +3019,6 @@ class CObject(ObjectDescription):
                 symbol.siblingAbove.siblingBelow = symbol
             self.env.temp_data['c:last_symbol'] = symbol
         except _DuplicateSymbolError as e:
-            # Assume we are actually in the old symbol,
-            # instead of the newly created duplicate.
             self.env.temp_data['c:last_symbol'] = e.symbol
             msg = __("Duplicate C declaration, also defined at %s:%s.\n"
                      "Declaration is '.. c:%s:: %s'.")
@@ -3280,8 +3028,6 @@ class CObject(ObjectDescription):
         if ast.objectType == 'enumerator':
             self._add_enumerator_to_parent(ast)
 
-        # note: handle_signature may be called multiple time per directive,
-        # if it has multiple signatures, so don't mess with the original options.
         options = dict(self.options)
         self.describe_signature(signode, ast, options)
         return ast
@@ -3299,11 +3045,6 @@ class CObject(ObjectDescription):
         self.env.ref_context['c:parent_key'] = self.oldParentKey
 
     def make_old_id(self, name: str) -> str:
-        """Generate old styled node_id for C objects.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return 'c.' + name
 
 
@@ -3312,7 +3053,6 @@ class CMemberObject(CObject):
 
     @property
     def display_object_type(self) -> str:
-        # the distinction between var and member is only cosmetic
         assert self.objtype in ('member', 'var')
         return self.objtype
 
@@ -3346,10 +3086,6 @@ class CTypeObject(CObject):
 
 
 class CNamespaceObject(SphinxDirective):
-    """
-    This directive is just to tell Sphinx that we're documenting stuff in
-    namespace foo.
-    """
 
     has_content = False
     required_arguments = 1
@@ -3479,7 +3215,6 @@ class AliasTransform(SphinxTransform):
             content.append(desc)
             desc.document = document
             desc['domain'] = 'c'
-            # 'desctype' is a backwards compatible attribute
             desc['objtype'] = desc['desctype'] = 'alias'
             desc['noindex'] = True
 
@@ -3504,7 +3239,6 @@ class AliasTransform(SphinxTransform):
                 name = None
 
             if name is None:
-                # could not be parsed, so stop here
                 signode = addnodes.desc_signature(sig, '')
                 signode.clear()
                 signode += addnodes.desc_name(sig, sig)
@@ -3517,7 +3251,7 @@ class AliasTransform(SphinxTransform):
                 print("Target: ", sig)
                 print("ParentKey: ", parentKey)
                 print(rootSymbol.dump(1))
-            assert parentSymbol  # should be there
+            assert parentSymbol
 
             s = parentSymbol.find_declaration(
                 name, 'any',
@@ -3551,7 +3285,6 @@ class CAliasObject(ObjectDescription):
         node = addnodes.desc()
         node.document = self.state.document
         node['domain'] = self.domain
-        # 'desctype' is a backwards compatible attribute
         node['objtype'] = node['desctype'] = self.objtype
         node['noindex'] = True
 
@@ -3569,14 +3302,10 @@ class CXRefRole(XRefRole):
         refnode.attributes.update(env.ref_context)
 
         if not has_explicit_title:
-            # major hax: replace anon names via simple string manipulation.
-            # Can this actually fail?
             title = anon_identifier_re.sub("[anonymous]", str(title))
 
         if not has_explicit_title:
-            target = target.lstrip('~')  # only has a meaning for the title
-            # if the first character is a tilde, don't display the module/class
-            # parts of the contents
+            target = target.lstrip('~')
             if title[0:1] == '~':
                 title = title[1:]
                 dot = title.rfind('.')
@@ -3593,15 +3322,12 @@ class CXRefRole(XRefRole):
                                   config=self.env.config)
         try:
             parser.parse_xref_object()
-            # it succeeded, so let it through
             return super().run()
         except DefinitionError as eOrig:
-            # try as if it was an c:expr
             parser.pos = 0
             try:
                 ast = parser.parse_expression()
             except DefinitionError:
-                # that didn't go well, just default back
                 return super().run()
             classes = ['xref', 'c', 'c-texpr']
             parentSymbol = self.env.temp_data.get('cpp:parent_symbol', None)
@@ -3622,11 +3348,9 @@ class CExprRole(SphinxRole):
     def __init__(self, asCode: bool) -> None:
         super().__init__()
         if asCode:
-            # render the expression as inline code
             self.class_type = 'c-expr'
             self.node_type = nodes.literal  # type: Type[TextElement]
         else:
-            # render the expression as inline text
             self.class_type = 'c-texpr'
             self.node_type = nodes.inline
 
@@ -3634,27 +3358,22 @@ class CExprRole(SphinxRole):
         text = self.text.replace('\n', ' ')
         parser = DefinitionParser(text, location=self.get_source_info(),
                                   config=self.env.config)
-        # attempt to mimic XRefRole classes, except that...
         classes = ['xref', 'c', self.class_type]
         try:
             ast = parser.parse_expression()
         except DefinitionError as ex:
             logger.warning('Unparseable C expression: %r\n%s', text, ex,
                            location=self.get_source_info())
-            # see below
             return [self.node_type(text, text, classes=classes)], []
         parentSymbol = self.env.temp_data.get('cpp:parent_symbol', None)
         if parentSymbol is None:
             parentSymbol = self.env.domaindata['c']['root_symbol']
-        # ...most if not all of these classes should really apply to the individual references,
-        # not the container node
         signode = self.node_type(classes=classes)
         ast.describe_signature(signode, 'markType', self.env, parentSymbol)
         return [signode], []
 
 
 class CDomain(Domain):
-    """C language domain."""
     name = 'c'
     label = 'C'
     object_types = {
@@ -3679,11 +3398,9 @@ class CDomain(Domain):
         'enum': CEnumObject,
         'enumerator': CEnumeratorObject,
         'type': CTypeObject,
-        # scope control
         'namespace': CNamespaceObject,
         'namespace-push': CNamespacePushObject,
         'namespace-pop': CNamespacePopObject,
-        # other
         'alias': CAliasObject
     }
     roles = {
@@ -3702,7 +3419,7 @@ class CDomain(Domain):
     }
     initial_data = {
         'root_symbol': Symbol(None, None, None, None, None),
-        'objects': {},  # fullname -> docname, node_id, objtype
+        'objects': {},
     }  # type: Dict[str, Union[Symbol, Dict[str, Tuple[str, str, str]]]]
 
     def clear_doc(self, docname: str) -> None:
@@ -3749,7 +3466,6 @@ class CDomain(Domain):
             if fn in docnames:
                 if fullname not in ourObjects:
                     ourObjects[fullname] = (fn, id_, objtype)
-                # no need to warn on duplicates, the symbol merge already does that
 
     def _resolve_xref_inner(self, env: BuildEnvironment, fromdocname: str, builder: Builder,
                             typ: str, target: str, node: pending_xref,
@@ -3769,7 +3485,7 @@ class CDomain(Domain):
                 print("Target: ", target)
                 print("ParentKey: ", parentKey)
                 print(rootSymbol.dump(1))
-            assert parentSymbol  # should be there
+            assert parentSymbol
         else:
             parentSymbol = rootSymbol
         s = parentSymbol.find_declaration(name, typ,
@@ -3777,7 +3493,6 @@ class CDomain(Domain):
         if s is None or s.declaration is None:
             return None, None
 
-        # TODO: check role type vs. object type
 
         declaration = s.declaration
         displayName = name.get_display_string()

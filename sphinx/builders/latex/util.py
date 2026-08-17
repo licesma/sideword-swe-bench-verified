@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.latex.util
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Utilities for LaTeX builder.
-
-    :copyright: Copyright 2007-2018 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Optional
 
@@ -31,19 +22,16 @@ class ExtBabel(Babel):
     def language_name(self, language_code: str) -> str:
         language = super().language_name(language_code)
         if language == 'ngerman' and self.use_polyglossia:
-            # polyglossia calls new orthography (Neue Rechtschreibung) as
-            # german (with new spelling option).
             return 'german'
         elif language:
             return language
         elif language_code.startswith('zh'):
-            return 'english'  # fallback to english (behaves like supported)
+            return 'english'
         else:
             self.supported = False
-            return 'english'  # fallback to english
+            return 'english'
 
     def get_mainlanguage_options(self) -> Optional[str]:
-        """Return options for polyglossia's ``\\setmainlanguage``."""
         if self.use_polyglossia is False:
             return None
         elif self.language == 'german':

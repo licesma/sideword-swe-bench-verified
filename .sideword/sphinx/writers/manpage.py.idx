@@ -1,0 +1,21 @@
+sideword/1  sphinx/writers/manpage.py  20 records  ~680 tok
+<module>                                                  doc   9L
+NestedInlineTransform                                     doc   10L
+ManualPageTranslator                                      doc   3L
+ManualPageTranslator.section_level                        lead  1L
+ManualPageTranslator.__init__#assign:self._docinfo['title'] lead  1L
+ManualPageTranslator.__init__#if:self.settings.authors/assign:self._docinfo['author'] lead  1L
+ManualPageTranslator.__init__#assign:self._docinfo['title_upper'] lead  1L
+ManualPageTranslator.__init__#for:label, translation in admonitionlabels.items() lead  1L
+ManualPageTranslator.header                               lead  1L
+ManualPageTranslator.visit_term                           lead  1L
+ManualPageTranslator.visit_comment                        lead  1L
+ManualPageTranslator.visit_footnote                       lead  1L
+ManualPageTranslator.visit_rubric                         lead  1L
+ManualPageTranslator.visit_image                          lead  1L
+ManualPageTranslator.visit_reference                      lead  1L
+ManualPageTranslator.visit_reference#call:self.visit_Text lead  2L
+ManualPageTranslator.visit_reference#if:uri.startswith('mailto:') or uri.startswith('http:') or uri.startswith('https:') or uri.startswith('ftp:')/if:self.builder.config.man_show_urls and node.astext() != uri lead  1L
+ManualPageTranslator.visit_caption                        lead  1L
+ManualPageTranslator.visit_title                          lead  1L
+ManualPageTranslator.visit_title#if:isinstance(node.parent, addnodes.seealso)/elif:isinstance(node.parent, nodes.section)/if:self.section_level == 0/raise:nodes.SkipNode lead  1L

@@ -1,0 +1,29 @@
+sideword/1  sphinx/directives/other.py  28 records  ~940 tok
+<module>                                                  doc    7L
+<module>#if:False/import:sphinx.application               lead   1L
+TocTree                                                   doc    4L
+TocTree.run#assign:subnode['entries']                     lead   2L
+TocTree.parse_content#assign:all_docnames                 lead   1L
+TocTree.parse_content#call:all_docnames.remove/arg:self.env.docname trail  1L
+TocTree.parse_content#for:entry in self.content/assign:explicit lead   1L
+TocTree.parse_content#for:entry in self.content/if:toctree['glob'] and glob_re.match(entry) and not explicit and not url_re.match(entry)/for:docname in docnames/call:all_docnames.remove/arg:docname trail  1L
+TocTree.parse_content#for:entry in self.content/if:toctree['glob'] and glob_re.match(entry) and not explicit and not url_re.match(entry)/else/for:suffix in suffixes lead   1L
+TocTree.parse_content#for:entry in self.content/if:toctree['glob'] and glob_re.match(entry) and not explicit and not url_re.match(entry)/else/assign:docname lead   1L
+TocTree.parse_content#if:'reversed' in self.options       lead   1L
+Author                                                    doc    4L
+SeeAlso                                                   doc    3L
+TabularColumns                                            doc    3L
+Centered                                                  doc    3L
+Acks                                                      doc    3L
+HList                                                     doc    3L
+HList.run#assign:npercol, nmore                           lead   1L
+Only                                                      doc    3L
+Only.run#assign:memo                                      lead   2L
+Only.run#try/if:not surrounding_title_styles or not title_styles or title_styles[0] not in surrounding_title_styles or not self.state.parent/return lead   1L
+Only.run#try/assign:current_depth~1                       lead   1L
+Only.run#try/assign:n_sects_to_raise                      lead   2L
+Include                                                   doc    4L
+Include.run#if:self.arguments[0].startswith('<') and self.arguments[0].endswith('>')/return lead   1L
+<module>#import:sphinx.domains.index                      lead   1L
+setup#call:directives.register_directive~12               lead   2L
+setup#call:directives.register_directive~13               lead   1L

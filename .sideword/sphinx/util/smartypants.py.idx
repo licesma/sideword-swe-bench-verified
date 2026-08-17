@@ -1,0 +1,63 @@
+sideword/1  sphinx/util/smartypants.py  62 records  ~1980 tok
+<module>                                                  doc    26L
+langquotes#key:bg                                         trail  1L
+langquotes#key:de                                         lead   1L
+langquotes#key:en-uk-x-altquot                            trail  1L
+langquotes#key:et                                         trail  1L
+langquotes#key:et-x-altquot                               trail  1L
+langquotes#key:fr/item:'« '                               trail  1L
+langquotes#key:fr-x-altquot/item:'« '                     trail  1L
+langquotes#key:fr-ch-x-altquot/item:'« '                  trail  1L
+langquotes#key:gl                                         lead   1L
+langquotes#key:he                                         trail  1L
+langquotes#key:he-x-altquot                               trail  1L
+langquotes#key:hr                                         lead   1L
+langquotes#key:hr                                         trail  1L
+langquotes#key:ja                                         lead   1L
+langquotes#key:mk                                         trail  1L
+langquotes#key:nl                                         lead   1L
+langquotes#key:nb                                         lead   1L
+langquotes#key:nb                                         trail  1L
+langquotes#key:nn                                         trail  1L
+langquotes#key:nn-x-altquot                               trail  1L
+langquotes#key:no                                         lead   2L
+langquotes#key:no                                         trail  1L
+langquotes#key:no-x-altquot                               trail  1L
+langquotes#key:pl                                         lead   2L
+langquotes#key:pt                                         lead   2L
+langquotes#key:sh                                         trail  1L
+langquotes#key:sk                                         trail  1L
+langquotes#key:sl                                         trail  1L
+langquotes#key:sq                                         trail  1L
+langquotes#key:uk                                         lead   1L
+educateQuotes                                             doc    8L
+educateQuotes#assign:punct_class                          lead   1L
+educateQuotes#assign:text~1                               lead   3L
+educateQuotes#assign:text~3                               lead   2L
+educateQuotes#if:language.startswith('en')                lead   1L
+educateQuotes#if:language.startswith('en')                trail  1L
+educateQuotes#assign:opening_single_quotes_regex          lead   1L
+educateQuotes#if:smart.csquote != apostrophe              lead   1L
+educateQuotes#if:smart.csquote != apostrophe              post   2L
+educateQuotes#assign:text~8                               lead   1L
+educateQuotes#assign:opening_double_quotes_regex          lead   1L
+educateQuotes#assign:closing_double_quotes_regex~1        lead   1L
+educateQuotes#assign:text~12                              lead   1L
+educate_tokens                                            doc    13L
+educate_tokens#assign:convert_quot                        lead   14L
+educate_tokens#assign:convert_quot                        trail  1L
+educate_tokens#if:attr == "1"                             trail  1L
+educate_tokens#if:attr == "1"/assign:do_dashes            lead   1L
+educate_tokens#if:attr == "1"/elif:attr == "2"/assign:do_quotes lead   1L
+educate_tokens#if:attr == "1"/elif:attr == "2"/assign:do_dashes lead   1L
+educate_tokens#if:attr == "1"/elif:attr == "3"/assign:do_quotes lead   1L
+educate_tokens#if:attr == "1"/elif:attr == "-1"           trail  1L
+educate_tokens#assign:prev_token_last_char                post   2L
+educate_tokens#for:(ttype, text) in text_tokens/if:ttype == 'tag' or not text lead   2L
+educate_tokens#for:(ttype, text) in text_tokens/if:ttype == 'literal' lead   1L
+educate_tokens#for:(ttype, text) in text_tokens/assign:last_char trail  1L
+educate_tokens#for:(ttype, text) in text_tokens/if:do_backticks lead   1L
+educate_tokens#for:(ttype, text) in text_tokens/if:do_quotes/assign:context lead   2L
+educate_tokens#for:(ttype, text) in text_tokens/assign:prev_token_last_char lead   1L
+<module>#if:docutils_version < (0, 13, 2)/assign:smartquotes.educateQuotes lead   4L
+<module>#if:docutils_version < (0, 13, 2)/assign:smartquotes.smartchars.quotes lead   3L

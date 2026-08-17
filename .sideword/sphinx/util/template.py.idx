@@ -1,0 +1,9 @@
+sideword/1  sphinx/util/template.py  8 records  ~250 tok
+<module>                                                  doc   9L
+FileRenderer.__init__#if:isinstance(search_path, str)/else/assign:search_path lead  1L
+LaTeXRenderer.__init__#assign:escape                      lead  1L
+LaTeXRenderer.__init__#assign:self.env.variable_start_string lead  2L
+ReSTRenderer.__init__#call:self.env.extend                lead  1L
+ReSTRenderer.__init__#assign:self.env.filters['e']        lead  1L
+SphinxTemplateLoader                                      doc   1L
+SphinxTemplateLoader.get_source#if:template.startswith('!')/assign:loaders lead  1L

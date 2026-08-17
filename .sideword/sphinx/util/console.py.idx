@@ -1,0 +1,9 @@
+sideword/1  sphinx/util/console.py  8 records  ~250 tok
+<module>                                                  doc   9L
+<module>#try/import:colorama                              lead  1L
+terminal_safe                                             doc   1L
+get_terminal_width                                        doc   1L
+get_terminal_width#try/except:Exception/assign:terminal_width lead  1L
+term_width_line#if:not codes/return                       lead  1L
+term_width_line#if:not codes/else/return                  lead  1L
+colorize.escseq#assign:escape                             lead  5L

@@ -1,0 +1,26 @@
+sideword/1  sphinx/builders/epub3.py  25 records  ~710 tok
+<module>                                                  doc    10L
+PAGE_PROGRESSION_DIRECTIONS                               lead   1L
+Epub3Builder                                              doc    7L
+Epub3Builder.handle_finish                                lead   1L
+Epub3Builder.handle_finish                                doc    1L
+Epub3Builder.content_metadata                             doc    3L
+Epub3Builder.build_navlist                                doc    9L
+Epub3Builder.navigation_doc_metadata                      doc    3L
+Epub3Builder.build_navigation_doc                         doc    1L
+Epub3Builder.build_navigation_doc#if:self.config.epub_tocscope == 'default'/else/assign:refnodes lead   1L
+Epub3Builder.build_navigation_doc#if:outname not in self.files lead   1L
+validate_config_values#if:not app.config.epub_language    lead   1L
+validate_config_values#if:not xmlname_checker().match(app.config.epub_uid) lead   1L
+validate_config_values#if:not app.config.epub_title       lead   1L
+validate_config_values#if:not app.config.epub_author      lead   1L
+validate_config_values#if:not app.config.epub_contributor lead   1L
+validate_config_values#if:not app.config.epub_description lead   1L
+validate_config_values#if:not app.config.epub_publisher   lead   1L
+validate_config_values#if:not app.config.epub_copyright   lead   1L
+validate_config_values#if:not app.config.epub_identifier  lead   1L
+validate_config_values#if:not app.config.version          lead   1L
+convert_epub_css_files                                    doc    1L
+setup#call:app.add_config_value~1                         lead   1L
+setup#call:app.add_config_value~2/arg:'epub_version'      trail  1L
+setup#call:app.connect~1                                  lead   1L

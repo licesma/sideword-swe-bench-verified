@@ -1,0 +1,21 @@
+sideword/1  sphinx/ext/autodoc/importer.py  20 records  ~540 tok
+<module>                                                  doc   9L
+<module>#if:False/import:typing                           lead  1L
+mangle                                                    doc   1L
+unmangle                                                  doc   1L
+unmangle#try/if:isclass(subject) and not name.endswith('__')/if:name.startswith(prefix)/else/for:cls in subject.__mro__/if:name.startswith(prefix)/return lead  1L
+import_module                                             doc   3L
+import_module#try/except:BaseException/raise:ImportError  lead  2L
+import_object#try/while:module is None/try/except:ImportError/if:'.' in modname/assign:modname, name lead  1L
+import_object#try/except:(AttributeError, ImportError)/if:isinstance(exc, AttributeError) and exc_on_importing/assign:exc lead  1L
+import_object#try/except:(AttributeError, ImportError)/if:isinstance(exc, ImportError)/assign:real_exc, traceback_msg lead  2L
+get_module_members                                        doc   1L
+get_module_members#try                                    lead  1L
+_getmro                                                   doc   1L
+get_object_members                                        doc   1L
+get_object_members#assign:obj_dict                        lead  1L
+get_object_members#if:isenumclass(subject)                lead  1L
+get_object_members#try                                    lead  1L
+get_object_members#for:name in dir(subject)               lead  1L
+get_object_members#for:i, cls in enumerate(_getmro(subject)) lead  1L
+get_object_members#if:analyzer/assign:namespace           lead  1L

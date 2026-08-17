@@ -1,0 +1,29 @@
+sideword/1  sphinx/util/stemmer/porter.py  28 records  ~1470 tok
+<module>                                                  doc    28L
+PorterStemmer.__init__                                    doc    9L
+PorterStemmer.b                                           trail  1L
+PorterStemmer.j                                           trail  1L
+PorterStemmer.cons                                        doc    1L
+PorterStemmer.m                                           doc    10L
+PorterStemmer.vowelinstem                                 doc    1L
+PorterStemmer.doublec                                     doc    1L
+PorterStemmer.cvc                                         doc    8L
+PorterStemmer.ends                                        doc    1L
+PorterStemmer.ends#if:s[length - 1] != self.b[self.k]     trail  1L
+PorterStemmer.setto                                       doc    2L
+PorterStemmer.r                                           doc    1L
+PorterStemmer.step1ab                                     doc    20L
+PorterStemmer.step1c                                      doc    2L
+PorterStemmer.step2                                       doc    4L
+PorterStemmer.step2#if:self.b[self.k - 1] == 'a'/elif:self.b[self.k - 1] == 'l'/if:self.ends("bli")/call:self.r/arg:"ble" trail  1L
+PorterStemmer.step2#if:self.b[self.k - 1] == 'a'/elif:self.b[self.k - 1] == 'l'/if:self.ends("bli")/elif:self.ends("alli") lead   2L
+PorterStemmer.step2#if:self.b[self.k - 1] == 'a'/elif:self.b[self.k - 1] == 'g' trail  1L
+PorterStemmer.step2#if:self.b[self.k - 1] == 'a'/elif:self.b[self.k - 1] == 'g' post   1L
+PorterStemmer.step3                                       doc    2L
+PorterStemmer.step4                                       doc    1L
+PorterStemmer.step4#if:self.b[self.k - 1] == 'a'/elif:self.b[self.k - 1] == 'o'/if:self.ends("ion") and (self.b[self.j] == 's' or self.b[self.j] == 't')/else lead   1L
+PorterStemmer.step5                                       doc    3L
+PorterStemmer.stem                                        doc    8L
+PorterStemmer.stem#assign:self.b                          lead   1L
+PorterStemmer.stem#if:self.k <= self.k0 + 1/return        trail  1L
+PorterStemmer.stem#call:self.step1ab                      lead   4L

@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.manpage
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    Manual pages builder.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from os import path
 from typing import Any, Dict, List, Set, Tuple, Union
@@ -30,9 +21,6 @@ logger = logging.getLogger(__name__)
 
 
 class ManualPageBuilder(Builder):
-    """
-    Builds groff output in manual page format.
-    """
     name = 'man'
     format = 'man'
     epilog = __('The manual pages are in %(outdir)s.')
@@ -46,7 +34,7 @@ class ManualPageBuilder(Builder):
                               'will be written'))
 
     def get_outdated_docs(self) -> Union[str, List[str]]:
-        return 'all manpages'  # for now
+        return 'all manpages'
 
     def get_target_uri(self, docname: str, typ: str = None) -> str:
         if typ == 'token':
@@ -96,7 +84,6 @@ class ManualPageBuilder(Builder):
             largetree.settings = docsettings
             logger.info('} ', nonl=True)
             self.env.resolve_references(largetree, docname, self)
-            # remove pending_xref nodes
             for pendingnode in largetree.traverse(addnodes.pending_xref):
                 pendingnode.replace_self(pendingnode.children)
 
@@ -107,7 +94,6 @@ class ManualPageBuilder(Builder):
 
 
 def default_man_pages(config: Config) -> List[Tuple[str, str, str, List[str], int]]:
-    """ Better default man_pages settings. """
     filename = make_filename_from_project(config.project)
     return [(config.master_doc, filename, '%s %s' % (config.project, config.release),
              [config.author], 1)]

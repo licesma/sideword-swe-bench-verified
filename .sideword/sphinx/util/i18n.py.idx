@@ -1,0 +1,47 @@
+sideword/1  sphinx/util/i18n.py  46 records  ~1290 tok
+<module>                                                  doc    9L
+<module>#if:False/import:sphinx.environment               lead   1L
+CatalogRepository                                         doc    1L
+CatalogRepository.pofiles#for:locale_dir in self.locale_dirs/for:root, dirnames, filenames in os.walk(basedir)/for:dirname in dirnames lead   1L
+docname_to_domain                                         doc    1L
+find_catalog_source_files                                 doc    13L
+find_catalog_source_files#if:not locale/return            trail  1L
+find_catalog_source_files#for:locale_dir in locale_dirs/if:not locale_dir/continue trail  1L
+find_catalog_source_files#for:locale_dir in locale_dirs/if:not path.exists(base_dir)/continue trail  1L
+date_format_mappings                                      lead   1L
+date_format_mappings#key:%a                               trail  1L
+date_format_mappings#key:%A                               trail  1L
+date_format_mappings#key:%b                               trail  1L
+date_format_mappings#key:%B                               trail  1L
+date_format_mappings#key:%c                               trail  1L
+date_format_mappings#key:%-d                              trail  1L
+date_format_mappings#key:%d                               trail  1L
+date_format_mappings#key:%-H                              trail  1L
+date_format_mappings#key:%H                               trail  1L
+date_format_mappings#key:%-I                              trail  1L
+date_format_mappings#key:%I                               trail  1L
+date_format_mappings#key:%-j                              trail  1L
+date_format_mappings#key:%j                               trail  1L
+date_format_mappings#key:%-m                              trail  1L
+date_format_mappings#key:%m                               trail  1L
+date_format_mappings#key:%-M                              trail  1L
+date_format_mappings#key:%M                               trail  1L
+date_format_mappings#key:%p                               trail  1L
+date_format_mappings#key:%-S                              trail  1L
+date_format_mappings#key:%S                               trail  1L
+date_format_mappings#key:%U                               trail  1L
+date_format_mappings#key:%U                               post   2L
+date_format_mappings#key:%w                               trail  1L
+date_format_mappings#key:%-W                              trail  1L
+date_format_mappings#key:%-W                              post   2L
+date_format_mappings#key:%W                               trail  1L
+date_format_mappings#key:%W                               post   1L
+date_format_mappings#key:%x                               trail  1L
+date_format_mappings#key:%X                               trail  1L
+date_format_mappings#key:%y                               trail  1L
+date_format_mappings#key:%Y                               trail  1L
+date_format_mappings#key:%Z                               trail  1L
+babel_format_date#if:not hasattr(date, 'tzinfo')          lead   2L
+babel_format_date#try/except:(ValueError, babel.core.UnknownLocaleError)/return lead   1L
+format_date#if:date is None/assign:source_date_epoch      lead   2L
+format_date#for:token in tokens/if:token in date_format_mappings/if:token == '%x' lead   3L

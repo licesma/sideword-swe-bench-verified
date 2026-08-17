@@ -1,0 +1,6 @@
+sideword/1  sphinx/transforms/references.py  5 records  ~160 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.application               lead  1L
+SphinxDanglingReferences                                  doc   1L
+SphinxDanglingReferences.apply#try/assign:reporter.report_level lead  1L
+SphinxDomains                                             doc   1L

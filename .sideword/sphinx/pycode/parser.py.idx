@@ -1,0 +1,53 @@
+sideword/1  sphinx/pycode/parser.py  52 records  ~1460 tok
+<module>                                                  doc    9L
+<module>#import:sphinx.pycode.ast~1/item:ast              trail  1L
+filter_whitespace#return/arg:'\f'                         trail  1L
+get_assign_targets                                        doc    1L
+get_lvar_names                                            doc    8L
+get_lvar_names#if:node_name in ('Index', 'Num', 'Slice', 'Str', 'Subscript')/elif:node_name == 'Attribute'/if:node.value.__class__.__name__ == 'Name' and self and node.value.id == self_id/return lead   1L
+dedent_docstring                                          doc    1L
+dedent_docstring.dummy#pass                               lead   1L
+Token                                                     doc    1L
+TokenProcessor.get_line                                   doc    1L
+TokenProcessor.fetch_token                                doc    4L
+TokenProcessor.fetch_until                                doc    4L
+AfterCommentParser                                        doc    5L
+AfterCommentParser.fetch_rvalue                           doc    1L
+AfterCommentParser.parse                                  doc    1L
+AfterCommentParser.parse#while:not self.fetch_token().match([OP, '='], NEWLINE, COMMENT) lead   1L
+AfterCommentParser.parse#if:self.current == [OP, '=']     lead   1L
+VariableCommentPicker                                     doc    1L
+VariableCommentPicker.get_qualname_for                    doc    1L
+VariableCommentPicker.get_qualname_for#if:self.current_function/if:self.current_classes and self.context[-1] == "__init__"/return lead   1L
+VariableCommentPicker.add_overload_entry#import:sphinx.util.inspect lead   1L
+VariableCommentPicker.get_self                            doc    1L
+VariableCommentPicker.get_line                            doc    1L
+VariableCommentPicker.visit                               doc    1L
+VariableCommentPicker.visit_Import                        doc    1L
+VariableCommentPicker.visit_ImportFrom                    doc    1L
+VariableCommentPicker.visit_Assign                        doc    1L
+VariableCommentPicker.visit_Assign#try/except:TypeError/return trail  1L
+VariableCommentPicker.visit_Assign#if:hasattr(node, 'annotation') and node.annotation lead   1L
+VariableCommentPicker.visit_Assign#assign:parser          lead   1L
+VariableCommentPicker.visit_Assign#if:indent_re.match(current_line[:node.col_offset]) lead   1L
+VariableCommentPicker.visit_Assign#for:varname in varnames lead   1L
+VariableCommentPicker.visit_AnnAssign                     trail  1L
+VariableCommentPicker.visit_AnnAssign                     doc    1L
+VariableCommentPicker.visit_Expr                          doc    1L
+VariableCommentPicker.visit_Expr#if:isinstance(self.previous, ASSIGN_NODES) and isinstance(node.value, ast.Str)/try/except:TypeError/pass trail  1L
+VariableCommentPicker.visit_Try                           doc    4L
+VariableCommentPicker.visit_ClassDef                      doc    1L
+VariableCommentPicker.visit_FunctionDef                   doc    1L
+VariableCommentPicker.visit_FunctionDef#if:self.current_function is None/call:self.add_entry/arg:node.name trail  1L
+VariableCommentPicker.visit_AsyncFunctionDef              doc    1L
+DefinitionFinder                                          doc    3L
+DefinitionFinder.add_definition                           doc    1L
+DefinitionFinder.add_definition#if:self.indents and self.indents[-1][0] == 'def' and entry[0] == 'def'/pass lead   1L
+DefinitionFinder.parse                                    doc    1L
+DefinitionFinder.parse_definition                         doc    1L
+DefinitionFinder.parse_definition#if:self.fetch_token().match(COMMENT, NEWLINE)/else/call:self.add_definition lead   1L
+DefinitionFinder.finalize_block                           doc    1L
+Parser                                                    doc    4L
+Parser.parse                                              doc    1L
+Parser.parse_comments                                     doc    1L
+Parser.parse_definition                                   doc    1L

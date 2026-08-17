@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.rst
-    ~~~~~~~~~~~~~~~~~~
-
-    The reStructuredText domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from typing import Any, Dict, Iterator, List, Tuple, cast
@@ -32,16 +23,11 @@ dir_sig_re = re.compile(r'\.\. (.+?)::(.*)$')
 
 
 class ReSTMarkup(ObjectDescription):
-    """
-    Description of generic reST markup.
-    """
 
     def add_target_and_index(self, name: str, sig: str, signode: desc_signature) -> None:
         node_id = make_id(self.env, self.state.document, self.objtype, name)
         signode['ids'].append(node_id)
 
-        # Assign old styled node_id not to break old hyperlinks (if possible)
-        # Note: Will be removed in Sphinx-5.0 (RemovedInSphinx50Warning)
         old_node_id = self.make_old_id(name)
         if old_node_id not in self.state.document.ids and old_node_id not in signode['ids']:
             signode['ids'].append(old_node_id)
@@ -59,23 +45,12 @@ class ReSTMarkup(ObjectDescription):
         return ''
 
     def make_old_id(self, name: str) -> str:
-        """Generate old styled node_id for reST markups.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return self.objtype + '-' + name
 
 
 def parse_directive(d: str) -> Tuple[str, str]:
-    """Parse a directive signature.
-
-    Returns (directive, arguments) string tuple.  If no arguments are given,
-    returns (directive, '').
-    """
     dir = d.strip()
     if not dir.startswith('.'):
-        # Assume it is a directive without syntax
         return (dir, '')
     m = dir_sig_re.match(dir)
     if not m:
@@ -88,9 +63,6 @@ def parse_directive(d: str) -> Tuple[str, str]:
 
 
 class ReSTDirective(ReSTMarkup):
-    """
-    Description of a reST directive.
-    """
     def handle_signature(self, sig: str, signode: desc_signature) -> str:
         name, args = parse_directive(sig)
         desc_name = '.. %s::' % name
@@ -114,9 +86,6 @@ class ReSTDirective(ReSTMarkup):
 
 
 class ReSTDirectiveOption(ReSTMarkup):
-    """
-    Description of an option for reST directive.
-    """
     option_spec = ReSTMarkup.option_spec.copy()
     option_spec.update({
         'type': directives.unchanged,
@@ -150,8 +119,6 @@ class ReSTDirectiveOption(ReSTMarkup):
         node_id = make_id(self.env, self.state.document, prefix, name)
         signode['ids'].append(node_id)
 
-        # Assign old styled node_id not to break old hyperlinks (if possible)
-        # Note: Will be removed in Sphinx-5.0 (RemovedInSphinx50Warning)
         old_node_id = self.make_old_id(name)
         if old_node_id not in self.state.document.ids and old_node_id not in signode['ids']:
             signode['ids'].append(old_node_id)
@@ -178,18 +145,10 @@ class ReSTDirectiveOption(ReSTMarkup):
             return ''
 
     def make_old_id(self, name: str) -> str:
-        """Generate old styled node_id for directive options.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return '-'.join([self.objtype, self.current_directive, name])
 
 
 class ReSTRole(ReSTMarkup):
-    """
-    Description of a reST role.
-    """
     def handle_signature(self, sig: str, signode: desc_signature) -> str:
         signode += addnodes.desc_name(':%s:' % sig, ':%s:' % sig)
         return sig
@@ -199,7 +158,6 @@ class ReSTRole(ReSTMarkup):
 
 
 class ReSTDomain(Domain):
-    """ReStructuredText domain."""
     name = 'rst'
     label = 'reStructuredText'
 
@@ -218,12 +176,12 @@ class ReSTDomain(Domain):
         'role': XRefRole(),
     }
     initial_data = {
-        'objects': {},  # fullname -> docname, objtype
+        'objects': {},
     }  # type: Dict[str, Dict[Tuple[str, str], str]]
 
     @property
     def objects(self) -> Dict[Tuple[str, str], Tuple[str, str]]:
-        return self.data.setdefault('objects', {})  # (objtype, fullname) -> (docname, node_id)
+        return self.data.setdefault('objects', {})
 
     def note_object(self, objtype: str, name: str, node_id: str, location: Any = None) -> None:
         if (objtype, name) in self.objects:
@@ -239,7 +197,6 @@ class ReSTDomain(Domain):
                 del self.objects[typ, name]
 
     def merge_domaindata(self, docnames: List[str], otherdata: Dict) -> None:
-        # XXX check duplicates
         for (typ, name), (doc, node_id) in otherdata['objects'].items():
             if doc in docnames:
                 self.objects[typ, name] = (doc, node_id)

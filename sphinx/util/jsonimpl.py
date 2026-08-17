@@ -1,12 +1,3 @@
-"""
-    sphinx.util.jsonimpl
-    ~~~~~~~~~~~~~~~~~~~~
-
-    JSON serializer implementation wrapper.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import json
 import warnings
@@ -20,7 +11,6 @@ warnings.warn('sphinx.util.jsonimpl is deprecated',
 
 
 class SphinxJSONEncoder(json.JSONEncoder):
-    """JSONEncoder subclass that forces translation proxies."""
     def default(self, obj: Any) -> str:
         if isinstance(obj, UserString):
             return str(obj)

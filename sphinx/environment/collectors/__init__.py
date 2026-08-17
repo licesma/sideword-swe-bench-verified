@@ -1,12 +1,3 @@
-"""
-    sphinx.environment.collectors
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The data collector components for sphinx.environment.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Dict, List, Set
 
@@ -15,18 +6,10 @@ from docutils import nodes
 from sphinx.environment import BuildEnvironment
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 
 class EnvironmentCollector:
-    """An EnvironmentCollector is a specific data collector from each document.
-
-    It gathers data and stores :py:class:`BuildEnvironment
-    <sphinx.environment.BuildEnvironment>` as a database.  Examples of specific
-    data would be images, download files, section titles, metadatas, index
-    entries and toctrees, etc.
-    """
 
     listener_ids = None  # type: Dict[str, int]
 
@@ -47,34 +30,18 @@ class EnvironmentCollector:
         self.listener_ids = None
 
     def clear_doc(self, app: "Sphinx", env: BuildEnvironment, docname: str) -> None:
-        """Remove specified data of a document.
-
-        This method is called on the removal of the document."""
         raise NotImplementedError
 
     def merge_other(self, app: "Sphinx", env: BuildEnvironment,
                     docnames: Set[str], other: BuildEnvironment) -> None:
-        """Merge in specified data regarding docnames from a different `BuildEnvironment`
-        object which coming from a subprocess in parallel builds."""
         raise NotImplementedError
 
     def process_doc(self, app: "Sphinx", doctree: nodes.document) -> None:
-        """Process a document and gather specific data from it.
-
-        This method is called after the document is read."""
         raise NotImplementedError
 
     def get_updated_docs(self, app: "Sphinx", env: BuildEnvironment) -> List[str]:
-        """Return a list of docnames to re-read.
-
-        This methods is called after reading the whole of documents (experimental).
-        """
         return []
 
     def get_outdated_docs(self, app: "Sphinx", env: BuildEnvironment,
                           added: Set[str], changed: Set[str], removed: Set[str]) -> List[str]:
-        """Return a list of docnames to re-read.
-
-        This methods is called before reading the documents.
-        """
         return []

@@ -1,0 +1,12 @@
+sideword/1  sphinx/ext/autodoc/mock.py  11 records  ~300 tok
+<module>                                                  doc    9L
+_MockObject                                               doc    1L
+_MockObject.__new__#if:len(args) == 3 and isinstance(args[1], tuple)/if:superclass is cls/return lead   1L
+_MockObject.__call__#if:args and type(args[0]) in [type, FunctionType, MethodType]/return lead   1L
+_MockModule                                               doc    1L
+MockLoader                                                doc    1L
+MockLoader.exec_module#pass                               trail  1L
+MockFinder                                                doc    1L
+MockFinder.find_spec#for:modname in self.modnames/if:modname == fullname or fullname.startswith(modname + '.') lead   1L
+MockFinder.invalidate_caches                              doc    1L
+mock                                                      doc    6L

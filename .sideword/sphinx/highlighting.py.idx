@@ -1,0 +1,11 @@
+sideword/1  sphinx/highlighting.py  10 records  ~340 tok
+<module>                                                  doc    9L
+_LATEX_ADD_STYLES                                         lead   2L
+PygmentsBridge.html_formatter                             lead   2L
+PygmentsBridge.get_lexer#if:lang in ('py', 'python')      lead   1L
+PygmentsBridge.get_lexer#if:lang in ('py', 'python')/if:source.startswith('>>>')/assign:lang lead   1L
+PygmentsBridge.get_lexer#if:lang in lexers/return         lead   1L
+PygmentsBridge.highlight_block#assign:formatter           lead   1L
+PygmentsBridge.highlight_block#try/except:ErrorToken/if:lang == 'default' lead   2L
+PygmentsBridge.highlight_block#try/except:ErrorToken/if:lang == 'default'/pass trail  1L
+PygmentsBridge.highlight_block#if:self.dest == 'html'/else/return lead   1L

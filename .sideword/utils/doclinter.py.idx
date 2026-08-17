@@ -1,0 +1,4 @@
+sideword/1  utils/doclinter.py  3 records  ~150 tok
+<module>                                                  doc   9L
+lint#for:i, line in enumerate(document)/if:matched/elif:len(line) > MAX_LINE_LENGTH/if:re.match(r'^\s*\.\. ', line)/pass lead  1L
+lint#for:i, line in enumerate(document)/if:matched/elif:len(line) > MAX_LINE_LENGTH/if:re.match(r'^\s*\.\. ', line)/elif:re.match(r'^\s*``[^`]+``$', line)/pass lead  1L

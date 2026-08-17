@@ -1,0 +1,62 @@
+sideword/1  sphinx/util/typing.py  61 records  ~2370 tok
+<module>                                                  doc    9L
+ForwardRef                                                doc    1L
+<module>#if:False/import:typing                           lead   1L
+DirectiveOption                                           lead   1L
+TextlikeNode                                              lead   1L
+NoneType                                                  lead   1L
+PathMatcher                                               lead   1L
+RoleFunction                                              lead   1L
+TitleGetter                                               lead   1L
+Inventory                                                 lead   1L
+get_type_hints                                            doc    5L
+get_type_hints#import:sphinx.util.inspect/item:safe_getattr trail  1L
+get_type_hints#try/except:NameError/return                lead   1L
+get_type_hints#try/except:KeyError/return                 lead   1L
+get_type_hints#try/except:AttributeError/return           lead   1L
+is_system_TypeVar                                         doc    1L
+restify                                                   doc    1L
+restify#import:sphinx.util/item:inspect                   trail  1L
+restify#if:cls is None or cls is NoneType/else/if:sys.version_info >= (3, 7) trail  1L
+_restify_py37                                             doc    1L
+_restify_py37#import:sphinx.util/item:inspect             trail  1L
+_restify_py37#if:inspect.isgenericalias(cls) and cls.__module__ == 'typing' and cls.__origin__ is Union/if:len(cls.__args__) > 1 and cls.__args__[-1] is NoneType lead   1L
+_restify_py37#if:inspect.isgenericalias(cls) and cls.__module__ == 'typing' and cls.__origin__ is Union/elif:inspect.isgenericalias(cls)/if:not hasattr(cls, '__args__')/elif:all(is_system_TypeVar(a) for a in cls.__args__)/pass lead   1L
+_restify_py37#if:inspect.isgenericalias(cls) and cls.__module__ == 'typing' and cls.__origin__ is Union/elif:hasattr(cls, '_name')/if:cls.__module__ == 'typing' lead   1L
+_restify_py37#if:inspect.isgenericalias(cls) and cls.__module__ == 'typing' and cls.__origin__ is Union/else/return lead   1L
+_restify_py36#if:module == 'typing'/if:getattr(cls, '_name', None)/elif:getattr(cls, '__origin__', None)/assign:qualname/arg:cls.__origin__ trail  1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__') trail  1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.GenericMeta)/if:hasattr(cls, '__args__')/if:cls.__args__ is None or len(cls.__args__) <= 2 lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.GenericMeta)/if:hasattr(cls, '__args__')/if:cls.__args__ is None or len(cls.__args__) <= 2/else trail  1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.GenericMeta)/if:hasattr(cls, '__args__')/elif:hasattr(cls, '__parameters__')/assign:params lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:hasattr(typing, 'UnionMeta') and isinstance(cls, typing.UnionMeta) and hasattr(cls, '__union_params__') lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:hasattr(cls, '__origin__') and cls.__origin__ is typing.Union lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.CallableMeta) and getattr(cls, '__args__', None) is not None and hasattr(cls, '__result__') lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.CallableMeta) and getattr(cls, '__args__', None) is not None and hasattr(cls, '__result__')/assign:args lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:isinstance(cls, typing.TupleMeta) and hasattr(cls, '__tuple_params__') and hasattr(cls, '__tuple_use_ellipsis__') lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:hasattr(cls, '_name')/if:cls.__module__ == 'typing' lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/elif:hasattr(cls, '__name__')/return lead   1L
+_restify_py36#if:isinstance(cls, typing.TupleMeta) and not hasattr(cls, '__tuple_params__')/else/if:cls.__module__ == 'typing' lead   1L
+stringify                                                 doc    1L
+stringify#import:sphinx.util/item:inspect                 trail  1L
+stringify#if:isinstance(annotation, str)/if:annotation.startswith("'") and annotation.endswith("'")/return lead   1L
+stringify#if:isinstance(annotation, str)/elif:inspect.isNewType(annotation)/return lead   1L
+stringify#if:sys.version_info >= (3, 7)                   trail  1L
+_stringify_py37                                           doc    1L
+_stringify_py37#if:module == 'typing'/if:getattr(annotation, '_name', None)/else/assign:qualname/arg:annotation.__origin__ trail  1L
+_stringify_py37#if:module == 'typing'/elif:hasattr(annotation, '__origin__')/assign:qualname lead   1L
+_stringify_py37#if:module == 'typing'/else/return         lead   2L
+_stringify_py37#if:getattr(annotation, '__args__', None)/if:not isinstance(annotation.__args__, (list, tuple))/pass lead   1L
+_stringify_py37#if:getattr(annotation, '__args__', None)/if:not isinstance(annotation.__args__, (list, tuple))/elif:str(annotation).startswith('typing.Annotated') trail  1L
+_stringify_py37#if:getattr(annotation, '__args__', None)/if:not isinstance(annotation.__args__, (list, tuple))/elif:all(is_system_TypeVar(a) for a in annotation.__args__)/return lead   1L
+_stringify_py36                                           doc    1L
+_stringify_py36#if:module == 'typing'/if:getattr(annotation, '_name', None)/elif:getattr(annotation, '__origin__', None)/assign:qualname/arg:annotation.__origin__ trail  1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__') trail  1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.GenericMeta)/if:hasattr(annotation, '__args__')/if:annotation.__args__ is None or len(annotation.__args__) <= 2 lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.GenericMeta)/if:hasattr(annotation, '__args__')/if:annotation.__args__ is None or len(annotation.__args__) <= 2/else trail  1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.GenericMeta)/if:hasattr(annotation, '__args__')/elif:hasattr(annotation, '__parameters__')/assign:params lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:hasattr(typing, 'UnionMeta') and isinstance(annotation, typing.UnionMeta) and hasattr(annotation, '__union_params__') lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:hasattr(annotation, '__origin__') and annotation.__origin__ is typing.Union lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.CallableMeta) and getattr(annotation, '__args__', None) is not None and hasattr(annotation, '__result__') lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.CallableMeta) and getattr(annotation, '__args__', None) is not None and hasattr(annotation, '__result__')/assign:args lead   1L
+_stringify_py36#if:isinstance(annotation, typing.TupleMeta) and not hasattr(annotation, '__tuple_params__')/elif:isinstance(annotation, typing.TupleMeta) and hasattr(annotation, '__tuple_params__') and hasattr(annotation, '__tuple_use_ellipsis__') lead   1L

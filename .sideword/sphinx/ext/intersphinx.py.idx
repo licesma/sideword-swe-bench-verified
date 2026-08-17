@@ -1,0 +1,28 @@
+sideword/1  sphinx/ext/intersphinx.py  27 records  ~1440 tok
+<module>                                                  doc   24L
+InventoryAdapter                                          doc   1L
+_strip_basic_auth                                         doc   13L
+_strip_basic_auth#if:'@' in frags[1]                      lead  1L
+_read_from_url                                            doc   15L
+_read_from_url#assign:r.raw.read                          lead  2L
+_get_safe_url                                             doc   11L
+fetch_inventory                                           doc   1L
+fetch_inventory#assign:localuri                           lead  2L
+fetch_inventory#if:not localuri/assign:uri                lead  1L
+fetch_inventory_group#try/for:inv in invs/if:'://' not in inv or uri not in cache or cache[uri][1] < cache_time lead  2L
+load_mappings                                             doc   1L
+load_mappings#if:any(updated)/assign:cached_vals          lead  7L
+missing_reference                                         doc   1L
+missing_reference#if:node['reftype'] == 'any'/assign:objtypes lead  1L
+missing_reference#if:node['reftype'] == 'any'/else/if:not domain/return lead  1L
+missing_reference#if:'std:cmdoption' in objtypes/call:objtypes.append lead  1L
+missing_reference#if:'py:attribute' in objtypes/call:objtypes.append lead  1L
+missing_reference#if:':' in target/assign:setname, newtarget lead  1L
+missing_reference#for:inventory, target in to_try/for:objtype in objtypes/if:'://' not in uri and node.get('refdoc')/assign:uri lead  1L
+missing_reference#for:inventory, target in to_try/for:objtype in objtypes/if:node.get('refexplicit')/call:newnode.append lead  1L
+missing_reference#for:inventory, target in to_try/for:objtype in objtypes/if:node.get('refexplicit')/elif:dispname == '-' or (domain == 'std' and node['reftype'] == 'keyword')/assign:title lead  1L
+missing_reference#for:inventory, target in to_try/for:objtype in objtypes/if:node.get('refexplicit')/else/call:newnode.append lead  1L
+missing_reference#if:in_set is not None and not node.get('refexplicit', True) lead  1L
+normalize_intersphinx_mapping#for:key, value in config.intersphinx_mapping.copy().items()/try/if:isinstance(value, (list, tuple))/assign:name, (uri, inv) lead  1L
+normalize_intersphinx_mapping#for:key, value in config.intersphinx_mapping.copy().items()/try/if:isinstance(value, (list, tuple))/else/assign:name, uri, inv lead  1L
+inspect_main                                              doc   1L

@@ -1,12 +1,3 @@
-"""
-    sphinx.environment.collectors.dependencies
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The dependencies collector components for sphinx.environment.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 from os import path
@@ -22,7 +13,6 @@ from sphinx.util.osutil import fs_encoding
 
 
 class DependenciesCollector(EnvironmentCollector):
-    """dependencies collector for sphinx.environment."""
 
     def clear_doc(self, app: Sphinx, env: BuildEnvironment, docname: str) -> None:
         env.dependencies.pop(docname, None)
@@ -34,15 +24,12 @@ class DependenciesCollector(EnvironmentCollector):
                 env.dependencies[docname] = other.dependencies[docname]
 
     def process_doc(self, app: Sphinx, doctree: nodes.document) -> None:
-        """Process docutils-generated dependency info."""
         cwd = os.getcwd()
         frompath = path.join(path.normpath(app.srcdir), 'dummy')
         deps = doctree.settings.record_dependencies
         if not deps:
             return
         for dep in deps.list:
-            # the dependency path is relative to the working dir, so get
-            # one relative to the srcdir
             if isinstance(dep, bytes):
                 dep = dep.decode(fs_encoding)
             relpath = relative_path(frompath,

@@ -1,12 +1,3 @@
-"""
-    sphinx.ext.autodoc.mock
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    mock for autodoc
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import contextlib
 import os
@@ -22,7 +13,6 @@ logger = logging.getLogger(__name__)
 
 
 class _MockObject:
-    """Used by autodoc_mock_imports."""
 
     __display_name__ = '_MockObject'
     __sphinx_mock__ = True
@@ -31,7 +21,6 @@ class _MockObject:
         if len(args) == 3 and isinstance(args[1], tuple):
             superclass = args[1][-1].__class__
             if superclass is cls:
-                # subclassing MockObject
                 return _make_subclass(args[0], superclass.__display_name__,
                                       superclass=superclass, attributes=args[2])
 
@@ -60,7 +49,6 @@ class _MockObject:
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         if args and type(args[0]) in [type, FunctionType, MethodType]:
-            # Appears to be a decorator, pass through unchanged
             return args[0]
         return self
 
@@ -77,7 +65,6 @@ def _make_subclass(name: str, module: str, superclass: Any = _MockObject,
 
 
 class _MockModule(ModuleType):
-    """Used by autodoc_mock_imports."""
     __file__ = os.devnull
     __sphinx_mock__ = True
 
@@ -94,7 +81,6 @@ class _MockModule(ModuleType):
 
 
 class MockLoader(Loader):
-    """A loader for mocking."""
     def __init__(self, finder: "MockFinder") -> None:
         super().__init__()
         self.finder = finder
@@ -105,11 +91,10 @@ class MockLoader(Loader):
         return _MockModule(spec.name)
 
     def exec_module(self, module: ModuleType) -> None:
-        pass  # nothing to do
+        pass
 
 
 class MockFinder(MetaPathFinder):
-    """A finder for mocking."""
 
     def __init__(self, modnames: List[str]) -> None:
         super().__init__()
@@ -120,26 +105,18 @@ class MockFinder(MetaPathFinder):
     def find_spec(self, fullname: str, path: Sequence[Union[bytes, str]],
                   target: ModuleType = None) -> ModuleSpec:
         for modname in self.modnames:
-            # check if fullname is (or is a descendant of) one of our targets
             if modname == fullname or fullname.startswith(modname + '.'):
                 return ModuleSpec(fullname, self.loader)
 
         return None
 
     def invalidate_caches(self) -> None:
-        """Invalidate mocked modules on sys.modules."""
         for modname in self.mocked_modules:
             sys.modules.pop(modname, None)
 
 
 @contextlib.contextmanager
 def mock(modnames: List[str]) -> Generator[None, None, None]:
-    """Insert mock modules during context::
-
-        with mock(['target.module.name']):
-            # mock modules are enabled here
-            ...
-    """
     try:
         finder = MockFinder(modnames)
         sys.meta_path.insert(0, finder)

@@ -1,0 +1,37 @@
+sideword/1  sphinx/environment/adapters/toctree.py  36 records  ~1890 tok
+<module>                                                  doc    9L
+<module>#if:False/import:sphinx.builders                  lead   1L
+TocTree.note                                              doc    3L
+TocTree.note#for:includefile in includefiles/call:self.env.files_to_rebuild.setdefault(includefile, set()).add lead   2L
+TocTree.resolve                                           doc    11L
+TocTree.resolve#assign:toctree_ancestors                  lead   17L
+TocTree.resolve._toctree_add_classes                      doc    1L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/call:subnode['classes'].append lead   1L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.bullet_list)/call:_toctree_add_classes lead   1L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.reference)/if:subnode['refuri'] == docname lead   2L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.reference)/if:subnode['refuri'] == docname/if:not subnode['anchorname']/assign:branchnode lead   2L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.reference)/if:subnode['refuri'] == docname/if:subnode.parent.parent.get('iscurrent') lead   1L
+TocTree.resolve._toctree_add_classes#for:subnode in node.children/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.reference)/if:subnode['refuri'] == docname/if:subnode.parent.parent.get('iscurrent')/return lead   1L
+TocTree.resolve._entries_from_toctree                     doc    1L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/if:url_re.match(ref)/elif:ref == 'self'/assign:ref lead   2L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/if:url_re.match(ref)/elif:ref == 'self'/assign:toc lead   1L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/if:not toc.children/call:logger.warning lead   1L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/except:KeyError/if:excluded(self.env.doc2path(ref, None)) lead   1L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/else/if:titles_only lead   2L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/else/if:titles_only/assign:children lead   4L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/else/if:titles_only/for:toplevel in children lead   2L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/else/if:titles_only/for:toplevel in children/if:len(toplevel) > 1 lead   1L
+TocTree.resolve._entries_from_toctree#for:(title, ref) in refs/try/else/for:subtocnode in toc.traverse(addnodes.toctree) lead   1L
+TocTree.resolve#assign:tocentries                         lead   3L
+TocTree.resolve#if:caption/if:hasattr(toctree, 'uid')/assign:caption_node.uid lead   1L
+TocTree.resolve#call:_toctree_add_classes                 lead   1L
+TocTree.resolve#if:isinstance(newnode[-1], nodes.Element) and len(newnode[-1]) == 0 trail  1L
+TocTree.resolve#for:refnode in newnode.traverse(nodes.reference) lead   2L
+TocTree._toctree_prune                                    doc    1L
+TocTree._toctree_prune#for:subnode in node.children[:]/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/call:self._toctree_prune lead   1L
+TocTree._toctree_prune#for:subnode in node.children[:]/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.bullet_list)/if:maxdepth > 0 and depth > maxdepth lead   2L
+TocTree._toctree_prune#for:subnode in node.children[:]/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.bullet_list)/if:maxdepth > 0 and depth > maxdepth/else/if:collapse and depth > 1 and 'iscurrent' not in subnode.parent lead   1L
+TocTree._toctree_prune#for:subnode in node.children[:]/if:isinstance(subnode, (addnodes.compact_paragraph, nodes.list_item))/elif:isinstance(subnode, nodes.bullet_list)/if:maxdepth > 0 and depth > maxdepth/else/if:collapse and depth > 1 and 'iscurrent' not in subnode.parent/else/call:self._toctree_prune lead   1L
+TocTree.get_toc_for                                       doc    1L
+TocTree.get_toc_for#try/except:KeyError/return            lead   2L
+TocTree.get_toctree_for                                   doc    1L

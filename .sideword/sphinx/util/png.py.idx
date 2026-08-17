@@ -1,0 +1,9 @@
+sideword/1  sphinx/util/png.py  8 records  ~270 tok
+<module>                                                  doc   9L
+read_png_depth                                            doc   1L
+read_png_depth#with:open(filename, 'rb')/if:not depthchunk.startswith(DEPTH_CHUNK_LEN + DEPTH_CHUNK_START)/return lead  1L
+write_png_depth                                           doc   4L
+write_png_depth#with:open(filename, 'r+b')/call:f.seek    lead  1L
+write_png_depth#with:open(filename, 'r+b')/call:f.write~1 lead  1L
+write_png_depth#with:open(filename, 'r+b')/assign:crc     lead  1L
+write_png_depth#with:open(filename, 'r+b')/call:f.write~3 lead  1L

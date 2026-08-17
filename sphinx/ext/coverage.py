@@ -1,13 +1,3 @@
-"""
-    sphinx.ext.coverage
-    ~~~~~~~~~~~~~~~~~~~
-
-    Check Python modules and C API for coverage.  Mostly written by Josip
-    Dzolonga for the Google Highly Open Participation contest.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import glob
 import inspect
@@ -28,7 +18,6 @@ from sphinx.util.inspect import safe_getattr
 logger = logging.getLogger(__name__)
 
 
-# utility
 def write_header(f: IO, text: str, char: str = '-') -> None:
     f.write(text + '\n')
     f.write(char * len(text) + '\n')
@@ -45,9 +34,6 @@ def compile_regex_list(name: str, exps: str) -> List[Pattern]:
 
 
 class CoverageBuilder(Builder):
-    """
-    Evaluates coverage of code in the documentation.
-    """
     name = 'coverage'
     epilog = __('Testing of coverage in the sources finished, look at the '
                 'results in %(outdir)s' + path.sep + 'python.txt.')
@@ -91,7 +77,6 @@ class CoverageBuilder(Builder):
         self.write_c_coverage()
 
     def build_c_coverage(self) -> None:
-        # Fetch all the info from the header files
         c_objects = self.env.domaindata['c']['objects']
         for filename in self.c_sourcefiles:
             undoc = set()  # type: Set[Tuple[str, str]]
@@ -164,15 +149,11 @@ class CoverageBuilder(Builder):
             classes = {}  # type: Dict[str, List[str]]
 
             for name, obj in inspect.getmembers(mod):
-                # diverse module attributes are ignored:
                 if name[0] == '_':
-                    # begins in an underscore
                     continue
                 if not hasattr(obj, '__module__'):
-                    # cannot be attributed to a module
                     continue
                 if obj.__module__ != mod_name:
-                    # is not defined in this module
                     continue
 
                 full_name = '%s.%s' % (mod_name, name)
@@ -196,7 +177,6 @@ class CoverageBuilder(Builder):
                         if full_name not in objects:
                             if skip_undoc and not obj.__doc__:
                                 continue
-                            # not documented at all
                             classes[name] = []
                             continue
 
@@ -213,10 +193,8 @@ class CoverageBuilder(Builder):
                                     inspect.isfunction(attr)):
                                 continue
                             if attr_name[0] == '_':
-                                # starts with an underscore, ignore it
                                 continue
                             if skip_undoc and not attr.__doc__:
-                                # skip methods without docstring if wished
                                 continue
                             full_attr_name = '%s.%s' % (full_name, attr_name)
                             if self.ignore_pyobj(full_attr_name):
@@ -224,7 +202,6 @@ class CoverageBuilder(Builder):
                             if full_attr_name not in objects:
                                 attrs.append(attr_name)
                         if attrs:
-                            # some attributes are undocumented
                             classes[name] = attrs
 
             self.py_undoc[mod_name] = {'funcs': funcs, 'classes': classes}
@@ -297,7 +274,6 @@ class CoverageBuilder(Builder):
                 op.writelines(' * %s -- %s\n' % x for x in failed)
 
     def finish(self) -> None:
-        # dump the coverage data to a pickle file too
         picklepath = path.join(self.outdir, 'undoc.pickle')
         with open(picklepath, 'wb') as dumpfile:
             pickle.dump((self.py_undoc, self.c_undoc), dumpfile)

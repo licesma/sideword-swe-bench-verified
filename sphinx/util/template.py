@@ -1,12 +1,3 @@
-"""
-    sphinx.util.template
-    ~~~~~~~~~~~~~~~~~~~~
-
-    Templates utility functions for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 from functools import partial
@@ -42,7 +33,6 @@ class FileRenderer(BaseRenderer):
         if isinstance(search_path, str):
             search_path = [search_path]
         else:
-            # filter "None" paths
             search_path = list(filter(None, search_path))
 
         loader = SphinxFileSystemLoader(search_path)
@@ -72,14 +62,11 @@ class LaTeXRenderer(SphinxRenderer):
             template_path = os.path.join(package_dir, 'templates', 'latex')
         super().__init__(template_path)
 
-        # use texescape as escape filter
         escape = partial(texescape.escape, latex_engine=latex_engine)
         self.env.filters['e'] = escape
         self.env.filters['escape'] = escape
         self.env.filters['eabbr'] = texescape.escape_abbr
 
-        # use JSP/eRuby like tagging instead because curly bracket; the default
-        # tagging of jinja2 is not good for LaTeX sources.
         self.env.variable_start_string = '<%='
         self.env.variable_end_string = '%>'
         self.env.block_start_string = '<%'
@@ -92,17 +79,14 @@ class ReSTRenderer(SphinxRenderer):
     def __init__(self, template_path: Union[str, List[str]] = None, language: str = None) -> None:  # NOQA
         super().__init__(template_path)
 
-        # add language to environment
         self.env.extend(language=language)
 
-        # use texescape as escape filter
         self.env.filters['e'] = rst.escape
         self.env.filters['escape'] = rst.escape
         self.env.filters['heading'] = rst.heading
 
 
 class SphinxTemplateLoader(BaseLoader):
-    """A loader supporting template inheritance"""
 
     def __init__(self, confdir: str, templates_paths: List[str],
                  system_templates_paths: List[str]) -> None:
@@ -120,7 +104,6 @@ class SphinxTemplateLoader(BaseLoader):
 
     def get_source(self, environment: Environment, template: str) -> Tuple[str, str, Callable]:
         if template.startswith('!'):
-            # search a template from ``system_templates_paths``
             loaders = self.sysloaders
             template = template[1:]
         else:

@@ -1,0 +1,11 @@
+sideword/1  sphinx/util/pycompat.py  10 records  ~380 tok
+<module>                                                  doc     9L
+convert_with_2to3                                         lead~1  2L
+convert_with_2to3                                         lead~2  2L
+convert_with_2to3#try~1/except:ImportError/raise:SyntaxError lead    3L
+convert_with_2to3#try~2/except:ParseError/assign:lineno, offset lead    1L
+convert_with_2to3#try~2/except:ParseError/assign:lineno, offset post    1L
+UnicodeMixin                                              doc     5L
+execfile_#assign:filepath_enc                             lead    1L
+execfile_#try/except:SyntaxError/assign:source            lead    2L
+execfile_#try/except:SyntaxError/call:logger.warning      lead    2L

@@ -1,12 +1,3 @@
-"""
-    sphinx.jinja2glue
-    ~~~~~~~~~~~~~~~~~
-
-    Glue code for the jinja2 templating engine.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from os import path
 from pprint import pformat
@@ -23,7 +14,6 @@ from sphinx.util import logging
 from sphinx.util.osutil import mtimes_of_files
 
 if False:
-    # For type annotation
     from sphinx.builders import Builder
 
 
@@ -41,16 +31,6 @@ def _toint(val: str) -> int:
 
 
 def _todim(val: Union[int, str]) -> str:
-    """
-    Make val a css dimension. In particular the following transformations
-    are performed:
-
-    - None -> 'initial' (default CSS value)
-    - 0 -> '0'
-    - ints and string representations of ints are interpreted as pixels.
-
-    Everything else is returned unchanged.
-    """
     if val is None:
         return 'initial'
     elif str(val).isdigit():
@@ -62,13 +42,13 @@ def _slice_index(values: List, slices: int) -> Iterator[List]:
     seq = list(values)
     length = 0
     for value in values:
-        length += 1 + len(value[1][1])  # count includes subitems
+        length += 1 + len(value[1][1])
     items_per_slice = length // slices
     offset = 0
     for slice_number in range(slices):
         count = 0
         start = offset
-        if slices == slice_number + 1:  # last column
+        if slices == slice_number + 1:
             offset = len(seq)
         else:
             for value in values[offset:]:
@@ -80,7 +60,6 @@ def _slice_index(values: List, slices: int) -> Iterator[List]:
 
 
 def accesskey(context: Any, key: str) -> str:
-    """Helper to output each access key only once."""
     if '_accesskeys' not in context:
         context.vars['_accesskeys'] = {}
     if key and key not in context.vars['_accesskeys']:
@@ -99,7 +78,7 @@ class idgen:
     def __next__(self) -> int:
         self.id += 1
         return self.id
-    next = __next__  # Python 2/Jinja compatibility
+    next = __next__
 
 
 @contextfunction
@@ -109,14 +88,10 @@ def warning(context: Dict, message: str, *args: Any, **kwargs: Any) -> str:
         message = 'in rendering %s: %s' % (filename, message)
     logger = logging.getLogger('sphinx.themes')
     logger.warning(message, *args, **kwargs)
-    return ''  # return empty string not to output any values
+    return ''
 
 
 class SphinxFileSystemLoader(FileSystemLoader):
-    """
-    FileSystemLoader subclass that is not so strict about '..'  entries in
-    template names.
-    """
 
     def get_source(self, environment: Environment, template: str) -> Tuple[str, str, Callable]:
         for searchpath in self.searchpath:
@@ -139,18 +114,11 @@ class SphinxFileSystemLoader(FileSystemLoader):
 
 
 class BuiltinTemplateLoader(TemplateBridge, BaseLoader):
-    """
-    Interfaces the rendering environment of jinja2 for use in Sphinx.
-    """
 
-    # TemplateBridge interface
 
     def init(self, builder: "Builder", theme: Theme = None, dirs: List[str] = None) -> None:
-        # create a chain of paths to search
         if theme:
-            # the theme's own dir and its bases' dirs
             pathchain = theme.get_theme_dirs()
-            # the loader dirs: pathchain + the parent directories for all themes
             loaderchain = pathchain + [path.join(p, '..') for p in pathchain]
         elif dirs:
             pathchain = list(dirs)
@@ -159,7 +127,6 @@ class BuiltinTemplateLoader(TemplateBridge, BaseLoader):
             pathchain = []
             loaderchain = []
 
-        # prepend explicit template paths
         self.templatepathlen = len(builder.config.templates_path)
         if builder.config.templates_path:
             cfg_templates_path = [path.join(builder.confdir, tp)
@@ -167,10 +134,8 @@ class BuiltinTemplateLoader(TemplateBridge, BaseLoader):
             pathchain[0:0] = cfg_templates_path
             loaderchain[0:0] = cfg_templates_path
 
-        # store it for use in newest_template_mtime
         self.pathchain = pathchain
 
-        # make the paths into loaders
         self.loaders = [SphinxFileSystemLoader(x) for x in loaderchain]
 
         use_i18n = builder.app.translator is not None
@@ -197,11 +162,9 @@ class BuiltinTemplateLoader(TemplateBridge, BaseLoader):
     def newest_template_mtime(self) -> float:
         return max(mtimes_of_files(self.pathchain, '.html'))
 
-    # Loader interface
 
     def get_source(self, environment: Environment, template: str) -> Tuple[str, str, Callable]:
         loaders = self.loaders
-        # exclamation mark starts search from theme
         if template.startswith('!'):
             loaders = loaders[self.templatepathlen:]
             template = template[1:]

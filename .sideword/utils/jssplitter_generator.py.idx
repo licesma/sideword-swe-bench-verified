@@ -1,0 +1,5 @@
+sideword/1  utils/jssplitter_generator.py  4 records  ~85 tok
+match                                                     lead  1L
+<module>#for:i in range(65536)/if:not match.match(chr(i)) and not (0xd800 <= i <= 0xdfff) lead  1L
+fold                                                      lead  1L
+js_src                                                    lead  1L

@@ -1,0 +1,5 @@
+sideword/1  sphinx/builders/dirhtml.py  4 records  ~150 tok
+<module>                                                  doc    9L
+DirectoryHTMLBuilder                                      doc    5L
+DirectoryHTMLBuilder.get_target_uri#if:docname.endswith(SEP + 'index')/return trail  1L
+<module>#call:deprecated_alias                            lead   1L

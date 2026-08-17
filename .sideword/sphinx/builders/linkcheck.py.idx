@@ -1,0 +1,29 @@
+sideword/1  sphinx/builders/linkcheck.py  28 records  ~1030 tok
+<module>                                                  doc    9L
+uri_re#arg:'([a-z]+:)?//'                                 trail  1L
+AnchorCheckParser                                         doc    1L
+check_anchor                                              doc    3L
+check_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True) lead   2L
+check_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True)/if:isinstance(chunk, bytes) trail  1L
+check_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True)/if:isinstance(chunk, bytes)/assign:chunk trail  1L
+CheckExternalLinksBuilder                                 doc    3L
+CheckExternalLinksBuilder.init#call:socket.setdefaulttimeout lead   1L
+CheckExternalLinksBuilder.init#call:open(path.join(self.outdir, 'output.txt'), 'w').close lead   1L
+CheckExternalLinksBuilder.init#call:open(path.join(self.outdir, 'output.json'), 'w').close lead   1L
+CheckExternalLinksBuilder.wqueue                          lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#if:'#' in uri lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#try~1    lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#for:pattern, auth_info in self.auth lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#assign:kwargs['headers'] lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#try~2/if:anchor and self.app.config.linkcheck_anchors/assign:response lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#try~2/if:anchor and self.app.config.linkcheck_anchors/else/try/assign:response lead   2L
+CheckExternalLinksBuilder.check_thread.check_uri#try~2/if:anchor and self.app.config.linkcheck_anchors/else/try/except:HTTPError/assign:response lead   2L
+CheckExternalLinksBuilder.check_thread.check_uri#try~2/except:HTTPError/if:err.response.status_code == 401/return lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#try~2/except:HTTPError/if:err.response.status_code == 401/elif:err.response.status_code == 503/return lead   1L
+CheckExternalLinksBuilder.check_thread.check_uri#if:response.url.rstrip('/') == req_url.rstrip('/')/else/if:response.history lead   1L
+CheckExternalLinksBuilder.check_thread.check#if:len(uri) == 0 or uri.startswith(('#', 'mailto:', 'tel:')) lead   1L
+CheckExternalLinksBuilder.check_thread.check#if:len(uri) == 0 or uri.startswith(('#', 'mailto:', 'tel:'))/elif:not uri.startswith(('http:', 'https:'))/if:uri_re.match(uri)/return lead   1L
+CheckExternalLinksBuilder.check_thread.check#for:_ in range(self.app.config.linkcheck_retries) lead   1L
+CheckExternalLinksBuilder.write_doc#for:refnode in doctree.traverse(nodes.reference) lead   1L
+CheckExternalLinksBuilder.write_doc#for:imgnode in doctree.traverse(nodes.image) lead   1L
+setup#call:app.add_config_value~8                         lead   2L

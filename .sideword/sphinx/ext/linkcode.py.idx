@@ -1,0 +1,6 @@
+sideword/1  sphinx/ext/linkcode.py  5 records  ~210 tok
+<module>                                                  doc   9L
+doctree_read#for:objnode in doctree.traverse(addnodes.desc)/for:signode in objnode/assign:info lead  1L
+doctree_read#for:objnode in doctree.traverse(addnodes.desc)/for:signode in objnode/assign:uri lead  1L
+doctree_read#for:objnode in doctree.traverse(addnodes.desc)/for:signode in objnode/if:not uri/continue lead  1L
+doctree_read#for:objnode in doctree.traverse(addnodes.desc)/for:signode in objnode/if:uri in uris or not uri/continue lead  1L

@@ -1,0 +1,12 @@
+sideword/1  sphinx/ext/graphviz.py  11 records  ~370 tok
+<module>                                                  doc    10L
+ClickableMapDefinition                                    doc    1L
+ClickableMapDefinition.parse#if:self.id == '%3'/assign:hashed lead   2L
+ClickableMapDefinition.generate_clickable_map             doc    4L
+Graphviz                                                  doc    3L
+Graphviz.option_spec#key:graphviz_dot                     trail  1L
+GraphvizSimple                                            doc    3L
+GraphvizSimple.option_spec#key:graphviz_dot               trail  1L
+render_dot                                                doc    1L
+render_dot_html#if:fname is None/else/if:format == 'svg'/else/with:open(outfn + '.map', encoding='utf-8')/if:imgmap.clickable/call:self.body.append~1 lead   1L
+render_dot_html#if:fname is None/else/if:format == 'svg'/else/with:open(outfn + '.map', encoding='utf-8')/if:imgmap.clickable/else/call:self.body.append~1 lead   1L

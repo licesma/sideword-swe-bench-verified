@@ -1,12 +1,3 @@
-"""
-    sphinx.util.console
-    ~~~~~~~~~~~~~~~~~~~
-
-    Format colored console output.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 import re
@@ -14,7 +5,6 @@ import sys
 from typing import Dict
 
 try:
-    # check if colorama is installed to support color on Windows
     import colorama
 except ImportError:
     colorama = None
@@ -25,12 +15,10 @@ codes = {}  # type: Dict[str, str]
 
 
 def terminal_safe(s: str) -> str:
-    """safely encode a string for printing to the terminal."""
     return s.encode('ascii', 'backslashreplace').decode('ascii')
 
 
 def get_terminal_width() -> int:
-    """Borrowed from the py lib."""
     try:
         import fcntl
         import struct
@@ -39,7 +27,6 @@ def get_terminal_width() -> int:
         height, width = struct.unpack('hhhh', call)[:2]
         terminal_width = width
     except Exception:
-        # FALLBACK
         terminal_width = int(os.environ.get('COLUMNS', "80")) - 1
     return terminal_width
 
@@ -49,10 +36,8 @@ _tw = get_terminal_width()
 
 def term_width_line(text: str) -> str:
     if not codes:
-        # if no coloring, don't output fancy backspaces
         return text + '\n'
     else:
-        # codes are not displayed, this must be taken into account
         return text.ljust(_tw + len(text) - len(_ansi_re.sub('', text))) + '\r'
 
 
@@ -84,11 +69,6 @@ def coloron() -> None:
 
 def colorize(name: str, text: str, input_mode: bool = False) -> str:
     def escseq(name: str) -> str:
-        # Wrap escape sequence with ``\1`` and ``\2`` to let readline know
-        # it is non-printable characters
-        # ref: https://tiswww.case.edu/php/chet/readline/readline.html
-        #
-        # Note: This hack does not work well in Windows (see #5059)
         escape = codes.get(name, '')
         if input_mode and escape and sys.platform != 'win32':
             return '\1' + escape + '\2'

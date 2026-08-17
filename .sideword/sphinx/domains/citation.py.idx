@@ -1,0 +1,10 @@
+sideword/1  sphinx/domains/citation.py  9 records  ~300 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.application               lead  1L
+CitationDomain                                            doc   1L
+CitationDomain.merge_domaindata#for:key, data in otherdata['citations'].items() lead  1L
+CitationDefinitionTransform                               doc   1L
+CitationDefinitionTransform.apply#for:node in self.document.traverse(nodes.citation)/assign:node['docname'] lead  1L
+CitationDefinitionTransform.apply#for:node in self.document.traverse(nodes.citation)/assign:label lead  1L
+CitationReferenceTransform                                doc   4L
+CitationReferenceTransform.apply#for:node in self.document.traverse(nodes.citation_reference)/call:domain.note_citation_reference lead  1L

@@ -1,0 +1,97 @@
+sideword/1  sphinx/builders/html/__init__.py  96 records  ~2980 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+<module>#if:is_html5_writer_available()                   lead   1L
+INVENTORY_FILENAME                                        lead   1L
+get_stable_hash                                           doc    5L
+Stylesheet                                                doc    5L
+Stylesheet.__new__#if:args                                trail  1L
+JavaScript                                                doc    5L
+BuildInfo                                                 doc    5L
+StandaloneHTMLBuilder                                     doc    3L
+StandaloneHTMLBuilder.link_suffix                         trail  1L
+StandaloneHTMLBuilder.html_scaled_image_link              lead   1L
+StandaloneHTMLBuilder.embedded                            trail  1L
+StandaloneHTMLBuilder.search                              trail  1L
+StandaloneHTMLBuilder.download_support                    trail  1L
+StandaloneHTMLBuilder.css_files                           lead   1L
+StandaloneHTMLBuilder.script_files                        lead   1L
+StandaloneHTMLBuilder.imagedir                            lead   1L
+StandaloneHTMLBuilder.secnumbers                          lead   1L
+StandaloneHTMLBuilder.current_docname                     lead   1L
+StandaloneHTMLBuilder.init_highlighter#if:self.config.pygments_style is not None lead   1L
+StandaloneHTMLBuilder.math_renderer_name#if:name is not None/return lead   1L
+StandaloneHTMLBuilder.math_renderer_name#if:name is not None/else/assign:renderers lead   1L
+StandaloneHTMLBuilder.math_renderer_name#if:name is not None/else/if:len(renderers) == 1/return lead   1L
+StandaloneHTMLBuilder.math_renderer_name#if:name is not None/else/if:len(renderers) == 1/elif:len(renderers) == 2/call:renderers.remove lead   1L
+StandaloneHTMLBuilder.math_renderer_name#if:name is not None/else/if:len(renderers) == 1/else/return lead   1L
+StandaloneHTMLBuilder.get_outdated_docs#try/except:OSError/pass lead   1L
+StandaloneHTMLBuilder.get_outdated_docs#for:docname in self.env.found_docs/try~2/except:OSError/pass lead   1L
+StandaloneHTMLBuilder.render_partial                      doc    1L
+StandaloneHTMLBuilder.indexer                             lead   1L
+StandaloneHTMLBuilder.prepare_writing#assign:self.domain_indices lead   1L
+StandaloneHTMLBuilder.prepare_writing#assign:indices_config lead   1L
+StandaloneHTMLBuilder.prepare_writing#assign:lufmt        lead   2L
+StandaloneHTMLBuilder.prepare_writing#for:indexname, indexcls, content, collapse in self.domain_indices/if:indexcls.shortname lead   1L
+StandaloneHTMLBuilder.get_doc_context                     doc    1L
+StandaloneHTMLBuilder.get_doc_context#assign:prev         lead   1L
+StandaloneHTMLBuilder.get_doc_context#if:related and related[1]/try/except:KeyError/assign:prev lead   2L
+StandaloneHTMLBuilder.get_doc_context#if:parents/call:parents.pop lead   2L
+StandaloneHTMLBuilder.get_doc_context#assign:title_node   lead   1L
+StandaloneHTMLBuilder.get_doc_context#assign:source_suffix lead   1L
+StandaloneHTMLBuilder.get_doc_context#if:self.config.html_copy_source lead   1L
+StandaloneHTMLBuilder.get_doc_context#assign:meta         lead   1L
+StandaloneHTMLBuilder.get_doc_context#assign:self_toc     lead   1L
+StandaloneHTMLBuilder.get_doc_context#return/key:display_toc lead   1L
+StandaloneHTMLBuilder.finish#call:self.handle_finish      lead   1L
+StandaloneHTMLBuilder.gen_indices#if:self.use_index       lead   1L
+StandaloneHTMLBuilder.gen_indices#call:self.write_domain_indices lead   1L
+StandaloneHTMLBuilder.gen_pages_from_extensions#for:pagelist in self.events.emit('html-collect-pages') lead   1L
+StandaloneHTMLBuilder.gen_additional_pages#for:pagename, template in self.config.html_additional_pages.items() lead   1L
+StandaloneHTMLBuilder.gen_additional_pages#if:self.search lead   1L
+StandaloneHTMLBuilder.gen_additional_pages#if:self.config.html_use_opensearch and self.search lead   1L
+StandaloneHTMLBuilder.write_genindex#assign:genindex      lead   2L
+StandaloneHTMLBuilder.copy_download_files#if:self.env.dlfiles lead   1L
+StandaloneHTMLBuilder.create_pygments_style_file          doc    1L
+StandaloneHTMLBuilder.copy_translation_js                 doc    1L
+StandaloneHTMLBuilder.copy_stemmer_js                     doc    1L
+StandaloneHTMLBuilder.copy_static_files#try/with:progress_message(__('copying static files'))/assign:context lead   1L
+StandaloneHTMLBuilder.copy_extra_files                    doc    1L
+StandaloneHTMLBuilder.cleanup#if:self.theme               lead   1L
+StandaloneHTMLBuilder.post_process_images                 doc    3L
+StandaloneHTMLBuilder.post_process_images#if:self.config.html_scaled_image_link and self.html_scaled_image_link/for:node in doctree.traverse(nodes.image)/if:not any((key in node) for key in ['scale', 'width', 'height'])/continue lead   2L
+StandaloneHTMLBuilder.post_process_images#if:self.config.html_scaled_image_link and self.html_scaled_image_link/for:node in doctree.traverse(nodes.image)/if:not any((key in node) for key in ['scale', 'width', 'height'])/elif:isinstance(node.parent, nodes.reference)/continue lead   1L
+StandaloneHTMLBuilder.post_process_images#if:self.config.html_scaled_image_link and self.html_scaled_image_link/for:node in doctree.traverse(nodes.image)/if:not any((key in node) for key in ['scale', 'width', 'height'])/elif:'no-scaled-link' in node['classes']/continue lead   1L
+StandaloneHTMLBuilder.load_indexer#call:self.indexer.prune lead   1L
+StandaloneHTMLBuilder.index_page#if:self.indexer is not None and title lead   1L
+StandaloneHTMLBuilder.index_page#if:self.indexer is not None and title/try/except:TypeError/call:self.indexer.feed lead   1L
+StandaloneHTMLBuilder.add_sidebars#if:self.theme.name == 'alabaster' lead   1L
+StandaloneHTMLBuilder.add_sidebars#if:self.theme.name == 'alabaster'/try lead   2L
+StandaloneHTMLBuilder.add_sidebars#if:self.theme.name == 'alabaster'/try/assign:theme_default_sidebars lead   1L
+StandaloneHTMLBuilder.add_sidebars#if:self.theme.name == 'alabaster'/try/except:Exception/assign:sidebars lead   1L
+StandaloneHTMLBuilder.add_sidebars#assign:html_sidebars   lead   1L
+StandaloneHTMLBuilder.add_sidebars#for:pattern, patsidebars in html_sidebars.items()/if:patmatch(pagename, pattern)/if:matched/if:has_wildcard(pattern)/if:has_wildcard(matched) lead   1L
+StandaloneHTMLBuilder.add_sidebars#for:pattern, patsidebars in html_sidebars.items()/if:patmatch(pagename, pattern)/if:matched/if:has_wildcard(pattern)/continue lead   2L
+StandaloneHTMLBuilder.add_sidebars#if:sidebars is None/pass lead   1L
+StandaloneHTMLBuilder.get_target_uri                      lead   1L
+StandaloneHTMLBuilder.handle_page#assign:ctx['pagename']  lead   1L
+StandaloneHTMLBuilder.handle_page#assign:default_baseuri~2 lead   2L
+StandaloneHTMLBuilder.handle_page.pathto#if:resource and '://' in otheruri/return lead   1L
+StandaloneHTMLBuilder.handle_page#call:ensuredir          lead   1L
+StandaloneHTMLBuilder.handle_page#if:self.copysource and ctx.get('sourcename')/assign:source_name lead   1L
+StandaloneHTMLBuilder.dump_search_index#with:progress_message(__('dumping search index in %s') % self.indexer.label())/if:self.indexer_dumps_unicode lead   2L
+convert_html_css_files                                    doc    1L
+convert_html_js_files                                     doc    1L
+setup_js_tag_helper                                       doc    4L
+setup_js_tag_helper.js_tag#if:isinstance(js, JavaScript)/else/call:attrs.append lead   1L
+validate_html_extra_path                                  doc    1L
+validate_html_static_path                                 doc    1L
+validate_html_logo                                        doc    1L
+validate_html_favicon                                     doc    1L
+<module>#import:sphinxcontrib.serializinghtml             lead   1L
+setup#call:app.add_builder                                lead   1L
+setup#call:app.add_config_value~1                         lead   1L
+setup#call:app.connect~1                                  lead   1L
+setup#call:app.setup_extension~1                          lead   1L
+setup#call:app.setup_extension~2                          lead   1L

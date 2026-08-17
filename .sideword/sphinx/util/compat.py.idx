@@ -1,0 +1,5 @@
+sideword/1  sphinx/util/compat.py  4 records  ~200 tok
+<module>                                     doc   9L
+<module>#if:False/import:sphinx.application  lead  1L
+register_application_for_autosummary         doc   7L
+IndexEntriesMigrator                         doc   1L

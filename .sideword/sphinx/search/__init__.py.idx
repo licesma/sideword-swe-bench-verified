@@ -1,0 +1,41 @@
+sideword/1  sphinx/search/__init__.py  40 records  ~1520 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+SearchLanguage                                            doc    29L
+SearchLanguage.init                                       doc    3L
+SearchLanguage.split                                      doc    5L
+SearchLanguage.stem                                       doc    10L
+SearchLanguage.word_filter                                doc    4L
+<module>#import:sphinx.search.en                          lead   1L
+parse_stop_word                                           doc    5L
+parse_stop_word#for:line in source.splitlines()/assign:line/arg:'|' trail  1L
+languages                                                 lead   1L
+_JavaScriptIndex                                          doc    4L
+WordCollector                                             doc    3L
+WordCollector.is_meta_keywords#if:isinstance(node, addnodes.meta) and node.get('name') == 'keywords'/if:meta_lang is None trail  1L
+WordCollector.is_meta_keywords#if:isinstance(node, addnodes.meta) and node.get('name') == 'keywords'/if:meta_lang is None/elif:meta_lang == self.lang.lang trail  1L
+WordCollector.dispatch_visit#if:isinstance(node, nodes.comment)/elif:isinstance(node, nodes.raw)/if:'html' in node.get('format', '').split()/assign:nodetext~1 lead   3L
+IndexBuilder                                              doc    4L
+IndexBuilder._titles                                      post   1L
+IndexBuilder._filenames                                   post   1L
+IndexBuilder._mapping                                     post   1L
+IndexBuilder._title_mapping                               post   1L
+IndexBuilder._stem_cache                                  post   1L
+IndexBuilder._objtypes                                    post   1L
+IndexBuilder._objnames                                    post   1L
+IndexBuilder.__init__#assign:lang_class/arg:lang          post   1L
+IndexBuilder.__init__#if:lang_class is None and '_' in lang lead   1L
+IndexBuilder.__init__#if:lang_class is None/else/assign:self.lang lead   1L
+IndexBuilder.load                                         doc    1L
+IndexBuilder.load#if:not isinstance(frozen, dict) or frozen.get('envversion') != self.env.version lead   1L
+IndexBuilder.load#assign:self._title_mapping/arg:frozen['titleterms'] post   1L
+IndexBuilder.dump                                         doc    1L
+IndexBuilder.get_objects#for:domainname, domain in sorted(self.env.domains.items())/for:fullname, dispname, type, docname, anchor, prio in sorted(domain.get_objects())/try/except:KeyError/if:otype/assign:onames[typeindex] lead   1L
+IndexBuilder.freeze                                       doc    1L
+IndexBuilder.freeze#assign:objects/arg:fn2index           trail  1L
+IndexBuilder.prune                                        doc    1L
+IndexBuilder.feed                                         doc    1L
+IndexBuilder.feed.stem                                    lead   1L
+IndexBuilder.feed#for:word in visitor.found_title_words/if:_filter(stemmed_word)/elif:_filter(word) trail  1L
+IndexBuilder.feed#for:word in visitor.found_words/if:not _filter(stemmed_word) and _filter(word) lead   1L

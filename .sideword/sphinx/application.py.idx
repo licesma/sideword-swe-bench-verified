@@ -1,0 +1,83 @@
+sideword/1  sphinx/application.py  82 records  ~7190 tok
+<module>                                                  doc    11L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+builtin_extensions#item:'sphinx.environment.collectors.dependencies' lead   1L
+builtin_extensions#item:'sphinxcontrib.applehelp'         lead   1L
+builtin_extensions#item:'alabaster'                       lead   2L
+Sphinx                                                    doc    7L
+Sphinx.srcdir                                             lead   1L
+Sphinx.__init__#if:self.confdir                           trail  1L
+Sphinx.messagelog                                         lead   2L
+Sphinx.__init__#call:logger.info                          lead   1L
+Sphinx.__init__#if:sys.version_info > (3, 8) and platform.system() == 'Darwin' and parallel > 1 lead   1L
+Sphinx.statuscode                                         lead   1L
+Sphinx.tags                                               lead   1L
+Sphinx.__init__#call:self.config.pre_init_values          lead   2L
+Sphinx.__init__#call:self._init_i18n                      lead   1L
+Sphinx.__init__#if:self.config.needs_sphinx and self.config.needs_sphinx > sphinx.__display_version__ lead   1L
+Sphinx.__init__#if:self.confdir is None~2                 lead   2L
+Sphinx.__init__#for:extension in builtin_extensions       lead   1L
+Sphinx.__init__#for:extension in self.config.extensions   lead   1L
+Sphinx.__init__#call:self.preload_builder                 lead   1L
+Sphinx.__init__#if:self.config.setup                      lead   1L
+Sphinx.__init__#call:self.config.init_values              lead   1L
+Sphinx.__init__#assign:self.project~2                     lead   1L
+Sphinx.__init__#assign:self.builder~2                     lead   1L
+Sphinx.__init__#call:self._init_env                       lead   1L
+Sphinx.__init__#call:self._init_builder                   lead   1L
+Sphinx._init_i18n                                         doc    3L
+Sphinx._init_i18n#if:self.config.language is None/else/assign:repo lead   1L
+Sphinx._init_i18n#if:self.config.language is None/else/if:has_translation or self.config.language == 'en'/call:logger.info lead   1L
+Sphinx.build                                              lead   1L
+Sphinx.build#try/except:Exception/assign:envfile          lead   1L
+Sphinx.setup_extension                                    lead   1L
+Sphinx.setup_extension                                    doc    6L
+Sphinx.require_sphinx                                     doc    8L
+Sphinx.connect                                            lead   1L
+Sphinx.connect                                            doc    15L
+Sphinx.disconnect                                         doc    1L
+Sphinx.emit                                               doc    9L
+Sphinx.emit_firstresult                                   doc    9L
+Sphinx.add_builder                                        lead   1L
+Sphinx.add_builder                                        doc    10L
+Sphinx.add_config_value                                   lead   1L
+Sphinx.add_config_value                                   doc    25L
+Sphinx.add_event                                          doc    4L
+Sphinx.set_translator                                     doc    13L
+Sphinx.add_node                                           doc    32L
+Sphinx.add_enumerable_node                                doc    26L
+Sphinx.add_directive                                      doc    40L
+Sphinx.add_role                                           doc    13L
+Sphinx.add_generic_role                                   doc    12L
+Sphinx.add_generic_role#call:logger.debug                 lead   2L
+Sphinx.add_domain                                         doc    12L
+Sphinx.add_directive_to_domain                            doc    12L
+Sphinx.add_role_to_domain                                 doc    12L
+Sphinx.add_index_to_domain                                doc    12L
+Sphinx.add_object_type                                    doc    59L
+Sphinx.add_crossref_type                                  doc    32L
+Sphinx.add_transform                                      doc    30L
+Sphinx.add_post_transform                                 doc    6L
+Sphinx.add_javascript                                     doc    1L
+Sphinx.add_js_file                                        doc    26L
+Sphinx.add_css_file                                       doc    33L
+Sphinx.add_stylesheet                                     doc    1L
+Sphinx.add_latex_package                                  doc    19L
+Sphinx.add_lexer                                          doc    9L
+Sphinx.add_autodocumenter                                 doc    17L
+Sphinx.add_autodoc_attrgetter                             doc    10L
+Sphinx.add_search_language                                doc    10L
+Sphinx.add_source_suffix                                  doc    10L
+Sphinx.add_source_parser                                  doc    12L
+Sphinx.add_env_collector                                  doc    6L
+Sphinx.add_html_theme                                     doc    7L
+Sphinx.add_html_math_renderer                             doc    11L
+Sphinx.add_message_catalog                                doc    8L
+Sphinx.is_parallel_allowed                                lead   1L
+Sphinx.is_parallel_allowed                                doc    4L
+TemplateBridge                                            doc    4L
+TemplateBridge.init                                       doc    8L
+TemplateBridge.newest_template_mtime                      doc    4L
+TemplateBridge.render                                     doc    3L
+TemplateBridge.render_string                              doc    3L

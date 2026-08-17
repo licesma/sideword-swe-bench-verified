@@ -1,0 +1,7 @@
+sideword/1  sphinx/util/images.py  6 records  ~180 tok
+<module>                                                  doc    9L
+get_image_size#try/if:size is None and Image              trail  1L
+parse_data_uri#assign:mimetype                            lead   1L
+parse_data_uri#for:prop in properties.split(';')/if:prop == 'base64'/pass trail  1L
+test_svg                                                  doc    1L
+<module>#call:imghdr.tests.append                         lead   2L

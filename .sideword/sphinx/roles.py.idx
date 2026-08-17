@@ -1,0 +1,47 @@
+sideword/1  sphinx/roles.py  46 records  ~1660 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+generic_docroles#key:program                              trail  1L
+XRefRole                                                  lead   1L
+XRefRole                                                  doc    22L
+XRefRole._fix_parens#if:not has_explicit_title/if:title.endswith('()')/assign:title lead   1L
+XRefRole._fix_parens#if:not has_explicit_title/if:env.config.add_function_parentheses/assign:title lead   1L
+XRefRole._fix_parens#if:target.endswith('()')             lead   1L
+XRefRole.update_title_and_target#if:not self.has_explicit_title/if:title.endswith('()')/assign:title lead   1L
+XRefRole.update_title_and_target#if:not self.has_explicit_title/if:self.config.add_function_parentheses/assign:title lead   1L
+XRefRole.update_title_and_target#if:target.endswith('()') lead   1L
+XRefRole.has_explicit_title                               trail  1L
+XRefRole.create_xref_node#assign:options                  lead   1L
+XRefRole.create_xref_node#assign:title, target            lead   1L
+XRefRole.process_link                                     lead   1L
+XRefRole.process_link                                     doc    5L
+XRefRole.result_nodes                                     doc    5L
+AnyXRefRole.process_link#call:refnode.attributes.update   lead   1L
+indexmarkup_role                                          doc    1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1 trail  1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/elif:part[-1] == '{' trail  1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/elif:part[-1] == '{'/if:len(stack) >= 2 and stack[-2] == "{"/assign:stack[-1] lead   1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/elif:part[-1] == '{'/if:len(stack) >= 2 and stack[-2] == "{"/else/call:stack.append~1 lead   1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/else trail  1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/else/if:len(stack) == 3 and stack[1] == "{" and len(stack[2]) > 0/if:stack[0] lead   1L
+emph_literal_role#for:part in parts/if:matched/if:backslashes % 2 == 1/else/if:len(stack) == 3 and stack[1] == "{" and len(stack[2]) > 0/else/call:stack.append lead   1L
+emph_literal_role#if:''.join(stack)/assign:text           lead   1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\' trail  1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '{'/if:len(stack) >= 2 and stack[-2] == "{" trail  1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '{'/if:len(stack) >= 2 and stack[-2] == "{"/else/call:stack.append~1 lead   1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '}'/if:len(stack) == 3 and stack[1] == "{" and len(stack[2]) > 0/if:stack[0] lead   1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '}'/if:len(stack) == 3 and stack[1] == "{" and len(stack[2]) > 0/else/call:stack.append lead   1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '\\{' trail  1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/elif:part == '\\}' trail  1L
+EmphasizedLiteral.parse#for:part in self.parens_re.split(text)/if:part == '\\\\'/else trail  1L
+EmphasizedLiteral.parse#if:''.join(stack)/assign:text     lead   1L
+index_role#assign:env                                     lead   1L
+index_role#assign:has_explicit_title, title, target       lead   1L
+index_role#if:has_explicit_title                          lead   1L
+index_role#if:has_explicit_title/else                     lead   1L
+index_role#if:has_explicit_title/else/assign:main         lead   1L
+Index.run#if:self.has_explicit_title/assign:title         lead   1L
+Index.run#if:self.has_explicit_title/else/if:self.target.startswith('!') lead   1L
+specific_docroles#key:download                            lead   1L
+specific_docroles#key:any                                 lead   1L

@@ -1,0 +1,7 @@
+sideword/1  sphinx/ext/autodoc/typehints.py  6 records  ~210 tok
+<module>                                                  doc   9L
+record_typehints                                          doc   1L
+merge_typehints#try/except:KeyError/return                lead  1L
+insert_field_list#if:desc/assign:index                    lead  1L
+modify_field_list#for:field in fields/if:parts[0] == 'param'/if:len(parts) == 2/assign:arg lead  1L
+modify_field_list#for:field in fields/if:parts[0] == 'param'/if:len(parts) == 2/elif:len(parts) > 2/assign:name lead  1L

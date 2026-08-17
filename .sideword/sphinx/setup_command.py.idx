@@ -1,0 +1,6 @@
+sideword/1  sphinx/setup_command.py  5 records  ~460 tok
+<module>                         doc   12L
+<module>#if:False/import:typing  lead  1L
+BuildDoc                         doc   36L
+BuildDoc.verbosity               lead  1L
+BuildDoc._ensure_stringlike      lead  3L

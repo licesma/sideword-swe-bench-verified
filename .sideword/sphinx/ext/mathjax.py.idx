@@ -1,0 +1,8 @@
+sideword/1  sphinx/ext/mathjax.py  7 records  ~270 tok
+<module>                                                  doc    11L
+html_visit_displaymath#if:node['number']                  lead   1L
+html_visit_displaymath#if:len(parts) > 1~1                trail  1L
+html_visit_displaymath#for:i, part in enumerate(parts)/if:i < len(parts) - 1 trail  1L
+html_visit_displaymath#if:len(parts) > 1~2                trail  1L
+install_mathjax#if:domain.has_equations()/assign:options  lead   1L
+setup#call:app.add_config_value~1                         lead   2L

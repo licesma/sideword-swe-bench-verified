@@ -1,12 +1,3 @@
-"""
-    sphinx.util.inspect
-    ~~~~~~~~~~~~~~~~~~~
-
-    Helpers for inspecting Python modules.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import builtins
 import contextlib
@@ -23,7 +14,7 @@ from io import StringIO
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, cast
 
 from sphinx.deprecation import RemovedInSphinx40Warning, RemovedInSphinx50Warning
-from sphinx.pycode.ast import ast  # for py35-37
+from sphinx.pycode.ast import ast
 from sphinx.pycode.ast import unparse as ast_unparse
 from sphinx.util import logging
 from sphinx.util.typing import ForwardRef
@@ -41,18 +32,7 @@ logger = logging.getLogger(__name__)
 memory_address_re = re.compile(r' at 0x[0-9a-f]{8,16}(?=>)', re.IGNORECASE)
 
 
-# Copied from the definition of inspect.getfullargspec from Python master,
-# and modified to remove the use of special flags that break decorated
-# callables and bound methods in the name of backwards compatibility. Used
-# under the terms of PSF license v2, which requires the above statement
-# and the following:
-#
-#   Copyright (c) 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009,
-#   2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017 Python Software
-#   Foundation; All Rights Reserved
 def getargspec(func: Callable) -> Any:
-    """Like inspect.getfullargspec but supports bound methods, and wrapped
-    methods."""
     warnings.warn('sphinx.ext.inspect.getargspec() is deprecated',
                   RemovedInSphinx50Warning, stacklevel=2)
 
@@ -93,11 +73,9 @@ def getargspec(func: Callable) -> Any:
             annotations[name] = param.annotation
 
     if not kwdefaults:
-        # compatibility with 'func.__kwdefaults__'
         kwdefaults = None
 
     if not defaults:
-        # compatibility with 'func.__defaults__'
         defaults = None
 
     return inspect.FullArgSpec(args, varargs, varkw, defaults,
@@ -105,23 +83,16 @@ def getargspec(func: Callable) -> Any:
 
 
 def unwrap(obj: Any) -> Any:
-    """Get an original object from wrapped object (wrapped functions)."""
     try:
         if hasattr(obj, '__sphinx_mock__'):
-            # Skip unwrapping mock object to avoid RecursionError
             return obj
         else:
             return inspect.unwrap(obj)
     except ValueError:
-        # might be a mock object
         return obj
 
 
 def unwrap_all(obj: Any, *, stop: Callable = None) -> Any:
-    """
-    Get an original object from wrapped object (unwrapping partials, wrapped
-    functions, and other decorators).
-    """
     while True:
         if stop and stop(obj):
             return obj
@@ -138,12 +109,6 @@ def unwrap_all(obj: Any, *, stop: Callable = None) -> Any:
 
 
 def getall(obj: Any) -> Optional[Sequence[str]]:
-    """Get __all__ attribute of the module as dict.
-
-    Return None if given *obj* does not have __all__.
-    Raises AttributeError if given *obj* raises an error on accessing __all__.
-    Raises ValueError if given *obj* have invalid __all__.
-    """
     __all__ = safe_getattr(obj, '__all__', None)
     if __all__ is None:
         return None
@@ -155,10 +120,6 @@ def getall(obj: Any) -> Optional[Sequence[str]]:
 
 
 def getannotations(obj: Any) -> Mapping[str, Any]:
-    """Get __annotations__ from given *obj* safely.
-
-    Raises AttributeError if given *obj* raises an error on accessing __attribute__.
-    """
     __annotations__ = safe_getattr(obj, '__annotations__', None)
     if isinstance(__annotations__, Mapping):
         return __annotations__
@@ -167,12 +128,6 @@ def getannotations(obj: Any) -> Mapping[str, Any]:
 
 
 def getslots(obj: Any) -> Optional[Dict]:
-    """Get __slots__ attribute of the class as dict.
-
-    Return None if gienv *obj* does not have __slots__.
-    Raises AttributeError if given *obj* raises an error on accessing __slots__.
-    Raises ValueError if given *obj* have invalid __slots__.
-    """
     if not inspect.isclass(obj):
         raise TypeError
 
@@ -190,7 +145,6 @@ def getslots(obj: Any) -> Optional[Dict]:
 
 
 def isNewType(obj: Any) -> bool:
-    """Check the if object is a kind of NewType."""
     __module__ = safe_getattr(obj, '__module__', None)
     __qualname__ = safe_getattr(obj, '__qualname__', None)
     if __module__ == 'typing' and __qualname__ == 'NewType.<locals>.new_type':
@@ -200,20 +154,14 @@ def isNewType(obj: Any) -> bool:
 
 
 def isenumclass(x: Any) -> bool:
-    """Check if the object is subclass of enum."""
     return inspect.isclass(x) and issubclass(x, enum.Enum)
 
 
 def isenumattribute(x: Any) -> bool:
-    """Check if the object is attribute of enum."""
     return isinstance(x, enum.Enum)
 
 
 def unpartial(obj: Any) -> Any:
-    """Get an original object from partial object.
-
-    This returns given object itself if not partial.
-    """
     while ispartial(obj):
         obj = obj.func
 
@@ -221,12 +169,10 @@ def unpartial(obj: Any) -> Any:
 
 
 def ispartial(obj: Any) -> bool:
-    """Check if the object is partial."""
     return isinstance(obj, (partial, partialmethod))
 
 
 def isclassmethod(obj: Any) -> bool:
-    """Check if the object is classmethod."""
     if isinstance(obj, classmethod):
         return True
     elif inspect.ismethod(obj) and obj.__self__ is not None and isclass(obj.__self__):
@@ -236,13 +182,9 @@ def isclassmethod(obj: Any) -> bool:
 
 
 def isstaticmethod(obj: Any, cls: Any = None, name: str = None) -> bool:
-    """Check if the object is staticmethod."""
     if isinstance(obj, staticmethod):
         return True
     elif cls and name:
-        # trace __mro__ if the method is defined in parent class
-        #
-        # .. note:: This only works well with new style classes.
         for basecls in getattr(cls, '__mro__', [cls]):
             meth = basecls.__dict__.get(name)
             if meth:
@@ -255,7 +197,6 @@ def isstaticmethod(obj: Any, cls: Any = None, name: str = None) -> bool:
 
 
 def isdescriptor(x: Any) -> bool:
-    """Check if the object is some kind of descriptor."""
     for item in '__get__', '__set__', '__delete__':
         if hasattr(safe_getattr(x, item, None), '__call__'):
             return True
@@ -263,12 +204,10 @@ def isdescriptor(x: Any) -> bool:
 
 
 def isabstractmethod(obj: Any) -> bool:
-    """Check if the object is an abstractmethod."""
     return safe_getattr(obj, '__isabstractmethod__', False) is True
 
 
 def is_cython_function_or_method(obj: Any) -> bool:
-    """Check if the object is a function or method in cython."""
     try:
         return obj.__class__.__name__ == 'cython_function_or_method'
     except AttributeError:
@@ -276,29 +215,21 @@ def is_cython_function_or_method(obj: Any) -> bool:
 
 
 def isattributedescriptor(obj: Any) -> bool:
-    """Check if the object is an attribute like descriptor."""
     if inspect.isdatadescriptor(obj):
-        # data descriptor is kind of attribute
         return True
     elif isdescriptor(obj):
-        # non data descriptor
         unwrapped = unwrap(obj)
         if isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped):
-            # attribute must not be either function, builtin and method
             return False
         elif is_cython_function_or_method(unwrapped):
-            # attribute must not be either function and method (for cython)
             return False
         elif inspect.isclass(unwrapped):
-            # attribute must not be a class
             return False
         elif isinstance(unwrapped, (ClassMethodDescriptorType,
                                     MethodDescriptorType,
                                     WrapperDescriptorType)):
-            # attribute must not be a method descriptor
             return False
         elif type(unwrapped).__name__ == "instancemethod":
-            # attribute must not be an instancemethod (C-API)
             return False
         else:
             return True
@@ -307,7 +238,6 @@ def isattributedescriptor(obj: Any) -> bool:
 
 
 def is_singledispatch_function(obj: Any) -> bool:
-    """Check if the object is singledispatch function."""
     if (inspect.isfunction(obj) and
             hasattr(obj, 'dispatch') and
             hasattr(obj, 'register') and
@@ -318,45 +248,36 @@ def is_singledispatch_function(obj: Any) -> bool:
 
 
 def is_singledispatch_method(obj: Any) -> bool:
-    """Check if the object is singledispatch method."""
     try:
         from functools import singledispatchmethod  # type: ignore
         return isinstance(obj, singledispatchmethod)
-    except ImportError:  # py35-37
+    except ImportError:
         return False
 
 
 def isfunction(obj: Any) -> bool:
-    """Check if the object is function."""
     return inspect.isfunction(unwrap_all(obj))
 
 
 def isbuiltin(obj: Any) -> bool:
-    """Check if the object is builtin."""
     return inspect.isbuiltin(unwrap_all(obj))
 
 
 def isroutine(obj: Any) -> bool:
-    """Check is any kind of function or method."""
     return inspect.isroutine(unwrap_all(obj))
 
 
 def iscoroutinefunction(obj: Any) -> bool:
-    """Check if the object is coroutine-function."""
-    # unwrap staticmethod, classmethod and partial (except wrappers)
     obj = unwrap_all(obj, stop=lambda o: hasattr(o, '__wrapped__'))
     if hasattr(obj, '__code__') and inspect.iscoroutinefunction(obj):
-        # check obj.__code__ because iscoroutinefunction() crashes for custom method-like
-        # objects (see https://github.com/sphinx-doc/sphinx/issues/6605)
         return True
     else:
         return False
 
 
 def isproperty(obj: Any) -> bool:
-    """Check if the object is property."""
     if sys.version_info > (3, 8):
-        from functools import cached_property  # cached_property is available since py3.8
+        from functools import cached_property
         if isinstance(obj, cached_property):
             return True
 
@@ -364,14 +285,13 @@ def isproperty(obj: Any) -> bool:
 
 
 def isgenericalias(obj: Any) -> bool:
-    """Check if the object is GenericAlias."""
-    if (hasattr(typing, '_GenericAlias') and  # only for py37+
+    if (hasattr(typing, '_GenericAlias') and
             isinstance(obj, typing._GenericAlias)):  # type: ignore
         return True
-    elif (hasattr(types, 'GenericAlias') and  # only for py39+
+    elif (hasattr(types, 'GenericAlias') and
           isinstance(obj, types.GenericAlias)):  # type: ignore
         return True
-    elif (hasattr(typing, '_SpecialGenericAlias') and  # for py39+
+    elif (hasattr(typing, '_SpecialGenericAlias') and
             isinstance(obj, typing._SpecialGenericAlias)):  # type: ignore
         return True
     else:
@@ -379,21 +299,14 @@ def isgenericalias(obj: Any) -> bool:
 
 
 def safe_getattr(obj: Any, name: str, *defargs: Any) -> Any:
-    """A getattr() that turns all exceptions into AttributeErrors."""
     try:
         return getattr(obj, name, *defargs)
     except Exception as exc:
-        # sometimes accessing a property raises an exception (e.g.
-        # NotImplementedError), so let's try to read the attribute directly
         try:
-            # In case the object does weird things with attribute access
-            # such that accessing `obj.__dict__` may raise an exception
             return obj.__dict__[name]
         except Exception:
             pass
 
-        # this is a catch-all for all the weird things that some modules do
-        # with attribute access
         if defargs:
             return defargs[0]
 
@@ -402,7 +315,6 @@ def safe_getattr(obj: Any, name: str, *defargs: Any) -> Any:
 
 def safe_getmembers(object: Any, predicate: Callable[[str], bool] = None,
                     attr_getter: Callable = safe_getattr) -> List[Tuple[str, Any]]:
-    """A version of inspect.getmembers() that uses safe_getattr()."""
     warnings.warn('safe_getmembers() is deprecated', RemovedInSphinx40Warning, stacklevel=2)
 
     results = []  # type: List[Tuple[str, Any]]
@@ -418,12 +330,11 @@ def safe_getmembers(object: Any, predicate: Callable[[str], bool] = None,
 
 
 def object_description(object: Any) -> str:
-    """A repr() implementation that returns text safe to use in reST context."""
     if isinstance(object, dict):
         try:
             sorted_keys = sorted(object)
         except Exception:
-            pass  # Cannot sort dict keys, fall back to generic repr
+            pass
         else:
             items = ("%s: %s" %
                      (object_description(key), object_description(object[key]))
@@ -433,14 +344,14 @@ def object_description(object: Any) -> str:
         try:
             sorted_values = sorted(object)
         except TypeError:
-            pass  # Cannot sort set values, fall back to generic repr
+            pass
         else:
             return "{%s}" % ", ".join(object_description(x) for x in sorted_values)
     if isinstance(object, frozenset):
         try:
             sorted_values = sorted(object)
         except TypeError:
-            pass  # Cannot sort frozenset values, fall back to generic repr
+            pass
         else:
             return "frozenset({%s})" % ", ".join(object_description(x)
                                                  for x in sorted_values)
@@ -448,8 +359,6 @@ def object_description(object: Any) -> str:
         s = repr(object)
     except Exception as exc:
         raise ValueError from exc
-    # Strip non-deterministic memory addresses such as
-    # ``<__main__.A at 0x7f68cb685710>``
     s = memory_address_re.sub('', s)
     return s.replace('\n', ' ')
 
@@ -466,7 +375,6 @@ def is_builtin_class_method(obj: Any, attr_name: str) -> bool:
     try:
         mro = inspect.getmro(obj)
     except AttributeError:
-        # no __mro__, assume the object has no methods as we know them
         return False
 
     try:
@@ -483,11 +391,9 @@ def is_builtin_class_method(obj: Any, attr_name: str) -> bool:
 
 
 def _should_unwrap(subject: Callable) -> bool:
-    """Check the function should be unwrapped on getting signature."""
     if (safe_getattr(subject, '__globals__', None) and
             subject.__globals__.get('__name__') == 'contextlib' and  # type: ignore
             subject.__globals__.get('__file__') == contextlib.__file__):  # type: ignore
-        # contextmanger should be unwrapped
         return True
 
     return False
@@ -495,11 +401,6 @@ def _should_unwrap(subject: Callable) -> bool:
 
 def signature(subject: Callable, bound_method: bool = False, follow_wrapped: bool = None,
               type_aliases: Dict = {}) -> inspect.Signature:
-    """Return a Signature object for the given *subject*.
-
-    :param bound_method: Specify *subject* is a bound method or not
-    :param follow_wrapped: Same as ``inspect.signature()``.
-    """
 
     if follow_wrapped is None:
         follow_wrapped = True
@@ -514,14 +415,10 @@ def signature(subject: Callable, bound_method: bool = False, follow_wrapped: boo
             else:
                 signature = inspect.signature(subject, follow_wrapped=follow_wrapped)
         except ValueError:
-            # follow built-in wrappers up (ex. functools.lru_cache)
             signature = inspect.signature(subject)
         parameters = list(signature.parameters.values())
         return_annotation = signature.return_annotation
     except IndexError:
-        # Until python 3.6.4, cpython has been crashed on inspection for
-        # partialmethods not having any arguments.
-        # https://bugs.python.org/issue33009
         if hasattr(subject, '_partialmethod'):
             parameters = []
             return_annotation = Parameter.empty
@@ -529,7 +426,6 @@ def signature(subject: Callable, bound_method: bool = False, follow_wrapped: boo
             raise
 
     try:
-        # Resolve annotations using ``get_type_hints()`` and type_aliases.
         annotations = typing.get_type_hints(subject, None, type_aliases)
         for i, param in enumerate(parameters):
             if param.name in annotations:
@@ -537,40 +433,28 @@ def signature(subject: Callable, bound_method: bool = False, follow_wrapped: boo
         if 'return' in annotations:
             return_annotation = annotations['return']
     except Exception:
-        # ``get_type_hints()`` does not support some kind of objects like partial,
-        # ForwardRef and so on.
         pass
 
     if bound_method:
         if inspect.ismethod(subject):
-            # ``inspect.signature()`` considers the subject is a bound method and removes
-            # first argument from signature.  Therefore no skips are needed here.
             pass
         else:
             if len(parameters) > 0:
                 parameters.pop(0)
 
-    # To allow to create signature object correctly for pure python functions,
-    # pass an internal parameter __validate_parameters__=False to Signature
-    #
-    # For example, this helps a function having a default value `inspect._empty`.
-    # refs: https://github.com/sphinx-doc/sphinx/issues/7935
     return inspect.Signature(parameters, return_annotation=return_annotation,  # type: ignore
                              __validate_parameters__=False)
 
 
 def evaluate_signature(sig: inspect.Signature, globalns: Dict = None, localns: Dict = None
                        ) -> inspect.Signature:
-    """Evaluate unresolved type annotations in a signature object."""
     def evaluate_forwardref(ref: ForwardRef, globalns: Dict, localns: Dict) -> Any:
-        """Evaluate a forward reference."""
         if sys.version_info > (3, 9):
             return ref._evaluate(globalns, localns, frozenset())
         else:
             return ref._evaluate(globalns, localns)
 
     def evaluate(annotation: Any, globalns: Dict, localns: Dict) -> Any:
-        """Evaluate unresolved type annotation."""
         try:
             if isinstance(annotation, str):
                 ref = ForwardRef(annotation, True)
@@ -579,11 +463,9 @@ def evaluate_signature(sig: inspect.Signature, globalns: Dict = None, localns: D
                 if isinstance(annotation, ForwardRef):
                     annotation = evaluate_forwardref(ref, globalns, localns)
                 elif isinstance(annotation, str):
-                    # might be a ForwardRef'ed annotation in overloaded functions
                     ref = ForwardRef(annotation, True)
                     annotation = evaluate_forwardref(ref, globalns, localns)
         except (NameError, TypeError):
-            # failed to evaluate type. skipped.
             pass
 
         return annotation
@@ -608,20 +490,14 @@ def evaluate_signature(sig: inspect.Signature, globalns: Dict = None, localns: D
 
 def stringify_signature(sig: inspect.Signature, show_annotation: bool = True,
                         show_return_annotation: bool = True) -> str:
-    """Stringify a Signature object.
-
-    :param show_annotation: Show annotation in result
-    """
     args = []
     last_kind = None
     for param in sig.parameters.values():
         if param.kind != param.POSITIONAL_ONLY and last_kind == param.POSITIONAL_ONLY:
-            # PEP-570: Separator for Positional Only Parameter: /
             args.append('/')
         if param.kind == param.KEYWORD_ONLY and last_kind in (param.POSITIONAL_OR_KEYWORD,
                                                               param.POSITIONAL_ONLY,
                                                               None):
-            # PEP-3102: Separator for Keyword Only Parameter: *
             args.append('*')
 
         arg = StringIO()
@@ -646,7 +522,6 @@ def stringify_signature(sig: inspect.Signature, show_annotation: bool = True,
         last_kind = param.kind
 
     if last_kind == Parameter.POSITIONAL_ONLY:
-        # PEP-570: Separator for Positional Only Parameter: /
         args.append('/')
 
     if (sig.return_annotation is Parameter.empty or
@@ -659,7 +534,6 @@ def stringify_signature(sig: inspect.Signature, show_annotation: bool = True,
 
 
 def signature_from_str(signature: str) -> inspect.Signature:
-    """Create a Signature object from string."""
     code = 'def func' + signature + ': pass'
     module = ast.parse(code)
     function = cast(ast.FunctionDef, module.body[0])  # type: ignore
@@ -668,7 +542,6 @@ def signature_from_str(signature: str) -> inspect.Signature:
 
 
 def signature_from_ast(node: ast.FunctionDef, code: str = '') -> inspect.Signature:
-    """Create a Signature object from AST *node*."""
     args = node.args
     defaults = list(args.defaults)
     params = []
@@ -725,9 +598,6 @@ def signature_from_ast(node: ast.FunctionDef, code: str = '') -> inspect.Signatu
 
 
 class Signature:
-    """The Signature object represents the call signature of a callable object and
-    its return annotation.
-    """
 
     empty = inspect.Signature.empty
 
@@ -736,7 +606,6 @@ class Signature:
         warnings.warn('sphinx.util.inspect.Signature() is deprecated',
                       RemovedInSphinx40Warning, stacklevel=2)
 
-        # check subject is not a built-in class (ex. int, str)
         if (isinstance(subject, type) and
                 is_builtin_class_method(subject, "__new__") and
                 is_builtin_class_method(subject, "__init__")):
@@ -749,9 +618,6 @@ class Signature:
         try:
             self.signature = inspect.signature(subject)  # type: Optional[inspect.Signature]
         except IndexError:
-            # Until python 3.6.4, cpython has been crashed on inspection for
-            # partialmethods not having any arguments.
-            # https://bugs.python.org/issue33009
             if hasattr(subject, '_partialmethod'):
                 self.signature = None
                 self.partialmethod_with_noargs = True
@@ -761,22 +627,15 @@ class Signature:
         try:
             self.annotations = typing.get_type_hints(subject)
         except Exception:
-            # get_type_hints() does not support some kind of objects like partial,
-            # ForwardRef and so on.  For them, it raises an exception. In that case,
-            # we try to build annotations from argspec.
             self.annotations = {}
 
         if bound_method:
-            # client gives a hint that the subject is a bound method
 
             if inspect.ismethod(subject):
-                # inspect.signature already considers the subject is bound method.
-                # So it is not need to skip first argument.
                 self.skip_first_argument = False
             else:
                 self.skip_first_argument = True
         else:
-            # inspect.signature recognizes type of method properly without any hints
             self.skip_first_argument = False
 
     @property
@@ -806,14 +665,11 @@ class Signature:
         args = []
         last_kind = None
         for i, param in enumerate(self.parameters.values()):
-            # skip first argument if subject is bound method
             if self.skip_first_argument and i == 0:
                 continue
 
             arg = StringIO()
 
-            # insert '*' between POSITIONAL args and KEYWORD_ONLY args::
-            #     func(a, b, *, c, d):
             if param.kind == param.KEYWORD_ONLY and last_kind in (param.POSITIONAL_OR_KEYWORD,
                                                                   param.POSITIONAL_ONLY,
                                                                   None):
@@ -860,28 +716,17 @@ class Signature:
             return '(%s) -> %s' % (', '.join(args), annotation)
 
     def format_annotation(self, annotation: Any) -> str:
-        """Return formatted representation of a type annotation."""
         return stringify_annotation(annotation)
 
     def format_annotation_new(self, annotation: Any) -> str:
-        """format_annotation() for py37+"""
         return stringify_annotation(annotation)
 
     def format_annotation_old(self, annotation: Any) -> str:
-        """format_annotation() for py36 or below"""
         return stringify_annotation(annotation)
 
 
 def getdoc(obj: Any, attrgetter: Callable = safe_getattr,
            allow_inherited: bool = False, cls: Any = None, name: str = None) -> str:
-    """Get the docstring for the object.
-
-    This tries to obtain the docstring for some kind of objects additionally:
-
-    * partial functions
-    * inherited docstring
-    * inherited decorated methods
-    """
     doc = attrgetter(obj, '__doc__', None)
     if ispartial(obj) and doc == obj.__class__.__doc__:
         return getdoc(obj.func)
@@ -889,8 +734,6 @@ def getdoc(obj: Any, attrgetter: Callable = safe_getattr,
         doc = inspect.getdoc(obj)
 
         if doc is None and cls:
-            # inspect.getdoc() does not support some kind of inherited and decorated methods.
-            # This tries to obtain the docstring from super classes.
             for basecls in getattr(cls, '__mro__', []):
                 meth = safe_getattr(basecls, name, None)
                 if meth is not None:

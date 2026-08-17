@@ -1,0 +1,26 @@
+sideword/1  sphinx/builders/latex/transforms.py  25 records  ~2130 tok
+<module>                                                  doc    9L
+FootnoteDocnameUpdater                                    doc    1L
+SubstitutionDefinitionsRemover                            doc    1L
+SubstitutionDefinitionsRemover.default_priority           lead   1L
+ShowUrlsTransform                                         doc    6L
+ShowUrlsTransform.expanded                                lead   1L
+ShowUrlsTransform.run#try/assign:settings                 lead   1L
+ShowUrlsTransform.run#try/finally/assign:settings.id_prefix lead   1L
+ShowUrlsTransform.expand_show_urls#for:node in self.document.traverse(nodes.reference)/if:uri.startswith(URI_SCHEMES)/if:node.astext() != uri/if:show_urls == 'footnote'/else trail  1L
+ShowUrlsTransform.get_docname_for_node#return             trail  1L
+ShowUrlsTransform.renumber_footnotes#for:footnote in collector.auto_footnotes/while:True lead   1L
+ShowUrlsTransform.renumber_footnotes#for:footnote in collector.auto_footnotes/assign:old_label lead   1L
+ShowUrlsTransform.renumber_footnotes#for:footnote in collector.auto_footnotes/assign:docname lead   1L
+FootnoteCollector                                         doc    1L
+LaTeXFootnoteTransform                                    doc    165L
+BibliographyTransform                                     doc    29L
+CitationReferenceTransform                                doc    5L
+CitationReferenceTransform.default_priority               trail  1L
+MathReferenceTransform                                    doc    5L
+MathReferenceTransform.default_priority                   trail  1L
+LiteralBlockTransform                                     doc    1L
+DocumentTargetTransform                                   doc    1L
+DocumentTargetTransform.run#for:node in self.document.traverse(addnodes.start_of_file)/if:section/call:section['ids'].append/arg:':doc' trail  1L
+IndexInSectionTitleTransform                              doc    25L
+IndexInSectionTitleTransform.apply#for:node in self.document.traverse(nodes.title)/if:isinstance(node.parent, nodes.section)/for:i, index in enumerate(node.traverse(addnodes.index))/call:node.remove lead   1L

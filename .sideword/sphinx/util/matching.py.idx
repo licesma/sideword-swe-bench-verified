@@ -1,0 +1,10 @@
+sideword/1  sphinx/util/matching.py  9 records  ~340 tok
+<module>                                                  doc   9L
+_translate_pattern                                        doc   5L
+_translate_pattern#while:i < n/if:c == '*'/if:i < n and pat[i] == '*'/assign:i lead  1L
+_translate_pattern#while:i < n/if:c == '*'/if:i < n and pat[i] == '*'/else/assign:res lead  1L
+_translate_pattern#while:i < n/if:c == '*'/elif:c == '?'/assign:res lead  1L
+_translate_pattern#while:i < n/if:c == '*'/elif:c == '['/if:j >= n/else/if:stuff[0] == '!'/assign:stuff lead  1L
+Matcher                                                   doc   5L
+patmatch                                                  doc   1L
+patfilter                                                 doc   4L

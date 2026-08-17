@@ -1,0 +1,21 @@
+sideword/1  sphinx/ext/napoleon/docstring.py  20 records  ~910 tok
+<module>                                                  doc    11L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+GoogleDocstring.__str__                                   doc    8L
+GoogleDocstring.lines                                     doc    8L
+GoogleDocstring._load_custom_sections#if:self._config.napoleon_custom_sections is not None/for:entry in self._config.napoleon_custom_sections/if:isinstance(entry, str)/assign:self._sections[entry.lower()] lead   2L
+GoogleDocstring._load_custom_sections#if:self._config.napoleon_custom_sections is not None/for:entry in self._config.napoleon_custom_sections/if:isinstance(entry, str)/else/assign:self._sections[entry[0].lower()] lead   3L
+GoogleDocstring._parse#if:self._name and self._what in ('attribute', 'data', 'property')/assign:res lead   2L
+GoogleDocstring._parse_admonition#assign:lines            lead   1L
+GoogleDocstring._parse_custom_generic_section#return      lead   1L
+GoogleDocstring._parse_parameters_section#if:self._config.napoleon_use_param/assign:fields lead   1L
+_tokenize_type_spec.postprocess#if:_default_regex.match(item)/assign:other lead   2L
+_token_type.is_numeric#try/call:complex                   lead   1L
+_token_type#if:token.startswith(" ") or token.endswith(" ")/elif:token in ("optional", "default")/assign:type_ lead   2L
+_convert_numpy_type_spec.convert_obj#if:translation in _SINGLETONS and default_translation == ":class:`%s`" lead   1L
+_convert_numpy_type_spec.convert_obj#if:translation in _SINGLETONS and default_translation == ":class:`%s`"/elif:translation == "..." and default_translation == ":class:`%s`"/assign:default_translation lead   1L
+NumpyDocstring._consume_section_header#if:not _directive_regex.match(section)/call:next lead   1L
+NumpyDocstring._parse_numpydoc_see_also_section           doc    11L
+NumpyDocstring._parse_numpydoc_see_also_section.parse_item_name doc    1L
+NumpyDocstring._parse_numpydoc_see_also_section#assign:items~2 lead   1L

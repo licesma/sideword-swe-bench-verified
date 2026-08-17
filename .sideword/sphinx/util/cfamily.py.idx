@@ -1,0 +1,19 @@
+sideword/1  sphinx/util/cfamily.py  18 records  ~530 tok
+<module>                                                  doc    9L
+char_literal_re                                           lead   1L
+NoOldIdError.description#decorator:property               lead   1L
+ASTAttribute                                              lead   3L
+ASTIdAttribute                                            doc    1L
+ASTParenAttribute                                         doc    1L
+ASTBaseParenExprList                                      lead   1L
+UnsupportedMultiCharacterCharLiteral                      lead   1L
+BaseParser.location                                       trail  1L
+BaseParser.allowFallbackExpressionParsing                 lead   1L
+BaseParser.status#assign:indicator                        lead   1L
+BaseParser.id_attributes#decorator:property               lead   1L
+BaseParser._parse_balanced_token_seq#assign:brackets      lead   1L
+BaseParser._parse_attribute#assign:startPos               lead   1L
+BaseParser._parse_attribute#if:self.skip_string_and_ws('[')/if:not self.skip_string('[')/else/assign:arg lead   1L
+BaseParser._parse_attribute#if:self.skip_word_and_ws('__attribute__') lead   1L
+BaseParser._parse_attribute#for:id in self.id_attributes  lead   1L
+BaseParser._parse_attribute#for:id in self.paren_attributes lead   1L

@@ -1,0 +1,11 @@
+sideword/1  sphinx/builders/latex/theming.py  10 records  ~230 tok
+<module>                                                  doc   9L
+Theme                                                     doc   1L
+Theme.update                                              doc   1L
+BuiltInTheme                                              doc   1L
+BuiltInTheme.__init__#if:name == 'howto' and not self.docclass.startswith('j') lead  2L
+UserTheme                                                 doc   1L
+ThemeFactory                                              doc   1L
+ThemeFactory.load_builtin_themes                          doc   1L
+ThemeFactory.get                                          doc   1L
+ThemeFactory.find_user_theme                              doc   1L

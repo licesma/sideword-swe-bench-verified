@@ -1,0 +1,4 @@
+sideword/1  sphinx/cmd/make_mode.py  3 records  ~170 tok
+<module>                                 doc    15L
+Make.makecmd#arg:'MAKE'                  trail  1L
+Make.run_generic_build#assign:papersize  lead   1L

@@ -1,12 +1,3 @@
-"""
-    sphinx.writers.xml
-    ~~~~~~~~~~~~~~~~~~
-
-    Docutils-native XML and pseudo-XML writers.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any
 
@@ -49,5 +40,4 @@ class PseudoXMLWriter(BaseXMLWriter):
         self.output = self.document.pformat()
 
     def supports(self, format: str) -> bool:
-        """This writer supports all format-specific elements."""
         return True

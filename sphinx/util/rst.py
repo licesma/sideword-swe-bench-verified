@@ -1,12 +1,3 @@
-"""
-    sphinx.util.rst
-    ~~~~~~~~~~~~~~~
-
-    reST helper functions.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from collections import defaultdict
@@ -26,23 +17,20 @@ from sphinx.util import docutils, logging
 logger = logging.getLogger(__name__)
 
 docinfo_re = re.compile(':\\w+:.*?')
-symbols_re = re.compile(r'([!-\-/:-@\[-`{-~])')  # symbols without dot(0x2e)
+symbols_re = re.compile(r'([!-\-/:-@\[-`{-~])')
 SECTIONING_CHARS = ['=', '-', '~']
 
-# width of characters
 WIDECHARS = defaultdict(lambda: "WF")   # type: Dict[str, str]
-                                        # WF: Wide + Full-width
-WIDECHARS["ja"] = "WFA"  # In Japanese, Ambiguous characters also have double width
+WIDECHARS["ja"] = "WFA"
 
 
 def escape(text: str) -> str:
     text = symbols_re.sub(r'\\\1', text)
-    text = re.sub(r'^\.', r'\.', text)  # escape a dot at top
+    text = re.sub(r'^\.', r'\.', text)
     return text
 
 
 def textwidth(text: str, widechars: str = 'WF') -> int:
-    """Get width of text."""
     def charwidth(char: str, widechars: str) -> int:
         if east_asian_width(char) in widechars:
             return 2
@@ -54,7 +42,6 @@ def textwidth(text: str, widechars: str = 'WF') -> int:
 
 @environmentfilter
 def heading(env: Environment, text: str, level: int = 1) -> str:
-    """Create a heading for *level*."""
     assert level <= 3
     width = textwidth(text, WIDECHARS[env.language])  # type: ignore
     sectioning_char = SECTIONING_CHARS[level - 1]
@@ -77,7 +64,6 @@ def default_role(docname: str, name: str) -> Generator[None, None, None]:
 
 
 def prepend_prolog(content: StringList, prolog: str) -> None:
-    """Prepend a string to content body as prolog."""
     if prolog:
         pos = 0
         for line in content:
@@ -87,11 +73,9 @@ def prepend_prolog(content: StringList, prolog: str) -> None:
                 break
 
         if pos > 0:
-            # insert a blank line after docinfo
             content.insert(pos, '', '<generated>', 0)
             pos += 1
 
-        # insert prolog (after docinfo if exists)
         for lineno, line in enumerate(prolog.splitlines()):
             content.insert(pos + lineno, line, '<rst_prolog>', lineno)
 
@@ -99,7 +83,6 @@ def prepend_prolog(content: StringList, prolog: str) -> None:
 
 
 def append_epilog(content: StringList, epilog: str) -> None:
-    """Append a string to content body as epilog."""
     if epilog:
         if 0 < len(content):
             source, lineno = content.info(-1)

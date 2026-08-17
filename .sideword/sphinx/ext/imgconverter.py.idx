@@ -1,0 +1,7 @@
+sideword/1  sphinx/ext/imgconverter.py  6 records  ~250 tok
+<module>                                                  doc   9L
+ImagemagickConverter.is_available                         doc   1L
+ImagemagickConverter.convert                              doc   1L
+ImagemagickConverter.convert#try/assign:_from             lead  2L
+setup#if:sys.platform == 'win32'/call:app.add_config_value~1 lead  2L
+setup#if:sys.platform == 'win32'/else/call:app.add_config_value~1 lead  3L

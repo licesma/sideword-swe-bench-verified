@@ -1,0 +1,22 @@
+sideword/1  sphinx/transforms/post_transforms/__init__.py  21 records  ~910 tok
+<module>                                                  doc    9L
+SphinxPostTransform                                       doc    6L
+SphinxPostTransform.is_supported                          doc    1L
+SphinxPostTransform.run                                   doc    4L
+ReferencesResolver                                        doc    3L
+ReferencesResolver.run#for:node in self.document.traverse(addnodes.pending_xref)/try/if:'refdomain' in node and node['refdomain']/try lead   1L
+ReferencesResolver.run#for:node in self.document.traverse(addnodes.pending_xref)/try/if:'refdomain' in node and node['refdomain']/elif:typ == 'any' lead   1L
+ReferencesResolver.run#for:node in self.document.traverse(addnodes.pending_xref)/try/if:newnode is None lead   1L
+ReferencesResolver.run#for:node in self.document.traverse(addnodes.pending_xref)/try/if:newnode is None/if:newnode is None lead   2L
+ReferencesResolver.resolve_anyref                         doc    1L
+ReferencesResolver.resolve_anyref#assign:doc_ref          lead   1L
+ReferencesResolver.resolve_anyref#call:results.extend     lead   1L
+ReferencesResolver.resolve_anyref#for:domain in self.env.domains.values()/if:domain.name == 'std'/continue trail  1L
+ReferencesResolver.resolve_anyref#for:domain in self.env.domains.values()/try/except:NotImplementedError/for:role in domain.roles lead   2L
+ReferencesResolver.resolve_anyref#if:not results          lead   1L
+ReferencesResolver.resolve_anyref#assign:res_domain       lead   2L
+ReferencesResolver.warn_missing_reference#if:self.config.nitpicky/if:self.config.nitpick_ignore/if:(not domain or domain.name == 'std') and (typ, target) in self.config.nitpick_ignore lead   1L
+OnlyNodeTransform.run#call:process_only_nodes             lead   4L
+SigElementFallbackTransform                               doc    1L
+SigElementFallbackTransform.run#if:isinstance(translator, SphinxTranslator)/return lead   1L
+SigElementFallbackTransform.run#if:all(has_visitor(translator, node) for node in self.SIG_ELEMENTS)/return lead   1L

@@ -1,0 +1,10 @@
+sideword/1  sphinx/domains/changeset.py  9 records  ~240 tok
+<module>                                                  doc    9L
+<module>#if:False/import:sphinx.application               lead   1L
+ChangeSet                                                 lead   1L
+VersionChange                                             doc    3L
+ChangeSetDomain                                           doc    1L
+ChangeSetDomain.initial_data#key:changes                  trail  1L
+ChangeSetDomain.changesets#return/arg:'changes'           trail  1L
+ChangeSetDomain.merge_domaindata#for:version, otherchanges in otherdata['changes'].items() lead   1L
+ChangeSetDomain.process_doc#pass                          trail  1L

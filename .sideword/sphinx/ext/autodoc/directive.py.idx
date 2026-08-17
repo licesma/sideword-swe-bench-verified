@@ -1,0 +1,19 @@
+sideword/1  sphinx/ext/autodoc/directive.py  18 records  ~500 tok
+<module>                                                  doc    7L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+AUTODOC_DEFAULT_OPTIONS                                   lead   1L
+DummyOptionSpec                                           doc    1L
+DummyOptionSpec.__bool__                                  doc    1L
+DocumenterBridge                                          doc    1L
+DocumenterBridge.__init__#if:state/else/call:warnings.warn lead   1L
+process_documenter_options                                doc    1L
+parse_generated_content                                   doc    1L
+parse_generated_content#with:switch_source_input(state, content)/if:documenter.titles_allowed/assign:node.document lead   1L
+AutodocDirective                                          doc    5L
+AutodocDirective.run#assign:objtype                       lead   1L
+AutodocDirective.run#assign:objtype                       trail  1L
+AutodocDirective.run#try~2                                lead   1L
+AutodocDirective.run#try~2/except:(KeyError, ValueError, TypeError)/call:logger.error lead   1L
+AutodocDirective.run#assign:params                        lead   1L
+AutodocDirective.run#for:fn in params.filename_set        lead   2L

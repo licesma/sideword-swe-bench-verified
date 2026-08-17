@@ -1,0 +1,10 @@
+sideword/1  sphinx/ext/napoleon/iterators.py  9 records  ~850 tok
+<module>                doc  11L
+peek_iter               doc  32L
+peek_iter.__init__      doc  1L
+peek_iter._fillcache    doc  1L
+peek_iter.has_next      doc  12L
+peek_iter.next          doc  20L
+peek_iter.peek          doc  19L
+modify_iter.__init__    doc  1L
+modify_iter._fillcache  doc  6L

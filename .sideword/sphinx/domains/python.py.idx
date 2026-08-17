@@ -1,0 +1,88 @@
+sideword/1  sphinx/domains/python.py  87 records  ~3090 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+py_sig_re                                                 lead   1L
+type_to_xref                                              doc    1L
+_parse_annotation                                         doc    1L
+_parse_annotation.unparse#if:isinstance(node, ast.Attribute)/else/raise:SyntaxError trail  1L
+_parse_arglist                                            doc    1L
+_parse_arglist#for:param in sig.parameters.values()/if:param.kind != param.POSITIONAL_ONLY and last_kind == param.POSITIONAL_ONLY/assign:params lead   1L
+_parse_arglist#for:param in sig.parameters.values()/if:param.kind == param.KEYWORD_ONLY and last_kind in (param.POSITIONAL_OR_KEYWORD, param.POSITIONAL_ONLY, None)/assign:params lead   1L
+_parse_arglist#if:last_kind == Parameter.POSITIONAL_ONLY/assign:params lead   1L
+_pseudo_parse_arglist                                     doc    6L
+_pseudo_parse_arglist#try/except:IndexError/assign:paramlist~1 lead   3L
+PyXrefMixin                                               lead   2L
+PyField.make_xref#if:rolename == 'class' and target == 'None'/assign:rolename lead   1L
+PyTypedField.make_xref#if:rolename == 'class' and target == 'None'/assign:rolename lead   1L
+PyObject                                                  doc    6L
+PyObject.get_signature_prefix                             doc    3L
+PyObject.needs_arglist                                    doc    3L
+PyObject.handle_signature                                 doc    8L
+PyObject.handle_signature#assign:modname                  lead   1L
+PyObject.handle_signature#if:classname/if:prefix and (prefix == classname or prefix.startswith(classname + "."))/assign:prefix lead   1L
+PyObject.handle_signature#if:classname/if:prefix and (prefix == classname or prefix.startswith(classname + "."))/elif:prefix/assign:fullname lead   2L
+PyObject.handle_signature#if:classname/if:prefix and (prefix == classname or prefix.startswith(classname + "."))/else/assign:fullname lead   1L
+PyObject.handle_signature#if:prefix/elif:add_module and self.env.config.add_module_names/if:modname and modname != 'exceptions'/assign:nodetext lead   2L
+PyObject.handle_signature#if:arglist/try/except:SyntaxError/call:_pseudo_parse_arglist lead   2L
+PyObject.handle_signature#if:arglist/else/if:self.needs_arglist()/assign:signode lead   1L
+PyObject.get_index_text                                   doc    1L
+PyObject.add_target_and_index#if:node_id != fullname and fullname not in self.state.document.ids lead   2L
+PyObject.before_content                                   doc    11L
+PyObject.before_content#if:self.names/assign:(fullname, name_prefix) lead   4L
+PyObject.after_content                                    doc    9L
+PyModulelevel                                             doc    3L
+PyFunction                                                doc    1L
+PyFunction.get_index_text#return                          lead   1L
+PyDecoratorFunction                                       doc    1L
+PyDecoratorFunction.name                                  lead   1L
+PyVariable                                                doc    1L
+PyClasslike                                               doc    3L
+PyClassmember                                             doc    3L
+PyMethod                                                  doc    1L
+PyClassMethod                                             doc    1L
+PyStaticMethod                                            doc    1L
+PyDecoratorMethod                                         doc    1L
+PyAttribute                                               doc    1L
+PyDecoratorMixin                                          doc    3L
+PyModule                                                  doc    3L
+PyModule.run#if:not noindex/assign:node_id                lead   1L
+PyModule.run#if:not noindex/assign:old_node_id            lead   2L
+PyModule.run#if:not noindex/call:ret.append~1             lead   2L
+PyModule.make_old_id                                      doc    7L
+PyCurrentModule                                           doc    4L
+PyXRefRole.process_link#if:not has_explicit_title/assign:title/arg:'.' trail  1L
+PyXRefRole.process_link#if:not has_explicit_title/assign:target/arg:'~' trail  1L
+PyXRefRole.process_link#if:not has_explicit_title/if:title[0:1] == '~' lead   2L
+PyXRefRole.process_link#if:target[0:1] == '.'             lead   2L
+filter_meta_fields                                        doc    1L
+PythonModuleIndex                                         doc    3L
+PythonModuleIndex.generate#assign:ignores~1               lead   1L
+PythonModuleIndex.generate#assign:modules                 lead   1L
+PythonModuleIndex.generate#assign:prev_modname            lead   1L
+PythonModuleIndex.generate#for:modname, (docname, node_id, synopsis, platforms, deprecated) in modules/if:not modname lead   1L
+PythonModuleIndex.generate#for:modname, (docname, node_id, synopsis, platforms, deprecated) in modules/if:package != modname/if:prev_modname == package lead   1L
+PythonModuleIndex.generate#for:modname, (docname, node_id, synopsis, platforms, deprecated) in modules/if:package != modname/if:prev_modname == package/if:entries lead   1L
+PythonModuleIndex.generate#for:modname, (docname, node_id, synopsis, platforms, deprecated) in modules/if:package != modname/if:prev_modname == package/elif:not prev_modname.startswith(package)/call:entries.append lead   1L
+PythonModuleIndex.generate#assign:collapse                lead   3L
+PythonModuleIndex.generate#assign:sorted_content          lead   1L
+PythonDomain                                              doc    1L
+PythonDomain.initial_data#key:objects                     trail  1L
+PythonDomain.initial_data#key:modules                     trail  1L
+PythonDomain.objects#return/arg:'objects'                 trail  1L
+PythonDomain.note_object                                  doc    4L
+PythonDomain.modules#return/arg:'modules'                 trail  1L
+PythonDomain.note_module                                  doc    4L
+PythonDomain.merge_domaindata#for:fullname, obj in otherdata['objects'].items() lead   1L
+PythonDomain.find_obj                                     doc    3L
+PythonDomain.find_obj#if:name[-2:] == '()'                lead   1L
+PythonDomain.find_obj#if:searchmode == 1/if:objtypes is not None/if:not newname/if:modname and modname + '.' + name in self.objects and self.objects[modname + '.' + name].objtype in objtypes/else/assign:searchname lead   1L
+PythonDomain.find_obj#if:searchmode == 1/else/if:name in self.objects lead   1L
+PythonDomain.find_obj#if:searchmode == 1/else/if:name in self.objects/elif:type == 'mod'/return lead   1L
+PythonDomain.resolve_xref#if:not matches and type == 'attr'/assign:matches lead   1L
+PythonDomain.resolve_any_xref#assign:matches              lead   1L
+PythonDomain._make_module_refnode#assign:module           lead   1L
+PythonDomain.get_objects#for:refname, obj in self.objects.items()/if:obj.objtype != 'module' trail  1L
+builtin_resolver                                          doc    1L
+builtin_resolver#if:node.get('refdomain') != 'py'/elif:node.get('reftype') in ('class', 'exc')/if:inspect.isclass(getattr(builtins, reftarget, None))/return lead   1L
+builtin_resolver#if:node.get('refdomain') != 'py'/elif:node.get('reftype') in ('class', 'exc')/if:inspect.isclass(getattr(builtins, reftarget, None))/elif:istyping(reftarget)/return lead   1L

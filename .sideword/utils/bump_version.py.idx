@@ -1,0 +1,3 @@
+sideword/1  utils/bump_version.py  2 records  ~65 tok
+Changes.finalize_release_date#with:open(self.path, 'r+')/call:f.readline~1 trail  1L
+Changes.add_release#with:open(os.path.join(script_dir, 'CHANGES_template'))/call:f.readline~1 trail  1L

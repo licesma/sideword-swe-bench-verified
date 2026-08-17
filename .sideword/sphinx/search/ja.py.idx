@@ -1,0 +1,11 @@
+sideword/1  sphinx/search/ja.py  10 records  ~310 tok
+<module>                                                  doc    9L
+<module>#import:os                                        lead   7L
+BaseSplitter.split                                        doc    5L
+MeCabBinder                                               trail  1L
+DefaultSplitter.ctype_                                    lead   1L
+DefaultSplitter.ts_                                       lead   1L
+DefaultSplitter.split                                     lead   1L
+DefaultSplitter.split#for:i in range(4, len(seg) - 3)/assign:score~33 lead   1L
+TinySegmenter                                             trail  1L
+SearchJapanese                                            doc    4L

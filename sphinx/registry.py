@@ -1,12 +1,3 @@
-"""
-    sphinx.registry
-    ~~~~~~~~~~~~~~~
-
-    Sphinx component registry.
-
-    :copyright: Copyright 2007-2016 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import traceback
 from importlib import import_module
@@ -36,16 +27,13 @@ from sphinx.util.logging import prefixed_warnings
 from sphinx.util.typing import RoleFunction, TitleGetter
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
     from sphinx.application import Sphinx
     from sphinx.ext.autodoc import Documenter
 
 logger = logging.getLogger(__name__)
 
-# list of deprecated extensions. Keys are extension name.
-# Values are Sphinx version that merge the extension.
 EXTENSION_BLACKLIST = {
     "sphinxjp.themecore": "1.2"
 }
@@ -53,74 +41,47 @@ EXTENSION_BLACKLIST = {
 
 class SphinxComponentRegistry:
     def __init__(self) -> None:
-        #: special attrgetter for autodoc; class object -> attrgetter
         self.autodoc_attrgettrs = {}    # type: Dict[Type, Callable[[Any, str, Any], Any]]
 
-        #: builders; a dict of builder name -> bulider class
         self.builders = {}              # type: Dict[str, Type[Builder]]
 
-        #: autodoc documenters; a dict of documenter name -> documenter class
         self.documenters = {}           # type: Dict[str, Type[Documenter]]
 
-        #: css_files; a list of tuple of filename and attributes
         self.css_files = []             # type: List[Tuple[str, Dict[str, str]]]
 
-        #: domains; a dict of domain name -> domain class
         self.domains = {}               # type: Dict[str, Type[Domain]]
 
-        #: additional directives for domains
-        #: a dict of domain name -> dict of directive name -> directive
         self.domain_directives = {}     # type: Dict[str, Dict[str, Any]]
 
-        #: additional indices for domains
-        #: a dict of domain name -> list of index class
         self.domain_indices = {}        # type: Dict[str, List[Type[Index]]]
 
-        #: additional object types for domains
-        #: a dict of domain name -> dict of objtype name -> objtype
         self.domain_object_types = {}   # type: Dict[str, Dict[str, ObjType]]
 
-        #: additional roles for domains
-        #: a dict of domain name -> dict of role name -> role impl.
         self.domain_roles = {}          # type: Dict[str, Dict[str, Union[RoleFunction, XRefRole]]]  # NOQA
 
-        #: additional enumerable nodes
-        #: a dict of node class -> tuple of figtype and title_getter function
         self.enumerable_nodes = {}      # type: Dict[Type[Node], Tuple[str, TitleGetter]]
 
-        #: HTML inline and block math renderers
-        #: a dict of name -> tuple of visit function and depart function
         self.html_inline_math_renderers = {}    # type: Dict[str, Tuple[Callable, Callable]]
         self.html_block_math_renderers = {}     # type: Dict[str, Tuple[Callable, Callable]]
 
-        #: js_files; list of JS paths or URLs
         self.js_files = []              # type: List[Tuple[str, Dict[str, str]]]
 
-        #: LaTeX packages; list of package names and its options
         self.latex_packages = []        # type: List[Tuple[str, str]]
 
         self.latex_packages_after_hyperref = []     # type: List[Tuple[str, str]]
 
-        #: post transforms; list of transforms
         self.post_transforms = []       # type: List[Type[Transform]]
 
-        #: source paresrs; file type -> parser class
         self.source_parsers = {}        # type: Dict[str, Type[Parser]]
 
-        #: source inputs; file type -> input class
         self.source_inputs = {}         # type: Dict[str, Type[Input]]
 
-        #: source suffix: suffix -> file type
         self.source_suffix = {}         # type: Dict[str, str]
 
-        #: custom translators; builder name -> translator class
         self.translators = {}           # type: Dict[str, Type[nodes.NodeVisitor]]
 
-        #: custom handlers for translators
-        #: a dict of builder name -> dict of node name -> visitor and departure functions
         self.translation_handlers = {}  # type: Dict[str, Dict[str, Tuple[Callable, Callable]]]
 
-        #: additional transforms; list of transforms
         self.transforms = []            # type: List[Type[Transform]]
 
     def add_builder(self, builder: "Type[Builder]", override: bool = False) -> None:
@@ -165,7 +126,6 @@ class SphinxComponentRegistry:
         for DomainClass in self.domains.values():
             domain = DomainClass(env)
 
-            # transplant components added by extensions
             domain.directives.update(self.domain_directives.get(domain.name, {}))
             domain.roles.update(self.domain_roles.get(domain.name, {}))
             domain.indices.extend(self.domain_indices.get(domain.name, []))
@@ -217,7 +177,6 @@ class SphinxComponentRegistry:
                      (directivename, rolename, indextemplate, parse_node,
                       ref_nodeclass, objname, doc_field_types))
 
-        # create a subclass of GenericObject as the new directive
         directive = type(directivename,
                          (GenericObject, object),
                          {'indextemplate': indextemplate,
@@ -239,7 +198,6 @@ class SphinxComponentRegistry:
         logger.debug('[app] adding crossref type: %r',
                      (directivename, rolename, indextemplate, ref_nodeclass, objname))
 
-        # create a subclass of Target as the new directive
         directive = type(directivename,
                          (Target, object),
                          {'indextemplate': indextemplate})
@@ -263,7 +221,6 @@ class SphinxComponentRegistry:
     def add_source_parser(self, parser: "Type[Parser]", override: bool = False) -> None:
         logger.debug('[app] adding search source_parser: %r', parser)
 
-        # create a map from filetype to parser
         for filetype in parser.supported:
             if filetype in self.source_parsers and not override:
                 raise ExtensionError(__('source_parser for %r is already registered') %
@@ -292,7 +249,6 @@ class SphinxComponentRegistry:
             return self.source_inputs[filetype]
         except KeyError:
             try:
-                # use special source_input for unknown filetype
                 return self.source_inputs['*']
             except KeyError:
                 return None
@@ -310,7 +266,7 @@ class SphinxComponentRegistry:
         for builder_name, handlers in kwargs.items():
             translation_handlers = self.translation_handlers.setdefault(builder_name, {})
             try:
-                visit, depart = handlers  # unpack once for assertion
+                visit, depart = handlers
                 translation_handlers[node.__name__] = (visit, depart)
             except ValueError as exc:
                 raise ExtensionError(
@@ -327,10 +283,8 @@ class SphinxComponentRegistry:
         assert translator_class, "translator not found for %s" % builder.name
         translator = translator_class(*args)
 
-        # transplant handlers for custom nodes to translator instance
         handlers = self.translation_handlers.get(builder.name, None)
         if handlers is None:
-            # retry with builder.format
             handlers = self.translation_handlers.get(builder.format, {})
 
         for name, (visit, depart) in handlers.items():
@@ -401,8 +355,7 @@ class SphinxComponentRegistry:
         self.html_block_math_renderers[name] = block_renderers
 
     def load_extension(self, app: "Sphinx", extname: str) -> None:
-        """Load a Sphinx extension."""
-        if extname in app.extensions:  # already loaded
+        if extname in app.extensions:
             return
         if extname in EXTENSION_BLACKLIST:
             logger.warning(__('the extension %r was already merged with Sphinx since '
@@ -410,7 +363,6 @@ class SphinxComponentRegistry:
                            extname, EXTENSION_BLACKLIST[extname])
             return
 
-        # update loading context
         prefix = __('while setting up extension %s:') % extname
         with prefixed_warnings(prefix):
             try:
@@ -429,7 +381,6 @@ class SphinxComponentRegistry:
                 try:
                     metadata = setup(app)
                 except VersionRequirementError as err:
-                    # add the extension name to the version required
                     raise VersionRequirementError(
                         __('The %s extension used by this project needs at least '
                            'Sphinx v%s; it therefore cannot be built with this '
@@ -455,16 +406,12 @@ class SphinxComponentRegistry:
 
 
 def merge_source_suffix(app: "Sphinx", config: Config) -> None:
-    """Merge source_suffix which specified by user and added by extensions."""
     for suffix, filetype in app.registry.source_suffix.items():
         if suffix not in app.config.source_suffix:
             app.config.source_suffix[suffix] = filetype
         elif app.config.source_suffix[suffix] is None:
-            # filetype is not specified (default filetype).
-            # So it overrides default filetype by extensions setting.
             app.config.source_suffix[suffix] = filetype
 
-    # copy config.source_suffix to registry
     app.registry.source_suffix = app.config.source_suffix
 
 

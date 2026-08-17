@@ -1,12 +1,3 @@
-"""
-    sphinx.util.logging
-    ~~~~~~~~~~~~~~~~~~~
-
-    Logging utility functions for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import logging
 import logging.handlers
@@ -22,8 +13,7 @@ from sphinx.errors import SphinxWarning
 from sphinx.util.console import colorize
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
     from sphinx.application import Sphinx
 
@@ -71,18 +61,13 @@ def getLogger(name: str) -> "SphinxLoggerAdapter":
         >>> logger.info('Hello, this is an extension!')
         Hello, this is an extension!
     """
-    # add sphinx prefix to name forcely
     logger = logging.getLogger(NAMESPACE + '.' + name)
-    # Forcely enable logger
     logger.disabled = False
-    # wrap logger by SphinxLoggerAdapter
     return SphinxLoggerAdapter(logger, {})
 
 
 def convert_serializable(records: List[logging.LogRecord]) -> None:
-    """Convert LogRecord serializable."""
     for r in records:
-        # extract arguments to a message and clear them
         r.msg = r.getMessage()
         r.args = ()
 
@@ -92,7 +77,6 @@ def convert_serializable(records: List[logging.LogRecord]) -> None:
 
 
 class SphinxLogRecord(logging.LogRecord):
-    """Log record class supporting location"""
     prefix = ''
     location = None  # type: Any
 
@@ -108,17 +92,14 @@ class SphinxLogRecord(logging.LogRecord):
 
 
 class SphinxInfoLogRecord(SphinxLogRecord):
-    """Info log record class supporting location"""
-    prefix = ''  # do not show any prefix for INFO messages
+    prefix = ''
 
 
 class SphinxWarningLogRecord(SphinxLogRecord):
-    """Warning log record class supporting location"""
     prefix = 'WARNING: '
 
 
 class SphinxLoggerAdapter(logging.LoggerAdapter):
-    """LoggerAdapter allowing ``type`` and ``subtype`` keywords."""
     KEYWORDS = ['type', 'subtype', 'location', 'nonl', 'color', 'once']
 
     def log(self, level: Union[int, str], msg: str, *args: Any, **kwargs: Any) -> None:
@@ -144,18 +125,15 @@ class SphinxLoggerAdapter(logging.LoggerAdapter):
 
 
 class WarningStreamHandler(logging.StreamHandler):
-    """StreamHandler for warnings."""
     pass
 
 
 class NewLineStreamHandler(logging.StreamHandler):
-    """StreamHandler which switches line terminator by record.nonl flag."""
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
             self.acquire()
             if getattr(record, 'nonl', False):
-                # skip appending terminator when nonl=True
                 self.terminator = ''
             super().emit(record)
         finally:
@@ -164,13 +142,12 @@ class NewLineStreamHandler(logging.StreamHandler):
 
 
 class MemoryHandler(logging.handlers.BufferingHandler):
-    """Handler buffering all logs."""
 
     def __init__(self) -> None:
         super().__init__(-1)
 
     def shouldFlush(self, record: logging.LogRecord) -> bool:
-        return False  # never flush
+        return False
 
     def flushTo(self, logger: logging.Logger) -> None:
         self.acquire()
@@ -188,10 +165,6 @@ class MemoryHandler(logging.handlers.BufferingHandler):
 
 @contextmanager
 def pending_warnings() -> Generator[logging.Handler, None, None]:
-    """Contextmanager to pend logging warnings temporary.
-
-    Similar to :func:`pending_logging`.
-    """
     logger = logging.getLogger(NAMESPACE)
     memhandler = MemoryHandler()
     memhandler.setLevel(logging.WARNING)
@@ -265,7 +238,6 @@ def pending_logging() -> Generator[MemoryHandler, None, None]:
 
 @contextmanager
 def skip_warningiserror(skip: bool = True) -> Generator[None, None, None]:
-    """contextmanager to skip WarningIsErrorFilter for a while."""
     logger = logging.getLogger(NAMESPACE)
 
     if skip is False:
@@ -274,8 +246,6 @@ def skip_warningiserror(skip: bool = True) -> Generator[None, None, None]:
         try:
             disabler = DisableWarningIsErrorFilter()
             for handler in logger.handlers:
-                # use internal method; filters.insert() directly to install disabler
-                # before WarningIsErrorFilter
                 handler.filters.insert(0, disabler)
             yield
         finally:
@@ -301,7 +271,6 @@ def prefixed_warnings(prefix: str) -> Generator[None, None, None]:
             warning_handler = handler
             break
     else:
-        # warning stream not found
         yield
         return
 
@@ -312,7 +281,6 @@ def prefixed_warnings(prefix: str) -> Generator[None, None, None]:
             break
 
     if prefix_filter:
-        # already prefixed
         try:
             previous = prefix_filter.prefix
             prefix_filter.prefix = prefix
@@ -320,7 +288,6 @@ def prefixed_warnings(prefix: str) -> Generator[None, None, None]:
         finally:
             prefix_filter.prefix = previous
     else:
-        # not prefixed yet
         try:
             prefix_filter = MessagePrefixFilter(prefix)
             warning_handler.addFilter(prefix_filter)
@@ -342,7 +309,6 @@ class LogCollector:
 
 
 class InfoFilter(logging.Filter):
-    """Filter error and warning messages."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         if record.levelno < logging.WARNING:
@@ -352,7 +318,6 @@ class InfoFilter(logging.Filter):
 
 
 def is_suppressed_warning(type: str, subtype: str, suppress_warnings: List[str]) -> bool:
-    """Check the warning is suppressed or not."""
     if type is None:
         return False
 
@@ -371,7 +336,6 @@ def is_suppressed_warning(type: str, subtype: str, suppress_warnings: List[str])
 
 
 class WarningSuppressor(logging.Filter):
-    """Filter logs by `suppress_warnings`."""
 
     def __init__(self, app: "Sphinx") -> None:
         self.app = app
@@ -384,7 +348,6 @@ class WarningSuppressor(logging.Filter):
         try:
             suppress_warnings = self.app.config.suppress_warnings
         except AttributeError:
-            # config is not initialized yet (ex. in conf.py)
             suppress_warnings = []
 
         if is_suppressed_warning(type, subtype, suppress_warnings):
@@ -395,7 +358,6 @@ class WarningSuppressor(logging.Filter):
 
 
 class WarningIsErrorFilter(logging.Filter):
-    """Raise exception if warning emitted."""
 
     def __init__(self, app: "Sphinx") -> None:
         self.app = app
@@ -403,14 +365,13 @@ class WarningIsErrorFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         if getattr(record, 'skip_warningsiserror', False):
-            # disabled by DisableWarningIsErrorFilter
             return True
         elif self.app.warningiserror:
             location = getattr(record, 'location', '')
             try:
                 message = record.msg % record.args
             except (TypeError, ValueError):
-                message = record.msg  # use record.msg itself
+                message = record.msg
 
             if location:
                 exc = SphinxWarning(location + ":" + str(message))
@@ -425,7 +386,6 @@ class WarningIsErrorFilter(logging.Filter):
 
 
 class DisableWarningIsErrorFilter(logging.Filter):
-    """Disable WarningIsErrorFilter if this filter installed."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         record.skip_warningsiserror = True  # type: ignore
@@ -433,7 +393,6 @@ class DisableWarningIsErrorFilter(logging.Filter):
 
 
 class MessagePrefixFilter(logging.Filter):
-    """Prepend prefix to all records."""
 
     def __init__(self, prefix: str) -> None:
         self.prefix = prefix
@@ -446,7 +405,6 @@ class MessagePrefixFilter(logging.Filter):
 
 
 class OnceFilter(logging.Filter):
-    """Show the message only once."""
 
     def __init__(self, name: str = '') -> None:
         super().__init__(name)
@@ -466,11 +424,6 @@ class OnceFilter(logging.Filter):
 
 
 class SphinxLogRecordTranslator(logging.Filter):
-    """Converts a log record to one Sphinx expects
-
-    * Make a instance of SphinxLogRecord
-    * docname to path if location given
-    """
     LogRecordClass = None  # type: Type[logging.LogRecord]
 
     def __init__(self, app: "Sphinx") -> None:
@@ -479,7 +432,6 @@ class SphinxLogRecordTranslator(logging.Filter):
 
     def filter(self, record: SphinxWarningLogRecord) -> bool:  # type: ignore
         if isinstance(record, logging.LogRecord):
-            # force subclassing to handle location
             record.__class__ = self.LogRecordClass  # type: ignore
 
         location = getattr(record, 'location', None)
@@ -500,12 +452,10 @@ class SphinxLogRecordTranslator(logging.Filter):
 
 
 class InfoLogRecordTranslator(SphinxLogRecordTranslator):
-    """LogRecordTranslator for INFO level log records."""
     LogRecordClass = SphinxInfoLogRecord
 
 
 class WarningLogRecordTranslator(SphinxLogRecordTranslator):
-    """LogRecordTranslator for WARNING level log records."""
     LogRecordClass = SphinxWarningLogRecord
 
 
@@ -535,7 +485,6 @@ class ColorizeFormatter(logging.Formatter):
 
 
 class SafeEncodingWriter:
-    """Stream writer which ignores UnicodeEncodeError silently"""
     def __init__(self, stream: IO) -> None:
         self.stream = stream
         self.encoding = getattr(stream, 'encoding', 'ascii') or 'ascii'
@@ -544,8 +493,6 @@ class SafeEncodingWriter:
         try:
             self.stream.write(data)
         except UnicodeEncodeError:
-            # stream accept only str, not bytes.  So, we encode and replace
-            # non-encodable characters, then decode them.
             self.stream.write(data.encode(self.encoding, 'replace').decode(self.encoding))
 
     def flush(self) -> None:
@@ -554,7 +501,6 @@ class SafeEncodingWriter:
 
 
 class LastMessagesWriter:
-    """Stream writer which memories last 10 messages to save trackback"""
     def __init__(self, app: "Sphinx", stream: IO) -> None:
         self.app = app
 
@@ -563,12 +509,10 @@ class LastMessagesWriter:
 
 
 def setup(app: "Sphinx", status: IO, warning: IO) -> None:
-    """Setup root logger for Sphinx"""
     logger = logging.getLogger(NAMESPACE)
     logger.setLevel(logging.DEBUG)
     logger.propagate = False
 
-    # clear all handlers
     for handler in logger.handlers[:]:
         logger.removeHandler(handler)
 

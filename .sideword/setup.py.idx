@@ -1,0 +1,5 @@
+sideword/1  setup.py  4 records  ~160 tok
+extras_require#key::sys_platform=="win32"  lead   1L
+extras_require#key:test/item:'typed_ast'   trail  1L
+cmdclass                                   lead   2L
+compile_catalog_plusjs                     doc    7L

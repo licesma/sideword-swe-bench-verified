@@ -1,12 +1,3 @@
-"""
-    sphinx.pycode.ast
-    ~~~~~~~~~~~~~~~~~
-
-    Helpers for AST (Abstract Syntax Tree).
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import sys
 from typing import Dict, List, Optional, Type
@@ -15,7 +6,6 @@ if sys.version_info > (3, 8):
     import ast
 else:
     try:
-        # use typed_ast module if installed
         from typed_ast import ast3 as ast
     except ImportError:
         import ast  # type: ignore
@@ -45,21 +35,13 @@ OPERATORS = {
 
 
 def parse(code: str, mode: str = 'exec') -> "ast.AST":
-    """Parse the *code* using built-in ast or typed_ast.
-
-    This enables "type_comments" feature if possible.
-    """
     try:
-        # type_comments parameter is available on py38+
         return ast.parse(code, mode=mode, type_comments=True)  # type: ignore
     except TypeError:
-        # fallback to ast module.
-        # typed_ast is used to parse type_comments if installed.
         return ast.parse(code, mode=mode)
 
 
 def unparse(node: Optional[ast.AST], code: str = '') -> Optional[str]:
-    """Unparse an AST to string."""
     if node is None:
         return None
     elif isinstance(node, str):
@@ -67,7 +49,6 @@ def unparse(node: Optional[ast.AST], code: str = '') -> Optional[str]:
     return _UnparseVisitor(code).visit(node)
 
 
-# a greatly cut-down version of `ast._Unparser`
 class _UnparseVisitor(ast.NodeVisitor):
     def __init__(self, code: str = '') -> None:
         self.code = code
@@ -84,7 +65,6 @@ class _UnparseVisitor(ast.NodeVisitor):
             return node.arg
 
     def _visit_arg_with_default(self, arg: ast.arg, default: Optional[ast.AST]) -> str:
-        """Unparse a single argument to a string."""
         name = self.visit(arg)
         if default:
             if arg.annotation:
@@ -97,7 +77,7 @@ class _UnparseVisitor(ast.NodeVisitor):
         defaults = list(node.defaults)
         positionals = len(node.args)
         posonlyargs = 0
-        if hasattr(node, "posonlyargs"):  # for py38+
+        if hasattr(node, "posonlyargs"):
             posonlyargs += len(node.posonlyargs)  # type:ignore
             positionals += posonlyargs
         for _ in range(len(defaults), positionals):
@@ -108,7 +88,7 @@ class _UnparseVisitor(ast.NodeVisitor):
             kw_defaults.insert(0, None)
 
         args = []  # type: List[str]
-        if hasattr(node, "posonlyargs"):  # for py38+
+        if hasattr(node, "posonlyargs"):
             for i, arg in enumerate(node.posonlyargs):  # type: ignore
                 args.append(self._visit_arg_with_default(arg, defaults[i]))
 
@@ -206,7 +186,6 @@ class _UnparseVisitor(ast.NodeVisitor):
                 return repr(node.value)
 
     if sys.version_info < (3, 8):
-        # these ast nodes were deprecated in python 3.8
         def visit_Bytes(self, node: ast.Bytes) -> str:
             return repr(node.s)
 

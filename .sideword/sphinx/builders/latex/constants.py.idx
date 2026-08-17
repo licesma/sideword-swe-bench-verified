@@ -1,0 +1,4 @@
+sideword/1  sphinx/builders/latex/constants.py  3 records  ~120 tok
+<module>                                                  doc   9L
+ADDITIONAL_SETTINGS#key:('xelatex', 'fr')                 lead  1L
+ADDITIONAL_SETTINGS#key:('xelatex', 'fr')/key:polyglossia lead  1L

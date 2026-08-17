@@ -1,0 +1,93 @@
+sideword/1  sphinx/util/inspect.py  92 records  ~3350 tok
+<module>                                                  doc    9L
+<module>#import:sphinx.pycode.ast~1/item:ast              trail  1L
+getargspec                                                lead   9L
+getargspec                                                doc    2L
+getargspec#if:not kwdefaults/assign:kwdefaults            lead   1L
+getargspec#if:not defaults/assign:defaults                lead   1L
+unwrap                                                    doc    1L
+unwrap#try/if:hasattr(obj, '__sphinx_mock__')/return      lead   1L
+unwrap#try/except:ValueError/return                       lead   1L
+unwrap_all                                                doc    4L
+getall                                                    doc    6L
+getannotations                                            doc    4L
+getslots                                                  doc    6L
+isNewType                                                 doc    1L
+isenumclass                                               doc    1L
+isenumattribute                                           doc    1L
+unpartial                                                 doc    4L
+ispartial                                                 doc    1L
+isclassmethod                                             doc    1L
+isstaticmethod                                            doc    1L
+isstaticmethod#if:isinstance(obj, staticmethod)/elif:cls and name/for:basecls in getattr(cls, '__mro__', [cls]) lead   3L
+isdescriptor                                              doc    1L
+isabstractmethod                                          doc    1L
+is_cython_function_or_method                              doc    1L
+isattributedescriptor                                     doc    1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/return lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/assign:unwrapped lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/if:isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped)/return lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/if:isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped)/elif:is_cython_function_or_method(unwrapped)/return lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/if:isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped)/elif:inspect.isclass(unwrapped)/return lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/if:isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped)/elif:isinstance(unwrapped, (ClassMethodDescriptorType, MethodDescriptorType, WrapperDescriptorType))/return lead   1L
+isattributedescriptor#if:inspect.isdatadescriptor(obj)/elif:isdescriptor(obj)/if:isfunction(unwrapped) or isbuiltin(unwrapped) or inspect.ismethod(unwrapped)/elif:type(unwrapped).__name__ == "instancemethod"/return lead   1L
+is_singledispatch_function                                doc    1L
+is_singledispatch_method                                  doc    1L
+is_singledispatch_method#try/except:ImportError           trail  1L
+isfunction                                                doc    1L
+isbuiltin                                                 doc    1L
+isroutine                                                 doc    1L
+iscoroutinefunction                                       doc    1L
+iscoroutinefunction#assign:obj                            lead   1L
+iscoroutinefunction#if:hasattr(obj, '__code__') and inspect.iscoroutinefunction(obj)/return lead   2L
+isproperty                                                doc    1L
+isproperty#if:sys.version_info > (3, 8)/import:functools/item:cached_property trail  1L
+isgenericalias                                            doc    1L
+isgenericalias#if:hasattr(typing, '_GenericAlias') and isinstance(obj, typing._GenericAlias) lead   1L
+isgenericalias#if:hasattr(typing, '_GenericAlias') and isinstance(obj, typing._GenericAlias)/elif:hasattr(types, 'GenericAlias') and isinstance(obj, types.GenericAlias) trail  1L
+isgenericalias#if:hasattr(typing, '_GenericAlias') and isinstance(obj, typing._GenericAlias)/elif:hasattr(typing, '_SpecialGenericAlias') and isinstance(obj, typing._SpecialGenericAlias) trail  1L
+safe_getattr                                              doc    1L
+safe_getattr#try/except:Exception/try                     lead   2L
+safe_getattr#try/except:Exception/try/return              lead   2L
+safe_getattr#try/except:Exception/if:defargs              lead   2L
+safe_getmembers                                           doc    1L
+object_description                                        doc    1L
+object_description#if:isinstance(object, dict)/try/except:Exception/pass trail  1L
+object_description#if:isinstance(object, set)/try/except:TypeError/pass trail  1L
+object_description#if:isinstance(object, frozenset)/try/except:TypeError/pass trail  1L
+object_description#assign:s                               lead   2L
+is_builtin_class_method#try~1/except:AttributeError/return lead   1L
+_should_unwrap                                            doc    1L
+_should_unwrap#if:safe_getattr(subject, '__globals__', None) and subject.__globals__.get('__name__') == 'contextlib' and subject.__globals__.get('__file__') == contextlib.__file__/return lead   1L
+signature                                                 doc    5L
+signature#try~1/try/except:ValueError/assign:signature    lead   1L
+signature#try~1/except:IndexError/if:hasattr(subject, '_partialmethod') lead   3L
+signature#try~2/assign:annotations                        lead   1L
+signature#try~2/except:Exception/pass                     lead   2L
+signature#if:bound_method/if:inspect.ismethod(subject)/pass lead   2L
+signature#return                                          lead   5L
+evaluate_signature                                        doc    1L
+evaluate_signature.evaluate_forwardref                    doc    1L
+evaluate_signature.evaluate                               doc    1L
+evaluate_signature.evaluate#try/if:isinstance(annotation, str)/if:isinstance(annotation, ForwardRef)/elif:isinstance(annotation, str)/assign:ref lead   1L
+evaluate_signature.evaluate#try/except:(NameError, TypeError)/pass lead   1L
+stringify_signature                                       doc    4L
+stringify_signature#for:param in sig.parameters.values()/if:param.kind != param.POSITIONAL_ONLY and last_kind == param.POSITIONAL_ONLY/call:args.append lead   1L
+stringify_signature#for:param in sig.parameters.values()/if:param.kind == param.KEYWORD_ONLY and last_kind in (param.POSITIONAL_OR_KEYWORD, param.POSITIONAL_ONLY, None)/call:args.append lead   1L
+stringify_signature#if:last_kind == Parameter.POSITIONAL_ONLY/call:args.append lead   1L
+signature_from_str                                        doc    1L
+signature_from_ast                                        doc    1L
+Signature                                                 doc    3L
+Signature.__init__#if:isinstance(subject, type) and is_builtin_class_method(subject, "__new__") and is_builtin_class_method(subject, "__init__") lead   1L
+Signature.__init__#try~1/except:IndexError/if:hasattr(subject, '_partialmethod') lead   3L
+Signature.__init__#try~2/except:Exception/assign:self.annotations lead   3L
+Signature.__init__#if:bound_method/if:inspect.ismethod(subject) lead   1L
+Signature.skip_first_argument                             lead   2L
+Signature.__init__#if:bound_method/else/assign:self.skip_first_argument lead   1L
+Signature.format_args#for:i, param in enumerate(self.parameters.values())/if:self.skip_first_argument and i == 0 lead   1L
+Signature.format_args#for:i, param in enumerate(self.parameters.values())/if:param.kind == param.KEYWORD_ONLY and last_kind in (param.POSITIONAL_OR_KEYWORD, param.POSITIONAL_ONLY, None) lead   2L
+Signature.format_annotation                               doc    1L
+Signature.format_annotation_new                           doc    1L
+Signature.format_annotation_old                           doc    1L
+getdoc                                                    doc    8L
+getdoc#if:ispartial(obj) and doc == obj.__class__.__doc__/elif:doc is None and allow_inherited/if:doc is None and cls/for:basecls in getattr(cls, '__mro__', []) lead   2L

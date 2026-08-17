@@ -1,0 +1,18 @@
+sideword/1  sphinx/directives/patches.py  17 records  ~560 tok
+<module>                                                  doc   7L
+<module>#if:False/import:sphinx.application               lead  1L
+Figure                                                    doc   3L
+Figure.run#if:name/assign:self.options['name']            lead  1L
+Figure.run#if:figure_node.line is None and len(figure_node) == 2 lead  1L
+Meta.run#for:node in result/if:isinstance(node, nodes.pending) and isinstance(node.details['nodes'][0], html.MetaBody.meta)/assign:meta.__class__ lead  1L
+RSTTable                                                  doc   3L
+CSVTable                                                  doc   3L
+ListTable                                                 doc   3L
+Code                                                      doc   4L
+Code.run#if:self.arguments/assign:node['language']        lead  1L
+Code.run#if:self.arguments/else/assign:node['language']   lead  3L
+Code.run#if:'number-lines' in self.options/if:self.options['number-lines'] lead  1L
+MathDirective.add_target#if:node['label'] == '' or (self.config.math_number_all and not node['label']) lead  1L
+MathDirective.add_target#if:not node['label']             lead  1L
+MathDirective.add_target#assign:domain                    lead  1L
+MathDirective.add_target#assign:node_id                   lead  1L

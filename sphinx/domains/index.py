@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.index
-    ~~~~~~~~~~~~~~~~~~~~
-
-    The index domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict, Iterable, List, Tuple
 
@@ -22,7 +13,6 @@ from sphinx.util.docutils import ReferenceRole, SphinxDirective
 from sphinx.util.nodes import process_index_entry
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 
@@ -30,7 +20,6 @@ logger = logging.getLogger(__name__)
 
 
 class IndexDomain(Domain):
-    """Mathematics domain."""
     name = 'index'
     label = 'index'
 
@@ -46,7 +35,6 @@ class IndexDomain(Domain):
             self.entries[docname] = otherdata['entries'][docname]
 
     def process_doc(self, env: BuildEnvironment, docname: str, document: Node) -> None:
-        """Process a document after it is read by the environment."""
         entries = self.entries.setdefault(env.docname, [])
         for node in document.traverse(addnodes.index):
             try:
@@ -61,9 +49,6 @@ class IndexDomain(Domain):
 
 
 class IndexDirective(SphinxDirective):
-    """
-    Directive to add entries to the index.
-    """
     has_content = False
     required_arguments = 1
     optional_arguments = 0
@@ -96,11 +81,9 @@ class IndexRole(ReferenceRole):
     def run(self) -> Tuple[List[Node], List[system_message]]:
         target_id = 'index-%s' % self.env.new_serialno('index')
         if self.has_explicit_title:
-            # if an explicit target is given, process it as a full entry
             title = self.title
             entries = process_index_entry(self.target, target_id)
         else:
-            # otherwise we just create a single entry
             if self.target.startswith('!'):
                 title = self.title[1:]
                 entries = [('single', self.target[1:], target_id, 'main', None)]

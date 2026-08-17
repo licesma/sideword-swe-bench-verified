@@ -1,12 +1,3 @@
-"""
-    utils.doclinter
-    ~~~~~~~~~~~~~~~
-
-    A linter for Sphinx docs
-
-    :copyright: Copyright 2007-2019 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 import re
@@ -47,10 +38,8 @@ def lint(path: str) -> int:
             pass
         elif len(line) > MAX_LINE_LENGTH:
             if re.match(r'^\s*\.\. ', line):
-                # ignore directives and hyperlink targets
                 pass
             elif re.match(r'^\s*``[^`]+``$', line):
-                # ignore a very long literal string
                 pass
             else:
                 print('%s:%d: the line is too long (%d > %d).' %

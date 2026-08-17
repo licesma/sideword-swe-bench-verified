@@ -1,0 +1,7 @@
+sideword/1  sphinx/ext/duration.py  6 records  ~150 tok
+<module>           doc  9L
+DurationDomain     doc  1L
+on_builder_inited  doc  4L
+on_source_read     doc  1L
+on_doctree_read    doc  1L
+on_build_finished  doc  1L

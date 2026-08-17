@@ -1,0 +1,67 @@
+sideword/1  sphinx/transforms/i18n.py  66 records  ~3060 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+EXCLUDED_PENDING_XREF_ATTRIBUTES                          lead   4L
+publish_msgstr                                            doc    11L
+publish_msgstr#try/assign:rst_prolog                      lead   1L
+publish_msgstr#try/try/except:IndexError                  trail  1L
+PreserveTranslatableMessages                              doc    3L
+PreserveTranslatableMessages.default_priority             trail  1L
+Locale                                                    doc    3L
+Locale.apply#assert:source.startswith(self.env.srcdir)    lead   1L
+Locale.apply#assign:dirs                                  lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1 lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:not msgstr or msgstr == msg or not msgstr.strip() lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:not msgstr or msgstr == msg or not msgstr.strip()/continue lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:msgstr.strip().endswith('::') lead   4L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:msgstr.strip().endswith('::')/assign:msgstr post   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, LITERAL_TYPE_NODES) lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:not isinstance(patch, nodes.paragraph) lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:not isinstance(patch, nodes.paragraph)/continue trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/assign:processed trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section) lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/assign:names lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/call:names.append/arg:new_name post   4L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/if:_id lead   15L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/if:_id/if:not explicit/call:self.document.nameids.pop lead   3L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/if:_id/call:self.document.note_implicit_target lead   7L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.title) and isinstance(node.parent, nodes.section)/if:old_name != new_name/assign:matcher lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:isinstance(node, nodes.term) lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:processed lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~1/if:processed/assign:node['translated'] trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2 lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:node.get('translated', False) trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:node.get('translated', False)/continue trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:not msgstr or msgstr == msg lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:not msgstr or msgstr == msg trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, addnodes.translatable) lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, nodes.pending) and is_pending_meta(node) lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:msgstr.strip().endswith('::') lead   4L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:msgstr.strip().endswith('::')/assign:msgstr post   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, LITERAL_TYPE_NODES)~1 lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, nodes.title)~1 lead   3L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, nodes.title)~1/assign:msgstr lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, nodes.title)~2 lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, nodes.title)~2/assign:patch lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:unexpected~1 lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:unexpected~1/item:nodes.paragraph trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:unexpected~1/item:nodes.title trail  1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:unexpected~2 lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:not isinstance(patch, unexpected)/continue trail  1L
+Locale.apply.list_replace_or_append                       lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:newf in new_foot_refs~1/if:newf['auto'] == 1/call:list_replace_or_append lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:newf in new_foot_refs~1/if:newf['auto'] == 1/else/call:list_replace_or_append lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:is_refnamed_ref lead   4L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:newr in new_refs/if:not self.document.has_name(newr['refname'])/if:orphans lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:newr in new_refs/if:not self.document.has_name(newr['refname'])/if:orphans/else/pass lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:is_refnamed_footnote_ref lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:is_citation_ref lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:old_xrefs lead   3L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:new in new_xrefs/for:k, v in xref_reftarget_map.get(key, {}).items() lead   2L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/for:child in patch.children lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/if:isinstance(node, LITERAL_TYPE_NODES)~2 lead   1L
+Locale.apply#for:node, msg in extract_messages(self.document)~2/assign:node['translated'] trail  1L
+Locale.apply#if:'index' in self.config.gettext_additional_targets/for:node, entries in traverse_translatable_index(self.document) lead   1L
+Locale.apply#for:translated in self.document.traverse(NodeMatcher(translated=Any)) lead   1L
+RemoveTranslatableInline                                  doc    3L

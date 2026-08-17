@@ -1,12 +1,3 @@
-"""
-    sphinx.environment.collectors.asset
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The image collector for sphinx.environment.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 from glob import glob
@@ -30,7 +21,6 @@ logger = logging.getLogger(__name__)
 
 
 class ImageCollector(EnvironmentCollector):
-    """Image files collector for sphinx.environment."""
 
     def clear_doc(self, app: Sphinx, env: BuildEnvironment, docname: str) -> None:
         env.images.purge_doc(docname)
@@ -40,14 +30,9 @@ class ImageCollector(EnvironmentCollector):
         env.images.merge_other(docnames, other.images)
 
     def process_doc(self, app: Sphinx, doctree: nodes.document) -> None:
-        """Process and rewrite image URIs."""
         docname = app.env.docname
 
         for node in doctree.traverse(nodes.image):
-            # Map the mimetype to the corresponding image.  The writer may
-            # choose the best image from these candidates.  The special key * is
-            # set if there is only single candidate to be used by a writer.
-            # The special key ? is set for nonlocal URIs.
             candidates = {}  # type: Dict[str, str]
             node['candidates'] = candidates
             imguri = node['uri']
@@ -59,13 +44,10 @@ class ImageCollector(EnvironmentCollector):
                 continue
 
             if imguri.endswith(os.extsep + '*'):
-                # Update `node['uri']` to a relative path from srcdir
-                # from a relative path from current document.
                 rel_imgpath, full_imgpath = app.env.relfn2path(imguri, docname)
                 node['uri'] = rel_imgpath
 
                 if app.config.language:
-                    # Search language-specific figures at first
                     i18n_imguri = get_image_filename_for_language(imguri, app.env)
                     _, full_i18n_imgpath = app.env.relfn2path(i18n_imguri, docname)
                     self.collect_candidates(app.env, full_i18n_imgpath, candidates, node)
@@ -73,17 +55,11 @@ class ImageCollector(EnvironmentCollector):
                 self.collect_candidates(app.env, full_imgpath, candidates, node)
             else:
                 if app.config.language:
-                    # substitute imguri by figure_language_filename
-                    # (ex. foo.png -> foo.en.png)
                     imguri = search_image_for_language(imguri, app.env)
 
-                # Update `node['uri']` to a relative path from srcdir
-                # from a relative path from current document.
                 node['uri'], _ = app.env.relfn2path(imguri, docname)
                 candidates['*'] = node['uri']
 
-            # map image paths to unique image names (so that they can be put
-            # into a single directory)
             for imgpath in candidates.values():
                 app.env.dependencies[docname].add(imgpath)
                 if not os.access(path.join(app.srcdir, imgpath), os.R_OK):
@@ -109,11 +85,10 @@ class ImageCollector(EnvironmentCollector):
                 logger.warning(__('image file %s not readable: %s') % (filename, err),
                                location=node, type='image', subtype='not_readable')
         for key, files in globbed.items():
-            candidates[key] = sorted(files, key=len)[0]  # select by similarity
+            candidates[key] = sorted(files, key=len)[0]
 
 
 class DownloadFileCollector(EnvironmentCollector):
-    """Download files collector for sphinx.environment."""
 
     def clear_doc(self, app: Sphinx, env: BuildEnvironment, docname: str) -> None:
         env.dlfiles.purge_doc(docname)
@@ -123,7 +98,6 @@ class DownloadFileCollector(EnvironmentCollector):
         env.dlfiles.merge_other(docnames, other.dlfiles)
 
     def process_doc(self, app: Sphinx, doctree: nodes.document) -> None:
-        """Process downloadable file paths. """
         for node in doctree.traverse(addnodes.download_reference):
             targetname = node['reftarget']
             if '://' in targetname:

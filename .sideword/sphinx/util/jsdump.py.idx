@@ -1,0 +1,7 @@
+sideword/1  sphinx/util/jsdump.py  6 records  ~200 tok
+<module>                                                  doc    10L
+ESCAPE_ASCII                                              lead   1L
+encode_string.replace#try/except:KeyError/if:n < 0x10000/else/assign:n lead   1L
+dumps#if:key/if:_nameonly_re.match(obj) and obj not in reswords/return trail  1L
+loads                                                     doc    1L
+loads#while:i < n/if:c == '{'/elif:c in '}]'/if:key/assign:key lead   1L

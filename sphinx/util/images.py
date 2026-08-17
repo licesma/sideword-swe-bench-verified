@@ -1,12 +1,3 @@
-"""
-    sphinx.util.images
-    ~~~~~~~~~~~~~~~~~~
-
-    Image utility functions for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import base64
 import imghdr
@@ -44,7 +35,7 @@ def get_image_size(filename: str) -> Optional[Tuple[int, int]]:
         elif isinstance(size[0], float) or isinstance(size[1], float):
             size = (int(size[0]), int(size[1]))
 
-        if size is None and Image:  # fallback to Pillow
+        if size is None and Image:
             with Image.open(filename) as im:
                 size = im.size
 
@@ -84,14 +75,13 @@ def parse_data_uri(uri: str) -> Optional[DataURI]:
     if not uri.startswith('data:'):
         return None
 
-    # data:[<MIME-type>][;charset=<encoding>][;base64],<data>
     mimetype = 'text/plain'
     charset = 'US-ASCII'
 
     properties, data = uri[5:].split(',', 1)
     for prop in properties.split(';'):
         if prop == 'base64':
-            pass  # skip
+            pass
         elif prop.startswith('charset='):
             charset = prop[8:]
         elif prop:
@@ -102,7 +92,6 @@ def parse_data_uri(uri: str) -> Optional[DataURI]:
 
 
 def test_svg(h: bytes, f: IO) -> Optional[str]:
-    """An additional imghdr library helper; test the header is SVG's or not."""
     try:
         if '<svg' in h.decode().lower():
             return 'svg+xml'
@@ -112,6 +101,4 @@ def test_svg(h: bytes, f: IO) -> Optional[str]:
     return None
 
 
-# install test_svg() to imghdr
-# refs: https://docs.python.org/3.6/library/imghdr.html#imghdr.tests
 imghdr.tests.append(test_svg)

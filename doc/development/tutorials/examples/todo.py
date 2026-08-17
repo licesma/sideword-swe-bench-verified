@@ -29,7 +29,6 @@ class TodolistDirective(Directive):
 
 class TodoDirective(SphinxDirective):
 
-    # this enables content in the directive
     has_content = True
 
     def run(self):
@@ -73,8 +72,6 @@ def process_todo_nodes(app, doctree, fromdocname):
         for node in doctree.traverse(todo):
             node.parent.remove(node)
 
-    # Replace all todolist nodes with a list of the collected todos.
-    # Augment each todo with a backlink to the original location.
     env = app.builder.env
 
     if not hasattr(env, 'todo_all_todos'):
@@ -95,7 +92,6 @@ def process_todo_nodes(app, doctree, fromdocname):
                 (filename, todo_info['lineno']))
             para += nodes.Text(description, description)
 
-            # Create a reference
             newnode = nodes.reference('', '')
             innernode = nodes.emphasis(_('here'), _('here'))
             newnode['refdocname'] = todo_info['docname']
@@ -106,7 +102,6 @@ def process_todo_nodes(app, doctree, fromdocname):
             para += newnode
             para += nodes.Text('.)', '.)')
 
-            # Insert into the todolist
             content.append(todo_info['todo'])
             content.append(para)
 

@@ -1,12 +1,3 @@
-"""
-    sphinx.ext.imgconverter
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    Image converter extension for Sphinx
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import subprocess
 import sys
@@ -31,7 +22,6 @@ class ImagemagickConverter(ImageConverter):
     ]
 
     def is_available(self) -> bool:
-        """Confirms the converter is available or not."""
         try:
             args = [self.config.image_converter, '-version']
             logger.debug('Invoking %r ...', args)
@@ -49,10 +39,7 @@ class ImagemagickConverter(ImageConverter):
             return False
 
     def convert(self, _from: str, _to: str) -> bool:
-        """Converts the image to expected one."""
         try:
-            # append an index 0 to source filename to pick up the first frame
-            # (or first page) of image (ex. Animation GIF, PDF)
             _from += '[0]'
 
             args = ([self.config.image_converter] +
@@ -75,14 +62,9 @@ class ImagemagickConverter(ImageConverter):
 def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_post_transform(ImagemagickConverter)
     if sys.platform == 'win32':
-        # On Windows, we use Imagemagik v7 by default to avoid the trouble for
-        # convert.exe bundled with Windows.
         app.add_config_value('image_converter', 'magick', 'env')
         app.add_config_value('image_converter_args', ['convert'], 'env')
     else:
-        # On other platform, we use Imagemagick v6 by default.  Especially,
-        # Debian/Ubuntu are still based of v6.  So we can't use "magick" command
-        # for these platforms.
         app.add_config_value('image_converter', 'convert', 'env')
         app.add_config_value('image_converter_args', [], 'env')
 

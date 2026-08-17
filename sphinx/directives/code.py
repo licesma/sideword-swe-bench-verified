@@ -1,10 +1,3 @@
-"""
-    sphinx.directives.code
-    ~~~~~~~~~~~~~~~~~~~~~~
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import sys
 import warnings
@@ -24,17 +17,12 @@ from sphinx.util import logging, parselinenos
 from sphinx.util.docutils import SphinxDirective
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 logger = logging.getLogger(__name__)
 
 
 class Highlight(SphinxDirective):
-    """
-    Directive to set the highlighting language for code blocks, as well
-    as the threshold for line numbers.
-    """
 
     has_content = False
     required_arguments = 1
@@ -57,7 +45,6 @@ class Highlight(SphinxDirective):
 
 
 class HighlightLang(Highlight):
-    """highlightlang directive (deprecated)"""
 
     def run(self) -> List[Node]:
         warnings.warn('highlightlang directive is deprecated. '
@@ -77,7 +64,7 @@ def dedent_lines(lines: List[str], dedent: int, location: Tuple[str, int] = None
     for line in lines:
         new_line = line[dedent:]
         if line.endswith('\n') and not new_line:
-            new_line = '\n'  # keep CRLF
+            new_line = '\n'
         new_lines.append(new_line)
 
     return new_lines
@@ -101,14 +88,10 @@ def container_wrapper(directive: SphinxDirective, literal_node: Node, caption: s
         container_node += literal_node
         return container_node
     else:
-        raise RuntimeError  # never reached
+        raise RuntimeError
 
 
 class CodeBlock(SphinxDirective):
-    """
-    Directive for a code block with special highlighting or line numbering
-    settings.
-    """
 
     has_content = True
     required_arguments = 0
@@ -158,12 +141,8 @@ class CodeBlock(SphinxDirective):
         literal['classes'] += self.options.get('class', [])
         literal['force'] = 'force' in self.options
         if self.arguments:
-            # highlight language specified
             literal['language'] = self.arguments[0]
         else:
-            # no highlight language specified.  Then this directive refers the current
-            # highlight setting via ``highlight`` directive or ``highlight_language``
-            # configuration.
             literal['language'] = self.env.temp_data.get('highlight_language',
                                                          self.config.highlight_language)
         extra_args = literal['highlight_args'] = {}
@@ -180,8 +159,6 @@ class CodeBlock(SphinxDirective):
             except ValueError as exc:
                 return [document.reporter.warning(exc, line=self.lineno)]
 
-        # literal will be note_implicit_target that is linked from caption and numref.
-        # when options['name'] is provided, it should be primary ID.
         self.add_name(literal)
 
         return [literal]
@@ -285,7 +262,6 @@ class LiteralIncludeReader:
                                (len(lines), linespec), location=location)
 
             if 'lineno-match' in self.options:
-                # make sure the line list is not "disjoint".
                 first = linelist[0]
                 if all(first + i == n for i, n in enumerate(linelist)):
                     self.lineno_start += linelist[0]
@@ -348,7 +324,7 @@ class LiteralIncludeReader:
                         return lines[:lineno + 1]
                     else:
                         if lineno == 0:
-                            pass  # end-before ignores first line
+                            pass
                         else:
                             return lines[:lineno]
             if inclusive is True:
@@ -380,11 +356,6 @@ class LiteralIncludeReader:
 
 
 class LiteralInclude(SphinxDirective):
-    """
-    Like ``.. include:: :literal:``, but only warns if the include file is
-    not found, and does not raise errors.  Also has several options for
-    selecting what to include.
-    """
 
     has_content = False
     required_arguments = 1
@@ -419,7 +390,6 @@ class LiteralInclude(SphinxDirective):
         if not document.settings.file_insertion_enabled:
             return [document.reporter.warning('File insertion disabled',
                                               line=self.lineno)]
-        # convert options['diff'] to absolute path
         if 'diff' in self.options:
             _, path = self.env.relfn2path(self.options['diff'])
             self.options['diff'] = path
@@ -435,7 +405,7 @@ class LiteralInclude(SphinxDirective):
             retnode = nodes.literal_block(text, text, source=filename)  # type: Element
             retnode['force'] = 'force' in self.options
             self.set_source_info(retnode)
-            if self.options.get('diff'):  # if diff is set, set udiff
+            if self.options.get('diff'):
                 retnode['language'] = 'udiff'
             elif 'language' in self.options:
                 retnode['language'] = self.options['language']
@@ -457,8 +427,6 @@ class LiteralInclude(SphinxDirective):
                 caption = self.options['caption'] or self.arguments[0]
                 retnode = container_wrapper(self, retnode, caption)
 
-            # retnode will be note_implicit_target that is linked from caption and numref.
-            # when options['name'] is provided, it should be primary ID.
             self.add_name(retnode)
 
             return [retnode]

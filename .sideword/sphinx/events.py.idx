@@ -1,0 +1,14 @@
+sideword/1  sphinx/events.py  13 records  ~350 tok
+<module>                                                  doc    11L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+core_events                                               lead   1L
+EventManager                                              doc    1L
+EventManager.add                                          doc    1L
+EventManager.connect                                      doc    1L
+EventManager.disconnect                                   doc    1L
+EventManager.emit                                         doc    1L
+EventManager.emit#try/except:Exception/pass               lead   2L
+EventManager.emit#for:listener in listeners/try/if:self.app is None/call:results.append lead   1L
+EventManager.emit#for:listener in listeners/try/except:allowed_exceptions/raise lead   1L
+EventManager.emit_firstresult                             doc    4L

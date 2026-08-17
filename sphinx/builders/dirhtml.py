@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.dirhtml
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    Directory HTML builders.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from os import path
 from typing import Any, Dict
@@ -21,18 +12,13 @@ logger = logging.getLogger(__name__)
 
 
 class DirectoryHTMLBuilder(StandaloneHTMLBuilder):
-    """
-    A StandaloneHTMLBuilder that creates all HTML pages as "index.html" in
-    a directory given by their pagename, so that generated URLs don't have
-    ``.html`` in them.
-    """
     name = 'dirhtml'
 
     def get_target_uri(self, docname: str, typ: str = None) -> str:
         if docname == 'index':
             return ''
         if docname.endswith(SEP + 'index'):
-            return docname[:-5]  # up to sep
+            return docname[:-5]
         return docname + SEP
 
     def get_outfilename(self, pagename: str) -> str:
@@ -46,7 +32,6 @@ class DirectoryHTMLBuilder(StandaloneHTMLBuilder):
         return outfilename
 
 
-# for compatibility
 deprecated_alias('sphinx.builders.html',
                  {
                      'DirectoryHTMLBuilder':  DirectoryHTMLBuilder,

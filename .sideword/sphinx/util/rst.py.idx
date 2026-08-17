@@ -1,0 +1,13 @@
+sideword/1  sphinx/util/rst.py  12 records  ~250 tok
+<module>                                                  doc    9L
+symbols_re#arg:r'([!-\-/:-@\[-`{-~])'                     trail  1L
+WIDECHARS                                                 lead   1L
+WIDECHARS#arg:lambda: "WF"                                post   1L
+<module>#assign:WIDECHARS["ja"]                           trail  1L
+escape#assign:text~2/arg:r'^\.'                           trail  1L
+textwidth                                                 doc    1L
+heading                                                   doc    1L
+prepend_prolog                                            doc    1L
+prepend_prolog#if:prolog/if:pos > 0/call:content.insert   lead   1L
+prepend_prolog#if:prolog/for:lineno, line in enumerate(prolog.splitlines()) lead   1L
+append_epilog                                             doc    1L

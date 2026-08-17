@@ -1,0 +1,32 @@
+sideword/1  sphinx/writers/text.py  31 records  ~1570 tok
+<module>                                                  doc     9L
+<module>#if:False/import:sphinx.builders.text             lead    1L
+Cell                                                      doc     3L
+Table                                                     doc     45L
+Table.add_row                                             doc     3L
+Table.set_separator                                       doc     2L
+Table.add_cell                                            doc     5L
+Table.cell_width                                          doc     4L
+Table.rewrap                                              doc     3L
+Table.physical_lines_for_line                             doc     3L
+Table.__str__.writesep                                    doc     3L
+TextWrapper                                               doc     1L
+TextWrapper.wordsep_re#arg:r'(\s+|' r'(?<=\s)(?::[a-z-]+:)?`\S+|' r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|' r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))' lead~1  1L
+TextWrapper.wordsep_re#arg:r'(\s+|' r'(?<=\s)(?::[a-z-]+:)?`\S+|' r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|' r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))' lead~2  1L
+TextWrapper.wordsep_re#arg:r'(\s+|' r'(?<=\s)(?::[a-z-]+:)?`\S+|' r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|' r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))' lead~3  1L
+TextWrapper.wordsep_re#arg:r'(\s+|' r'(?<=\s)(?::[a-z-]+:)?`\S+|' r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|' r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))' trail   1L
+TextWrapper._wrap_chunks                                  doc     5L
+TextWrapper._break_word                                   doc     4L
+TextWrapper._split                                        doc     5L
+TextWrapper._handle_long_word                             doc     6L
+TextTranslator.end_state#if:first is not None and result/assign:newindent lead    1L
+TextTranslator.body#arg:line and (' ' * indent + line) for indent, lines in self.states[0] for line in lines post    1L
+TextTranslator.depart_title#if:len(self.states) == 2 and len(self.states[-1]) == 0/call:title.pop lead    1L
+TextTranslator.depart_desc_signature#call:self.end_state  lead    1L
+TextTranslator.visit_option_list                          lead    1L
+TextTranslator.visit_list_item#if:self.list_counter[-1] == -1/call:self.new_state lead    1L
+TextTranslator.visit_list_item#if:self.list_counter[-1] == -1/elif:self.list_counter[-1] == -2/pass lead    1L
+TextTranslator.visit_list_item#if:self.list_counter[-1] == -1/else/assign:self.list_counter[-1] lead    1L
+TextTranslator._depart_admonition#if:len(self.states[-1]) == 1 and self.states[-1][0][0] == 0 and MAXWIDTH - indent >= sum(len(s) for s in self.states[-1][0][1])/assign:self.stateindent[-1] lead    1L
+TextTranslator._depart_admonition#if:len(self.states[-1]) == 1 and self.states[-1][0][0] == 0 and MAXWIDTH - indent >= sum(len(s) for s in self.states[-1][0][1])/else/call:self.states[-1].insert lead    1L
+TextTranslator.visit_meta#raise:nodes.SkipNode            lead    1L

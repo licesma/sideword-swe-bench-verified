@@ -1,0 +1,5 @@
+sideword/1  sphinx/deprecation.py  4 records  ~110 tok
+<module>                                   doc    9L
+<module>#if:False/import:typing            lead   1L
+<module>#if:False/import:typing/item:Type  trail  1L
+DeprecatedDict                             doc    1L

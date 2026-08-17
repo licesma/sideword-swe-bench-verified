@@ -1,0 +1,82 @@
+sideword/1  sphinx/builders/__init__.py  81 records  ~2370 tok
+<module>                                                  doc    9L
+<module>#import:sphinx~1                                  lead   1L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+Builder                                                   doc    3L
+Builder.name                                              lead   1L
+Builder.format                                            lead   1L
+Builder.epilog                                            lead   3L
+Builder.default_translator_class                          lead   2L
+Builder.versioning_method                                 lead   1L
+Builder.allow_parallel                                    lead   1L
+Builder.use_message_catalog                               lead   1L
+Builder.supported_image_types                             lead   2L
+Builder.supported_remote_images                           lead   1L
+Builder.supported_data_uri_images                         lead   1L
+Builder.images                                            lead   1L
+Builder.imagedir                                          lead   1L
+Builder.imgpath                                           lead   1L
+Builder.parallel_ok                                       lead   1L
+Builder.set_environment                                   doc    1L
+Builder.get_translator_class                              doc    1L
+Builder.create_translator                                 doc    5L
+Builder.init                                              lead   1L
+Builder.init                                              doc    3L
+Builder.create_template_bridge                            doc    1L
+Builder.get_target_uri                                    doc    5L
+Builder.get_relative_uri                                  doc    4L
+Builder.get_outdated_docs                                 doc    7L
+Builder.get_asset_paths                                   doc    1L
+Builder.post_process_images                               doc    1L
+Builder.post_process_images#for:node in doctree.traverse(nodes.image)/if:'?' in node['candidates']/continue lead   1L
+Builder.post_process_images#for:node in doctree.traverse(nodes.image)/if:candidate not in self.env.images/continue lead   1L
+Builder.compile_catalogs                                  lead   1L
+Builder.build_all                                         lead   1L
+Builder.build_all                                         doc    1L
+Builder.build_specific                                    doc    1L
+Builder.build_specific#assign:dirlen                      lead   2L
+Builder.build_update                                      doc    1L
+Builder.build                                             doc    4L
+Builder.build#with:logging.pending_warnings()             lead   1L
+Builder.build#if:updated_docnames/import:sphinx.application lead   1L
+Builder.build#if:updated_docnames/assign:self.app.phase   lead   1L
+Builder.build#if:docnames and docnames != ['__all__']     lead   3L
+Builder.build#if:parallel_available and self.app.parallel > 1 and self.allow_parallel lead   1L
+Builder.build#assign:self.finish_tasks                    lead   5L
+Builder.build#call:self.write                             lead   1L
+Builder.build#call:self.finish                            lead   1L
+Builder.build#call:self.finish_tasks.join                 lead   1L
+Builder.read                                              doc    5L
+Builder.read#for:docs in self.events.emit('env-get-outdated', self.env, added, changed, removed) lead   1L
+Builder.read#if:added or removed                          lead   2L
+Builder.read#if:added or removed/call:changed.update      lead   1L
+Builder.read#if:updated                                   trail  1L
+Builder.read#for:docname in removed                       lead   1L
+Builder.read#assign:docnames                              lead   1L
+Builder.read#call:self.events.emit                        lead   1L
+Builder.read#if:parallel_available and len(docnames) > 5 and self.app.parallel > 1 lead   1L
+Builder.read#assign:self.env.config_status                lead   1L
+Builder._read_serial#for:docname in status_iterator(docnames, __('reading sources... '), "purple", len(docnames), self.app.verbosity)/call:self.events.emit lead   1L
+Builder._read_parallel#for:docname in docnames            lead   1L
+Builder._read_parallel.read_process#return                lead   1L
+Builder._read_parallel#call:logger.info                   lead   1L
+Builder.read_doc                                          doc    1L
+Builder.read_doc#assign:docutilsconf                      lead   1L
+Builder.read_doc#assign:self.env.all_docs[docname]        lead   4L
+Builder.read_doc#call:self.env.temp_data.clear            lead   1L
+Builder.write_doctree                                     doc    1L
+Builder.write_doctree#assign:doctree.reporter             lead   1L
+Builder.write#if:build_docnames is None or build_docnames == ['__all__']/assign:build_docnames lead   1L
+Builder.write#if:method == 'update'/assign:docnames       lead   1L
+Builder.write#for:docname in list(docnames)               lead   1L
+Builder.write#if:self.parallel_ok/call:self._write_parallel lead   2L
+Builder._write_parallel#assign:firstname, docnames        lead   1L
+Builder._write_parallel#call:logger.info                  lead   1L
+Builder.prepare_writing                                   doc    1L
+Builder.write_doc                                         doc    1L
+Builder.write_doc_serialized                              doc    3L
+Builder.finish                                            doc    4L
+Builder.cleanup                                           doc    4L
+Builder.get_builder_config                                doc    6L
+Builder.get_builder_config#try                            lead   2L

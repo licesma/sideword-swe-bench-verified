@@ -1,12 +1,3 @@
-"""
-    sphinx.builders._epub_base
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Base class of epub2/epub3 builders.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import html
 import os
@@ -39,11 +30,6 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-# (Fragment) templates from which the metainfo files content.opf and
-# toc.ncx are created.
-# This template section also defines strings that are embedded in the html
-# output but that may be customized by (re-)setting module attributes,
-# e.g. from conf.py.
 
 COVERPAGE_NAME = 'epub-cover.xhtml'
 
@@ -57,7 +43,6 @@ FOOTNOTES_RUBRIC_NAME = 'Footnotes'
 
 CSS_LINK_TARGET_CLASS = 'link-target'
 
-# XXX These strings should be localized according to epub_language
 GUIDE_TITLES = {
     'toc': 'Table of Contents',
     'cover': 'Cover'
@@ -78,9 +63,6 @@ MEDIA_TYPES = {
 
 VECTOR_GRAPHICS_EXTENSIONS = ('.svg',)
 
-# Regular expression to match colons only in local fragment identifiers.
-# If the URI contains a colon before the #,
-# it is an external link that should not change.
 REFURI_RE = re.compile("([^#:]*#)(.*)")
 
 
@@ -101,34 +83,19 @@ def sphinx_smarty_pants(t: str, language: str = 'en') -> str:
 ssp = sphinx_smarty_pants
 
 
-# The epub publisher
 
 class EpubBuilder(StandaloneHTMLBuilder):
-    """
-    Builder that outputs epub files.
 
-    It creates the metainfo files container.opf, toc.ncx, mimetype, and
-    META-INF/container.xml.  Afterwards, all necessary files are zipped to an
-    epub file.
-    """
-
-    # don't copy the reST source
     copysource = False
     supported_image_types = ['image/svg+xml', 'image/png', 'image/gif',
                              'image/jpeg']
     supported_remote_images = False
 
-    # don't add links
     add_permalinks = False
-    # don't use # as current path. ePub check reject it.
     allow_sharp_as_current_path = False
-    # don't add sidebar etc.
     embedded = True
-    # disable download role
     download_support = False
-    # dont' create links to original images from images
     html_scaled_image_link = False
-    # don't generate search index or include search page
     search = False
 
     coverpage_name = COVERPAGE_NAME
@@ -143,7 +110,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
 
     def init(self) -> None:
         super().init()
-        # the output files for epub must be .html only
         self.out_suffix = '.xhtml'
         self.link_suffix = '.xhtml'
         self.playorder = 0
@@ -158,10 +124,7 @@ class EpubBuilder(StandaloneHTMLBuilder):
     def get_theme_config(self) -> Tuple[str, Dict]:
         return self.config.epub_theme, self.config.epub_theme_options
 
-    # generic support functions
     def make_id(self, name: str) -> str:
-        # id_cache is intentionally mutable
-        """Return a unique id for name."""
         id = self.id_cache.get(name)
         if not id:
             id = 'epub-%d' % self.env.new_serialno('epub')
@@ -169,7 +132,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         return id
 
     def esc(self, name: str) -> str:
-        """Replace all characters not allowed in text an attribute values."""
         warnings.warn(
             '%s.esc() is deprecated. Use html.escape() instead.' % self.__class__.__name__,
             RemovedInSphinx40Warning, stacklevel=2)
@@ -181,16 +143,13 @@ class EpubBuilder(StandaloneHTMLBuilder):
         return name
 
     def get_refnodes(self, doctree: Node, result: List[Dict[str, Any]]) -> List[Dict[str, Any]]:  # NOQA
-        """Collect section titles, their depth in the toc and the refuri."""
-        # XXX: is there a better way than checking the attribute
-        # toctree-l[1-8] on the parent node?
         if isinstance(doctree, nodes.reference) and doctree.get('refuri'):
             refuri = doctree['refuri']
             if refuri.startswith('http://') or refuri.startswith('https://') \
                or refuri.startswith('irc:') or refuri.startswith('mailto:'):
                 return result
             classes = doctree.parent.attributes['classes']
-            for level in range(8, 0, -1):  # or range(1, 8)?
+            for level in range(8, 0, -1):
                 if (self.toctree_template % level) in classes:
                     result.append({
                         'level': level,
@@ -217,23 +176,18 @@ class EpubBuilder(StandaloneHTMLBuilder):
                 appeared.add(node['refuri'])
 
     def get_toc(self) -> None:
-        """Get the total table of contents, containing the master_doc
-        and pre and post files not managed by sphinx.
-        """
         doctree = self.env.get_and_resolve_doctree(self.config.master_doc,
                                                    self, prune_toctrees=False,
                                                    includehidden=True)
         self.refnodes = self.get_refnodes(doctree, [])
         master_dir = path.dirname(self.config.master_doc)
         if master_dir:
-            master_dir += '/'  # XXX or os.sep?
+            master_dir += '/'
             for item in self.refnodes:
                 item['refuri'] = master_dir + item['refuri']
         self.toc_add_files(self.refnodes)
 
     def toc_add_files(self, refnodes: List[Dict[str, Any]]) -> None:
-        """Add the master_doc, pre and post files to a list of refnodes.
-        """
         refnodes.insert(0, {
             'level': 1,
             'refuri': html.escape(self.config.master_doc + self.out_suffix),
@@ -254,17 +208,10 @@ class EpubBuilder(StandaloneHTMLBuilder):
             })
 
     def fix_fragment(self, prefix: str, fragment: str) -> str:
-        """Return a href/id attribute with colons replaced by hyphens."""
         return prefix + fragment.replace(':', '-')
 
     def fix_ids(self, tree: nodes.document) -> None:
-        """Replace colons with hyphens in href and id attributes.
-
-        Some readers crash because they interpret the part as a
-        transport protocol specification.
-        """
         def update_node_id(node: Element) -> None:
-            """Update IDs of given *node*."""
             new_ids = []
             for node_id in node['ids']:
                 new_id = self.fix_fragment('', node_id)
@@ -291,17 +238,14 @@ class EpubBuilder(StandaloneHTMLBuilder):
             update_node_id(desc_signature)
 
     def add_visible_links(self, tree: nodes.document, show_urls: str = 'inline') -> None:
-        """Add visible link targets for external links"""
 
         def make_footnote_ref(doc: nodes.document, label: str) -> nodes.footnote_reference:
-            """Create a footnote_reference node with children"""
             footnote_ref = nodes.footnote_reference('[#]_')
             footnote_ref.append(nodes.Text(label))
             doc.note_autofootnote_ref(footnote_ref)
             return footnote_ref
 
         def make_footnote(doc: nodes.document, label: str, uri: str) -> nodes.footnote:
-            """Create a footnote node with children"""
             footnote = nodes.footnote(uri)
             para = nodes.paragraph()
             para.append(nodes.Text(uri))
@@ -311,13 +255,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
             return footnote
 
         def footnote_spot(tree: nodes.document) -> Tuple[Element, int]:
-            """Find or create a spot to place footnotes.
-
-            The function returns the tuple (parent, index)."""
-            # The code uses the following heuristic:
-            # a) place them after the last existing footnote
-            # b) place them after an (empty) Footnotes rubric
-            # c) create an empty Footnotes rubric at the end of the document
             fns = tree.traverse(nodes.footnote)
             if fns:
                 fn = fns[-1]
@@ -359,19 +296,11 @@ class EpubBuilder(StandaloneHTMLBuilder):
                     fn_idx += 1
 
     def write_doc(self, docname: str, doctree: nodes.document) -> None:
-        """Write one document file.
-
-        This method is overwritten in order to fix fragment identifiers
-        and to add visible external links.
-        """
         self.fix_ids(doctree)
         self.add_visible_links(doctree, self.config.epub_show_urls)
         super().write_doc(docname, doctree)
 
     def fix_genindex(self, tree: List[Tuple[str, List[Tuple[str, Any]]]]) -> None:
-        """Fix href attributes for genindex pages."""
-        # XXX: modifies tree inline
-        # Logic modeled from themes/basic/genindex.html
         for key, columns in tree:
             for entryname, (links, subitems, key_) in columns:
                 for (i, (ismain, link)) in enumerate(links):
@@ -387,15 +316,10 @@ class EpubBuilder(StandaloneHTMLBuilder):
                                                 self.fix_fragment(m.group(1), m.group(2)))
 
     def is_vector_graphics(self, filename: str) -> bool:
-        """Does the filename extension indicate a vector graphic format?"""
         ext = path.splitext(filename)[-1]
         return ext in VECTOR_GRAPHICS_EXTENSIONS
 
     def copy_image_files_pil(self) -> None:
-        """Copy images using Pillow, the Python Imaging Library.
-        The method tries to read and write the files with Pillow, converting
-        the format and resizing the image if necessary/possible.
-        """
         ensuredir(path.join(self.outdir, self.imagedir))
         for src in status_iterator(self.images, __('copying images... '), "brown",
                                    len(self.images), self.app.verbosity):
@@ -415,8 +339,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                 continue
             if self.config.epub_fix_images:
                 if img.mode in ('P',):
-                    # See the Pillow documentation for Image.convert()
-                    # https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.Image.convert
                     img = img.convert()
             if self.config.epub_max_image_width > 0:
                 (width, height) = img.size
@@ -431,9 +353,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                                path.join(self.srcdir, src), err)
 
     def copy_image_files(self) -> None:
-        """Copy image files to destination directory.
-        This overwritten method can use Pillow to convert image files.
-        """
         if self.images:
             if self.config.epub_fix_images or self.config.epub_max_image_width:
                 if not Image:
@@ -449,11 +368,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
 
     def handle_page(self, pagename: str, addctx: Dict, templatename: str = 'page.html',
                     outfilename: str = None, event_arg: Any = None) -> None:
-        """Create a rendered page.
-
-        This method is overwritten for genindex pages in order to fix href link
-        attributes.
-        """
         if pagename.startswith('genindex') and 'genindexentries' in addctx:
             if not self.use_index:
                 return
@@ -462,7 +376,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         super().handle_page(pagename, addctx, templatename, outfilename, event_arg)
 
     def build_mimetype(self, outdir: str = None, outname: str = 'mimetype') -> None:
-        """Write the metainfo file mimetype."""
         if outdir:
             warnings.warn('The arguments of EpubBuilder.build_mimetype() is deprecated.',
                           RemovedInSphinx40Warning, stacklevel=2)
@@ -474,7 +387,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                         path.join(outdir, outname))
 
     def build_container(self, outdir: str = None, outname: str = 'META-INF/container.xml') -> None:  # NOQA
-        """Write the metainfo file META-INF/container.xml."""
         if outdir:
             warnings.warn('The arguments of EpubBuilder.build_container() is deprecated.',
                           RemovedInSphinx40Warning, stacklevel=2)
@@ -487,9 +399,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         copy_asset_file(path.join(self.template_dir, 'container.xml'), filename)
 
     def content_metadata(self) -> Dict[str, Any]:
-        """Create a dictionary with all metadata for the content.opf
-        file properly escaped.
-        """
         metadata = {}  # type: Dict[str, Any]
         metadata['title'] = html.escape(self.config.epub_title)
         metadata['author'] = html.escape(self.config.epub_author)
@@ -506,9 +415,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         return metadata
 
     def build_content(self, outdir: str = None, outname: str = 'content.opf') -> None:
-        """Write the metainfo file content.opf It contains bibliographic data,
-        a file list and the spine (the reading order).
-        """
         if outdir:
             warnings.warn('The arguments of EpubBuilder.build_content() is deprecated.',
                           RemovedInSphinx40Warning, stacklevel=2)
@@ -518,7 +424,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         logger.info(__('writing %s file...'), outname)
         metadata = self.content_metadata()
 
-        # files
         if not outdir.endswith(os.sep):
             outdir += os.sep
         olen = len(outdir)
@@ -538,8 +443,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                     continue
                 ext = path.splitext(filename)[-1]
                 if ext not in self.media_types:
-                    # we always have JS and potentially OpenSearch files, don't
-                    # always warn about them
                     if ext not in ('.js', '.xml'):
                         logger.warning(__('unknown mimetype for %s, ignoring'), filename,
                                        type='epub', subtype='unknown_project_files')
@@ -551,7 +454,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                 metadata['manifest_items'].append(item)
                 self.files.append(filename)
 
-        # spine
         spinefiles = set()
         for refnode in self.refnodes:
             if '#' in refnode['refuri']:
@@ -569,13 +471,11 @@ class EpubBuilder(StandaloneHTMLBuilder):
             spine = Spine(html.escape(self.make_id('genindex' + self.out_suffix)), True)
             metadata['spines'].append(spine)
             spinefiles.add('genindex' + self.out_suffix)
-        # add auto generated files
         for name in self.files:
             if name not in spinefiles and name.endswith(self.out_suffix):
                 spine = Spine(html.escape(self.make_id(name)), False)
                 metadata['spines'].append(spine)
 
-        # add the optional cover
         html_tmpl = None
         if self.config.epub_cover:
             image, html_tmpl = self.config.epub_cover
@@ -619,14 +519,11 @@ class EpubBuilder(StandaloneHTMLBuilder):
                                             self.guide_titles['toc'],
                                             html.escape(self.refnodes[0]['refuri'])))
 
-        # write the project file
         copy_asset_file(path.join(self.template_dir, 'content.opf_t'),
                         path.join(outdir, outname),
                         metadata)
 
     def new_navpoint(self, node: Dict[str, Any], level: int, incr: bool = True) -> NavPoint:
-        """Create a new entry in the toc from the node at given level."""
-        # XXX Modifies the node
         if incr:
             self.playorder += 1
         self.tocid += 1
@@ -634,11 +531,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                         node['text'], node['refuri'], [])
 
     def build_navpoints(self, nodes: List[Dict[str, Any]]) -> List[NavPoint]:
-        """Create the toc navigation structure.
-
-        Subelements of a node are nested inside the navpoint.  For nested nodes
-        the parent node is reinserted in the subnav.
-        """
         navstack = []  # type: List[NavPoint]
         navstack.append(NavPoint('dummy', '', '', '', []))
         level = 0
@@ -659,7 +551,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
             elif node['level'] == level + 1:
                 level += 1
                 if lastnode and self.config.epub_tocdup:
-                    # Insert starting point in subtoc with same playOrder
                     navstack[-1].children.append(self.new_navpoint(lastnode, level, False))
                 navpoint = self.new_navpoint(node, level)
                 navstack[-1].children.append(navpoint)
@@ -678,9 +569,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         return navstack[0].children
 
     def toc_metadata(self, level: int, navpoints: List[NavPoint]) -> Dict[str, Any]:
-        """Create a dictionary with all metadata for the toc.ncx file
-        properly escaped.
-        """
         metadata = {}  # type: Dict[str, Any]
         metadata['uid'] = self.config.epub_uid
         metadata['title'] = html.escape(self.config.epub_title)
@@ -689,7 +577,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
         return metadata
 
     def build_toc(self, outdir: str = None, outname: str = 'toc.ncx') -> None:
-        """Write the metainfo file toc.ncx."""
         if outdir:
             warnings.warn('The arguments of EpubBuilder.build_toc() is deprecated.',
                           RemovedInSphinx40Warning, stacklevel=2)
@@ -705,7 +592,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
             refnodes = self.get_refnodes(doctree, [])
             self.toc_add_files(refnodes)
         else:
-            # 'includehidden'
             refnodes = self.refnodes
         self.check_refnodes(refnodes)
         navpoints = self.build_navpoints(refnodes)
@@ -716,11 +602,6 @@ class EpubBuilder(StandaloneHTMLBuilder):
                         self.toc_metadata(level, navpoints))
 
     def build_epub(self, outdir: str = None, outname: str = None) -> None:
-        """Write the epub file.
-
-        It is a zip file with the mimetype file stored uncompressed as the first
-        entry.
-        """
         if outdir:
             warnings.warn('The arguments of EpubBuilder.build_epub() is deprecated.',
                           RemovedInSphinx40Warning, stacklevel=2)

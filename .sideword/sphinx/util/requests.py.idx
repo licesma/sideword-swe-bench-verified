@@ -1,0 +1,10 @@
+sideword/1  sphinx/util/requests.py  9 records  ~330 tok
+<module>                                                  doc   9L
+<module>#try~1/except:ImportError/import:urllib3.exceptions lead  2L
+<module>#try~2/except:ImportError/try/import:urllib3.exceptions lead  1L
+InsecureRequestWarning                                    lead  1L
+is_ssl_error                                              doc   1L
+ignore_insecure_warning#with:warnings.catch_warnings()/if:not kwargs.get('verify') and InsecureRequestWarning/call:warnings.filterwarnings lead  1L
+_get_tls_cacert                                           doc   5L
+get                                                       doc   3L
+head                                                      doc   3L

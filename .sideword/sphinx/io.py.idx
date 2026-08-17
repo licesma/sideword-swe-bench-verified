@@ -1,0 +1,24 @@
+sideword/1  sphinx/io.py  23 records  ~660 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+SphinxBaseReader                                          doc    5L
+SphinxBaseReader.setup#assign:self._app                   trail  1L
+SphinxBaseReader.get_transforms#assign:unused             lead   1L
+SphinxBaseReader.new_document                             doc    3L
+SphinxBaseReader.new_document#assign:document.__class__   trail  1L
+SphinxBaseReader.new_document#assign:document.transformer lead   1L
+SphinxBaseReader.new_document#assign:reporter             lead   1L
+SphinxStandaloneReader                                    doc    3L
+SphinxStandaloneReader.read_source                        doc    1L
+SphinxStandaloneReader.read_source#assign:arg             lead   1L
+SphinxI18nReader                                          doc    7L
+SphinxDummyWriter                                         doc    1L
+SphinxDummyWriter.supported#item:'html'                   trail  1L
+SphinxDummySourceClass                                    doc    1L
+SphinxFileInput                                           doc    1L
+read_doc                                                  doc    1L
+read_doc#assign:error_handler                             lead   1L
+read_doc#if:parser.__class__.__name__ == 'CommonMarkParser' and parser.settings_spec == ()/assign:parser.settings_spec lead   5L
+read_doc#if:input_class/assign:source                     lead   1L
+read_doc#if:input_class/else/assign:pub                   lead   1L

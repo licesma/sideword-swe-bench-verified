@@ -1,13 +1,3 @@
-"""
-    sphinx.ext.doctest
-    ~~~~~~~~~~~~~~~~~~
-
-    Mimic doctest by automatically executing code snippets and checking
-    their results.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import doctest
 import re
@@ -34,8 +24,7 @@ from sphinx.util.docutils import SphinxDirective
 from sphinx.util.osutil import relpath
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
     from sphinx.application import Sphinx
 
@@ -70,12 +59,8 @@ def is_allowed_version(spec: str, version: str) -> bool:
     return Version(version) in SpecifierSet(spec)
 
 
-# set up the necessary directives
 
 class TestDirective(SphinxDirective):
-    """
-    Base class for doctest-related directives.
-    """
 
     has_content = True
     required_arguments = 0
@@ -83,13 +68,10 @@ class TestDirective(SphinxDirective):
     final_argument_whitespace = True
 
     def run(self) -> List[Node]:
-        # use ordinary docutils nodes for test code: they get special attributes
-        # so that our builder recognizes them, and the other builders are happy.
         code = '\n'.join(self.content)
         test = None
         if self.name == 'doctest':
             if '<BLANKLINE>' in code:
-                # convert <BLANKLINE>s to ordinary blank lines for presentation
                 test = code
                 code = blankline_re.sub('', code)
             if doctestopt_re.search(code) and 'no-trim-doctest-flags' not in self.options:
@@ -106,24 +88,21 @@ class TestDirective(SphinxDirective):
         node = nodetype(code, code, testnodetype=self.name, groups=groups)
         self.set_source_info(node)
         if test is not None:
-            # only save if it differs from code
             node['test'] = test
         if self.name == 'doctest':
             if self.config.highlight_language in ('py', 'python'):
                 node['language'] = 'pycon'
             else:
-                node['language'] = 'pycon3'  # default
+                node['language'] = 'pycon3'
         elif self.name == 'testcode':
             if self.config.highlight_language in ('py', 'python'):
                 node['language'] = 'python'
             else:
-                node['language'] = 'python3'  # default
+                node['language'] = 'python3'
         elif self.name == 'testoutput':
-            # don't try to highlight output
             node['language'] = 'none'
         node['options'] = {}
         if self.name in ('doctest', 'testoutput') and 'options' in self.options:
-            # parse doctest-like output comparison flags
             option_strings = self.options['options'].replace(',', ' ').split()
             for option in option_strings:
                 prefix, option_name = option[0], option[1:]
@@ -145,7 +124,7 @@ class TestDirective(SphinxDirective):
                 python_version = '.'.join([str(v) for v in sys.version_info[:3]])
                 if not is_allowed_version(spec, python_version):
                     flag = doctest.OPTIONFLAGS_BY_NAME['SKIP']
-                    node['options'][flag] = True  # Skip the test
+                    node['options'][flag] = True
             except InvalidSpecifier:
                 self.state.document.reporter.warning(
                     __("'%s' is not a valid pyversion option") % spec,
@@ -202,7 +181,6 @@ class TestoutputDirective(TestDirective):
 parser = doctest.DocTestParser()
 
 
-# helper classes
 
 class TestGroup:
     def __init__(self, name: str) -> None:
@@ -263,14 +241,10 @@ class SphinxDocTestRunner(doctest.DocTestRunner):
 
     def _DocTestRunner__patched_linecache_getlines(self, filename: str,
                                                    module_globals: Any = None) -> Any:
-        # this is overridden from DocTestRunner adding the try-except below
         m = self._DocTestRunner__LINECACHE_FILENAME_RE.match(filename)  # type: ignore
         if m and m.group('name') == self.test.name:
             try:
                 example = self.test.examples[int(m.group('examplenum'))]
-            # because we compile multiple doctest blocks with the same name
-            # (viz. the group name) this might, for outer stack frames in a
-            # traceback, get the wrong test which might not have enough examples
             except IndexError:
                 pass
             else:
@@ -278,25 +252,15 @@ class SphinxDocTestRunner(doctest.DocTestRunner):
         return self.save_linecache_getlines(filename, module_globals)  # type: ignore
 
 
-# the new builder -- use sphinx-build.py -b doctest to run
 
 class DocTestBuilder(Builder):
-    """
-    Runs test snippets in the documentation.
-    """
     name = 'doctest'
     epilog = __('Testing of doctests in the sources finished, look at the '
                 'results in %(outdir)s/output.txt.')
 
     def init(self) -> None:
-        # default options
         self.opt = self.config.doctest_default_flags
 
-        # HACK HACK HACK
-        # doctest compiles its snippets with type 'single'. That is nice
-        # for doctest examples but unusable for multi-statement code such
-        # as setup code -- to be able to use doctest error reporting with
-        # that code nevertheless, we monkey-patch the "compile" it uses.
         doctest.compile = self.compile  # type: ignore
 
         sys.path[0:0] = self.config.doctest_path
@@ -335,7 +299,6 @@ class DocTestBuilder(Builder):
         return self.env.found_docs
 
     def finish(self) -> None:
-        # write executive summary
         def s(v: int) -> str:
             return 's' if v != 1 else ''
         repl = (self.total_tries, s(self.total_tries),
@@ -362,13 +325,10 @@ Doctest summary
 
         logger.info(bold('running tests...'))
         for docname in build_docnames:
-            # no need to resolve the doctree
             doctree = self.env.get_doctree(docname)
             self.test_doc(docname, doctree)
 
     def get_filename_for_node(self, node: Node, docname: str) -> str:
-        """Try to get the file which actually contains the doctest, not the
-        filename of the document it's included in."""
         try:
             filename = relpath(node.source, self.env.srcdir)\
                 .rsplit(':docstring of ', maxsplit=1)[0]
@@ -378,17 +338,9 @@ Doctest summary
 
     @staticmethod
     def get_line_number(node: Node) -> int:
-        """Get the real line number or admit we don't know."""
-        # TODO:  Work out how to store or calculate real (file-relative)
-        #       line numbers for doctest blocks in docstrings.
         if ':docstring of ' in path.basename(node.source or ''):
-            # The line number is given relative to the stripped docstring,
-            # not the file.  This is correct where it is set, in
-            # `docutils.nodes.Node.setup_child`, but Sphinx should report
-            # relative to the file, not the docstring.
             return None
         if node.line is not None:
-            # TODO: find the root cause of this off by one error.
             return node.line - 1
         return None
 
@@ -469,7 +421,6 @@ Doctest summary
                   (docname, '-' * len(docname)))
         for group in groups.values():
             self.test_group(group)
-        # Separately count results from setup code
         res_f, res_t = self.setup_runner.summarize(self._out, verbose=False)
         self.setup_failures += res_f
         self.setup_tries += res_t
@@ -496,27 +447,22 @@ Doctest summary
                 examples.append(example)
             if not examples:
                 return True
-            # simulate a doctest with the code
             sim_doctest = doctest.DocTest(examples, {},
                                           '%s (%s code)' % (group.name, what),
                                           testcodes[0].filename, 0, None)
             sim_doctest.globs = ns
             old_f = runner.failures
-            self.type = 'exec'  # the snippet may contain multiple statements
+            self.type = 'exec'
             runner.run(sim_doctest, out=self._warn_out, clear_globs=False)
             if runner.failures > old_f:
                 return False
             return True
 
-        # run the setup code
         if not run_setup_cleanup(self.setup_runner, group.setup, 'setup'):
-            # if setup failed, don't run the group
             return
 
-        # run the tests
         for code in group.tests:
             if len(code) == 1:
-                # ordinary doctests (code/output interleaved)
                 try:
                     test = parser.get_doctest(code[0].code, {}, group.name,
                                               code[0].filename, code[0].lineno)
@@ -527,18 +473,14 @@ Doctest summary
                 if not test.examples:
                     continue
                 for example in test.examples:
-                    # apply directive's comparison options
                     new_opt = code[0].options.copy()
                     new_opt.update(example.options)
                     example.options = new_opt
-                self.type = 'single'  # as for ordinary doctests
+                self.type = 'single'
             else:
-                # testcode and output separate
                 output = code[1].code if code[1] else ''
                 options = code[1].options if code[1] else {}
-                # disable <BLANKLINE> processing as it is not needed
                 options[doctest.DONT_ACCEPT_BLANKLINE] = True
-                # find out if we're testing an exception
                 m = parser._EXCEPTION_RE.match(output)  # type: ignore
                 if m:
                     exc_msg = m.group('msg')
@@ -548,13 +490,10 @@ Doctest summary
                                           lineno=code[0].lineno, options=options)
                 test = doctest.DocTest([example], {}, group.name,
                                        code[0].filename, code[0].lineno, None)
-                self.type = 'exec'  # multiple statements again
-            # DocTest.__init__ copies the globs namespace, which we don't want
+                self.type = 'exec'
             test.globs = ns
-            # also don't clear the globs namespace after running the doctest
             self.test_runner.run(test, out=self._warn_out, clear_globs=False)
 
-        # run the cleanup
         run_setup_cleanup(self.cleanup_runner, group.cleanup, 'cleanup')
 
 
@@ -565,7 +504,6 @@ def setup(app: "Sphinx") -> Dict[str, Any]:
     app.add_directive('testcode', TestcodeDirective)
     app.add_directive('testoutput', TestoutputDirective)
     app.add_builder(DocTestBuilder)
-    # this config value adds to sys.path
     app.add_config_value('doctest_path', [], False)
     app.add_config_value('doctest_test_doctest_blocks', 'default', False)
     app.add_config_value('doctest_global_setup', '', False)

@@ -1,0 +1,4 @@
+sideword/1  sphinx/builders/html/transforms.py  3 records  ~180 tok
+<module>                                                  doc   9L
+KeyboardTransform                                         doc   16L
+KeyboardTransform.run#for:node in self.document.traverse(matcher)/while:parts/try/assign:sep lead  1L

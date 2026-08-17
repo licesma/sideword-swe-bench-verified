@@ -1,0 +1,10 @@
+sideword/1  utils/checks.py  9 records  ~330 tok
+<module>                                                  doc   9L
+flake8ext                                                 doc   1L
+sphinx_has_header                                         doc   7L
+sphinx_has_header#if:line_number != 1 or len(lines) < 10  lead  2L
+sphinx_has_header#if:os.path.samefile(filename, './sphinx/util/smartypants.py') lead  4L
+sphinx_has_header#assign:mod_name                         lead  1L
+sphinx_has_header#assign:offset~1                         lead  1L
+sphinx_has_header#for:lno, line in enumerate(lines)/if:lno == 0/elif:doc_open/if:line == '"""\n'/if:lno <= 3 lead  1L
+sphinx_has_header#assign:license                          lead  1L

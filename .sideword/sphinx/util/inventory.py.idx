@@ -1,0 +1,11 @@
+sideword/1  sphinx/util/inventory.py  10 records  ~430 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.builders                  lead  1L
+InventoryFileReader                                       doc   4L
+InventoryFile.load_v1#for:line in stream.readlines()/if:type == 'mod' lead  1L
+InventoryFile.load_v2#for:line in stream.read_compressed_lines()/assign:m lead  1L
+InventoryFile.load_v2#for:line in stream.read_compressed_lines()/if:':' not in type/continue lead  3L
+InventoryFile.load_v2#for:line in stream.read_compressed_lines()/if:type == 'py:module' and type in invdata and name in invdata[type]/continue lead  4L
+InventoryFile.dump#with:open(os.path.join(filename), 'wb')/call:f.write~1 lead  1L
+InventoryFile.dump#with:open(os.path.join(filename), 'wb')/assign:compressor lead  1L
+InventoryFile.dump#with:open(os.path.join(filename), 'wb')/for:domainname, domain in sorted(env.domains.items())/for:name, dispname, typ, docname, anchor, prio in sorted(domain.get_objects())/if:anchor.endswith(name)/assign:anchor lead  1L

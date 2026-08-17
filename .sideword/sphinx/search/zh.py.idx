@@ -1,0 +1,4 @@
+sideword/1  sphinx/search/zh.py  3 records  ~140 tok
+<module>                                         doc   9L
+SearchChinese                                    doc   3L
+SearchChinese.stem#assign:should_not_be_stemmed  lead  3L

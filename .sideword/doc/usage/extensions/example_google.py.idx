@@ -1,0 +1,15 @@
+sideword/1  doc/usage/extensions/example_google.py  14 records  ~1900 tok
+<module>                               doc    33L
+function_with_types_in_docstring       doc    17L
+function_with_pep484_type_annotations  doc    10L
+module_level_function                  doc    48L
+ExampleError                           doc    20L
+ExampleClass                           doc    15L
+ExampleClass.__init__                  doc    18L
+ExampleClass.attr3                     trail  1L
+ExampleClass.attr4                     lead   1L
+ExampleClass.readonly_property         doc    1L
+ExampleClass.readwrite_property~1      doc    6L
+ExampleClass.example_method            doc    13L
+ExampleClass.__special__               doc    13L
+ExampleClass._private                  doc    12L

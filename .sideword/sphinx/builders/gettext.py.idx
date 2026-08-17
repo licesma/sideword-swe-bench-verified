@@ -1,0 +1,22 @@
+sideword/1  sphinx/builders/gettext.py  21 records  ~630 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:DefaultDict          trail  1L
+POHEADER                                                  trail  1L
+Message                                                   doc    1L
+Catalog                                                   doc    1L
+Catalog.messages                                          post   1L
+Catalog.metadata                                          post   1L
+Catalog.add#if:not hasattr(origin, 'uid')/return          lead   2L
+Catalog.add#if:msg not in self.metadata                   trail  1L
+MsgOrigin                                                 doc    3L
+GettextRenderer.__init__#assign:self.env.filters['e']     lead   1L
+I18nTags                                                  doc    5L
+I18nBuilder                                               doc    3L
+I18nBuilder.versioning_compare                            post   1L
+I18nBuilder.write_doc#if:'index' in self.env.config.gettext_additional_targets/for:node, entries in traverse_translatable_index(doctree) lead   1L
+I18nBuilder.write_doc#if:'index' in self.env.config.gettext_additional_targets/for:node, entries in traverse_translatable_index(doctree)/for:typ, msg, tid, main, key_ in entries/for:m in split_index_msg(typ, msg)/if:typ == 'pair' and m in pairindextypes.values()/continue lead   2L
+timestamp                                                 lead   1L
+source_date_epoch                                         lead   2L
+MessageCatalogBuilder                                     doc    3L
+MessageCatalogBuilder.finish#for:textdomain, catalog in status_iterator(self.catalogs.items(), __("writing message catalogs... "), "darkgreen", len(self.catalogs), self.app.verbosity, lambda textdomain__: textdomain__[0])/call:ensuredir lead   1L

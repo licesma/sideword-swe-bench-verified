@@ -1,0 +1,6 @@
+sideword/1  doc/conf.py  5 records  ~120 tok
+<module>                       lead  1L
+latex_elements#key:printindex  lead  1L
+locale_dirs                    lead  1L
+<module>#import:sphinx~2       lead  1L
+setup#import:sphinx.util       lead  1L

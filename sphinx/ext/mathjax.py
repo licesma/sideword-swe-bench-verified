@@ -1,14 +1,3 @@
-"""
-    sphinx.ext.mathjax
-    ~~~~~~~~~~~~~~~~~~
-
-    Allow `MathJax <https://www.mathjax.org/>`_ to be used to display math in
-    Sphinx's HTML writer -- requires the MathJax JavaScript library on your
-    webserver/computer.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import json
 from typing import Any, Dict, cast
@@ -41,7 +30,6 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
         self.body.append('</div>')
         raise nodes.SkipNode
 
-    # necessary to e.g. set the id property correctly
     if node['number']:
         number = get_node_equation_number(self, node)
         self.body.append('<span class="eqno">(%s)' % number)
@@ -49,7 +37,7 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
         self.body.append('</span>')
     self.body.append(self.builder.config.mathjax_display[0])
     parts = [prt for prt in node.astext().split('\n\n') if prt.strip()]
-    if len(parts) > 1:  # Add alignment if there are more than 1 equation
+    if len(parts) > 1:
         self.body.append(r' \begin{align}\begin{aligned}')
     for i, part in enumerate(parts):
         part = self.encode(part)
@@ -57,9 +45,9 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
             self.body.append(r'\begin{split}' + part + r'\end{split}')
         else:
             self.body.append(part)
-        if i < len(parts) - 1:  # append new line if not the last equation
+        if i < len(parts) - 1:
             self.body.append(r'\\')
-    if len(parts) > 1:  # Add alignment if there are more than 1 equation
+    if len(parts) > 1:
         self.body.append(r'\end{aligned}\end{align} ')
     self.body.append(self.builder.config.mathjax_display[1])
     self.body.append('</div>\n')
@@ -76,7 +64,6 @@ def install_mathjax(app: Sphinx, env: BuildEnvironment) -> None:
     builder = cast(StandaloneHTMLBuilder, app.builder)
     domain = cast(MathDomain, env.get_domain('math'))
     if domain.has_equations():
-        # Enable mathjax only if equations exists
         options = {'async': 'async'}
         if app.config.mathjax_options:
             options.update(app.config.mathjax_options)
@@ -92,8 +79,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
                                (html_visit_math, None),
                                (html_visit_displaymath, None))
 
-    # more information for mathjax secure url is here:
-    # https://docs.mathjax.org/en/latest/start.html#secure-access-to-the-cdn
     app.add_config_value('mathjax_path',
                          'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?'
                          'config=TeX-AMS-MML_HTMLorMML', 'html')

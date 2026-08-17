@@ -1,0 +1,12 @@
+sideword/1  sphinx/pycode/ast.py  11 records  ~290 tok
+<module>                                                  doc    9L
+<module>#if:sys.version_info > (3, 8)/else/try/import:typed_ast lead   1L
+parse                                                     doc    4L
+parse#try/return                                          lead   1L
+parse#try/except:TypeError/return                         lead   2L
+unparse                                                   doc    1L
+_UnparseVisitor                                           lead   1L
+_UnparseVisitor._visit_arg_with_default                   doc    1L
+_UnparseVisitor.visit_arguments#if:hasattr(node, "posonlyargs")~1 trail  1L
+_UnparseVisitor.visit_arguments#if:hasattr(node, "posonlyargs")~2 trail  1L
+_UnparseVisitor.visit_Bytes                               lead   1L

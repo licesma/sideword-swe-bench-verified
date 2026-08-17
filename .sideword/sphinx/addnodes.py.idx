@@ -1,0 +1,63 @@
+sideword/1  sphinx/addnodes.py  62 records  ~1740 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.application               lead  1L
+document                                                  doc   8L
+document.set_id#if:docutils.__version_info__ < (0, 17)/for:node_id in node['ids'] lead  1L
+translatable                                              doc   12L
+translatable.preserve_original_messages                   doc   1L
+translatable.apply_translated_message                     doc   1L
+translatable.extract_original_messages                    doc   4L
+not_smartquotable                                         doc   1L
+toctree                                                   doc   1L
+toctree.preserve_original_messages#assign:rawentries      lead  1L
+toctree.preserve_original_messages#if:self.get('caption') lead  1L
+toctree.apply_translated_message#for:i, (title, docname) in enumerate(self['entries']) lead  1L
+toctree.apply_translated_message#if:self.get('rawcaption') == original_message lead  1L
+toctree.extract_original_messages#call:messages.extend    lead  1L
+toctree.extract_original_messages#if:'rawcaption' in self lead  1L
+desc                                                      lead  1L
+desc                                                      doc   5L
+desc_signature                                            doc   8L
+desc_signature_line                                       doc   5L
+desc_addname                                              lead  1L
+desc_addname                                              doc   1L
+desc_classname                                            lead  1L
+desc_type                                                 doc   1L
+desc_returns                                              doc   1L
+desc_name                                                 doc   1L
+desc_parameterlist                                        doc   1L
+desc_parameter                                            doc   1L
+desc_optional                                             doc   1L
+desc_annotation                                           doc   1L
+desc_content                                              doc   4L
+desc_sig_element                                          doc   1L
+desc_sig_name                                             doc   1L
+desc_sig_operator                                         doc   1L
+desc_sig_punctuation                                      doc   1L
+versionmodified                                           lead  1L
+versionmodified                                           doc   5L
+seealso                                                   doc   1L
+productionlist                                            doc   4L
+production                                                doc   1L
+index                                                     lead  1L
+index                                                     doc   12L
+centered                                                  doc   1L
+acks                                                      doc   1L
+hlist                                                     doc   3L
+hlistcol                                                  doc   1L
+compact_paragraph                                         doc   1L
+glossary                                                  doc   1L
+only                                                      doc   1L
+start_of_file                                             lead  1L
+start_of_file                                             doc   1L
+highlightlang                                             doc   3L
+tabular_col_spec                                          doc   1L
+meta                                                      doc   3L
+pending_xref                                              lead  1L
+pending_xref                                              doc   6L
+number_reference                                          doc   1L
+download_reference                                        doc   1L
+literal_emphasis                                          doc   3L
+literal_strong                                            doc   3L
+abbreviation                                              doc   4L
+manpage                                                   doc   1L

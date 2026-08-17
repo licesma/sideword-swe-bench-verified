@@ -1,0 +1,41 @@
+sideword/1  sphinx/transforms/__init__.py  40 records  ~1330 tok
+<module>                                                  doc   9L
+<module>#if:False/import:sphinx.application               lead  1L
+SphinxTransform                                           doc   5L
+SphinxTransform.app                                       doc   1L
+SphinxTransform.env                                       doc   1L
+SphinxTransform.config                                    doc   1L
+SphinxTransformer                                         doc   3L
+SphinxTransformer.apply_transforms#if:isinstance(self.document, nodes.document)/else/try lead  1L
+DefaultSubstitutions                                      doc   3L
+DefaultSubstitutions.default_priority                     lead  1L
+DefaultSubstitutions.apply#assign:to_handle               lead  1L
+DefaultSubstitutions.apply#for:ref in self.document.traverse(nodes.substitution_reference)/if:refname in to_handle/if:refname == 'today' and not text/assign:text lead  1L
+MoveModuleTargets                                         doc   6L
+MoveModuleTargets.apply#for:node in self.document.traverse(nodes.target)/if:not node['ids']/continue post  1L
+HandleCodeBlocks                                          doc   3L
+HandleCodeBlocks.apply#for:node in self.document.traverse(nodes.block_quote) lead  1L
+HandleCodeBlocks.apply#for:node in self.document.traverse(nodes.block_quote) post  10L
+AutoNumbering                                             doc   3L
+SortIds                                                   doc   3L
+ApplySourceWorkaround                                     doc   3L
+AutoIndexUpgrader                                         doc   3L
+ExtraTranslatableNodes                                    doc   3L
+UnreferencedFootnotesDetector                             doc   3L
+UnreferencedFootnotesDetector.apply#for:node in self.document.footnotes/if:node['names'] == []/pass lead  1L
+DoctestTransform                                          doc   1L
+FigureAligner                                             doc   3L
+FilterSystemMessages                                      doc   1L
+SphinxContentsFilter                                      doc   4L
+SphinxSmartQuotes                                         doc   5L
+SphinxSmartQuotes.smartquotes_action                      lead  1L
+SphinxSmartQuotes.is_available#if:self.document.settings.smart_quotes is False/return lead  1L
+SphinxSmartQuotes.is_available#if:self.document.settings.smart_quotes is False/elif:self.config.smartquotes is False/return lead  1L
+SphinxSmartQuotes.is_available#if:self.document.settings.smart_quotes is False/elif:self.app.builder.name in builders/return lead  1L
+SphinxSmartQuotes.is_available#if:self.document.settings.smart_quotes is False/elif:self.config.language in languages/return lead  1L
+SphinxSmartQuotes.is_available#assign:language            lead  1L
+SphinxSmartQuotes.get_tokens#for:txtnode in txtnodes      lead  2L
+SphinxSmartQuotes.get_tokens#for:txtnode in txtnodes/if:is_smartquotable(txtnode)/if:docutils.__version_info__ >= (0, 16)/assign:text lead  1L
+SphinxSmartQuotes.get_tokens#for:txtnode in txtnodes/if:is_smartquotable(txtnode)/else/yield lead  1L
+DoctreeReadEvent                                          doc   1L
+ManpageLink                                               doc   1L

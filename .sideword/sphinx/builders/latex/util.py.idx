@@ -1,0 +1,6 @@
+sideword/1  sphinx/builders/latex/util.py  5 records  ~210 tok
+<module>                                                  doc    9L
+ExtBabel.language_name#if:language == 'ngerman' and self.use_polyglossia/return lead   2L
+ExtBabel.language_name#if:language == 'ngerman' and self.use_polyglossia/elif:language_code.startswith('zh')/return trail  1L
+ExtBabel.language_name#if:language == 'ngerman' and self.use_polyglossia/else/return trail  1L
+ExtBabel.get_mainlanguage_options                         doc    1L

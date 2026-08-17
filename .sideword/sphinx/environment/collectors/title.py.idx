@@ -1,0 +1,7 @@
+sideword/1  sphinx/environment/collectors/title.py  6 records  ~240 tok
+<module>                                                  doc   9L
+TitleCollector                                            doc   1L
+TitleCollector.process_doc                                doc   3L
+TitleCollector.process_doc#if:'title' in doctree          lead  2L
+TitleCollector.process_doc#for:node in doctree.traverse(nodes.section) lead  1L
+TitleCollector.process_doc#for:node in doctree.traverse(nodes.section)/else/assign:titlenode lead  1L

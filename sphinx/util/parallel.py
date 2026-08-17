@@ -1,12 +1,3 @@
-"""
-    sphinx.util.parallel
-    ~~~~~~~~~~~~~~~~~~~~
-
-    Parallel building utilities.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 import platform
@@ -27,17 +18,12 @@ from sphinx.util import logging
 logger = logging.getLogger(__name__)
 
 
-# our parallel functionality only works for the forking Process
-#
-# Note: "fork" is not recommended on macOS and py38+.
-#       see https://bugs.python.org/issue33725
 parallel_available = (multiprocessing and
                       (os.name == 'posix') and
                       not (sys.version_info > (3, 8) and platform.system() == 'Darwin'))
 
 
 class SerialTasks:
-    """Has the same interface as ParallelTasks, but executes tasks directly."""
 
     def __init__(self, nproc: int = 1) -> None:
         pass
@@ -55,23 +41,15 @@ class SerialTasks:
 
 
 class ParallelTasks:
-    """Executes *nproc* tasks in parallel after forking."""
 
     def __init__(self, nproc: int) -> None:
         self.nproc = nproc
-        # (optional) function performed by each task on the result of main task
         self._result_funcs = {}  # type: Dict[int, Callable]
-        # task arguments
         self._args = {}  # type: Dict[int, List[Any]]
-        # list of subprocesses (both started and waiting)
         self._procs = {}  # type: Dict[int, multiprocessing.Process]
-        # list of receiving pipe connections of running subprocesses
         self._precvs = {}  # type: Dict[int, Any]
-        # list of receiving pipe connections of waiting subprocesses
         self._precvsWaiting = {}  # type: Dict[int, Any]
-        # number of working subprocesses
         self._pworking = 0
-        # task number of each subprocess
         self._taskid = 0
 
     def _process(self, pipe: Any, func: Callable, arg: Any) -> None:
@@ -129,16 +107,13 @@ class ParallelTasks:
 
 
 def make_chunks(arguments: Sequence[str], nproc: int, maxbatch: int = 10) -> List[Any]:
-    # determine how many documents to read in one go
     nargs = len(arguments)
     chunksize = nargs // nproc
     if chunksize >= maxbatch:
-        # try to improve batch size vs. number of batches
         chunksize = int(sqrt(nargs / nproc * maxbatch))
     if chunksize == 0:
         chunksize = 1
     nchunks, rest = divmod(nargs, chunksize)
     if rest:
         nchunks += 1
-    # partition documents in "chunks" that will be written by one Process
     return [arguments[i * chunksize:(i + 1) * chunksize] for i in range(nchunks)]

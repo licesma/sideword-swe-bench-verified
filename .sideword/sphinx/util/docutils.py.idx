@@ -1,0 +1,62 @@
+sideword/1  sphinx/util/docutils.py  61 records  ~1880 tok
+<module>                                                  doc    9L
+<module>#if:False/import:typing                           lead   1L
+<module>#if:False/import:typing/item:Type                 trail  1L
+docutils_namespace                                        doc    1L
+is_directive_registered                                   doc    1L
+register_directive                                        doc    5L
+is_role_registered                                        doc    1L
+register_role                                             doc    5L
+unregister_role                                           doc    1L
+is_node_registered                                        doc    1L
+register_node                                             doc    5L
+unregister_node                                           doc    4L
+patched_get_language                                      doc    5L
+patched_get_language#try/finally/assign:docutils.languages.get_language lead   1L
+using_user_docutils_conf                                  doc    1L
+patch_docutils                                            doc    1L
+sphinx_domains                                            doc    3L
+sphinx_domains.lookup_domain_element                      doc    3L
+sphinx_domains.lookup_domain_element#if:':' in name       lead   1L
+sphinx_domains.lookup_domain_element#if:':' in name/else  lead   1L
+sphinx_domains.lookup_domain_element#assign:element       lead   1L
+LoggingReporter.from_reporter                             doc    1L
+NullReporter                                              doc    1L
+switch_source_input                                       doc    1L
+switch_source_input#try/assign:get_source_and_line        lead   1L
+switch_source_input#try/assign:state_machine              lead   1L
+switch_source_input#try/finally/assign:state.memo.reporter.get_source_and_line lead   1L
+SphinxFileOutput                                          doc    1L
+SphinxFileOutput.write#if:self.destination_path and self.autoclose and 'b' not in self.mode and self.overwrite_if_changed and os.path.exists(self.destination_path)/with:open(self.destination_path, encoding=self.encoding)/if:f.read() == data lead   1L
+SphinxDirective                                           doc    7L
+SphinxDirective.env                                       doc    1L
+SphinxDirective.config                                    doc    1L
+SphinxDirective.get_source_info                           doc    1L
+SphinxDirective.set_source_info                           doc    1L
+SphinxRole                                                doc    7L
+SphinxRole.name                                           trail  1L
+SphinxRole.rawtext                                        trail  1L
+SphinxRole.text                                           trail  1L
+SphinxRole.lineno                                         trail  1L
+SphinxRole.inliner                                        trail  1L
+SphinxRole.options                                        trail  1L
+SphinxRole.options                                        post   1L
+SphinxRole.content                                        trail  1L
+SphinxRole.content                                        post   1L
+SphinxRole.__call__#if:name                               lead   1L
+SphinxRole.env                                            doc    1L
+SphinxRole.config                                         doc    1L
+ReferenceRole                                             doc    6L
+ReferenceRole.has_explicit_title                          trail  1L
+ReferenceRole.disabled                                    trail  1L
+ReferenceRole.title                                       trail  1L
+ReferenceRole.target                                      trail  1L
+ReferenceRole.explicit_title_re                           lead   1L
+ReferenceRole.__call__#assign:self.disabled               lead   1L
+SphinxTranslator                                          doc    10L
+SphinxTranslator.dispatch_visit                           doc    8L
+SphinxTranslator.dispatch_departure                       doc    8L
+__document_cache__                                        lead   2L
+new_document                                              doc    6L
+new_document#if:settings is None/assign:settings          lead   1L
+new_document#import:sphinx                                lead   1L

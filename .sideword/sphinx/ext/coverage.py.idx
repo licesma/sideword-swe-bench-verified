@@ -1,0 +1,14 @@
+sideword/1  sphinx/ext/coverage.py  13 records  ~620 tok
+<module>                                                  doc   10L
+write_header                                              lead  1L
+CoverageBuilder                                           doc   3L
+CoverageBuilder.build_c_coverage#assign:c_objects         lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:name[0] == '_' lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:name[0] == '_'/continue lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:not hasattr(obj, '__module__')/continue lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:obj.__module__ != mod_name/continue lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:inspect.isfunction(obj)/elif:inspect.isclass(obj)/for:exp in self.cls_ignorexps/else/if:full_name not in objects/assign:classes[name] lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:inspect.isfunction(obj)/elif:inspect.isclass(obj)/for:exp in self.cls_ignorexps/else/for:attr_name in dir(obj)/if:attr_name[0] == '_'/continue lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:inspect.isfunction(obj)/elif:inspect.isclass(obj)/for:exp in self.cls_ignorexps/else/for:attr_name in dir(obj)/if:skip_undoc and not attr.__doc__/continue lead  1L
+CoverageBuilder.build_py_coverage#for:mod_name in modules/for:name, obj in inspect.getmembers(mod)/if:inspect.isfunction(obj)/elif:inspect.isclass(obj)/for:exp in self.cls_ignorexps/else/if:attrs/assign:classes[name] lead  1L
+CoverageBuilder.finish#assign:picklepath                  lead  1L

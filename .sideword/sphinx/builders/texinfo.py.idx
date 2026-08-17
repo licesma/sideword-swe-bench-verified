@@ -1,0 +1,9 @@
+sideword/1  sphinx/builders/texinfo.py  8 records  ~220 tok
+<module>                                                  doc    9L
+TexinfoBuilder                                            doc    3L
+TexinfoBuilder.get_outdated_docs#return                   trail  1L
+TexinfoBuilder.get_relative_uri#return                    lead   1L
+TexinfoBuilder.titles                                     lead   1L
+TexinfoBuilder.assemble_doctree#if:toctree_only/assign:new_tree~1 lead   2L
+TexinfoBuilder.assemble_doctree#for:pendingnode in largetree.traverse(addnodes.pending_xref) lead   1L
+default_texinfo_documents                                 doc    1L

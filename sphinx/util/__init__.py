@@ -1,12 +1,3 @@
-"""
-    sphinx.util
-    ~~~~~~~~~~~
-
-    Utility functions for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import fnmatch
 import functools
@@ -38,27 +29,22 @@ from sphinx.util.console import bold, colorize, strip_colors, term_width_line  #
 from sphinx.util.matching import patfilter  # noqa
 from sphinx.util.nodes import (caption_ref_re, explicit_title_re,  # noqa
                                nested_parse_with_titles, split_explicit_title)
-# import other utilities; partly for backwards compatibility, so don't
-# prune unused ones indiscriminately
 from sphinx.util.osutil import (SEP, copyfile, copytimes, ensuredir, make_filename,  # noqa
                                 movefile, mtimes_of_files, os_path, relative_uri, walk)
 from sphinx.util.typing import PathMatcher
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
     from sphinx.application import Sphinx
 
 
 logger = logging.getLogger(__name__)
 
-# Generally useful regular expressions.
 ws_re = re.compile(r'\s+')                      # type: Pattern
 url_re = re.compile(r'(?P<schema>.+)://.*')     # type: Pattern
 
 
-# High-level utility functions.
 
 def docname_join(basedocname: str, docname: str) -> str:
     return posixpath.normpath(
@@ -66,20 +52,14 @@ def docname_join(basedocname: str, docname: str) -> str:
 
 
 def path_stabilize(filepath: str) -> str:
-    "normalize path separater and unicode string"
     newpath = filepath.replace(os.path.sep, SEP)
     return unicodedata.normalize('NFC', newpath)
 
 
 def get_matching_files(dirname: str,
                        exclude_matchers: Tuple[PathMatcher, ...] = ()) -> Iterable[str]:  # NOQA
-    """Get all file names in a directory, recursively.
-
-    Exclude files and dirs matching some matcher in *exclude_matchers*.
-    """
-    # dirname is a normalized absolute path.
     dirname = path.normpath(path.abspath(dirname))
-    dirlen = len(dirname) + 1    # exclude final os.path.sep
+    dirlen = len(dirname) + 1
 
     for root, dirs, files in os.walk(dirname, followlinks=True):
         relativeroot = root[dirlen:]
@@ -100,11 +80,6 @@ def get_matching_files(dirname: str,
 
 def get_matching_docs(dirname: str, suffixes: List[str],
                       exclude_matchers: Tuple[PathMatcher, ...] = ()) -> Iterable[str]:
-    """Get all file names (without suffixes) matching a suffix in a directory,
-    recursively.
-
-    Exclude files and dirs matching a pattern in *exclude_patterns*.
-    """
     warnings.warn('get_matching_docs() is now deprecated. Use get_matching_files() instead.',
                   RemovedInSphinx40Warning, stacklevel=2)
     suffixpatterns = ['*' + s for s in suffixes]
@@ -118,18 +93,12 @@ def get_matching_docs(dirname: str, suffixes: List[str],
 def get_filetype(source_suffix: Dict[str, str], filename: str) -> str:
     for suffix, filetype in source_suffix.items():
         if filename.endswith(suffix):
-            # If default filetype (None), considered as restructuredtext.
             return filetype or 'restructuredtext'
     else:
         raise FiletypeNotFoundError
 
 
 class FilenameUniqDict(dict):
-    """
-    A dictionary that automatically generates unique names for its keys,
-    interpreted as filenames, and keeps track of a set of docnames they
-    appear in.  Used for images and downloadable files in the environment.
-    """
     def __init__(self) -> None:
         self._existing = set()  # type: Set[str]
 
@@ -167,14 +136,6 @@ class FilenameUniqDict(dict):
 
 
 def md5(data=b'', **kwargs):
-    """Wrapper around hashlib.md5
-
-    Attempt call with 'usedforsecurity=False' if we get a ValueError, which happens when
-    OpenSSL FIPS mode is enabled:
-    ValueError: error:060800A3:digital envelope routines:EVP_DigestInit_ex:disabled for fips
-
-    See: https://github.com/sphinx-doc/sphinx/issues/7611
-    """
 
     try:
         return hashlib.md5(data, **kwargs)  # type: ignore
@@ -183,12 +144,6 @@ def md5(data=b'', **kwargs):
 
 
 def sha1(data=b'', **kwargs):
-    """Wrapper around hashlib.sha1
-
-    Attempt call with 'usedforsecurity=False' if we get a ValueError
-
-    See: https://github.com/sphinx-doc/sphinx/issues/7611
-    """
 
     try:
         return hashlib.sha1(data, **kwargs)  # type: ignore
@@ -197,11 +152,6 @@ def sha1(data=b'', **kwargs):
 
 
 class DownloadFiles(dict):
-    """A special dictionary for download files.
-
-    .. important:: This class would be refactored in nearly future.
-                   Hence don't hack this directly.
-    """
 
     def add_file(self, docname: str, filename: str) -> str:
         if filename not in self:
@@ -236,7 +186,6 @@ _DEBUG_HEADER = '''\
 
 
 def save_traceback(app: "Sphinx") -> str:
-    """Save the current exception's traceback in a temporary file."""
     import platform
 
     import docutils
@@ -273,11 +222,6 @@ def save_traceback(app: "Sphinx") -> str:
 
 
 def get_module_source(modname: str) -> Tuple[str, str]:
-    """Try to find the source code for a module.
-
-    Can return ('file', 'filename') in which case the source is in the given
-    file, or ('string', 'source') which which case the source is the string.
-    """
     warnings.warn('get_module_source() is deprecated.',
                   RemovedInSphinx40Warning, stacklevel=2)
     try:
@@ -321,13 +265,9 @@ def get_module_source(modname: str) -> Tuple[str, str]:
 
 def get_full_modname(modname: str, attribute: str) -> str:
     if modname is None:
-        # Prevents a TypeError: if the last getattr() call will return None
-        # then it's better to return it directly
         return None
     module = import_module(modname)
 
-    # Allow an attribute to have multiple parts and incidentally allow
-    # repeated .s in the attribute.
     value = module
     for attr in attribute.split('.'):
         if attr:
@@ -336,12 +276,10 @@ def get_full_modname(modname: str, attribute: str) -> str:
     return getattr(value, '__module__', None)
 
 
-# a regex to recognize coding cookies
 _coding_re = re.compile(r'coding[:=]\s*([-\w.]+)')
 
 
 def detect_encoding(readline: Callable[[], bytes]) -> str:
-    """Like tokenize.detect_encoding() from Py3k, but a bit simplified."""
     warnings.warn('sphinx.util.detect_encoding() is deprecated',
                   RemovedInSphinx40Warning, stacklevel=2)
 
@@ -352,8 +290,6 @@ def detect_encoding(readline: Callable[[], bytes]) -> str:
             return None
 
     def get_normal_name(orig_enc: str) -> str:
-        """Imitates get_normal_name in tokenizer.c."""
-        # Only care about the first 12 characters.
         enc = orig_enc[:12].lower().replace('_', '-')
         if enc == 'utf-8' or enc.startswith('utf-8-'):
             return 'utf-8'
@@ -393,7 +329,6 @@ def detect_encoding(readline: Callable[[], bytes]) -> str:
 
 
 class UnicodeDecodeErrorHandler:
-    """Custom error handler for open() that warns and replaces."""
 
     def __init__(self, docname: str) -> None:
         self.docname = docname
@@ -412,12 +347,8 @@ class UnicodeDecodeErrorHandler:
         return ('?', error.end)
 
 
-# Low-level utility functions and classes.
 
 class Tee:
-    """
-    File-like object writing to two streams.
-    """
     def __init__(self, stream1: IO, stream2: IO) -> None:
         self.stream1 = stream1
         self.stream2 = stream2
@@ -434,9 +365,6 @@ class Tee:
 
 
 def parselinenos(spec: str, total: int) -> List[int]:
-    """Parse a line number spec (such as "1,2,4-6") and return a list of
-    wanted line numbers.
-    """
     items = list()
     parts = spec.split(',')
     for part in parts:
@@ -447,9 +375,9 @@ def parselinenos(spec: str, total: int) -> List[int]:
             elif len(begend) == 1:
                 items.append(int(begend[0]) - 1)
             elif len(begend) == 2:
-                start = int(begend[0] or 1)  # left half open (cf. -10)
-                end = int(begend[1] or max(start, total))  # right half open (cf. 10-)
-                if start > end:  # invalid range (cf. 10-1)
+                start = int(begend[0] or 1)
+                end = int(begend[1] or max(start, total))
+                if start > end:
                     raise ValueError
                 items.extend(range(start - 1, end))
             else:
@@ -461,7 +389,6 @@ def parselinenos(spec: str, total: int) -> List[int]:
 
 
 def force_decode(string: str, encoding: str) -> str:
-    """Forcibly get a unicode string out of a bytestring."""
     warnings.warn('force_decode() is deprecated.',
                   RemovedInSphinx40Warning, stacklevel=2)
     if isinstance(string, bytes):
@@ -469,10 +396,8 @@ def force_decode(string: str, encoding: str) -> str:
             if encoding:
                 string = string.decode(encoding)
             else:
-                # try decoding with utf-8, should only work for real UTF-8
                 string = string.decode()
         except UnicodeError:
-            # last resort -- can't fail
             string = string.decode('latin1')
     return string
 
@@ -494,7 +419,6 @@ class attrdict(dict):
 
 
 def rpartition(s: str, t: str) -> Tuple[str, str]:
-    """Similar to str.rpartition from 2.5, but doesn't return the separator."""
     warnings.warn('rpartition() is now deprecated.', RemovedInSphinx50Warning, stacklevel=2)
     i = s.rfind(t)
     if i != -1:
@@ -503,7 +427,6 @@ def rpartition(s: str, t: str) -> Tuple[str, str]:
 
 
 def split_into(n: int, type: str, value: str) -> List[str]:
-    """Split an index entry into a given number of parts at semicolons."""
     parts = [x.strip() for x in value.split(';', n - 1)]
     if sum(1 for part in parts if part) < n:
         raise ValueError('invalid %s index entry %r' % (type, value))
@@ -511,7 +434,6 @@ def split_into(n: int, type: str, value: str) -> List[str]:
 
 
 def split_index_msg(type: str, value: str) -> List[str]:
-    # new entry types must be listed in directives/other.py!
     if type == 'single':
         try:
             result = split_into(2, 'single', value)
@@ -532,9 +454,7 @@ def split_index_msg(type: str, value: str) -> List[str]:
 
 
 def format_exception_cut_frames(x: int = 1) -> str:
-    """Format an exception with traceback, but only the last x frames."""
     typ, val, tb = sys.exc_info()
-    # res = ['Traceback (most recent call last):\n']
     res = []  # type: List[str]
     tbres = traceback.format_tb(tb)
     res += tbres[-x:]
@@ -543,10 +463,6 @@ def format_exception_cut_frames(x: int = 1) -> str:
 
 
 class PeekableIterator:
-    """
-    An iterator which wraps any iterable and makes it possible to peek to see
-    what's the next item.
-    """
     def __init__(self, iterable: Iterable) -> None:
         self.remaining = deque()  # type: deque
         self._iterator = iter(iterable)
@@ -557,28 +473,22 @@ class PeekableIterator:
         return self
 
     def __next__(self) -> Any:
-        """Return the next item from the iterator."""
         if self.remaining:
             return self.remaining.popleft()
         return next(self._iterator)
 
-    next = __next__  # Python 2 compatibility
+    next = __next__
 
     def push(self, item: Any) -> None:
-        """Push the `item` on the internal stack, it will be returned on the
-        next :meth:`next` call.
-        """
         self.remaining.append(item)
 
     def peek(self) -> Any:
-        """Return the next item without changing the state of the iterator."""
         item = next(self)
         self.push(item)
         return item
 
 
 def import_object(objname: str, source: str = None) -> Any:
-    """Import python object by qualname."""
     try:
         objpath = objname.split('.')
         modname = objpath.pop(0)
@@ -600,19 +510,6 @@ def import_object(objname: str, source: str = None) -> Any:
 
 
 def split_full_qualified_name(name: str) -> Tuple[str, str]:
-    """Split full qualified name to a pair of modname and qualname.
-
-    A qualname is an abbreviation for "Qualified name" introduced at PEP-3155
-    (https://www.python.org/dev/peps/pep-3155/).  It is a dotted path name
-    from the module top-level.
-
-    A "full" qualified name means a string containing both module name and
-    qualified name.
-
-    .. note:: This function imports module actually to check the exisitence.
-              Therefore you need to mock 3rd party modules if needed before
-              calling this function.
-    """
     parts = name.split('.')
     for i, part in enumerate(parts, 1):
         try:
@@ -660,7 +557,6 @@ def old_status_iterator(iterable: Iterable, summary: str, color: str = "darkgree
         logger.info('')
 
 
-# new version with progress info
 def status_iterator(iterable: Iterable, summary: str, color: str = "darkgreen",
                     length: int = 0, verbosity: int = 0,
                     stringify_func: Callable[[Any], str] = display_chunk) -> Iterable:
@@ -716,7 +612,6 @@ class progress_message:
 
 
 def epoch_to_rfc1123(epoch: float) -> str:
-    """Convert datetime format epoch to RFC1123."""
     from babel.dates import format_datetime
 
     dt = datetime.fromtimestamp(epoch)
@@ -729,7 +624,6 @@ def rfc1123_to_epoch(rfc1123: str) -> float:
 
 
 def xmlname_checker() -> Pattern:
-    # https://www.w3.org/TR/REC-xml/#NT-Name
     name_start_chars = [
         ':', ['A', 'Z'], '_', ['a', 'z'], ['\u00C0', '\u00D6'],
         ['\u00D8', '\u00F6'], ['\u00F8', '\u02FF'], ['\u0370', '\u037D'],

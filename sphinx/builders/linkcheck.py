@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.linkcheck
-    ~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The CheckExternalLinksBuilder class.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import json
 import queue
@@ -31,7 +22,7 @@ from sphinx.util.nodes import get_node_line
 
 logger = logging.getLogger(__name__)
 
-uri_re = re.compile('([a-z]+:)?//')  # matches to foo:// and // (a protocol relative URL)
+uri_re = re.compile('([a-z]+:)?//')
 
 
 DEFAULT_REQUEST_HEADERS = {
@@ -40,7 +31,6 @@ DEFAULT_REQUEST_HEADERS = {
 
 
 class AnchorCheckParser(HTMLParser):
-    """Specialized HTML parser that looks for a specific anchor."""
 
     def __init__(self, search_anchor: str) -> None:
         super().__init__()
@@ -56,15 +46,10 @@ class AnchorCheckParser(HTMLParser):
 
 
 def check_anchor(response: requests.requests.Response, anchor: str) -> bool:
-    """Reads HTML data from a response object `response` searching for `anchor`.
-    Returns True if anchor was found, False otherwise.
-    """
     parser = AnchorCheckParser(anchor)
-    # Read file in chunks. If we find a matching anchor, we break
-    # the loop early in hopes not to have to download the whole thing.
     for chunk in response.iter_content(chunk_size=4096, decode_unicode=True):
-        if isinstance(chunk, bytes):    # requests failed to decode
-            chunk = chunk.decode()      # manually try to decode it
+        if isinstance(chunk, bytes):
+            chunk = chunk.decode()
 
         parser.feed(chunk)
         if parser.found:
@@ -74,9 +59,6 @@ def check_anchor(response: requests.requests.Response, anchor: str) -> bool:
 
 
 class CheckExternalLinksBuilder(Builder):
-    """
-    Checks for broken external links.
-    """
     name = 'linkcheck'
     epilog = __('Look for any errors in the above output or in '
                 '%(outdir)s/output.txt')
@@ -90,14 +72,10 @@ class CheckExternalLinksBuilder(Builder):
         self.good = set()       # type: Set[str]
         self.broken = {}        # type: Dict[str, str]
         self.redirected = {}    # type: Dict[str, Tuple[str, int]]
-        # set a timeout for non-responding servers
         socket.setdefaulttimeout(5.0)
-        # create output file
         open(path.join(self.outdir, 'output.txt'), 'w').close()
-        # create JSON output file
         open(path.join(self.outdir, 'output.json'), 'w').close()
 
-        # create queues and worker threads
         self.wqueue = queue.Queue()  # type: queue.Queue
         self.rqueue = queue.Queue()  # type: queue.Queue
         self.workers = []  # type: List[threading.Thread]
@@ -127,7 +105,6 @@ class CheckExternalLinksBuilder(Builder):
             return {}
 
         def check_uri() -> Tuple[str, str, int]:
-            # split off anchor
             if '#' in uri:
                 req_url, anchor = uri.split('#', 1)
                 for rex in self.anchors_ignore:
@@ -138,25 +115,21 @@ class CheckExternalLinksBuilder(Builder):
                 req_url = uri
                 anchor = None
 
-            # handle non-ASCII URIs
             try:
                 req_url.encode('ascii')
             except UnicodeError:
                 req_url = encode_uri(req_url)
 
-            # Get auth info, if any
             for pattern, auth_info in self.auth:
                 if pattern.match(uri):
                     break
             else:
                 auth_info = None
 
-            # update request headers for the URL
             kwargs['headers'] = get_request_headers()
 
             try:
                 if anchor and self.app.config.linkcheck_anchors:
-                    # Read the whole document and see if #anchor exists
                     response = requests.get(req_url, stream=True, config=self.app.config,
                                             auth=auth_info, **kwargs)
                     response.raise_for_status()
@@ -166,24 +139,18 @@ class CheckExternalLinksBuilder(Builder):
                         raise Exception(__("Anchor '%s' not found") % anchor)
                 else:
                     try:
-                        # try a HEAD request first, which should be easier on
-                        # the server and the network
                         response = requests.head(req_url, allow_redirects=True,
                                                  config=self.app.config, auth=auth_info,
                                                  **kwargs)
                         response.raise_for_status()
                     except HTTPError:
-                        # retry with GET request if that fails, some servers
-                        # don't like HEAD requests.
                         response = requests.get(req_url, stream=True, config=self.app.config,
                                                 auth=auth_info, **kwargs)
                         response.raise_for_status()
             except HTTPError as err:
                 if err.response.status_code == 401:
-                    # We'll take "Unauthorized" as working.
                     return 'working', ' - unauthorized', 0
                 elif err.response.status_code == 503:
-                    # We'll take "Service Unavailable" as ignored.
                     return 'ignored', str(err), 0
                 else:
                     return 'broken', str(err), 0
@@ -195,7 +162,6 @@ class CheckExternalLinksBuilder(Builder):
                 new_url = response.url
                 if anchor:
                     new_url += '#' + anchor
-                # history contains any redirects, get last
                 if response.history:
                     code = response.history[-1].status_code
                     return 'redirected', new_url, code
@@ -203,12 +169,10 @@ class CheckExternalLinksBuilder(Builder):
                     return 'redirected', new_url, 0
 
         def check(docname: str) -> Tuple[str, str, int]:
-            # check for various conditions without bothering the network
             if len(uri) == 0 or uri.startswith(('#', 'mailto:', 'tel:')):
                 return 'unchecked', '', 0
             elif not uri.startswith(('http:', 'https:')):
                 if uri_re.match(uri):
-                    # non supported URI schemes (ex. ftp)
                     return 'unchecked', '', 0
                 else:
                     srcdir = path.dirname(self.env.doc2path(docname))
@@ -231,7 +195,6 @@ class CheckExternalLinksBuilder(Builder):
                 if rex.match(uri):
                     return 'ignored', '', 0
 
-            # need to actually check the URI
             for _ in range(self.app.config.linkcheck_retries):
                 status, info, code = check_uri()
                 if status != "broken":
@@ -319,7 +282,6 @@ class CheckExternalLinksBuilder(Builder):
         logger.info('')
         n = 0
 
-        # reference nodes
         for refnode in doctree.traverse(nodes.reference):
             if 'refuri' not in refnode:
                 continue
@@ -328,7 +290,6 @@ class CheckExternalLinksBuilder(Builder):
             self.wqueue.put((uri, docname, lineno), False)
             n += 1
 
-        # image nodes
         for imgnode in doctree.traverse(nodes.image):
             uri = imgnode['candidates'].get('?')
             if uri and '://' in uri:
@@ -369,8 +330,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_config_value('linkcheck_timeout', None, None, [int])
     app.add_config_value('linkcheck_workers', 5, None)
     app.add_config_value('linkcheck_anchors', True, None)
-    # Anchors starting with ! are ignored since they are
-    # commonly used for dynamic pages
     app.add_config_value('linkcheck_anchors_ignore', ["^!"], None)
 
     return {

@@ -1,0 +1,10 @@
+sideword/1  sphinx/parsers.py  9 records  ~460 tok
+<module>                                         doc   9L
+<module>#if:False/import:typing                  lead  1L
+Parser                                           doc   23L
+Parser.set_application                           doc   4L
+RSTParser                                        doc   1L
+RSTParser.get_transforms                         doc   4L
+RSTParser.parse                                  doc   1L
+RSTParser.parse#if:isinstance(inputstring, str)  lead  1L
+RSTParser.decorate                               doc   1L
