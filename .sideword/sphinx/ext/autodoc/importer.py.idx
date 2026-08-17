@@ -1,0 +1,28 @@
+sideword/1  sphinx/ext/autodoc/importer.py  27 records  ~910 tok
+<module>                                                  doc   1L
+mangle                                                    doc   1L
+unmangle                                                  doc   1L
+unmangle#try/if:isclass(subject) and not name.endswith('__')/if:name.startswith(prefix)/else/for:cls in subject.__mro__/if:name.startswith(prefix)/return lead  1L
+import_module                                             doc   3L
+import_module#try/except:BaseException/raise:ImportError  lead  2L
+import_object#try/while:module is None/try/except:ImportError/if:'.' in modname/assign:modname, name lead  1L
+import_object#try/for:attrname in objpath/try/except:TypeError/call:logger.debug lead  2L
+import_object#try/except:(AttributeError, ImportError)/if:isinstance(exc, AttributeError) and exc_on_importing/assign:exc lead  1L
+import_object#try/except:(AttributeError, ImportError)/if:isinstance(exc, ImportError)/assign:real_exc, traceback_msg lead  2L
+get_object_members                                        doc   1L
+get_object_members#assign:obj_dict                        lead  1L
+get_object_members#if:isenumclass(subject)                lead  1L
+get_object_members#try                                    lead  1L
+get_object_members#for:name in dir(subject)               lead  1L
+get_object_members#for:i, cls in enumerate(getmro(subject)) lead  1L
+get_object_members#if:analyzer/assign:namespace           lead  1L
+get_class_members                                         doc   1L
+get_class_members#assign:obj_dict                         lead  1L
+get_class_members#if:isenumclass(subject)                 lead  1L
+get_class_members#try~1                                   lead  1L
+get_class_members#for:name in dir(subject)                lead  1L
+get_class_members#try~2/for:cls in getmro(subject)/for:name in getannotations(cls) lead  1L
+get_class_members#try~2/for:cls in getmro(subject)/if:analyzer lead  1L
+get_class_members#try~2/for:cls in getmro(subject)/if:analyzer/for:(ns, name), docstring in analyzer.attr_docs.items()/if:ns == qualname and name not in members/assign:members[name] lead  1L
+get_class_members#try~2/for:cls in getmro(subject)/if:analyzer/for:(ns, name), docstring in analyzer.attr_docs.items()/if:ns == qualname and name not in members/elif:ns == qualname and docstring and isinstance(members[name], ObjectMember) and not members[name].docstring/if:cls != subject and not inherit_docstrings/continue lead  3L
+get_class_members#try~2/for:cls in getmro(subject)/if:analyzer/for:(ns, name), docstring in analyzer.attr_docs.items()/if:ns == qualname and name not in members/elif:ns == qualname and docstring and isinstance(members[name], ObjectMember) and not members[name].docstring/assign:members[name].docstring lead  2L

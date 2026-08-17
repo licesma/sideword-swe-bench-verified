@@ -1,0 +1,22 @@
+sideword/1  sphinx/ext/viewcode.py  21 records  ~1040 tok
+<module>                                                  doc   1L
+viewcode_anchor                                           doc   6L
+_get_full_modname#try/except:AttributeError/call:logger.verbose lead  2L
+_get_full_modname#try/except:Exception/call:logger.verbose~1 lead  4L
+doctree_read#for:objnode in list(doctree.findall(addnodes.desc))/for:signode in objnode/if:fullname in names/continue lead  1L
+env_merge_info#if:not hasattr(env, '_viewcode_modules')   lead  1L
+env_merge_info#for:modname, entry in other._viewcode_modules.items() lead  1L
+ViewcodeAnchorTransform                                   doc   1L
+get_module_filename                                       doc   1L
+should_generate_module_page                               doc   1L
+should_generate_module_page#if:module_filename is None/return lead  1L
+should_generate_module_page#try/if:path.getmtime(module_filename) <= path.getmtime(page_filename)/return lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:pagename lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/if:env.config.highlight_language in {'default', 'none'} lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:lines lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:before, after lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:maxindex lead  4L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:parents lead  1L
+collect_pages#for:modname, entry in status_iterator( sorted(env._viewcode_modules.items()), __('highlighting module code... '), "blue", len(env._viewcode_modules), app.verbosity, lambda x: x[0])/assign:context lead  1L
+collect_pages#assign:stack                                lead  1L
+setup#call:app.add_event~1                                lead  2L

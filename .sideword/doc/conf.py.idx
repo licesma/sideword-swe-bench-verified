@@ -1,0 +1,15 @@
+sideword/1  doc/conf.py  14 records  ~410 tok
+<module>                                                  lead   1L
+html_css_files#item:'sphinx13.css'                        lead   1L
+latex_elements#key:printindex                             lead   1L
+locale_dirs                                               lead   1L
+nitpick_ignore#item:('py:class', 'Element')/item:'py:class' trail  1L
+nitpick_ignore#item:('py:class', 'Node')/item:'py:class'  trail  1L
+nitpick_ignore#item:('py:class', 'RoleFunction')/item:'py:class' trail  1L
+nitpick_ignore#item:('py:class', 'Theme')/item:'py:class' trail  1L
+nitpick_ignore#item:('py:class', 'TitleGetter')/item:'py:class' trail  1L
+nitpick_ignore#item:('py:class', 'XRefRole')/item:'py:class' trail  1L
+nitpick_ignore#item:('py:meth', 'get_comments')           lead   1L
+<module>#import:sphinx~2                                  lead   1L
+linkify_issues_in_changelog                               doc    1L
+linkify_issues_in_changelog#if:docname == 'changes'/assign:changelog_path/arg:os.path.dirname(__file__)/arg:__file__ post   4L

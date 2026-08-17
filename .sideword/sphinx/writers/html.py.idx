@@ -1,0 +1,5 @@
+sideword/1  sphinx/writers/html.py  4 records  ~110 tok
+<module>                               doc   1L
+HTMLWriter                             lead  2L
+HTMLWriter.settings_default_overrides  lead  1L
+HTMLWriter.translate#assign:visitor    lead  1L

@@ -1,0 +1,7 @@
+sideword/1  sphinx/pycode/ast.py  6 records  ~150 tok
+<module>                                                  doc   1L
+unparse~3                                                 doc   1L
+_UnparseVisitor                                           lead  1L
+_UnparseVisitor._visit_arg_with_default                   doc   1L
+_UnparseVisitor.visit_BinOp#if:isinstance(node.op, ast.Pow) lead  1L
+_UnparseVisitor.visit_UnaryOp#if:isinstance(node.op, ast.Not) lead  2L

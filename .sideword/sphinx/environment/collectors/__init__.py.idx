@@ -1,0 +1,8 @@
+sideword/1  sphinx/environment/collectors/__init__.py  7 records  ~320 tok
+<module>                                doc  1L
+EnvironmentCollector                    doc  7L
+EnvironmentCollector.clear_doc          doc  3L
+EnvironmentCollector.merge_other        doc  2L
+EnvironmentCollector.process_doc        doc  3L
+EnvironmentCollector.get_updated_docs   doc  4L
+EnvironmentCollector.get_outdated_docs  doc  4L

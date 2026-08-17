@@ -1,0 +1,12 @@
+sideword/1  sphinx/domains/changeset.py  11 records  ~310 tok
+<module>                                                  doc    1L
+VersionChange                                             doc    3L
+VersionChange.run#if:len(node) > 0 and isinstance(node[0], nodes.paragraph)/if:node[0].rawsource lead   1L
+VersionChange.run#if:len(node) > 0 and isinstance(node[0], nodes.paragraph)/if:node[0].rawsource/assign:content~1 lead   1L
+VersionChange.run#if:len(node) > 0 and isinstance(node[0], nodes.paragraph)/elif:len(node) > 0/assign:para lead   1L
+VersionChange.run#if:len(node) > 0 and isinstance(node[0], nodes.paragraph)/else/assign:para lead   1L
+ChangeSetDomain                                           doc    1L
+ChangeSetDomain.initial_data#key:changes                  trail  1L
+ChangeSetDomain.changesets#return/arg:'changes'           trail  1L
+ChangeSetDomain.merge_domaindata#for:version, otherchanges in otherdata['changes'].items() lead   1L
+ChangeSetDomain.process_doc#pass                          trail  1L

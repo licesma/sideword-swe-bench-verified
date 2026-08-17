@@ -1,0 +1,4 @@
+sideword/1  sphinx/writers/xml.py  3 records  ~65 tok
+<module>                    doc   1L
+XMLWriter.translator_class  lead  1L
+PseudoXMLWriter.supports    doc   1L

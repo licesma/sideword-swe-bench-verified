@@ -1,0 +1,50 @@
+sideword/1  sphinx/ext/intersphinx.py  49 records  ~2370 tok
+<module>                                                  doc   17L
+InventoryAdapter                                          doc   1L
+InventoryAdapter.__init__#if:not hasattr(env, 'intersphinx_cache')/assign:self.env.intersphinx_cache lead  1L
+InventoryAdapter.cache                                    doc   8L
+_strip_basic_auth                                         doc   13L
+_strip_basic_auth#if:'@' in frags[1]                      lead  1L
+_read_from_url                                            doc   15L
+_read_from_url#assign:r.raw.read                          lead  2L
+_get_safe_url                                             doc   11L
+fetch_inventory                                           doc   1L
+fetch_inventory#assign:localuri                           lead  2L
+fetch_inventory#if:not localuri/assign:uri                lead  1L
+fetch_inventory_group#try/for:inv in invs/if:'://' not in inv or uri not in cache or cache[uri][1] < cache_time lead  2L
+load_mappings                                             doc   1L
+load_mappings#if:any(updated)/assign:named_vals           lead  7L
+_create_element_from_result#if:'://' not in uri and node.get('refdoc')/assign:uri lead  1L
+_create_element_from_result#if:node.get('refexplicit')/call:newnode.append lead  1L
+_create_element_from_result#if:node.get('refexplicit')/elif:dispname == '-' or (domain.name == 'std' and node['reftype'] == 'keyword')/assign:title lead  1L
+_create_element_from_result#if:node.get('refexplicit')/else/call:newnode.append lead  1L
+_resolve_reference_in_domain_by_target#for:objtype in objtypes/if:objtype not in inventory/continue lead  1L
+_resolve_reference_in_domain_by_target#for:objtype in objtypes/if:target in inventory[objtype]/assign:data lead  1L
+_resolve_reference_in_domain_by_target#for:objtype in objtypes/if:target in inventory[objtype]/elif:objtype == 'std:term'/assign:target_lower lead  1L
+_resolve_reference_in_domain_by_target#for:objtype in objtypes/if:target in inventory[objtype]/elif:objtype == 'std:term'/if:insensitive_matches/else/continue lead  1L
+_resolve_reference_in_domain_by_target#for:objtype in objtypes/if:target in inventory[objtype]/else/continue lead  3L
+_resolve_reference_in_domain#if:domain.name == 'std' and 'cmdoption' in objtypes lead  1L
+_resolve_reference_in_domain#if:domain.name == 'std' and 'cmdoption' in objtypes/call:objtypes.append lead  1L
+_resolve_reference_in_domain#if:domain.name == 'py' and 'attribute' in objtypes/call:objtypes.append lead  1L
+_resolve_reference_in_domain#assign:objtypes              lead  1L
+_resolve_reference_in_domain#if:honor_disabled_refs       lead  1L
+_resolve_reference_in_domain#assign:res                   lead  1L
+_resolve_reference_in_domain#assign:full_qualified_name   lead  1L
+_resolve_reference#assign:honor_disabled_refs             lead  1L
+_resolve_reference#if:typ == 'any'/else/if:not domain_name/return lead  1L
+resolve_reference_in_inventory                            doc   6L
+resolve_reference_any_inventory                           doc   4L
+resolve_reference_detect_inventory                        doc   7L
+resolve_reference_detect_inventory#assign:res             lead  1L
+resolve_reference_detect_inventory#assign:target          lead  1L
+missing_reference                                         doc   1L
+IntersphinxDispatcher                                     doc   4L
+IntersphinxRole._re_inv_ref                               lead  3L
+IntersphinxRole.get_inventory_and_name_suffix#assign:inv, suffix lead  6L
+IntersphinxRole.get_role_name#if:len(names) == 1/assign:default_domain lead  1L
+IntersphinxRole.get_role_name#if:len(names) == 1/elif:len(names) == 2/assign:domain lead  1L
+IntersphinxRoleResolver                                   doc   4L
+install_dispatcher                                        doc   5L
+normalize_intersphinx_mapping#for:key, value in config.intersphinx_mapping.copy().items()/try/if:isinstance(value, (list, tuple))/assign:name, (uri, inv) lead  1L
+normalize_intersphinx_mapping#for:key, value in config.intersphinx_mapping.copy().items()/try/if:isinstance(value, (list, tuple))/else/assign:name, uri, inv lead  2L
+inspect_main                                              doc   1L

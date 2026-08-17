@@ -1,0 +1,4 @@
+sideword/1  sphinx/util/exceptions.py  3 records  ~75 tok
+save_traceback                            doc   1L
+format_exception_cut_frames               doc   1L
+format_exception_cut_frames#assign:res~1  lead  1L

@@ -1,0 +1,5 @@
+sideword/1  doc/development/tutorials/examples/todo.py  4 records  ~140 tok
+TodoDirective.has_content                                 lead  1L
+process_todo_nodes#assign:env                             lead  2L
+process_todo_nodes#for:node in doctree.findall(todolist)/for:todo_info in env.todo_all_todos/assign:newnode lead  1L
+process_todo_nodes#for:node in doctree.findall(todolist)/for:todo_info in env.todo_all_todos/call:content.append~1 lead  1L

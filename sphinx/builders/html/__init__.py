@@ -1,4 +1,3 @@
-"""Several HTML builders."""
 
 from __future__ import annotations
 
@@ -49,30 +48,20 @@ from sphinx.util.tags import Tags
 from sphinx.writers.html import HTMLWriter
 from sphinx.writers.html5 import HTML5Translator
 
-#: the filename for the inventory of objects
 INVENTORY_FILENAME = 'objects.inv'
 
 logger = logging.getLogger(__name__)
 return_codes_re = re.compile('[\r\n]+')
 
 DOMAIN_INDEX_TYPE = Tuple[
-    # Index name (e.g. py-modindex)
     str,
-    # Index class
     Type[Index],
-    # list of (heading string, list of index entries) pairs.
     List[Tuple[str, List[IndexEntry]]],
-    # whether sub-entries should start collapsed
     bool,
 ]
 
 
 def get_stable_hash(obj: Any) -> str:
-    """
-    Return a stable hash for a Python data structure.  We can't just use
-    the md5 of str(obj) since for example dictionary items are enumerated
-    in unpredictable order due to hash randomization in newer Pythons.
-    """
     if isinstance(obj, dict):
         return get_stable_hash(list(obj.items()))
     elif isinstance(obj, (list, tuple)):
@@ -81,10 +70,6 @@ def get_stable_hash(obj: Any) -> str:
 
 
 def convert_locale_to_language_tag(locale: str | None) -> str | None:
-    """Convert a locale string to a language tag (ex. en_US -> en-US).
-
-    refs: BCP 47 (:rfc:`5646`)
-    """
     if locale:
         return locale.replace('_', '-')
     else:
@@ -92,11 +77,6 @@ def convert_locale_to_language_tag(locale: str | None) -> str | None:
 
 
 class Stylesheet(str):
-    """A metadata of stylesheet.
-
-    To keep compatibility with old themes, an instance of stylesheet behaves as
-    its filename (str).
-    """
 
     attributes: dict[str, str] = None
     filename: str = None
@@ -110,7 +90,7 @@ class Stylesheet(str):
         self.attributes = attributes
         self.attributes.setdefault('rel', 'stylesheet')
         self.attributes.setdefault('type', 'text/css')
-        if args:  # old style arguments (rel, title)
+        if args:
             self.attributes['rel'] = args[0]
             self.attributes['title'] = args[1]
 
@@ -118,11 +98,6 @@ class Stylesheet(str):
 
 
 class JavaScript(str):
-    """A metadata of javascript file.
-
-    To keep compatibility with old themes, an instance of javascript behaves as
-    its filename (str).
-    """
 
     attributes: dict[str, str] = None
     filename: str = None
@@ -138,11 +113,6 @@ class JavaScript(str):
 
 
 class BuildInfo:
-    """buildinfo file manipulator.
-
-    HTMLBuilder and its family are storing their own envdata to ``.buildinfo``.
-    This class is a manipulator for the file.
-    """
 
     @classmethod
     def load(cls, f: IO) -> BuildInfo:
@@ -186,9 +156,6 @@ class BuildInfo:
 
 
 class StandaloneHTMLBuilder(Builder):
-    """
-    Builds standalone HTML docs.
-    """
     name = 'html'
     format = 'html'
     epilog = __('The HTML pages are in %(outdir)s.')
@@ -196,10 +163,9 @@ class StandaloneHTMLBuilder(Builder):
     copysource = True
     allow_parallel = True
     out_suffix = '.html'
-    link_suffix = '.html'  # defaults to matching out_suffix
+    link_suffix = '.html'
     indexer_format: Any = js_index
     indexer_dumps_unicode = True
-    # create links to original images from images [True/False]
     html_scaled_image_link = True
     supported_image_types = ['image/svg+xml', 'image/png',
                              'image/gif', 'image/jpeg']
@@ -208,10 +174,10 @@ class StandaloneHTMLBuilder(Builder):
     searchindex_filename = 'searchindex.js'
     add_permalinks = True
     allow_sharp_as_current_path = True
-    embedded = False  # for things like HTML help or Qt help: suppresses sidebar
-    search = True  # for things like HTML help and Apple help: suppress search
+    embedded = False
+    search = True
     use_index = False
-    download_support = True  # enable download role
+    download_support = True
 
     imgpath: str = None
     domain_indices: list[DOMAIN_INDEX_TYPE] = []
@@ -219,13 +185,10 @@ class StandaloneHTMLBuilder(Builder):
     def __init__(self, app: Sphinx, env: BuildEnvironment = None) -> None:
         super().__init__(app, env)
 
-        # CSS files
         self.css_files: list[Stylesheet] = []
 
-        # JS files
         self.script_files: list[JavaScript] = []
 
-        # Cached Publisher for writing doctrees to HTML
         reader = docutils.readers.doctree.Reader(parser_name='restructuredtext')
         pub = Publisher(
             reader=reader,
@@ -243,11 +206,8 @@ class StandaloneHTMLBuilder(Builder):
 
     def init(self) -> None:
         self.build_info = self.create_build_info()
-        # basename of images directory
         self.imagedir = '_images'
-        # section numbers for headings in the currently visited document
         self.secnumbers: dict[str, tuple[int, ...]] = {}
-        # currently written docname
         self.current_docname: str = None
 
         self.init_templates()
@@ -307,7 +267,6 @@ class StandaloneHTMLBuilder(Builder):
         self.templates.init(self, self.theme)
 
     def init_highlighter(self) -> None:
-        # determine Pygments style and create the highlighter
         if self.config.pygments_style is not None:
             style = self.config.pygments_style
         elif self.theme:
@@ -340,7 +299,7 @@ class StandaloneHTMLBuilder(Builder):
             self.add_css_file(filename, **attrs)
 
         for filename, attrs in self.get_builder_config('css_files', 'html'):
-            attrs.setdefault('priority', 800)  # User's CSSs are loaded after extensions'
+            attrs.setdefault('priority', 800)
             self.add_css_file(filename, **attrs)
 
     def add_css_file(self, filename: str, **kwargs: Any) -> None:
@@ -360,7 +319,7 @@ class StandaloneHTMLBuilder(Builder):
             self.add_js_file(filename, **attrs)
 
         for filename, attrs in self.get_builder_config('js_files', 'html'):
-            attrs.setdefault('priority', 800)  # User's JSs are loaded after extensions'
+            attrs.setdefault('priority', 800)
             self.add_js_file(filename, **attrs)
 
         if self._get_translations_js():
@@ -380,20 +339,15 @@ class StandaloneHTMLBuilder(Builder):
     def math_renderer_name(self) -> str:
         name = self.get_builder_config('math_renderer', 'html')
         if name is not None:
-            # use given name
             return name
         else:
-            # not given: choose a math_renderer from registered ones as possible
             renderers = list(self.app.registry.html_inline_math_renderers)
             if len(renderers) == 1:
-                # only default math_renderer (mathjax) is registered
                 return renderers[0]
             elif len(renderers) == 2:
-                # default and another math_renderer are registered; prior the another
                 renderers.remove('mathjax')
                 return renderers[0]
             else:
-                # many math_renderers are registered. can't choose automatically!
                 return None
 
     def get_outdated_docs(self) -> Iterator[str]:
@@ -408,7 +362,6 @@ class StandaloneHTMLBuilder(Builder):
         except ValueError as exc:
             logger.warning(__('Failed to read build info file: %r'), exc)
         except OSError:
-            # ignore errors on reading
             pass
 
         if self.templates:
@@ -439,14 +392,12 @@ class StandaloneHTMLBuilder(Builder):
                     )
                     yield docname
             except OSError:
-                # source doesn't exist anymore
                 pass
 
     def get_asset_paths(self) -> list[str]:
         return self.config.html_extra_path + self.config.html_static_path
 
     def render_partial(self, node: Node | None) -> dict[str, str]:
-        """Utility: Render a lone doctree node."""
         if node is None:
             return {'fragment': ''}
 
@@ -457,7 +408,6 @@ class StandaloneHTMLBuilder(Builder):
         return self._publisher.writer.parts
 
     def prepare_writing(self, docnames: set[str]) -> None:
-        # create the search indexer
         self.indexer = None
         if self.search:
             from sphinx.search import IndexBuilder
@@ -470,17 +420,13 @@ class StandaloneHTMLBuilder(Builder):
         self.docwriter = HTMLWriter(self)
         with warnings.catch_warnings():
             warnings.filterwarnings('ignore', category=DeprecationWarning)
-            # DeprecationWarning: The frontend.OptionParser class will be replaced
-            # by a subclass of argparse.ArgumentParser in Docutils 0.21 or later.
             self.docsettings: Any = OptionParser(
                 defaults=self.env.settings,
                 components=(self.docwriter,),
                 read_config_files=True).get_default_values()
         self.docsettings.compact_lists = bool(self.config.html_compact_lists)
 
-        # determine the additional indices to include
         self.domain_indices = []
-        # html_domain_indices can be False/True or a list of index names
         indices_config = self.config.html_domain_indices
         if indices_config:
             for domain_name in sorted(self.env.domains):
@@ -495,8 +441,6 @@ class StandaloneHTMLBuilder(Builder):
                         self.domain_indices.append(
                             (indexname, indexcls, content, collapse))
 
-        # format the "last updated on" string, only once is enough since it
-        # typically doesn't include the time of day
         lufmt = self.config.html_last_updated_fmt
         if lufmt is not None:
             self.last_updated = format_date(lufmt or _('%b %d, %Y'),
@@ -504,8 +448,6 @@ class StandaloneHTMLBuilder(Builder):
         else:
             self.last_updated = None
 
-        # If the logo or favicon are urls, keep them as-is, otherwise
-        # strip the relative path as the files will be copied into _static.
         logo = self.config.html_logo or ''
         favicon = self.config.html_favicon or ''
 
@@ -520,12 +462,10 @@ class StandaloneHTMLBuilder(Builder):
         if self.use_index:
             rellinks.append(('genindex', _('General Index'), 'I', _('index')))
         for indexname, indexcls, _content, _collapse in self.domain_indices:
-            # if it has a short name
             if indexcls.shortname:
                 rellinks.append((indexname, indexcls.localname,
                                  '', indexcls.shortname))
 
-        # back up script_files and css_files to allow adding JS/CSS files to a specific page.
         self._script_files = list(self.script_files)
         self._css_files = list(self.css_files)
         styles = list(self._get_style_filenames())
@@ -571,8 +511,6 @@ class StandaloneHTMLBuilder(Builder):
         self.globalcontext.update(self.config.html_context)
 
     def get_doc_context(self, docname: str, body: str, metatags: str) -> dict[str, Any]:
-        """Collect items for the template context of a page."""
-        # find out relations
         prev = next = None
         parents = []
         rellinks = self.globalcontext['rellinks'][:]
@@ -595,8 +533,6 @@ class StandaloneHTMLBuilder(Builder):
                 }
                 rellinks.append((related[1], prev['title'], 'P', _('previous')))
             except KeyError:
-                # the relation is (somehow) not in the TOC tree, handle
-                # that gracefully
                 prev = None
         while related and related[0]:
             try:
@@ -607,19 +543,14 @@ class StandaloneHTMLBuilder(Builder):
                 pass
             related = self.relations.get(related[0])
         if parents:
-            # remove link to the master file; we have a generic
-            # "back to index" link already
             parents.pop()
         parents.reverse()
 
-        # title rendered as HTML
         title_node = self.env.longtitles.get(docname)
         title = self.render_partial(title_node)['title'] if title_node else ''
 
-        # Suffix for the document
         source_suffix = self.env.doc2path(docname, False)[len(docname):]
 
-        # the name for the copied source
         if self.config.html_copy_source:
             sourcename = docname + source_suffix
             if source_suffix != self.config.html_sourcelink_suffix:
@@ -627,10 +558,8 @@ class StandaloneHTMLBuilder(Builder):
         else:
             sourcename = ''
 
-        # metadata for the document
         meta = self.env.metadata.get(docname)
 
-        # local TOC and global TOC tree
         self_toc = TocTree(self.env).get_toc_for(docname, self)
         toc = self.render_partial(self_toc)['fragment']
 
@@ -645,7 +574,6 @@ class StandaloneHTMLBuilder(Builder):
             'rellinks': rellinks,
             'sourcename': sourcename,
             'toc': toc,
-            # only display a TOC if there's more than one item to show
             'display_toc': (self.env.toc_num_entries[docname] > 1),
             'page_source_suffix': source_suffix,
         }
@@ -687,45 +615,36 @@ class StandaloneHTMLBuilder(Builder):
         self.finish_tasks.add_task(self.copy_image_files)
         self.finish_tasks.add_task(self.write_buildinfo)
 
-        # dump the search index
         self.handle_finish()
 
     @progress_message(__('generating indices'))
     def gen_indices(self) -> None:
-        # the global general index
         if self.use_index:
             self.write_genindex()
 
-        # the global domain-specific indices
         self.write_domain_indices()
 
     def gen_pages_from_extensions(self) -> None:
-        # pages from extensions
         for pagelist in self.events.emit('html-collect-pages'):
             for pagename, context, template in pagelist:
                 self.handle_page(pagename, context, template)
 
     @progress_message(__('writing additional pages'))
     def gen_additional_pages(self) -> None:
-        # additional pages from conf.py
         for pagename, template in self.config.html_additional_pages.items():
             logger.info(pagename + ' ', nonl=True)
             self.handle_page(pagename, {}, template)
 
-        # the search page
         if self.search:
             logger.info('search ', nonl=True)
             self.handle_page('search', {}, 'search.html')
 
-        # the opensearch xml file
         if self.config.html_use_opensearch and self.search:
             logger.info('opensearch ', nonl=True)
             fn = path.join(self.outdir, '_static', 'opensearch.xml')
             self.handle_page('opensearch', {}, 'opensearch.xml', outfilename=fn)
 
     def write_genindex(self) -> None:
-        # the total count of lines for each index letter, used to distribute
-        # the entries into two columns
         genindex = IndexEntries(self.env).create_index(self)
         indexcounts = []
         for _k, entries in genindex:
@@ -781,7 +700,6 @@ class StandaloneHTMLBuilder(Builder):
         def to_relpath(f: str) -> str:
             return relative_path(self.srcdir, f)
 
-        # copy downloadable files
         if self.env.dlfiles:
             ensuredir(path.join(self.outdir, '_downloads'))
             for src in status_iterator(self.env.dlfiles, __('copying downloadable files... '),
@@ -796,7 +714,6 @@ class StandaloneHTMLBuilder(Builder):
                                    path.join(self.srcdir, src), err)
 
     def create_pygments_style_file(self) -> None:
-        """create a style file for pygments."""
         with open(path.join(self.outdir, '_static', 'pygments.css'), 'w',
                   encoding="utf-8") as f:
             f.write(self.highlighter.get_stylesheet())
@@ -807,13 +724,11 @@ class StandaloneHTMLBuilder(Builder):
                 f.write(self.dark_highlighter.get_stylesheet())
 
     def copy_translation_js(self) -> None:
-        """Copy a JavaScript file for translations."""
         jsfile = self._get_translations_js()
         if jsfile:
             copyfile(jsfile, path.join(self.outdir, '_static', 'translations.js'))
 
     def copy_stemmer_js(self) -> None:
-        """Copy a JavaScript file for stemmer."""
         if self.indexer is not None:
             if hasattr(self.indexer, 'get_js_stemmer_rawcodes'):
                 for jsfile in self.indexer.get_js_stemmer_rawcodes():
@@ -861,7 +776,6 @@ class StandaloneHTMLBuilder(Builder):
             with progress_message(__('copying static files')):
                 ensuredir(path.join(self.outdir, '_static'))
 
-                # prepare context for templates
                 context = self.globalcontext.copy()
                 if self.indexer is not None:
                     context.update(self.indexer.context_for_searchtool())
@@ -877,7 +791,6 @@ class StandaloneHTMLBuilder(Builder):
             logger.warning(__('cannot copy static file %r'), err)
 
     def copy_extra_files(self) -> None:
-        """copy html_extra_path files."""
         try:
             with progress_message(__('copying extra files')):
                 excluded = Matcher(self.config.exclude_patterns)
@@ -895,27 +808,19 @@ class StandaloneHTMLBuilder(Builder):
             logger.warning(__('Failed to write build info file: %r'), exc)
 
     def cleanup(self) -> None:
-        # clean up theme stuff
         if self.theme:
             self.theme.cleanup()
 
     def post_process_images(self, doctree: Node) -> None:
-        """Pick the best candidate for an image and link down-scaled images to
-        their high res version.
-        """
         super().post_process_images(doctree)
 
         if self.config.html_scaled_image_link and self.html_scaled_image_link:
             for node in doctree.findall(nodes.image):
                 if not any((key in node) for key in ['scale', 'width', 'height']):
-                    # resizing options are not given. scaled image link is available
-                    # only for resized images.
                     continue
                 if isinstance(node.parent, nodes.reference):
-                    # A image having hyperlink target
                     continue
                 if 'no-scaled-link' in node['classes']:
-                    # scaled image link is disabled for this node
                     continue
 
                 uri = node['uri']
@@ -943,11 +848,9 @@ class StandaloneHTMLBuilder(Builder):
                 logger.warning(__("search index couldn't be loaded, but not all "
                                   'documents will be built: the index will be '
                                   'incomplete.'))
-        # delete all entries for files that will be rebuilt
         self.indexer.prune(keep)
 
     def index_page(self, pagename: str, doctree: nodes.document, title: str) -> None:
-        # only index pages with title
         if self.indexer is not None and title:
             filename = self.env.doc2path(pagename, base=None)
             metadata = self.env.metadata.get(pagename, {})
@@ -975,17 +878,12 @@ class StandaloneHTMLBuilder(Builder):
         matched = None
         customsidebar = None
 
-        # default sidebars settings for selected theme
         if self.theme.name == 'alabaster':
-            # provide default settings for alabaster (for compatibility)
-            # Note: this will be removed before Sphinx-2.0
             try:
-                # get default sidebars settings from alabaster (if defined)
                 theme_default_sidebars = self.theme.config.get('theme', 'sidebars')
                 if theme_default_sidebars:
                     sidebars = [name.strip() for name in theme_default_sidebars.split(',')]
             except Exception:
-                # fallback to better default settings
                 sidebars = ['about.html', 'navigation.html', 'relations.html',
                             'searchbox.html', 'donate.html']
         else:
@@ -993,31 +891,25 @@ class StandaloneHTMLBuilder(Builder):
             if theme_default_sidebars:
                 sidebars = [name.strip() for name in theme_default_sidebars.split(',')]
 
-        # user sidebar settings
         html_sidebars = self.get_builder_config('sidebars', 'html')
         for pattern, patsidebars in html_sidebars.items():
             if patmatch(pagename, pattern):
                 if matched:
                     if has_wildcard(pattern):
-                        # warn if both patterns contain wildcards
                         if has_wildcard(matched):
                             logger.warning(__('page %s matches two patterns in '
                                               'html_sidebars: %r and %r'),
                                            pagename, matched, pattern)
-                        # else the already matched pattern is more specific
-                        # than the present one, because it contains no wildcard
                         continue
                 matched = pattern
                 sidebars = patsidebars
 
         if sidebars is None:
-            # keep defaults
             pass
 
         ctx['sidebars'] = sidebars
         ctx['customsidebar'] = customsidebar
 
-    # --------- these are overwritten by the serialization builder
 
     def get_target_uri(self, docname: str, typ: str = None) -> str:
         return quote(docname) + self.link_suffix
@@ -1025,12 +917,9 @@ class StandaloneHTMLBuilder(Builder):
     def handle_page(self, pagename: str, addctx: dict, templatename: str = 'page.html',
                     outfilename: str | None = None, event_arg: Any = None) -> None:
         ctx = self.globalcontext.copy()
-        # current_page_name is backwards compatibility
         ctx['pagename'] = ctx['current_page_name'] = pagename
         ctx['encoding'] = self.config.html_output_encoding
         default_baseuri = self.get_target_uri(pagename)
-        # in the singlehtml builder, default_baseuri still contains an #anchor
-        # part, which relative_uri doesn't really like...
         default_baseuri = default_baseuri.rsplit('#', 1)[0]
 
         if self.config.html_baseurl:
@@ -1043,7 +932,6 @@ class StandaloneHTMLBuilder(Builder):
             otheruri: str, resource: bool = False, baseuri: str = default_baseuri,
         ) -> str:
             if resource and '://' in otheruri:
-                # allow non-local resources given by scheme
                 return otheruri
             elif not resource:
                 otheruri = self.get_target_uri(otheruri)
@@ -1067,7 +955,6 @@ class StandaloneHTMLBuilder(Builder):
         self.add_sidebars(pagename, ctx)
         ctx.update(addctx)
 
-        # revert script_files and css_files
         self.script_files[:] = self._script_files
         self.css_files[:] = self._css_files
 
@@ -1077,15 +964,9 @@ class StandaloneHTMLBuilder(Builder):
         if newtmpl:
             templatename = newtmpl
 
-        # sort JS/CSS before rendering HTML
         try:
-            # Convert script_files to list to support non-list script_files (refs: #8889)
             ctx['script_files'] = sorted(ctx['script_files'], key=lambda js: js.priority)
         except AttributeError:
-            # Skip sorting if users modifies script_files directly (maybe via `html_context`).
-            # refs: #8885
-            #
-            # Note: priority sorting feature will not work in this case.
             pass
 
         try:
@@ -1106,7 +987,6 @@ class StandaloneHTMLBuilder(Builder):
 
         if not outfilename:
             outfilename = self.get_outfilename(pagename)
-        # outfilename's path is in general different from self.outdir
         ensuredir(path.dirname(outfilename))
         try:
             with open(outfilename, 'w', encoding=ctx['encoding'],
@@ -1115,7 +995,6 @@ class StandaloneHTMLBuilder(Builder):
         except OSError as err:
             logger.warning(__("error writing file %s: %s"), outfilename, err)
         if self.copysource and ctx.get('sourcename'):
-            # copy the source file for the "show source" link
             source_name = path.join(self.outdir, '_sources',
                                     os_path(ctx['sourcename']))
             ensuredir(path.dirname(source_name))
@@ -1138,8 +1017,6 @@ class StandaloneHTMLBuilder(Builder):
         with progress_message(__('dumping search index in %s') % self.indexer.label()):
             self.indexer.prune(self.env.all_docs)
             searchindexfn = path.join(self.outdir, self.searchindex_filename)
-            # first write to a temporary file, so that if dumping fails,
-            # the existing index won't be overwritten
             if self.indexer_dumps_unicode:
                 with open(searchindexfn + '.tmp', 'w', encoding='utf-8') as ft:
                     self.indexer.dump(ft, self.indexer_format)
@@ -1150,7 +1027,6 @@ class StandaloneHTMLBuilder(Builder):
 
 
 def convert_html_css_files(app: Sphinx, config: Config) -> None:
-    """This converts string styled html_css_files to tuple styled one."""
     html_css_files: list[tuple[str, dict]] = []
     for entry in config.html_css_files:
         if isinstance(entry, str):
@@ -1167,7 +1043,6 @@ def convert_html_css_files(app: Sphinx, config: Config) -> None:
 
 
 def convert_html_js_files(app: Sphinx, config: Config) -> None:
-    """This converts string styled html_js_files to tuple styled one."""
     html_js_files: list[tuple[str, dict]] = []
     for entry in config.html_js_files:
         if isinstance(entry, str):
@@ -1185,10 +1060,6 @@ def convert_html_js_files(app: Sphinx, config: Config) -> None:
 
 def setup_css_tag_helper(app: Sphinx, pagename: str, templatename: str,
                          context: dict, doctree: Node) -> None:
-    """Set up css_tag() template helper.
-
-    .. note:: This set up function is added to keep compatibility with webhelper.
-    """
     pathto = context.get('pathto')
 
     def css_tag(css: Stylesheet) -> str:
@@ -1208,10 +1079,6 @@ def setup_css_tag_helper(app: Sphinx, pagename: str, templatename: str,
 
 def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str,
                         context: dict, doctree: Node) -> None:
-    """Set up js_tag() template helper.
-
-    .. note:: This set up function is added to keep compatibility with webhelper.
-    """
     pathto = context.get('pathto')
 
     def js_tag(js: JavaScript) -> str:
@@ -1233,7 +1100,6 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str,
                     uri += f'?v={checksum}'
                 attrs.append(f'src="{uri}"')
         else:
-            # str value (old styled)
             attrs.append(f'src="{pathto(js, resource=True)}"')
 
         if attrs:
@@ -1245,11 +1111,9 @@ def setup_js_tag_helper(app: Sphinx, pagename: str, templatename: str,
 
 
 def _file_checksum(outdir: str, filename: str) -> str:
-    # Don't generate checksums for HTTP URIs
     if '://' in filename:
         return ''
     try:
-        # Ensure universal newline mode is used to avoid checksum differences
         with open(path.join(outdir, filename), encoding='utf-8') as f:
             content = f.read().encode(encoding='utf-8')
     except FileNotFoundError:
@@ -1261,15 +1125,12 @@ def _file_checksum(outdir: str, filename: str) -> str:
 
 def setup_resource_paths(app: Sphinx, pagename: str, templatename: str,
                          context: dict, doctree: Node) -> None:
-    """Set up relative resource paths."""
     pathto = context.get('pathto')
 
-    # favicon_url
     favicon_url = context.get('favicon_url')
     if favicon_url and not isurl(favicon_url):
         context['favicon_url'] = pathto('_static/' + favicon_url, resource=True)
 
-    # logo_url
     logo_url = context.get('logo_url')
     if logo_url and not isurl(logo_url):
         context['logo_url'] = pathto('_static/' + logo_url, resource=True)
@@ -1288,7 +1149,6 @@ def validate_math_renderer(app: Sphinx) -> None:
 
 
 def validate_html_extra_path(app: Sphinx, config: Config) -> None:
-    """Check html_extra_paths setting."""
     for entry in config.html_extra_path[:]:
         extra_path = path.normpath(path.join(app.confdir, entry))
         if not path.exists(extra_path):
@@ -1301,7 +1161,6 @@ def validate_html_extra_path(app: Sphinx, config: Config) -> None:
 
 
 def validate_html_static_path(app: Sphinx, config: Config) -> None:
-    """Check html_static_paths setting."""
     for entry in config.html_static_path[:]:
         static_path = path.normpath(path.join(app.confdir, entry))
         if not path.exists(static_path):
@@ -1314,7 +1173,6 @@ def validate_html_static_path(app: Sphinx, config: Config) -> None:
 
 
 def validate_html_logo(app: Sphinx, config: Config) -> None:
-    """Check html_logo setting."""
     if (config.html_logo and
             not path.isfile(path.join(app.confdir, config.html_logo)) and
             not isurl(config.html_logo)):
@@ -1323,7 +1181,6 @@ def validate_html_logo(app: Sphinx, config: Config) -> None:
 
 
 def validate_html_favicon(app: Sphinx, config: Config) -> None:
-    """Check html_favicon setting."""
     if (config.html_favicon and
             not path.isfile(path.join(app.confdir, config.html_favicon)) and
             not isurl(config.html_favicon)):
@@ -1332,7 +1189,6 @@ def validate_html_favicon(app: Sphinx, config: Config) -> None:
 
 
 def error_on_html_4(_app: Sphinx, config: Config) -> None:
-    """Error on HTML 4."""
     if config.html4_writer:
         raise ConfigError(_(
             'HTML 4 is no longer supported by Sphinx. '
@@ -1341,10 +1197,8 @@ def error_on_html_4(_app: Sphinx, config: Config) -> None:
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
-    # builders
     app.add_builder(StandaloneHTMLBuilder)
 
-    # config values
     app.add_config_value('html_theme', 'alabaster', 'html')
     app.add_config_value('html_theme_path', [], 'html')
     app.add_config_value('html_theme_options', {}, 'html')
@@ -1390,11 +1244,9 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.add_config_value('html_math_renderer', None, 'env')
     app.add_config_value('html4_writer', False, 'html')
 
-    # events
     app.add_event('html-collect-pages')
     app.add_event('html-page-context')
 
-    # event handlers
     app.connect('config-inited', convert_html_css_files, priority=800)
     app.connect('config-inited', convert_html_js_files, priority=800)
     app.connect('config-inited', validate_html_extra_path, priority=800)
@@ -1407,10 +1259,8 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.connect('html-page-context', setup_js_tag_helper)
     app.connect('html-page-context', setup_resource_paths)
 
-    # load default math renderer
     app.setup_extension('sphinx.ext.mathjax')
 
-    # load transforms for HTML builder
     app.setup_extension('sphinx.builders.html.transforms')
 
     return {

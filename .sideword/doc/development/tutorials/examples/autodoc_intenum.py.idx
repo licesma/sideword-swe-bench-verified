@@ -1,0 +1,2 @@
+sideword/1  doc/development/tutorials/examples/autodoc_intenum.py  1 record  ~30 tok
+setup#call:app.setup_extension/arg:'sphinx.ext.autodoc'  trail  1L

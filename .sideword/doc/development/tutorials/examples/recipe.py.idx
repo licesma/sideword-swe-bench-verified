@@ -1,0 +1,14 @@
+sideword/1  doc/development/tutorials/examples/recipe.py  13 records  ~400 tok
+RecipeDirective                                           doc    1L
+IngredientIndex                                           doc    1L
+IngredientIndex.generate#for:recipe_name, ingredients in recipe_ingredients.items() lead   1L
+IngredientIndex.generate#for:ingredient, recipe_names in ingredient_recipes.items() lead   4L
+IngredientIndex.generate#assign:content~2                 lead   1L
+RecipeIndex                                               doc    1L
+RecipeIndex.generate#assign:recipes~1                     lead   1L
+RecipeIndex.generate#for:_name, dispname, typ, docname, anchor, _priority in recipes lead   4L
+RecipeIndex.generate#assign:content~2                     lead   1L
+RecipeDomain.initial_data#key:recipes                     trail  1L
+RecipeDomain.initial_data#key:recipe_ingredients          trail  1L
+RecipeDomain.add_recipe                                   doc    1L
+RecipeDomain.add_recipe#call:self.data['recipes'].append  lead   1L

@@ -1,0 +1,27 @@
+sideword/1  sphinx/util/__init__.py  26 records  ~830 tok
+<module>                                                  doc    1L
+<module>#import:sphinx.util.osutil                        lead   2L
+ws_re                                                     lead   1L
+docname_join                                              lead   1L
+get_filetype#for:suffix, filetype in source_suffix.items()/if:filename.endswith(suffix)/return lead   1L
+FilenameUniqDict                                          doc    5L
+md5                                                       doc    4L
+sha1                                                      doc    4L
+DownloadFiles                                             doc    5L
+get_full_modname#if:modname is None/return                lead   2L
+get_full_modname#assign:value                             lead   2L
+_coding_re                                                lead   1L
+UnicodeDecodeErrorHandler                                 doc    1L
+Tee                                                       lead   1L
+Tee                                                       doc    3L
+parselinenos                                              doc    3L
+parselinenos#for:part in parts/try/if:len(begend) == 1/elif:len(begend) == 2/assign:start/arg:begend[0] or 1 trail  1L
+parselinenos#for:part in parts/try/if:len(begend) == 1/elif:len(begend) == 2/assign:end/arg:begend[1] or max(start, total) trail  1L
+parselinenos#for:part in parts/try/if:len(begend) == 1/elif:len(begend) == 2/if:start > end trail  1L
+split_into                                                doc    1L
+split_index_msg#if:type == 'single'                       lead   1L
+import_object                                             doc    1L
+split_full_qualified_name                                 doc    13L
+isurl                                                     doc    1L
+_xml_name_checker#import:sphinx.builders.epub3            lead   1L
+_DEPRECATED_OBJECTS                                       lead   1L

@@ -1,0 +1,20 @@
+sideword/1  sphinx/io.py  19 records  ~570 tok
+<module>                                                  doc    1L
+SphinxBaseReader                                          doc    5L
+SphinxBaseReader.setup#assign:self._app                   trail  1L
+SphinxBaseReader.get_transforms#assign:unused             lead   1L
+SphinxBaseReader.new_document                             doc    4L
+SphinxBaseReader.new_document#assign:document.__class__   trail  1L
+SphinxBaseReader.new_document#assign:document.transformer lead   1L
+SphinxBaseReader.new_document#assign:reporter             lead   1L
+SphinxStandaloneReader                                    doc    3L
+SphinxStandaloneReader.read_source                        doc    1L
+SphinxStandaloneReader.read_source#assign:arg             lead   1L
+SphinxI18nReader                                          doc    7L
+SphinxDummyWriter                                         doc    1L
+SphinxDummyWriter.supported#item:'html'                   trail  1L
+SphinxDummySourceClass                                    doc    1L
+SphinxFileInput                                           doc    1L
+create_publisher#if:parser.__class__.__name__ == 'CommonMarkParser' and parser.settings_spec == ()/import:docutils.parsers.rst lead   5L
+create_publisher#assign:defaults                          lead   1L
+create_publisher#if:docutils.__version_info__[:2] >= (0, 19) lead   1L

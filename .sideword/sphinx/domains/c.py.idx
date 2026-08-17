@@ -1,0 +1,168 @@
+sideword/1  sphinx/domains/c.py  167 records  ~6120 tok
+<module>                                                  doc     1L
+_keywords                                                 lead    1L
+_macroKeywords                                            lead    2L
+_expression_bin_ops                                       lead    1L
+_id_prefix#item:None                                      post    2L
+_simple_type_specifiers_re                                lead    1L
+ASTIdentifier                                             lead    2L
+ASTIdentifier.__str__                                     lead    1L
+ASTIdentifier.describe_signature#call:verify_description_mode lead    1L
+ASTNestedName.describe_signature#if:mode == 'noneIsName'  lead    1L
+ASTNestedName.describe_signature#if:mode == 'noneIsName'/if:self.rooted/raise:AssertionError trail   1L
+ASTNestedName.describe_signature#if:mode == 'noneIsName'/for:i in range(len(self.names))/if:i != 0/raise:AssertionError trail   1L
+ASTNestedName.describe_signature#if:mode == 'noneIsName'/elif:mode in ('markType', 'lastIsName', 'markName')/assign:prefix lead    2L
+ASTNestedName.describe_signature#if:mode == 'noneIsName'/elif:mode in ('markType', 'lastIsName', 'markName')/assign:dest lead    5L
+ASTExpression                                             lead    3L
+ASTLiteral                                                lead    2L
+ASTCharLiteral.prefix                                     trail   1L
+ASTIdExpression.name                                      lead    1L
+ASTPostfixOp                                              lead    2L
+ASTUnaryOpExpr                                            lead    2L
+ASTCastExpr                                               lead    2L
+ASTTrailingTypeSpec                                       lead    3L
+ASTFunctionParameter.get_id#return                        lead    1L
+ASTParameters.describe_signature#if:mode == 'lastIsName'  lead    1L
+ASTDeclSpecs.outer                                        lead    2L
+ASTArray                                                  lead    2L
+ASTDeclaratorNameParam.require_space_after_declSpecs      lead    1L
+ASTDeclaratorNameBitField.require_space_after_declSpecs   lead    1L
+ASTDeclaratorParen.next                                   post    1L
+ASTParenExprList                                          lead    2L
+ASTType.describe_signature#if:mode == 'markType'          lead    2L
+ASTDeclaration.enumeratorScopedSymbol                     lead    1L
+ASTDeclaration.describe_signature#assign:signode['is_multiline'] lead    2L
+ASTDeclaration.describe_signature#assign:mainDeclNode     lead    1L
+Symbol.__copy__#raise:AssertionError                      trail   1L
+Symbol.__deepcopy__#if:self.parent/raise:AssertionError   trail   1L
+Symbol.__deepcopy__#return                                lead    1L
+Symbol._assert_invariants#if:not self.parent/assert:not self.declaration lead    1L
+Symbol.siblingAbove                                       lead    1L
+Symbol._children                                          lead    1L
+Symbol.__init__#if:self.parent                            lead    1L
+Symbol.__init__#call:self._add_function_params            lead    1L
+Symbol._fill_empty#call:self._add_function_params         lead    1L
+Symbol._add_function_params#if:Symbol.debug_lookup~1      post    2L
+Symbol._add_function_params#if:self.declaration is not None and self.declaration.function_params is not None lead    1L
+Symbol._add_function_params#if:self.declaration is not None and self.declaration.function_params is not None/for:p in self.declaration.function_params/assign:decl lead    1L
+Symbol.get_lookup_key#assign:symbols                      lead    4L
+Symbol.get_lookup_key#for:s in symbols/if:s.declaration is not None/call:key.append lead    1L
+Symbol._find_first_named_symbol#if:Symbol.debug_lookup    lead    1L
+Symbol._find_named_symbols#if:Symbol.debug_lookup~1       lead    1L
+Symbol._symbol_lookup#if:Symbol.debug_lookup~1            lead    2L
+Symbol._symbol_lookup#assign:parentSymbol                 lead    1L
+Symbol._symbol_lookup#if:ancestorLookupType is not None/assign:firstName lead    1L
+Symbol._symbol_lookup#for:ident in names[:-1]             lead    1L
+Symbol._symbol_lookup#for:ident in names[:-1]/assign:matchSelf lead    3L
+Symbol._symbol_lookup#assign:ident                        lead    1L
+Symbol._add_symbols#returns                               post    3L
+Symbol._add_symbols#assert:lookupResult is not None       trail   1L
+Symbol._add_symbols#if:not declaration/return             lead    2L
+Symbol._add_symbols.makeCandSymbol                        lead~1  4L
+Symbol._add_symbols.makeCandSymbol                        lead~2  3L
+Symbol._add_symbols.handleDuplicateDeclaration#assign:candSymbol.isRedeclaration lead    4L
+Symbol._add_symbols#if:len(withDecl) == 0/else/if:declaration.objectType != "function"/call:handleDuplicateDeclaration/arg:withDecl[0] post    1L
+Symbol._add_symbols#if:len(withDecl) == 0/else/assign:candId lead    1L
+Symbol._add_symbols#if:len(withDecl) == 0/else/for:symbol in withDecl/if:candId == oldId/call:handleDuplicateDeclaration/arg:symbol post    1L
+Symbol._add_symbols#if:len(withDecl) == 0/else/for:symbol in withDecl post    1L
+Symbol._add_symbols#if:len(noDecl) == 0                   lead    1L
+Symbol._add_symbols#if:len(noDecl) == 0/else/assign:symbol lead    3L
+Symbol._add_symbols#if:len(noDecl) == 0/else/call:symbol._fill_empty lead    5L
+Symbol.merge_with#for:otherChild in other._children/if:ourChild is None/call:self._children.append lead    1L
+Symbol.merge_with#for:otherChild in other._children/if:otherChild.declaration and otherChild.docname in docnames/if:not ourChild.declaration/else/pass lead    3L
+Symbol.find_declaration#if:Symbol.debug_lookup~1          lead    1L
+DefinitionParser._parse_literal#call:self.skip_ws         lead    5L
+DefinitionParser._parse_literal#if:self.match(char_literal_re) lead    1L
+DefinitionParser._parse_literal#if:self.match(char_literal_re)/assign:prefix/arg:1 trail   1L
+DefinitionParser._parse_paren_expression#if:self.current_char != '(' lead    1L
+DefinitionParser._parse_primary_expression#call:self.skip_ws lead    3L
+DefinitionParser._parse_initializer_list#call:self.skip_ws lead    4L
+DefinitionParser._parse_paren_expression_list#assign:exprs, trailingComma lead    6L
+DefinitionParser._parse_braced_init_list#assign:exprs, trailingComma lead    2L
+DefinitionParser._parse_postfix_expression#param:self     post    8L
+DefinitionParser._parse_postfix_expression#assign:postFixes lead    1L
+DefinitionParser._parse_postfix_expression#while:True/if:self.skip_string('->')/if:self.skip_string('*')/assign:self.pos lead    1L
+DefinitionParser._parse_unary_expression#call:self.skip_ws lead    8L
+DefinitionParser._parse_unary_expression#for:op in _expression_unary_ops/if:op[0] in 'cn' lead    1L
+DefinitionParser._parse_cast_expression#assign:pos        lead    1L
+DefinitionParser._parse_logical_or_expression._parse_bin_op_expr lead    11L
+DefinitionParser._parse_logical_or_expression._parse_bin_op_expr#while:True/for:op in _expression_bin_ops[opId]/if:op == '&' and self.current_char == '&'/assign:self.pos lead    1L
+DefinitionParser._parse_logical_or_expression._parse_bin_op_expr#while:True/for:op in _expression_bin_ops[opId]/if:op == '&' and self.current_char == '&'/break lead    1L
+DefinitionParser._parse_conditional_expression_tail#return lead    1L
+DefinitionParser._parse_assignment_expression#assign:exprs lead    6L
+DefinitionParser._parse_assignment_expression#while:True  lead    1L
+DefinitionParser._parse_constant_expression#assign:orExpr lead    1L
+DefinitionParser._parse_constant_expression#return        lead    1L
+DefinitionParser._parse_expression#return                 lead    3L
+DefinitionParser._parse_expression_fallback#param:allow   post    2L
+DefinitionParser._parse_expression_fallback#assign:prevPos lead    1L
+DefinitionParser._parse_expression_fallback#try/except:DefinitionError/if:not allow or not self.allowFallbackExpressionParsing lead    2L
+DefinitionParser._parse_expression_fallback#assert:end is not None lead    1L
+DefinitionParser._parse_expression_fallback#if:self.match(_string_re)/else/assign:brackets lead    1L
+DefinitionParser._parse_nested_name#while:1/if:identifier in _keywords lead    1L
+DefinitionParser._parse_trailing_type_spec#call:self.skip_ws~1 lead    2L
+DefinitionParser._parse_trailing_type_spec#assign:prefix  lead    1L
+DefinitionParser._parse_parameters#if:not self.skip_string(')')/while:1/assign:arg lead    2L
+DefinitionParser._parse_parameters#if:not self.skip_string(')')/while:1/call:args.append lead    1L
+DefinitionParser._parse_decl_specs_simple                 doc     1L
+DefinitionParser._parse_decl_specs_simple#while:1         trail   1L
+DefinitionParser._parse_declarator_name_suffix#if:named == 'single' lead    1L
+DefinitionParser._parse_declarator_name_suffix#if:param is None and len(arrayOps) == 0/if:named and paramMode == 'type' and typed lead    1L
+DefinitionParser._parse_declarator#if:paramMode not in ('type', 'function') lead    1L
+DefinitionParser._parse_declarator#if:typed and self.current_char == '(' trail   1L
+DefinitionParser._parse_declarator#if:typed and self.current_char == '('/assign:pos lead    2L
+DefinitionParser._parse_declarator#if:typed and self.current_char == '('/try/assign:res lead    1L
+DefinitionParser._parse_declarator#if:typed and self.current_char == '('/try/except:DefinitionError/try/assign:inner lead    3L
+DefinitionParser._parse_initializer#if:outer == 'member'/elif:outer is None trail   1L
+DefinitionParser._parse_type                              doc     4L
+DefinitionParser._parse_type#if:outer                     trail   1L
+DefinitionParser._parse_type#if:outer == 'type'/assign:prevErrors lead    1L
+DefinitionParser._parse_type#if:outer == 'type'/try       lead    1L
+DefinitionParser._parse_type#if:outer == 'type'/try/except:DefinitionError/try/except:DefinitionError/if:True lead    3L
+DefinitionParser._parse_type#if:outer == 'type'/try/except:DefinitionError/try/except:DefinitionError/if:True/else/assign:self.pos lead    4L
+DefinitionParser._parse_type#if:outer == 'type'/else/if:outer == 'member' trail   1L
+DefinitionParser._parse_macro#while:1/call:self.skip_ws~2 lead    2L
+DefinitionParser.parse_xref_object#call:self.skip_ws      lead    1L
+CObject                                                   doc     3L
+CObject._add_enumerator_to_parent#assign:symbol           lead    2L
+CObject._add_enumerator_to_parent#if:parentSymbol.parent is None/return lead    2L
+CObject._add_enumerator_to_parent#if:parentSymbol.parent is None/return trail   1L
+CObject._add_enumerator_to_parent#if:parentDecl is None/return lead    2L
+CObject._add_enumerator_to_parent#if:parentDecl.objectType != 'enum'/return lead    2L
+CObject._add_enumerator_to_parent#if:s is not None/return lead    1L
+CObject.add_target_and_index#assign:ids~2                 lead    1L
+CObject.add_target_and_index#assert:newestId              trail   1L
+CObject.add_target_and_index#if:newestId not in self.state.document.ids/assert:newestId lead    1L
+CObject.add_target_and_index#if:newestId not in self.state.document.ids/for:id in ids[1:] lead    1L
+CObject.add_target_and_index#if:newestId not in self.state.document.ids/for:id in ids[1:]/if:not id trail   1L
+CObject.run#assign:env                                    trail   1L
+CObject.run#assign:env.temp_data['c:last_symbol']         lead    3L
+CObject.handle_signature#try~1/except:DefinitionError/assign:name lead    2L
+CObject.handle_signature#try~2/assert:symbol.siblingAbove is None lead    1L
+CObject.handle_signature#try~2/except:_DuplicateSymbolError/assign:self.env.temp_data['c:last_symbol'] lead    2L
+CObject.handle_signature#assign:options                   lead    2L
+CMemberObject.display_object_type#assert:self.objtype in ('member', 'var') lead    1L
+CNamespaceObject                                          doc     4L
+AliasTransform._render_symbol#if:recurse/if:skipThis/else/assign:desc['objtype'] lead    1L
+AliasTransform.apply#for:node in self.document.findall(AliasNode)/if:name is None/assign:signode~1 lead    1L
+AliasTransform.apply#for:node in self.document.findall(AliasNode)/assert:parentSymbol trail   1L
+AliasTransform.apply#for:node in self.document.findall(AliasNode)/if:not node.aliasOptions['noroot'] and s.declaration is None lead    3L
+CAliasObject.run                                          doc     5L
+CAliasObject.run#assign:node['objtype']                   lead    1L
+CXRefRole.process_link#if:not has_explicit_title~1/assign:title lead    2L
+CXRefRole.process_link#if:not has_explicit_title~2/assign:target/arg:'~' trail   1L
+CXRefRole.process_link#if:not has_explicit_title~2/if:title[0:1] == '~' lead    2L
+CExprRole.class_type                                      lead    1L
+CExprRole.__init__#if:asCode/else/assign:self.class_type  lead    1L
+CExprRole.run#try                                         lead    1L
+CExprRole.run#try/except:DefinitionError/return           lead    1L
+CExprRole.run#assign:signode                              lead    2L
+CDomain                                                   doc     1L
+CDomain.object_types#key:member                           lead    1L
+CDomain.object_types#key:functionParam                    lead    1L
+CDomain.directives#key:namespace                          lead    1L
+CDomain.directives#key:alias                              lead    1L
+CDomain.initial_data#key:objects                          trail   1L
+CDomain.merge_domaindata#for:fullname, (fn, id_, objtype) in otherdata['objects'].items()/if:fn in docnames/if:fullname not in ourObjects post    1L
+CDomain._resolve_xref_inner#if:parentKey/assert:parentSymbol trail   1L
+CDomain._resolve_xref_inner#assign:declaration            lead    1L

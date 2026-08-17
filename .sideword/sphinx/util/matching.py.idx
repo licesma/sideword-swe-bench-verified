@@ -1,0 +1,20 @@
+sideword/1  sphinx/util/matching.py  19 records  ~780 tok
+<module>                                                  doc    1L
+_translate_pattern                                        doc    5L
+_translate_pattern#while:i < n/if:c == '*'/if:i < n and pat[i] == '*'/assign:i lead   1L
+_translate_pattern#while:i < n/if:c == '*'/if:i < n and pat[i] == '*'/else/assign:res lead   1L
+_translate_pattern#while:i < n/if:c == '*'/elif:c == '?'/assign:res lead   1L
+_translate_pattern#while:i < n/if:c == '*'/elif:c == '['/if:j >= n/else/if:stuff[0] == '!'/assign:stuff lead   1L
+Matcher                                                   doc    5L
+patmatch                                                  doc    2L
+patfilter                                                 doc    5L
+get_matching_files                                        doc    9L
+get_matching_files#assign:dirname                         lead   1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/if:relative_root == "."/assign:relative_root trail  1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/assign:included_files lead   1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/for:entry in sorted(files)/for:matcher in include_matchers/if:matcher(entry)/break trail  1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/for:entry in sorted(files)/for:matcher in exclude_matchers/if:matcher(entry)/break trail  1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/assign:filtered_dirs lead   1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/for:dir_name in sorted(dirs)/for:matcher in exclude_matchers/if:matcher(normalised)/break trail  1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/for:dir_name in sorted(dirs)/for:matcher in exclude_matchers/else/call:filtered_dirs.append lead   1L
+get_matching_files#for:root, dirs, files in os.walk(dirname, followlinks=True)/yield lead   1L

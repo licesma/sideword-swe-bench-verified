@@ -1,0 +1,6 @@
+sideword/1  sphinx/builders/xml.py  5 records  ~120 tok
+<module>                                                  doc   1L
+XMLBuilder                                                doc   3L
+XMLBuilder.get_outdated_docs#for:docname in self.env.found_docs/try~2/except:OSError/pass lead  1L
+XMLBuilder.write_doc#assign:doctree                       lead  2L
+PseudoXMLBuilder                                          doc   3L

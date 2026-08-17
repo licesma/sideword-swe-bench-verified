@@ -1,0 +1,5 @@
+sideword/1  sphinx/environment/collectors/dependencies.py  4 records  ~110 tok
+<module>                                                  doc   1L
+DependenciesCollector                                     doc   1L
+DependenciesCollector.process_doc                         doc   1L
+DependenciesCollector.process_doc#for:dep in deps.list/if:isinstance(dep, bytes) lead  2L

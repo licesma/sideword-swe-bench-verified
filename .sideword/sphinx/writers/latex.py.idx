@@ -1,0 +1,136 @@
+sideword/1  sphinx/writers/latex.py  135 records  ~5000 tok
+<module>                                                  doc     5L
+<module>#try/except:ImportError/import:roman              lead    1L
+collected_footnote                                        doc     1L
+Table                                                     lead    1L
+Table                                                     doc     1L
+Table.col                                                 lead    1L
+Table.cells                                               lead    1L
+Table.cell_id                                             trail   1L
+Table.is_longtable                                        doc     1L
+Table.get_table_type                                      doc     8L
+Table.get_colspec                                         doc     9L
+Table.get_colspec#if:self.colwidths and 'colwidths-given' in self.classes/elif:self.get_table_type() == 'tabulary'/return lead    1L
+Table.add_cell                                            doc     4L
+Table.cell                                                doc     5L
+TableCell                                                 doc     1L
+TableCell.__init__#while:table.cells[(self.row - 1, self.col)] == self.cell_id lead    1L
+TableCell.width                                           doc     1L
+TableCell.height                                          doc     1L
+escape_abbr                                               doc     1L
+rstdim_to_latexdim                                        doc     1L
+rstdim_to_latexdim#if:scale == 100/call:float/arg:amount  trail   1L
+rstdim_to_latexdim#if:scale == 100/if:unit in ('', "px")/elif:unit == 'pt'/assign:res trail   1L
+LaTeXTranslator.secnumdepth                               trail   1L
+LaTeXTranslator.ignore_missing_images                     lead    1L
+LaTeXTranslator.in_title                                  lead    1L
+LaTeXTranslator.elements                                  lead    1L
+LaTeXTranslator.sectionnames                              lead    1L
+LaTeXTranslator.top_sectionlevel                          lead    1L
+LaTeXTranslator.__init__#if:self.config.numfig/if:self.numfig_secnum_depth > 0 trail   1L
+LaTeXTranslator.__init__#if:self.config.numfig/if:self.numfig_secnum_depth > 0/if:len(self.sectionnames) < len(LATEXSECTIONNAMES) and self.top_sectionlevel > 0 lead    2L
+LaTeXTranslator.__init__#if:self.config.numfig/if:self.numfig_secnum_depth > 0/assign:self.numfig_secnum_depth lead    1L
+LaTeXTranslator.__init__#if:self.config.numfig/if:self.numfig_secnum_depth > 0/call:sphinxpkgoptions.append lead    1L
+LaTeXTranslator.__init__#if:self.config.language not in {'en', 'ja'} and 'fncychap' not in self.config.latex_elements/assign:self.elements['fncychap'] lead    1L
+LaTeXTranslator.__init__#if:not self.babel.is_supported_language()/call:logger.warning lead    2L
+LaTeXTranslator.__init__#assign:minsecnumdepth            trail   1L
+LaTeXTranslator.__init__#if:self.document.get('tocdepth')/assign:tocdepth lead    6L
+LaTeXTranslator.__init__#if:self.document.get('tocdepth')/if:len(self.sectionnames) < len(LATEXSECTIONNAMES) and self.top_sectionlevel > 0/assign:tocdepth trail   1L
+LaTeXTranslator.__init__#if:self.document.get('tocdepth')/if:tocdepth > len(LATEXSECTIONNAMES) - 2 trail   1L
+LaTeXTranslator.babel_renewcommand#if:self.elements['multilingual']/else trail   1L
+LaTeXTranslator.generate_indices.generate#for:i, (letter, entries) in enumerate(content)/for:entry in entries/if:entry[4]/call:ret.append lead    1L
+LaTeXTranslator.generate_indices#assign:indices_config    lead    1L
+LaTeXTranslator.table                                     doc     1L
+LaTeXTranslator.visit_document#if:self.first_document == 1/assign:self.first_document lead    1L
+LaTeXTranslator.visit_document#if:self.first_document == 1/elif:self.first_document == 0/call:self.body.append lead    1L
+LaTeXTranslator.sectionlevel                              lead    1L
+LaTeXTranslator.visit_title#if:isinstance(parent, addnodes.seealso)/raise:nodes.SkipNode lead    1L
+LaTeXTranslator.visit_title#if:isinstance(parent, nodes.section)/if:self.this_is_the_title/if:not self.elements['title']/assign:self.elements['title'] lead    2L
+LaTeXTranslator.visit_title#if:isinstance(parent, nodes.section)/try/except:IndexError/call:self.body.append lead    1L
+LaTeXTranslator.visit_title#if:isinstance(parent, nodes.section)/elif:isinstance(parent, nodes.table)/call:self.pushbody lead    1L
+LaTeXTranslator.visit_desc                                lead~1  3L
+LaTeXTranslator.visit_desc                                lead~2  2L
+LaTeXTranslator.visit_desc_name                           lead    2L
+LaTeXTranslator.visit_desc_parameterlist#call:self.body.append lead    1L
+LaTeXTranslator.list_is_required_param                    lead    2L
+LaTeXTranslator.required_params_left                      lead    1L
+LaTeXTranslator.depart_desc_parameterlist#call:self.body.append lead    1L
+LaTeXTranslator.depart_desc_optional#if:self.multi_line_parameter_list/if:self.optional_param_level == self.max_optional_param_level - 1 lead    2L
+LaTeXTranslator.visit_seealso                             lead    1L
+LaTeXTranslator.visit_footnote#if:'referred' in node/pass lead    1L
+LaTeXTranslator.visit_table#if:len(self.tables) == 1/assign:self.table.has_problematic lead    2L
+LaTeXTranslator.visit_thead#call:self.pushbody            lead    1L
+LaTeXTranslator.visit_tbody#call:self.pushbody            lead    1L
+LaTeXTranslator.visit_row#while:True                      lead    1L
+LaTeXTranslator.visit_row#while:True/if:cell is None      trail   1L
+LaTeXTranslator.visit_row#while:True/assign:self.table.col lead    1L
+LaTeXTranslator.visit_row#while:True/if:cell.width == 1/call:self.body.append lead    1L
+LaTeXTranslator.visit_row#while:True/if:cell.width == 1/else trail   1L
+LaTeXTranslator.depart_row#if:all(underlined)/else/call:underlined.extend/arg:[False]/item:False trail   1L
+LaTeXTranslator.depart_row#if:all(underlined)/else/while:i < self.table.colcount/assign:j lead    1L
+LaTeXTranslator.visit_entry#if:cell.height > 1/call:self.body.append lead    1L
+LaTeXTranslator.depart_entry#if:self.needs_linetrimming/while:body and body[0] == CR lead    1L
+LaTeXTranslator.depart_entry#while:True                   lead    1L
+LaTeXTranslator.depart_entry#while:True/if:nextcell is None trail   1L
+LaTeXTranslator.depart_entry#while:True/call:self.body.append lead    1L
+LaTeXTranslator.depart_entry#while:True/if:nextcell.width == 1/call:self.body.append lead    2L
+LaTeXTranslator.depart_entry#while:True/if:nextcell.width == 1/else/call:self.body.append lead    1L
+LaTeXTranslator.visit_acks#assign:bullet_list             lead    2L
+LaTeXTranslator.visit_enumerated_list.get_enumtype#if:'alpha' in enumtype and (node.get('start', 0) + len(node)) > 26/assign:enumtype lead    1L
+LaTeXTranslator.visit_list_item#call:self.body.append     lead    2L
+LaTeXTranslator.visit_paragraph#if:index > 0 and isinstance(node.parent, nodes.compound) and not isinstance(node.parent[index - 1], nodes.paragraph) and not isinstance(node.parent[index - 1], nodes.compound)/call:self.body.append lead    1L
+LaTeXTranslator.visit_paragraph#if:index > 0 and isinstance(node.parent, nodes.compound) and not isinstance(node.parent[index - 1], nodes.paragraph) and not isinstance(node.parent[index - 1], nodes.compound)/elif:index == 1 and isinstance(node.parent, (nodes.footnote, footnotetext))/pass lead    2L
+LaTeXTranslator.visit_paragraph#if:index > 0 and isinstance(node.parent, nodes.compound) and not isinstance(node.parent[index - 1], nodes.paragraph) and not isinstance(node.parent[index - 1], nodes.compound)/else/call:self.body.extend lead    3L
+LaTeXTranslator.depart_hlistcol#pass                      lead    5L
+LaTeXTranslator.is_inline                                 doc     1L
+LaTeXTranslator.visit_image#assign:pre                    trail   1L
+LaTeXTranslator.visit_image#if:'scale' in node/if:not include_graphics_options/call:include_graphics_options.append lead    2L
+LaTeXTranslator.visit_image#if:'align' in node/assign:align_prepost/key:(1, 'top') lead    1L
+LaTeXTranslator.visit_image#if:'align' in node/assign:align_prepost/key:(0, 'left') lead    3L
+LaTeXTranslator.visit_image#if:node['uri'] in self.builder.images/else/if:self.ignore_missing_images lead    1L
+LaTeXTranslator.visit_image#if:uri.find('://') != -1/return lead    1L
+LaTeXTranslator.visit_image#if:self.in_title and base/assign:cmd lead    2L
+LaTeXTranslator.visit_image#if:'#' in base                lead    1L
+LaTeXTranslator.visit_figure#if:self.table/if:'width' in node lead    1L
+LaTeXTranslator.visit_figure#if:self.table/elif:node.get('align', '') in ('left', 'right')/call:self.body.append~1/arg:BLANKLINE trail   1L
+LaTeXTranslator.visit_figure#if:self.table/elif:node.get('align', '') in ('left', 'right')/call:self.body.append~1/arg:BLANKLINE post    1L
+LaTeXTranslator.visit_figure#if:self.table/elif:node.get('align', '') in ('left', 'right')/call:self.context.append/arg:r'\end{wrapfigure}' + BLANKLINE + r'\mbox{}\par\vskip-\dimexpr\baselineskip+\parskip\relax' + CR trail   1L
+LaTeXTranslator.visit_target.add_target#if:id.startswith('index-') lead    2L
+LaTeXTranslator.visit_target.add_target#if:id.startswith('equation-') lead    2L
+LaTeXTranslator.visit_target.add_target#assign:index      lead    1L
+LaTeXTranslator.visit_target.add_target#assign:anchor     lead    1L
+LaTeXTranslator.visit_target#assign:next_node             lead    1L
+LaTeXTranslator.visit_target#if:node.get('refid')/if:isinstance(prev_node, nodes.reference) and node['refid'] == prev_node['refid']/pass lead    1L
+LaTeXTranslator.visit_target#if:node.get('ismod', False)  lead    2L
+LaTeXTranslator.visit_target.has_dup_label                lead    2L
+LaTeXTranslator.visit_target#if:node.get('ismod', False)/if:has_dup_label(prev)/assign:ids trail   1L
+LaTeXTranslator.visit_target#if:node.get('ismod', False)/if:has_dup_label(prev)/else/assign:ids/arg:node['ids'] trail   1L
+LaTeXTranslator.visit_target#if:node.get('ismod', False)/else/assign:ids/arg:node['ids'] trail   1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('#')/assign:id lead    1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('%')/assign:hashindex lead    1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('%')/if:hashindex == -1/assign:id lead    1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('%')/if:hashindex == -1/else/assign:id lead    1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('%')/if:len(node) and isinstance(node[0], nodes.Element) and 'std-term' in node[0].get('classes', [])/call:self.context.append lead    1L
+LaTeXTranslator.visit_reference#if:self.in_title or not uri/elif:uri.startswith('%')/if:len(node) and isinstance(node[0], nodes.Element) and 'std-term' in node[0].get('classes', [])/call:self.body.append lead    1L
+LaTeXTranslator.visit_number_reference#if:r'\{name\}' in title or r'\{number\}' in title/assign:title lead    1L
+LaTeXTranslator.visit_number_reference#if:r'\{name\}' in title or r'\{number\}' in title/else/assign:text lead    1L
+LaTeXTranslator.visit_abbreviation#if:node.hasattr('explanation') and abbr not in self.handled_abbrs lead    1L
+LaTeXTranslator.visit_thebibliography#if:len(longest_label) > MAX_CITATION_LABEL_LENGTH/assign:longest_label lead    1L
+LaTeXTranslator.depart_footnotetext#call:self.body.append~1 lead    1L
+LaTeXTranslator.visit_literal_block#if:node.rawsource != node.astext()/assign:self.in_parsed_literal lead    1L
+LaTeXTranslator.visit_literal_block#if:node.rawsource != node.astext()/else/if:self.in_footnote/elif:self.table lead    2L
+LaTeXTranslator.visit_literal_block#if:node.rawsource != node.astext()/else/assign:hlcode~2 lead    1L
+LaTeXTranslator.visit_literal_block#if:node.rawsource != node.astext()/else/assign:hlcode~2 trail   1L
+LaTeXTranslator.visit_block_quote#assign:done             lead    3L
+LaTeXTranslator.visit_option                              lead    1L
+LaTeXTranslator.visit_option#if:self.context[-1]/call:self.body.append lead    1L
+LaTeXTranslator.depart_option#assign:self.context[-1]     lead    1L
+LaTeXTranslator.visit_option_argument                     doc     1L
+LaTeXTranslator.visit_option_group#call:self.context.append lead    1L
+LaTeXTranslator.depart_option_group#call:self.context.pop trail   1L
+LaTeXTranslator.visit_header                              lead    1L
+LaTeXTranslator.encode                                    lead    1L
+LaTeXTranslator.encode#if:self.literal_whitespace/assign:text lead    2L
+LaTeXTranslator.encode_uri#return                         lead    4L
+LaTeXTranslator.visit_meta#raise:nodes.SkipNode           lead    1L
+<module>#import:sphinx.builders.latex.nodes               lead    2L

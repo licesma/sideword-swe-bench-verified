@@ -1,0 +1,15 @@
+sideword/1  sphinx/versioning.py  14 records  ~570 tok
+<module>                                                  doc   1L
+VERSIONING_RATIO                                          lead  1L
+add_uids                                                  doc   9L
+merge_doctrees                                            doc   9L
+merge_doctrees#for:old_node, new_node in zip_longest(old_iter, new_iter) lead  1L
+merge_doctrees#for:old_node, new_node in zip_longest(old_iter, new_iter)/if:not getattr(old_node, 'uid', None)/assign:old_node.uid lead  1L
+merge_doctrees#for:old_node, new_node in product(old_nodes, new_nodes) lead  2L
+merge_doctrees#assign:ratios~2                            lead  3L
+merge_doctrees#for:new_node in set(new_nodes) - seen      lead  2L
+get_ratio                                                 doc   3L
+levenshtein_distance                                      doc   1L
+UIDTransform                                              doc   1L
+UIDTransform.apply#if:env.versioning_compare/try          lead  1L
+UIDTransform.apply#if:not env.versioning_compare or old_doctree is None lead  1L

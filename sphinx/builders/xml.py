@@ -1,4 +1,3 @@
-"""Docutils-native XML and pseudo-XML builders."""
 
 from __future__ import annotations
 
@@ -21,9 +20,6 @@ logger = logging.getLogger(__name__)
 
 
 class XMLBuilder(Builder):
-    """
-    Builds Docutils-native XML.
-    """
     name = 'xml'
     format = 'xml'
     epilog = __('The XML files are in %(outdir)s.')
@@ -52,7 +48,6 @@ class XMLBuilder(Builder):
                 if srcmtime > targetmtime:
                     yield docname
             except OSError:
-                # source doesn't exist anymore
                 pass
 
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:
@@ -62,8 +57,6 @@ class XMLBuilder(Builder):
         self.writer = self._writer_class(self)
 
     def write_doc(self, docname: str, doctree: Node) -> None:
-        # work around multiple string % tuple issues in docutils;
-        # replace tuples in attribute values with lists
         doctree = doctree.deepcopy()
         for domain in self.env.domains.values():
             xmlns = "xmlns:" + domain.name
@@ -92,9 +85,6 @@ class XMLBuilder(Builder):
 
 
 class PseudoXMLBuilder(XMLBuilder):
-    """
-    Builds pseudo-XML for display purposes.
-    """
     name = 'pseudoxml'
     format = 'pseudoxml'
     epilog = __('The pseudo-XML files are in %(outdir)s.')

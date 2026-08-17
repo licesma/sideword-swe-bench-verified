@@ -1,0 +1,25 @@
+sideword/1  sphinx/transforms/post_transforms/__init__.py  24 records  ~990 tok
+<module>                                                  doc    1L
+SphinxPostTransform                                       doc    6L
+SphinxPostTransform.is_supported                          doc    1L
+SphinxPostTransform.run                                   doc    4L
+ReferencesResolver                                        doc    3L
+ReferencesResolver.run#for:node in self.document.findall(addnodes.pending_xref)/try/if:'refdomain' in node and node['refdomain']/try lead   1L
+ReferencesResolver.run#for:node in self.document.findall(addnodes.pending_xref)/try/if:'refdomain' in node and node['refdomain']/elif:typ == 'any' lead   1L
+ReferencesResolver.run#for:node in self.document.findall(addnodes.pending_xref)/try/if:newnode is None lead   1L
+ReferencesResolver.run#for:node in self.document.findall(addnodes.pending_xref)/try/if:newnode is None/if:newnode is None lead   2L
+ReferencesResolver.resolve_anyref                         doc    1L
+ReferencesResolver.resolve_anyref#assign:doc_ref          lead   1L
+ReferencesResolver.resolve_anyref#call:results.extend     lead   1L
+ReferencesResolver.resolve_anyref#for:domain in self.env.domains.values()/if:domain.name == 'std'/continue trail  1L
+ReferencesResolver.resolve_anyref#for:domain in self.env.domains.values()/try/except:NotImplementedError/for:role in domain.roles lead   2L
+ReferencesResolver.resolve_anyref#if:not results          lead   1L
+ReferencesResolver.resolve_anyref#assign:res_domain       lead   2L
+ReferencesResolver.warn_missing_reference#if:self.config.nitpicky/if:self.config.nitpick_ignore/if:(not domain or domain.name == 'std') and (typ, target) in self.config.nitpick_ignore lead   1L
+ReferencesResolver.warn_missing_reference#if:self.config.nitpicky/if:self.config.nitpick_ignore_regex/if:(not domain or domain.name == 'std') and matches_ignore(typ, target) lead   1L
+OnlyNodeTransform.run#call:process_only_nodes             lead   4L
+SigElementFallbackTransform                               doc    1L
+SigElementFallbackTransform.run#if:translator is None/return lead   1L
+SigElementFallbackTransform.run#if:issubclass(translator, SphinxTranslator)/return lead   1L
+SigElementFallbackTransform.run#if:not all(has_visitor(translator, node) for node in addnodes.SIG_ELEMENTS) lead   1L
+PropagateDescDomain                                       doc    1L

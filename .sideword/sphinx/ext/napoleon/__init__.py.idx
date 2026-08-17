@@ -1,0 +1,7 @@
+sideword/1  sphinx/ext/napoleon/__init__.py  6 records  ~3240 tok
+<module>                                     doc   1L
+Config                                       doc   251L
+setup                                        doc   21L
+setup#if:not isinstance(app, Sphinx)/return  lead  1L
+_process_docstring                           doc   35L
+_skip_member                                 doc   41L

@@ -1,0 +1,12 @@
+sideword/1  sphinx/project.py  11 records  ~280 tok
+<module>                                                  doc   1L
+Project                                                   doc   1L
+Project.srcdir                                            lead  1L
+Project.source_suffix                                     lead  1L
+Project.docnames                                          lead  1L
+Project.restore                                           doc   1L
+Project.discover                                          doc   3L
+Project.path2doc                                          doc   4L
+Project.path2doc#return                                   lead  1L
+Project.doc2path                                          doc   5L
+Project.doc2path#for:suffix in self.source_suffix/else/assign:suffix lead  1L

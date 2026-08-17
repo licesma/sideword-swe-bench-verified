@@ -1,0 +1,38 @@
+sideword/1  sphinx/config.py  37 records  ~1380 tok
+<module>                                                  doc     1L
+is_serializable                                           doc     1L
+ENUM                                                      doc     5L
+Config                                                    doc     10L
+Config.config_values                                      lead~1  1L
+Config.config_values                                      lead~2  2L
+Config.config_values#key:project                          lead    1L
+Config.config_values#key:today_fmt                        lead    1L
+Config.config_values#key:numfig_format/item:{}            trail   1L
+Config.read                                               doc     1L
+Config.read#if:namespace.get("language", ...) is None     lead    4L
+Config.convert_overrides#if:not isinstance(value, str)/else/if:self.values[name][2] == Any/elif:self.values[name][2] == {bool, str}/if:value == '0'/return lead    1L
+Config.convert_overrides#if:not isinstance(value, str)/else/if:self.values[name][2] == Any/elif:type(defvalue) is bool or self.values[name][2] == [bool]/if:value == '0'/return lead    1L
+Config.pre_init_values                                    doc     4L
+Config.post_init_values                                   doc     3L
+Config.__getstate__                                       doc     1L
+Config.__getstate__#assign:__dict__                       lead    1L
+Config.__getstate__#assign:__dict__['values']             lead    1L
+Config.__getstate__#for:key, value in self.values.items()/if:not is_serializable(real_value)/assign:real_value lead    1L
+Config.__getstate__#for:key, value in self.values.items()/assign:__dict__['values'][key] lead    1L
+eval_config_file                                          doc     1L
+eval_config_file#with:chdir(path.dirname(filename))/try   lead    1L
+eval_config_file#with:chdir(path.dirname(filename))/try/except:ConfigError/raise lead    1L
+convert_source_suffix                                     doc     5L
+convert_source_suffix#if:isinstance(source_suffix, str)/assign:config.source_suffix lead    4L
+convert_source_suffix#if:isinstance(source_suffix, str)/elif:isinstance(source_suffix, (list, tuple))/assign:config.source_suffix lead    1L
+convert_highlight_options                                 doc     5L
+convert_highlight_options#if:options and not all(isinstance(v, dict) for v in options.values())/assign:config.highlight_options lead    1L
+init_numfig_format                                        doc     1L
+init_numfig_format#call:numfig_format.update              lead    1L
+correct_copyright_year                                    doc     5L
+check_confval_types                                       doc     3L
+check_confval_types#for:confval in config/if:callable(default)/assign:default/arg:config trail   1L
+check_confval_types#for:confval in config/if:default is None and not annotations/continue trail   1L
+check_confval_types#for:confval in config/if:annotations is Any/pass lead    1L
+check_confval_types#for:confval in config/if:annotations is Any/else/if:common_bases/continue trail   1L
+check_root_doc                                            doc     3L

@@ -1,4 +1,3 @@
-"""The JavaScript domain."""
 
 from __future__ import annotations
 
@@ -28,15 +27,8 @@ logger = logging.getLogger(__name__)
 
 
 class JSObject(ObjectDescription[Tuple[str, str]]):
-    """
-    Description of a JavaScript object.
-    """
-    #: If set to ``True`` this object is callable and a `desc_parameterlist` is
-    #: added
     has_arguments = False
 
-    #: If ``allow_nesting`` is ``True``, the object prefixes will be accumulated
-    #: based on directive nesting
     allow_nesting = False
 
     option_spec: OptionSpec = {
@@ -47,16 +39,9 @@ class JSObject(ObjectDescription[Tuple[str, str]]):
     }
 
     def get_display_prefix(self) -> list[Node]:
-        #: what is displayed right before the documentation entry
         return []
 
     def handle_signature(self, sig: str, signode: desc_signature) -> tuple[str, str]:
-        """Breaks down construct signatures
-
-        Parses out prefix and argument list from construct definition. The
-        namespace and class will be determined by the nesting of domain
-        directives.
-        """
         sig = sig.strip()
         if '(' in sig and sig[-1:] == ')':
             member, arglist = sig.split('(', 1)
@@ -65,7 +50,6 @@ class JSObject(ObjectDescription[Tuple[str, str]]):
         else:
             member = sig
             arglist = None
-        # If construct is nested, prefix the current prefix
         prefix = self.env.ref_context.get('js:object', None)
         mod_name = self.env.ref_context.get('js:module')
 
@@ -162,29 +146,6 @@ class JSObject(ObjectDescription[Tuple[str, str]]):
         return ''
 
     def before_content(self) -> None:
-        """Handle object nesting before content
-
-        :py:class:`JSObject` represents JavaScript language constructs. For
-        constructs that are nestable, this method will build up a stack of the
-        nesting hierarchy so that it can be later de-nested correctly, in
-        :py:meth:`after_content`.
-
-        For constructs that aren't nestable, the stack is bypassed, and instead
-        only the most recent object is tracked. This object prefix name will be
-        removed with :py:meth:`after_content`.
-
-        The following keys are used in ``self.env.ref_context``:
-
-            js:objects
-                Stores the object prefix history. With each nested element, we
-                add the object prefix to this list. When we exit that object's
-                nesting level, :py:meth:`after_content` is triggered and the
-                prefix is removed from the end of the list.
-
-            js:object
-                Current object prefix. This should generally reflect the last
-                element in the prefix history
-        """
         prefix = None
         if self.names:
             (obj_name, obj_name_prefix) = self.names.pop()
@@ -198,15 +159,6 @@ class JSObject(ObjectDescription[Tuple[str, str]]):
                 objects.append(prefix)
 
     def after_content(self) -> None:
-        """Handle object de-nesting after content
-
-        If this class is a nestable object, removing the last nested class prefix
-        ends further nesting in the object.
-
-        If this class is not a nestable object, the list of classes should not
-        be altered as we didn't affect the nesting levels in
-        :py:meth:`before_content`.
-        """
         objects = self.env.ref_context.setdefault('js:objects', [])
         if self.allow_nesting:
             try:
@@ -237,7 +189,6 @@ class JSObject(ObjectDescription[Tuple[str, str]]):
 
 
 class JSCallable(JSObject):
-    """Description of a JavaScript function, method or constructor."""
     has_arguments = True
 
     doc_field_types = [
@@ -255,7 +206,6 @@ class JSCallable(JSObject):
 
 
 class JSConstructor(JSCallable):
-    """Like a callable but with a different prefix."""
 
     allow_nesting = True
 
@@ -265,23 +215,6 @@ class JSConstructor(JSCallable):
 
 
 class JSModule(SphinxDirective):
-    """
-    Directive to mark description of a new JavaScript module.
-
-    This directive specifies the module name that will be used by objects that
-    follow this directive.
-
-    Options
-    -------
-
-    noindex
-        If the ``noindex`` option is specified, no linkable elements will be
-        created, and the module won't be added to the global module index. This
-        is useful for splitting up the module definition across multiple
-        sections or files.
-
-    :param mod_name: Module name
-    """
 
     has_content = True
     required_arguments = 1
@@ -298,7 +231,6 @@ class JSModule(SphinxDirective):
         noindex = 'noindex' in self.options
 
         content_node: Element = nodes.section()
-        # necessary so that the child nodes get the right source/line set
         content_node.document = self.state.document
         nested_parse_with_titles(self.state, self.content, content_node, self.content_offset)
 
@@ -308,8 +240,6 @@ class JSModule(SphinxDirective):
 
             node_id = make_id(self.env, self.state.document, 'module', mod_name)
             domain.note_module(mod_name, node_id)
-            # Make a duplicate entry in 'objects' to facilitate searching for
-            # the module in JavaScriptDomain.find_obj()
             domain.note_object(mod_name, 'module', node_id,
                                location=(self.env.docname, self.lineno))
 
@@ -326,7 +256,6 @@ class JSModule(SphinxDirective):
 class JSXRefRole(XRefRole):
     def process_link(self, env: BuildEnvironment, refnode: Element,
                      has_explicit_title: bool, title: str, target: str) -> tuple[str, str]:
-        # basically what sphinx.domains.python.PyXRefRole does
         refnode['js:object'] = env.ref_context.get('js:object')
         refnode['js:module'] = env.ref_context.get('js:module')
         if not has_explicit_title:
@@ -344,10 +273,8 @@ class JSXRefRole(XRefRole):
 
 
 class JavaScriptDomain(Domain):
-    """JavaScript language domain."""
     name = 'js'
     label = 'JavaScript'
-    # if you add a new object type make sure to edit JSObject.get_index_string
     object_types = {
         'function':  ObjType(_('function'),  'func'),
         'method':    ObjType(_('method'),    'meth'),
@@ -373,13 +300,13 @@ class JavaScriptDomain(Domain):
         'mod':   JSXRefRole(),
     }
     initial_data: dict[str, dict[str, tuple[str, str]]] = {
-        'objects': {},  # fullname -> docname, node_id, objtype
-        'modules': {},  # modname  -> docname, node_id
+        'objects': {},
+        'modules': {},
     }
 
     @property
     def objects(self) -> dict[str, tuple[str, str, str]]:
-        return self.data.setdefault('objects', {})  # fullname -> docname, node_id, objtype
+        return self.data.setdefault('objects', {})
 
     def note_object(self, fullname: str, objtype: str, node_id: str,
                     location: Any = None) -> None:
@@ -391,7 +318,7 @@ class JavaScriptDomain(Domain):
 
     @property
     def modules(self) -> dict[str, tuple[str, str]]:
-        return self.data.setdefault('modules', {})  # modname -> docname, node_id
+        return self.data.setdefault('modules', {})
 
     def note_module(self, modname: str, node_id: str) -> None:
         self.modules[modname] = (self.env.docname, node_id)
@@ -405,7 +332,6 @@ class JavaScriptDomain(Domain):
                 del self.modules[modname]
 
     def merge_domaindata(self, docnames: list[str], otherdata: dict[str, Any]) -> None:
-        # XXX check duplicates
         for fullname, (fn, node_id, objtype) in otherdata['objects'].items():
             if fn in docnames:
                 self.objects[fullname] = (fn, node_id, objtype)

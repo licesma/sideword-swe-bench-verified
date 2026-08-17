@@ -1,0 +1,39 @@
+sideword/1  sphinx/registry.py  38 records  ~1150 tok
+<module>                                                  doc    1L
+EXTENSION_BLACKLIST                                       lead   2L
+SphinxComponentRegistry.autodoc_attrgettrs                lead   1L
+SphinxComponentRegistry.builders                          lead   1L
+SphinxComponentRegistry.documenters                       lead   1L
+SphinxComponentRegistry.css_files                         lead   1L
+SphinxComponentRegistry.domains                           lead   1L
+SphinxComponentRegistry.domain_directives                 lead   2L
+SphinxComponentRegistry.domain_indices                    lead   2L
+SphinxComponentRegistry.domain_object_types               lead   2L
+SphinxComponentRegistry.domain_roles                      lead   2L
+SphinxComponentRegistry.enumerable_nodes                  lead   2L
+SphinxComponentRegistry.html_inline_math_renderers        lead   2L
+SphinxComponentRegistry.html_assets_policy                lead   1L
+SphinxComponentRegistry.html_themes                       lead   1L
+SphinxComponentRegistry.js_files                          lead   1L
+SphinxComponentRegistry.latex_packages                    lead   1L
+SphinxComponentRegistry.post_transforms                   lead   1L
+SphinxComponentRegistry.source_parsers                    lead   1L
+SphinxComponentRegistry.source_suffix                     lead   1L
+SphinxComponentRegistry.translators                       lead   1L
+SphinxComponentRegistry.translation_handlers              lead   2L
+SphinxComponentRegistry.transforms                        lead   1L
+SphinxComponentRegistry.publishers                        lead   1L
+SphinxComponentRegistry.create_domains#for:DomainClass in self.domains.values()/call:domain.directives.update lead   1L
+SphinxComponentRegistry.add_object_type#assign:directive  lead   1L
+SphinxComponentRegistry.add_crossref_type#assign:directive lead   1L
+SphinxComponentRegistry.add_source_parser#for:filetype in parser.supported lead   1L
+SphinxComponentRegistry.add_translation_handlers#for:builder_name, handlers in kwargs.items()/try/assign:visit, depart trail  1L
+SphinxComponentRegistry.create_translator#assign:handlers lead   1L
+SphinxComponentRegistry.create_translator#if:handlers is None/assign:handlers lead   1L
+SphinxComponentRegistry.load_extension                    doc    1L
+SphinxComponentRegistry.load_extension#if:extname in app.extensions trail  1L
+SphinxComponentRegistry.load_extension#assign:prefix      lead   1L
+SphinxComponentRegistry.load_extension#with:prefixed_warnings(prefix)/if:setup is None/else/try/except:VersionRequirementError/raise:VersionRequirementError lead   1L
+merge_source_suffix                                       doc    1L
+merge_source_suffix#for:suffix, filetype in app.registry.source_suffix.items()/if:suffix not in app.config.source_suffix/elif:app.config.source_suffix[suffix] is None/assign:app.config.source_suffix[suffix] lead   2L
+merge_source_suffix#assign:app.registry.source_suffix     lead   1L

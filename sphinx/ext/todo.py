@@ -1,9 +1,3 @@
-"""Allow todos to be inserted into your documentation.
-
-Inclusion of todos can be switched of by a configuration variable.
-The todolist directive collects all todos of your project and lists them along
-with a backlink to the original location.
-"""
 
 from __future__ import annotations
 
@@ -39,9 +33,6 @@ class todolist(nodes.General, nodes.Element):
 
 
 class Todo(BaseAdmonition, SphinxDirective):
-    """
-    A todo entry, displayed (if configured) in the form of an admonition.
-    """
 
     node_class = todo_node
     has_content = True
@@ -68,7 +59,7 @@ class Todo(BaseAdmonition, SphinxDirective):
             self.state.document.note_explicit_target(todo)
             return [todo]
         else:
-            raise RuntimeError  # never reached here
+            raise RuntimeError
 
 
 class TodoDomain(Domain):
@@ -99,9 +90,6 @@ class TodoDomain(Domain):
 
 
 class TodoList(SphinxDirective):
-    """
-    A list of all todo entries.
-    """
 
     has_content = False
     required_arguments = 0
@@ -110,8 +98,6 @@ class TodoList(SphinxDirective):
     option_spec: OptionSpec = {}
 
     def run(self) -> list[Node]:
-        # Simply insert an empty todolist node which will be replaced later
-        # when process_todo_nodes is called
         return [todolist('')]
 
 
@@ -138,7 +124,6 @@ class TodoListProcessor:
                 content = []
 
             for todo in todos:
-                # Create a copy of the todo node
                 new_todo = todo.deepcopy()
                 new_todo['ids'].clear()
 
@@ -163,14 +148,12 @@ class TodoListProcessor:
         para = nodes.paragraph(classes=['todo-source'])
         para += nodes.Text(prefix)
 
-        # Create a reference
         linktext = nodes.emphasis(_('original entry'), _('original entry'))
         reference = nodes.reference('', '', linktext, internal=True)
         try:
             reference['refuri'] = self.builder.get_relative_uri(docname, todo['docname'])
             reference['refuri'] += '#' + todo['ids'][0]
         except NoUri:
-            # ignore if no URI can be determined, e.g. for LaTeX output
             pass
 
         para += reference
@@ -179,12 +162,10 @@ class TodoListProcessor:
         return para
 
     def resolve_reference(self, todo: todo_node, docname: str) -> None:
-        """Resolve references in the todo content."""
         for node in todo.findall(addnodes.pending_xref):
             if 'refdoc' in node:
                 node['refdoc'] = docname
 
-        # Note: To resolve references, it is needed to wrap it with document node
         self.document += todo
         self.env.resolve_references(self.document, docname, self.builder)
         self.document.remove(todo)

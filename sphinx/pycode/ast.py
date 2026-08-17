@@ -1,4 +1,3 @@
-"""Helpers for AST (Abstract Syntax Tree)."""
 
 from __future__ import annotations
 
@@ -39,7 +38,6 @@ def unparse(node: ast.AST, code: str = '') -> str:
 
 
 def unparse(node: ast.AST | None, code: str = '') -> str | None:
-    """Unparse an AST to string."""
     if node is None:
         return None
     elif isinstance(node, str):
@@ -47,7 +45,6 @@ def unparse(node: ast.AST | None, code: str = '') -> str | None:
     return _UnparseVisitor(code).visit(node)
 
 
-# a greatly cut-down version of `ast._Unparser`
 class _UnparseVisitor(ast.NodeVisitor):
     def __init__(self, code: str = '') -> None:
         self.code = code
@@ -64,7 +61,6 @@ class _UnparseVisitor(ast.NodeVisitor):
             return node.arg
 
     def _visit_arg_with_default(self, arg: ast.arg, default: ast.AST | None) -> str:
-        """Unparse a single argument to a string."""
         name = self.visit(arg)
         if default:
             if arg.annotation:
@@ -112,7 +108,6 @@ class _UnparseVisitor(ast.NodeVisitor):
         return f"{self.visit(node.value)}.{node.attr}"
 
     def visit_BinOp(self, node: ast.BinOp) -> str:
-        # Special case ``**`` to not have surrounding spaces.
         if isinstance(node.op, ast.Pow):
             return "".join(map(self.visit, (node.left, node.op, node.right)))
         return " ".join(self.visit(e) for e in [node.left, node.op, node.right])
@@ -176,8 +171,6 @@ class _UnparseVisitor(ast.NodeVisitor):
             return f"{self.visit(node.value)}[{self.visit(node.slice)}]"
 
     def visit_UnaryOp(self, node: ast.UnaryOp) -> str:
-        # UnaryOp is one of {UAdd, USub, Invert, Not}, which refer to ``+x``,
-        # ``-x``, ``~x``, and ``not x``. Only Not needs a space.
         if isinstance(node.op, ast.Not):
             return f"{self.visit(node.op)} {self.visit(node.operand)}"
         return f"{self.visit(node.op)}{self.visit(node.operand)}"

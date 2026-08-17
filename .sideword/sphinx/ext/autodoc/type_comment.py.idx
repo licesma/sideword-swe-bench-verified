@@ -1,0 +1,16 @@
+sideword/1  sphinx/ext/autodoc/type_comment.py  15 records  ~450 tok
+<module>                                                  doc    1L
+not_suppressed                                            doc    1L
+not_suppressed#if:len(argtypes) == 0                      trail  1L
+not_suppressed#if:len(argtypes) == 1 and ast_unparse(argtypes[0]) == "..." trail  1L
+not_suppressed#if:len(argtypes) == 1 and ast_unparse(argtypes[0]) == "..."/return lead   3L
+not_suppressed#return                                     lead   1L
+signature_from_ast                                        doc    4L
+signature_from_ast#if:bound_method and params             lead   1L
+signature_from_ast#if:not_suppressed(type_comment.argtypes) lead   1L
+get_type_comment                                          doc    5L
+get_type_comment#try/if:source.startswith((' ', r'\t'))/assign:module lead   2L
+get_type_comment#try/except:(OSError, TypeError)          trail  1L
+get_type_comment#try/except:SyntaxError                   trail  1L
+update_annotations_using_type_comments                    doc    1L
+update_annotations_using_type_comments#try/except:NotImplementedError trail  1L

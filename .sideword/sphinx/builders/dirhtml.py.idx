@@ -1,0 +1,4 @@
+sideword/1  sphinx/builders/dirhtml.py  3 records  ~95 tok
+<module>                                                  doc    1L
+DirectoryHTMLBuilder                                      doc    5L
+DirectoryHTMLBuilder.get_target_uri#if:docname.endswith(SEP + 'index')/return trail  1L

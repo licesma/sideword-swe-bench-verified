@@ -1,0 +1,15 @@
+sideword/1  utils/babel_runner.py  14 records  ~490 tok
+<module>                                                  doc   14L
+METHOD_MAP#item:('**.py', extract_python)                 lead  1L
+METHOD_MAP#item:('**/templates/latex/**.tex_t', extract_jinja2) lead  1L
+METHOD_MAP#item:('**/themes/**.html', extract_jinja2)     lead  1L
+METHOD_MAP#item:('**/themes/**.xml', extract_jinja2)      lead  1L
+METHOD_MAP#item:('**.js', extract_javascript)             lead  1L
+OPTIONS_MAP#key:**.py                                     lead  1L
+OPTIONS_MAP#key:**/templates/latex/**.tex_t               lead  1L
+OPTIONS_MAP#key:**/themes/**.html                         lead  1L
+run_extract                                               doc   1L
+run_extract#with:open('sphinx/__init__.py', encoding='utf-8')/for:line in f.read().splitlines()/if:line.startswith('__version__ = ')/assign:sphinx_version lead  1L
+run_update                                                doc   1L
+run_compile                                               doc   9L
+run_compile#for:locale in os.listdir(directory)/with:open(js_file, 'wb')/call:outfile.write lead  1L

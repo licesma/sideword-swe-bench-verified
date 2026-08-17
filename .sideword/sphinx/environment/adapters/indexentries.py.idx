@@ -1,0 +1,20 @@
+sideword/1  sphinx/environment/adapters/indexentries.py  19 records  ~640 tok
+<module>                                                  doc    1L
+IndexEntries.create_index                                 doc    1L
+IndexEntries.create_index.add_entry#assign:word           lead   3L
+IndexEntries.create_index#for:fn, entries in domain.entries.items()/for:type, value, tid, main, index_key in entries lead   1L
+IndexEntries.create_index.keyfunc0                        lead   1L
+IndexEntries.create_index.keyfunc0#return/item:not main   trail  1L
+IndexEntries.create_index.keyfunc                         lead   1L
+IndexEntries.create_index.keyfunc#if:category_key/assign:key lead   1L
+IndexEntries.create_index.keyfunc#if:lckey[0:1].isalpha() or lckey.startswith('_')/assign:sortkey lead   1L
+IndexEntries.create_index.keyfunc#if:lckey[0:1].isalpha() or lckey.startswith('_')/else/assign:sortkey lead   1L
+IndexEntries.create_index.keyfunc#return                  lead   2L
+IndexEntries.create_index#if:group_entries/assign:oldkey  lead   7L
+IndexEntries.create_index#if:group_entries/while:i < len(newlist)/if:not subitems lead   1L
+IndexEntries.create_index#if:group_entries/while:i < len(newlist)/if:not subitems/if:m/if:oldkey == m.group(1)/call:oldsubitems.setdefault(m.group(2), [[], {}, _key])[0]. extend lead   2L
+IndexEntries.create_index.keyfunc2                        lead   1L
+IndexEntries.create_index.keyfunc3                        lead   1L
+IndexEntries.create_index.keyfunc3#assign:k, v            lead   1L
+IndexEntries.create_index.keyfunc3#if:v[2] is None/if:k.startswith('\N{RIGHT-TO-LEFT MARK}') lead   1L
+IndexEntries.create_index.keyfunc3#if:v[2] is None/if:letter.isalpha() or letter == '_'/else/return lead   1L

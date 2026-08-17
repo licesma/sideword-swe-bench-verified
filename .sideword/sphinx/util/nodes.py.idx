@@ -1,0 +1,88 @@
+sideword/1  sphinx/util/nodes.py  87 records  ~2590 tok
+<module>                                                  doc     1L
+explicit_title_re                                         lead    1L
+caption_ref_re                                            trail   1L
+NodeMatcher                                               doc     21L
+NodeMatcher.match#try/except:Exception/return             lead    1L
+get_full_module_name                                      doc     6L
+repr_domxml                                               doc     10L
+apply_source_workaround#if:isinstance(node, nodes.classifier) and not node.rawsource lead    5L
+apply_source_workaround#if:isinstance(node, nodes.classifier) and not node.rawsource/assign:node.rawsource trail   1L
+apply_source_workaround#if:isinstance(node, nodes.classifier) and not node.rawsource/elif:isinstance(node, nodes.classifier) and not node.source/assign:node.source lead    1L
+apply_source_workaround#if:isinstance(node, nodes.term)/for:classifier in reversed(list(node.parent.findall(nodes.classifier))) lead    1L
+apply_source_workaround#if:isinstance(node, nodes.topic) and node.source is None/call:logger.debug lead    1L
+apply_source_workaround#if:isinstance(node, nodes.literal_block) and node.source is None lead    1L
+apply_source_workaround#if:not node.rawsource             lead    1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, )) lead~1  1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, )) lead~2  1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, )) lead~3  1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, )) lead~4  1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, )) lead~5  1L
+apply_source_workaround#if:isinstance(node, ( nodes.rubric, nodes.line, nodes.image, nodes.field_name, ))/assign:node.line trail   1L
+IGNORED_NODES                                             lead    1L
+is_translatable#if:isinstance(node, nodes.image) and (node.get('translatable') or node.get('alt')) lead    1L
+is_translatable#if:isinstance(node, nodes.Inline) and 'translatable' not in node/return lead    1L
+is_translatable#if:isinstance(node, nodes.TextElement)/if:not node.source/return trail   1L
+is_translatable#if:isinstance(node, nodes.TextElement)/if:not node.get('translatable', True)/call:logger.debug lead    1L
+is_translatable#if:isinstance(node, nodes.TextElement)/if:isinstance(node, nodes.field_name) and node.children[0] == 'orphan' lead    2L
+extract_messages                                          doc     1L
+extract_messages#for:node in doctree.findall(is_translatable)/if:msg lead    1L
+traverse_translatable_index                               doc     1L
+nested_parse_with_titles                                  doc     6L
+nested_parse_with_titles#assign:surrounding_title_styles  lead    1L
+clean_astext                                              doc     1L
+split_explicit_title                                      doc     1L
+process_index_entry#for:index_type in pairindextypes/if:entry.startswith(f'{index_type}:')/call:logger.warning lead    1L
+process_index_entry#for:index_type in pairindextypes/else/for:index_type in indextypes/else lead    1L
+inline_all_toctrees                                       doc     4L
+_make_id                                                  doc     15L
+_make_id#assign:id~3                                      lead    2L
+_make_id#assign:id~4                                      lead    1L
+_non_id_translate#key:0x00f8                              trail   1L
+_non_id_translate#key:0x0111                              trail   1L
+_non_id_translate#key:0x0127                              trail   1L
+_non_id_translate#key:0x0131                              trail   1L
+_non_id_translate#key:0x0142                              trail   1L
+_non_id_translate#key:0x0167                              trail   1L
+_non_id_translate#key:0x0180                              trail   1L
+_non_id_translate#key:0x0183                              trail   1L
+_non_id_translate#key:0x0188                              trail   1L
+_non_id_translate#key:0x018c                              trail   1L
+_non_id_translate#key:0x0192                              trail   1L
+_non_id_translate#key:0x0199                              trail   1L
+_non_id_translate#key:0x019a                              trail   1L
+_non_id_translate#key:0x019e                              trail   1L
+_non_id_translate#key:0x01a5                              trail   1L
+_non_id_translate#key:0x01ab                              trail   1L
+_non_id_translate#key:0x01ad                              trail   1L
+_non_id_translate#key:0x01b4                              trail   1L
+_non_id_translate#key:0x01b6                              trail   1L
+_non_id_translate#key:0x01e5                              trail   1L
+_non_id_translate#key:0x0225                              trail   1L
+_non_id_translate#key:0x0234                              trail   1L
+_non_id_translate#key:0x0235                              trail   1L
+_non_id_translate#key:0x0236                              trail   1L
+_non_id_translate#key:0x0237                              trail   1L
+_non_id_translate#key:0x023c                              trail   1L
+_non_id_translate#key:0x023f                              trail   1L
+_non_id_translate#key:0x0240                              trail   1L
+_non_id_translate#key:0x0247                              trail   1L
+_non_id_translate#key:0x0249                              trail   1L
+_non_id_translate#key:0x024b                              trail   1L
+_non_id_translate#key:0x024d                              trail   1L
+_non_id_translate#key:0x024f                              trail   1L
+_non_id_translate_digraphs#key:0x00df                     trail   1L
+_non_id_translate_digraphs#key:0x00e6                     trail   1L
+_non_id_translate_digraphs#key:0x0153                     trail   1L
+_non_id_translate_digraphs#key:0x0238                     trail   1L
+_non_id_translate_digraphs#key:0x0239                     trail   1L
+make_id                                                   doc     1L
+make_id#if:prefix and term                                lead    1L
+make_id#if:prefix and term/if:node_id == prefix/assign:node_id lead    1L
+make_id#if:prefix and term/elif:term/if:node_id == ''/assign:node_id trail   1L
+find_pending_xref_condition                               doc     1L
+make_refnode                                              doc     1L
+is_smartquotable                                          doc     1L
+process_only_nodes                                        doc     1L
+process_only_nodes#for:node in document.findall(addnodes.only)/try/else/if:ret/else/call:node.replace_self lead    4L
+_copy_except__document                                    doc     5L

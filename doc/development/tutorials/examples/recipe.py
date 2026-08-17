@@ -10,7 +10,6 @@ from sphinx.util.nodes import make_refnode
 
 
 class RecipeDirective(ObjectDescription):
-    """A custom directive that describes a recipe."""
 
     has_content = True
     required_arguments = 1
@@ -33,7 +32,6 @@ class RecipeDirective(ObjectDescription):
 
 
 class IngredientIndex(Index):
-    """A custom index that creates an ingredient matrix."""
 
     name = 'ingredient'
     localname = 'Ingredient Index'
@@ -48,29 +46,22 @@ class IngredientIndex(Index):
         recipe_ingredients = self.domain.data['recipe_ingredients']
         ingredient_recipes = defaultdict(list)
 
-        # flip from recipe_ingredients to ingredient_recipes
         for recipe_name, ingredients in recipe_ingredients.items():
             for ingredient in ingredients:
                 ingredient_recipes[ingredient].append(recipe_name)
 
-        # convert the mapping of ingredient to recipes to produce the expected
-        # output, shown below, using the ingredient name as a key to group
-        #
-        # name, subtype, docname, anchor, extra, qualifier, description
         for ingredient, recipe_names in ingredient_recipes.items():
             for recipe_name in recipe_names:
                 dispname, typ, docname, anchor = recipes[recipe_name]
                 content[ingredient].append(
                     (dispname, 0, docname, anchor, docname, '', typ))
 
-        # convert the dict to the sorted list of tuples expected
         content = sorted(content.items())
 
         return content, True
 
 
 class RecipeIndex(Index):
-    """A custom index that creates an recipe matrix."""
 
     name = 'recipe'
     localname = 'Recipe Index'
@@ -79,19 +70,13 @@ class RecipeIndex(Index):
     def generate(self, docnames=None):
         content = defaultdict(list)
 
-        # sort the list of recipes in alphabetical order
         recipes = self.domain.get_objects()
         recipes = sorted(recipes, key=lambda recipe: recipe[0])
 
-        # generate the expected output, shown below, from the above using the
-        # first letter of the recipe as a key to group thing
-        #
-        # name, subtype, docname, anchor, extra, qualifier, description
         for _name, dispname, typ, docname, anchor, _priority in recipes:
             content[dispname[0].lower()].append(
                 (dispname, 0, docname, anchor, docname, '', typ))
 
-        # convert the dict to the sorted list of tuples expected
         content = sorted(content.items())
 
         return content, True
@@ -112,8 +97,8 @@ class RecipeDomain(Domain):
         IngredientIndex,
     }
     initial_data = {
-        'recipes': [],  # object list
-        'recipe_ingredients': {},  # name -> object
+        'recipes': [],
+        'recipe_ingredients': {},
     }
 
     def get_full_qualified_name(self, node):
@@ -139,12 +124,10 @@ class RecipeDomain(Domain):
             return None
 
     def add_recipe(self, signature, ingredients):
-        """Add a new recipe to the domain."""
         name = f'recipe.{signature}'
         anchor = f'recipe-{signature}'
 
         self.data['recipe_ingredients'][name] = ingredients
-        # name, dispname, type, docname, anchor, priority
         self.data['recipes'].append(
             (name, signature, 'Recipe', self.env.docname, anchor, 0))
 

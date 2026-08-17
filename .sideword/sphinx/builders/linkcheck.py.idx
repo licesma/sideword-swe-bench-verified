@@ -1,0 +1,41 @@
+sideword/1  sphinx/builders/linkcheck.py  40 records  ~1610 tok
+<module>                                                  doc    1L
+uri_re#arg:'([a-z]+:)?//'                                 trail  1L
+CheckExternalLinksBuilder                                 doc    3L
+CheckExternalLinksBuilder.init#call:socket.setdefaulttimeout lead   1L
+HyperlinkCollector.run#for:refnode in self.document.findall(nodes.reference) lead   1L
+HyperlinkCollector.run#for:imgnode in self.document.findall(nodes.image) lead   1L
+HyperlinkCollector.run#for:rawnode in self.document.findall(nodes.raw) lead   1L
+HyperlinkAvailabilityCheckWorker                          doc    1L
+HyperlinkAvailabilityCheckWorker.run#while:True/try/assign:next_check lead   4L
+HyperlinkAvailabilityCheckWorker.run#while:True/if:next_check > time.time()/call:time.sleep lead   2L
+HyperlinkAvailabilityCheckWorker._check#param:self        post   1L
+HyperlinkAvailabilityCheckWorker._check#if:not uri.startswith(('http:', 'https:'))/if:uri_re.match(uri)/return lead   1L
+HyperlinkAvailabilityCheckWorker._check#assign:status, info, code lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#try           lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:pattern, auth_info in self.auth lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#assign:headers lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#assign:error_message lead   5L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/assign:status_code lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:SSLError/return lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:(ConnectionError, TooManyRedirects)/assign:error_message lead   2L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:HTTPError/if:status_code == 401 lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:HTTPError/if:status_code == 429 lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:HTTPError/if:status_code == 503 lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:HTTPError/continue lead   1L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/try/except:Exception/return lead   2L
+HyperlinkAvailabilityCheckWorker._check_uri#for:retrieval_method, kwargs in _retrieval_methods(self.check_anchors, anchor)/else/return lead   2L
+HyperlinkAvailabilityCheckWorker._check_uri#assign:netloc lead   1L
+HyperlinkAvailabilityCheckWorker.limit_rate#if:retry_after/try/assign:delay lead   1L
+HyperlinkAvailabilityCheckWorker.limit_rate#if:retry_after/try/except:ValueError/try/assign:until lead   1L
+HyperlinkAvailabilityCheckWorker.limit_rate#if:retry_after/try/except:ValueError/try/except:(TypeError, ValueError)/pass lead   2L
+contains_anchor                                           doc    1L
+contains_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True) lead   2L
+contains_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True)/if:isinstance(chunk, bytes) trail  1L
+contains_anchor#for:chunk in response.iter_content(chunk_size=4096, decode_unicode=True)/if:isinstance(chunk, bytes)/assign:chunk trail  1L
+AnchorCheckParser                                         doc    1L
+rewrite_github_anchor                                     doc    5L
+compile_linkcheck_allowed_redirects                       doc    1L
+compile_linkcheck_allowed_redirects#for:url, pattern in list(app.config.linkcheck_allowed_redirects.items())/try/finally/call:app.config.linkcheck_allowed_redirects.pop lead   1L
+setup#call:app.add_config_value~10                        lead   2L
+setup#return                                              lead   3L

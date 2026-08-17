@@ -1,4 +1,3 @@
-"""Utilities for LaTeX builder."""
 
 from __future__ import annotations
 
@@ -23,19 +22,16 @@ class ExtBabel(Babel):
     def language_name(self, language_code: str) -> str:
         language = super().language_name(language_code)
         if language == 'ngerman' and self.use_polyglossia:
-            # polyglossia calls new orthography (Neue Rechtschreibung) as
-            # german (with new spelling option).
             return 'german'
         elif language:
             return language
         elif language_code.startswith('zh'):
-            return 'english'  # fallback to english (behaves like supported)
+            return 'english'
         else:
             self.supported = False
-            return 'english'  # fallback to english
+            return 'english'
 
     def get_mainlanguage_options(self) -> str | None:
-        """Return options for polyglossia's ``\\setmainlanguage``."""
         if self.use_polyglossia is False:
             return None
         elif self.language == 'german':

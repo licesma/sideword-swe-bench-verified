@@ -1,0 +1,5 @@
+sideword/1  sphinx/util/fileutil.py  4 records  ~320 tok
+<module>                                                  doc   1L
+copy_asset_file                                           doc   10L
+copy_asset_file#if:os.path.isdir(destination)/assign:destination lead  1L
+copy_asset                                                doc   12L

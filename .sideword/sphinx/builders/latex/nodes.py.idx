@@ -1,0 +1,7 @@
+sideword/1  sphinx/builders/latex/nodes.py  6 records  ~100 tok
+<module>                 doc  1L
+captioned_literal_block  doc  1L
+footnotemark             doc  1L
+footnotetext             doc  1L
+math_reference           doc  1L
+thebibliography          doc  1L

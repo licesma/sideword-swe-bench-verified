@@ -1,0 +1,4 @@
+sideword/1  sphinx/util/display.py  3 records  ~150 tok
+status_iterator#if:length == 0/else/for:i, item in enumerate(iterable, start=1)/if:single_line/call:logger.info lead  1L
+status_iterator#if:length == 0/else/for:i, item in enumerate(iterable, start=1)/call:logger.info~2 lead  1L
+status_iterator#if:length == 0/else/for:i, item in enumerate(iterable, start=1)/call:logger.info~3 lead  3L

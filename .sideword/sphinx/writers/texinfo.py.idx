@@ -1,0 +1,93 @@
+sideword/1  sphinx/writers/texinfo.py  92 records  ~2570 tok
+<module>                                                  doc     1L
+find_subsections                                          doc     1L
+smart_capwords                                            doc     2L
+TexinfoWriter                                             doc     1L
+TexinfoTranslator.written_ids                             trail   1L
+TexinfoTranslator.referenced_ids                          lead    1L
+TexinfoTranslator.indices                                 trail   1L
+TexinfoTranslator.short_ids                               trail   1L
+TexinfoTranslator.node_names                              trail   1L
+TexinfoTranslator.node_menus                              trail   1L
+TexinfoTranslator.rellinks                                trail   1L
+TexinfoTranslator.finish#while:self.referenced_ids/assign:r lead    1L
+TexinfoTranslator.init_settings                           lead    1L
+TexinfoTranslator.init_settings#call:elements.update~1/arg:{ 'title': self.settings.title, 'author': self.settings.author, 'filename': self.settings.texinfo_filename, 'release': self.escape(self.config.release), 'project': self.escape(self.config.project), 'copyright': self.escape(self.config.copyright), 'date': self.escape(self.config.today or format_date(self.config.today_fmt or _('%b %d, %Y'), language=self.config.language)), }/key:title lead    1L
+TexinfoTranslator.init_settings#call:elements.update~1/arg:{ 'title': self.settings.title, 'author': self.settings.author, 'filename': self.settings.texinfo_filename, 'release': self.escape(self.config.release), 'project': self.escape(self.config.project), 'copyright': self.escape(self.config.copyright), 'date': self.escape(self.config.today or format_date(self.config.today_fmt or _('%b %d, %Y'), language=self.config.language)), }/key:filename lead    1L
+TexinfoTranslator.init_settings#assign:title              lead    1L
+TexinfoTranslator.init_settings#if:not elements['filename'] lead    1L
+TexinfoTranslator.init_settings#if:self.settings.texinfo_dir_entry lead    1L
+TexinfoTranslator.init_settings#call:elements.update~2    lead    1L
+TexinfoTranslator.collect_node_names                      doc     3L
+TexinfoTranslator.collect_node_names#assign:self.document['node_name'] lead    1L
+TexinfoTranslator.collect_node_names#assign:self.indices  lead    1L
+TexinfoTranslator.collect_node_names#for:section in self.document.findall(nodes.section) lead    1L
+TexinfoTranslator.collect_node_menus                      doc     1L
+TexinfoTranslator.collect_node_menus#assign:title         lead    1L
+TexinfoTranslator.collect_node_menus#for:name, _content in self.indices lead    1L
+TexinfoTranslator.collect_rellinks                        doc     1L
+TexinfoTranslator.collect_rellinks#for:id, entries in node_menus.items()~1 lead    1L
+TexinfoTranslator.collect_rellinks#for:id, entries in node_menus.items()~2 lead    1L
+TexinfoTranslator.collect_rellinks#for:id, entries in node_menus.items()~2/for:i, id in enumerate(entries)/if:i != 0 lead    1L
+TexinfoTranslator.collect_rellinks#for:id, entries in node_menus.items()~2/for:i, id in enumerate(entries)/if:i != len(entries) - 1 lead    1L
+TexinfoTranslator.collect_rellinks#try                    lead    1L
+TexinfoTranslator.escape                                  lead    4L
+TexinfoTranslator.escape                                  doc     1L
+TexinfoTranslator.escape#assign:s~4                       lead    1L
+TexinfoTranslator.escape_arg                              doc     2L
+TexinfoTranslator.escape_arg#assign:s~2                   lead    1L
+TexinfoTranslator.escape_arg#assign:s~3                   lead    1L
+TexinfoTranslator.escape_id                               doc     1L
+TexinfoTranslator.escape_id#if:re.search('[^ .]', s)/assign:s lead    1L
+TexinfoTranslator.escape_menu                             doc     1L
+TexinfoTranslator.ensure_eol                              doc     1L
+TexinfoTranslator.add_menu_entries#for:entry in entries/try lead    1L
+TexinfoTranslator.add_menu_entries#for:entry in entries/try/except:TypeError/assign:parts lead    1L
+TexinfoTranslator.tex_image_length#if:not match/return    lead    1L
+TexinfoTranslator.tex_image_length#if:not unit or unit == "px"/return lead    1L
+TexinfoTranslator.tex_image_length#if:not unit or unit == "px"/elif:unit == "%"/assign:res lead    1L
+TexinfoTranslator.collect_indices#assign:domain           lead    1L
+TexinfoTranslator.collect_footnotes                       lead    2L
+TexinfoTranslator.get_short_id                            lead    1L
+TexinfoTranslator.get_short_id                            doc     1L
+TexinfoTranslator.get_short_id#try                        lead    2L
+TexinfoTranslator.visit_document                          lead    1L
+TexinfoTranslator.visit_Text#if:self.escape_hyphens/assign:s lead    1L
+TexinfoTranslator.visit_target                            lead    1L
+TexinfoTranslator.visit_target#assign:parindex            lead    1L
+TexinfoTranslator.visit_target#try/try/except:IndexError/assign:next lead    2L
+TexinfoTranslator.visit_reference#if:isinstance(node.parent, (nodes.title, addnodes.desc_type)) lead    2L
+TexinfoTranslator.visit_reference#if:uri.startswith('mailto:')/elif:uri.startswith('#')/assign:id lead    1L
+TexinfoTranslator.visit_reference#if:uri.startswith('mailto:')/elif:uri.startswith('%')/assign:hashindex lead    1L
+TexinfoTranslator.visit_reference#if:uri.startswith('mailto:')/elif:uri.startswith('%')/if:hashindex == -1/assign:id lead    1L
+TexinfoTranslator.visit_reference#if:uri.startswith('mailto:')/elif:uri.startswith('%')/if:hashindex == -1/else/assign:id lead    1L
+TexinfoTranslator.visit_reference#if:uri.startswith('mailto:')/elif:uri.startswith('info:')/assign:uri~1 lead    1L
+TexinfoTranslator.visit_paragraph                         lead    1L
+TexinfoTranslator.visit_strong                            lead    1L
+TexinfoTranslator.visit_footnote                          lead    1L
+TexinfoTranslator.visit_footnote_reference#call:footnode.walkabout lead    1L
+TexinfoTranslator.visit_bullet_list                       lead    1L
+TexinfoTranslator.visit_enumerated_list#assign:enum       lead    1L
+TexinfoTranslator.visit_option_list                       lead    1L
+TexinfoTranslator.visit_definition_list                   lead    1L
+TexinfoTranslator.visit_term#for:n in node[::]            lead    1L
+TexinfoTranslator.visit_table                             lead    1L
+TexinfoTranslator.visit_field_list                        lead    1L
+TexinfoTranslator.visit_admonition                        lead    1L
+TexinfoTranslator.visit_docinfo                           lead    1L
+TexinfoTranslator.visit_topic#if:'contents' in node.get('classes', []) lead    1L
+TexinfoTranslator.visit_image#if:node['uri'] in self.builder.images/else/if:self.ignore_missing_images lead    1L
+TexinfoTranslator.visit_image#if:uri.find('://') != -1/return lead    1L
+TexinfoTranslator.visit_image#assign:width                lead    1L
+TexinfoTranslator.visit_label#if:self.in_footnote         lead    1L
+TexinfoTranslator.visit_productionlist                    lead    1L
+TexinfoTranslator.visit_index#if:isinstance(node.parent, nodes.paragraph) lead    1L
+TexinfoTranslator.visit_start_of_file#call:self.next_section_ids.add lead    1L
+TexinfoTranslator.visit_desc                              lead~1  3L
+TexinfoTranslator.visit_desc                              lead~2  2L
+TexinfoTranslator.visit_desc_signature#try                lead    1L
+TexinfoTranslator.visit_desc_signature#assign:category    lead    1L
+TexinfoTranslator.visit_desc_name                         lead    2L
+TexinfoTranslator.visit_desc_parameter#assign:text~2      lead    1L
+TexinfoTranslator.visit_desc_annotation#assign:txt        lead    5L
+TexinfoTranslator.visit_inline                            lead    1L

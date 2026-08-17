@@ -110,7 +110,7 @@ class Changes:
         heading = f'Release {self.version} (released {release_date})'
 
         with open(self.path, 'r+', encoding='utf-8') as f:
-            f.readline()  # skip first two lines
+            f.readline()
             f.readline()
             body = f.read()
 
@@ -130,7 +130,7 @@ class Changes:
         heading = 'Release %s (in development)' % version
 
         with open(os.path.join(script_dir, 'CHANGES_template'), encoding='utf-8') as f:
-            f.readline()  # skip first two lines
+            f.readline()
             f.readline()
             tmpl = f.read()
 

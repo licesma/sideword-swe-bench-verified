@@ -1,8 +1,3 @@
-"""Custom docutils writer for LaTeX.
-
-Much of this code is adapted from Dave Kuhlman's "docpy" writer from his
-docutils sandbox.
-"""
 
 from __future__ import annotations
 
@@ -28,7 +23,6 @@ from sphinx.util.texescape import tex_replace_map
 try:
     from docutils.utils.roman import toRoman
 except ImportError:
-    # In Debian/Ubuntu, roman package is provided as roman, not as docutils.utils.roman
     from roman import toRoman  # type: ignore
 
 if TYPE_CHECKING:
@@ -56,7 +50,7 @@ EXTRA_RE = re.compile(r'^(.*\S)\s+\(([^()]*)\)\s*$')
 
 
 class collected_footnote(nodes.footnote):
-    """Footnotes that are collected are assigned this class."""
+    pass
 
 
 class UnsupportedError(SphinxError):
@@ -87,10 +81,8 @@ class LaTeXWriter(writers.Writer):
         self.output = cast(LaTeXTranslator, visitor).astext()
 
 
-# Helper classes
 
 class Table:
-    """A table data"""
 
     def __init__(self, node: Element) -> None:
         self.header: list[str] = []
@@ -122,27 +114,16 @@ class Table:
         self.caption: list[str] = None
         self.stubs: list[int] = []
 
-        # current position
         self.col = 0
         self.row = 0
 
-        # A dict mapping a table location to a cell_id (cell = rectangular area)
         self.cells: dict[tuple[int, int], int] = defaultdict(int)
-        self.cell_id = 0  # last assigned cell_id
+        self.cell_id = 0
 
     def is_longtable(self) -> bool:
-        """True if and only if table uses longtable environment."""
         return self.row > 30 or 'longtable' in self.classes
 
     def get_table_type(self) -> str:
-        """Returns the LaTeX environment name for the table.
-
-        The class currently supports:
-
-        * longtable
-        * tabular
-        * tabulary
-        """
         if self.is_longtable():
             return 'longtable'
         elif self.has_verbatim:
@@ -155,15 +136,6 @@ class Table:
             return 'tabulary'
 
     def get_colspec(self) -> str:
-        """Returns a column spec of table.
-
-        This is what LaTeX calls the 'preamble argument' of the used table environment.
-
-        .. note::
-
-           The ``\\X`` and ``T`` column type specifiers are defined in
-           ``sphinxlatextables.sty``.
-        """
         if self.colspec:
             return self.colspec
 
@@ -176,7 +148,6 @@ class Table:
             return r'{%s*{%d}{\X{1}{%d}%s}}' % (_colsep, self.colcount,
                                                 self.colcount, _colsep) + CR
         elif self.get_table_type() == 'tabulary':
-            # sphinx.sty sets T to be J by default.
             return '{' + _colsep + (('T' + _colsep) * self.colcount) + '}' + CR
         elif self.has_oldproblematic:
             return r'{%s*{%d}{\X{1}{%d}%s}}' % (_colsep, self.colcount,
@@ -185,10 +156,6 @@ class Table:
             return '{' + _colsep + (('l' + _colsep) * self.colcount) + '}' + CR
 
     def add_cell(self, height: int, width: int) -> None:
-        """Adds a new cell to a table.
-
-        It will be located at current position: (``self.row``, ``self.col``).
-        """
         self.cell_id += 1
         for col in range(width):
             for row in range(height):
@@ -198,11 +165,6 @@ class Table:
     def cell(
         self, row: int | None = None, col: int | None = None,
     ) -> TableCell | None:
-        """Returns a cell object (i.e. rectangular area) containing given position.
-
-        If no option arguments: ``row`` or ``col`` are given, the current position;
-        ``self.row`` and ``self.col`` are used to get a cell object by default.
-        """
         try:
             if row is None:
                 row = self.row
@@ -214,7 +176,6 @@ class Table:
 
 
 class TableCell:
-    """Data of a cell in a table."""
 
     def __init__(self, table: Table, row: int, col: int) -> None:
         if table.cells[(row, col)] == 0:
@@ -225,7 +186,6 @@ class TableCell:
         self.row = row
         self.col = col
 
-        # adjust position for multirow/multicol cell
         while table.cells[(self.row - 1, self.col)] == self.cell_id:
             self.row -= 1
         while table.cells[(self.row, self.col - 1)] == self.cell_id:
@@ -233,7 +193,6 @@ class TableCell:
 
     @property
     def width(self) -> int:
-        """Returns the cell width."""
         width = 0
         while self.table.cells[(self.row, self.col + width)] == self.cell_id:
             width += 1
@@ -241,7 +200,6 @@ class TableCell:
 
     @property
     def height(self) -> int:
-        """Returns the cell height."""
         height = 0
         while self.table.cells[(self.row + height, self.col)] == self.cell_id:
             height += 1
@@ -249,23 +207,21 @@ class TableCell:
 
 
 def escape_abbr(text: str) -> str:
-    """Adjust spacing after abbreviations."""
     return re.sub(r'\.(?=\s|$)', r'.\@', text)
 
 
 def rstdim_to_latexdim(width_str: str, scale: int = 100) -> str:
-    """Convert `width_str` with rst length to LaTeX length."""
     match = re.match(r'^(\d*\.?\d*)\s*(\S*)$', width_str)
     if not match:
         raise ValueError
     res = width_str
     amount, unit = match.groups()[:2]
     if scale == 100:
-        float(amount)  # validate amount is float
+        float(amount)
         if unit in ('', "px"):
             res = r"%s\sphinxpxdimen" % amount
         elif unit == 'pt':
-            res = '%sbp' % amount  # convert to 'bp'
+            res = '%sbp' % amount
         elif unit == "%":
             res = r"%.3f\linewidth" % (float(amount) / 100.0)
     else:
@@ -284,8 +240,7 @@ def rstdim_to_latexdim(width_str: str, scale: int = 100) -> str:
 class LaTeXTranslator(SphinxTranslator):
     builder: LaTeXBuilder
 
-    secnumdepth = 2  # legacy sphinxhowto.cls uses this, whereas article.cls
-    # default is originally 3. For book/report, 2 is already LaTeX default.
+    secnumdepth = 2
     ignore_missing_images = False
 
     def __init__(self, document: nodes.document, builder: LaTeXBuilder,
@@ -294,7 +249,6 @@ class LaTeXTranslator(SphinxTranslator):
         self.body: list[str] = []
         self.theme = theme
 
-        # flags
         self.in_title = 0
         self.in_production_list = 0
         self.in_footnote = 0
@@ -313,15 +267,12 @@ class LaTeXTranslator(SphinxTranslator):
 
         sphinxpkgoptions = []
 
-        # sort out some elements
         self.elements = self.builder.context.copy()
 
-        # initial section names
         self.sectionnames = LATEXSECTIONNAMES[:]
         if self.theme.toplevel_sectioning == 'section':
             self.sectionnames.remove('chapter')
 
-        # determine top section level
         self.top_sectionlevel = 1
         if self.config.latex_toplevel_sectioning:
             try:
@@ -333,18 +284,14 @@ class LaTeXTranslator(SphinxTranslator):
 
         if self.config.numfig:
             self.numfig_secnum_depth = self.config.numfig_secnum_depth
-            if self.numfig_secnum_depth > 0:  # default is 1
-                # numfig_secnum_depth as passed to sphinx.sty indices same names as in
-                # LATEXSECTIONNAMES but with -1 for part, 0 for chapter, 1 for section...
+            if self.numfig_secnum_depth > 0:
                 if len(self.sectionnames) < len(LATEXSECTIONNAMES) and \
                    self.top_sectionlevel > 0:
                     self.numfig_secnum_depth += self.top_sectionlevel
                 else:
                     self.numfig_secnum_depth += self.top_sectionlevel - 1
-                # this (minus one) will serve as minimum to LaTeX's secnumdepth
                 self.numfig_secnum_depth = min(self.numfig_secnum_depth,
                                                len(LATEXSECTIONNAMES) - 1)
-                # if passed key value is < 1 LaTeX will act as if 0; see sphinx.sty
                 sphinxpkgoptions.append('numfigreset=%s' % self.numfig_secnum_depth)
             else:
                 sphinxpkgoptions.append('nonumfigreset')
@@ -354,31 +301,22 @@ class LaTeXTranslator(SphinxTranslator):
 
         if (self.config.language not in {'en', 'ja'} and
                 'fncychap' not in self.config.latex_elements):
-            # use Sonny style if any language specified (except English)
             self.elements['fncychap'] = (r'\usepackage[Sonny]{fncychap}' + CR +
                                          r'\ChNameVar{\Large\normalfont\sffamily}' + CR +
                                          r'\ChTitleVar{\Large\normalfont\sffamily}')
 
         self.babel = self.builder.babel
         if not self.babel.is_supported_language():
-            # emit warning if specified language is invalid
-            # (only emitting, nothing changed to processing)
             logger.warning(__('no Babel option known for language %r'),
                            self.config.language)
 
-        minsecnumdepth = self.secnumdepth  # 2 from legacy sphinx manual/howto
+        minsecnumdepth = self.secnumdepth
         if self.document.get('tocdepth'):
-            # reduce tocdepth if `part` or `chapter` is used for top_sectionlevel
-            #   tocdepth = -1: show only parts
-            #   tocdepth =  0: show parts and chapters
-            #   tocdepth =  1: show parts, chapters and sections
-            #   tocdepth =  2: show parts, chapters, sections and subsections
-            #   ...
             tocdepth = self.document.get('tocdepth', 999) + self.top_sectionlevel - 2
             if len(self.sectionnames) < len(LATEXSECTIONNAMES) and \
                self.top_sectionlevel > 0:
-                tocdepth += 1  # because top_sectionlevel is shifted by -1
-            if tocdepth > len(LATEXSECTIONNAMES) - 2:  # default is 5 <-> subparagraph
+                tocdepth += 1
+            if tocdepth > len(LATEXSECTIONNAMES) - 2:
                 logger.warning(__('too large :maxdepth:, ignored.'))
                 tocdepth = len(LATEXSECTIONNAMES) - 2
 
@@ -465,7 +403,7 @@ class LaTeXTranslator(SphinxTranslator):
         if self.elements['multilingual']:
             prefix = r'\addto\captions%s{' % self.babel.get_language()
             suffix = '}'
-        else:  # babel is disabled (mainly for Japanese environment)
+        else:
             prefix = ''
             suffix = ''
 
@@ -485,14 +423,12 @@ class LaTeXTranslator(SphinxTranslator):
                     ret.append(r'\item\relax\sphinxstyleindexentry{%s}' %
                                self.encode(entry[0]))
                     if entry[4]:
-                        # add "extra" info
                         ret.append(r'\sphinxstyleindexextra{%s}' % self.encode(entry[4]))
                     ret.append(r'\sphinxstyleindexpageref{%s:%s}' %
                                (entry[2], self.idescape(entry[3])) + CR)
             ret.append(r'\end{sphinxtheindex}' + CR)
 
         ret = []
-        # latex_domain_indices can be False/True or a list of index names
         indices_config = self.config.latex_domain_indices
         if indices_config:
             for domain in self.builder.env.domains.values():
@@ -522,7 +458,6 @@ class LaTeXTranslator(SphinxTranslator):
 
     @property
     def table(self) -> Table | None:
-        """Get current table."""
         if self.tables:
             return self.tables[-1]
         else:
@@ -531,15 +466,12 @@ class LaTeXTranslator(SphinxTranslator):
     def visit_document(self, node: Element) -> None:
         self.curfilestack.append(node.get('docname', ''))
         if self.first_document == 1:
-            # the first document is all the regular content ...
             self.first_document = 0
         elif self.first_document == 0:
-            # ... and all others are the appendices
             self.body.append(CR + r'\appendix' + CR)
             self.first_document = -1
         if 'docname' in node:
             self.body.append(self.hypertarget(':doc'))
-        # "- 1" because the level is increased before the title is visited
         self.sectionlevel = self.top_sectionlevel - 1
 
     def depart_document(self, node: Element) -> None:
@@ -612,7 +544,6 @@ class LaTeXTranslator(SphinxTranslator):
     def visit_title(self, node: Element) -> None:
         parent = node.parent
         if isinstance(parent, addnodes.seealso):
-            # the environment already handles this
             raise nodes.SkipNode
         if isinstance(parent, nodes.section):
             if self.this_is_the_title:
@@ -621,8 +552,6 @@ class LaTeXTranslator(SphinxTranslator):
                     logger.warning(__('document title is not a single Text node'),
                                    location=node)
                 if not self.elements['title']:
-                    # text needs to be escaped since it is inserted into
-                    # the output literally
                     self.elements['title'] = self.escape(node.astext())
                 self.this_is_the_title = 0
                 raise nodes.SkipNode
@@ -633,7 +562,6 @@ class LaTeXTranslator(SphinxTranslator):
             try:
                 self.body.append(fr'\{self.sectionnames[self.sectionlevel]}{short}{{')
             except IndexError:
-                # just use "subparagraph", it's not numbered anyway
                 self.body.append(fr'\{self.sectionnames[-1]}{short}{{')
             self.context.append('}' + CR + self.hypertarget_to(node.parent))
         elif isinstance(parent, nodes.topic):
@@ -646,7 +574,6 @@ class LaTeXTranslator(SphinxTranslator):
             self.body.append('{')
             self.context.append('}' + CR)
         elif isinstance(parent, nodes.table):
-            # Redirect body output until title is finished.
             self.pushbody([])
         else:
             logger.warning(__('encountered title node not in section, topic, table, '
@@ -673,12 +600,7 @@ class LaTeXTranslator(SphinxTranslator):
     def depart_subtitle(self, node: Element) -> None:
         self.body.append(self.context.pop())
 
-    #############################################################
-    # Domain-specific object descriptions
-    #############################################################
 
-    # Top-level nodes for descriptions
-    ##################################
 
     def visit_desc(self, node: Element) -> None:
         if self.config.latex_show_urls == 'footnote':
@@ -753,8 +675,6 @@ class LaTeXTranslator(SphinxTranslator):
     def depart_desc_inline(self, node: Element) -> None:
         self.body.append('}}')
 
-    # Nodes for high-level structure in signatures
-    ##############################################
 
     def visit_desc_name(self, node: Element) -> None:
         self.body.append(r'\sphinxbfcode{\sphinxupquote{')
@@ -785,23 +705,18 @@ class LaTeXTranslator(SphinxTranslator):
         self.body.append(r'}')
 
     def visit_desc_parameterlist(self, node: Element) -> None:
-        # close name, open parameterlist
         self.body.append('}{')
         self.is_first_param = True
         self.optional_param_level = 0
         self.params_left_at_level = 0
         self.param_group_index = 0
-        # Counts as what we call a parameter group either a required parameter, or a
-        # set of contiguous optional ones.
         self.list_is_required_param = [isinstance(c, addnodes.desc_parameter)
                                        for c in node.children]
-        # How many required parameters are left.
         self.required_params_left = sum(self.list_is_required_param)
         self.param_separator = r'\sphinxparamcomma '
         self.multi_line_parameter_list = node.get('multi_line_parameter_list', False)
 
     def depart_desc_parameterlist(self, node: Element) -> None:
-        # close parameterlist, open return annotation
         self.body.append('}{')
 
     def visit_desc_parameter(self, node: Element) -> None:
@@ -856,8 +771,6 @@ class LaTeXTranslator(SphinxTranslator):
     def depart_desc_optional(self, node: Element) -> None:
         self.optional_param_level -= 1
         if self.multi_line_parameter_list:
-            # If it's the first time we go down one level, add the separator before the
-            # bracket.
             if self.optional_param_level == self.max_optional_param_level - 1:
                 self.body.append(self.param_separator)
         self.body.append('}')
@@ -870,7 +783,6 @@ class LaTeXTranslator(SphinxTranslator):
     def depart_desc_annotation(self, node: Element) -> None:
         self.body.append('}}')
 
-    ##############################################
 
     def visit_seealso(self, node: Element) -> None:
         self.body.append(BLANKLINE)
@@ -901,7 +813,6 @@ class LaTeXTranslator(SphinxTranslator):
             self.body.append('%' + CR)
             self.body.append(r'\begin{footnote}[%s]' % label.astext())
         if 'referred' in node:
-            # TODO: in future maybe output a latex macro with backrefs here
             pass
         self.body.append(r'\sphinxAtStartFootnote' + CR)
 
@@ -926,8 +837,6 @@ class LaTeXTranslator(SphinxTranslator):
                 raise UnsupportedError(
                     '%s:%s: longtable does not support nesting a table.' %
                     (self.curfilestack[-1], node.line or ''))
-            # change type of parent table to tabular
-            # see https://groups.google.com/d/msg/sphinx-users/7m3NeOBixeo/9LKP2B4WBQAJ
             self.table.has_problematic = True
         elif len(self.tables) > 2:
             raise UnsupportedError(
@@ -981,7 +890,6 @@ class LaTeXTranslator(SphinxTranslator):
         pass
 
     def visit_thead(self, node: Element) -> None:
-        # Redirect head output until header is finished.
         self.pushbody(self.table.header)
 
     def depart_thead(self, node: Element) -> None:
@@ -990,7 +898,6 @@ class LaTeXTranslator(SphinxTranslator):
         self.popbody()
 
     def visit_tbody(self, node: Element) -> None:
-        # Redirect body output until table is finished.
         self.pushbody(self.table.body)
 
     def depart_tbody(self, node: Element) -> None:
@@ -1001,19 +908,16 @@ class LaTeXTranslator(SphinxTranslator):
     def visit_row(self, node: Element) -> None:
         self.table.col = 0
         _colsep = self.table.colsep
-        # fill columns if the row starts with the bottom of multirow cell
         while True:
             cell = self.table.cell(self.table.row, self.table.col)
-            if cell is None:  # not a bottom of multirow cell
+            if cell is None:
                 break
-            # a bottom of multirow cell
             self.table.col += cell.width
             if cell.col:
                 self.body.append('&')
             if cell.width == 1:
-                # insert suitable strut for equalizing row heights in given multirow
                 self.body.append(r'\sphinxtablestrut{%d}' % cell.cell_id)
-            else:  # use \multicolumn for wide multirow cell
+            else:
                 self.body.append(r'\multicolumn{%d}{%sl%s}{\sphinxtablestrut{%d}}' %
                                  (cell.width, _colsep, _colsep, cell.cell_id))
 
@@ -1025,7 +929,7 @@ class LaTeXTranslator(SphinxTranslator):
             self.body.append(r'\sphinxhline')
         else:
             i = 0
-            underlined.extend([False])  # sentinel
+            underlined.extend([False])
             if underlined[0] is False:
                 i = 1
                 while i < self.table.colcount and underlined[i] is False:
@@ -1033,7 +937,6 @@ class LaTeXTranslator(SphinxTranslator):
                         self.body.append(r'\sphinxvlinecrossing{%d}' % i)
                     i += 1
             while i < self.table.colcount:
-                # each time here underlined[i] is True
                 j = underlined[i:].index(False)
                 self.body.append(r'\sphinxcline{%d-%d}' % (i + 1, i + j))
                 i += j
@@ -1064,7 +967,6 @@ class LaTeXTranslator(SphinxTranslator):
                 self.body.append(r'\sphinxstartmulticolumn{%d}%%' % cell.width + CR)
                 context = r'\sphinxstopmulticolumn' + CR
         if cell.height > 1:
-            # \sphinxmultirow 2nd arg "cell_id" will serve as id for LaTeX macros as well
             self.body.append(r'\sphinxmultirow{%d}{%d}{%%' % (cell.height, cell.cell_id) + CR)
             context = '}%' + CR + context
         if cell.width > 1 or cell.height > 1:
@@ -1089,7 +991,6 @@ class LaTeXTranslator(SphinxTranslator):
             self.needs_linetrimming = 0
             body = self.popbody()
 
-            # Remove empty lines from top of merged cell
             while body and body[0] == CR:
                 body.pop(0)
             self.body.extend(body)
@@ -1100,26 +1001,19 @@ class LaTeXTranslator(SphinxTranslator):
         self.table.col += cell.width
         _colsep = self.table.colsep
 
-        # fill columns if next ones are a bottom of wide-multirow cell
         while True:
             nextcell = self.table.cell()
-            if nextcell is None:  # not a bottom of multirow cell
+            if nextcell is None:
                 break
-            # a bottom part of multirow cell
             self.body.append('&')
             if nextcell.width == 1:
-                # insert suitable strut for equalizing row heights in multirow
-                # they also serve to clear colour panels which would hide the text
                 self.body.append(r'\sphinxtablestrut{%d}' % nextcell.cell_id)
             else:
-                # use \multicolumn for not first row of wide multirow cell
                 self.body.append(r'\multicolumn{%d}{l%s}{\sphinxtablestrut{%d}}' %
                                  (nextcell.width, _colsep, nextcell.cell_id))
             self.table.col += nextcell.width
 
     def visit_acks(self, node: Element) -> None:
-        # this is a list in the source, but should be rendered as a
-        # comma-separated list here
         bullet_list = cast(nodes.bullet_list, node[0])
         list_items = cast(Iterable[nodes.list_item], bullet_list)
         self.body.append(BLANKLINE)
@@ -1141,7 +1035,6 @@ class LaTeXTranslator(SphinxTranslator):
         def get_enumtype(node: Element) -> str:
             enumtype = node.get('enumtype', 'arabic')
             if 'alpha' in enumtype and (node.get('start', 0) + len(node)) > 26:
-                # fallback to arabic if alphabet counter overflows
                 enumtype = 'arabic'
 
             return enumtype
@@ -1172,8 +1065,6 @@ class LaTeXTranslator(SphinxTranslator):
         self.body.append(r'\end{enumerate}' + CR)
 
     def visit_list_item(self, node: Element) -> None:
-        # Append "{}" in case the next character is "[", which would break
-        # LaTeX's list environment (no numbering and the "[" is not printed).
         self.body.append(r'\item {} ')
 
     def depart_list_item(self, node: Element) -> None:
@@ -1245,16 +1136,10 @@ class LaTeXTranslator(SphinxTranslator):
         if (index > 0 and isinstance(node.parent, nodes.compound) and
                 not isinstance(node.parent[index - 1], nodes.paragraph) and
                 not isinstance(node.parent[index - 1], nodes.compound)):
-            # insert blank line, if the paragraph follows a non-paragraph node in a compound
             self.body.append(r'\noindent' + CR)
         elif index == 1 and isinstance(node.parent, (nodes.footnote, footnotetext)):
-            # don't insert blank line, if the paragraph is second child of a footnote
-            # (first one is label node)
             pass
         else:
-            # the \sphinxAtStartPar is to allow hyphenation of first word of
-            # a paragraph in narrow contexts such as in a table cell
-            # added as two items (cf. line trimming in depart_entry())
             self.body.extend([CR, r'\sphinxAtStartPar' + CR])
 
     def depart_paragraph(self, node: Element) -> None:
@@ -1287,11 +1172,6 @@ class LaTeXTranslator(SphinxTranslator):
         pass
 
     def depart_hlistcol(self, node: Element) -> None:
-        # \columnbreak would guarantee same columns as in html output.  But
-        # some testing with long items showed that columns may be too uneven.
-        # And in case only of short items, the automatic column breaks should
-        # match the ones pre-computed by the hlist() directive.
-        # self.body.append(r'\columnbreak\n')
         pass
 
     def latex_image_length(self, width_str: str, scale: int = 100) -> str | None:
@@ -1302,11 +1182,10 @@ class LaTeXTranslator(SphinxTranslator):
             return None
 
     def is_inline(self, node: Element) -> bool:
-        """Check whether a node represents an inline element."""
         return isinstance(node.parent, nodes.TextElement)
 
     def visit_image(self, node: Element) -> None:
-        pre: list[str] = []  # in reverse order
+        pre: list[str] = []
         post: list[str] = []
         include_graphics_options = []
         has_hyperlink = isinstance(node.parent, nodes.reference)
@@ -1330,20 +1209,14 @@ class LaTeXTranslator(SphinxTranslator):
                 include_graphics_options.append('height=%s' % h)
         if 'scale' in node:
             if not include_graphics_options:
-                # if no "width" nor "height", \sphinxincludegraphics will fit
-                # to the available text width if oversized after rescaling.
                 include_graphics_options.append('scale=%s'
                                                 % (float(node['scale']) / 100.0))
         if 'align' in node:
             align_prepost = {
-                # By default latex aligns the top of an image.
                 (1, 'top'): ('', ''),
                 (1, 'middle'): (r'\raisebox{-0.5\height}{', '}'),
                 (1, 'bottom'): (r'\raisebox{-\height}{', '}'),
                 (0, 'center'): (r'{\hspace*{\fill}', r'\hspace*{\fill}}'),
-                # These 2 don't exactly do the right thing.  The image should
-                # be floated alongside the paragraph.  See
-                # https://www.w3.org/TR/html4/struct/objects.html#adef-align-IMG
                 (0, 'left'): ('{', r'\hspace*{\fill}}'),
                 (0, 'right'): (r'{\hspace*{\fill}', '}'),
             }
@@ -1362,12 +1235,10 @@ class LaTeXTranslator(SphinxTranslator):
         if node['uri'] in self.builder.images:
             uri = self.builder.images[node['uri']]
         else:
-            # missing image!
             if self.ignore_missing_images:
                 return
             uri = node['uri']
         if uri.find('://') != -1:
-            # ignore remote images
             return
         self.body.extend(pre)
         options = ''
@@ -1376,12 +1247,9 @@ class LaTeXTranslator(SphinxTranslator):
         base, ext = path.splitext(uri)
 
         if self.in_title and base:
-            # Lowercase tokens forcely because some fncychap themes capitalize
-            # the options of \sphinxincludegraphics unexpectedly (ex. WIDTH=...).
             cmd = fr'\lowercase{{\sphinxincludegraphics{options}}}{{{{{base}}}{ext}}}'
         else:
             cmd = fr'\sphinxincludegraphics{options}{{{{{base}}}{ext}}}'
-        # escape filepath for includegraphics, https://tex.stackexchange.com/a/202714/41112
         if '#' in base:
             cmd = r'{\catcode`\#=12' + cmd + '}'
         self.body.append(cmd)
@@ -1395,7 +1263,6 @@ class LaTeXTranslator(SphinxTranslator):
         if self.no_latex_floats:
             align = "H"
         if self.table:
-            # TODO: support align option
             if 'width' in node:
                 length = self.latex_image_length(node['width'])
                 if length:
@@ -1413,15 +1280,14 @@ class LaTeXTranslator(SphinxTranslator):
                 length = self.latex_image_length(node['width'])
             elif isinstance(node[0], nodes.image) and 'width' in node[0]:
                 length = self.latex_image_length(node[0]['width'])
-            self.body.append(BLANKLINE)     # Insert a blank line to prevent infinite loop
-                                            # https://github.com/sphinx-doc/sphinx/issues/7059
+            self.body.append(BLANKLINE)
             self.body.append(r'\begin{wrapfigure}{%s}{%s}' %
                              ('r' if node['align'] == 'right' else 'l', length or '0pt') + CR)
             self.body.append(r'\centering')
             self.context.append(r'\end{wrapfigure}' +
                                 BLANKLINE +
                                 r'\mbox{}\par\vskip-\dimexpr\baselineskip+\parskip\relax' +
-                                CR)  # avoid disappearance if no text next issues/11079
+                                CR)
         elif self.in_minipage:
             self.body.append(CR + r'\begin{center}')
             self.context.append(r'\end{center}' + CR)
@@ -1504,26 +1370,19 @@ class LaTeXTranslator(SphinxTranslator):
 
     def visit_target(self, node: Element) -> None:
         def add_target(id: str) -> None:
-            # indexing uses standard LaTeX index markup, so the targets
-            # will be generated differently
             if id.startswith('index-'):
                 return
 
-            # equations also need no extra blank line nor hypertarget
-            # TODO: fix this dependency on mathbase extension internals
             if id.startswith('equation-'):
                 return
 
-            # insert blank line, if the target follows a paragraph node
             index = node.parent.index(node)
             if index > 0 and isinstance(node.parent[index - 1], nodes.paragraph):
                 self.body.append(CR)
 
-            # do not generate \phantomsection in \section{}
             anchor = not self.in_title
             self.body.append(self.hypertarget(id, anchor=anchor))
 
-        # skip if visitor for next node supports hyperlink
         next_node: Node = node
         while isinstance(next_node, nodes.target):
             next_node = next_node.next_node(ascend=True)
@@ -1541,28 +1400,23 @@ class LaTeXTranslator(SphinxTranslator):
         if node.get('refid'):
             prev_node = get_prev_node(node)
             if isinstance(prev_node, nodes.reference) and node['refid'] == prev_node['refid']:
-                # a target for a hyperlink reference having alias
                 pass
             else:
                 add_target(node['refid'])
-        # Temporary fix for https://github.com/sphinx-doc/sphinx/issues/11093
-        # TODO: investigate if a more elegant solution exists (see comments of #11093)
         if node.get('ismod', False):
-            # Detect if the previous nodes are label targets. If so, remove
-            # the refid thereof from node['ids'] to avoid duplicated ids.
             def has_dup_label(sib: Node | None) -> bool:
                 return isinstance(sib, nodes.target) and sib.get('refid') in node['ids']
 
             prev = get_prev_node(node)
             if has_dup_label(prev):
-                ids = node['ids'][:]  # copy to avoid side-effects
+                ids = node['ids'][:]
                 while has_dup_label(prev):
                     ids.remove(prev['refid'])  # type: ignore
                     prev = get_prev_node(prev)
             else:
-                ids = iter(node['ids'])  # read-only iterator
+                ids = iter(node['ids'])
         else:
-            ids = iter(node['ids'])  # read-only iterator
+            ids = iter(node['ids'])
 
         for id in ids:
             add_target(id)
@@ -1665,7 +1519,6 @@ class LaTeXTranslator(SphinxTranslator):
         if self.in_title or not uri:
             self.context.append('')
         elif uri.startswith('#'):
-            # references to labels in the same document
             id = self.curfilestack[-1] + ':' + uri[1:]
             self.body.append(self.hyperlink(id))
             self.body.append(r'\sphinxsamedocref{')
@@ -1675,21 +1528,16 @@ class LaTeXTranslator(SphinxTranslator):
             else:
                 self.context.append('}}}')
         elif uri.startswith('%'):
-            # references to documents or labels inside documents
             hashindex = uri.find('#')
             if hashindex == -1:
-                # reference to the document
                 id = uri[1:] + '::doc'
             else:
-                # reference to a label
                 id = uri[1:].replace('#', ':')
             self.body.append(self.hyperlink(id))
             if (len(node) and
                     isinstance(node[0], nodes.Element) and
                     'std-term' in node[0].get('classes', [])):
-                # don't add a pageref for glossary terms
                 self.context.append('}}}')
-                # mark up as termreference
                 self.body.append(r'\sphinxtermref{')
             else:
                 self.body.append(r'\sphinxcrossref{')
@@ -1721,12 +1569,10 @@ class LaTeXTranslator(SphinxTranslator):
 
         title = self.escape(node.get('title', '%s')).replace(r'\%s', '%s')
         if r'\{name\}' in title or r'\{number\}' in title:
-            # new style format (cf. "Fig.%{number}")
             title = title.replace(r'\{name\}', '{name}').replace(r'\{number\}', '{number}')
             text = escape_abbr(title).format(name=r'\nameref{%s}' % self.idescape(id),
                                              number=r'\ref{%s}' % self.idescape(id))
         else:
-            # old style format (cf. "Fig.%{number}")
             text = escape_abbr(title) % (r'\ref{%s}' % self.idescape(id))
         hyperref = fr'\hyperref[{self.idescape(id)}]{{{text}}}'
         self.body.append(hyperref)
@@ -1772,7 +1618,6 @@ class LaTeXTranslator(SphinxTranslator):
     def visit_abbreviation(self, node: Element) -> None:
         abbr = node.astext()
         self.body.append(r'\sphinxstyleabbreviation{')
-        # spell out the explanation once
         if node.hasattr('explanation') and abbr not in self.handled_abbrs:
             self.context.append('} (%s)' % self.encode(node['explanation']))
             self.handled_abbrs.add(abbr)
@@ -1799,7 +1644,6 @@ class LaTeXTranslator(SphinxTranslator):
         labels = (cast(nodes.label, citation[0]) for citation in citations)
         longest_label = max((label.astext() for label in labels), key=len)
         if len(longest_label) > MAX_CITATION_LABEL_LENGTH:
-            # adjust max width of citation labels not to break the layout
             longest_label = longest_label[:MAX_CITATION_LABEL_LENGTH]
 
         self.body.append(CR + r'\begin{sphinxthebibliography}{%s}' %
@@ -1865,7 +1709,6 @@ class LaTeXTranslator(SphinxTranslator):
         self.body.append(r'\sphinxAtStartFootnote' + CR)
 
     def depart_footnotetext(self, node: Element) -> None:
-        # the \ignorespaces in particular for after table header use
         self.body.append('%' + CR)
         self.body.append(r'\end{footnotetext}\ignorespaces ')
 
@@ -1877,7 +1720,6 @@ class LaTeXTranslator(SphinxTranslator):
 
     def visit_literal_block(self, node: Element) -> None:
         if node.rawsource != node.astext():
-            # most probably a parsed-literal block -- don't highlight
             self.in_parsed_literal += 1
             self.body.append(r'\begin{sphinxalltt}' + CR)
         else:
@@ -1901,8 +1743,6 @@ class LaTeXTranslator(SphinxTranslator):
                 self.body.append(CR + r'\sphinxSetupCodeBlockInFootnote')
                 hlcode = hlcode.replace(r'\begin{Verbatim}',
                                         r'\begin{sphinxVerbatim}')
-            # if in table raise verbatim flag to avoid "tabulary" environment
-            # and opt for sphinxVerbatimintable to handle caption & long lines
             elif self.table:
                 self.table.has_problematic = True
                 self.table.has_verbatim = True
@@ -1911,8 +1751,7 @@ class LaTeXTranslator(SphinxTranslator):
             else:
                 hlcode = hlcode.replace(r'\begin{Verbatim}',
                                         r'\begin{sphinxVerbatim}')
-            # get consistent trailer
-            hlcode = hlcode.rstrip()[:-14]  # strip \end{Verbatim}
+            hlcode = hlcode.rstrip()[:-14]
             if self.table and not self.in_footnote:
                 hlcode += r'\end{sphinxVerbatimintable}'
             else:
@@ -1951,9 +1790,6 @@ class LaTeXTranslator(SphinxTranslator):
         self.body.append(r'\end{DUlineblock}' + CR)
 
     def visit_block_quote(self, node: Element) -> None:
-        # If the block quote contains a single object and that object
-        # is a list, then generate a list not a block quote.
-        # This lets us indent lists.
         done = 0
         if len(node.children) == 1:
             child = node.children[0]
@@ -1973,19 +1809,15 @@ class LaTeXTranslator(SphinxTranslator):
         if not done:
             self.body.append(r'\end{quote}' + CR)
 
-    # option node handling copied from docutils' latex writer
 
     def visit_option(self, node: Element) -> None:
         if self.context[-1]:
-            # this is not the first option
             self.body.append(', ')
 
     def depart_option(self, node: Element) -> None:
-        # flag that the first option is done.
         self.context[-1] += 1
 
     def visit_option_argument(self, node: Element) -> None:
-        """The delimiter between an option and its argument."""
         self.body.append(node.get('delimiter', ' '))
 
     def depart_option_argument(self, node: Element) -> None:
@@ -1993,11 +1825,10 @@ class LaTeXTranslator(SphinxTranslator):
 
     def visit_option_group(self, node: Element) -> None:
         self.body.append(r'\item [')
-        # flag for first option
         self.context.append(0)
 
     def depart_option_group(self, node: Element) -> None:
-        self.context.pop()  # the flag
+        self.context.pop()
         self.body.append('] ')
 
     def visit_option_list(self, node: Element) -> None:
@@ -2085,7 +1916,6 @@ class LaTeXTranslator(SphinxTranslator):
     def depart_decoration(self, node: Element) -> None:
         pass
 
-    # docutils-generated elements that we don't support
 
     def visit_header(self, node: Element) -> None:
         raise nodes.SkipNode
@@ -2096,21 +1926,14 @@ class LaTeXTranslator(SphinxTranslator):
     def visit_docinfo(self, node: Element) -> None:
         raise nodes.SkipNode
 
-    # text handling
 
     def encode(self, text: str) -> str:
         text = self.escape(text)
         if self.literal_whitespace:
-            # Insert a blank before the newline, to avoid
-            # ! LaTeX Error: There's no line here to end.
             text = text.replace(CR, r'~\\' + CR).replace(' ', '~')
         return text
 
     def encode_uri(self, text: str) -> str:
-        # TODO: it is probably wrong that this uses texescape.escape()
-        #       this must be checked against hyperref package exact dealings
-        #       mainly, %, #, {, } and \ need escaping via a \ escape
-        # in \href, the tilde is allowed and must be represented literally
         return self.encode(text).replace(r'\textasciitilde{}', '~').\
             replace(r'\sphinxhyphen{}', '-').\
             replace(r'\textquotesingle{}', "'")
@@ -2126,7 +1949,6 @@ class LaTeXTranslator(SphinxTranslator):
         raise nodes.SkipNode
 
     def visit_meta(self, node: Element) -> None:
-        # only valid for HTML
         raise nodes.SkipNode
 
     def visit_system_message(self, node: Element) -> None:
@@ -2176,8 +1998,6 @@ class LaTeXTranslator(SphinxTranslator):
         pass
 
 
-# FIXME: Workaround to avoid circular import
-# refs: https://github.com/sphinx-doc/sphinx/issues/5433
 from sphinx.builders.latex.nodes import (  # noqa: E402  # isort:skip
     HYPERLINK_SUPPORT_NODES, captioned_literal_block, footnotetext,
 )

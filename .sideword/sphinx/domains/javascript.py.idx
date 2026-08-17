@@ -1,0 +1,23 @@
+sideword/1  sphinx/domains/javascript.py  22 records  ~1010 tok
+<module>                                                  doc    1L
+JSObject                                                  doc    3L
+JSObject.has_arguments                                    lead   2L
+JSObject.allow_nesting                                    lead   2L
+JSObject.get_display_prefix#return                        lead   1L
+JSObject.handle_signature                                 doc    6L
+JSObject.handle_signature#assign:prefix                   lead   1L
+JSObject.before_content                                   doc    23L
+JSObject.after_content                                    doc    9L
+JSCallable                                                doc    1L
+JSConstructor                                             doc    1L
+JSModule                                                  doc    17L
+JSModule.run#assign:content_node.document                 lead   1L
+JSModule.run#if:not noindex/call:domain.note_object       lead   2L
+JSXRefRole.process_link#assign:refnode['js:object']       lead   1L
+JavaScriptDomain                                          doc    1L
+JavaScriptDomain.object_types                             lead   1L
+JavaScriptDomain.initial_data#key:objects                 trail  1L
+JavaScriptDomain.initial_data#key:modules                 trail  1L
+JavaScriptDomain.objects#return/arg:'objects'             trail  1L
+JavaScriptDomain.modules#return/arg:'modules'             trail  1L
+JavaScriptDomain.merge_domaindata#for:fullname, (fn, node_id, objtype) in otherdata['objects'].items() lead   1L

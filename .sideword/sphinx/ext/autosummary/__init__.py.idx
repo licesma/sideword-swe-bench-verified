@@ -1,0 +1,74 @@
+sideword/1  sphinx/ext/autosummary/__init__.py  73 records  ~2530 tok
+<module>                                                  doc     47L
+autosummary_toc                                           lead    1L
+autosummary_toc_visit_html                                doc     1L
+autosummary_table                                         lead    1L
+autosummary_table_visit_html                              doc     1L
+FakeApplication                                           lead    1L
+get_documenter                                            doc     7L
+get_documenter#if:inspect.ismodule(obj)/return            lead    1L
+get_documenter#if:parent is not None                      lead    1L
+get_documenter#assign:classes                             lead    1L
+Autosummary                                               lead    1L
+Autosummary                                               doc     5L
+Autosummary.import_by_name#with:mock(self.config.autosummary_mock_imports)/try/except:ImportExceptionGroup/try lead    1L
+Autosummary.create_documenter                             doc     5L
+Autosummary.get_items                                     doc     3L
+Autosummary.get_items#for:name in names/assign:self.bridge.result trail   1L
+Autosummary.get_items#for:name in names/if:not isinstance(obj, ModuleType)/assign:full_name lead    2L
+Autosummary.get_items#for:name in names/assign:documenter lead    2L
+Autosummary.get_items#for:name in names/try~2             lead    1L
+Autosummary.get_items#for:name in names/try~2/call:documenter.analyzer.find_attr_docs lead    2L
+Autosummary.get_items#for:name in names/try~2/except:PycodeError/assign:documenter.analyzer lead    1L
+Autosummary.get_items#for:name in names/try~3             lead    1L
+Autosummary.get_items#for:name in names/try~3/except:TypeError/assign:sig lead    1L
+Autosummary.get_items#for:name in names/assign:documenter._extra_indent lead~1  1L
+Autosummary.get_items#for:name in names/assign:documenter._extra_indent lead~2  1L
+Autosummary.get_table                                     doc     4L
+strip_arg_typehint                                        doc     1L
+_cleanup_signature                                        doc     1L
+_cleanup_signature#try/for:i, param in enumerate(parameters)/if:param.annotation is not Parameter.empty/assign:param lead    1L
+_cleanup_signature#try/for:i, param in enumerate(parameters)/if:param.default is not Parameter.empty/assign:param lead    1L
+_cleanup_signature#try/except:Exception/return            lead    1L
+mangle_signature                                          doc     1L
+mangle_signature#assign:s~2                               lead    1L
+mangle_signature#assign:s~3                               lead    1L
+mangle_signature#assign:s~4                               lead    1L
+mangle_signature#assign:s~4/arg:r"\\\\"                   trail   1L
+mangle_signature#assign:s~5/arg:r"\\'"                    trail   1L
+mangle_signature#assign:s~6/arg:r'\\"'                    trail   1L
+mangle_signature#assign:s~7/arg:r"'[^']*'"                trail   1L
+mangle_signature#assign:s~8/arg:r'"[^"]*"'                trail   1L
+mangle_signature#while:re.search(r'\([^)]*\)', s)         lead    1L
+mangle_signature#while:re.search(r'\([^)]*\)', s)         trail   1L
+mangle_signature#while:re.search(r'<[^>]*>', s)           trail   1L
+mangle_signature#while:re.search(r'{[^}]*}', s)           trail   1L
+mangle_signature#assign:args                              lead    1L
+mangle_signature#while:s/if:not m/assign:args             lead    1L
+mangle_signature#for:i, arg in enumerate(args)            lead    1L
+mangle_signature#assign:sig                               lead    1L
+extract_summary                                           doc     1L
+extract_summary#while:doc and not doc[0].strip()          lead    1L
+extract_summary#for:i, piece in enumerate(doc)            lead    3L
+extract_summary#assign:node                               lead    1L
+extract_summary#if:isinstance(node[0], nodes.section)/assign:summary lead    1L
+extract_summary#if:isinstance(node[0], nodes.section)/elif:not isinstance(node[0], nodes.paragraph)/assign:summary lead    1L
+extract_summary#if:isinstance(node[0], nodes.section)/else/assign:sentences lead    1L
+extract_summary#if:isinstance(node[0], nodes.section)/else/if:len(sentences) == 1/else/for:i in range(len(sentences))/if:summary.endswith(WELL_KNOWN_ABBREVIATIONS)/elif:not any(node.findall(nodes.system_message))/break lead    1L
+extract_summary#assign:summary                            lead    1L
+limited_join                                              doc     7L
+ImportExceptionGroup                                      lead    1L
+ImportExceptionGroup                                      doc     4L
+get_import_prefixes_from_env                              doc     4L
+import_by_name                                            doc     3L
+_import_by_name                                           doc     1L
+_import_by_name#try/assign:modname~1                      lead    1L
+_import_by_name#try/assign:last_j                         lead    1L
+import_ivar_by_name                                       doc     3L
+import_ivar_by_name#try/assign:candidate_objects          lead    2L
+import_ivar_by_name#try/for:candidate_obj in candidate_objects/assign:found_attrs~1 lead    1L
+import_ivar_by_name#try/except:ImportExceptionGroup/raise trail   1L
+AutoLink                                                  lead    1L
+AutoLink                                                  doc     5L
+AutoLink.run#try/assign:prefixes                          lead    1L
+setup#call:app.setup_extension                            lead    1L

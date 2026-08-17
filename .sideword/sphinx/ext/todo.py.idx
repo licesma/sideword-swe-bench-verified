@@ -1,0 +1,11 @@
+sideword/1  sphinx/ext/todo.py  10 records  ~320 tok
+<module>                                                  doc    6L
+Todo                                                      doc    3L
+Todo.run#if:isinstance(todo, nodes.system_message)/else/raise:RuntimeError trail  1L
+TodoList                                                  doc    3L
+TodoList.run#return                                       lead   2L
+TodoListProcessor.process#for:node in list(doctree.findall(todolist))/for:todo in todos/assign:new_todo lead   1L
+TodoListProcessor.create_todo_reference#assign:linktext   lead   1L
+TodoListProcessor.create_todo_reference#try/except:NoUri/pass lead   1L
+TodoListProcessor.resolve_reference                       doc    1L
+TodoListProcessor.resolve_reference#assign:self.document  lead   1L

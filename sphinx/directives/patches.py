@@ -28,9 +28,6 @@ logger = logging.getLogger(__name__)
 
 
 class Figure(images.Figure):
-    """The figure directive which applies `:name:` option to the figure node
-    instead of the image node.
-    """
 
     def run(self) -> list[Node]:
         name = self.options.pop('name', None)
@@ -41,11 +38,9 @@ class Figure(images.Figure):
         assert len(result) == 1
         figure_node = cast(nodes.figure, result[0])
         if name:
-            # set ``name`` to figure_node if given
             self.options['name'] = name
             self.add_name(figure_node)
 
-        # copy lineno from image node
         if figure_node.line is None and len(figure_node) == 2:
             caption = cast(nodes.caption, figure_node[1])
             figure_node.line = caption.line
@@ -54,9 +49,6 @@ class Figure(images.Figure):
 
 
 class CSVTable(tables.CSVTable):
-    """The csv-table directive which searches a CSV file from Sphinx project's source
-    directory when an absolute path is given via :file: option.
-    """
 
     def run(self) -> list[Node]:
         if 'file' in self.options and self.options['file'].startswith((SEP, os.sep)):
@@ -76,10 +68,6 @@ class CSVTable(tables.CSVTable):
 
 
 class Code(SphinxDirective):
-    """Parse and mark up content of a code block.
-
-    This is compatible with docutils' :rst:dir:`code` directive.
-    """
     optional_arguments = 1
     option_spec: OptionSpec = {
         'class': directives.class_option,
@@ -102,19 +90,14 @@ class Code(SphinxDirective):
         set_source_info(self, node)
 
         if self.arguments:
-            # highlight language specified
             node['language'] = self.arguments[0]
         else:
-            # no highlight language specified.  Then this directive refers the current
-            # highlight setting via ``highlight`` directive or ``highlight_language``
-            # configuration.
             node['language'] = self.env.temp_data.get('highlight_language',
                                                       self.config.highlight_language)
 
         if 'number-lines' in self.options:
             node['linenos'] = True
 
-            # if number given, treat as lineno-start.
             if self.options['number-lines']:
                 node['highlight_args']['linenostart'] = self.options['number-lines']
 
@@ -154,21 +137,17 @@ class MathDirective(SphinxDirective):
     def add_target(self, ret: list[Node]) -> None:
         node = cast(nodes.math_block, ret[0])
 
-        # assign label automatically if math_number_all enabled
         if node['label'] == '' or (self.config.math_number_all and not node['label']):
             seq = self.env.new_serialno('sphinx.ext.math#equations')
             node['label'] = "%s:%d" % (self.env.docname, seq)
 
-        # no targets and numbers are needed
         if not node['label']:
             return
 
-        # register label to domain
         domain = cast(MathDomain, self.env.get_domain('math'))
         domain.note_equation(self.env.docname, node['label'], location=node)
         node['number'] = domain.get_equation_number_for(node['label'])
 
-        # add target node
         node_id = make_id('equation-%s' % node['label'])
         target = nodes.target('', '', ids=[node_id])
         self.state.document.note_explicit_target(target)

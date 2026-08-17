@@ -1,4 +1,3 @@
-"""Measure durations of Sphinx processing."""
 
 from __future__ import annotations
 
@@ -19,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 class DurationDomain(Domain):
-    """A domain for durations of Sphinx processing."""
     name = 'duration'
 
     @property
@@ -42,21 +40,15 @@ class DurationDomain(Domain):
 
 
 def on_builder_inited(app: Sphinx) -> None:
-    """Initialize DurationDomain on bootstrap.
-
-    This clears results of last build.
-    """
     domain = cast(DurationDomain, app.env.get_domain('duration'))
     domain.clear()
 
 
 def on_source_read(app: Sphinx, docname: str, content: list[str]) -> None:
-    """Start to measure reading duration."""
     app.env.temp_data['started_at'] = datetime.now()
 
 
 def on_doctree_read(app: Sphinx, doctree: nodes.document) -> None:
-    """Record a reading duration."""
     started_at = app.env.temp_data['started_at']
     duration = datetime.now() - started_at
     domain = cast(DurationDomain, app.env.get_domain('duration'))
@@ -64,7 +56,6 @@ def on_doctree_read(app: Sphinx, doctree: nodes.document) -> None:
 
 
 def on_build_finished(app: Sphinx, error: Exception) -> None:
-    """Display duration ranking on current build."""
     domain = cast(DurationDomain, app.env.get_domain('duration'))
     durations = sorted(domain.reading_durations.items(), key=itemgetter(1), reverse=True)
     if not durations:

@@ -1,4 +1,3 @@
-"""Utility functions for math."""
 
 from __future__ import annotations
 

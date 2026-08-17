@@ -1,0 +1,6 @@
+sideword/1  sphinx/util/requests.py  5 records  ~140 tok
+<module>                                                  doc   1L
+ignore_insecure_warning#with:warnings.catch_warnings()/if:not verify/call:warnings.filterwarnings lead  1L
+_get_tls_cacert                                           doc   1L
+get                                                       doc   3L
+head                                                      doc   3L

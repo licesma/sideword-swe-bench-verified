@@ -1,4 +1,3 @@
-"""Input/Output files"""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -35,11 +34,6 @@ logger = logging.getLogger(__name__)
 
 
 class SphinxBaseReader(standalone.Reader):
-    """
-    A base class of readers for Sphinx.
-
-    This replaces reporter by Sphinx's on generating document.
-    """
 
     transforms: list[type[Transform]] = []
 
@@ -53,13 +47,12 @@ class SphinxBaseReader(standalone.Reader):
         super().__init__(*args, **kwargs)
 
     def setup(self, app: Sphinx) -> None:
-        self._app = app      # hold application object only for compatibility
+        self._app = app
         self._env = app.env
 
     def get_transforms(self) -> list[type[Transform]]:
         transforms = super().get_transforms() + self.transforms
 
-        # remove transforms which is not needed for Sphinx
         unused = [DanglingReferences]
         for transform in unused:
             if transform in transforms:
@@ -68,18 +61,12 @@ class SphinxBaseReader(standalone.Reader):
         return transforms
 
     def new_document(self) -> nodes.document:
-        """
-        Creates a new document object which has a special reporter object good
-        for logging.
-        """
         document = super().new_document()
-        document.__class__ = addnodes.document  # replace the class with patched version
+        document.__class__ = addnodes.document
 
-        # substitute transformer
         document.transformer = SphinxTransformer(document)
         document.transformer.set_environment(self.settings.env)
 
-        # substitute reporter
         reporter = document.reporter
         document.reporter = LoggingReporter.from_reporter(reporter)
 
@@ -87,9 +74,6 @@ class SphinxBaseReader(standalone.Reader):
 
 
 class SphinxStandaloneReader(SphinxBaseReader):
-    """
-    A basic document reader for Sphinx.
-    """
 
     def setup(self, app: Sphinx) -> None:
         self.transforms = self.transforms + app.registry.get_transforms()
@@ -105,23 +89,14 @@ class SphinxStandaloneReader(SphinxBaseReader):
         return self.document
 
     def read_source(self, env: BuildEnvironment) -> str:
-        """Read content from source and do post-process."""
         content = self.source.read()
 
-        # emit "source-read" event
         arg = [content]
         env.events.emit('source-read', env.docname, arg)
         return arg[0]
 
 
 class SphinxI18nReader(SphinxBaseReader):
-    """
-    A document reader for i18n.
-
-    This returns the source line number of original text as current source line number
-    to let users know where the error happened.
-    Because the translated texts are partial and they don't have correct line numbers.
-    """
 
     def setup(self, app: Sphinx) -> None:
         super().setup(app)
@@ -136,21 +111,18 @@ class SphinxI18nReader(SphinxBaseReader):
 
 
 class SphinxDummyWriter(UnfilteredWriter):
-    """Dummy writer module used for generating doctree."""
 
-    supported = ('html',)  # needed to keep "meta" nodes
+    supported = ('html',)
 
     def translate(self) -> None:
         pass
 
 
 def SphinxDummySourceClass(source: Any, *args: Any, **kwargs: Any) -> Any:
-    """Bypass source object as is to cheat Publisher."""
     return source
 
 
 class SphinxFileInput(FileInput):
-    """A basic FileInput for Sphinx."""
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         kwargs['error_handler'] = 'sphinx'
         super().__init__(*args, **kwargs)
@@ -162,11 +134,6 @@ def create_publisher(app: Sphinx, filetype: str) -> Publisher:
 
     parser = app.registry.create_source_parser(app, filetype)
     if parser.__class__.__name__ == 'CommonMarkParser' and parser.settings_spec == ():
-        # a workaround for recommonmark
-        #   If recommonmark.AutoStrictify is enabled, the parser invokes reST parser
-        #   internally.  But recommonmark-0.4.0 does not provide settings_spec for reST
-        #   parser.  As a workaround, this copies settings_spec for RSTParser to the
-        #   CommonMarkParser.
         from docutils.parsers.rst import Parser as RSTParser
 
         parser.settings_spec = RSTParser.settings_spec
@@ -178,9 +145,7 @@ def create_publisher(app: Sphinx, filetype: str) -> Publisher:
         source_class=SphinxFileInput,
         destination=NullOutput(),
     )
-    # Propagate exceptions by default when used programmatically:
     defaults = {"traceback": True, **app.env.settings}
-    # Set default settings
     if docutils.__version_info__[:2] >= (0, 19):
         pub.get_settings(**defaults)
     else:

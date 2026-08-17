@@ -1,0 +1,85 @@
+sideword/1  sphinx/domains/std.py  84 records  ~2720 tok
+<module>                                                  doc     1L
+option_desc_re                                            lead    1L
+token_re                                                  lead    1L
+GenericObject                                             doc     3L
+GenericObject.handle_signature#if:self.parse_node/else/assign:name lead    1L
+EnvVarXRefRole                                            doc     3L
+Target                                                    doc     3L
+Target.run#assign:fullname                                lead    1L
+Cmdoption                                                 doc     3L
+Cmdoption.handle_signature                                doc     1L
+Cmdoption.handle_signature#for:potential_option in sig.split(', ')/if:optname[-1] == '[' and args[-1] == ']'/assign:optname lead    1L
+Cmdoption.add_target_and_index#if:currprogram             lead    1L
+Program                                                   doc     3L
+split_term_classifiers#assign:parts                       lead    1L
+make_glossary_term#assign:term                            lead    2L
+make_glossary_term#if:node_id/call:term['ids'].append     lead    1L
+make_glossary_term#assign:indexnode                       lead    1L
+Glossary                                                  doc     4L
+Glossary.run#assign:entries                               lead~1  4L
+Glossary.run#assign:entries                               lead~2  1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:not line lead    1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:line and not line[0].isspace() lead    1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:line and not line[0].isspace()/if:line.startswith('.. ') lead    1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:line and not line[0].isspace()/if:in_definition lead    1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:line and not line[0].isspace()/if:in_definition/else lead    1L
+Glossary.run#for:line, (source, lineno) in zip(self.content, self.content.items)/if:line and not line[0].isspace()/else/if:not in_definition/assign:in_definition lead    1L
+Glossary.run#assign:items                                 lead    1L
+Glossary.run#for:terms, definition in entries/for:line, source, lineno in terms/assign:textnodes, sysmsg lead    2L
+Glossary.run#for:terms, definition in entries/for:line, source, lineno in terms/assign:term lead    1L
+ProductionList                                            doc     3L
+ProductionList.run#assign:nl_escape_re                    lead    1L
+TokenXRefRole.process_link#assign:target/arg:'~'          trail   1L
+StandardDomain                                            doc     4L
+StandardDomain.directives#key:cmdoption                   trail   1L
+StandardDomain.roles#key:token                            lead    1L
+StandardDomain.roles#key:term                             lead    1L
+StandardDomain.roles#key:ref                              lead    1L
+StandardDomain.roles#key:numref                           lead    1L
+StandardDomain.roles#key:keyword                          lead    1L
+StandardDomain.roles#key:doc                              lead    1L
+StandardDomain.initial_data#key:progoptions               trail   1L
+StandardDomain.initial_data#key:objects                   trail   1L
+StandardDomain.initial_data#key:labels                    trail   1L
+StandardDomain.initial_data#key:anonlabels                trail   1L
+StandardDomain._virtual_doc_names                         lead    1L
+StandardDomain.enumerable_nodes                           lead    1L
+StandardDomain.__init__#assign:self.enumerable_nodes      lead    1L
+StandardDomain.__init__#assign:self.enumerable_nodes/arg:self.enumerable_nodes trail   1L
+StandardDomain.note_hyperlink_target                      doc     14L
+StandardDomain.objects#return/arg:'objects'               trail   1L
+StandardDomain.note_object                                doc     4L
+StandardDomain._terms                                     doc     1L
+StandardDomain._terms#return/arg:'terms'                  trail   1L
+StandardDomain._note_term                                 doc     4L
+StandardDomain.progoptions#return/arg:'progoptions'       trail   1L
+StandardDomain.labels#return/arg:'labels'                 trail   1L
+StandardDomain.anonlabels#return/arg:'anonlabels'         trail   1L
+StandardDomain.merge_domaindata#for:key, data in otherdata['progoptions'].items() lead    1L
+StandardDomain.process_doc#for:name, explicit in document.nametypes.items()/if:isinstance(node, nodes.target) and 'refid' in node/assign:node lead    1L
+StandardDomain.process_doc#for:name, explicit in document.nametypes.items()/if:node.tagname == 'footnote' or 'refuri' in node or node.tagname.startswith('desc_')/continue lead    2L
+StandardDomain.process_doc#for:name, explicit in document.nametypes.items()/if:node.tagname == 'section'/else/if:isinstance(node, (nodes.term, nodes.field_name))/else/if:toctree and toctree.get('caption')/else/continue lead    1L
+StandardDomain.add_program_option#if:(program, name) not in self.progoptions lead    1L
+StandardDomain.build_reference_node#if:docname == fromdocname/else/assign:contnode lead    3L
+StandardDomain._resolve_ref_xref#if:node['refexplicit']/assign:docname, labelid lead    2L
+StandardDomain._resolve_ref_xref#if:node['refexplicit']/else/assign:docname, labelid, sectname lead    2L
+StandardDomain._resolve_numref_xref#try~2/if:figname is None and '{name}' in title/else/if:'{name}' in title or 'number' in title/if:figname lead    1L
+StandardDomain._resolve_numref_xref#try~2/if:figname is None and '{name}' in title/else/if:'{name}' in title or 'number' in title/else/assign:newtitle lead    1L
+StandardDomain._resolve_keyword_xref#assign:docname, labelid, _ lead    1L
+StandardDomain._resolve_doc_xref#assign:refdoc            lead    1L
+StandardDomain._resolve_doc_xref#if:docname not in env.all_docs/else/if:node['refexplicit']/assign:caption lead    1L
+StandardDomain._resolve_option_xref#if:not docname~1/for:needle in {'=', '[=', ' '} lead    4L
+StandardDomain._resolve_term_xref#if:result/else/if:target.lower() in self._terms lead    1L
+StandardDomain.resolve_any_xref#assign:ltarget            trail   1L
+StandardDomain.resolve_any_xref#for:role in ('ref', 'option') trail   1L
+StandardDomain.resolve_any_xref#for:objtype in self.object_types lead    1L
+StandardDomain.get_objects#for:doc in self.env.all_docs   lead    1L
+StandardDomain.get_objects#assign:non_anon_labels         lead    1L
+StandardDomain.get_type_name#return                       lead    1L
+StandardDomain.get_numfig_title                           doc     1L
+StandardDomain.get_enumerable_node_type                   doc     1L
+StandardDomain.get_enumerable_node_type#if:isinstance(node, nodes.section)/elif:isinstance(node, nodes.container) and 'literal_block' in node and has_child(node, nodes.literal_block)/return lead    1L
+StandardDomain.get_fignumber#if:figtype == 'section'/if:builder.name == 'latex'/elif:docname not in env.toc_secnumbers/raise:ValueError trail   1L
+StandardDomain.get_fignumber#if:figtype == 'section'/if:builder.name == 'latex'/else/if:anchorname not in env.toc_secnumbers[docname]/return lead    1L
+StandardDomain.get_fignumber#if:figtype == 'section'/else/try/except:(KeyError, IndexError)/raise:ValueError lead    2L

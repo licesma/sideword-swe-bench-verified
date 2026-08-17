@@ -1,0 +1,13 @@
+sideword/1  sphinx/util/images.py  12 records  ~350 tok
+<module>                                                  doc    1L
+get_image_size#try/if:size is None and Image              trail  1L
+parse_data_uri#assign:mimetype                            lead   1L
+parse_data_uri#for:prop in properties.split(';')/if:prop == 'base64'/pass trail  1L
+_image_type_from_file#with:open(filename, 'rb')/assign:header/arg:32 trail  1L
+_image_type_from_file#if:header.startswith(b'BM')         lead   2L
+_image_type_from_file#if:header.startswith((b'GIF87a', b'GIF89a')) lead   2L
+_image_type_from_file#if:header.startswith(b'\xFF\xD8')   lead   2L
+_image_type_from_file#if:header.startswith(b'\x89PNG\r\n\x1A\n') lead   2L
+_image_type_from_file#if:b'<svg' in header.lower()        lead   2L
+_image_type_from_file#if:header.startswith((b'MM', b'II')) lead   2L
+_image_type_from_file#if:header.startswith(b'RIFF') and header[8:12] == b'WEBP' lead   2L

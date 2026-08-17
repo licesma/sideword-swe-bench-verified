@@ -1,0 +1,3 @@
+sideword/1  sphinx/ext/ifconfig.py  2 records  ~170 tok
+<module>                                                  doc   15L
+process_ifconfig_nodes#for:node in list(doctree.findall(ifconfig))/try/except:Exception/import:traceback lead  1L

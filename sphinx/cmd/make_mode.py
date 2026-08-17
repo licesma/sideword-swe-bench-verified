@@ -1,11 +1,3 @@
-"""sphinx-build -M command-line handling.
-
-This replaces the old, platform-dependent and once-generated content
-of Makefile / make.bat.
-
-This is in its own module so that importing it is fast.  It should not
-import the main Sphinx modules (like sphinx.applications, sphinx.builders).
-"""
 
 from __future__ import annotations
 
@@ -58,7 +50,7 @@ class Make:
         self.srcdir = srcdir
         self.builddir = builddir
         self.opts = opts
-        self.makecmd = os.environ.get('MAKE', 'make')  # refer $MAKE to determine make command
+        self.makecmd = os.environ.get('MAKE', 'make')
 
     def builddir_join(self, *comps: str) -> str:
         return path.join(self.builddir, *comps)
@@ -139,7 +131,6 @@ class Make:
         return 0
 
     def run_generic_build(self, builder: str, doctreedir: str | None = None) -> int:
-        # compatibility with old Makefile
         papersize = os.getenv('PAPER', '')
         opts = self.opts
         if papersize in ('a4', 'letter'):

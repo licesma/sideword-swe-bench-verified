@@ -1,0 +1,6 @@
+sideword/1  sphinx/environment/collectors/metadata.py  5 records  ~200 tok
+<module>                                                  doc   1L
+MetadataCollector                                         doc   1L
+MetadataCollector.process_doc                             doc   4L
+MetadataCollector.process_doc#if:index is None/elif:isinstance(doctree[index], nodes.docinfo)/for:node in doctree[index]/if:isinstance(node, nodes.authors) lead  1L
+MetadataCollector.process_doc#if:index is None/elif:isinstance(doctree[index], nodes.docinfo)/for:node in doctree[index]/if:isinstance(node, nodes.authors)/elif:isinstance(node, nodes.TextElement)/assign:md[node.__class__.__name__] lead  1L

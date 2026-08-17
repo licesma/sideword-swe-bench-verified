@@ -1,4 +1,3 @@
-"""Add links to module code in Python object descriptions."""
 
 from __future__ import annotations
 
@@ -30,27 +29,16 @@ OUTPUT_DIRNAME = '_modules'
 
 
 class viewcode_anchor(Element):
-    """Node for viewcode anchors.
-
-    This node will be processed in the resolving phase.
-    For viewcode supported builders, they will be all converted to the anchors.
-    For not supported builders, they will be removed.
-    """
+    pass
 
 
 def _get_full_modname(app: Sphinx, modname: str, attribute: str) -> str | None:
     try:
         return get_full_modname(modname, attribute)
     except AttributeError:
-        # sphinx.ext.viewcode can't follow class instance attribute
-        # then AttributeError logging output only verbose mode.
         logger.verbose("Didn't find %s in %s", attribute, modname)
         return None
     except Exception as e:
-        # sphinx.ext.viewcode follow python domain directives.
-        # because of that, if there are no real modules exists that specified
-        # by py:function or other directives, viewcode emits a lot of warnings.
-        # It should be displayed only verbose mode.
         logger.verbose(traceback.format_exc().rstrip())
         logger.verbose('viewcode can\'t import %s, failed with error "%s"', modname, e)
         return None
@@ -123,7 +111,6 @@ def doctree_read(app: Sphinx, doctree: Node) -> None:
             if not has_tag(modname, fullname, env.docname, refname):
                 continue
             if fullname in names:
-                # only one link per name, please
                 continue
             names.add(fullname)
             pagename = posixpath.join(OUTPUT_DIRNAME, modname.replace('.', '/'))
@@ -134,10 +121,8 @@ def env_merge_info(app: Sphinx, env: BuildEnvironment, docnames: Iterable[str],
                    other: BuildEnvironment) -> None:
     if not hasattr(other, '_viewcode_modules'):
         return
-    # create a _viewcode_modules dict on the main environment
     if not hasattr(env, '_viewcode_modules'):
         env._viewcode_modules = {}  # type: ignore
-    # now merge in the information from the subprocess
     for modname, entry in other._viewcode_modules.items():
         if modname not in env._viewcode_modules:  # type: ignore
             env._viewcode_modules[modname] = entry  # type: ignore
@@ -166,7 +151,6 @@ def env_purge_doc(app: Sphinx, env: BuildEnvironment, docname: str) -> None:
 
 
 class ViewcodeAnchorTransform(SphinxPostTransform):
-    """Convert or remove viewcode_anchor nodes depends on builder."""
     default_priority = 100
 
     def run(self, **kwargs: Any) -> None:
@@ -188,7 +172,6 @@ class ViewcodeAnchorTransform(SphinxPostTransform):
 
 
 def get_module_filename(app: Sphinx, modname: str) -> str | None:
-    """Get module filename for *modname*."""
     source_info = app.emit_firstresult('viewcode-find-source', modname)
     if source_info:
         return None
@@ -201,10 +184,8 @@ def get_module_filename(app: Sphinx, modname: str) -> str | None:
 
 
 def should_generate_module_page(app: Sphinx, modname: str) -> bool:
-    """Check generation of module page is needed."""
     module_filename = get_module_filename(app, modname)
     if module_filename is None:
-        # Always (re-)generate module page when module filename is not found.
         return True
 
     builder = cast(StandaloneHTMLBuilder, app.builder)
@@ -213,7 +194,6 @@ def should_generate_module_page(app: Sphinx, modname: str) -> bool:
 
     try:
         if path.getmtime(module_filename) <= path.getmtime(page_filename):
-            # generation is not needed if the HTML page is newer than module file.
             return False
     except OSError:
         pass
@@ -243,23 +223,15 @@ def collect_pages(app: Sphinx) -> Generator[tuple[str, dict[str, Any], str], Non
             continue
 
         code, tags, used, refname = entry
-        # construct a page name for the highlighted source
         pagename = posixpath.join(OUTPUT_DIRNAME, modname.replace('.', '/'))
-        # highlight the source using the builder's highlighter
         if env.config.highlight_language in {'default', 'none'}:
             lexer = env.config.highlight_language
         else:
             lexer = 'python'
         highlighted = highlighter.highlight_block(code, lexer, linenos=False)
-        # split the code into lines
         lines = highlighted.splitlines()
-        # split off wrap markup from the first line of the actual code
         before, after = lines[0].split('<pre>')
         lines[0:1] = [before + '<pre>', after]
-        # nothing to do for the last line; it always starts with </pre> anyway
-        # now that we have code lines (starting at index 1), insert anchors for
-        # the collected tags (HACK: this only works if the tag boundaries are
-        # properly nested!)
         maxindex = len(lines) - 1
         for name, docname in used.items():
             type, start, end = tags[name]
@@ -269,7 +241,6 @@ def collect_pages(app: Sphinx) -> Generator[tuple[str, dict[str, Any], str], Non
                 'href="%s">%s</a>' % (name, backlink, _('[docs]')) +
                 lines[start])
             lines[min(end, maxindex)] += '</div>'
-        # try to find parents (for submodules)
         parents = []
         parent = modname
         while '.' in parent:
@@ -282,7 +253,6 @@ def collect_pages(app: Sphinx) -> Generator[tuple[str, dict[str, Any], str], Non
         parents.append({'link': urito(pagename, posixpath.join(OUTPUT_DIRNAME, 'index')),
                         'title': _('Module code')})
         parents.reverse()
-        # putting it all together
         context = {
             'parents': parents,
             'title': modname,
@@ -295,7 +265,6 @@ def collect_pages(app: Sphinx) -> Generator[tuple[str, dict[str, Any], str], Non
         return
 
     html = ['\n']
-    # the stack logic is needed for using nested lists for submodules
     stack = ['']
     for modname in sorted(modnames):
         if modname.startswith(stack[-1]):
@@ -328,8 +297,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.connect('env-merge-info', env_merge_info)
     app.connect('env-purge-doc', env_purge_doc)
     app.connect('html-collect-pages', collect_pages)
-    # app.add_config_value('viewcode_include_modules', [], 'env')
-    # app.add_config_value('viewcode_exclude_modules', [], 'env')
     app.add_event('viewcode-find-source')
     app.add_event('viewcode-follow-imported')
     app.add_post_transform(ViewcodeAnchorTransform)

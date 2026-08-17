@@ -1,0 +1,41 @@
+sideword/1  sphinx/ext/doctest.py  40 records  ~1360 tok
+<module>                                                  doc    4L
+TestDirective                                             lead   1L
+TestDirective                                             doc    3L
+TestDirective.run#assign:code                             lead   2L
+TestDirective.run#if:self.name == 'doctest'~1/if:'<BLANKLINE>' in code/assign:test lead   1L
+TestDirective.run#if:test is not None/assign:node['test'] lead   1L
+TestDirective.run#if:self.name == 'doctest'~2/elif:self.name == 'testoutput'/assign:node['language'] lead   1L
+TestDirective.run#if:self.name in ('doctest', 'testoutput') and 'options' in self.options/assign:option_strings lead   1L
+TestDirective.run#if:self.name == 'doctest' and 'pyversion' in self.options/try/if:not is_allowed_version(spec, python_version)/assign:node['options'][flag] trail  1L
+TestGroup                                                 lead   1L
+SphinxDocTestRunner._DocTestRunner__patched_linecache_getlines#assign:m lead   1L
+SphinxDocTestRunner._DocTestRunner__patched_linecache_getlines#if:m and m.group('name') == self.test.name/try/except:IndexError lead   3L
+DocTestBuilder                                            lead   1L
+DocTestBuilder                                            doc    3L
+DocTestBuilder.opt                                        lead   1L
+DocTestBuilder.init#assign:doctest.compile                lead   5L
+DocTestBuilder.finish.s                                   lead   1L
+DocTestBuilder.write#for:docname in build_docnames/assign:doctree lead   1L
+DocTestBuilder.get_filename_for_node                      doc    2L
+DocTestBuilder.get_line_number                            doc    1L
+DocTestBuilder.get_line_number#if:':docstring of ' in path.basename(node.source or '') lead   2L
+DocTestBuilder.get_line_number#if:':docstring of ' in path.basename(node.source or '')/return lead   4L
+DocTestBuilder.get_line_number#if:node.line is not None/return lead   1L
+DocTestBuilder.test_doc#assign:res_f, res_t               lead   1L
+DocTestBuilder.test_group.run_setup_cleanup#assign:sim_doctest lead   1L
+DocTestBuilder.test_group.run_setup_cleanup#assign:self.type trail  1L
+DocTestBuilder.test_group#if:not run_setup_cleanup(self.setup_runner, group.setup, 'setup') lead   1L
+DocTestBuilder.test_group#if:not run_setup_cleanup(self.setup_runner, group.setup, 'setup')/return lead   1L
+DocTestBuilder.test_group#for:code in group.tests         lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/try lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/for:example in test.examples/assign:new_opt lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/assign:self.type trail  1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/else/assign:output lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/else/assign:options[doctest.DONT_ACCEPT_BLANKLINE] lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/else/assign:m lead   1L
+DocTestBuilder.test_group#for:code in group.tests/if:len(code) == 1/else/assign:self.type trail  1L
+DocTestBuilder.test_group#for:code in group.tests/assign:test.globs lead   1L
+DocTestBuilder.test_group#for:code in group.tests/call:self.test_runner.run lead   1L
+DocTestBuilder.test_group#call:run_setup_cleanup          lead   1L
+setup#call:app.add_config_value~1                         lead   1L

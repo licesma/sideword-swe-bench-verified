@@ -1,0 +1,5 @@
+sideword/1  sphinx/transforms/post_transforms/code.py  4 records  ~160 tok
+<module>                                                  doc    1L
+HighlightLanguageTransform                                doc    7L
+TrimDoctestFlagsTransform                                 doc    5L
+TrimDoctestFlagsTransform.is_pyconsole#if:node.rawsource != node.astext()/return trail  1L

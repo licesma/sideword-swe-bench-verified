@@ -1,0 +1,33 @@
+sideword/1  sphinx/ext/autosummary/generate.py  32 records  ~1410 tok
+<module>                                                  doc     13L
+DummyApplication                                          doc     1L
+AutosummaryRenderer                                       doc     1L
+AutosummaryRenderer.render                                doc     1L
+AutosummaryRenderer.render#try/except:TemplateNotFound/try/assign:template lead    1L
+AutosummaryRenderer.render#try/except:TemplateNotFound/try/except:TemplateNotFound/assign:template lead    1L
+ModuleScanner                                             lead    1L
+ModuleScanner.scan#for:name in members_of(self.object, self.app.config)/if:imported_members or imported is False or (respect_module_all and '__all__' in dir(self.object))/call:members.append lead~1  1L
+ModuleScanner.scan#for:name in members_of(self.object, self.app.config)/if:imported_members or imported is False or (respect_module_all and '__all__' in dir(self.object))/call:members.append lead~2  1L
+ModuleScanner.scan#for:name in members_of(self.object, self.app.config)/if:imported_members or imported is False or (respect_module_all and '__all__' in dir(self.object))/call:members.append lead~3  1L
+members_of                                                doc     3L
+generate_autosummary_content.get_members#for:name, value in all_members.items()/if:documenter.objtype in types/if:imported or getattr(value, '__module__', None) == obj.__name__ lead    1L
+generate_autosummary_content.get_members#for:name, value in all_members.items()/if:documenter.objtype in types/if:imported or getattr(value, '__module__', None) == obj.__name__/if:skipped is True/elif:skipped is False/call:items.append lead    1L
+generate_autosummary_content.get_members#for:name, value in all_members.items()/if:documenter.objtype in types/if:imported or getattr(value, '__module__', None) == obj.__name__/if:skipped is True/else/if:name in include_public or not name.startswith('_')/call:public.append lead    1L
+generate_autosummary_content.get_module_attrs             doc     1L
+generate_autosummary_content.get_module_attrs#try/except:PycodeError/pass trail   1L
+generate_autosummary_content.get_modules#for:_, modname, _ispkg in pkgutil.iter_modules(obj.__path__)/if:modname in skip/continue lead    1L
+generate_autosummary_content#if:doc.objtype == 'module'/if:ispackage and recursive/assign:skip lead    2L
+generate_autosummary_content#if:doc.objtype == 'module'/if:ispackage and recursive/if:respect_module_all and '__all__' in dir(obj) lead    6L
+generate_autosummary_docs#assign:items                    lead    1L
+generate_autosummary_docs#assign:new_files                lead    1L
+generate_autosummary_docs#for:entry in sorted(set(items), key=str) lead    1L
+generate_autosummary_docs#for:entry in sorted(set(items), key=str)/if:entry.path is None/continue lead    2L
+generate_autosummary_docs#for:entry in sorted(set(items), key=str)/try/except:ImportExceptionGroup/try/assign:name, obj, parent, modname lead    1L
+generate_autosummary_docs#for:entry in sorted(set(items), key=str)/if:os.path.isfile(filename)/if:overwrite trail   1L
+generate_autosummary_docs#if:new_files                    lead    1L
+find_autosummary_in_files                                 lead    1L
+find_autosummary_in_files                                 doc     4L
+find_autosummary_in_docstring                             doc     4L
+find_autosummary_in_lines                                 doc     10L
+find_autosummary_in_lines#for:line in lines/if:in_autosummary/if:line.strip().startswith(':')/continue trail   1L
+find_autosummary_in_lines#for:line in lines/if:m~2/call:documented.extend lead    1L

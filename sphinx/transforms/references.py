@@ -1,4 +1,3 @@
-"""Docutils transforms used by Sphinx."""
 
 from __future__ import annotations
 
@@ -13,14 +12,12 @@ if TYPE_CHECKING:
 
 
 class SphinxDanglingReferences(DanglingReferences):
-    """DanglingReferences transform which does not output info messages."""
 
     def apply(self, **kwargs: Any) -> None:
         try:
             reporter = self.document.reporter
             report_level = reporter.report_level
 
-            # suppress INFO level messages for a while
             reporter.report_level = max(reporter.WARNING_LEVEL, reporter.report_level)
             super().apply()
         finally:
@@ -28,7 +25,6 @@ class SphinxDanglingReferences(DanglingReferences):
 
 
 class SphinxDomains(SphinxTransform):
-    """Collect objects to Sphinx domains for cross references."""
     default_priority = 850
 
     def apply(self, **kwargs: Any) -> None:

@@ -1,0 +1,20 @@
+sideword/1  sphinx/theming.py  19 records  ~460 tok
+<module>                                                  doc   1L
+extract_zip                                               doc   1L
+Theme                                                     doc   3L
+Theme.__init__#if:path.isdir(theme_path)/assign:self.rootdir lead  1L
+Theme.__init__#if:path.isdir(theme_path)/else/assign:self.rootdir lead  1L
+Theme.get_theme_dirs                                      doc   3L
+Theme.get_config                                          doc   3L
+Theme.get_options                                         doc   1L
+Theme.cleanup                                             doc   1L
+is_archived_theme                                         doc   1L
+HTMLThemeFactory                                          doc   1L
+HTMLThemeFactory.load_builtin_themes                      doc   1L
+HTMLThemeFactory.load_additional_themes                   doc   1L
+HTMLThemeFactory.load_extra_theme                         doc   1L
+HTMLThemeFactory.load_alabaster_theme                     doc   1L
+HTMLThemeFactory.load_external_theme                      doc   4L
+HTMLThemeFactory.load_external_theme#assign:theme_entry_points lead  1L
+HTMLThemeFactory.find_themes                              doc   1L
+HTMLThemeFactory.create                                   doc   1L

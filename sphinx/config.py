@@ -1,4 +1,3 @@
-"""Build configuration file handling."""
 
 from __future__ import annotations
 
@@ -39,7 +38,6 @@ class ConfigValue(NamedTuple):
 
 
 def is_serializable(obj: Any) -> bool:
-    """Check if object is serializable or not."""
     if isinstance(obj, UNSERIALIZABLE_TYPES):
         return False
     elif isinstance(obj, dict):
@@ -53,11 +51,6 @@ def is_serializable(obj: Any) -> bool:
 
 
 class ENUM:
-    """Represents the candidates which a config value should be one of.
-
-    Example:
-        app.add_config_value('latex_show_urls', 'no', None, ENUM('no', 'footnote', 'inline'))
-    """
     def __init__(self, *candidates: str) -> None:
         self.candidates = candidates
 
@@ -69,24 +62,10 @@ class ENUM:
 
 
 class Config:
-    r"""Configuration file abstraction.
 
-    The config object makes the values of all config values available as
-    attributes.
 
-    It is exposed via the :py:class:`~sphinx.application.Sphinx`\ ``.config``
-    and :py:class:`sphinx.environment.BuildEnvironment`\ ``.config`` attributes.
-    For example, to get the value of :confval:`language`, use either
-    ``app.config.language`` or ``env.config.language``.
-    """
-
-    # the values are: (default, what needs to be rebuilt if changed)
-
-    # If you add a value here, don't forget to include it in the
-    # quickstart.py file template as well as in the docs!
 
     config_values: dict[str, tuple] = {
-        # general options
         'project': ('Python', 'env', []),
         'author': ('unknown', 'env', []),
         'project_copyright': ('', 'html', [str, tuple, list]),
@@ -94,7 +73,6 @@ class Config:
         'version': ('', 'env', []),
         'release': ('', 'env', []),
         'today': ('', 'env', []),
-        # the real default is locale-dependent
         'today_fmt': (None, 'env', [str]),
 
         'language': ('en', 'env', [str]),
@@ -136,7 +114,7 @@ class Config:
         'nitpick_ignore_regex': ([], None, [set, list, tuple]),
         'numfig': (False, 'env', []),
         'numfig_secnum_depth': (1, 'env', []),
-        'numfig_format': ({}, 'env', []),  # will be initialized in init_numfig_format()
+        'numfig_format': ({}, 'env', []),
         'maximum_signature_line_length': (None, 'env', {int, None}),
         'math_number_all': (False, 'env', []),
         'math_eqref_format': (None, 'env', [str]),
@@ -169,17 +147,12 @@ class Config:
     def read(
         cls, confdir: str, overrides: dict | None = None, tags: Tags | None = None,
     ) -> Config:
-        """Create a Config object from configuration file."""
         filename = path.join(confdir, CONFIG_FILENAME)
         if not path.isfile(filename):
             raise ConfigError(__("config directory doesn't contain a conf.py file (%s)") %
                               confdir)
         namespace = eval_config_file(filename, tags)
 
-        # Note: Old sphinx projects have been configured as "language = None" because
-        #       sphinx-quickstart previously generated this by default.
-        #       To keep compatibility, they should be fallback to 'en' for a while
-        #       (This conversion should not be removed before 2025-01-01).
         if namespace.get("language", ...) is None:
             logger.warning(__("Invalid configuration value found: 'language = None'. "
                               "Update your configuration to a valid language code. "
@@ -197,7 +170,6 @@ class Config:
                 return value
             elif self.values[name][2] == {bool, str}:
                 if value == '0':
-                    # given falsy string from command line option
                     return False
                 elif value == '1':
                     return True
@@ -205,7 +177,6 @@ class Config:
                     return value
             elif type(defvalue) is bool or self.values[name][2] == [bool]:
                 if value == '0':
-                    # given falsy string from command line option
                     return False
                 else:
                     return bool(value)
@@ -230,10 +201,6 @@ class Config:
                 return value
 
     def pre_init_values(self) -> None:
-        """
-        Initialize some limited config variables before initializing i18n and loading
-        extensions.
-        """
         variables = ['needs_sphinx', 'suppress_warnings', 'language', 'locale_dirs']
         for name in variables:
             try:
@@ -267,9 +234,6 @@ class Config:
                 self.__dict__[name] = config[name]
 
     def post_init_values(self) -> None:
-        """
-        Initialize additional config variables that are added after init_values() called.
-        """
         config = self._raw_config
         for name in config:
             if name not in self.__dict__ and name in self.values:
@@ -314,8 +278,6 @@ class Config:
         return (value for value in self if value.rebuild in rebuild)
 
     def __getstate__(self) -> dict:
-        """Obtains serializable data for pickling."""
-        # remove potentially pickling-problematic values from config
         __dict__ = {}
         for key, value in self.__dict__.items():
             if key.startswith('_') or not is_serializable(value):
@@ -323,15 +285,12 @@ class Config:
             else:
                 __dict__[key] = value
 
-        # create a picklable copy of values list
         __dict__['values'] = {}
         for key, value in self.values.items():
             real_value = getattr(self, key)
             if not is_serializable(real_value):
-                # omit unserializable value
                 real_value = None
 
-            # types column is also omitted
             __dict__['values'][key] = (real_value, value[1], None)
 
         return __dict__
@@ -341,13 +300,11 @@ class Config:
 
 
 def eval_config_file(filename: str, tags: Tags | None) -> dict[str, Any]:
-    """Evaluate a config file."""
     namespace: dict[str, Any] = {}
     namespace['__file__'] = filename
     namespace['tags'] = tags
 
     with chdir(path.dirname(filename)):
-        # during executing config file, current dir is changed to ``confdir``.
         try:
             with open(filename, 'rb') as f:
                 code = compile(f.read(), filename.encode(fs_encoding), 'exec')
@@ -360,7 +317,6 @@ def eval_config_file(filename: str, tags: Tags | None) -> dict[str, Any]:
                      "called sys.exit()")
             raise ConfigError(msg) from exc
         except ConfigError:
-            # pass through ConfigError from conf.py as is.  It will be shown in console.
             raise
         except Exception as exc:
             msg = __("There is a programmable error in your configuration file:\n\n%s")
@@ -370,20 +326,10 @@ def eval_config_file(filename: str, tags: Tags | None) -> dict[str, Any]:
 
 
 def convert_source_suffix(app: Sphinx, config: Config) -> None:
-    """Convert old styled source_suffix to new styled one.
-
-    * old style: str or list
-    * new style: a dict which maps from fileext to filetype
-    """
     source_suffix = config.source_suffix
     if isinstance(source_suffix, str):
-        # if str, considers as default filetype (None)
-        #
-        # The default filetype is determined on later step.
-        # By default, it is considered as restructuredtext.
         config.source_suffix = {source_suffix: None}  # type: ignore[attr-defined]
     elif isinstance(source_suffix, (list, tuple)):
-        # if list, considers as all of them are default filetype
         config.source_suffix = {s: None for s in source_suffix}  # type: ignore[attr-defined]
     elif not isinstance(source_suffix, dict):
         logger.warning(__("The config value `source_suffix' expects "
@@ -392,35 +338,22 @@ def convert_source_suffix(app: Sphinx, config: Config) -> None:
 
 
 def convert_highlight_options(app: Sphinx, config: Config) -> None:
-    """Convert old styled highlight_options to new styled one.
-
-    * old style: options
-    * new style: a dict which maps from language name to options
-    """
     options = config.highlight_options
     if options and not all(isinstance(v, dict) for v in options.values()):
-        # old styled option detected because all values are not dictionary.
         config.highlight_options = {config.highlight_language: options}  # type: ignore
 
 
 def init_numfig_format(app: Sphinx, config: Config) -> None:
-    """Initialize :confval:`numfig_format`."""
     numfig_format = {'section': _('Section %s'),
                      'figure': _('Fig. %s'),
                      'table': _('Table %s'),
                      'code-block': _('Listing %s')}
 
-    # override default labels by configuration
     numfig_format.update(config.numfig_format)
     config.numfig_format = numfig_format  # type: ignore
 
 
 def correct_copyright_year(app: Sphinx, config: Config) -> None:
-    """Correct values of copyright year that are not coherent with
-    the SOURCE_DATE_EPOCH environment variable (if set)
-
-    See https://reproducible-builds.org/specs/source-date-epoch/
-    """
     if getenv('SOURCE_DATE_EPOCH') is not None:
         for k in ('copyright', 'epub_copyright'):
             if k in config:
@@ -429,19 +362,15 @@ def correct_copyright_year(app: Sphinx, config: Config) -> None:
 
 
 def check_confval_types(app: Sphinx | None, config: Config) -> None:
-    """Check all values for deviation from the default value's type, since
-    that can result in TypeErrors all over the place NB.
-    """
     for confval in config:
         default, rebuild, annotations = config.values[confval.name]
 
         if callable(default):
-            default = default(config)  # evaluate default value
+            default = default(config)
         if default is None and not annotations:
-            continue  # neither inferable nor expliclitly annotated types
+            continue
 
         if annotations is Any:
-            # any type of value is accepted
             pass
         elif isinstance(annotations, ENUM):
             if not annotations.match(confval.value):
@@ -460,7 +389,7 @@ def check_confval_types(app: Sphinx | None, config: Config) -> None:
                             set(type(default).__bases__))
             common_bases.discard(object)
             if common_bases:
-                continue  # at least we share a non-trivial base class
+                continue
 
             if annotations:
                 msg = __("The config value `{name}' has type `{current.__name__}'; "
@@ -491,9 +420,6 @@ def check_primary_domain(app: Sphinx, config: Config) -> None:
 
 def check_root_doc(app: Sphinx, env: BuildEnvironment, added: set[str],
                    changed: set[str], removed: set[str]) -> set[str]:
-    """Adjust root_doc to 'contents' to support an old project which does not have
-    any root_doc setting.
-    """
     if (app.config.root_doc == 'index' and
             'index' not in app.project.docnames and
             'contents' in app.project.docnames):

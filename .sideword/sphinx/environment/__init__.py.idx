@@ -1,0 +1,100 @@
+sideword/1  sphinx/environment/__init__.py  99 records  ~3270 tok
+<module>                                                  doc     1L
+ENV_VERSION                                               lead    2L
+CONFIG_OK                                                 lead    1L
+BuildEnvironment                                          doc     5L
+BuildEnvironment.__init__                                 lead    1L
+BuildEnvironment.versioning_condition                     lead    1L
+BuildEnvironment.__init__#assign:self.domains             lead    1L
+BuildEnvironment.settings                                 lead    1L
+BuildEnvironment.all_docs                                 lead~1  2L
+BuildEnvironment.all_docs                                 lead~2  2L
+BuildEnvironment.dependencies                             lead    2L
+BuildEnvironment.included                                 lead    2L
+BuildEnvironment.reread_always                            lead    1L
+BuildEnvironment._pickled_doctree_cache                   lead    1L
+BuildEnvironment._write_doc_doctree_cache                 lead    1L
+BuildEnvironment.metadata                                 lead    2L
+BuildEnvironment.titles                                   lead    2L
+BuildEnvironment.longtitles                               lead    2L
+BuildEnvironment.tocs                                     lead    1L
+BuildEnvironment.toc_num_entries                          lead    1L
+BuildEnvironment.toc_secnumbers                           lead    3L
+BuildEnvironment.toc_fignumbers                           lead    1L
+BuildEnvironment.toctree_includes                         lead    1L
+BuildEnvironment.files_to_rebuild                         lead    1L
+BuildEnvironment.glob_toctrees                            lead    1L
+BuildEnvironment.numbered_toctrees                        lead    1L
+BuildEnvironment.domaindata                               lead    2L
+BuildEnvironment.images                                   lead    1L
+BuildEnvironment.dlfiles                                  lead    1L
+BuildEnvironment.original_image_uri                       lead    1L
+BuildEnvironment.temp_data                                lead    1L
+BuildEnvironment.ref_context                              lead    3L
+BuildEnvironment._search_index_titles                     lead~1  1L
+BuildEnvironment._search_index_titles                     lead~2  1L
+BuildEnvironment._search_index_filenames                  lead    1L
+BuildEnvironment._search_index_mapping                    lead    1L
+BuildEnvironment._search_index_title_mapping              lead    1L
+BuildEnvironment._search_index_all_titles                 lead    1L
+BuildEnvironment._search_index_index_entries              lead    1L
+BuildEnvironment._search_index_objtypes                   lead    1L
+BuildEnvironment._search_index_objnames                   lead    1L
+BuildEnvironment.__init__#call:self.setup                 lead    1L
+BuildEnvironment.__getstate__                             doc     1L
+BuildEnvironment.__getstate__#call:__dict__.update/arg:app trail   1L
+BuildEnvironment.setup                                    doc     1L
+BuildEnvironment.setup#assign:self.domains                lead    1L
+BuildEnvironment.setup#for:domain in self.domains.values() lead    1L
+BuildEnvironment.setup#call:self._update_config           lead    1L
+BuildEnvironment.setup#call:self._update_settings         lead    1L
+BuildEnvironment._update_config                           doc     1L
+BuildEnvironment._update_config#if:self.config is None/else/for:item in config.filter('env') lead    2L
+BuildEnvironment._update_settings                         doc     1L
+BuildEnvironment._update_settings#call:self.settings.setdefault lead    1L
+BuildEnvironment.set_versioning_method                    doc     7L
+BuildEnvironment.clear_doc                                doc     1L
+BuildEnvironment.merge_info_from                          doc     5L
+BuildEnvironment.path2doc                                 doc     4L
+BuildEnvironment.doc2path                                 doc     5L
+BuildEnvironment.relfn2path                               doc     7L
+BuildEnvironment.found_docs                               doc     1L
+BuildEnvironment.find_files                               doc     3L
+BuildEnvironment.find_files#try/if:builder.use_message_catalog lead    6L
+BuildEnvironment.find_files#try/if:builder.use_message_catalog/assign:repo lead    1L
+BuildEnvironment.get_outdated_files                       doc     1L
+BuildEnvironment.get_outdated_files#assign:removed        lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/assign:added lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/assign:filename lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/if:docname in self.reread_always lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/assign:mtime lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/if:newmtime > mtime/assign:mtime_dt lead    2L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/for:dep in self.dependencies[docname] lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/for:dep in self.dependencies[docname]/try/assign:deppath lead    1L
+BuildEnvironment.get_outdated_files#if:config_changed/else/for:docname in self.found_docs/for:dep in self.dependencies[docname]/try/except:OSError/call:changed.add lead    1L
+BuildEnvironment.prepare_settings                         lead    1L
+BuildEnvironment.prepare_settings                         doc     1L
+BuildEnvironment.prepare_settings#assign:self.temp_data['default_role'] lead    1L
+BuildEnvironment.docname#decorator:property               lead    1L
+BuildEnvironment.docname                                  doc     1L
+BuildEnvironment.new_serialno                             doc     4L
+BuildEnvironment.note_dependency                          doc     6L
+BuildEnvironment.note_included                            doc     6L
+BuildEnvironment.note_reread                              doc     3L
+BuildEnvironment.get_domain                               doc     4L
+BuildEnvironment.get_doctree                              lead    1L
+BuildEnvironment.get_doctree                              doc     1L
+BuildEnvironment.get_and_resolve_doctree                  doc     3L
+BuildEnvironment.get_and_resolve_doctree#call:self.apply_post_transforms lead    1L
+BuildEnvironment.get_and_resolve_doctree#for:toctreenode in doctree.findall(addnodes.toctree) lead    1L
+BuildEnvironment.resolve_toctree                          doc     11L
+BuildEnvironment.apply_post_transforms                    doc     1L
+BuildEnvironment.apply_post_transforms#try/assign:backup  lead    1L
+BuildEnvironment.apply_post_transforms#call:self.events.emit lead    1L
+BuildEnvironment.collect_relations.traverse_toctree#yield lead    1L
+BuildEnvironment.check_consistency                        doc     1L
+BuildEnvironment.check_consistency#for:docname in sorted(self.all_docs)/if:docname not in self.files_to_rebuild/if:docname == self.config.root_doc/continue lead    1L
+BuildEnvironment.check_consistency#for:docname in sorted(self.all_docs)/if:docname not in self.files_to_rebuild/if:docname in included/continue lead    1L
+BuildEnvironment.check_consistency#for:domain in self.domains.values() lead    1L
+_last_modified_time                                       doc     9L
+_last_modified_time#return                                lead    1L

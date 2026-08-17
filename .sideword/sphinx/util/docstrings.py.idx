@@ -1,0 +1,10 @@
+sideword/1  sphinx/util/docstrings.py  9 records  ~320 tok
+<module>                                                  doc   1L
+separate_metadata                                         doc   1L
+prepare_docstring                                         doc   7L
+prepare_docstring#assign:margin                           lead  1L
+prepare_docstring#if:len(lines)                           lead  1L
+prepare_docstring#while:lines and not lines[0]            lead  1L
+prepare_docstring#if:lines and lines[-1]                  lead  1L
+prepare_commentdoc                                        doc   3L
+prepare_commentdoc#for:line in lines/if:line.startswith('#:')/if:line and line[0] == ' ' lead  1L

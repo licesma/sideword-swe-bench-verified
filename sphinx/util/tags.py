@@ -11,9 +11,6 @@ env = Environment()
 
 
 class BooleanParser(Parser):
-    """
-    Only allow condition exprs and/or/not operations.
-    """
 
     def parse_compare(self) -> Node:
         node: Node
@@ -55,7 +52,6 @@ class Tags:
         self.tags.pop(tag, None)
 
     def eval_condition(self, condition: str) -> bool:
-        # exceptions are handled by the caller
         parser = BooleanParser(env, condition, state='variable')
         expr = parser.parse_expression()
         if not parser.stream.eos:

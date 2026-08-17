@@ -1,4 +1,3 @@
-# Sphinx documentation build configuration file
 
 import os
 import re
@@ -23,7 +22,6 @@ show_authors = True
 html_theme = 'sphinx13'
 html_theme_path = ['_themes']
 html_css_files = [
-    # 'basic.css',  # included through inheritance from the basic theme
     'sphinx13.css',
 ]
 modindex_common_prefix = ['sphinx.']
@@ -72,7 +70,6 @@ latex_elements = {
 \setcounter{secnumdepth}{1}% depth of section numbering
 \setlength{\tymin}{2cm}%     avoid too cramped table columns
 ''',
-    # fix missing index entry due to RTD doing only once pdflatex after makeindex
     'printindex': r'''
 \IfFileExists{\jobname.ind}
              {\footnotesize\raggedright\printindex}
@@ -117,7 +114,6 @@ intersphinx_mapping = {
     'readthedocs': ('https://docs.readthedocs.io/en/stable', None),
 }
 
-# Sphinx document translation with sphinx gettext feature uses these settings:
 locale_dirs = ['locale/']
 gettext_compact = False
 
@@ -128,12 +124,12 @@ nitpick_ignore = {
     ('js:func', 'number'),
     ('js:func', 'string'),
     ('py:attr', 'srcline'),
-    ('py:class', 'Element'),  # sphinx.domains.Domain
-    ('py:class', 'Node'),  # sphinx.domains.Domain
-    ('py:class', 'RoleFunction'),  # sphinx.domains.Domain
-    ('py:class', 'Theme'),  # sphinx.application.TemplateBridge
-    ('py:class', 'TitleGetter'),  # sphinx.domains.Domain
-    ('py:class', 'XRefRole'),  # sphinx.domains.Domain
+    ('py:class', 'Element'),
+    ('py:class', 'Node'),
+    ('py:class', 'RoleFunction'),
+    ('py:class', 'Theme'),
+    ('py:class', 'TitleGetter'),
+    ('py:class', 'XRefRole'),
     ('py:class', 'docutils.nodes.Element'),
     ('py:class', 'docutils.nodes.Node'),
     ('py:class', 'docutils.nodes.NodeVisitor'),
@@ -160,7 +156,6 @@ nitpick_ignore = {
     ('py:exc', 'sphinx.environment.NoUri'),
     ('py:func', 'setup'),
     ('py:func', 'sphinx.util.nodes.nested_parse_with_titles'),
-    # Error in sphinxcontrib.websupport.core::WebSupport.add_comment
     ('py:meth', 'get_comments'),
     ('py:mod', 'autodoc'),
     ('py:mod', 'docutils.nodes'),
@@ -179,7 +174,6 @@ nitpick_ignore = {
 }
 
 
-# -- Extension interface -------------------------------------------------------
 
 from sphinx import addnodes  # noqa: E402
 
@@ -202,14 +196,9 @@ def parse_event(env, sig, signode):
 
 
 def linkify_issues_in_changelog(app, docname, source):
-    """ Linkify issue references like #123 in changelog to GitHub. """
 
     if docname == 'changes':
         changelog_path = os.path.join(os.path.dirname(__file__), "../CHANGES")
-        # this path trickery is needed because this script can
-        # be invoked with different working directories:
-        # * running make in docs/
-        # * running tox -e docs in the repo root dir
 
         with open(changelog_path, encoding="utf-8") as f:
             changelog = f.read()

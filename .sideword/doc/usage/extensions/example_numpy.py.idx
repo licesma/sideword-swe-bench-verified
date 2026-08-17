@@ -1,0 +1,15 @@
+sideword/1  doc/usage/extensions/example_numpy.py  14 records  ~2020 tok
+<module>                               doc    43L
+function_with_types_in_docstring       doc    18L
+function_with_pep484_type_annotations  doc    18L
+module_level_function                  doc    58L
+ExampleError                           doc    27L
+ExampleClass                           doc    18L
+ExampleClass.__init__                  doc    23L
+ExampleClass.attr3                     trail  1L
+ExampleClass.attr4                     lead   1L
+ExampleClass.readonly_property         doc    1L
+ExampleClass.readwrite_property~1      doc    6L
+ExampleClass.example_method            doc    19L
+ExampleClass.__special__               doc    13L
+ExampleClass._private                  doc    12L

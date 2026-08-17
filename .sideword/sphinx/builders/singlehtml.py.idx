@@ -1,0 +1,14 @@
+sideword/1  sphinx/builders/singlehtml.py  13 records  ~530 tok
+<module>                                                  doc   1L
+SingleFileHTMLBuilder                                     doc   4L
+SingleFileHTMLBuilder.get_target_uri#if:docname in self.env.all_docs/return lead  1L
+SingleFileHTMLBuilder.get_target_uri#if:docname in self.env.all_docs/else/return lead  1L
+SingleFileHTMLBuilder.get_relative_uri#return             lead  1L
+SingleFileHTMLBuilder.fix_refuris#assign:fname            lead  1L
+SingleFileHTMLBuilder.assemble_toc_secnumbers#assign:new_secnumbers lead  9L
+SingleFileHTMLBuilder.assemble_toc_fignumbers#assign:new_fignumbers lead  9L
+SingleFileHTMLBuilder.assemble_toc_fignumbers#for:docname, fignumlist in self.env.toc_fignumbers.items() lead  1L
+SingleFileHTMLBuilder.get_doc_context#assign:toctree      lead  1L
+SingleFileHTMLBuilder.get_doc_context#if:toctree          lead  1L
+SingleFileHTMLBuilder.write_additional_files#param:self   post  1L
+SingleFileHTMLBuilder.write_additional_files#for:pagename, template in self.config.html_additional_pages.items() lead  1L

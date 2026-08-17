@@ -1,0 +1,32 @@
+sideword/1  sphinx/directives/__init__.py  31 records  ~1840 tok
+<module>                                                  doc    1L
+nl_escape_re                                              lead   1L
+optional_int                                              doc    3L
+ObjectDescription                                         doc    5L
+ObjectDescription.doc_field_types                         lead   1L
+ObjectDescription.objtype                                 trail  1L
+ObjectDescription._doc_field_type_map                     lead   1L
+ObjectDescription.get_signatures                          doc    4L
+ObjectDescription.get_signatures#if:self.config.strip_signature_backslash/return lead   1L
+ObjectDescription.handle_signature                        doc    9L
+ObjectDescription.add_target_and_index                    doc    5L
+ObjectDescription.add_target_and_index#return             trail  1L
+ObjectDescription.before_content                          doc    4L
+ObjectDescription.transform_content                       doc    6L
+ObjectDescription.after_content                           doc    4L
+ObjectDescription._object_hierarchy_parts                 doc    9L
+ObjectDescription._toc_entry_name                         doc    23L
+ObjectDescription.run                                     doc    17L
+ObjectDescription.run#if:line is not None                 lead   7L
+ObjectDescription.run#assign:node['objtype']              lead   1L
+ObjectDescription.run#for:sig in signatures/assign:signode lead   2L
+ObjectDescription.run#for:sig in signatures/try/assign:name lead   3L
+ObjectDescription.run#for:sig in signatures/try/except:ValueError/call:signode.clear lead   1L
+ObjectDescription.run#for:sig in signatures/try/except:ValueError/continue trail  1L
+ObjectDescription.run#for:sig in signatures/try/finally/if:self.env.app.config.toc_object_entries lead   2L
+ObjectDescription.run#for:sig in signatures/if:name not in self.names/if:not noindex/call:self.add_target_and_index lead   2L
+ObjectDescription.run#if:self.names/assign:self.env.temp_data['object'] lead   1L
+DefaultRole                                               doc    3L
+DefaultDomain                                             doc    3L
+DefaultDomain.run#assign:self.env.temp_data['default_domain'] lead   6L
+setup#call:directives.register_directive~4                lead   1L

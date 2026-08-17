@@ -1,4 +1,3 @@
-"""Theming support for HTML builders."""
 
 from __future__ import annotations
 
@@ -33,7 +32,6 @@ THEMECONF = 'theme.conf'
 
 
 def extract_zip(filename: str, targetdir: str) -> None:
-    """Extract zip file to target directory."""
     ensuredir(targetdir)
 
     with ZipFile(filename) as archive:
@@ -47,9 +45,6 @@ def extract_zip(filename: str, targetdir: str) -> None:
 
 
 class Theme:
-    """A Theme is a set of HTML templates and configurations.
-
-    This class supports both theme directory and theme archive (zipped theme)."""
 
     def __init__(self, name: str, theme_path: str, factory: HTMLThemeFactory) -> None:
         self.name = name
@@ -57,11 +52,9 @@ class Theme:
         self.rootdir = None
 
         if path.isdir(theme_path):
-            # already a directory, do nothing
             self.rootdir = None
             self.themedir = theme_path
         else:
-            # extract the theme to a temp directory
             self.rootdir = tempfile.mkdtemp('sxt')
             self.themedir = path.join(self.rootdir, name)
             extract_zip(theme_path, self.themedir)
@@ -84,18 +77,12 @@ class Theme:
                                  (inherit, name)) from exc
 
     def get_theme_dirs(self) -> list[str]:
-        """Return a list of theme directories, beginning with this theme's,
-        then the base theme's, then that one's base theme's, etc.
-        """
         if self.base is None:
             return [self.themedir]
         else:
             return [self.themedir] + self.base.get_theme_dirs()
 
     def get_config(self, section: str, name: str, default: Any = NODEFAULT) -> Any:
-        """Return the value for a theme configuration setting, searching the
-        base theme chain.
-        """
         try:
             return self.config.get(section, name)
         except (configparser.NoOptionError, configparser.NoSectionError) as exc:
@@ -108,7 +95,6 @@ class Theme:
             return default
 
     def get_options(self, overrides: dict[str, Any] = {}) -> dict[str, Any]:
-        """Return a dictionary of theme options and their values."""
         if self.base:
             options = self.base.get_options()
         else:
@@ -128,7 +114,6 @@ class Theme:
         return options
 
     def cleanup(self) -> None:
-        """Remove temporary directories."""
         if self.rootdir:
             try:
                 shutil.rmtree(self.rootdir)
@@ -139,7 +124,6 @@ class Theme:
 
 
 def is_archived_theme(filename: str) -> bool:
-    """Check whether the specified file is an archived theme file or not."""
     try:
         with ZipFile(filename) as f:
             return THEMECONF in f.namelist()
@@ -148,7 +132,6 @@ def is_archived_theme(filename: str) -> bool:
 
 
 class HTMLThemeFactory:
-    """A factory class for HTML Themes."""
 
     def __init__(self, app: Sphinx) -> None:
         self.app = app
@@ -158,13 +141,11 @@ class HTMLThemeFactory:
             self.load_additional_themes(app.config.html_theme_path)
 
     def load_builtin_themes(self) -> None:
-        """Load built-in themes."""
         themes = self.find_themes(path.join(package_dir, 'themes'))
         for name, theme in themes.items():
             self.themes[name] = theme
 
     def load_additional_themes(self, theme_paths: str) -> None:
-        """Load additional themes placed at specified directories."""
         for theme_path in theme_paths:
             abs_theme_path = path.abspath(path.join(self.app.confdir, theme_path))
             themes = self.find_themes(abs_theme_path)
@@ -172,23 +153,16 @@ class HTMLThemeFactory:
                 self.themes[name] = theme
 
     def load_extra_theme(self, name: str) -> None:
-        """Try to load a theme with the specified name."""
         if name == 'alabaster':
             self.load_alabaster_theme()
         else:
             self.load_external_theme(name)
 
     def load_alabaster_theme(self) -> None:
-        """Load alabaster theme."""
         import alabaster
         self.themes['alabaster'] = path.join(alabaster.get_path(), 'alabaster')
 
     def load_external_theme(self, name: str) -> None:
-        """Try to load a theme using entry_points.
-
-        Sphinx refers to ``sphinx_themes`` entry_points.
-        """
-        # look up for new styled entry_points at first
         theme_entry_points = entry_points(group='sphinx.html_themes')
         try:
             entry_point = theme_entry_points[name]
@@ -199,7 +173,6 @@ class HTMLThemeFactory:
             pass
 
     def find_themes(self, theme_path: str) -> dict[str, str]:
-        """Search themes from specified directory."""
         themes: dict[str, str] = {}
         if not path.isdir(theme_path):
             return themes
@@ -220,7 +193,6 @@ class HTMLThemeFactory:
         return themes
 
     def create(self, name: str) -> Theme:
-        """Create an instance of theme."""
         if name not in self.themes:
             self.load_extra_theme(name)
 

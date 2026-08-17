@@ -1,0 +1,20 @@
+sideword/1  sphinx/util/osutil.py  19 records  ~610 tok
+<module>                                                  doc    1L
+<module>#try/import:sphinx.testing.path                   lead   1L
+SEP                                                       lead   5L
+canon_path                                                doc    1L
+path_stabilize                                            doc    1L
+relative_uri                                              doc    1L
+relative_uri#for:x, y in zip(b2[:-1], t2[:-1])            lead   1L
+relative_uri#if:b2 == t2/return                           lead   2L
+relative_uri#if:len(b2) == 1 and t2 == ['']/return        lead   2L
+ensuredir                                                 doc    1L
+copytimes                                                 doc    1L
+copyfile                                                  doc    3L
+copyfile#if:not path.exists(dest) or not filecmp.cmp(source, dest)/try/call:copytimes lead   1L
+relpath                                                   doc    6L
+safe_relpath                                              trail  1L
+_chdir                                                    doc    1L
+FileAvoidWrite                                            doc    11L
+FileAvoidWrite.close                                      doc    1L
+FileAvoidWrite.__getattr__#if:not self._io                lead   1L

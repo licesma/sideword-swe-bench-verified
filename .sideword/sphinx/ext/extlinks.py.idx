@@ -1,0 +1,6 @@
+sideword/1  sphinx/ext/extlinks.py  5 records  ~430 tok
+<module>                                                  doc   18L
+ExternalLinksChecker                                      doc   5L
+ExternalLinksChecker.check_uri                            doc   4L
+ExternalLinksChecker.check_uri#for:alias, (base_uri, _caption) in self.app.config.extlinks.items()/if:match and match.groupdict().get('value') and '/' not in match.groupdict()['value']/assign:msg lead  1L
+make_link_role.role                                       lead  5L

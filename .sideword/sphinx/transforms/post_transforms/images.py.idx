@@ -1,0 +1,10 @@
+sideword/1  sphinx/transforms/post_transforms/images.py  9 records  ~610 tok
+<module>                                                  doc   1L
+ImageDownloader.handle#try/if:r.status_code >= 400/else/if:mimetype != '*' and os.path.splitext(basename)[1] == ''/assign:ext lead  1L
+ImageConverter                                            doc   20L
+ImageConverter.available                                  lead  5L
+ImageConverter.conversion_rules                           lead  9L
+ImageConverter.match#if:set(self.guess_mimetypes(node)) & set(self.app.builder.supported_image_types)/return lead  1L
+ImageConverter.match#if:self.available is None/assign:self.__class__.available lead  1L
+ImageConverter.is_available                               doc   1L
+ImageConverter.convert                                    doc   5L

@@ -1,4 +1,3 @@
-"""The citation domain."""
 
 from __future__ import annotations
 
@@ -24,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 class CitationDomain(Domain):
-    """Domain for citations."""
 
     name = 'citation'
     label = 'citation'
@@ -52,7 +50,6 @@ class CitationDomain(Domain):
                 docnames.remove(docname)
 
     def merge_domaindata(self, docnames: list[str], otherdata: dict[str, Any]) -> None:
-        # XXX duplicates?
         for key, data in otherdata['citations'].items():
             if data[0] in docnames:
                 self.citations[key] = data
@@ -101,26 +98,19 @@ class CitationDomain(Domain):
 
 
 class CitationDefinitionTransform(SphinxTransform):
-    """Mark citation definition labels as not smartquoted."""
     default_priority = 619
 
     def apply(self, **kwargs: Any) -> None:
         domain = cast(CitationDomain, self.env.get_domain('citation'))
         for node in self.document.findall(nodes.citation):
-            # register citation node to domain
             node['docname'] = self.env.docname
             domain.note_citation(node)
 
-            # mark citation labels as not smartquoted
             label = cast(nodes.label, node[0])
             label['support_smartquotes'] = False
 
 
 class CitationReferenceTransform(SphinxTransform):
-    """
-    Replace citation references by pending_xref nodes before the default
-    docutils transform tries to resolve them.
-    """
     default_priority = 619
 
     def apply(self, **kwargs: Any) -> None:
@@ -136,7 +126,6 @@ class CitationReferenceTransform(SphinxTransform):
             copy_source_info(node, ref)
             node.replace_self(ref)
 
-            # register reference node to domain
             domain.note_citation_reference(ref)
 
 

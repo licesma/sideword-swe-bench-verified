@@ -1,0 +1,24 @@
+sideword/1  sphinx/ext/imgmath.py  23 records  ~790 tok
+<module>                                                  doc    1L
+InvokeError                                               doc    1L
+read_svg_depth                                            doc    2L
+read_svg_depth#with:open(filename, encoding="utf-8")/assign:matched lead   1L
+write_svg_depth                                           doc    2L
+generate_latex_macro                                      doc    1L
+generate_latex_macro#assign:variables/key:tightpage       lead   2L
+ensure_tempdir                                            doc    6L
+compile_math                                              doc    1L
+compile_math#assign:command                               lead   3L
+compile_math#call:command.extend                          lead   1L
+convert_dvi_to_image                                      doc    1L
+convert_dvi_to_png                                        doc    1L
+convert_dvi_to_svg                                        doc    1L
+convert_dvi_to_svg#if:builder.config.imgmath_use_preview/for:line in stderr.splitlines() trail  1L
+convert_dvi_to_svg#if:builder.config.imgmath_use_preview/for:line in stderr.splitlines()/if:matched/assign:depth/arg:float(matched.group(1)) * 100 / 72.27 trail  1L
+render_math                                               doc    13L
+render_math#if:hasattr(self.builder, '_imgmath_warned_latex') or hasattr(self.builder, '_imgmath_warned_image_translator') lead   1L
+render_math#try~1                                         lead   1L
+render_math#try~2                                         lead   1L
+clean_up_files#if:app.builder.config.imgmath_embed/try    lead   2L
+html_visit_math#if:rendered_path is None/call:self.body.append lead   1L
+html_visit_displaymath#if:rendered_path is None/call:self.body.append lead   1L

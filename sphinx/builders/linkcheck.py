@@ -1,4 +1,3 @@
-"""The CheckExternalLinksBuilder class."""
 
 from __future__ import annotations
 
@@ -35,7 +34,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-uri_re = re.compile('([a-z]+:)?//')  # matches to foo:// and // (a protocol relative URL)
+uri_re = re.compile('([a-z]+:)?//')
 
 DEFAULT_REQUEST_HEADERS = {
     'Accept': 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
@@ -46,9 +45,6 @@ DEFAULT_DELAY = 60.0
 
 
 class CheckExternalLinksBuilder(DummyBuilder):
-    """
-    Checks for broken external links.
-    """
     name = 'linkcheck'
     epilog = __('Look for any errors in the above output or in '
                 '%(outdir)s/output.txt')
@@ -56,7 +52,6 @@ class CheckExternalLinksBuilder(DummyBuilder):
     def init(self) -> None:
         self.broken_hyperlinks = 0
         self.hyperlinks: dict[str, Hyperlink] = {}
-        # set a timeout for non-responding servers
         socket.setdefaulttimeout(5.0)
 
     def finish(self) -> None:
@@ -147,19 +142,16 @@ class HyperlinkCollector(SphinxPostTransform):
         hyperlinks = builder.hyperlinks
         docname = self.env.docname
 
-        # reference nodes
         for refnode in self.document.findall(nodes.reference):
             if 'refuri' in refnode:
                 uri = refnode['refuri']
                 _add_uri(self.app, uri, refnode, hyperlinks, docname)
 
-        # image nodes
         for imgnode in self.document.findall(nodes.image):
             uri = imgnode['candidates'].get('?')
             if uri and '://' in uri:
                 _add_uri(self.app, uri, imgnode, hyperlinks, docname)
 
-        # raw nodes
         for rawnode in self.document.findall(nodes.raw):
             uri = rawnode.get('source')
             if uri and '://' in uri:
@@ -250,7 +242,6 @@ class CheckResult(NamedTuple):
 
 
 class HyperlinkAvailabilityCheckWorker(Thread):
-    """A worker class for checking the availability of hyperlinks."""
 
     def __init__(self, config: Config,
                  rqueue: Queue[CheckResult],
@@ -293,16 +284,10 @@ class HyperlinkAvailabilityCheckWorker(Thread):
 
             netloc = urlsplit(uri).netloc
             try:
-                # Refresh rate limit.
-                # When there are many links in the queue, workers are all stuck waiting
-                # for responses, but the builder keeps queuing. Links in the queue may
-                # have been queued before rate limits were discovered.
                 next_check = self.rate_limits[netloc].next_check
             except KeyError:
                 pass
             if next_check > time.time():
-                # Sleep before putting message back in the queue to avoid
-                # waking up other threads.
                 time.sleep(QUEUE_POLL_SECS)
                 self.wqueue.put(CheckRequest(next_check, hyperlink), False)
                 self.wqueue.task_done()
@@ -315,7 +300,6 @@ class HyperlinkAvailabilityCheckWorker(Thread):
             self.wqueue.task_done()
 
     def _check(self, docname: str, uri: str, hyperlink: Hyperlink) -> tuple[str, str, int]:
-        # check for various conditions without bothering the network
 
         for doc_matcher in self.documents_exclude:
             if doc_matcher.match(docname):
@@ -329,7 +313,6 @@ class HyperlinkAvailabilityCheckWorker(Thread):
             return 'unchecked', '', 0
         if not uri.startswith(('http:', 'https:')):
             if uri_re.match(uri):
-                # Non-supported URI schemes (ex. ftp)
                 return 'unchecked', '', 0
 
             src_dir = path.dirname(hyperlink.docpath)
@@ -337,7 +320,6 @@ class HyperlinkAvailabilityCheckWorker(Thread):
                 return 'working', '', 0
             return 'broken', '', 0
 
-        # need to actually check the URI
         status, info, code = '', '', 0
         for _ in range(self.retries):
             status, info, code = self._check_uri(uri, hyperlink)
@@ -353,27 +335,19 @@ class HyperlinkAvailabilityCheckWorker(Thread):
                 anchor = ''
                 break
 
-        # handle non-ASCII URIs
         try:
             req_url.encode('ascii')
         except UnicodeError:
             req_url = encode_uri(req_url)
 
-        # Get auth info, if any
         for pattern, auth_info in self.auth:  # noqa: B007 (false positive)
             if pattern.match(uri):
                 break
         else:
             auth_info = None
 
-        # update request headers for the URL
         headers = _get_request_headers(uri, self.request_headers)
 
-        # Linkcheck HTTP request logic:
-        #
-        # - Attempt HTTP HEAD before HTTP GET unless page content is required.
-        # - Follow server-issued HTTP redirects.
-        # - Respect server-issued HTTP 429 back-offs.
         error_message = None
         status_code = -1
         response_url = retry_after = ''
@@ -390,7 +364,6 @@ class HyperlinkAvailabilityCheckWorker(Thread):
                     if response.ok and anchor and not contains_anchor(response, anchor):
                         raise Exception(__(f'Anchor {anchor!r} not found'))
 
-                # Copy data we need from the (closed) response
                 status_code = response.status_code
                 redirect_status_code = response.history[-1].status_code if response.history else None  # NoQA: E501
                 retry_after = response.headers.get('Retry-After')
@@ -400,47 +373,35 @@ class HyperlinkAvailabilityCheckWorker(Thread):
                 break
 
             except SSLError as err:
-                # SSL failure; report that the link is broken.
                 return 'broken', str(err), 0
 
             except (ConnectionError, TooManyRedirects) as err:
-                # Servers drop the connection on HEAD requests, causing
-                # ConnectionError.
                 error_message = str(err)
                 continue
 
             except HTTPError as err:
                 error_message = str(err)
 
-                # Unauthorised: the reference probably exists
                 if status_code == 401:
                     return 'working', 'unauthorized', 0
 
-                # Rate limiting; back-off if allowed, or report failure otherwise
                 if status_code == 429:
                     if next_check := self.limit_rate(response_url, retry_after):
                         self.wqueue.put(CheckRequest(next_check, hyperlink), False)
                         return 'rate-limited', '', 0
                     return 'broken', error_message, 0
 
-                # Don't claim success/failure during server-side outages
                 if status_code == 503:
                     return 'ignored', 'service unavailable', 0
 
-                # For most HTTP failures, continue attempting alternate retrieval methods
                 continue
 
             except Exception as err:
-                # Unhandled exception (intermittent or permanent); report that
-                # the link is broken.
                 return 'broken', str(err), 0
 
         else:
-            # All available retrieval methods have been exhausted; report
-            # that the link is broken.
             return 'broken', error_message, 0
 
-        # Success; clear rate limits for the origin
         netloc = urlsplit(req_url).netloc
         self.rate_limits.pop(netloc, None)
 
@@ -458,15 +419,11 @@ class HyperlinkAvailabilityCheckWorker(Thread):
         next_check = None
         if retry_after:
             try:
-                # Integer: time to wait before next attempt.
                 delay = float(retry_after)
             except ValueError:
                 try:
-                    # An HTTP-date: time of next attempt.
                     until = parsedate_to_datetime(retry_after)
                 except (TypeError, ValueError):
-                    # TypeError: Invalid date format.
-                    # ValueError: Invalid date, e.g. Oct 52th.
                     pass
                 else:
                     next_check = datetime.timestamp(until)
@@ -515,14 +472,11 @@ def _retrieval_methods(check_anchors: bool, anchor: str) -> Iterator[tuple[Calla
 
 
 def contains_anchor(response: Response, anchor: str) -> bool:
-    """Determine if an anchor is contained within an HTTP response."""
 
     parser = AnchorCheckParser(unquote(anchor))
-    # Read file in chunks. If we find a matching anchor, we break
-    # the loop early in hopes not to have to download the whole thing.
     for chunk in response.iter_content(chunk_size=4096, decode_unicode=True):
-        if isinstance(chunk, bytes):    # requests failed to decode
-            chunk = chunk.decode()      # manually try to decode it
+        if isinstance(chunk, bytes):
+            chunk = chunk.decode()
 
         parser.feed(chunk)
         if parser.found:
@@ -532,7 +486,6 @@ def contains_anchor(response: Response, anchor: str) -> bool:
 
 
 class AnchorCheckParser(HTMLParser):
-    """Specialised HTML parser that looks for a specific anchor."""
 
     def __init__(self, search_anchor: str) -> None:
         super().__init__()
@@ -562,11 +515,6 @@ class RateLimit(NamedTuple):
 
 
 def rewrite_github_anchor(app: Sphinx, uri: str) -> str | None:
-    """Rewrite anchor name of the hyperlink to github.com
-
-    The hyperlink anchors in github.com are dynamically generated.  This rewrites
-    them before checking and makes them comparable.
-    """
     parsed = urlparse(uri)
     if parsed.hostname == 'github.com' and parsed.fragment:
         prefixed = parsed.fragment.startswith('user-content-')
@@ -577,7 +525,6 @@ def rewrite_github_anchor(app: Sphinx, uri: str) -> str | None:
 
 
 def compile_linkcheck_allowed_redirects(app: Sphinx, config: Config) -> None:
-    """Compile patterns in linkcheck_allowed_redirects to the regexp objects."""
     for url, pattern in list(app.config.linkcheck_allowed_redirects.items()):
         try:
             app.config.linkcheck_allowed_redirects[re.compile(url)] = re.compile(pattern)
@@ -585,7 +532,6 @@ def compile_linkcheck_allowed_redirects(app: Sphinx, config: Config) -> None:
             logger.warning(__('Failed to compile regex in linkcheck_allowed_redirects: %r %s'),
                            exc.pattern, exc.msg)
         finally:
-            # Remove the original regexp-string
             app.config.linkcheck_allowed_redirects.pop(url)
 
 
@@ -602,8 +548,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
     app.add_config_value('linkcheck_timeout', None, False, [int, float])
     app.add_config_value('linkcheck_workers', 5, False)
     app.add_config_value('linkcheck_anchors', True, False)
-    # Anchors starting with ! are ignored since they are
-    # commonly used for dynamic pages
     app.add_config_value('linkcheck_anchors_ignore', ['^!'], False)
     app.add_config_value('linkcheck_rate_limit_timeout', 300.0, False)
 
@@ -611,9 +555,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
 
     app.connect('config-inited', compile_linkcheck_allowed_redirects, priority=800)
 
-    # FIXME: Disable URL rewrite handler for github.com temporarily.
-    # ref: https://github.com/sphinx-doc/sphinx/issues/9435
-    # app.connect('linkcheck-process-uri', rewrite_github_anchor)
 
     return {
         'version': 'builtin',

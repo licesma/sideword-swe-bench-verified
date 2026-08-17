@@ -1,18 +1,3 @@
-"""Provides the ``ifconfig`` directive.
-
-The ``ifconfig`` directive enables writing documentation
-that is included depending on configuration variables.
-
-Usage::
-
-    .. ifconfig:: releaselevel in ('alpha', 'beta', 'rc')
-
-       This stuff is only included in the built docs for unstable versions.
-
-The argument for ``ifconfig`` is a plain Python expression, evaluated in the
-namespace of the project configuration (that is, all variables from
-``conf.py`` are available.)
-"""
 
 from __future__ import annotations
 
@@ -57,7 +42,6 @@ def process_ifconfig_nodes(app: Sphinx, doctree: nodes.document, docname: str) -
         try:
             res = eval(node['expr'], ns)  # NoQA: PGH001
         except Exception as err:
-            # handle exceptions in a clean fashion
             from traceback import format_exception_only
             msg = ''.join(format_exception_only(err.__class__, err))
             newnode = doctree.reporter.error('Exception occurred in '

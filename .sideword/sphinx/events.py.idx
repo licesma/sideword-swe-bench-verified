@@ -1,0 +1,12 @@
+sideword/1  sphinx/events.py  11 records  ~280 tok
+<module>                                                  doc   4L
+core_events                                               lead  1L
+EventManager                                              doc   1L
+EventManager.add                                          doc   1L
+EventManager.connect                                      doc   1L
+EventManager.disconnect                                   doc   1L
+EventManager.emit                                         doc   1L
+EventManager.emit#try/except:Exception/pass               lead  2L
+EventManager.emit#for:listener in listeners/try/except:allowed_exceptions/raise lead  1L
+EventManager.emit#for:listener in listeners/try/except:Exception/if:self.app.pdb/raise lead  1L
+EventManager.emit_firstresult                             doc   4L

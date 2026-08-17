@@ -1,4 +1,3 @@
-"""Utility functions common to the C and C++ domains."""
 
 from __future__ import annotations
 
@@ -56,7 +55,6 @@ float_literal_re = re.compile(r'''
     )
 ''', flags=re.VERBOSE)
 float_literal_suffix_re = re.compile(r'[fFlL]\b')
-# the ending word boundary is important for distinguishing between suffixes and UDLs in C++
 char_literal_re = re.compile(r'''
     ((?:u8)|u|U|L)?
     '(
@@ -78,7 +76,6 @@ def verify_description_mode(mode: str) -> None:
 
 
 class NoOldIdError(Exception):
-    # Used to avoid implementing unneeded id generation for old id schemes.
     pass
 
 
@@ -112,9 +109,6 @@ class ASTBaseBase:
         return '<%s>' % self.__class__.__name__
 
 
-################################################################################
-# Attributes
-################################################################################
 
 class ASTAttribute(ASTBaseBase):
     def describe_signature(self, signode: TextElement) -> None:
@@ -167,7 +161,6 @@ class ASTGnuAttributeList(ASTAttribute):
 
 
 class ASTIdAttribute(ASTAttribute):
-    """For simple attributes defined by the user."""
 
     def __init__(self, id: str) -> None:
         self.id = id
@@ -180,7 +173,6 @@ class ASTIdAttribute(ASTAttribute):
 
 
 class ASTParenAttribute(ASTAttribute):
-    """For paren attributes defined by the user."""
 
     def __init__(self, id: str, arg: str) -> None:
         self.id = id
@@ -218,13 +210,11 @@ class ASTAttributeList(ASTBaseBase):
             attr.describe_signature(signode)
 
 
-################################################################################
 
 class ASTBaseParenExprList(ASTBaseBase):
     pass
 
 
-################################################################################
 
 class UnsupportedMultiCharacterCharLiteral(Exception):
     pass
@@ -239,7 +229,7 @@ class BaseParser:
                  location: nodes.Node | tuple[str, int] | str,
                  config: Config) -> None:
         self.definition = definition.strip()
-        self.location = location  # for warnings
+        self.location = location
         self.config = config
 
         self.pos = 0
@@ -248,7 +238,6 @@ class BaseParser:
         self._previous_state: tuple[int, re.Match[str] | None] = (0, None)
         self.otherErrors: list[DefinitionError] = []
 
-        # in our tests the following is set to False to capture bad parsing
         self.allowFallbackExpressionParsing = True
 
     def _make_multi_error(self, errors: list[Any], header: str) -> DefinitionError:
@@ -278,7 +267,6 @@ class BaseParser:
         raise NotImplementedError
 
     def status(self, msg: str) -> None:
-        # for debugging
         indicator = '-' * self.pos + '^'
         print(f"{msg}\n{self.definition}\n{indicator}")
 
@@ -363,7 +351,6 @@ class BaseParser:
             if not self.eof:
                 self.fail('Expected end of definition.')
 
-    ################################################################################
 
     @property
     def id_attributes(self):
@@ -374,7 +361,6 @@ class BaseParser:
         raise NotImplementedError
 
     def _parse_balanced_token_seq(self, end: list[str]) -> str:
-        # TODO: add handling of string literals and similar
         brackets = {'(': ')', '[': ']', '{': '}'}
         startPos = self.pos
         symbols: list[str] = []
@@ -395,13 +381,11 @@ class BaseParser:
 
     def _parse_attribute(self) -> ASTAttribute | None:
         self.skip_ws()
-        # try C++11 style
         startPos = self.pos
         if self.skip_string_and_ws('['):
             if not self.skip_string('['):
                 self.pos = startPos
             else:
-                # TODO: actually implement the correct grammar
                 arg = self._parse_balanced_token_seq(end=[']'])
                 if not self.skip_string_and_ws(']'):
                     self.fail("Expected ']' in end of attribute.")
@@ -409,7 +393,6 @@ class BaseParser:
                     self.fail("Expected ']' in end of attribute after [[...]")
                 return ASTCPPAttribute(arg)
 
-        # try GNU style
         if self.skip_word_and_ws('__attribute__'):
             if not self.skip_string_and_ws('('):
                 self.fail("Expected '(' after '__attribute__'.")
@@ -430,12 +413,10 @@ class BaseParser:
                 self.fail("Expected ')' after '__attribute__((...)'")
             return ASTGnuAttributeList(attrs)
 
-        # try the simple id attributes defined by the user
         for id in self.id_attributes:
             if self.skip_word_and_ws(id):
                 return ASTIdAttribute(id)
 
-        # try the paren attributes defined by the user
         for id in self.paren_attributes:
             if not self.skip_string_and_ws(id):
                 continue

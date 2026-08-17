@@ -1,7 +1,3 @@
-"""Sphinx core events.
-
-Gracefully adapted from the TextPress system by Armin.
-"""
 
 from __future__ import annotations
 
@@ -27,7 +23,6 @@ class EventListener(NamedTuple):
     priority: int
 
 
-# List of all known core events. Maps name to arguments description.
 core_events = {
     'builder-inited': '',
     'config-inited': 'config',
@@ -48,7 +43,6 @@ core_events = {
 
 
 class EventManager:
-    """Event manager for Sphinx."""
 
     def __init__(self, app: Sphinx) -> None:
         self.app = app
@@ -57,13 +51,11 @@ class EventManager:
         self.next_listener_id = 0
 
     def add(self, name: str) -> None:
-        """Register a custom Sphinx event."""
         if name in self.events:
             raise ExtensionError(__('Event %r already present') % name)
         self.events[name] = ''
 
     def connect(self, name: str, callback: Callable, priority: int) -> int:
-        """Connect a handler to specific event."""
         if name not in self.events:
             raise ExtensionError(__('Unknown event name: %s') % name)
 
@@ -73,7 +65,6 @@ class EventManager:
         return listener_id
 
     def disconnect(self, listener_id: int) -> None:
-        """Disconnect a handler."""
         for listeners in self.listeners.values():
             for listener in listeners[:]:
                 if listener.id == listener_id:
@@ -81,12 +72,9 @@ class EventManager:
 
     def emit(self, name: str, *args: Any,
              allowed_exceptions: tuple[type[Exception], ...] = ()) -> list:
-        """Emit a Sphinx event."""
         try:
             logger.debug('[app] emitting event: %r%s', name, repr(args)[:100])
         except Exception:
-            # not every object likes to be repr()'d (think
-            # random stuff coming via autodoc)
             pass
 
         results = []
@@ -95,13 +83,11 @@ class EventManager:
             try:
                 results.append(listener.handler(self.app, *args))
             except allowed_exceptions:
-                # pass through the errors specified as *allowed_exceptions*
                 raise
             except SphinxError:
                 raise
             except Exception as exc:
                 if self.app.pdb:
-                    # Just pass through the error, so that it can be debugged.
                     raise
                 modname = safe_getattr(listener.handler, '__module__', None)
                 raise ExtensionError(__("Handler %r for event %r threw an exception") %
@@ -110,10 +96,6 @@ class EventManager:
 
     def emit_firstresult(self, name: str, *args: Any,
                          allowed_exceptions: tuple[type[Exception], ...] = ()) -> Any:
-        """Emit a Sphinx event and returns first result.
-
-        This returns the result of the first handler that doesn't return ``None``.
-        """
         for result in self.emit(name, *args, allowed_exceptions=allowed_exceptions):
             if result is not None:
                 return result

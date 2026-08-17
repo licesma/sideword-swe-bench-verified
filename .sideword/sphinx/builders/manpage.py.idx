@@ -1,0 +1,7 @@
+sideword/1  sphinx/builders/manpage.py  6 records  ~160 tok
+<module>                                                  doc    1L
+ManualPageBuilder                                         doc    3L
+ManualPageBuilder.get_outdated_docs#return                trail  1L
+ManualPageBuilder.write#with:warnings.catch_warnings()/assign:docsettings lead   2L
+ManualPageBuilder.write#for:info in self.config.man_pages/for:pendingnode in largetree.findall(addnodes.pending_xref) lead   1L
+default_man_pages                                         doc    1L

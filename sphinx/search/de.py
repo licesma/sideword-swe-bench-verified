@@ -1,4 +1,3 @@
-"""German search language: includes the JS German stemmer."""
 
 from __future__ import annotations
 

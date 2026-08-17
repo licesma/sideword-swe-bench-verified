@@ -1,17 +1,3 @@
-"""Run babel for translations.
-
-Usage:
-
-babel_runner.py extract
-    Extract messages from the source code and update the ".pot" template file.
-
-babel_runner.py update
-    Update all language catalogues in "sphinx/locale/<language>/LC_MESSAGES"
-    with the current messages in the template file.
-
-babel_runner.py compile
-    Compile the ".po" catalogue files to ".mo" and ".js" files.
-"""
 
 import json
 import logging
@@ -39,28 +25,20 @@ TEX_DELIMITERS = {
     'block_end_string': '%>',
 }
 METHOD_MAP = [
-    # Extraction from Python source files
     ('**.py', extract_python),
-    # Extraction from Jinja2 template files
     ('**/templates/latex/**.tex_t', extract_jinja2),
     ('**/templates/latex/**.sty_t', extract_jinja2),
-    # Extraction from Jinja2 HTML templates
     ('**/themes/**.html', extract_jinja2),
-    # Extraction from Jinja2 XML templates
     ('**/themes/**.xml', extract_jinja2),
-    # Extraction from JavaScript files
     ('**.js', extract_javascript),
     ('**.js_t', extract_javascript),
 ]
 OPTIONS_MAP = {
-    # Extraction from Python source files
     '**.py': {
         'encoding': 'utf-8',
     },
-    # Extraction from Jinja2 template files
     '**/templates/latex/**.tex_t': TEX_DELIMITERS.copy(),
     '**/templates/latex/**.sty_t': TEX_DELIMITERS.copy(),
-    # Extraction from Jinja2 HTML templates
     '**/themes/**.html': {
         'encoding': 'utf-8',
         'ignore_tags': 'script,style',
@@ -71,13 +49,11 @@ KEYWORDS = {**DEFAULT_KEYWORDS, '_': None, '__': None}
 
 
 def run_extract():
-    """Message extraction function."""
     log = _get_logger()
 
     with open('sphinx/__init__.py', encoding='utf-8') as f:
         for line in f.read().splitlines():
             if line.startswith('__version__ = '):
-                # remove prefix; strip whitespace; remove quotation marks
                 sphinx_version = line[14:].strip()[1:-1]
                 break
 
@@ -116,7 +92,6 @@ def run_extract():
 
 
 def run_update():
-    """Catalog merging command."""
 
     log = _get_logger()
 
@@ -151,15 +126,6 @@ def run_update():
 
 
 def run_compile():
-    """
-    Catalog compilation command.
-
-    An extended command that writes all message strings that occur in
-    JavaScript files to a JavaScript file along with the .mo file.
-
-    Unfortunately, babel's setup command isn't built very extensible, so
-    most of the run() code is duplicated here.
-    """
 
     log = _get_logger()
 
@@ -207,7 +173,6 @@ def run_compile():
             'locale': str(catalog.locale),
         }, sort_keys=True, indent=4)
         with open(js_file, 'wb') as outfile:
-            # to ensure lines end with ``\n`` rather than ``\r\n``:
             outfile.write(f'Documentation.addTranslations({obj});'.encode())
 
     if total_errors > 0:

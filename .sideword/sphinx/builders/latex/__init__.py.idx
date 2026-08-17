@@ -1,0 +1,39 @@
+sideword/1  sphinx/builders/latex/__init__.py  38 records  ~1080 tok
+<module>                                                  doc    1L
+<module>#import:docutils                                  lead   1L
+XINDY_LANG_OPTIONS#key:sq                                 lead   7L
+XINDY_LANG_OPTIONS#key:ds                                 trail  1L
+XINDY_LANG_OPTIONS#key:no                                 trail  1L
+XINDY_LANG_OPTIONS#key:sk                                 trail  1L
+XINDY_LANG_OPTIONS#key:es                                 trail  1L
+XINDY_LANG_OPTIONS#key:hs                                 trail  1L
+XINDY_LANG_OPTIONS#key:be                                 lead   2L
+XINDY_LANG_OPTIONS#key:sh                                 trail  1L
+XINDY_LANG_OPTIONS#key:el                                 lead   2L
+XINDY_LANG_OPTIONS#key:el-polyton                         lead   1L
+LaTeXBuilder                                              doc    3L
+LaTeXBuilder.get_outdated_docs#return                     trail  1L
+LaTeXBuilder.get_relative_uri#return                      lead   1L
+LaTeXBuilder.titles                                       lead   1L
+LaTeXBuilder.init_context#call:self.context.update~1      lead   1L
+LaTeXBuilder.init_context#assign:key                      lead   1L
+LaTeXBuilder.init_context#call:self.context.update~3      lead   1L
+LaTeXBuilder.init_context#assign:self.context['indexname'] lead   1L
+LaTeXBuilder.init_context#if:self.config.release/call:self.context.setdefault lead   1L
+LaTeXBuilder.update_context                               doc    1L
+LaTeXBuilder.update_context#assign:registry               lead   1L
+LaTeXBuilder.init_babel#if:not self.babel.is_supported_language()/call:logger.warning lead   2L
+LaTeXBuilder.init_multilingual#if:self.context['babel']   lead   1L
+LaTeXBuilder.init_multilingual#if:self.context['babel']/assign:self.context['multilingual'] lead   1L
+LaTeXBuilder.init_multilingual#if:self.context['babel']/if:self.babel.uses_cyrillic() and 'fontpkg' not in self.config.latex_elements lead   1L
+LaTeXBuilder.write#with:warnings.catch_warnings()/assign:docsettings lead   2L
+LaTeXBuilder.assemble_doctree#if:toctree_only/assign:new_tree~1 lead   2L
+LaTeXBuilder.assemble_doctree#for:pendingnode in largetree.findall(addnodes.pending_xref) lead   2L
+LaTeXBuilder.copy_support_files                           doc    1L
+LaTeXBuilder.copy_support_files#assign:xindy_lang_option  lead   3L
+LaTeXBuilder.copy_support_files#if:os.name == 'nt'        lead   1L
+install_packages_for_ja                                   doc    1L
+default_latex_engine                                      doc    1L
+default_latex_docclass                                    doc    1L
+default_latex_use_xindy                                   doc    1L
+default_latex_documents                                   doc    1L

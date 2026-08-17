@@ -1,4 +1,3 @@
-"""Allow reference sections by :ref: role using its title."""
 
 from __future__ import annotations
 

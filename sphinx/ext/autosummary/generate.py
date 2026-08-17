@@ -1,16 +1,3 @@
-"""Generates reST source files for autosummary.
-
-Usable as a library or script to generate automatic RST source files for
-items referred to in autosummary:: directives.
-
-Each generated RST file contains a single auto*:: directive which
-extracts the docstring of the referred item.
-
-Example Makefile rule::
-
-   generate:
-           sphinx-autogen -o source/generated source/*.rst
-"""
 
 from __future__ import annotations
 
@@ -56,7 +43,6 @@ logger = logging.getLogger(__name__)
 
 
 class DummyApplication:
-    """Dummy Application class for sphinx-autogen command."""
 
     def __init__(self, translator: NullTranslations) -> None:
         self.config = Config()
@@ -112,7 +98,6 @@ def _underline(title: str, line: str = '=') -> str:
 
 
 class AutosummaryRenderer:
-    """A helper class for rendering."""
 
     def __init__(self, app: Sphinx) -> None:
         if isinstance(app, Builder):
@@ -132,21 +117,17 @@ class AutosummaryRenderer:
             self.env.install_gettext_translations(app.translator)
 
     def render(self, template_name: str, context: dict) -> str:
-        """Render a template file."""
         try:
             template = self.env.get_template(template_name)
         except TemplateNotFound:
             try:
-                # objtype is given as template_name
                 template = self.env.get_template('autosummary/%s.rst' % template_name)
             except TemplateNotFound:
-                # fallback to base.rst
                 template = self.env.get_template('autosummary/base.rst')
 
         return template.render(context)
 
 
-# -- Generating output ---------------------------------------------------------
 
 
 class ModuleScanner:
@@ -199,11 +180,8 @@ class ModuleScanner:
 
             respect_module_all = not self.app.config.autosummary_ignore_module_all
             if (
-                # list all members up
                 imported_members
-                # list not-imported members
                 or imported is False
-                # list members that have __all__ set
                 or (respect_module_all and '__all__' in dir(self.object))
             ):
                 members.append(name)
@@ -212,9 +190,6 @@ class ModuleScanner:
 
 
 def members_of(obj: Any, conf: Config) -> Sequence[str]:
-    """Get the members of ``obj``, possibly ignoring the ``__all__`` module attribute
-
-    Follows the ``conf.autosummary_ignore_module_all`` setting."""
 
     if conf.autosummary_ignore_module_all:
         return dir(obj)
@@ -269,24 +244,20 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
         for name, value in all_members.items():
             documenter = get_documenter(app, value, obj)
             if documenter.objtype in types:
-                # skip imported members if expected
                 if imported or getattr(value, '__module__', None) == obj.__name__:
                     skipped = skip_member(value, name, documenter.objtype)
                     if skipped is True:
                         pass
                     elif skipped is False:
-                        # show the member forcedly
                         items.append(name)
                         public.append(name)
                     else:
                         items.append(name)
                         if name in include_public or not name.startswith('_'):
-                            # considers member as public
                             public.append(name)
         return public, items
 
     def get_module_attrs(members: Any) -> tuple[list[str], list[str]]:
-        """Find module attributes with docstrings."""
         attrs, public = [], []
         try:
             analyzer = ModuleAnalyzer.for_module(name)
@@ -297,7 +268,7 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
                     if not attr_name.startswith('_'):
                         public.append(attr_name)
         except PycodeError:
-            pass    # give up if ModuleAnalyzer fails to parse code
+            pass
         return public, attrs
 
     def get_modules(
@@ -309,7 +280,6 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
         for _, modname, _ispkg in pkgutil.iter_modules(obj.__path__):
 
             if modname in skip:
-                # module was overwritten in __init__.py, so not accessible
                 continue
             fullname = name + '.' + modname
             try:
@@ -348,8 +318,6 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
             get_module_attrs(ns['members'])
         ispackage = hasattr(obj, '__path__')
         if ispackage and recursive:
-            # Use members that are not modules as skip list, because it would then mean
-            # that module was overwritten in the package namespace
             skip = (
                 ns["all_functions"]
                 + ns["all_classes"]
@@ -357,12 +325,6 @@ def generate_autosummary_content(name: str, obj: Any, parent: Any,
                 + ns["all_attributes"]
             )
 
-            # If respect_module_all and module has a __all__ attribute, first get
-            # modules that were explicitly imported. Next, find the rest with the
-            # get_modules method, but only put in "public" modules that are in the
-            # __all__ list
-            #
-            # Otherwise, use get_modules method normally
             if respect_module_all and '__all__' in dir(obj):
                 imported_modules, all_imported_modules = \
                     get_members(obj, {'module'}, imported=True)
@@ -430,10 +392,8 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
 
     template = AutosummaryRenderer(app)
 
-    # read
     items = find_autosummary_in_files(sources)
 
-    # keep track of new files
     new_files = []
 
     if app:
@@ -441,11 +401,8 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
     else:
         filename_map = {}
 
-    # write
     for entry in sorted(set(items), key=str):
         if entry.path is None:
-            # The corresponding autosummary:: directive did not have
-            # a :toctree: option
             continue
 
         path = output_dir or os.path.abspath(entry.path)
@@ -456,7 +413,6 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
             qualname = name.replace(modname + ".", "")
         except ImportExceptionGroup as exc:
             try:
-                # try to import as an instance attribute
                 name, obj, parent, modname = import_ivar_by_name(entry.name)
                 qualname = name.replace(modname + ".", "")
             except ImportError as exc2:
@@ -485,7 +441,7 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
 
             if content == old_content:
                 continue
-            if overwrite:  # content has changed
+            if overwrite:
                 with open(filename, 'w', encoding=encoding) as f:
                     f.write(content)
                 new_files.append(filename)
@@ -494,7 +450,6 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
                 f.write(content)
             new_files.append(filename)
 
-    # descend recursively to new files
     if new_files:
         generate_autosummary_docs(new_files, output_dir=output_dir,
                                   suffix=suffix, base_path=base_path,
@@ -502,13 +457,8 @@ def generate_autosummary_docs(sources: list[str], output_dir: str | None = None,
                                   overwrite=overwrite)
 
 
-# -- Finding documented entries in files ---------------------------------------
 
 def find_autosummary_in_files(filenames: list[str]) -> list[AutosummaryEntry]:
-    """Find out what items are documented in source/*.rst.
-
-    See `find_autosummary_in_lines`.
-    """
     documented: list[AutosummaryEntry] = []
     for filename in filenames:
         with open(filename, encoding='utf-8', errors='ignore') as f:
@@ -520,10 +470,6 @@ def find_autosummary_in_files(filenames: list[str]) -> list[AutosummaryEntry]:
 def find_autosummary_in_docstring(
     name: str, filename: str | None = None,
 ) -> list[AutosummaryEntry]:
-    """Find out what items are documented in the given object's docstring.
-
-    See `find_autosummary_in_lines`.
-    """
     try:
         real_name, obj, parent, modname = import_by_name(name)
         lines = pydoc.getdoc(obj).splitlines()
@@ -542,16 +488,6 @@ def find_autosummary_in_docstring(
 def find_autosummary_in_lines(
     lines: list[str], module: str | None = None, filename: str | None = None,
 ) -> list[AutosummaryEntry]:
-    """Find out what items appear in autosummary:: directives in the
-    given lines.
-
-    Returns a list of (name, toctree, template) where *name* is a name
-    of an object and *toctree* the :toctree: path of the corresponding
-    autosummary directive (relative to the root of the file name), and
-    *template* the value of the :template: option. *toctree* and
-    *template* ``None`` if the directive does not have the
-    corresponding options set.
-    """
     autosummary_re = re.compile(r'^(\s*)\.\.\s+autosummary::\s*')
     automodule_re = re.compile(
         r'^\s*\.\.\s+automodule::\s*([A-Za-z0-9_.]+)\s*$')
@@ -592,7 +528,7 @@ def find_autosummary_in_lines(
                 continue
 
             if line.strip().startswith(':'):
-                continue  # skip options
+                continue
 
             m = autosummary_item_re.match(line)
             if m:
@@ -622,7 +558,6 @@ def find_autosummary_in_lines(
         m = automodule_re.search(line)
         if m:
             current_module = m.group(1).strip()
-            # recurse into the automodule docstring
             documented.extend(find_autosummary_in_docstring(
                 current_module, filename=filename))
             continue

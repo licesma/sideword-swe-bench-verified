@@ -1,0 +1,10 @@
+sideword/1  sphinx/ext/mathjax.py  9 records  ~370 tok
+<module>                                                  doc    6L
+MATHJAX_URL                                               lead   2L
+html_visit_displaymath#if:node['number']                  lead   1L
+html_visit_displaymath#if:len(parts) > 1~1                trail  1L
+html_visit_displaymath#for:i, part in enumerate(parts)/if:i < len(parts) - 1 trail  1L
+html_visit_displaymath#if:len(parts) > 1~2                trail  1L
+install_mathjax#if:app.registry.html_assets_policy == 'always' or domain.has_equations(pagename)/if:app.config.mathjax2_config lead   1L
+install_mathjax#if:app.registry.html_assets_policy == 'always' or domain.has_equations(pagename)/if:'async' not in options and 'defer' not in options/if:app.config.mathjax3_config/assign:options['defer'] lead   1L
+install_mathjax#if:app.registry.html_assets_policy == 'always' or domain.has_equations(pagename)/if:'async' not in options and 'defer' not in options/if:app.config.mathjax3_config/else/assign:options['async'] lead   1L

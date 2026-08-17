@@ -1,0 +1,18 @@
+sideword/1  sphinx/locale/__init__.py  17 records  ~710 tok
+<module>                                                  doc   1L
+_TranslationProxy                                         doc   4L
+_TranslationProxy.__str__#try/except:KeyError/return      lead  1L
+init                                                      doc   5L
+init#if:translator.__class__ is NullTranslations          lead  1L
+init#if:language/if:'_' in language/assign:languages      lead  1L
+init#for:dir_ in locale_dirs                              lead  2L
+init#for:dir_ in locale_dirs/try/except:Exception/pass    lead  1L
+init#assign:translators[namespace, catalog]               lead  1L
+init_console                                              doc   4L
+init_console#try/assign:language, _                       lead  1L
+init_console#try/except:AttributeError/assign:language    lead  2L
+get_translation                                           doc   24L
+get_translation.gettext#if:not is_translator_registered(catalog, namespace)/return lead  1L
+_                                                         lead  3L
+__                                                        lead  2L
+admonitionlabels                                          lead  1L

@@ -1,0 +1,31 @@
+sideword/1  sphinx/ext/inheritance_diagram.py  30 records  ~1340 tok
+<module>                                                  doc    29L
+try_import                                                doc    6L
+try_import#try/except:TypeError/return                    lead   1L
+import_classes                                            doc    1L
+import_classes#if:currmodule                              lead   1L
+import_classes#if:target is None~1                        lead   1L
+import_classes#if:inspect.isclass(target)/return          lead   1L
+import_classes#if:inspect.isclass(target)/elif:inspect.ismodule(target)/assign:classes lead   1L
+InheritanceGraph                                          doc    5L
+InheritanceGraph.__init__                                 doc    5L
+InheritanceGraph._import_classes                          doc    1L
+InheritanceGraph._class_info                              doc    15L
+InheritanceGraph._class_info.recurse#assign:tooltip       lead   1L
+InheritanceGraph._class_info.recurse#try/except:Exception trail  1L
+InheritanceGraph.class_name                               doc    5L
+InheritanceGraph.get_all_class_names                      doc    1L
+InheritanceGraph.default_graph_attrs                      lead   1L
+InheritanceGraph.generate_dot                             doc    10L
+InheritanceGraph.generate_dot#for:name, fullname, bases, tooltip in sorted(self.class_info)/assign:this_node_attrs lead   1L
+InheritanceGraph.generate_dot#for:name, fullname, bases, tooltip in sorted(self.class_info)/for:base_name in bases lead   1L
+inheritance_diagram                                       doc    3L
+InheritanceDiagram                                        doc    3L
+InheritanceDiagram.run#assign:node['parts']               lead   1L
+InheritanceDiagram.run#try                                lead   1L
+InheritanceDiagram.run#for:name in graph.get_all_class_names() lead   4L
+InheritanceDiagram.run#assign:node['graph']               lead   2L
+html_visit_inheritance_diagram                            doc    4L
+html_visit_inheritance_diagram#assign:graphviz_output_format lead   1L
+latex_visit_inheritance_diagram                           doc    3L
+texinfo_visit_inheritance_diagram                         doc    3L

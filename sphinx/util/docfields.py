@@ -1,8 +1,3 @@
-"""Utility code for "Doc fields".
-
-"Doc fields" are reST field lists in object descriptions that will
-be domain-specifically transformed to a more appealing presentation.
-"""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, List, Tuple, cast
@@ -24,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 def _is_single_paragraph(node: nodes.field_body) -> bool:
-    """True if the node only contains one paragraph (and system messages)."""
     if len(node) == 0:
         return False
     elif len(node) > 1:
@@ -37,18 +31,6 @@ def _is_single_paragraph(node: nodes.field_body) -> bool:
 
 
 class Field:
-    """A doc field that is never grouped.  It can have an argument or not, the
-    argument can be linked using a specified *rolename*.  Field should be used
-    for doc fields that usually don't occur more than once.
-
-    The body can be linked using a specified *bodyrolename* if the content is
-    just a single inline or text node.
-
-    Example::
-
-       :returns: description of the return value
-       :rtype: description of the return type
-    """
     is_grouped = False
     is_typed = False
 
@@ -65,13 +47,10 @@ class Field:
                   innernode: type[TextlikeNode] = addnodes.literal_emphasis,
                   contnode: Node = None, env: BuildEnvironment = None,
                   inliner: Inliner = None, location: Node = None) -> Node:
-        # note: for backwards compatibility env is last, but not optional
         assert env is not None
         assert (inliner is None) == (location is None), (inliner, location)
         if not rolename:
             return contnode or innernode(target, target)
-        # The domain is passed from DocFieldTransformer. So it surely exists.
-        # So we don't need to take care the env.get_domain() raises an exception.
         role = env.get_domain(domain).role(rolename)
         if role is None or inliner is None:
             if role is None and inliner is not None:
@@ -120,18 +99,6 @@ class Field:
 
 
 class GroupedField(Field):
-    """
-    A doc field that is grouped; i.e., all fields of that type will be
-    transformed into one field with its body being a bulleted list.  It always
-    has an argument.  The argument can be linked using the given *rolename*.
-    GroupedField should be used for doc fields that can occur more than once.
-    If *can_collapse* is true, this field will revert to a Field if only used
-    once.
-
-    Example::
-
-       :raises ErrorClass: description when it is raised
-    """
     is_grouped = True
     list_type = nodes.bullet_list
 
@@ -164,24 +131,6 @@ class GroupedField(Field):
 
 
 class TypedField(GroupedField):
-    """
-    A doc field that is grouped and has type information for the arguments.  It
-    always has an argument.  The argument can be linked using the given
-    *rolename*, the type using the given *typerolename*.
-
-    Two uses are possible: either parameter and type description are given
-    separately, using a field from *names* and one from *typenames*,
-    respectively, or both are given using a field from *names*, see the example.
-
-    Example::
-
-       :param foo: description of parameter foo
-       :type foo:  SomeClass
-
-       -- or --
-
-       :param SomeClass foo: description of parameter foo
-    """
     is_typed = True
 
     def __init__(self, name: str, names: tuple[str, ...] = (), typenames: tuple[str, ...] = (),
@@ -200,9 +149,6 @@ class TypedField(GroupedField):
                                        addnodes.literal_strong, env=env))
             if fieldarg in types:
                 par += nodes.Text(' (')
-                # NOTE: using .pop() here to prevent a single type node to be
-                # inserted twice into the doctree, which leads to
-                # inconsistencies later when references are resolved
                 fieldtype = types.pop(fieldarg)
                 if len(fieldtype) == 1 and isinstance(fieldtype[0], nodes.Text):
                     typename = fieldtype[0].astext()
@@ -229,10 +175,6 @@ class TypedField(GroupedField):
 
 
 class DocFieldTransformer:
-    """
-    Transforms field lists in "doc field" syntax into better-looking
-    equivalents, using the field type definitions given on a domain.
-    """
     typemap: dict[str, tuple[Field, bool]]
 
     def __init__(self, directive: ObjectDescription) -> None:
@@ -241,51 +183,40 @@ class DocFieldTransformer:
         self.typemap = directive.get_field_type_map()
 
     def transform_all(self, node: addnodes.desc_content) -> None:
-        """Transform all field list children of a node."""
-        # don't traverse, only handle field lists that are immediate children
         for child in node:
             if isinstance(child, nodes.field_list):
                 self.transform(child)
 
     def transform(self, node: nodes.field_list) -> None:
-        """Transform a single field list *node*."""
         typemap = self.typemap
 
         entries: list[nodes.field | tuple[Field, Any, Node]] = []
         groupindices: dict[str, int] = {}
         types: dict[str, dict] = {}
 
-        # step 1: traverse all fields and collect field types and content
         for field in cast(List[nodes.field], node):
             assert len(field) == 2
             field_name = cast(nodes.field_name, field[0])
             field_body = cast(nodes.field_body, field[1])
             try:
-                # split into field type and argument
                 fieldtype_name, fieldarg = field_name.astext().split(None, 1)
             except ValueError:
-                # maybe an argument-less field type?
                 fieldtype_name, fieldarg = field_name.astext(), ''
             typedesc, is_typefield = typemap.get(fieldtype_name, (None, None))
 
-            # collect the content, trying not to keep unnecessary paragraphs
             if _is_single_paragraph(field_body):
                 paragraph = cast(nodes.paragraph, field_body[0])
                 content = paragraph.children
             else:
                 content = field_body.children
 
-            # sort out unknown fields
             if typedesc is None or typedesc.has_arg != bool(fieldarg):
-                # either the field name is unknown, or the argument doesn't
-                # match the spec; capitalize field name and be done with it
                 new_fieldname = fieldtype_name[0:1].upper() + fieldtype_name[1:]
                 if fieldarg:
                     new_fieldname += ' ' + fieldarg
                 field_name[0] = nodes.Text(new_fieldname)
                 entries.append(field)
 
-                # but if this has a type then we can at least link it
                 if (typedesc and is_typefield and content and
                         len(content) == 1 and isinstance(content[0], nodes.Text)):
                     typed_field = cast(TypedField, typedesc)
@@ -309,16 +240,12 @@ class DocFieldTransformer:
 
             typename = typedesc.name
 
-            # if the field specifies a type, put it in the types collection
             if is_typefield:
-                # filter out only inline nodes; others will result in invalid
-                # markup being written out
                 content = [n for n in content if isinstance(n, (nodes.Inline, nodes.Text))]
                 if content:
                     types.setdefault(typename, {})[fieldarg] = content
                 continue
 
-            # also support syntax like ``:param type name:``
             if typedesc.is_typed:
                 try:
                     argtype, argname = fieldarg.rsplit(None, 1)
@@ -336,8 +263,6 @@ class DocFieldTransformer:
             translatable_content.line = field_body.parent.line
             translatable_content += content
 
-            # grouped entries need to be collected in one entry, while others
-            # get one entry per field
             if typedesc.is_grouped:
                 if typename in groupindices:
                     group = cast(Tuple[Field, List, Node], entries[groupindices[typename]])
@@ -351,11 +276,9 @@ class DocFieldTransformer:
                 new_entry = typedesc.make_entry(fieldarg, [translatable_content])
                 entries.append((typedesc, new_entry, field))
 
-        # step 2: all entries are collected, construct the new field list
         new_list = nodes.field_list()
         for entry in entries:
             if isinstance(entry, nodes.field):
-                # pass-through old field
                 new_list += entry
             else:
                 fieldtype, items, location = entry

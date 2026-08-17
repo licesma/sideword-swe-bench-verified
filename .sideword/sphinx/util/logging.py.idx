@@ -1,0 +1,43 @@
+sideword/1  sphinx/util/logging.py  42 records  ~980 tok
+<module>                                                  doc    1L
+getLogger#assign:logger                                   lead   1L
+getLogger#assign:logger.disabled                          lead   1L
+getLogger#return                                          lead   1L
+convert_serializable                                      doc    1L
+convert_serializable#for:r in records/assign:r.msg        lead   1L
+SphinxLogRecord                                           doc    1L
+SphinxInfoLogRecord                                       doc    1L
+SphinxInfoLogRecord.prefix                                trail  1L
+SphinxWarningLogRecord                                    doc    1L
+SphinxLoggerAdapter                                       doc    1L
+WarningStreamHandler                                      doc    1L
+NewLineStreamHandler                                      doc    1L
+NewLineStreamHandler.terminator                           lead   1L
+MemoryHandler                                             doc    1L
+MemoryHandler.shouldFlush#return                          trail  1L
+MemoryHandler.flush#pass                                  lead   2L
+pending_warnings                                          doc    4L
+skip_warningiserror                                       doc    1L
+skip_warningiserror#if:skip is False/else/try/for:handler in logger.handlers/call:handler.filters.insert lead   2L
+prefixed_warnings#for:handler in logger.handlers/else/yield lead   1L
+prefixed_warnings#if:prefix_filter/try                    lead   1L
+prefixed_warnings#if:prefix_filter/else/assign:prefix_filter lead   1L
+InfoFilter                                                doc    1L
+is_suppressed_warning                                     doc    1L
+WarningSuppressor                                         doc    1L
+WarningSuppressor.filter#try/except:AttributeError/assign:suppress_warnings lead   1L
+WarningIsErrorFilter                                      doc    1L
+WarningIsErrorFilter.filter#if:getattr(record, 'skip_warningsiserror', False)/return lead   1L
+WarningIsErrorFilter.filter#if:getattr(record, 'skip_warningsiserror', False)/elif:self.app.warningiserror/try/except:(TypeError, ValueError)/assign:message trail  1L
+DisableWarningIsErrorFilter                               doc    1L
+MessagePrefixFilter                                       doc    1L
+OnceFilter                                                doc    1L
+SphinxLogRecordTranslator                                 doc    5L
+SphinxLogRecordTranslator.filter#if:isinstance(record, logging.LogRecord)/assign:record.__class__ lead   1L
+InfoLogRecordTranslator                                   doc    1L
+WarningLogRecordTranslator                                doc    1L
+SafeEncodingWriter                                        doc    1L
+SafeEncodingWriter.write#try/except:UnicodeEncodeError/call:self.stream.write lead   2L
+LastMessagesWriter                                        doc    1L
+setup                                                     doc    1L
+setup#for:handler in logger.handlers[:]                   lead   1L

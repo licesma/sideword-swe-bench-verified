@@ -1,4 +1,3 @@
-"""Handlers for additional ReST directives."""
 
 from __future__ import annotations
 
@@ -21,15 +20,11 @@ if TYPE_CHECKING:
     from sphinx.application import Sphinx
 
 
-# RE to strip backslash escapes
 nl_escape_re = re.compile(r'\\\n')
 strip_backslash_re = re.compile(r'\\(.)')
 
 
 def optional_int(argument: str) -> int | None:
-    """
-    Check for an integer argument or None value; raise ``ValueError`` if not.
-    """
     if argument is None:
         return None
     else:
@@ -43,11 +38,6 @@ ObjDescT = TypeVar('ObjDescT')
 
 
 class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
-    """
-    Directive to describe a class, function or similar object.  Not used
-    directly, but subclassed (in domain-specific directives) to add custom
-    behavior.
-    """
 
     has_content = True
     required_arguments = 1
@@ -59,13 +49,11 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
         'nocontentsentry': directives.flag,
     }
 
-    # types of doc fields that this directive handles, see sphinx.util.docfields
     doc_field_types: list[Field] = []
     domain: str | None = None
-    objtype: str  # set when `run` method is called
+    objtype: str
     indexnode: addnodes.index
 
-    # Warning: this might be removed in future version. Don't touch this from extensions.
     _doc_field_type_map: dict[str, tuple[Field, bool]] = {}
 
     def get_field_type_map(self) -> dict[str, tuple[Field, bool]]:
@@ -83,116 +71,34 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
         return self._doc_field_type_map
 
     def get_signatures(self) -> list[str]:
-        """
-        Retrieve the signatures to document from the directive arguments.  By
-        default, signatures are given as arguments, one per line.
-        """
         lines = nl_escape_re.sub('', self.arguments[0]).split('\n')
         if self.config.strip_signature_backslash:
-            # remove backslashes to support (dummy) escapes; helps Vim highlighting
             return [strip_backslash_re.sub(r'\1', line.strip()) for line in lines]
         else:
             return [line.strip() for line in lines]
 
     def handle_signature(self, sig: str, signode: desc_signature) -> ObjDescT:
-        """
-        Parse the signature *sig* into individual nodes and append them to
-        *signode*. If ValueError is raised, parsing is aborted and the whole
-        *sig* is put into a single desc_name node.
-
-        The return value should be a value that identifies the object.  It is
-        passed to :meth:`add_target_and_index()` unchanged, and otherwise only
-        used to skip duplicates.
-        """
         raise ValueError
 
     def add_target_and_index(self, name: ObjDescT, sig: str, signode: desc_signature) -> None:
-        """
-        Add cross-reference IDs and entries to self.indexnode, if applicable.
-
-        *name* is whatever :meth:`handle_signature()` returned.
-        """
-        return  # do nothing by default
+        return
 
     def before_content(self) -> None:
-        """
-        Called before parsing content. Used to set information about the current
-        directive context on the build environment.
-        """
         pass
 
     def transform_content(self, contentnode: addnodes.desc_content) -> None:
-        """
-        Called after creating the content through nested parsing,
-        but before the ``object-description-transform`` event is emitted,
-        and before the info-fields are transformed.
-        Can be used to manipulate the content.
-        """
         pass
 
     def after_content(self) -> None:
-        """
-        Called after parsing content. Used to reset information about the
-        current directive context on the build environment.
-        """
         pass
 
     def _object_hierarchy_parts(self, sig_node: desc_signature) -> tuple[str, ...]:
-        """
-        Returns a tuple of strings, one entry for each part of the object's
-        hierarchy (e.g. ``('module', 'submodule', 'Class', 'method')``). The
-        returned tuple is used to properly nest children within parents in the
-        table of contents, and can also be used within the
-        :py:meth:`_toc_entry_name` method.
-
-        This method must not be used outwith table of contents generation.
-        """
         return ()
 
     def _toc_entry_name(self, sig_node: desc_signature) -> str:
-        """
-        Returns the text of the table of contents entry for the object.
-
-        This function is called once, in :py:meth:`run`, to set the name for the
-        table of contents entry (a special attribute ``_toc_name`` is set on the
-        object node, later used in
-        ``environment.collectors.toctree.TocTreeCollector.process_doc().build_toc()``
-        when the table of contents entries are collected).
-
-        To support table of contents entries for their objects, domains must
-        override this method, also respecting the configuration setting
-        ``toc_object_entries_show_parents``. Domains must also override
-        :py:meth:`_object_hierarchy_parts`, with one (string) entry for each part of the
-        object's hierarchy. The result of this method is set on the signature
-        node, and can be accessed as ``sig_node['_toc_parts']`` for use within
-        this method. The resulting tuple is also used to properly nest children
-        within parents in the table of contents.
-
-        An example implementations of this method is within the python domain
-        (:meth:`!PyObject._toc_entry_name`). The python domain sets the
-        ``_toc_parts`` attribute within the :py:meth:`handle_signature()`
-        method.
-        """
         return ''
 
     def run(self) -> list[Node]:
-        """
-        Main directive entry function, called by docutils upon encountering the
-        directive.
-
-        This directive is meant to be quite easily subclassable, so it delegates
-        to several additional methods.  What it does:
-
-        * find out if called as a domain-specific directive, set self.domain
-        * create a `desc` node to fit all description inside
-        * parse standard options, currently `noindex`
-        * create an index node if needed as self.indexnode
-        * parse all given signatures (as returned by self.get_signatures())
-          using self.handle_signature(), which should either return a name
-          or raise ValueError
-        * add index entries using self.add_target_and_index()
-        * parse the content and handle doc fields in it
-        """
         if ':' in self.name:
             self.domain, self.objtype = self.name.split(':', 1)
         else:
@@ -202,18 +108,10 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
         node = addnodes.desc()
         node.document = self.state.document
         source, line = self.get_source_info()
-        # If any options were specified to the directive,
-        # self.state.document.current_line will at this point be set to
-        # None.  To ensure nodes created as part of the signature have a line
-        # number set, set the document's line number correctly.
-        #
-        # Note that we need to subtract one from the line number since
-        # note_source uses 0-based line numbers.
         if line is not None:
             line -= 1
         self.state.document.note_source(source, line)
         node['domain'] = self.domain
-        # 'desctype' is a backwards compatible attribute
         node['objtype'] = node['desctype'] = self.objtype
         node['noindex'] = noindex = ('noindex' in self.options)
         node['noindexentry'] = ('noindexentry' in self.options)
@@ -225,24 +123,16 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
         self.names: list[ObjDescT] = []
         signatures = self.get_signatures()
         for sig in signatures:
-            # add a signature node for each signature in the current unit
-            # and add a reference target for it
             signode = addnodes.desc_signature(sig, '')
             self.set_source_info(signode)
             node.append(signode)
             try:
-                # name can also be a tuple, e.g. (classname, objname);
-                # this is strictly domain-specific (i.e. no assumptions may
-                # be made in this base class)
                 name = self.handle_signature(sig, signode)
             except ValueError:
-                # signature parsing failed
                 signode.clear()
                 signode += addnodes.desc_name(sig, sig)
-                continue  # we don't want an index entry here
+                continue
             finally:
-                # Private attributes for ToC generation. Will be modified or removed
-                # without notice.
                 if self.env.app.config.toc_object_entries:
                     signode['_toc_parts'] = self._object_hierarchy_parts(signode)
                     signode['_toc_name'] = self._toc_entry_name(signode)
@@ -252,15 +142,12 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
             if name not in self.names:
                 self.names.append(name)
                 if not noindex:
-                    # only add target and index entry if this is the first
-                    # description of the object with this name in this desc block
                     self.add_target_and_index(name, sig, signode)
 
         contentnode = addnodes.desc_content()
         node.append(contentnode)
 
         if self.names:
-            # needed for association of version{added,changed} directives
             self.env.temp_data['object'] = self.names[0]
         self.before_content()
         nested_parse_with_titles(self.state, self.content, contentnode, self.content_offset)
@@ -274,9 +161,6 @@ class ObjectDescription(SphinxDirective, Generic[ObjDescT]):
 
 
 class DefaultRole(SphinxDirective):
-    """
-    Set the default interpreted text role.  Overridden from docutils.
-    """
 
     optional_arguments = 1
     final_argument_whitespace = False
@@ -302,9 +186,6 @@ class DefaultRole(SphinxDirective):
 
 
 class DefaultDomain(SphinxDirective):
-    """
-    Directive to (re-)set the default domain for this source file.
-    """
 
     has_content = False
     required_arguments = 1
@@ -314,12 +195,6 @@ class DefaultDomain(SphinxDirective):
 
     def run(self) -> list[Node]:
         domain_name = self.arguments[0].lower()
-        # if domain_name not in env.domains:
-        #     # try searching by label
-        #     for domain in env.domains.values():
-        #         if domain.label.lower() == domain_name:
-        #             domain_name = domain.name
-        #             break
         self.env.temp_data['default_domain'] = self.env.domains.get(domain_name)
         return []
 
@@ -329,7 +204,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
     directives.register_directive('default-role', DefaultRole)
     directives.register_directive('default-domain', DefaultDomain)
     directives.register_directive('describe', ObjectDescription)
-    # new, more consistent, name
     directives.register_directive('object', ObjectDescription)
 
     app.add_event('object-description-transform')

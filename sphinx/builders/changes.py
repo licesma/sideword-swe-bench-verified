@@ -1,4 +1,3 @@
-"""Changelog builder."""
 
 from __future__ import annotations
 
@@ -21,9 +20,6 @@ logger = logging.getLogger(__name__)
 
 
 class ChangesBuilder(Builder):
-    """
-    Write a summary with all versionadded/changed directives.
-    """
     name = 'changes'
     epilog = __('The overview file is in %(outdir)s.')
 

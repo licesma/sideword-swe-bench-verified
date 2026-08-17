@@ -1,0 +1,8 @@
+sideword/1  sphinx/domains/math.py  7 records  ~130 tok
+<module>                                          doc    1L
+MathDomain                                        doc    1L
+MathDomain.initial_data#key:objects               trail  1L
+MathDomain.initial_data#key:has_equations         trail  1L
+MathDomain.enumerable_nodes                       lead   1L
+MathDomain.equations#return/arg:'objects'         trail  1L
+MathDomain.resolve_xref#if:result/assign:node_id  lead   1L

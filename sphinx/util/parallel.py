@@ -1,4 +1,3 @@
-"""Parallel building utilities."""
 
 from __future__ import annotations
 
@@ -19,12 +18,10 @@ from sphinx.util import logging
 
 logger = logging.getLogger(__name__)
 
-# our parallel functionality only works for the forking Process
 parallel_available = multiprocessing and os.name == 'posix'
 
 
 class SerialTasks:
-    """Has the same interface as ParallelTasks, but executes tasks directly."""
 
     def __init__(self, nproc: int = 1) -> None:
         pass
@@ -44,23 +41,15 @@ class SerialTasks:
 
 
 class ParallelTasks:
-    """Executes *nproc* tasks in parallel after forking."""
 
     def __init__(self, nproc: int) -> None:
         self.nproc = nproc
-        # (optional) function performed by each task on the result of main task
         self._result_funcs: dict[int, Callable] = {}
-        # task arguments
         self._args: dict[int, list[Any] | None] = {}
-        # list of subprocesses (both started and waiting)
         self._procs: dict[int, Any] = {}
-        # list of receiving pipe connections of running subprocesses
         self._precvs: dict[int, Any] = {}
-        # list of receiving pipe connections of waiting subprocesses
         self._precvsWaiting: dict[int, Any] = {}
-        # number of working subprocesses
         self._pworking = 0
-        # task number of each subprocess
         self._taskid = 0
 
     def _process(self, pipe: Any, func: Callable, arg: Any) -> None:
@@ -99,7 +88,6 @@ class ParallelTasks:
                 if not self._join_one():
                     time.sleep(0.02)
         finally:
-            # shutdown other child processes on failure
             self.terminate()
 
     def terminate(self) -> None:
@@ -136,16 +124,13 @@ class ParallelTasks:
 
 
 def make_chunks(arguments: Sequence[str], nproc: int, maxbatch: int = 10) -> list[Any]:
-    # determine how many documents to read in one go
     nargs = len(arguments)
     chunksize = nargs // nproc
     if chunksize >= maxbatch:
-        # try to improve batch size vs. number of batches
         chunksize = int(sqrt(nargs / nproc * maxbatch))
     if chunksize == 0:
         chunksize = 1
     nchunks, rest = divmod(nargs, chunksize)
     if rest:
         nchunks += 1
-    # partition documents in "chunks" that will be written by one Process
     return [arguments[i * chunksize:(i + 1) * chunksize] for i in range(nchunks)]

@@ -1,4 +1,3 @@
-"""Highlight code blocks using Pygments."""
 
 from __future__ import annotations
 
@@ -44,17 +43,6 @@ escape_hl_chars = {ord('\\'): '\\PYGZbs{}',
                    ord('{'): '\\PYGZob{}',
                    ord('}'): '\\PYGZcb{}'}
 
-# used if Pygments is available
-# MEMO: no use of \protected here to avoid having to do hyperref extras,
-# (if in future code highlighting in sectioning titles is activated):
-# the definitions here use only robust, protected or chardef tokens,
-# which are all known to the hyperref re-encoding for bookmarks.
-# The " is troublesome because we would like to use \text\textquotedbl
-# but \textquotedbl is *defined to raise an error* (!) if the font
-# encoding is OT1.  This however could happen from 'fontenc' key.
-# MEMO: the Pygments escapes with \char`\<char> syntax, if the document
-# uses old OT1 font encoding, work correctly only in monospace font.
-# MEMO: the Pygmentize output mark-up is always with a {} after.
 _LATEX_ADD_STYLES = r'''
 % Sphinx redefinitions
 % Originally to obtain a straight single quote via package textcomp, then
@@ -84,8 +72,6 @@ _LATEX_ADD_STYLES = r'''
 
 
 class PygmentsBridge:
-    # Set these attributes if you want to have different Pygments formatters
-    # than the default ones.
     html_formatter = HtmlFormatter
     latex_formatter = LatexFormatter
 
@@ -122,10 +108,8 @@ class PygmentsBridge:
         if not opts:
             opts = {}
 
-        # find out which lexer to use
         if lang in {'py', 'python', 'py3', 'python3', 'default'}:
             if source.startswith('>>>'):
-                # interactive session
                 lang = 'pycon'
             else:
                 lang = 'python'
@@ -133,7 +117,6 @@ class PygmentsBridge:
             lang = 'pycon'
 
         if lang in lexers:
-            # just return custom lexers here (without installing raiseonerror filter)
             return lexers[lang]
         elif lang in lexer_classes:
             lexer = lexer_classes[lang](**opts)
@@ -160,15 +143,12 @@ class PygmentsBridge:
 
         lexer = self.get_lexer(source, lang, opts, force, location)
 
-        # highlight via Pygments
         formatter = self.get_formatter(**kwargs)
         try:
             hlsource = highlight(source, lexer, formatter)
         except ErrorToken:
-            # this is most probably not the selected language,
-            # so let it pass unhighlighted
             if lang == 'default':
-                pass  # automatic highlighting failed.
+                pass
             else:
                 logger.warning(__('Could not lex literal_block %r as "%s". '
                                   'Highlighting skipped.'), source, lang,
@@ -180,7 +160,6 @@ class PygmentsBridge:
         if self.dest == 'html':
             return hlsource
         else:
-            # MEMO: this is done to escape Unicode chars with non-Unicode engines
             return texescape.hlescape(hlsource, self.latex_engine)
 
     def get_stylesheet(self) -> str:

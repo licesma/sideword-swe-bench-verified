@@ -1,0 +1,13 @@
+sideword/1  sphinx/environment/collectors/asset.py  12 records  ~480 tok
+<module>                                                  doc    1L
+ImageCollector                                            doc    1L
+ImageCollector.process_doc                                doc    1L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/assign:candidates lead   4L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/if:imguri.endswith(os.extsep + '*')/assign:rel_imgpath, full_imgpath lead   2L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/if:imguri.endswith(os.extsep + '*')/assign:i18n_imguri lead   1L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/if:imguri.endswith(os.extsep + '*')/else/assign:imguri lead   2L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/if:imguri.endswith(os.extsep + '*')/else/assign:node['uri'], _ lead   2L
+ImageCollector.process_doc#for:node in doctree.findall(nodes.image)/for:imgpath in candidates.values() lead   2L
+ImageCollector.collect_candidates#for:key, files in globbed.items()/assign:candidates[key]/arg:files trail  1L
+DownloadFileCollector                                     doc    1L
+DownloadFileCollector.process_doc                         doc    1L

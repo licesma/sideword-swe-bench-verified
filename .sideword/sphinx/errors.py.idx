@@ -1,0 +1,15 @@
+sideword/1  sphinx/errors.py  14 records  ~390 tok
+<module>                 doc  1L
+SphinxError              doc  19L
+SphinxWarning            doc  1L
+ApplicationError         doc  1L
+ExtensionError           doc  1L
+BuildEnvironmentError    doc  1L
+ConfigError              doc  1L
+DocumentError            doc  1L
+ThemeError               doc  1L
+VersionRequirementError  doc  1L
+SphinxParallelError      doc  1L
+PycodeError              doc  1L
+NoUri                    doc  2L
+FiletypeNotFoundError    doc  1L

@@ -1,0 +1,6 @@
+sideword/1  sphinx/transforms/compact_bullet_list.py  5 records  ~170 tok
+<module>                                             doc  1L
+RefOnlyListChecker                                   doc  5L
+RefOnlyListChecker.invisible_visit                   doc  1L
+RefOnlyBulletListTransform                           doc  5L
+RefOnlyBulletListTransform.apply.check_refonly_list  doc  1L

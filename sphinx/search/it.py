@@ -1,4 +1,3 @@
-"""Italian search language: includes the JS Italian stemmer."""
 
 from __future__ import annotations
 

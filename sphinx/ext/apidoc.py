@@ -1,13 +1,3 @@
-"""Creates reST files corresponding to Python modules for code documentation.
-
-Parses a directory tree looking for Python modules and packages and creates
-ReST files appropriately to create code documentation with Sphinx.  It also
-creates a modules index (named modules.<suffix>).
-
-This is derived from the "sphinx-autopackage" script, which is:
-Copyright 2008 Société des arts technologiques (SAT),
-https://sat.qc.ca/
-"""
 
 from __future__ import annotations
 
@@ -29,14 +19,12 @@ from sphinx.locale import __
 from sphinx.util.osutil import FileAvoidWrite, ensuredir
 from sphinx.util.template import ReSTRenderer
 
-# automodule options
 if 'SPHINX_APIDOC_OPTIONS' in os.environ:
     OPTIONS = os.environ['SPHINX_APIDOC_OPTIONS'].split(',')
 else:
     OPTIONS = [
         'members',
         'undoc-members',
-        # 'inherited-members', # disabled because there's a bug in sphinx
         'show-inheritance',
     ]
 
@@ -46,7 +34,6 @@ template_dir = path.join(package_dir, 'templates', 'apidoc')
 
 
 def is_initpy(filename: str) -> bool:
-    """Check *filename* is __init__ file or not."""
     basename = path.basename(filename)
     return any(
         basename == '__init__' + suffix
@@ -55,12 +42,10 @@ def is_initpy(filename: str) -> bool:
 
 
 def module_join(*modnames: str) -> str:
-    """Join module names with dots."""
     return '.'.join(filter(None, modnames))
 
 
 def is_packagedir(dirname: str | None = None, files: list[str] | None = None) -> bool:
-    """Check given *files* contains __init__ file."""
     if files is None and dirname is None:
         return False
 
@@ -70,7 +55,6 @@ def is_packagedir(dirname: str | None = None, files: list[str] | None = None) ->
 
 
 def write_file(name: str, text: str, opts: Any) -> None:
-    """Write the output file for module/package <name>."""
     quiet = getattr(opts, 'quiet', None)
 
     fname = path.join(opts.destdir, f'{name}.{opts.suffix}')
@@ -90,7 +74,6 @@ def write_file(name: str, text: str, opts: Any) -> None:
 
 def create_module_file(package: str, basename: str, opts: Any,
                        user_template_dir: str | None = None) -> None:
-    """Build the text of the file and write the file."""
     options = copy(OPTIONS)
     if opts.includeprivate and 'private-members' not in options:
         options.append('private-members')
@@ -110,12 +93,9 @@ def create_package_file(root: str, master_package: str, subroot: str, py_files: 
                         opts: Any, subs: list[str], is_namespace: bool,
                         excludes: list[str] = [], user_template_dir: str | None = None,
                         ) -> None:
-    """Build the text of the file and write the file."""
-    # build a list of sub packages (directories containing an __init__ file)
     subpackages = [module_join(master_package, subroot, pkgname)
                    for pkgname in subs
                    if not is_skipped_package(path.join(root, pkgname), opts, excludes)]
-    # build a list of sub modules
     submodules = [sub.split('.')[0] for sub in py_files
                   if not is_skipped_module(path.join(root, sub), opts, excludes) and
                   not is_initpy(sub)]
@@ -148,11 +128,9 @@ def create_package_file(root: str, master_package: str, subroot: str, py_files: 
 
 def create_modules_toc_file(modules: list[str], opts: Any, name: str = 'modules',
                             user_template_dir: str | None = None) -> None:
-    """Create the module's index."""
     modules.sort()
     prev_module = ''
     for module in modules[:]:
-        # look if the module is a subpackage and, if yes, ignore it
         if module.startswith(prev_module + '.'):
             modules.remove(module)
         else:
@@ -168,45 +146,35 @@ def create_modules_toc_file(modules: list[str], opts: Any, name: str = 'modules'
 
 
 def is_skipped_package(dirname: str, opts: Any, excludes: list[str] = []) -> bool:
-    """Check if we want to skip this module."""
     if not path.isdir(dirname):
         return False
 
     files = glob.glob(path.join(dirname, '*.py'))
     regular_package = any(f for f in files if is_initpy(f))
     if not regular_package and not opts.implicit_namespaces:
-        # *dirname* is not both a regular package and an implicit namespace package
         return True
 
-    # Check there is some showable module inside package
     return all(is_excluded(path.join(dirname, f), excludes) for f in files)
 
 
 def is_skipped_module(filename: str, opts: Any, excludes: list[str]) -> bool:
-    """Check if we want to skip this module."""
     if not path.exists(filename):
-        # skip if the file doesn't exist
         return True
     if path.basename(filename).startswith('_') and not opts.includeprivate:
-        # skip if the module has a "private" name
         return True
     return False
 
 
 def walk(rootpath: str, excludes: list[str], opts: Any,
          ) -> Generator[tuple[str, list[str], list[str]], None, None]:
-    """Walk through the directory and list files and subdirectories up."""
     followlinks = getattr(opts, 'followlinks', False)
     includeprivate = getattr(opts, 'includeprivate', False)
 
     for root, subs, files in os.walk(rootpath, followlinks=followlinks):
-        # document only Python module files (that aren't excluded)
         files = sorted(f for f in files
                        if f.endswith(PY_SUFFIXES) and
                        not is_excluded(path.join(root, f), excludes))
 
-        # remove hidden ('.') and private ('_') directories, as well as
-        # excluded dirs
         if includeprivate:
             exclude_prefixes: tuple[str, ...] = ('.',)
         else:
@@ -219,7 +187,6 @@ def walk(rootpath: str, excludes: list[str], opts: Any,
 
 
 def has_child_module(rootpath: str, excludes: list[str], opts: Any) -> bool:
-    """Check the given directory contains child module/s (at least one)."""
     return any(
         files
         for _root, _subs, files in walk(rootpath, excludes, opts)
@@ -228,17 +195,11 @@ def has_child_module(rootpath: str, excludes: list[str], opts: Any) -> bool:
 
 def recurse_tree(rootpath: str, excludes: list[str], opts: Any,
                  user_template_dir: str | None = None) -> list[str]:
-    """
-    Look for every file in the directory tree and create the corresponding
-    ReST files.
-    """
     implicit_namespaces = getattr(opts, 'implicit_namespaces', False)
 
-    # check if the base directory is a package and get its name
     if is_packagedir(rootpath) or implicit_namespaces:
         root_package = rootpath.split(path.sep)[-1]
     else:
-        # otherwise, the base is a directory with packages
         root_package = None
 
     toplevels = []
@@ -251,25 +212,20 @@ def recurse_tree(rootpath: str, excludes: list[str], opts: Any,
                     files.remove(f)
                     files.insert(0, f)
         elif root != rootpath:
-            # only accept non-package at toplevel unless using implicit namespaces
             if not implicit_namespaces:
                 del subs[:]
                 continue
 
         if is_pkg or is_namespace:
-            # we are in a package with something to document
             if subs or len(files) > 1 or not is_skipped_package(root, opts):
                 subpackage = root[len(rootpath):].lstrip(path.sep).\
                     replace(path.sep, '.')
-                # if this is not a namespace or
-                # a namespace and there is something there to document
                 if not is_namespace or has_child_module(root, excludes, opts):
                     create_package_file(root, root_package, subpackage,
                                         files, opts, subs, is_namespace, excludes,
                                         user_template_dir)
                     toplevels.append(module_join(root_package, subpackage))
         else:
-            # if we are at the root level, we don't require it to be a package
             assert root == rootpath
             assert root_package is None
             for py_file in files:
@@ -282,11 +238,6 @@ def recurse_tree(rootpath: str, excludes: list[str], opts: Any,
 
 
 def is_excluded(root: str, excludes: list[str]) -> bool:
-    """Check if the directory is in the exclude list.
-
-    Note: by having trailing slashes, we avoid common prefix issues, like
-          e.g. an exclude "foo" also accidentally excluding "foobar".
-    """
     return any(
         fnmatch(root, exclude)
         for exclude in excludes
@@ -391,7 +342,6 @@ Note: By default this script will not overwrite already created files."""))
 
 
 def main(argv: list[str] = sys.argv[1:]) -> int:
-    """Parse and check the command line arguments."""
     locale.setlocale(locale.LC_ALL, '')
     sphinx.locale.init_console()
 
@@ -400,7 +350,6 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
 
     rootpath = path.abspath(args.module_path)
 
-    # normalize opts
 
     if args.header is None:
         args.header = rootpath.split(path.sep)[-1]
@@ -465,6 +414,5 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
     return 0
 
 
-# So program can be started with "python -m sphinx.apidoc ..."
 if __name__ == "__main__":
     main()

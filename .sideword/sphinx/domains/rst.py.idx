@@ -1,0 +1,12 @@
+sideword/1  sphinx/domains/rst.py  11 records  ~240 tok
+<module>                                                  doc    1L
+ReSTMarkup                                                doc    3L
+parse_directive                                           doc    5L
+parse_directive#if:not dir.startswith('.')/return         lead   1L
+ReSTDirective                                             doc    3L
+ReSTDirectiveOption                                       doc    3L
+ReSTRole                                                  doc    3L
+ReSTDomain                                                doc    1L
+ReSTDomain.initial_data#key:objects                       trail  1L
+ReSTDomain.objects#return/arg:'objects'                   trail  1L
+ReSTDomain.merge_domaindata#for:(typ, name), (doc, node_id) in otherdata['objects'].items() lead   1L

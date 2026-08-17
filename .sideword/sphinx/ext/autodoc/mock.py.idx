@@ -1,0 +1,19 @@
+sideword/1  sphinx/ext/autodoc/mock.py  18 records  ~400 tok
+<module>                                                  doc    1L
+_MockObject                                               doc    1L
+_MockObject.__new__#if:len(args) == 3 and isinstance(args[1], tuple)/if:superclass is cls/return lead   1L
+_MockModule                                               doc    1L
+MockLoader                                                doc    1L
+MockLoader.exec_module#pass                               trail  1L
+MockFinder                                                doc    1L
+MockFinder.find_spec#for:modname in self.modnames/if:modname == fullname or fullname.startswith(modname + '.') lead   1L
+MockFinder.invalidate_caches                              doc    1L
+mock                                                      doc    6L
+ismockmodule                                              doc    1L
+ismock                                                    doc    1L
+ismock#try~1                                              lead   1L
+ismock#if:isinstance(subject, _MockModule)                lead   1L
+ismock#if:isinstance(subject, MethodType) and isboundmethod(subject) lead   1L
+ismock#try~2/assign:__mro__                               lead   1L
+ismock#try~2/if:len(__mro__) > 2 and __mro__[-2] is _MockObject/return lead   1L
+undecorate                                                doc    4L

@@ -1,0 +1,260 @@
+sideword/1  sphinx/ext/autodoc/__init__.py  259 records  ~10300 tok
+<module>                                                  doc     6L
+MethodDescriptorType                                      lead    2L
+py_ext_sig_re                                             lead    1L
+_All                                                      doc     1L
+_All.append#pass                                          trail   1L
+_Empty                                                    doc     1L
+members_option                                            doc     1L
+exclude_members_option                                    doc     1L
+inherited_members_option                                  doc     1L
+member_order_option                                       doc     1L
+class_doc_from_option                                     doc     1L
+annotation_option#if:arg in (None, True)/return           lead    1L
+bool_option                                               doc     3L
+merge_members_option                                      doc     3L
+merge_members_option#if:options.get('members') is ALL/return lead    1L
+cut_lines                                                 lead    1L
+cut_lines                                                 doc     11L
+cut_lines.process#if:post/if:lines and not lines[-1]      lead    1L
+cut_lines.process#if:lines and lines[-1]                  lead    1L
+between                                                   doc     8L
+between.process#if:lines and lines[-1]                    lead    1L
+Options                                                   lead    2L
+Options                                                   doc     1L
+ObjectMember                                              doc     12L
+Documenter                                                doc     14L
+Documenter.objtype                                        lead    2L
+Documenter.content_indent                                 lead    1L
+Documenter.priority                                       lead    1L
+Documenter.member_order                                   lead    1L
+Documenter.titles_allowed                                 lead    1L
+Documenter.get_attr                                       doc     1L
+Documenter.can_document_member                            doc     1L
+Documenter.modname                                        lead    2L
+Documenter.args                                           lead    2L
+Documenter.object                                         lead    1L
+Documenter.parent                                         lead    1L
+Documenter.analyzer                                       lead    1L
+Documenter.documenters                                    doc     1L
+Documenter.add_line                                       doc     1L
+Documenter.add_line#if:line.strip()                       trail   1L
+Documenter.resolve_name                                   doc     7L
+Documenter.parse_name                                     doc     5L
+Documenter.parse_name#try                                 lead    3L
+Documenter.parse_name#if:explicit_modname is not None     lead    1L
+Documenter.import_object                                  doc     5L
+Documenter.get_real_modname                               doc     5L
+Documenter.check_module                                   doc     3L
+Documenter.format_args                                    doc     4L
+Documenter.format_name                                    doc     6L
+Documenter.format_name#return                             lead    2L
+Documenter._call_format_args#if:kwargs/try/except:TypeError/pass lead    1L
+Documenter._call_format_args#return                       lead    1L
+Documenter.format_signature                               doc     4L
+Documenter.format_signature#if:self.args is not None/assign:args lead    1L
+Documenter.format_signature#if:self.args is not None/else/try lead    1L
+Documenter.add_directive_header                           doc     1L
+Documenter.add_directive_header#assign:prefix             lead    1L
+Documenter.add_directive_header#if:self.objpath/call:self.add_line lead    2L
+Documenter.get_doc                                        doc     5L
+Documenter.process_doc                                    doc     1L
+Documenter.process_doc#for:docstringlines in docstrings/if:self.env.app/call:self.env.app.emit lead    1L
+Documenter.process_doc#for:docstringlines in docstrings/if:self.env.app/if:docstringlines and docstringlines[-1] != ''/call:docstringlines.append lead    1L
+Documenter.get_sourcename#if:inspect.safe_getattr(self.object, '__module__', None) and inspect.safe_getattr(self.object, '__qualname__', None)/assign:fullname lead    2L
+Documenter.add_content                                    doc     1L
+Documenter.add_content#assign:sourcename                  lead    1L
+Documenter.add_content#if:self.analyzer/if:self.objpath/if:key in attr_docs/assign:docstrings lead    2L
+Documenter.add_content#if:docstring                       lead    1L
+Documenter.add_content#if:docstring/if:docstrings is None/pass lead    1L
+Documenter.add_content#if:docstring/if:docstrings is None/else/if:not docstrings/call:docstrings.append lead    3L
+Documenter.add_content#if:more_content                    lead    1L
+Documenter.get_object_members                             doc     6L
+Documenter.filter_members                                 doc     13L
+Documenter.filter_members.is_filtered_inherited_member#if:inspect.isclass(self.object)/for:cls in self.object.__mro__/if:cls.__name__ in inherited_members and cls != self.object/return lead    1L
+Documenter.filter_members#assign:namespace                lead    1L
+Documenter.filter_members#assign:namespace/arg:self.objpath trail   1L
+Documenter.filter_members#for:obj in members              lead    1L
+Documenter.filter_members#for:obj in members/try/assign:isattr lead    1L
+Documenter.filter_members#for:obj in members/try/if:not isinstance(doc, str)/assign:doc lead    1L
+Documenter.filter_members#for:obj in members/try/assign:cls lead    2L
+Documenter.filter_members#for:obj in members/try/if:isinstance(obj, ObjectMember) and obj.docstring/assign:doc lead    1L
+Documenter.filter_members#for:obj in members/try/if:'private' in metadata/assign:isprivate lead    1L
+Documenter.filter_members#for:obj in members/try/if:'private' in metadata/elif:'public' in metadata/assign:isprivate lead    1L
+Documenter.filter_members#for:obj in members/try/if:ismock(member) and (namespace, membername) not in attr_docs/pass lead    1L
+Documenter.filter_members#for:obj in members/try/if:ismock(member) and (namespace, membername) not in attr_docs/elif:self.options.exclude_members and membername in self.options.exclude_members/assign:keep lead    1L
+Documenter.filter_members#for:obj in members/try/if:ismock(member) and (namespace, membername) not in attr_docs/elif:want_all and special_member_re.match(membername)/if:self.options.special_members and membername in self.options.special_members lead    1L
+Documenter.filter_members#for:obj in members/try/if:ismock(member) and (namespace, membername) not in attr_docs/elif:(namespace, membername) in attr_docs/if:want_all and isprivate/else/assign:keep lead    1L
+Documenter.filter_members#for:obj in members/try/if:ismock(member) and (namespace, membername) not in attr_docs/else/if:self.options.members is ALL and is_filtered_inherited_member(membername, obj)/else/assign:keep lead    1L
+Documenter.filter_members#for:obj in members/try/if:isinstance(obj, ObjectMember) and obj.skipped/assign:keep lead    1L
+Documenter.filter_members#for:obj in members/try/if:self.env.app lead    2L
+Documenter.filter_members#for:obj in members/try/if:self.env.app/assign:skip_user lead    1L
+Documenter.document_members                               doc     5L
+Documenter.document_members#assign:self.env.temp_data['autodoc:module']~1 lead    1L
+Documenter.document_members#assign:members_check_module, members lead    1L
+Documenter.document_members#assign:memberdocumenters~1    lead    1L
+Documenter.document_members#for:(mname, member, isattr) in self.filter_members(members, want_all)/if:not classes/continue lead    1L
+Documenter.document_members#for:(mname, member, isattr) in self.filter_members(members, want_all)/call:classes.sort lead    1L
+Documenter.document_members#for:(mname, member, isattr) in self.filter_members(members, want_all)/assign:full_mname lead    2L
+Documenter.document_members#assign:self.env.temp_data['autodoc:module']~2 lead    1L
+Documenter.sort_members                                   doc     1L
+Documenter.sort_members#if:order == 'groupwise'/call:documenters.sort lead    1L
+Documenter.sort_members#if:order == 'groupwise'/elif:order == 'bysource'/if:self.analyzer lead    2L
+Documenter.sort_members#if:order == 'groupwise'/elif:order == 'bysource'/if:self.analyzer/assign:tagorder lead    1L
+Documenter.sort_members#if:order == 'groupwise'/else      trail   1L
+Documenter.generate                                       doc     8L
+Documenter.generate#if:not self.parse_name()/call:logger.warning lead    1L
+Documenter.generate#if:not self.import_object()           lead    1L
+Documenter.generate#assign:guess_modname                  lead    5L
+Documenter.generate#try~1                                 lead    1L
+Documenter.generate#try~1/call:self.analyzer.find_attr_docs lead    2L
+Documenter.generate#try~1/except:PycodeError/assign:self.analyzer lead    1L
+Documenter.generate#try~1/except:PycodeError/if:hasattr(self.module, '__file__') and self.module.__file__ lead    1L
+Documenter.generate#if:self.real_modname != guess_modname/try lead    1L
+Documenter.generate#if:check_module                       lead    1L
+Documenter.generate#call:self.add_line~1                  lead    3L
+Documenter.generate#try~2                                 lead    1L
+Documenter.generate#call:self.add_directive_header        lead    1L
+Documenter.generate#assign:self.indent                    lead    1L
+Documenter.generate#call:self.add_content                 lead    1L
+Documenter.generate#call:self.document_members            lead    1L
+ModuleDocumenter                                          doc     3L
+ModuleDocumenter.can_document_member#return               lead    1L
+ModuleDocumenter.import_object#try/except:ValueError/call:logger.warning lead    1L
+ModuleDocumenter.add_directive_header#if:self.options.synopsis lead    1L
+ModuleDocumenter.get_module_members                       doc     1L
+ModuleDocumenter.get_module_members#for:name in inspect.getannotations(self.object) lead    1L
+ModuleDocumenter.get_object_members#if:want_all/if:self.__all__ is None/return lead    2L
+ModuleDocumenter.sort_members#if:order == 'bysource' and self.__all__/call:documenters.sort~1 lead    1L
+ModuleDocumenter.sort_members.keyfunc                     lead    1L
+ModuleLevelDocumenter                                     doc     4L
+ModuleLevelDocumenter.resolve_name#if:modname is None/if:path/else/assign:modname lead    2L
+ModuleLevelDocumenter.resolve_name#if:modname is None/if:path/else/if:not modname lead    1L
+ModuleLevelDocumenter.resolve_name#if:modname is None/if:path/else/if:not modname post    1L
+ClassLevelDocumenter                                      doc     4L
+ClassLevelDocumenter.resolve_name#if:modname is None/if:path/else/assign:mod_cls~2 lead    3L
+ClassLevelDocumenter.resolve_name#if:modname is None/if:path/else/if:mod_cls is None~1 lead    1L
+ClassLevelDocumenter.resolve_name#if:modname is None/if:path/else/if:mod_cls is None~2 lead    1L
+ClassLevelDocumenter.resolve_name#if:modname is None/if:not modname~1 lead    1L
+ClassLevelDocumenter.resolve_name#if:modname is None/if:not modname~2 post    1L
+DocstringSignatureMixin                                   doc     4L
+DocstringSignatureMixin._find_signature#assign:valid_names lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/if:not line/break lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/assign:match lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/if:base not in valid_names lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/assign:tab_width lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/if:result is None/assign:result lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/for:j, line in enumerate(doclines)/if:result is None/else/call:self._signatures.append lead    1L
+DocstringSignatureMixin._find_signature#for:i, doclines in enumerate(docstrings)/if:result/break lead    1L
+DocstringSignatureMixin.format_signature#if:self.args is None and self.config.autodoc_docstring_signature/assign:result lead    2L
+DocstringStripSignatureMixin                              doc     4L
+DocstringStripSignatureMixin.format_signature#if:self.args is None and self.config.autodoc_docstring_signature/assign:result lead    2L
+DocstringStripSignatureMixin.format_signature#if:self.args is None and self.config.autodoc_docstring_signature/if:result is not None/assign:_args, self.retann lead    3L
+FunctionDocumenter                                        doc     3L
+FunctionDocumenter.can_document_member#return             lead    1L
+FunctionDocumenter.format_args#if:self.config.strip_signature_backslash/assign:args lead    1L
+FunctionDocumenter.format_signature#if:self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads and self.config.autodoc_typehints != 'none'/assign:overloaded lead    1L
+FunctionDocumenter.format_signature#if:inspect.is_singledispatch_function(self.object)/for:typ, func in self.object.registry.items() lead    1L
+FunctionDocumenter.format_signature#if:inspect.is_singledispatch_function(self.object)/for:typ, func in self.object.registry.items()/if:typ is object/pass trail   1L
+FunctionDocumenter.merge_default_value                    doc     1L
+FunctionDocumenter.annotate_to_first_argument             doc     1L
+FunctionDocumenter.annotate_to_first_argument#if:params[0].annotation is Parameter.empty/try/except:(AttributeError, TypeError)/return lead    1L
+DecoratorDocumenter                                       doc     3L
+DecoratorDocumenter.priority                              lead    1L
+_METACLASS_CALL_BLACKLIST                                 lead    3L
+_CLASS_NEW_BLACKLIST                                      lead    1L
+ClassDocumenter                                           doc     3L
+ClassDocumenter.priority                                  lead    3L
+ClassDocumenter.__init__#if:self.config.autodoc_class_signature == 'separated'/if:self.options.special_members is None lead    1L
+ClassDocumenter.import_object#if:ret                      lead    2L
+ClassDocumenter._get_signature#if:inspect.isNewType(self.object) or isinstance(self.object, TypeVar)/return lead    1L
+ClassDocumenter._get_signature.get_user_defined_function_or_method doc     1L
+ClassDocumenter._get_signature#if:hasattr(self.object, '__signature__') and isinstance(self.object.__signature__, Signature) lead~1  2L
+ClassDocumenter._get_signature#if:hasattr(self.object, '__signature__') and isinstance(self.object.__signature__, Signature) lead~2  1L
+ClassDocumenter._get_signature#assign:call                lead    2L
+ClassDocumenter._get_signature#assign:new                 lead    1L
+ClassDocumenter._get_signature#assign:init                lead    1L
+ClassDocumenter._get_signature#call:self.env.app.emit     lead    4L
+ClassDocumenter._get_signature#return                     lead    2L
+ClassDocumenter.format_args#try/except:TypeError/call:logger.warning lead    1L
+ClassDocumenter._find_signature#if:result is not None/assign:result lead    1L
+ClassDocumenter._find_signature#for:i, sig in enumerate(self._signatures)/if:sig.endswith(' -> None')/assign:self._signatures[i] lead    2L
+ClassDocumenter.format_signature#if:self.config.autodoc_class_signature == 'separated'/return lead    1L
+ClassDocumenter.format_signature#if:overloads and self.config.autodoc_typehints != 'none'/assign:method lead    1L
+ClassDocumenter.get_overloaded_signatures#if:self._signature_class and self._signature_method_name/for:cls in self._signature_class.__mro__/try/if:qualname in analyzer.overloads/elif:qualname in analyzer.tagorder/return lead    1L
+ClassDocumenter.get_canonical_fullname#if:__qualname__ and '<locals>' in __qualname__/assign:__qualname__ lead    1L
+ClassDocumenter.add_directive_header#if:not self.doc_as_attr and self.options.show_inheritance lead    1L
+ClassDocumenter.add_directive_header#if:not self.doc_as_attr and self.options.show_inheritance/if:inspect.getorigbases(self.object)/assign:bases lead    2L
+ClassDocumenter.add_directive_header#if:not self.doc_as_attr and self.options.show_inheritance/if:inspect.getorigbases(self.object)/elif:hasattr(self.object, '__bases__') and len(self.object.__bases__)/assign:bases lead    1L
+ClassDocumenter.get_object_members#if:not want_all/assign:selected lead    1L
+ClassDocumenter.get_doc#if:self.doc_as_attr/assign:comment lead    1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init') lead    2L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:initdocstring is not None and (initdocstring == object.__init__.__doc__ or initdocstring.strip() == object.__init__.__doc__) lead~1  1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:initdocstring is not None and (initdocstring == object.__init__.__doc__ or initdocstring.strip() == object.__init__.__doc__) lead~2  1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:initdocstring is not None and (initdocstring == object.__init__.__doc__ or initdocstring.strip() == object.__init__.__doc__) trail   1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:not initdocstring/assign:__new__ lead    1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:not initdocstring/if:initdocstring is not None and (initdocstring == object.__new__.__doc__ or initdocstring.strip() == object.__new__.__doc__) lead~1  1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:not initdocstring/if:initdocstring is not None and (initdocstring == object.__new__.__doc__ or initdocstring.strip() == object.__new__.__doc__) lead~2  1L
+ClassDocumenter.get_doc#if:classdoc_from in ('both', 'init')/if:not initdocstring/if:initdocstring is not None and (initdocstring == object.__new__.__doc__ or initdocstring.strip() == object.__new__.__doc__) trail   1L
+ClassDocumenter.analyzer                                  lead    1L
+ClassDocumenter.add_content#if:self.doc_as_attr and not self.get_variable_comment()/try/except:AttributeError/pass trail   1L
+ClassDocumenter.generate#return                           lead    5L
+ExceptionDocumenter                                       doc     3L
+ExceptionDocumenter.priority                              lead    1L
+DataDocumenterMixinBase.config                            lead    1L
+DataDocumenterMixinBase.should_suppress_directive_header  doc     1L
+DataDocumenterMixinBase.should_suppress_value_header      doc     1L
+DataDocumenterMixinBase.update_content                    doc     1L
+GenericAliasMixin                                         doc     4L
+UninitializedGlobalVariableMixin                          doc     4L
+UninitializedGlobalVariableMixin.import_object#try/except:ImportError/try lead    1L
+DataDocumenter                                            doc     3L
+DataDocumenter.update_annotations                         doc     1L
+DataDocumenter.add_directive_header#if:self.options.annotation is SUPPRESS or self.should_suppress_directive_header()/else/if:self.config.autodoc_typehints != 'none'/assign:annotations lead    1L
+DataDocumenter.get_doc#assign:comment                     lead    1L
+DataDocumenter.analyzer                                   lead    2L
+MethodDocumenter                                          doc     3L
+MethodDocumenter.priority                                 trail   1L
+MethodDocumenter.import_object#assign:obj                 lead    1L
+MethodDocumenter.import_object#if:inspect.isclassmethod(obj) or inspect.isstaticmethod(obj, cls=self.parent, name=self.object_name)/assign:self.member_order lead    1L
+MethodDocumenter.format_args#try/if:self.object == object.__init__ and self.parent != object/assign:args lead    4L
+MethodDocumenter.format_args#if:self.config.strip_signature_backslash/assign:args lead    1L
+MethodDocumenter.format_signature#if:self.analyzer and '.'.join(self.objpath) in self.analyzer.overloads and self.config.autodoc_typehints != 'none'/assign:overloaded lead    1L
+MethodDocumenter.format_signature#if:inspect.is_singledispatch_method(meth)/for:typ, func in meth.dispatcher.registry.items() lead    1L
+MethodDocumenter.format_signature#if:inspect.is_singledispatch_method(meth)/for:typ, func in meth.dispatcher.registry.items()/if:typ is object/pass trail   1L
+MethodDocumenter.merge_default_value                      doc     1L
+MethodDocumenter.annotate_to_first_argument               doc     1L
+MethodDocumenter.annotate_to_first_argument#if:params[1].annotation is Parameter.empty/try/except:(AttributeError, TypeError)/return lead    1L
+MethodDocumenter.get_doc#if:self._new_docstrings is not None/return lead    4L
+MethodDocumenter.get_doc#if:self.objpath[-1] == '__init__'/if:docstring is not None and (docstring == object.__init__.__doc__ or docstring.strip() == object.__init__.__doc__) lead    1L
+MethodDocumenter.get_doc#if:self.objpath[-1] == '__init__'/if:docstring is not None and (docstring == object.__init__.__doc__ or docstring.strip() == object.__init__.__doc__) trail   1L
+MethodDocumenter.get_doc#if:self.objpath[-1] == '__init__'/elif:self.objpath[-1] == '__new__'/if:docstring is not None and (docstring == object.__new__.__doc__ or docstring.strip() == object.__new__.__doc__) lead    1L
+MethodDocumenter.get_doc#if:self.objpath[-1] == '__init__'/elif:self.objpath[-1] == '__new__'/if:docstring is not None and (docstring == object.__new__.__doc__ or docstring.strip() == object.__new__.__doc__) trail   1L
+NonDataDescriptorMixin                                    doc     7L
+NonDataDescriptorMixin.get_doc#if:getattr(self, 'non_data_descriptor', False)/return lead    2L
+SlotsMixin                                                doc     3L
+SlotsMixin.isslotsattribute                               doc     1L
+RuntimeInstanceAttributeMixin                             doc     10L
+RuntimeInstanceAttributeMixin.is_runtime_instance_attribute doc     1L
+RuntimeInstanceAttributeMixin.is_runtime_instance_attribute#if:self.get_attribute_comment(parent, self.objpath[-1]) lead    1L
+RuntimeInstanceAttributeMixin.is_runtime_instance_attribute_not_commented doc     1L
+RuntimeInstanceAttributeMixin.import_object               doc     2L
+UninitializedInstanceAttributeMixin                       doc     9L
+UninitializedInstanceAttributeMixin.is_uninitialized_instance_attribute doc     1L
+UninitializedInstanceAttributeMixin.import_object         doc     2L
+AttributeDocumenter                                       doc     3L
+AttributeDocumenter.priority                              lead    2L
+AttributeDocumenter.update_annotations                    doc     1L
+AttributeDocumenter.update_annotations#try/except:(AttributeError, TypeError)/pass lead    1L
+AttributeDocumenter.add_directive_header#if:self.options.annotation is SUPPRESS or self.should_suppress_directive_header()/else/if:self.config.autodoc_typehints != 'none'/assign:annotations lead    1L
+AttributeDocumenter.get_doc#assign:comment                lead    1L
+AttributeDocumenter.get_doc#try/assign:orig               lead    3L
+AttributeDocumenter.analyzer                              lead    2L
+PropertyDocumenter                                        doc     3L
+PropertyDocumenter.priority                               lead    1L
+PropertyDocumenter.import_object                          doc     2L
+PropertyDocumenter.format_args#call:self.env.app.emit     lead    1L
+PropertyDocumenter.format_args#return                     lead    1L
+PropertyDocumenter._get_property_getter#if:safe_getattr(self.object, 'fget', None) trail   1L
+PropertyDocumenter._get_property_getter#if:safe_getattr(self.object, 'func', None) trail   1L
+autodoc_attrgetter                                        doc     1L

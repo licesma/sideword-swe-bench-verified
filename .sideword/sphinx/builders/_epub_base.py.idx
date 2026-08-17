@@ -1,0 +1,60 @@
+sideword/1  sphinx/builders/_epub_base.py  59 records  ~1820 tok
+<module>                                                  doc    1L
+COVERPAGE_NAME                                            lead   5L
+GUIDE_TITLES                                              lead   1L
+REFURI_RE                                                 lead   3L
+NavPoint.children                                         trail  1L
+NavPoint.children                                         post   1L
+EpubBuilder                                               lead   1L
+EpubBuilder                                               doc    7L
+EpubBuilder.copysource                                    lead   1L
+EpubBuilder.add_permalinks                                lead   1L
+EpubBuilder.allow_sharp_as_current_path                   lead   1L
+EpubBuilder.embedded                                      lead   1L
+EpubBuilder.download_support                              lead   1L
+EpubBuilder.html_scaled_image_link                        lead   1L
+EpubBuilder.search                                        lead   1L
+EpubBuilder.out_suffix                                    lead   1L
+EpubBuilder.make_id                                       lead   1L
+EpubBuilder.make_id#assign:id                             lead   1L
+EpubBuilder.make_id                                       doc    1L
+EpubBuilder.get_refnodes                                  doc    1L
+EpubBuilder.get_refnodes#if:isinstance(doctree, nodes.reference) and doctree.get('refuri') lead   2L
+EpubBuilder.get_refnodes#if:isinstance(doctree, nodes.reference) and doctree.get('refuri')/for:level in range(8, 0, -1) trail  1L
+EpubBuilder.get_toc                                       doc    3L
+EpubBuilder.get_toc#if:master_dir/assign:master_dir       trail  1L
+EpubBuilder.toc_add_files                                 doc    2L
+EpubBuilder.fix_fragment                                  doc    1L
+EpubBuilder.fix_ids                                       doc    5L
+EpubBuilder.fix_ids.update_node_id                        doc    1L
+EpubBuilder.add_visible_links                             doc    1L
+EpubBuilder.add_visible_links.make_footnote_ref           doc    1L
+EpubBuilder.add_visible_links.make_footnote               doc    1L
+EpubBuilder.add_visible_links.footnote_spot               doc    3L
+EpubBuilder.add_visible_links.footnote_spot#assign:fns    lead   4L
+EpubBuilder.write_doc                                     doc    5L
+EpubBuilder.fix_genindex                                  doc    1L
+EpubBuilder.fix_genindex#for:_key, columns in tree        lead   2L
+EpubBuilder.is_vector_graphics                            doc    1L
+EpubBuilder.copy_image_files_pil                          doc    4L
+EpubBuilder.copy_image_files_pil#for:src in status_iterator(self.images, __('copying images... '), "brown", len(self.images), self.app.verbosity)/if:self.config.epub_fix_images/if:img.mode in ('P',)/assign:img lead   2L
+EpubBuilder.copy_image_files                              doc    3L
+EpubBuilder.handle_page                                   doc    5L
+EpubBuilder.build_mimetype                                doc    1L
+EpubBuilder.build_container                               doc    1L
+EpubBuilder.content_metadata                              doc    3L
+EpubBuilder.build_content                                 doc    3L
+EpubBuilder.build_content#if:not self.outdir.endswith(os.sep) lead   1L
+EpubBuilder.build_content#for:root, dirs, files in os.walk(self.outdir)/for:fn in sorted(files)/if:ext not in self.media_types/if:ext not in ('.js', '.xml') lead   2L
+EpubBuilder.build_content#assign:spinefiles               lead   1L
+EpubBuilder.build_content#for:name in self.files          lead   1L
+EpubBuilder.build_content#assign:html_tmpl                lead   1L
+EpubBuilder.build_content#call:copy_asset_file            lead   1L
+EpubBuilder.new_navpoint                                  doc    1L
+EpubBuilder.new_navpoint#if:incr                          lead   1L
+EpubBuilder.build_navpoints                               doc    5L
+EpubBuilder.build_navpoints#for:node in nodes/if:node['level'] == level/elif:node['level'] == level + 1/if:lastnode and self.config.epub_tocdup/call:navstack[-1].children.append lead   1L
+EpubBuilder.toc_metadata                                  doc    3L
+EpubBuilder.build_toc                                     doc    1L
+EpubBuilder.build_toc#if:self.config.epub_tocscope == 'default'/else/assign:refnodes lead   1L
+EpubBuilder.build_epub                                    doc    5L

@@ -1,4 +1,3 @@
-"""Do syntax checks, but no writing."""
 
 from __future__ import annotations
 

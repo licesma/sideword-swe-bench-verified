@@ -1,0 +1,6 @@
+sideword/1  sphinx/ext/githubpages.py  5 records  ~300 tok
+<module>                                                  doc   1L
+_get_domain_from_url                                      doc   1L
+create_nojekyll_and_cname                                 doc   14L
+create_nojekyll_and_cname#if:domain and not domain.endswith(".github.io") lead  1L
+create_nojekyll_and_cname#if:domain and not domain.endswith(".github.io")/with:open(cname_path, 'w', encoding="utf-8")/call:f.write lead  2L

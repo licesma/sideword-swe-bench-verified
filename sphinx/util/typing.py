@@ -1,4 +1,3 @@
-"""The composite types for Sphinx."""
 
 from __future__ import annotations
 
@@ -16,46 +15,37 @@ try:
 except ImportError:
     UnionType = None
 
-# builtin classes that have incorrect __module__
 INVALID_BUILTIN_CLASSES = {
-    Struct: 'struct.Struct',  # Before Python 3.9
+    Struct: 'struct.Struct',
     TracebackType: 'types.TracebackType',
 }
 
 
 def is_invalid_builtin_class(obj: Any) -> bool:
-    """Check *obj* is an invalid built-in class."""
     try:
         return obj in INVALID_BUILTIN_CLASSES
-    except TypeError:  # unhashable type
+    except TypeError:
         return False
 
 
-# Text like nodes which are initialized with text and rawsource
 TextlikeNode = Union[nodes.Text, nodes.TextElement]
 
-# type of None
 NoneType = type(None)
 
-# path matcher
 PathMatcher = Callable[[str], bool]
 
-# common role functions
 RoleFunction = Callable[[str, str, str, int, Inliner, Dict[str, Any], List[str]],
                         Tuple[List[nodes.Node], List[nodes.system_message]]]
 
-# A option spec for directive
 OptionSpec = Dict[str, Callable[[str], Any]]
 
-# title getter functions for enumerable nodes (see sphinx.domains.std)
 TitleGetter = Callable[[nodes.Node], str]
 
-# inventory data on memory
 InventoryItem = Tuple[
-    str,  # project name
-    str,  # project version
-    str,  # URL
-    str,  # display name
+    str,
+    str,
+    str,
+    str,
 ]
 Inventory = Dict[str, Dict[str, InventoryItem]]
 
@@ -63,50 +53,28 @@ Inventory = Dict[str, Dict[str, InventoryItem]]
 def get_type_hints(
     obj: Any, globalns: dict[str, Any] | None = None, localns: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Return a dictionary containing type hints for a function, method, module or class
-    object.
-
-    This is a simple wrapper of `typing.get_type_hints()` that does not raise an error on
-    runtime.
-    """
-    from sphinx.util.inspect import safe_getattr  # lazy loading
+    from sphinx.util.inspect import safe_getattr
 
     try:
         return typing.get_type_hints(obj, globalns, localns)
     except NameError:
-        # Failed to evaluate ForwardRef (maybe TYPE_CHECKING)
         return safe_getattr(obj, '__annotations__', {})
     except AttributeError:
-        # Failed to evaluate ForwardRef (maybe not runtime checkable)
         return safe_getattr(obj, '__annotations__', {})
     except TypeError:
-        # Invalid object is given. But try to get __annotations__ as a fallback for
-        # the code using type union operator (PEP 604) in python 3.9 or below.
         return safe_getattr(obj, '__annotations__', {})
     except KeyError:
-        # a broken class found (refs: https://github.com/sphinx-doc/sphinx/issues/8084)
         return {}
 
 
 def is_system_TypeVar(typ: Any) -> bool:
-    """Check *typ* is system defined TypeVar."""
     modname = getattr(typ, '__module__', '')
     return modname == 'typing' and isinstance(typ, TypeVar)
 
 
 def restify(cls: type | None, mode: str = 'fully-qualified-except-typing') -> str:
-    """Convert python class to a reST reference.
-
-    :param mode: Specify a method how annotations will be stringified.
-
-                 'fully-qualified-except-typing'
-                     Show the module name and qualified name of the annotation except
-                     the "typing" module.
-                 'smart'
-                     Show the name of the annotation.
-    """
-    from sphinx.ext.autodoc.mock import ismock, ismockmodule  # lazy loading
-    from sphinx.util import inspect  # lazy loading
+    from sphinx.ext.autodoc.mock import ismock, ismockmodule
+    from sphinx.util import inspect
 
     if mode == 'smart':
         modprefix = '~'
@@ -128,7 +96,6 @@ def restify(cls: type | None, mode: str = 'fully-qualified-except-typing') -> st
             return f':py:class:`{modprefix}{INVALID_BUILTIN_CLASSES[cls]}`'
         elif inspect.isNewType(cls):
             if sys.version_info[:2] >= (3, 10):
-                # newtypes have correct module info since Python 3.10+
                 return f':py:class:`{modprefix}{cls.__module__}.{cls.__name__}`'
             else:
                 return ':py:class:`%s`' % cls.__name__
@@ -176,7 +143,6 @@ def restify(cls: type | None, mode: str = 'fully-qualified-except-typing') -> st
             if not hasattr(cls, '__args__'):  # NoQA: SIM114
                 pass
             elif all(is_system_TypeVar(a) for a in cls.__args__):
-                # Suppress arguments if all system defined TypeVars (ex. Dict[KT, VT])
                 pass
             elif (cls.__module__ == 'typing'
                   and cls._name == 'Callable'):  # type: ignore[attr-defined]
@@ -191,7 +157,6 @@ def restify(cls: type | None, mode: str = 'fully-qualified-except-typing') -> st
         elif isinstance(cls, typing._SpecialForm):
             return f':py:obj:`~{cls.__module__}.{cls._name}`'  # type: ignore[attr-defined]
         elif sys.version_info[:2] >= (3, 11) and cls is typing.Any:
-            # handle bpo-46998
             return f':py:obj:`~{cls.__module__}.{cls.__name__}`'
         elif hasattr(cls, '__qualname__'):
             if cls.__module__ == 'typing':
@@ -201,7 +166,6 @@ def restify(cls: type | None, mode: str = 'fully-qualified-except-typing') -> st
         elif isinstance(cls, ForwardRef):
             return ':py:class:`%s`' % cls.__forward_arg__
         else:
-            # not a class (ex. TypeVar)
             if cls.__module__ == 'typing':
                 return f':py:obj:`~{cls.__module__}.{cls.__name__}`'
             else:
@@ -215,21 +179,8 @@ def stringify_annotation(
     /,
     mode: str = 'fully-qualified-except-typing',
 ) -> str:
-    """Stringify type annotation object.
-
-    :param annotation: The annotation to stringified.
-    :param mode: Specify a method how annotations will be stringified.
-
-                 'fully-qualified-except-typing'
-                     Show the module name and qualified name of the annotation except
-                     the "typing" module.
-                 'smart'
-                     Show the name of the annotation.
-                 'fully-qualified'
-                     Show the module name and qualified name of the annotation.
-    """
-    from sphinx.ext.autodoc.mock import ismock, ismockmodule  # lazy loading
-    from sphinx.util.inspect import isNewType  # lazy loading
+    from sphinx.ext.autodoc.mock import ismock, ismockmodule
+    from sphinx.util.inspect import isNewType
 
     if mode not in {'fully-qualified-except-typing', 'fully-qualified', 'smart'}:
         raise ValueError("'mode' must be one of 'fully-qualified-except-typing', "
@@ -247,7 +198,6 @@ def stringify_annotation(
 
     if isinstance(annotation, str):
         if annotation.startswith("'") and annotation.endswith("'"):
-            # might be a double Forward-ref'ed type.  Go unquoting.
             return annotation[1:-1]
         else:
             return annotation
@@ -258,7 +208,6 @@ def stringify_annotation(
             return module_prefix + f'{annotation_module}.{annotation_name}'
     elif isNewType(annotation):
         if sys.version_info[:2] >= (3, 10):
-            # newtypes have correct module info since Python 3.10+
             return module_prefix + f'{annotation_module}.{annotation_name}'
         else:
             return annotation_name
@@ -272,10 +221,10 @@ def stringify_annotation(
         return module_prefix + f'{annotation_module}.{annotation_name}'
     elif is_invalid_builtin_class(annotation):
         return module_prefix + INVALID_BUILTIN_CLASSES[annotation]
-    elif str(annotation).startswith('typing.Annotated'):  # for py310+
+    elif str(annotation).startswith('typing.Annotated'):
         pass
     elif annotation_module == 'builtins' and annotation_qualname:
-        if hasattr(annotation, '__args__'):  # PEP 585 generic
+        if hasattr(annotation, '__args__'):
             return repr(annotation)
         else:
             return annotation_qualname
@@ -294,7 +243,6 @@ def stringify_annotation(
 
     if annotation_module_is_typing:
         if annotation_forward_arg:
-            # handle ForwardRefs
             qualname = annotation_forward_arg
         else:
             _name = getattr(annotation, '_name', '')
@@ -305,23 +253,19 @@ def stringify_annotation(
             else:
                 qualname = stringify_annotation(
                     annotation.__origin__, 'fully-qualified-except-typing',
-                ).replace('typing.', '')  # ex. Union
+                ).replace('typing.', '')
     elif annotation_qualname:
         qualname = annotation_qualname
     elif hasattr(annotation, '__origin__'):
-        # instantiated generic provided by a user
         qualname = stringify_annotation(annotation.__origin__, mode)
-    elif UnionType and isinstance(annotation, UnionType):  # types.UnionType (for py3.10+)
+    elif UnionType and isinstance(annotation, UnionType):
         qualname = 'types.UnionType'
     else:
-        # we weren't able to extract the base type, appending arguments would
-        # only make them appear twice
         return repr(annotation)
 
     annotation_args = getattr(annotation, '__args__', None)
     if annotation_args:
         if not isinstance(annotation_args, (list, tuple)):
-            # broken __args__ found
             pass
         elif qualname in {'Optional', 'Union', 'types.UnionType'}:
             return ' | '.join(stringify_annotation(a, mode) for a in annotation_args)
@@ -332,10 +276,9 @@ def stringify_annotation(
         elif qualname == 'Literal':
             args = ', '.join(repr(a) for a in annotation_args)
             return f'{module_prefix}Literal[{args}]'
-        elif str(annotation).startswith('typing.Annotated'):  # for py39+
+        elif str(annotation).startswith('typing.Annotated'):
             return stringify_annotation(annotation_args[0], mode)
         elif all(is_system_TypeVar(a) for a in annotation_args):
-            # Suppress arguments if all system defined TypeVars (ex. Dict[KT, VT])
             return module_prefix + qualname
         else:
             args = ', '.join(stringify_annotation(a, mode) for a in annotation_args)
@@ -344,7 +287,6 @@ def stringify_annotation(
     return module_prefix + qualname
 
 
-# deprecated name -> (object to return, canonical path or empty string)
 _DEPRECATED_OBJECTS = {
     'stringify': (stringify_annotation, 'sphinx.util.typing.stringify_annotation'),
 }

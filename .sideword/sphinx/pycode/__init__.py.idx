@@ -1,0 +1,15 @@
+sideword/1  sphinx/pycode/__init__.py  14 records  ~390 tok
+<module>                                                  doc    1L
+ModuleAnalyzer.cache                                      lead   1L
+ModuleAnalyzer.get_module_source                          doc    5L
+ModuleAnalyzer.get_module_source#if:loader and getattr(loader, 'get_source', None)/try lead   1L
+ModuleAnalyzer.get_module_source#if:loader and getattr(loader, 'get_source', None)/try/if:source/return lead   1L
+ModuleAnalyzer.get_module_source#if:loader and getattr(loader, 'get_source', None)/try/except:ImportError/pass trail  1L
+ModuleAnalyzer.get_module_source#if:filename is None and loader and getattr(loader, 'get_filename', None)/try lead   1L
+ModuleAnalyzer.get_module_source#if:filename is None/raise:PycodeError lead   1L
+ModuleAnalyzer.modname                                    trail  1L
+ModuleAnalyzer.srcname                                    trail  1L
+ModuleAnalyzer.code                                       lead   1L
+ModuleAnalyzer.analyze                                    doc    1L
+ModuleAnalyzer.find_attr_docs                             doc    1L
+ModuleAnalyzer.find_tags                                  doc    1L

@@ -1,4 +1,3 @@
-"""docutils writers handling Sphinx' custom nodes."""
 
 from __future__ import annotations
 
@@ -16,13 +15,10 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 HTMLTranslator = HTML5Translator
 
-# A good overview of the purpose behind these classes can be found here:
-# http://www.arnebrodowski.de/blog/write-your-own-restructuredtext-writer.html
 
 
 class HTMLWriter(Writer):
 
-    # override embed-stylesheet default value to False.
     settings_default_overrides = {"embed_stylesheet": False}
 
     def __init__(self, builder: StandaloneHTMLBuilder) -> None:
@@ -30,7 +26,6 @@ class HTMLWriter(Writer):
         self.builder = builder
 
     def translate(self) -> None:
-        # sadly, this is mostly copied from parent class
         visitor = self.builder.create_translator(self.document, self.builder)
         self.visitor = cast(HTML5Translator, visitor)
         self.document.walkabout(visitor)

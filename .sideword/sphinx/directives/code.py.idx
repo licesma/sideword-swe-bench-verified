@@ -1,0 +1,14 @@
+sideword/1  sphinx/directives/code.py  13 records  ~460 tok
+Highlight                                                 doc    4L
+dedent_lines#for:line in lines/if:line.endswith('\n') and not new_line/assign:new_line trail  1L
+container_wrapper#raise:RuntimeError                      trail  1L
+CodeBlock                                                 doc    4L
+CodeBlock.run#if:self.arguments/assign:literal['language'] lead   1L
+CodeBlock.run#if:self.arguments/else/assign:literal['language'] lead   3L
+CodeBlock.run#call:self.add_name                          lead   2L
+LiteralIncludeReader.lines_filter#if:linespec/if:'lineno-match' in self.options/assign:first lead   1L
+LiteralIncludeReader.end_filter#if:end/for:lineno, line in enumerate(lines)/if:end in line/if:inclusive/else/if:lineno == 0/pass trail  1L
+LiteralInclude                                            doc    5L
+LiteralInclude.run#if:'diff' in self.options              lead   1L
+LiteralInclude.run#try/if:self.options.get('diff')        trail  1L
+LiteralInclude.run#try/call:self.add_name                 lead   2L

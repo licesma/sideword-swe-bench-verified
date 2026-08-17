@@ -1,0 +1,17 @@
+sideword/1  sphinx/ext/autodoc/directive.py  16 records  ~530 tok
+AUTODOC_DEFAULT_OPTIONS                                   lead   1L
+DummyOptionSpec                                           doc    1L
+DummyOptionSpec.__bool__                                  doc    1L
+DocumenterBridge                                          doc    1L
+process_documenter_options                                doc    1L
+process_documenter_options#for:name in AUTODOC_DEFAULT_OPTIONS/if:name in config.autodoc_default_options and not negated/if:name in options and isinstance(config.autodoc_default_options[name], str)/if:name in AUTODOC_EXTENDABLE_OPTIONS lead   2L
+process_documenter_options#for:name in AUTODOC_DEFAULT_OPTIONS/if:name in config.autodoc_default_options and not negated/elif:options.get(name) is not None/assign:options[name] lead   1L
+parse_generated_content                                   doc    1L
+parse_generated_content#with:switch_source_input(state, content)/if:documenter.titles_allowed/assign:node.document lead   1L
+AutodocDirective                                          doc    5L
+AutodocDirective.run#assign:objtype                       lead   1L
+AutodocDirective.run#assign:objtype                       trail  1L
+AutodocDirective.run#try~2                                lead   1L
+AutodocDirective.run#try~2/except:(KeyError, ValueError, TypeError)/call:logger.error lead   1L
+AutodocDirective.run#assign:params                        lead   1L
+AutodocDirective.run#for:fn in params.record_dependencies lead   2L

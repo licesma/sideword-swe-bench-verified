@@ -1,0 +1,27 @@
+sideword/1  sphinx/ext/napoleon/docstring.py  26 records  ~1140 tok
+<module>                                                  doc    1L
+Deque                                                     doc    5L
+Deque.get                                                 doc    4L
+_convert_type_spec                                        doc    1L
+GoogleDocstring.__str__                                   doc    8L
+GoogleDocstring.lines                                     doc    8L
+GoogleDocstring._load_custom_sections#if:self._config.napoleon_custom_sections is not None/for:entry in self._config.napoleon_custom_sections/if:isinstance(entry, str)/assign:self._sections[entry.lower()] lead   2L
+GoogleDocstring._load_custom_sections#if:self._config.napoleon_custom_sections is not None/for:entry in self._config.napoleon_custom_sections/if:isinstance(entry, str)/else/if:entry[1] == "params_style" lead   1L
+GoogleDocstring._load_custom_sections#if:self._config.napoleon_custom_sections is not None/for:entry in self._config.napoleon_custom_sections/if:isinstance(entry, str)/else/if:entry[1] == "params_style"/else/assign:self._sections[entry[0].lower()] lead   2L
+GoogleDocstring._parse_admonition#assign:lines            lead   1L
+GoogleDocstring._parse_custom_generic_section#return      lead   1L
+GoogleDocstring._parse_other_parameters_section#if:self._config.napoleon_use_param/assign:fields lead   1L
+GoogleDocstring._parse_parameters_section#if:self._config.napoleon_use_param/assign:fields lead   1L
+GoogleDocstring._parse_receives_section#if:self._config.napoleon_use_param/assign:fields lead   1L
+GoogleDocstring._parse_returns_section#for:_name, _type, _desc in fields/if:multi/else/if:any(field) trail  1L
+GoogleDocstring._lookup_annotation#if:self._config.napoleon_attr_annotations/if:self._what in ("module", "class", "exception") and self._obj/if:not hasattr(self, "_annotations") lead   1L
+GoogleDocstring._lookup_annotation#return                 lead   1L
+_tokenize_type_spec.postprocess#if:_default_regex.match(item)/assign:other lead   2L
+_token_type.is_numeric#try/call:complex                   lead   1L
+_token_type#if:token.startswith(" ") or token.endswith(" ")/elif:token in ("optional", "default")/assign:type_ lead   2L
+_convert_numpy_type_spec.convert_obj#if:translation in _SINGLETONS and default_translation == ":class:`%s`" lead   1L
+_convert_numpy_type_spec.convert_obj#if:translation in _SINGLETONS and default_translation == ":class:`%s`"/elif:translation == "..." and default_translation == ":class:`%s`"/assign:default_translation lead   1L
+NumpyDocstring._consume_section_header#if:not _directive_regex.match(section)/call:self._lines.next lead   1L
+NumpyDocstring._parse_numpydoc_see_also_section           doc    11L
+NumpyDocstring._parse_numpydoc_see_also_section.parse_item_name doc    1L
+NumpyDocstring._parse_numpydoc_see_also_section#assign:items~2 lead   1L

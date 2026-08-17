@@ -1,0 +1,5 @@
+sideword/1  sphinx/extension.py  4 records  ~220 tok
+<module>                       doc   1L
+Extension.parallel_read_safe   lead  3L
+Extension.parallel_write_safe  lead  3L
+verify_needs_extensions        doc   8L

@@ -1,0 +1,18 @@
+sideword/1  sphinx/builders/gettext.py  17 records  ~440 tok
+<module>                                                  doc    1L
+Message                                                   doc    1L
+Catalog                                                   doc    1L
+Catalog.messages                                          trail  1L
+Catalog.metadata                                          lead   1L
+Catalog.add#if:not hasattr(origin, 'uid')/return          lead   2L
+Catalog.add#if:msg not in self.metadata                   trail  1L
+MsgOrigin                                                 doc    3L
+GettextRenderer.__init__#assign:self.env.filters['e']     lead   1L
+I18nTags                                                  doc    5L
+I18nBuilder                                               doc    3L
+I18nBuilder.write_doc#if:'index' in self.env.config.gettext_additional_targets/for:node, entries in traverse_translatable_index(doctree) lead   1L
+timestamp                                                 lead   1L
+source_date_epoch                                         lead   2L
+LocalTimeZone.tzname                                      trail  1L
+MessageCatalogBuilder                                     doc    3L
+MessageCatalogBuilder.finish#for:textdomain, catalog in status_iterator(self.catalogs.items(), __("writing message catalogs... "), "darkgreen", len(self.catalogs), self.app.verbosity, lambda textdomain__: textdomain__[0])/call:ensuredir lead   1L
