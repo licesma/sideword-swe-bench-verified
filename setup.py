@@ -34,7 +34,6 @@ install_requires = [
 ]
 
 extras_require = {
-    # Environment Marker works for wheel 0.24 or later
     ':sys_platform=="win32"': [
         'colorama>=0.3.5',
     ],
@@ -51,13 +50,11 @@ extras_require = {
         'pytest',
         'pytest-cov',
         'html5lib',
-        'typed_ast',  # for py35-37
+        'typed_ast',
         'cython',
     ],
 }
 
-# Provide a "compile_catalog" command that also creates the translated
-# JavaScript files if Babel is available.
 
 cmdclass = {}
 
@@ -84,13 +81,6 @@ except ImportError:
     pass
 else:
     class compile_catalog_plusjs(compile_catalog):
-        """
-        An extended command that writes all message strings that occur in
-        JavaScript files to a JavaScript file along with the .mo file.
-
-        Unfortunately, babel's setup command isn't built very extensible, so
-        most of the run() code is duplicated here.
-        """
 
         def run(self):
             try:

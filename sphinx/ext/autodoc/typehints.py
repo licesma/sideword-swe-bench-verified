@@ -1,12 +1,3 @@
-"""
-    sphinx.ext.autodoc.typehints
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Generating content for autodoc using typehints
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from collections import OrderedDict
@@ -22,7 +13,6 @@ from sphinx.util import inspect, typing
 
 def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
                      options: Dict, args: str, retann: str) -> None:
-    """Record type hints to env object."""
     try:
         if callable(obj):
             annotations = app.env.temp_data.setdefault('annotations', {})
@@ -52,7 +42,6 @@ def merge_typehints(app: Sphinx, domain: str, objtype: str, contentnode: Element
         else:
             fullname = signature['fullname']
     except KeyError:
-        # signature node does not have valid context info for the target object
         return
 
     annotations = app.env.temp_data.get('annotations', {})
@@ -70,7 +59,6 @@ def insert_field_list(node: Element) -> nodes.field_list:
     field_list = nodes.field_list()
     desc = [n for n in node if isinstance(n, addnodes.desc)]
     if desc:
-        # insert just before sub object descriptions (ex. methods, nested classes, etc.)
         index = node.index(desc[0])
         node.insert(index - 1, [field_list])
     else:
@@ -87,11 +75,9 @@ def modify_field_list(node: nodes.field_list, annotations: Dict[str, str]) -> No
         parts = re.split(' +', field_name)
         if parts[0] == 'param':
             if len(parts) == 2:
-                # :param xxx:
                 arg = arguments.setdefault(parts[1], {})
                 arg['param'] = True
             elif len(parts) > 2:
-                # :param xxx yyy:
                 name = ' '.join(parts[2:])
                 arg = arguments.setdefault(name, {})
                 arg['param'] = True

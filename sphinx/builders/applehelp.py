@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.applehelp
-    ~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Build Apple help books.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import warnings
 from typing import Any, Dict

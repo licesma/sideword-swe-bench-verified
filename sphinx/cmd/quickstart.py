@@ -1,12 +1,3 @@
-"""
-    sphinx.cmd.quickstart
-    ~~~~~~~~~~~~~~~~~~~~~
-
-    Quickly setup documentation source to work with Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import argparse
 import locale
@@ -19,7 +10,6 @@ from collections import OrderedDict
 from os import path
 from typing import Any, Callable, Dict, List, Pattern, Union
 
-# try to import readline, unix specific enhancement
 try:
     import readline
     if readline.__doc__ and 'libedit' in readline.__doc__:
@@ -42,7 +32,7 @@ from sphinx.util.console import (bold, color_terminal, colorize, nocolor, red,  
 from sphinx.util.osutil import ensuredir
 from sphinx.util.template import SphinxRenderer
 
-TERM_ENCODING = getattr(sys.stdin, 'encoding', None)  # RemovedInSphinx40Warning
+TERM_ENCODING = getattr(sys.stdin, 'encoding', None)
 
 EXTENSIONS = OrderedDict([
     ('autodoc', __('automatically insert docstrings from modules')),
@@ -71,18 +61,13 @@ DEFAULTS = {
 PROMPT_PREFIX = '> '
 
 if sys.platform == 'win32':
-    # On Windows, show questions as bold because of color scheme of PowerShell (refs: #5294).
     COLOR_QUESTION = 'bold'
 else:
     COLOR_QUESTION = 'purple'
 
 
-# function to get input from terminal -- overridden by the test suite
 def term_input(prompt: str) -> str:
     if sys.platform == 'win32':
-        # Important: On windows, readline is not enabled by default.  In these
-        #            environment, escape sequences have been broken.  To avoid the
-        #            problem, quickstart uses ``print()`` to show prompt.
         print(prompt, end='')
         return input('')
     else:
@@ -90,7 +75,7 @@ def term_input(prompt: str) -> str:
 
 
 class ValidationError(Exception):
-    """Raised for validation errors."""
+    pass
 
 
 def is_path(x: str) -> str:
@@ -141,11 +126,9 @@ def term_decode(text: Union[bytes, str]) -> str:
     if isinstance(text, str):
         return text
 
-    # Use the known encoding, if possible
     if TERM_ENCODING:
         return text.decode(TERM_ENCODING)
 
-    # If ascii is safe, use it with no warning
     if text.decode('ascii', 'replace').encode('ascii', 'replace') == text:
         return text.decode('ascii')
 
@@ -165,9 +148,6 @@ def do_prompt(text: str, default: str = None, validator: Callable[[str], Any] = 
         else:
             prompt = PROMPT_PREFIX + text + ': '
         if USE_LIBEDIT:
-            # Note: libedit has a problem for combination of ``input()`` and escape
-            # sequence (see #5335).  To avoid the problem, all prompts are not colored
-            # on libedit.
             pass
         else:
             prompt = colorize(COLOR_QUESTION, prompt, input_mode=True)
@@ -184,7 +164,6 @@ def do_prompt(text: str, default: str = None, validator: Callable[[str], Any] = 
 
 
 def convert_python_source(source: str, rex: Pattern = re.compile(r"[uU]('.*?')")) -> str:
-    # remove Unicode literal prefixes
     warnings.warn('convert_python_source() is deprecated.',
                   RemovedInSphinx40Warning, stacklevel=2)
     return rex.sub('\\1', source)
@@ -204,24 +183,6 @@ class QuickstartRenderer(SphinxRenderer):
 
 
 def ask_user(d: Dict) -> None:
-    """Ask the user for quickstart values missing from *d*.
-
-    Values are:
-
-    * path:      root path
-    * sep:       separate source and build dirs (bool)
-    * dot:       replacement for dot in _templates etc.
-    * project:   project name
-    * author:    author names
-    * version:   version of project
-    * release:   release of project
-    * language:  document language
-    * suffix:    source file suffix
-    * master:    master document name
-    * extensions:  extensions to use (list)
-    * makefile:  make Makefile
-    * batchfile: make command file
-    """
 
     print(bold(__('Welcome to the Sphinx %s quickstart utility.')) % __display_version__)
     print()
@@ -323,7 +284,6 @@ def ask_user(d: Dict) -> None:
             if do_prompt('%s: %s (y/n)' % (name, description), 'n', boolean):
                 d['extensions'].append('sphinx.ext.%s' % name)
 
-        # Handle conflicting options
         if {'sphinx.ext.imgmath', 'sphinx.ext.mathjax'}.issubset(d['extensions']):
             print(__('Note: imgmath and mathjax cannot be enabled at the same time. '
                      'imgmath has been deselected.'))
@@ -343,7 +303,6 @@ def ask_user(d: Dict) -> None:
 
 def generate(d: Dict, overwrite: bool = True, silent: bool = False, templatedir: str = None
              ) -> None:
-    """Generate project based on values in *d*."""
     template = QuickstartRenderer(templatedir=templatedir)
 
     if 'mastertoctree' not in d:
@@ -407,7 +366,6 @@ def generate(d: Dict, overwrite: bool = True, silent: bool = False, templatedir:
     if d['makefile'] is True:
         d['rsrcdir'] = 'source' if d['sep'] else '.'
         d['rbuilddir'] = 'build' if d['sep'] else d['dot'] + 'build'
-        # use binary mode, to avoid writing \r\n on Windows
         write_file(path.join(d['path'], 'Makefile'),
                    template.render(makefile_template, d), '\n')
 
@@ -556,7 +514,6 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
     if not color_terminal():
         nocolor()
 
-    # parse options
     parser = get_parser()
     try:
         args = parser.parse_args(argv)
@@ -564,10 +521,8 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
         return err.code
 
     d = vars(args)
-    # delete None or False value
     d = {k: v for k, v in d.items() if v is not None}
 
-    # handle use of CSV-style extension values
     d.setdefault('extensions', [])
     for ext in d['extensions'][:]:
         if ',' in ext:
@@ -582,7 +537,6 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
                 return 1
 
         if {'quiet', 'project', 'author'}.issubset(d):
-            # quiet mode with all required params satisfied, use default
             d.setdefault('version', '')
             d.setdefault('release', d['version'])
             d2 = DEFAULTS.copy()
@@ -601,7 +555,7 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
     except (KeyboardInterrupt, EOFError):
         print()
         print('[Interrupted.]')
-        return 130  # 128 + SIGINT
+        return 130
 
     for variable in d.get('variables', []):
         try:

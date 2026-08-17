@@ -1,12 +1,3 @@
-"""
-    sphinx.util.i18n
-    ~~~~~~~~~~~~~~~~
-
-    Builder superclass for all builders.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 import gettext
 import os
 import re
@@ -28,7 +19,6 @@ from sphinx.util.matching import Matcher
 from sphinx.util.osutil import SEP, canon_path, relpath
 
 if False:
-    # For type annotation
     from sphinx.environment import BuildEnvironment
 
 
@@ -76,7 +66,6 @@ class CatalogInfo(LocaleFileInfoBase):
 
 
 class CatalogRepository:
-    """A repository for message catalogs."""
 
     def __init__(self, basedir: str, locale_dirs: List[str],
                  language: str, encoding: str) -> None:
@@ -100,7 +89,6 @@ class CatalogRepository:
         for locale_dir in self.locale_dirs:
             basedir = path.join(locale_dir, self.language, 'LC_MESSAGES')
             for root, dirnames, filenames in os.walk(basedir):
-                # skip dot-directories
                 for dirname in dirnames:
                     if dirname.startswith('.'):
                         dirnames.remove(dirname)
@@ -129,7 +117,6 @@ def find_catalog(docname: str, compaction: bool) -> str:
 
 
 def docname_to_domain(docname: str, compation: Union[bool, str]) -> str:
-    """Convert docname to domain for catalogs."""
     if isinstance(compation, str):
         return compation
     if compation:
@@ -155,35 +142,22 @@ def find_catalog_files(docname: str, srcdir: str, locale_dirs: List[str],
 def find_catalog_source_files(locale_dirs: List[str], locale: str, domains: List[str] = None,
                               charset: str = 'utf-8', force_all: bool = False,
                               excluded: Matcher = Matcher([])) -> Set[CatalogInfo]:
-    """
-    :param list locale_dirs:
-       list of path as `['locale_dir1', 'locale_dir2', ...]` to find
-       translation catalogs. Each path contains a structure such as
-       `<locale>/LC_MESSAGES/domain.po`.
-    :param str locale: a language as `'en'`
-    :param list domains: list of domain names to get. If empty list or None
-       is specified, get all domain names. default is None.
-    :param boolean force_all:
-       Set True if you want to get all catalogs rather than updated catalogs.
-       default is False.
-    :return: [CatalogInfo(), ...]
-    """
     warnings.warn('find_catalog_source_files() is deprecated.',
                   RemovedInSphinx40Warning, stacklevel=2)
 
     catalogs = set()  # type: Set[CatalogInfo]
 
     if not locale:
-        return catalogs  # locale is not specified
+        return catalogs
 
     for locale_dir in locale_dirs:
         if not locale_dir:
-            continue  # skip system locale directory
+            continue
 
         base_dir = path.join(locale_dir, locale, 'LC_MESSAGES')
 
         if not path.exists(base_dir):
-            continue  # locale path is not found
+            continue
 
         for dirpath, dirnames, filenames in os.walk(base_dir, followlinks=True):
             filenames = [f for f in filenames if f.endswith('.po')]
@@ -201,42 +175,36 @@ def find_catalog_source_files(locale_dirs: List[str], locale: str, domains: List
     return catalogs
 
 
-# date_format mappings: ustrftime() to bable.dates.format_datetime()
 date_format_mappings = {
-    '%a':  'EEE',     # Weekday as locale’s abbreviated name.
-    '%A':  'EEEE',    # Weekday as locale’s full name.
-    '%b':  'MMM',     # Month as locale’s abbreviated name.
-    '%B':  'MMMM',    # Month as locale’s full name.
-    '%c':  'medium',  # Locale’s appropriate date and time representation.
-    '%-d': 'd',       # Day of the month as a decimal number.
-    '%d':  'dd',      # Day of the month as a zero-padded decimal number.
-    '%-H': 'H',       # Hour (24-hour clock) as a decimal number [0,23].
-    '%H':  'HH',      # Hour (24-hour clock) as a zero-padded decimal number [00,23].
-    '%-I': 'h',       # Hour (12-hour clock) as a decimal number [1,12].
-    '%I':  'hh',      # Hour (12-hour clock) as a zero-padded decimal number [01,12].
-    '%-j': 'D',       # Day of the year as a decimal number.
-    '%j':  'DDD',     # Day of the year as a zero-padded decimal number.
-    '%-m': 'M',       # Month as a decimal number.
-    '%m':  'MM',      # Month as a zero-padded decimal number.
-    '%-M': 'm',       # Minute as a decimal number [0,59].
-    '%M':  'mm',      # Minute as a zero-padded decimal number [00,59].
-    '%p':  'a',       # Locale’s equivalent of either AM or PM.
-    '%-S': 's',       # Second as a decimal number.
-    '%S':  'ss',      # Second as a zero-padded decimal number.
-    '%U':  'WW',      # Week number of the year (Sunday as the first day of the week)
-                      # as a zero padded decimal number. All days in a new year preceding
-                      # the first Sunday are considered to be in week 0.
-    '%w':  'e',       # Weekday as a decimal number, where 0 is Sunday and 6 is Saturday.
-    '%-W': 'W',       # Week number of the year (Monday as the first day of the week)
-                      # as a decimal number. All days in a new year preceding the first
-                      # Monday are considered to be in week 0.
-    '%W':  'WW',      # Week number of the year (Monday as the first day of the week)
-                      # as a zero-padded decimal number.
-    '%x':  'medium',  # Locale’s appropriate date representation.
-    '%X':  'medium',  # Locale’s appropriate time representation.
-    '%y':  'YY',      # Year without century as a zero-padded decimal number.
-    '%Y':  'yyyy',    # Year with century as a decimal number.
-    '%Z':  'zzzz',    # Time zone name (no characters if no time zone exists).
+    '%a':  'EEE',
+    '%A':  'EEEE',
+    '%b':  'MMM',
+    '%B':  'MMMM',
+    '%c':  'medium',
+    '%-d': 'd',
+    '%d':  'dd',
+    '%-H': 'H',
+    '%H':  'HH',
+    '%-I': 'h',
+    '%I':  'hh',
+    '%-j': 'D',
+    '%j':  'DDD',
+    '%-m': 'M',
+    '%m':  'MM',
+    '%-M': 'm',
+    '%M':  'mm',
+    '%p':  'a',
+    '%-S': 's',
+    '%S':  'ss',
+    '%U':  'WW',
+    '%w':  'e',
+    '%-W': 'W',
+    '%W':  'WW',
+    '%x':  'medium',
+    '%X':  'medium',
+    '%y':  'YY',
+    '%Y':  'yyyy',
+    '%Z':  'zzzz',
     '%%':  '%',
 }
 
@@ -248,15 +216,12 @@ def babel_format_date(date: datetime, format: str, locale: str,
     if locale is None:
         locale = 'en'
 
-    # Check if we have the tzinfo attribute. If not we cannot do any time
-    # related formats.
     if not hasattr(date, 'tzinfo'):
         formatter = babel.dates.format_date
 
     try:
         return formatter(date, format, locale=locale)
     except (ValueError, babel.core.UnknownLocaleError):
-        # fallback to English
         return formatter(date, format, locale='en')
     except AttributeError:
         logger.warning(__('Invalid date format. Quote the string by single quote '
@@ -266,8 +231,6 @@ def babel_format_date(date: datetime, format: str, locale: str,
 
 def format_date(format: str, date: datetime = None, language: str = None) -> str:
     if date is None:
-        # If time is not specified, try to use $SOURCE_DATE_EPOCH variable
-        # See https://wiki.debian.org/ReproducibleBuilds/TimestampsProposal
         source_date_epoch = os.getenv('SOURCE_DATE_EPOCH')
         if source_date_epoch is not None:
             date = datetime.utcfromtimestamp(float(source_date_epoch))
@@ -280,9 +243,6 @@ def format_date(format: str, date: datetime = None, language: str = None) -> str
         if token in date_format_mappings:
             babel_format = date_format_mappings.get(token, '')
 
-            # Check if we have to use a different babel formatter then
-            # format_datetime, because we only want to format a date
-            # or a time.
             if token == '%x':
                 function = babel.dates.format_date
             elif token == '%X':

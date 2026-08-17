@@ -1,12 +1,3 @@
-"""
-    sphinx.ext.imgmath
-    ~~~~~~~~~~~~~~~~~~
-
-    Render math in HTML via dvipng or dvisvgm.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import posixpath
 import re
@@ -53,7 +44,7 @@ class MathExtError(SphinxError):
 
 
 class InvokeError(SphinxError):
-    """errors on invoking converters."""
+    pass
 
 
 SUPPORT_FORMAT = ('png', 'svg')
@@ -91,12 +82,9 @@ depthsvgcomment_re = re.compile(r'<!-- DEPTH=(-?\d+) -->')
 
 
 def read_svg_depth(filename: str) -> int:
-    """Read the depth from comment at last line of SVG file
-    """
     with open(filename, 'r') as f:
         for line in f:
             pass
-        # Only last line is checked
         matched = depthsvgcomment_re.match(line)
         if matched:
             return int(matched.group(1))
@@ -104,15 +92,12 @@ def read_svg_depth(filename: str) -> int:
 
 
 def write_svg_depth(filename: str, depth: int) -> None:
-    """Write the depth to SVG file as a comment at end of file
-    """
     with open(filename, 'a') as f:
         f.write('\n<!-- DEPTH=%s -->' % depth)
 
 
 def generate_latex_macro(image_format: str,
                          math: str, config: Config, confdir: str = '') -> str:
-    """Generate LaTeX macro."""
     variables = {
         'fontsize': config.imgmath_font_size,
         'baselineskip': int(round(config.imgmath_font_size * 1.2)),
@@ -135,12 +120,6 @@ def generate_latex_macro(image_format: str,
 
 
 def ensure_tempdir(builder: Builder) -> str:
-    """Create temporary directory.
-
-    use only one tempdir per build -- the use of a directory is cleaner
-    than using temporary files, since we can clean up everything at once
-    just removing the whole directory (see cleanup_tempdir)
-    """
     if not hasattr(builder, '_imgmath_tempdir'):
         builder._imgmath_tempdir = tempfile.mkdtemp()  # type: ignore
 
@@ -148,17 +127,12 @@ def ensure_tempdir(builder: Builder) -> str:
 
 
 def compile_math(latex: str, builder: Builder) -> str:
-    """Compile LaTeX macros for math to DVI."""
     tempdir = ensure_tempdir(builder)
     filename = path.join(tempdir, 'math.tex')
     with open(filename, 'w', encoding='utf-8') as f:
         f.write(latex)
 
-    # build latex command; old versions of latex don't have the
-    # --output-directory option, so we have to manually chdir to the
-    # temp dir to run it.
     command = [builder.config.imgmath_latex, '--interaction=nonstopmode']
-    # add custom args from the config file
     command.extend(builder.config.imgmath_latex_args)
     command.append('math.tex')
 
@@ -175,7 +149,6 @@ def compile_math(latex: str, builder: Builder) -> str:
 
 
 def convert_dvi_to_image(command: List[str], name: str) -> Tuple[bytes, bytes]:
-    """Convert DVI file to specific image format."""
     try:
         ret = subprocess.run(command, stdout=PIPE, stderr=PIPE, check=True)
         return ret.stdout, ret.stderr
@@ -189,7 +162,6 @@ def convert_dvi_to_image(command: List[str], name: str) -> Tuple[bytes, bytes]:
 
 
 def convert_dvi_to_png(dvipath: str, builder: Builder) -> Tuple[str, int]:
-    """Convert DVI file to PNG image."""
     tempdir = ensure_tempdir(builder)
     filename = path.join(tempdir, 'math.png')
 
@@ -215,7 +187,6 @@ def convert_dvi_to_png(dvipath: str, builder: Builder) -> Tuple[str, int]:
 
 
 def convert_dvi_to_svg(dvipath: str, builder: Builder) -> Tuple[str, int]:
-    """Convert DVI file to SVG image."""
     tempdir = ensure_tempdir(builder)
     filename = path.join(tempdir, 'math.svg')
 
@@ -228,10 +199,10 @@ def convert_dvi_to_svg(dvipath: str, builder: Builder) -> Tuple[str, int]:
 
     depth = None
     if builder.config.imgmath_use_preview:
-        for line in stderr.splitlines():  # not stdout !
+        for line in stderr.splitlines():
             matched = depthsvg_re.match(line)
             if matched:
-                depth = round(float(matched.group(1)) * 100 / 72.27)  # assume 100ppi
+                depth = round(float(matched.group(1)) * 100 / 72.27)
                 write_svg_depth(filename, depth)
                 break
 
@@ -239,19 +210,6 @@ def convert_dvi_to_svg(dvipath: str, builder: Builder) -> Tuple[str, int]:
 
 
 def render_math(self: HTMLTranslator, math: str) -> Tuple[str, int]:
-    """Render the LaTeX math expression *math* using latex and dvipng or
-    dvisvgm.
-
-    Return the filename relative to the built document and the "depth",
-    that is, the distance of image bottom and baseline in pixels, if the
-    option to use preview_latex is switched on.
-
-    Error handling may seem strange, but follows a pattern: if LaTeX or dvipng
-    (dvisvgm) aren't available, only a warning is generated (since that enables
-    people on machines without these programs to at least build the rest of the
-    docs successfully).  If the programs are there, however, they may not fail
-    since that indicates a problem in the math source.
-    """
     image_format = self.builder.config.imgmath_image_format.lower()
     if image_format not in SUPPORT_FORMAT:
         raise MathExtError('imgmath_image_format must be either "png" or "svg"')
@@ -271,19 +229,16 @@ def render_math(self: HTMLTranslator, math: str) -> Tuple[str, int]:
             depth = read_svg_depth(outfn)
         return relfn, depth
 
-    # if latex or dvipng (dvisvgm) has failed once, don't bother to try again
     if hasattr(self.builder, '_imgmath_warned_latex') or \
        hasattr(self.builder, '_imgmath_warned_image_translator'):
         return None, None
 
-    # .tex -> .dvi
     try:
         dvipath = compile_math(latex, self.builder)
     except InvokeError:
         self.builder._imgmath_warned_latex = True  # type: ignore
         return None, None
 
-    # .dvi -> .png/.svg
     try:
         if image_format == 'png':
             imgpath, depth = convert_dvi_to_png(dvipath, self.builder)
@@ -293,7 +248,6 @@ def render_math(self: HTMLTranslator, math: str) -> Tuple[str, int]:
         self.builder._imgmath_warned_image_translator = True  # type: ignore
         return None, None
 
-    # Move generated image on tempdir to build dir
     ensuredir(path.dirname(outfn))
     shutil.move(imgpath, outfn)
 
@@ -328,7 +282,6 @@ def html_visit_math(self: HTMLTranslator, node: nodes.math) -> None:
         logger.warning(__('display latex %r: %s'), node.astext(), msg)
         raise nodes.SkipNode from exc
     if fname is None:
-        # something failed -- use text-only as a bad substitute
         self.body.append('<span class="math">%s</span>' %
                          self.encode(node.astext()).strip())
     else:
@@ -361,7 +314,6 @@ def html_visit_displaymath(self: HTMLTranslator, node: nodes.math_block) -> None
         self.add_permalink_ref(node, _('Permalink to this equation'))
         self.body.append('</span>')
     if fname is None:
-        # something failed -- use text-only as a bad substitute
         self.body.append('<span class="math">%s</span></p>\n</div>' %
                          self.encode(node.astext()).strip())
     else:

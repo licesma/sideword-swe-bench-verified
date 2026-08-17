@@ -1,12 +1,3 @@
-"""
-    sphinx.environment.adapters.indexentries
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Index entries adapters for sphinx.environment.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 import unicodedata
@@ -30,14 +21,10 @@ class IndexEntries:
     def create_index(self, builder: Builder, group_entries: bool = True,
                      _fixre: Pattern = re.compile(r'(.*) ([(][^()]*[)])')
                      ) -> List[Tuple[str, List[Tuple[str, Any]]]]:
-        """Create the real index from the collected index entries."""
         new = {}  # type: Dict[str, List]
 
         def add_entry(word: str, subword: str, main: str, link: bool = True,
                       dic: Dict = new, key: str = None) -> None:
-            # Force the word to be unicode if it's a ASCII bytestring.
-            # This will solve problems with unicode normalization later.
-            # For instance the RFC role will add bytestrings at the moment
             word = str(word)
             entry = dic.get(word)
             if not entry:
@@ -54,7 +41,6 @@ class IndexEntries:
 
         domain = cast(IndexDomain, self.env.get_domain('index'))
         for fn, entries in domain.entries.items():
-            # new entry types must be listed in directives/other.py!
             for type, value, tid, main, index_key in entries:
                 try:
                     if type == 'single':
@@ -86,57 +72,40 @@ class IndexEntries:
                 except ValueError as err:
                     logger.warning(str(err), location=fn)
 
-        # sort the index entries for same keyword.
         def keyfunc0(entry: Tuple[str, str]) -> Tuple[bool, str]:
             main, uri = entry
-            return (not main, uri)  # show main entries at first
+            return (not main, uri)
 
         for indexentry in new.values():
             indexentry[0].sort(key=keyfunc0)
             for subentry in indexentry[1].values():
                 subentry[0].sort(key=keyfunc0)  # type: ignore
 
-        # sort the index entries
         def keyfunc(entry: Tuple[str, List]) -> Tuple[Tuple[int, str], str]:
             key, (void, void, category_key) = entry
             if category_key:
-                # using specified category key to sort
                 key = category_key
             lckey = unicodedata.normalize('NFD', key.lower())
             if lckey.startswith('\N{RIGHT-TO-LEFT MARK}'):
                 lckey = lckey[1:]
 
             if lckey[0:1].isalpha() or lckey.startswith('_'):
-                # put non-symbol characters at the folloing group (1)
                 sortkey = (1, lckey)
             else:
-                # put symbols at the front of the index (0)
                 sortkey = (0, lckey)
-            # ensure a determinstic order *within* letters by also sorting on
-            # the entry itself
             return (sortkey, entry[0])
         newlist = sorted(new.items(), key=keyfunc)
 
         if group_entries:
-            # fixup entries: transform
-            #   func() (in module foo)
-            #   func() (in module bar)
-            # into
-            #   func()
-            #     (in module foo)
-            #     (in module bar)
             oldkey = ''
             oldsubitems = None  # type: Dict[str, List]
             i = 0
             while i < len(newlist):
                 key, (targets, subitems, _key) = newlist[i]
-                # cannot move if it has subitems; structure gets too complex
                 if not subitems:
                     m = _fixre.match(key)
                     if m:
                         if oldkey == m.group(1):
-                            # prefixes match: add entry as subitem of the
-                            # previous entry
                             oldsubitems.setdefault(m.group(2), [[], {}, _key])[0].\
                                 extend(targets)
                             del newlist[i]
@@ -147,7 +116,6 @@ class IndexEntries:
                 oldsubitems = subitems
                 i += 1
 
-        # sort the sub-index entries
         def keyfunc2(entry: Tuple[str, List]) -> str:
             key = unicodedata.normalize('NFD', entry[0].lower())
             if key.startswith('\N{RIGHT-TO-LEFT MARK}'):
@@ -156,21 +124,17 @@ class IndexEntries:
                 key = chr(127) + key
             return key
 
-        # group the entries by letter
         def keyfunc3(item: Tuple[str, List]) -> str:
-            # hack: mutating the subitems dicts to a list in the keyfunc
             k, v = item
             v[1] = sorted(((si, se) for (si, (se, void, void)) in v[1].items()),
                           key=keyfunc2)
             if v[2] is None:
-                # now calculate the key
                 if k.startswith('\N{RIGHT-TO-LEFT MARK}'):
                     k = k[1:]
                 letter = unicodedata.normalize('NFD', k[0])[0].upper()
                 if letter.isalpha() or letter == '_':
                     return letter
                 else:
-                    # get all other symbols under one heading
                     return _('Symbols')
             else:
                 return v[2]

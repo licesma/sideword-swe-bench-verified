@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.html.transforms
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Transforms for HTML builder.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from typing import Any, Dict
@@ -19,22 +10,6 @@ from sphinx.util.nodes import NodeMatcher
 
 
 class KeyboardTransform(SphinxPostTransform):
-    """Transform :kbd: role to more detailed form.
-
-    Before::
-
-        <literal class="kbd">
-            Control-x
-
-    After::
-
-        <literal class="kbd">
-            <literal class="kbd">
-                Control
-            -
-            <literal class="kbd">
-                x
-    """
     default_priority = 400
     builders = ('html',)
     pattern = re.compile(r'(-|\+|\^|\s+)')
@@ -52,7 +27,6 @@ class KeyboardTransform(SphinxPostTransform):
                 node += nodes.literal('', key, classes=["kbd"])
 
                 try:
-                    # key separator (ex. -, +, ^)
                     sep = parts.pop(0)
                     node += nodes.Text(sep)
                 except IndexError:

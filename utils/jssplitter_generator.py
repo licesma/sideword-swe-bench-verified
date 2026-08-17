@@ -3,7 +3,6 @@ import re
 import subprocess
 import sys
 
-# find char codes they are matched with Python's (?u)\\w
 
 match = re.compile(r'(?u)\w')
 begin = -1
@@ -12,7 +11,6 @@ ranges = []
 singles = []
 
 for i in range(65536):
-    # 0xd800-0xdfff is surrogate pair area. skip this.
     if not match.match(chr(i)) and not (0xd800 <= i <= 0xdfff):
         if begin == -1:
             begin = i
@@ -24,7 +22,6 @@ for i in range(65536):
         begin = -1
 
 
-# fold json within almost 80 chars per line
 def fold(jsonData, splitter):
     code = json.dumps(jsonData)
     lines = []
@@ -39,7 +36,6 @@ def fold(jsonData, splitter):
     return '\n'.join(lines)
 
 
-# JavaScript code
 js_src = '''
 var splitChars = (function() {
     var result = {};

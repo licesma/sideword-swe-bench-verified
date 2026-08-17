@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.latex
-    ~~~~~~~~~~~~~~~~~~~~~
-
-    LaTeX builder.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import os
 import warnings
@@ -38,17 +29,9 @@ from sphinx.util.osutil import SEP, make_filename_from_project
 from sphinx.util.template import LaTeXRenderer
 from sphinx.writers.latex import LaTeXTranslator, LaTeXWriter
 
-# load docutils.nodes after loading sphinx.builders.latex.nodes
 from docutils import nodes  # isort:skip
 
 XINDY_LANG_OPTIONS = {
-    # language codes from docutils.writers.latex2e.Babel
-    # ! xindy language names may differ from those in use by LaTeX/babel
-    # ! xindy does not support all Latin scripts as recognized by LaTeX/babel
-    # ! not all xindy-supported languages appear in Babel.language_codes
-    # cd /usr/local/texlive/2018/texmf-dist/xindy/modules/lang
-    # find . -name '*utf8.xdy'
-    # LATIN
     'sq': '-L albanian -C utf8 ',
     'hr': '-L croatian -C utf8 ',
     'cs': '-L czech -C utf8 ',
@@ -66,22 +49,20 @@ XINDY_LANG_OPTIONS = {
     'lv': '-L latvian -C utf8 ',
     'lt': '-L lithuanian -C utf8 ',
     'dsb': '-L lower-sorbian -C utf8 ',
-    'ds': '-L lower-sorbian -C utf8 ',   # trick, no conflict
+    'ds': '-L lower-sorbian -C utf8 ',
     'nb': '-L norwegian -C utf8 ',
-    'no': '-L norwegian -C utf8 ',       # and what about nynorsk?
+    'no': '-L norwegian -C utf8 ',
     'pl': '-L polish -C utf8 ',
     'pt': '-L portuguese -C utf8 ',
     'ro': '-L romanian -C utf8 ',
-    'sk': '-L slovak-small -C utf8 ',    # there is also slovak-large
+    'sk': '-L slovak-small -C utf8 ',
     'sl': '-L slovenian -C utf8 ',
-    'es': '-L spanish-modern -C utf8 ',  # there is also spanish-traditional
+    'es': '-L spanish-modern -C utf8 ',
     'sv': '-L swedish -C utf8 ',
     'tr': '-L turkish -C utf8 ',
     'hsb': '-L upper-sorbian -C utf8 ',
-    'hs': '-L upper-sorbian -C utf8 ',   # trick, no conflict
+    'hs': '-L upper-sorbian -C utf8 ',
     'vi': '-L vietnamese -C utf8 ',
-    # CYRILLIC
-    # for usage with pdflatex, needs also cyrLICRutf8.xdy module
     'be': '-L belarusian -C utf8 ',
     'bg': '-L bulgarian -C utf8 ',
     'mk': '-L macedonian -C utf8 ',
@@ -89,12 +70,9 @@ XINDY_LANG_OPTIONS = {
     'ru': '-L russian -C utf8 ',
     'sr': '-L serbian -C utf8 ',
     'sh-cyrl': '-L serbian -C utf8 ',
-    'sh': '-L serbian -C utf8 ',         # trick, no conflict
+    'sh': '-L serbian -C utf8 ',
     'uk': '-L ukrainian -C utf8 ',
-    # GREEK
-    # can work only with xelatex/lualatex, not supported by texindy+pdflatex
     'el': '-L greek -C utf8 ',
-    # FIXME, not compatible with [:2] slice but does Sphinx support Greek ?
     'el-polyton': '-L greek-polytonic -C utf8 ',
 }
 
@@ -106,9 +84,6 @@ logger = logging.getLogger(__name__)
 
 
 class LaTeXBuilder(Builder):
-    """
-    Builds LaTeX output to create PDF.
-    """
     name = 'latex'
     format = 'latex'
     epilog = __('The LaTeX files are in %(outdir)s.')
@@ -134,7 +109,7 @@ class LaTeXBuilder(Builder):
         self.init_multilingual()
 
     def get_outdated_docs(self) -> Union[str, List[str]]:
-        return 'all documents'  # for now
+        return 'all documents'
 
     def get_target_uri(self, docname: str, typ: str = None) -> str:
         if docname not in self.docnames:
@@ -143,7 +118,6 @@ class LaTeXBuilder(Builder):
             return '%' + docname
 
     def get_relative_uri(self, from_: str, to: str, typ: str = None) -> str:
-        # ignore source path
         return self.get_target_uri(to, typ)
 
     def init_document_data(self) -> None:
@@ -152,7 +126,6 @@ class LaTeXBuilder(Builder):
             logger.warning(__('no "latex_documents" config value found; no documents '
                               'will be written'))
             return
-        # assign subdirs to titles
         self.titles = []  # type: List[Tuple[str, str]]
         for entry in preliminary_document_data:
             docname = entry[0]
@@ -168,15 +141,12 @@ class LaTeXBuilder(Builder):
     def init_context(self) -> None:
         self.context = DEFAULT_SETTINGS.copy()
 
-        # Add special settings for latex_engine
         self.context.update(ADDITIONAL_SETTINGS.get(self.config.latex_engine, {}))
 
-        # Add special settings for (latex_engine, language_code)
         if self.config.language:
             key = (self.config.latex_engine, self.config.language[:2])
             self.context.update(ADDITIONAL_SETTINGS.get(key, {}))
 
-        # Apply user settings to context
         self.context.update(self.config.latex_elements)
         self.context['release'] = self.config.release
         self.context['use_xindy'] = self.config.latex_use_xindy
@@ -190,15 +160,11 @@ class LaTeXBuilder(Builder):
         if self.config.latex_logo:
             self.context['logofilename'] = path.basename(self.config.latex_logo)
 
-        # for compatibilities
         self.context['indexname'] = _('Index')
         if self.config.release:
-            # Show the release label only if release value exists
             self.context.setdefault('releasename', _('Release'))
 
     def update_context(self) -> None:
-        """Update template variables for .tex file just before writing."""
-        # Apply extension settings to context
         registry = self.app.registry
         self.context['packages'] = registry.latex_packages
         self.context['packages_after_hyperref'] = registry.latex_packages_after_hyperref
@@ -206,8 +172,6 @@ class LaTeXBuilder(Builder):
     def init_babel(self) -> None:
         self.babel = ExtBabel(self.config.language, not self.context['babel'])
         if self.config.language and not self.babel.is_supported_language():
-            # emit warning if specified language is invalid
-            # (only emitting, nothing changed to processing)
             logger.warning(__('no Babel option known for language %r'),
                            self.config.language)
 
@@ -225,15 +189,12 @@ class LaTeXBuilder(Builder):
             else:
                 self.context['textgreek'] = ''
 
-        # 'babel' key is public and user setting must be obeyed
         if self.context['babel']:
             self.context['classoptions'] += ',' + self.babel.get_language()
-            # this branch is not taken for xelatex/lualatex if default settings
             self.context['multilingual'] = self.context['babel']
             if self.config.language:
                 self.context['shorthandoff'] = SHORTHANDOFF
 
-                # Times fonts don't work with Cyrillic languages
                 if self.babel.uses_cyrillic() and 'fontpkg' not in self.config.latex_elements:
                     self.context['fontpkg'] = ''
         elif self.context['polyglossia']:
@@ -327,8 +288,6 @@ class LaTeXBuilder(Builder):
         tree = self.env.get_doctree(indexfile)
         tree['docname'] = indexfile
         if toctree_only:
-            # extract toctree nodes from the tree and put them in a
-            # fresh document
             new_tree = new_document('<latex output>')
             new_sect = nodes.section()
             new_sect += nodes.title('<Set title in conf.py>',
@@ -347,8 +306,6 @@ class LaTeXBuilder(Builder):
         logger.info('')
         logger.info(__("resolving references..."))
         self.env.resolve_references(largetree, indexfile, self)
-        # resolve :ref:s to distant tex files -- we can't add a cross-reference,
-        # but append the document name
         for pendingnode in largetree.traverse(addnodes.pending_xref):
             docname = pendingnode['refdocname']
             sectname = pendingnode['refsectname']
@@ -378,10 +335,6 @@ class LaTeXBuilder(Builder):
 
     @progress_message(__('copying TeX support files'))
     def copy_support_files(self) -> None:
-        """copy TeX support files from texinputs."""
-        # configure usage of xindy (impacts Makefile and latexmkrc)
-        # FIXME: convert this rather to a confval with suitable default
-        #        according to language ? but would require extra documentation
         if self.config.language:
             xindy_lang_option = \
                 XINDY_LANG_OPTIONS.get(self.config.language[:2],
@@ -403,7 +356,6 @@ class LaTeXBuilder(Builder):
                 copy_asset_file(path.join(staticdirname, filename),
                                 self.outdir, context=context)
 
-        # use pre-1.6.x Makefile for make latexpdf on Windows
         if os.name == 'nt':
             staticdirname = path.join(package_dir, 'texinputs_win')
             copy_asset_file(path.join(staticdirname, 'Makefile_t'),
@@ -463,7 +415,6 @@ class LaTeXBuilder(Builder):
 
 
 def patch_settings(settings: Any) -> Any:
-    """Make settings object to show deprecation messages."""
 
     class Values(type(settings)):  # type: ignore
         @property
@@ -496,7 +447,6 @@ def patch_settings(settings: Any) -> Any:
                           RemovedInSphinx40Warning, stacklevel=2)
             return self._docclass
 
-    # dynamic subclassing
     settings.__class__ = Values
 
 
@@ -517,13 +467,11 @@ def validate_latex_theme_options(app: Sphinx, config: Config) -> None:
 
 
 def install_packages_for_ja(app: Sphinx) -> None:
-    """Install packages for Japanese."""
     if app.config.language == 'ja' and app.config.latex_engine in ('platex', 'uplatex'):
         app.add_latex_package('pxjahyper', after_hyperref=True)
 
 
 def default_latex_engine(config: Config) -> str:
-    """ Better default latex_engine settings for specific languages. """
     if config.language == 'ja':
         return 'platex'
     elif (config.language or '').startswith('zh'):
@@ -535,7 +483,6 @@ def default_latex_engine(config: Config) -> str:
 
 
 def default_latex_docclass(config: Config) -> Dict[str, str]:
-    """ Better default latex_docclass settings for specific languages. """
     if config.language == 'ja':
         if config.latex_engine == 'uplatex':
             return {'manual': 'ujbook',
@@ -548,12 +495,10 @@ def default_latex_docclass(config: Config) -> Dict[str, str]:
 
 
 def default_latex_use_xindy(config: Config) -> bool:
-    """ Better default latex_use_xindy settings for specific engines. """
     return config.latex_engine in {'xelatex', 'lualatex'}
 
 
 def default_latex_documents(config: Config) -> List[Tuple[str, str, str, str, str]]:
-    """ Better default latex_documents settings. """
     project = texescape.escape(config.project, config.latex_engine)
     author = texescape.escape(config.author, config.latex_engine)
     return [(config.master_doc,

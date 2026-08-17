@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.latex.constants
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    consntants for LaTeX builder.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict
 
@@ -176,9 +167,7 @@ ADDITIONAL_SETTINGS = {
         'geometry':     '\\usepackage[dvipdfm]{geometry}',
     },
 
-    # special settings for latex_engine + language_code
     ('xelatex', 'fr'): {
-        # use babel instead of polyglossia by default
         'polyglossia':  '',
         'babel':        '\\usepackage{babel}',
     },

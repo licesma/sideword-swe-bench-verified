@@ -1,12 +1,3 @@
-"""
-    sphinx.environment.collectors.title
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    The title collector components for sphinx.environment.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict, Set
 
@@ -19,7 +10,6 @@ from sphinx.transforms import SphinxContentsFilter
 
 
 class TitleCollector(EnvironmentCollector):
-    """title collector for sphinx.environment."""
 
     def clear_doc(self, app: Sphinx, env: BuildEnvironment, docname: str) -> None:
         env.titles.pop(docname, None)
@@ -32,24 +22,17 @@ class TitleCollector(EnvironmentCollector):
             env.longtitles[docname] = other.longtitles[docname]
 
     def process_doc(self, app: Sphinx, doctree: nodes.document) -> None:
-        """Add a title node to the document (just copy the first section title),
-        and store that title in the environment.
-        """
         titlenode = nodes.title()
         longtitlenode = titlenode
-        # explicit title set with title directive; use this only for
-        # the <title> tag in HTML output
         if 'title' in doctree:
             longtitlenode = nodes.title()
             longtitlenode += nodes.Text(doctree['title'])
-        # look for first section title and use that as the title
         for node in doctree.traverse(nodes.section):
             visitor = SphinxContentsFilter(doctree)
             node[0].walkabout(visitor)
             titlenode += visitor.get_entry_text()
             break
         else:
-            # document has no title
             titlenode += nodes.Text('<no title>')
         app.env.titles[app.env.docname] = titlenode
         app.env.longtitles[app.env.docname] = longtitlenode

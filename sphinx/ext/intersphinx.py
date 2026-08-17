@@ -1,27 +1,3 @@
-"""
-    sphinx.ext.intersphinx
-    ~~~~~~~~~~~~~~~~~~~~~~
-
-    Insert links to objects documented in remote Sphinx documentation.
-
-    This works as follows:
-
-    * Each Sphinx HTML build creates a file named "objects.inv" that contains a
-      mapping from object names to URIs relative to the HTML set's root.
-
-    * Projects using the Intersphinx extension can specify links to such mapping
-      files in the `intersphinx_mapping` config value.  The mapping will then be
-      used to resolve otherwise missing references to objects into links to the
-      other documentation.
-
-    * By default, the mapping file is assumed to be at the same location as the
-      rest of the documentation; however, the location of the mapping file can
-      also be specified individually, e.g. if the docs should be buildable
-      without Internet access.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import concurrent.futures
 import functools
@@ -50,7 +26,6 @@ logger = logging.getLogger(__name__)
 
 
 class InventoryAdapter:
-    """Inventory adapter for environment"""
 
     def __init__(self, env: BuildEnvironment) -> None:
         self.env = env
@@ -78,63 +53,21 @@ class InventoryAdapter:
 
 
 def _strip_basic_auth(url: str) -> str:
-    """Returns *url* with basic auth credentials removed. Also returns the
-    basic auth username and password if they're present in *url*.
-
-    E.g.: https://user:pass@example.com => https://example.com
-
-    *url* need not include basic auth credentials.
-
-    :param url: url which may or may not contain basic auth credentials
-    :type url: ``str``
-
-    :return: *url* with any basic auth creds removed
-    :rtype: ``str``
-    """
     frags = list(urlsplit(url))
-    # swap out "user[:pass]@hostname" for "hostname"
     if '@' in frags[1]:
         frags[1] = frags[1].split('@')[1]
     return urlunsplit(frags)
 
 
 def _read_from_url(url: str, config: Config = None) -> IO:
-    """Reads data from *url* with an HTTP *GET*.
-
-    This function supports fetching from resources which use basic HTTP auth as
-    laid out by RFC1738 § 3.1. See § 5 for grammar definitions for URLs.
-
-    .. seealso:
-
-       https://www.ietf.org/rfc/rfc1738.txt
-
-    :param url: URL of an HTTP resource
-    :type url: ``str``
-
-    :return: data read from resource described by *url*
-    :rtype: ``file``-like object
-    """
     r = requests.get(url, stream=True, config=config, timeout=config.intersphinx_timeout)
     r.raise_for_status()
     r.raw.url = r.url
-    # decode content-body based on the header.
-    # ref: https://github.com/kennethreitz/requests/issues/2155
     r.raw.read = functools.partial(r.raw.read, decode_content=True)
     return r.raw
 
 
 def _get_safe_url(url: str) -> str:
-    """Gets version of *url* with basic auth passwords obscured. This function
-    returns results suitable for printing and logging.
-
-    E.g.: https://user:12345@example.com => https://user@example.com
-
-    :param url: a url
-    :type url: ``str``
-
-    :return: *url* with password removed
-    :rtype: ``str``
-    """
     parts = urlsplit(url)
     if parts.username is None:
         return url
@@ -149,12 +82,8 @@ def _get_safe_url(url: str) -> str:
 
 
 def fetch_inventory(app: Sphinx, uri: str, inv: Any) -> Any:
-    """Fetch, parse and return an intersphinx inventory file."""
-    # both *uri* (base URI of the links to generate) and *inv* (actual
-    # location of the inventory file) can be local or remote URIs
     localuri = '://' not in uri
     if not localuri:
-        # case: inv URI points to remote resource; strip any existing auth
         uri = _strip_basic_auth(uri)
     try:
         if '://' in inv:
@@ -196,8 +125,6 @@ def fetch_inventory_group(
         for inv in invs:
             if not inv:
                 inv = posixpath.join(uri, INVENTORY_FILENAME)
-            # decide whether the inventory must be read: always read local
-            # files; remote ones only if the cache time is expired
             if '://' not in inv or uri not in cache or cache[uri][1] < cache_time:
                 safe_inv_url = _get_safe_url(inv)
                 logger.info(__('loading intersphinx inventory from %s...'), safe_inv_url)
@@ -225,7 +152,6 @@ def fetch_inventory_group(
 
 
 def load_mappings(app: Sphinx) -> None:
-    """Load all intersphinx mappings into the environment."""
     now = int(time.time())
     inventories = InventoryAdapter(app.builder.env)
 
@@ -240,13 +166,6 @@ def load_mappings(app: Sphinx) -> None:
     if any(updated):
         inventories.clear()
 
-        # Duplicate values in different inventories will shadow each
-        # other; which one will override which can vary between builds
-        # since they are specified using an unordered dict.  To make
-        # it more consistent, we sort the named inventories and then
-        # add the unnamed inventories last.  This means that the
-        # unnamed inventories will shadow the named ones but the named
-        # ones can still be accessed when the name is specified.
         cached_vals = list(inventories.cache.values())
         named_vals = sorted(v for v in cached_vals if v[0])
         unnamed_vals = [v for v in cached_vals if not v[0]]
@@ -259,12 +178,10 @@ def load_mappings(app: Sphinx) -> None:
 
 def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnode: TextElement
                       ) -> nodes.reference:
-    """Attempt to resolve a missing reference via intersphinx references."""
     target = node['reftarget']
     inventories = InventoryAdapter(env)
     objtypes = None  # type: List[str]
     if node['reftype'] == 'any':
-        # we search anything!
         objtypes = ['%s:%s' % (domain.name, objtype)
                     for domain in env.domains.values()
                     for objtype in domain.object_types]
@@ -272,17 +189,14 @@ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnod
     else:
         domain = node.get('refdomain')
         if not domain:
-            # only objects in domains are in the inventory
             return None
         objtypes = env.get_domain(domain).objtypes_for_role(node['reftype'])
         if not objtypes:
             return None
         objtypes = ['%s:%s' % (domain, objtype) for objtype in objtypes]
     if 'std:cmdoption' in objtypes:
-        # until Sphinx-1.6, cmdoptions are stored as std:option
         objtypes.append('std:option')
     if 'py:attribute' in objtypes:
-        # Since Sphinx-2.1, properties are stored as py:method
         objtypes.append('py:method')
     to_try = [(inventories.main_inventory, target)]
     if domain:
@@ -291,7 +205,6 @@ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnod
             to_try.append((inventories.main_inventory, full_qualified_name))
     in_set = None
     if ':' in target:
-        # first part may be the foreign doc set name
         setname, newtarget = target.split(':', 1)
         if setname in inventories.named_inventory:
             in_set = setname
@@ -307,7 +220,6 @@ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnod
                 continue
             proj, version, uri, dispname = inventory[objtype][target]
             if '://' not in uri and node.get('refdoc'):
-                # get correct path in case of subdirectories
                 uri = path.join(relative_path(node['refdoc'], '.'), uri)
             if version:
                 reftitle = _('(in %s v%s)') % (proj, version)
@@ -315,11 +227,9 @@ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnod
                 reftitle = _('(in %s)') % (proj,)
             newnode = nodes.reference('', '', internal=False, refuri=uri, reftitle=reftitle)
             if node.get('refexplicit'):
-                # use whatever title was given
                 newnode.append(contnode)
             elif dispname == '-' or \
                     (domain == 'std' and node['reftype'] == 'keyword'):
-                # use whatever title was given, but strip prefix
                 title = contnode.astext()
                 if in_set and title.startswith(in_set + ':'):
                     newnode.append(contnode.__class__(title[len(in_set) + 1:],
@@ -327,10 +237,8 @@ def missing_reference(app: Sphinx, env: BuildEnvironment, node: Element, contnod
                 else:
                     newnode.append(contnode)
             else:
-                # else use the given display name (used for :ref:)
                 newnode.append(contnode.__class__(dispname, dispname))
             return newnode
-    # at least get rid of the ':' in the target if no explicit title given
     if in_set is not None and not node.get('refexplicit', True):
         if len(contnode) and isinstance(contnode[0], nodes.Text):
             contnode[0] = nodes.Text(newtarget, contnode[0].rawsource)
@@ -342,7 +250,6 @@ def normalize_intersphinx_mapping(app: Sphinx, config: Config) -> None:
     for key, value in config.intersphinx_mapping.copy().items():
         try:
             if isinstance(value, (list, tuple)):
-                # new format
                 name, (uri, inv) = key, value
                 if not isinstance(name, str):
                     logger.warning(__('intersphinx identifier %r is not string. Ignored'),
@@ -350,7 +257,6 @@ def normalize_intersphinx_mapping(app: Sphinx, config: Config) -> None:
                     config.intersphinx_mapping.pop(key)
                     continue
             else:
-                # old format, no name
                 name, uri, inv = None, key, value
 
             if not isinstance(inv, tuple):
@@ -377,7 +283,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
 
 
 def inspect_main(argv: List[str]) -> None:
-    """Debug functionality to print out an inventory"""
     if len(argv) < 1:
         print("Print out an inventory file.\n"
               "Error: must specify local path or URL to an inventory file.",

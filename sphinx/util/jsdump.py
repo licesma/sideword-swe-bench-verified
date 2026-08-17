@@ -1,13 +1,3 @@
-"""
-    sphinx.util.jsdump
-    ~~~~~~~~~~~~~~~~~~
-
-    This module implements a simple JavaScript serializer.
-    Uses the basestring encode function from simplejson by Bob Ippolito.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 from typing import IO, Any, Dict, List, Match, Union
@@ -17,7 +7,6 @@ _int_re = re.compile(r'\d+')
 _name_re = re.compile(r'[a-zA-Z_]\w*')
 _nameonly_re = re.compile(r'[a-zA-Z_][a-zA-Z0-9_]*$')
 
-# escape \, ", control characters and everything outside ASCII
 ESCAPE_ASCII = re.compile(r'([\\"]|[^\ -~])')
 ESCAPE_DICT = {
     '\\': '\\\\',
@@ -42,7 +31,6 @@ def encode_string(s: str) -> str:
             if n < 0x10000:
                 return '\\u%04x' % (n,)
             else:
-                # surrogate pair
                 n -= 0x10000
                 s1 = 0xd800 | ((n >> 10) & 0x3ff)
                 s2 = 0xdc00 | (n & 0x3ff)
@@ -77,7 +65,7 @@ def dumps(obj: Any, key: bool = False) -> str:
         if not isinstance(obj, str):
             obj = str(obj)
         if _nameonly_re.match(obj) and obj not in reswords:
-            return obj  # return it as a bare word
+            return obj
         else:
             return encode_string(obj)
     if obj is None:
@@ -105,7 +93,6 @@ def dump(obj: Any, f: IO) -> None:
 
 
 def loads(x: str) -> Any:
-    """Loader that can read the JS subset the indexer produces."""
     nothing = object()
     i = 0
     n = len(x)
@@ -131,7 +118,6 @@ def loads(x: str) -> Any:
             if key:
                 if keys[-1] is not nothing:
                     raise ValueError("unfinished dict")
-                # empty dict
                 key = False
             oldobj = stack.pop()
             keys.pop()

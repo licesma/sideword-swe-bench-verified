@@ -1,12 +1,3 @@
-"""
-    sphinx.pycode
-    ~~~~~~~~~~~~~
-
-    Utilities parsing and analyzing Python code.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 import tokenize
@@ -25,16 +16,10 @@ from sphinx.pycode.parser import Parser
 
 
 class ModuleAnalyzer:
-    # cache for analyzer objects -- caches both by module and file name
     cache = {}  # type: Dict[Tuple[str, str], Any]
 
     @staticmethod
     def get_module_source(modname: str) -> Tuple[Optional[str], Optional[str]]:
-        """Try to find the source code for a module.
-
-        Returns ('filename', 'source'). One of it can be None if
-        no filename or source found
-        """
         try:
             mod = import_module(modname)
         except Exception as err:
@@ -42,22 +27,18 @@ class ModuleAnalyzer:
         loader = getattr(mod, '__loader__', None)
         filename = getattr(mod, '__file__', None)
         if loader and getattr(loader, 'get_source', None):
-            # prefer Native loader, as it respects #coding directive
             try:
                 source = loader.get_source(modname)
                 if source:
-                    # no exception and not None - it must be module source
                     return filename, source
             except ImportError:
-                pass  # Try other "source-mining" methods
+                pass
         if filename is None and loader and getattr(loader, 'get_filename', None):
-            # have loader, but no filename
             try:
                 filename = loader.get_filename(modname)
             except ImportError as err:
                 raise PycodeError('error getting filename for %r' % modname, err) from err
         if filename is None:
-            # all methods for getting filename failed, so raise...
             raise PycodeError('no source found for module %r' % modname)
         filename = path.normpath(path.abspath(filename))
         if filename.lower().endswith(('.pyo', '.pyc')):
@@ -128,10 +109,9 @@ class ModuleAnalyzer:
         return obj
 
     def __init__(self, source: IO, modname: str, srcname: str, decoded: bool = False) -> None:
-        self.modname = modname  # name of the module
-        self.srcname = srcname  # name of the source file
+        self.modname = modname
+        self.srcname = srcname
 
-        # cache the source code as well
         pos = source.tell()
         if not decoded:
             warnings.warn('decode option for ModuleAnalyzer is deprecated.',
@@ -143,7 +123,6 @@ class ModuleAnalyzer:
             self._encoding = None
             self.code = source.read()
 
-        # will be filled by analyze()
         self.annotations = None  # type: Dict[Tuple[str, str], str]
         self.attr_docs = None    # type: Dict[Tuple[str, str], List[str]]
         self.finals = None       # type: List[str]
@@ -153,13 +132,11 @@ class ModuleAnalyzer:
         self._analyzed = False
 
     def parse(self) -> None:
-        """Parse the source code."""
         warnings.warn('ModuleAnalyzer.parse() is deprecated.',
                       RemovedInSphinx50Warning, stacklevel=2)
         self.analyze()
 
     def analyze(self) -> None:
-        """Analyze the source code."""
         if self._analyzed:
             return None
 
@@ -184,12 +161,10 @@ class ModuleAnalyzer:
             raise PycodeError('parsing %r failed: %r' % (self.srcname, exc)) from exc
 
     def find_attr_docs(self) -> Dict[Tuple[str, str], List[str]]:
-        """Find class and module-level attributes and their documentation."""
         self.analyze()
         return self.attr_docs
 
     def find_tags(self) -> Dict[str, Tuple[str, int, int]]:
-        """Find class, function and method definitions and their location."""
         self.analyze()
         return self.tags
 

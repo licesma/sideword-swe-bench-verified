@@ -1,10 +1,3 @@
-"""
-    sphinx.ext.autodoc.directive
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    :copyright: Copyright 2007-2017 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import warnings
 from typing import Any, Callable, Dict, List, Set
@@ -24,14 +17,12 @@ from sphinx.util.docutils import SphinxDirective, switch_source_input
 from sphinx.util.nodes import nested_parse_with_titles
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
 
 logger = logging.getLogger(__name__)
 
 
-# common option names for autodoc directives
 AUTODOC_DEFAULT_OPTIONS = ['members', 'undoc-members', 'inherited-members',
                            'show-inheritance', 'private-members', 'special-members',
                            'ignore-module-all', 'exclude-members', 'member-order',
@@ -39,10 +30,8 @@ AUTODOC_DEFAULT_OPTIONS = ['members', 'undoc-members', 'inherited-members',
 
 
 class DummyOptionSpec(dict):
-    """An option_spec allows any options."""
 
     def __bool__(self) -> bool:
-        """Behaves like some options are defined."""
         return True
 
     def __getitem__(self, key: str) -> Callable[[str], str]:
@@ -50,7 +39,6 @@ class DummyOptionSpec(dict):
 
 
 class DocumenterBridge:
-    """A parameters container for Documenters."""
 
     def __init__(self, env: BuildEnvironment, reporter: Reporter, options: Options,
                  lineno: int, state: Any = None) -> None:
@@ -64,7 +52,6 @@ class DocumenterBridge:
         if state:
             self.state = state
         else:
-            # create fake object for self.state.document.settings.tab_width
             warnings.warn('DocumenterBridge requires a state object on instantiation.',
                           RemovedInSphinx40Warning, stacklevel=2)
             settings = Struct(tab_width=8)
@@ -77,7 +64,6 @@ class DocumenterBridge:
 
 def process_documenter_options(documenter: "Type[Documenter]", config: Config, options: Dict
                                ) -> Options:
-    """Recognize options of Documenter from user input."""
     for name in AUTODOC_DEFAULT_OPTIONS:
         if name not in documenter.option_spec:
             continue
@@ -91,11 +77,9 @@ def process_documenter_options(documenter: "Type[Documenter]", config: Config, o
 
 def parse_generated_content(state: RSTState, content: StringList, documenter: Documenter
                             ) -> List[Node]:
-    """Parse a generated content by Documenter."""
     with switch_source_input(state, content):
         if documenter.titles_allowed:
             node = nodes.section()  # type: Element
-            # necessary so that the child nodes get the right source/line set
             node.document = state.document
             nested_parse_with_titles(state, content, node)
         else:
@@ -107,11 +91,6 @@ def parse_generated_content(state: RSTState, content: StringList, documenter: Do
 
 
 class AutodocDirective(SphinxDirective):
-    """A directive class for all autodoc directives. It works as a dispatcher of Documenters.
-
-    It invokes a Documenter on running. After the processing, it parses and returns
-    the generated content by Documenter.
-    """
     option_spec = DummyOptionSpec()
     has_content = True
     required_arguments = 1
@@ -127,20 +106,16 @@ class AutodocDirective(SphinxDirective):
             source, lineno = (None, None)
         logger.debug('[autodoc] %s:%s: input:\n%s', source, lineno, self.block_text)
 
-        # look up target Documenter
-        objtype = self.name[4:]  # strip prefix (auto-).
+        objtype = self.name[4:]
         doccls = self.env.app.registry.documenters[objtype]
 
-        # process the options with the selected documenter's option_spec
         try:
             documenter_options = process_documenter_options(doccls, self.config, self.options)
         except (KeyError, ValueError, TypeError) as exc:
-            # an option is either unknown or has a wrong type
             logger.error('An option to %s is either unknown or has an invalid value: %s' %
                          (self.name, exc), location=(self.env.docname, lineno))
             return []
 
-        # generate the output
         params = DocumenterBridge(self.env, reporter, documenter_options, lineno, self.state)
         documenter = doccls(params, self.arguments[0])
         documenter.generate(more_content=self.content)
@@ -149,8 +124,6 @@ class AutodocDirective(SphinxDirective):
 
         logger.debug('[autodoc] output:\n%s', '\n'.join(params.result))
 
-        # record all filenames as dependencies -- this will at least
-        # partially make automatic invalidation possible
         for fn in params.filename_set:
             self.state.document.settings.record_dependencies.add(fn)
 

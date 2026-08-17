@@ -1,12 +1,3 @@
-"""
-    sphinx.util.stemmer
-    ~~~~~~~~~~~~~~~~~~~
-
-    Word stemming utilities for Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from sphinx.util.stemmer.porter import PorterStemmer
 
@@ -31,9 +22,6 @@ class PyStemmer(BaseStemmer):
 
 
 class StandardStemmer(PorterStemmer, BaseStemmer):
-    """All those porter stemmer implementations look hideous;
-    make at least the stem method nicer.
-    """
     def stem(self, word: str) -> str:  # type: ignore
         return super().stem(word, 0, len(word) - 1)
 

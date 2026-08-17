@@ -1,20 +1,4 @@
-"""
-    sphinx.search.ja
-    ~~~~~~~~~~~~~~~~
 
-    Japanese search language: includes routine to split words.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
-
-# Python Version of TinySegmenter
-# (http://chasen.org/~taku/software/TinySegmenter/)
-# TinySegmenter is super compact Japanese tokenizer.
-#
-# TinySegmenter was originally developed by Taku Kudo <taku(at)chasen.org>.
-# Python Version was developed by xnights <programming.magic(at)gmail.com>.
-# For details, see http://programming-magic.com/?id=170
 
 import os
 import re
@@ -43,11 +27,6 @@ class BaseSplitter:
         self.options = options
 
     def split(self, input: str) -> List[str]:
-        """
-        :param str input:
-        :return:
-        :rtype: list[str]
-        """
         raise NotImplementedError
 
 
@@ -117,7 +96,7 @@ class MecabSplitter(BaseSplitter):
         if self.ctypes_libmecab:
             self.ctypes_libmecab.mecab_destroy(self.ctypes_mecab)
 
-MeCabBinder = MecabSplitter  # keep backward compatibility until Sphinx-1.6
+MeCabBinder = MecabSplitter
 
 
 class JanomeSplitter(BaseSplitter):
@@ -407,20 +386,17 @@ class DefaultSplitter(BaseSplitter):
              '相': 753, '社': -507, '福': 974, '空': -822, '者': 1811, '連': 463,
              '郎': 1082, '１': -270, 'Ｅ１': 306, 'ﾙ': -673, 'ﾝ': -496}
 
-    # ctype_
     def ctype_(self, char: str) -> str:
         for pattern, value in self.patterns_.items():
             if pattern.match(char):
                 return value
         return 'O'
 
-    # ts_
     def ts_(self, dict: Dict[str, int], key: str) -> int:
         if key in dict:
             return dict[key]
         return 0
 
-    # segment
     def split(self, input: str) -> List[str]:
         if not input:
             return []
@@ -487,7 +463,6 @@ class DefaultSplitter(BaseSplitter):
             score += self.ts_(self.TC2__, c2 + c3 + c4)
             score += self.ts_(self.TC3__, c3 + c4 + c5)
             score += self.ts_(self.TC4__, c4 + c5 + c6)
-#           score += self.ts_(self.TC5__, c4 + c5 + c6)
             score += self.ts_(self.UQ1__, p1 + c1)
             score += self.ts_(self.UQ2__, p2 + c2)
             score += self.ts_(self.UQ1__, p3 + c3)
@@ -513,14 +488,10 @@ class DefaultSplitter(BaseSplitter):
         return result
 
 
-TinySegmenter = DefaultSplitter  # keep backward compatibility until Sphinx-1.6
+TinySegmenter = DefaultSplitter
 
 
 class SearchJapanese(SearchLanguage):
-    """
-    Japanese search implementation: uses no stemmer, but word splitting is quite
-    complicated.
-    """
     lang = 'ja'
     language_name = 'Japanese'
 

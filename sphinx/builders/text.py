@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.text
-    ~~~~~~~~~~~~~~~~~~~~
-
-    Plain-text Sphinx builder.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from os import path
 from typing import Any, Dict, Iterator, Set, Tuple
@@ -36,7 +27,6 @@ class TextBuilder(Builder):
     current_docname = None  # type: str
 
     def init(self) -> None:
-        # section numbers for headings in the currently visited document
         self.secnumbers = {}  # type: Dict[str, Tuple[int, ...]]
 
     def get_outdated_docs(self) -> Iterator[str]:
@@ -54,7 +44,6 @@ class TextBuilder(Builder):
                 if srcmtime > targetmtime:
                     yield docname
             except OSError:
-                # source doesn't exist anymore
                 pass
 
     def get_target_uri(self, docname: str, typ: str = None) -> str:

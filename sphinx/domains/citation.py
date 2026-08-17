@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.citation
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    The citation domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict, List, Set, Tuple, cast
 
@@ -21,7 +12,6 @@ from sphinx.util import logging
 from sphinx.util.nodes import copy_source_info, make_refnode
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
     from sphinx.builders import Builder
     from sphinx.environment import BuildEnvironment
@@ -31,7 +21,6 @@ logger = logging.getLogger(__name__)
 
 
 class CitationDomain(Domain):
-    """Domain for citations."""
 
     name = 'citation'
     label = 'citation'
@@ -59,7 +48,6 @@ class CitationDomain(Domain):
                 docnames.remove(docname)
 
     def merge_domaindata(self, docnames: List[str], otherdata: Dict) -> None:
-        # XXX duplicates?
         for key, data in otherdata['citations'].items():
             if data[0] in docnames:
                 self.citations[key] = data
@@ -108,26 +96,19 @@ class CitationDomain(Domain):
 
 
 class CitationDefinitionTransform(SphinxTransform):
-    """Mark citation definition labels as not smartquoted."""
     default_priority = 619
 
     def apply(self, **kwargs: Any) -> None:
         domain = cast(CitationDomain, self.env.get_domain('citation'))
         for node in self.document.traverse(nodes.citation):
-            # register citation node to domain
             node['docname'] = self.env.docname
             domain.note_citation(node)
 
-            # mark citation labels as not smartquoted
             label = cast(nodes.label, node[0])
             label['support_smartquotes'] = False
 
 
 class CitationReferenceTransform(SphinxTransform):
-    """
-    Replace citation references by pending_xref nodes before the default
-    docutils transform tries to resolve them.
-    """
     default_priority = 619
 
     def apply(self, **kwargs: Any) -> None:
@@ -143,7 +124,6 @@ class CitationReferenceTransform(SphinxTransform):
             copy_source_info(node, ref)
             node.replace_self(ref)
 
-            # register reference node to domain
             domain.note_citation_reference(ref)
 
 

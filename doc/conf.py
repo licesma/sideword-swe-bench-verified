@@ -1,4 +1,3 @@
-# Sphinx documentation build configuration file
 
 import re
 
@@ -72,7 +71,6 @@ latex_elements = {
     'passoptionstopackages': '\\PassOptionsToPackage{svgnames}{xcolor}',
     'preamble': '\\DeclareUnicodeCharacter{229E}{\\ensuremath{\\boxplus}}',
     'fvset': '\\fvset{fontsize=auto}',
-    # fix missing index entry due to RTD doing only once pdflatex after makeindex
     'printindex': r'''
 \IfFileExists{\jobname.ind}
              {\footnotesize\raggedright\printindex}
@@ -112,12 +110,10 @@ texinfo_documents = [
 
 intersphinx_mapping = {'python': ('https://docs.python.org/3/', None)}
 
-# Sphinx document translation with sphinx gettext feature uses these settings:
 locale_dirs = ['locale/']
 gettext_compact = False
 
 
-# -- Extension interface -------------------------------------------------------
 
 from sphinx import addnodes  # noqa
 
@@ -154,7 +150,6 @@ def setup(app):
     app.add_object_type('event', 'event', 'pair: %s; event', parse_event,
                         doc_field_types=[fdesc])
 
-    # workaround for RTD
     from sphinx.util import logging
     logger = logging.getLogger(__name__)
     app.info = lambda *args, **kwargs: logger.info(*args, **kwargs)

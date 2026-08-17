@@ -1,12 +1,3 @@
-"""
-    sphinx.deprecation
-    ~~~~~~~~~~~~~~~~~~
-
-    Sphinx deprecation classes and utilities.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import sys
 import warnings
@@ -14,8 +5,7 @@ from importlib import import_module
 from typing import Any, Dict
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
 
 class RemovedInSphinx40Warning(DeprecationWarning):
@@ -65,7 +55,6 @@ class _ModuleWrapper:
 
 
 class DeprecatedDict(dict):
-    """A deprecated dict which warns on each access."""
 
     def __init__(self, data: Dict, message: str, warning: "Type[Warning]") -> None:
         self.message = message

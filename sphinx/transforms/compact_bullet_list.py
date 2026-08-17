@@ -1,12 +1,3 @@
-"""
-    sphinx.transforms.compact_bullet_list
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Docutils transforms used by Sphinx when reading documents.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict, List, cast
 
@@ -19,11 +10,6 @@ from sphinx.transforms import SphinxTransform
 
 
 class RefOnlyListChecker(nodes.GenericNodeVisitor):
-    """Raise `nodes.NodeFound` if non-simple list item is encountered.
-
-    Here 'simple' means a list item containing only a paragraph with a
-    single reference in it.
-    """
 
     def default_visit(self, node: Node) -> None:
         raise nodes.NodeFound
@@ -48,16 +34,10 @@ class RefOnlyListChecker(nodes.GenericNodeVisitor):
         raise nodes.SkipChildren
 
     def invisible_visit(self, node: Node) -> None:
-        """Invisible nodes should be ignored."""
         pass
 
 
 class RefOnlyBulletListTransform(SphinxTransform):
-    """Change refonly bullet lists to use compact_paragraphs.
-
-    Specifically implemented for 'Indices and Tables' section, which looks
-    odd when html_compact_lists is false.
-    """
     default_priority = 100
 
     def apply(self, **kwargs: Any) -> None:
@@ -65,7 +45,6 @@ class RefOnlyBulletListTransform(SphinxTransform):
             return
 
         def check_refonly_list(node: Node) -> bool:
-            """Check for list with only references in it."""
             visitor = RefOnlyListChecker(self.document)
             try:
                 node.walk(visitor)

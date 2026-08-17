@@ -1,12 +1,3 @@
-"""
-    sphinx.domains.std
-    ~~~~~~~~~~~~~~~~~~
-
-    The standard domain.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import re
 import unicodedata
@@ -32,8 +23,7 @@ from sphinx.util.nodes import clean_astext, make_id, make_refnode
 from sphinx.util.typing import RoleFunction
 
 if False:
-    # For type annotation
-    from typing import Type  # for python3.5.1
+    from typing import Type
 
     from sphinx.application import Sphinx
     from sphinx.builders import Builder
@@ -42,16 +32,11 @@ if False:
 logger = logging.getLogger(__name__)
 
 
-# RE for option descriptions
 option_desc_re = re.compile(r'((?:/|--|-|\+)?[^\s=[]+)(=?\s*.*)')
-# RE for grammar tokens
 token_re = re.compile(r'`(\w+)`', re.U)
 
 
 class GenericObject(ObjectDescription):
-    """
-    A generic x-ref directive registered with Sphinx.add_object_type().
-    """
     indextemplate = ''
     parse_node = None  # type: Callable[[GenericObject, BuildEnvironment, str, desc_signature], str]  # NOQA
 
@@ -61,7 +46,6 @@ class GenericObject(ObjectDescription):
         else:
             signode.clear()
             signode += addnodes.desc_name(sig, sig)
-            # normalize whitespace like XRefRole does
             name = ws_re.sub(' ', sig)
         return name
 
@@ -69,8 +53,6 @@ class GenericObject(ObjectDescription):
         node_id = make_id(self.env, self.state.document, self.objtype, name)
         signode['ids'].append(node_id)
 
-        # Assign old styled node_id not to break old hyperlinks (if possible)
-        # Note: Will be removed in Sphinx-5.0 (RemovedInSphinx50Warning)
         old_node_id = self.make_old_id(name)
         if old_node_id not in self.state.document.ids and old_node_id not in signode['ids']:
             signode['ids'].append(old_node_id)
@@ -91,11 +73,6 @@ class GenericObject(ObjectDescription):
         std.note_object(self.objtype, name, node_id, location=signode)
 
     def make_old_id(self, name: str) -> str:
-        """Generate old styled node_id for generic objects.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return self.objtype + '-' + name
 
 
@@ -104,9 +81,6 @@ class EnvVar(GenericObject):
 
 
 class EnvVarXRefRole(XRefRole):
-    """
-    Cross-referencing role for environment variables (adds an index entry).
-    """
 
     def result_nodes(self, document: nodes.document, env: "BuildEnvironment", node: Element,
                      is_ref: bool) -> Tuple[List[Node], List[system_message]]:
@@ -125,9 +99,6 @@ class EnvVarXRefRole(XRefRole):
 
 
 class Target(SphinxDirective):
-    """
-    Generic target for user-defined cross-reference types.
-    """
     indextemplate = ''
 
     has_content = False
@@ -137,14 +108,11 @@ class Target(SphinxDirective):
     option_spec = {}  # type: Dict
 
     def run(self) -> List[Node]:
-        # normalize whitespace in fullname like XRefRole does
         fullname = ws_re.sub(' ', self.arguments[0].strip())
         node_id = make_id(self.env, self.state.document, self.name, fullname)
         node = nodes.target('', '', ids=[node_id])
         self.set_source_info(node)
 
-        # Assign old styled node_id not to break old hyperlinks (if possible)
-        # Note: Will be removed in Sphinx-5.0 (RemovedInSphinx50Warning)
         old_node_id = self.make_old_id(fullname)
         if old_node_id not in self.state.document.ids and old_node_id not in node['ids']:
             node['ids'].append(old_node_id)
@@ -170,21 +138,12 @@ class Target(SphinxDirective):
         return ret
 
     def make_old_id(self, name: str) -> str:
-        """Generate old styled node_id for targets.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return self.name + '-' + name
 
 
 class Cmdoption(ObjectDescription):
-    """
-    Description of a command-line option (.. option).
-    """
 
     def handle_signature(self, sig: str, signode: desc_signature) -> str:
-        """Transform an option description into RST nodes."""
         count = 0
         firstname = ''
         for potential_option in sig.split(', '):
@@ -235,7 +194,6 @@ class Cmdoption(ObjectDescription):
             domain.add_program_option(currprogram, optname,
                                       self.env.docname, signode['ids'][0])
 
-        # create an index entry
         if currprogram:
             descr = _('%s command line option') % currprogram
         else:
@@ -245,18 +203,10 @@ class Cmdoption(ObjectDescription):
             self.indexnode['entries'].append(('pair', entry, signode['ids'][0], '', None))
 
     def make_old_id(self, prefix: str, optname: str) -> str:
-        """Generate old styled node_id for cmdoption.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return nodes.make_id(prefix + '-' + optname)
 
 
 class Program(SphinxDirective):
-    """
-    Directive to name the program for which options are documented.
-    """
 
     has_content = False
     required_arguments = 1
@@ -281,7 +231,6 @@ class OptionXRefRole(XRefRole):
 
 
 def split_term_classifiers(line: str) -> List[Optional[str]]:
-    # split line into a term and classifiers. if no classifier, None is used..
     parts = re.split(' +: +', line) + [None]
     return parts
 
@@ -289,15 +238,12 @@ def split_term_classifiers(line: str) -> List[Optional[str]]:
 def make_glossary_term(env: "BuildEnvironment", textnodes: Iterable[Node], index_key: str,
                        source: str, lineno: int, node_id: str = None,
                        document: nodes.document = None) -> nodes.term:
-    # get a text-only representation of the term and register it
-    # as a cross-reference target
     term = nodes.term('', '', *textnodes)
     term.source = source
     term.line = lineno
     termtext = term.astext()
 
     if node_id:
-        # node_id is given from outside (mainly i18n module), use it forcedly
         term['ids'].append(node_id)
     elif document:
         node_id = make_id(env, document, 'term', termtext)
@@ -309,7 +255,6 @@ def make_glossary_term(env: "BuildEnvironment", textnodes: Iterable[Node], index
         gloss_entries = env.temp_data.setdefault('gloss_entries', set())
         node_id = nodes.make_id('term-' + termtext)
         if node_id == 'term':
-            # "term" is not good for node_id.  Generate it by sequence number instead.
             node_id = 'term-%d' % env.new_serialno('glossary')
 
         while node_id in gloss_entries:
@@ -320,7 +265,6 @@ def make_glossary_term(env: "BuildEnvironment", textnodes: Iterable[Node], index
     std = cast(StandardDomain, env.get_domain('std'))
     std.note_object('term', termtext, node_id, location=term)
 
-    # add an index entry too
     indexnode = addnodes.index()
     indexnode['entries'] = [('single', termtext, node_id, 'main', index_key)]
     indexnode.source, indexnode.line = term.source, term.line
@@ -330,10 +274,6 @@ def make_glossary_term(env: "BuildEnvironment", textnodes: Iterable[Node], index
 
 
 class Glossary(SphinxDirective):
-    """
-    Directive to create a glossary with cross-reference targets for :term:
-    roles.
-    """
 
     has_content = True
     required_arguments = 0
@@ -347,34 +287,25 @@ class Glossary(SphinxDirective):
         node = addnodes.glossary()
         node.document = self.state.document
 
-        # This directive implements a custom format of the reST definition list
-        # that allows multiple lines of terms before the definition.  This is
-        # easy to parse since we know that the contents of the glossary *must
-        # be* a definition list.
 
-        # first, collect single entries
         entries = []  # type: List[Tuple[List[Tuple[str, str, int]], StringList]]
         in_definition = True
         in_comment = False
         was_empty = True
         messages = []  # type: List[Node]
         for line, (source, lineno) in zip(self.content, self.content.items):
-            # empty line -> add to last definition
             if not line:
                 if in_definition and entries:
                     entries[-1][1].append('', source, lineno)
                 was_empty = True
                 continue
-            # unindented line -> a term
             if line and not line[0].isspace():
-                # enable comments
                 if line.startswith('.. '):
                     in_comment = True
                     continue
                 else:
                     in_comment = False
 
-                # first term of definition
                 if in_definition:
                     if not was_empty:
                         messages.append(self.state.reporter.warning(
@@ -382,7 +313,6 @@ class Glossary(SphinxDirective):
                             source=source, line=lineno))
                     entries.append(([(line, source, lineno)], StringList()))
                     in_definition = False
-                # second term and following
                 else:
                     if was_empty:
                         messages.append(self.state.reporter.warning(
@@ -398,7 +328,6 @@ class Glossary(SphinxDirective):
                 pass
             else:
                 if not in_definition:
-                    # first line of definition, determines indentation
                     in_definition = True
                     indent_len = len(line) - len(line.lstrip())
                 if entries:
@@ -409,7 +338,6 @@ class Glossary(SphinxDirective):
                         source=source, line=lineno))
             was_empty = False
 
-        # now, parse all the entries into a big definition list
         items = []
         for terms, definition in entries:
             termtexts = []          # type: List[str]
@@ -417,11 +345,8 @@ class Glossary(SphinxDirective):
             system_messages = []    # type: List[Node]
             for line, source, lineno in terms:
                 parts = split_term_classifiers(line)
-                # parse the term with inline markup
-                # classifiers (parts[1:]) will not be shown on doctree
                 textnodes, sysmsg = self.state.inline_text(parts[0], lineno)
 
-                # use first classifier as a index key
                 term = make_glossary_term(self.env, textnodes, parts[1], source, lineno,
                                           document=self.state.document)
                 term.rawsource = line
@@ -470,9 +395,6 @@ def token_xrefs(text: str, productionGroup: str = '') -> List[Node]:
 
 
 class ProductionList(SphinxDirective):
-    """
-    Directive to list grammar productions.
-    """
 
     has_content = False
     required_arguments = 1
@@ -484,7 +406,6 @@ class ProductionList(SphinxDirective):
         domain = cast(StandardDomain, self.env.get_domain('std'))
         node = addnodes.productionlist()  # type: Element
         self.set_source_info(node)
-        # The backslash handling is from ObjectDescription.get_signatures
         nl_escape_re = re.compile(r'\\\n')
         lines = nl_escape_re.sub('', self.arguments[0]).split('\n')
 
@@ -507,8 +428,6 @@ class ProductionList(SphinxDirective):
                 node_id = make_id(self.env, self.state.document, prefix, name)
                 subnode['ids'].append(node_id)
 
-                # Assign old styled node_id not to break old hyperlinks (if possible)
-                # Note: Will be removed in Sphinx-5.0 (RemovedInSphinx50Warning)
                 old_node_id = self.make_old_id(name)
                 if (old_node_id not in self.state.document.ids and
                         old_node_id not in subnode['ids']):
@@ -526,18 +445,13 @@ class ProductionList(SphinxDirective):
         return [node]
 
     def make_old_id(self, token: str) -> str:
-        """Generate old styled node_id for tokens.
-
-        .. note:: Old Styled node_id was used until Sphinx-3.0.
-                  This will be removed in Sphinx-5.0.
-        """
         return nodes.make_id('grammar-token-' + token)
 
 
 class TokenXRefRole(XRefRole):
     def process_link(self, env: "BuildEnvironment", refnode: Element, has_explicit_title: bool,
                      title: str, target: str) -> Tuple[str, str]:
-        target = target.lstrip('~')  # a title-specific thing
+        target = target.lstrip('~')
         if not self.has_explicit_title and title[0] == '~':
             if ':' in title:
                 _, title = title.split(':')
@@ -547,10 +461,6 @@ class TokenXRefRole(XRefRole):
 
 
 class StandardDomain(Domain):
-    """
-    Domain for all objects that don't fit into another domain or are added
-    via the application interface.
-    """
 
     name = 'std'
     label = 'Default'
@@ -567,7 +477,7 @@ class StandardDomain(Domain):
 
     directives = {
         'program': Program,
-        'cmdoption': Cmdoption,  # old name for backwards compatibility
+        'cmdoption': Cmdoption,
         'option': Cmdoption,
         'envvar': EnvVar,
         'glossary': Glossary,
@@ -576,32 +486,26 @@ class StandardDomain(Domain):
     roles = {
         'option':  OptionXRefRole(warn_dangling=True),
         'envvar':  EnvVarXRefRole(),
-        # links to tokens in grammar productions
         'token':   TokenXRefRole(),
-        # links to terms in glossary
         'term':    XRefRole(innernodeclass=nodes.inline,
                             warn_dangling=True),
-        # links to headings or arbitrary labels
         'ref':     XRefRole(lowercase=True, innernodeclass=nodes.inline,
                             warn_dangling=True),
-        # links to labels of numbered figures, tables and code-blocks
         'numref':  XRefRole(lowercase=True,
                             warn_dangling=True),
-        # links to labels, without a different title
         'keyword': XRefRole(warn_dangling=True),
-        # links to documents
         'doc':     XRefRole(warn_dangling=True, innernodeclass=nodes.inline),
     }  # type: Dict[str, Union[RoleFunction, XRefRole]]
 
     initial_data = {
-        'progoptions': {},      # (program, name) -> docname, labelid
-        'objects': {},          # (type, name) -> docname, labelid
-        'labels': {             # labelname -> docname, labelid, sectionname
+        'progoptions': {},
+        'objects': {},
+        'labels': {
             'genindex': ('genindex', '', _('Index')),
             'modindex': ('py-modindex', '', _('Module Index')),
             'search':   ('search', '', _('Search Page')),
         },
-        'anonlabels': {         # labelname -> docname, labelid
+        'anonlabels': {
             'genindex': ('genindex', ''),
             'modindex': ('py-modindex', ''),
             'search':   ('search', ''),
@@ -616,7 +520,7 @@ class StandardDomain(Domain):
         'option': 'unknown option: %(target)s',
     }
 
-    enumerable_nodes = {  # node_class -> (figtype, title_getter)
+    enumerable_nodes = {
         nodes.figure: ('figure', None),
         nodes.table: ('table', None),
         nodes.container: ('code-block', None),
@@ -625,27 +529,12 @@ class StandardDomain(Domain):
     def __init__(self, env: "BuildEnvironment") -> None:
         super().__init__(env)
 
-        # set up enumerable nodes
-        self.enumerable_nodes = copy(self.enumerable_nodes)  # create a copy for this instance
+        self.enumerable_nodes = copy(self.enumerable_nodes)
         for node, settings in env.app.registry.enumerable_nodes.items():
             self.enumerable_nodes[node] = settings
 
     def note_hyperlink_target(self, name: str, docname: str, node_id: str,
                               title: str = '') -> None:
-        """Add a hyperlink target for cross reference.
-
-        .. warning::
-
-           This is only for internal use.  Please don't use this from your extension.
-           ``document.note_explicit_target()`` or ``note_implicit_target()`` are recommended to
-           add a hyperlink target to the document.
-
-           This only adds a hyperlink target to the StandardDomain.  And this does not add a
-           node_id to node.  Therefore, it is very fragile to calling this without
-           understanding hyperlink target framework in both docutils and Sphinx.
-
-        .. versionadded:: 3.0
-        """
         if name in self.anonlabels and self.anonlabels[name] != (docname, node_id):
             logger.warning(__('duplicate label %s, other instance in %s'),
                            name, self.env.doc2path(self.anonlabels[name][0]))
@@ -656,14 +545,10 @@ class StandardDomain(Domain):
 
     @property
     def objects(self) -> Dict[Tuple[str, str], Tuple[str, str]]:
-        return self.data.setdefault('objects', {})  # (objtype, name) -> docname, labelid
+        return self.data.setdefault('objects', {})
 
     def note_object(self, objtype: str, name: str, labelid: str, location: Any = None
                     ) -> None:
-        """Note a generic object for cross reference.
-
-        .. versionadded:: 3.0
-        """
         if (objtype, name) in self.objects:
             docname = self.objects[objtype, name][0]
             logger.warning(__('duplicate %s description of %s, other instance in %s'),
@@ -677,15 +562,15 @@ class StandardDomain(Domain):
 
     @property
     def progoptions(self) -> Dict[Tuple[str, str], Tuple[str, str]]:
-        return self.data.setdefault('progoptions', {})  # (program, name) -> docname, labelid
+        return self.data.setdefault('progoptions', {})
 
     @property
     def labels(self) -> Dict[str, Tuple[str, str, str]]:
-        return self.data.setdefault('labels', {})  # labelname -> docname, labelid, sectionname
+        return self.data.setdefault('labels', {})
 
     @property
     def anonlabels(self) -> Dict[str, Tuple[str, str]]:
-        return self.data.setdefault('anonlabels', {})  # labelname -> docname, labelid
+        return self.data.setdefault('anonlabels', {})
 
     def clear_doc(self, docname: str) -> None:
         key = None  # type: Any
@@ -703,7 +588,6 @@ class StandardDomain(Domain):
                 del self.anonlabels[key]
 
     def merge_domaindata(self, docnames: List[str], otherdata: Dict) -> None:
-        # XXX duplicates?
         for key, data in otherdata['progoptions'].items():
             if data[0] in docnames:
                 self.progoptions[key] = data
@@ -726,14 +610,11 @@ class StandardDomain(Domain):
                 continue
             node = document.ids[labelid]
             if isinstance(node, nodes.target) and 'refid' in node:
-                # indirect hyperlink targets
                 node = document.ids.get(node['refid'])
                 labelid = node['names'][0]
             if (node.tagname == 'footnote' or
                     'refuri' in node or
                     node.tagname.startswith('desc_')):
-                # ignore footnote labels, labels automatically generated from a
-                # link and object descriptions
                 continue
             if name in self.labels:
                 logger.warning(__('duplicate label %s, other instance in %s'),
@@ -752,7 +633,6 @@ class StandardDomain(Domain):
                 if toctree and toctree.get('caption'):
                     sectname = toctree.get('caption')
                 else:
-                    # anonymous-only labels
                     continue
             self.labels[name] = docname, labelid, sectname
 
@@ -771,9 +651,6 @@ class StandardDomain(Domain):
         if docname == fromdocname:
             newnode['refid'] = labelid
         else:
-            # set more info in contnode; in case the
-            # get_relative_uri call raises NoUri,
-            # the builder will then have to resolve these
             contnode = pending_xref('')
             contnode['refdocname'] = docname
             contnode['refsectname'] = sectname
@@ -812,13 +689,9 @@ class StandardDomain(Domain):
                           builder: "Builder", typ: str, target: str, node: pending_xref,
                           contnode: Element) -> Element:
         if node['refexplicit']:
-            # reference to anonymous label; the reference uses
-            # the supplied link caption
             docname, labelid = self.anonlabels.get(target, ('', ''))
             sectname = node.astext()
         else:
-            # reference to named label; the final node will
-            # contain the section name after the label
             docname, labelid, sectname = self.labels.get(target, ('', '', ''))
         if not docname:
             return None
@@ -868,13 +741,11 @@ class StandardDomain(Domain):
             else:
                 fignum = '.'.join(map(str, fignumber))
                 if '{name}' in title or 'number' in title:
-                    # new style format (cf. "Fig.{number}")
                     if figname:
                         newtitle = title.format(name=figname, number=fignum)
                     else:
                         newtitle = title.format(number=fignum)
                 else:
-                    # old style format (cf. "Fig.%s")
                     newtitle = title % fignum
         except KeyError as exc:
             logger.warning(__('invalid numfig_format: %s (%r)'), title, exc, location=node)
@@ -891,7 +762,6 @@ class StandardDomain(Domain):
     def _resolve_keyword_xref(self, env: "BuildEnvironment", fromdocname: str,
                               builder: "Builder", typ: str, target: str,
                               node: pending_xref, contnode: Element) -> Element:
-        # keywords are oddballs: they are referenced by named labels
         docname, labelid, _ = self.labels.get(target, ('', '', ''))
         if not docname:
             return None
@@ -901,14 +771,12 @@ class StandardDomain(Domain):
     def _resolve_doc_xref(self, env: "BuildEnvironment", fromdocname: str,
                           builder: "Builder", typ: str, target: str,
                           node: pending_xref, contnode: Element) -> Element:
-        # directly reference to document by source name; can be absolute or relative
         refdoc = node.get('refdoc', fromdocname)
         docname = docname_join(refdoc, node['reftarget'])
         if docname not in env.all_docs:
             return None
         else:
             if node['refexplicit']:
-                # reference with explicit title
                 caption = node.astext()
             else:
                 caption = clean_astext(env.titles[docname])
@@ -978,14 +846,13 @@ class StandardDomain(Domain):
                          builder: "Builder", target: str, node: pending_xref,
                          contnode: Element) -> List[Tuple[str, Element]]:
         results = []  # type: List[Tuple[str, Element]]
-        ltarget = target.lower()  # :ref: lowercases its target automatically
-        for role in ('ref', 'option'):  # do not try "keyword"
+        ltarget = target.lower()
+        for role in ('ref', 'option'):
             res = self.resolve_xref(env, fromdocname, builder, role,
                                     ltarget if role == 'ref' else target,
                                     node, contnode)
             if res:
                 results.append(('std:' + role, res))
-        # all others
         for objtype in self.object_types:
             key = (objtype, target)
             if objtype == 'term':
@@ -998,7 +865,6 @@ class StandardDomain(Domain):
         return results
 
     def get_objects(self) -> Iterator[Tuple[str, str, str, str, str, int]]:
-        # handle the special 'doc' reference here
         for doc in self.env.all_docs:
             yield (doc, clean_astext(self.env.titles[doc]), 'doc', doc, '', -1)
         for (prog, option), info in self.progoptions.items():
@@ -1012,21 +878,18 @@ class StandardDomain(Domain):
                    self.object_types[type].attrs['searchprio'])
         for name, (docname, labelid, sectionname) in self.labels.items():
             yield (name, sectionname, 'label', docname, labelid, -1)
-        # add anonymous-only labels as well
         non_anon_labels = set(self.labels)
         for name, (docname, labelid) in self.anonlabels.items():
             if name not in non_anon_labels:
                 yield (name, name, 'label', docname, labelid, -1)
 
     def get_type_name(self, type: ObjType, primary: bool = False) -> str:
-        # never prepend "Default"
         return type.lname
 
     def is_enumerable_node(self, node: Node) -> bool:
         return node.__class__ in self.enumerable_nodes
 
     def get_numfig_title(self, node: Node) -> str:
-        """Get the title of enumerable nodes to refer them using its title"""
         if self.is_enumerable_node(node):
             elem = cast(Element, node)
             _, title_getter = self.enumerable_nodes.get(elem.__class__, (None, None))
@@ -1040,7 +903,6 @@ class StandardDomain(Domain):
         return None
 
     def get_enumerable_node_type(self, node: Node) -> str:
-        """Get type of enumerable nodes."""
         def has_child(node: Element, cls: "Type") -> bool:
             return any(isinstance(child, cls) for child in node)
 
@@ -1049,7 +911,6 @@ class StandardDomain(Domain):
         elif (isinstance(node, nodes.container) and
               'literal_block' in node and
               has_child(node, nodes.literal_block)):
-            # given node is a code-block having caption
             return 'code-block'
         else:
             figtype, _ = self.enumerable_nodes.get(node.__class__, (None, None))
@@ -1061,11 +922,10 @@ class StandardDomain(Domain):
             if builder.name == 'latex':
                 return tuple()
             elif docname not in env.toc_secnumbers:
-                raise ValueError  # no number assigned
+                raise ValueError
             else:
                 anchorname = '#' + target_node['ids'][0]
                 if anchorname not in env.toc_secnumbers[docname]:
-                    # try first heading which has no anchor
                     return env.toc_secnumbers[docname].get('')
                 else:
                     return env.toc_secnumbers[docname].get(anchorname)
@@ -1074,8 +934,6 @@ class StandardDomain(Domain):
                 figure_id = target_node['ids'][0]
                 return env.toc_fignumbers[docname][figtype][figure_id]
             except (KeyError, IndexError) as exc:
-                # target_node is found, but fignumber is not assigned.
-                # Maybe it is defined in orphaned document.
                 raise ValueError from exc
 
     def get_full_qualified_name(self, node: Element) -> str:

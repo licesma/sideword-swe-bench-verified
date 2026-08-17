@@ -1,12 +1,3 @@
-"""
-    sphinx.util.compat
-    ~~~~~~~~~~~~~~~~~~
-
-    modules for backward compatibility
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import sys
 import warnings
@@ -19,25 +10,16 @@ from sphinx.deprecation import RemovedInSphinx40Warning
 from sphinx.transforms import SphinxTransform
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 
 def register_application_for_autosummary(app: "Sphinx") -> None:
-    """Register application object to autosummary module.
-
-    Since Sphinx-1.7, documenters and attrgetters are registered into
-    application object.  As a result, the arguments of
-    ``get_documenter()`` has been changed.  To keep compatibility,
-    this handler registers application object to the module.
-    """
     if 'sphinx.ext.autosummary' in sys.modules:
         from sphinx.ext import autosummary
         autosummary._app = app
 
 
 class IndexEntriesMigrator(SphinxTransform):
-    """Migrating indexentries from old style (4columns) to new style (5columns)."""
     default_priority = 700
 
     def apply(self, **kwargs: Any) -> None:

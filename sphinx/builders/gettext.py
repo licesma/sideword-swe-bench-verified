@@ -1,12 +1,3 @@
-"""
-    sphinx.builders.gettext
-    ~~~~~~~~~~~~~~~~~~~~~~~
-
-    The MessageCatalogBuilder class.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from codecs import open
 from collections import OrderedDict, defaultdict
@@ -34,8 +25,7 @@ from sphinx.util.tags import Tags
 from sphinx.util.template import SphinxRenderer
 
 if False:
-    # For type annotation
-    from typing import DefaultDict  # for python3.5.1
+    from typing import DefaultDict
 
 logger = logging.getLogger(__name__)
 
@@ -58,11 +48,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-"""[1:]  # RemovedInSphinx40Warning
+"""[1:]
 
 
 class Message:
-    """An entry of translatable message."""
     def __init__(self, text: str, locations: List[Tuple[str, int]], uuids: List[str]):
         self.text = text
         self.locations = locations
@@ -70,20 +59,15 @@ class Message:
 
 
 class Catalog:
-    """Catalog of translatable messages."""
 
     def __init__(self) -> None:
         self.messages = []  # type: List[str]
-                            # retain insertion order, a la OrderedDict
         self.metadata = OrderedDict()   # type: Dict[str, List[Tuple[str, int, str]]]
-                                        # msgid -> file, line, uid
 
     def add(self, msg: str, origin: Union[Element, "MsgOrigin"]) -> None:
         if not hasattr(origin, 'uid'):
-            # Nodes that are replicated like todo don't have a uid,
-            # however i18n is also unnecessary.
             return
-        if msg not in self.metadata:  # faster lookup in hash
+        if msg not in self.metadata:
             self.messages.append(msg)
             self.metadata[msg] = []
         self.metadata[msg].append((origin.source, origin.line, origin.uid))  # type: ignore
@@ -96,9 +80,6 @@ class Catalog:
 
 
 class MsgOrigin:
-    """
-    Origin holder for Catalog message origin.
-    """
 
     def __init__(self, source: str, line: int) -> None:
         self.source = source
@@ -118,7 +99,6 @@ class GettextRenderer(SphinxRenderer):
             s = s.replace('"', r'\"')
             return s.replace('\n', '\\n"\n"')
 
-        # use texescape as escape filter
         self.env.filters['e'] = escape
         self.env.filters['escape'] = escape
 
@@ -131,23 +111,14 @@ class GettextRenderer(SphinxRenderer):
 
 
 class I18nTags(Tags):
-    """Dummy tags module for I18nBuilder.
-
-    To translate all text inside of only nodes, this class
-    always returns True value even if no tags are defined.
-    """
     def eval_condition(self, condition: Any) -> bool:
         return True
 
 
 class I18nBuilder(Builder):
-    """
-    General i18n builder.
-    """
     name = 'i18n'
     versioning_method = 'text'
     versioning_compare = None   # type: bool
-                                # be set by `gettext_uuid`
     use_message_catalog = False
 
     def init(self) -> None:
@@ -181,23 +152,17 @@ class I18nBuilder(Builder):
             catalog.add(msg, node)
 
         if 'index' in self.env.config.gettext_additional_targets:
-            # Extract translatable messages from index entries.
             for node, entries in traverse_translatable_index(doctree):
                 for typ, msg, tid, main, key_ in entries:
                     for m in split_index_msg(typ, msg):
                         if typ == 'pair' and m in pairindextypes.values():
-                            # avoid built-in translated message was incorporated
-                            # in 'sphinx.util.nodes.process_index_entry'
                             continue
                         catalog.add(m, node)
 
 
-# determine tzoffset once to remain unaffected by DST change during build
 timestamp = time()
 tzdelta = datetime.fromtimestamp(timestamp) - \
     datetime.utcfromtimestamp(timestamp)
-# set timestamp from SOURCE_DATE_EPOCH if set
-# see https://reproducible-builds.org/specs/source-date-epoch/
 source_date_epoch = getenv('SOURCE_DATE_EPOCH')
 if source_date_epoch is not None:
     timestamp = float(source_date_epoch)
@@ -238,9 +203,6 @@ def should_write(filepath: str, new_content: str) -> bool:
 
 
 class MessageCatalogBuilder(I18nBuilder):
-    """
-    Builds gettext-style message catalogs (.pot files).
-    """
     name = 'gettext'
     epilog = __('The message catalogs are in %(outdir)s.')
 
@@ -300,7 +262,6 @@ class MessageCatalogBuilder(I18nBuilder):
                                                    "darkgreen", len(self.catalogs),
                                                    self.app.verbosity,
                                                    lambda textdomain__: textdomain__[0]):
-            # noop if config.gettext_compact is set
             ensuredir(path.join(self.outdir, path.dirname(textdomain)))
 
             context['messages'] = list(catalog)

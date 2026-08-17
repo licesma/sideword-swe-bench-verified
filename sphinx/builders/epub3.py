@@ -1,13 +1,3 @@
-"""
-    sphinx.builders.epub3
-    ~~~~~~~~~~~~~~~~~~~~~
-
-    Build epub3 files.
-    Originally derived from epub.py.
-
-    :copyright: Copyright 2007-2015 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import html
 import warnings
@@ -31,7 +21,6 @@ logger = logging.getLogger(__name__)
 
 NavPoint = namedtuple('NavPoint', ['text', 'refuri', 'children'])
 
-# writing modes
 PAGE_PROGRESSION_DIRECTIONS = {
     'horizontal': 'ltr',
     'vertical': 'rtl',
@@ -54,13 +43,6 @@ HTML_TAG = (
 
 
 class Epub3Builder(_epub_base.EpubBuilder):
-    """
-    Builder that outputs epub3 files.
-
-    It creates the metainfo files content.opf, nav.xhtml, toc.ncx, mimetype,
-    and META-INF/container.xml. Afterwards, all necessary files are zipped to
-    an epub file.
-    """
     name = 'epub'
     epilog = __('The ePub file is in %(outdir)s.')
 
@@ -70,9 +52,7 @@ class Epub3Builder(_epub_base.EpubBuilder):
     html_tag = HTML_TAG
     use_meta_charset = True
 
-    # Finish by building the epub file
     def handle_finish(self) -> None:
-        """Create the metainfo files and finally the epub."""
         self.get_toc()
         self.build_mimetype()
         self.build_container()
@@ -86,9 +66,6 @@ class Epub3Builder(_epub_base.EpubBuilder):
                       RemovedInSphinx40Warning, stacklevel=2)
 
     def content_metadata(self) -> Dict:
-        """Create a dictionary with all metadata for the content.opf
-        file properly escaped.
-        """
         writing_mode = self.config.epub_writing_mode
 
         metadata = super().content_metadata()
@@ -111,15 +88,6 @@ class Epub3Builder(_epub_base.EpubBuilder):
         self.globalcontext['skip_ua_compatible'] = True
 
     def build_navlist(self, navnodes: List[Dict[str, Any]]) -> List[NavPoint]:
-        """Create the toc navigation structure.
-
-        This method is almost same as build_navpoints method in epub.py.
-        This is because the logical navigation structure of epub3 is not
-        different from one of epub2.
-
-        The difference from build_navpoints method is templates which are used
-        when generating navigation documents.
-        """
         navstack = []  # type: List[NavPoint]
         navstack.append(NavPoint('', '', []))
         level = 0
@@ -153,9 +121,6 @@ class Epub3Builder(_epub_base.EpubBuilder):
         return navstack[0].children
 
     def navigation_doc_metadata(self, navlist: List[NavPoint]) -> Dict:
-        """Create a dictionary with all metadata for the nav.xhtml file
-        properly escaped.
-        """
         metadata = {}  # type: Dict
         metadata['lang'] = html.escape(self.config.epub_language)
         metadata['toc_locale'] = html.escape(self.guide_titles['toc'])
@@ -163,7 +128,6 @@ class Epub3Builder(_epub_base.EpubBuilder):
         return metadata
 
     def build_navigation_doc(self, outdir: str = None, outname: str = 'nav.xhtml') -> None:
-        """Write the metainfo file nav.xhtml."""
         if outdir:
             warnings.warn('The arguments of Epub3Builder.build_navigation_doc() '
                           'is deprecated.', RemovedInSphinx40Warning, stacklevel=2)
@@ -179,14 +143,12 @@ class Epub3Builder(_epub_base.EpubBuilder):
             refnodes = self.get_refnodes(doctree, [])
             self.toc_add_files(refnodes)
         else:
-            # 'includehidden'
             refnodes = self.refnodes
         navlist = self.build_navlist(refnodes)
         copy_asset_file(path.join(self.template_dir, 'nav.xhtml_t'),
                         path.join(outdir, outname),
                         self.navigation_doc_metadata(navlist))
 
-        # Add nav.xhtml to epub file
         if outname not in self.files:
             self.files.append(outname)
 
@@ -195,43 +157,32 @@ def validate_config_values(app: Sphinx) -> None:
     if app.builder.name != 'epub':
         return
 
-    # <package> lang attribute, dc:language
     if not app.config.epub_language:
         logger.warning(__('conf value "epub_language" (or "language") '
                           'should not be empty for EPUB3'))
-    # <package> unique-identifier attribute
     if not xmlname_checker().match(app.config.epub_uid):
         logger.warning(__('conf value "epub_uid" should be XML NAME for EPUB3'))
-    # dc:title
     if not app.config.epub_title:
         logger.warning(__('conf value "epub_title" (or "html_title") '
                           'should not be empty for EPUB3'))
-    # dc:creator
     if not app.config.epub_author:
         logger.warning(__('conf value "epub_author" should not be empty for EPUB3'))
-    # dc:contributor
     if not app.config.epub_contributor:
         logger.warning(__('conf value "epub_contributor" should not be empty for EPUB3'))
-    # dc:description
     if not app.config.epub_description:
         logger.warning(__('conf value "epub_description" should not be empty for EPUB3'))
-    # dc:publisher
     if not app.config.epub_publisher:
         logger.warning(__('conf value "epub_publisher" should not be empty for EPUB3'))
-    # dc:rights
     if not app.config.epub_copyright:
         logger.warning(__('conf value "epub_copyright" (or "copyright")'
                           'should not be empty for EPUB3'))
-    # dc:identifier
     if not app.config.epub_identifier:
         logger.warning(__('conf value "epub_identifier" should not be empty for EPUB3'))
-    # meta ibooks:version
     if not app.config.version:
         logger.warning(__('conf value "version" should not be empty for EPUB3'))
 
 
 def convert_epub_css_files(app: Sphinx, config: Config) -> None:
-    """This converts string styled epub_css_files to tuple styled one."""
     epub_css_files = []  # type: List[Tuple[str, Dict]]
     for entry in config.epub_css_files:
         if isinstance(entry, str):
@@ -250,9 +201,8 @@ def convert_epub_css_files(app: Sphinx, config: Config) -> None:
 def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_builder(Epub3Builder)
 
-    # config values
     app.add_config_value('epub_basename', lambda self: make_filename(self.project), None)
-    app.add_config_value('epub_version', 3.0, 'epub')  # experimental
+    app.add_config_value('epub_version', 3.0, 'epub')
     app.add_config_value('epub_theme', 'epub', 'epub')
     app.add_config_value('epub_theme_options', {}, 'epub')
     app.add_config_value('epub_title', lambda self: self.project, 'epub')
@@ -281,7 +231,6 @@ def setup(app: Sphinx) -> Dict[str, Any]:
     app.add_config_value('epub_writing_mode', 'horizontal', 'epub',
                          ENUM('horizontal', 'vertical'))
 
-    # event handlers
     app.connect('config-inited', convert_epub_css_files, priority=800)
     app.connect('builder-inited', validate_config_values)
 

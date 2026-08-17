@@ -1,12 +1,3 @@
-"""
-    sphinx.pycode.parser
-    ~~~~~~~~~~~~~~~~~~~~
-
-    Utilities parsing and analyzing Python code.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 import inspect
 import itertools
 import re
@@ -18,7 +9,7 @@ from token import DEDENT, INDENT, NAME, NEWLINE, NUMBER, OP, STRING
 from tokenize import COMMENT, NL
 from typing import Any, Dict, List, Optional, Tuple
 
-from sphinx.pycode.ast import ast  # for py37 or older
+from sphinx.pycode.ast import ast
 from sphinx.pycode.ast import parse, unparse
 
 comment_re = re.compile('^\\s*#: ?(.*)\r?\n?$')
@@ -33,11 +24,10 @@ else:
 
 
 def filter_whitespace(code: str) -> str:
-    return code.replace('\f', ' ')  # replace FF (form feed) with whitespace
+    return code.replace('\f', ' ')
 
 
 def get_assign_targets(node: ast.AST) -> List[ast.expr]:
-    """Get list of targets from Assign and AnnAssign node."""
     if isinstance(node, ast.Assign):
         return node.targets
     else:
@@ -45,14 +35,6 @@ def get_assign_targets(node: ast.AST) -> List[ast.expr]:
 
 
 def get_lvar_names(node: ast.AST, self: ast.arg = None) -> List[str]:
-    """Convert assignment-AST to variable names.
-
-    This raises `TypeError` if the assignment does not create new variable::
-
-        ary[0] = 'foo'
-        dic["bar"] = 'baz'
-        # => TypeError
-    """
     if self:
         self_id = self.arg
 
@@ -74,7 +56,6 @@ def get_lvar_names(node: ast.AST, self: ast.arg = None) -> List[str]:
         return members
     elif node_name == 'Attribute':
         if node.value.__class__.__name__ == 'Name' and self and node.value.id == self_id:  # type: ignore  # NOQA
-            # instance variable
             return ["%s" % get_lvar_names(node.attr, self)[0]]  # type: ignore
         else:
             raise TypeError('The assignment %r is not instance variable' % node)
@@ -87,9 +68,7 @@ def get_lvar_names(node: ast.AST, self: ast.arg = None) -> List[str]:
 
 
 def dedent_docstring(s: str) -> str:
-    """Remove common leading indentation from docstring."""
     def dummy() -> None:
-        # dummy function to mock `inspect.getdoc`.
         pass
 
     dummy.__doc__ = s
@@ -98,7 +77,6 @@ def dedent_docstring(s: str) -> str:
 
 
 class Token:
-    """Better token wrapper for tokenize module."""
 
     def __init__(self, kind: int, value: Any, start: Tuple[int, int], end: Tuple[int, int],
                  source: str) -> None:
@@ -137,14 +115,9 @@ class TokenProcessor:
         self.previous = None    # type: Token
 
     def get_line(self, lineno: int) -> str:
-        """Returns specified line."""
         return self.buffers[lineno - 1]
 
     def fetch_token(self) -> Token:
-        """Fetch a next token from source code.
-
-        Returns ``None`` if sequence finished.
-        """
         try:
             self.previous = self.current
             self.current = Token(*next(self.tokens))
@@ -154,10 +127,6 @@ class TokenProcessor:
         return self.current
 
     def fetch_until(self, condition: Any) -> List[Token]:
-        """Fetch tokens until specified token appeared.
-
-        .. note:: This also handles parenthesis well.
-        """
         tokens = []
         while self.fetch_token():
             tokens.append(self.current)
@@ -174,18 +143,12 @@ class TokenProcessor:
 
 
 class AfterCommentParser(TokenProcessor):
-    """Python source code parser to pick up comment after assignment.
-
-    This parser takes a python code starts with assignment statement,
-    and returns the comments for variable if exists.
-    """
 
     def __init__(self, lines: List[str]) -> None:
         super().__init__(lines)
         self.comment = None  # type: str
 
     def fetch_rvalue(self) -> List[Token]:
-        """Fetch right-hand value of assignment."""
         tokens = []
         while self.fetch_token():
             tokens.append(self.current)
@@ -205,12 +168,9 @@ class AfterCommentParser(TokenProcessor):
         return tokens
 
     def parse(self) -> None:
-        """Parse the code and obtain comment after assignment."""
-        # skip lvalue (or whole of AnnAssign)
         while not self.fetch_token().match([OP, '='], NEWLINE, COMMENT):
             assert self.current
 
-        # skip rvalue (if exists)
         if self.current == [OP, '=']:
             self.fetch_rvalue()
 
@@ -219,7 +179,6 @@ class AfterCommentParser(TokenProcessor):
 
 
 class VariableCommentPicker(ast.NodeVisitor):
-    """Python source code parser to pick up variable comments."""
 
     def __init__(self, buffers: List[str], encoding: str) -> None:
         self.counter = itertools.count()
@@ -240,10 +199,8 @@ class VariableCommentPicker(ast.NodeVisitor):
         super().__init__()
 
     def get_qualname_for(self, name: str) -> Optional[List[str]]:
-        """Get qualified name for given object as a list of string."""
         if self.current_function:
             if self.current_classes and self.context[-1] == "__init__":
-                # store variable comments inside __init__ method of classes
                 return self.context[:-1] + [name]
             else:
                 return None
@@ -261,7 +218,6 @@ class VariableCommentPicker(ast.NodeVisitor):
             self.finals.append(".".join(qualname))
 
     def add_overload_entry(self, func: ast.FunctionDef) -> None:
-        # avoid circular import problem
         from sphinx.util.inspect import signature_from_ast
         qualname = self.get_qualname_for(func.name)
         if qualname:
@@ -313,23 +269,19 @@ class VariableCommentPicker(ast.NodeVisitor):
         return False
 
     def get_self(self) -> ast.arg:
-        """Returns the name of first argument if in function."""
         if self.current_function and self.current_function.args.args:
             return self.current_function.args.args[0]
         else:
             return None
 
     def get_line(self, lineno: int) -> str:
-        """Returns specified line."""
         return self.buffers[lineno - 1]
 
     def visit(self, node: ast.AST) -> None:
-        """Updates self.previous to ."""
         super().visit(node)
         self.previous = node
 
     def visit_Import(self, node: ast.Import) -> None:
-        """Handles Import node and record it to definition orders."""
         for name in node.names:
             self.add_entry(name.asname or name.name)
 
@@ -341,7 +293,6 @@ class VariableCommentPicker(ast.NodeVisitor):
                 self.typing_overload = name.asname or name.name
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        """Handles Import node and record it to definition orders."""
         for name in node.names:
             self.add_entry(name.asname or name.name)
 
@@ -351,15 +302,13 @@ class VariableCommentPicker(ast.NodeVisitor):
                 self.typing_overload = name.asname or name.name
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        """Handles Assign node and pick up a variable comment."""
         try:
             targets = get_assign_targets(node)
             varnames = sum([get_lvar_names(t, self=self.get_self()) for t in targets], [])  # type: List[str]  # NOQA
             current_line = self.get_line(node.lineno)
         except TypeError:
-            return  # this assignment is not new definition!
+            return
 
-        # record annotation
         if hasattr(node, 'annotation') and node.annotation:  # type: ignore
             for varname in varnames:
                 self.add_variable_annotation(varname, node.annotation)  # type: ignore
@@ -367,7 +316,6 @@ class VariableCommentPicker(ast.NodeVisitor):
             for varname in varnames:
                 self.add_variable_annotation(varname, node.type_comment)  # type: ignore
 
-        # check comments after assignment
         parser = AfterCommentParser([current_line[node.col_offset:]] +
                                     self.buffers[node.lineno:])
         parser.parse()
@@ -377,7 +325,6 @@ class VariableCommentPicker(ast.NodeVisitor):
                 self.add_entry(varname)
             return
 
-        # check comments before assignment
         if indent_re.match(current_line[:node.col_offset]):
             comment_lines = []
             for i in range(node.lineno - 1):
@@ -394,16 +341,13 @@ class VariableCommentPicker(ast.NodeVisitor):
                     self.add_entry(varname)
                 return
 
-        # not commented (record deforders only)
         for varname in varnames:
             self.add_entry(varname)
 
-    def visit_AnnAssign(self, node: ast.AST) -> None:  # Note: ast.AnnAssign not found in py35
-        """Handles AnnAssign node and pick up a variable comment."""
+    def visit_AnnAssign(self, node: ast.AST) -> None:
         self.visit_Assign(node)  # type: ignore
 
     def visit_Expr(self, node: ast.Expr) -> None:
-        """Handles Expr node and pick up a comment if string."""
         if (isinstance(self.previous, ASSIGN_NODES) and isinstance(node.value, ast.Str)):
             try:
                 targets = get_assign_targets(self.previous)
@@ -417,20 +361,15 @@ class VariableCommentPicker(ast.NodeVisitor):
                     self.add_variable_comment(varname, dedent_docstring(docstring))
                     self.add_entry(varname)
             except TypeError:
-                pass  # this assignment is not new definition!
+                pass
 
     def visit_Try(self, node: ast.Try) -> None:
-        """Handles Try node and processes body and else-clause.
-
-        .. note:: pycode parser ignores objects definition in except-clause.
-        """
         for subnode in node.body:
             self.visit(subnode)
         for subnode in node.orelse:
             self.visit(subnode)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
-        """Handles ClassDef node and set context."""
         self.current_classes.append(node.name)
         self.add_entry(node.name)
         if self.is_final(node.decorator_list):
@@ -443,9 +382,8 @@ class VariableCommentPicker(ast.NodeVisitor):
         self.current_classes.pop()
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        """Handles FunctionDef node and set context."""
         if self.current_function is None:
-            self.add_entry(node.name)  # should be called before setting self.current_function
+            self.add_entry(node.name)
             if self.is_final(node.decorator_list):
                 self.add_final_entry(node.name)
             if self.is_overload(node.decorator_list):
@@ -458,14 +396,10 @@ class VariableCommentPicker(ast.NodeVisitor):
             self.current_function = None
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
-        """Handles AsyncFunctionDef node and set context."""
         self.visit_FunctionDef(node)  # type: ignore
 
 
 class DefinitionFinder(TokenProcessor):
-    """Python source code parser to detect location of functions,
-    classes and methods.
-    """
 
     def __init__(self, lines: List[str]) -> None:
         super().__init__(lines)
@@ -475,15 +409,12 @@ class DefinitionFinder(TokenProcessor):
         self.definitions = {}   # type: Dict[str, Tuple[str, int, int]]
 
     def add_definition(self, name: str, entry: Tuple[str, int, int]) -> None:
-        """Add a location of definition."""
         if self.indents and self.indents[-1][0] == 'def' and entry[0] == 'def':
-            # ignore definition of inner function
             pass
         else:
             self.definitions[name] = entry
 
     def parse(self) -> None:
-        """Parse the code to obtain location of definitions."""
         while True:
             token = self.fetch_token()
             if token is None:
@@ -504,7 +435,6 @@ class DefinitionFinder(TokenProcessor):
                 self.finalize_block()
 
     def parse_definition(self, typ: str) -> None:
-        """Parse AST of definition."""
         name = self.fetch_token()
         self.context.append(name.value)
         funcname = '.'.join(self.context)
@@ -520,12 +450,10 @@ class DefinitionFinder(TokenProcessor):
             self.fetch_until(INDENT)
             self.indents.append((typ, funcname, start_pos))
         else:
-            # one-liner
             self.add_definition(funcname, (typ, start_pos, name.end[0]))
             self.context.pop()
 
     def finalize_block(self) -> None:
-        """Finalize definition block."""
         definition = self.indents.pop()
         if definition[0] != 'other':
             typ, funcname, start_pos = definition
@@ -538,10 +466,6 @@ class DefinitionFinder(TokenProcessor):
 
 
 class Parser:
-    """Python source code parser to pick up variable comments.
-
-    This is a better wrapper for ``VariableCommentPicker``.
-    """
 
     def __init__(self, code: str, encoding: str = 'utf-8') -> None:
         self.code = filter_whitespace(code)
@@ -554,12 +478,10 @@ class Parser:
         self.overloads = {}         # type: Dict[str, List[Signature]]
 
     def parse(self) -> None:
-        """Parse the source code."""
         self.parse_comments()
         self.parse_definition()
 
     def parse_comments(self) -> None:
-        """Parse the code and pick up comments."""
         tree = parse(self.code)
         picker = VariableCommentPicker(self.code.splitlines(True), self.encoding)
         picker.visit(tree)
@@ -570,7 +492,6 @@ class Parser:
         self.overloads = picker.overloads
 
     def parse_definition(self) -> None:
-        """Parse the location of definitions from the code."""
         parser = DefinitionFinder(self.code.splitlines(True))
         parser.parse()
         self.definitions = parser.definitions

@@ -1,14 +1,3 @@
-"""
-    sphinx.ext.autodoc
-    ~~~~~~~~~~~~~~~~~~
-
-    Automatically insert docstrings for functions, classes or whole modules into
-    the doctree, thus avoiding duplication between docstrings and documentation
-    for those who like elaborate docstrings.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import importlib
 import re
@@ -37,7 +26,6 @@ from sphinx.util.typing import get_type_hints, restify
 from sphinx.util.typing import stringify as stringify_typehint
 
 if False:
-    # For type annotation
     from typing import Type  # NOQA # for python3.5.1
 
     from sphinx.ext.autodoc.directive import DocumenterBridge
@@ -46,12 +34,9 @@ if False:
 logger = logging.getLogger(__name__)
 
 
-# This type isn't exposed directly in any modules, but can be found
-# here in most Python versions
 MethodDescriptorType = type(type.__subclasses__)
 
 
-#: extended signature RE: with explicit module name separated by ::
 py_ext_sig_re = re.compile(
     r'''^ ([\w.]+::)?            # explicit module name
           ([\w.]+\.)?            # module and/or class name(s)
@@ -68,14 +53,12 @@ def identity(x: Any) -> Any:
 
 
 class _All:
-    """A special value for :*-members: that matches to any member."""
 
     def __contains__(self, item: Any) -> bool:
         return True
 
 
 class _Empty:
-    """A special value for :exclude-members: that never matches to any member."""
 
     def __contains__(self, item: Any) -> bool:
         return False
@@ -89,7 +72,6 @@ SLOTSATTR = object()
 
 
 def members_option(arg: Any) -> Union[object, List[str]]:
-    """Used to convert the :members: option to auto directives."""
     if arg is None or arg is True:
         return ALL
     elif arg is False:
@@ -99,7 +81,6 @@ def members_option(arg: Any) -> Union[object, List[str]]:
 
 
 def members_set_option(arg: Any) -> Union[object, Set[str]]:
-    """Used to convert the :members: option to auto directives."""
     warnings.warn("members_set_option() is deprecated.",
                   RemovedInSphinx50Warning, stacklevel=2)
     if arg is None:
@@ -108,14 +89,12 @@ def members_set_option(arg: Any) -> Union[object, Set[str]]:
 
 
 def exclude_members_option(arg: Any) -> Union[object, Set[str]]:
-    """Used to convert the :exclude-members: option."""
     if arg is None:
         return EMPTY
     return {x.strip() for x in arg.split(',') if x.strip()}
 
 
 def inherited_members_option(arg: Any) -> Union[object, Set[str]]:
-    """Used to convert the :members: option to auto directives."""
     if arg is None:
         return 'object'
     else:
@@ -123,7 +102,6 @@ def inherited_members_option(arg: Any) -> Union[object, Set[str]]:
 
 
 def member_order_option(arg: Any) -> Optional[str]:
-    """Used to convert the :members: option to auto directives."""
     if arg is None:
         return None
     elif arg in ('alphabetical', 'bysource', 'groupwise'):
@@ -137,21 +115,16 @@ SUPPRESS = object()
 
 def annotation_option(arg: Any) -> Any:
     if arg is None:
-        # suppress showing the representation of the object
         return SUPPRESS
     else:
         return arg
 
 
 def bool_option(arg: Any) -> bool:
-    """Used to convert flag options to auto directives.  (Instead of
-    directives.flag(), which returns None).
-    """
     return True
 
 
 def merge_special_members_option(options: Dict) -> None:
-    """Merge :special-members: option to :members: option."""
     warnings.warn("merge_special_members_option() is deprecated.",
                   RemovedInSphinx50Warning, stacklevel=2)
     if 'special-members' in options and options['special-members'] is not ALL:
@@ -166,9 +139,7 @@ def merge_special_members_option(options: Dict) -> None:
 
 
 def merge_members_option(options: Dict) -> None:
-    """Merge :*-members: option to the :members: option."""
     if options.get('members') is ALL:
-        # merging is not needed when members: ALL
         return
 
     members = options.setdefault('members', [])
@@ -179,31 +150,17 @@ def merge_members_option(options: Dict) -> None:
                     members.append(member)
 
 
-# Some useful event listener factories for autodoc-process-docstring.
 
 def cut_lines(pre: int, post: int = 0, what: str = None) -> Callable:
-    """Return a listener that removes the first *pre* and last *post*
-    lines of every docstring.  If *what* is a sequence of strings,
-    only docstrings of a type in *what* will be processed.
-
-    Use like this (e.g. in the ``setup()`` function of :file:`conf.py`)::
-
-       from sphinx.ext.autodoc import cut_lines
-       app.connect('autodoc-process-docstring', cut_lines(4, what=['module']))
-
-    This can (and should) be used in place of :confval:`automodule_skip_lines`.
-    """
     def process(app: Sphinx, what_: str, name: str, obj: Any, options: Any, lines: List[str]
                 ) -> None:
         if what and what_ not in what:
             return
         del lines[:pre]
         if post:
-            # remove one trailing blank line.
             if lines and not lines[-1]:
                 lines.pop(-1)
             del lines[-post:]
-        # make sure there is a blank line at the end
         if lines and lines[-1]:
             lines.append('')
     return process
@@ -211,14 +168,6 @@ def cut_lines(pre: int, post: int = 0, what: str = None) -> Callable:
 
 def between(marker: str, what: Sequence[str] = None, keepempty: bool = False,
             exclude: bool = False) -> Callable:
-    """Return a listener that either keeps, or if *exclude* is True excludes,
-    lines between lines that match the *marker* regular expression.  If no line
-    matches, the resulting docstring would be empty, so no change will be made
-    unless *keepempty* is true.
-
-    If *what* is a sequence of strings, only docstrings of a type in *what* will
-    be processed.
-    """
     marker_re = re.compile(marker)
 
     def process(app: Sphinx, what_: str, name: str, obj: Any, options: Any, lines: List[str]
@@ -239,16 +188,12 @@ def between(marker: str, what: Sequence[str] = None, keepempty: bool = False,
                     deleted += 1
         if not lines and not keepempty:
             lines[:] = orig_lines
-        # make sure there is a blank line at the end
         if lines and lines[-1]:
             lines.append('')
     return process
 
 
-# This class is used only in ``sphinx.ext.autodoc.directive``,
-# But we define this class here to keep compatibility (see #4538)
 class Options(dict):
-    """A dict/attribute hybrid that returns None on nonexisting keys."""
     def __getattr__(self, name: str) -> Any:
         try:
             return self[name.replace('_', '-')]
@@ -257,18 +202,6 @@ class Options(dict):
 
 
 class ObjectMember(tuple):
-    """A member of object.
-
-    This is used for the result of `Documenter.get_object_members()` to
-    represent each member of the object.
-
-    .. Note::
-
-       An instance of this class behaves as a tuple of (name, object)
-       for compatibility to old Sphinx.  The behavior will be dropped
-       in the future.  Therefore extensions should not use the tuple
-       interface.
-    """
 
     def __new__(cls, name: str, obj: Any, **kwargs: Any) -> Any:
         return super().__new__(cls, (name, obj))  # type: ignore
@@ -283,42 +216,20 @@ ObjectMembers = Union[List[ObjectMember], List[Tuple[str, Any]]]
 
 
 class Documenter:
-    """
-    A Documenter knows how to autodocument a single object type.  When
-    registered with the AutoDirective, it will be used to document objects
-    of that type when needed by autodoc.
-
-    Its *objtype* attribute selects what auto directive it is assigned to
-    (the directive name is 'auto' + objtype), and what directive it generates
-    by default, though that can be overridden by an attribute called
-    *directivetype*.
-
-    A Documenter has an *option_spec* that works like a docutils directive's;
-    in fact, it will be used to parse an auto directive's options that matches
-    the documenter.
-    """
-    #: name by which the directive is called (auto...) and the default
-    #: generated directive name
     objtype = 'object'
-    #: indentation by which to indent the directive content
     content_indent = '   '
-    #: priority if multiple documenters return True from can_document_member
     priority = 0
-    #: order if autodoc_member_order is set to 'groupwise'
     member_order = 0
-    #: true if the generated content may contain titles
     titles_allowed = False
 
     option_spec = {'noindex': bool_option}  # type: Dict[str, Callable]
 
     def get_attr(self, obj: Any, name: str, *defargs: Any) -> Any:
-        """getattr() override for types such as Zope interfaces."""
         return autodoc_attrgetter(self.env.app, obj, name, *defargs)
 
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
                             ) -> bool:
-        """Called to see if a member can be documented by this documenter."""
         raise NotImplementedError('must be implemented in subclasses')
 
     def __init__(self, directive: "DocumenterBridge", name: str, indent: str = '') -> None:
@@ -328,56 +239,32 @@ class Documenter:
         self.options = directive.genopt
         self.name = name
         self.indent = indent
-        # the module and object path within the module, and the fully
-        # qualified name (all set after resolve_name succeeds)
         self.modname = None         # type: str
         self.module = None          # type: ModuleType
         self.objpath = None         # type: List[str]
         self.fullname = None        # type: str
-        # extra signature items (arguments and return annotation,
-        # also set after resolve_name succeeds)
         self.args = None            # type: str
         self.retann = None          # type: str
-        # the object to document (set after import_object succeeds)
         self.object = None          # type: Any
         self.object_name = None     # type: str
-        # the parent/owner of the object to document
         self.parent = None          # type: Any
-        # the module analyzer to get at attribute docs, or None
         self.analyzer = None        # type: ModuleAnalyzer
 
     @property
     def documenters(self) -> Dict[str, "Type[Documenter]"]:
-        """Returns registered Documenter classes"""
         return self.env.app.registry.documenters
 
     def add_line(self, line: str, source: str, *lineno: int) -> None:
-        """Append one line of generated reST to the output."""
-        if line.strip():  # not a blank line
+        if line.strip():
             self.directive.result.append(self.indent + line, source, *lineno)
         else:
             self.directive.result.append('', source, *lineno)
 
     def resolve_name(self, modname: str, parents: Any, path: str, base: Any
                      ) -> Tuple[str, List[str]]:
-        """Resolve the module and name of the object to document given by the
-        arguments and the current module/class.
-
-        Must return a pair of the module name and a chain of attributes; for
-        example, it would return ``('zipfile', ['ZipFile', 'open'])`` for the
-        ``zipfile.ZipFile.open`` method.
-        """
         raise NotImplementedError('must be implemented in subclasses')
 
     def parse_name(self) -> bool:
-        """Determine what module to import and what attribute to document.
-
-        Returns True and sets *self.modname*, *self.objpath*, *self.fullname*,
-        *self.args* and *self.retann* if parsing and resolving was successful.
-        """
-        # first, parse the definition -- auto directives for classes and
-        # functions can contain a signature which is then used instead of
-        # an autogenerated one
         try:
             explicit_modname, path, base, args, retann = \
                 py_ext_sig_re.match(self.name).groups()
@@ -386,7 +273,6 @@ class Documenter:
                            type='autodoc')
             return False
 
-        # support explicit module and class name separation via ::
         if explicit_modname is not None:
             modname = explicit_modname[:-2]
             parents = path.rstrip('.').split('.') if path else []
@@ -407,11 +293,6 @@ class Documenter:
         return True
 
     def import_object(self, raiseerror: bool = False) -> bool:
-        """Import the object given by *self.modname* and *self.objpath* and set
-        it as *self.object*.
-
-        Returns True if successful, False if an error occurred.
-        """
         with mock(self.config.autodoc_mock_imports):
             try:
                 ret = import_object(self.modname, self.objpath, self.objtype,
@@ -428,17 +309,9 @@ class Documenter:
                     return False
 
     def get_real_modname(self) -> str:
-        """Get the real module name of an object to document.
-
-        It can differ from the name of the module through which the object was
-        imported.
-        """
         return self.get_attr(self.object, '__module__', None) or self.modname
 
     def check_module(self) -> bool:
-        """Check if *self.object* is really defined in the module given by
-        *self.modname*.
-        """
         if self.options.imported_members:
             return True
 
@@ -449,21 +322,9 @@ class Documenter:
         return True
 
     def format_args(self, **kwargs: Any) -> str:
-        """Format the argument signature of *self.object*.
-
-        Should return None if the object does not have a signature.
-        """
         return None
 
     def format_name(self) -> str:
-        """Format the name of *self.object*.
-
-        This normally should be something that can be parsed by the generated
-        directive, but doesn't need to be (Sphinx will display it unparsed
-        then).
-        """
-        # normally the name doesn't contain the module (except for module
-        # directives of course)
         return '.'.join(self.objpath) or self.modname
 
     def _call_format_args(self, **kwargs: Any) -> str:
@@ -471,23 +332,15 @@ class Documenter:
             try:
                 return self.format_args(**kwargs)
             except TypeError:
-                # avoid chaining exceptions, by putting nothing here
                 pass
 
-        # retry without arguments for old documenters
         return self.format_args()
 
     def format_signature(self, **kwargs: Any) -> str:
-        """Format the signature (arguments and return annotation) of the object.
-
-        Let the user process it via the ``autodoc-process-signature`` event.
-        """
         if self.args is not None:
-            # signature given explicitly
             args = "(%s)" % self.args
             retann = self.retann
         else:
-            # try to introspect the signature
             try:
                 retann = None
                 args = self._call_format_args(**kwargs)
@@ -513,13 +366,11 @@ class Documenter:
             return ''
 
     def add_directive_header(self, sig: str) -> None:
-        """Add the directive header and options to the generated content."""
         domain = getattr(self, 'domain', 'py')
         directive = getattr(self, 'directivetype', self.objtype)
         name = self.format_name()
         sourcename = self.get_sourcename()
 
-        # one signature per line, indented by column
         prefix = '.. %s:%s:: ' % (domain, directive)
         for i, sig_line in enumerate(sig.split("\n")):
             self.add_line('%s%s%s' % (prefix, name, sig_line),
@@ -530,12 +381,9 @@ class Documenter:
         if self.options.noindex:
             self.add_line('   :noindex:', sourcename)
         if self.objpath:
-            # Be explicit about the module, this is necessary since .. class::
-            # etc. don't support a prepended module name
             self.add_line('   :module: %s' % self.modname, sourcename)
 
     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:
-        """Decode and return lines of the docstring(s) for the object."""
         if encoding is not None:
             warnings.warn("The 'encoding' argument to autodoc.%s.get_doc() is deprecated."
                           % self.__class__.__name__,
@@ -552,16 +400,13 @@ class Documenter:
         return []
 
     def process_doc(self, docstrings: List[List[str]]) -> Iterator[str]:
-        """Let the user process the docstrings before adding them."""
         for docstringlines in docstrings:
             if self.env.app:
-                # let extensions preprocess docstrings
                 self.env.app.emit('autodoc-process-docstring',
                                   self.objtype, self.fullname, self.object,
                                   self.options, docstringlines)
 
                 if docstringlines and docstringlines[-1] != '':
-                    # append a blank line to the end of the docstring
                     docstringlines.append('')
 
             yield from docstringlines
@@ -569,8 +414,6 @@ class Documenter:
     def get_sourcename(self) -> str:
         if (getattr(self.object, '__module__', None) and
                 getattr(self.object, '__qualname__', None)):
-            # Get the correct location of docstring from self.object
-            # to support inherited methods
             fullname = '%s.%s' % (self.object.__module__, self.object.__qualname__)
         else:
             fullname = self.fullname
@@ -582,8 +425,6 @@ class Documenter:
 
     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False
                     ) -> None:
-        """Add content from docstrings, attribute documentation and user."""
-        # set sourcename and add content from attribute documentation
         sourcename = self.get_sourcename()
         if self.analyzer:
             attr_docs = self.analyzer.find_attr_docs()
@@ -591,41 +432,27 @@ class Documenter:
                 key = ('.'.join(self.objpath[:-1]), self.objpath[-1])
                 if key in attr_docs:
                     no_docstring = True
-                    # make a copy of docstring for attributes to avoid cache
-                    # the change of autodoc-process-docstring event.
                     docstrings = [list(attr_docs[key])]
 
                     for i, line in enumerate(self.process_doc(docstrings)):
                         self.add_line(line, sourcename, i)
 
-        # add content from docstrings
         if not no_docstring:
             docstrings = self.get_doc()
             if not docstrings:
-                # append at least a dummy docstring, so that the event
-                # autodoc-process-docstring is fired and can add some
-                # content if desired
                 docstrings.append([])
             for i, line in enumerate(self.process_doc(docstrings)):
                 self.add_line(line, sourcename, i)
 
-        # add additional content (e.g. from document), if present
         if more_content:
             for line, src in zip(more_content.data, more_content.items):
                 self.add_line(line, src[0], src[1])
 
     def get_object_members(self, want_all: bool) -> Tuple[bool, ObjectMembers]:
-        """Return `(members_check_module, members)` where `members` is a
-        list of `(membername, member)` pairs of the members of *self.object*.
-
-        If *want_all* is True, return all members.  Else, only return those
-        members given by *self.options.members* (which may also be none).
-        """
         members = get_object_members(self.object, self.objpath, self.get_attr, self.analyzer)
         if not want_all:
             if not self.options.members:
                 return False, []  # type: ignore
-            # specific members given
             selected = []
             for name in self.options.members:  # type: str
                 if name in members:
@@ -642,24 +469,10 @@ class Documenter:
 
     def filter_members(self, members: ObjectMembers, want_all: bool
                        ) -> List[Tuple[str, Any, bool]]:
-        """Filter the given member list.
-
-        Members are skipped if
-
-        - they are private (except if given explicitly or the private-members
-          option is set)
-        - they are special methods (except if given explicitly or the
-          special-members option is set)
-        - they are undocumented (except if the undoc-members option is set)
-
-        The user can override the skipping decision by connecting to the
-        ``autodoc-skip-member`` event.
-        """
         def is_filtered_inherited_member(name: str) -> bool:
             if inspect.isclass(self.object):
                 for cls in self.object.__mro__:
                     if cls.__name__ == self.options.inherited_members and cls != self.object:
-                        # given member is a member of specified *super class*
                         return True
                     elif name in cls.__dict__:
                         return False
@@ -670,18 +483,15 @@ class Documenter:
 
         ret = []
 
-        # search for members in source code too
-        namespace = '.'.join(self.objpath)  # will be empty for modules
+        namespace = '.'.join(self.objpath)
 
         if self.analyzer:
             attr_docs = self.analyzer.find_attr_docs()
         else:
             attr_docs = {}
 
-        # process members and determine which to skip
         for obj in members:
             membername, member = obj
-            # if isattr is True, the member is documented as an attribute
             if member is INSTANCEATTR:
                 isattr = True
             else:
@@ -690,11 +500,8 @@ class Documenter:
             doc = getdoc(member, self.get_attr, self.config.autodoc_inherit_docstrings,
                          self.parent, self.object_name)
             if not isinstance(doc, str):
-                # Ignore non-string __doc__
                 doc = None
 
-            # if the member __doc__ is the same as self's __doc__, it's just
-            # inherited and therefore not the member's doc
             cls = self.get_attr(member, '__class__', None)
             if cls:
                 cls_doc = self.get_attr(cls, '__doc__', None)
@@ -704,23 +511,18 @@ class Documenter:
 
             metadata = extract_metadata(doc)
             if 'private' in metadata:
-                # consider a member private if docstring has "private" metadata
                 isprivate = True
             elif 'public' in metadata:
-                # consider a member public if docstring has "public" metadata
                 isprivate = False
             else:
                 isprivate = membername.startswith('_')
 
             keep = False
             if safe_getattr(member, '__sphinx_mock__', False):
-                # mocked module or object
                 pass
             elif self.options.exclude_members and membername in self.options.exclude_members:
-                # remove members given by exclude-members
                 keep = False
             elif want_all and special_member_re.match(membername):
-                # special __methods__
                 if self.options.special_members and membername in self.options.special_members:
                     if membername == '__doc__':
                         keep = False
@@ -737,7 +539,6 @@ class Documenter:
                     else:
                         keep = membername in self.options.private_members
                 else:
-                    # keep documented attributes
                     keep = True
                 isattr = True
             elif want_all and isprivate:
@@ -754,17 +555,12 @@ class Documenter:
                 if self.options.members is ALL and is_filtered_inherited_member(membername):
                     keep = False
                 else:
-                    # ignore undocumented members if :undoc-members: is not given
                     keep = has_doc or self.options.undoc_members
 
             if isinstance(obj, ObjectMember) and obj.skipped:
-                # forcedly skipped member (ex. a module attribute not defined in __all__)
                 keep = False
 
-            # give the user a chance to decide whether this member
-            # should be skipped
             if self.env.app:
-                # let extensions preprocess docstrings
                 try:
                     skip_user = self.env.app.emit_firstresult(
                         'autodoc-skip-member', self.objtype, membername, member,
@@ -783,33 +579,21 @@ class Documenter:
         return ret
 
     def document_members(self, all_members: bool = False) -> None:
-        """Generate reST for member documentation.
-
-        If *all_members* is True, do all members, else those given by
-        *self.options.members*.
-        """
-        # set current namespace for finding members
         self.env.temp_data['autodoc:module'] = self.modname
         if self.objpath:
             self.env.temp_data['autodoc:class'] = self.objpath[0]
 
         want_all = all_members or self.options.inherited_members or \
             self.options.members is ALL
-        # find out which members are documentable
         members_check_module, members = self.get_object_members(want_all)
 
-        # document non-skipped members
         memberdocumenters = []  # type: List[Tuple[Documenter, bool]]
         for (mname, member, isattr) in self.filter_members(members, want_all):
             classes = [cls for cls in self.documenters.values()
                        if cls.can_document_member(member, mname, isattr, self)]
             if not classes:
-                # don't know how to document this member
                 continue
-            # prefer the documenter with the highest priority
             classes.sort(key=lambda cls: cls.priority)
-            # give explicitly separated module name, so that members
-            # of inner classes can be documented
             full_mname = self.modname + '::' + \
                 '.'.join(self.objpath + [mname])
             documenter = classes[-1](self.directive, full_mname, self.indent)
@@ -823,19 +607,15 @@ class Documenter:
                 all_members=True, real_modname=self.real_modname,
                 check_module=members_check_module and not isattr)
 
-        # reset current objects
         self.env.temp_data['autodoc:module'] = None
         self.env.temp_data['autodoc:class'] = None
 
     def sort_members(self, documenters: List[Tuple["Documenter", bool]],
                      order: str) -> List[Tuple["Documenter", bool]]:
-        """Sort the given member list."""
         if order == 'groupwise':
-            # sort by group; alphabetically within groups
             documenters.sort(key=lambda e: (e[0].member_order, e[0].name))
         elif order == 'bysource':
             if self.analyzer:
-                # sort by source order, by virtue of the module analyzer
                 tagorder = self.analyzer.tagorder
 
                 def keyfunc(entry: Tuple[Documenter, bool]) -> int:
@@ -843,27 +623,15 @@ class Documenter:
                     return tagorder.get(fullname, len(tagorder))
                 documenters.sort(key=keyfunc)
             else:
-                # Assume that member discovery order matches source order.
-                # This is a reasonable assumption in Python 3.6 and up, where
-                # module.__dict__ is insertion-ordered.
                 pass
-        else:  # alphabetical
+        else:
             documenters.sort(key=lambda e: e[0].name)
 
         return documenters
 
     def generate(self, more_content: Optional[StringList] = None, real_modname: str = None,
                  check_module: bool = False, all_members: bool = False) -> None:
-        """Generate reST for the object given by *self.name*, and possibly for
-        its members.
-
-        If *more_content* is given, include that content. If *real_modname* is
-        given, use that module name to find attribute docs. If *check_module* is
-        True, only generate if the object is defined in the module name it is
-        imported from. If *all_members* is True, document all members.
-        """
         if not self.parse_name():
-            # need a module to import
             logger.warning(
                 __('don\'t know which module to import for autodocumenting '
                    '%r (try placing a "module" or "currentmodule" directive '
@@ -871,55 +639,38 @@ class Documenter:
                 self.name, type='autodoc')
             return
 
-        # now, import the module and get object to document
         if not self.import_object():
             return
 
-        # If there is no real module defined, figure out which to use.
-        # The real module is used in the module analyzer to look up the module
-        # where the attribute documentation would actually be found in.
-        # This is used for situations where you have a module that collects the
-        # functions and classes of internal submodules.
         guess_modname = self.get_real_modname()
         self.real_modname = real_modname or guess_modname
 
-        # try to also get a source code analyzer for attribute docs
         try:
             self.analyzer = ModuleAnalyzer.for_module(self.real_modname)
-            # parse right now, to get PycodeErrors on parsing (results will
-            # be cached anyway)
             self.analyzer.find_attr_docs()
         except PycodeError as exc:
             logger.debug('[autodoc] module analyzer failed: %s', exc)
-            # no source file -- e.g. for builtin and C modules
             self.analyzer = None
-            # at least add the module.__file__ as a dependency
             if hasattr(self.module, '__file__') and self.module.__file__:
                 self.directive.filename_set.add(self.module.__file__)
         else:
             self.directive.filename_set.add(self.analyzer.srcname)
 
         if self.real_modname != guess_modname:
-            # Add module to dependency list if target object is defined in other module.
             try:
                 analyzer = ModuleAnalyzer.for_module(guess_modname)
                 self.directive.filename_set.add(analyzer.srcname)
             except PycodeError:
                 pass
 
-        # check __module__ of object (for members not given explicitly)
         if check_module:
             if not self.check_module():
                 return
 
         sourcename = self.get_sourcename()
 
-        # make sure that the result starts with an empty line.  This is
-        # necessary for some situations where another directive preprocesses
-        # reST and no starting newline is present
         self.add_line('', sourcename)
 
-        # format the object's signature, if any
         try:
             sig = self.format_signature()
         except Exception as exc:
@@ -927,24 +678,17 @@ class Documenter:
                            self.fullname, exc, type='autodoc')
             return
 
-        # generate the directive header and options, if applicable
         self.add_directive_header(sig)
         self.add_line('', sourcename)
 
-        # e.g. the module directive doesn't have content
         self.indent += self.content_indent
 
-        # add all content (from docstrings, attribute docs etc.)
         self.add_content(more_content)
 
-        # document members, if possible
         self.document_members(all_members)
 
 
 class ModuleDocumenter(Documenter):
-    """
-    Specialized Documenter subclass for modules.
-    """
     objtype = 'module'
     content_indent = ''
     titles_allowed = True
@@ -967,7 +711,6 @@ class ModuleDocumenter(Documenter):
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
                             ) -> bool:
-        # don't document submodules automatically
         return False
 
     def resolve_name(self, modname: str, parents: Any, path: str, base: Any
@@ -992,11 +735,9 @@ class ModuleDocumenter(Documenter):
             if not self.options.ignore_module_all:
                 self.__all__ = inspect.getall(self.object)
         except AttributeError as exc:
-            # __all__ raises an error.
             logger.warning(__('%s.__all__ raises an error. Ignored: %r'),
                            (self.fullname, exc), type='autodoc')
         except ValueError as exc:
-            # invalid __all__ found.
             logger.warning(__('__all__ should be a list of strings, not %r '
                               '(in module %s) -- ignoring __all__') %
                            (exc.args[0], self.fullname), type='autodoc')
@@ -1008,7 +749,6 @@ class ModuleDocumenter(Documenter):
 
         sourcename = self.get_sourcename()
 
-        # add some module-specific options
         if self.options.synopsis:
             self.add_line('   :synopsis: ' + self.options.synopsis, sourcename)
         if self.options.platform:
@@ -1020,8 +760,6 @@ class ModuleDocumenter(Documenter):
         if want_all:
             members = get_module_members(self.object)
             if not self.__all__:
-                # for implicit module members, check __module__ to avoid
-                # documenting imported objects
                 return True, members
             else:
                 ret = []
@@ -1049,10 +787,8 @@ class ModuleDocumenter(Documenter):
     def sort_members(self, documenters: List[Tuple["Documenter", bool]],
                      order: str) -> List[Tuple["Documenter", bool]]:
         if order == 'bysource' and self.__all__:
-            # Sort alphabetically first (for members not listed on the __all__)
             documenters.sort(key=lambda e: e[0].name)
 
-            # Sort by __all__
             def keyfunc(entry: Tuple[Documenter, bool]) -> int:
                 name = entry[0].name.split('::')[1]
                 if name in self.__all__:
@@ -1067,31 +803,19 @@ class ModuleDocumenter(Documenter):
 
 
 class ModuleLevelDocumenter(Documenter):
-    """
-    Specialized Documenter subclass for objects on module level (functions,
-    classes, data/constants).
-    """
     def resolve_name(self, modname: str, parents: Any, path: str, base: Any
                      ) -> Tuple[str, List[str]]:
         if modname is None:
             if path:
                 modname = path.rstrip('.')
             else:
-                # if documenting a toplevel object without explicit module,
-                # it can be contained in another auto directive ...
                 modname = self.env.temp_data.get('autodoc:module')
-                # ... or in the scope of a module directive
                 if not modname:
                     modname = self.env.ref_context.get('py:module')
-                # ... else, it stays None, which means invalid
         return modname, parents + [base]
 
 
 class ClassLevelDocumenter(Documenter):
-    """
-    Specialized Documenter subclass for objects on class level (methods,
-    attributes).
-    """
     def resolve_name(self, modname: str, parents: Any, path: str, base: Any
                      ) -> Tuple[str, List[str]]:
         if modname is None:
@@ -1099,32 +823,21 @@ class ClassLevelDocumenter(Documenter):
                 mod_cls = path.rstrip('.')
             else:
                 mod_cls = None
-                # if documenting a class-level object without path,
-                # there must be a current class, either from a parent
-                # auto directive ...
                 mod_cls = self.env.temp_data.get('autodoc:class')
-                # ... or from a class directive
                 if mod_cls is None:
                     mod_cls = self.env.ref_context.get('py:class')
-                # ... if still None, there's no way to know
                 if mod_cls is None:
                     return None, []
             modname, sep, cls = mod_cls.rpartition('.')
             parents = [cls]
-            # if the module name is still missing, get it like above
             if not modname:
                 modname = self.env.temp_data.get('autodoc:module')
             if not modname:
                 modname = self.env.ref_context.get('py:module')
-            # ... else, it stays None, which means invalid
         return modname, parents + [base]
 
 
 class DocstringSignatureMixin:
-    """
-    Mixin for FunctionDocumenter and MethodDocumenter to provide the
-    feature of reading the signature from the docstring.
-    """
     _new_docstrings = None  # type: List[List[str]]
     _signatures = None      # type: List[str]
 
@@ -1134,7 +847,6 @@ class DocstringSignatureMixin:
                           "deprecated." % self.__class__.__name__,
                           RemovedInSphinx40Warning, stacklevel=2)
 
-        # candidates of the object name
         valid_names = [self.objpath[-1]]  # type: ignore
         if isinstance(self, ClassDocumenter):
             valid_names.append('__init__')
@@ -1148,7 +860,6 @@ class DocstringSignatureMixin:
         for i, doclines in enumerate(docstrings):
             for j, line in enumerate(doclines):
                 if not line:
-                    # no lines in docstring, no match
                     break
 
                 if line.endswith('\\'):
@@ -1157,37 +868,29 @@ class DocstringSignatureMixin:
                 else:
                     multiline = False
 
-                # match first line of docstring against signature RE
                 match = py_ext_sig_re.match(line)
                 if not match:
                     continue
                 exmod, path, base, args, retann = match.groups()
 
-                # the base name must match ours
                 if base not in valid_names:
                     continue
 
-                # re-prepare docstring to ignore more leading indentation
                 tab_width = self.directive.state.document.settings.tab_width  # type: ignore
                 self._new_docstrings[i] = prepare_docstring('\n'.join(doclines[j + 1:]),
                                                             tabsize=tab_width)
 
                 if result is None:
-                    # first signature
                     result = args, retann
                 else:
-                    # subsequent signatures
                     self._signatures.append("(%s) -> %s" % (args, retann))
 
                 if multiline:
-                    # the signature have multiple signatures on docstring
                     continue
                 else:
-                    # don't look any further
                     break
 
             if result:
-                # finish the loop when signature found
                 break
 
         return result
@@ -1203,8 +906,6 @@ class DocstringSignatureMixin:
 
     def format_signature(self, **kwargs: Any) -> str:
         if self.args is None and self.config.autodoc_docstring_signature:  # type: ignore
-            # only act if a signature is not explicitly given already, and if
-            # the feature is enabled
             result = self._find_signature()
             if result is not None:
                 self.args, self.retann = result
@@ -1216,34 +917,21 @@ class DocstringSignatureMixin:
 
 
 class DocstringStripSignatureMixin(DocstringSignatureMixin):
-    """
-    Mixin for AttributeDocumenter to provide the
-    feature of stripping any function signature from the docstring.
-    """
     def format_signature(self, **kwargs: Any) -> str:
         if self.args is None and self.config.autodoc_docstring_signature:  # type: ignore
-            # only act if a signature is not explicitly given already, and if
-            # the feature is enabled
             result = self._find_signature()
             if result is not None:
-                # Discarding _args is a only difference with
-                # DocstringSignatureMixin.format_signature.
-                # Documenter.format_signature use self.args value to format.
                 _args, self.retann = result
         return super().format_signature(**kwargs)
 
 
 class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: ignore
-    """
-    Specialized Documenter subclass for functions.
-    """
     objtype = 'function'
     member_order = 30
 
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
                             ) -> bool:
-        # supports functions, builtins and bound methods exported at the module level
         return (inspect.isfunction(member) or inspect.isbuiltin(member) or
                 (inspect.isroutine(member) and isinstance(parent, ModuleDocumenter)))
 
@@ -1263,7 +951,6 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
             args = ''
 
         if self.config.strip_signature_backslash:
-            # escape backslashes for reST
             args = args.replace('\\', '\\\\')
         return args
 
@@ -1282,7 +969,6 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
         if (self.analyzer and
                 '.'.join(self.objpath) in self.analyzer.overloads and
                 self.config.autodoc_typehints == 'signature'):
-            # Use signatures for overloaded functions instead of the implementation function.
             overloaded = True
         else:
             overloaded = False
@@ -1290,10 +976,9 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
             sigs.append(sig)
 
         if inspect.is_singledispatch_function(self.object):
-            # append signature of singledispatch'ed functions
             for typ, func in self.object.registry.items():
                 if typ is object:
-                    pass  # default implementation. skipped.
+                    pass
                 else:
                     self.annotate_to_first_argument(func, typ)
 
@@ -1313,7 +998,6 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
         return "\n".join(sigs)
 
     def annotate_to_first_argument(self, func: Callable, typ: Type) -> None:
-        """Annotate type hint to the first argument of function if needed."""
         try:
             sig = inspect.signature(func, type_aliases=self.config.autodoc_type_aliases)
         except TypeError as exc:
@@ -1332,16 +1016,10 @@ class FunctionDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # typ
             try:
                 func.__signature__ = sig.replace(parameters=params)  # type: ignore
             except TypeError:
-                # failed to update signature (ex. built-in or extension types)
                 return
 
 
 class SingledispatchFunctionDocumenter(FunctionDocumenter):
-    """
-    Used to be a specialized Documenter subclass for singledispatch'ed functions.
-
-    Retained for backwards compatibility, now does the same as the FunctionDocumenter
-    """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         warnings.warn("%s is deprecated." % self.__class__.__name__,
@@ -1350,12 +1028,8 @@ class SingledispatchFunctionDocumenter(FunctionDocumenter):
 
 
 class DecoratorDocumenter(FunctionDocumenter):
-    """
-    Specialized Documenter subclass for decorator functions.
-    """
     objtype = 'decorator'
 
-    # must be lower than FunctionDocumenter
     priority = -1
 
     def format_args(self, **kwargs: Any) -> Any:
@@ -1366,24 +1040,17 @@ class DecoratorDocumenter(FunctionDocumenter):
             return None
 
 
-# Types which have confusing metaclass signatures it would be best not to show.
-# These are listed by name, rather than storing the objects themselves, to avoid
-# needing to import the modules.
 _METACLASS_CALL_BLACKLIST = [
     'enum.EnumMeta.__call__',
 ]
 
 
-# Types whose __new__ signature is a pass-thru.
 _CLASS_NEW_BLACKLIST = [
     'typing.Generic.__new__',
 ]
 
 
 class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: ignore
-    """
-    Specialized Documenter subclass for classes.
-    """
     objtype = 'class'
     member_order = 20
     option_spec = {
@@ -1408,8 +1075,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
 
     def import_object(self, raiseerror: bool = False) -> bool:
         ret = super().import_object(raiseerror)
-        # if the class is documented under another name, document it
-        # as data/attribute
         if ret:
             if hasattr(self.object, '__name__'):
                 self.doc_as_attr = (self.objpath[-1] != self.object.__name__)
@@ -1419,7 +1084,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
 
     def _get_signature(self) -> Tuple[Optional[Any], Optional[str], Optional[Signature]]:
         def get_user_defined_function_or_method(obj: Any, attr: str) -> Any:
-            """ Get the `attr` function or method from `obj`, if it is user-defined. """
             if inspect.is_builtin_class_method(obj, attr):
                 return None
             attr = self.get_attr(obj, attr, None)
@@ -1427,16 +1091,11 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
                 return None
             return attr
 
-        # This sequence is copied from inspect._signature_from_callable.
-        # ValueError means that no signature could be found, so we keep going.
 
-        # First, we check the obj has a __signature__ attribute
         if (hasattr(self.object, '__signature__') and
                 isinstance(self.object.__signature__, Signature)):
             return None, None, self.object.__signature__
 
-        # Next, let's see if it has an overloaded __call__ defined
-        # in its metaclass
         call = get_user_defined_function_or_method(type(self.object), '__call__')
 
         if call is not None:
@@ -1452,7 +1111,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
             except ValueError:
                 pass
 
-        # Now we check if the 'obj' class has a '__new__' method
         new = get_user_defined_function_or_method(self.object, '__new__')
 
         if new is not None:
@@ -1468,7 +1126,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
             except ValueError:
                 pass
 
-        # Finally, we should have at least __init__ implemented
         init = get_user_defined_function_or_method(self.object, '__init__')
         if init is not None:
             self.env.app.emit('autodoc-before-process-signature', init, True)
@@ -1479,10 +1136,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
             except ValueError:
                 pass
 
-        # None of the attributes are user-defined, so fall back to let inspect
-        # handle it.
-        # We don't know the exact method that inspect.signature will read
-        # the signature from, so just pass the object itself to our hook.
         self.env.app.emit('autodoc-before-process-signature', self.object, False)
         try:
             sig = inspect.signature(self.object, bound_method=False,
@@ -1491,8 +1144,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
         except ValueError:
             pass
 
-        # Still no signature: happens e.g. for old-style classes
-        # with __init__ in C and no `__text_signature__`.
         return None, None, None
 
     def format_args(self, **kwargs: Any) -> str:
@@ -1502,7 +1153,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
         try:
             self._signature_class, self._signature_method_name, sig = self._get_signature()
         except TypeError as exc:
-            # __signature__ attribute contained junk
             logger.warning(__("Failed to get a constructor signature for %s: %s"),
                            self.fullname, exc)
             return None
@@ -1521,7 +1171,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
 
         overloads = self.get_overloaded_signatures()
         if overloads and self.config.autodoc_typehints == 'signature':
-            # Use signatures for overloaded methods instead of the implementation method.
             method = safe_getattr(self._signature_class, self._signature_method_name, None)
             __globals__ = safe_getattr(method, '__globals__', {})
             for overload in overloads:
@@ -1548,7 +1197,6 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
                     if qualname in analyzer.overloads:
                         return analyzer.overloads.get(qualname)
                     elif qualname in analyzer.tagorder:
-                        # the constructor is defined in the class, but not overrided.
                         return []
                 except PycodeError:
                     pass
@@ -1565,18 +1213,14 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
         if self.analyzer and '.'.join(self.objpath) in self.analyzer.finals:
             self.add_line('   :final:', sourcename)
 
-        # add inheritance info, if wanted
         if not self.doc_as_attr and self.options.show_inheritance:
             sourcename = self.get_sourcename()
             self.add_line('', sourcename)
 
             if hasattr(self.object, '__orig_bases__') and len(self.object.__orig_bases__):
-                # A subclass of generic types
-                # refs: PEP-560 <https://www.python.org/dev/peps/pep-0560/>
                 bases = [restify(cls) for cls in self.object.__orig_bases__]
                 self.add_line('   ' + _('Bases: %s') % ', '.join(bases), sourcename)
             elif hasattr(self.object, '__bases__') and len(self.object.__bases__):
-                # A normal class
                 bases = [restify(cls) for cls in self.object.__bases__]
                 self.add_line('   ' + _('Bases: %s') % ', '.join(bases), sourcename)
 
@@ -1596,28 +1240,23 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
         if attrdocstring:
             docstrings.append(attrdocstring)
 
-        # for classes, what the "docstring" is can be controlled via a
-        # config value; the default is only the class docstring
         if content in ('both', 'init'):
             __init__ = self.get_attr(self.object, '__init__', None)
             initdocstring = getdoc(__init__, self.get_attr,
                                    self.config.autodoc_inherit_docstrings,
                                    self.parent, self.object_name)
-            # for new-style classes, no __init__ means default __init__
             if (initdocstring is not None and
-                (initdocstring == object.__init__.__doc__ or  # for pypy
-                 initdocstring.strip() == object.__init__.__doc__)):  # for !pypy
+                (initdocstring == object.__init__.__doc__ or
+                 initdocstring.strip() == object.__init__.__doc__)):
                 initdocstring = None
             if not initdocstring:
-                # try __new__
                 __new__ = self.get_attr(self.object, '__new__', None)
                 initdocstring = getdoc(__new__, self.get_attr,
                                        self.config.autodoc_inherit_docstrings,
                                        self.parent, self.object_name)
-                # for new-style classes, no __new__ means default __new__
                 if (initdocstring is not None and
-                    (initdocstring == object.__new__.__doc__ or  # for pypy
-                     initdocstring.strip() == object.__new__.__doc__)):  # for !pypy
+                    (initdocstring == object.__new__.__doc__ or
+                     initdocstring.strip() == object.__new__.__doc__)):
                     initdocstring = None
             if initdocstring:
                 if content == 'init':
@@ -1651,24 +1290,15 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
 
     def generate(self, more_content: Optional[StringList] = None, real_modname: str = None,
                  check_module: bool = False, all_members: bool = False) -> None:
-        # Do not pass real_modname and use the name from the __module__
-        # attribute of the class.
-        # If a class gets imported into the module real_modname
-        # the analyzer won't find the source of the class, if
-        # it looks in real_modname.
         return super().generate(more_content=more_content,
                                 check_module=check_module,
                                 all_members=all_members)
 
 
 class ExceptionDocumenter(ClassDocumenter):
-    """
-    Specialized ClassDocumenter subclass for exceptions.
-    """
     objtype = 'exception'
     member_order = 10
 
-    # needs a higher priority than ClassDocumenter
     priority = 10
 
     @classmethod
@@ -1678,17 +1308,11 @@ class ExceptionDocumenter(ClassDocumenter):
 
 
 class NewTypeMixin:
-    """
-    Mixin for DataDocumenter and AttributeDocumenter to provide the feature for
-    supporting NewTypes.
-    """
 
     def should_suppress_directive_header(self) -> bool:
-        """Check directive header should be suppressed."""
         return inspect.isNewType(self.object)  # type: ignore
 
     def update_content(self, more_content: StringList) -> None:
-        """Update docstring for the NewType object."""
         if inspect.isNewType(self.object):  # type: ignore
             supertype = restify(self.object.__supertype__)  # type: ignore
             more_content.append(_('alias of %s') % supertype, '')
@@ -1696,9 +1320,6 @@ class NewTypeMixin:
 
 
 class DataDocumenter(ModuleLevelDocumenter, NewTypeMixin):
-    """
-    Specialized Documenter subclass for data items.
-    """
     objtype = 'data'
     member_order = 40
     priority = -10
@@ -1715,7 +1336,6 @@ class DataDocumenter(ModuleLevelDocumenter, NewTypeMixin):
         try:
             return super().import_object(raiseerror=True)
         except ImportError as exc:
-            # annotation only instance variable (PEP-526)
             try:
                 self.parent = importlib.import_module(self.modname)
                 annotations = get_type_hints(self.parent, None,
@@ -1742,7 +1362,6 @@ class DataDocumenter(ModuleLevelDocumenter, NewTypeMixin):
             self.add_line('   :annotation: %s' % self.options.annotation,
                           sourcename)
         else:
-            # obtain annotation for this data
             annotations = get_type_hints(self.parent, None, self.config.autodoc_type_aliases)
             if self.objpath[-1] in annotations:
                 objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
@@ -1772,7 +1391,6 @@ class DataDocumenter(ModuleLevelDocumenter, NewTypeMixin):
     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False
                     ) -> None:
         if self.object is UNINITIALIZED_ATTR:
-            # suppress docstring of the value
             super().add_content(more_content, no_docstring=True)
         else:
             if not more_content:
@@ -1783,15 +1401,10 @@ class DataDocumenter(ModuleLevelDocumenter, NewTypeMixin):
 
 
 class DataDeclarationDocumenter(DataDocumenter):
-    """
-    Specialized Documenter subclass for data that cannot be imported
-    because they are declared without initial value (refs: PEP-526).
-    """
     objtype = 'datadecl'
     directivetype = 'data'
     member_order = 60
 
-    # must be higher than AttributeDocumenter
     priority = 11
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -1801,9 +1414,6 @@ class DataDeclarationDocumenter(DataDocumenter):
 
 
 class GenericAliasDocumenter(DataDocumenter):
-    """
-    Specialized Documenter subclass for GenericAliases.
-    """
 
     objtype = 'genericalias'
     directivetype = 'data'
@@ -1827,12 +1437,6 @@ class GenericAliasDocumenter(DataDocumenter):
 
 
 class NewTypeDataDocumenter(DataDocumenter):
-    """
-    Specialized Documenter subclass for NewTypes.
-
-    Note: This must be invoked before FunctionDocumenter because NewType is a kind of
-    function object.
-    """
 
     objtype = 'newtypedata'
     directivetype = 'data'
@@ -1845,9 +1449,6 @@ class NewTypeDataDocumenter(DataDocumenter):
 
 
 class TypeVarDocumenter(DataDocumenter):
-    """
-    Specialized Documenter subclass for TypeVars.
-    """
 
     objtype = 'typevar'
     directivetype = 'data'
@@ -1889,13 +1490,10 @@ class TypeVarDocumenter(DataDocumenter):
 
 
 class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: ignore
-    """
-    Specialized Documenter subclass for methods (normal, static and class).
-    """
     objtype = 'method'
     directivetype = 'method'
     member_order = 50
-    priority = 1  # must be more than FunctionDocumenter
+    priority = 1
 
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
@@ -1908,14 +1506,12 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
         if not ret:
             return ret
 
-        # to distinguish classmethod/staticmethod
         obj = self.parent.__dict__.get(self.object_name)
         if obj is None:
             obj = self.object
 
         if (inspect.isclassmethod(obj) or
                 inspect.isstaticmethod(obj, cls=self.parent, name=self.object_name)):
-            # document class and static members before ordinary ones
             self.member_order = self.member_order - 1
 
         return ret
@@ -1926,10 +1522,6 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
 
         try:
             if self.object == object.__init__ and self.parent != object:
-                # Classes not having own __init__() method are shown as no arguments.
-                #
-                # Note: The signature of object.__init__() is (self, /, *args, **kwargs).
-                #       But it makes users confused.
                 args = '()'
             else:
                 if inspect.isstaticmethod(self.object, cls=self.parent, name=self.object_name):
@@ -1949,7 +1541,6 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
             args = ''
 
         if self.config.strip_signature_backslash:
-            # escape backslashes for reST
             args = args.replace('\\', '\\\\')
         return args
 
@@ -1977,7 +1568,6 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
         if (self.analyzer and
                 '.'.join(self.objpath) in self.analyzer.overloads and
                 self.config.autodoc_typehints == 'signature'):
-            # Use signatures for overloaded methods instead of the implementation method.
             overloaded = True
         else:
             overloaded = False
@@ -1986,10 +1576,9 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
 
         meth = self.parent.__dict__.get(self.objpath[-1])
         if inspect.is_singledispatch_method(meth):
-            # append signature of singledispatch'ed functions
             for typ, func in meth.dispatcher.registry.items():
                 if typ is object:
-                    pass  # default implementation. skipped.
+                    pass
                 else:
                     self.annotate_to_first_argument(func, typ)
 
@@ -2014,7 +1603,6 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
         return "\n".join(sigs)
 
     def annotate_to_first_argument(self, func: Callable, typ: Type) -> None:
-        """Annotate type hint to the first argument of function if needed."""
         try:
             sig = inspect.signature(func, type_aliases=self.config.autodoc_type_aliases)
         except TypeError as exc:
@@ -2032,16 +1620,10 @@ class MethodDocumenter(DocstringSignatureMixin, ClassLevelDocumenter):  # type: 
             try:
                 func.__signature__ = sig.replace(parameters=params)  # type: ignore
             except TypeError:
-                # failed to update signature (ex. built-in or extension types)
                 return
 
 
 class SingledispatchMethodDocumenter(MethodDocumenter):
-    """
-    Used to be a specialized Documenter subclass for singledispatch'ed methods.
-
-    Retained for backwards compatibility, now does the same as the MethodDocumenter
-    """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         warnings.warn("%s is deprecated." % self.__class__.__name__,
@@ -2050,17 +1632,12 @@ class SingledispatchMethodDocumenter(MethodDocumenter):
 
 
 class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, NewTypeMixin):  # type: ignore  # NOQA
-    """
-    Specialized Documenter subclass for attributes.
-    """
     objtype = 'attribute'
     member_order = 60
     option_spec = dict(ModuleLevelDocumenter.option_spec)
     option_spec["annotation"] = annotation_option
     option_spec["no-value"] = bool_option
 
-    # must be higher than the MethodDocumenter, else it will recognize
-    # some non-data descriptors as methods
     priority = 10
 
     @staticmethod
@@ -2083,8 +1660,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
         pass
 
     def isinstanceattribute(self) -> bool:
-        """Check the subject is an instance attribute."""
-        # uninitialized instance variable (PEP-526)
         with mock(self.config.autodoc_mock_imports):
             try:
                 ret = import_object(self.modname, self.objpath[:-1], 'class',
@@ -2099,7 +1674,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
             except ImportError:
                 pass
 
-        # An instance variable defined inside __init__().
         try:
             analyzer = ModuleAnalyzer.for_module(self.modname)
             attr_docs = analyzer.find_attr_docs()
@@ -2122,7 +1696,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
             if inspect.isattributedescriptor(self.object):
                 self._datadescriptor = True
             else:
-                # if it's not a data descriptor
                 self._datadescriptor = False
         except ImportError as exc:
             if self.isinstanceattribute():
@@ -2150,7 +1723,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
         elif self.options.annotation:
             self.add_line('   :annotation: %s' % self.options.annotation, sourcename)
         else:
-            # obtain type annotation for this attribute
             annotations = get_type_hints(self.parent, None, self.config.autodoc_type_aliases)
             if self.objpath[-1] in annotations:
                 objrepr = stringify_typehint(annotations.get(self.objpath[-1]))
@@ -2161,7 +1733,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
                     self.add_line('   :type: ' + self.analyzer.annotations[key],
                                   sourcename)
 
-            # data descriptors do not have useful values
             if not self._datadescriptor:
                 try:
                     if self.object is INSTANCEATTR or self.options.no_value:
@@ -2174,9 +1745,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
 
     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:
         try:
-            # Disable `autodoc_inherit_docstring` temporarily to avoid to obtain
-            # a docstring from the value which descriptor returns unexpectedly.
-            # ref: https://github.com/sphinx-doc/sphinx/issues/7805
             orig = self.config.autodoc_inherit_docstrings
             self.config.autodoc_inherit_docstrings = False  # type: ignore
             return super().get_doc(encoding, ignore)
@@ -2186,8 +1754,6 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False
                     ) -> None:
         if not self._datadescriptor:
-            # if it's not a data descriptor, its docstring is very probably the
-            # wrong thing to display
             no_docstring = True
 
         if more_content is None:
@@ -2197,14 +1763,10 @@ class AttributeDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter, Ne
 
 
 class PropertyDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):  # type: ignore
-    """
-    Specialized Documenter subclass for properties.
-    """
     objtype = 'property'
     directivetype = 'method'
     member_order = 60
 
-    # before AttributeDocumenter
     priority = AttributeDocumenter.priority + 1
 
     @classmethod
@@ -2228,21 +1790,15 @@ class PropertyDocumenter(DocstringStripSignatureMixin, ClassLevelDocumenter):  #
 
 
 class InstanceAttributeDocumenter(AttributeDocumenter):
-    """
-    Specialized Documenter subclass for attributes that cannot be imported
-    because they are instance attributes (e.g. assigned in __init__).
-    """
     objtype = 'instanceattribute'
     directivetype = 'attribute'
     member_order = 60
 
-    # must be higher than AttributeDocumenter
     priority = 11
 
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
                             ) -> bool:
-        """This documents only INSTANCEATTR members."""
         return (not isinstance(parent, ModuleDocumenter) and
                 isattr and
                 member is INSTANCEATTR)
@@ -2258,8 +1814,6 @@ class InstanceAttributeDocumenter(AttributeDocumenter):
             return None
 
     def import_object(self, raiseerror: bool = False) -> bool:
-        """Never import anything."""
-        # disguise as an attribute
         self.objtype = 'attribute'
         self.object = INSTANCEATTR
         self.parent = self.import_parent()
@@ -2268,31 +1822,22 @@ class InstanceAttributeDocumenter(AttributeDocumenter):
 
     def add_content(self, more_content: Optional[StringList], no_docstring: bool = False
                     ) -> None:
-        """Never try to get a docstring from the object."""
         super().add_content(more_content, no_docstring=True)
 
 
 class SlotsAttributeDocumenter(AttributeDocumenter):
-    """
-    Specialized Documenter subclass for attributes that cannot be imported
-    because they are attributes in __slots__.
-    """
     objtype = 'slotsattribute'
     directivetype = 'attribute'
     member_order = 60
 
-    # must be higher than AttributeDocumenter
     priority = 11
 
     @classmethod
     def can_document_member(cls, member: Any, membername: str, isattr: bool, parent: Any
                             ) -> bool:
-        """This documents only SLOTSATTR members."""
         return member is SLOTSATTR
 
     def import_object(self, raiseerror: bool = False) -> bool:
-        """Never import anything."""
-        # disguise as an attribute
         self.objtype = 'attribute'
         self._datadescriptor = True
 
@@ -2312,7 +1857,6 @@ class SlotsAttributeDocumenter(AttributeDocumenter):
                     return False
 
     def get_doc(self, encoding: str = None, ignore: int = None) -> List[List[str]]:
-        """Decode and return lines of the docstring(s) for the object."""
         if ignore is not None:
             warnings.warn("The 'ignore' argument to autodoc.%s.get_doc() is deprecated."
                           % self.__class__.__name__,
@@ -2333,12 +1877,6 @@ class SlotsAttributeDocumenter(AttributeDocumenter):
 
 
 class NewTypeAttributeDocumenter(AttributeDocumenter):
-    """
-    Specialized Documenter subclass for NewTypes.
-
-    Note: This must be invoked before MethodDocumenter because NewType is a kind of
-    function object.
-    """
 
     objtype = 'newvarattribute'
     directivetype = 'attribute'
@@ -2351,13 +1889,11 @@ class NewTypeAttributeDocumenter(AttributeDocumenter):
 
 
 def get_documenters(app: Sphinx) -> Dict[str, "Type[Documenter]"]:
-    """Returns registered Documenter classes"""
     warnings.warn("get_documenters() is deprecated.", RemovedInSphinx50Warning, stacklevel=2)
     return app.registry.documenters
 
 
 def autodoc_attrgetter(app: Sphinx, obj: Any, name: str, *defargs: Any) -> Any:
-    """Alternative getattr() for types"""
     for typ, func in app.registry.autodoc_attrgettrs.items():
         if isinstance(obj, typ):
             return func(obj, name, *defargs)
@@ -2367,7 +1903,6 @@ def autodoc_attrgetter(app: Sphinx, obj: Any, name: str, *defargs: Any) -> Any:
 
 def migrate_autodoc_member_order(app: Sphinx, config: Config) -> None:
     if config.autodoc_member_order == 'alphabetic':
-        # RemovedInSphinx50Warning
         logger.warning(__('autodoc_member_order now accepts "alphabetical" '
                           'instead of "alphabetic". Please update your setting.'))
         config.autodoc_member_order = 'alphabetical'  # type: ignore

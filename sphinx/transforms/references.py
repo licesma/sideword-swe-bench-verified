@@ -1,12 +1,3 @@
-"""
-    sphinx.transforms.references
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Docutils transforms used by Sphinx.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 from typing import Any, Dict
 
@@ -15,19 +6,16 @@ from docutils.transforms.references import DanglingReferences
 from sphinx.transforms import SphinxTransform
 
 if False:
-    # For type annotation
     from sphinx.application import Sphinx
 
 
 class SphinxDanglingReferences(DanglingReferences):
-    """DanglingReferences transform which does not output info messages."""
 
     def apply(self, **kwargs: Any) -> None:
         try:
             reporter = self.document.reporter
             report_level = reporter.report_level
 
-            # suppress INFO level messages for a while
             reporter.report_level = max(reporter.WARNING_LEVEL, reporter.report_level)
             super().apply()
         finally:
@@ -35,7 +23,6 @@ class SphinxDanglingReferences(DanglingReferences):
 
 
 class SphinxDomains(SphinxTransform):
-    """Collect objects to Sphinx domains for cross references."""
     default_priority = 850
 
     def apply(self, **kwargs: Any) -> None:

@@ -1,12 +1,3 @@
-"""
-    sphinx.writers.text
-    ~~~~~~~~~~~~~~~~~~~
-
-    Custom docutils writer for plain text.
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 import math
 import os
 import re
@@ -23,14 +14,10 @@ from sphinx.locale import _, admonitionlabels
 from sphinx.util.docutils import SphinxTranslator
 
 if False:
-    # For type annotation
     from sphinx.builders.text import TextBuilder
 
 
 class Cell:
-    """Represents a cell in a table.
-    It can span on multiple columns or on multiple lines.
-    """
     def __init__(self, text: str = "", rowspan: int = 1, colspan: int = 1) -> None:
         self.text = text
         self.wrapped = []  # type: List[str]
@@ -52,51 +39,6 @@ class Cell:
 
 
 class Table:
-    """Represents a table, handling cells that can span on multiple lines
-    or rows, like::
-
-       +-----------+-----+
-       | AAA       | BBB |
-       +-----+-----+     |
-       |     | XXX |     |
-       |     +-----+-----+
-       | DDD | CCC       |
-       +-----+-----------+
-
-    This class can be used in two ways:
-
-    - Either with absolute positions: call ``table[line, col] = Cell(...)``,
-      this overwrite an existing cell if any.
-
-    - Either with relative positions: call the ``add_row()`` and
-      ``add_cell(Cell(...))`` as needed.
-
-    Cell spanning on multiple rows or multiple columns (having a
-    colspan or rowspan greater than one) are automatically referenced
-    by all the table cells they covers. This is a useful
-    representation as we can simply check ``if self[x, y] is self[x,
-    y+1]`` to recognize a rowspan.
-
-    Colwidth is not automatically computed, it has to be given, either
-    at construction time, either during the table construction.
-
-    Example usage::
-
-       table = Table([6, 6])
-       table.add_cell(Cell("foo"))
-       table.add_cell(Cell("bar"))
-       table.set_separator()
-       table.add_row()
-       table.add_cell(Cell("FOO"))
-       table.add_cell(Cell("BAR"))
-       print(table)
-       +--------+--------+
-       | foo    | bar    |
-       |========|========|
-       | FOO    | BAR    |
-       +--------+--------+
-
-    """
     def __init__(self, colwidth: List[int] = None) -> None:
         self.lines = []  # type: List[List[Cell]]
         self.separator = 0
@@ -106,23 +48,13 @@ class Table:
         self.current_col = 0
 
     def add_row(self) -> None:
-        """Add a row to the table, to use with ``add_cell()``.  It is not needed
-        to call ``add_row()`` before the first ``add_cell()``.
-        """
         self.current_line += 1
         self.current_col = 0
 
     def set_separator(self) -> None:
-        """Sets the separator below the current line.
-        """
         self.separator = len(self.lines)
 
     def add_cell(self, cell: Cell) -> None:
-        """Add a cell to the current line, to use with ``add_row()``.  To add
-        a cell spanning on multiple lines or rows, simply set the
-        ``cell.colspan`` or ``cell.rowspan`` BEFORE inserting it to
-        the table.
-        """
         while self[self.current_line, self.current_col]:
             self.current_col += 1
         self[self.current_line, self.current_col] = cell
@@ -157,10 +89,6 @@ class Table:
         return "\n".join(repr(line) for line in self.lines)
 
     def cell_width(self, cell: Cell, source: List[int]) -> int:
-        """Give the cell width, according to the given source (either
-        ``self.colwidth`` or ``self.measured_widths``).
-        This take into account cells spanning on multiple columns.
-        """
         width = 0
         for i in range(self[cell.row, cell.col].colspan):
             width += source[cell.col + i]
@@ -176,9 +104,6 @@ class Table:
                     seen.add(cell)
 
     def rewrap(self) -> None:
-        """Call ``cell.wrap()`` on all cells, and measure each column width
-        after wrapping (result written in ``self.measured_widths``).
-        """
         self.measured_widths = self.colwidth[:]
         for cell in self.cells:
             cell.wrap(width=self.cell_width(cell, self.colwidth))
@@ -189,9 +114,6 @@ class Table:
                 self.measured_widths[col] = max(self.measured_widths[col], width)
 
     def physical_lines_for_line(self, line: List[Cell]) -> int:
-        """From a given line, compute the number of physical lines it spans
-        due to text wrapping.
-        """
         physical_lines = 1
         for cell in line:
             physical_lines = max(physical_lines, len(cell.wrapped))
@@ -202,9 +124,6 @@ class Table:
         self.rewrap()
 
         def writesep(char: str = "-", lineno: Optional[int] = None) -> str:
-            """Called on the line *before* lineno.
-            Called with no *lineno* for the last sep.
-            """
             out = []  # type: List[str]
             for colno, width in enumerate(self.measured_widths):
                 if (
@@ -253,20 +172,14 @@ class Table:
 
 
 class TextWrapper(textwrap.TextWrapper):
-    """Custom subclass that uses a different word separator regex."""
 
     wordsep_re = re.compile(
-        r'(\s+|'                                  # any whitespace
-        r'(?<=\s)(?::[a-z-]+:)?`\S+|'             # interpreted text start
-        r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|'   # hyphenated words
-        r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))')   # em-dash
+        r'(\s+|'
+        r'(?<=\s)(?::[a-z-]+:)?`\S+|'
+        r'[^\s\w]*\w+[a-zA-Z]-(?=\w+[a-zA-Z])|'
+        r'(?<=[\w\!\"\'\&\.\,\?])-{2,}(?=\w))')
 
     def _wrap_chunks(self, chunks: List[str]) -> List[str]:
-        """_wrap_chunks(chunks : [string]) -> [string]
-
-        The original _wrap_chunks uses len() to calculate width.
-        This method respects wide/fullwidth characters for width adjustment.
-        """
         lines = []  # type: List[str]
         if self.width <= 0:
             raise ValueError("invalid width %r (must be > 0)" % self.width)
@@ -309,10 +222,6 @@ class TextWrapper(textwrap.TextWrapper):
         return lines
 
     def _break_word(self, word: str, space_left: int) -> Tuple[str, str]:
-        """_break_word(word : string, space_left : int) -> (string, string)
-
-        Break line by unicode width instead of len(word).
-        """
         total = 0
         for i, c in enumerate(word):
             total += column_width(c)
@@ -321,11 +230,6 @@ class TextWrapper(textwrap.TextWrapper):
         return word, ''
 
     def _split(self, text: str) -> List[str]:
-        """_split(text : string) -> [string]
-
-        Override original method that only split by 'wordsep_re'.
-        This '_split' split wide-characters into chunk by one character.
-        """
         def split(t: str) -> List[str]:
             return super(TextWrapper, self)._split(t)
         chunks = []  # type: List[str]
@@ -339,12 +243,6 @@ class TextWrapper(textwrap.TextWrapper):
 
     def _handle_long_word(self, reversed_chunks: List[str], cur_line: List[str],
                           cur_len: int, width: int) -> None:
-        """_handle_long_word(chunks : [string],
-                             cur_line : [string],
-                             cur_len : int, width : int)
-
-        Override original method for using self._break_word() instead of slice.
-        """
         space_left = max(width - cur_len, 1)
         if self.break_long_words:
             l, r = self._break_word(reversed_chunks[-1], space_left)
@@ -437,7 +335,6 @@ class TextTranslator(SphinxTranslator):
                 toformat = []
         do_format()
         if first is not None and result:
-            # insert prefix into first line (ex. *, [1], See also, etc.)
             newindent = result[0][0] - indent
             if result[0][1] == ['']:
                 result.insert(0, (newindent, [first]))
@@ -455,7 +352,6 @@ class TextTranslator(SphinxTranslator):
         self.body = self.nl.join(line and (' ' * indent + line)
                                  for indent, lines in self.states[0]
                                  for line in lines)
-        # XXX header/footer?
 
     def visit_section(self, node: Element) -> None:
         self._title_char = self.sectionchars[self.sectionlevel]
@@ -521,7 +417,6 @@ class TextTranslator(SphinxTranslator):
         self.stateindent.pop()
         title = ['', text, '%s' % (char * column_width(text)), '']
         if len(self.states) == 2 and len(self.states[-1]) == 0:
-            # remove an empty line before title if it is first section title in the document
             title.pop(0)
         self.states[-1].append((0, title))
 
@@ -547,7 +442,6 @@ class TextTranslator(SphinxTranslator):
         self.new_state(0)
 
     def depart_desc_signature(self, node: Element) -> None:
-        # XXX: wrap signatures in a way that makes sense
         self.end_state(wrap=False, end=None)
 
     def visit_desc_signature_line(self, node: Element) -> None:
@@ -671,7 +565,6 @@ class TextTranslator(SphinxTranslator):
     def depart_legend(self, node: Element) -> None:
         pass
 
-    # XXX: option list could use some better styling
 
     def visit_option_list(self, node: Element) -> None:
         pass
@@ -815,13 +708,10 @@ class TextTranslator(SphinxTranslator):
 
     def visit_list_item(self, node: Element) -> None:
         if self.list_counter[-1] == -1:
-            # bullet list
             self.new_state(2)
         elif self.list_counter[-1] == -2:
-            # definition list
             pass
         else:
-            # enumerated list
             self.list_counter[-1] += 1
             self.new_state(len(str(self.list_counter[-1])) + 2)
 
@@ -918,11 +808,9 @@ class TextTranslator(SphinxTranslator):
         if (len(self.states[-1]) == 1 and
                 self.states[-1][0][0] == 0 and
                 MAXWIDTH - indent >= sum(len(s) for s in self.states[-1][0][1])):
-            # short text: append text after admonition label
             self.stateindent[-1] += len(label)
             self.end_state(first=label + ': ')
         else:
-            # long text: append label before the block
             self.states[-1].insert(0, (0, [self.nl]))
             self.end_state(first=label + ':')
 
@@ -1152,7 +1040,6 @@ class TextTranslator(SphinxTranslator):
         raise nodes.SkipNode
 
     def visit_meta(self, node: Element) -> None:
-        # only valid for HTML
         raise nodes.SkipNode
 
     def visit_raw(self, node: Element) -> None:

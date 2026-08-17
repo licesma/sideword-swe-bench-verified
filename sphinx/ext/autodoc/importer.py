@@ -1,12 +1,3 @@
-"""
-    sphinx.ext.autodoc.importer
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    Importer utilities for autodoc
-
-    :copyright: Copyright 2007-2020 by the Sphinx team, see AUTHORS.
-    :license: BSD, see LICENSE for details.
-"""
 
 import importlib
 import traceback
@@ -19,14 +10,12 @@ from sphinx.util import logging
 from sphinx.util.inspect import getannotations, getslots, isclass, isenumclass, safe_getattr
 
 if False:
-    # For type annotation
     from typing import Type  # NOQA
 
 logger = logging.getLogger(__name__)
 
 
 def mangle(subject: Any, name: str) -> str:
-    """mangle the given name."""
     try:
         if isclass(subject) and name.startswith('__') and not name.endswith('__'):
             return "_%s%s" % (subject.__name__, name)
@@ -37,7 +26,6 @@ def mangle(subject: Any, name: str) -> str:
 
 
 def unmangle(subject: Any, name: str) -> Optional[str]:
-    """unmangle the given name."""
     try:
         if isclass(subject) and not name.endswith('__'):
             prefix = "_%s__" % subject.__name__
@@ -47,7 +35,6 @@ def unmangle(subject: Any, name: str) -> Optional[str]:
                 for cls in subject.__mro__:
                     prefix = "_%s__" % cls.__name__
                     if name.startswith(prefix):
-                        # mangled attribute defined in parent class
                         return None
     except AttributeError:
         pass
@@ -56,17 +43,12 @@ def unmangle(subject: Any, name: str) -> Optional[str]:
 
 
 def import_module(modname: str, warningiserror: bool = False) -> Any:
-    """
-    Call importlib.import_module(modname), convert exceptions to ImportError
-    """
     try:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", category=ImportWarning)
             with logging.skip_warningiserror(not warningiserror):
                 return importlib.import_module(modname)
     except BaseException as exc:
-        # Importing modules may cause any side effects, including
-        # SystemExit, so we need to catch all errors.
         raise ImportError(exc, traceback.format_exc()) from exc
 
 
@@ -90,7 +72,6 @@ def import_object(modname: str, objpath: List[str], objtype: str = '',
                 logger.debug('[autodoc] import %s => failed', modname)
                 exc_on_importing = exc
                 if '.' in modname:
-                    # retry with parent module
                     modname, name = modname.rsplit('.', 1)
                     objpath.insert(0, name)
                 else:
@@ -109,7 +90,6 @@ def import_object(modname: str, objpath: List[str], objtype: str = '',
         return [module, parent, object_name, obj]
     except (AttributeError, ImportError) as exc:
         if isinstance(exc, AttributeError) and exc_on_importing:
-            # restore ImportError
             exc = exc_on_importing
 
         if objpath:
@@ -119,8 +99,6 @@ def import_object(modname: str, objpath: List[str], objtype: str = '',
             errmsg = 'autodoc: failed to import %s %r' % (objtype, modname)
 
         if isinstance(exc, ImportError):
-            # import_module() raises ImportError having real exception obj and
-            # traceback
             real_exc, traceback_msg = exc.args
             if isinstance(real_exc, SystemExit):
                 errmsg += ('; the module executes module level statement '
@@ -137,7 +115,6 @@ def import_object(modname: str, objpath: List[str], objtype: str = '',
 
 
 def get_module_members(module: Any) -> List[Tuple[str, Any]]:
-    """Get members of target module."""
     from sphinx.ext.autodoc import INSTANCEATTR
 
     members = {}  # type: Dict[str, Tuple[str, Any]]
@@ -148,7 +125,6 @@ def get_module_members(module: Any) -> List[Tuple[str, Any]]:
         except AttributeError:
             continue
 
-    # annotation only member (ex. attr: int)
     try:
         for name in getannotations(module):
             if name not in members:
@@ -165,7 +141,6 @@ Attribute = NamedTuple('Attribute', [('name', str),
 
 
 def _getmro(obj: Any) -> Tuple["Type", ...]:
-    """Get __mro__ from given *obj* safely."""
     __mro__ = safe_getattr(obj, '__mro__', None)
     if isinstance(__mro__, tuple):
         return __mro__
@@ -181,15 +156,12 @@ def _getannotations(obj: Any) -> Mapping[str, Any]:
 
 def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,
                        analyzer: ModuleAnalyzer = None) -> Dict[str, Attribute]:
-    """Get members and attributes of target object."""
     from sphinx.ext.autodoc import INSTANCEATTR
 
-    # the members directly defined in the class
     obj_dict = attrgetter(subject, '__dict__', {})
 
     members = {}  # type: Dict[str, Attribute]
 
-    # enum members
     if isenumclass(subject):
         for name, value in subject.__members__.items():
             if name not in members:
@@ -201,7 +173,6 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,
                 value = safe_getattr(subject, name)
                 members[name] = Attribute(name, True, value)
 
-    # members in __slots__
     try:
         __slots__ = getslots(subject)
         if __slots__:
@@ -212,7 +183,6 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,
     except (AttributeError, TypeError, ValueError):
         pass
 
-    # other members
     for name in dir(subject):
         try:
             value = attrgetter(subject, name)
@@ -223,7 +193,6 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,
         except AttributeError:
             continue
 
-    # annotation only member (ex. attr: int)
     for i, cls in enumerate(_getmro(subject)):
         try:
             for name in getannotations(cls):
@@ -234,7 +203,6 @@ def get_object_members(subject: Any, objpath: List[str], attrgetter: Callable,
             pass
 
     if analyzer:
-        # append instance attributes (cf. self.attr1) if analyzer knows
         namespace = '.'.join(objpath)
         for (ns, name) in analyzer.find_attr_docs():
             if namespace == ns and name not in members:
