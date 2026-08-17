@@ -1,23 +1,9 @@
-"""
-Various transforms used for by the 3D code
-"""
 
 import numpy as np
 import numpy.linalg as linalg
 
 
 def _line2d_seg_dist(p1, p2, p0):
-    """
-    Return the distance(s) from line defined by p1 - p2 to point(s) p0.
-
-    p0[0] = x(s)
-    p0[1] = y(s)
-
-    intersection point p = p1 + u*(p2-p1)
-    and intersection point lies within segment if u is between 0 and 1.
-
-    If p1 and p2 are identical, the distance between them and p0 is returned.
-    """
 
     x01 = np.asarray(p0[0]) - p1[0]
     y01 = np.asarray(p0[1]) - p1[1]
@@ -36,10 +22,6 @@ def _line2d_seg_dist(p1, p2, p0):
 def world_transformation(xmin, xmax,
                          ymin, ymax,
                          zmin, zmax, pb_aspect=None):
-    """
-    Produce a matrix that scales homogeneous coords in the specified ranges
-    to [0, 1], or [0, pb_aspect[i]] if the plotbox aspect ratio is specified.
-    """
     dx = xmax - xmin
     dy = ymax - ymin
     dz = zmax - zmin
@@ -56,13 +38,10 @@ def world_transformation(xmin, xmax,
 
 
 def rotation_about_vector(v, angle):
-    """
-    Produce a rotation matrix for an angle in radians about a vector.
-    """
     vx, vy, vz = v / np.linalg.norm(v)
     s = np.sin(angle)
     c = np.cos(angle)
-    t = 2*np.sin(angle/2)**2  # more numerically stable than t = 1-c
+    t = 2*np.sin(angle/2)**2
 
     R = np.array([
         [t*vx*vx + c,    t*vx*vy - vz*s, t*vx*vz + vy*s],
@@ -77,11 +56,9 @@ def view_transformation(E, R, V, roll):
     n = n/np.linalg.norm(n)
     u = np.cross(V, n)
     u = u/np.linalg.norm(u)
-    v = np.cross(n, u)  # Will be a unit vector
+    v = np.cross(n, u)
 
-    # Save some computation for the default roll=0
     if roll != 0:
-        # A positive rotation of the camera is a negative rotation of the world
         Rroll = rotation_about_vector(n, -roll)
         u = np.dot(Rroll, u)
         v = np.dot(Rroll, v)
@@ -96,7 +73,7 @@ def view_transformation(E, R, V, roll):
 
 def persp_transformation(zfront, zback, focal_length):
     e = focal_length
-    a = 1  # aspect ratio
+    a = 1
     b = (zfront+zback)/(zfront-zback)
     c = -2*(zfront*zback)/(zfront-zback)
     proj_matrix = np.array([[e,   0,  0, 0],
@@ -107,7 +84,6 @@ def persp_transformation(zfront, zback, focal_length):
 
 
 def ortho_transformation(zfront, zback):
-    # note: w component in the resulting vector will be (zback-zfront), not 1
     a = -(zfront + zback)
     b = -(zfront - zback)
     proj_matrix = np.array([[2, 0,  0, 0],
@@ -120,7 +96,6 @@ def ortho_transformation(zfront, zback):
 def _proj_transform_vec(vec, M):
     vecw = np.dot(M, vec)
     w = vecw[3]
-    # clip here..
     txs, tys, tzs = vecw[0]/w, vecw[1]/w, vecw[2]/w
     return txs, tys, tzs
 
@@ -128,7 +103,6 @@ def _proj_transform_vec(vec, M):
 def _proj_transform_vec_clip(vec, M):
     vecw = np.dot(M, vec)
     w = vecw[3]
-    # clip here.
     txs, tys, tzs = vecw[0] / w, vecw[1] / w, vecw[2] / w
     tis = (0 <= vecw[0]) & (vecw[0] <= 1) & (0 <= vecw[1]) & (vecw[1] <= 1)
     if np.any(tis):
@@ -152,9 +126,6 @@ def _vec_pad_ones(xs, ys, zs):
 
 
 def proj_transform(xs, ys, zs, M):
-    """
-    Transform the points by the projection matrix
-    """
     vec = _vec_pad_ones(xs, ys, zs)
     return _proj_transform_vec(vec, M)
 
@@ -163,11 +134,6 @@ transform = proj_transform
 
 
 def proj_transform_clip(xs, ys, zs, M):
-    """
-    Transform the points by the projection matrix
-    and return the clipping result
-    returns txs, tys, tzs, tis
-    """
     vec = _vec_pad_ones(xs, ys, zs)
     return _proj_transform_vec_clip(vec, M)
 

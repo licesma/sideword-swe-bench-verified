@@ -1,14 +1,3 @@
-"""
-==================
-Ellipse with units
-==================
-
-Compare the ellipse generated with arcs versus a polygonal approximation.
-
-.. only:: builder_html
-
-   This example requires :download:`basic_units.py <basic_units.py>`
-"""
 
 from basic_units import cm
 import numpy as np
@@ -35,7 +24,6 @@ x, y = np.dot(R, [x, y])
 x += xcenter
 y += ycenter
 
-###############################################################################
 
 fig = plt.figure()
 ax = fig.add_subplot(211, aspect='auto')
@@ -56,7 +44,6 @@ e2 = patches.Ellipse((xcenter, ycenter), width, height,
 ax.add_patch(e2)
 fig.savefig('ellipse_compare')
 
-###############################################################################
 
 fig = plt.figure()
 ax = fig.add_subplot(211, aspect='auto')

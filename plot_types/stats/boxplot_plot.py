@@ -1,20 +1,11 @@
-"""
-==========
-boxplot(X)
-==========
-
-See `~matplotlib.axes.Axes.boxplot`.
-"""
 import matplotlib.pyplot as plt
 import numpy as np
 
 plt.style.use('_mpl-gallery')
 
-# make data:
 np.random.seed(10)
 D = np.random.normal((3, 5, 4), (1.25, 1.00, 1.25), (100, 3))
 
-# plot
 fig, ax = plt.subplots()
 VP = ax.boxplot(D, positions=[2, 4, 6], widths=1.5, patch_artist=True,
                 showmeans=False, showfliers=False,

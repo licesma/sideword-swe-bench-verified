@@ -1,17 +1,7 @@
-"""
-=====================
-Grayscale style sheet
-=====================
-
-This example demonstrates the "grayscale" style sheet, which changes all colors
-that are defined as `.rcParams` to grayscale. Note, however, that not all
-plot elements respect `.rcParams`.
-"""
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 

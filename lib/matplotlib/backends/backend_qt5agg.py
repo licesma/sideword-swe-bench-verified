@@ -1,6 +1,3 @@
-"""
-Render to qt from agg
-"""
 from .. import backends
 
 backends._QT_FORCE_QT5_BINDING = True

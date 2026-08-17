@@ -1,15 +1,8 @@
-"""
-=========
-PGF fonts
-=========
-"""
 
 import matplotlib.pyplot as plt
 plt.rcParams.update({
     "font.family": "serif",
-    # Use LaTeX default serif font.
     "font.serif": [],
-    # Use specific cursive fonts.
     "font.cursive": ["Comic Neue", "Comic Sans MS"],
 })
 
@@ -19,7 +12,7 @@ ax.plot(range(5))
 
 ax.text(0.5, 3., "serif")
 ax.text(0.5, 2., "monospace", family="monospace")
-ax.text(2.5, 2., "sans-serif", family="DejaVu Sans")  # Use specific sans font.
+ax.text(2.5, 2., "sans-serif", family="DejaVu Sans")
 ax.text(2.5, 1., "comic", family="cursive")
 ax.set_xlabel("µ is not $\\mu$")
 

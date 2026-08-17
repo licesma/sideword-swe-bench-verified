@@ -1,16 +1,3 @@
-"""
-==================
-Anscombe's quartet
-==================
-
-`Anscombe's quartet`_ is a group of datasets (x, y) that have the same mean,
-standard deviation, and regression line, but which are qualitatively different.
-
-It is often used to illustrate the importance of looking at a set of data
-graphically and not only relying on basic statistic properties.
-
-.. _Anscombe's quartet: https://en.wikipedia.org/wiki/Anscombe%27s_quartet
-"""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -39,11 +26,9 @@ for ax, (label, (x, y)) in zip(axs.flat, datasets.items()):
     ax.tick_params(direction='in', top=True, right=True)
     ax.plot(x, y, 'o')
 
-    # linear regression
-    p1, p0 = np.polyfit(x, y, deg=1)  # slope, intercept
+    p1, p0 = np.polyfit(x, y, deg=1)
     ax.axline(xy1=(0, p0), slope=p1, color='r', lw=2)
 
-    # add text box for the statistics
     stats = (f'$\\mu$ = {np.mean(y):.2f}\n'
              f'$\\sigma$ = {np.std(y):.2f}\n'
              f'$r$ = {np.corrcoef(x, y)[0][1]:.2f}')
@@ -53,13 +38,3 @@ for ax, (label, (x, y)) in zip(axs.flat, datasets.items()):
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.axline` / `matplotlib.pyplot.axline`
-#    - `matplotlib.axes.Axes.text` / `matplotlib.pyplot.text`
-#    - `matplotlib.axes.Axes.tick_params` / matplotlib.pyplot.tick_params`

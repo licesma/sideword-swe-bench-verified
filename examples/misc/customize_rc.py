@@ -36,7 +36,6 @@ import matplotlib.pyplot as plt
 plt.subplot(311)
 plt.plot([1, 2, 3])
 
-# the axes attributes need to be set before the call to subplot
 plt.rcParams.update({
     "font.weight": "bold",
     "xtick.major.size": 5,

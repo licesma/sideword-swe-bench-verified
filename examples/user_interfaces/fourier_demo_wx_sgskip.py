@@ -1,9 +1,3 @@
-"""
-===============
-Fourier Demo WX
-===============
-
-"""
 
 import numpy as np
 
@@ -13,29 +7,12 @@ from matplotlib.figure import Figure
 
 
 class Knob:
-    """
-    Knob - simple class with a "setKnob" method.
-    A Knob instance is attached to a Param instance, e.g., param.attach(knob)
-    Base class is for documentation purposes.
-    """
 
     def setKnob(self, value):
         pass
 
 
 class Param:
-    """
-    The idea of the "Param" class is that some parameter in the GUI may have
-    several knobs that both control it and reflect the parameter's state, e.g.
-    a slider, text, and dragging can all change the value of the frequency in
-    the waveform of this example.
-    The class allows a cleaner way to update/"feedback" to the other knobs when
-    one is being changed.  Also, this class handles min/max constraints for all
-    the knobs.
-    Idea - knob list - in "set" method, knob object is passed as well
-      - the other knobs in the knob list have a "set" method which gets
-        called for the others.
-    """
 
     def __init__(self, initialValue=None, minimum=0., maximum=1.):
         self.minimum = minimum
@@ -69,7 +46,6 @@ class SliderGroup(Knob):
         self.sliderLabel = wx.StaticText(parent, label=label)
         self.sliderText = wx.TextCtrl(parent, -1, style=wx.TE_PROCESS_ENTER)
         self.slider = wx.Slider(parent, -1)
-        # self.slider.SetMax(param.maximum*1000)
         self.slider.SetRange(0, int(param.maximum * 1000))
         self.setKnob(param.value)
 
@@ -107,11 +83,9 @@ class FourierDemoFrame(wx.Frame):
         super().__init__(*args, **kwargs)
         panel = wx.Panel(self)
 
-        # create the GUI elements
         self.createCanvas(panel)
         self.createSliders(panel)
 
-        # place them in a sizer for the Layout
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.canvas, 1, wx.EXPAND)
         sizer.Add(self.frequencySliderGroup.sizer, 0,
@@ -133,10 +107,6 @@ class FourierDemoFrame(wx.Frame):
         self.A = Param(1., minimum=0.01, maximum=2.)
         self.createPlots()
 
-        # Not sure I like having two params attached to the same Knob,
-        # but that is what we have here... it works but feels kludgy -
-        # although maybe it's not too bad since the knob changes both params
-        # at the same time (both f0 and A are affected during a drag)
         self.f0.attach(self)
         self.A.attach(self)
 
@@ -163,7 +133,7 @@ class FourierDemoFrame(wx.Frame):
         if self.state == '':
             return
         x, y = event.xdata, event.ydata
-        if x is None:  # outside the axes
+        if x is None:
             return
         x0, y0, f0Init, AInit = self.mouseInfo
         self.A.set(AInit + (AInit * (y - y0) / y0), self)
@@ -177,15 +147,11 @@ class FourierDemoFrame(wx.Frame):
         self.state = ''
 
     def createPlots(self):
-        # This method creates the subplots, waveforms and labels.
-        # Later, when the waveforms or sliders are dragged, only the
-        # waveform data will be updated (not here, but below in setKnob).
         self.subplot1, self.subplot2 = self.figure.subplots(2)
         x1, y1, x2, y2 = self.compute(self.f0.value, self.A.value)
         color = (1., 0., 0.)
         self.lines += self.subplot1.plot(x1, y1, color=color, linewidth=2)
         self.lines += self.subplot2.plot(x2, y2, color=color, linewidth=2)
-        # Set some plot attributes
         self.subplot1.set_title(
             "Click and drag waveforms to change frequency and amplitude",
             fontsize=12)
@@ -215,12 +181,9 @@ class FourierDemoFrame(wx.Frame):
         return f, X, t, x
 
     def setKnob(self, value):
-        # Note, we ignore value arg here and just go by state of the params
         x1, y1, x2, y2 = self.compute(self.f0.value, self.A.value)
-        # update the data of the two waveforms
         self.lines[0].set(xdata=x1, ydata=y1)
         self.lines[1].set(xdata=x2, ydata=y2)
-        # make the canvas draw its contents again with the new data
         self.canvas.draw()
 
 

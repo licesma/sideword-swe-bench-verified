@@ -1,10 +1,3 @@
-"""
-============================
-Clipping images with patches
-============================
-
-Demo of image that's been clipped by a circular patch.
-"""
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import matplotlib.cbook as cbook
@@ -21,12 +14,3 @@ im.set_clip_path(patch)
 ax.axis('off')
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.axes.Axes.imshow` / `matplotlib.pyplot.imshow`
-#    - `matplotlib.artist.Artist.set_clip_path`

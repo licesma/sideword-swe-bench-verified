@@ -1,10 +1,3 @@
-"""
-A Cairo backend for Matplotlib
-==============================
-:Author: Steve Chaplin and others
-
-This backend depends on cairocffi or pycairo.
-"""
 
 import functools
 import gzip
@@ -15,7 +8,6 @@ import numpy as np
 try:
     import cairo
     if cairo.version_info < (1, 11, 0):
-        # Introduced create_for_data for Py3.
         raise ImportError
 except ImportError:
     try:
@@ -39,7 +31,6 @@ backend_version = cairo.version
 
 
 if cairo.__name__ == "cairocffi":
-    # Convert a pycairo context to a cairocffi one.
     def _to_context(ctx):
         if not isinstance(ctx, cairo.Context):
             ctx = cairo.Context._from_pointer(
@@ -49,7 +40,6 @@ if cairo.__name__ == "cairocffi":
                 incref=True)
         return ctx
 else:
-    # Pass-through a pycairo context.
     def _to_context(ctx):
         return ctx
 
@@ -73,10 +63,6 @@ def _append_path(ctx, path, transform, clip=None):
 
 
 def _cairo_font_args_from_font_prop(prop):
-    """
-    Convert a `.FontProperties` or a `.FontEntry` to arguments that can be
-    passed to `.Context.select_font_face`.
-    """
     def attr(field):
         try:
             return getattr(prop, f"get_{field}")()
@@ -92,7 +78,6 @@ def _cairo_font_args_from_font_prop(prop):
     return name, slant, weight
 
 
-# Mappings used for deprecated properties in RendererCairo, see below.
 _f_weights = {
     100:          cairo.FONT_WEIGHT_NORMAL,
     200:          cairo.FONT_WEIGHT_NORMAL,
@@ -135,10 +120,10 @@ class RendererCairo(RendererBase):
         surface = ctx.get_target()
         if hasattr(surface, "get_width") and hasattr(surface, "get_height"):
             size = surface.get_width(), surface.get_height()
-        elif hasattr(surface, "get_extents"):  # GTK4 RecordingSurface.
+        elif hasattr(surface, "get_extents"):
             ext = surface.get_extents()
             size = ext.width, ext.height
-        else:  # vector surfaces.
+        else:
             ctx.save()
             ctx.reset_clip()
             rect, *rest = ctx.copy_clip_rectangle_list()
@@ -170,9 +155,7 @@ class RendererCairo(RendererBase):
         ctx.stroke()
 
     def draw_path(self, gc, path, transform, rgbFace=None):
-        # docstring inherited
         ctx = gc.ctx
-        # Clip the path to the actual rendering extents if it isn't filled.
         clip = (ctx.clip_extents()
                 if rgbFace is None and gc.get_hatch() is None
                 else None)
@@ -185,19 +168,15 @@ class RendererCairo(RendererBase):
 
     def draw_markers(self, gc, marker_path, marker_trans, path, transform,
                      rgbFace=None):
-        # docstring inherited
 
         ctx = gc.ctx
         ctx.new_path()
-        # Create the path for the marker; it needs to be flipped here already!
         _append_path(ctx, marker_path, marker_trans + Affine2D().scale(1, -1))
         marker_path = ctx.copy_path_flat()
 
-        # Figure out whether the path has a fill
         x1, y1, x2, y2 = ctx.fill_extents()
         if x1 == 0 and y1 == 0 and x2 == 0 and y2 == 0:
             filled = False
-            # No fill, just unset this (so we don't try to fill it later on)
             rgbFace = None
         else:
             filled = True
@@ -212,21 +191,15 @@ class RendererCairo(RendererBase):
                 x, y = vertices[-2:]
                 ctx.save()
 
-                # Translate and apply path
                 ctx.translate(x, y)
                 ctx.append_path(marker_path)
 
                 ctx.restore()
 
-                # Slower code path if there is a fill; we need to draw
-                # the fill and stroke for each marker at the same time.
-                # Also flush out the drawing every once in a while to
-                # prevent the paths from getting way too long.
                 if filled or i % 1000 == 0:
                     self._fill_and_stroke(
                         ctx, rgbFace, gc.get_alpha(), gc.get_forced_alpha())
 
-        # Fast path, if there is no fill, draw everything in one step
         if not filled:
             self._fill_and_stroke(
                 ctx, rgbFace, gc.get_alpha(), gc.get_forced_alpha())
@@ -245,10 +218,7 @@ class RendererCairo(RendererBase):
         ctx.restore()
 
     def draw_text(self, gc, x, y, s, prop, angle, ismath=False, mtext=None):
-        # docstring inherited
 
-        # Note: (x, y) are device/display coords, not user-coords, unlike other
-        # draw_* methods
         if ismath:
             self._draw_mathtext(gc, x, y, s, prop, angle)
 
@@ -297,11 +267,9 @@ class RendererCairo(RendererBase):
         ctx.restore()
 
     def get_canvas_width_height(self):
-        # docstring inherited
         return self.width, self.height
 
     def get_text_width_height_descent(self, s, prop, ismath):
-        # docstring inherited
 
         if ismath == 'TeX':
             return super().get_text_width_height_descent(s, prop, ismath)
@@ -312,9 +280,6 @@ class RendererCairo(RendererBase):
             return width, height, descent
 
         ctx = self.text_ctx
-        # problem - scale remembers last setting and font can become
-        # enormous causing program to crash
-        # save/restore prevents the problem
         ctx.save()
         ctx.select_font_face(*_cairo_font_args_from_font_prop(prop))
         ctx.set_font_size(self.points_to_pixels(prop.get_size_in_points()))
@@ -325,14 +290,12 @@ class RendererCairo(RendererBase):
         return w, h, h + y_bearing
 
     def new_gc(self):
-        # docstring inherited
         self.gc.ctx.save()
         self.gc._alpha = 1
-        self.gc._forced_alpha = False  # if True, _alpha overrides A from RGBA
+        self.gc._forced_alpha = False
         return self.gc
 
     def points_to_pixels(self, points):
-        # docstring inherited
         return points / 72 * self.dpi
 
 
@@ -396,7 +359,7 @@ class GraphicsContextCairo(GraphicsContextBase):
     def set_dashes(self, offset, dashes):
         self._dashes = offset, dashes
         if dashes is None:
-            self.ctx.set_dash([], 0)  # switch dashes off
+            self.ctx.set_dash([], 0)
         else:
             self.ctx.set_dash(
                 list(self.renderer.points_to_pixels(np.asarray(dashes))),
@@ -430,10 +393,6 @@ class _CairoRegion:
 class FigureCanvasCairo(FigureCanvasBase):
     @property
     def _renderer(self):
-        # In theory, _renderer should be set in __init__, but GUI canvas
-        # subclasses (FigureCanvasFooCairo) don't always interact well with
-        # multiple inheritance (FigureCanvasFoo inits but doesn't super-init
-        # FigureCanvasCairo), so initialize it in the getter instead.
         if not hasattr(self, "_cached_renderer"):
             self._cached_renderer = RendererCairo(self.figure.dpi)
         return self._cached_renderer
@@ -491,7 +450,6 @@ class FigureCanvasCairo(FigureCanvasBase):
         return surface
 
     def _save(self, fmt, fobj, *, orientation='portrait'):
-        # save PDF/PS/SVG
 
         dpi = 72
         self.figure.dpi = dpi
@@ -532,7 +490,6 @@ class FigureCanvasCairo(FigureCanvasBase):
         if orientation == 'landscape':
             ctx.rotate(np.pi / 2)
             ctx.translate(0, -height_in_points)
-            # Perhaps add an '%%Orientation: Landscape' comment?
 
         self.figure.draw(self._renderer)
 

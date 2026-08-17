@@ -1,13 +1,4 @@
-"""
-A module for parsing and generating `fontconfig patterns`_.
 
-.. _fontconfig patterns:
-   https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-"""
-
-# This class logically belongs in `matplotlib.font_manager`, but placing it
-# there would have created cyclical dependency problems, because it also needs
-# to be available from `matplotlib.rcsetup` (for parsing matplotlibrc files).
 
 from functools import lru_cache
 import re
@@ -25,12 +16,6 @@ value_escape = re.compile(r'([%s])' % value_punc).sub
 
 
 class FontconfigPatternParser:
-    """
-    A simple pyparsing-based parser for `fontconfig patterns`_.
-
-    .. _fontconfig patterns:
-       https://www.freedesktop.org/software/fontconfig/fontconfig-user.html
-    """
 
     _constants = {
         'thin':           ('weight', 'light'),
@@ -117,11 +102,6 @@ class FontconfigPatternParser:
         self.ParseException = ParseException
 
     def parse(self, pattern):
-        """
-        Parse the given fontconfig *pattern* and return a dictionary
-        of key/value pairs useful for initializing a
-        `.font_manager.FontProperties` object.
-        """
         props = self._properties = {}
         try:
             self._parser.parseString(pattern)
@@ -167,19 +147,10 @@ class FontconfigPatternParser:
         return []
 
 
-# `parse_fontconfig_pattern` is a bottleneck during the tests because it is
-# repeatedly called when the rcParams are reset (to validate the default
-# fonts).  In practice, the cache size doesn't grow beyond a few dozen entries
-# during the test suite.
 parse_fontconfig_pattern = lru_cache()(FontconfigPatternParser().parse)
 
 
 def _escape_val(val, escape_func):
-    """
-    Given a string value or a list of string values, run each value through
-    the input escape function to make the values into legal font config
-    strings.  The result is returned as a string.
-    """
     if not np.iterable(val) or isinstance(val, str):
         val = [val]
 
@@ -188,21 +159,14 @@ def _escape_val(val, escape_func):
 
 
 def generate_fontconfig_pattern(d):
-    """
-    Given a dictionary of key/value pairs, generates a fontconfig
-    pattern string.
-    """
     props = []
 
-    # Family is added first w/o a keyword
     family = d.get_family()
     if family is not None and family != []:
         props.append(_escape_val(family, family_escape))
 
-    # The other keys are added as key=value
     for key in ['style', 'variant', 'weight', 'stretch', 'file', 'size']:
         val = getattr(d, 'get_' + key)()
-        # Don't use 'if not val' because 0 is a valid input.
         if val is not None and val != []:
             props.append(":%s=%s" % (key, _escape_val(val, value_escape)))
 

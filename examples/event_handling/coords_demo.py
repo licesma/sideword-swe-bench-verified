@@ -1,19 +1,3 @@
-"""
-===========================
-Mouse move and click events
-===========================
-
-An example of how to interact with the plotting canvas by connecting to move
-and click events.
-
-.. note::
-    This example exercises the interactive capabilities of Matplotlib, and this
-    will not appear in the static documentation. Please run this code on your
-    machine to see the interactivity.
-
-    You can copy and paste individual parts, or download the entire example
-    using the link at the bottom of the page.
-"""
 
 from matplotlib.backend_bases import MouseButton
 import matplotlib.pyplot as plt
@@ -27,9 +11,8 @@ ax.plot(t, s)
 
 def on_move(event):
     if event.inaxes:
-        # get the x and y pixel coords
         x, y = event.x, event.y
-        ax = event.inaxes  # the axes instance
+        ax = event.inaxes
         print('data coords %f %f, pixel coords %f %f'
                 % (event.xdata, event.ydata, x, y))
 

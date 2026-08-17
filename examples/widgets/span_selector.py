@@ -1,16 +1,7 @@
-"""
-=============
-Span Selector
-=============
-
-The SpanSelector is a mouse widget to select a xmin/xmax range and plot the
-detail view of the selected region in the lower axes
-"""
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import SpanSelector
 
-# Fixing random state for reproducibility
 np.random.seed(19680801)
 
 fig, (ax1, ax2) = plt.subplots(2, figsize=(8, 6))
@@ -40,12 +31,6 @@ def onselect(xmin, xmax):
         fig.canvas.draw_idle()
 
 
-#############################################################################
-# .. note::
-#
-#    If the SpanSelector object is garbage collected you will lose the
-#    interactivity.  You must keep a hard reference to it to prevent this.
-#
 
 
 span = SpanSelector(
@@ -57,16 +42,7 @@ span = SpanSelector(
     interactive=True,
     drag_from_anywhere=True
 )
-# Set useblit=True on most backends for enhanced performance.
 
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.widgets.SpanSelector`

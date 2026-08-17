@@ -1,30 +1,5 @@
 #!/usr/bin/env python
-#
-# Copyright 2010-2012, Google Inc.
-# Author: Mikhail Kashkin (mkashkin@gmail.com)
-# Author: Raph Levien (<firstname.lastname>@gmail.com)
-# Author: Dave Crossland (dave@understandinglimited.com)
-#
-#   Licensed under the Apache License, Version 2.0 (the "License");
-#   you may not use this file except in compliance with the License.
-#   You may obtain a copy of the License at
-#
-#       https://www.apache.org/licenses/LICENSE-2.0.txt
-#
-#   Unless required by applicable law or agreed to in writing, software
-#   distributed under the License is distributed on an "AS IS" BASIS,
-#   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#   See the License for the specific language governing permissions and
-#   limitations under the License.
-#
-# Version 1.01 Released 2012-03-27
-#
-# A script for subsetting a font, using FontForge. See README for details.
 
-# TODO 2013-04-08 ensure the menu files are as compact as possible by default,
-# similar to subset.pl
-# TODO 2013-05-22 in Arimo, the latin subset doesn't include ; but the greek
-# does. why on earth is this happening?
 
 import getopt
 import os
@@ -57,10 +32,6 @@ def select_with_refs(font, unicode, newfont, pe=None, nam=None):
 
 def subset_font_raw(font_in, font_out, unicodes, opts):
     if '--namelist' in opts:
-        # 2010-12-06 DC To allow setting namelist filenames,
-        # change getopt.gnu_getopt from namelist to namelist=
-        # and invert comments on following 2 lines
-        # nam_fn = opts['--namelist']
         nam_fn = f'{font_out}.nam'
         nam = open(nam_fn, 'w')
     else:
@@ -114,7 +85,6 @@ def subset_font_raw(font_in, font_out, unicodes, opts):
         for i in unicodes:
             select_with_refs(font, i, new, pe, nam)
         new.paste()
-        # This is a hack - it should have been taken care of above.
         font.selection.select('space')
         font.copy()
         new.selection.select('space')
@@ -162,9 +132,6 @@ def subset_font_raw(font_in, font_out, unicodes, opts):
     font.close()
 
     if '--roundtrip' in opts:
-        # FontForge apparently contains a bug where it incorrectly calculates
-        # the advanceWidthMax in the hhea table, and a workaround is to open
-        # and re-generate
         font2 = fontforge.open(font_out)
         font2.generate(font_out, flags=flags)
 
@@ -176,45 +143,42 @@ def subset_font(font_in, font_out, unicodes, opts):
     subset_font_raw(font_in, font_out_raw, unicodes, opts)
     if font_out != font_out_raw:
         os.rename(font_out_raw, font_out)
-# 2011-02-14 DC this needs to only happen with --namelist is used
-#        os.rename(font_out_raw + '.nam', font_out + '.nam')
 
 
 def getsubset(subset, font_in):
     subsets = subset.split('+')
     quotes = [
-        0x2013,  # endash
-        0x2014,  # emdash
-        0x2018,  # quoteleft
-        0x2019,  # quoteright
-        0x201A,  # quotesinglbase
-        0x201C,  # quotedblleft
-        0x201D,  # quotedblright
-        0x201E,  # quotedblbase
-        0x2022,  # bullet
-        0x2039,  # guilsinglleft
-        0x203A,  # guilsinglright
+        0x2013,
+        0x2014,
+        0x2018,
+        0x2019,
+        0x201A,
+        0x201C,
+        0x201D,
+        0x201E,
+        0x2022,
+        0x2039,
+        0x203A,
     ]
 
     latin = [
-        *range(0x20, 0x7f),  # Basic Latin (A-Z, a-z, numbers)
-        *range(0xa0, 0x100),  # Western European symbols and diacritics
-        0x20ac,  # Euro
-        0x0152,  # OE
-        0x0153,  # oe
-        0x003b,  # semicolon
-        0x00b7,  # periodcentered
-        0x0131,  # dotlessi
-        0x02c6,  # circumflex
-        0x02da,  # ring
-        0x02dc,  # tilde
-        0x2074,  # foursuperior
-        0x2215,  # division slash
-        0x2044,  # fraction slash
-        0xe0ff,  # PUA: Font logo
-        0xeffd,  # PUA: Font version number
-        0xf000,  # PUA: font ppem size indicator: run
-                 # `ftview -f 1255 10 Ubuntu-Regular.ttf` to see it in action!
+        *range(0x20, 0x7f),
+        *range(0xa0, 0x100),
+        0x20ac,
+        0x0152,
+        0x0153,
+        0x003b,
+        0x00b7,
+        0x0131,
+        0x02c6,
+        0x02da,
+        0x02dc,
+        0x2074,
+        0x2215,
+        0x2044,
+        0xe0ff,
+        0xeffd,
+        0xf000,
     ]
 
     result = quotes
@@ -229,8 +193,6 @@ def getsubset(subset, font_in):
     if 'latin' in subsets:
         result += latin
     if 'latin-ext' in subsets:
-        # These ranges include Extended A, B, C, D, and Additional with the
-        # exception of Vietnamese, which is a separate range
         result += [
             *range(0x100, 0x370),
             *range(0x1d00, 0x1ea0),
@@ -240,8 +202,6 @@ def getsubset(subset, font_in):
             *range(0xa700, 0xa800),
         ]
     if 'vietnamese' in subsets:
-        # 2011-07-16 DC: Charset from
-        # http://vietunicode.sourceforge.net/charset/ + U+1ef9 from Fontaine
         result += [0x00c0, 0x00c1, 0x00c2, 0x00c3, 0x00C8, 0x00C9,
                    0x00CA, 0x00CC, 0x00CD, 0x00D2, 0x00D3, 0x00D4,
                    0x00D5, 0x00D9, 0x00DA, 0x00DD, 0x00E0, 0x00E1,
@@ -251,26 +211,20 @@ def getsubset(subset, font_in):
                    0x0128, 0x0129, 0x0168, 0x0169, 0x01A0, 0x01A1,
                    0x01AF, 0x01B0, 0x20AB, *range(0x1EA0, 0x1EFA)]
     if 'greek' in subsets:
-        # Could probably be more aggressive here and exclude archaic
-        # characters, but lack data
         result += [*range(0x370, 0x400)]
     if 'greek-ext' in subsets:
         result += [*range(0x370, 0x400), *range(0x1f00, 0x2000)]
     if 'cyrillic' in subsets:
-        # Based on character frequency analysis
         result += [*range(0x400, 0x460), 0x490, 0x491, 0x4b0, 0x4b1, 0x2116]
     if 'cyrillic-ext' in subsets:
         result += [
             *range(0x400, 0x530),
             0x20b4,
-            # 0x2116 is the russian No, a number abbreviation similar to the
-            # latin #, suggested by Alexei Vanyashin
             0x2116,
             *range(0x2de0, 0x2e00),
             *range(0xa640, 0xa6a0),
         ]
     if 'arabic' in subsets:
-        # Based on Droid Arabic Kufi 1.0
         result += [0x000D, 0x0020, 0x0621, 0x0627, 0x062D,
                    0x062F, 0x0631, 0x0633, 0x0635, 0x0637, 0x0639,
                    0x0643, 0x0644, 0x0645, 0x0647, 0x0648, 0x0649,
@@ -316,13 +270,10 @@ def getsubset(subset, font_in):
                    0x06C8, 0x06C9, 0x06CA, 0x06CB, 0x06CF, 0x06CE,
                    0x06D0, 0x06D1, 0x06D4, 0x06FA, 0x06DD, 0x06DE,
                    0x06E0, 0x06E9, 0x060D, 0xFD3E, 0xFD3F, 0x25CC,
-                   # Added from
-                   # https://groups.google.com/d/topic/googlefontdirectory-discuss/MwlMWMPNCXs/discussion
                    0x063b, 0x063c, 0x063d, 0x063e, 0x063f, 0x0620,
                    0x0674, 0x0674, 0x06EC]
 
     if 'dejavu-ext' in subsets:
-        # add all glyphnames ending in .display
         font = fontforge.open(font_in)
         for glyph in font.glyphs():
             if glyph.glyphname.endswith('.display'):
@@ -331,7 +282,6 @@ def getsubset(subset, font_in):
     return result
 
 
-# code for extracting vertical metrics from a TrueType font
 class Sfnt:
     def __init__(self, data):
         _, numTables, _, _, _ = struct.unpack('>IHHHH', data[:12])
@@ -368,10 +318,6 @@ def set_os2_vert(pe, name, val):
     set_os2(pe, name, val)
 
 
-# Extract vertical metrics data directly out of font file, and emit
-# script code to set the values in the generated font. This is a (rather
-# ugly) workaround for the issue described in:
-# https://sourceforge.net/p/fontforge/mailman/fontforge-users/thread/20100906085718.GB1907@khaled-laptop/
 def extract_vert_to_script(font_in, pe):
     with open(font_in, 'rb') as in_file:
         data = in_file.read()

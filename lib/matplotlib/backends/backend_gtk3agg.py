@@ -4,7 +4,7 @@ from .. import _api, cbook, transforms
 from . import backend_agg, backend_gtk3
 from .backend_gtk3 import Gtk, _BackendGTK3
 
-import cairo  # Presence of cairo is already checked by _backend_gtk.
+import cairo
 
 
 class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
@@ -48,8 +48,6 @@ class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
         return False
 
     def blit(self, bbox=None):
-        # If bbox is None, blit the entire canvas to gtk. Otherwise
-        # blit only the area defined by the bbox.
         if bbox is None:
             bbox = self.figure.bbox
 
@@ -64,8 +62,6 @@ class FigureCanvasGTK3Agg(backend_gtk3.FigureCanvasGTK3,
         self.queue_draw_area(x, y, width, height)
 
     def draw(self):
-        # Call these explicitly because GTK's draw is a GObject method which
-        # isn't cooperative with Python class methods.
         backend_agg.FigureCanvasAgg.draw(self)
         backend_gtk3.FigureCanvasGTK3.draw(self)
 

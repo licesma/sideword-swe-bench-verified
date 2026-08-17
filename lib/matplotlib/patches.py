@@ -1,6 +1,3 @@
-r"""
-Patches are `.Artist`\s with a face color and an edge color.
-"""
 
 import contextlib
 import functools
@@ -32,16 +29,8 @@ from ._enums import JoinStyle, CapStyle
     "linewidth": ["lw"],
 })
 class Patch(artist.Artist):
-    """
-    A patch is a 2D artist with a face color and an edge color.
-
-    If any of *edgecolor*, *facecolor*, *linewidth*, or *antialiased*
-    are *None*, they default to their rc params setting.
-    """
     zorder = 1
 
-    # Whether to draw an edge by default.  Set on a
-    # subclass-by-subclass basis.
     _edge_default = False
 
     @_api.make_keyword_only("3.6", name="edgecolor")
@@ -57,11 +46,6 @@ class Patch(artist.Artist):
                  capstyle=None,
                  joinstyle=None,
                  **kwargs):
-        """
-        The following kwarg properties are supported
-
-        %(Patch:kwdoc)s
-        """
         super().__init__()
 
         if linestyle is None:
@@ -72,7 +56,7 @@ class Patch(artist.Artist):
             joinstyle = JoinStyle.miter
 
         self._hatch_color = colors.to_rgba(mpl.rcParams['hatch.color'])
-        self._fill = True  # needed for set_facecolor call
+        self._fill = True
         if color is not None:
             if edgecolor is not None or facecolor is not None:
                 _api.warn_external(
@@ -84,8 +68,8 @@ class Patch(artist.Artist):
             self.set_facecolor(facecolor)
 
         self._linewidth = 0
-        self._unscaled_dash_pattern = (0, None)  # offset, dash
-        self._dash_pattern = (0, None)  # offset, dash (scaled by linewidth)
+        self._unscaled_dash_pattern = (0, None)
+        self._dash_pattern = (0, None)
 
         self.set_fill(fill)
         self.set_linestyle(linestyle)
@@ -99,12 +83,6 @@ class Patch(artist.Artist):
             self._internal_update(kwargs)
 
     def get_verts(self):
-        """
-        Return a copy of the vertices used in this patch.
-
-        If the patch contains Bezier curves, the curves will be interpolated by
-        line segments.  To access the curves as curves, use `get_path`.
-        """
         trans = self.get_transform()
         path = self.get_path()
         polygons = path.to_polygons(trans)
@@ -125,13 +103,6 @@ class Patch(artist.Artist):
         return _radius
 
     def contains(self, mouseevent, radius=None):
-        """
-        Test whether the mouse event occurred in the patch.
-
-        Returns
-        -------
-        (bool, empty dict)
-        """
         inside, info = self._default_contains(mouseevent)
         if inside is not None:
             return inside, info
@@ -139,10 +110,7 @@ class Patch(artist.Artist):
         codes = self.get_path().codes
         if codes is not None:
             vertices = self.get_path().vertices
-            # if the current path is concatenated by multiple sub paths.
-            # get the indexes of the starting code(MOVETO) of all sub paths
             idxs, = np.where(codes == Path.MOVETO)
-            # Don't split before the first MOVETO.
             idxs = idxs[1:]
             subpaths = map(
                 Path, np.split(vertices, idxs), np.split(codes, idxs))
@@ -205,39 +173,13 @@ class Patch(artist.Artist):
                                               radius)
 
     def contains_points(self, points, radius=None):
-        """
-        Return whether the given points are inside the patch.
-
-        Parameters
-        ----------
-        points : (N, 2) array
-            The points to check, in target coordinates of
-            ``self.get_transform()``. These are display coordinates for patches
-            that are added to a figure or axes. Columns contain x and y values.
-        radius : float, optional
-            Add an additional margin on the patch in target coordinates of
-            ``self.get_transform()``. See `.Path.contains_point` for further
-            details.
-
-        Returns
-        -------
-        length-N bool array
-
-        Notes
-        -----
-        The proper use of this method depends on the transform of the patch.
-        See the notes on `.Patch.contains_point`.
-        """
         radius = self._process_radius(radius)
         return self.get_path().contains_points(points,
                                                self.get_transform(),
                                                radius)
 
     def update_from(self, other):
-        # docstring inherited.
         super().update_from(other)
-        # For some properties we don't need or don't want to go through the
-        # getters/setters, so we just copy them directly.
         self._edgecolor = other._edgecolor
         self._facecolor = other._facecolor
         self._original_edgecolor = other._original_edgecolor
@@ -246,68 +188,38 @@ class Patch(artist.Artist):
         self._hatch = other._hatch
         self._hatch_color = other._hatch_color
         self._unscaled_dash_pattern = other._unscaled_dash_pattern
-        self.set_linewidth(other._linewidth)  # also sets scaled dashes
+        self.set_linewidth(other._linewidth)
         self.set_transform(other.get_data_transform())
-        # If the transform of other needs further initialization, then it will
-        # be the case for this artist too.
         self._transformSet = other.is_transform_set()
 
     def get_extents(self):
-        """
-        Return the `Patch`'s axis-aligned extents as a `~.transforms.Bbox`.
-        """
         return self.get_path().get_extents(self.get_transform())
 
     def get_transform(self):
-        """Return the `~.transforms.Transform` applied to the `Patch`."""
         return self.get_patch_transform() + artist.Artist.get_transform(self)
 
     def get_data_transform(self):
-        """
-        Return the `~.transforms.Transform` mapping data coordinates to
-        physical coordinates.
-        """
         return artist.Artist.get_transform(self)
 
     def get_patch_transform(self):
-        """
-        Return the `~.transforms.Transform` instance mapping patch coordinates
-        to data coordinates.
-
-        For example, one may define a patch of a circle which represents a
-        radius of 5 by providing coordinates for a unit circle, and a
-        transform which scales the coordinates (the patch coordinate) by 5.
-        """
         return transforms.IdentityTransform()
 
     def get_antialiased(self):
-        """Return whether antialiasing is used for drawing."""
         return self._antialiased
 
     def get_edgecolor(self):
-        """Return the edge color."""
         return self._edgecolor
 
     def get_facecolor(self):
-        """Return the face color."""
         return self._facecolor
 
     def get_linewidth(self):
-        """Return the line width in points."""
         return self._linewidth
 
     def get_linestyle(self):
-        """Return the linestyle."""
         return self._linestyle
 
     def set_antialiased(self, aa):
-        """
-        Set whether to use antialiased rendering.
-
-        Parameters
-        ----------
-        aa : bool or None
-        """
         if aa is None:
             aa = mpl.rcParams['patch.antialiased']
         self._antialiased = aa
@@ -329,13 +241,6 @@ class Patch(artist.Artist):
         self.stale = True
 
     def set_edgecolor(self, color):
-        """
-        Set the patch edge color.
-
-        Parameters
-        ----------
-        color : color or None
-        """
         self._original_edgecolor = color
         self._set_edgecolor(color)
 
@@ -347,47 +252,19 @@ class Patch(artist.Artist):
         self.stale = True
 
     def set_facecolor(self, color):
-        """
-        Set the patch face color.
-
-        Parameters
-        ----------
-        color : color or None
-        """
         self._original_facecolor = color
         self._set_facecolor(color)
 
     def set_color(self, c):
-        """
-        Set both the edgecolor and the facecolor.
-
-        Parameters
-        ----------
-        c : color
-
-        See Also
-        --------
-        Patch.set_facecolor, Patch.set_edgecolor
-            For setting the edge or face color individually.
-        """
         self.set_facecolor(c)
         self.set_edgecolor(c)
 
     def set_alpha(self, alpha):
-        # docstring inherited
         super().set_alpha(alpha)
         self._set_facecolor(self._original_facecolor)
         self._set_edgecolor(self._original_edgecolor)
-        # stale is already True
 
     def set_linewidth(self, w):
-        """
-        Set the patch linewidth in points.
-
-        Parameters
-        ----------
-        w : float or None
-        """
         if w is None:
             w = mpl.rcParams['patch.linewidth']
         self._linewidth = float(w)
@@ -396,30 +273,6 @@ class Patch(artist.Artist):
         self.stale = True
 
     def set_linestyle(self, ls):
-        """
-        Set the patch linestyle.
-
-        ==========================================  =================
-        linestyle                                   description
-        ==========================================  =================
-        ``'-'`` or ``'solid'``                      solid line
-        ``'--'`` or  ``'dashed'``                   dashed line
-        ``'-.'`` or  ``'dashdot'``                  dash-dotted line
-        ``':'`` or ``'dotted'``                     dotted line
-        ``'none'``, ``'None'``, ``' '``, or ``''``  draw nothing
-        ==========================================  =================
-
-        Alternatively a dash tuple of the following form can be provided::
-
-            (offset, onoffseq)
-
-        where ``onoffseq`` is an even length tuple of on and off ink in points.
-
-        Parameters
-        ----------
-        ls : {'-', '--', '-.', ':', '', (offset, on-off-seq), ...}
-            The line style.
-        """
         if ls is None:
             ls = "solid"
         if ls in [' ', '', 'none']:
@@ -431,114 +284,44 @@ class Patch(artist.Artist):
         self.stale = True
 
     def set_fill(self, b):
-        """
-        Set whether to fill the patch.
-
-        Parameters
-        ----------
-        b : bool
-        """
         self._fill = bool(b)
         self._set_facecolor(self._original_facecolor)
         self._set_edgecolor(self._original_edgecolor)
         self.stale = True
 
     def get_fill(self):
-        """Return whether the patch is filled."""
         return self._fill
 
-    # Make fill a property so as to preserve the long-standing
-    # but somewhat inconsistent behavior in which fill was an
-    # attribute.
     fill = property(get_fill, set_fill)
 
     @_docstring.interpd
     def set_capstyle(self, s):
-        """
-        Set the `.CapStyle`.
-
-        The default capstyle is 'round' for `.FancyArrowPatch` and 'butt' for
-        all other patches.
-
-        Parameters
-        ----------
-        s : `.CapStyle` or %(CapStyle)s
-        """
         cs = CapStyle(s)
         self._capstyle = cs
         self.stale = True
 
     def get_capstyle(self):
-        """Return the capstyle."""
         return self._capstyle.name
 
     @_docstring.interpd
     def set_joinstyle(self, s):
-        """
-        Set the `.JoinStyle`.
-
-        The default joinstyle is 'round' for `.FancyArrowPatch` and 'miter' for
-        all other patches.
-
-        Parameters
-        ----------
-        s : `.JoinStyle` or %(JoinStyle)s
-        """
         js = JoinStyle(s)
         self._joinstyle = js
         self.stale = True
 
     def get_joinstyle(self):
-        """Return the joinstyle."""
         return self._joinstyle.name
 
     def set_hatch(self, hatch):
-        r"""
-        Set the hatching pattern.
-
-        *hatch* can be one of::
-
-          /   - diagonal hatching
-          \   - back diagonal
-          |   - vertical
-          -   - horizontal
-          +   - crossed
-          x   - crossed diagonal
-          o   - small circle
-          O   - large circle
-          .   - dots
-          *   - stars
-
-        Letters can be combined, in which case all the specified
-        hatchings are done.  If same letter repeats, it increases the
-        density of hatching of that pattern.
-
-        Hatching is supported in the PostScript, PDF, SVG and Agg
-        backends only.
-
-        Parameters
-        ----------
-        hatch : {'/', '\\', '|', '-', '+', 'x', 'o', 'O', '.', '*'}
-        """
-        # Use validate_hatch(list) after deprecation.
         mhatch._validate_hatch_pattern(hatch)
         self._hatch = hatch
         self.stale = True
 
     def get_hatch(self):
-        """Return the hatching pattern."""
         return self._hatch
 
     @contextlib.contextmanager
     def _bind_draw_path_function(self, renderer):
-        """
-        ``draw()`` helper factored out for sharing with `FancyArrowPatch`.
-
-        Yields a callable ``dp`` such that calling ``dp(*args, **kwargs)`` is
-        equivalent to calling ``renderer1.draw_path(gc, *args, **kwargs)``
-        where ``renderer1`` and ``gc`` have been suitably set from ``renderer``
-        and the artist's properties.
-        """
 
         renderer.open_group('patch', self.get_gid())
         gc = renderer.new_gc()
@@ -571,10 +354,6 @@ class Patch(artist.Artist):
             from matplotlib.patheffects import PathEffectRenderer
             renderer = PathEffectRenderer(self.get_path_effects(), renderer)
 
-        # In `with _bind_draw_path_function(renderer) as draw_path: ...`
-        # (in the implementations of `draw()` below), calls to `draw_path(...)`
-        # will occur as if they took place here with `gc` inserted as
-        # additional first argument.
         yield functools.partial(renderer.draw_path, gc)
 
         gc.restore()
@@ -583,10 +362,8 @@ class Patch(artist.Artist):
 
     @artist.allow_rasterization
     def draw(self, renderer):
-        # docstring inherited
         if not self.get_visible():
             return
-        # Patch has traditionally ignored the dashoffset.
         with cbook._setattr_cm(
                  self, _dash_pattern=(0, self._dash_pattern[1])), \
              self._bind_draw_path_function(renderer) as draw_path:
@@ -595,20 +372,15 @@ class Patch(artist.Artist):
             tpath = transform.transform_path_non_affine(path)
             affine = transform.get_affine()
             draw_path(tpath, affine,
-                      # Work around a bug in the PDF and SVG renderers, which
-                      # do not draw the hatches if the facecolor is fully
-                      # transparent, but do if it is None.
                       self._facecolor if self._facecolor[3] else None)
 
     def get_path(self):
-        """Return the path of this patch."""
         raise NotImplementedError('Derived must override')
 
     def get_window_extent(self, renderer=None):
         return self.get_path().get_extents(self.get_transform())
 
     def _convert_xy_units(self, xy):
-        """Convert x and y units for a tuple (x, y)."""
         x = self.convert_xunits(xy[0])
         y = self.convert_yunits(xy[1])
         return x, y
@@ -620,24 +392,6 @@ class Shadow(Patch):
 
     @_docstring.dedent_interpd
     def __init__(self, patch, ox, oy, **kwargs):
-        """
-        Create a shadow of the given *patch*.
-
-        By default, the shadow will have the same face color as the *patch*,
-        but darkened.
-
-        Parameters
-        ----------
-        patch : `.Patch`
-            The patch to create the shadow for.
-        ox, oy : float
-            The shift of the shadow in data coordinates, scaled by a factor
-            of dpi/72.
-        **kwargs
-            Properties of the shadow patch. Supported keys are:
-
-            %(Patch:kwdoc)s
-        """
         super().__init__()
         self.patch = patch
         self._ox, self._oy = ox, oy
@@ -646,7 +400,6 @@ class Shadow(Patch):
         self.update_from(self.patch)
         color = .3 * np.asarray(colors.to_rgb(self.patch.get_facecolor()))
         self.update({'facecolor': color, 'edgecolor': color, 'alpha': 0.5,
-                     # Place shadow patch directly behind the inherited patch.
                      'zorder': np.nextafter(self.patch.zorder, -np.inf),
                      **kwargs})
 
@@ -667,23 +420,6 @@ class Shadow(Patch):
 
 
 class Rectangle(Patch):
-    """
-    A rectangle defined via an anchor point *xy* and its *width* and *height*.
-
-    The rectangle extends from ``xy[0]`` to ``xy[0] + width`` in x-direction
-    and from ``xy[1]`` to ``xy[1] + height`` in y-direction. ::
-
-      :                +------------------+
-      :                |                  |
-      :              height               |
-      :                |                  |
-      :               (xy)---- width -----+
-
-    One may picture *xy* as the bottom left corner, but which corner *xy* is
-    actually depends on the direction of the axis and the sign of *width*
-    and *height*; e.g. *xy* would be the bottom right corner if the x-axis
-    was inverted or if *width* was negative.
-    """
 
     def __str__(self):
         pars = self._x0, self._y0, self._width, self._height, self.angle
@@ -694,27 +430,6 @@ class Rectangle(Patch):
     @_api.make_keyword_only("3.6", name="angle")
     def __init__(self, xy, width, height, angle=0.0, *,
                  rotation_point='xy', **kwargs):
-        """
-        Parameters
-        ----------
-        xy : (float, float)
-            The anchor point.
-        width : float
-            Rectangle width.
-        height : float
-            Rectangle height.
-        angle : float, default: 0
-            Rotation in degrees anti-clockwise about the rotation point.
-        rotation_point : {'xy', 'center', (number, number)}, default: 'xy'
-            If ``'xy'``, rotate around the anchor point. If ``'center'`` rotate
-            around the center. If 2-tuple of number, rotate around this
-            coordinate.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Patch` properties
-            %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
         self._x0 = xy[0]
         self._y0 = xy[1]
@@ -722,21 +437,13 @@ class Rectangle(Patch):
         self._height = height
         self.angle = float(angle)
         self.rotation_point = rotation_point
-        # Required for RectangleSelector with axes aspect ratio != 1
-        # The patch is defined in data coordinates and when changing the
-        # selector with square modifier and not in data coordinates, we need
-        # to correct for the aspect ratio difference between the data and
-        # display coordinate systems. Its value is typically provide by
-        # Axes._get_aspect_ratio()
         self._aspect_ratio_correction = 1.0
-        self._convert_units()  # Validate the inputs.
+        self._convert_units()
 
     def get_path(self):
-        """Return the vertices of the rectangle."""
         return Path.unit_rectangle()
 
     def _convert_units(self):
-        """Convert bounds of the rectangle."""
         x0 = self.convert_xunits(self._x0)
         y0 = self.convert_yunits(self._y0)
         x1 = self.convert_xunits(self._x0 + self._width)
@@ -744,10 +451,6 @@ class Rectangle(Patch):
         return x0, y0, x1, y1
 
     def get_patch_transform(self):
-        # Note: This cannot be called until after this has been added to
-        # an Axes, otherwise unit conversion will fail. This makes it very
-        # important to call the accessor method and not directly access the
-        # transformation member variable.
         bbox = self.get_bbox()
         if self.rotation_point == 'center':
             width, height = bbox.x1 - bbox.x0, bbox.y1 - bbox.y0
@@ -766,7 +469,6 @@ class Rectangle(Patch):
 
     @property
     def rotation_point(self):
-        """The rotation point of the patch."""
         return self._rotation_point
 
     @rotation_point.setter
@@ -781,92 +483,55 @@ class Rectangle(Patch):
                              "{'xy', 'center', (number, number)}.")
 
     def get_x(self):
-        """Return the left coordinate of the rectangle."""
         return self._x0
 
     def get_y(self):
-        """Return the bottom coordinate of the rectangle."""
         return self._y0
 
     def get_xy(self):
-        """Return the left and bottom coords of the rectangle as a tuple."""
         return self._x0, self._y0
 
     def get_corners(self):
-        """
-        Return the corners of the rectangle, moving anti-clockwise from
-        (x0, y0).
-        """
         return self.get_patch_transform().transform(
             [(0, 0), (1, 0), (1, 1), (0, 1)])
 
     def get_center(self):
-        """Return the centre of the rectangle."""
         return self.get_patch_transform().transform((0.5, 0.5))
 
     def get_width(self):
-        """Return the width of the rectangle."""
         return self._width
 
     def get_height(self):
-        """Return the height of the rectangle."""
         return self._height
 
     def get_angle(self):
-        """Get the rotation angle in degrees."""
         return self.angle
 
     def set_x(self, x):
-        """Set the left coordinate of the rectangle."""
         self._x0 = x
         self.stale = True
 
     def set_y(self, y):
-        """Set the bottom coordinate of the rectangle."""
         self._y0 = y
         self.stale = True
 
     def set_angle(self, angle):
-        """
-        Set the rotation angle in degrees.
-
-        The rotation is performed anti-clockwise around *xy*.
-        """
         self.angle = angle
         self.stale = True
 
     def set_xy(self, xy):
-        """
-        Set the left and bottom coordinates of the rectangle.
-
-        Parameters
-        ----------
-        xy : (float, float)
-        """
         self._x0, self._y0 = xy
         self.stale = True
 
     def set_width(self, w):
-        """Set the width of the rectangle."""
         self._width = w
         self.stale = True
 
     def set_height(self, h):
-        """Set the height of the rectangle."""
         self._height = h
         self.stale = True
 
     def set_bounds(self, *args):
-        """
-        Set the bounds of the rectangle as *left*, *bottom*, *width*, *height*.
-
-        The values may be passed as separate parameters or as a tuple::
-
-            set_bounds(left, bottom, width, height)
-            set_bounds((left, bottom, width, height))
-
-        .. ACCEPTS: (left, bottom, width, height)
-        """
         if len(args) == 1:
             l, b, w, h = args[0]
         else:
@@ -878,7 +543,6 @@ class Rectangle(Patch):
         self.stale = True
 
     def get_bbox(self):
-        """Return the `.Bbox`."""
         x0, y0, x1, y1 = self._convert_units()
         return transforms.Bbox.from_extents(x0, y0, x1, y1)
 
@@ -886,7 +550,6 @@ class Rectangle(Patch):
 
 
 class RegularPolygon(Patch):
-    """A regular polygon patch."""
 
     def __str__(self):
         s = "RegularPolygon((%g, %g), %d, radius=%g, orientation=%g)"
@@ -897,26 +560,6 @@ class RegularPolygon(Patch):
     @_api.make_keyword_only("3.6", name="radius")
     def __init__(self, xy, numVertices, radius=5, orientation=0,
                  **kwargs):
-        """
-        Parameters
-        ----------
-        xy : (float, float)
-            The center position.
-
-        numVertices : int
-            The number of vertices.
-
-        radius : float
-            The distance from the center to each of the vertices.
-
-        orientation : float
-            The polygon rotation angle (in radians).
-
-        **kwargs
-            `Patch` properties:
-
-            %(Patch:kwdoc)s
-        """
         self.xy = xy
         self.numvertices = numVertices
         self.orientation = orientation
@@ -936,7 +579,6 @@ class RegularPolygon(Patch):
 
 
 class PathPatch(Patch):
-    """A general polycurve path patch."""
 
     _edge_default = True
 
@@ -946,13 +588,6 @@ class PathPatch(Patch):
 
     @_docstring.dedent_interpd
     def __init__(self, path, **kwargs):
-        """
-        *path* is a `~.path.Path` object.
-
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
         self._path = path
 
@@ -964,42 +599,12 @@ class PathPatch(Patch):
 
 
 class StepPatch(PathPatch):
-    """
-    A path patch describing a stepwise constant function.
-
-    By default the path is not closed and starts and stops at
-    baseline value.
-    """
 
     _edge_default = False
 
     @_docstring.dedent_interpd
     def __init__(self, values, edges, *,
                  orientation='vertical', baseline=0, **kwargs):
-        """
-        Parameters
-        ----------
-        values : array-like
-            The step heights.
-
-        edges : array-like
-            The edge positions, with ``len(edges) == len(vals) + 1``,
-            between which the curve takes on vals values.
-
-        orientation : {'vertical', 'horizontal'}, default: 'vertical'
-            The direction of the steps. Vertical means that *values* are
-            along the y-axis, and edges are along the x-axis.
-
-        baseline : float, array-like or None, default: 0
-            The bottom value of the bounding edges or when
-            ``fill=True``, position of lower edge. If *fill* is
-            True or an array is passed to *baseline*, a closed
-            path is drawn.
-
-        Other valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         self.orientation = orientation
         self._edges = np.asarray(edges)
         self._values = np.asarray(values)
@@ -1015,7 +620,6 @@ class StepPatch(PathPatch):
                              "Expected `len(values) + 1 == len(edges)`, but "
                              f"`len(values) = {self._values.size}` and "
                              f"`len(edges) = {self._edges.size}`.")
-        # Initializing with empty arrays allows supporting empty stairs.
         verts, codes = [np.empty((0, 2))], [np.empty(0, dtype=Path.code_type)]
 
         _nan_mask = np.isnan(self._values)
@@ -1026,14 +630,14 @@ class StepPatch(PathPatch):
             y = np.repeat(self._values[idx0:idx1], 2)
             if self._baseline is None:
                 y = np.concatenate([y[:1], y, y[-1:]])
-            elif self._baseline.ndim == 0:  # single baseline value
+            elif self._baseline.ndim == 0:
                 y = np.concatenate([[self._baseline], y, [self._baseline]])
-            elif self._baseline.ndim == 1:  # baseline array
+            elif self._baseline.ndim == 1:
                 base = np.repeat(self._baseline[idx0:idx1], 2)[::-1]
                 x = np.concatenate([x, x[::-1]])
                 y = np.concatenate([base[-1:], y, base[:1],
                                     base[:1], base, base[-1:]])
-            else:  # no baseline
+            else:
                 raise ValueError('Invalid `baseline` specified')
             if self.orientation == 'vertical':
                 xy = np.column_stack([x, y])
@@ -1044,21 +648,10 @@ class StepPatch(PathPatch):
         self._path = Path(np.concatenate(verts), np.concatenate(codes))
 
     def get_data(self):
-        """Get `.StepPatch` values, edges and baseline as namedtuple."""
         StairData = namedtuple('StairData', 'values edges baseline')
         return StairData(self._values, self._edges, self._baseline)
 
     def set_data(self, values=None, edges=None, baseline=None):
-        """
-        Set `.StepPatch` values, edges and baseline.
-
-        Parameters
-        ----------
-        values : 1D array-like or None
-            Will not update values, if passing None
-        edges : 1D array-like, optional
-        baseline : float, 1D array-like or None
-        """
         if values is None and edges is None and baseline is None:
             raise ValueError("Must set *values*, *edges* or *baseline*.")
         if values is not None:
@@ -1072,7 +665,6 @@ class StepPatch(PathPatch):
 
 
 class Polygon(Patch):
-    """A general polygon patch."""
 
     def __str__(self):
         if len(self._path.vertices):
@@ -1084,37 +676,17 @@ class Polygon(Patch):
     @_docstring.dedent_interpd
     @_api.make_keyword_only("3.6", name="closed")
     def __init__(self, xy, closed=True, **kwargs):
-        """
-        *xy* is a numpy array with shape Nx2.
-
-        If *closed* is *True*, the polygon will be closed so the
-        starting and ending points are the same.
-
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
         self._closed = closed
         self.set_xy(xy)
 
     def get_path(self):
-        """Get the `.Path` of the polygon."""
         return self._path
 
     def get_closed(self):
-        """Return whether the polygon is closed."""
         return self._closed
 
     def set_closed(self, closed):
-        """
-        Set whether the polygon is closed.
-
-        Parameters
-        ----------
-        closed : bool
-           True if the polygon is closed
-        """
         if self._closed == bool(closed):
             return
         self._closed = bool(closed)
@@ -1122,44 +694,15 @@ class Polygon(Patch):
         self.stale = True
 
     def get_xy(self):
-        """
-        Get the vertices of the path.
-
-        Returns
-        -------
-        (N, 2) numpy array
-            The coordinates of the vertices.
-        """
         return self._path.vertices
 
     def set_xy(self, xy):
-        """
-        Set the vertices of the polygon.
-
-        Parameters
-        ----------
-        xy : (N, 2) array-like
-            The coordinates of the vertices.
-
-        Notes
-        -----
-        Unlike `~.path.Path`, we do not ignore the last input vertex. If the
-        polygon is meant to be closed, and the last point of the polygon is not
-        equal to the first, we assume that the user has not explicitly passed a
-        ``CLOSEPOLY`` vertex, and add it ourselves.
-        """
         xy = np.asarray(xy)
         nverts, _ = xy.shape
         if self._closed:
-            # if the first and last vertex are the "same", then we assume that
-            # the user explicitly passed the CLOSEPOLY vertex. Otherwise, we
-            # have to append one since the last vertex will be "ignored" by
-            # Path
             if nverts == 1 or nverts > 1 and (xy[0] != xy[-1]).any():
                 xy = np.concatenate([xy, [xy[0]]])
         else:
-            # if we aren't closed, and the last vertex matches the first, then
-            # we assume we have an unnecessary CLOSEPOLY vertex and remove it
             if nverts > 2 and (xy[0] == xy[-1]).all():
                 xy = xy[:-1]
         self._path = Path(xy, closed=self._closed)
@@ -1170,7 +713,6 @@ class Polygon(Patch):
 
 
 class Wedge(Patch):
-    """Wedge shaped patch."""
 
     def __str__(self):
         pars = (self.center[0], self.center[1], self.r,
@@ -1181,16 +723,6 @@ class Wedge(Patch):
     @_docstring.dedent_interpd
     @_api.make_keyword_only("3.6", name="width")
     def __init__(self, center, r, theta1, theta2, width=None, **kwargs):
-        """
-        A wedge centered at *x*, *y* center with radius *r* that
-        sweeps *theta1* to *theta2* (in degrees).  If *width* is given,
-        then a partial wedge is drawn from inner radius *r* - *width*
-        to outer radius *r*.
-
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
         self.center = center
         self.r, self.width = r, width
@@ -1199,7 +731,6 @@ class Wedge(Patch):
         self._recompute_path()
 
     def _recompute_path(self):
-        # Inner and outer rings are connected unless the annulus is complete
         if abs((self.theta2 - self.theta1) - 360) <= 1e-12:
             theta1, theta2 = 0, 360
             connector = Path.MOVETO
@@ -1207,12 +738,9 @@ class Wedge(Patch):
             theta1, theta2 = self.theta1, self.theta2
             connector = Path.LINETO
 
-        # Form the outer ring
         arc = Path.arc(theta1, theta2)
 
         if self.width is not None:
-            # Partial annulus needs to draw the outer ring
-            # followed by a reversed and scaled inner ring
             v1 = arc.vertices
             v2 = arc.vertices[::-1] * (self.r - self.width) / self.r
             v = np.concatenate([v1, v2, [v1[0, :], (0, 0)]])
@@ -1220,13 +748,11 @@ class Wedge(Patch):
                 arc.codes, arc.codes, [connector, Path.CLOSEPOLY]])
             c[len(arc.codes)] = connector
         else:
-            # Wedge doesn't need an inner ring
             v = np.concatenate([
                 arc.vertices, [(0, 0), arc.vertices[0, :], (0, 0)]])
             c = np.concatenate([
                 arc.codes, [connector, connector, Path.CLOSEPOLY]])
 
-        # Shift and scale the wedge to the final location.
         v *= self.r
         v += np.asarray(self.center)
         self._path = Path(v, c)
@@ -1262,9 +788,7 @@ class Wedge(Patch):
         return self._path
 
 
-# COVERAGE NOTE: Not used internally or from examples
 class Arrow(Patch):
-    """An arrow patch."""
 
     def __str__(self):
         return "Arrow()"
@@ -1278,34 +802,6 @@ class Arrow(Patch):
     @_docstring.dedent_interpd
     @_api.make_keyword_only("3.6", name="width")
     def __init__(self, x, y, dx, dy, width=1.0, **kwargs):
-        """
-        Draws an arrow from (*x*, *y*) to (*x* + *dx*, *y* + *dy*).
-        The width of the arrow is scaled by *width*.
-
-        Parameters
-        ----------
-        x : float
-            x coordinate of the arrow tail.
-        y : float
-            y coordinate of the arrow tail.
-        dx : float
-            Arrow length in the x direction.
-        dy : float
-            Arrow length in the y direction.
-        width : float, default: 1
-            Scale factor for the width of the arrow. With a default value of 1,
-            the tail width is 0.2 and head width is 0.6.
-        **kwargs
-            Keyword arguments control the `Patch` properties:
-
-            %(Patch:kwdoc)s
-
-        See Also
-        --------
-        FancyArrow
-            Patch that allows independent control of the head and tail
-            properties.
-        """
         super().__init__(**kwargs)
         self._patch_transform = (
             transforms.Affine2D()
@@ -1322,9 +818,6 @@ class Arrow(Patch):
 
 
 class FancyArrow(Polygon):
-    """
-    Like Arrow, but lets you set head width and head height independently.
-    """
 
     _edge_default = True
 
@@ -1336,43 +829,6 @@ class FancyArrow(Polygon):
     def __init__(self, x, y, dx, dy, width=0.001, length_includes_head=False,
                  head_width=None, head_length=None, shape='full', overhang=0,
                  head_starts_at_zero=False, **kwargs):
-        """
-        Parameters
-        ----------
-        x, y : float
-            The x and y coordinates of the arrow base.
-
-        dx, dy : float
-            The length of the arrow along x and y direction.
-
-        width : float, default: 0.001
-            Width of full arrow tail.
-
-        length_includes_head : bool, default: False
-            True if head is to be counted in calculating the length.
-
-        head_width : float or None, default: 3*width
-            Total width of the full arrow head.
-
-        head_length : float or None, default: 1.5*head_width
-            Length of arrow head.
-
-        shape : {'full', 'left', 'right'}, default: 'full'
-            Draw the left-half, right-half, or full arrow.
-
-        overhang : float, default: 0
-            Fraction that the arrow is swept back (0 overhang means
-            triangular shape). Can be negative or greater than one.
-
-        head_starts_at_zero : bool, default: False
-            If True, the head starts being drawn at coordinate 0
-            instead of ending at coordinate 0.
-
-        **kwargs
-            `.Patch` properties:
-
-            %(Patch:kwdoc)s
-        """
         self._x = x
         self._y = y
         self._dx = dx
@@ -1389,27 +845,6 @@ class FancyArrow(Polygon):
 
     def set_data(self, *, x=None, y=None, dx=None, dy=None, width=None,
                  head_width=None, head_length=None):
-        """
-        Set `.FancyArrow` x, y, dx, dy, width, head_with, and head_length.
-        Values left as None will not be updated.
-
-        Parameters
-        ----------
-        x, y : float or None, default: None
-            The x and y coordinates of the arrow base.
-
-        dx, dy : float or None, default: None
-            The length of the arrow along x and y direction.
-
-        width : float or None, default: None
-            Width of full arrow tail.
-
-        head_width : float or None, default: None
-            Total width of the full arrow head.
-
-        head_length : float or None, default: None
-            Length of arrow head.
-        """
         if x is not None:
             self._x = x
         if y is not None:
@@ -1444,25 +879,21 @@ class FancyArrow(Polygon):
         else:
             length = distance + head_length
         if not length:
-            self.verts = np.empty([0, 2])  # display nothing if empty
+            self.verts = np.empty([0, 2])
         else:
-            # start by drawing horizontal arrow, point at (0, 0)
             hw, hl = head_width, head_length
             hs, lw = self._overhang, self._width
             left_half_arrow = np.array([
-                [0.0, 0.0],                 # tip
-                [-hl, -hw / 2],             # leftmost
-                [-hl * (1 - hs), -lw / 2],  # meets stem
-                [-length, -lw / 2],         # bottom left
+                [0.0, 0.0],
+                [-hl, -hw / 2],
+                [-hl * (1 - hs), -lw / 2],
+                [-length, -lw / 2],
                 [-length, 0],
             ])
-            # if we're not including the head, shift up by head length
             if not self._length_includes_head:
                 left_half_arrow += [head_length, 0]
-            # if the head starts at 0, shift up by another head length
             if self._head_starts_at_zero:
                 left_half_arrow += [head_length / 2, 0]
-            # figure out the shape, and complete accordingly
             if self._shape == 'left':
                 coords = left_half_arrow
             else:
@@ -1470,9 +901,6 @@ class FancyArrow(Polygon):
                 if self._shape == 'right':
                     coords = right_half_arrow
                 elif self._shape == 'full':
-                    # The half-arrows contain the midpoint of the stem,
-                    # which we can omit from the full arrow. Including it
-                    # twice caused a problem with xpdf.
                     coords = np.concatenate([left_half_arrow[:-1],
                                              right_half_arrow[-2::-1]])
                 else:
@@ -1481,7 +909,6 @@ class FancyArrow(Polygon):
                 cx = self._dx / distance
                 sx = self._dy / distance
             else:
-                # Account for division by zero
                 cx, sx = 0, 1
             M = [[cx, sx], [-sx, cx]]
             self.verts = np.dot(coords, M) + [
@@ -1496,7 +923,6 @@ _docstring.interpd.update(
 
 
 class CirclePolygon(RegularPolygon):
-    """A polygon-approximation of a circle patch."""
 
     def __str__(self):
         s = "CirclePolygon((%g, %g), radius=%g, resolution=%d)"
@@ -1505,24 +931,13 @@ class CirclePolygon(RegularPolygon):
     @_docstring.dedent_interpd
     @_api.make_keyword_only("3.6", name="resolution")
     def __init__(self, xy, radius=5,
-                 resolution=20,  # the number of vertices
+                 resolution=20,
                  ** kwargs):
-        """
-        Create a circle at *xy* = (*x*, *y*) with given *radius*.
-
-        This circle is approximated by a regular polygon with *resolution*
-        sides.  For a smoother circle drawn with splines, see `Circle`.
-
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(
             xy, resolution, radius=radius, orientation=0, **kwargs)
 
 
 class Ellipse(Patch):
-    """A scale-free ellipse."""
 
     def __str__(self):
         pars = (self._center[0], self._center[1],
@@ -1533,48 +948,16 @@ class Ellipse(Patch):
     @_docstring.dedent_interpd
     @_api.make_keyword_only("3.6", name="angle")
     def __init__(self, xy, width, height, angle=0, **kwargs):
-        """
-        Parameters
-        ----------
-        xy : (float, float)
-            xy coordinates of ellipse centre.
-        width : float
-            Total length (diameter) of horizontal axis.
-        height : float
-            Total length (diameter) of vertical axis.
-        angle : float, default: 0
-            Rotation in degrees anti-clockwise.
-
-        Notes
-        -----
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
 
         self._center = xy
         self._width, self._height = width, height
         self._angle = angle
         self._path = Path.unit_circle()
-        # Required for EllipseSelector with axes aspect ratio != 1
-        # The patch is defined in data coordinates and when changing the
-        # selector with square modifier and not in data coordinates, we need
-        # to correct for the aspect ratio difference between the data and
-        # display coordinate systems.
         self._aspect_ratio_correction = 1.0
-        # Note: This cannot be calculated until this is added to an Axes
         self._patch_transform = transforms.IdentityTransform()
 
     def _recompute_transform(self):
-        """
-        Notes
-        -----
-        This cannot be called until after this has been added to an Axes,
-        otherwise unit conversion will fail. This makes it very important to
-        call the accessor method and not directly access the transformation
-        member variable.
-        """
         center = (self.convert_xunits(self._center[0]),
                   self.convert_yunits(self._center[1]))
         width = self.convert_xunits(self._width)
@@ -1586,7 +969,6 @@ class Ellipse(Patch):
             .translate(*center)
 
     def get_path(self):
-        """Return the path of the ellipse."""
         return self._path
 
     def get_patch_transform(self):
@@ -1594,116 +976,50 @@ class Ellipse(Patch):
         return self._patch_transform
 
     def set_center(self, xy):
-        """
-        Set the center of the ellipse.
-
-        Parameters
-        ----------
-        xy : (float, float)
-        """
         self._center = xy
         self.stale = True
 
     def get_center(self):
-        """Return the center of the ellipse."""
         return self._center
 
     center = property(get_center, set_center)
 
     def set_width(self, width):
-        """
-        Set the width of the ellipse.
-
-        Parameters
-        ----------
-        width : float
-        """
         self._width = width
         self.stale = True
 
     def get_width(self):
-        """
-        Return the width of the ellipse.
-        """
         return self._width
 
     width = property(get_width, set_width)
 
     def set_height(self, height):
-        """
-        Set the height of the ellipse.
-
-        Parameters
-        ----------
-        height : float
-        """
         self._height = height
         self.stale = True
 
     def get_height(self):
-        """Return the height of the ellipse."""
         return self._height
 
     height = property(get_height, set_height)
 
     def set_angle(self, angle):
-        """
-        Set the angle of the ellipse.
-
-        Parameters
-        ----------
-        angle : float
-        """
         self._angle = angle
         self.stale = True
 
     def get_angle(self):
-        """Return the angle of the ellipse."""
         return self._angle
 
     angle = property(get_angle, set_angle)
 
     def get_corners(self):
-        """
-        Return the corners of the ellipse bounding box.
-
-        The bounding box orientation is moving anti-clockwise from the
-        lower left corner defined before rotation.
-        """
         return self.get_patch_transform().transform(
             [(-1, -1), (1, -1), (1, 1), (-1, 1)])
 
 
 class Annulus(Patch):
-    """
-    An elliptical annulus.
-    """
 
     @_docstring.dedent_interpd
     def __init__(self, xy, r, width, angle=0.0, **kwargs):
-        """
-        Parameters
-        ----------
-        xy : (float, float)
-            xy coordinates of annulus centre.
-        r : float or (float, float)
-            The radius, or semi-axes:
-
-            - If float: radius of the outer circle.
-            - If two floats: semi-major and -minor axes of outer ellipse.
-        width : float
-            Width (thickness) of the annular ring. The width is measured inward
-            from the outer ellipse so that for the inner ellipse the semi-axes
-            are given by ``r - width``. *width* must be less than or equal to
-            the semi-minor axis.
-        angle : float, default: 0
-            Rotation angle in degrees (anti-clockwise from the positive
-            x-axis). Ignored for circular annuli (i.e., if *r* is a scalar).
-        **kwargs
-            Keyword arguments control the `Patch` properties:
-
-            %(Patch:kwdoc)s
-        """
         super().__init__(**kwargs)
 
         self.set_radii(r)
@@ -1722,33 +1038,16 @@ class Annulus(Patch):
                 (*self.center, r, self.width, self.angle)
 
     def set_center(self, xy):
-        """
-        Set the center of the annulus.
-
-        Parameters
-        ----------
-        xy : (float, float)
-        """
         self._center = xy
         self._path = None
         self.stale = True
 
     def get_center(self):
-        """Return the center of the annulus."""
         return self._center
 
     center = property(get_center, set_center)
 
     def set_width(self, width):
-        """
-        Set the width (thickness) of the annulus ring.
-
-        The width is measured inwards from the outer ellipse.
-
-        Parameters
-        ----------
-        width : float
-        """
         if min(self.a, self.b) <= width:
             raise ValueError(
                 'Width of annulus must be less than or equal semi-minor axis')
@@ -1758,65 +1057,31 @@ class Annulus(Patch):
         self.stale = True
 
     def get_width(self):
-        """Return the width (thickness) of the annulus ring."""
         return self._width
 
     width = property(get_width, set_width)
 
     def set_angle(self, angle):
-        """
-        Set the tilt angle of the annulus.
-
-        Parameters
-        ----------
-        angle : float
-        """
         self._angle = angle
         self._path = None
         self.stale = True
 
     def get_angle(self):
-        """Return the angle of the annulus."""
         return self._angle
 
     angle = property(get_angle, set_angle)
 
     def set_semimajor(self, a):
-        """
-        Set the semi-major axis *a* of the annulus.
-
-        Parameters
-        ----------
-        a : float
-        """
         self.a = float(a)
         self._path = None
         self.stale = True
 
     def set_semiminor(self, b):
-        """
-        Set the semi-minor axis *b* of the annulus.
-
-        Parameters
-        ----------
-        b : float
-        """
         self.b = float(b)
         self._path = None
         self.stale = True
 
     def set_radii(self, r):
-        """
-        Set the semi-major (*a*) and semi-minor radii (*b*) of the annulus.
-
-        Parameters
-        ----------
-        r : float or (float, float)
-            The radius, or semi-axes:
-
-            - If float: radius of the outer circle.
-            - If two floats: semi-major and -minor axes of outer ellipse.
-        """
         if np.shape(r) == (2,):
             self.a, self.b = r
         elif np.shape(r) == ():
@@ -1828,7 +1093,6 @@ class Annulus(Patch):
         self.stale = True
 
     def get_radii(self):
-        """Return the semi-major and semi-minor radii of the annulus."""
         return self.a, self.b
 
     radii = property(get_radii, set_radii)
@@ -1841,11 +1105,8 @@ class Annulus(Patch):
             .transform(verts)
 
     def _recompute_path(self):
-        # circular arc
         arc = Path.arc(0, 360)
 
-        # annulus needs to draw an outer ring
-        # followed by a reversed and scaled inner ring
         a, b, w = self.a, self.b, self.width
         v1 = self._transform_verts(arc.vertices, a, b)
         v2 = self._transform_verts(arc.vertices[::-1], a - w, b - w)
@@ -1862,9 +1123,6 @@ class Annulus(Patch):
 
 
 class Circle(Ellipse):
-    """
-    A circle patch.
-    """
     def __str__(self):
         pars = self.center[0], self.center[1], self.radius
         fmt = "Circle(xy=(%g, %g), radius=%g)"
@@ -1872,43 +1130,20 @@ class Circle(Ellipse):
 
     @_docstring.dedent_interpd
     def __init__(self, xy, radius=5, **kwargs):
-        """
-        Create a true circle at center *xy* = (*x*, *y*) with given *radius*.
-
-        Unlike `CirclePolygon` which is a polygonal approximation, this uses
-        Bezier splines and is much closer to a scale-free circle.
-
-        Valid keyword arguments are:
-
-        %(Patch:kwdoc)s
-        """
         super().__init__(xy, radius * 2, radius * 2, **kwargs)
         self.radius = radius
 
     def set_radius(self, radius):
-        """
-        Set the radius of the circle.
-
-        Parameters
-        ----------
-        radius : float
-        """
         self.width = self.height = 2 * radius
         self.stale = True
 
     def get_radius(self):
-        """Return the radius of the circle."""
         return self.width / 2.
 
     radius = property(get_radius, set_radius)
 
 
 class Arc(Ellipse):
-    """
-    An elliptical arc, i.e. a segment of an ellipse.
-
-    Due to internal optimizations, the arc cannot be filled.
-    """
 
     def __str__(self):
         pars = (self.center[0], self.center[1], self.width,
@@ -1921,40 +1156,6 @@ class Arc(Ellipse):
     @_api.make_keyword_only("3.6", name="angle")
     def __init__(self, xy, width, height, angle=0.0,
                  theta1=0.0, theta2=360.0, **kwargs):
-        """
-        Parameters
-        ----------
-        xy : (float, float)
-            The center of the ellipse.
-
-        width : float
-            The length of the horizontal axis.
-
-        height : float
-            The length of the vertical axis.
-
-        angle : float
-            Rotation of the ellipse in degrees (counterclockwise).
-
-        theta1, theta2 : float, default: 0, 360
-            Starting and ending angles of the arc in degrees. These values
-            are relative to *angle*, e.g. if *angle* = 45 and *theta1* = 90
-            the absolute starting angle is 135.
-            Default *theta1* = 0, *theta2* = 360, i.e. a complete ellipse.
-            The arc is drawn in the counterclockwise direction.
-            Angles greater than or equal to 360, or smaller than 0, are
-            represented by an equivalent angle in the range [0, 360), by
-            taking the input value mod 360.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Patch` properties
-            Most `.Patch` properties are supported as keyword arguments,
-            with the exception of *fill* and *facecolor* because filling is
-            not supported.
-
-        %(Patch:kwdoc)s
-        """
         fill = kwargs.setdefault('fill', False)
         if fill:
             raise ValueError("Arc objects can not be filled")
@@ -1966,50 +1167,6 @@ class Arc(Ellipse):
 
     @artist.allow_rasterization
     def draw(self, renderer):
-        """
-        Draw the arc to the given *renderer*.
-
-        Notes
-        -----
-        Ellipses are normally drawn using an approximation that uses
-        eight cubic Bezier splines.  The error of this approximation
-        is 1.89818e-6, according to this unverified source:
-
-          Lancaster, Don.  *Approximating a Circle or an Ellipse Using
-          Four Bezier Cubic Splines.*
-
-          https://www.tinaja.com/glib/ellipse4.pdf
-
-        There is a use case where very large ellipses must be drawn
-        with very high accuracy, and it is too expensive to render the
-        entire ellipse with enough segments (either splines or line
-        segments).  Therefore, in the case where either radius of the
-        ellipse is large enough that the error of the spline
-        approximation will be visible (greater than one pixel offset
-        from the ideal), a different technique is used.
-
-        In that case, only the visible parts of the ellipse are drawn,
-        with each visible arc using a fixed number of spline segments
-        (8).  The algorithm proceeds as follows:
-
-        1. The points where the ellipse intersects the axes (or figure)
-           bounding box are located.  (This is done by performing an inverse
-           transformation on the bbox such that it is relative to the unit
-           circle -- this makes the intersection calculation much easier than
-           doing rotated ellipse intersection directly.)
-
-           This uses the "line intersecting a circle" algorithm from:
-
-               Vince, John.  *Geometry for Computer Graphics: Formulae,
-               Examples & Proofs.*  London: Springer-Verlag, 2005.
-
-        2. The angles of each of the intersection points are calculated.
-
-        3. Proceeding counterclockwise starting in the positive
-           x-direction, each of the visible arc-segments between the
-           pairs of vertices are drawn using the Bezier arc
-           approximation technique implemented in `.Path.arc`.
-        """
         if not self.get_visible():
             return
 
@@ -2018,40 +1175,23 @@ class Arc(Ellipse):
         width = self.convert_xunits(self.width)
         height = self.convert_yunits(self.height)
 
-        # If the width and height of ellipse are not equal, take into account
-        # stretching when calculating angles to draw between
         def theta_stretch(theta, scale):
             theta = np.deg2rad(theta)
             x = np.cos(theta)
             y = np.sin(theta)
             stheta = np.rad2deg(np.arctan2(scale * y, x))
-            # arctan2 has the range [-pi, pi], we expect [0, 2*pi]
             return (stheta + 360) % 360
 
         theta1 = self.theta1
         theta2 = self.theta2
 
         if (
-            # if we need to stretch the angles because we are distorted
             width != height
-            # and we are not doing a full circle.
-            #
-            # 0 and 360 do not exactly round-trip through the angle
-            # stretching (due to both float precision limitations and
-            # the difference between the range of arctan2 [-pi, pi] and
-            # this method [0, 360]) so avoid doing it if we don't have to.
             and not (theta1 != theta2 and theta1 % 360 == theta2 % 360)
         ):
             theta1 = theta_stretch(self.theta1, width / height)
             theta2 = theta_stretch(self.theta2, width / height)
 
-        # Get width and height in pixels we need to use
-        # `self.get_data_transform` rather than `self.get_transform`
-        # because we want the transform from dataspace to the
-        # screen space to estimate how big the arc will be in physical
-        # units when rendered (the transform that we get via
-        # `self.get_transform()` goes from an idealized unit-radius
-        # space to screen space).
         data_to_screen_trans = self.get_data_transform()
         pwidth, pheight = (data_to_screen_trans.transform((width, height)) -
                            data_to_screen_trans.transform((0, 0)))
@@ -2069,7 +1209,7 @@ class Arc(Ellipse):
             D2 = D * D
             discrim = dr2 - D2
             if discrim >= 0.0:
-                sign_dy = np.copysign(1, dy)  # +/-1, never 0.
+                sign_dy = np.copysign(1, dy)
                 sqrt_discrim = np.sqrt(discrim)
                 return np.array(
                     [[(D * dy + sign_dy * dx * sqrt_discrim) / dr2,
@@ -2096,21 +1236,15 @@ class Arc(Ellipse):
                 & (y0e - epsilon < ys) & (ys < y1e + epsilon)
             ]
 
-        # Transform the axes (or figure) box_path so that it is relative to
-        # the unit circle in the same way that it is relative to the desired
-        # ellipse.
         box_path_transform = (
             transforms.BboxTransformTo((self.axes or self.figure).bbox)
             - self.get_transform())
         box_path = Path.unit_rectangle().transformed(box_path_transform)
 
         thetas = set()
-        # For each of the point pairs, there is a line segment
         for p0, p1 in zip(box_path.vertices[:-1], box_path.vertices[1:]):
             xy = segment_circle_intersect(*p0, *p1)
             x, y = xy.T
-            # arctan2 return [-pi, pi), the rest of our angles are in
-            # [0, 360], adjust as needed.
             theta = (np.rad2deg(np.arctan2(y, x)) + 360) % 360
             thetas.update(theta[(theta1 < theta) & (theta < theta2)])
         thetas = sorted(thetas) + [theta2]
@@ -2120,7 +1254,6 @@ class Arc(Ellipse):
             (np.cos(theta1_rad), np.sin(theta1_rad))
         )
 
-        # save original path
         path_original = self._path
         for theta in thetas:
             if inside:
@@ -2131,22 +1264,13 @@ class Arc(Ellipse):
                 inside = True
             last_theta = theta
 
-        # restore original path
         self._path = path_original
 
 
 def bbox_artist(artist, renderer, props=None, fill=True):
-    """
-    A debug function to draw a rectangle around the bounding
-    box returned by an artist's `.Artist.get_window_extent`
-    to test whether the artist is returning the correct bbox.
-
-    *props* is a dict of rectangle props with the additional property
-    'pad' that sets the padding around the bbox in points.
-    """
     if props is None:
         props = {}
-    props = props.copy()  # don't want to alter the pad externally
+    props = props.copy()
     pad = props.pop('pad', 4)
     pad = renderer.points_to_pixels(pad)
     bbox = artist.get_window_extent(renderer)
@@ -2159,11 +1283,6 @@ def bbox_artist(artist, renderer, props=None, fill=True):
 
 
 def draw_bbox(bbox, renderer, color='k', trans=None):
-    """
-    A debug function to draw a rectangle around the bounding
-    box returned by an artist's `.Artist.get_window_extent`
-    to test whether the artist is returning the correct bbox.
-    """
     r = Rectangle(xy=bbox.p0, width=bbox.width, height=bbox.height,
                   edgecolor=color, fill=False, clip_on=False)
     if trans is not None:
@@ -2172,25 +1291,12 @@ def draw_bbox(bbox, renderer, color='k', trans=None):
 
 
 def _simpleprint_styles(_styles):
-    """
-    A helper function for the _Style class.  Given the dictionary of
-    {stylename: styleclass}, return a string rep of the list of keys.
-    Used to update the documentation.
-    """
     return "[{}]".format("|".join(map(" '{}' ".format, _styles)))
 
 
 class _Style:
-    """
-    A base class for the Styles. It is meant to be a container class,
-    where actual styles are declared as subclass of it, and it
-    provides some helper functions.
-    """
 
     def __new__(cls, stylename, **kwargs):
-        """Return the instance of the subclass with the given style name."""
-        # The "class" should have the _style_list attribute, which is a mapping
-        # of style names to style classes.
         _list = stylename.replace(" ", "").split(",")
         _name = _list[0].lower()
         try:
@@ -2207,20 +1313,15 @@ class _Style:
 
     @classmethod
     def get_styles(cls):
-        """Return a dictionary of available styles."""
         return cls._style_list
 
     @classmethod
     def pprint_styles(cls):
-        """Return the available styles as pretty-printed string."""
         table = [('Class', 'Name', 'Attrs'),
                  *[(cls.__name__,
-                    # Add backquotes, as - and | have special meaning in reST.
                     f'``{name}``',
-                    # [1:-1] drops the surrounding parentheses.
                     str(inspect.signature(cls))[1:-1] or 'None')
                    for name, cls in cls._style_list.items()]]
-        # Convert to rst table.
         col_len = [max(len(cell) for cell in column) for column in zip(*table)]
         table_formatstr = '  '.join('=' * cl for cl in col_len)
         rst_table = '\n'.join([
@@ -2237,7 +1338,6 @@ class _Style:
 
     @classmethod
     def register(cls, name, style):
-        """Register a new style."""
         if not issubclass(style, cls._Base):
             raise ValueError("%s must be a subclass of %s" % (style,
                                                               cls._Base))
@@ -2245,7 +1345,6 @@ class _Style:
 
 
 def _register_style(style_list, cls=None, *, name=None):
-    """Class decorator that stashes a class in a (style) dictionary."""
     if cls is None:
         return functools.partial(_register_style, style_list, name=name)
     style_list[name or cls.__name__.lower()] = cls
@@ -2253,54 +1352,18 @@ def _register_style(style_list, cls=None, *, name=None):
 
 
 class BoxStyle(_Style):
-    """
-    `BoxStyle` is a container class which defines several
-    boxstyle classes, which are used for `FancyBboxPatch`.
-
-    A style object can be created as::
-
-           BoxStyle.Round(pad=0.2)
-
-    or::
-
-           BoxStyle("Round", pad=0.2)
-
-    or::
-
-           BoxStyle("Round, pad=0.2")
-
-    The following boxstyle classes are defined.
-
-    %(AvailableBoxstyles)s
-
-    An instance of a boxstyle class is a callable object, with the signature ::
-
-       __call__(self, x0, y0, width, height, mutation_size) -> Path
-
-    *x0*, *y0*, *width* and *height* specify the location and size of the box
-    to be drawn; *mutation_size* scales the outline properties such as padding.
-    """
 
     _style_list = {}
 
     @_register_style(_style_list)
     class Square:
-        """A square box."""
 
         def __init__(self, pad=0.3):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            """
             self.pad = pad
 
         def __call__(self, x0, y0, width, height, mutation_size):
             pad = mutation_size * self.pad
-            # width and height with padding added.
             width, height = width + 2 * pad, height + 2 * pad
-            # boundary of the padded box
             x0, y0 = x0 - pad, y0 - pad
             x1, y1 = x0 + width, y0 + height
             return Path([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)],
@@ -2308,60 +1371,41 @@ class BoxStyle(_Style):
 
     @_register_style(_style_list)
     class Circle:
-        """A circular box."""
 
         def __init__(self, pad=0.3):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            """
             self.pad = pad
 
         def __call__(self, x0, y0, width, height, mutation_size):
             pad = mutation_size * self.pad
             width, height = width + 2 * pad, height + 2 * pad
-            # boundary of the padded box
             x0, y0 = x0 - pad, y0 - pad
             return Path.circle((x0 + width / 2, y0 + height / 2),
                                max(width, height) / 2)
 
     @_register_style(_style_list)
     class LArrow:
-        """A box in the shape of a left-pointing arrow."""
 
         def __init__(self, pad=0.3):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            """
             self.pad = pad
 
         def __call__(self, x0, y0, width, height, mutation_size):
-            # padding
             pad = mutation_size * self.pad
-            # width and height with padding added.
             width, height = width + 2 * pad, height + 2 * pad
-            # boundary of the padded box
             x0, y0 = x0 - pad, y0 - pad,
             x1, y1 = x0 + width, y0 + height
 
             dx = (y1 - y0) / 2
             dxx = dx / 2
-            x0 = x0 + pad / 1.4  # adjust by ~sqrt(2)
+            x0 = x0 + pad / 1.4
 
             return Path([(x0 + dxx, y0), (x1, y0), (x1, y1), (x0 + dxx, y1),
                          (x0 + dxx, y1 + dxx), (x0 - dx, y0 + dx),
-                         (x0 + dxx, y0 - dxx),  # arrow
+                         (x0 + dxx, y0 - dxx),
                          (x0 + dxx, y0), (x0 + dxx, y0)],
                         closed=True)
 
     @_register_style(_style_list)
     class RArrow(LArrow):
-        """A box in the shape of a right-pointing arrow."""
 
         def __call__(self, x0, y0, width, height, mutation_size):
             p = BoxStyle.LArrow.__call__(
@@ -2371,63 +1415,40 @@ class BoxStyle(_Style):
 
     @_register_style(_style_list)
     class DArrow:
-        """A box in the shape of a two-way arrow."""
-        # Modified from LArrow to add a right arrow to the bbox.
 
         def __init__(self, pad=0.3):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            """
             self.pad = pad
 
         def __call__(self, x0, y0, width, height, mutation_size):
-            # padding
             pad = mutation_size * self.pad
-            # width and height with padding added.
-            # The width is padded by the arrows, so we don't need to pad it.
             height = height + 2 * pad
-            # boundary of the padded box
             x0, y0 = x0 - pad, y0 - pad
             x1, y1 = x0 + width, y0 + height
 
             dx = (y1 - y0) / 2
             dxx = dx / 2
-            x0 = x0 + pad / 1.4  # adjust by ~sqrt(2)
+            x0 = x0 + pad / 1.4
 
-            return Path([(x0 + dxx, y0), (x1, y0),  # bot-segment
+            return Path([(x0 + dxx, y0), (x1, y0),
                          (x1, y0 - dxx), (x1 + dx + dxx, y0 + dx),
-                         (x1, y1 + dxx),  # right-arrow
-                         (x1, y1), (x0 + dxx, y1),  # top-segment
+                         (x1, y1 + dxx),
+                         (x1, y1), (x0 + dxx, y1),
                          (x0 + dxx, y1 + dxx), (x0 - dx, y0 + dx),
-                         (x0 + dxx, y0 - dxx),  # left-arrow
-                         (x0 + dxx, y0), (x0 + dxx, y0)],  # close-poly
+                         (x0 + dxx, y0 - dxx),
+                         (x0 + dxx, y0), (x0 + dxx, y0)],
                         closed=True)
 
     @_register_style(_style_list)
     class Round:
-        """A box with round corners."""
 
         def __init__(self, pad=0.3, rounding_size=None):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            rounding_size : float, default: *pad*
-                Radius of the corners.
-            """
             self.pad = pad
             self.rounding_size = rounding_size
 
         def __call__(self, x0, y0, width, height, mutation_size):
 
-            # padding
             pad = mutation_size * self.pad
 
-            # size of the rounding corner
             if self.rounding_size:
                 dr = mutation_size * self.rounding_size
             else:
@@ -2438,8 +1459,6 @@ class BoxStyle(_Style):
             x0, y0 = x0 - pad, y0 - pad,
             x1, y1 = x0 + width, y0 + height
 
-            # Round corners are implemented as quadratic Bezier, e.g.,
-            # [(x0, y0-dr), (x0, y0), (x0+dr, y0)] for lower left corner.
             cp = [(x0 + dr, y0),
                   (x1 - dr, y0),
                   (x1, y0), (x1, y0 + dr),
@@ -2468,26 +1487,15 @@ class BoxStyle(_Style):
 
     @_register_style(_style_list)
     class Round4:
-        """A box with rounded edges."""
 
         def __init__(self, pad=0.3, rounding_size=None):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            rounding_size : float, default: *pad*/2
-                Rounding of edges.
-            """
             self.pad = pad
             self.rounding_size = rounding_size
 
         def __call__(self, x0, y0, width, height, mutation_size):
 
-            # padding
             pad = mutation_size * self.pad
 
-            # Rounding size; defaults to half of the padding.
             if self.rounding_size:
                 dr = mutation_size * self.rounding_size
             else:
@@ -2519,26 +1527,15 @@ class BoxStyle(_Style):
 
     @_register_style(_style_list)
     class Sawtooth:
-        """A box with a sawtooth outline."""
 
         def __init__(self, pad=0.3, tooth_size=None):
-            """
-            Parameters
-            ----------
-            pad : float, default: 0.3
-                The amount of padding around the original box.
-            tooth_size : float, default: *pad*/2
-                Size of the sawtooth.
-            """
             self.pad = pad
             self.tooth_size = tooth_size
 
         def _get_sawtooth_vertices(self, x0, y0, width, height, mutation_size):
 
-            # padding
             pad = mutation_size * self.pad
 
-            # size of sawtooth
             if self.tooth_size is None:
                 tooth_size = self.pad * .5 * mutation_size
             else:
@@ -2548,8 +1545,6 @@ class BoxStyle(_Style):
             width = width + 2 * pad - tooth_size
             height = height + 2 * pad - tooth_size
 
-            # the sizes of the vertical and horizontal sawtooth are
-            # separately adjusted to fit the given box size.
             dsx_n = int(round((width - tooth_size) / (tooth_size * 2))) * 2
             dsx = (width - tooth_size) / dsx_n
             dsy_n = int(round((height - tooth_size) / (tooth_size * 2))) * 2
@@ -2615,13 +1610,11 @@ class BoxStyle(_Style):
 
     @_register_style(_style_list)
     class Roundtooth(Sawtooth):
-        """A box with a rounded sawtooth outline."""
 
         def __call__(self, x0, y0, width, height, mutation_size):
             saw_vertices = self._get_sawtooth_vertices(x0, y0,
                                                        width, height,
                                                        mutation_size)
-            # Add a trailing vertex to allow us to close the polygon correctly
             saw_vertices = np.concatenate([saw_vertices, [saw_vertices[0]]])
             codes = ([Path.MOVETO] +
                      [Path.CURVE3, Path.CURVE3] * ((len(saw_vertices)-1)//2) +
@@ -2630,69 +1623,16 @@ class BoxStyle(_Style):
 
 
 class ConnectionStyle(_Style):
-    """
-    `ConnectionStyle` is a container class which defines
-    several connectionstyle classes, which is used to create a path
-    between two points.  These are mainly used with `FancyArrowPatch`.
-
-    A connectionstyle object can be either created as::
-
-           ConnectionStyle.Arc3(rad=0.2)
-
-    or::
-
-           ConnectionStyle("Arc3", rad=0.2)
-
-    or::
-
-           ConnectionStyle("Arc3, rad=0.2")
-
-    The following classes are defined
-
-    %(AvailableConnectorstyles)s
-
-    An instance of any connection style class is an callable object,
-    whose call signature is::
-
-        __call__(self, posA, posB,
-                 patchA=None, patchB=None,
-                 shrinkA=2., shrinkB=2.)
-
-    and it returns a `.Path` instance. *posA* and *posB* are
-    tuples of (x, y) coordinates of the two points to be
-    connected. *patchA* (or *patchB*) is given, the returned path is
-    clipped so that it start (or end) from the boundary of the
-    patch. The path is further shrunk by *shrinkA* (or *shrinkB*)
-    which is given in points.
-    """
 
     _style_list = {}
 
     class _Base:
-        """
-        A base class for connectionstyle classes. The subclass needs
-        to implement a *connect* method whose call signature is::
-
-          connect(posA, posB)
-
-        where posA and posB are tuples of x, y coordinates to be
-        connected.  The method needs to return a path connecting two
-        points. This base class defines a __call__ method, and a few
-        helper methods.
-        """
 
         class SimpleEvent:
             def __init__(self, xy):
                 self.x, self.y = xy
 
         def _clip(self, path, patchA, patchB):
-            """
-            Clip the path to the boundary of the patchA and patchB.
-            The starting point of the path needed to be inside of the
-            patchA and the end point inside the patch B. The *contains*
-            methods of each patch object is utilized to test if the point
-            is inside the path.
-            """
 
             if patchA:
                 def insideA(xy_display):
@@ -2721,9 +1661,6 @@ class ConnectionStyle(_Style):
             return path
 
         def _shrink(self, path, shrinkA, shrinkB):
-            """
-            Shrink the path by fixed size (in points) with shrinkA and shrinkB.
-            """
             if shrinkA:
                 insideA = inside_circle(*path.vertices[0], shrinkA)
                 try:
@@ -2740,10 +1677,6 @@ class ConnectionStyle(_Style):
 
         def __call__(self, posA, posB,
                      shrinkA=2., shrinkB=2., patchA=None, patchB=None):
-            """
-            Call the *connect* method to create a path between *posA* and
-            *posB*; then clip and shrink the path.
-            """
             path = self.connect(posA, posB)
             clipped_path = self._clip(path, patchA, patchB)
             shrunk_path = self._shrink(clipped_path, shrinkA, shrinkB)
@@ -2751,19 +1684,8 @@ class ConnectionStyle(_Style):
 
     @_register_style(_style_list)
     class Arc3(_Base):
-        """
-        Creates a simple quadratic Bezier curve between two
-        points. The curve is created so that the middle control point
-        (C1) is located at the same distance from the start (C0) and
-        end points(C2) and the distance of the C1 to the line
-        connecting C0-C2 is *rad* times the distance of C0-C2.
-        """
 
         def __init__(self, rad=0.):
-            """
-            *rad*
-              curvature of the curve.
-            """
             self.rad = rad
 
         def connect(self, posA, posB):
@@ -2787,21 +1709,8 @@ class ConnectionStyle(_Style):
 
     @_register_style(_style_list)
     class Angle3(_Base):
-        """
-        Creates a simple quadratic Bezier curve between two
-        points. The middle control points is placed at the
-        intersecting point of two lines which cross the start and
-        end point, and have a slope of angleA and angleB, respectively.
-        """
 
         def __init__(self, angleA=90, angleB=0):
-            """
-            *angleA*
-              starting angle of the path
-
-            *angleB*
-              ending angle of the path
-            """
 
             self.angleA = angleA
             self.angleB = angleB
@@ -2825,25 +1734,8 @@ class ConnectionStyle(_Style):
 
     @_register_style(_style_list)
     class Angle(_Base):
-        """
-        Creates a piecewise continuous quadratic Bezier path between
-        two points. The path has a one passing-through point placed at
-        the intersecting point of two lines which cross the start
-        and end point, and have a slope of angleA and angleB, respectively.
-        The connecting edges are rounded with *rad*.
-        """
 
         def __init__(self, angleA=90, angleB=0, rad=0.):
-            """
-            *angleA*
-              starting angle of the path
-
-            *angleB*
-              ending angle of the path
-
-            *rad*
-              rounding radius of the edge
-            """
 
             self.angleA = angleA
             self.angleB = angleB
@@ -2887,31 +1779,8 @@ class ConnectionStyle(_Style):
 
     @_register_style(_style_list)
     class Arc(_Base):
-        """
-        Creates a piecewise continuous quadratic Bezier path between
-        two points. The path can have two passing-through points, a
-        point placed at the distance of armA and angle of angleA from
-        point A, another point with respect to point B. The edges are
-        rounded with *rad*.
-        """
 
         def __init__(self, angleA=0, angleB=0, armA=None, armB=None, rad=0.):
-            """
-            *angleA* :
-              starting angle of the path
-
-            *angleB* :
-              ending angle of the path
-
-            *armA* :
-              length of the starting arm
-
-            *armB* :
-              length of the ending arm
-
-            *rad* :
-              rounding radius of the edges
-            """
 
             self.angleA = angleA
             self.angleB = angleB
@@ -2931,7 +1800,6 @@ class ConnectionStyle(_Style):
             if self.armA:
                 cosA = math.cos(math.radians(self.angleA))
                 sinA = math.sin(math.radians(self.angleA))
-                # x_armA, y_armB
                 d = self.armA - self.rad
                 rounded.append((x1 + d * cosA, y1 + d * sinA))
                 d = self.armA
@@ -2981,31 +1849,8 @@ class ConnectionStyle(_Style):
 
     @_register_style(_style_list)
     class Bar(_Base):
-        """
-        A line with *angle* between A and B with *armA* and
-        *armB*. One of the arms is extended so that they are connected in
-        a right angle. The length of armA is determined by (*armA*
-        + *fraction* x AB distance). Same for armB.
-        """
 
         def __init__(self, armA=0., armB=0., fraction=0.3, angle=None):
-            """
-            Parameters
-            ----------
-            armA : float
-                minimum length of armA
-
-            armB : float
-                minimum length of armB
-
-            fraction : float
-                a fraction of the distance between two points that
-                will be added to armA and armB.
-
-            angle : float or None
-                angle of the connecting line (if None, parallel
-                to A and B)
-            """
             self.armA = armA
             self.armB = armB
             self.fraction = fraction
@@ -3030,7 +1875,6 @@ class ConnectionStyle(_Style):
                 x2, y2 = x1 + dL * math.cos(theta0), y1 + dL * math.sin(theta0)
                 armB = armB - dl
 
-                # update
                 dx, dy = x2 - x1, y2 - y1
                 dd2 = (dx * dx + dy * dy) ** .5
                 ddx, ddy = dx / dd2, dy / dd2
@@ -3054,10 +1898,6 @@ class ConnectionStyle(_Style):
 
 
 def _point_along_a_line(x0, y0, x1, y1, d):
-    """
-    Return the point on the line connecting (*x0*, *y0*) -- (*x1*, *y1*) whose
-    distance from (*x0*, *y0*) is *d*.
-    """
     dx, dy = x0 - x1, y0 - y1
     ff = d / (dx * dx + dy * dy) ** .5
     x2, y2 = x0 - ff * dx, y0 - ff * dy
@@ -3066,68 +1906,14 @@ def _point_along_a_line(x0, y0, x1, y1, d):
 
 
 class ArrowStyle(_Style):
-    """
-    `ArrowStyle` is a container class which defines several
-    arrowstyle classes, which is used to create an arrow path along a
-    given path.  These are mainly used with `FancyArrowPatch`.
-
-    A arrowstyle object can be either created as::
-
-           ArrowStyle.Fancy(head_length=.4, head_width=.4, tail_width=.4)
-
-    or::
-
-           ArrowStyle("Fancy", head_length=.4, head_width=.4, tail_width=.4)
-
-    or::
-
-           ArrowStyle("Fancy, head_length=.4, head_width=.4, tail_width=.4")
-
-    The following classes are defined
-
-    %(AvailableArrowstyles)s
-
-    An instance of any arrow style class is a callable object,
-    whose call signature is::
-
-        __call__(self, path, mutation_size, linewidth, aspect_ratio=1.)
-
-    and it returns a tuple of a `.Path` instance and a boolean
-    value. *path* is a `.Path` instance along which the arrow
-    will be drawn. *mutation_size* and *aspect_ratio* have the same
-    meaning as in `BoxStyle`. *linewidth* is a line width to be
-    stroked. This is meant to be used to correct the location of the
-    head so that it does not overshoot the destination point, but not all
-    classes support it.
-    """
 
     _style_list = {}
 
     class _Base:
-        """
-        Arrow Transmuter Base class
 
-        ArrowTransmuterBase and its derivatives are used to make a fancy
-        arrow around a given path. The __call__ method returns a path
-        (which will be used to create a PathPatch instance) and a boolean
-        value indicating the path is open therefore is not fillable.  This
-        class is not an artist and actual drawing of the fancy arrow is
-        done by the FancyArrowPatch class.
-        """
-
-        # The derived classes are required to be able to be initialized
-        # w/o arguments, i.e., all its argument (except self) must have
-        # the default values.
 
         @staticmethod
         def ensure_quadratic_bezier(path):
-            """
-            Some ArrowStyle classes only works with a simple quadratic
-            Bezier curve (created with `.ConnectionStyle.Arc3` or
-            `.ConnectionStyle.Angle3`). This static method checks if the
-            provided path is a simple quadratic Bezier curve and returns its
-            control points if true.
-            """
             segments = list(path.iter_segments())
             if (len(segments) != 2 or segments[0][1] != Path.MOVETO or
                     segments[1][1] != Path.CURVE3):
@@ -3136,38 +1922,20 @@ class ArrowStyle(_Style):
             return [*segments[0][0], *segments[1][0]]
 
         def transmute(self, path, mutation_size, linewidth):
-            """
-            The transmute method is the very core of the ArrowStyle class and
-            must be overridden in the subclasses. It receives the path object
-            along which the arrow will be drawn, and the mutation_size, with
-            which the arrow head etc. will be scaled. The linewidth may be
-            used to adjust the path so that it does not pass beyond the given
-            points. It returns a tuple of a Path instance and a boolean. The
-            boolean value indicate whether the path can be filled or not. The
-            return value can also be a list of paths and list of booleans of a
-            same length.
-            """
             raise NotImplementedError('Derived must override')
 
         def __call__(self, path, mutation_size, linewidth,
                      aspect_ratio=1.):
-            """
-            The __call__ method is a thin wrapper around the transmute method
-            and takes care of the aspect ratio.
-            """
 
             if aspect_ratio is not None:
-                # Squeeze the given height by the aspect_ratio
                 vertices = path.vertices / [1, aspect_ratio]
                 path_shrunk = Path(vertices, path.codes)
-                # call transmute method with squeezed height.
                 path_mutated, fillable = self.transmute(path_shrunk,
                                                         mutation_size,
                                                         linewidth)
                 if np.iterable(fillable):
                     path_list = []
                     for p in path_mutated:
-                        # Restore the height
                         path_list.append(
                             Path(p.vertices * [1, aspect_ratio], p.codes))
                     return path_list, fillable
@@ -3177,49 +1945,14 @@ class ArrowStyle(_Style):
                 return self.transmute(path, mutation_size, linewidth)
 
     class _Curve(_Base):
-        """
-        A simple arrow which will work with any path instance. The
-        returned path is the concatenation of the original path, and at
-        most two paths representing the arrow head or bracket at the begin
-        point and at the end point. The arrow heads can be either open
-        or closed.
-        """
 
-        beginarrow = endarrow = None  # Whether arrows are drawn.
+        beginarrow = endarrow = None
         arrow = "-"
-        fillbegin = fillend = False  # Whether arrows are filled.
+        fillbegin = fillend = False
 
         def __init__(self, head_length=.4, head_width=.2, widthA=1., widthB=1.,
                      lengthA=0.2, lengthB=0.2, angleA=0, angleB=0, scaleA=None,
                      scaleB=None):
-            """
-            Parameters
-            ----------
-            head_length : float, default: 0.4
-                Length of the arrow head, relative to *mutation_scale*.
-            head_width : float, default: 0.2
-                Width of the arrow head, relative to *mutation_scale*.
-            widthA : float, default: 1.0
-                Width of the bracket at the beginning of the arrow
-            widthB : float, default: 1.0
-                Width of the bracket at the end of the arrow
-            lengthA : float, default: 0.2
-                Length of the bracket at the beginning of the arrow
-            lengthB : float, default: 0.2
-                Length of the bracket at the end of the arrow
-            angleA : float, default 0
-                Orientation of the bracket at the beginning, as a
-                counterclockwise angle. 0 degrees means perpendicular
-                to the line.
-            angleB : float, default 0
-                Orientation of the bracket at the beginning, as a
-                counterclockwise angle. 0 degrees means perpendicular
-                to the line.
-            scaleA : float, default *mutation_size*
-                The mutation_size for the beginning bracket
-            scaleB : float, default *mutation_size*
-                The mutation_size for the end bracket
-            """
 
             self.head_length, self.head_width = head_length, head_width
             self.widthA, self.widthB = widthA, widthB
@@ -3288,31 +2021,19 @@ class ArrowStyle(_Style):
 
         def _get_arrow_wedge(self, x0, y0, x1, y1,
                              head_dist, cos_t, sin_t, linewidth):
-            """
-            Return the paths for arrow heads. Since arrow lines are
-            drawn with capstyle=projected, The arrow goes beyond the
-            desired point. This method also returns the amount of the path
-            to be shrunken so that it does not overshoot.
-            """
 
-            # arrow from x0, y0 to x1, y1
             dx, dy = x0 - x1, y0 - y1
 
             cp_distance = np.hypot(dx, dy)
 
-            # pad_projected : amount of pad to account the
-            # overshooting of the projection of the wedge
             pad_projected = (.5 * linewidth / sin_t)
 
-            # Account for division by zero
             if cp_distance == 0:
                 cp_distance = 1
 
-            # apply pad for projected edge
             ddx = pad_projected * dx / cp_distance
             ddy = pad_projected * dy / cp_distance
 
-            # offset for arrow wedge
             dx = dx / cp_distance * head_dist
             dy = dy / cp_distance * head_dist
 
@@ -3333,7 +2054,6 @@ class ArrowStyle(_Style):
 
             cos_t, sin_t = get_cos_sin(x1, y1, x0, y0)
 
-            # arrow from x0, y0 to x1, y1
             from matplotlib.bezier import get_normal_points
             x1, y1, x2, y2 = get_normal_points(x0, y0, cos_t, sin_t, width)
 
@@ -3365,11 +2085,9 @@ class ArrowStyle(_Style):
             scaleA = mutation_size if self.scaleA is None else self.scaleA
             scaleB = mutation_size if self.scaleB is None else self.scaleB
 
-            # begin arrow
             x0, y0 = path.vertices[0]
             x1, y1 = path.vertices[1]
 
-            # If there is no room for an arrow and a line, then skip the arrow
             has_begin_arrow = self._beginarrow_head and (x0, y0) != (x1, y1)
             verticesA, codesA, ddxA, ddyA = (
                 self._get_arrow_wedge(x1, y1, x0, y0,
@@ -3378,11 +2096,9 @@ class ArrowStyle(_Style):
                 else ([], [], 0, 0)
             )
 
-            # end arrow
             x2, y2 = path.vertices[-2]
             x3, y3 = path.vertices[-1]
 
-            # If there is no room for an arrow and a line, then skip the arrow
             has_end_arrow = self._endarrow_head and (x2, y2) != (x3, y3)
             verticesB, codesB, ddxB, ddyB = (
                 self._get_arrow_wedge(x2, y2, x3, y3,
@@ -3391,8 +2107,6 @@ class ArrowStyle(_Style):
                 else ([], [], 0, 0)
             )
 
-            # This simple code will not work if ddx, ddy is greater than the
-            # separation between vertices.
             _path = [Path(np.concatenate([[(x0 + ddxA, y0 + ddyA)],
                                           path.vertices[1:-1],
                                           [(x3 + ddxB, y3 + ddyB)]]),
@@ -3445,182 +2159,84 @@ class ArrowStyle(_Style):
 
     @_register_style(_style_list, name="-")
     class Curve(_Curve):
-        """A simple curve without any arrow head."""
 
-        def __init__(self):  # hide head_length, head_width
-            # These attributes (whose values come from backcompat) only matter
-            # if someone modifies beginarrow/etc. on an ArrowStyle instance.
+        def __init__(self):
             super().__init__(head_length=.2, head_width=.1)
 
     @_register_style(_style_list, name="<-")
     class CurveA(_Curve):
-        """An arrow with a head at its begin point."""
         arrow = "<-"
 
     @_register_style(_style_list, name="->")
     class CurveB(_Curve):
-        """An arrow with a head at its end point."""
         arrow = "->"
 
     @_register_style(_style_list, name="<->")
     class CurveAB(_Curve):
-        """An arrow with heads both at the begin and the end point."""
         arrow = "<->"
 
     @_register_style(_style_list, name="<|-")
     class CurveFilledA(_Curve):
-        """An arrow with filled triangle head at the begin."""
         arrow = "<|-"
 
     @_register_style(_style_list, name="-|>")
     class CurveFilledB(_Curve):
-        """An arrow with filled triangle head at the end."""
         arrow = "-|>"
 
     @_register_style(_style_list, name="<|-|>")
     class CurveFilledAB(_Curve):
-        """An arrow with filled triangle heads at both ends."""
         arrow = "<|-|>"
 
     @_register_style(_style_list, name="]-")
     class BracketA(_Curve):
-        """An arrow with an outward square bracket at its start."""
         arrow = "]-"
 
         def __init__(self, widthA=1., lengthA=0.2, angleA=0):
-            """
-            Parameters
-            ----------
-            widthA : float, default: 1.0
-                Width of the bracket.
-            lengthA : float, default: 0.2
-                Length of the bracket.
-            angleA : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthA=widthA, lengthA=lengthA, angleA=angleA)
 
     @_register_style(_style_list, name="-[")
     class BracketB(_Curve):
-        """An arrow with an outward square bracket at its end."""
         arrow = "-["
 
         def __init__(self, widthB=1., lengthB=0.2, angleB=0):
-            """
-            Parameters
-            ----------
-            widthB : float, default: 1.0
-                Width of the bracket.
-            lengthB : float, default: 0.2
-                Length of the bracket.
-            angleB : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthB=widthB, lengthB=lengthB, angleB=angleB)
 
     @_register_style(_style_list, name="]-[")
     class BracketAB(_Curve):
-        """An arrow with outward square brackets at both ends."""
         arrow = "]-["
 
         def __init__(self,
                      widthA=1., lengthA=0.2, angleA=0,
                      widthB=1., lengthB=0.2, angleB=0):
-            """
-            Parameters
-            ----------
-            widthA, widthB : float, default: 1.0
-                Width of the bracket.
-            lengthA, lengthB : float, default: 0.2
-                Length of the bracket.
-            angleA, angleB : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthA=widthA, lengthA=lengthA, angleA=angleA,
                              widthB=widthB, lengthB=lengthB, angleB=angleB)
 
     @_register_style(_style_list, name="|-|")
     class BarAB(_Curve):
-        """An arrow with vertical bars ``|`` at both ends."""
         arrow = "|-|"
 
         def __init__(self, widthA=1., angleA=0, widthB=1., angleB=0):
-            """
-            Parameters
-            ----------
-            widthA, widthB : float, default: 1.0
-                Width of the bracket.
-            angleA, angleB : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthA=widthA, lengthA=0, angleA=angleA,
                              widthB=widthB, lengthB=0, angleB=angleB)
 
     @_register_style(_style_list, name=']->')
     class BracketCurve(_Curve):
-        """
-        An arrow with an outward square bracket at its start and a head at
-        the end.
-        """
         arrow = "]->"
 
         def __init__(self, widthA=1., lengthA=0.2, angleA=None):
-            """
-            Parameters
-            ----------
-            widthA : float, default: 1.0
-                Width of the bracket.
-            lengthA : float, default: 0.2
-                Length of the bracket.
-            angleA : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthA=widthA, lengthA=lengthA, angleA=angleA)
 
     @_register_style(_style_list, name='<-[')
     class CurveBracket(_Curve):
-        """
-        An arrow with an outward square bracket at its end and a head at
-        the start.
-        """
         arrow = "<-["
 
         def __init__(self, widthB=1., lengthB=0.2, angleB=None):
-            """
-            Parameters
-            ----------
-            widthB : float, default: 1.0
-                Width of the bracket.
-            lengthB : float, default: 0.2
-                Length of the bracket.
-            angleB : float, default: 0 degrees
-                Orientation of the bracket, as a counterclockwise angle.
-                0 degrees means perpendicular to the line.
-            """
             super().__init__(widthB=widthB, lengthB=lengthB, angleB=angleB)
 
     @_register_style(_style_list)
     class Simple(_Base):
-        """A simple arrow. Only works with a quadratic Bezier curve."""
 
         def __init__(self, head_length=.5, head_width=.5, tail_width=.2):
-            """
-            Parameters
-            ----------
-            head_length : float, default: 0.5
-                Length of the arrow head.
-
-            head_width : float, default: 0.5
-                Width of the arrow head.
-
-            tail_width : float, default: 0.2
-                Width of the arrow tail.
-            """
             self.head_length, self.head_width, self.tail_width = \
                 head_length, head_width, tail_width
             super().__init__()
@@ -3629,7 +2245,6 @@ class ArrowStyle(_Style):
 
             x0, y0, x1, y1, x2, y2 = self.ensure_quadratic_bezier(path)
 
-            # divide the path into a head and a tail
             head_length = self.head_length * mutation_size
             in_f = inside_circle(x2, y2, head_length)
             arrow_path = [(x0, y0), (x1, y1), (x2, y2)]
@@ -3639,19 +2254,15 @@ class ArrowStyle(_Style):
                     split_bezier_intersecting_with_closedpath(
                         arrow_path, in_f, tolerance=0.01)
             except NonIntersectingPathException:
-                # if this happens, make a straight line of the head_length
-                # long.
                 x0, y0 = _point_along_a_line(x2, y2, x1, y1, head_length)
                 x1n, y1n = 0.5 * (x0 + x2), 0.5 * (y0 + y2)
                 arrow_in = [(x0, y0), (x1n, y1n), (x2, y2)]
                 arrow_out = None
 
-            # head
             head_width = self.head_width * mutation_size
             head_left, head_right = make_wedged_bezier2(arrow_in,
                                                         head_width / 2., wm=.5)
 
-            # tail
             if arrow_out is not None:
                 tail_width = self.tail_width * mutation_size
                 tail_left, tail_right = get_parallels(arrow_out,
@@ -3686,21 +2297,8 @@ class ArrowStyle(_Style):
 
     @_register_style(_style_list)
     class Fancy(_Base):
-        """A fancy arrow. Only works with a quadratic Bezier curve."""
 
         def __init__(self, head_length=.4, head_width=.4, tail_width=.4):
-            """
-            Parameters
-            ----------
-            head_length : float, default: 0.4
-                Length of the arrow head.
-
-            head_width : float, default: 0.4
-                Width of the arrow head.
-
-            tail_width : float, default: 0.4
-                Width of the arrow tail.
-            """
             self.head_length, self.head_width, self.tail_width = \
                 head_length, head_width, tail_width
             super().__init__()
@@ -3709,18 +2307,14 @@ class ArrowStyle(_Style):
 
             x0, y0, x1, y1, x2, y2 = self.ensure_quadratic_bezier(path)
 
-            # divide the path into a head and a tail
             head_length = self.head_length * mutation_size
             arrow_path = [(x0, y0), (x1, y1), (x2, y2)]
 
-            # path for head
             in_f = inside_circle(x2, y2, head_length)
             try:
                 path_out, path_in = split_bezier_intersecting_with_closedpath(
                     arrow_path, in_f, tolerance=0.01)
             except NonIntersectingPathException:
-                # if this happens, make a straight line of the head_length
-                # long.
                 x0, y0 = _point_along_a_line(x2, y2, x1, y1, head_length)
                 x1n, y1n = 0.5 * (x0 + x2), 0.5 * (y0 + y2)
                 arrow_path = [(x0, y0), (x1n, y1n), (x2, y2)]
@@ -3728,25 +2322,21 @@ class ArrowStyle(_Style):
             else:
                 path_head = path_in
 
-            # path for head
             in_f = inside_circle(x2, y2, head_length * .8)
             path_out, path_in = split_bezier_intersecting_with_closedpath(
                 arrow_path, in_f, tolerance=0.01)
             path_tail = path_out
 
-            # head
             head_width = self.head_width * mutation_size
             head_l, head_r = make_wedged_bezier2(path_head,
                                                  head_width / 2.,
                                                  wm=.6)
 
-            # tail
             tail_width = self.tail_width * mutation_size
             tail_left, tail_right = make_wedged_bezier2(path_tail,
                                                         tail_width * .5,
                                                         w1=1., wm=0.6, w2=0.3)
 
-            # path for head
             in_f = inside_circle(x0, y0, tail_width * .3)
             path_in, path_out = split_bezier_intersecting_with_closedpath(
                 arrow_path, in_f, tolerance=0.01)
@@ -3774,22 +2364,8 @@ class ArrowStyle(_Style):
 
     @_register_style(_style_list)
     class Wedge(_Base):
-        """
-        Wedge(?) shape. Only works with a quadratic Bezier curve.  The
-        begin point has a width of the tail_width and the end point has a
-        width of 0. At the middle, the width is shrink_factor*tail_width.
-        """
 
         def __init__(self, tail_width=.3, shrink_factor=0.5):
-            """
-            Parameters
-            ----------
-            tail_width : float, default: 0.3
-                Width of the tail.
-
-            shrink_factor : float, default: 0.5
-                Fraction of the arrow width at the middle point.
-            """
             self.tail_width = tail_width
             self.shrink_factor = shrink_factor
             super().__init__()
@@ -3829,14 +2405,6 @@ _docstring.dedent_interpd(ConnectionStyle)
 
 
 class FancyBboxPatch(Patch):
-    """
-    A fancy box around a rectangle with lower left at *xy* = (*x*, *y*)
-    with specified width and height.
-
-    `.FancyBboxPatch` is similar to `.Rectangle`, but it draws a fancy box
-    around the rectangle. The transformation of the rectangle box to the
-    fancy box is delegated to the style classes defined in `.BoxStyle`.
-    """
 
     _edge_default = True
 
@@ -3851,45 +2419,6 @@ class FancyBboxPatch(Patch):
                  boxstyle="round", bbox_transmuter=None,
                  mutation_scale=1, mutation_aspect=1,
                  **kwargs):
-        """
-        Parameters
-        ----------
-        xy : float, float
-          The lower left corner of the box.
-
-        width : float
-            The width of the box.
-
-        height : float
-            The height of the box.
-
-        boxstyle : str or `matplotlib.patches.BoxStyle`
-            The style of the fancy box. This can either be a `.BoxStyle`
-            instance or a string of the style name and optionally comma
-            separated attributes (e.g. "Round, pad=0.2"). This string is
-            passed to `.BoxStyle` to construct a `.BoxStyle` object. See
-            there for a full documentation.
-
-            The following box styles are available:
-
-            %(AvailableBoxstyles)s
-
-        mutation_scale : float, default: 1
-            Scaling factor applied to the attributes of the box style
-            (e.g. pad or rounding_size).
-
-        mutation_aspect : float, default: 1
-            The height of the rectangle will be squeezed by this value before
-            the mutation and the mutated box will be stretched by the inverse
-            of it. For example, this allows different horizontal and vertical
-            padding.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Patch` properties
-
-        %(Patch:kwdoc)s
-        """
 
         super().__init__(**kwargs)
 
@@ -3917,42 +2446,6 @@ class FancyBboxPatch(Patch):
 
     @_docstring.dedent_interpd
     def set_boxstyle(self, boxstyle=None, **kwargs):
-        """
-        Set the box style.
-
-        Most box styles can be further configured using attributes.
-        Attributes from the previous box style are not reused.
-
-        Without argument (or with ``boxstyle=None``), the available box styles
-        are returned as a human-readable string.
-
-        Parameters
-        ----------
-        boxstyle : str or `matplotlib.patches.BoxStyle`
-            The style of the fancy box. This can either be a `.BoxStyle`
-            instance or a string of the style name and optionally comma
-            separated attributes (e.g. "Round, pad=0.2"). This string is
-            passed to `.BoxStyle` to construct a `.BoxStyle` object. See
-            there for a full documentation.
-
-            The following box styles are available:
-
-            %(AvailableBoxstyles)s
-
-            .. ACCEPTS: %(ListBoxstyles)s
-
-        **kwargs
-            Additional attributes for the box style. See the table above for
-            supported parameters.
-
-        Examples
-        --------
-        ::
-
-            set_boxstyle("round,pad=0.2")
-            set_boxstyle("round", pad=0.2)
-
-        """
         if boxstyle is None:
             return BoxStyle.pprint_styles()
         self._bbox_transmuter = (
@@ -3961,42 +2454,24 @@ class FancyBboxPatch(Patch):
         self.stale = True
 
     def set_mutation_scale(self, scale):
-        """
-        Set the mutation scale.
-
-        Parameters
-        ----------
-        scale : float
-        """
         self._mutation_scale = scale
         self.stale = True
 
     def get_mutation_scale(self):
-        """Return the mutation scale."""
         return self._mutation_scale
 
     def set_mutation_aspect(self, aspect):
-        """
-        Set the aspect ratio of the bbox mutation.
-
-        Parameters
-        ----------
-        aspect : float
-        """
         self._mutation_aspect = aspect
         self.stale = True
 
     def get_mutation_aspect(self):
-        """Return the aspect ratio of the bbox mutation."""
         return (self._mutation_aspect if self._mutation_aspect is not None
-                else 1)  # backcompat.
+                else 1)
 
     def get_boxstyle(self):
-        """Return the boxstyle object."""
         return self._bbox_transmuter
 
     def get_path(self):
-        """Return the mutated path of the rectangle."""
         boxstyle = self.get_boxstyle()
         x = self._x
         y = self._y
@@ -4004,13 +2479,10 @@ class FancyBboxPatch(Patch):
         height = self._height
         m_scale = self.get_mutation_scale()
         m_aspect = self.get_mutation_aspect()
-        # Squeeze the given height by the aspect_ratio.
         y, height = y / m_aspect, height / m_aspect
-        # Call boxstyle with squeezed height.
         try:
             inspect.signature(boxstyle).bind(x, y, width, height, m_scale)
         except TypeError:
-            # Don't apply aspect twice.
             path = boxstyle(x, y, width, height, m_scale, 1)
             _api.warn_deprecated(
                 "3.4", message="boxstyles must be callable without the "
@@ -4019,88 +2491,39 @@ class FancyBboxPatch(Patch):
         else:
             path = boxstyle(x, y, width, height, m_scale)
         vertices, codes = path.vertices, path.codes
-        # Restore the height.
         vertices[:, 1] = vertices[:, 1] * m_aspect
         return Path(vertices, codes)
 
-    # Following methods are borrowed from the Rectangle class.
 
     def get_x(self):
-        """Return the left coord of the rectangle."""
         return self._x
 
     def get_y(self):
-        """Return the bottom coord of the rectangle."""
         return self._y
 
     def get_width(self):
-        """Return the width of the rectangle."""
         return self._width
 
     def get_height(self):
-        """Return the height of the rectangle."""
         return self._height
 
     def set_x(self, x):
-        """
-        Set the left coord of the rectangle.
-
-        Parameters
-        ----------
-        x : float
-        """
         self._x = x
         self.stale = True
 
     def set_y(self, y):
-        """
-        Set the bottom coord of the rectangle.
-
-        Parameters
-        ----------
-        y : float
-        """
         self._y = y
         self.stale = True
 
     def set_width(self, w):
-        """
-        Set the rectangle width.
-
-        Parameters
-        ----------
-        w : float
-        """
         self._width = w
         self.stale = True
 
     def set_height(self, h):
-        """
-        Set the rectangle height.
-
-        Parameters
-        ----------
-        h : float
-        """
         self._height = h
         self.stale = True
 
     def set_bounds(self, *args):
-        """
-        Set the bounds of the rectangle.
-
-        Call signatures::
-
-            set_bounds(left, bottom, width, height)
-            set_bounds((left, bottom, width, height))
-
-        Parameters
-        ----------
-        left, bottom : float
-            The coordinates of the bottom left corner of the rectangle.
-        width, height : float
-            The width/height of the rectangle.
-        """
         if len(args) == 1:
             l, b, w, h = args[0]
         else:
@@ -4112,19 +2535,11 @@ class FancyBboxPatch(Patch):
         self.stale = True
 
     def get_bbox(self):
-        """Return the `.Bbox`."""
         return transforms.Bbox.from_bounds(self._x, self._y,
                                            self._width, self._height)
 
 
 class FancyArrowPatch(Patch):
-    """
-    A fancy arrow patch. It draws an arrow using the `ArrowStyle`.
-
-    The head and tail positions are fixed at the specified start and end points
-    of the arrow, but the size and shape (in display coordinates) of the arrow
-    does not change when the axis is moved or zoomed.
-    """
     _edge_default = True
 
     def __str__(self):
@@ -4142,71 +2557,6 @@ class FancyArrowPatch(Patch):
                  shrinkA=2, shrinkB=2,
                  mutation_scale=1, mutation_aspect=1,
                  **kwargs):
-        """
-        There are two ways for defining an arrow:
-
-        - If *posA* and *posB* are given, a path connecting two points is
-          created according to *connectionstyle*. The path will be
-          clipped with *patchA* and *patchB* and further shrunken by
-          *shrinkA* and *shrinkB*. An arrow is drawn along this
-          resulting path using the *arrowstyle* parameter.
-
-        - Alternatively if *path* is provided, an arrow is drawn along this
-          path and *patchA*, *patchB*, *shrinkA*, and *shrinkB* are ignored.
-
-        Parameters
-        ----------
-        posA, posB : (float, float), default: None
-            (x, y) coordinates of arrow tail and arrow head respectively.
-
-        path : `~matplotlib.path.Path`, default: None
-            If provided, an arrow is drawn along this path and *patchA*,
-            *patchB*, *shrinkA*, and *shrinkB* are ignored.
-
-        arrowstyle : str or `.ArrowStyle`, default: 'simple'
-            The `.ArrowStyle` with which the fancy arrow is drawn.  If a
-            string, it should be one of the available arrowstyle names, with
-            optional comma-separated attributes.  The optional attributes are
-            meant to be scaled with the *mutation_scale*.  The following arrow
-            styles are available:
-
-            %(AvailableArrowstyles)s
-
-        connectionstyle : str or `.ConnectionStyle` or None, optional, \
-default: 'arc3'
-            The `.ConnectionStyle` with which *posA* and *posB* are connected.
-            If a string, it should be one of the available connectionstyle
-            names, with optional comma-separated attributes.  The following
-            connection styles are available:
-
-            %(AvailableConnectorstyles)s
-
-        patchA, patchB : `.Patch`, default: None
-            Head and tail patches, respectively.
-
-        shrinkA, shrinkB : float, default: 2
-            Shrinking factor of the tail and head of the arrow respectively.
-
-        mutation_scale : float, default: 1
-            Value with which attributes of *arrowstyle* (e.g., *head_length*)
-            will be scaled.
-
-        mutation_aspect : None or float, default: None
-            The height of the rectangle will be squeezed by this value before
-            the mutation and the mutated box will be stretched by the inverse
-            of it.
-
-        Other Parameters
-        ----------------
-        **kwargs : `.Patch` properties, optional
-            Here is a list of available `.Patch` properties:
-
-        %(Patch:kwdoc)s
-
-            In contrast to other patches, the default ``capstyle`` and
-            ``joinstyle`` for `FancyArrowPatch` are set to ``"round"``.
-        """
-        # Traditionally, the cap- and joinstyle for FancyArrowPatch are round
         kwargs.setdefault("joinstyle", JoinStyle.round)
         kwargs.setdefault("capstyle", CapStyle.round)
 
@@ -4239,15 +2589,6 @@ default: 'arc3'
         self._dpi_cor = 1.0
 
     def set_positions(self, posA, posB):
-        """
-        Set the begin and end positions of the connecting path.
-
-        Parameters
-        ----------
-        posA, posB : None, tuple
-            (x, y) coordinates of arrow tail and arrow head respectively. If
-            `None` use current value.
-        """
         if posA is not None:
             self._posA_posB[0] = posA
         if posB is not None:
@@ -4255,46 +2596,14 @@ default: 'arc3'
         self.stale = True
 
     def set_patchA(self, patchA):
-        """
-        Set the tail patch.
-
-        Parameters
-        ----------
-        patchA : `.patches.Patch`
-        """
         self.patchA = patchA
         self.stale = True
 
     def set_patchB(self, patchB):
-        """
-        Set the head patch.
-
-        Parameters
-        ----------
-        patchB : `.patches.Patch`
-        """
         self.patchB = patchB
         self.stale = True
 
     def set_connectionstyle(self, connectionstyle, **kwargs):
-        """
-        Set the connection style. Old attributes are forgotten.
-
-        Parameters
-        ----------
-        connectionstyle : str or `.ConnectionStyle` or None, optional
-            Can be a string with connectionstyle name with
-            optional comma-separated attributes, e.g.::
-
-                set_connectionstyle("arc,angleA=0,armA=30,rad=10")
-
-            Alternatively, the attributes can be provided as keywords, e.g.::
-
-                set_connectionstyle("arc", angleA=0,armA=30,rad=10)
-
-            Without any arguments (or with ``connectionstyle=None``), return
-            available styles as a list of strings.
-        """
 
         if connectionstyle is None:
             return ConnectionStyle.pprint_styles()
@@ -4307,28 +2616,9 @@ default: 'arc3'
         self.stale = True
 
     def get_connectionstyle(self):
-        """Return the `ConnectionStyle` used."""
         return self._connector
 
     def set_arrowstyle(self, arrowstyle=None, **kwargs):
-        """
-        Set the arrow style. Old attributes are forgotten. Without arguments
-        (or with ``arrowstyle=None``) returns available box styles as a list of
-        strings.
-
-        Parameters
-        ----------
-        arrowstyle : None or ArrowStyle or str, default: None
-            Can be a string with arrowstyle name with optional comma-separated
-            attributes, e.g.::
-
-                set_arrowstyle("Fancy,head_length=0.2")
-
-            Alternatively attributes can be provided as keywords, e.g.::
-
-                set_arrowstyle("fancy", head_length=0.2)
-
-        """
 
         if arrowstyle is None:
             return ArrowStyle.pprint_styles()
@@ -4340,57 +2630,30 @@ default: 'arc3'
         self.stale = True
 
     def get_arrowstyle(self):
-        """Return the arrowstyle object."""
         return self._arrow_transmuter
 
     def set_mutation_scale(self, scale):
-        """
-        Set the mutation scale.
-
-        Parameters
-        ----------
-        scale : float
-        """
         self._mutation_scale = scale
         self.stale = True
 
     def get_mutation_scale(self):
-        """
-        Return the mutation scale.
-
-        Returns
-        -------
-        scalar
-        """
         return self._mutation_scale
 
     def set_mutation_aspect(self, aspect):
-        """
-        Set the aspect ratio of the bbox mutation.
-
-        Parameters
-        ----------
-        aspect : float
-        """
         self._mutation_aspect = aspect
         self.stale = True
 
     def get_mutation_aspect(self):
-        """Return the aspect ratio of the bbox mutation."""
         return (self._mutation_aspect if self._mutation_aspect is not None
-                else 1)  # backcompat.
+                else 1)
 
     def get_path(self):
-        """Return the path of the arrow in the data coordinates."""
-        # The path is generated in display coordinates, then converted back to
-        # data coordinates.
         _path, fillable = self._get_path_in_displaycoord()
         if np.iterable(fillable):
             _path = Path.make_compound_path(*_path)
         return self.get_transform().inverted().transform_path(_path)
 
     def _get_path_in_displaycoord(self):
-        """Return the mutated path of the arrow in display coordinates."""
         dpi_cor = self._dpi_cor
 
         if self._posA_posB is not None:
@@ -4424,10 +2687,6 @@ default: 'arc3'
 
         with self._bind_draw_path_function(renderer) as draw_path:
 
-            # FIXME : dpi_cor is for the dpi-dependency of the linewidth. There
-            # could be room for improvement.  Maybe _get_path_in_displaycoord
-            # could take a renderer argument, but get_path should be adapted
-            # too.
             self._dpi_cor = renderer.points_to_pixels(1.)
             path, fillable = self._get_path_in_displaycoord()
 
@@ -4444,7 +2703,6 @@ default: 'arc3'
 
 
 class ConnectionPatch(FancyArrowPatch):
-    """A patch that connects two points (possibly in different axes)."""
 
     def __str__(self):
         return "ConnectionPatch((%g, %g), (%g, %g))" % \
@@ -4464,77 +2722,8 @@ class ConnectionPatch(FancyArrowPatch):
                  mutation_aspect=None,
                  clip_on=False,
                  **kwargs):
-        """
-        Connect point *xyA* in *coordsA* with point *xyB* in *coordsB*.
-
-        Valid keys are
-
-        ===============  ======================================================
-        Key              Description
-        ===============  ======================================================
-        arrowstyle       the arrow style
-        connectionstyle  the connection style
-        relpos           default is (0.5, 0.5)
-        patchA           default is bounding box of the text
-        patchB           default is None
-        shrinkA          default is 2 points
-        shrinkB          default is 2 points
-        mutation_scale   default is text size (in points)
-        mutation_aspect  default is 1.
-        ?                any key for `matplotlib.patches.PathPatch`
-        ===============  ======================================================
-
-        *coordsA* and *coordsB* are strings that indicate the
-        coordinates of *xyA* and *xyB*.
-
-        ==================== ==================================================
-        Property             Description
-        ==================== ==================================================
-        'figure points'      points from the lower left corner of the figure
-        'figure pixels'      pixels from the lower left corner of the figure
-        'figure fraction'    0, 0 is lower left of figure and 1, 1 is upper
-                             right
-        'subfigure points'   points from the lower left corner of the subfigure
-        'subfigure pixels'   pixels from the lower left corner of the subfigure
-        'subfigure fraction' fraction of the subfigure, 0, 0 is lower left.
-        'axes points'        points from lower left corner of axes
-        'axes pixels'        pixels from lower left corner of axes
-        'axes fraction'      0, 0 is lower left of axes and 1, 1 is upper right
-        'data'               use the coordinate system of the object being
-                             annotated (default)
-        'offset points'      offset (in points) from the *xy* value
-        'polar'              you can specify *theta*, *r* for the annotation,
-                             even in cartesian plots.  Note that if you are
-                             using a polar axes, you do not need to specify
-                             polar for the coordinate system since that is the
-                             native "data" coordinate system.
-        ==================== ==================================================
-
-        Alternatively they can be set to any valid
-        `~matplotlib.transforms.Transform`.
-
-        Note that 'subfigure pixels' and 'figure pixels' are the same
-        for the parent figure, so users who want code that is usable in
-        a subfigure can use 'subfigure pixels'.
-
-        .. note::
-
-           Using `ConnectionPatch` across two `~.axes.Axes` instances
-           is not directly compatible with :doc:`constrained layout
-           </tutorials/intermediate/constrainedlayout_guide>`. Add the artist
-           directly to the `.Figure` instead of adding it to a specific Axes,
-           or exclude it from the layout using ``con.set_in_layout(False)``.
-
-           .. code-block:: default
-
-              fig, ax = plt.subplots(1, 2, constrained_layout=True)
-              con = ConnectionPatch(..., axesA=ax[0], axesB=ax[1])
-              fig.add_artist(con)
-
-        """
         if coordsB is None:
             coordsB = coordsA
-        # we'll draw ourself after the artist we annotate by default
         self.xy1 = xyA
         self.xy2 = xyB
         self.coords1 = coordsA
@@ -4552,12 +2741,10 @@ class ConnectionPatch(FancyArrowPatch):
                          mutation_aspect=mutation_aspect,
                          clip_on=clip_on,
                          **kwargs)
-        # if True, draw annotation only if self.xy is inside the axes
         self._annotation_clip = None
 
     def _get_xy(self, xy, s, axes=None):
-        """Calculate the pixel position of given point."""
-        s0 = s  # For the error message, if needed.
+        s0 = s
         if axes is None:
             axes = self.axes
         xy = np.array(xy)
@@ -4578,11 +2765,11 @@ class ConnectionPatch(FancyArrowPatch):
             y = float(self.convert_yunits(y))
             return trans.transform((x, y))
         elif s == 'offset points':
-            if self.xycoords == 'offset points':  # prevent recursion
+            if self.xycoords == 'offset points':
                 return self._get_xy(self.xy, 'data')
             return (
-                self._get_xy(self.xy, self.xycoords)  # converted data point
-                + xy * self.figure.dpi / 72)  # converted offset
+                self._get_xy(self.xy, self.xycoords)
+                + xy * self.figure.dpi / 72)
         elif s == 'polar':
             theta, r = x, y
             x = r * np.cos(theta)
@@ -4590,19 +2777,16 @@ class ConnectionPatch(FancyArrowPatch):
             trans = axes.transData
             return trans.transform((x, y))
         elif s == 'figure pixels':
-            # pixels from the lower left corner of the figure
             bb = self.figure.figbbox
             x = bb.x0 + x if x >= 0 else bb.x1 + x
             y = bb.y0 + y if y >= 0 else bb.y1 + y
             return x, y
         elif s == 'subfigure pixels':
-            # pixels from the lower left corner of the figure
             bb = self.figure.bbox
             x = bb.x0 + x if x >= 0 else bb.x1 + x
             y = bb.y0 + y if y >= 0 else bb.y1 + y
             return x, y
         elif s == 'axes pixels':
-            # pixels from the lower left corner of the axes
             bb = axes.bbox
             x = bb.x0 + x if x >= 0 else bb.x1 + x
             y = bb.y0 + y if y >= 0 else bb.y1 + y
@@ -4613,31 +2797,13 @@ class ConnectionPatch(FancyArrowPatch):
             raise ValueError(f"{s0} is not a valid coordinate transformation")
 
     def set_annotation_clip(self, b):
-        """
-        Set the annotation's clipping behavior.
-
-        Parameters
-        ----------
-        b : bool or None
-            - True: The annotation will be clipped when ``self.xy`` is
-              outside the axes.
-            - False: The annotation will always be drawn.
-            - None: The annotation will be clipped when ``self.xy`` is
-              outside the axes and ``self.xycoords == "data"``.
-        """
         self._annotation_clip = b
         self.stale = True
 
     def get_annotation_clip(self):
-        """
-        Return the clipping behavior.
-
-        See `.set_annotation_clip` for the meaning of the return value.
-        """
         return self._annotation_clip
 
     def _get_path_in_displaycoord(self):
-        """Return the mutated path of the arrow in display coordinates."""
         dpi_cor = self._dpi_cor
         posA = self._get_xy(self.xy1, self.coords1, self.axesA)
         posB = self._get_xy(self.xy2, self.coords2, self.axesB)
@@ -4655,7 +2821,6 @@ class ConnectionPatch(FancyArrowPatch):
         return path, fillable
 
     def _check_xy(self, renderer):
-        """Check whether the annotation needs to be drawn."""
 
         b = self.get_annotation_clip()
 

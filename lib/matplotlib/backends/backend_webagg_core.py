@@ -1,14 +1,3 @@
-"""
-Displays Agg images in the browser, with interactivity
-"""
-# The WebAgg backend is divided into two modules:
-#
-# - `backend_webagg_core.py` contains code necessary to embed a WebAgg
-#   plot inside of a web application, and communicate in an abstract
-#   way over a web socket.
-#
-# - `backend_webagg.py` contains a concrete implementation of a basic
-#   application, implemented with asyncio.
 
 import asyncio
 import datetime
@@ -68,7 +57,6 @@ _SPECIAL_KEYS_LUT = {'Alt': 'alt',
 
 
 def _handle_key(key):
-    """Handle key values"""
     value = key[key.index('k') + 1:]
     if 'shift+' in key:
         if len(value) == 1:
@@ -112,7 +100,6 @@ class TimerTornado(backend_bases.TimerBase):
         self._timer = None
 
     def _timer_set_interval(self):
-        # Only stop and restart it if the timer has already been started
         if self._timer is not None:
             self._timer_stop()
             self._timer_start()
@@ -147,7 +134,6 @@ class TimerAsyncio(backend_bases.TimerBase):
         self._task = None
 
     def _timer_set_interval(self):
-        # Only stop and restart it if the timer has already been started
         if self._task is not None:
             self._timer_stop()
             self._timer_start()
@@ -155,33 +141,20 @@ class TimerAsyncio(backend_bases.TimerBase):
 
 class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
     _timer_cls = TimerAsyncio
-    # Webagg and friends having the right methods, but still
-    # having bugs in practice.  Do not advertise that it works until
-    # we can debug this.
     supports_blit = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Set to True when the renderer contains data that is newer
-        # than the PNG buffer.
         self._png_is_old = True
 
-        # Set to True by the `refresh` message so that the next frame
-        # sent to the clients will be a full frame.
         self._force_full = True
 
-        # The last buffer, for diff mode.
         self._last_buff = np.empty((0, 0))
 
-        # Store the current image mode so that at any point, clients can
-        # request the information. This should be changed by calling
-        # self.set_image_mode(mode) so that the notification can be given
-        # to the connected clients.
         self._current_image_mode = 'full'
 
     def show(self):
-        # show the figure window
         from matplotlib.pyplot import show
         show()
 
@@ -190,7 +163,7 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         try:
             super().draw()
         finally:
-            self.manager.refresh_all()  # Swap the frames.
+            self.manager.refresh_all()
 
     def blit(self, bbox=None):
         self._png_is_old = True
@@ -200,7 +173,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         self.send_event("draw")
 
     def set_cursor(self, cursor):
-        # docstring inherited
         cursor = _api.check_getitem({
             backend_tools.Cursors.HAND: 'pointer',
             backend_tools.Cursors.POINTER: 'default',
@@ -213,14 +185,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         self.send_event('cursor', cursor=cursor)
 
     def set_image_mode(self, mode):
-        """
-        Set the image mode for any subsequent images which will be sent
-        to the clients. The modes may currently be either 'full' or 'diff'.
-
-        Note: diff images may not contain transparency, therefore upon
-        draw this mode may be changed if the resulting image has any
-        transparent component.
-        """
         _api.check_in_list(['full', 'diff'], mode=mode)
         if self._current_image_mode != mode:
             self._current_image_mode = mode
@@ -231,16 +195,10 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
             renderer = self.get_renderer()
 
             pixels = np.asarray(renderer.buffer_rgba())
-            # The buffer is created as type uint32 so that entire
-            # pixels can be compared in one numpy call, rather than
-            # needing to compare each plane separately.
             buff = pixels.view(np.uint32).squeeze(2)
 
             if (self._force_full
-                    # If the buffer has changed size we need to do a full draw.
                     or buff.shape != self._last_buff.shape
-                    # If any pixels have transparency, we need to force a full
-                    # draw as we cannot overlay new on top of old.
                     or (pixels[:, :, 3] != 255).any()):
                 self.set_image_mode('full')
                 output = buff
@@ -249,7 +207,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
                 diff = buff != self._last_buff
                 output = np.where(diff, buff, 0)
 
-            # Store the current buffer so we can compute the next diff.
             self._last_buff = buff.copy()
             self._force_full = False
             self._png_is_old = False
@@ -270,12 +227,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
                      event['type'], event))
 
     def handle_ack(self, event):
-        # Network latency tends to decrease if traffic is flowing
-        # in both directions.  Therefore, the browser sends back
-        # an "ack" message after each image frame is received.
-        # This could also be used as a simple sanity check in the
-        # future, but for now the performance increase is enough
-        # to justify it, even if the server does nothing with it.
         pass
 
     def handle_draw(self, event):
@@ -286,8 +237,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         y = event['y']
         y = self.get_renderer().height - y
 
-        # JavaScript button numbers and matplotlib button numbers are
-        # off by 1
         button = event['button'] + 1
 
         e_type = event['type']
@@ -322,7 +271,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
     handle_key_press = handle_key_release = _handle_key
 
     def handle_toolbar_button(self, event):
-        # TODO: Be more suspicious of the input
         getattr(self.toolbar, event['name'])()
 
     def handle_refresh(self, event):
@@ -332,8 +280,6 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         self.send_event('figure_label', label=figure_label)
         self._force_full = True
         if self.toolbar:
-            # Normal toolbar init would refresh this, but it happens before the
-            # browser canvas is set up.
             self.toolbar.set_history_buttons()
         self.draw_idle()
 
@@ -341,24 +287,18 @@ class FigureCanvasWebAggCore(backend_agg.FigureCanvasAgg):
         x = int(event.get('width', 800)) * self.device_pixel_ratio
         y = int(event.get('height', 800)) * self.device_pixel_ratio
         fig = self.figure
-        # An attempt at approximating the figure size in pixels.
         fig.set_size_inches(x / fig.dpi, y / fig.dpi, forward=False)
-        # Acknowledge the resize, and force the viewer to update the
-        # canvas size to the figure's new size (which is hopefully
-        # identical or within a pixel or so).
         self._png_is_old = True
         self.manager.resize(*fig.bbox.size, forward=False)
         self.resize_event()
 
     def handle_send_image_mode(self, event):
-        # The client requests notification of what the current image mode is.
         self.send_event('image_mode', mode=self._current_image_mode)
 
     def handle_set_device_pixel_ratio(self, event):
         self._handle_set_device_pixel_ratio(event.get('device_pixel_ratio', 1))
 
     def handle_set_dpi_ratio(self, event):
-        # This handler is for backwards-compatibility with older ipympl.
         self._handle_set_device_pixel_ratio(event.get('dpi_ratio', 1))
 
     def _handle_set_device_pixel_ratio(self, device_pixel_ratio):
@@ -384,7 +324,6 @@ _ALLOWED_TOOL_ITEMS = {
 
 class NavigationToolbar2WebAgg(backend_bases.NavigationToolbar2):
 
-    # Use the standard toolbar items + download button
     toolitems = [
         (text, tooltip_text, image_file, name_of_method)
         for text, tooltip_text, image_file, name_of_method
@@ -397,7 +336,7 @@ class NavigationToolbar2WebAgg(backend_bases.NavigationToolbar2):
 
     def __init__(self, canvas):
         self.message = ''
-        self._cursor = None  # Remove with deprecation.
+        self._cursor = None
         super().__init__(canvas)
 
     def set_message(self, message):
@@ -412,7 +351,6 @@ class NavigationToolbar2WebAgg(backend_bases.NavigationToolbar2):
         self.canvas.send_event("rubberband", x0=-1, y0=-1, x1=-1, y1=-1)
 
     def save_figure(self, *args):
-        """Save the current figure"""
         self.canvas.send_event('save')
 
     def pan(self):
@@ -450,7 +388,6 @@ class FigureManagerWebAgg(backend_bases.FigureManagerBase):
     def set_window_title(self, title):
         self._send_event('figure_label', label=title)
 
-    # The following methods are specific to FigureManagerWebAgg
 
     def add_web_socket(self, web_socket):
         assert hasattr(web_socket, 'send_binary')

@@ -1,10 +1,3 @@
-"""
-==================
-Styling text boxes
-==================
-
-This example shows how to style text boxes using *bbox* parameters.
-"""
 import matplotlib.pyplot as plt
 
 plt.text(0.6, 0.7, "eggs", size=50, rotation=30.,

@@ -1,18 +1,10 @@
-"""
-================
-GTK3 Spreadsheet
-================
-
-Example of embedding Matplotlib in an application and interacting with a
-treeview to store data.  Double click on an entry to update plot data.
-"""
 
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('Gdk', '3.0')
 from gi.repository import Gtk, Gdk
 
-from matplotlib.backends.backend_gtk3agg import FigureCanvas  # or gtk3cairo.
+from matplotlib.backends.backend_gtk3agg import FigureCanvas
 
 from numpy.random import random
 from matplotlib.figure import Figure
@@ -47,13 +39,12 @@ class DataManager(Gtk.Window):
 
         self.treeview = Gtk.TreeView(model=model)
 
-        # Matplotlib stuff
         fig = Figure(figsize=(6, 4))
 
-        self.canvas = FigureCanvas(fig)  # a Gtk.DrawingArea
+        self.canvas = FigureCanvas(fig)
         vbox.pack_start(self.canvas, True, True, 0)
         ax = fig.add_subplot()
-        self.line, = ax.plot(self.data[0, :], 'go')  # plot the first row
+        self.line, = ax.plot(self.data[0, :], 'go')
 
         self.treeview.connect('row-activated', self.plot_row)
         sw.add(self.treeview)
@@ -65,7 +56,7 @@ class DataManager(Gtk.Window):
                         Gdk.EventMask.KEY_RELEASE_MASK)
 
     def plot_row(self, treeview, path, view_column):
-        ind, = path  # get the index into data
+        ind, = path
         points = self.data[ind, :]
         self.line.set_ydata(points)
         self.canvas.draw()

@@ -1,22 +1,8 @@
-"""
-=======================
-Simple Anchored Artists
-=======================
-
-This example illustrates the use of the anchored helper classes found in
-:mod:`matplotlib.offsetbox` and in :mod:`mpl_toolkits.axes_grid1`.
-An implementation of a similar figure, but without use of the toolkit,
-can be found in :doc:`/gallery/misc/anchored_artists`.
-"""
 
 import matplotlib.pyplot as plt
 
 
 def draw_text(ax):
-    """
-    Draw two text-boxes, anchored by different corners to the upper-left
-    corner of the figure.
-    """
     from matplotlib.offsetbox import AnchoredText
     at = AnchoredText("Figure 1a",
                       loc='upper left', prop=dict(size=8), frameon=True,
@@ -34,9 +20,6 @@ def draw_text(ax):
 
 
 def draw_circle(ax):
-    """
-    Draw a circle in axis coordinates
-    """
     from mpl_toolkits.axes_grid1.anchored_artists import AnchoredDrawingArea
     from matplotlib.patches import Circle
     ada = AnchoredDrawingArea(20, 20, 0, 0,
@@ -47,9 +30,6 @@ def draw_circle(ax):
 
 
 def draw_ellipse(ax):
-    """
-    Draw an ellipse of width=0.1, height=0.15 in data coordinates
-    """
     from mpl_toolkits.axes_grid1.anchored_artists import AnchoredEllipse
     ae = AnchoredEllipse(ax.transData, width=0.1, height=0.15, angle=0.,
                          loc='lower left', pad=0.5, borderpad=0.4,
@@ -59,10 +39,6 @@ def draw_ellipse(ax):
 
 
 def draw_sizebar(ax):
-    """
-    Draw a horizontal bar with length of 0.1 in data coordinates,
-    with a fixed label underneath.
-    """
     from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
     asb = AnchoredSizeBar(ax.transData,
                           0.1,

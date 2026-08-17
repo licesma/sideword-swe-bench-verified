@@ -1,21 +1,3 @@
-"""
-====================
-List of named colors
-====================
-
-This plots a list of the named colors supported in matplotlib.
-For more information on colors in matplotlib see
-
-* the :doc:`/tutorials/colors/colors` tutorial;
-* the `matplotlib.colors` API;
-* the :doc:`/gallery/color/color_demo`.
-
-----------------------------
-Helper Function for Plotting
-----------------------------
-First we define a helper function for making a table of colors, then we use it
-on some common color categories.
-"""
 
 from matplotlib.patches import Rectangle
 import matplotlib.pyplot as plt
@@ -29,7 +11,6 @@ def plot_colortable(colors, sort_colors=True, emptycols=0):
     swatch_width = 48
     margin = 12
 
-    # Sort colors by hue, saturation, value and name.
     if sort_colors is True:
         by_hsv = sorted((tuple(mcolors.rgb_to_hsv(mcolors.to_rgb(color))),
                          name)
@@ -74,48 +55,14 @@ def plot_colortable(colors, sort_colors=True, emptycols=0):
 
     return fig
 
-#############################################################################
-# -----------
-# Base colors
-# -----------
 
 plot_colortable(mcolors.BASE_COLORS, sort_colors=False, emptycols=1)
 
-#############################################################################
-# ---------------
-# Tableau Palette
-# ---------------
 
 plot_colortable(mcolors.TABLEAU_COLORS, sort_colors=False, emptycols=2)
 
-#############################################################################
-# ----------
-# CSS Colors
-# ----------
 
 # sphinx_gallery_thumbnail_number = 3
 plot_colortable(mcolors.CSS4_COLORS)
 plt.show()
 
-#############################################################################
-# -----------
-# XKCD Colors
-# -----------
-# XKCD colors are supported, but they produce a large figure, so we skip them
-# for now. You can use the following code if desired::
-#
-#     xkcd_fig = plot_colortable(mcolors.XKCD_COLORS, "XKCD Colors")
-#     xkcd_fig.savefig("XKCD_Colors.png")
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.colors`
-#    - `matplotlib.colors.rgb_to_hsv`
-#    - `matplotlib.colors.to_rgba`
-#    - `matplotlib.figure.Figure.get_size_inches`
-#    - `matplotlib.figure.Figure.subplots_adjust`
-#    - `matplotlib.axes.Axes.text`
-#    - `matplotlib.patches.Rectangle`

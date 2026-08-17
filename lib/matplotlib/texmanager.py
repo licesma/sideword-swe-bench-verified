@@ -1,24 +1,3 @@
-r"""
-Support for embedded TeX expressions in Matplotlib.
-
-Requirements:
-
-* LaTeX.
-* \*Agg backends: dvipng>=1.6.
-* PS backend: PSfrag, dvips, and Ghostscript>=9.0.
-* PDF and SVG backends: if LuaTeX is present, it will be used to speed up some
-  post-processing steps, but note that it is not used to parse the TeX string
-  itself (only LaTeX is supported).
-
-To enable TeX rendering of all text in your Matplotlib figure, set
-:rc:`text.usetex` to True.
-
-TeX and dvipng/dvips processing results are cached
-in ~/.matplotlib/tex.cache for reuse between sessions.
-
-`TexManager.get_rgba` can also be used to directly obtain raster output as RGBA
-NumPy arrays.
-"""
 
 import functools
 import hashlib
@@ -37,14 +16,6 @@ _log = logging.getLogger(__name__)
 
 
 def _usepackage_if_not_loaded(package, *, option=None):
-    """
-    Output LaTeX code that loads a package (possibly with an option) if it
-    hasn't been loaded yet.
-
-    LaTeX cannot load twice a package with different options, so this helper
-    can be used to protect against users loading arbitrary packages/options in
-    their custom preamble.
-    """
     option = f"[{option}]" if option is not None else ""
     return (
         r"\makeatletter"
@@ -54,11 +25,6 @@ def _usepackage_if_not_loaded(package, *, option=None):
 
 
 class TexManager:
-    """
-    Convert strings to dvi files using TeX, caching the results to a directory.
-
-    Repeated calls to this constructor always return the same instance.
-    """
 
     texcache = os.path.join(mpl.get_cachedir(), 'tex.cache')
     _grey_arrayd = {}
@@ -77,9 +43,6 @@ class TexManager:
         'helvetica': r'\usepackage{helvet}',
         'avant garde': r'\usepackage{avant}',
         'courier': r'\usepackage{courier}',
-        # Loading the type1ec package ensures that cm-super is installed, which
-        # is necessary for Unicode computer modern.  (It also allows the use of
-        # computer modern at arbitrary sizes, but that's just a side effect.)
         'monospace': r'\usepackage{type1ec}',
         'computer modern roman': r'\usepackage{type1ec}',
         'computer modern sans serif': r'\usepackage{type1ec}',
@@ -105,7 +68,7 @@ class TexManager:
     font_families = _api.deprecate_privatize_attribute("3.5")
     font_info = _api.deprecate_privatize_attribute("3.5")
 
-    @functools.lru_cache()  # Always return the same instance.
+    @functools.lru_cache()
     def __new__(cls):
         Path(cls.texcache).mkdir(parents=True, exist_ok=True)
         return object.__new__(cls)
@@ -113,15 +76,11 @@ class TexManager:
     @_api.deprecated("3.6")
     def get_font_config(self):
         preamble, font_cmd = self._get_font_preamble_and_command()
-        # Add a hash of the latex preamble to fontconfig so that the
-        # correct png is selected for strings rendered with same font and dpi
-        # even if the latex preamble changes within the session
         preambles = preamble + font_cmd + self.get_custom_preamble()
         return hashlib.md5(preambles.encode('utf-8')).hexdigest()
 
     @classmethod
     def _get_font_family_and_reduced(cls):
-        """Return the font family name and whether the font is reduced."""
         ff = rcParams['font.family']
         ff_val = ff[0].lower() if len(ff) == 1 else None
         if len(ff) == 1 and ff_val in cls._font_families:
@@ -162,8 +121,6 @@ class TexManager:
                               font_family)
                     preambles[font_family] = cls._font_preambles[font_family]
 
-        # The following packages and commands need to be included in the latex
-        # file's preamble:
         cmd = {preambles[family]
                for family in ['serif', 'sans-serif', 'monospace']}
         if requested_family == 'cursive':
@@ -177,29 +134,21 @@ class TexManager:
 
     @classmethod
     def get_basefile(cls, tex, fontsize, dpi=None):
-        """
-        Return a filename based on a hash of the string, fontsize, and dpi.
-        """
         src = cls._get_tex_source(tex, fontsize) + str(dpi)
         return os.path.join(
             cls.texcache, hashlib.md5(src.encode('utf-8')).hexdigest())
 
     @classmethod
     def get_font_preamble(cls):
-        """
-        Return a string containing font configuration for the tex preamble.
-        """
         font_preamble, command = cls._get_font_preamble_and_command()
         return font_preamble
 
     @classmethod
     def get_custom_preamble(cls):
-        """Return a string containing user additions to the tex preamble."""
         return rcParams['text.latex.preamble']
 
     @classmethod
     def _get_tex_source(cls, tex, fontsize):
-        """Return the complete TeX source for processing a TeX string."""
         font_preamble, fontcmd = cls._get_font_preamble_and_command()
         baselineskip = 1.25 * fontsize
         return "\n".join([
@@ -237,11 +186,6 @@ class TexManager:
 
     @classmethod
     def make_tex(cls, tex, fontsize):
-        """
-        Generate a tex file to render the tex string at a specific font size.
-
-        Return the file name.
-        """
         texfile = cls.get_basefile(tex, fontsize) + ".tex"
         Path(texfile).write_text(cls._get_tex_source(tex, fontsize))
         return texfile
@@ -273,23 +217,10 @@ class TexManager:
 
     @classmethod
     def make_dvi(cls, tex, fontsize):
-        """
-        Generate a dvi file containing latex's layout of tex string.
-
-        Return the file name.
-        """
         basefile = cls.get_basefile(tex, fontsize)
         dvifile = '%s.dvi' % basefile
         if not os.path.exists(dvifile):
             texfile = Path(cls.make_tex(tex, fontsize))
-            # Generate the dvi in a temporary directory to avoid race
-            # conditions e.g. if multiple processes try to process the same tex
-            # string at the same time.  Having tmpdir be a subdirectory of the
-            # final output dir ensures that they are on the same filesystem,
-            # and thus replace() works atomically.  It also allows referring to
-            # the texfile with a relative path (for pathological MPLCONFIGDIRs,
-            # the absolute path may contain characters (e.g. ~) that TeX does
-            # not support.)
             with TemporaryDirectory(dir=Path(dvifile).parent) as tmpdir:
                 cls._run_checked_subprocess(
                     ["latex", "-interaction=nonstopmode", "--halt-on-error",
@@ -299,22 +230,12 @@ class TexManager:
 
     @classmethod
     def make_png(cls, tex, fontsize, dpi):
-        """
-        Generate a png file containing latex's rendering of tex string.
-
-        Return the file name.
-        """
         basefile = cls.get_basefile(tex, fontsize, dpi)
         pngfile = '%s.png' % basefile
-        # see get_rgba for a discussion of the background
         if not os.path.exists(pngfile):
             dvifile = cls.make_dvi(tex, fontsize)
             cmd = ["dvipng", "-bg", "Transparent", "-D", str(dpi),
                    "-T", "tight", "-o", pngfile, dvifile]
-            # When testing, disable FreeType rendering for reproducibility; but
-            # dvipng 1.16 has a bug (fixed in f3ff241) that breaks --freetype0
-            # mode, so for it we keep FreeType enabled; the image will be
-            # slightly off.
             if (getattr(mpl, "_called_from_pytest", False) and
                     mpl._get_executable_info("dvipng").raw_version != "1.16"):
                 cmd.insert(1, "--freetype0")
@@ -323,7 +244,6 @@ class TexManager:
 
     @classmethod
     def get_grey(cls, tex, fontsize=None, dpi=None):
-        """Return the alpha channel."""
         if not fontsize:
             fontsize = rcParams['font.size']
         if not dpi:
@@ -355,12 +275,10 @@ class TexManager:
 
     @classmethod
     def get_text_width_height_descent(cls, tex, fontsize, renderer=None):
-        """Return width, height and descent of the text."""
         if tex.strip() == '':
             return 0, 0, 0
         dvifile = cls.make_dvi(tex, fontsize)
         dpi_fraction = renderer.points_to_pixels(1.) if renderer else 1
         with dviread.Dvi(dvifile, 72 * dpi_fraction) as dvi:
             page, = dvi
-        # A total height (including the descent) needs to be returned.
         return page.width, page.height + page.descent, page.descent

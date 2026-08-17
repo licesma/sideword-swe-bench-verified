@@ -1,10 +1,3 @@
-"""
-===========
-Text Layout
-===========
-
-Create text with different alignment and rotation.
-"""
 
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -16,14 +9,9 @@ bottom, height = .25, .5
 right = left + width
 top = bottom + height
 
-# Draw a rectangle in figure coordinates ((0, 0) is bottom left and (1, 1) is
-# upper right).
 p = patches.Rectangle((left, bottom), width, height, fill=False)
 fig.add_artist(p)
 
-# Figure.text (aka. plt.figtext) behaves like Axes.text (aka. plt.text), with
-# the sole exception that the coordinates are relative to the figure ((0, 0) is
-# bottom left and (1, 1) is upper right).
 fig.text(left, bottom, 'left top',
          horizontalalignment='left', verticalalignment='top')
 fig.text(left, bottom, 'left bottom',
@@ -52,12 +40,3 @@ fig.text(left, top, 'rotated\nwith newlines',
 
 plt.show()
 
-#############################################################################
-#
-# .. admonition:: References
-#
-#    The use of the following functions, methods, classes and modules is shown
-#    in this example:
-#
-#    - `matplotlib.figure.Figure.add_artist`
-#    - `matplotlib.figure.Figure.text`
