@@ -1,0 +1,147 @@
+sideword/1  sympy/parsing/autolev/_listener_autolev_antlr.py  146 records  ~5580 tok
+declare_bodies#call:self.write~3                          lead    2L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o" lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/if:v2 == self.inertia_point[v1] lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/if:v2 == self.inertia_point[v1]/else lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/else lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/else/if:v2 == self.inertia_point[v1] lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/else/if:v2 == self.inertia_point[v1]/elif:v2 == v1 + "o" lead    1L
+inertia_func#if:self.type2[v1] == "particle"/elif:self.type2[v1] == "bodies"/if:self.inertia_point[v1] == v1 + "o"/else/if:v2 == self.inertia_point[v1]/else lead    1L
+processConstants#assign:name                              lead    1L
+processConstants#if:"=" in ctx.getText()/call:self.write  lead    1L
+processConstants#if:"=" in ctx.getText()/else             lead    1L
+processConstants#if:ctx.getChildCount() == 2              lead    1L
+processConstants#if:ctx.getChildCount() == 2/if:ctx.getChild(1).getText() == "+" lead    1L
+processConstants#if:"{" in ctx.getText()                  lead    1L
+processVariables#assign:name                              lead    1L
+processVariables#if:ctx.getChildCount() == 1              lead    1L
+processVariables#if:ctx.getChildCount() == 1/elif:"'" in ctx.getText() and "{" not in ctx.getText() lead    1L
+processVariables#if:ctx.getChildCount() == 1/elif:"{" in ctx.getText()/if:"'" in ctx.getText() lead    1L
+processVariables#if:ctx.getChildCount() == 1/elif:"{" in ctx.getText()/if:":" in ctx.getText()/if:"," in ctx.getText() lead    1L
+processVariables#if:ctx.getChildCount() == 1/elif:"{" in ctx.getText()/if:":" in ctx.getText()/if:"," in ctx.getText()/else lead    1L
+processVariables#if:ctx.getChildCount() == 1/elif:"{" in ctx.getText()/if:":" in ctx.getText()/elif:"," in ctx.getText() lead    1L
+writeVariables#if:self.var_list                           lead    2L
+MyListener.tree_property                                  lead    1L
+MyListener.symbol_table                                   lead    2L
+MyListener.symbol_table2                                  lead    2L
+MyListener.sign                                           lead    2L
+MyListener.var_list                                       lead    2L
+MyListener.type                                           lead    1L
+MyListener.type2                                          lead    2L
+MyListener.matrix_expr                                    lead    1L
+MyListener.explicit                                       lead    1L
+MyListener.__init__#call:self.output_code.append~1        lead    1L
+MyListener.maxDegree                                      lead    1L
+MyListener.inputs                                         lead    1L
+MyListener.outputs                                        lead    1L
+MyListener.settings                                       lead    1L
+MyListener.in_inputs                                      lead    2L
+MyListener.newtonian                                      lead    1L
+MyListener.include_numeric                                lead    1L
+MyListener.exitVarDecl#param:self                         post    3L
+MyListener.exitVarDecl#if:self.getValue(ctx.varType()) == "constant" lead~1  2L
+MyListener.exitVarDecl#if:self.getValue(ctx.varType()) == "constant" lead~2  1L
+MyListener.exitVarType#assign:name                        lead    1L
+MyListener.exitVarDecl2#param:self                        post    3L
+MyListener.exitVarDecl2#if:self.getValue(ctx.parentCtx.varType()) == "constant" lead~1  3L
+MyListener.exitVarDecl2#if:self.getValue(ctx.parentCtx.varType()) == "constant" lead~2  1L
+MyListener.exitVarDecl2                                   post    1L
+MyListener.exitId#assign:python_keywords                  lead    2L
+MyListener.exitId#if:"_" in ctx.ID().getText() and ctx.ID().getText().count('_') == 1/else/if:ctx.ID().getText().lower() == "pi" lead    1L
+MyListener.exitId#if:"_" in ctx.ID().getText() and ctx.ID().getText().count('_') == 1/else/if:ctx.ID().getText().lower() == "pi"/elif:ctx.ID().getText().lower() == "t" lead    1L
+MyListener.exitInt#assign:int_text                        lead    1L
+MyListener.exitFloat#assign:floatText                     lead    1L
+MyListener.exitAddSub#if:ctx.expr(0) in self.matrix_expr or ctx.expr(1) in self.matrix_expr lead    2L
+MyListener.exitMulDiv#try                                 lead    2L
+MyListener.exitNegativeOne#call:self.setValue             lead    1L
+MyListener.exitParens#if:ctx.expr() in self.matrix_expr   lead    2L
+MyListener.exitExponent#if:ctx.expr(0) in self.matrix_expr or ctx.expr(1) in self.matrix_expr lead    2L
+MyListener.exitFunction#param:self                        post    1L
+MyListener.exitFunction#assign:ch                         lead    9L
+MyListener.exitFunction#if:func_name == "expand"          lead    1L
+MyListener.exitFunction#if:func_name == "expand"/if:ch.expr(0) in self.matrix_expr or (expr in self.type.keys() and self.type[expr] == "matrix")/call:self.setValue lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "factor" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "d" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "dt" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "explicit" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "taylor" lead    2L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "evaluate" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "polynomial" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "roots" lead    2L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ("transpose", "inv", "inverse") lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "eig" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "eig"/call:self.setValue lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "diagmat" lead    2L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "diagmat"/if:ch.getChildCount() == 6/elif:ch.getChildCount() == 8/assign:n lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ("cols", "rows") lead    3L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ["det", "trace"] lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "element" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ["max", "min"]/assign:l lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "coef" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "coef"/if:ch.expr(0) in self.matrix_expr and ch.expr(1) in self.matrix_expr lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "coef"/if:ch.expr(0) in self.matrix_expr and ch.expr(1) in self.matrix_expr/for:i in range(icount)/for:j in range(jcount)/call:l.append lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ("exclude", "include") lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "rhs" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "arrange" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "replace" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "dot" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "cross" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "mag" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "matrix" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "vector" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "express" lead    3L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "cm" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "partials" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "unitvec" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "units" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name == "mass" lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ["fr", "frstar"] lead    2L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ["fr", "frstar"]/if:not self.kane_parsed/if:not self.kd_eqs lead    1L
+MyListener.exitFunction#if:func_name == "expand"/elif:func_name in ["fr", "frstar"]/if:self.dependent_variables~1 lead    1L
+MyListener.exitMatrices#param:self                        post    1L
+MyListener.exitMatrices#call:self.matrix_expr.append      lead~1  3L
+MyListener.exitMatrices#call:self.matrix_expr.append      lead~2  4L
+MyListener.exitMatrices#call:self.matrix_expr.append      lead~3  1L
+MyListener.exitRegularAssign                              lead    1L
+MyListener.exitRegularAssign#if:ctx.equals().getText() in ["=", "+=", "-=", "*=", "/="] lead    1L
+MyListener.exitIndexAssign#if:ctx.equals().getText() in ["=", "+=", "-=", "*=", "/="] lead    1L
+MyListener.exitIndexAssign#if:ctx.index().getChildCount() == 1 lead    1L
+MyListener.exitIndexAssign#if:ctx.index().getChildCount() == 1/if:ctx.index().getChild(0).getText() == "1"/else/call:self.write~1 lead    1L
+MyListener.exitIndexAssign#if:ctx.index().getChildCount() == 1/elif:ctx.index().getChildCount() == 3 lead    1L
+MyListener.exitVecAssign#assign:ch                        lead    1L
+MyListener.exitVecAssign#if:"_" in ch.ID().getText()/if:num == 2/if:v1 == "p"/call:self.write lead    1L
+MyListener.exitVecAssign#if:"_" in ch.ID().getText()/if:num == 2/if:v1 == "p"/elif:v1 in ("w", "alf")/if:self.type2[v2] == "bodies" lead    1L
+MyListener.exitInputs2                                    lead    1L
+MyListener.exitInputs2#if:ctx.getChildCount() == 3        lead    2L
+MyListener.exitCodegen                                    lead    1L
+MyListener.exitCodegen#param:self                         post    2L
+MyListener.exitCodegen#if:ctx.functionCall().getChild(0).getText().lower() == "algebraic"/elif:ctx.functionCall().getChild(0).getText().lower() == "nonlinear"/for:i in self.inputs.keys() lead    1L
+MyListener.exitCodegen#if:ctx.functionCall().getChild(0).getText().lower() == "algebraic"/elif:ctx.functionCall().getChild(0).getText().lower() in ["ode", "dynamics"] and self.include_numeric/if:self.kane_type == "no_args"/assign:numerical_constants lead    1L
+MyListener.exitCodegen#if:ctx.functionCall().getChild(0).getText().lower() == "algebraic"/elif:ctx.functionCall().getChild(0).getText().lower() in ["ode", "dynamics"] and self.include_numeric/if:self.kane_type == "no_args"/assign:t_final lead    1L
+MyListener.exitCodegen#if:ctx.functionCall().getChild(0).getText().lower() == "algebraic"/elif:ctx.functionCall().getChild(0).getText().lower() in ["ode", "dynamics"] and self.include_numeric/if:self.kane_type == "no_args"/assign:other_outputs lead    1L
+MyListener.exitFunctionCall                               lead    1L
+MyListener.exitFunctionCall#param:self                    post    3L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat lead~1  1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat lead~2  1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/assign:expr lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "factor" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "solve" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "arrange" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "eig" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "eig"/call:self.write~1 lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "eig"/call:self.write~2 lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "simprot" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "simprot"/if:self.type2[ctx.expr(0).getText().lower()] == "frame" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "express" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "angvel" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name in ("v2pts", "a2pts", "v2pt", "a1pt") lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "gravity" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "explicit" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name in ("force", "torque") lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "constrain" lead    1L
+MyListener.exitFunctionCall#if:ctx.parentCtx.getRuleIndex() == AutolevParser.RULE_stat/if:func_name == "expand"/elif:func_name == "kane" lead    1L
+MyListener.exitSettings                                   lead    1L
+MyListener.exitSettings#try                               lead    1L
+MyListener.exitMassDecl2#assign:particle                  lead    1L
+MyListener.exitInertiaDecl#try~2                          lead    1L

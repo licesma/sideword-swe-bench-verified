@@ -1,0 +1,39 @@
+sideword/1  sympy/polys/ring_series.py  38 records  ~2000 tok
+<module>                                                  doc    42L
+_giant_steps                                              doc    1L
+rs_puiseux2                                               doc    5L
+_get_constant_term                                        doc    6L
+_series_inversion1#if:prec == int(prec)                   lead   2L
+_series_inversion1#if:c != one/assign:p1                  lead   1L
+_coefficient_t                                            doc    1L
+rs_series_from_list#assign:pj                             lead   1L
+rs_fun#if:zm in p                                         lead   2L
+mul_xin                                                   doc    5L
+_nth_root1                                                doc    5L
+rs_nth_root#if:_has_constant_term(p - 1, x)/if:R.domain is EX/else/try trail  1L
+rs_nth_root#if:_has_constant_term(p - 1, x)/if:R.domain is EX/else/try/assign:const/arg:c**Rational(1, n) trail  1L
+rs_nth_root#if:_has_constant_term(p - 1, x)/if:R.domain is EX/else/try/except:ValueError trail  1L
+_exp1                                                     doc    1L
+rs_exp#if:c/return                                        lead   2L
+_atan                                                     doc    5L
+rs_atan#assign:dp                                         lead   3L
+rs_asin#if:x in R.gens/if:len(p) > 20                     lead   1L
+_tan1                                                     doc    12L
+rs_tan#if:c/assign:t2                                     lead   2L
+rs_cot#if:rs_is_puiseux(p, x)                             lead   2L
+rs_sin#if:c/return                                        lead   2L
+rs_sin#if:len(p) > 20 and R.ngens == 1                    lead   1L
+rs_cos#if:c/assign:p_cos                                  lead   2L
+rs_cos#if:len(p) > 20 and R.ngens == 1                    lead   1L
+rs_cos_sin                                                doc    5L
+_atanh                                                    doc    5L
+rs_atanh#assign:dp                                        lead   3L
+_tanh                                                     doc    12L
+rs_compose_add#if:dp                                      lead   7L
+rs_min_pow                                                doc    1L
+_rs_series#assign:args                                    lead   2L
+_rs_series#if:not any(arg.has(Function) for arg in args) and not expr.is_Function lead   1L
+_rs_series#if:not expr.has(a)/elif:expr.is_Function/assign:R lead   13L
+_rs_series#if:not expr.has(a)/elif:expr.is_Mul/for:arg in args trail  1L
+_rs_series#if:not expr.has(a)/elif:isinstance(expr, Expr) and expr.is_constant() lead   2L
+rs_series#if:prec_got >= prec/else/for:more in range(1, 9) lead   4L

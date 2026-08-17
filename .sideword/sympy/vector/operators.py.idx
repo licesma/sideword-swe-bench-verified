@@ -1,0 +1,5 @@
+sideword/1  sympy/vector/operators.py  4 records  ~160 tok
+_get_coord_sys_from_expr                                  doc   4L
+_get_coord_sys_from_expr#if:coord_sys is not None         lead  1L
+divergence#if:len(coord_sys) == 0/elif:len(coord_sys) == 1/assign:coord_sys lead  1L
+_diff_conditional                                         doc   6L

@@ -1,0 +1,25 @@
+sideword/1  sympy/polys/agca/homomorphisms.py  24 records  ~1000 tok
+<module>                                   doc   7L
+ModuleHomomorphism                         lead  2L
+ModuleHomomorphism._kernel                 doc   1L
+ModuleHomomorphism._image                  doc   1L
+ModuleHomomorphism._restrict_domain        doc   1L
+ModuleHomomorphism._restrict_codomain      doc   1L
+ModuleHomomorphism._quotient_domain        doc   1L
+ModuleHomomorphism._quotient_codomain      doc   1L
+ModuleHomomorphism._apply                  doc   1L
+ModuleHomomorphism._compose                doc   7L
+ModuleHomomorphism._mul_scalar             doc   1L
+ModuleHomomorphism._add                    doc   4L
+ModuleHomomorphism._check_hom              doc   1L
+ModuleHomomorphism.__rmul__                lead  1L
+MatrixHomomorphism                         doc   28L
+MatrixHomomorphism._sympy_matrix           doc   1L
+MatrixHomomorphism._restrict_domain        doc   1L
+MatrixHomomorphism._restrict_codomain      doc   1L
+MatrixHomomorphism._quotient_domain        doc   1L
+MatrixHomomorphism._quotient_codomain      doc   1L
+FreeModuleHomomorphism._kernel#assign:syz  lead  5L
+homomorphism.freepres                      doc   5L
+homomorphism.freepres#return               lead  1L
+homomorphism#return                        lead  1L

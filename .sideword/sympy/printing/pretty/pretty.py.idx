@@ -1,0 +1,127 @@
+sideword/1  sympy/printing/pretty/pretty.py  126 records  ~4140 tok
+pprint_use_unicode                                        lead   1L
+PrettyPrinter                                             doc    1L
+PrettyPrinter._print_stringPict                           lead   1L
+PrettyPrinter._print_Float#assign:full_prec               lead   2L
+PrettyPrinter._print_Atom#try/return                      lead   1L
+PrettyPrinter._print_Infinity                             lead   1L
+PrettyPrinter._print_subfactorial#if:not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol) lead   1L
+PrettyPrinter._print_factorial#if:not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol) lead   1L
+PrettyPrinter._print_factorial2#if:not ((x.is_Integer and x.is_nonnegative) or x.is_Symbol) lead   1L
+PrettyPrinter._print_Cycle#if:dc == Cycle()               lead   1L
+PrettyPrinter._print_Cycle#if:dc_list == []               lead   1L
+PrettyPrinter._print_Integral#assign:prettyF              lead   2L
+PrettyPrinter._print_Integral#if:f.is_Add                 lead   1L
+PrettyPrinter._print_Integral#assign:arg                  lead   1L
+PrettyPrinter._print_Integral#for:x in integral.limits/if:prettyArg.width() > 1 lead   1L
+PrettyPrinter._print_Integral#assign:firstterm            lead   1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/assign:h lead   1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/assign:ascii_mode lead   1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/assign:pform lead   1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/assign:pform.baseline trail  1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/if:len(lim) > 1/if:len(lim) == 2 lead   2L
+PrettyPrinter._print_Integral#for:lim in integral.limits/if:len(lim) > 1/if:ascii_mode trail  1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/if:len(lim) > 1/if:ascii_mode/assign:spc~1 lead   2L
+PrettyPrinter._print_Integral#for:lim in integral.limits/if:not ascii_mode trail  1L
+PrettyPrinter._print_Integral#for:lim in integral.limits/if:firstterm/assign:s trail  1L
+PrettyPrinter._print_Product#if:self._use_unicode/assign:horizontal_chr lead   1L
+PrettyPrinter._print_Sum#if:f.is_Add                      trail  1L
+PrettyPrinter._print_Sum#assign:first                     lead   1L
+PrettyPrinter._print_Sum#for:lim in expr.limits/assign:d, h, slines, adjustment lead   1L
+PrettyPrinter._print_Sum#for:lim in expr.limits/if:first~2/assign:prettyF.baseline lead   1L
+PrettyPrinter._print_Sum#for:lim in expr.limits/assign:pad~1 lead   1L
+PrettyPrinter._print_Sum#for:lim in expr.limits/assign:prettyF lead   1L
+PrettyPrinter._print_Sum#assign:ascii_adjustment          lead   2L
+PrettyPrinter._print_matrix_contents                      doc    3L
+PrettyPrinter._print_matrix_contents#assign:M             trail  1L
+PrettyPrinter._print_matrix_contents#assign:Ms            trail  1L
+PrettyPrinter._print_matrix_contents#assign:hsep          lead   1L
+PrettyPrinter._print_matrix_contents#assign:maxw          lead   1L
+PrettyPrinter._print_matrix_contents#assign:D             lead   1L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:j in range(M.cols)/assert:s.width() <= maxw[j] lead   2L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:j in range(M.cols)/assign:wdelta lead   3L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:j in range(M.cols)/if:D_row is None lead   3L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:j in range(M.cols)/if:D_row is None/assign:D_row trail  1L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:j in range(M.cols)/assign:D_row~1/arg:*D_row.right(' '*hsep)/arg:' '*hsep trail  1L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/if:D is None/assign:D trail  1L
+PrettyPrinter._print_matrix_contents#for:i in range(M.rows)~2/for:_ in range(vsep) lead   1L
+PrettyPrinter._print_matrix_contents#if:D is None/assign:D/arg:'' trail  1L
+PrettyPrinter._print_TensorProduct#assign:circled_times   lead   1L
+PrettyPrinter._print_WedgeProduct#assign:wedge_symbol     lead   1L
+PrettyPrinter._print_MatrixElement#if:isinstance(expr.parent, MatrixSymbol) and expr.i.is_number and expr.j.is_number/else/assign:pform.prettyFunc lead   1L
+PrettyPrinter._print_MatrixSlice#assign:prettyFunc        lead   1L
+PrettyPrinter._print_MatrixSlice#assign:pform.prettyFunc  lead   1L
+PrettyPrinter._print_MatAdd#for:item in expr.args/if:s is None/assign:s trail  1L
+PrettyPrinter._print_BasisDependent#for:system, vect in items/for:k, v in inneritems/if:v == 1 lead   2L
+PrettyPrinter._print_BasisDependent#for:system, vect in items/for:k, v in inneritems/if:v == 1/elif:v == -1 lead   1L
+PrettyPrinter._print_BasisDependent#for:system, vect in items/for:k, v in inneritems/if:v == 1/else lead   1L
+PrettyPrinter._print_BasisDependent#for:system, vect in items/for:k, v in inneritems/if:v == 1/else/assign:arg_str lead   2L
+PrettyPrinter._print_BasisDependent#if:o1[0].startswith(u" + ") lead   1L
+PrettyPrinter._print_BasisDependent#assign:lengths        lead   1L
+PrettyPrinter._print_BasisDependent#for:i, partstr in enumerate(o1)/if:'\n' in partstr lead   1L
+PrettyPrinter._print_BasisDependent#for:i, partstr in enumerate(o1)/if:'\n' in partstr/if:u'\N{right parenthesis extension}' in tempstr trail  1L
+PrettyPrinter._print_BasisDependent#assign:n_newlines/arg:[len(x) for x in o1] trail  1L
+PrettyPrinter._print_BasisDependent#if:1 in flag          trail  1L
+PrettyPrinter._print_BasisDependent#if:1 in flag/for:i, parts in enumerate(o1)/if:len(parts) == 1 trail  1L
+PrettyPrinter._print_NDimArray#assign:mat                 lead   1L
+PrettyPrinter._print_Piecewise#assign:maxw                lead   1L
+PrettyPrinter._print_Piecewise#assign:D~1                 lead   2L
+PrettyPrinter._print_Piecewise#for:i in range(len_args)/for:j in range(2)/assign:D_row~1/arg:*D_row.right(' '*hsep)/arg:' '*hsep trail  1L
+PrettyPrinter._print_Piecewise#for:i in range(len_args)/if:D is None/assign:D trail  1L
+PrettyPrinter._print_Piecewise#for:i in range(len_args)/for:_ in range(vsep) lead   1L
+PrettyPrinter._print_hyper#assign:ap                      lead   1L
+PrettyPrinter._print_hyper#assign:D~1                     lead   1L
+PrettyPrinter._print_hyper#for:v in [ap, bq]/if:D is None/assign:D trail  1L
+PrettyPrinter._print_hyper#assign:D.baseline              lead   1L
+PrettyPrinter._print_hyper#assign:P~2                     lead   1L
+PrettyPrinter._print_hyper#assign:D~3                     lead   1L
+PrettyPrinter._print_hyper#assign:D~4                     lead   1L
+PrettyPrinter._print_hyper#assign:above                   lead   1L
+PrettyPrinter._print_meijerg#param:self                   post   1L
+PrettyPrinter._print_meijerg#assign:D.baseline            lead   1L
+PrettyPrinter._print_meijerg#assign:P~2                   lead   1L
+PrettyPrinter._print_meijerg#assign:D~3                   lead   1L
+PrettyPrinter._print_meijerg#assign:D~4                   lead   1L
+PrettyPrinter._print_meijerg#assign:above                 lead   1L
+PrettyPrinter._print_ExpBase#assign:base                  lead   2L
+PrettyPrinter._print_Function#assign:func                 lead   2L
+PrettyPrinter._print_Function#assign:pform.prettyFunc     lead   1L
+PrettyPrinter._print_GeometryEntity#return                lead   1L
+PrettyPrinter._print_Chi#assign:prettyFunc                lead   2L
+PrettyPrinter._print_Chi#assign:pform.prettyFunc          lead   1L
+PrettyPrinter._print_Add.pretty_negative                  doc    1L
+PrettyPrinter._print_Add.pretty_negative#if:index == 0    lead   1L
+PrettyPrinter._print_Add.pretty_negative#return           lead   2L
+PrettyPrinter._print_Mul#assign:a                         trail  1L
+PrettyPrinter._print_Mul#assign:b                         trail  1L
+PrettyPrinter._print_Mul#assign:args                      lead   1L
+PrettyPrinter._print_Mul#for:item in args                 lead   1L
+PrettyPrinter._print_Mul#for:i in range(0, len(a))        lead   2L
+PrettyPrinter._print_Mul#if:len(b) == 0                   lead   1L
+PrettyPrinter._print_nth_root                             lead   1L
+PrettyPrinter._print_nth_root#if:self._settings['use_unicode_sqrt_char'] and self._use_unicode and expt is S.Half and bpretty.height() == 1 and (bpretty.width() == 1 or (base.is_Integer and base.is_nonnegative)) lead   1L
+PrettyPrinter._print_nth_root#assign:_zZ                  lead   1L
+PrettyPrinter._print_nth_root#if:isinstance(expt, Rational) lead   1L
+PrettyPrinter._print_nth_root#assign:rootsign~2           lead   1L
+PrettyPrinter._print_nth_root#assign:linelength           lead   1L
+PrettyPrinter._print_nth_root#assign:diagonal.baseline    lead   1L
+PrettyPrinter._print_nth_root#assign:rootsign~3           lead   1L
+PrettyPrinter._print_nth_root#assign:rootsign.baseline~2  lead   2L
+PrettyPrinter._print_nth_root#assign:s~1                  lead   1L
+PrettyPrinter.__print_numer_denom#if:q == 1/elif:abs(p) >= 10 and abs(q) >= 10/if:p < 0 lead   1L
+PrettyPrinter.__print_numer_denom#if:q == 1/elif:abs(p) >= 10 and abs(q) >= 10/if:p < 0/return post   3L
+PrettyPrinter._print_ConditionSet#if:self._use_unicode/assign:_and lead   2L
+PrettyPrinter._print_seq#try/for:item in seq/if:s is None/assign:s lead   1L
+PrettyPrinter._print_seq#try/for:item in seq/if:s is None/else/assign:s~1 lead   4L
+PrettyPrinter._print_seq#try/except:AttributeError/for:item in seq/if:s is None/assign:s lead   1L
+PrettyPrinter._print_euler#assign:prettyFunc              lead   1L
+PrettyPrinter._print_DMP#try/if:p.ring is not None/return lead   1L
+PrettyPrinter._print_CompositeMorphism#assign:component_names_list lead   2L
+PrettyPrinter._print_Diagram#if:not diagram.premises/return lead   1L
+PrettyPrinter._print_FreeModuleElement#return             lead   1L
+PrettyPrinter._print_Tr#assign:pform~1                    lead   1L
+pretty                                                    doc    5L
+pretty#assign:use_unicode                                 lead   1L
+pretty_print                                              doc    42L
+pager_print                                               doc    10L
+pager_print#if:'num_columns' not in settings/assign:settings['num_columns'] trail  1L

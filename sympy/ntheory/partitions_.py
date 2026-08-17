@@ -34,14 +34,6 @@ def _pre():
             _totient[i] = _totient[y]*(x - 1)
 
 def _a(n, k, prec):
-    """ Compute the inner sum in HRR formula [1]_
-
-    References
-    ==========
-
-    .. [1] http://msp.org/pjm/1956/6-1/pjm-v6-n1-p18-p.pdf
-
-    """
     if k == 1:
         return fone
 
@@ -51,12 +43,11 @@ def _a(n, k, prec):
     while k1 % p == 0:
         k1 //= p
         e += 1
-    k2 = k//k1 # k2 = p^e
+    k2 = k//k1
     v = 1 - 24*n
     pi = mpf_pi(prec)
 
     if k1 == 1:
-        # k  = p^e
         if p == 2:
             mod = 8*k
             v = mod + v % mod
@@ -120,10 +111,6 @@ def _a(n, k, prec):
     return mpf_mul(_a(n1, k1, prec), _a(n2, k2, prec), prec)
 
 def _d(n, j, prec, sq23pi, sqrt8):
-    """
-    Compute the sinh term in the outer sum of the HRR formula.
-    The constants sqrt(2/3*pi) and sqrt(8) must be precomputed.
-    """
     j = from_int(j)
     pi = mpf_pi(prec)
     a = mpf_div(sq23pi, j, prec)
@@ -167,7 +154,6 @@ def npartitions(n, verbose=False):
         return [1, 1, 2, 3, 5, 7][n]
     if '_factor' not in globals():
         _pre()
-    # Estimate number of bits in p(n). This formula could be tidied
     pbits = int((
         math.pi*(2*n/3.)**0.5 -
         math.log(4*n))/math.log(10) + 1) * \
@@ -176,7 +162,7 @@ def npartitions(n, verbose=False):
     s = fzero
     M = max(6, int(0.24*n**0.5 + 4))
     if M > 10**5:
-        raise ValueError("Input too big") # Corresponds to n > 1.7e11
+        raise ValueError("Input too big")
     sq23pi = mpf_mul(mpf_sqrt(from_rational(2, 3, p), p), mpf_pi(p), p)
     sqrt8 = mpf_sqrt(from_int(8), p)
     for q in range(1, M):
@@ -185,9 +171,6 @@ def npartitions(n, verbose=False):
         s = mpf_add(s, mpf_mul(a, d), prec)
         if verbose:
             print("step", q, "of", M, to_str(a, 10), to_str(d, 10))
-        # On average, the terms decrease rapidly in magnitude.
-        # Dynamically reducing the precision greatly improves
-        # performance.
         p = bitcount(abs(to_int(d))) + 50
     return int(to_int(mpf_add(s, fhalf, prec)))
 

@@ -1,0 +1,9 @@
+sideword/1  sympy/calculus/finite_diff.py  8 records  ~380 tok
+<module>                                                  doc   18L
+finite_diff_weights#if:order < 0                          lead  1L
+apply_finite_diff#assign:N                                lead  3L
+_as_finite_diff#if:not iterable(points)/if:order % 2 == 0 lead  2L
+_as_finite_diff#if:not iterable(points)/if:order % 2 == 0/assign:points lead  1L
+_as_finite_diff#if:not iterable(points)/if:order % 2 == 0/else/assign:points lead  1L
+differentiate_finite#param:kwargs                         lead  1L
+differentiate_finite#assign:points                        lead  1L

@@ -1,0 +1,11 @@
+sideword/1  sympy/printing/tableform.py  10 records  ~230 tok
+TableForm.__init__#if:isinstance(data, Matrix)            lead   1L
+TableForm.__init__#assign:pad~1                           lead   1L
+TableForm.as_str#return                                   lead   1L
+TableForm._sympystr#for:line in self._lines/for:i in range(self._w)/assign:s lead   1L
+TableForm._sympystr#if:self._headings[0]~1                lead   1L
+TableForm._sympystr#if:self._headings[1]~1/for:i in range(self._w)/assign:s lead   1L
+TableForm._sympystr#return/arg:s                          trail  1L
+TableForm._latex                                          doc    3L
+TableForm._latex#if:self._headings[1]~1                   lead   1L
+TableForm._latex#if:self._headings[1]~1/for:i in range(self._w)/call:new_line.append lead   1L

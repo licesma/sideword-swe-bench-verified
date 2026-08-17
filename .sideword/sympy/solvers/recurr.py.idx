@@ -1,0 +1,4 @@
+sideword/1  sympy/solvers/recurr.py  3 records  ~120 tok
+rsolve_poly#if:N <= r/if:solutions is not None/else/return trail  1L
+rsolve_hyper#for:A, B in factors/for:z in roots(poly, Z).keys()/if:C is not None and C is not S.Zero/assign:n0 lead   3L
+rsolve#assign:f                                           lead   2L

@@ -1,0 +1,22 @@
+sideword/1  sympy/vector/vector.py  21 records  ~500 tok
+Vector                                          doc   5L
+Vector.components#return                        lead  2L
+Vector.magnitude                                doc   3L
+Vector.normalize                                doc   3L
+Vector.dot#if:isinstance(other, Dyadic)         lead  1L
+Vector.dot#if:isinstance(other, Del)            lead  1L
+Vector.cross#if:isinstance(other, Dyadic)       lead  1L
+Vector.outer#if:not isinstance(other, Vector)   lead  1L
+Vector.outer#assign:args                        lead  2L
+BaseVector                                      doc   6L
+BaseVector.__new__#if:index not in range(0, 3)  lead  1L
+BaseVector.__new__#assign:obj                   lead  1L
+BaseVector.__new__#assign:obj._base_instance    lead  1L
+BaseVector.__new__#assign:obj._id               lead  1L
+BaseVector.__new__#assign:obj._sys              lead  3L
+VectorAdd                                       doc   3L
+VectorMul                                       doc   3L
+VectorMul.base_vector                           doc   1L
+VectorMul.measure_number                        doc   3L
+VectorZero                                      doc   3L
+_vect_div                                       doc   1L

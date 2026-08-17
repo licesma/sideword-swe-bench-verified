@@ -1,0 +1,4 @@
+sideword/1  sympy/solvers/decompogen.py  3 records  ~60 tok
+decompogen#if:isinstance(f, (Function, Pow))  lead  1L
+decompogen#assign:fp                          lead  1L
+decompogen#try                                lead  1L

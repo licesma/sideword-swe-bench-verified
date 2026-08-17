@@ -97,9 +97,6 @@ def hadamard_power(base, exp):
 
 
 class HadamardPower(MatrixExpr):
-    """
-    Elementwise power of matrix expressions
-    """
 
     def __new__(cls, base, exp):
         base = sympify(base)

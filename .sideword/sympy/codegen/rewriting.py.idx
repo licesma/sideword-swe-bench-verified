@@ -1,0 +1,6 @@
+sideword/1  sympy/codegen/rewriting.py  5 records  ~140 tok
+Optimization                doc     11L
+log2_opt#arg:cost_function  lead~1  1L
+log2_opt#arg:cost_function  lead~2  1L
+log2_opt#arg:cost_function  lead~3  1L
+optims_c99                  lead    1L

@@ -1,4 +1,3 @@
-"""Known matrices related to physics"""
 
 from __future__ import print_function, division
 
@@ -145,8 +144,6 @@ def mgamma(mu, lower=False):
             m = -m
     return m
 
-#Minkowski tensor using the convention (+,-,-,-) used in the Quantum Field
-#Theory
 minkowski_tensor = Matrix( (
     (1, 0, 0, 0),
     (0, -1, 0, 0),

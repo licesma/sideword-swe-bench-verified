@@ -1,0 +1,21 @@
+sideword/1  sympy/core/symbol.py  20 records  ~700 tok
+Symbol._sanitize                                          doc    2L
+Symbol._sanitize#assign:is_commutative                    lead   1L
+Symbol._sanitize#for:key in list(assumptions.keys())      lead   1L
+Symbol.__new_stage2__#assign:tmp_asm_copy                 lead   8L
+Symbol.__new_stage2__#assign:is_commutative               lead   1L
+Symbol.__new_stage2__#assign:obj._assumptions._generator  trail  1L
+Symbol.__xnew__#arg:__new_stage2__                        trail  1L
+Symbol.__xnew_cached_#arg:cacheit(__new_stage2__)/arg:__new_stage2__ trail  1L
+Symbol._hashable_content#return                           lead   1L
+Symbol.binary_symbols                                     trail  1L
+Dummy._count                                              lead   10L
+Wild.matches                                              lead   1L
+symbols#if:isinstance(names, string_types)/assign:names~2 lead   1L
+symbols#if:isinstance(names, string_types)/for:i in range(len(names) - 1, -1, -1) lead   1L
+symbols#if:isinstance(names, string_types)/for:name in names/for:i in range(len(split) - 1) lead   1L
+symbols#if:isinstance(names, string_types)/for:name in names/for:i, s in enumerate(split)/if:':' in s/if:b[-1] in string.digits/else/assign:split[i] trail  1L
+var.traverse                                              doc    1L
+var#try/finally/del:frame                                 trail  1L
+disambiguate#for:k in mapping/assign:k0                   lead   2L
+disambiguate#for:k in mapping/assign:skip                 lead   1L

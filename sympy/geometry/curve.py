@@ -1,10 +1,3 @@
-"""Curves in 2-dimensional Euclidean space.
-
-Contains
-========
-Curve
-
-"""
 
 from __future__ import division, print_function
 

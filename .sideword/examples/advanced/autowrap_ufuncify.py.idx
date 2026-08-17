@@ -1,0 +1,10 @@
+sideword/1  examples/advanced/autowrap_ufuncify.py  9 records  ~350 tok
+<module>                                   doc   17L
+main#assign:grid                           lead  1L
+main#assign:mpmath.mp.dps                  lead  1L
+main#for:n in range(6)                     lead  1L
+main#for:n in range(6)/assign:expr         lead  1L
+main#for:n in range(6)/assign:binary_poly  lead  1L
+main#for:n in range(6)/assign:polyvector   lead  1L
+main#for:n in range(6)/assign:maxdiff      lead  1L
+main#for:n in range(6)/assign:plot1        lead  2L

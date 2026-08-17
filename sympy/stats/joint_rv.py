@@ -1,17 +1,6 @@
-"""
-Joint Random Variables Module
-
-See Also
-========
-sympy.stats.rv
-sympy.stats.frv
-sympy.stats.crv
-sympy.stats.drv
-"""
 
 from __future__ import print_function, division
 
-# __all__ = ['marginal_distribution']
 
 from sympy import (Basic, Lambda, sympify, Indexed, Symbol, ProductSet, S,
  Dummy)
@@ -30,10 +19,6 @@ from sympy.utilities.misc import filldedent
 
 
 class JointPSpace(ProductPSpace):
-    """
-    Represents a joint probability space. Represented using symbols for
-    each component and a distribution.
-    """
     def __new__(cls, sym, dist):
         if isinstance(dist, SingleContinuousDistribution):
             return SingleContinuousPSpace(sym, dist)
@@ -136,10 +121,6 @@ class JointPSpace(ProductPSpace):
         raise NotImplementedError()
 
 class JointDistribution(Basic, NamedArgsMixin):
-    """
-    Represented by the random variables part of the joint distribution.
-    Contains methods for PDF, CDF, sampling, marginal densities, etc.
-    """
 
     _argnames = ('pdf', )
 
@@ -176,10 +157,6 @@ class JointDistribution(Basic, NamedArgsMixin):
         return self.pdf(*args)
 
 class JointRandomSymbol(RandomSymbol):
-    """
-    Representation of random symbols with joint probability distributions
-    to allow indexing."
-    """
     def __getitem__(self, key):
         if isinstance(self.pspace, JointPSpace):
             if self.pspace.component_count <= key:
@@ -236,12 +213,6 @@ def marginal_distribution(rv, *indices):
 
 
 class CompoundDistribution(Basic, NamedArgsMixin):
-    """
-    Represents a compound probability distribution.
-
-    Constructed using a single probability distribution with a parameter
-    distributed according to some given distribution.
-    """
     def __new__(cls, dist):
         if not isinstance(dist, (ContinuousDistribution, DiscreteDistribution)):
             raise ValueError(filldedent('''CompoundDistribution can only be
@@ -273,13 +244,6 @@ class CompoundDistribution(Basic, NamedArgsMixin):
 
 
 class MarginalDistribution(Basic):
-    """
-    Represents the marginal distribution of a joint probability space.
-
-    Initialised using a probability distribution and random variables(or
-    their indexed components) which should be a part of the resultant
-    distribution.
-    """
 
     def __new__(cls, dist, rvs):
         if not all([isinstance(rv, (Indexed, RandomSymbol))] for rv in rvs):
@@ -344,11 +308,8 @@ class MarginalDistribution(Basic):
                 rv.pspace.component_domain(rv.args[1]))
         expr = expr.xreplace({rv: rv.pspace.symbol})
         if rv.pspace.is_Continuous:
-            #TODO: Modify to support integration
-            #for all kinds of sets.
             expr = Integral(expr, (rv.pspace.symbol, dom))
         elif rv.pspace.is_Discrete:
-            #incorporate this into `Sum`/`summation`
             if dom in (S.Integers, S.Naturals, S.Naturals0):
                 dom = (dom.inf, dom.sup)
             expr = Sum(expr, (rv.pspace.symbol, dom))

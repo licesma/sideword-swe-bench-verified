@@ -1,0 +1,34 @@
+sideword/1  sympy/printing/fcode.py  33 records  ~1220 tok
+<module>                                                  doc    18L
+FCodePrinter                                              doc    1L
+FCodePrinter.type_mappings#key:float32                    trail  1L
+FCodePrinter.type_mappings#key:float64                    trail  1L
+FCodePrinter.type_mappings#key:float80                    trail  1L
+FCodePrinter.mangled_symbols                              trail  1L
+FCodePrinter.__init__#assign:standards                    lead   1L
+FCodePrinter.module_uses#arg:set                          trail  1L
+FCodePrinter._print_NumberSymbol#call:self._number_symbols.add lead   2L
+FCodePrinter._get_loop_opening_ending#for:i in indices/assign:var, start, stop lead   1L
+FCodePrinter._print_Piecewise#if:expr.args[-1].cond != True/raise:ValueError lead   2L
+FCodePrinter._print_Piecewise#if:expr.has(Assignment)/elif:self._settings["standard"] >= 95/assign:pattern lead   5L
+FCodePrinter._print_Piecewise#if:expr.has(Assignment)/else/raise:NotImplementedError lead   1L
+FCodePrinter._print_Add#assign:pure_real                  lead   2L
+FCodePrinter._print_Function#assign:prec                  lead   1L
+FCodePrinter._print_Mod#if:self._settings['standard'] in [66, 77] lead   4L
+FCodePrinter._print_ImaginaryUnit#return                  lead   1L
+FCodePrinter._print_Mul#if:expr.is_number and expr.is_imaginary lead   1L
+FCodePrinter._print_Pow#if:expr.exp == -1/elif:expr.exp == 0.5/if:expr.base.is_integer/if:expr.base.is_Number lead   1L
+FCodePrinter._print_sum_#if:sm.dim != None                trail  1L
+FCodePrinter._print_sum_#if:sm.mask != None               trail  1L
+FCodePrinter._print_Declaration#if:self._settings["standard"] >= 90/if:val != None trail  1L
+FCodePrinter._wrap_fortran                                doc    8L
+FCodePrinter._wrap_fortran#assign:my_alnum                lead   1L
+FCodePrinter._wrap_fortran#assign:result                  lead   1L
+FCodePrinter._wrap_fortran#for:line in lines/if:line.startswith(self._lead['comment'])/if:len(line) > 72 lead   1L
+FCodePrinter._wrap_fortran#for:line in lines/if:line.startswith(self._lead['comment'])/elif:line.startswith(self._lead['code'])/assign:pos lead   1L
+FCodePrinter.indent_code                                  doc    1L
+FCodePrinter._print_GoTo#if:goto.expr                     trail  1L
+FCodePrinter._print_Print#if:ps.format_string != None     trail  1L
+FCodePrinter._print_use#if:use.rename != None             trail  1L
+FCodePrinter._print_use#if:use.only != None               trail  1L
+print_fcode                                               doc    4L

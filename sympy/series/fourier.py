@@ -1,4 +1,3 @@
-"""Fourier Series"""
 
 from __future__ import print_function, division
 
@@ -18,7 +17,6 @@ from sympy.simplify.fu import TR2, TR1, TR10, sincos_to_sum
 
 
 def fourier_cos_seq(func, limits, n):
-    """Returns the cos sequence in a Fourier series"""
     from sympy.integrals import integrate
     x, L = limits[0], limits[2] - limits[1]
     cos_term = cos(2*n*pi*x / L)
@@ -29,7 +27,6 @@ def fourier_cos_seq(func, limits, n):
 
 
 def fourier_sin_seq(func, limits, n):
-    """Returns the sin sequence in a Fourier series"""
     from sympy.integrals import integrate
     x, L = limits[0], limits[2] - limits[1]
     sin_term = sin(2*n*pi*x / L)
@@ -121,19 +118,6 @@ def finite_check(f, x, L):
 
 
 class FourierSeries(SeriesBase):
-    r"""Represents Fourier sine/cosine series.
-
-    This class only represents a fourier series.
-    No computation is performed.
-
-    For how to compute Fourier series, see the :func:`fourier_series`
-    docstring.
-
-    See Also
-    ========
-
-    sympy.series.fourier.fourier_series
-    """
     def __new__(cls, *args):
         args = map(sympify, args)
         return Expr.__new__(cls, *args)
@@ -443,45 +427,9 @@ class FourierSeries(SeriesBase):
 
 
 class FiniteFourierSeries(FourierSeries):
-    r"""Represents Finite Fourier sine/cosine series.
-
-    For how to compute Fourier series, see the :func:`fourier_series`
-    docstring.
-
-    Parameters
-    ==========
-    f : Expr
-        Expression for finding fourier_series
-
-    limits : ( x, start, stop)
-        x is the independent variable for the expression f
-        (start, stop) is the period of the fourier series
-
-    exprs: (a0, an, bn) or Expr
-        a0 is the constant term a0 of the fourier series
-        an is a dictionary of coefficients of cos terms
-         an[k] = coefficient of cos(pi*(k/L)*x)
-        bn is a dictionary of coefficients of sin terms
-         bn[k] = coefficient of sin(pi*(k/L)*x)
-
-        or exprs can be an expression to be converted to fourier form
-
-    Methods
-    =======
-    This class is an extension of FourierSeries class.
-    Please refer to sympy.series.fourier.FourierSeries for
-    further information.
-
-    See Also
-    ========
-
-    sympy.series.fourier.FourierSeries
-    sympy.series.fourier.fourier_series
-    """
 
     def __new__(cls, f, limits, exprs):
-        if not (type(exprs) == tuple and len(exprs) == 3):  # exprs is not of form (a0, an, bn)
-            # Converts the expression to fourier form
+        if not (type(exprs) == tuple and len(exprs) == 3):
             c, e = exprs.as_coeff_add()
             rexpr = c + Add(*[TR10(i) for i in e])
             a0, exp_ls = rexpr.expand(trig=False, power_base=False, power_exp=False, log=False).as_coeff_add()
@@ -495,7 +443,6 @@ class FiniteFourierSeries(FourierSeries):
             an = dict()
             bn = dict()
 
-            # separates the coefficients of sin and cos terms in dictionaries an, and bn
             for p in exp_ls:
                 t = p.match(b * cos(a * (pi / L) * x))
                 q = p.match(b * sin(a * (pi / L) * x))

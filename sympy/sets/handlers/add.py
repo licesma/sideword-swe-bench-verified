@@ -18,10 +18,6 @@ def _set_add(x, y):
 
 @dispatch(Interval, Interval)
 def _set_add(x, y):
-    """
-    Additions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start + y.start, x.end + y.end,
         x.left_open or y.left_open, x.right_open or y.right_open)
 
@@ -48,10 +44,6 @@ def _set_sub(x, y):
 
 @dispatch(Interval, Interval)
 def _set_sub(x, y):
-    """
-    Subtractions in interval arithmetic
-    https://en.wikipedia.org/wiki/Interval_arithmetic
-    """
     return Interval(x.start - y.end, x.end - y.start,
         x.left_open or y.right_open, x.right_open or y.left_open)
 

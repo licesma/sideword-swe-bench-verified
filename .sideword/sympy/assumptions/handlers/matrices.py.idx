@@ -1,0 +1,29 @@
+sideword/1  sympy/assumptions/handlers/matrices.py  28 records  ~650 tok
+<module>                                                  doc   4L
+AskSquareHandler                                          doc   3L
+AskSymmetricHandler                                       doc   3L
+AskSymmetricHandler.MatMul#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskSymmetricHandler.MatPow#assign:base, exp               lead  1L
+AskSymmetricHandler.MatrixSymbol#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskSymmetricHandler.MatrixSlice#if:ask(Q.diagonal(expr), assumptions) lead  2L
+AskInvertibleHandler                                      doc   3L
+AskInvertibleHandler.MatPow#assign:base, exp              lead  1L
+AskOrthogonalHandler                                      doc   3L
+AskOrthogonalHandler.MatPow#assign:base, exp              lead  1L
+AskUnitaryHandler                                         doc   3L
+AskUnitaryHandler.MatPow#assign:base, exp                 lead  1L
+AskFullRankHandler                                        doc   3L
+AskFullRankHandler.MatPow#assign:base, exp                lead  1L
+AskPositiveDefiniteHandler                                doc   3L
+AskPositiveDefiniteHandler.MatPow#if:ask(Q.positive_definite(expr.args[0]), assumptions) lead  1L
+AskUpperTriangularHandler                                 doc   3L
+AskUpperTriangularHandler.MatPow#assign:base, exp         lead  1L
+AskLowerTriangularHandler                                 doc   3L
+AskLowerTriangularHandler.MatPow#assign:base, exp         lead  1L
+AskDiagonalHandler                                        doc   3L
+AskDiagonalHandler.MatPow#assign:base, exp                lead  1L
+BM_elements                                               doc   1L
+MS_elements                                               doc   1L
+AskIntegerElementsHandler.MatPow#assign:base, exp         lead  1L
+AskRealElementsHandler.MatPow#assign:base, exp            lead  1L
+AskComplexElementsHandler.MatPow#assign:base, exp         lead  1L

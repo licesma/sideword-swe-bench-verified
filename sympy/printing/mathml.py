@@ -1,6 +1,3 @@
-"""
-A MathML printer.
-"""
 
 from __future__ import print_function, division
 
@@ -16,9 +13,6 @@ import mpmath.libmp as mlib
 from mpmath.libmp import prec_to_dps
 
 class MathMLPrinterBase(Printer):
-    """Contains common code required for MathMLContentPrinter and
-    MathMLPresentationPrinter.
-    """
 
     _default_settings = {
         "order": None,
@@ -43,10 +37,6 @@ class MathMLPrinterBase(Printer):
 
         self.dom = Document()
 
-        # Workaround to allow strings to remain unescaped
-        # Based on
-        # https://stackoverflow.com/questions/38015864/python-xml-dom-minidom-\
-        #                              please-dont-escape-my-strings/38041194
         class RawText(Text):
             def writexml(self, writer, indent='', addindent='', newl=''):
                 if self.data:
@@ -61,9 +51,6 @@ class MathMLPrinterBase(Printer):
         self.dom.createTextNode = createRawTextNode
 
     def doprint(self, expr):
-        """
-        Prints the expression as MathML.
-        """
         mathML = Printer._print(self, expr)
         unistr = mathML.toxml()
         xmlbstr = unistr.encode('ascii', 'xmlcharrefreplace')
@@ -71,19 +58,10 @@ class MathMLPrinterBase(Printer):
         return res
 
     def apply_patch(self):
-        # Applying the patch of xml.dom.minidom bug
-        # Date: 2011-11-18
-        # Description: http://ronrothman.com/public/leftbraned/xml-dom-minidom\
-        #                   -toprettyxml-and-silly-whitespace/#best-solution
-        # Issue: http://bugs.python.org/issue4147
-        # Patch: http://hg.python.org/cpython/rev/7262f8f276ff/
 
         from xml.dom.minidom import Element, Text, Node, _write_data
 
         def writexml(self, writer, indent="", addindent="", newl=""):
-            # indent = current indentation
-            # addindent = indentation to add to higher levels
-            # newl = newline string
             writer.write(indent + "<" + self.tagName)
 
             attrs = self._get_attributes()
@@ -123,14 +101,9 @@ class MathMLPrinterBase(Printer):
 
 
 class MathMLContentPrinter(MathMLPrinterBase):
-    """Prints an expression to the Content MathML markup language.
-
-    References: https://www.w3.org/TR/MathML2/chapter4.html
-    """
     printmethod = "_mathml_content"
 
     def mathml_tag(self, e):
-        """Returns the MathML tag for an expression."""
         translate = {
             'Add': 'plus',
             'Mul': 'times',
@@ -168,7 +141,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
             n = cls.__name__
             if n in translate:
                 return translate[n]
-        # Not found in the MRO set
         n = e.__class__.__name__
         return n.lower()
 
@@ -192,8 +164,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
 
         coeff, terms = expr.as_coeff_mul()
         if coeff is S.One and len(terms) == 1:
-            # XXX since the negative coefficient has been handled, I don't
-            # think a coeff of 1 can remain
             return self._print(terms[0])
 
         if self.order != 'old':
@@ -213,12 +183,10 @@ class MathMLContentPrinter(MathMLPrinterBase):
         plusNodes = []
         for arg in args[1:]:
             if _coeff_isneg(arg):
-                # use minus
                 x = self.dom.createElement('apply')
                 x.appendChild(self.dom.createElement('minus'))
                 x.appendChild(lastProcessed)
                 x.appendChild(self._print(-arg))
-                # invert expression since this is now minused
                 lastProcessed = x
                 if arg == args[-1]:
                     plusNodes.append(lastProcessed)
@@ -246,16 +214,13 @@ class MathMLContentPrinter(MathMLPrinterBase):
 
     def _print_Rational(self, e):
         if e.q == 1:
-            # don't divide
             x = self.dom.createElement('cn')
             x.appendChild(self.dom.createTextNode(str(e.p)))
             return x
         x = self.dom.createElement('apply')
         x.appendChild(self.dom.createElement('divide'))
-        # numerator
         xnum = self.dom.createElement('cn')
         xnum.appendChild(self.dom.createTextNode(str(e.p)))
-        # denominator
         xdenom = self.dom.createElement('cn')
         xdenom.appendChild(self.dom.createTextNode(str(e.q)))
         x.appendChild(xnum)
@@ -283,8 +248,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
         return self.dom.createElement('eulergamma')
 
     def _print_GoldenRatio(self, e):
-        """We use unicode #x3c6 for Greek letter phi as defined here
-        http://www.w3.org/2003/entities/2007doc/isogrk1.html"""
         x = self.dom.createElement('cn')
         x.appendChild(self.dom.createTextNode(u"\N{GREEK SMALL LETTER PHI}"))
         return x
@@ -334,8 +297,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
         return lime_recur(limits)
 
     def _print_Sum(self, e):
-        # Printer can be shared because Sum and Integral have the
-        # same internal representation.
         return self._print_Integral(e)
 
     def _print_Symbol(self, sym):
@@ -358,7 +319,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
                 mi.appendChild(self.dom.createTextNode(items[0]))
                 return mi
 
-        # translate name, supers and subs to unicode characters
         def translate(s):
             if s in greek_unicode:
                 return greek_unicode.get(s)
@@ -398,8 +358,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
     _print_RandomSymbol = _print_Symbol
 
     def _print_Pow(self, e):
-        # Here we use root instead of power if the exponent is the reciprocal
-        # of an integer
         if (self._settings['root_notation'] and e.exp.is_Rational
                 and e.exp.p == 1):
             x = self.dom.createElement('apply')
@@ -473,8 +431,6 @@ class MathMLContentPrinter(MathMLPrinterBase):
         return x
 
     def _print_list(self, seq):
-        """MathML reference for the <list> element:
-        http://www.w3.org/TR/MathML2/chapter4.html#contm.list"""
         dom_element = self.dom.createElement('list')
         for item in seq:
             dom_element.appendChild(self._print(item))
@@ -487,14 +443,9 @@ class MathMLContentPrinter(MathMLPrinterBase):
 
 
 class MathMLPresentationPrinter(MathMLPrinterBase):
-    """Prints an expression to the Presentation MathML markup language.
-
-    References: https://www.w3.org/TR/MathML2/chapter3.html
-    """
     printmethod = "_mathml_presentation"
 
     def mathml_tag(self, e):
-        """Returns the MathML tag for an expression."""
         translate = {
             'Number': 'mn',
             'Limit': '&#x2192;',
@@ -558,7 +509,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
             n = cls.__name__
             if n in translate:
                 return translate[n]
-        # Not found in the MRO set
         if e.__class__.__name__ == "Mul":
             return mul_symbol_selection()
         n = e.__class__.__name__
@@ -627,11 +577,9 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         mrow.appendChild(self._print(args[0]))
         for arg in args[1:]:
             if _coeff_isneg(arg):
-                # use minus
                 x = self.dom.createElement('mo')
                 x.appendChild(self.dom.createTextNode('-'))
                 y = self._print(-arg)
-                # invert expression since this is now minused
             else:
                 x = self.dom.createElement('mo')
                 x.appendChild(self.dom.createTextNode('+'))
@@ -681,7 +629,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
 
     def _print_Rational(self, e):
         if e.q == 1:
-            # don't divide
             return self._print(e.p)
 
         return self._get_printed_Rational(e, self._settings["fold_short_frac"])
@@ -747,12 +694,10 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
 
         mrow = self.dom.createElement('mrow')
         if len(expr.limits) <= 3 and all(len(lim) == 1 for lim in expr.limits):
-            # Only up to three-integral signs exists
             mo = self.dom.createElement('mo')
             mo.appendChild(self.dom.createTextNode(intsymbols[len(expr.limits)]))
             mrow.appendChild(mo)
         else:
-            # Either more than three or limits provided
             for lim in reversed(expr.limits):
                 mo = self.dom.createElement('mo')
                 mo.appendChild(self.dom.createTextNode(intsymbols[1]))
@@ -769,10 +714,8 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
                     msubsup.appendChild(self._print(lim[1]))
                     msubsup.appendChild(self._print(lim[2]))
                     mrow.appendChild(msubsup)
-        # print function
         mrow.appendChild(self.parenthesize(expr.function, PRECEDENCE["Mul"],
                                            strict=True))
-        # print integration variables
         for lim in reversed(expr.limits):
             d = self.dom.createElement('mo')
             d.appendChild(self.dom.createTextNode('&dd;'))
@@ -829,7 +772,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
                 mi.appendChild(self.dom.createTextNode(items[0]))
                 return mi
 
-        # translate name, supers and subs to unicode characters
         def translate(s):
             if s in greek_unicode:
                 return greek_unicode.get(s)
@@ -860,7 +802,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
                 x.appendChild(mname)
                 x.appendChild(join(subs))
                 x.appendChild(join(supers))
-        # Set bold font?
         if style == 'bold':
             x.setAttribute('mathvariant', 'bold')
         return x
@@ -901,8 +842,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         return brac
 
     def _print_Pow(self, e):
-        # Here we use root instead of power if the exponent is the
-        # reciprocal of an integer
         if (e.exp.is_Rational and abs(e.exp.p) == 1 and e.exp.q != 1 and
                 self._settings['root_notation']):
             if e.exp.q == 2:
@@ -974,9 +913,8 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         else:
             d = self.mathml_tag(e)
 
-        # Determine denominator
         m = self.dom.createElement('mrow')
-        dim = 0  # Total diff dimension, for numerator
+        dim = 0
         for sym, num in reversed(e.variable_count):
             dim += num
             if num >= 2:
@@ -1010,7 +948,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         frac.appendChild(m)
         mrow.appendChild(frac)
 
-        # Print function
         mrow.appendChild(self._print(e.expr))
 
         return mrow
@@ -1030,12 +967,9 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         return mrow
 
     def _print_Float(self, expr):
-        # Based off of that in StrPrinter
         dps = prec_to_dps(expr._prec)
         str_real = mlib.to_str(expr._mpf_, dps, strip_zeros=True)
 
-        # Must always have a mul symbol (as 2.5 10^{20} just looks odd)
-        # thus we use the number separator
         separator = self._settings['mul_symbol_mathml_numbers']
         mrow = self.dom.createElement('mrow')
         if 'e' in str_real:
@@ -1105,7 +1039,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         mrow = self.dom.createElement('mrow')
         brac = self.dom.createElement('mfenced')
         if i.start == i.end:
-            # Most often, this type of Interval is converted to a FiniteSet
             brac.setAttribute('open', '{')
             brac.setAttribute('close', '}')
             brac.appendChild(self._print(i.start))
@@ -1223,7 +1156,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
         from sympy.vector import Vector
 
         if expr == expr.zero:
-            # Not clear if this is ever called
             return self._print(expr.zero)
         if isinstance(expr, Vector):
             items = expr.separate().items()
@@ -1236,7 +1168,7 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
             inneritems.sort(key = lambda x:x[0].__str__())
             for i, (k, v) in enumerate(inneritems):
                 if v == 1:
-                    if i: # No + for first item
+                    if i:
                         mo = self.dom.createElement('mo')
                         mo.appendChild(self.dom.createTextNode('+'))
                         mrow.appendChild(mo)
@@ -1247,7 +1179,7 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
                     mrow.appendChild(mo)
                     mrow.appendChild(self._print(k))
                 else:
-                    if i: # No + for first item
+                    if i:
                         mo = self.dom.createElement('mo')
                         mo.appendChild(self.dom.createTextNode('+'))
                         mrow.appendChild(mo)
@@ -1910,9 +1842,6 @@ class MathMLPresentationPrinter(MathMLPrinterBase):
 
 
 def mathml(expr, printer='content', **settings):
-    """Returns the MathML representation of expr. If printer is presentation
-    then prints Presentation MathML else prints content MathML.
-    """
     if printer == 'presentation':
         return MathMLPresentationPrinter(settings).doprint(expr)
     else:
@@ -1956,5 +1885,4 @@ def print_mathml(expr, printer='content', **settings):
     print(pretty_xml)
 
 
-# For backward compatibility
 MathMLPrinter = MathMLContentPrinter

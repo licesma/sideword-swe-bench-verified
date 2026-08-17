@@ -1,0 +1,39 @@
+sideword/1  sympy/physics/vector/vector.py  38 records  ~1630 tok
+Vector                                                    doc    12L
+Vector.__init__                                           doc    10L
+Vector.__add__                                            doc    1L
+Vector.__div__                                            doc    1L
+Vector.__eq__                                             doc    10L
+Vector.__or__#for:i, v in enumerate(self.args)/for:i2, v2 in enumerate(other.args)/assign:ol~1 lead   3L
+Vector._latex                                             doc    1L
+Vector._latex#assign:ar                                   trail  1L
+Vector._latex#assign:ol                                   trail  1L
+Vector._latex#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1 lead   1L
+Vector._latex#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] == -1 lead   1L
+Vector._latex#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] != 0/assign:arg_str lead   2L
+Vector._pretty                                            doc    1L
+Vector._pretty.Fake.render#assign:ar                      trail  1L
+Vector._pretty.Fake.render#assign:pforms                  trail  1L
+Vector._pretty.Fake.render#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1 lead   1L
+Vector._pretty.Fake.render#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] == -1 lead   1L
+Vector._pretty.Fake.render#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] != 0/assign:pform~1 lead   2L
+Vector.__ror__#for:i, v in enumerate(other.args)/for:i2, v2 in enumerate(self.args)/assign:ol~1 lead   3L
+Vector.__str__                                            doc    1L
+Vector.__str__#assign:ol                                  trail  1L
+Vector.__str__#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1 lead   1L
+Vector.__str__#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] == -1 lead   1L
+Vector.__str__#for:i, v in enumerate(ar)/for:j in 0, 1, 2/if:ar[i][0][j] == 1/elif:ar[i][0][j] != 0/assign:arg_str lead   2L
+Vector.__sub__                                            doc    1L
+Vector.__xor__._det                                       doc    6L
+Vector.__xor__#assign:ar                                  trail  1L
+Vector._repr_latex_                                       lead   4L
+Vector._repr_latex_                                       doc    8L
+Vector.diff#for:vector_component in self.args/if:component_frame == frame/else/if:not var_in_dcm or (frame.dcm(component_frame).diff(var) == zeros(3, 3)) lead   2L
+Vector.diff#for:vector_component in self.args/if:component_frame == frame/else/if:not var_in_dcm or (frame.dcm(component_frame).diff(var) == zeros(3, 3))/else trail  1L
+Vector.doit                                               doc    1L
+Vector.dt                                                 doc    13L
+Vector.simplify                                           doc    1L
+Vector.magnitude                                          doc    1L
+Vector.normalize                                          doc    1L
+Vector.applyfunc                                          doc    1L
+Vector.free_symbols                                       doc    12L

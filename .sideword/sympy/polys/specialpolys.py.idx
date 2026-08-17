@@ -1,0 +1,15 @@
+sideword/1  sympy/polys/specialpolys.py  14 records  ~580 tok
+<module>                           doc   1L
+swinnerton_dyer_poly               doc   11L
+cyclotomic_poly                    doc   11L
+symmetric_poly                     doc   5L
+symmetric_poly#assign:gens         lead  1L
+random_poly                        doc   20L
+interpolating_poly                 doc   1L
+fateman_poly_F_1                   doc   1L
+dmp_fateman_poly_F_1               doc   1L
+fateman_poly_F_2                   doc   1L
+dmp_fateman_poly_F_2               doc   1L
+fateman_poly_F_3                   doc   1L
+dmp_fateman_poly_F_3               doc   1L
+<module>#import:sympy.polys.rings  lead  1L

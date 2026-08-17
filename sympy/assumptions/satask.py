@@ -28,9 +28,6 @@ def satask(proposition, assumptions=True, context=global_assumptions,
         return False
 
     if not can_be_true and not can_be_false:
-        # TODO: Run additional checks to see which combination of the
-        # assumptions, global_assumptions, and relevant_facts are
-        # inconsistent.
         raise ValueError("Inconsistent assumptions")
 
 
@@ -41,7 +38,6 @@ def get_relevant_facts(proposition, assumptions=(True,),
     newexprs = set()
     if not exprs:
         keys = proposition.atoms(AppliedPredicate)
-        # XXX: We need this since True/False are not Basic
         keys |= Tuple(*assumptions).atoms(AppliedPredicate)
         if context:
             keys |= And(*context).atoms(AppliedPredicate)
@@ -67,10 +63,6 @@ def get_relevant_facts(proposition, assumptions=(True,),
 
 def get_all_relevant_facts(proposition, assumptions=True,
     context=global_assumptions, use_known_facts=True, iterations=oo):
-    # The relevant facts might introduce new keys, e.g., Q.zero(x*y) will
-    # introduce the keys Q.zero(x) and Q.zero(y), so we need to run it until
-    # we stop getting new things. Hopefully this strategy won't lead to an
-    # infinite loop in the future.
     i = 0
     relevant_facts = set()
     exprs = None

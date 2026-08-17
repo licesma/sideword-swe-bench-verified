@@ -1,0 +1,3 @@
+sideword/1  sympy/matrices/expressions/transpose.py  2 records  ~35 tok
+Transpose._eval_trace#return/arg:self.arg  trail  1L
+transpose                                  doc    1L

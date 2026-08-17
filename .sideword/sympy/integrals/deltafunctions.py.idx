@@ -1,0 +1,14 @@
+sideword/1  sympy/integrals/deltafunctions.py  13 records  ~540 tok
+change_mul#assign:c, nc                                   lead   2L
+change_mul#if:not dirac                                   trail  1L
+change_mul#if:not dirac/if:new_args != sorted_args/else   trail  1L
+deltaintegrate#if:f.func == DiracDelta                    lead   1L
+deltaintegrate#if:f.func == DiracDelta/if:h == f          trail  1L
+deltaintegrate#if:f.func == DiracDelta/if:h == f/if:f.is_simple(x) lead   2L
+deltaintegrate#if:f.func == DiracDelta/if:h == f/else     trail  1L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow trail  1L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow/if:f != g trail  1L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow/if:f != g/else/assign:deltaterm, rest_mult lead   1L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow/if:f != g/else/if:not deltaterm/else/if:deltaterm.is_Mul trail  1L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow/if:f != g/else/if:not deltaterm/else/assign:n lead   9L
+deltaintegrate#if:f.func == DiracDelta/elif:f.is_Mul or f.is_Pow/if:f != g/else/if:not deltaterm/else/return lead   2L

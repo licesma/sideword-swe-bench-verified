@@ -30,11 +30,9 @@ from sympy.utilities.misc import filldedent
 
 
 
-# these are imported with 'from sympy.solvers.diophantine import *
 __all__ = ['diophantine', 'classify_diop']
 
 
-# these types are known (but not necessarily handled)
 diop_known = {
     "binary_quadratic",
     "cubic_thue",
@@ -73,12 +71,10 @@ def _remove_gcd(*x):
 
 
 def _rational_pq(a, b):
-    # return `(numer, denom)` for a/b; sign in numer and gcd removed
     return _remove_gcd(sign(b)*a, abs(b))
 
 
 def _nint_or_floor(p, q):
-    # return nearest int to p/q; in case of tie return floor(p/q)
     w, r = divmod(p, q)
     if abs(r) <= abs(q)//2:
         return w
@@ -195,18 +191,12 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
         raise TypeError(filldedent('''
     Equation should be a polynomial with Rational coefficients.'''))
 
-    # permute only sign
     do_permute_signs = False
-    # permute sign and values
     do_permute_signs_var = False
-    # permute few signs
     permute_few_signs = False
     try:
-        # if we know that factoring should not be attempted, skip
-        # the factoring step
         v, c, t = classify_diop(eq)
 
-        # check for permute sign
         if permute:
             len_var = len(v)
             permute_signs_for = [
@@ -219,17 +209,11 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
             if t in permute_signs_for:
                 do_permute_signs_var = True
             elif t in permute_signs_check:
-                # if all the variables in eq have even powers
-                # then do_permute_sign = True
                 if len_var == 3:
                     var_mul = list(subsets(v, 2))
-                    # here var_mul is like [(x, y), (x, z), (y, z)]
                     xy_coeff = True
                     x_coeff = True
                     var1_mul_var2 = map(lambda a: a[0]*a[1], var_mul)
-                    # if coeff(y*z), coeff(y*x), coeff(x*z) is not 0 then
-                    # `xy_coeff` => True and do_permute_sign => False.
-                    # Means no permuted solution.
                     for v1_mul_v2 in var1_mul_var2:
                         try:
                             coeff = c[v1_mul_v2]
@@ -237,7 +221,6 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
                             coeff = 0
                         xy_coeff = bool(xy_coeff) and bool(coeff)
                     var_mul = list(subsets(v, 1))
-                    # here var_mul is like [(x,), (y, )]
                     for v1 in var_mul:
                         try:
                             coeff = c[v1[0]]
@@ -245,13 +228,11 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
                             coeff = 0
                         x_coeff = bool(x_coeff) and bool(coeff)
                     if not any([xy_coeff, x_coeff]):
-                        # means only x**2, y**2, z**2, const is present
                         do_permute_signs = True
                     elif not x_coeff:
                         permute_few_signs = True
                 elif len_var == 2:
                     var_mul = list(subsets(v, 2))
-                    # here var_mul is like [(x, y)]
                     xy_coeff = True
                     x_coeff = True
                     var1_mul_var2 = map(lambda x: x[0]*x[1], var_mul)
@@ -262,7 +243,6 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
                             coeff = 0
                         xy_coeff = bool(xy_coeff) and bool(coeff)
                     var_mul = list(subsets(v, 1))
-                    # here var_mul is like [(x,), (y, )]
                     for v1 in var_mul:
                         try:
                             coeff = c[v1[0]]
@@ -270,18 +250,10 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
                             coeff = 0
                         x_coeff = bool(x_coeff) and bool(coeff)
                     if not any([xy_coeff, x_coeff]):
-                        # means only x**2, y**2 and const is present
-                        # so we can get more soln by permuting this soln.
                         do_permute_signs = True
                     elif not x_coeff:
-                        # when coeff(x), coeff(y) is not present then signs of
-                        #  x, y can be permuted such that their sign are same
-                        # as sign of x*y.
-                        # e.g 1. (x_val,y_val)=> (x_val,y_val), (-x_val,-y_val)
-                        # 2. (-x_vall, y_val)=> (-x_val,y_val), (x_val,-y_val)
                         permute_few_signs = True
         if t == 'general_sum_of_squares':
-            # trying to factor such expressions will sometimes hang
             terms = [(eq, 1)]
         else:
             raise TypeError
@@ -315,11 +287,9 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
         else:
             raise NotImplementedError('unhandled type: %s' % eq_type)
 
-    # remove null merge results
     if () in sols:
         sols.remove(())
     null = tuple([0]*len(var))
-    # if there is no solution, return trivial solution
     if not sols and eq.subs(zip(var, null)) is S.Zero:
         sols.add(null)
     final_soln = set([])
@@ -344,17 +314,6 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
 
 
 def merge_solution(var, var_t, solution):
-    """
-    This is used to construct the full solution from the solutions of sub
-    equations.
-
-    For example when solving the equation `(x - y)(x^2 + y^2 - z^2) = 0`,
-    solutions for each of the equations `x - y = 0` and `x^2 + y^2 - z^2` are
-    found independently. Solutions for `x - y = 0` are `(x, y) = (t, t)`. But
-    we should introduce a value for z when we output the solution for the
-    original equation. This function converts `(t, t)` into `(t, t, n_{1})`
-    where `n_{1}` is an integer parameter.
-    """
     sol = []
 
     if None in solution:
@@ -462,7 +421,6 @@ def diop_solve(eq, param=symbols("t", integer=True)):
 
 
 def classify_diop(eq, _dict=True):
-    # docstring supplied externally
     try:
         var = list(eq.free_symbols)
         assert var
@@ -500,20 +458,17 @@ def classify_diop(eq, _dict=True):
         if set(coeff) & set(var):
             diop_type = "inhomogeneous_general_quadratic"
         else:
-            # there may be Pow keys like x**2 or Mul keys like x*y
-            if any(k.is_Mul for k in coeff):  # cross terms
+            if any(k.is_Mul for k in coeff):
                 if not homogeneous:
                     diop_type = "inhomogeneous_general_quadratic"
                 else:
                     diop_type = "homogeneous_general_quadratic"
-            else:  # all squares: x**2 + y**2 + ... + constant
+            else:
                 if all(coeff[k] == 1 for k in coeff if k != 1):
                     diop_type = "general_sum_of_squares"
                 elif all(is_square(abs(coeff[k])) for k in coeff):
                     if abs(sum(sign(coeff[k]) for k in coeff)) == \
                             len(var) - 2:
-                        # all but one has the same sign
-                        # e.g. 4*x**2 + y**2 - 4*z**2
                         diop_type = "general_pythagorean"
 
     elif total_degree == 3 and len(var) == 2:
@@ -527,14 +482,6 @@ def classify_diop(eq, _dict=True):
     if diop_type is not None:
         return var, dict(coeff) if _dict else coeff, diop_type
 
-    # new diop type instructions
-    # --------------------------
-    # if this error raises and the equation *can* be classified,
-    #  * it should be identified in the if-block above
-    #  * the type should be added to the diop_known
-    # if a solver can be written for it,
-    #  * a dedicated handler should be written (e.g. diop_linear)
-    #  * it should be passed to that handler in diop_solve
     raise NotImplementedError(filldedent('''
         This equation is not yet recognized or else has not been
         simplified sufficiently to put it in a form recognized by
@@ -627,22 +574,12 @@ def diop_linear(eq, param=symbols("t", integer=True)):
 
 
 def _diop_linear(var, coeff, param):
-    """
-    Solves diophantine equations of the form:
-
-    a_0*x_0 + a_1*x_1 + ... + a_n*x_n == c
-
-    Note that no solution exists if gcd(a_0, ..., a_n) doesn't divide c.
-    """
 
     if 1 in coeff:
-        # negate coeff[] because input is of the form: ax + by + c ==  0
-        #                              but is used as: ax + by     == -c
         c = -coeff[1]
     else:
         c = 0
 
-    # Some solutions will have multiple free variables in their solutions.
     if param is None:
         params = [symbols('t')]*len(var)
     else:
@@ -769,12 +706,9 @@ def _diop_linear(var, coeff, param):
 
         for j, arg in enumerate(Add.make_args(c)):
             if arg.is_Integer:
-                # example: 5 -> k = 5
                 k, p = arg, S.One
                 pnew = params[0]
-            else:  # arg is a Mul or Symbol
-                # example: 3*t_1 -> k = 3
-                # example: t_0 -> k = 1
+            else:
                 k, p = arg.as_coeff_Mul()
                 pnew = params[params.index(p) + 1]
 
@@ -784,7 +718,6 @@ def _diop_linear(var, coeff, param):
                 if None in sol:
                     return tuple([None]*len(var))
             else:
-                # convert a + b*pnew -> a*p + b*pnew
                 if isinstance(sol_x, Add):
                     sol_x = sol_x.args[0]*p + sol_x.args[1]
                 if isinstance(sol_y, Add):
@@ -798,7 +731,6 @@ def _diop_linear(var, coeff, param):
 
     solutions.append(c)
     if param is None:
-        # just keep the additive constant (i.e. replace t with 0)
         solutions = [i.as_coeff_Add()[0] for i in solutions]
     return tuple(solutions)
 
@@ -858,9 +790,6 @@ def base_solution_linear(c, a, b, t=None):
 
 
 def divisible(a, b):
-    """
-    Returns `True` if ``a`` is divisible by ``b`` and `False` otherwise.
-    """
     return not a % b
 
 
@@ -926,10 +855,6 @@ def _diop_quadratic(var, coeff, t):
 
     A, B, C, D, E, F = [as_int(i) for i in _remove_gcd(A, B, C, D, E, F)]
 
-    # (1) Simple-Hyperbolic case: A = C = 0, B != 0
-    # In this case equation can be converted to (Bx + E)(By + D) = DE - BF
-    # We consider two cases; DE - BF = 0 and DE - BF != 0
-    # More details, http://www.alpertron.com.ar/METHODS.HTM#SHyperb
 
     sol = set([])
     discr = B**2 - 4*A*C
@@ -954,10 +879,6 @@ def _diop_quadratic(var, coeff, t):
                         if not r:
                             sol.add((x0, y0))
 
-    # (2) Parabolic case: B**2 - 4*A*C = 0
-    # There are two subcases to be considered in this case.
-    # sqrt(c)D - sqrt(a)E = 0 and sqrt(c)D - sqrt(a)E != 0
-    # More Details, http://www.alpertron.com.ar/METHODS.HTM#Parabol
 
     elif discr == 0:
 
@@ -992,14 +913,10 @@ def _diop_quadratic(var, coeff, t):
                     + (sqa*g*u**2 + D*u + sqa*F) // _c
 
                 for z0 in range(0, abs(_c)):
-                    # Check if the coefficients of y and x obtained are integers or not
                     if (divisible(sqa*g*z0**2 + D*z0 + sqa*F, _c) and
                             divisible(e*sqc**g*z0**2 + E*z0 + e*sqc*F, _c)):
                         sol.add((solve_x(z0), solve_y(z0)))
 
-    # (3) Method used when B**2 - 4*A*C is a square, is described in p. 6 of the below paper
-    # by John P. Robertson.
-    # http://www.jpr2718.org/ax2p.pdf
 
     elif is_square(discr):
         if A != 0:
@@ -1025,12 +942,11 @@ def _diop_quadratic(var, coeff, t):
                         sol.add((x_0, y_0))
 
         else:
-            s = _diop_quadratic(var[::-1], coeff, t)  # Interchange x and y
-            while s:                                  #         |
-                sol.add(s.pop()[::-1])  # and solution <--------+
+            s = _diop_quadratic(var[::-1], coeff, t)
+            while s:
+                sol.add(s.pop()[::-1])
 
 
-    # (4) B**2 - 4*A*C > 0 and B**2 - 4*A*C not a square or B**2 - 4*A*C < 0
 
     else:
 
@@ -1048,7 +964,6 @@ def _diop_quadratic(var, coeff, t):
                         except ValueError:
                             pass
         else:
-            # In this case equation can be transformed into a Pell equation
 
             solns_pell = set(solns_pell)
             for X, Y in list(solns_pell):
@@ -1096,13 +1011,6 @@ def _diop_quadratic(var, coeff, t):
 
 
 def is_solution_quad(var, coeff, u, v):
-    """
-    Check whether `(u, v)` is solution to the quadratic binary diophantine
-    equation with the variable list ``var`` and coefficient dictionary
-    ``coeff``.
-
-    Not intended for use by normal users.
-    """
     reps = dict(zip(var, (u, v)))
     eq = Add(*[j*i.xreplace(reps) for i, j in coeff.items()])
     return _mexpand(eq) == 0
@@ -1186,7 +1094,7 @@ def diop_DN(D, N, t=symbols("t", integer=True)):
         else:
             return []
 
-    else:  # D > 0
+    else:
         sD, _exact = integer_nthroot(D, 2)
         if _exact:
             if N == 0:
@@ -1205,7 +1113,6 @@ def diop_DN(D, N, t=symbols("t", integer=True)):
                 return sol
 
         elif 1 < N**2 < D:
-            # It is much faster to call `_special_diop_DN`.
             return _special_diop_DN(D, N)
 
         else:
@@ -1270,7 +1177,7 @@ def diop_DN(D, N, t=symbols("t", integer=True)):
                     zs = [i for i in zs if i <= abs(m) // 2 ]
 
                     if abs(m) != 2:
-                        zs = zs + [-i for i in zs if i]  # omit dupl 0
+                        zs = zs + [-i for i in zs if i]
 
                     for z in zs:
 
@@ -1352,11 +1259,6 @@ def _special_diop_DN(D, N):
         Springer, 2015.
     """
 
-    # The following assertion was removed for efficiency, with the understanding
-    #     that this method is not called directly. The parent method, `diop_DN`
-    #     is responsible for performing the appropriate checks.
-    #
-    # assert (1 < N**2 < D) and (not integer_nthroot(D, 2)[1])
 
     sqrt_D = sqrt(D)
     F = [(N, 1)]
@@ -1585,7 +1487,7 @@ def diop_bf_DN(D, N, t=symbols("t", integer=True)):
             L1 += 1
         L2 = integer_nthroot(-int(N*(u + 1)/(2*D)), 2)[0] + 1
 
-    else:  # N = 0
+    else:
         if D < 0:
             return [(0, 0)]
         elif D == 0:
@@ -1792,7 +1694,6 @@ def _transformation_to_DN(var, coeff):
         B, C = _rational_pq(2*a, b)
         A, T = _rational_pq(a, B**2)
 
-        # eq_1 = A*B*X**2 + B*(c*T - A*C**2)*Y**2 + d*T*X + (B*e*T - d*T*C)*Y + f*T*B
         coeff = {X**2: A*B, X*Y: 0, Y**2: B*(c*T - A*C**2), X: d*T, Y: B*e*T - d*T*C, 1: f*T*B}
         A_0, B_0 = _transformation_to_DN([X, Y], coeff)
         return Matrix(2, 2, [S(1)/B, -S(C)/B, 0, 1])*A_0, Matrix(2, 2, [S(1)/B, -S(C)/B, 0, 1])*B_0
@@ -1802,7 +1703,6 @@ def _transformation_to_DN(var, coeff):
             B, C = _rational_pq(2*a, d)
             A, T = _rational_pq(a, B**2)
 
-            # eq_2 = A*X**2 + c*T*Y**2 + e*T*Y + f*T - A*C**2
             coeff = {X**2: A, X*Y: 0, Y**2: c*T, X: 0, Y: e*T, 1: f*T - A*C**2}
             A_0, B_0 = _transformation_to_DN([X, Y], coeff)
             return Matrix(2, 2, [S(1)/B, 0, 0, 1])*A_0, Matrix(2, 2, [S(1)/B, 0, 0, 1])*B_0 + Matrix([-S(C)/B, 0])
@@ -1812,14 +1712,11 @@ def _transformation_to_DN(var, coeff):
                 B, C = _rational_pq(2*c, e)
                 A, T = _rational_pq(c, B**2)
 
-                # eq_3 = a*T*X**2 + A*Y**2 + f*T - A*C**2
                 coeff = {X**2: a*T, X*Y: 0, Y**2: A, X: 0, Y: 0, 1: f*T - A*C**2}
                 A_0, B_0 = _transformation_to_DN([X, Y], coeff)
                 return Matrix(2, 2, [1, 0, 0, S(1)/B])*A_0, Matrix(2, 2, [1, 0, 0, S(1)/B])*B_0 + Matrix([0, -S(C)/B])
 
             else:
-                # TODO: pre-simplification: Not necessary but may simplify
-                # the equation.
 
                 return Matrix(2, 2, [S(1)/a, 0, 0, 1]), Matrix([0, 0])
 
@@ -1886,13 +1783,6 @@ def _find_DN(var, coeff):
 
 
 def check_param(x, y, a, t):
-    """
-    If there is a number modulo ``a`` such that ``x`` and ``y`` are both
-    integers, then return a parametric representation for ``x`` and ``y``
-    else return (None, None).
-
-    Here ``x`` and ``y`` are functions of ``t``.
-    """
     from sympy.simplify.simplify import clear_coefficients
 
     if x.is_number and not x.is_Integer:
@@ -1906,7 +1796,6 @@ def check_param(x, y, a, t):
     if a % c.q:
         return (None, None)
 
-    # clear_coefficients(mx + b, R)[1] -> (R - b)/m
     eq = clear_coefficients(x, m)[1] - clear_coefficients(y, n)[1]
     junk, eq = eq.as_content_primitive()
 
@@ -1960,14 +1849,6 @@ def _diop_ternary_quadratic(_var, coeff):
     x, y, z = _var
     var = [x, y, z]
 
-    # Equations of the form B*x*y + C*z*x + E*y*z = 0 and At least two of the
-    # coefficients A, B, C are non-zero.
-    # There are infinitely many solutions for the equation.
-    # Ex: (0, 0, t), (0, t, 0), (t, 0, 0)
-    # Equation can be re-written as y*(B*x + E*z) = -C*x*z and we can find rather
-    # unobvious solutions. Set y = -C and B*x + E*z = x*z. The latter can be solved by
-    # using methods for binary quadratic diophantine equations. Let's select the
-    # solution which minimizes |x| + |z|
 
     if not any(coeff[i**2] for i in var):
         if coeff[x*z]:
@@ -1989,7 +1870,6 @@ def _diop_ternary_quadratic(_var, coeff):
         return _remove_gcd(x_0, y_0, z_0)
 
     if coeff[x**2] == 0:
-        # If the coefficient of x is zero change the variables
         if coeff[y**2] == 0:
             var[0], var[2] = _var[2], _var[0]
             z_0, y_0, x_0 = _diop_ternary_quadratic(var, coeff)
@@ -2000,7 +1880,6 @@ def _diop_ternary_quadratic(_var, coeff):
 
     else:
         if coeff[x*y] or coeff[x*z]:
-        # Apply the transformation x --> X - (B*y + C*z)/(2*A)
             A = coeff[x**2]
             B = coeff[x*y]
             C = coeff[x*z]
@@ -2028,7 +1907,6 @@ def _diop_ternary_quadratic(_var, coeff):
         elif coeff[z*y] != 0:
             if coeff[y**2] == 0:
                 if coeff[z**2] == 0:
-                    # Equations of the form A*x**2 + E*yz = 0.
                     A = coeff[x**2]
                     E = coeff[y*z]
 
@@ -2037,30 +1915,20 @@ def _diop_ternary_quadratic(_var, coeff):
                     x_0, y_0, z_0 = b, a, b
 
                 else:
-                    # Ax**2 + E*y*z + F*z**2  = 0
                     var[0], var[2] = _var[2], _var[0]
                     z_0, y_0, x_0 = _diop_ternary_quadratic(var, coeff)
 
             else:
-                # A*x**2 + D*y**2 + E*y*z + F*z**2 = 0, C may be zero
                 var[0], var[1] = _var[1], _var[0]
                 y_0, x_0, z_0 = _diop_ternary_quadratic(var, coeff)
 
         else:
-            # Ax**2 + D*y**2 + F*z**2 = 0, C may be zero
             x_0, y_0, z_0 = _diop_ternary_quadratic_normal(var, coeff)
 
     return _remove_gcd(x_0, y_0, z_0)
 
 
 def transformation_to_normal(eq):
-    """
-    Returns the transformation Matrix that converts a general ternary
-    quadratic equation `eq` (`ax^2 + by^2 + cz^2 + dxy + eyz + fxz`)
-    to a form without cross terms: `ax^2 + by^2 + cz^2 = 0`. This is
-    not used in solving ternary quadratics; it is only implemented for
-    the sake of completeness.
-    """
     var, coeff, diop_type = classify_diop(eq, _dict=False)
 
     if diop_type in (
@@ -2071,16 +1939,15 @@ def transformation_to_normal(eq):
 
 def _transformation_to_normal(var, coeff):
 
-    _var = list(var)  # copy
+    _var = list(var)
     x, y, z = var
 
     if not any(coeff[i**2] for i in var):
-        # https://math.stackexchange.com/questions/448051/transform-quadratic-ternary-form-to-normal-form/448065#448065
         a = coeff[x*y]
         b = coeff[y*z]
         c = coeff[x*z]
         swap = False
-        if not a:  # b can't be 0 or else there aren't 3 vars
+        if not a:
             swap = True
             a, b = b, a
         T = Matrix(((1, 1, -b/a), (1, -1, -c/a), (0, 0, 1)))
@@ -2090,7 +1957,6 @@ def _transformation_to_normal(var, coeff):
         return T
 
     if coeff[x**2] == 0:
-        # If the coefficient of x is zero change the variables
         if coeff[y**2] == 0:
             _var[0], _var[2] = var[2], var[0]
             T = _transformation_to_normal(_var, coeff)
@@ -2105,7 +1971,6 @@ def _transformation_to_normal(var, coeff):
             T.col_swap(0, 1)
             return T
 
-    # Apply the transformation x --> X - (B*Y + C*Z)/(2*A)
     if coeff[x*y] != 0 or coeff[x*z] != 0:
         A = coeff[x**2]
         B = coeff[x*y]
@@ -2129,12 +1994,9 @@ def _transformation_to_normal(var, coeff):
     elif coeff[y*z] != 0:
         if coeff[y**2] == 0:
             if coeff[z**2] == 0:
-                # Equations of the form A*x**2 + E*yz = 0.
-                # Apply transformation y -> Y + Z ans z -> Y - Z
                 return Matrix(3, 3, [1, 0, 0, 0, 1, 1, 0, 1, -1])
 
             else:
-                # Ax**2 + E*y*z + F*z**2  = 0
                 _var[0], _var[2] = var[2], var[0]
                 T = _transformation_to_normal(_var, coeff)
                 T.row_swap(0, 2)
@@ -2142,7 +2004,6 @@ def _transformation_to_normal(var, coeff):
                 return T
 
         else:
-            # A*x**2 + D*y**2 + E*y*z + F*z**2 = 0, F may be zero
             _var[0], _var[1] = var[1], var[0]
             T = _transformation_to_normal(_var, coeff)
             T.row_swap(0, 1)
@@ -2193,21 +2054,16 @@ def parametrize_ternary_quadratic(eq):
 
 
 def _parametrize_ternary_quadratic(solution, _var, coeff):
-    # called for a*x**2 + b*y**2 + c*z**2 + d*x*y + e*y*z + f*x*z = 0
     assert 1 not in coeff
 
     x_0, y_0, z_0 = solution
 
-    v = list(_var)  # copy
+    v = list(_var)
 
     if x_0 is None:
         return (None, None, None)
 
     if solution.count(0) >= 2:
-        # if there are 2 zeros the equation reduces
-        # to k*X**2 == 0 where X is x, y, or z so X must
-        # be zero, too. So there is only the trivial
-        # solution.
         return (None, None, None)
 
     if x_0 == 0:
@@ -2287,7 +2143,6 @@ def _diop_ternary_quadratic_normal(var, coeff):
     A = -a_2*c_2
     B = -b_2*c_2
 
-    # If following two conditions are satisfied then there are no solutions
     if A < 0 and B < 0:
         return (None, None, None)
 
@@ -2305,7 +2160,6 @@ def _diop_ternary_quadratic_normal(var, coeff):
 
     x_0, y_0, z_0 = _remove_gcd(x_0, y_0, z_0)
 
-    # Holzer reduction
     if sign(a) == sign(b):
         x_0, y_0, z_0 = holzer(x_0, y_0, z_0, abs(a_2), abs(b_2), abs(c_2))
     elif sign(a) == sign(c):
@@ -2410,12 +2264,6 @@ def square_factor(a):
 
 
 def reconstruct(A, B, z):
-    """
-    Reconstruct the `z` value of an equivalent solution of `ax^2 + by^2 + cz^2`
-    from the `z` value of a solution of the square-free normal form of the
-    equation, `a'*x^2 + b'*y^2 + c'*z^2`, where `a'`, `b'` and `c'` are square
-    free and `gcd(a', b', c') == 1`.
-    """
     f = factorint(igcd(A, B))
     for p, e in f.items():
         if e != 1:
@@ -2468,7 +2316,7 @@ def ldescent(A, B):
     if B == 1:
         return (1, 0, 1)
 
-    if B == -1:  # and A == -1
+    if B == -1:
         return
 
     r = sqrt_mod(A, B)
@@ -2547,23 +2395,6 @@ def descent(A, B):
 
 
 def gaussian_reduce(w, a, b):
-    r"""
-    Returns a reduced solution `(x, z)` to the congruence
-    `X^2 - aZ^2 \equiv 0 \ (mod \ b)` so that `x^2 + |a|z^2` is minimal.
-
-    Details
-    =======
-
-    Here ``w`` is a solution of the congruence `x^2 \equiv a \ (mod \ b)`
-
-    References
-    ==========
-
-    .. [1] Gaussian lattice Reduction [online]. Available:
-           http://home.ie.cuhk.edu.hk/~wkshum/wordpress/?p=404
-    .. [2] Efficient Solution of Rational Conices, J. E. Cremona and D. Rusin,
-           Mathematics of Computation, Volume 00, Number 0.
-    """
     u = (0, 1)
     v = (1, 0)
 
@@ -2588,44 +2419,17 @@ def gaussian_reduce(w, a, b):
 
 
 def dot(u, v, w, a, b):
-    r"""
-    Returns a special dot product of the vectors `u = (u_{1}, u_{2})` and
-    `v = (v_{1}, v_{2})` which is defined in order to reduce solution of
-    the congruence equation `X^2 - aZ^2 \equiv 0 \ (mod \ b)`.
-    """
     u_1, u_2 = u
     v_1, v_2 = v
     return (w*u_1 + b*u_2)*(w*v_1 + b*v_2) + abs(a)*u_1*v_1
 
 
 def norm(u, w, a, b):
-    r"""
-    Returns the norm of the vector `u = (u_{1}, u_{2})` under the dot product
-    defined by `u \cdot v = (wu_{1} + bu_{2})(w*v_{1} + bv_{2}) + |a|*u_{1}*v_{1}`
-    where `u = (u_{1}, u_{2})` and `v = (v_{1}, v_{2})`.
-    """
     u_1, u_2 = u
     return sqrt(dot((u_1, u_2), (u_1, u_2), w, a, b))
 
 
 def holzer(x, y, z, a, b, c):
-    r"""
-    Simplify the solution `(x, y, z)` of the equation
-    `ax^2 + by^2 = cz^2` with `a, b, c > 0` and `z^2 \geq \mid ab \mid` to
-    a new reduced solution `(x', y', z')` such that `z'^2 \leq \mid ab \mid`.
-
-    The algorithm is an interpretation of Mordell's reduction as described
-    on page 8 of Cremona and Rusin's paper [1]_ and the work of Mordell in
-    reference [2]_.
-
-    References
-    ==========
-
-    .. [1] Efficient Solution of Rational Conices, J. E. Cremona and D. Rusin,
-           Mathematics of Computation, Volume 00, Number 0.
-    .. [2] Diophantine Equations, L. J. Mordell, page 48.
-
-    """
 
     if _odd(c):
         k = 2*c
@@ -2636,14 +2440,12 @@ def holzer(x, y, z, a, b, c):
     step = 0
     while True:
         t1, t2, t3 = a*x**2, b*y**2, c*z**2
-        # check that it's a solution
         if t1 + t2 != t3:
             if step == 0:
                 raise ValueError('bad starting solution')
             break
         x_0, y_0, z_0 = x, y, z
         if max(t1, t2, t3) <= small:
-            # Holzer condition
             break
 
         uv = u, v = base_solution_linear(k, y_0, -x_0)
@@ -2656,7 +2458,7 @@ def holzer(x, y, z, a, b, c):
             w = _nint_or_floor(p, q)
             assert abs(w - r) <= S.Half
         else:
-            w = p//q  # floor
+            w = p//q
             if _odd(a*u + b*v + c*w):
                 w += 1
             assert abs(w - r) <= S.One
@@ -2777,7 +2579,6 @@ def diop_general_sum_of_squares(eq, limit=1):
 
 
 def _diop_general_sum_of_squares(var, k, limit=1):
-    # solves Eq(sum(i**2 for i in var), k)
     n = len(var)
     if n < 3:
         raise ValueError('n must be greater than 2')
@@ -2838,7 +2639,6 @@ def diop_general_sum_of_even_powers(eq, limit=1):
 
 
 def _diop_general_sum_of_even_powers(var, p, n, limit=1):
-    # solves Eq(sum(i**2 for i in var), n)
     k = len(var)
 
     s = set()
@@ -2861,9 +2661,6 @@ def _diop_general_sum_of_even_powers(var, p, n, limit=1):
     return s
 
 
-## Functions below this comment can be more suitably grouped under
-## an Additive number theory module rather than the Diophantine
-## equation module.
 
 
 def partition(n, k=None, zeros=False):
@@ -2960,7 +2757,7 @@ def prime_as_sum_of_two_squares(p):
     while b**2 > p:
         a, b = b, a % b
 
-    return (int(a % b), int(b))  # convert from long
+    return (int(a % b), int(b))
 
 
 def sum_of_three_squares(n):
@@ -3182,14 +2979,14 @@ def power_representation(n, p, k, zeros=False):
             '''Todd G. Will, "When Is n^2 a Sum of k Squares?", [online].
                 Available: https://www.maa.org/sites/default/files/Will-MMz-201037918.pdf'''
             return
-        if feasible is 1:  # it's prime and k == 2
+        if feasible is 1:
             yield prime_as_sum_of_two_squares(n)
             return
 
     if k == 2 and p > 2:
         be = perfect_power(n)
         if be and be[1] % p == 0:
-            return  # Fermat: a**n + b**n = c**n has no solution for n > 2
+            return
 
     if n >= k:
         a = integer_nthroot(n - (k - 1), p)[0]
@@ -3269,12 +3066,6 @@ def sum_of_squares(n, k, zeros=False):
 
 
 def _can_do_sum_of_squares(n, k):
-    """Return True if n can be written as the sum of k squares,
-    False if it can't, or 1 if k == 2 and n is prime (in which
-    case it *can* be written as a sum of two squares). A False
-    is returned only if it can't be written as k-squares, even
-    if 0s are allowed.
-    """
     if k < 1:
         return False
     if n < 0:
@@ -3288,19 +3079,15 @@ def _can_do_sum_of_squares(n, k):
             return True
         if isprime(n):
             if n % 4 == 1:
-                return 1  # signal that it was prime
+                return 1
             return False
         else:
             f = factorint(n)
             for p, m in f.items():
-                # we can proceed iff no prime factor in the form 4*k + 3
-                # has an odd multiplicity
                 if (p % 4 == 3) and m % 2:
                     return False
             return True
     if k == 3:
         if (n//4**multiplicity(4, n)) % 8 == 7:
             return False
-    # every number can be written as a sum of 4 squares; for k > 4 partitions
-    # can be 0
     return True

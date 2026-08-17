@@ -1,0 +1,3 @@
+sideword/1  sympy/matrices/expressions/trace.py  2 records  ~70 tok
+Trace._eval_derivative_matrix_lines#for:lr in r/if:lr.higher == 1/else/assign:lr.higher lead  1L
+Trace.doit#if:kwargs.get('deep', True)/else/if:isinstance(self.arg, MatrixBase) lead  1L

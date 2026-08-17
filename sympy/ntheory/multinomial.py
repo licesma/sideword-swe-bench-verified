@@ -96,12 +96,10 @@ def multinomial_coefficients(m, n):
     t = [n] + [0] * (m - 1)
     r = {tuple(t): 1}
     if n:
-        j = 0  # j will be the leftmost nonzero position
+        j = 0
     else:
         j = m
-    # enumerate tuples in co-lex order
     while j < m - 1:
-        # compute next tuple
         tj = t[j]
         if j:
             t[j] = 0
@@ -116,8 +114,6 @@ def multinomial_coefficients(m, n):
             start = j + 1
             v = r[tuple(t)]
             t[j] += 1
-        # compute the value
-        # NB: the initialization of v was done above
         for k in range(start, m):
             if t[k]:
                 t[k] -= 1
@@ -168,12 +164,10 @@ def multinomial_coefficients_iterator(m, n, _tuple=tuple):
         b = _tuple(filter(None, t1))
         yield (t1, mc[b])
         if n:
-            j = 0  # j will be the leftmost nonzero position
+            j = 0
         else:
             j = m
-        # enumerate tuples in co-lex order
         while j < m - 1:
-            # compute next tuple
             tj = t[j]
             if j:
                 t[j] = 0

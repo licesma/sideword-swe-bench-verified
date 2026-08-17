@@ -1,0 +1,105 @@
+sideword/1  sympy/core/power.py  104 records  ~5340 tok
+isqrt                                                     doc    1L
+integer_nthroot#try                                       lead   2L
+integer_nthroot#if:guess > 2**50/assign:xprev, x          lead   1L
+integer_nthroot#assign:t                                  lead   1L
+integer_nthroot#return/item:int(x)/arg:x                  trail  1L
+Pow                                                       doc    82L
+Pow.__new__#if:evaluate/if:e is S.Zero/elif:(b.is_Symbol or b.is_number) and (e.is_Symbol or e.is_number) and e.is_integer and _coeff_isneg(b) lead   1L
+Pow.__new__#if:evaluate/if:S.NaN in (b, e)                trail  1L
+Pow.__new__#if:evaluate/if:S.NaN in (b, e)/else/if:not e.is_Atom and b is not S.Exp1 and not isinstance(b, exp_polar) lead   1L
+Pow._eval_power#if:b is S.NaN/return                      trail  1L
+Pow._eval_power#if:other.is_integer/elif:b.is_polar       trail  1L
+Pow._eval_power._half                                     lead   1L
+Pow._eval_power._half                                     doc    2L
+Pow._eval_power._n2                                       doc    2L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real lead   1L
+Pow._eval_power._n2#try/except:PrecisionExhausted         post   2L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:e == -1 lead   1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:e == -1/if:_half(other) lead   1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:(abs(e) < 1) == True or e == 1/assign:s trail  1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:(abs(e) < 1) == True or e == 1/elif:b.is_nonnegative/assign:s trail  1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:(abs(e) < 1) == True or e == 1/elif:re(b).is_nonnegative and (abs(e) < 2) == True/assign:s trail  1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/if:(abs(e) < 1) == True or e == 1/elif:fuzzy_not(im(b).is_zero) and abs(e) == 2/assign:s trail  1L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/else/try lead   3L
+Pow._eval_power#if:other.is_integer/elif:e.is_real is not None/if:e.is_real/else/try/if:s.is_real and _n2(sign(s) - s) == 0 lead   2L
+Pow._eval_Mod#if:self.exp.is_integer and self.exp.is_positive/if:self.base.is_Integer and self.exp.is_Integer and q.is_Integer/assign:mb lead   4L
+Pow._eval_is_zero#if:self.base.is_zero/else/return        lead   1L
+Pow._eval_is_integer#if:b.is_rational/if:b.is_integer is False and e.is_positive/return trail  1L
+Pow._eval_is_real#if:real_b is False                      trail  1L
+Pow._eval_is_imaginary#if:self.exp.is_imaginary/if:imlog is not None/return trail  1L
+Pow._eval_is_imaginary#if:self.base.is_real is False      trail  1L
+Pow._eval_is_prime                                        doc    3L
+Pow._eval_is_composite                                    doc    3L
+Pow._eval_subs._check                                     doc    16L
+Pow._eval_subs._check#if:terms1 == terms2/if:old.is_commutative/assign:pow lead   1L
+Pow._eval_subs._check#if:terms1 == terms2/if:old.is_commutative/else/if:not isinstance(terms1, tuple) lead   1L
+Pow._eval_subs._check#if:terms1 == terms2/if:old.is_commutative/else/try/assign:pow, remainder lead   1L
+Pow._eval_subs._check#if:terms1 == terms2/if:old.is_commutative/else/try/except:ValueError/pass lead   1L
+Pow._eval_subs#if:isinstance(old, self.func) and self.exp == old.exp lead   1L
+Pow._eval_subs#if:isinstance(old, self.func) and self.base == old.base/if:self.exp.is_Add is False/if:ok/assign:result lead   1L
+Pow._eval_subs#if:isinstance(old, self.func) and self.base == old.base/if:self.exp.is_Add is False/else trail  1L
+Pow._eval_subs#if:isinstance(old, self.func) and self.base == old.base/if:self.exp.is_Add is False/else/assign:oarg lead   1L
+Pow._eval_subs#if:isinstance(old, self.func) and self.base == old.base/if:self.exp.is_Add is False/else/for:a in self.exp.args/if:ok/elif:not old.is_commutative and not newa.is_integer/return lead   2L
+Pow._eval_subs#if:isinstance(old, exp) and self.exp.is_real and self.base.is_positive/if:ok/assign:result/arg:new trail  1L
+Pow._eval_expand_power_exp                                doc    1L
+Pow._eval_expand_power_base                               doc    1L
+Pow._eval_expand_power_base#if:nc                         lead   3L
+Pow._eval_expand_power_base#assign:other, maybe_real      lead   1L
+Pow._eval_expand_power_base#if:force or e.is_integer      lead   1L
+Pow._eval_expand_power_base#if:force or e.is_integer/assign:cargs lead   1L
+Pow._eval_expand_power_base#if:force or e.is_integer/assign:other post   3L
+Pow._eval_expand_power_base#if:force or e.is_integer/else/if:len(neg) > 1 lead   2L
+Pow._eval_expand_multinomial                              doc    1L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/if:base.is_commutative/if:order_terms/assign:f lead   1L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/if:base.is_commutative/if:base.is_number/assign:a, b lead   2L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/if:base.is_commutative/import:sympy lead   5L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/if:base.is_commutative/return lead   2L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/if:base.is_commutative/else/if:n == 2/else/if:multi.is_Add/else/return lead   1L
+Pow._eval_expand_multinomial#if:exp.is_Rational and exp.p > 0 and base.is_Add/elif:exp.is_Rational and exp.p < 0 and base.is_Add and abs(exp.p) > exp.q/return post   2L
+Pow.as_real_imag#if:self.exp.is_Integer/if:exp >= 0/if:re.is_Number and im.is_Number/assign:expr lead   1L
+Pow.as_real_imag#if:self.exp.is_Integer/if:exp >= 0/assign:expr/arg:(a + b)**exp trail  1L
+Pow.as_real_imag#if:self.exp.is_Integer/if:exp >= 0/else/if:re.is_Number and im.is_Number/assign:expr lead   1L
+Pow.as_real_imag#if:self.exp.is_Integer/assign:r~1        lead   1L
+Pow.as_real_imag#if:self.exp.is_Integer/assign:r~2        lead   1L
+Pow.as_real_imag#if:self.exp.is_Integer/elif:self.exp.is_Rational/assign:r lead   3L
+Pow._eval_is_rational#assign:p/arg:*self.as_base_exp()    trail  1L
+Pow._eval_is_rational#if:e.is_Rational and b.is_Rational/return lead   2L
+Pow._eval_is_rational#if:e.is_integer/if:b.is_rational/if:b == e trail  1L
+Pow._eval_is_algebraic._is_one#try/except:ValueError/return lead   1L
+Pow._eval_rewrite_as_exp#if:base.has(Symbol)/return       lead   2L
+Pow.as_numer_denom#assign:neg_exp                         lead   2L
+Pow.as_numer_denom#if:not (d.is_real or int_exp)          lead   5L
+Pow.matches#if:expr is S.One                              lead   1L
+Pow.matches#if:not isinstance(expr, Expr)                 lead   1L
+Pow.matches#assign:sb, se                                 lead   1L
+Pow._eval_nseries#import:sympy                            lead   7L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/return         lead   2L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/return/arg:self.func(b._eval_nseries(x, n=n, logx=logx), e)/arg:b._eval_nseries(x, n=n, logx=logx) post   3L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/elif:e is S.NegativeOne/assign:rest lead   1L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/elif:e is S.NegativeOne/if:l.is_Rational and l > 0/elif:l == 0/if:k == 0/return lead   2L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/else/assign:nuse, denominator lead   4L
+Pow._eval_nseries#if:e.is_Integer/if:e > 0/else/return    lead   1L
+Pow._eval_nseries#assign:bx                               lead   1L
+Pow._eval_nseries.e2int                                   lead   2L
+Pow._eval_nseries.e2int                                   doc    2L
+Pow._eval_nseries.e2int#if:not infinite/try               lead   2L
+Pow._eval_nseries.e2int#if:not infinite/try/except:TypeError/try lead   1L
+Pow._eval_nseries.e2int#if:not infinite/try/except:TypeError/try/assign:n trail  1L
+Pow._eval_nseries.e2int#if:not infinite/try/except:TypeError/try/except:TypeError/pass trail  1L
+Pow._eval_nseries#if:infinite and (b0 is S.One or b0.has(Symbol))/if:b0 is S.One lead   1L
+Pow._eval_nseries#if:b0 is S.Zero or b0.is_infinite/if:infinite is not False/return trail  1L
+Pow._eval_nseries#if:b0 is S.Zero or b0.is_infinite/if:not ei.is_number trail  1L
+Pow._eval_nseries#if:b0 is S.Zero or b0.is_infinite/if:e.is_real and e.is_positive/try lead   4L
+Pow._eval_nseries#if:b0 is S.Zero or b0.is_infinite/if:terms.is_Add/return lead   1L
+Pow._eval_nseries#if:b0 is S.Zero or b0.is_infinite/if:bs.is_Add/assign:c lead   1L
+Pow._eval_nseries#assign:o2                               lead   2L
+Pow._eval_nseries#if:infinite/assign:r                    lead   2L
+Pow._taylor_term                                          trail  1L
+Pow.as_content_primitive#if:b.is_Rational/assign:h, t     lead   10L
+Pow.as_content_primitive#if:e.is_Rational and b.is_Mul    lead   1L
+Pow.as_content_primitive#if:e.is_Rational and b.is_Mul/assign:h, t/arg:radical trail  1L
+Pow.as_content_primitive#if:e.is_Rational and b.is_Mul/assign:c, m/arg:h trail  1L
+Pow.as_content_primitive#if:e.is_Rational and b.is_Mul/if:m is S.One or me == e trail  1L
+Pow.as_content_primitive#if:e.is_Rational and b.is_Mul/if:m is S.One or me == e/return lead   5L
+Pow.is_constant#if:bz                                     trail  1L

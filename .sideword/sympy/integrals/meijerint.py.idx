@@ -1,0 +1,169 @@
+sideword/1  sympy/integrals/meijerint.py  168 records  ~6980 tok
+<module>                                                  doc     27L
+z                                                         lead    1L
+_has#assign:res                                           lead    2L
+_create_lookup_table                                      doc     1L
+_create_lookup_table#import:sympy~1                       lead    1L
+_create_lookup_table#import:sympy~2                       lead    1L
+_create_lookup_table#call:add~1                           lead    1L
+_create_lookup_table.A1                                   lead    1L
+_create_lookup_table.tmpadd~1#call:add                    lead    1L
+_create_lookup_table.tmpadd~2                             lead    1L
+_create_lookup_table#call:tmpadd~8/arg:S(1)/2             post    1L
+_create_lookup_table#call:add~8                           lead    1L
+_create_lookup_table#call:add~9                           lead    2L
+_create_lookup_table#call:add~11                          lead    2L
+_create_lookup_table#call:add~13                          lead    1L
+_create_lookup_table.make_log1                            lead    1L
+_create_lookup_table#call:addi~1                          lead    3L
+_create_lookup_table#call:addi~5                          post    3L
+_create_lookup_table#import:sympy~3                       lead~1  2L
+_create_lookup_table#import:sympy~3                       lead~2  1L
+_create_lookup_table#call:add~14                          lead    1L
+_create_lookup_table#call:add~16                          lead    1L
+_create_lookup_table#call:add~18                          lead    1L
+_create_lookup_table#call:add~19                          lead    1L
+_create_lookup_table#call:add~20                          lead    1L
+_create_lookup_table#call:add~21                          lead    2L
+_create_lookup_table#call:add~22                          lead    1L
+_create_lookup_table#import:sympy~4                       lead    1L
+_create_lookup_table#call:add~24                          lead    1L
+_create_lookup_table#call:add~25                          lead~1  8L
+_create_lookup_table#call:add~25                          lead~2  1L
+_create_lookup_table#call:add~26                          lead~1  22L
+_create_lookup_table#call:add~26                          lead~2  2L
+_create_lookup_table#call:add~26/arg:besseli(a, t)/arg:a  post    1L
+_create_lookup_table#call:add~27                          lead    1L
+_create_lookup_table#call:add~27/arg:besselk(a, t)/arg:a  post    1L
+_create_lookup_table#import:sympy~5                       lead    1L
+<module>#import:sympy.utilities.timeutils                 lead    3L
+_mytype                                                   doc     1L
+_CoeffExpValueError                                       doc     3L
+_functions                                                doc     1L
+_mul_args                                                 doc     7L
+_inflate_g                                                doc     2L
+_inflate_g.inflate                                        lead    2L
+_inflate_g.inflate                                        doc     1L
+_flip_g                                                   doc     2L
+_flip_g.tr                                                lead    1L
+_inflate_fox_h                                            doc     10L
+_inflate_fox_h#assign:D, g                                lead    3L
+_dummy                                                    doc     5L
+_dummy_                                                   doc     4L
+_is_analytic                                              doc     2L
+_condsimp#assign:rules/item:(And(abs(arg(p)) <= pi, abs(arg(p) - 2*pi) <= pi), Eq(arg(p) - pi, 0)) lead    2L
+_condsimp#while:change                                    post    1L
+_eval_cond                                                doc     1L
+_my_principal_branch                                      lead    3L
+_my_principal_branch                                      doc     5L
+_rewrite_saxena_1                                         doc     5L
+_rewrite_saxena_1#assign:C                                lead    1L
+_rewrite_saxena_1#assign:C                                post    1L
+_check_antecedents_1                                      doc     10L
+_check_antecedents_1#import:sympy                         lead    1L
+_check_antecedents_1#assign:case1                         lead    1L
+_check_antecedents_1#assign:extra~2                       lead    1L
+_check_antecedents_1#assign:extra~3                       lead    1L
+_check_antecedents_1#assign:case_extra~1                  lead~1  1L
+_check_antecedents_1#assign:case_extra~1                  lead~2  3L
+_check_antecedents_1#return                               lead    2L
+_int0oo_1#import:sympy                                    lead    1L
+_int0oo_1#for:b in g.bm                                   lead    1L
+_rewrite_saxena#assign:exp                                lead    2L
+_check_antecedents                                        doc     1L
+_check_antecedents#import:sympy~2/item:arg                post    3L
+_check_antecedents#assign:sigma, _                        lead    7L
+_check_antecedents#assign:z0                              lead    11L
+_check_antecedents._cond                                  doc     9L
+_check_antecedents#if:zos == 1/zso/else/assign:c14~2      lead    7L
+_check_antecedents#try/if:_eval_cond(lambda_c > 0) != False lead    1L
+_check_antecedents#assign:conds~1                         lead    1L
+_check_antecedents#assign:conds~2/item:And(m*n*s*t != 0, bstar.is_positive is True, cstar.is_positive is True, c1, c2, c3, c10, c12)/arg:c12 trail   1L
+_check_antecedents#assign:conds~3/item:And(Eq(u, v), Eq(bstar, 0), cstar.is_positive is True, sigma.is_positive is True, re(rho) < 1, c1, c2, c3, c12)/arg:c1 trail   1L
+_check_antecedents#assign:conds~4/item:And(Eq(p, q), Eq(cstar, 0), bstar.is_positive is True, omega.is_positive is True, re(mu) < 1, c1, c2, c3, c10)/arg:c1 trail   1L
+_check_antecedents#assign:conds~5/item:And(Eq(p, q), Eq(u, v), Eq(bstar, 0), Eq(cstar, 0), sigma.is_positive is True, omega.is_positive is True, re(mu) < 1, re(rho) < 1, Ne(sigma, omega), c1, c2, c3)/arg:Ne(sigma, omega)/arg:sigma trail   1L
+_check_antecedents#assign:conds~6/item:And(Eq(p, q), Eq(u, v), Eq(bstar, 0), Eq(cstar, 0), sigma.is_positive is True, omega.is_positive is True, re(mu + rho) < 1, Ne(omega, sigma), c1, c2, c3)/arg:Ne(omega, sigma)/arg:omega trail   1L
+_check_antecedents#assign:conds~7/item:And(p > q, s.is_positive is True, bstar.is_positive is True, cstar >= 0, c1, c2, c3, c5, c10, c13)/arg:c1 trail   1L
+_check_antecedents#assign:conds~8/item:And(p < q, t.is_positive is True, bstar.is_positive is True, cstar >= 0, c1, c2, c3, c4, c10, c13)/arg:c1 trail   1L
+_check_antecedents#assign:conds~9/item:And(u > v, m.is_positive is True, cstar.is_positive is True, bstar >= 0, c1, c2, c3, c7, c11, c12)/arg:c1 trail   1L
+_check_antecedents#assign:conds~10/item:And(u < v, n.is_positive is True, cstar.is_positive is True, bstar >= 0, c1, c2, c3, c6, c11, c12)/arg:c1 trail   1L
+_check_antecedents#assign:conds~11/item:And(p > q, Eq(u, v), Eq(bstar, 0), cstar >= 0, sigma.is_positive is True, re(rho) < 1, c1, c2, c3, c5, c13)/arg:re(rho) < 1 trail   1L
+_check_antecedents#assign:conds~12/item:And(p < q, Eq(u, v), Eq(bstar, 0), cstar >= 0, sigma.is_positive is True, re(rho) < 1, c1, c2, c3, c4, c13)/arg:re(rho) < 1 trail   1L
+_check_antecedents#assign:conds~13/item:And(Eq(p, q), u > v, bstar >= 0, Eq(cstar, 0), omega.is_positive is True, re(mu) < 1, c1, c2, c3, c7, c11)/arg:re(mu) < 1 trail   1L
+_check_antecedents#assign:conds~14/item:And(Eq(p, q), u < v, bstar >= 0, Eq(cstar, 0), omega.is_positive is True, re(mu) < 1, c1, c2, c3, c6, c11)/arg:re(mu) < 1 trail   1L
+_check_antecedents#assign:conds~15/item:And(p < q, u > v, bstar >= 0, cstar >= 0, c1, c2, c3, c4, c7, c11, c13)/arg:c1 trail   1L
+_check_antecedents#assign:conds~16/item:And(p > q, u < v, bstar >= 0, cstar >= 0, c1, c2, c3, c5, c6, c11, c13)/arg:c1 trail   1L
+_check_antecedents#assign:conds~17/item:And(p > q, u > v, bstar >= 0, cstar >= 0, c1, c2, c3, c5, c7, c8, c11, c13, c14)/arg:c1 trail   1L
+_check_antecedents#assign:conds~18/item:And(p < q, u < v, bstar >= 0, cstar >= 0, c1, c2, c3, c4, c6, c9, c11, c13, c14)/arg:c1 trail   1L
+_check_antecedents#assign:conds~19/item:And(Eq(t, 0), s.is_positive is True, bstar.is_positive is True, phi.is_positive is True, c1, c2, c10)/arg:Eq(t, 0)/arg:t trail   1L
+_check_antecedents#assign:conds~20/item:And(Eq(s, 0), t.is_positive is True, bstar.is_positive is True, phi.is_negative is True, c1, c3, c10)/arg:Eq(s, 0)/arg:s trail   1L
+_check_antecedents#assign:conds~21/item:And(Eq(n, 0), m.is_positive is True, cstar.is_positive is True, phi.is_negative is True, c1, c2, c12)/arg:Eq(n, 0)/arg:n trail   1L
+_check_antecedents#assign:conds~22/item:And(Eq(m, 0), n.is_positive is True, cstar.is_positive is True, phi.is_positive is True, c1, c3, c12)/arg:Eq(m, 0)/arg:m trail   1L
+_check_antecedents#assign:conds~23/item:And(Eq(s*t, 0), bstar.is_positive is True, cstar.is_positive is True, c1, c2, c3, c10, c12)/arg:c1 trail   1L
+_check_antecedents#assign:conds~24/item:And(Eq(m*n, 0), bstar.is_positive is True, cstar.is_positive is True, c1, c2, c3, c10, c12)/arg:c1 trail   1L
+_check_antecedents#assign:mt1_exists                      lead    6L
+_check_antecedents#assign:r                               lead    2L
+_check_antecedents#assign:conds~29/item:And(m + n > p, Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True, cstar.is_negative is True, abs(arg(omega)) < (m + n - p + 1)*pi, c1, c2, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~30/item:And(m + n > q, Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True, cstar.is_negative is True, abs(arg(omega)) < (m + n - q + 1)*pi, c1, c3, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~31/item:And(Eq(p, q - 1), Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True, cstar >= 0, cstar*pi < abs(arg(omega)), c1, c2, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~32/item:And(Eq(p, q + 1), Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True, cstar >= 0, cstar*pi < abs(arg(omega)), c1, c3, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~33/item:And(p < q - 1, Eq(t, 0), Eq(phi, 0), s.is_positive is True, bstar.is_positive is True, cstar >= 0, cstar*pi < abs(arg(omega)), abs(arg(omega)) < (m + n - p + 1)*pi, c1, c2, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~34/item:And( p > q + 1, Eq(s, 0), Eq(phi, 0), t.is_positive is True, bstar.is_positive is True, cstar >= 0, cstar*pi < abs(arg(omega)), abs(arg(omega)) < (m + n - q + 1)*pi, c1, c3, c10, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~35/item:And(Eq(n, 0), Eq(phi, 0), s + t > 0, m.is_positive is True, cstar.is_positive is True, bstar.is_negative is True, abs(arg(sigma)) < (s + t - u + 1)*pi, c1, c2, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~36/item:And(Eq(m, 0), Eq(phi, 0), s + t > v, n.is_positive is True, cstar.is_positive is True, bstar.is_negative is True, abs(arg(sigma)) < (s + t - v + 1)*pi, c1, c3, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~37/item:And(Eq(n, 0), Eq(phi, 0), Eq(u, v - 1), m.is_positive is True, cstar.is_positive is True, bstar >= 0, bstar*pi < abs(arg(sigma)), abs(arg(sigma)) < (bstar + 1)*pi, c1, c2, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~38/item:And(Eq(m, 0), Eq(phi, 0), Eq(u, v + 1), n.is_positive is True, cstar.is_positive is True, bstar >= 0, bstar*pi < abs(arg(sigma)), abs(arg(sigma)) < (bstar + 1)*pi, c1, c3, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~39/item:And( Eq(n, 0), Eq(phi, 0), u < v - 1, m.is_positive is True, cstar.is_positive is True, bstar >= 0, bstar*pi < abs(arg(sigma)), abs(arg(sigma)) < (s + t - u + 1)*pi, c1, c2, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#assign:conds~40/item:And( Eq(m, 0), Eq(phi, 0), u > v + 1, n.is_positive is True, cstar.is_positive is True, bstar >= 0, bstar*pi < abs(arg(sigma)), abs(arg(sigma)) < (s + t - v + 1)*pi, c1, c3, c12, c14, c15)/arg:c1 trail   1L
+_check_antecedents#return/arg:*conds                      post    2L
+_int0oo#assign:eta, _                                     lead    1L
+_rewrite_inversion                                        doc     1L
+_check_antecedents_inversion                              doc     1L
+_check_antecedents_inversion#if:e < 0/return              lead    1L
+_check_antecedents_inversion.statement                    doc     2L
+_check_antecedents_inversion#assign:m, n, p, q            lead    1L
+_check_antecedents_inversion#if:not (g.delta >= e/2 or (p >= 1 and p >= q)) lead    1L
+_check_antecedents_inversion#for:a in g.an                lead~1  1L
+_check_antecedents_inversion#for:a in g.an                lead~2  1L
+_check_antecedents_inversion#if:p >= q                    lead    6L
+_check_antecedents_inversion#assign:conds~1               lead    1L
+_check_antecedents_inversion#assign:conds~2               lead    1L
+_check_antecedents_inversion#assign:conds~3               lead    1L
+_check_antecedents_inversion#assign:conds~4               lead    1L
+_check_antecedents_inversion#assign:conds~5               lead    1L
+_check_antecedents_inversion#assign:conds~6               lead    1L
+_check_antecedents_inversion#assign:conds~7               lead    1L
+_check_antecedents_inversion#return                       lead    3L
+_int_inversion                                            doc     3L
+_lookup_table                                             lead    3L
+_rewrite_single                                           doc     8L
+_rewrite_single#if:t in _lookup_table/for:formula, terms, cond, hint in l/if:subs/for:fac, g in terms/if:Tuple(*(r1 + (g,))).has(oo, zoo, -oo) lead    3L
+_rewrite_single#if:not recursive                          lead    1L
+_rewrite_single.my_imt                                    doc     3L
+_rewrite_single.my_imt#try                                lead    1L
+_rewrite_single#assign:s/arg:'s'                          post    1L
+_rewrite_single#if:g is None/assign:a                     lead    3L
+_rewrite1                                                 doc     7L
+_rewrite2                                                 doc     7L
+_meijerint_indefinite_1                                   doc     1L
+_meijerint_indefinite_1#if:gs is None/return              lead    1L
+_meijerint_indefinite_1#for:C, s, g in gl/assign:fac_     lead    1L
+_meijerint_indefinite_1#for:C, s, g in gl/assign:t        lead    8L
+_meijerint_indefinite_1#for:C, s, g in gl/assign:place    lead    2L
+_meijerint_indefinite_1#for:C, s, g in gl/assign:res      lead    2L
+meijerint_definite#import:sympy                           lead    7L
+meijerint_definite#assign:d                               lead    1L
+meijerint_definite#if:a == -oo and b != oo/elif:a == -oo/call:_debug~1 lead    1L
+meijerint_definite#if:a == -oo and b != oo/elif:(a, b) == (0, oo)/assign:res lead    1L
+_guess_expansion                                          doc     1L
+_meijerint_definite_2                                     doc     10L
+_meijerint_definite_2#param:f                             post    2L
+_meijerint_definite_2#assign:dummy                        lead    2L
+_meijerint_definite_3                                     doc     6L
+_meijerint_definite_4                                     doc     9L
+_meijerint_definite_4#call:_debug                         lead    1L
+_meijerint_definite_4#if:not only_double                  lead    1L
+_meijerint_definite_4#assign:gs                           lead    1L
+meijerint_inversion#assign:t/arg:'t'                      trail   1L
+meijerint_inversion#assign:shift                          lead    3L
+meijerint_inversion#if:x not in f.free_symbols/return     lead    1L

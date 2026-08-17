@@ -70,8 +70,6 @@ class ElementwiseApplyFunction(MatrixExpr):
 
     @property
     def func(self):
-        # This strange construction is required by the assumptions:
-        # (.func needs to be a class)
 
         class ElementwiseApplyFunction2(ElementwiseApplyFunction):
             def __new__(obj, expr):
@@ -108,10 +106,8 @@ class ElementwiseApplyFunction(MatrixExpr):
         lr = self.expr._eval_derivative_matrix_lines(x)
         ewdiff = ElementwiseApplyFunction(fdiff, self.expr)
         if 1 in x.shape:
-            # Vector:
             iscolumn = self.shape[1] == 1
             ewdiff = diagonalize_vector(ewdiff)
-            # TODO: check which axis is not 1
             for i in lr:
                 if iscolumn:
                     ptr1 = i.first_pointer
@@ -120,7 +116,6 @@ class ElementwiseApplyFunction(MatrixExpr):
                     ptr1 = Identity(ewdiff.shape[1])
                     ptr2 = i.second_pointer
 
-                # TODO: check if pointers point to two different lines:
 
                 def mul(*args):
                     return Mul.fromiter(args)
@@ -141,7 +136,6 @@ class ElementwiseApplyFunction(MatrixExpr):
                 i._second_pointer_index = 1
 
         else:
-            # Matrix case:
             for i in lr:
                 ptr1 = i.first_pointer
                 ptr2 = i.second_pointer
@@ -164,22 +158,13 @@ class ElementwiseApplyFunction(MatrixExpr):
                     )],
                     validator=matmul_validate,
                 )
-                # TODO: replace the expressions above with the following:
-                # subexpr = ExprBuilder(
-                    # get_recognize([(1, 2, 8), (5, 6, 9)]),
-                    # [ptr1, newptr1, ptr2, newptr2, ewdiff]
-                # )
-                # ... = recognize_matrix_expression(subexpr.build()).doit()
                 i.first_pointer = subexpr1
                 i.second_pointer = subexpr2
                 i._first_pointer_parent = subexpr1.args[1].args
                 i._first_pointer_index = 0
                 i._second_pointer_parent = subexpr2.args[0].args[1].args
                 i._second_pointer_index = 0
-                # TODO: check if pointers point to two different lines:
 
-                # Unify lines:
                 l = i._lines
-                # TODO: check nested fucntions, e.g. log(sin(...)), the second function should be a scalar one.
                 i._lines = [ExprBuilder(MatMul, [l[0], ewdiff, l[1]], validator=matmul_validate)]
         return lr

@@ -1,4 +1,3 @@
-"""Square-free decomposition algorithms and related tools. """
 
 from __future__ import print_function, division
 
@@ -170,9 +169,6 @@ def dmp_sqf_norm(f, u, K):
 
 
 def dmp_norm(f, u, K):
-    """
-    Norm of ``f`` in ``K[X1, ..., Xn]``, often not square-free.
-    """
     if not K.is_Algebraic:
         raise DomainError("ground domain must be algebraic")
 
@@ -183,14 +179,12 @@ def dmp_norm(f, u, K):
 
 
 def dup_gf_sqf_part(f, K):
-    """Compute square-free part of ``f`` in ``GF(p)[x]``. """
     f = dup_convert(f, K, K.dom)
     g = gf_sqf_part(f, K.mod, K.dom)
     return dup_convert(g, K.dom, K)
 
 
 def dmp_gf_sqf_part(f, u, K):
-    """Compute square-free part of ``f`` in ``GF(p)[X]``. """
     raise NotImplementedError('multivariate polynomials over finite fields')
 
 
@@ -262,7 +256,6 @@ def dmp_sqf_part(f, u, K):
 
 
 def dup_gf_sqf_list(f, K, all=False):
-    """Compute square-free decomposition of ``f`` in ``GF(p)[x]``. """
     f = dup_convert(f, K, K.dom)
 
     coeff, factors = gf_sqf_list(f, K.mod, K.dom, all=all)
@@ -274,7 +267,6 @@ def dup_gf_sqf_list(f, K, all=False):
 
 
 def dmp_gf_sqf_list(f, u, K, all=False):
-    """Compute square-free decomposition of ``f`` in ``GF(p)[X]``. """
     raise NotImplementedError('multivariate polynomials over finite fields')
 
 

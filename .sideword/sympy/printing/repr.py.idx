@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/repr.py  9 records  ~240 tok
+<module>                                                  doc    6L
+ReprPrinter.reprify                                       doc    3L
+ReprPrinter.emptyPrinter                                  doc    3L
+ReprPrinter._print_Add#if:nargs > 255                     trail  1L
+ReprPrinter._print_MatrixBase#if:(expr.rows == 0) ^ (expr.cols == 0) lead   1L
+ReprPrinter._print_Mul#if:nargs > 255                     trail  1L
+ReprPrinter._print_Symbol#if:expr.is_Dummy                lead   1L
+ReprPrinter._print_MonogenicFiniteExtension#return        lead   2L
+srepr                                                     doc    1L

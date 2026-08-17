@@ -1,0 +1,5 @@
+sideword/1  sympy/plotting/pygletplot/plot_window.py  4 records  ~150 tok
+PlotWindow.__init__                                       doc   11L
+PlotWindow.draw#try/except:AttributeError/assign:iterfunctions lead  1L
+PlotWindow.draw#try/else/assign:iterfunctions             lead  1L
+PlotWindow.draw#for:r in iterfunctions/if:should_update_caption lead  4L

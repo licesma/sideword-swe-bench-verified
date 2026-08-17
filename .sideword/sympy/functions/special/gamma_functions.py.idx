@@ -1,0 +1,19 @@
+sideword/1  sympy/functions/special/gamma_functions.py  18 records  ~1170 tok
+gamma                                                     lead  3L
+lowergamma                                                lead  3L
+lowergamma.eval#import:sympy                              lead  15L
+lowergamma.eval#if:a.is_Number                            lead  1L
+uppergamma.eval#if:z.is_Number/if:z is S.NaN/elif:z is S.Zero/return lead  1L
+uppergamma.eval#assign:nx, n                              lead  1L
+uppergamma.eval#if:a.is_Number                            lead  1L
+polygamma                                                 lead  3L
+polygamma._eval_aseries#if:N == 0/assign:r                lead  2L
+polygamma._eval_aseries#if:N == 0/else/assign:fac         lead  5L
+polygamma.eval#if:n == 0/if:z is S.NaN/elif:z.is_Rational/if:q <= 5 lead  1L
+polygamma.eval#if:n == 0                                  post  1L
+polygamma._eval_expand_func#if:n == 0 and z.is_Rational/assign:part_1 lead  2L
+loggamma.eval#if:z.is_integer/elif:z.is_rational/if:p.is_positive and q == 2 lead  1L
+loggamma._eval_expand_func#if:z.is_Rational/assign:n      lead  2L
+loggamma._eval_aseries#return                             lead  1L
+digamma                                                   doc   27L
+trigamma                                                  doc   26L

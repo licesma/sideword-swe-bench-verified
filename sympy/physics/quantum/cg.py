@@ -1,8 +1,3 @@
-#TODO:
-# -Implement Clebsch-Gordan symmetries
-# -Improve simplification method
-# -Implement new simpifications
-"""Clebsch-Gordon Coefficients."""
 
 from __future__ import print_function, division
 
@@ -22,9 +17,6 @@ __all__ = [
     'cg_simp'
 ]
 
-#-----------------------------------------------------------------------------
-# CG Coefficients
-#-----------------------------------------------------------------------------
 
 
 class Wigner3j(Expr):
@@ -99,7 +91,6 @@ class Wigner3j(Expr):
     def is_symbolic(self):
         return not all([arg.is_number for arg in self.args])
 
-    # This is modified from the _print_Matrix method
     def _pretty(self, printer, *args):
         m = ((printer._print(self.j1), printer._print(self.m1)),
             (printer._print(self.j2), printer._print(self.m2)),
@@ -219,14 +210,6 @@ class CG(Wigner3j):
 
 
 class Wigner6j(Expr):
-    """Class for the Wigner-6j symbols
-
-    See Also
-    ========
-
-    Wigner3j: Wigner-3j symbols
-
-    """
     def __new__(cls, j1, j2, j12, j3, j, j23):
         args = map(sympify, (j1, j2, j12, j3, j, j23))
         return Expr.__new__(cls, *args)
@@ -259,7 +242,6 @@ class Wigner6j(Expr):
     def is_symbolic(self):
         return not all([arg.is_number for arg in self.args])
 
-    # This is modified from the _print_Matrix method
     def _pretty(self, printer, *args):
         m = ((printer._print(self.j1), printer._print(self.j3)),
             (printer._print(self.j2), printer._print(self.j)),
@@ -308,14 +290,6 @@ class Wigner6j(Expr):
 
 
 class Wigner9j(Expr):
-    """Class for the Wigner-9j symbols
-
-    See Also
-    ========
-
-    Wigner3j: Wigner-3j symbols
-
-    """
     def __new__(cls, j1, j2, j12, j3, j4, j34, j13, j24, j):
         args = map(sympify, (j1, j2, j12, j3, j4, j34, j13, j24, j))
         return Expr.__new__(cls, *args)
@@ -360,7 +334,6 @@ class Wigner9j(Expr):
     def is_symbolic(self):
         return not all([arg.is_number for arg in self.args])
 
-    # This is modified from the _print_Matrix method
     def _pretty(self, printer, *args):
         m = (
             (printer._print(
@@ -454,15 +427,6 @@ def cg_simp(e):
 
 
 def _cg_simp_add(e):
-    #TODO: Improve simplification method
-    """Takes a sum of terms involving Clebsch-Gordan coefficients and
-    simplifies the terms.
-
-    First, we create two lists, cg_part, which is all the terms involving CG
-    coefficients, and other_part, which is all other terms. The cg_part list
-    is then passed to the simplification methods, which return the new cg_part
-    and any additional terms that are added to other_part
-    """
     cg_part = []
     other_part = []
 
@@ -497,7 +461,6 @@ def _cg_simp_add(e):
 
 
 def _check_varsh_871_1(term_list):
-    # Sum( CG(a,alpha,b,0,a,alpha), (alpha, -a, a)) == KroneckerDelta(b,0)
     a, alpha, b, lt = map(Wild, ('a', 'alpha', 'b', 'lt'))
     expr = lt*CG(a, alpha, b, 0, a, alpha)
     simp = (2*a + 1)*KroneckerDelta(b, 0)
@@ -508,7 +471,6 @@ def _check_varsh_871_1(term_list):
 
 
 def _check_varsh_871_2(term_list):
-    # Sum((-1)**(a-alpha)*CG(a,alpha,a,-alpha,c,0),(alpha,-a,a))
     a, alpha, c, lt = map(Wild, ('a', 'alpha', 'c', 'lt'))
     expr = lt*CG(a, alpha, a, -alpha, c, 0)
     simp = sqrt(2*a + 1)*KroneckerDelta(c, 0)
@@ -519,12 +481,9 @@ def _check_varsh_871_2(term_list):
 
 
 def _check_varsh_872_9(term_list):
-    # Sum( CG(a,alpha,b,beta,c,gamma)*CG(a,alpha',b,beta',c,gamma), (gamma, -c, c), (c, abs(a-b), a+b))
     a, alpha, alphap, b, beta, betap, c, gamma, lt = map(Wild, (
         'a', 'alpha', 'alphap', 'b', 'beta', 'betap', 'c', 'gamma', 'lt'))
-    # Case alpha==alphap, beta==betap
 
-    # For numerical alpha,beta
     expr = lt*CG(a, alpha, b, beta, c, gamma)**2
     simp = 1
     sign = lt/abs(lt)
@@ -534,16 +493,12 @@ def _check_varsh_872_9(term_list):
     index_expr = a + b - c
     term_list, other1 = _check_cg_simp(expr, simp, sign, lt, term_list, (a, alpha, b, beta, c, gamma, lt), (a, alpha, b, beta), build_expr, index_expr)
 
-    # For symbolic alpha,beta
     x = abs(a - b)
     y = a + b
     build_expr = (y + 1 - x)*(x + y + 1)
     index_expr = (c - x)*(x + c) + c + gamma
     term_list, other2 = _check_cg_simp(expr, simp, sign, lt, term_list, (a, alpha, b, beta, c, gamma, lt), (a, alpha, b, beta), build_expr, index_expr)
 
-    # Case alpha!=alphap or beta!=betap
-    # Note: this only works with leading term of 1, pattern matching is unable to match when there is a Wild leading term
-    # For numerical alpha,alphap,beta,betap
     expr = CG(a, alpha, b, beta, c, gamma)*CG(a, alphap, b, betap, c, gamma)
     simp = KroneckerDelta(alpha, alphap)*KroneckerDelta(beta, betap)
     sign = sympify(1)
@@ -553,7 +508,6 @@ def _check_varsh_872_9(term_list):
     index_expr = a + b - c
     term_list, other3 = _check_cg_simp(expr, simp, sign, sympify(1), term_list, (a, alpha, alphap, b, beta, betap, c, gamma), (a, alpha, alphap, b, beta, betap), build_expr, index_expr)
 
-    # For symbolic alpha,alphap,beta,betap
     x = abs(a - b)
     y = a + b
     build_expr = (y + 1 - x)*(x + y + 1)
@@ -564,46 +518,6 @@ def _check_varsh_872_9(term_list):
 
 
 def _check_cg_simp(expr, simp, sign, lt, term_list, variables, dep_variables, build_index_expr, index_expr):
-    """ Checks for simplifications that can be made, returning a tuple of the
-    simplified list of terms and any terms generated by simplification.
-
-    Parameters
-    ==========
-
-    expr: expression
-        The expression with Wild terms that will be matched to the terms in
-        the sum
-
-    simp: expression
-        The expression with Wild terms that is substituted in place of the CG
-        terms in the case of simplification
-
-    sign: expression
-        The expression with Wild terms denoting the sign that is on expr that
-        must match
-
-    lt: expression
-        The expression with Wild terms that gives the leading term of the
-        matched expr
-
-    term_list: list
-        A list of all of the terms is the sum to be simplified
-
-    variables: list
-        A list of all the variables that appears in expr
-
-    dep_variables: list
-        A list of the variables that must match for all the terms in the sum,
-        i.e. the dependent variables
-
-    build_index_expr: expression
-        Expression with Wild terms giving the number of elements in cg_index
-
-    index_expr: expression
-        Expression with Wild terms giving the index terms have when storing
-        them to cg_index
-
-    """
     other_part = 0
     i = 0
     while i < len(term_list):
@@ -639,8 +553,6 @@ def _check_cg_simp(expr, simp, sign, lt, term_list, variables, dep_variables, bu
 
 
 def _check_cg(cg_term, expr, length, sign=None):
-    """Checks whether a term matches the given expression"""
-    # TODO: Check for symmetries
     matches = cg_term.match(expr)
     if matches is None:
         return

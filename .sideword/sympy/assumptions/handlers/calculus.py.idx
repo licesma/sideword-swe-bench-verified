@@ -1,0 +1,9 @@
+sideword/1  sympy/assumptions/handlers/calculus.py  8 records  ~990 tok
+<module>                                                  doc    4L
+AskFiniteHandler.Add                                      doc    63L
+AskFiniteHandler.Add#assign:sign                          trail  1L
+AskFiniteHandler.Add#for:arg in expr.args/if:sign != -1 and s != sign or s is None and (s == _bounded or s == sign) lead   3L
+AskFiniteHandler.Add#for:arg in expr.args/if:result is not False lead   1L
+AskFiniteHandler.Mul                                      doc    38L
+AskFiniteHandler.Pow                                      doc    7L
+AskFiniteHandler.Pow#if:base_bounded is None and exp_bounded is None trail  1L

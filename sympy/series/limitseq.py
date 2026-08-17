@@ -1,4 +1,3 @@
-"""Limits of sequences"""
 
 from __future__ import print_function, division
 
@@ -88,7 +87,7 @@ def dominant(expr, n):
     """
     terms = Add.make_args(expr.expand(func=True))
     term0 = terms[-1]
-    comp = [term0]  # comparable terms
+    comp = [term0]
     for t in terms[:-1]:
         e = (term0 / t).gammasimp()
         l = limit_seq(e, n)
@@ -215,8 +214,6 @@ def limit_seq(expr, n=None, trials=5):
     n1 = Dummy("n", odd=True, positive=True)
     n2 = Dummy("n", even=True, positive=True)
 
-    # If there is a negative term raised to a power involving n, or a
-    # trigonometric function, then consider even and odd n separately.
     powers = (p.as_base_exp() for p in expr.atoms(Pow))
     if (any(b.is_negative and e.has(n) for b, e in powers) or
             expr.has(cos, sin)):
@@ -239,8 +236,6 @@ def limit_seq(expr, n=None, trials=5):
                 return None
             else:
                 return Add(*limits)
-        # Maybe the absolute value is easier to deal with (though not if
-        # it has a Sum). If it tends to 0, the limit is 0.
         elif not expr.has(Sum):
             if _limit_seq(Abs(expr.xreplace({n: n_})), n_, trials) is S.Zero:
                 return S.Zero

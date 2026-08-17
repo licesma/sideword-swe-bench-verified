@@ -1,0 +1,18 @@
+sideword/1  sympy/polys/domains/gmpyrationalfield.py  17 records  ~330 tok
+<module>                          doc  1L
+GMPYRationalField                 doc  1L
+GMPYRationalField.get_ring        doc  1L
+GMPYRationalField.to_sympy        doc  1L
+GMPYRationalField.from_sympy      doc  1L
+GMPYRationalField.from_ZZ_python  doc  1L
+GMPYRationalField.from_QQ_python  doc  1L
+GMPYRationalField.from_ZZ_gmpy    doc  1L
+GMPYRationalField.from_QQ_gmpy    doc  1L
+GMPYRationalField.from_RealField  doc  1L
+GMPYRationalField.exquo           doc  1L
+GMPYRationalField.quo             doc  1L
+GMPYRationalField.rem             doc  1L
+GMPYRationalField.div             doc  1L
+GMPYRationalField.numer           doc  1L
+GMPYRationalField.denom           doc  1L
+GMPYRationalField.factorial       doc  1L

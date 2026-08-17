@@ -9,10 +9,6 @@ import sympy
 
 
 class TensorflowPrinter(AbstractPythonCodePrinter):
-    """
-    Tensorflow printer which handles vectorized piecewise functions,
-    logical operators, max/min, and relational operators.
-    """
     printmethod = "_tensorflowcode"
 
     mapping = {
@@ -53,7 +49,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         sympy.Not: "tensorflow.logical_not",
         sympy.Max: "tensorflow.maximum",
         sympy.Min: "tensorflow.minimum",
-        # Matrices
         sympy.MatAdd: "tensorflow.add",
         sympy.HadamardProduct: "tensorflow.multiply",
         sympy.Trace: "tensorflow.trace",
@@ -78,7 +73,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
     _print_Expr = _print_Function
     _print_Application = _print_Function
     _print_MatrixExpr = _print_Function
-    # TODO: a better class structure would avoid this mess:
     _print_Not = _print_Function
     _print_And = _print_Function
     _print_Or = _print_Function
@@ -145,14 +139,12 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         return self._expand_fold_binary_op("tensorflow.matmul", [expr.base]*expr.exp)
 
     def _print_Assignment(self, expr):
-        # TODO: is this necessary?
         return "%s = %s" % (
             self._print(expr.lhs),
             self._print(expr.rhs),
         )
 
     def _print_CodeBlock(self, expr):
-        # TODO: is this necessary?
         ret = []
         for subexpr in expr.args:
             ret.append(self._print(subexpr))
@@ -197,10 +189,6 @@ class TensorflowPrinter(AbstractPythonCodePrinter):
         from sympy.codegen.array_utils import CodegenArrayTensorProduct
         diagonal_indices = list(expr.diagonal_indices)
         if len(diagonal_indices) > 1:
-            # TODO: this should be handled in sympy.codegen.array_utils,
-            # possibly by creating the possibility of unfolding the
-            # CodegenArrayDiagonal object into nested ones. Same reasoning for
-            # the array contraction.
             raise NotImplementedError
         if len(diagonal_indices[0]) != 2:
             raise NotImplementedError

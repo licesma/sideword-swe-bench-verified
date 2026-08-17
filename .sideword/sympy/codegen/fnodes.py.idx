@@ -1,0 +1,14 @@
+sideword/1  sympy/codegen/fnodes.py  13 records  ~280 tok
+<module>                                                  doc    6L
+elemental#arg:'elemental'                                 trail  1L
+Extent.__new__#if:len(args) == 2/elif:len(args) == 0 or (len(args) == 1 and args[0] in (':', None))/return/arg:cls trail  1L
+assumed_extent                                            trail  1L
+reshape                                                   doc    8L
+isign                                                     doc    1L
+dsign                                                     doc    1L
+cmplx                                                     doc    1L
+cmplx.nargs                                               trail  1L
+kind                                                      doc    1L
+merge                                                     doc    1L
+literal_sp                                                doc    1L
+literal_dp                                                doc    1L

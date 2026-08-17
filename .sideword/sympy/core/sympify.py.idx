@@ -1,0 +1,27 @@
+sideword/1  sympy/core/sympify.py  26 records  ~800 tok
+<module>                                                  doc    1L
+converter                                                 trail  1L
+_convert_numpy_types                                      doc    3L
+_convert_numpy_types#if:not isinstance(a, np.floating)/else/try/assign:a lead   2L
+sympify#try~1/except:TypeError                            trail  1L
+sympify#if:cls is None/assign:cls/arg:a                   trail  1L
+sympify#if:type(a).__module__ == 'numpy'                  lead   2L
+sympify#if:_sympy_ is not None/try/except:AttributeError  lead   3L
+sympify#if:not strict/assign:flat                         lead   2L
+sympify#if:not strict/if:flat is not None/if:shape is not None/return/arg:a.flat trail  1L
+sympify#if:not isinstance(a, string_types)/for:coerce in (float, int)/try~1/except:AttributeError lead   1L
+sympify#if:iterable(a)/try/except:TypeError/pass          lead   1L
+sympify#if:isinstance(a, dict)/try/except:TypeError/pass  lead   1L
+sympify#try~3                                             lead   8L
+kernS#if:'(' in s and not quoted/assign:s~1               lead   1L
+kernS#if:'(' in s and not quoted/assign:s~2               lead   4L
+kernS#if:'(' in s and not quoted/assign:s~3               lead   1L
+kernS#if:'(' in s and not quoted/assign:target            lead   3L
+kernS#if:'(' in s and not quoted/assign:i                 lead   2L
+kernS#if:'(' in s and not quoted/assert:target.endswith('(') trail  1L
+kernS#if:'(' in s and not quoted/while:True/assign:i      trail  1L
+kernS#if:'(' in s and not quoted/if:' ' in s/assign:kern  lead   1L
+kernS#for:i in range(2)/try/except:*                      trail  1L
+kernS#for:i in range(2)/try/except:*/if:hit/assign:s      trail  1L
+kernS#for:i in range(2)/try/except:*/assign:expr/arg:s    trail  1L
+kernS#return                                              lead   1L

@@ -1,0 +1,2 @@
+sideword/1  sympy/core/benchmarks/bench_basic.py  1 record  ~25 tok
+timeit_Symbol_meth_lookup#expr:x.diff  trail  1L

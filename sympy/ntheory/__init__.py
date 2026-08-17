@@ -1,6 +1,3 @@
-"""
-Number theory module (primes, etc)
-"""
 
 from .generate import nextprime, prevprime, prime, primepi, primerange, \
     randprime, Sieve, sieve, primorial, cycle_length, composite, compositepi

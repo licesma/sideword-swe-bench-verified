@@ -1,0 +1,11 @@
+sideword/1  sympy/printing/lambdarepr.py  10 records  ~270 tok
+<module>#import:.pycode/item:MpmathPrinter                trail  1L
+<module>#import:.pycode/item:NumPyPrinter                 trail  1L
+LambdaPrinter                                             doc    4L
+NumExprPrinter                                            lead   2L
+NumExprPrinter.printmethod                                lead   2L
+NumExprPrinter._print_seq#assign:s                        lead   1L
+NumExprPrinter._print_Function#if:nstr is None/if:hasattr(e, '_imp_') lead   1L
+NumExprPrinter#assign:_print_SparseMatrix                 lead   1L
+NumExprPrinter#assign:_print_list                         lead   1L
+lambdarepr                                                doc    3L

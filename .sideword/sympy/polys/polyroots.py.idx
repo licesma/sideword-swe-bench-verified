@@ -1,0 +1,41 @@
+sideword/1  sympy/polys/polyroots.py  40 records  ~1240 tok
+<module>                                                  doc    1L
+roots_linear                                              doc    1L
+roots_quadratic                                           doc    6L
+roots_quadratic._sqrt#assign:co                           lead   3L
+roots_cubic                                               doc    7L
+_roots_quartic_euler#assign:x                             lead   1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:sols lead   1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:a2 lead   1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:y1 lead   1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:root lead   1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:r  trail  1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/assign:u  trail  1L
+roots_quartic#if:not d/else/if:g is S.Zero/else/return    lead   1L
+roots_binomial                                            doc    6L
+roots_binomial#assign:neg                                 lead   4L
+roots_binomial#assign:ks                                  lead   2L
+roots_binomial#assign:roots, d                            lead   1L
+roots_cyclotomic                                          doc    1L
+roots_cyclotomic#if:not factor/assign:h                   lead   2L
+roots_quintic                                             doc    3L
+roots_quintic#if:coeff_4                                  lead   1L
+roots_quintic#if:not f.is_irreducible                     lead   1L
+roots_quintic#if:f20.is_irreducible                       lead   1L
+roots_quintic#for:_factor in f20.factor_list()[1]         lead   1L
+roots_quintic#assign:zeta1, zeta2, zeta3, zeta4           lead   1L
+roots_quintic#if:not comp(test, 0, tol)                   lead   1L
+roots_quintic#assign:R1~1                                 lead   1L
+roots_quintic#assign:R1~2                                 lead   1L
+roots_quintic#import:sympy.solvers.solvers                lead   2L
+roots_quintic#assign:u, v                                 lead   2L
+roots_quintic#assign:r4_n                                 lead   2L
+roots_quintic#for:i in range(5)~3/for:j in range(5)/assign:r3temp_n lead   2L
+roots_quintic#assign:x1                                   lead   1L
+roots_quintic#assign:saw                                  lead   1L
+roots_quintic#for:r in result/if:r in saw/return          lead   2L
+preprocess_roots                                          doc    1L
+preprocess_roots#if:poly.get_domain().is_Poly and all(c.is_term for c in poly.rep.coeffs()) lead   1L
+roots#if:isinstance(f, list)/else/try/if:f.length == 2 and f.degree() != 1/assign:n lead   1L
+roots._try_decompose                                      doc    1L
+roots._try_heuristics                                     doc    1L

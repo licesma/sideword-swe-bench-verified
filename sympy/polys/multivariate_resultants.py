@@ -1,13 +1,3 @@
-"""
-This module contains functions for two multivariate resultants. These
-are:
-
-- Dixon's resultant.
-- Macaulay's resultant.
-
-Multivariate resultants are used to identify whether a multivariate
-system has common roots. That is when the resultant is equal to zero.
-"""
 
 from sympy import IndexedBase, Matrix, Mul, Poly
 from sympy import rem, prod, degree_list, diag
@@ -64,17 +54,6 @@ class DixonResultant():
     """
 
     def __init__(self, polynomials, variables):
-        """
-        A class that takes two lists, a list of polynomials and list of
-        variables. Returns the Dixon matrix of the multivariate system.
-
-        Parameters
-        ----------
-        polynomials : list of polynomials
-            A  list of m n-degree polynomials
-        variables: list
-            A list of all n variables
-        """
         self.polynomials = polynomials
         self.variables = variables
 
@@ -82,33 +61,16 @@ class DixonResultant():
         self.m = len(self.polynomials)
 
         a = IndexedBase("alpha")
-        # A list of n alpha variables (the replacing variables)
         self.dummy_variables = [a[i] for i in range(self.n)]
 
-        # A list of the d_max of each variable.
         self.max_degrees = [
             max(degree_list(poly)[i] for poly in self.polynomials)
             for i in range(self.n)]
 
     def get_dixon_polynomial(self):
-        r"""
-        Returns
-        =======
-
-        dixon_polynomial: polynomial
-            Dixon's polynomial is calculated as:
-
-            delta = Delta(A) / ((x_1 - a_1) ... (x_n - a_n)) where,
-
-            A =  |p_1(x_1,... x_n), ..., p_n(x_1,... x_n)|
-                 |p_1(a_1,... x_n), ..., p_n(a_1,... x_n)|
-                 |...             , ...,              ...|
-                 |p_1(a_1,... a_n), ..., p_n(a_1,... a_n)|
-        """
         if self.m != (self.n + 1):
             raise ValueError('Method invalid for given combination.')
 
-        # First row
         rows = [self.polynomials]
 
         temp = list(self.variables)
@@ -135,14 +97,7 @@ class DixonResultant():
         return monomial_deg(*product)
 
     def get_dixon_matrix(self, polynomial):
-        r"""
-        Construct the Dixon matrix from the coefficients of polynomial
-        \alpha. Each coefficient is viewed as a polynomial of x_1, ...,
-        x_n.
-        """
 
-        # A list of coefficients (in x_i, ..., x_n terms) of the power
-        # products a_1, ..., a_n in Dixon's polynomial.
         coefficients = polynomial.coeffs()
 
         monomials = list(itermonomials(self.variables,
@@ -207,60 +162,25 @@ class MacaulayResultant():
 
     """
     def __init__(self, polynomials, variables):
-        """
-        Parameters
-        ==========
-
-        variables: list
-            A list of all n variables
-        polynomials : list of sympy polynomials
-            A  list of m n-degree polynomials
-        """
         self.polynomials = polynomials
         self.variables = variables
         self.n = len(variables)
 
-        # A list of the d_max of each polynomial.
         self.degrees = [total_degree(poly, *self.variables) for poly
                         in self.polynomials]
 
         self.degree_m = self._get_degree_m()
         self.monomials_size = self.get_size()
 
-        # The set T of all possible monomials of degree degree_m
         self.monomial_set = self.get_monomials_of_certain_degree(self.degree_m)
 
     def _get_degree_m(self):
-        r"""
-        Returns
-        =======
-
-        degree_m: int
-            The degree_m is calculated as  1 + \sum_1 ^ n (d_i - 1),
-            where d_i is the degree of the i polynomial
-        """
         return 1 + sum(d - 1 for d in self.degrees)
 
     def get_size(self):
-        r"""
-        Returns
-        =======
-
-        size: int
-            The size of set T. Set T is the set of all possible
-            monomials of the n variables for degree equal to the
-            degree_m
-        """
         return binomial(self.degree_m + self.n - 1, self.n - 1)
 
     def get_monomials_of_certain_degree(self, degree):
-        """
-        Returns
-        =======
-
-        monomials: list
-            A list of monomials of a certain degree.
-        """
         monomials = [Mul(*monomial) for monomial
                      in combinations_with_replacement(self.variables,
                                                       degree)]
@@ -269,13 +189,6 @@ class MacaulayResultant():
                       key=monomial_key('lex', self.variables))
 
     def get_row_coefficients(self):
-        """
-        Returns
-        =======
-
-        row_coefficients: list
-            The row coefficients of Macaulay's matrix
-        """
         row_coefficients = []
         divisible = []
         for i in range(self.n):
@@ -297,13 +210,6 @@ class MacaulayResultant():
         return row_coefficients
 
     def get_matrix(self):
-        """
-        Returns
-        =======
-
-        macaulay_matrix: Matrix
-            The Macaulay numerator matrix
-        """
         rows = []
         row_coefficients = self.get_row_coefficients()
         for i in range(self.n):
@@ -320,23 +226,6 @@ class MacaulayResultant():
         return macaulay_matrix
 
     def get_reduced_nonreduced(self):
-        r"""
-        Returns
-        =======
-
-        reduced: list
-            A list of the reduced monomials
-        non_reduced: list
-            A list of the monomials that are not reduced
-
-        Definition
-        ==========
-
-        A polynomial is said to be reduced in x_i, if its degree (the
-        maximum degree of its monomials) in x_i is less than d_i. A
-        polynomial that is reduced in all variables but one is said
-        simply to be reduced.
-        """
         divisible = []
         for m in self.monomial_set:
             temp = []
@@ -351,22 +240,11 @@ class MacaulayResultant():
         return reduced, non_reduced
 
     def get_submatrix(self, matrix):
-        r"""
-        Returns
-        =======
-
-        macaulay_submatrix: Matrix
-            The Macaulay denominator matrix. Columns that are non reduced are kept.
-            The row which contains one of the a_{i}s is dropped. a_{i}s
-            are the coefficients of x_i ^ {d_i}.
-        """
         reduced, non_reduced = self.get_reduced_nonreduced()
 
-        # if reduced == [], then det(matrix) should be 1
         if reduced == []:
             return diag([1])
 
-        # reduced != []
         reduction_set = [v ** self.degrees[i] for i, v
                          in enumerate(self.variables)]
 

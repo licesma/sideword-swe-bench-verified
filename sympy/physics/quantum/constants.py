@@ -1,4 +1,3 @@
-"""Constants (like hbar) related to quantum mechanics."""
 
 from __future__ import print_function, division
 
@@ -8,9 +7,6 @@ from sympy.core.compatibility import with_metaclass
 from sympy.printing.pretty.stringpict import prettyForm
 import mpmath.libmp as mlib
 
-#-----------------------------------------------------------------------------
-# Constants
-#-----------------------------------------------------------------------------
 
 __all__ = [
     'hbar'
@@ -57,5 +53,4 @@ class HBar(with_metaclass(Singleton, NumberSymbol)):
     def _latex(self, printer, *args):
         return r'\hbar'
 
-# Create an instance for everyone to use.
 hbar = HBar()

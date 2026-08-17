@@ -1,23 +1,12 @@
-""" The core's core. """
 from __future__ import print_function, division
 
-# used for canonical ordering of symbolic sequences
-# via __cmp__ method:
-# FIXME this is *so* irrelevant and outdated!
 ordering_of_classes = [
-    # singleton numbers
     'Zero', 'One', 'Half', 'Infinity', 'NaN', 'NegativeOne', 'NegativeInfinity',
-    # numbers
     'Integer', 'Rational', 'Float',
-    # singleton symbols
     'Exp1', 'Pi', 'ImaginaryUnit',
-    # symbols
     'Symbol', 'Wild', 'Temporary',
-    # arithmetic operations
     'Pow', 'Mul', 'Add',
-    # function values
     'Derivative', 'Integral',
-    # defined singleton functions
     'Abs', 'Sign', 'Sqrt',
     'Floor', 'Ceiling',
     'Re', 'Im', 'Arg',
@@ -29,30 +18,16 @@ ordering_of_classes = [
     'factorial', 'binomial',
     'Gamma', 'LowerGamma', 'UpperGamma', 'PolyGamma',
     'Erf',
-    # special polynomials
     'Chebyshev', 'Chebyshev2',
-    # undefined functions
     'Function', 'WildFunction',
-    # anonymous functions
     'Lambda',
-    # Landau O symbol
     'Order',
-    # relational operations
     'Equality', 'Unequality', 'StrictGreaterThan', 'StrictLessThan',
     'GreaterThan', 'LessThan',
 ]
 
 
 class Registry(object):
-    """
-    Base class for registry objects.
-
-    Registries map a name to an object using attribute notation. Registry
-    classes behave singletonically: all their instances share the same state,
-    which is stored in the class object.
-
-    All subclasses should set `__slots__ = []`.
-    """
     __slots__ = []
 
     def __setattr__(self, name, obj):
@@ -61,7 +36,6 @@ class Registry(object):
     def __delattr__(self, name):
         delattr(self.__class__, name)
 
-#A set containing all sympy class objects
 all_classes = set()
 
 
@@ -71,8 +45,6 @@ class BasicMeta(type):
         all_classes.add(cls)
 
     def __cmp__(cls, other):
-        # If the other object is not a Basic subclass, then we are not equal to
-        # it.
         if not isinstance(other, BasicMeta):
             return -1
         n1 = cls.__name__

@@ -1,0 +1,83 @@
+sideword/1  sympy/integrals/transforms.py  82 records  ~3770 tok
+<module>                                                  doc     1L
+IntegralTransformError                                    lead    3L
+IntegralTransformError                                    doc     10L
+IntegralTransform                                         doc     14L
+IntegralTransform.function                                doc     1L
+IntegralTransform.function_variable                       doc     1L
+IntegralTransform.transform_variable                      doc     1L
+IntegralTransform.free_symbols                            doc     4L
+IntegralTransform.doit                                    doc     17L
+IntegralTransform.doit#if:fn.is_Add/for:x in res/if:len(x) == 2/call:extra.append lead    1L
+IntegralTransform.doit#if:fn.is_Add/for:x in res/if:len(x) == 2/elif:len(x) > 2/assign:extra lead    1L
+IntegralTransform.doit#assign:coeff, rest                 lead~1  1L
+IntegralTransform.doit#assign:coeff, rest                 lead~2  1L
+_noconds_                                                 doc     14L
+_default_integrator                                       lead    3L
+_mellin_transform                                         doc     1L
+_mellin_transform#assign:s                                lead    2L
+_mellin_transform#if:not F.is_Piecewise                   trail   1L
+_mellin_transform.process_conds                           doc     3L
+MellinTransform                                           doc     8L
+_rewrite_sin#import:sympy                                 lead    9L
+_rewrite_sin#assign:r/arg:-m*a - n.as_real_imag()[0]      trail   1L
+MellinTransformStripError                                 doc     3L
+_rewrite_gamma#import:sympy                               post    9L
+_rewrite_gamma.left                                       doc     3L
+_rewrite_gamma.left#assign:c                              lead    1L
+_rewrite_gamma.left#if:a_.free_symbols or b_.free_symbols or c.free_symbols/return trail   1L
+_rewrite_gamma.left#if:a_.free_symbols or b_.free_symbols or c.free_symbols/return post    3L
+_rewrite_gamma#assign:s_multipliers~1                     lead    1L
+_rewrite_gamma#assign:numer, denom                        lead    1L
+_rewrite_gamma#assign:numer_gammas                        lead    1L
+_rewrite_gamma#assign:exponentials                        lead    1L
+_rewrite_gamma.linear_arg                                 doc     1L
+_rewrite_gamma#while:args/if:not fact.has(s)              lead    1L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:fact.is_Pow or isinstance(fact, exp_) lead    1L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:fact.is_polynomial(s) lead    1L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:fact.is_polynomial(s)/if:p.degree() != 1/assign:coeff lead    3L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:fact.is_polynomial(s)/if:left(c, is_numer) lead    1L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:isinstance(fact, sin)/assign:a lead    5L
+_rewrite_gamma#while:args/if:not fact.has(s)/elif:isinstance(fact, sin)/if:is_numer/assign:gamma1, gamma2, fac_ lead    1L
+_rewrite_gamma#assign:an, ap, bm, bq                      lead    1L
+_rewrite_gamma#for:gammas, plus, minus, is_numer in [(numer_gammas, an, bm, True), (denom_gammas, bq, ap, False)]/while:gammas/if:a != -1 and a != +1/assign:p lead    1L
+_rewrite_gamma#assign:arg                                 lead~1  2L
+_rewrite_gamma#assign:arg                                 lead~2  1L
+_rewrite_gamma#call:an.sort                               lead    1L
+_inverse_mellin_transform                                 doc     2L
+_inverse_mellin_transform#assign:F                        lead    2L
+_inverse_mellin_transform#for:g in [factor(F), expand_mul(F), expand(F)]/if:g.is_Add/assign:ress~1 lead    1L
+_inverse_mellin_transform#for:g in [factor(F), expand_mul(F), expand(F)]/if:as_meijerg/else/if:h.is_Piecewise and len(h.args) == 3/assign:h lead    1L
+_inverse_mellin_transform#for:g in [factor(F), expand_mul(F), expand(F)]/assign:cond~1 lead    3L
+_inverse_mellin_transform#for:g in [factor(F), expand_mul(F), expand(F)]/assign:cond~2 lead    2L
+InverseMellinTransform                                    doc     8L
+_simplifyconds                                            lead    3L
+_simplifyconds.bigger                                     doc     2L
+_simplifyconds.replie                                     doc     1L
+_laplace_transform                                        doc     1L
+_laplace_transform.process_conds                          doc     1L
+LaplaceTransform                                          doc     8L
+_inverse_laplace_transform                                doc     1L
+_inverse_laplace_transform#import:sympy.integrals.meijerint/item:meijerint_inversion post    3L
+_inverse_laplace_transform.pw_simp                        doc     1L
+_inverse_laplace_transform.pw_simp#if:len(args) != 3      lead    1L
+_inverse_laplace_transform#if:f.is_Piecewise/return       lead    2L
+_inverse_laplace_transform#return                         lead    2L
+InverseLaplaceTransform                                   doc     8L
+_fourier_transform#decorator:_noconds_                    lead    3L
+_fourier_transform                                        doc     7L
+FourierTypeTransform                                      doc     1L
+FourierTransform                                          doc     8L
+InverseFourierTransform                                   doc     8L
+<module>#import:sympy                                     lead    3L
+_sine_cosine_transform                                    doc     8L
+SineCosineTypeTransform                                   doc     4L
+SineTransform                                             doc     8L
+InverseSineTransform                                      doc     8L
+CosineTransform                                           doc     8L
+InverseCosineTransform                                    doc     8L
+_hankel_transform#decorator:_noconds_                     lead    3L
+_hankel_transform                                         doc     5L
+HankelTypeTransform                                       doc     3L
+HankelTransform                                           doc     8L
+InverseHankelTransform                                    doc     8L

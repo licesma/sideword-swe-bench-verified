@@ -1,0 +1,55 @@
+sideword/1  sympy/core/compatibility.py  54 records  ~2070 tok
+<module>                                                  doc     5L
+unicode                                                   lead    1L
+get_function_code                                         lead    1L
+<module>#if:PY3/else/assign:unicode                       lead    1L
+<module>#if:PY3/else/assign:get_function_code             lead    1L
+exec_                                                     doc     1L
+unwrap                                                    doc     15L
+unwrap#assign:f                                           trail   1L
+unwrap#assign:memo/item:id(f)/arg:f                       trail   1L
+with_metaclass.metaclass                                  lead    4L
+NotIterable                                               lead    4L
+NotIterable                                               doc     6L
+<module>#try~1/except:ImportError                         trail   1L
+<module>#try~2/import:string                              lead    1L
+default_sort_key#if:iterable(item, exclude=string_types)/if:isinstance(item, dict)/else/assign:args lead    1L
+default_sort_key#if:iterable(item, exclude=string_types)/if:unordered/assign:args lead    1L
+default_sort_key#if:iterable(item, exclude=string_types)/else/if:not isinstance(item, string_types)/try/except:SympifyError/pass lead    1L
+default_sort_key#if:iterable(item, exclude=string_types)/else/if:not isinstance(item, string_types)/try/else/if:isinstance(item, Basic)/return lead    1L
+default_sort_key#if:iterable(item, exclude=string_types)/else/if:not isinstance(item, string_types)/try/else/if:isinstance(item, Basic) post    1L
+default_sort_key#if:iterable(item, exclude=string_types)/else/assign:cls_index, args lead    1L
+_nodes                                                    doc     6L
+_getenv                                                   lead~1  3L
+_getenv                                                   lead~2  3L
+_getenv                                                   lead~3  2L
+<module>#if:GROUND_TYPES != 'python'/if:GROUND_TYPES != 'gmpy1' lead    2L
+SYMPY_INTS                                                lead    1L
+<module>#import:collections~2                             lead    3L
+_make_key                                                 doc     1L
+lru_cache                                                 doc     18L
+lru_cache.decorating_function                             lead    4L
+lru_cache.decorating_function#assign:stats/item:0~1       trail   1L
+lru_cache.decorating_function#assign:HITS, MISSES/item:0  trail   1L
+lru_cache.decorating_function#assign:cache_get            trail   1L
+lru_cache.decorating_function#assign:_len                 trail   1L
+lru_cache.decorating_function#assign:lock                 trail   1L
+lru_cache.decorating_function#assign:root                 trail   1L
+lru_cache.decorating_function#assign:root[:]/item:root~1  trail   1L
+lru_cache.decorating_function#assign:nonlocal_root/item:root trail   1L
+lru_cache.decorating_function#assign:PREV, NEXT, KEY, RESULT/item:0 trail   1L
+lru_cache.decorating_function.wrapper~1#assign:result     lead    1L
+lru_cache.decorating_function.wrapper~2#assign:key        lead    1L
+lru_cache.decorating_function.wrapper~2#assign:result~1/arg:key trail   1L
+lru_cache.decorating_function.wrapper~3#try               lead    1L
+lru_cache.decorating_function.wrapper~3#with:lock~1/if:link is not None/assign:root, lead    1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/pass lead    4L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/assign:oldroot lead    1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/assign:root lead    1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/elif:_len(cache) >= maxsize/del:cache[oldkey] lead    1L
+lru_cache.decorating_function.wrapper~3#with:lock~2/if:key in cache/else/assign:last lead    1L
+lru_cache.decorating_function.cache_info                  doc     1L
+lru_cache.decorating_function.cache_clear                 doc     1L
+lru_cache                                                 post    1L
+<module>#if:sys.version_info[:2] >= (3, 3)/import:functools lead    1L
+<module>#try~3/except:ImportError                         trail   1L

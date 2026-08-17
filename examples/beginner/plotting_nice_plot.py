@@ -1,9 +1,5 @@
 #!/usr/bin/env python
 
-"""Plotting example
-
-Demonstrates simple plotting.
-"""
 
 from sympy import Symbol, cos, sin, log, tan
 from sympy.plotting import PygletPlot

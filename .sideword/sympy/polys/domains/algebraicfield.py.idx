@@ -1,0 +1,19 @@
+sideword/1  sympy/polys/domains/algebraicfield.py  18 records  ~360 tok
+<module>                        doc  1L
+AlgebraicField                  doc  1L
+AlgebraicField.__eq__           doc  1L
+AlgebraicField.algebraic_field  doc  1L
+AlgebraicField.to_sympy         doc  1L
+AlgebraicField.from_sympy       doc  1L
+AlgebraicField.from_ZZ_python   doc  1L
+AlgebraicField.from_QQ_python   doc  1L
+AlgebraicField.from_ZZ_gmpy     doc  1L
+AlgebraicField.from_QQ_gmpy     doc  1L
+AlgebraicField.from_RealField   doc  1L
+AlgebraicField.get_ring         doc  1L
+AlgebraicField.is_positive      doc  1L
+AlgebraicField.is_negative      doc  1L
+AlgebraicField.is_nonpositive   doc  1L
+AlgebraicField.is_nonnegative   doc  1L
+AlgebraicField.numer            doc  1L
+AlgebraicField.denom            doc  1L

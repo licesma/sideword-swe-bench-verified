@@ -1,4 +1,3 @@
-"""User-friendly public interface to polynomial functions. """
 
 from __future__ import print_function, division
 
@@ -44,7 +43,6 @@ from sympy.polys.rationaltools import together
 from sympy.polys.rootisolation import dup_isolate_real_roots_list
 from sympy.utilities import group, sift, public, filldedent
 
-# Required to avoid errors
 import sympy.polys
 
 import mpmath
@@ -105,7 +103,6 @@ class Poly(Expr):
     _op_priority = 10.001
 
     def __new__(cls, rep, *gens, **args):
-        """Create a new polynomial instance out of something useful. """
         opt = options.build_options(gens, args)
 
         if 'order' in opt:
@@ -126,7 +123,6 @@ class Poly(Expr):
 
     @classmethod
     def new(cls, rep, *gens):
-        """Construct :class:`Poly` instance from raw representation. """
         if not isinstance(rep, DMP):
             raise PolynomialError(
                 "invalid polynomial representation: %s" % rep)
@@ -142,31 +138,26 @@ class Poly(Expr):
 
     @classmethod
     def from_dict(cls, rep, *gens, **args):
-        """Construct a polynomial from a ``dict``. """
         opt = options.build_options(gens, args)
         return cls._from_dict(rep, opt)
 
     @classmethod
     def from_list(cls, rep, *gens, **args):
-        """Construct a polynomial from a ``list``. """
         opt = options.build_options(gens, args)
         return cls._from_list(rep, opt)
 
     @classmethod
     def from_poly(cls, rep, *gens, **args):
-        """Construct a polynomial from a polynomial. """
         opt = options.build_options(gens, args)
         return cls._from_poly(rep, opt)
 
     @classmethod
     def from_expr(cls, rep, *gens, **args):
-        """Construct a polynomial from an expression. """
         opt = options.build_options(gens, args)
         return cls._from_expr(rep, opt)
 
     @classmethod
     def _from_dict(cls, rep, opt):
-        """Construct a polynomial from a ``dict``. """
         gens = opt.gens
 
         if not gens:
@@ -186,7 +177,6 @@ class Poly(Expr):
 
     @classmethod
     def _from_list(cls, rep, opt):
-        """Construct a polynomial from a ``list``. """
         gens = opt.gens
 
         if not gens:
@@ -208,7 +198,6 @@ class Poly(Expr):
 
     @classmethod
     def _from_poly(cls, rep, opt):
-        """Construct a polynomial from a polynomial. """
         if cls != rep.__class__:
             rep = cls.new(rep.rep, *rep.gens)
 
@@ -231,12 +220,10 @@ class Poly(Expr):
 
     @classmethod
     def _from_expr(cls, rep, opt):
-        """Construct a polynomial from an expression. """
         rep, opt = _dict_from_expr(rep, opt)
         return cls._from_dict(rep, opt)
 
     def _hashable_content(self):
-        """Allow SymPy to hash Poly instances. """
         return (self.rep, self.gens)
 
     def __hash__(self):
@@ -339,22 +326,18 @@ class Poly(Expr):
 
     @property
     def domain(self):
-        """Get the ground domain of ``self``. """
         return self.get_domain()
 
     @property
     def zero(self):
-        """Return zero polynomial with ``self``'s properties. """
         return self.new(self.rep.zero(self.rep.lev, self.rep.dom), *self.gens)
 
     @property
     def one(self):
-        """Return one polynomial with ``self``'s properties. """
         return self.new(self.rep.one(self.rep.lev, self.rep.dom), *self.gens)
 
     @property
     def unit(self):
-        """Return unit polynomial with ``self``'s properties. """
         return self.new(self.rep.unit(self.rep.lev, self.rep.dom), *self.gens)
 
     def unify(f, g):
@@ -466,12 +449,10 @@ class Poly(Expr):
         return f.__class__.new(rep, *gens)
 
     def set_domain(f, domain):
-        """Set the ground domain of ``f``. """
         opt = options.build_options(f.gens, {'domain': domain})
         return f.per(f.rep.convert(opt.domain))
 
     def get_domain(f):
-        """Get the ground domain of ``f``. """
         return f.rep.dom
 
     def set_modulus(f, modulus):
@@ -513,7 +494,6 @@ class Poly(Expr):
             raise PolynomialError("not a polynomial over a Galois field")
 
     def _eval_subs(f, old, new):
-        """Internal implementation of :func:`subs`. """
         if old in f.gens:
             if new.is_number:
                 return f.eval(old, new)
@@ -549,7 +529,6 @@ class Poly(Expr):
         return f.per(new, gens=gens)
 
     def replace(f, x, y=None, *_ignore):
-        # XXX this does not match Basic's signature
         """
         Replace ``x`` with ``y`` in generators list.
 
@@ -636,7 +615,6 @@ class Poly(Expr):
         for monom, coeff in rep.items():
 
             if any(monom[:j]):
-                # some generator is used in the portion to be trimmed
                 raise PolynomialError("can't left trim %s" % f)
 
             terms[monom[j:]] = coeff
@@ -767,7 +745,6 @@ class Poly(Expr):
         return f.from_dict(rep, f.gens, domain=dom)
 
     def slice(f, x, m, n=None):
-        """Take a continuous subsequence of terms of ``f``. """
         if n is None:
             j, m, n = 0, x, m
         else:
@@ -969,7 +946,6 @@ class Poly(Expr):
             return f.rep.to_sympy_dict(zero=zero)
 
     def as_list(f, native=False):
-        """Switch to a ``list`` representation. """
         if native:
             return f.rep.to_list()
         else:
@@ -1732,7 +1708,6 @@ class Poly(Expr):
         return per(q)
 
     def _gen_to_level(f, gen):
-        """Returns level associated with the given generator. """
         if isinstance(gen, int):
             length = len(f.gens)
 
@@ -2013,12 +1988,6 @@ class Poly(Expr):
         return f.rep.dom.to_sympy(result)
 
     def coeff(f, x, n=1, right=False):
-        # the semantics of coeff_monomial and Expr.coeff are different;
-        # if someone is working with a Poly, they should be aware of the
-        # differences and chose the method best suited for the query.
-        # Alternatively, a pure-polys method could be written here but
-        # at this time the ``right`` keyword would be ignored because Poly
-        # doesn't work with non-commutatives.
         raise NotImplementedError(
             'Either convert to Expr with `as_expr` method '
             'to use Expr\'s coeff method or else use the '
@@ -3558,9 +3527,6 @@ class Poly(Expr):
         if f.degree() <= 0:
             return []
 
-        # For integer and rational coefficients, convert them to integers only
-        # (for accuracy). Otherwise just try to convert the coefficients to
-        # mpmath.mpc and raise an exception if the conversion fails.
         if f.rep.dom is ZZ:
             coeffs = [int(coeff) for coeff in f.all_coeffs()]
         elif f.rep.dom is QQ:
@@ -3581,13 +3547,9 @@ class Poly(Expr):
         mpmath.mp.dps = n
 
         try:
-            # We need to add extra precision to guard against losing accuracy.
-            # 10 times the degree of the polynomial seems to work well.
             roots = mpmath.polyroots(coeffs, maxsteps=maxsteps,
                     cleanup=cleanup, error=False, extraprec=f.degree()*10)
 
-            # Mpmath puts real roots first, then complex ones (as does all_roots)
-            # so we make sure this convention holds here, too.
             roots = list(map(sympify,
                 sorted(roots, key=lambda r: (1 if r.imag else 0, r.real, abs(r.imag), sign(r.imag)))))
         except NoConvergence:
@@ -4163,10 +4125,8 @@ class Poly(Expr):
 
 @public
 class PurePoly(Poly):
-    """Class for representing pure polynomials. """
 
     def _hashable_content(self):
-        """Allow SymPy to hash Poly instances. """
         return (self.rep,)
 
     def __hash__(self):
@@ -4257,13 +4217,11 @@ class PurePoly(Poly):
 
 @public
 def poly_from_expr(expr, *gens, **args):
-    """Construct a polynomial from an expression. """
     opt = options.build_options(gens, args)
     return _poly_from_expr(expr, opt)
 
 
 def _poly_from_expr(expr, opt):
-    """Construct a polynomial from an expression. """
     orig, expr = expr, sympify(expr)
 
     if not isinstance(expr, Basic):
@@ -4304,13 +4262,11 @@ def _poly_from_expr(expr, opt):
 
 @public
 def parallel_poly_from_expr(exprs, *gens, **args):
-    """Construct polynomials from expressions. """
     opt = options.build_options(gens, args)
     return _parallel_poly_from_expr(exprs, opt)
 
 
 def _parallel_poly_from_expr(exprs, opt):
-    """Construct polynomials from expressions. """
     from sympy.functions.elementary.piecewise import Piecewise
 
     if len(exprs) == 2:
@@ -4355,7 +4311,6 @@ def _parallel_poly_from_expr(exprs, opt):
         raise PolificationFailed(opt, origs, exprs, True)
 
     if _polys:
-        # XXX: this is a temporary solution
         for i in _polys:
             exprs[i] = exprs[i].as_expr()
 
@@ -4405,7 +4360,6 @@ def _parallel_poly_from_expr(exprs, opt):
 
 
 def _update_args(args, key, value):
-    """Add a new ``(key, value)`` pair to arguments ``dict``. """
     args = dict(args)
 
     if key not in args:
@@ -4458,7 +4412,6 @@ def degree(f, gen=0):
 
     if not gen_is_Num:
         if f.is_Poly and gen not in p.gens:
-            # try recast without explicit gens
             p, _ = poly_from_expr(f.as_expr())
         if gen not in p.gens:
             return S.Zero
@@ -5205,7 +5158,6 @@ def gcd_list(seq, *gens, **args):
     try:
         polys, opt = parallel_poly_from_expr(seq, *gens, **args)
 
-        # gcd for domain Q[irrational] (purely algebraic irrational)
         if len(seq) > 1 and all(elt.is_algebraic and elt.is_irrational for elt in seq):
             a = seq[-1]
             lst = [ (a/elt).ratsimp() for elt in seq[:-1] ]
@@ -5271,7 +5223,6 @@ def gcd(f, g=None, *gens, **args):
     try:
         (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
 
-        # gcd for domain Q[irrational] (purely algebraic irrational)
         a, b = map(sympify, (f, g))
         if a.is_algebraic and a.is_irrational and b.is_algebraic and b.is_irrational:
             frc = (a/b).ratsimp()
@@ -5337,7 +5288,6 @@ def lcm_list(seq, *gens, **args):
     try:
         polys, opt = parallel_poly_from_expr(seq, *gens, **args)
 
-        # lcm for domain Q[irrational] (purely algebraic irrational)
         if len(seq) > 1 and all(elt.is_algebraic and elt.is_irrational for elt in seq):
             a = seq[-1]
             lst = [ (a/elt).ratsimp() for elt in seq[:-1] ]
@@ -5400,7 +5350,6 @@ def lcm(f, g=None, *gens, **args):
     try:
         (F, G), opt = parallel_poly_from_expr((f, g), *gens, **args)
 
-        # lcm for domain Q[irrational] (purely algebraic irrational)
         a, b = map(sympify, (f, g))
         if a.is_algebraic and a.is_irrational and b.is_algebraic and b.is_irrational:
             frc = (a/b).ratsimp()
@@ -5533,8 +5482,6 @@ def terms_gcd(f, *gens, **args):
 
     if clear:
         return _keep_coeff(coeff, term*f.as_expr())
-    # base the clearing on the form of the original expression, not
-    # the (perhaps) Mul that we have now
     coeff, f = _keep_coeff(coeff, f.as_expr(), clear=False).as_coeff_Mul()
     return _keep_coeff(coeff, term*f, clear=False)
 
@@ -5809,7 +5756,6 @@ def gff_list(f, *gens, **args):
 
 @public
 def gff(f, *gens, **args):
-    """Compute greatest factorial factorization of ``f``. """
     raise NotImplementedError('symbolic falling factorial')
 
 
@@ -5878,7 +5824,6 @@ def sqf_part(f, *gens, **args):
 
 
 def _sorted_factors(factors, method):
-    """Sort a list of ``(expr, exp)`` pairs. """
     if method == 'sqf':
         def key(obj):
             poly, exp = obj
@@ -5894,12 +5839,10 @@ def _sorted_factors(factors, method):
 
 
 def _factors_product(factors):
-    """Multiply a list of ``(expr, exp)`` pairs. """
     return Mul(*[f.as_expr()**k for f, k in factors])
 
 
 def _symbolic_factor_list(expr, opt, method):
-    """Helper function for :func:`_symbolic_factor`. """
     coeff, factors = S.One, []
 
     args = [i._eval_factor() if hasattr(i, '_eval_factor') else i
@@ -5957,7 +5900,6 @@ def _symbolic_factor_list(expr, opt, method):
 
 
 def _symbolic_factor(expr, opt, method):
-    """Helper function for :func:`_factor`. """
     if isinstance(expr, Expr) and not expr.is_Relational:
         if hasattr(expr,'_eval_factor'):
             return expr._eval_factor()
@@ -5972,7 +5914,6 @@ def _symbolic_factor(expr, opt, method):
 
 
 def _generic_factor_list(expr, gens, args, method):
-    """Helper function for :func:`sqf_list` and :func:`factor_list`. """
     options.allowed_flags(args, ['frac', 'polys'])
     opt = options.build_options(gens, args)
 
@@ -6013,7 +5954,6 @@ def _generic_factor_list(expr, gens, args, method):
 
 
 def _generic_factor(expr, gens, args, method):
-    """Helper function for :func:`sqf` and :func:`factor`. """
     fraction = args.pop('fraction', True)
     options.allowed_flags(args, [])
     opt = options.build_options(gens, args)
@@ -6062,13 +6002,6 @@ def to_rational_coeffs(f):
     from sympy.simplify.simplify import simplify
 
     def _try_rescale(f, f1=None):
-        """
-        try rescaling ``x -> alpha*x`` to convert f to a polynomial
-        with rational coefficients.
-        Returns ``alpha, f``; if the rescaling is successful,
-        ``alpha`` is the rescaling factor, and ``f`` is the rescaled
-        polynomial; else ``alpha`` is ``None``.
-        """
         from sympy.core.add import Add
         if not len(f.gens) == 1 or not (f.gens[0]).is_Atom:
             return None, f
@@ -6097,13 +6030,6 @@ def to_rational_coeffs(f):
         return None
 
     def _try_translate(f, f1=None):
-        """
-        try translating ``x -> x + alpha`` to convert f to a polynomial
-        with rational coefficients.
-        Returns ``alpha, f``; if the translating is successful,
-        ``alpha`` is the translating factor, and ``f`` is the shifted
-        polynomial; else ``alpha`` is ``None``.
-        """
         from sympy.core.add import Add
         if not len(f.gens) == 1 or not (f.gens[0]).is_Atom:
             return None, f
@@ -6125,9 +6051,6 @@ def to_rational_coeffs(f):
         return None
 
     def _has_square_roots(p):
-        """
-        Return True if ``f`` is a sum with square roots but no other root
-        """
         from sympy.core.exprtools import Factors
         coeffs = p.coeffs()
         has_sq = False
@@ -6326,17 +6249,12 @@ def factor(f, *gens, **args):
     if args.pop('deep', False):
         from sympy.simplify.simplify import bottom_up
         def _try_factor(expr):
-            """
-            Factor, but avoid changing the expression when unable to.
-            """
             fac = factor(expr, *gens, **args)
             if fac.is_Mul or fac.is_Pow:
                 return fac
             return expr
 
         f = bottom_up(f, _try_factor)
-        # clean up any subexpressions that may have been expanded
-        # while factoring out a larger expression
         partials = {}
         muladd = f.atoms(Mul, Add)
         for p in muladd:
@@ -6623,7 +6541,6 @@ def cancel(f, *gens, **args):
     except PolynomialError as msg:
         if f.is_commutative and not f.has(Piecewise):
             raise PolynomialError(msg)
-        # Handling of noncommutative and/or piecewise expressions
         if f.is_Add or f.is_Mul:
             c, nc = sift(f.args, lambda x:
                 x.is_commutative is True and not x.has(Piecewise),
@@ -6635,12 +6552,11 @@ def cancel(f, *gens, **args):
             pot = preorder_traversal(f)
             next(pot)
             for e in pot:
-                # XXX: This should really skip anything that's not Expr.
                 if isinstance(e, (tuple, Tuple, BooleanAtom)):
                     continue
                 try:
                     reps.append((e, cancel(e)))
-                    pot.skip()  # this was handled successfully
+                    pot.skip()
                 except NotImplementedError:
                     pass
             return f.xreplace(dict(reps))
@@ -6772,28 +6688,13 @@ def groebner(F, *gens, **args):
 
 @public
 def is_zero_dimensional(F, *gens, **args):
-    """
-    Checks if the ideal generated by a Groebner basis is zero-dimensional.
-
-    The algorithm checks if the set of monomials not divisible by the
-    leading monomial of any element of ``F`` is bounded.
-
-    References
-    ==========
-
-    David A. Cox, John B. Little, Donal O'Shea. Ideals, Varieties and
-    Algorithms, 3rd edition, p. 230
-
-    """
     return GroebnerBasis(F, *gens, **args).is_zero_dimensional
 
 
 @public
 class GroebnerBasis(Basic):
-    """Represents a reduced Groebner basis. """
 
     def __new__(cls, F, *gens, **args):
-        """Compute a reduced Groebner basis for a system of polynomials. """
         options.allowed_flags(args, ['polys', 'method'])
 
         try:
@@ -6877,19 +6778,6 @@ class GroebnerBasis(Basic):
 
     @property
     def is_zero_dimensional(self):
-        """
-        Checks if the ideal generated by a Groebner basis is zero-dimensional.
-
-        The algorithm checks if the set of monomials not divisible by the
-        leading monomial of any element of ``F`` is bounded.
-
-        References
-        ==========
-
-        David A. Cox, John B. Little, Donal O'Shea. Ideals, Varieties and
-        Algorithms, 3rd edition, p. 230
-
-        """
         def single_var(monomial):
             return sum(map(bool, monomial)) == 1
 
@@ -6902,9 +6790,6 @@ class GroebnerBasis(Basic):
             if single_var(monomial):
                 exponents *= monomial
 
-        # If any element of the exponents vector is zero, then there's
-        # a variable for which there's no degree bound and the ideal
-        # generated by this Groebner basis isn't zero-dimensional.
         return all(exponents)
 
     def fglm(self, order):

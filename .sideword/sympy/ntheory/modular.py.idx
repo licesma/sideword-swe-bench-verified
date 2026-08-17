@@ -1,0 +1,4 @@
+sideword/1  sympy/ntheory/modular.py  3 records  ~290 tok
+solve_congruence.combine                                  doc   8L
+solve_congruence#if:hint.get('check', True)/assign:uniq   lead  11L
+solve_congruence#if:hint.get('check', True)/if:all(isprime(m) for r, m in rm) lead  3L

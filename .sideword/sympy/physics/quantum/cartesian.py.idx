@@ -1,0 +1,25 @@
+sideword/1  sympy/physics/quantum/cartesian.py  24 records  ~530 tok
+<module>                    doc   7L
+XOp                         lead  3L
+XOp                         doc   1L
+YOp                         doc   1L
+ZOp                         doc   1L
+PxOp                        lead  3L
+PxOp                        doc   1L
+XKet                        lead  3L
+XKet                        doc   1L
+XKet.position               doc   1L
+XBra                        doc   1L
+XBra.position               doc   1L
+PositionState3D             doc   1L
+PositionState3D.position_x  doc   1L
+PositionState3D.position_y  doc   1L
+PositionState3D.position_z  doc   1L
+PositionKet3D               doc   1L
+PositionBra3D               doc   1L
+PxKet                       lead  3L
+PxKet                       doc   1L
+PxKet.momentum              doc   1L
+PxBra                       doc   1L
+PxBra.momentum              doc   1L
+_enumerate_continuous_1D    lead  3L

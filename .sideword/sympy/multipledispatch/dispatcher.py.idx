@@ -1,0 +1,12 @@
+sideword/1  sympy/multipledispatch/dispatcher.py  11 records  ~330 tok
+MDNotImplementedError                                     doc    1L
+ambiguity_warn                                            doc    13L
+Dispatcher.get_func_annotations                           doc    2L
+Dispatcher.add#if:not signature                           lead   1L
+Dispatcher.add#if:any(isinstance(typ, tuple) for typ in signature) lead   1L
+Dispatcher.__call__#try~2/except:MDNotImplementedError/call:next/arg:funcs trail  1L
+Dispatcher.resolve                                        doc    5L
+Dispatcher.help                                           doc    1L
+Dispatcher.source                                         doc    1L
+MethodDispatcher                                          doc    5L
+warning_text                                              doc    1L

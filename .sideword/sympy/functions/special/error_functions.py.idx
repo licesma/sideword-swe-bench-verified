@@ -1,0 +1,52 @@
+sideword/1  sympy/functions/special/error_functions.py  51 records  ~1620 tok
+<module>                                                  doc     2L
+erf                                                       lead~1  2L
+erf                                                       lead~2  3L
+erf.inverse                                               doc     3L
+erf.eval#assign:t                                         lead    1L
+erf.eval#if:arg.could_extract_minus_sign()                lead    1L
+erfc.inverse                                              doc     3L
+erfc.eval#assign:t                                        lead    1L
+erfc.eval#if:arg.could_extract_minus_sign()               lead    1L
+erfi.eval#if:z.could_extract_minus_sign()                 lead    1L
+erfi.eval#assign:nz                                       lead    1L
+erf2.eval#assign:sign_x                                   lead    1L
+erfinv.inverse                                            doc     3L
+erfinv.eval#assign:nz                                     lead    1L
+erfcinv.inverse                                           doc     3L
+Ei                                                        lead    3L
+Ei._eval_rewrite_as_uppergamma#return                     lead    2L
+Ei._eval_rewrite_as_li#return                             lead    4L
+expint.eval#assign:z, n                                   lead    2L
+expint._eval_rewrite_as_Ei#if:nu == 1/elif:nu.is_Integer and nu > 1/assign:x lead    1L
+E1                                                        doc     17L
+li._eval_conjugate#if:not (z.is_real and z.is_negative)   lead    1L
+TrigonometricIntegral                                     lead    3L
+TrigonometricIntegral                                     doc     1L
+TrigonometricIntegral._eval_nseries#import:sympy          lead    1L
+Si._eval_rewrite_as_expint#return                         lead    1L
+Shi._eval_rewrite_as_expint#return                        lead    1L
+FresnelIntegral                                           lead    3L
+FresnelIntegral                                           doc     1L
+FresnelIntegral.eval#if:z is S.Zero                       lead    1L
+FresnelIntegral.eval#assign:prefact                       lead    1L
+FresnelIntegral.eval#if:z is S.Infinity                   lead    2L
+FresnelIntegral.as_real_imag#assign:x, y                  lead    6L
+fresnels._eval_aseries#if:point in [S.Infinity, -S.Infinity] lead    1L
+fresnels._eval_aseries#if:point in [S.Infinity, -S.Infinity]/assign:p~1 lead    2L
+fresnels._eval_aseries#if:point in [S.Infinity, -S.Infinity]/return lead    3L
+fresnels._eval_aseries#return                             lead    1L
+fresnelc._eval_aseries#if:point in [S.Infinity, -S.Infinity] lead    1L
+fresnelc._eval_aseries#if:point in [S.Infinity, -S.Infinity]/assign:p~1 lead    2L
+fresnelc._eval_aseries#if:point in [S.Infinity, -S.Infinity]/return lead    3L
+fresnelc._eval_aseries#return                             lead    1L
+_erfs                                                     lead    3L
+_erfs                                                     doc     4L
+_erfs._eval_aseries#if:point is S.Infinity                lead    1L
+_erfs._eval_aseries#if:point is S.Infinity/return         lead    1L
+_erfs._eval_aseries#assign:t                              lead    1L
+_erfs._eval_aseries#if:t is S.Infinity/assign:l           lead    1L
+_erfs._eval_aseries#if:t is S.Infinity/return             lead    1L
+_erfs._eval_aseries#return                                lead    1L
+_eis                                                      doc     4L
+_eis._eval_aseries#return                                 lead    1L

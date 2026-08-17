@@ -1,0 +1,46 @@
+sideword/1  sympy/utilities/iterables.py  45 records  ~1760 tok
+<module>#import:sympy.core.compatibility                  lead   1L
+unflatten                                                 doc    3L
+interactive_traversal                                     doc    1L
+filter_symbols                                            doc    18L
+numbered_symbols                                          doc    23L
+numbered_symbols#if:cls is None/import:sympy              lead   2L
+take                                                      doc    1L
+dict_merge                                                doc    1L
+strongly_connected_components#assign:V, E                 lead   1L
+strongly_connected_components#assign:lowlink              lead   1L
+strongly_connected_components.finish#if:lowlink[v1] == indices[v1] lead   1L
+strongly_connected_components#for:v in V/while:callstack/if:v2 is nomore lead   1L
+strongly_connected_components#for:v in V/while:callstack/if:v2 is nomore/elif:v2 not in indices lead   1L
+strongly_connected_components#return                      lead   1L
+connected_components#assign:V, E                          lead   2L
+least_rotation#assign:S                                   trail  1L
+least_rotation#assign:f                                   trail  1L
+least_rotation#assign:k                                   trail  1L
+_partition#if:m is None/elif:type(vector) is int          trail  1L
+multiset_partitions#if:type(multiset) is int              lead   2L
+multiset_partitions#if:type(multiset) is int/for:nc, q in _set_partitions(n) lead   7L
+multiset_partitions#if:not has_variety(multiset)/assign:n lead   2L
+multiset_partitions#if:not has_variety(multiset)/else/assign:elements, multiplicities lead   3L
+multiset_partitions#if:not has_variety(multiset)/else/if:len(elements) < len(multiset)/if:m lead   2L
+multiset_partitions#if:not has_variety(multiset)/else/if:len(elements) < len(multiset)/else/for:nc, q in _set_partitions(n) lead   4L
+partitions#if:n <= 0 or m is not None and m < 1 or k is not None and k < 1 or m and k and m*k < n/if:size lead   3L
+partitions#assign:keys/item:k                             trail  1L
+partitions#while:keys != [1]/if:keys[-1] == 1             lead   1L
+partitions#while:keys != [1]/while:1/assign:i~1           lead   2L
+partitions#while:keys != [1]/while:1/assign:i~2           lead   1L
+ordered_partitions#if:n < 1 or m is not None and m < 1/yield lead   3L
+ordered_partitions#if:m is None/assign:a                  lead   4L
+ordered_partitions#if:m is None/else/for:b in range(1, n//m + 1) lead   1L
+generate_bell#if:n == 1/else/while:True/assign:big        lead   1L
+generate_bell#if:n == 1/else/while:True/assign:big/item:None trail  1L
+generate_bell#if:n == 1/else/while:True/if:i is None/break trail  1L
+generate_bell#if:n == 1/else/while:True/assign:j          lead   1L
+generate_bell#if:n == 1/else/while:True/if:j == 0 or j == m or l[j + op[j]] > l[j] lead   2L
+generate_bell#if:n == 1/else/while:True/for:i in range(j) lead   1L
+generate_bell#if:n == 1/else/while:True/for:i in range(j + 1, n) lead   1L
+bracelets                                                 doc    1L
+minlex#if:is_set/else/if:count == 1 and directed/else/assign:best lead   4L
+minlex#if:is_set/else/if:count == 1 and directed/else/for:i in range(count)/if:not directed lead   3L
+minlex#if:is_str                                          lead   1L
+kbins.partition#if:len(lista) == 1 or bins == 1           lead   3L

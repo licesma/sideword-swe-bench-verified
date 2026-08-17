@@ -1,0 +1,33 @@
+sideword/1  sympy/sets/handlers/intersection.py  32 records  ~1110 tok
+intersection_sets~5#return/arg:s                          trail   1L
+intersection_sets~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar) lead    1L
+intersection_sets~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar lead    1L
+intersection_sets~6#if:other.is_ComplexRegion/if:(not self.polar) and (not other.polar)/elif:self.polar and other.polar/if:(2*S.Pi in theta1 and S.Zero in theta2) or (2*S.Pi in theta2 and S.Zero in theta1) lead    1L
+intersection_sets~6#if:other.is_subset(S.Reals)/if:not self.polar lead    1L
+intersection_sets~6#if:other.is_subset(S.Reals)/if:not self.polar/elif:self.polar lead    1L
+intersection_sets~8#if:a.size == 0                        lead    1L
+intersection_sets~8#assign:start                          lead    2L
+intersection_sets~11#if:not b                             lead    1L
+intersection_sets~11#assign:r1~1                          lead    1L
+intersection_sets~11#assign:eq                            lead    2L
+intersection_sets~11#assign:va, vb                        lead    3L
+intersection_sets~11#assign:no_solution                   lead    1L
+intersection_sets~11#assign:a0                            lead~1  2L
+intersection_sets~11#assign:a0                            lead~2  1L
+intersection_sets._first_finite_point                     lead    2L
+intersection_sets._first_finite_point#assign:st           lead    2L
+intersection_sets._first_finite_point#assign:s1           lead    4L
+intersection_sets._first_finite_point#if:s1 == r1.start/else/if:sign(r1.step) != sign(st) lead    3L
+intersection_sets~11#assign:step                          lead    1L
+intersection_sets._updated_range                          lead    4L
+intersection_sets~11#if:sign(r1.step) < 0                 lead    1L
+intersection_sets~11#assign:start                         lead    2L
+intersection_sets~13#if:self.base_set is S.Integers/if:g is not None/assign:a, b lead    4L
+intersection_sets~13#if:self.base_set is S.Integers/if:g is not None/assign:nsol lead    1L
+intersection_sets~13#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:g2 == n post    2L
+intersection_sets~13#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:any(i is None for i in (new_sup, new_inf)) lead    1L
+intersection_sets~13#if:other == S.Reals/elif:isinstance(other, Interval)/if:all(isinstance(i, FiniteSet) for i in (h1, h2))/if:all(i.is_real for i in (new_sup, new_inf))/if:new_inf > new_sup lead    2L
+intersection_sets~15#assign:infty                         lead    1L
+intersection_sets~15#if:not a._is_comparable(b)           lead    1L
+intersection_sets~15#if:a.start <= b.end and b.start <= a.end/if:a.start < b.start lead    1L
+intersection_sets~19#try/except:TypeError/return          trail   1L

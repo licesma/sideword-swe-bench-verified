@@ -1,0 +1,6 @@
+sideword/1  sympy/integrals/rubi/rubi.py  5 records  ~300 tok
+rubi_object                                               doc   8L
+rubi_object#import:sympy.integrals.rubi.rules.miscellaneous_integration lead  2L
+rubi_object#assign:rules~18                               lead  1L
+rubi_integrate                                            doc   13L
+get_matching_rule_definition                              doc   8L

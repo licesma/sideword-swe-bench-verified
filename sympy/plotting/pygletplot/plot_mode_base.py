@@ -11,36 +11,9 @@ import warnings
 
 
 class PlotModeBase(PlotMode):
-    """
-    Intended parent class for plotting
-    modes. Provides base functionality
-    in conjunction with its parent,
-    PlotMode.
-    """
 
-    ##
-    ## Class-Level Attributes
-    ##
 
-    """
-    The following attributes are meant
-    to be set at the class level, and serve
-    as parameters to the plot mode registry
-    (in PlotMode). See plot_modes.py for
-    concrete examples.
-    """
 
-    """
-    i_vars
-        'x' for Cartesian2D
-        'xy' for Cartesian3D
-        etc.
-
-    d_vars
-        'y' for Cartesian2D
-        'r' for Polar
-        etc.
-    """
     i_vars, d_vars = '', ''
 
     """
@@ -103,11 +76,7 @@ class PlotModeBase(PlotMode):
     default_solid_color = (0.6, 0.6, 0.9)
     default_rot_preset = 'xy'
 
-    ##
-    ## Instance-Level Attributes
-    ##
 
-    ## 'Abstract' member functions
     def _get_evaluator(self):
         if self.use_lambda_eval:
             try:
@@ -130,7 +99,6 @@ class PlotModeBase(PlotMode):
     def _on_calculate_cverts(self):
         raise NotImplementedError()
 
-    ## Base member functions
     def __init__(self, *args, **kwargs):
         self.verts = []
         self.cverts = []
@@ -179,27 +147,17 @@ class PlotModeBase(PlotMode):
 
     @synchronized
     def push_wireframe(self, function):
-        """
-        Push a function which performs gl commands
-        used to build a display list. (The list is
-        built outside of the function)
-        """
         assert callable(function)
         self._draw_wireframe.append(function)
         if len(self._draw_wireframe) > self._max_render_stack_size:
-            del self._draw_wireframe[1]  # leave marker element
+            del self._draw_wireframe[1]
 
     @synchronized
     def push_solid(self, function):
-        """
-        Push a function which performs gl commands
-        used to build a display list. (The list is
-        built outside of the function)
-        """
         assert callable(function)
         self._draw_solid.append(function)
         if len(self._draw_solid) > self._max_render_stack_size:
-            del self._draw_solid[1]  # leave marker element
+            del self._draw_solid[1]
 
     def _create_display_list(self, function):
         dl = pgl.glGenLists(1)
@@ -211,17 +169,17 @@ class PlotModeBase(PlotMode):
     def _render_stack_top(self, render_stack):
         top = render_stack[-1]
         if top == -1:
-            return -1  # nothing to display
+            return -1
         elif callable(top):
             dl = self._create_display_list(top)
             render_stack[-1] = (dl, top)
-            return dl  # display newly added list
+            return dl
         elif len(top) == 2:
             if pgl.GL_TRUE == pgl.glIsList(top[0]):
-                return top[0]  # display stored list
+                return top[0]
             dl = self._create_display_list(top[1])
             render_stack[-1] = (dl, top[1])
-            return dl  # display regenerated list
+            return dl
 
     def _draw_solid_display_list(self, dl):
         pgl.glPushAttrib(pgl.GL_ENABLE_BIT | pgl.GL_POLYGON_BIT)
@@ -246,12 +204,10 @@ class PlotModeBase(PlotMode):
             style = self.styles[self.style_override]
         else:
             style = self.styles[self._style]
-        # Draw solid component if style includes solid
         if style & 2:
             dl = self._render_stack_top(self._draw_solid)
             if dl > 0 and pgl.GL_TRUE == pgl.glIsList(dl):
                 self._draw_solid_display_list(dl)
-        # Draw wireframe component if style includes wireframe
         if style & 1:
             dl = self._render_stack_top(self._draw_wireframe)
             if dl > 0 and pgl.GL_TRUE == pgl.glIsList(dl):
@@ -285,7 +241,7 @@ class PlotModeBase(PlotMode):
         if self._calculating_verts.isSet():
             return
         while self._calculating_cverts.isSet():
-            sleep(0)  # wait for previous calculation
+            sleep(0)
         self._calculating_cverts.set()
         try:
             self._on_calculate_cverts()
@@ -310,7 +266,6 @@ class PlotModeBase(PlotMode):
     def _get_calculating_cverts_len(self):
         return self._calculating_cverts_len
 
-    ## Property handlers
     def _get_style(self):
         return self._style
 
@@ -361,7 +316,6 @@ class PlotModeBase(PlotMode):
     calculating_cverts_pos = property(_get_calculating_cverts_pos)
     calculating_cverts_len = property(_get_calculating_cverts_len)
 
-    ## String representations
 
     def __str__(self):
         f = ", ".join(str(d) for d in self.d_vars)

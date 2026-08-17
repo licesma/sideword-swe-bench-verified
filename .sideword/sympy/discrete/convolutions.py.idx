@@ -1,0 +1,22 @@
+sideword/1  sympy/discrete/convolutions.py  21 records  ~870 tok
+<module>                                doc    4L
+convolution_fft                         lead   5L
+convolution_fft#assign:n                trail  1L
+convolution_fft#if:n > 0 and n&(n - 1)  trail  1L
+convolution_fft#assign:a~1              lead   1L
+convolution_ntt                         lead   5L
+convolution_ntt#assign:n                trail  1L
+convolution_ntt#if:n > 0 and n&(n - 1)  trail  1L
+convolution_ntt#assign:a~1              lead   1L
+convolution_fwht                        lead   5L
+convolution_fwht#if:n&(n - 1)           trail  1L
+convolution_fwht#assign:a~1             lead   1L
+convolution_subset                      lead   5L
+convolution_subset#if:n&(n - 1)         trail  1L
+convolution_subset#assign:a~2           lead   1L
+covering_product                        lead   5L
+covering_product#if:n&(n - 1)           trail  1L
+covering_product#assign:a~1             lead   1L
+intersecting_product                    lead   5L
+intersecting_product#if:n&(n - 1)       trail  1L
+intersecting_product#assign:a~1         lead   1L

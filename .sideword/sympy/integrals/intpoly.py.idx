@@ -1,0 +1,22 @@
+sideword/1  sympy/integrals/intpoly.py  21 records  ~890 tok
+<module>                                                  doc    15L
+polytope_integrate#if:isinstance(poly, Polygon)/assign:hp_params lead   1L
+polytope_integrate#if:isinstance(poly, Polygon)/elif:len(poly[0]) == 2/assign:plen lead   1L
+polytope_integrate#if:isinstance(poly, Polygon)/else/assign:vertices lead   1L
+main_integrate3d#if:max_degree/for:facet_count, hp in enumerate(hp_params)/for:i, monom in enumerate(flat_list)/assign:expr, x_d, y_d, z_d, z_index, y_index, x_index, _ lead   2L
+main_integrate#if:max_degree/for:facet_count, hp in enumerate(hp_params)/for:i, monom in enumerate(grad_terms)/assign:m, x_d, y_d, _ lead   2L
+integration_reduction_dynamic#if:len(dims) == 2/else/assign:z_index lead   1L
+hyperplane_parameters#if:isinstance(poly, Polygon)/assign:vertices trail  1L
+cross_product                                             doc    3L
+best_origin.x_axis_cut                                    doc    6L
+best_origin.y_axis_cut                                    doc    6L
+best_origin#if:len(gens) > 1/if:len(gens) == 2            lead   1L
+best_origin#if:len(gens) > 1/if:isinstance(expr, Expr)    trail  1L
+best_origin#if:len(gens) > 1/if:isinstance(expr, Expr)/if:expr.is_Add trail  1L
+best_origin#if:len(gens) > 1/if:isinstance(expr, Expr)/else trail  1L
+best_origin#if:len(gens) > 1/assign:power_gens            lead   2L
+decompose#if:isinstance(expr, Expr) and not expr.is_number/if:expr.is_Symbol/else trail  1L
+intersection#if:intersection_type[:-2] == "plane"/if:intersection_type == "plane2D" trail  1L
+plot_polytope                                             doc    8L
+plot_polytope#call:xl.append/arg:poly.vertices[0].x       trail  1L
+plot_polynomial                                           doc    8L

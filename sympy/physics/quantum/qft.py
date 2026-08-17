@@ -1,15 +1,3 @@
-"""An implementation of qubits and gates acting on them.
-
-Todo:
-
-* Update docstrings.
-* Update tests.
-* Implement apply using decompose.
-* Implement represent using decompose or something smarter. For this to
-  work we first have to implement represent for SWAP.
-* Decide if we want upper index to be inclusive in the constructor.
-* Fix the printing of Rk gates in plotting.
-"""
 
 from __future__ import print_function, division
 
@@ -33,13 +21,9 @@ __all__ = [
     'Rk'
 ]
 
-#-----------------------------------------------------------------------------
-# Fourier stuff
-#-----------------------------------------------------------------------------
 
 
 class RkGate(OneQubitGate):
-    """This is the R_k gate of the QTF."""
     gate_name = u'Rk'
     gate_name_latex = u'R'
 
@@ -48,9 +32,6 @@ class RkGate(OneQubitGate):
             raise QuantumError(
                 'Rk gates only take two arguments, got: %r' % args
             )
-        # For small k, Rk gates simplify to other gates, using these
-        # substitutions give us familiar results for the QFT for small numbers
-        # of qubits.
         target = args[0]
         k = args[1]
         if k == 1:
@@ -66,8 +47,6 @@ class RkGate(OneQubitGate):
 
     @classmethod
     def _eval_args(cls, args):
-        # Fall back to this, because Gate._eval_args assumes that args is
-        # all targets and can't contain duplicates.
         return QExpr._eval_args(args)
 
     @property
@@ -93,7 +72,6 @@ Rk = RkGate
 
 
 class Fourier(Gate):
-    """Superclass of Quantum Fourier and Inverse Quantum Fourier Gates."""
 
     @classmethod
     def _eval_args(self, args):
@@ -109,9 +87,6 @@ class Fourier(Gate):
         return self._represent_ZGate(None, **options)
 
     def _represent_ZGate(self, basis, **options):
-        """
-            Represents the (I)QFT In the Z Basis
-        """
         nqubits = options.get('nqubits', 0)
         if nqubits == 0:
             raise QuantumError(
@@ -123,12 +98,10 @@ class Fourier(Gate):
         size = self.size
         omega = self.omega
 
-        #Make a matrix that has the basic Fourier Transform Matrix
         arrayFT = [[omega**(
             i*j % size)/sqrt(size) for i in range(size)] for j in range(size)]
         matrixFT = Matrix(arrayFT)
 
-        #Embed the FT Matrix in a higher space, if necessary
         if self.label[0] != 0:
             matrixFT = matrix_tensor_product(eye(2**self.label[0]), matrixFT)
         if self.min_qubits < nqubits:
@@ -147,7 +120,6 @@ class Fourier(Gate):
 
     @property
     def size(self):
-        """Size is the size of the QFT matrix"""
         return 2**(self.label[1] - self.label[0])
 
     @property
@@ -156,13 +128,11 @@ class Fourier(Gate):
 
 
 class QFT(Fourier):
-    """The forward quantum Fourier transform."""
 
     gate_name = u'QFT'
     gate_name_latex = u'QFT'
 
     def decompose(self):
-        """Decomposes QFT into elementary gates."""
         start = self.label[0]
         finish = self.label[1]
         circuit = 1
@@ -186,13 +156,11 @@ class QFT(Fourier):
 
 
 class IQFT(Fourier):
-    """The inverse quantum Fourier transform."""
 
     gate_name = u'IQFT'
     gate_name_latex = u'{QFT^{-1}}'
 
     def decompose(self):
-        """Decomposes IQFT into elementary gates."""
         start = self.args[0]
         finish = self.args[1]
         circuit = 1

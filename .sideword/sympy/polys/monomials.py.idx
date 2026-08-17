@@ -1,0 +1,10 @@
+sideword/1  sympy/polys/monomials.py  9 records  ~170 tok
+<module>                        doc   1L
+itermonomials#assign:variables  lead  1L
+monomial_pow                    doc   1L
+term_div                        doc   1L
+MonomialOps                     doc   1L
+Monomial                        doc   1L
+Monomial.as_expr                doc   1L
+Monomial.gcd                    doc   1L
+Monomial.lcm                    doc   1L

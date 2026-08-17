@@ -1,0 +1,21 @@
+sideword/1  sympy/utilities/_compilation/runners.py  20 records  ~720 tok
+CompilerRunner                                            doc    37L
+CompilerRunner.compiler_dict                              trail  1L
+CompilerRunner.standards                                  lead   2L
+CompilerRunner.std_formater                               trail  1L
+CompilerRunner.compiler_name_vendor_mapping               lead   1L
+CompilerRunner.__init__#if:compiler/else/if:preferred_vendor is None lead   1L
+CompilerRunner.__init__#if:self.run_linker/assign:self.flags lead   1L
+CompilerRunner.__init__#if:strict_aliasing is not None/if:strict_aliasing is True/if:any(map(nsa_re.match, flags))/elif:any(map(sa_re.match, flags))/pass trail  1L
+CompilerRunner.__init__#if:strict_aliasing is not None/if:strict_aliasing is True/elif:strict_aliasing is False/if:any(map(nsa_re.match, flags))/pass trail  1L
+CompilerRunner.find_compiler                              doc    1L
+CompilerRunner.cmd                                        doc    1L
+CompilerRunner.run#call:self.flags.extend                 lead   1L
+CompilerRunner.run#assign:p                               lead   1L
+CompilerRunner.run#if:sys.version_info[0] == 2/else/try/except:UnicodeDecodeError/assign:self.cmd_outerr/arg:'iso-8859-1' trail  1L
+CompilerRunner.run#if:self.cmd_returncode != 0            lead   1L
+CCompilerRunner.standards#item:'c89'                      trail  1L
+_mk_flag_filter                                           trail  1L
+_mk_flag_filter#assign:not_welcome/key:g++/item:"Wimplicit-interface" trail  1L
+CppCompilerRunner.standards                               lead   1L
+FortranCompilerRunner.std_formater#key:ifort              trail  1L

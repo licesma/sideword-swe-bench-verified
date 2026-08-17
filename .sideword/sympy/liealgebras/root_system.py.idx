@@ -1,0 +1,4 @@
+sideword/1  sympy/liealgebras/root_system.py  3 records  ~530 tok
+RootSystem            doc  28L
+RootSystem.__new__    doc  9L
+RootSystem.all_roots  doc  9L

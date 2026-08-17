@@ -1,0 +1,11 @@
+sideword/1  sympy/matrices/sparsetools.py  10 records  ~330 tok
+_doktocsr                                                 doc    12L
+_doktocsr#for:i, r in enumerate(row)/call:IA.extend/arg:[i]*(r - row[i - 1]) trail  1L
+_csrtodok                                                 doc    1L
+banded#try/assign:_                                       lead   1L
+banded.rc#assign:r                                        lead   1L
+banded#for:d, v in args[-1].items()                       lead   1L
+banded#for:d, v in args[-1].items()/if:isinstance(v, (list, tuple)) lead   3L
+banded#assign:s/arg:None                                  trail  1L
+banded#if:rows is not None and rows < s.rows              lead   1L
+banded.update#if:v                                        lead   2L

@@ -1,0 +1,5 @@
+sideword/1  sympy/liealgebras/type_c.py  4 records  ~95 tok
+TypeC.basic_root   doc  2L
+TypeC.roots        doc  3L
+TypeC.basis        doc  3L
+TypeC.lie_algebra  doc  3L

@@ -1,0 +1,11 @@
+sideword/1  sympy/codegen/cnodes.py  10 records  ~150 tok
+<module>                 doc    3L
+restrict#arg:'restrict'  trail  1L
+alignof                  doc    1L
+CommaOperator            doc    1L
+goto                     doc    1L
+PostDecrement            doc    1L
+PreIncrement             doc    1L
+PostIncrement            doc    1L
+struct                   doc    1L
+union                    doc    1L

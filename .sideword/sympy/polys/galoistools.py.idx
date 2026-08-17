@@ -1,0 +1,9 @@
+sideword/1  sympy/polys/galoistools.py  8 records  ~160 tok
+<module>                        doc    1L
+_gf_pow_pnm1d2                  doc    5L
+_gf_trace_map                   doc    3L
+gf_ddf_shoup#assign:U           lead   1L
+gf_ddf_shoup#assign:V           lead   1L
+_factor_methods#key:berlekamp   trail  1L
+_factor_methods#key:zassenhaus  trail  1L
+_factor_methods#key:shoup       trail  1L

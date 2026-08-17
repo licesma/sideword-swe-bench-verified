@@ -1,0 +1,56 @@
+sideword/1  sympy/simplify/fu.py  55 records  ~2130 tok
+TR0                                                       lead   1L
+TR0                                                       doc    3L
+TR0#return                                                lead   2L
+TR2i.f.ok#return                                          lead   1L
+TR2i.f.factorize                                          lead   1L
+TR2i.f#assign:t                                           lead   1L
+TR3.f                                                     lead   7L
+TR4#return                                                lead   1L
+_TR56._f#if:not (rv.is_Pow and rv.base.func == f)         lead   4L
+TR8.f#for:a in ordered(Mul.make_args(rv))/if:a.func in (cos, sin)/elif:a.is_Pow and a.exp.is_Integer and a.exp > 0 and a.base.func in (cos, sin)/call:args[a.base.func].extend lead   2L
+TR9.f.do#param:rv                                         post   12L
+TR9.f.do#if:len(args) != 2/for:i in range(len(args))/for:j in range(i + 1, len(args))/if:new != was/assign:args[i] trail  1L
+TR9.f.do#if:len(args) != 2/for:i in range(len(args))/for:j in range(i + 1, len(args))/if:new != was/break trail  1L
+TR9.f.do#assign:split                                     lead   1L
+TR9.f.do#if:iscos                                         lead   1L
+TR9.f#return/arg:rv                                       trail  1L
+TR10i.f.do#param:rv                                       post   8L
+TR10i.f.do#if:len(args) != 2/for:i in range(len(args))/for:j in range(i + 1, len(args))/if:new != was/assign:args[i] trail  1L
+TR10i.f.do#if:len(args) != 2/for:i in range(len(args))/for:j in range(i + 1, len(args))/if:new != was/break trail  1L
+TR10i.f.do#assign:split                                   lead   1L
+TR10i.f.do#if:same                                        lead   1L
+TR10i.f.do#if:same                                        trail  1L
+TR10i.f.do#if:same/else                                   trail  1L
+TR10i.f#while:rv.is_Add                                   lead   2L
+TR10i.f#while:rv.is_Add/assign:args                       lead   2L
+TR10i.f#while:rv.is_Add/if:args/else/assign:rv/arg:rv     trail  1L
+TR11.f#if:base/elif:not rv.args[0].is_Number/assign:c, m  lead   2L
+TR13.f#assign:args~1                                      lead   1L
+TRmorrie.f#for:a in args/while:c/if:k > 1/assign:take     lead   1L
+TRmorrie.f#for:a in args/while:c/if:k > 1/for:i in range(k)~2 lead   1L
+TR14.f#if:first/assign:n, d                               lead   2L
+TR14.f#assign:process~2                                   lead   1L
+TR14.f#assign:nother                                      lead   1L
+TR14.f#assign:keys                                        lead   1L
+TR14.f#while:process/if:process/if:A[e].is_Number and B[e].is_Number/if:A[f] == B[f] lead   1L
+TR14.f#while:process/if:process/if:A[e].is_Number and B[e].is_Number/if:A[f] == B[f]/if:A[si] != B[si]/if:B[e] != take lead   2L
+TR14.f#while:process/if:process/if:A[e].is_Number and B[e].is_Number/elif:A[e] == B[e]/if:A[f] == B[f] lead   1L
+TR14.f#while:process/call:other.append                    lead   1L
+<module>#if:SYMPY_DEBUG                                   lead   1L
+CTR1                                                      lead   2L
+RL2                                                       lead   5L
+process_common_addends                                    doc    5L
+process_common_addends#assign:absc                        lead   1L
+process_common_addends#if:key1/for:a in rv.args/if:c < 0/assign:a trail  1L
+trig_split.pow_cos_sin                                    doc    19L
+trig_split.pow_cos_sin#if:a.is_Mul/if:isinstance(a, cos)/elif:a.is_Pow and a.exp is S.Half trail  1L
+trig_split#assign:m~1                                     lead   1L
+trig_split#if:(not ca) and cb or ca and isinstance(ca, sin) lead   1L
+trig_split#if:not two                                     trail  1L
+as_f_sign_1#assign:a, b~1                                 lead   1L
+as_f_sign_1#assign:a, b~2                                 lead   1L
+_osborne                                                  doc    15L
+_osbornei                                                 doc    14L
+hyper_as_trig#assign:trigs                                lead   1L
+hyper_as_trig#assign:reps~2                               lead   1L

@@ -1,0 +1,95 @@
+sideword/1  sympy/combinatorics/fp_groups.py  94 records  ~3960 tok
+<module>                                                  doc     1L
+vfp_group#decorator:public                                lead    1L
+_parse_relators                                           doc     1L
+FpGroup                                                   lead    3L
+FpGroup                                                   doc     6L
+FpGroup._coset_table                                      lead    1L
+FpGroup._is_standardized                                  lead    2L
+FpGroup.make_confluent                                    doc     4L
+FpGroup.reduce                                            doc     6L
+FpGroup.equals                                            doc     8L
+FpGroup.coset_enumeration                                 doc     14L
+FpGroup.standardize_coset_table                           doc     5L
+FpGroup.coset_table                                       doc     4L
+FpGroup._is_infinite                                      doc     5L
+FpGroup._is_infinite#assign:abelian_rels                  lead    1L
+FpGroup._finite_index_subgroup                            doc     6L
+FpGroup.index#if:H == []                                  lead    2L
+FpGroup._to_perm_group                                    lead    3L
+FpGroup._to_perm_group                                    doc     6L
+FpGroup._perm_group_list                                  doc     7L
+FpGroup.derived_series                                    doc     5L
+FpGroup.lower_central_series                              doc     5L
+FpGroup.center                                            doc     4L
+FpGroup.derived_subgroup                                  doc     4L
+FpGroup.centralizer                                       doc     5L
+FpGroup.normal_closure                                    doc     5L
+FpGroup._perm_property                                    doc     5L
+FpGroup.is_abelian                                        doc     4L
+FpGroup.is_nilpotent                                      doc     4L
+FpGroup.is_solvable                                       doc     4L
+FpGroup.elements                                          doc     4L
+FpGroup.is_cyclic                                         doc     4L
+FpSubgroup                                                doc     7L
+FpSubgroup._min_words                                     trail   1L
+FpSubgroup.__contains__._process                          lead    5L
+FpSubgroup.__contains__._process#assign:p, r              lead    6L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/assign:gens lead    1L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/if:w1 == w2 or (not isinstance(w1, tuple) and w1**-1 == w2) lead    1L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/if:isinstance(w1, tuple)~1 lead    3L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/if:isinstance(w1, tuple)~1/assign:s1, s2 lead    1L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/if:isinstance(w2, tuple)~1/assign:r1, r2 lead    1L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/assign:p1, p2 lead    2L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/if:self._min_words is None/for:w1 in gens/for:w2 in gens/if:r1**-1 == s2 and not (p1*p2).is_identity lead    1L
+FpSubgroup.__contains__._is_subword#assign:w, r           lead    2L
+FpSubgroup.__contains__#if:isinstance(self.parent, FreeGroup)/assign:known lead    2L
+FpSubgroup.__contains__._word_break#if:len(w) == 0        lead    2L
+FpSubgroup.order#return                                   lead    2L
+low_index_subgroups                                       lead    3L
+low_index_subgroups#assign:len_short_rel                  lead    1L
+low_index_subgroups#assign:R2                             lead    2L
+low_index_subgroups#assign:R1                             lead    2L
+descendant_subgroups#if:C.is_complete()/for:w, alpha in product(R2, C.omega) lead    2L
+descendant_subgroups#if:C.is_complete()/call:S.append     lead    1L
+descendant_subgroups#if:C.is_complete()/else/for:alpha, x in product(range(len(C.table)), C.A) lead    1L
+descendant_subgroups#if:C.is_complete()/else/for:alpha, x in product(range(len(C.table)), C.A)/if:C.table[alpha][A_dict[x]] is None/assign:undefined_coset, undefined_gen lead    1L
+descendant_subgroups#if:C.is_complete()/else/assign:reach lead    2L
+try_descendant                                            doc     5L
+first_in_class#assign:lamda                               lead    1L
+first_in_class#assign:nu                                  lead    1L
+first_in_class#assign:mu                                  lead    1L
+first_in_class#assign:next_alpha                          lead    2L
+first_in_class#for:alpha in range(1, n)                   lead    2L
+first_in_class#for:alpha in range(1, n)/for:beta in range(lamda+1) lead    1L
+first_in_class#for:alpha in range(1, n)/for:w in Y        lead    4L
+first_in_class#for:alpha in range(1, n)/for:w in Y/if:C.table[alpha][C.A_dict[w]] != alpha lead    2L
+first_in_class#for:alpha in range(1, n)/for:w in Y/if:C.table[alpha][C.A_dict[w]] != alpha/assign:next_alpha lead    1L
+first_in_class#for:alpha in range(1, n)/assign:mu[0]      lead    1L
+first_in_class#for:alpha in range(1, n)/assign:lamda      lead    1L
+first_in_class#for:alpha in range(1, n)/for:beta in range(n)/for:x in C.A/if:gamma is None or delta is None lead    2L
+first_in_class#for:alpha in range(1, n)/for:beta in range(n)/for:x in C.A/if:gamma is None or delta is None/assign:next_alpha lead    1L
+first_in_class#for:alpha in range(1, n)/for:beta in range(n)/for:x in C.A/if:nu[delta] is None/assign:lamda lead    1L
+first_in_class#for:alpha in range(1, n)/for:beta in range(n)/for:x in C.A/if:nu[delta] > gamma/assign:next_alpha lead    1L
+simplify_presentation                                     lead    3L
+simplify_presentation                                     doc     11L
+_simplify_relators                                        doc     1L
+elimination_technique_1                                   lead    1L
+elimination_technique_1#call:rels.sort                    lead    2L
+elimination_technique_1#for:rel in rels                   lead    2L
+elimination_technique_1#for:rel in rels/assign:contained_gens~1 lead    2L
+elimination_technique_1#assign:rels~3                     lead    1L
+_simplification_technique_1#assign:exps                   lead    1L
+_simplification_technique_1#for:i in range(len(rels))~2   lead    2L
+_simplification_technique_1#for:i in range(len(rels))~2/for:g in rel.contains_generators() lead    2L
+define_schreier_generators                                lead~1  3L
+define_schreier_generators                                lead~2  1L
+define_schreier_generators                                doc     8L
+define_schreier_generators#if:homomorphism~1/assign:_gens lead    2L
+define_schreier_generators#if:homomorphism~1/assign:tau   lead    1L
+define_schreier_generators#for:i, j in product(range(len(C.P)), range(len(C.A))) lead    1L
+define_schreier_generators#for:i, j in product(range(len(C.P)), range(len(C.A)))/if:C.P[i][j] == "<identity>" lead    1L
+reidemeister_relators#assign:rels~2                       lead    1L
+reidemeister_relators#for:i in range(len(rels))           lead    1L
+reidemeister_relators#assign:i                            lead    2L
+elimination_technique_2                                   lead    1L

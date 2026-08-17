@@ -1,0 +1,6 @@
+sideword/1  sympy/polys/heuristicgcd.py  5 records  ~100 tok
+<module>                                               doc   1L
+_gcd_interpolate                                       doc   1L
+_gcd_interpolate#if:ring.ngens == 1                    lead  1L
+_gcd_interpolate#if:ring.ngens == 1/while:h/if:g       lead  1L
+_gcd_interpolate#if:ring.ngens == 1/else/while:h/if:g  lead  1L

@@ -1,11 +1,3 @@
-"""
-Javascript code printer
-
-The JavascriptCodePrinter converts single sympy expressions into single
-Javascript expressions, using the functions defined in the Javascript
-Math object where possible.
-
-"""
 
 from __future__ import print_function, division
 
@@ -16,8 +8,6 @@ from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.precedence import precedence, PRECEDENCE
 
 
-# dictionary mapping sympy function to (argument_conditions, Javascript_function).
-# Used in JavascriptCodePrinter._print_Function(self)
 known_functions = {
     'Abs': 'Math.abs',
     'acos': 'Math.acos',
@@ -44,8 +34,6 @@ known_functions = {
 
 
 class JavascriptCodePrinter(CodePrinter):
-    """"A Printer to convert python expressions to strings of javascript code
-    """
     printmethod = '_javascript'
     language = 'Javascript'
 
@@ -89,7 +77,6 @@ class JavascriptCodePrinter(CodePrinter):
         close_lines = []
         loopstart = "for (var %(varble)s=%(start)s; %(varble)s<%(end)s; %(varble)s++){"
         for i in indices:
-            # Javascript arrays start at 0 and end at dimension-1
             open_lines.append(loopstart % {
                 'varble': self._print(i.label),
                 'start': self._print(i.lower),
@@ -114,7 +101,6 @@ class JavascriptCodePrinter(CodePrinter):
         return '%d/%d' % (p, q)
 
     def _print_Indexed(self, expr):
-        # calculate index for 1d array
         dims = expr.shape
         elem = S.Zero
         offset = S.One
@@ -140,8 +126,6 @@ class JavascriptCodePrinter(CodePrinter):
 
     def _print_Piecewise(self, expr):
         if expr.args[-1].cond != True:
-            # We need the last conditional to be a True, otherwise the resulting
-            # function may not return a result.
             raise ValueError("All Piecewise expressions must contain an "
                              "(expr, True) statement to be used as a default "
                              "condition. Without one, the generated "
@@ -161,10 +145,6 @@ class JavascriptCodePrinter(CodePrinter):
                 lines.append("}")
             return "\n".join(lines)
         else:
-            # The piecewise was used in an expression, need to do inline
-            # operators. This has the downside that inline operators will
-            # not work for statements that span multiple lines (Matrix or
-            # Indexed expressions).
             ecpairs = ["((%s) ? (\n%s\n)\n" % (self._print(c), self._print(e))
                     for e, c in expr.args[:-1]]
             last_line = ": (\n%s\n)" % self._print(expr.args[-1].expr)
@@ -176,7 +156,6 @@ class JavascriptCodePrinter(CodePrinter):
             expr.j + expr.i*expr.parent.shape[1])
 
     def indent_code(self, code):
-        """Accepts a string of code or a list of code lines"""
 
         if isinstance(code, string_types):
             code_lines = self.indent_code(code.splitlines(True))
@@ -313,8 +292,4 @@ def jscode(expr, assign_to=None, **settings):
 
 
 def print_jscode(expr, **settings):
-    """Prints the Javascript representation of the given expression.
-
-       See jscode for the meaning of the optional arguments.
-    """
     print(jscode(expr, **settings))

@@ -1,0 +1,26 @@
+sideword/1  sympy/physics/vector/frame.py  25 records  ~900 tok
+CoordinateSym.__new__#assign:assumptions                  lead  2L
+CoordinateSym.__eq__#if:isinstance(other, CoordinateSym)  lead  2L
+ReferenceFrame                                            doc   12L
+ReferenceFrame.__init__#if:indices is not None            lead  3L
+ReferenceFrame.__init__#if:indices is not None/else       lead  1L
+ReferenceFrame.__init__#if:latexs is not None             lead  1L
+ReferenceFrame._dcm_dict                                  lead  3L
+ReferenceFrame.__init__#if:variables is not None          lead  1L
+ReferenceFrame.__getitem__                                doc   6L
+ReferenceFrame.__str__                                    doc   1L
+ReferenceFrame._dict_list                                 doc   1L
+ReferenceFrame._w_diff_dcm                                doc   1L
+ReferenceFrame._w_diff_dcm#assign:angvelmat               lead  2L
+ReferenceFrame.dcm#if:otherframe in self._dcm_cache       lead  1L
+ReferenceFrame.dcm#assign:self._dcm_cache[otherframe]     lead  2L
+ReferenceFrame.orient#if:rot_type == 'DCM'                lead  1L
+ReferenceFrame.orient#if:rot_type == 'DCM'/if:not isinstance(amounts, MatrixBase) lead  2L
+ReferenceFrame.orient._rot                                doc   1L
+ReferenceFrame.orient#assign:rot_order                    lead  1L
+ReferenceFrame.orient#assign:frames                       lead  3L
+ReferenceFrame.orient#assign:self._dcm_dict               lead  1L
+ReferenceFrame.orient#assign:self._dcm_cache              lead  1L
+ReferenceFrame.x                                          doc   1L
+ReferenceFrame.y                                          doc   1L
+ReferenceFrame.z                                          doc   1L

@@ -1,0 +1,23 @@
+sideword/1  sympy/vector/coordsysrect.py  22 records  ~1270 tok
+CoordSys3D                                                doc   3L
+CoordSys3D.__new__                                        doc   33L
+CoordSys3D.__new__#if:rotation_matrix is None             lead  2L
+CoordSys3D.__new__#if:parent is not None~1                lead  2L
+CoordSys3D.__new__#if:parent is not None~1/if:location is None/else/for:x in location.free_symbols lead  2L
+CoordSys3D.__new__#if:parent is not None~2                lead  9L
+CoordSys3D.__new__#assign:obj._name                       post  1L
+CoordSys3D.__new__#call:_check_strings~2                  lead  1L
+CoordSys3D.__new__#assign:obj._parent                     lead  1L
+CoordSys3D.__new__#return                                 lead  1L
+CoordSys3D._check_orthogonality                           doc   12L
+CoordSys3D._set_inv_trans_equations                       doc   11L
+CoordSys3D._calculate_inv_trans_equations                 doc   5L
+CoordSys3D._get_lame_coeff                                doc   11L
+CoordSys3D._calculate_lame_coeff                          doc   11L
+CoordSys3D._inverse_rotation_matrix                       doc   3L
+CoordSys3D._get_transformation_lambdas                    doc   11L
+CoordSys3D._rotation_trans_equations                      doc   13L
+CoordSys3D.rotation_matrix#if:other == self               lead  1L
+CoordSys3D.rotation_matrix#assign:rootindex, path         lead  1L
+CoordSys3D.orient_new#if:isinstance(orienters, Orienter)/assign:final_matrix lead  5L
+CoordSys3D.__init__#pass                                  lead  1L

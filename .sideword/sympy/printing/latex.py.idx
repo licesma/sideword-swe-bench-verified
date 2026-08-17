@@ -1,0 +1,57 @@
+sideword/1  sympy/printing/latex.py  56 records  ~2730 tok
+<module>                                                  doc    3L
+<module>#import:sympy.printing.precedence~1               lead   1L
+accepted_latex_functions                                  lead   4L
+modifier_dict                                             lead   1L
+modifier_dict#key:mathring                                lead   1L
+modifier_dict#key:bold                                    lead   1L
+modifier_dict#key:norm                                    lead   1L
+_between_two_numbers_p#item:re.compile(r'[0-9][} ]*$')/arg:r'[0-9][} ]*$' trail  1L
+_between_two_numbers_p#item:re.compile(r'[{ ]*[-+0-9]')/arg:r'[{ ]*[-+0-9]' trail  1L
+LatexPrinter._needs_brackets                              doc    5L
+LatexPrinter._needs_function_brackets                     doc    7L
+LatexPrinter._needs_function_brackets#if:not self._needs_brackets(expr)/else/if:expr.is_Mul and not self._mul_is_clean(expr) lead   1L
+LatexPrinter._needs_function_brackets#if:not self._needs_brackets(expr)/else/if:expr.is_Mul and not self._mul_is_clean(expr)/elif:expr.is_Pow and not self._pow_is_clean(expr) lead   1L
+LatexPrinter._needs_function_brackets#if:not self._needs_brackets(expr)/else/if:expr.is_Mul and not self._mul_is_clean(expr)/elif:expr.is_Add or expr.is_Function lead   1L
+LatexPrinter._needs_mul_brackets                          doc    9L
+LatexPrinter._needs_add_brackets                          doc    5L
+LatexPrinter._print_Float#assign:dps                      lead   1L
+LatexPrinter._print_Float#assign:separator                lead   2L
+LatexPrinter._print_Mul.convert#if:not expr.is_Mul/else/assign:args lead   1L
+LatexPrinter._print_Mul.convert#if:not expr.is_Mul/else/for:i, term in enumerate(args)/if:_between_two_numbers_p[0].search(last_term_tex) and _between_two_numbers_p[1].match(term_tex)/assign:_tex lead   1L
+LatexPrinter._print_Mul#if:denom is S.One and Pow(1, -1, evaluate=False) not in expr.args/assign:tex lead   2L
+LatexPrinter._print_Mul#if:denom is S.One and Pow(1, -1, evaluate=False) not in expr.args/else/if:self._settings['fold_short_frac'] and ldenom <= 2 and "^" not in sdenom/if:self._needs_mul_brackets(numer, last=False) lead   1L
+LatexPrinter._print_Mul#if:denom is S.One and Pow(1, -1, evaluate=False) not in expr.args/else/if:self._settings['fold_short_frac'] and ldenom <= 2 and "^" not in sdenom/elif:ratio is not None and len(snumer.split()) > ratio*ldenom/if:self._needs_mul_brackets(numer, last=True) lead   1L
+LatexPrinter._print_Mul#if:denom is S.One and Pow(1, -1, evaluate=False) not in expr.args/else/if:self._settings['fold_short_frac'] and ldenom <= 2 and "^" not in sdenom/elif:ratio is not None and len(snumer.split()) > ratio*ldenom/if:self._needs_mul_brackets(numer, last=True)/elif:numer.is_Mul/assign:a lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation'] lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/elif:self._settings['fold_frac_powers'] and expr.exp.is_Rational and expr.exp.q != 1/if:'^' in base and expr.base.is_Symbol lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/elif:expr.exp.is_Rational and expr.exp.is_negative and expr.base.is_commutative/if:expr.base == 1 lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/elif:expr.exp.is_Rational and expr.exp.is_negative and expr.base.is_commutative/return lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/else/if:expr.base.is_Function/else/assign:base lead   2L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/else/if:expr.base.is_Function/else/if:'^' in base and expr.base.is_Symbol/elif:isinstance(expr.base, Derivative) and base.startswith(r'\left(') and re.match(r'\\left\(\\d?d?dot', base) and base.endswith(r'\right)')/assign:base lead   1L
+LatexPrinter._print_Pow#if:expr.exp.is_Rational and abs(expr.exp.p) == 1 and expr.exp.q != 1 and self._settings['root_notation']/else/if:expr.base.is_Function/else/if:'^' in base and expr.base.is_Symbol/elif:isinstance(expr.base, Derivative) and base.startswith(r'\left(') and re.match(r'\\left\(\\d?d?dot', base) and base.endswith(r'\right)')/assign:base trail  1L
+LatexPrinter._print_Integral#if:len(expr.limits) <= 4 and all(len(lim) == 1 for lim in expr.limits) lead   1L
+LatexPrinter._print_Integral#if:len(expr.limits) <= 4 and all(len(lim) == 1 for lim in expr.limits)/assign:tex lead   2L
+LatexPrinter._hprint_Function                             doc    7L
+LatexPrinter._print_Function                              doc    11L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/assign:inv_trig_style lead   2L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/assign:inv_trig_power_case lead   1L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/assign:can_fold_brackets lead   1L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/if:func in inv_trig_table lead   1L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/if:func in inv_trig_table/if:inv_trig_style == "abbreviated"/elif:inv_trig_style == "power"/if:exp is not None lead   1L
+LatexPrinter._print_Function#if:hasattr(self, '_print_' + func) and not isinstance(expr, AppliedUndef)/else/if:can_fold_brackets/if:func in accepted_latex_functions/assign:name lead   2L
+LatexPrinter._print_ExpBase#assign:tex                    lead   2L
+LatexPrinter._deal_with_super_sub#if:supers               lead   1L
+LatexPrinter._print_MatrixBase#for:line in range(expr.rows) trail  1L
+LatexPrinter._print_TensMul#assign:sign, args             lead   1L
+LatexPrinter._print_DMP#try/if:p.ring is not None/return  lead   1L
+LatexPrinter._print_CompositeMorphism#assign:component_names_list lead   2L
+LatexPrinter._print_Diagram#if:not diagram.premises/return lead   1L
+LatexPrinter._print_FreeModuleElement#return              lead   1L
+LatexPrinter._print_Quaternion#assign:s                   lead   2L
+LatexPrinter._print_QuotientRing#return                   lead   1L
+LatexPrinter._print_QuotientModule#return                 lead   1L
+LatexPrinter._print_Tr#assign:contents                    lead   1L
+translate#assign:tex                                      lead   1L
+translate#if:tex/else/for:key in sorted(modifier_dict.keys(), key=lambda k:len(k), reverse=True) lead   1L
+print_latex                                               doc    2L

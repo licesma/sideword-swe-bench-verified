@@ -1,4 +1,3 @@
-"""Basic tools for dense recursive polynomials in ``K[x]`` or ``K[X]``. """
 
 from __future__ import print_function, division
 
@@ -184,7 +183,6 @@ def dmp_degree(f, u):
 
 
 def _rec_degree_in(g, v, i, j):
-    """Recursive helper function for :func:`dmp_degree_in`."""
     if i == j:
         return dmp_degree(g, v)
 
@@ -220,7 +218,6 @@ def dmp_degree_in(f, j, u):
 
 
 def _rec_degree_list(g, v, i, degs):
-    """Recursive helper for :func:`dmp_degree_list`."""
     degs[i] = max(degs[i], dmp_degree(g, v))
 
     if v > 0:
@@ -312,7 +309,6 @@ def dmp_strip(f, u):
 
 
 def _rec_validate(f, g, i, K):
-    """Recursive helper for :func:`dmp_validate`."""
     if type(g) is not list:
         if K is not None and not K.of_type(g):
             raise TypeError("%s in %s in not of type %s" % (g, f, K.dtype))
@@ -330,7 +326,6 @@ def _rec_validate(f, g, i, K):
 
 
 def _rec_strip(g, v):
-    """Recursive helper for :func:`_rec_strip`."""
     if not v:
         return dup_strip(g)
 
@@ -1429,7 +1424,6 @@ def dup_inflate(f, m, K):
 
 
 def _rec_inflate(g, M, v, i, K):
-    """Recursive helper for :func:`dmp_inflate`."""
     if not v:
         return dup_inflate(g, M[i], K)
     if M[i] <= 0:
@@ -1694,7 +1688,6 @@ def dmp_terms_gcd(f, u, K):
 
 
 def _rec_list_terms(g, v, monom):
-    """Recursive helper for :func:`dmp_list_terms`."""
     d, terms = dmp_degree(g, v), []
 
     if not v:
@@ -1812,7 +1805,6 @@ def dmp_apply_pairs(f, g, h, args, u, K):
 
 
 def dup_slice(f, m, n, K):
-    """Take a continuous subsequence of terms of ``f`` in ``K[x]``. """
     k = len(f)
 
     if k >= m:
@@ -1833,12 +1825,10 @@ def dup_slice(f, m, n, K):
 
 
 def dmp_slice(f, m, n, u, K):
-    """Take a continuous subsequence of terms of ``f`` in ``K[X]``. """
     return dmp_slice_in(f, m, n, 0, u, K)
 
 
 def dmp_slice_in(f, m, n, j, u, K):
-    """Take a continuous subsequence of terms of ``f`` in ``x_j`` in ``K[X]``. """
     if j < 0 or j > u:
         raise IndexError("-%s <= j < %s expected, got %s" % (u, u, j))
 

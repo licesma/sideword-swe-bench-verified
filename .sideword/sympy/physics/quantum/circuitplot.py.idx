@@ -1,0 +1,26 @@
+sideword/1  sympy/physics/quantum/circuitplot.py  25 records  ~750 tok
+<module>                                                  doc    15L
+matplotlib#arg:catch/item:RuntimeError                    trail  1L
+CircuitPlot~2                                             lead   2L
+CircuitPlot~2                                             doc    1L
+CircuitPlot.update                                        doc    1L
+CircuitPlot._create_grid                                  doc    1L
+CircuitPlot._create_figure                                doc    1L
+CircuitPlot._plot_wires                                   doc    1L
+CircuitPlot._plot_measured_wires#assign:dy                trail  1L
+CircuitPlot._plot_measured_wires#for:im in ismeasured     lead   1L
+CircuitPlot._plot_measured_wires#for:i,g in enumerate(self._gates()) lead   1L
+CircuitPlot._gates                                        doc    1L
+CircuitPlot._plot_gates                                   doc    1L
+CircuitPlot._measurements                                 doc    3L
+CircuitPlot._finish#for:o in self._figure.findobj()       lead   1L
+CircuitPlot.one_qubit_box                                 doc    1L
+CircuitPlot.two_qubit_box                                 doc    2L
+CircuitPlot.control_line                                  doc    1L
+CircuitPlot.control_point                                 doc    1L
+CircuitPlot.not_point                                     doc    1L
+CircuitPlot.swap_point                                    doc    1L
+circuit_plot~2                                            doc    11L
+Mz                                                        doc    5L
+Mx                                                        doc    5L
+CreateCGate                                               doc    2L

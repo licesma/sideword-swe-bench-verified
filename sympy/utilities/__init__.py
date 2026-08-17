@@ -1,6 +1,3 @@
-"""This module contains some general purpose utilities that are used across
-SymPy.
-"""
 from .iterables import (flatten, group, take, subsets,
     variations, numbered_symbols, cartes, capture, dict_merge,
     postorder_traversal, interactive_traversal,

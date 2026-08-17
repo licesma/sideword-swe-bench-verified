@@ -1,0 +1,57 @@
+sideword/1  sympy/integrals/integrals.py  56 records  ~3680 tok
+Integral                                                  doc     1L
+Integral.__new__#if:hasattr(function, '_eval_Integral')   lead    2L
+Integral._eval_is_zero#if:self.function.is_zero           lead    5L
+Integral._eval_is_zero#for:xab in self.limits/call:free.discard lead    2L
+Integral._eval_is_zero#for:xab in self.limits/for:i in xab[1:] lead    1L
+Integral.transform._calc_limit_1                          doc     4L
+Integral.transform._calc_limit                            doc     4L
+Integral.doit#if:self.is_zero                             lead    1L
+Integral.doit#assign:function                             lead    1L
+Integral.doit#if:isinstance(function, MatrixBase)         lead    1L
+Integral.doit#assign:undone_limits                        lead    2L
+Integral.doit#assign:ulj                                  lead    1L
+Integral.doit#for:xab in self.limits/if:len(xab) == 1     lead    2L
+Integral.doit#for:xab in self.limits/if:xab[0] in ulj or any(v[0] in uli for v in undone_limits) lead    4L
+Integral.doit#for:xab in self.limits/if:function.has(Abs, sign) and ( (len(xab) < 3 and all(x.is_real for x in xab)) or (len(xab) == 3 and all(x.is_real and not x.is_infinite for x in xab[1:])))/assign:xr lead    1L
+Integral.doit.try_meijerg                                 lead    8L
+Integral.doit#for:xab in self.limits/if:isinstance(function, Piecewise)/else/if:meijerg1 is False and meijerg is True lead    8L
+Integral.doit#for:xab in self.limits/if:not isinstance(antideriv, Integral) and antideriv is not None/for:atan_term in antideriv.atoms(atan)/for:tan_part in atan_arg.atoms(tan) lead    1L
+Integral.doit#for:xab in self.limits/if:not isinstance(antideriv, Integral) and antideriv is not None/for:atan_term in antideriv.atoms(atan)/for:tan_part in atan_arg.atoms(tan)/assign:coeff lead    1L
+Integral.doit#for:xab in self.limits/if:not isinstance(antideriv, Integral) and antideriv is not None/for:atan_term in antideriv.atoms(atan)/for:cot_part in atan_arg.atoms(cot)/assign:coeff lead    1L
+Integral.doit.eval_factored#assign:args                   lead    3L
+Integral.doit#for:xab in self.limits/if:antideriv is None/else/if:len(xab) == 1/else/if:antideriv.is_Poly/else/try/except:NotImplementedError/call:undone_limits.append lead    2L
+Integral._eval_derivative#assign:f, limits                lead~1  2L
+Integral._eval_derivative#assign:f, limits                lead~2  1L
+Integral._eval_derivative#assign:limit                    lead    2L
+Integral._eval_derivative#if:limits                       trail   1L
+Integral._eval_derivative._do                             lead    1L
+Integral._eval_derivative#if:len(limit) == 1 and sym == x/assign:arg lead    1L
+Integral._eval_derivative#if:len(limit) == 1 and sym == x/else/assign:u lead    4L
+Integral._eval_integral                                   doc     86L
+Integral._eval_integral#if:isinstance(f, Poly) and not (manual or meijerg or risch) lead    6L
+Integral._eval_integral#if:isinstance(f, Piecewise)       lead    1L
+Integral._eval_integral#if:not f.has(x)                   lead    2L
+Integral._eval_integral#assign:poly                       lead    1L
+Integral._eval_integral#if:risch is not False/try/except:NotImplementedError/pass post    1L
+Integral._eval_integral#if:risch is not False/try/else/if:i/if:result == 0 lead    3L
+Integral._eval_integral#assign:parts                      lead~1  3L
+Integral._eval_integral#assign:parts                      lead~2  8L
+Integral._eval_integral#for:g in args/if:g is S.One and not meijerg lead    1L
+Integral._eval_integral#for:g in args/assign:order_term   lead    1L
+Integral._eval_integral#for:g in args/if:order_term is not None/return lead    3L
+Integral._eval_integral#for:g in args/if:g.is_Pow and not g.exp.has(x) and not meijerg lead    2L
+Integral._eval_integral#for:g in args/if:g.is_rational_function(x) and not (manual or meijerg or risch) lead    3L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/assign:h~1 lead    1L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/assign:h~2 lead    1L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/assign:h~3 lead    1L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/if:risch is not False lead    1L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/if:heurisch is not False lead    1L
+Integral._eval_integral#for:g in args/if:not (manual or meijerg or risch)/if:heurisch is not False/try/except:PolynomialError/assign:h lead    3L
+Integral._eval_integral#for:g in args/if:meijerg is not False and h is None/try lead    1L
+Integral._eval_integral#for:g in args/if:h is None and manual is not False/try/if:result is not None and not isinstance(result, Integral)/if:result.has(Integral) and not manual/assign:new_eval_kwargs lead    5L
+Integral._eval_integral#for:g in args/if:h is None and manual is not False/try/except:(ValueError, PolynomialError)/pass lead    1L
+Integral._eval_integral#for:g in args/if:not h and len(args) == 1 lead    11L
+Integral._eval_integral#for:g in args/if:not h and len(args) == 1/if:f.is_Add/return lead    3L
+line_integrate#assign:Ft~1                                lead    2L
+line_integrate#for:i, var in enumerate(vars)/assign:dldt  lead    1L

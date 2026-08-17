@@ -1,0 +1,22 @@
+sideword/1  sympy/parsing/latex/_parse_latex_antlr.py  21 records  ~650 tok
+<module>                                                  lead   3L
+parse_latex#call:parser.removeErrorListeners              lead   1L
+convert_postfix_list#if:isinstance(res, sympy.Expr)/if:i == len(arr) - 1/return trail  1L
+convert_postfix_list#if:isinstance(res, sympy.Expr)/if:i == len(arr) - 1/else/if:i > 0/if:isinstance(left, sympy.Expr) and isinstance( right, sympy.Expr)/if:len(left_syms) == 0 and len(right_syms) == 0 and str( res) == "x" lead   2L
+convert_postfix_list#if:isinstance(res, sympy.Expr)/if:i == len(arr) - 1/else/return lead   1L
+convert_postfix_list#if:isinstance(res, sympy.Expr)/else  trail  1L
+convert_atom#if:atom.LETTER()/if:atom.subexpr()/if:atom.subexpr().expr() trail  1L
+convert_atom#if:atom.LETTER()/if:atom.subexpr()/if:atom.subexpr().expr()/else trail  1L
+convert_atom#if:atom.LETTER()/elif:atom.SYMBOL()/if:s == "infty"/else/if:atom.subexpr()/if:atom.subexpr().expr() trail  1L
+convert_atom#if:atom.LETTER()/elif:atom.SYMBOL()/if:s == "infty"/else/if:atom.subexpr()/if:atom.subexpr().expr()/else trail  1L
+rule2text#assign:startIdx                                 lead   1L
+rule2text#assign:stopIdx                                  lead   1L
+convert_func#if:func.func_normal()/if:func.L_PAREN()      trail  1L
+convert_func#if:func.func_normal()/if:name in [ "arcsin", "arccos", "arctan", "arccsc", "arcsec", "arccot" ] lead   1L
+convert_func#if:func.func_normal()/elif:func.LETTER() or func.SYMBOL()/assign:fname/arg:fname trail  1L
+convert_func#if:func.func_normal()/elif:func.LETTER() or func.SYMBOL()/if:func.subexpr()/if:func.subexpr().expr() trail  1L
+convert_func#if:func.func_normal()/elif:func.LETTER() or func.SYMBOL()/if:func.subexpr()/if:func.subexpr().expr()/else trail  1L
+convert_func#if:func.func_normal()/elif:func.LETTER() or func.SYMBOL()/while:input_args.args() trail  1L
+handle_integral#if:func.DIFFERENTIAL()/else/if:int_var/else/assign:int_var lead   1L
+handle_sum_or_prod#if:func.supexpr().expr()               trail  1L
+handle_sum_or_prod#if:func.supexpr().expr()/else          trail  1L

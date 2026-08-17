@@ -13,10 +13,8 @@ from sympy.plotting.pygletplot.util import billboard_matrix, dot_product, \
 class PlotAxes(PlotObject):
 
     def __init__(self, *args, **kwargs):
-        # initialize style parameter
         style = kwargs.pop('style', '').lower()
 
-        # allow alias kwargs to override style kwarg
         if kwargs.pop('none', None) is not None:
             style = 'none'
         if kwargs.pop('frame', None) is not None:
@@ -35,7 +33,6 @@ class PlotAxes(PlotObject):
         else:
             raise ValueError(("Unrecognized axes style %s.") % (style))
 
-        # initialize stride parameter
         stride = kwargs.pop('stride', 0.25)
         try:
             stride = eval(stride)
@@ -49,7 +46,6 @@ class PlotAxes(PlotObject):
             self._stride = [stride, stride, stride]
         self._tick_length = float(kwargs.pop('tick_length', 0.1))
 
-        # setup bounding box and ticks
         self._origin = [0, 0, 0]
         self.reset_bounding_box()
 
@@ -62,7 +58,6 @@ class PlotAxes(PlotObject):
                 return True
             return default
 
-        # initialize remaining parameters
         self.visible = flexible_boolean(kwargs.pop('visible', ''), True)
         self._overlay = flexible_boolean(kwargs.pop('overlay', ''), True)
         self._colored = flexible_boolean(kwargs.pop('colored', ''), False)
@@ -71,12 +66,9 @@ class PlotAxes(PlotObject):
         self._label_ticks = flexible_boolean(
             kwargs.pop('label_ticks', ''), True)
 
-        # setup label font
         self.font_face = kwargs.pop('font_face', 'Arial')
         self.font_size = kwargs.pop('font_size', 28)
 
-        # this is also used to reinit the
-        # font on window close/reopen
         self.reset_resources()
 
     def reset_resources(self):
@@ -134,7 +126,7 @@ class PlotAxesBase(PlotObject):
         self.draw_axis(0, color[0])
 
     def draw_background(self, color):
-        pass  # optional
+        pass
 
     def draw_axis(self, axis, color):
         raise NotImplementedError()
@@ -182,24 +174,19 @@ class PlotAxesOrdinate(PlotAxesBase):
         if len(ticks) < 2:
             return
 
-        # calculate the vector for this axis
         axis_lines = [[0, 0, 0], [0, 0, 0]]
         axis_lines[0][axis], axis_lines[1][axis] = ticks[0], ticks[-1]
         axis_vector = vec_sub(axis_lines[1], axis_lines[0])
 
-        # calculate angle to the z direction vector
         pos_z = get_direction_vectors()[2]
         d = abs(dot_product(axis_vector, pos_z))
         d = d / vec_mag(axis_vector)
 
-        # don't draw labels if we're looking down the axis
         labels_visible = abs(d - 1.0) > 0.02
 
-        # draw the ticks and labels
         for tick in ticks:
             self.draw_tick_line(axis, color, radius, tick, labels_visible)
 
-        # draw the axis line and labels
         self.draw_axis_line(axis, color, ticks[0], ticks[-1], labels_visible)
 
     def draw_axis_line(self, axis, color, a_min, a_max, labels_visible):

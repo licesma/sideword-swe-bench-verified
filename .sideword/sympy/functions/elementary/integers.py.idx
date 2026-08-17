@@ -1,0 +1,7 @@
+sideword/1  sympy/functions/elementary/integers.py  6 records  ~220 tok
+RoundFunction                                             lead  3L
+RoundFunction                                             doc   1L
+RoundFunction.eval#assign:ipart                           lead  1L
+RoundFunction.eval#assign:terms                           lead  1L
+RoundFunction.eval#if:npart and ( not spart or npart.is_real and (spart.is_imaginary or (S.ImaginaryUnit*spart).is_real) or npart.is_imaginary and spart.is_real) lead  1L
+frac.eval#for:t in terms/if:t.is_imaginary or (S.ImaginaryUnit*t).is_real lead  2L

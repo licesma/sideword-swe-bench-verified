@@ -11,9 +11,7 @@ from sympy.physics.units.prefixes import (
 
 One = S.One
 
-#### UNITS ####
 
-# Dimensionless:
 
 percent = percents = Quantity("percent", latex_repr=r"\%")
 percent.set_dimension(One)
@@ -24,7 +22,6 @@ permille.set_dimension(One)
 permille.set_scale_factor(Rational(1, 1000))
 
 
-# Angular units (dimensionless)
 
 rad = radian = radians = Quantity("radian", abbrev="rad")
 radian.set_dimension(One)
@@ -43,16 +40,11 @@ angular_mil.set_dimension(One)
 angular_mil.set_scale_factor(2*pi/6400)
 
 
-# Base units:
 
 m = meter = meters = Quantity("meter", abbrev="m")
 meter.set_dimension(length)
 meter.set_scale_factor(One)
 
-# NOTE: the `kilogram` has scale factor of 1 in SI.
-# The current state of the code assumes SI unit dimensions, in
-# the future this module will be modified in order to be unit system-neutral
-# (that is, support all kinds of unit systems).
 kg = kilogram = kilograms = Quantity("kilogram", abbrev="kg")
 kilogram.set_dimension(mass)
 kilogram.set_scale_factor(One)
@@ -90,7 +82,6 @@ microgram.set_dimension(mass)
 microgram.set_scale_factor(micro*gram)
 
 
-# derived units
 newton = newtons = N = Quantity("newton", abbrev="N")
 newton.set_dimension(force)
 newton.set_scale_factor(kilogram*meter/second**2)
@@ -112,7 +103,6 @@ hertz.set_dimension(frequency)
 hertz.set_scale_factor(One)
 
 
-# MKSA extension to MKS: derived units
 
 coulomb = coulombs = C = Quantity("coulomb", abbrev='C')
 coulomb.set_dimension(charge)
@@ -147,7 +137,6 @@ weber.set_dimension(magnetic_flux)
 weber.set_scale_factor(joule/ampere)
 
 
-# Other derived units:
 
 optical_power = dioptre = diopter = D = Quantity("dioptre")
 dioptre.set_dimension(1/length)
@@ -157,23 +146,19 @@ lux = lx = Quantity("lux", abbrev="lx")
 lux.set_dimension(luminous_intensity/length**2)
 lux.set_scale_factor(steradian*candela/meter**2)
 
-# katal is the SI unit of catalytic activity
 katal = kat = Quantity("katal", abbrev="kat")
 katal.set_dimension(amount_of_substance/time)
 katal.set_scale_factor(mol/second)
 
-# gray is the SI unit of absorbed dose
 gray = Gy = Quantity("gray")
 gray.set_dimension(energy/mass)
 gray.set_scale_factor(meter**2/second**2)
 
-# becquerel is the SI unit of radioactivity
 becquerel = Bq = Quantity("becquerel", abbrev="Bq")
 becquerel.set_dimension(1/time)
 becquerel.set_scale_factor(1/second)
 
 
-# Common length units
 
 km = kilometer = kilometers = Quantity("kilometer", abbrev="km")
 kilometer.set_dimension(length)
@@ -226,7 +211,6 @@ nautical_mile.set_dimension(length)
 nautical_mile.set_scale_factor(6076*feet)
 
 
-# Common volume and area units
 
 l = liter = liters = Quantity("liter")
 liter.set_dimension(length**3)
@@ -245,7 +229,6 @@ milliliter.set_dimension(length**3)
 milliliter.set_scale_factor(liter / 1000)
 
 
-# Common time units
 
 ms = millisecond = milliseconds = Quantity("millisecond", abbrev="ms")
 millisecond.set_dimension(time)
@@ -312,99 +295,79 @@ full_moon_cycle.set_scale_factor(411.78443029*day)
 
 year = years = tropical_year
 
-#### CONSTANTS ####
 
-# Newton constant
 G = gravitational_constant = Quantity("gravitational_constant", abbrev="G")
 gravitational_constant.set_dimension(length**3*mass**-1*time**-2)
 gravitational_constant.set_scale_factor(6.67408e-11*m**3/(kg*s**2))
 
-# speed of light
 c = speed_of_light = Quantity("speed_of_light", abbrev="c")
 speed_of_light.set_dimension(velocity)
 speed_of_light.set_scale_factor(299792458*meter/second)
 
-# Reduced Planck constant
 hbar = Quantity("hbar", abbrev="hbar")
 hbar.set_dimension(action)
 hbar.set_scale_factor(1.05457266e-34*joule*second)
 
-# Planck constant
 planck = Quantity("planck", abbrev="h")
 planck.set_dimension(action)
 planck.set_scale_factor(2*pi*hbar)
 
-# Electronvolt
 eV = electronvolt = electronvolts = Quantity("electronvolt", abbrev="eV")
 electronvolt.set_dimension(energy)
 electronvolt.set_scale_factor(1.60219e-19*joule)
 
-# Avogadro number
 avogadro_number = Quantity("avogadro_number")
 avogadro_number.set_dimension(One)
 avogadro_number.set_scale_factor(6.022140857e23)
 
-# Avogadro constant
 avogadro = avogadro_constant = Quantity("avogadro_constant")
 avogadro_constant.set_dimension(amount_of_substance**-1)
 avogadro_constant.set_scale_factor(avogadro_number / mol)
 
-# Boltzmann constant
 boltzmann = boltzmann_constant = Quantity("boltzmann_constant")
 boltzmann_constant.set_dimension(energy/temperature)
 boltzmann_constant.set_scale_factor(1.38064852e-23*joule/kelvin)
 
-# Stefan-Boltzmann constant
 stefan = stefan_boltzmann_constant = Quantity("stefan_boltzmann_constant")
 stefan_boltzmann_constant.set_dimension(energy*time**-1*length**-2*temperature**-4)
 stefan_boltzmann_constant.set_scale_factor(5.670367e-8*joule/(s*m**2*kelvin**4))
 
-# Atomic mass
 amu = amus = atomic_mass_unit = atomic_mass_constant = Quantity("atomic_mass_constant")
 atomic_mass_constant.set_dimension(mass)
 atomic_mass_constant.set_scale_factor(1.660539040e-24*gram)
 
-# Molar gas constant
 R = molar_gas_constant = Quantity("molar_gas_constant", abbrev="R")
 molar_gas_constant.set_dimension(energy/(temperature * amount_of_substance))
 molar_gas_constant.set_scale_factor(8.3144598*joule/kelvin/mol)
 
-# Faraday constant
 faraday_constant = Quantity("faraday_constant")
 faraday_constant.set_dimension(charge/amount_of_substance)
 faraday_constant.set_scale_factor(96485.33289*C/mol)
 
-# Josephson constant
 josephson_constant = Quantity("josephson_constant", abbrev="K_j")
 josephson_constant.set_dimension(frequency/voltage)
 josephson_constant.set_scale_factor(483597.8525e9*hertz/V)
 
-# Von Klitzing constant
 von_klitzing_constant = Quantity("von_klitzing_constant", abbrev="R_k")
 von_klitzing_constant.set_dimension(voltage/current)
 von_klitzing_constant.set_scale_factor(25812.8074555*ohm)
 
-# Acceleration due to gravity (on the Earth surface)
 gee = gees = acceleration_due_to_gravity = Quantity("acceleration_due_to_gravity", abbrev="g")
 acceleration_due_to_gravity.set_dimension(acceleration)
 acceleration_due_to_gravity.set_scale_factor(9.80665*meter/second**2)
 
-# magnetic constant:
 u0 = magnetic_constant = vacuum_permeability = Quantity("magnetic_constant")
 magnetic_constant.set_dimension(force/current**2)
 magnetic_constant.set_scale_factor(4*pi/10**7 * newton/ampere**2)
 
-# electric constat:
 e0 = electric_constant = vacuum_permittivity = Quantity("vacuum_permittivity")
 vacuum_permittivity.set_dimension(capacitance/length)
 vacuum_permittivity.set_scale_factor(1/(u0 * c**2))
 
-# vacuum impedance:
 Z0 = vacuum_impedance = Quantity("vacuum_impedance", abbrev='Z_0', latex_repr=r'Z_{0}')
 vacuum_impedance.set_dimension(impedance)
 vacuum_impedance.set_scale_factor(u0 * c)
 
-# Coulomb's constant:
 coulomb_constant = coulombs_constant = electric_force_constant = \
     Quantity("coulomb_constant", abbrev="k_e")
 coulomb_constant.set_dimension(force*length**2/charge**2)
@@ -424,7 +387,7 @@ bar = bars = Quantity("bar", abbrev="bar")
 bar.set_dimension(pressure)
 bar.set_scale_factor(100*kPa)
 
-pound = pounds = Quantity("pound")  # exact
+pound = pounds = Quantity("pound")
 pound.set_dimension(mass)
 pound.set_scale_factor(Rational(45359237, 100000000) * kg)
 
@@ -432,7 +395,7 @@ psi = Quantity("psi")
 psi.set_dimension(pressure)
 psi.set_scale_factor(pound * gee / inch ** 2)
 
-dHg0 = 13.5951  # approx value at 0 C
+dHg0 = 13.5951
 mmHg = torr = Quantity("mmHg")
 mmHg.set_dimension(pressure)
 mmHg.set_scale_factor(dHg0 * acceleration_due_to_gravity * kilogram / meter**2)
@@ -446,7 +409,6 @@ quart.set_dimension(length**3)
 quart.set_scale_factor(Rational(231, 4) * inch**3)
 
 
-# Other convenient units and magnitudes
 
 ly = lightyear = lightyears = Quantity("lightyear", abbrev="ly")
 lightyear.set_dimension(length)
@@ -457,7 +419,6 @@ astronomical_unit.set_dimension(length)
 astronomical_unit.set_scale_factor(149597870691*meter)
 
 
-# Fundamental Planck units:
 planck_mass = Quantity("planck_mass", abbrev="m_P", latex_repr=r'm_\text{P}')
 planck_mass.set_dimension(mass)
 planck_mass.set_scale_factor(sqrt(hbar*speed_of_light/G))
@@ -480,7 +441,6 @@ planck_charge.set_dimension(charge)
 planck_charge.set_scale_factor(sqrt(4*pi*electric_constant*hbar*speed_of_light))
 
 
-# Derived Planck units:
 planck_area = Quantity("planck_area")
 planck_area.set_dimension(length**2)
 planck_area.set_scale_factor(planck_length**2)
@@ -544,7 +504,6 @@ planck_acceleration.set_dimension(acceleration)
 planck_acceleration.set_scale_factor(speed_of_light / planck_time)
 
 
-# Information theory units:
 bit = bits = Quantity("bit")
 bit.set_dimension(information)
 bit.set_scale_factor(One)
@@ -577,7 +536,6 @@ exbibyte = exbibytes = Quantity("exbibyte")
 exbibyte.set_dimension(information)
 exbibyte.set_scale_factor(exbi*byte)
 
-# Older units for radioactivity
 curie = Ci = Quantity("curie", abbrev="Ci")
 curie.set_dimension(1/time)
 curie.set_scale_factor(37000000000*becquerel)
@@ -586,7 +544,6 @@ rutherford = Rd = Quantity("rutherford", abbrev="Rd")
 rutherford.set_dimension(1/time)
 rutherford.set_scale_factor(1000000*becquerel)
 
-# check that scale factors are the right SI dimensions:
 for _scale_factor, _dimension in zip(
         Quantity.SI_quantity_scale_factors.values(),
         Quantity.SI_quantity_dimension_map.values()):

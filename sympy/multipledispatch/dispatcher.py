@@ -6,23 +6,10 @@ import itertools as itl
 
 
 class MDNotImplementedError(NotImplementedError):
-    """ A NotImplementedError for multiple dispatch """
+    pass
 
 
 def ambiguity_warn(dispatcher, ambiguities):
-    """ Raise warning when ambiguity is detected
-
-    Parameters
-    ----------
-    dispatcher : Dispatcher
-        The dispatcher on which the ambiguity was detected
-    ambiguities : set
-        Set of type signature pairs that are ambiguous within this dispatcher
-
-    See Also:
-        Dispatcher.add
-        warning_text
-    """
     warn(warning_text(dispatcher.name, ambiguities), AmbiguityWarning)
 
 
@@ -112,8 +99,6 @@ class Dispatcher(object):
 
     @classmethod
     def get_func_annotations(cls, func):
-        """ Get annotations of function positional parameters
-        """
         params = cls.get_func_params(func)
         if params:
             Parameter = inspect.Parameter
@@ -149,13 +134,11 @@ class Dispatcher(object):
         with a dispatcher/itself, and a set of ambiguous type signature pairs
         as inputs.  See ``ambiguity_warn`` for an example.
         """
-        # Handle annotations
         if not signature:
             annotations = self.get_func_annotations(func)
             if annotations:
                 signature = annotations
 
-        # Handle union types
         if any(isinstance(typ, tuple) for typ in signature):
             for typs in expand_tuples(signature):
                 self.add(typs, func, on_ambiguity)
@@ -199,7 +182,7 @@ class Dispatcher(object):
 
         except MDNotImplementedError:
             funcs = self.dispatch_iter(*types)
-            next(funcs)  # burn first
+            next(funcs)
             for func in funcs:
                 try:
                     return func(*args, **kwargs)
@@ -251,11 +234,6 @@ class Dispatcher(object):
                 yield result
 
     def resolve(self, types):
-        """ Deterimine appropriate implementation for this type signature
-
-        .. deprecated:: 0.4.4
-            Use ``dispatch(*types)`` instead
-        """
         warn("resolve() is deprecated, use dispatch(*types)",
              DeprecationWarning)
 
@@ -298,7 +276,6 @@ class Dispatcher(object):
         return self.dispatch(*map(type, args)).__doc__
 
     def help(self, *args, **kwargs):
-        """ Print docstring for the function corresponding to inputs """
         print(self._help(*args))
 
     def _source(self, *args):
@@ -308,7 +285,6 @@ class Dispatcher(object):
         return source(func)
 
     def source(self, *args, **kwargs):
-        """ Print source code for the function corresponding to inputs """
         print(self._source(*args))
 
 
@@ -319,11 +295,6 @@ def source(func):
 
 
 class MethodDispatcher(Dispatcher):
-    """ Dispatch methods based on type signature
-
-    See Also:
-        Dispatcher
-    """
 
     @classmethod
     def get_func_params(cls, func):
@@ -356,7 +327,6 @@ def str_signature(sig):
 
 
 def warning_text(name, amb):
-    """ The text for ambiguity warnings """
     text = "\nAmbiguities exist in dispatched function %s\n\n" % (name)
     text += "The following signatures may result in ambiguous behavior:\n"
     for pair in amb:

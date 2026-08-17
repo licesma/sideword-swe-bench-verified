@@ -1,0 +1,133 @@
+sideword/1  sympy/utilities/codegen.py  132 records  ~6720 tok
+<module>                                                  doc    80L
+__all__#item:"Routine"                                    lead   1L
+__all__#item:"CodeGen"                                    lead   1L
+__all__#item:"codegen"                                    lead   1L
+Routine                                                   lead   3L
+Routine                                                   doc    11L
+Routine.__init__                                          doc    29L
+Routine.__init__#assign:input_symbols                     lead   1L
+Routine.__init__#assign:notcovered                        lead   3L
+Routine.variables                                         doc    6L
+Routine.result_variables                                  doc    4L
+DataType                                                  doc    1L
+get_default_datatype                                      doc    1L
+Variable                                                  doc    1L
+Variable.__init__                                         doc    20L
+Argument                                                  doc    5L
+ResultBase                                                doc    7L
+OutputArgument                                            doc    1L
+OutputArgument.__init__                                   doc    32L
+InOutArgument                                             doc    1L
+Result                                                    doc    9L
+Result.__init__                                           doc    31L
+Result.__init__#if:not isinstance(expr, (Basic, MatrixBase)) lead   1L
+CodeGen                                                   lead   3L
+CodeGen                                                   doc    1L
+CodeGen.printer                                           trail  1L
+CodeGen._get_symbol                                       doc    1L
+CodeGen.__init__                                          doc    6L
+CodeGen.routine                                           doc    13L
+CodeGen.routine#if:self.cse~1/if:is_sequence(expr) and not isinstance(expr, (MatrixBase, MatrixExpr))/assign:rhs lead   1L
+CodeGen.routine#if:self.cse~1/if:is_sequence(expr) and not isinstance(expr, (MatrixBase, MatrixExpr))/assign:expr lead   1L
+CodeGen.routine#if:self.cse~1/if:is_sequence(expr) and not isinstance(expr, (MatrixBase, MatrixExpr))/else/if:isinstance(expr, Equality)/assign:common, simplified/arg:expr.rhs trail  1L
+CodeGen.routine#if:self.cse~2/else/assign:local_vars      lead   1L
+CodeGen.routine#assign:global_vars                        lead   1L
+CodeGen.routine#assign:symbols~1                          lead   1L
+CodeGen.routine#assign:return_val                         lead   1L
+CodeGen.routine#for:expr in expressions/if:isinstance(expr, Equality)/if:symbol not in local_vars lead   1L
+CodeGen.routine#for:expr in expressions/if:isinstance(expr, Equality)/if:symbol not in local_vars/call:symbols.remove lead   1L
+CodeGen.routine#for:expr in expressions/if:isinstance(expr, Equality)/elif:isinstance(expr, (ImmutableMatrix, MatrixSlice))/assign:out_arg lead   1L
+CodeGen.routine#assign:array_symbols                      lead   1L
+CodeGen.routine#if:argument_sequence is not None/assign:new_sequence lead   1L
+CodeGen.routine#if:argument_sequence is not None/assign:name_arg_dict lead   1L
+CodeGen.write                                             doc    28L
+CodeGen.dump_code                                         doc    27L
+CCodeGen                                                  doc    6L
+CCodeGen._get_header                                      doc    1L
+CCodeGen.get_prototype                                    doc    8L
+CCodeGen._declare_arguments#return                        lead   1L
+CCodeGen._declare_globals#return                          lead   1L
+CCodeGen._declare_locals#assign:dereference               lead   3L
+CCodeGen._declare_locals#for:result in routine.local_vars/if:not isinstance(result, Result) lead   2L
+CCodeGen._call_printer#assign:dereference                 lead   3L
+CCodeGen.dump_h                                           doc    26L
+CCodeGen.dump_h#if:empty~1                                lead   1L
+CCodeGen.dump_h#for:routine in routines                   lead   1L
+CCodeGen.dump_h#if:empty~3                                lead   1L
+CCodeGen.dump_fns                                         lead   2L
+FCodeGen                                                  doc    6L
+FCodeGen._get_header                                      doc    1L
+FCodeGen._get_routine_opening                             doc    1L
+FCodeGen._get_routine_opening#assign:call_sig~2           lead   2L
+FCodeGen._declare_arguments#assign:code_list              lead   1L
+FCodeGen._declare_arguments#for:arg in routine.arguments/if:arg.dimensions/assign:dimstr lead   1L
+FCodeGen._declare_arguments#call:code_list.extend~1       lead   1L
+FCodeGen._declare_globals#return                          lead   2L
+FCodeGen._get_routine_ending                              doc    1L
+FCodeGen.get_interface                                    doc    9L
+FCodeGen.dump_f95#for:r in routines                       lead   1L
+FCodeGen.dump_h                                           doc    25L
+FCodeGen.dump_h#for:routine in routines                   lead   1L
+FCodeGen.dump_fns                                         lead   2L
+JuliaCodeGen                                              doc    6L
+JuliaCodeGen.routine                                      doc    1L
+JuliaCodeGen.routine#assign:local_vars                    lead   1L
+JuliaCodeGen.routine#assign:global_vars                   lead   1L
+JuliaCodeGen.routine#assign:old_symbols                   lead   1L
+JuliaCodeGen.routine#assign:return_vals                   lead   1L
+JuliaCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/if:not expr.has(symbol)/call:symbols.remove lead   2L
+JuliaCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/else/call:return_vals.append lead   1L
+JuliaCodeGen.routine#call:output_args.sort                lead   1L
+JuliaCodeGen.routine#if:argument_sequence is not None/assign:new_sequence lead   1L
+JuliaCodeGen.routine#if:argument_sequence is not None/assign:name_arg_dict lead   1L
+JuliaCodeGen._get_header                                  doc    1L
+JuliaCodeGen._get_routine_opening                         doc    1L
+JuliaCodeGen._get_routine_opening#assign:args~1           lead   1L
+JuliaCodeGen._get_routine_ending#for:result in routine.results/if:isinstance(result, Result)/assign:s lead   1L
+JuliaCodeGen._indent_code#assign:p                        lead   2L
+JuliaCodeGen.dump_fns                                     lead   2L
+OctaveCodeGen                                             doc    14L
+OctaveCodeGen.routine                                     doc    1L
+OctaveCodeGen.routine#if:is_sequence(expr) and not isinstance(expr, (MatrixBase, MatrixExpr)) lead   2L
+OctaveCodeGen.routine#assign:local_vars                   lead   1L
+OctaveCodeGen.routine#assign:global_vars                  lead   1L
+OctaveCodeGen.routine#assign:old_symbols                  lead   1L
+OctaveCodeGen.routine#assign:return_vals                  lead   1L
+OctaveCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/if:not expr.has(symbol)/call:symbols.remove lead   2L
+OctaveCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/else/call:return_vals.append lead   1L
+OctaveCodeGen.routine#assign:arg_list                     lead   1L
+OctaveCodeGen.routine#if:argument_sequence is not None/assign:new_sequence lead   1L
+OctaveCodeGen.routine#if:argument_sequence is not None/assign:name_arg_dict lead   1L
+OctaveCodeGen._get_header                                 doc    1L
+OctaveCodeGen._get_routine_opening                        doc    1L
+OctaveCodeGen._get_routine_opening#assign:outs            lead   1L
+OctaveCodeGen._get_routine_opening#for:i, result in enumerate(routine.results)/if:isinstance(result, Result)/assign:s lead   1L
+OctaveCodeGen._get_routine_opening#assign:args~1          lead   1L
+OctaveCodeGen.dump_m#param:self                           post   1L
+OctaveCodeGen.dump_fns                                    lead   2L
+RustCodeGen                                               doc    6L
+RustCodeGen.routine                                       doc    1L
+RustCodeGen.routine#assign:local_vars                     lead   1L
+RustCodeGen.routine#assign:global_vars                    lead   1L
+RustCodeGen.routine#assign:symbols                        lead   1L
+RustCodeGen.routine#assign:return_vals                    lead   1L
+RustCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/if:not expr.has(symbol)/call:symbols.remove lead   2L
+RustCodeGen.routine#for:(i, expr) in enumerate(expressions)/if:isinstance(expr, Equality)/else/call:return_vals.append lead   1L
+RustCodeGen.routine#call:output_args.sort                 lead   1L
+RustCodeGen.routine#if:argument_sequence is not None/assign:new_sequence lead   1L
+RustCodeGen.routine#if:argument_sequence is not None/assign:name_arg_dict lead   1L
+RustCodeGen._get_header                                   doc    1L
+RustCodeGen.get_prototype                                 doc    8L
+RustCodeGen._preprocessor_statements#return               lead   1L
+RustCodeGen._declare_arguments#return                     lead   1L
+RustCodeGen._declare_globals#return                       lead   1L
+RustCodeGen._declare_locals#return                        lead   1L
+RustCodeGen._call_printer#assign:dereference              lead   3L
+RustCodeGen.dump_fns                                      lead   2L
+codegen                                                   lead   3L
+codegen#if:language is None                               lead   1L
+codegen#if:isinstance(name_expr[0], string_types)/assign:name_expr lead   1L
+codegen#assign:routines                                   lead   1L
+codegen#return                                            lead   1L
+make_routine#assign:code_gen                              lead   1L

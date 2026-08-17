@@ -1,4 +1,3 @@
-"""py.test hacks to support XFAIL/XPASS"""
 
 from __future__ import print_function, division
 
@@ -138,7 +137,6 @@ if not USE_PYTEST:
         raise Skipped(str)
 
     def SKIP(reason):
-        """Similar to :func:`skip`, but this is a decorator. """
         def wrapper(func):
             def func_wrapper():
                 raise Skipped(reason)
@@ -179,15 +177,11 @@ if not USE_PYTEST:
         if kwargs:
             raise TypeError('Invalid keyword arguments: %s' % kwargs)
 
-        # Absorbs all warnings in warnrec
         with warnings.catch_warnings(record=True) as warnrec:
-            # Hide all warnings but make sure that our warning is emitted
             warnings.simplefilter("ignore")
             warnings.filterwarnings("always", match, warningcls)
-            # Now run the test
             yield
 
-        # Raise if expected warning not found
         if not any(issubclass(w.category, warningcls) for w in warnrec):
             msg = ('Failed: DID NOT WARN.'
                    ' No warnings of type %s was emitted.'
@@ -271,14 +265,10 @@ def ignore_warnings(warningcls):
 
     (No warning emitted)
     '''
-    # Absorbs all warnings in warnrec
     with warnings.catch_warnings(record=True) as warnrec:
-        # Make sure our warning doesn't get filtered
         warnings.simplefilter("always", warningcls)
-        # Now run the test
         yield
 
-    # Reissue any warnings that we aren't testing for
     for w in warnrec:
         if not issubclass(w.category, warningcls):
             warnings.warn_explicit(w.message, w.category, w.filename, w.lineno)

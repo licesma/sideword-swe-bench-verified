@@ -1,21 +1,11 @@
 #!/usr/bin/env python
 
-"""Vandermonde matrix example
-
-Demonstrates matrix computations using the Vandermonde matrix.
-  * https://en.wikipedia.org/wiki/Vandermonde_matrix
-"""
 
 from sympy import Matrix, pprint, Rational, symbols, Symbol, zeros
 from sympy.core.compatibility import range
 
 
 def symbol_gen(sym_str):
-    """Symbol generator
-
-    Generates sym_str_n where n is the number of times the generator
-    has been called.
-    """
     n = 0
     while True:
         yield Symbol("%s_%d" % (sym_str, n))
@@ -23,10 +13,6 @@ def symbol_gen(sym_str):
 
 
 def comb_w_rep(n, k):
-    """Combinations with repetition
-
-    Returns the list of k combinations with repetition from n objects.
-    """
     if k == 0:
         return [[]]
     combs = [[i] for i in range(n)]
@@ -40,13 +26,6 @@ def comb_w_rep(n, k):
 
 
 def vandermonde(order, dim=1, syms='a b c d'):
-    """Computes a Vandermonde matrix of given order and dimension.
-
-    Define syms to give beginning strings for temporary variables.
-
-    Returns the Matrix, the temporary variables, and the terms for the
-    polynomials.
-    """
     syms = syms.split()
     n = len(syms)
     if n < dim:
@@ -74,7 +53,6 @@ def vandermonde(order, dim=1, syms='a b c d'):
 
 
 def gen_poly(points, order, syms):
-    """Generates a polynomial using a Vandermonde system"""
     num_pts = len(points)
     if num_pts == 0:
         raise ValueError("Must provide points")

@@ -1,15 +1,3 @@
-"""
-This module contains functions to:
-
-    - solve a single equation for a single variable, in any domain either real or complex.
-
-    - solve a single transcendental equation for a single variable in any domain either real or complex.
-      (currently supports solving in real domain only)
-
-    - solve a system of linear equations with N variables and M equations.
-
-    - solve a system of Non Linear Equations with N variables and M equations
-"""
 from __future__ import print_function, division
 
 from sympy.core.sympify import sympify
@@ -167,15 +155,10 @@ invert_complex = _invert
 
 
 def invert_real(f_x, y, x, domain=S.Reals):
-    """
-    Inverts a real-valued function. Same as _invert, but sets
-    the domain to ``S.Reals`` before inverting.
-    """
     return _invert(f_x, y, x, domain)
 
 
 def _invert_real(f, g_ys, symbol):
-    """Helper function for _invert."""
 
     if f == symbol:
         return (f, g_ys)
@@ -196,13 +179,11 @@ def _invert_real(f, g_ys, symbol):
         return _invert_abs(f.args[0], g_ys, symbol)
 
     if f.is_Add:
-        # f = g + h
         g, h = f.as_independent(symbol)
         if g is not S.Zero:
             return _invert_real(h, imageset(Lambda(n, n - g), g_ys), symbol)
 
     if f.is_Mul:
-        # f = g*h
         g, h = f.as_independent(symbol)
 
         if g is not S.One:
@@ -253,7 +234,6 @@ def _invert_real(f, g_ys, symbol):
             elif base.is_zero:
                 one = Eq(rhs, 1)
                 if one == S.true:
-                    # special case: 0**x - 1
                     return _invert_real(expo, FiniteSet(0), symbol)
                 elif one == S.false:
                     return _invert_real(expo, S.EmptySet, symbol)
@@ -283,7 +263,6 @@ def _invert_real(f, g_ys, symbol):
 
 
 def _invert_complex(f, g_ys, symbol):
-    """Helper function for _invert."""
 
     if f == symbol:
         return (f, g_ys)
@@ -291,13 +270,11 @@ def _invert_complex(f, g_ys, symbol):
     n = Dummy('n')
 
     if f.is_Add:
-        # f = g + h
         g, h = f.as_independent(symbol)
         if g is not S.Zero:
             return _invert_complex(h, imageset(Lambda(n, n - g), g_ys), symbol)
 
     if f.is_Mul:
-        # f = g*h
         g, h = f.as_independent(symbol)
 
         if g is not S.One:
@@ -325,24 +302,7 @@ def _invert_complex(f, g_ys, symbol):
 
 
 def _invert_abs(f, g_ys, symbol):
-    """Helper function for inverting absolute value functions.
-
-    Returns the complete result of inverting an absolute value
-    function along with the conditions which must also be satisfied.
-
-    If it is certain that all these conditions are met, a `FiniteSet`
-    of all possible solutions is returned. If any condition cannot be
-    satisfied, an `EmptySet` is returned. Otherwise, a `ConditionSet`
-    of the solutions, with all the required conditions specified, is
-    returned.
-
-    """
     if not g_ys.is_FiniteSet:
-        # this could be used for FiniteSet, but the
-        # results are more compact if they aren't, e.g.
-        # ConditionSet(x, Contains(n, Interval(0, oo)), {-n, n}) vs
-        # Union(Intersection(Interval(0, oo), {n}), Intersection(Interval(-oo, 0), {-n}))
-        # for the solution of abs(x) - n
         pos = Intersection(g_ys, Interval(0, S.Infinity))
         parg = _invert_real(f, pos, symbol)
         narg = _invert_real(-f, pos, symbol)
@@ -350,8 +310,6 @@ def _invert_abs(f, g_ys, symbol):
             raise NotImplementedError
         return parg[0], Union(narg[1], parg[1])
 
-    # check conditions: all these must be true. If any are unknown
-    # then return them as conditions which must be satisfied
     unknown = []
     for a in g_ys.args:
         ok = a.is_nonnegative if a.is_Number else a.is_positive
@@ -365,8 +323,6 @@ def _invert_abs(f, g_ys, symbol):
     else:
         conditions = True
     n = Dummy('n', real=True)
-    # this is slightly different than above: instead of solving
-    # +/-f on positive values, here we solve for f on +/- g_ys
     g_x, values = _invert_real(f, Union(
         imageset(Lambda(n, n), g_ys),
         imageset(Lambda(n, -n), g_ys)), symbol)
@@ -410,7 +366,6 @@ def domain_check(f, symbol, p):
 
 
 def _domain_check(f, symbol, p):
-    # helper for domain check
     if f.is_Atom and f.is_finite:
         return True
     elif f.subs(symbol, p).is_infinite:
@@ -421,22 +376,12 @@ def _domain_check(f, symbol, p):
 
 
 def _is_finite_with_finite_vars(f, domain=S.Complexes):
-    """
-    Return True if the given expression is finite. For symbols that
-    don't assign a value for `complex` and/or `real`, the domain will
-    be used to assign a value; symbols that don't assign a value
-    for `finite` will be made finite. All other assumptions are
-    left unmodified.
-    """
     def assumptions(s):
         A = s.assumptions0
         A.setdefault('finite', A.get('finite', True))
         if domain.is_subset(S.Reals):
-            # if this gets set it will make complex=True, too
             A.setdefault('real', True)
         else:
-            # don't change 'real' because being complex implies
-            # nothing about being real
             A.setdefault('complex', True)
         return A
 
@@ -495,16 +440,12 @@ def _is_function_class_equation(func_class, f, symbol):
 
 
 def _solve_as_rational(f, symbol, domain):
-    """ solve rational functions"""
     f = together(f, deep=True)
     g, h = fraction(f)
     if not h.has(symbol):
         try:
             return _solve_as_poly(g, symbol, domain)
         except NotImplementedError:
-            # The polynomial formed from g could end up having
-            # coefficients in a ring over which finding roots
-            # isn't implemented yet, e.g. ZZ[a] for some symbol a
             return ConditionSet(symbol, Eq(f, 0), domain)
     else:
         valid_solns = _solveset(g, symbol, domain)
@@ -513,7 +454,6 @@ def _solve_as_rational(f, symbol, domain):
 
 
 def _solve_trig(f, symbol, domain):
-    """Function to call other helpers to solve trigonometric equations """
     sol1 = sol = None
     try:
         sol1 = _solve_trig1(f, symbol, domain)
@@ -537,7 +477,6 @@ def _solve_trig(f, symbol, domain):
 
 
 def _solve_trig1(f, symbol, domain):
-    """Primary Helper to solve trigonometric equations """
     f = trigsimp(f)
     f_original = f
     f = f.rewrite(exp)
@@ -566,8 +505,6 @@ def _solve_trig1(f, symbol, domain):
 
 
 def _solve_trig2(f, symbol, domain):
-    """Secondary helper to solve trigonometric equations,
-    called when first helper fails """
     from sympy import ilcm, igcd, expand_trig, degree, simplify
     f = trigsimp(f)
     f_original = f
@@ -582,17 +519,16 @@ def _solve_trig2(f, symbol, domain):
 
         except ValueError:
             raise ValueError("give up, we can't solve if this is not a polynomial in x")
-        if poly_ar.degree() > 1:  # degree >1 still bad
+        if poly_ar.degree() > 1:
             raise ValueError("degree of variable inside polynomial should not exceed one")
-        if poly_ar.degree() == 0:  # degree 0, don't care
+        if poly_ar.degree() == 0:
             continue
-        c = poly_ar.all_coeffs()[0]   # got the coefficient of 'symbol'
+        c = poly_ar.all_coeffs()[0]
         numerators.append(Rational(c).p)
         denominators.append(Rational(c).q)
 
     x = Dummy('x')
 
-    # ilcm() and igcd() require more than one argument
     if len(numerators) > 1:
         mu = Rational(2)*ilcm(*denominators)/igcd(*numerators)
     else:
@@ -617,8 +553,8 @@ def _solve_trig2(f, symbol, domain):
         result = Union(*[invert_real(tan(symbol/mu), s, symbol)[1]
                        for s in solns])
         dsol = invert_real(tan(symbol/mu), oo, symbol)[1]
-        if degree(h) > degree(g):                   # If degree(denom)>degree(num) then there
-            result = Union(result, dsol)            # would be another sol at Lim(denom-->oo)
+        if degree(h) > degree(g):
+            result = Union(result, dsol)
         return Intersection(result, domain)
     elif solns is S.EmptySet:
         return S.EmptySet
@@ -627,10 +563,6 @@ def _solve_trig2(f, symbol, domain):
 
 
 def _solve_as_poly(f, symbol, domain=S.Complexes):
-    """
-    Solve the equation using polynomial techniques if it already is a
-    polynomial equation or, with a change of variables, can be made so.
-    """
     result = None
     if f.is_polynomial(symbol):
         solns = roots(f, symbol, cubics=True, quartics=True,
@@ -675,10 +607,6 @@ def _solve_as_poly(f, symbol, domain=S.Complexes):
 
     if result is not None:
         if isinstance(result, FiniteSet):
-            # this is to simplify solutions like -sqrt(-I) to sqrt(2)/2
-            # - sqrt(2)*I/2. We are not expanding for solution with symbols
-            # or undefined functions because that makes the solution more complicated.
-            # For example, expand_complex(a) returns re(a) + I*im(a)
             if all([s.atoms(Symbol, AppliedUndef) == set() and not isinstance(s, RootOf)
                     for s in result]):
                 s = Dummy('s')
@@ -726,7 +654,6 @@ def _has_rational_power(expr, symbol):
 
 
 def _solve_radical(f, symbol, solveset_solver):
-    """ Helper function to solve equations with radicals """
     eq, cov = unrad(f)
     if not cov:
         result = solveset_solver(eq, symbol) - \
@@ -746,8 +673,8 @@ def _solve_radical(f, symbol, solveset_solver):
     if isinstance(result, Complement) or isinstance(result,ConditionSet):
         solution_set = result
     else:
-        f_set = []  # solutions for FiniteSet
-        c_set = []  # solutions for ConditionSet
+        f_set = []
+        c_set = []
         for s in result:
             if checksol(f, symbol, s):
                 f_set.append(s)
@@ -759,7 +686,6 @@ def _solve_radical(f, symbol, solveset_solver):
 
 
 def _solve_abs(f, symbol, domain):
-    """ Helper function to solve equation involving absolute value function """
     if not domain.is_subset(S.Reals):
         raise ValueError(filldedent('''
             Absolute values cannot be inverted in the
@@ -808,13 +734,7 @@ def solve_decomposition(f, symbol, domain):
     """
     from sympy.solvers.decompogen import decompogen
     from sympy.calculus.util import function_range
-    # decompose the given function
     g_s = decompogen(f, symbol)
-    # `y_s` represents the set of values for which the function `g` is to be
-    # solved.
-    # `solutions` represent the solutions of the equations `g = y_s` or
-    # `g = 0` depending on the type of `y_s`.
-    # As we are interested in solving the equation: f = 0
     y_s = FiniteSet(0)
     for g in g_s:
         frange = function_range(g, symbol, domain)
@@ -834,8 +754,6 @@ def solve_decomposition(f, symbol, domain):
                 iter_iset = y_s.args
 
             elif isinstance(y_s, EmptySet):
-                # y_s is not in the range of g in g_s, so no solution exists
-                #in the given domain
                 return y_s
 
             for iset in iter_iset:
@@ -861,10 +779,6 @@ def solve_decomposition(f, symbol, domain):
 
 
 def _solveset(f, symbol, domain, _check=False):
-    """Helper for solveset to return a result from an expression
-    that has already been sympify'ed and is known to contain the
-    given symbol."""
-    # _check controls whether the answer is checked or not
     from sympy.simplify.simplify import signsimp
 
     orig_f = f
@@ -877,9 +791,8 @@ def _solveset(f, symbol, domain, _check=False):
         m, h = h.as_independent(symbol, as_Add=False)
         if m not in set([S.ComplexInfinity, S.Zero, S.Infinity,
                               S.NegativeInfinity]):
-            f = a/m + h  # XXX condition `m != 0` should be added to soln
+            f = a/m + h
 
-    # assign the solvers to use
     solver = lambda f, x, domain=domain: _solveset(f, x, domain)
     inverter = lambda f, rhs, symbol: _invert(f, rhs, symbol, domain)
 
@@ -891,12 +804,6 @@ def _solveset(f, symbol, domain, _check=False):
         return EmptySet()
     elif f.is_Mul and all(_is_finite_with_finite_vars(m, domain)
             for m in f.args):
-        # if f(x) and g(x) are both finite we can say that the solution of
-        # f(x)*g(x) == 0 is same as Union(f(x) == 0, g(x) == 0) is not true in
-        # general. g(x) can grow to infinitely large for the values where
-        # f(x) == 0. To be sure that we are not silently allowing any
-        # wrong solutions we are using this technique only if both f and g are
-        # finite for a finite input.
         result = Union(*[solver(m, symbol) for m in f.args])
     elif _is_function_class_equation(TrigonometricFunction, f, symbol) or \
             _is_function_class_equation(HyperbolicFunction, f, symbol):
@@ -930,13 +837,6 @@ def _solveset(f, symbol, domain, _check=False):
     else:
         lhs, rhs_s = inverter(f, 0, symbol)
         if lhs == symbol:
-            # do some very minimal simplification since
-            # repeated inversion may have left the result
-            # in a state that other solvers (e.g. poly)
-            # would have simplified; this is done here
-            # rather than in the inverter since here it
-            # is only done once whereas there it would
-            # be repeated for each step of the inversion
             if isinstance(rhs_s, FiniteSet):
                 rhs_s = FiniteSet(*[Mul(*
                     signsimp(i).as_content_primitive())
@@ -957,7 +857,6 @@ def _solveset(f, symbol, domain, _check=False):
                     else:
                         result_rational = _solve_as_rational(equation, symbol, domain)
                         if isinstance(result_rational, ConditionSet):
-                            # may be a transcendental type equation
                             result += _transolve(equation, symbol, domain)
                         else:
                             result += result_rational
@@ -977,17 +876,12 @@ def _solveset(f, symbol, domain, _check=False):
 
     if _check:
         if isinstance(result, ConditionSet):
-            # it wasn't solved or has enumerated all conditions
-            # -- leave it alone
             return result
 
-        # whittle away all but the symbol-containing core
-        # to use this for testing
         fx = orig_f.as_independent(symbol, as_Add=True)[1]
         fx = fx.as_independent(symbol, as_Add=False)[1]
 
         if isinstance(result, FiniteSet):
-            # check the result for invalid solutions
             result = FiniteSet(*[s for s in result
                       if isinstance(s, RootOf)
                       or domain_check(fx, symbol, s)])
@@ -1099,12 +993,9 @@ def _solve_exponential(lhs, rhs, symbol, domain):
     unsolved_result = ConditionSet(symbol, Eq(lhs - rhs, 0), domain)
     newlhs = powdenest(lhs)
     if lhs != newlhs:
-        # it may also be advantageous to factor the new expr
-        return _solveset(factor(newlhs - rhs), symbol, domain)  # try again with _solveset
+        return _solveset(factor(newlhs - rhs), symbol, domain)
 
     if not (isinstance(lhs, Add) and len(lhs.args) == 2):
-        # solving for the sum of more than two powers is possible
-        # but not yet implemented
         return unsolved_result
 
     if rhs != 0:
@@ -1179,9 +1070,9 @@ def _is_exponential(f, symbol):
         if (isinstance(expr_arg, Pow) and
            symbol not in expr_arg.base.free_symbols or
            isinstance(expr_arg, exp)):
-            rv = True  # symbol in exponent
+            rv = True
         else:
-            return False  # dependent on symbol in non-exponential way
+            return False
     return rv
 
 
@@ -1323,10 +1214,10 @@ def _is_logarithmic(f, symbol):
                 continue
             if isinstance(term_arg, log):
                 if saw_log:
-                    return False  # more than one log in term
+                    return False
                 saw_log = True
             else:
-                return False  # dependent on symbol in non-log way
+                return False
         if saw_log:
             rv = True
     return rv
@@ -1512,18 +1403,10 @@ def _transolve(f, symbol, domain):
     """
 
     def add_type(lhs, rhs, symbol, domain):
-        """
-        Helper for ``_transolve`` to handle equations of
-        ``Add`` type, i.e. equations taking the form as
-        ``a*f(x) + b*g(x) + .... = c``.
-        For example: 4**x + 8**x = 0
-        """
         result = ConditionSet(symbol, Eq(lhs - rhs, 0), domain)
 
-        # check if it is exponential type equation
         if _is_exponential(lhs, symbol):
             result = _solve_exponential(lhs, rhs, symbol, domain)
-        # check if it is logarithmic type equation
         elif _is_logarithmic(lhs, symbol):
             result = _solve_logarithm(lhs, rhs, symbol, domain)
 
@@ -1531,8 +1414,6 @@ def _transolve(f, symbol, domain):
 
     result = ConditionSet(symbol, Eq(f, 0), domain)
 
-    # invert_complex handles the call to the desired inverter based
-    # on the domain specified.
     lhs, rhs_s = invert_complex(f, 0, symbol, domain)
 
     if isinstance(rhs_s, FiniteSet):
@@ -1684,7 +1565,6 @@ def solveset(f, symbol=None, domain=S.Complexes):
                 multivariate equation.'''))
     elif not isinstance(symbol, Symbol):
         f, s, swap = recast_to_symbols([f], [symbol])
-        # the xreplace will be needed if a ConditionSet is returned
         return solveset(f[0], s[0], domain).xreplace(swap)
 
     if domain.is_subset(S.Reals):
@@ -1697,16 +1577,9 @@ def solveset(f, symbol=None, domain=S.Complexes):
                     ).xreplace({r: symbol})
             except InconsistentAssumptions:
                 pass
-    # Abs has its own handling method which avoids the
-    # rewriting property that the first piece of abs(x)
-    # is for x >= 0 and the 2nd piece for x < 0 -- solutions
-    # can look better if the 2nd condition is x <= 0. Since
-    # the solution is a set, duplication of results is not
-    # an issue, e.g. {y, -y} when y is 0 will be {0}
     f, mask = _masked(f, Abs)
-    f = f.rewrite(Piecewise) # everything that's not an Abs
+    f = f.rewrite(Piecewise)
     for d, e in mask:
-        # everything *in* an Abs
         e = e.func(e.args[0].rewrite(Piecewise))
         f = f.xreplace({d: e})
     f = piecewise_fold(f)
@@ -1803,9 +1676,6 @@ def solvify(f, symbol, domain):
     return result
 
 
-###############################################################################
-################################ LINSOLVE #####################################
-###############################################################################
 
 
 def linear_coeffs(eq, *syms, **_kw):
@@ -1867,7 +1737,7 @@ def linear_coeffs(eq, *syms, **_kw):
             d[k] = Add(*v)
         if not _kw:
             return [d.get(s, S.Zero) for s in syms] + [d[0]]
-        return d  # default is still list but this won't matter
+        return d
     raise ValueError('nonlinear term encountered: %s' % t)
 
 
@@ -2143,24 +2013,20 @@ def linsolve(system, *symbols):
     if not system:
         return S.EmptySet
 
-    # If second argument is an iterable
     if symbols and hasattr(symbols[0], '__iter__'):
         symbols = symbols[0]
     sym_gen = isinstance(symbols, GeneratorType)
 
     swap = {}
-    b = None  # if we don't get b the input was bad
+    b = None
     syms_needed_msg = None
 
-    # unpack system
 
     if hasattr(system, '__iter__'):
 
-        # 1). (A, b)
         if len(system) == 2 and isinstance(system[0], Matrix):
             A, b = system
 
-        # 2). (eq1, eq2, ...)
         if not isinstance(system[0], Matrix):
             if sym_gen or not symbols:
                 raise ValueError(filldedent('''
@@ -2178,7 +2044,6 @@ def linsolve(system, *symbols):
     elif isinstance(system, Matrix) and not (
             symbols and not isinstance(symbols, GeneratorType) and
             isinstance(symbols[0], Matrix)):
-        # 3). A augmented with b
         A, b = system[:, :-1], system[:, -1:]
 
     if b is None:
@@ -2199,19 +2064,12 @@ def linsolve(system, *symbols):
     try:
         solution, params, free_syms = A.gauss_jordan_solve(b, freevar=True)
     except ValueError:
-        # No solution
         return S.EmptySet
 
-    # Replace free parameters with free symbols
     if params:
         if not symbols:
             symbols = [_ for _ in params]
-            # re-use the parameters but put them in order
-            # params       [x, y, z]
-            # free_symbols [2, 0, 4]
-            # idx          [1, 0, 2]
             idx = list(zip(*sorted(zip(free_syms, range(len(free_syms))))))[1]
-            # simultaneous replacements {y: x, x: y, z: z}
             replace_dict = dict(zip(symbols, [symbols[i] for i in idx]))
         elif len(symbols) >= A.cols:
             replace_dict = {v: symbols[free_syms[k]] for k, v in enumerate(params)}
@@ -2227,12 +2085,8 @@ def linsolve(system, *symbols):
 
 
 
-##############################################################################
-# ------------------------------nonlinsolve ---------------------------------#
-##############################################################################
 
 def _return_conditionset(eqs, symbols):
-        # return conditionset
         condition_set = ConditionSet(
             Tuple(*symbols),
             FiniteSet(*eqs),
@@ -2354,51 +2208,37 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                'second argument, not type %s: %s')
         raise ValueError(filldedent(msg % (type(symbols[0]), symbols[0])))
 
-    # By default `all_symbols` will be same as `symbols`
     if all_symbols is None:
         all_symbols = symbols
 
     old_result = result
-    # storing complements and intersection for particular symbol
     complements = {}
     intersections = {}
 
-    # when total_solveset_call is equals to total_conditionset
-    # means solvest fail to solve all the eq.
     total_conditionset = -1
     total_solveset_call = -1
 
     def _unsolved_syms(eq, sort=False):
-        """Returns the unsolved symbol present
-        in the equation `eq`.
-        """
         free = eq.free_symbols
         unsolved = (free - set(known_symbols)) & set(all_symbols)
         if sort:
             unsolved = list(unsolved)
             unsolved.sort(key=default_sort_key)
         return unsolved
-    # end of _unsolved_syms()
 
-    # sort such that equation with the fewest potential symbols is first.
-    # means eq with less number of variable first in the list.
     eqs_in_better_order = list(
         ordered(system, lambda _: len(_unsolved_syms(_))))
 
     def add_intersection_complement(result, sym_set, **flags):
-        # If solveset have returned some intersection/complement
-        # for any symbol. It will be added in final solution.
         final_result = []
         for res in result:
             res_copy = res
             for key_res, value_res in res.items():
-                # Intersection/complement is in Interval or Set.
                 intersection_true = flags.get('Intersection', True)
                 complements_true = flags.get('Complement', True)
                 for key_sym, value_sym in sym_set.items():
                     if key_sym == key_res:
                         if intersection_true:
-                            # testcase is not added for this line(intersection)
                             new_value = \
                                 Intersection(FiniteSet(value_res), value_sym)
                             if new_value is not S.EmptySet:
@@ -2410,84 +2250,49 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                                 res_copy[key_res] = new_value
             final_result.append(res_copy)
         return final_result
-    # end of def add_intersection_complement()
 
     def _extract_main_soln(sol, soln_imageset):
-            """separate the Complements, Intersections, ImageSet lambda expr
-            and it's base_set.
-            """
-            # if there is union, then need to check
-            # Complement, Intersection, Imageset.
-            # Order should not be changed.
             if isinstance(sol, Complement):
-                # extract solution and complement
                 complements[sym] = sol.args[1]
                 sol = sol.args[0]
-                # complement will be added at the end
-                # using `add_intersection_complement` method
             if isinstance(sol, Intersection):
-                # Interval/Set will be at 0th index always
                 if sol.args[0] != Interval(-oo, oo):
-                    # sometimes solveset returns soln
-                    # with intersection `S.Reals`, to confirm that
-                    # soln is in `domain=S.Reals` or not. We don't consider
-                    # that intersection.
                     intersections[sym] = sol.args[0]
                 sol = sol.args[1]
-            # after intersection and complement Imageset should
-            # be checked.
             if isinstance(sol, ImageSet):
                 soln_imagest = sol
                 expr2 = sol.lamda.expr
                 sol = FiniteSet(expr2)
                 soln_imageset[expr2] = soln_imagest
 
-            # if there is union of Imageset or other in soln.
-            # no testcase is written for this if block
             if isinstance(sol, Union):
                 sol_args = sol.args
                 sol = S.EmptySet
-                # We need in sequence so append finteset elements
-                # and then imageset or other.
                 for sol_arg2 in sol_args:
                     if isinstance(sol_arg2, FiniteSet):
                         sol += sol_arg2
                     else:
-                        # ImageSet, Intersection, complement then
-                        # append them directly
                         sol += FiniteSet(sol_arg2)
 
             if not isinstance(sol, FiniteSet):
                 sol = FiniteSet(sol)
             return sol, soln_imageset
-    # end of def _extract_main_soln()
 
-    # helper function for _append_new_soln
     def _check_exclude(rnew, imgset_yes):
         rnew_ = rnew
         if imgset_yes:
-            # replace all dummy variables (Imageset lambda variables)
-            # with zero before `checksol`. Considering fundamental soln
-            # for `checksol`.
             rnew_copy = rnew.copy()
             dummy_n = imgset_yes[0]
             for key_res, value_res in rnew_copy.items():
                 rnew_copy[key_res] = value_res.subs(dummy_n, 0)
             rnew_ = rnew_copy
-        # satisfy_exclude == true if it satisfies the expr of `exclude` list.
         try:
-            # something like : `Mod(-log(3), 2*I*pi)` can't be
-            # simplified right now, so `checksol` returns `TypeError`.
-            # when this issue is fixed this try block should be
-            # removed. Mod(-log(3), 2*I*pi) == -log(3)
             satisfy_exclude = any(
                 checksol(d, rnew_) for d in exclude)
         except TypeError:
             satisfy_exclude = None
         return satisfy_exclude
-    # end of def _check_exclude()
 
-    # helper function for _append_new_soln
     def _restore_imgset(rnew, original_imageset, newresult):
         restore_sym = set(rnew.keys()) & \
             set(original_imageset.keys())
@@ -2496,7 +2301,6 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
             rnew[key_sym] = img
         if rnew not in newresult:
             newresult.append(rnew)
-    # end of def _restore_imgset()
 
     def _append_eq(eq, result, res, delete_soln, n=None):
         u = Dummy('u')
@@ -2512,30 +2316,15 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
 
     def _append_new_soln(rnew, sym, sol, imgset_yes, soln_imageset,
                          original_imageset, newresult, eq=None):
-        """If `rnew` (A dict <symbol: soln>) contains valid soln
-        append it to `newresult` list.
-        `imgset_yes` is (base, dummy_var) if there was imageset in previously
-         calculated result(otherwise empty tuple). `original_imageset` is dict
-         of imageset expr and imageset from this result.
-        `soln_imageset` dict of imageset expr and imageset of new soln.
-        """
         satisfy_exclude = _check_exclude(rnew, imgset_yes)
         delete_soln = False
-        # soln should not satisfy expr present in `exclude` list.
         if not satisfy_exclude:
             local_n = None
-            # if it is imageset
             if imgset_yes:
                 local_n = imgset_yes[0]
                 base = imgset_yes[1]
                 if sym and sol:
-                    # when `sym` and `sol` is `None` means no new
-                    # soln. In that case we will append rnew directly after
-                    # substituting original imagesets in rnew values if present
-                    # (second last line of this function using _restore_imgset)
                     dummy_list = list(sol.atoms(Dummy))
-                    # use one dummy `n` which is in
-                    # previous imageset
                     local_n_list = [
                         local_n for i in range(
                             0, len(dummy_list))]
@@ -2551,7 +2340,6 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                     eq, newresult, rnew, delete_soln)
             elif soln_imageset:
                 rnew[sym] = soln_imageset[sol]
-                # restore original imageset
                 _restore_imgset(rnew, original_imageset, newresult)
             else:
                 newresult.append(rnew)
@@ -2560,12 +2348,8 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
             rnew = {}
         _restore_imgset(rnew, original_imageset, newresult)
         return newresult, delete_soln
-    # end of def _append_new_soln()
 
     def _new_order_result(result, eq):
-        # separate first, second priority. `res` that makes `eq` value equals
-        # to zero, should be used first then other result(second priority).
-        # If it is not done then we may miss some soln.
         first_priority = []
         second_priority = []
         for res in result:
@@ -2579,27 +2363,18 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
         return result
 
     def _solve_using_known_values(result, solver):
-        """Solves the system using already known solution
-        (result contains the dict <symbol: value>).
-        solver is `solveset_complex` or `solveset_real`.
-        """
-        # stores imageset <expr: imageset(Lambda(n, expr), base)>.
         soln_imageset = {}
         total_solvest_call = 0
         total_conditionst = 0
 
-        # sort such that equation with the fewest potential symbols is first.
-        # means eq with less variable first
         for index, eq in enumerate(eqs_in_better_order):
             newresult = []
             original_imageset = {}
-            # if imageset expr is used to solve other symbol
             imgset_yes = False
             result = _new_order_result(result, eq)
             for res in result:
-                got_symbol = set()  # symbols solved in one iteration
+                got_symbol = set()
                 if soln_imageset:
-                    # find the imageset and use its expr.
                     for key_res, value_res in res.items():
                         if isinstance(value_res, ImageSet):
                             res[key_res] = value_res.lamda.expr
@@ -2607,7 +2382,6 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             dummy_n = value_res.lamda.expr.atoms(Dummy).pop()
                             base = value_res.base_set
                             imgset_yes = (dummy_n, base)
-                # update eq with everything that is known so far
                 eq2 = eq.subs(res)
                 unsolved_syms = _unsolved_syms(eq2, sort=True)
                 if not unsolved_syms:
@@ -2616,16 +2390,10 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             res, None, None, imgset_yes, soln_imageset,
                             original_imageset, newresult, eq2)
                         if delete_res:
-                            # `delete_res` is true, means substituting `res` in
-                            # eq2 doesn't return `zero` or deleting the `res`
-                            # (a soln) since it staisfies expr of `exclude`
-                            # list.
                             result.remove(res)
-                    continue  # skip as it's independent of desired symbols
+                    continue
                 depen = eq2.as_independent(unsolved_syms)[0]
                 if depen.has(Abs) and solver == solveset_complex:
-                    # Absolute values cannot be inverted in the
-                    # complex domain
                     continue
                 soln_imageset = {}
                 for sym in unsolved_syms:
@@ -2635,32 +2403,20 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                         total_solvest_call += 1
                         soln_new = S.EmptySet
                         if isinstance(soln, Complement):
-                            # separate solution and complement
                             complements[sym] = soln.args[1]
                             soln = soln.args[0]
-                            # complement will be added at the end
                         if isinstance(soln, Intersection):
-                            # Interval will be at 0th index always
                             if soln.args[0] != Interval(-oo, oo):
-                                # sometimes solveset returns soln
-                                # with intersection S.Reals, to confirm that
-                                # soln is in domain=S.Reals
                                 intersections[sym] = soln.args[0]
                             soln_new += soln.args[1]
                         soln = soln_new if soln_new else soln
                         if index > 0 and solver == solveset_real:
-                            # one symbol's real soln , another symbol may have
-                            # corresponding complex soln.
                             if not isinstance(soln, (ImageSet, ConditionSet)):
                                 soln += solveset_complex(eq2, sym)
                     except NotImplementedError:
-                        # If sovleset is not able to solve equation `eq2`. Next
-                        # time we may get soln using next equation `eq2`
                         continue
                     if isinstance(soln, ConditionSet):
                             soln = S.EmptySet
-                            # don't do `continue` we may get soln
-                            # in terms of other symbol(s)
                             not_solvable = True
                             total_conditionst += 1
 
@@ -2669,8 +2425,6 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             soln, soln_imageset)
 
                     for sol in soln:
-                        # sol is not a `Union` since we checked it
-                        # before this loop
                         sol, soln_imageset = _extract_main_soln(
                             sol, soln_imageset)
                         sol = set(sol).pop()
@@ -2678,21 +2432,12 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                         if got_symbol and any([
                             ss in free for ss in got_symbol
                         ]):
-                            # sol depends on previously solved symbols
-                            # then continue
                             continue
                         rnew = res.copy()
-                        # put each solution in res and append the new  result
-                        # in the new result list (solution for symbol `s`)
-                        # along with old results.
                         for k, v in res.items():
                             if isinstance(v, Expr):
-                                # if any unsolved symbol is present
-                                # Then subs known value
                                 rnew[k] = v.subs(sym, sol)
-                        # and add this new solution
                         if soln_imageset:
-                            # replace all lambda variables with 0.
                             imgst = soln_imageset[sol]
                             rnew[sym] = imgst.lamda(
                                 *[0 for i in range(0, len(
@@ -2703,44 +2448,31 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
                             rnew, sym, sol, imgset_yes, soln_imageset,
                             original_imageset, newresult)
                         if delete_res:
-                            # deleting the `res` (a soln) since it staisfies
-                            # eq of `exclude` list
                             result.remove(res)
-                    # solution got for sym
                     if not not_solvable:
                         got_symbol.add(sym)
-            # next time use this new soln
             if newresult:
                 result = newresult
         return result, total_solvest_call, total_conditionst
-    # end def _solve_using_know_values()
 
     new_result_real, solve_call1, cnd_call1 = _solve_using_known_values(
         old_result, solveset_real)
     new_result_complex, solve_call2, cnd_call2 = _solve_using_known_values(
         old_result, solveset_complex)
 
-    # when `total_solveset_call` is equals to `total_conditionset`
-    # means solvest fails to solve all the eq.
-    # return conditionset in this case
     total_conditionset += (cnd_call1 + cnd_call2)
     total_solveset_call += (solve_call1 + solve_call2)
 
     if total_conditionset == total_solveset_call and total_solveset_call != -1:
         return _return_conditionset(eqs_in_better_order, all_symbols)
 
-    # overall result
     result = new_result_real + new_result_complex
 
     result_all_variables = []
     result_infinite = []
     for res in result:
         if not res:
-            # means {None : None}
             continue
-        # If length < len(all_symbols) means infinite soln.
-        # Some or all the soln is dependent on 1 symbol.
-        # eg. {x: y+2} then final soln {x: y+2, y: y}
         if len(res) < len(all_symbols):
             solved_symbols = res.keys()
             unsolved = list(filter(
@@ -2752,12 +2484,8 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
             result_all_variables.append(res)
 
     if result_infinite:
-        # we have general soln
-        # eg : [{x: -1, y : 1}, {x : -y , y: y}] then
-        # return [{x : -y, y : y}]
         result_all_variables = result_infinite
     if intersections and complements:
-        # no testcase is added for this block
         result_all_variables = add_intersection_complement(
             result_all_variables, intersections,
             Intersection=True, Complement=True)
@@ -2768,13 +2496,11 @@ def substitution(system, symbols, result=[{}], known_symbols=[],
         result_all_variables = add_intersection_complement(
             result_all_variables, complements, Complement=True)
 
-    # convert to ordered tuple
     result = S.EmptySet
     for r in result_all_variables:
         temp = [r[symb] for symb in all_symbols]
         result += FiniteSet(tuple(temp))
     return result
-# end of def substitution()
 
 
 def _solveset_work(system, symbols):
@@ -2788,7 +2514,6 @@ def _solveset_work(system, symbols):
 
 def _handle_positive_dimensional(polys, symbols, denominators):
     from sympy.polys.polytools import groebner
-    # substitution method where new system is groebner basis of the system
     _symbols = list(symbols)
     _symbols.sort(key=default_sort_key)
     basis = groebner(polys, _symbols, polys=True)
@@ -2801,22 +2526,16 @@ def _handle_positive_dimensional(polys, symbols, denominators):
         denominators)
     return result
 
-# end of def _handle_positive_dimensional()
 
 
 def _handle_zero_dimensional(polys, symbols, system):
-    # solve 0 dimensional poly system using `solve_poly_system`
     result = solve_poly_system(polys, *symbols)
-    # May be some extra soln is added because
-    # we used `unrad` in `_separate_poly_nonpoly`, so
-    # need to check and remove if it is not a soln.
     result_update = S.EmptySet
     for res in result:
         dict_sym_value = dict(list(zip(symbols, res)))
         if all(checksol(eq, dict_sym_value) for eq in system):
             result_update += FiniteSet(res)
     return result_update
-# end of def _handle_zero_dimensional()
 
 
 def _separate_poly_nonpoly(system, symbols):
@@ -2826,9 +2545,7 @@ def _separate_poly_nonpoly(system, symbols):
     denominators = set()
     poly = None
     for eq in system:
-        # Store denom expression if it contains symbol
         denominators.update(_simple_dens(eq, symbols))
-        # try to remove sqrt and rational power
         without_radicals = unrad(simplify(eq))
         if without_radicals:
             eq_unrad, cov = without_radicals
@@ -2845,7 +2562,6 @@ def _separate_poly_nonpoly(system, symbols):
         else:
             nonpolys.append(eq)
     return polys, polys_expr, nonpolys, denominators
-# end of def _separate_poly_nonpoly()
 
 
 def nonlinsolve(system, *symbols):
@@ -3031,25 +2747,18 @@ def nonlinsolve(system, *symbols):
     if len(system) == 1 and len(symbols) == 1:
         return _solveset_work(system, symbols)
 
-    # main code of def nonlinsolve() starts from here
     polys, polys_expr, nonpolys, denominators = _separate_poly_nonpoly(
         system, symbols)
 
     if len(symbols) == len(polys):
-        # If all the equations in the system are poly
         if is_zero_dimensional(polys, symbols):
-            # finite number of soln (Zero dimensional system)
             try:
                 return _handle_zero_dimensional(polys, symbols, system)
             except NotImplementedError:
-                # Right now it doesn't fail for any polynomial system of
-                # equation. If `solve_poly_system` fails then `substitution`
-                # method will handle it.
                 result = substitution(
                     polys_expr, symbols, exclude=denominators)
                 return result
 
-        # positive dimensional system
         res = _handle_positive_dimensional(polys, symbols, denominators)
         if isinstance(res, EmptySet) and any(not p.domain.is_Exact for p in polys):
             raise NotImplementedError("Equation not in exact domain. Try converting to rational")
@@ -3057,8 +2766,6 @@ def nonlinsolve(system, *symbols):
             return res
 
     else:
-        # If all the equations are not polynomial.
-        # Use `substitution` method for the system
         result = substitution(
             polys_expr + nonpolys, symbols, exclude=denominators)
         return result

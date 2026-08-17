@@ -45,7 +45,6 @@ class Trace(Expr):
             if lr.higher == 1:
                 lr.higher *= lr._lines[0] * lr._lines[1].T
             else:
-                # This is not a matrix line:
                 lr.higher *= Trace(lr._lines[0] * lr._lines[1].T)
             lr._lines = [S.One, S.One]
             lr._first_pointer_parent = lr._lines
@@ -66,7 +65,6 @@ class Trace(Expr):
             except (AttributeError, NotImplementedError):
                 return Trace(arg)
         else:
-            # _eval_trace would go too deep here
             if isinstance(self.arg, MatrixBase):
                 return trace(self.arg)
             else:

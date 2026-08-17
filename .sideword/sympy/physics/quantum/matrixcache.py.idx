@@ -1,0 +1,11 @@
+sideword/1  sympy/physics/quantum/matrixcache.py  10 records  ~430 tok
+<module>                                                  doc    1L
+MatrixCache                                               doc    7L
+MatrixCache.cache_matrix                                  doc    9L
+MatrixCache.get_matrix                                    doc    9L
+MatrixCache._scipy_sparse_matrix#assign:m                 lead   2L
+matrix_cache                                              lead   1L
+<module>#call:matrix_cache.cache_matrix~2/arg:Matrix([[0, 0], [0, 1]])/arg:[[0, 0], [0, 1]]/item:[0, 0]/item:0~1 trail  1L
+<module>#call:matrix_cache.cache_matrix~3/arg:Matrix([[1, 0], [0, 0]])/arg:[[1, 0], [0, 0]]/item:[1, 0]/item:1 trail  1L
+<module>#call:matrix_cache.cache_matrix~4/arg:Matrix([[0, 0], [1, 0]])/arg:[[0, 0], [1, 0]]/item:[0, 0]/item:0~1 trail  1L
+<module>#call:matrix_cache.cache_matrix~5/arg:Matrix([[0, 1], [0, 0]])/arg:[[0, 1], [0, 0]]/item:[0, 1]/item:0 trail  1L

@@ -1,0 +1,10 @@
+sideword/1  sympy/printing/cxxcode.py  9 records  ~250 tok
+reserved                                                  lead    1L
+<module>#call:reserved['C++17'].remove/arg:'register'     post    3L
+<module>#for:k in ('Abs', 'exp', 'log', 'log10', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'floor') lead~1  1L
+<module>#for:k in ('Abs', 'exp', 'log', 'log10', 'sqrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'floor') lead~2  1L
+_CXXCodePrinterBase._ns                                   trail   1L
+CXX11CodePrinter                                          lead    1L
+CXX17CodePrinter                                          lead    1L
+cxx_code_printers                                         lead    1L
+cxxcode                                                   doc     1L

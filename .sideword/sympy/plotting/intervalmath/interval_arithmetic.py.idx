@@ -1,0 +1,17 @@
+sideword/1  sympy/plotting/intervalmath/interval_arithmetic.py  16 records  ~1000 tok
+<module>                                                  doc     13L
+<module>                                                  lead    4L
+<module>#import:__future__                                lead~1  4L
+<module>#import:__future__                                lead~2  4L
+<module>#import:__future__                                lead~3  4L
+interval                                                  doc     25L
+interval.__div__#if:not self.is_valid                     lead    1L
+interval.__div__#if:not self.is_valid/return              lead    1L
+interval.__div__#if:isinstance(other, (int, float))/if:other == 0/return lead    1L
+interval.__div__#if:isinstance(other, (int, float))/elif:isinstance(other, interval)/if:other.is_valid is False or self.is_valid is False/else/if:0 in other lead    2L
+interval.__div__#if:isinstance(other, (int, float))/elif:isinstance(other, interval)/if:other.is_valid is False or self.is_valid is False/else/assign:this lead    1L
+interval.__div__#if:isinstance(other, (int, float))/elif:isinstance(other, interval)/if:other.is_valid is False or self.is_valid is False/else/assign:inters lead    1L
+interval.__pow__#import:.lib_interval                     lead    1L
+interval.__rpow__#if:isinstance(other, (float, int))/if:not self.is_valid/return lead    1L
+_pow_float                                                doc     1L
+_pow_int                                                  doc     1L

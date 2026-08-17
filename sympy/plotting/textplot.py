@@ -6,16 +6,6 @@ from sympy.utilities.lambdify import lambdify
 
 
 def textplot(expr, a, b, W=55, H=18):
-    """
-    Print a crude ASCII art plot of the SymPy expression 'expr' (which
-    should contain a single symbol, e.g. x or something else) over the
-    interval [a, b].
-
-    Examples
-    ========
-
-    textplot(sin(t)*t, 0, 15)
-    """
 
     free = expr.free_symbols
     if len(free) > 1:
@@ -25,7 +15,6 @@ def textplot(expr, a, b, W=55, H=18):
     a = float(a)
     b = float(b)
 
-    # Calculate function values
     y = [0] * W
     for x in range(W):
         try:
@@ -33,7 +22,6 @@ def textplot(expr, a, b, W=55, H=18):
         except (TypeError, ValueError):
             y[x] = 0
 
-    # Normalize height to screen space
     ma = max(y)
     mi = min(y)
     if ma == mi:
@@ -57,7 +45,6 @@ def textplot(expr, a, b, W=55, H=18):
                 else:
                     s[x] = '.'
 
-        # Print y values
         if h == H - 1:
             prefix = ("%g" % ma).rjust(margin)[:margin]
         elif h == H//2:
@@ -71,7 +58,6 @@ def textplot(expr, a, b, W=55, H=18):
             s = s.replace(" ", "-")
         print(prefix + " | " + s)
 
-    # Print x values
     bottom = " " * (margin + 3)
     bottom += ("%g" % a).ljust(W//2 - 4)
     bottom += ("%g" % ((a + b)/2)).ljust(W//2)

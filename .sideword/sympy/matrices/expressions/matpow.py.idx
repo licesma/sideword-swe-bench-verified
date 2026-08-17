@@ -1,0 +1,6 @@
+sideword/1  sympy/matrices/expressions/matpow.py  5 records  ~250 tok
+MatPow._entry#if:isinstance(A, MatPow)/if:not A.base.is_square lead  1L
+MatPow._entry#if:isinstance(A, MatPow)/if:not A.base.is_square/else lead  6L
+MatPow._entry#if:isinstance(A, MatPow)/if:not A.base.is_square/else/import:sympy.matrices.expressions.matexpr lead  1L
+MatPow.doit#while:isinstance(base, MatPow)                lead  1L
+MatPow.doit#if:exp.is_zero and base.is_square/elif:exp is S(-1) and base.is_square lead  2L

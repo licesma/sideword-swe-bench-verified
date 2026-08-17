@@ -1,4 +1,3 @@
-"""Tools and arithmetics for monomials of distributed polynomials. """
 
 from __future__ import print_function, division
 
@@ -62,7 +61,6 @@ def itermonomials(variables, max_degree, min_degree = 0):
         return set()
     if not variables or max_degree == 0:
         return {S(1)}
-    # Force to list in case of passed tuple or other incompatible collection
     variables = list(variables) + [S(1)]
     if all(variable.is_commutative for variable in variables):
         monomials_list_comm = []
@@ -195,7 +193,6 @@ def monomial_ldiv(A, B):
     return tuple([ a - b for a, b in zip(A, B) ])
 
 def monomial_pow(A, n):
-    """Return the n-th pow of the monomial. """
     return tuple([ a*n for a in A ])
 
 def monomial_gcd(A, B):
@@ -317,7 +314,6 @@ def monomial_deg(M):
     return sum(M)
 
 def term_div(a, b, domain):
-    """Division of two terms in over a ring/field. """
     a_lm, a_lc = a
     b_lm, b_lc = b
 
@@ -335,7 +331,6 @@ def term_div(a, b, domain):
             return None
 
 class MonomialOps(object):
-    """Code generator of fast monomial arithmetic functions. """
 
     def __init__(self, ngens):
         self.ngens = ngens
@@ -448,7 +443,6 @@ class MonomialOps(object):
 
 @public
 class Monomial(PicklableWithSlots):
-    """Class representing a monomial, i.e. a product of powers. """
 
     __slots__ = ['exponents', 'gens']
 
@@ -485,7 +479,6 @@ class Monomial(PicklableWithSlots):
             return "%s(%s)" % (self.__class__.__name__, self.exponents)
 
     def as_expr(self, *gens):
-        """Convert a monomial instance to a SymPy expression. """
         gens = gens or self.gens
 
         if not gens:
@@ -550,7 +543,6 @@ class Monomial(PicklableWithSlots):
             raise ValueError("a non-negative integer expected, got %s" % other)
 
     def gcd(self, other):
-        """Greatest common divisor of monomials. """
         if isinstance(other, Monomial):
             exponents = other.exponents
         elif isinstance(other, (tuple, Tuple)):
@@ -562,7 +554,6 @@ class Monomial(PicklableWithSlots):
         return self.rebuild(monomial_gcd(self.exponents, exponents))
 
     def lcm(self, other):
-        """Least common multiple of monomials. """
         if isinstance(other, Monomial):
             exponents = other.exponents
         elif isinstance(other, (tuple, Tuple)):

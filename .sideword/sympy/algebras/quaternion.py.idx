@@ -1,0 +1,22 @@
+sideword/1  sympy/algebras/quaternion.py  21 records  ~570 tok
+<module>#import:__future__                                lead  3L
+Quaternion.__copysign#if:y == 0                           lead  2L
+Quaternion.add#if:not isinstance(q2, Quaternion)          lead  1L
+Quaternion.add#if:not isinstance(q2, Quaternion)/if:q1.real_field/if:q2.is_complex/else/return lead  1L
+Quaternion._generic_mul#if:not isinstance(q1, Quaternion) and not isinstance(q2, Quaternion) lead  1L
+Quaternion._generic_mul#if:not isinstance(q1, Quaternion) lead  1L
+Quaternion._generic_mul#if:not isinstance(q2, Quaternion) lead  1L
+Quaternion._eval_conjugate                                doc   1L
+Quaternion.norm                                           doc   1L
+Quaternion.norm#return                                    lead  2L
+Quaternion.normalize                                      doc   1L
+Quaternion.inverse                                        doc   1L
+Quaternion.exp#assign:q                                   lead  1L
+Quaternion._ln#assign:q                                   lead  1L
+Quaternion.pow_cos_sin#assign:q                           lead  2L
+Quaternion.integrate#return                               lead  1L
+Quaternion.rotate_point#if:isinstance(r, tuple)/assign:q  lead  1L
+Quaternion.rotate_point#if:isinstance(r, tuple)/else/assign:q lead  1L
+Quaternion.to_axis_angle#try/if:q.a < 0                   lead  1L
+Quaternion.to_axis_angle#try/if:q.a < 0/assign:q          lead  2L
+Quaternion.to_axis_angle#assign:s                         lead  1L

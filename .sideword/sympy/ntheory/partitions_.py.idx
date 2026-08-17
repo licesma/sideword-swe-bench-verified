@@ -1,0 +1,8 @@
+sideword/1  sympy/ntheory/partitions_.py  7 records  ~190 tok
+_a                                         doc    8L
+_a#assign:k2                               trail  1L
+_a#if:k1 == 1/if:p == 2                    lead   1L
+_d                                         doc    4L
+npartitions#assign:pbits                   lead   1L
+npartitions#if:M > 10**5/raise:ValueError  trail  1L
+npartitions#for:q in range(1, M)/assign:p  lead   3L

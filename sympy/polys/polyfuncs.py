@@ -1,4 +1,3 @@
-"""High-level polynomials manipulation functions. """
 
 from __future__ import print_function, division
 

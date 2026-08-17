@@ -1,9 +1,3 @@
-"""Parabolic geometrical entity.
-
-Contains
-* Parabola
-
-"""
 
 from __future__ import division, print_function
 from sympy.core import S

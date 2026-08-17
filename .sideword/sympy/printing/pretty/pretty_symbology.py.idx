@@ -1,0 +1,74 @@
+sideword/1  sympy/printing/pretty/pretty_symbology.py  73 records  ~1670 tok
+<module>                                                  doc    1L
+<module>#try                                              lead   1L
+U                                                         doc    1L
+__all__                                                   lead   5L
+pretty_use_unicode                                        doc    1L
+pretty_use_unicode#if:unicode_warnings                    lead   2L
+pretty_use_unicode#if:unicode_warnings                    post   1L
+pretty_use_unicode#if:flag and unicode_warnings/call:warnings.warn lead   1L
+pretty_try_use_unicode                                    doc    1L
+pretty_try_use_unicode#try/call:symbols.extend            lead   1L
+pretty_try_use_unicode#try/assign:symbols~2               lead   1L
+pretty_try_use_unicode#try/for:s in symbols/if:s is None/return trail  1L
+pretty_try_use_unicode#try/for:s in symbols/if:encoding is None lead   2L
+pretty_try_use_unicode#try/for:s in symbols/if:encoding is None/return trail  1L
+pretty_try_use_unicode#try/for:s in symbols/call:s.encode lead   1L
+xstr                                                      doc    1L
+g                                                         lead   1L
+greek_letters#arg:greeks                                  trail  1L
+<module>#assign:greek_letters[greek_letters.index('lambda')] lead   1L
+greek_unicode                                             lead   1L
+<module>#assign:greek_unicode['lambda']                   lead   1L
+b                                                         lead   1L
+gb                                                        lead   1L
+greek_bold_letters#arg:greeks                             trail  1L
+<module>#assign:greek_bold_letters[greek_bold_letters.index('lambda')] lead   1L
+greek_bold_unicode                                        lead   1L
+symb_2txt#key:{}                                          lead   1L
+LSUB                                                      lead   1L
+sub                                                       trail  1L
+sup                                                       trail  1L
+<module>#for:l in 'aeioruvxhklmnpst'                      lead   1L
+modifier_dict                                             lead   2L
+modifier_dict#key:mathring                                lead   1L
+modifier_dict#key:norm                                    lead   7L
+HUP                                                       lead   1L
+_xobj_unicode                                             lead   1L
+_xobj_unicode#key:(                                       lead   2L
+_xobj_unicode#key:-                                       lead   2L
+_xobj_unicode#key:_/arg:'LOW LINE'                        post   4L
+_xobj_unicode#key:/                                       lead   1L
+_xobj_ascii#key:(                                         lead   2L
+_xobj_ascii#key:[                                         lead   4L
+_xobj_ascii#key:-                                         lead   1L
+_xobj_ascii#key:/                                         lead   1L
+xobj                                                      doc    4L
+xobj#if:_use_unicode                                      lead   1L
+xobj#if:not isinstance(vinfo, tuple)                      trail  1L
+xobj#if:not isinstance(vinfo, tuple)/else/if:isinstance(vinfo[0], tuple) trail  1L
+xobj#if:not isinstance(vinfo, tuple)/else/if:isinstance(vinfo[0], tuple)/else trail  1L
+xobj#if:mid is not None/if:(length % 2) == 0/assign:length lead   2L
+vobj                                                      doc    4L
+hobj                                                      doc    4L
+root                                                      lead   2L
+root#key:2/arg:'SQUARE ROOT'                              trail  1L
+VF                                                        lead   1L
+frac                                                      lead   1L
+_xsym                                                     lead   1L
+xsym                                                      doc    1L
+atoms_table                                               lead   1L
+atoms_table#key:Exp1                                      lead   1L
+atoms_table#key:NegativeInfinity                          trail  1L
+atoms_table#key:ImaginaryUnit                             lead   2L
+pretty_atom                                               doc    1L
+pretty_atom#if:_use_unicode/else/raise:KeyError           trail  1L
+pretty_symbol                                             doc    1L
+pretty_symbol#param:symb_name                             post   3L
+pretty_symbol.pretty_list                                 lead   2L
+pretty_symbol.pretty_list#for:s in l/if:pretty is None/try trail  1L
+pretty_symbol#if:pretty_subs is None                      lead   1L
+pretty_symbol#if:pretty_subs is None                      trail  1L
+annotated                                                 doc    8L
+center_accent                                             doc    19L
+center_accent#assign:midpoint                             lead   2L

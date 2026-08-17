@@ -1,0 +1,11 @@
+sideword/1  sympy/polys/domains/realfield.py  10 records  ~170 tok
+<module>               doc  1L
+RealField              doc  1L
+RealField.to_sympy     doc  1L
+RealField.from_sympy   doc  1L
+RealField.to_rational  doc  1L
+RealField.get_ring     doc  1L
+RealField.get_exact    doc  1L
+RealField.gcd          doc  1L
+RealField.lcm          doc  1L
+RealField.almosteq     doc  1L

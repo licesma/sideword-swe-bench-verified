@@ -1,4 +1,3 @@
-"""Tools for setting up interactive sessions. """
 
 from __future__ import print_function, division
 
@@ -30,7 +29,6 @@ just install the 'ipython' package and start isympy again.
 
 
 def _make_message(ipython=True, quiet=False, source=None):
-    """Create a banner for an interactive session. """
     from sympy import __version__ as sympy_version
     from sympy.polys.domains import GROUND_TYPES
     from sympy.utilities.misc import ARCH
@@ -114,18 +112,14 @@ def int_to_Integer(s):
     from sympy.core.compatibility import StringIO
 
     def _is_int(num):
-        """
-        Returns true if string value num (with token NUMBER) represents an integer.
-        """
-        # XXX: Is there something in the standard library that will do this?
         if '.' in num or 'j' in num.lower() or 'e' in num.lower():
             return False
         return True
 
     result = []
-    g = generate_tokens(StringIO(s).readline)   # tokenize the string
+    g = generate_tokens(StringIO(s).readline)
     for toknum, tokval, _, _, _ in g:
-        if toknum == NUMBER and _is_int(tokval):  # replace NUMBER tokens
+        if toknum == NUMBER and _is_int(tokval):
             result.extend([
                 (NAME, 'Integer'),
                 (OP, '('),
@@ -138,19 +132,11 @@ def int_to_Integer(s):
 
 
 def enable_automatic_int_sympification(shell):
-    """
-    Allow IPython to automatically convert integer literals to Integer.
-    """
     import ast
     old_run_cell = shell.run_cell
 
     def my_run_cell(cell, *args, **kwargs):
         try:
-            # Check the cell for syntax errors.  This way, the syntax error
-            # will show the original input, not the transformed input.  The
-            # downside here is that IPython magic like %timeit will not work
-            # with transformed input (but on the other hand, IPython magic
-            # that doesn't expect transformed input will continue to work).
             ast.parse(cell)
         except SyntaxError:
             pass
@@ -162,55 +148,16 @@ def enable_automatic_int_sympification(shell):
 
 
 def enable_automatic_symbols(shell):
-    """Allow IPython to automatially create symbols (``isympy -a``). """
-    # XXX: This should perhaps use tokenize, like int_to_Integer() above.
-    # This would avoid re-executing the code, which can lead to subtle
-    # issues.  For example:
-    #
-    # In [1]: a = 1
-    #
-    # In [2]: for i in range(10):
-    #    ...:     a += 1
-    #    ...:
-    #
-    # In [3]: a
-    # Out[3]: 11
-    #
-    # In [4]: a = 1
-    #
-    # In [5]: for i in range(10):
-    #    ...:     a += 1
-    #    ...:     print b
-    #    ...:
-    # b
-    # b
-    # b
-    # b
-    # b
-    # b
-    # b
-    # b
-    # b
-    # b
-    #
-    # In [6]: a
-    # Out[6]: 12
-    #
-    # Note how the for loop is executed again because `b` was not defined, but `a`
-    # was already incremented once, so the result is that it is incremented
-    # multiple times.
 
     import re
     re_nameerror = re.compile(
         "name '(?P<symbol>[A-Za-z_][A-Za-z0-9_]*)' is not defined")
 
     def _handler(self, etype, value, tb, tb_offset=None):
-        """Handle :exc:`NameError` exception and allow injection of missing symbols. """
         if etype is NameError and tb.tb_next and not tb.tb_next.tb_next:
             match = re_nameerror.match(str(value))
 
             if match is not None:
-                # XXX: Make sure Symbol is in scope. Otherwise you'll get infinite recursion.
                 self.run_cell("%(symbol)s = Symbol('%(symbol)s')" %
                     {'symbol': match.group("symbol")}, store_history=False)
 
@@ -233,22 +180,16 @@ def enable_automatic_symbols(shell):
 
 
 def init_ipython_session(shell=None, argv=[], auto_symbols=False, auto_int_to_Integer=False):
-    """Construct new IPython session. """
     import IPython
 
     if V(IPython.__version__) >= '0.11':
         if not shell:
-            # use an app to parse the command line, and init config
-            # IPython 1.0 deprecates the frontend module, so we import directly
-            # from the terminal module to prevent a deprecation message from being
-            # shown.
             if V(IPython.__version__) >= '1.0':
                 from IPython.terminal import ipapp
             else:
                 from IPython.frontend.terminal import ipapp
             app = ipapp.TerminalIPythonApp()
 
-            # don't draw IPython banner during initialization:
             app.display_banner = False
             app.initialize(argv)
 
@@ -266,11 +207,9 @@ def init_ipython_session(shell=None, argv=[], auto_symbols=False, auto_int_to_In
 
 
 def init_python_session():
-    """Construct new Python session. """
     from code import InteractiveConsole
 
     class SymPyConsole(InteractiveConsole):
-        """An interactive console with readline support. """
 
         def __init__(self):
             InteractiveConsole.__init__(self)
@@ -422,19 +361,11 @@ def init_session(ipython=None, pretty_print=True, order=None,
             auto_int_to_Integer=auto_int_to_Integer)
 
         if V(IPython.__version__) >= '0.11':
-            # runsource is gone, use run_cell instead, which doesn't
-            # take a symbol arg.  The second arg is `store_history`,
-            # and False means don't add the line to IPython's history.
             ip.runsource = lambda src, symbol='exec': ip.run_cell(src, False)
 
-            #Enable interactive plotting using pylab.
             try:
                 ip.enable_pylab(import_all=False)
             except Exception:
-                # Causes an import error if matplotlib is not installed.
-                # Causes other errors (depending on the backend) if there
-                # is no display, or if there is some problem in the
-                # backend, so we have a bare "except Exception" here
                 pass
         if not in_ipython:
             mainloop = ip.mainloop

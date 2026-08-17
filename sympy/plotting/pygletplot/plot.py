@@ -2,7 +2,6 @@ from __future__ import print_function, division
 
 from threading import RLock
 
-# it is sufficient to import "pyglet" here once
 try:
     import pyglet.gl as pgl
 except ImportError:
@@ -224,7 +223,6 @@ class PygletPlot(object):
             True OR False
 
         """
-        # Register the plot modes
         from . import plot_modes
 
         self._win_args = win_args
@@ -244,67 +242,35 @@ class PygletPlot(object):
         if win_args.get('visible', True):
             self.show()
 
-    ## Window Interfaces
 
     def show(self):
-        """
-        Creates and displays a plot window, or activates it
-        (gives it focus) if it has already been created.
-        """
         if self._window and not self._window.has_exit:
             self._window.activate()
         else:
             self._win_args['visible'] = True
             self.axes.reset_resources()
 
-            #if hasattr(self, '_doctest_depends_on'):
-            #    self._win_args['runfromdoctester'] = True
 
             self._window = PlotWindow(self, **self._win_args)
 
     def close(self):
-        """
-        Closes the plot window.
-        """
         if self._window:
             self._window.close()
 
     def saveimage(self, outfile=None, format='', size=(600, 500)):
-        """
-        Saves a screen capture of the plot window to an
-        image file.
-
-        If outfile is given, it can either be a path
-        or a file object. Otherwise a png image will
-        be saved to the current working directory.
-        If the format is omitted, it is determined from
-        the filename extension.
-        """
         self._screenshot.save(outfile, format, size)
 
-    ## Function List Interfaces
 
     def clear(self):
-        """
-        Clears the function list of this plot.
-        """
         self._render_lock.acquire()
         self._functions = {}
         self.adjust_all_bounds()
         self._render_lock.release()
 
     def __getitem__(self, i):
-        """
-        Returns the function at position i in the
-        function list.
-        """
         return self._functions[i]
 
     def __setitem__(self, i, args):
-        """
-        Parses and adds a PlotMode to the function
-        list.
-        """
         if not (isinstance(i, (SYMPY_INTS, Integer)) and i >= 0):
             raise ValueError("Function index must "
                              "be an integer >= 0.")
@@ -315,7 +281,7 @@ class PygletPlot(object):
             if (not is_sequence(args)) or isinstance(args, GeometryEntity):
                 args = [args]
             if len(args) == 0:
-                return  # no arguments given
+                return
             kwargs = dict(bounds_callback=self.adjust_all_bounds)
             f = PlotMode(*args, **kwargs)
 
@@ -328,19 +294,12 @@ class PygletPlot(object):
                     % ', '.join(str(a) for a in args))
 
     def __delitem__(self, i):
-        """
-        Removes the function in the function list at
-        position i.
-        """
         self._render_lock.acquire()
         del self._functions[i]
         self.adjust_all_bounds()
         self._render_lock.release()
 
     def firstavailableindex(self):
-        """
-        Returns the first unused index in the function list.
-        """
         i = 0
         self._render_lock.acquire()
         while i in self._functions:
@@ -349,32 +308,18 @@ class PygletPlot(object):
         return i
 
     def append(self, *args):
-        """
-        Parses and adds a PlotMode to the function
-        list at the first available index.
-        """
         self.__setitem__(self.firstavailableindex(), args)
 
     def __len__(self):
-        """
-        Returns the number of functions in the function list.
-        """
         return len(self._functions)
 
     def __iter__(self):
-        """
-        Allows iteration of the function list.
-        """
         return self._functions.itervalues()
 
     def __repr__(self):
         return str(self)
 
     def __str__(self):
-        """
-        Returns a string containing a new-line separated
-        list of the functions in the function list.
-        """
         s = ""
         if len(self._functions) == 0:
             s += "<blank plot>"

@@ -25,12 +25,6 @@ class TypeD(Standard_Cartan):
         return self.n
 
     def basic_root(self, i, j):
-        """
-        This is a method just to generate roots
-        with a 1 iin the ith position and a -1
-        in the jth position.
-
-        """
 
         n = self.n
         root = [0]*n
@@ -108,9 +102,6 @@ class TypeD(Standard_Cartan):
         return posroots
 
     def roots(self):
-        """
-        Returns the total number of roots for D_n"
-        """
 
         n = self.n
         return 2*n*(n-1)
@@ -151,16 +142,10 @@ class TypeD(Standard_Cartan):
         return m
 
     def basis(self):
-        """
-        Returns the number of independent generators of D_n
-        """
         n = self.n
         return n*(n-1)/2
 
     def lie_algebra(self):
-        """
-        Returns the Lie algebra associated with D_n"
-        """
 
         n = self.n
         return "so(" + str(2*n) + ")"

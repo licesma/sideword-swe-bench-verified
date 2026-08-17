@@ -1,0 +1,29 @@
+sideword/1  sympy/interactive/printing.py  28 records  ~1170 tok
+<module>                                                  doc   1L
+_init_python_printing                                     doc   1L
+_init_python_printing._displayhook                        doc   7L
+_init_ipython_printing                                    doc   1L
+_init_ipython_printing._print_plain                       doc   1L
+_init_ipython_printing._preview_wrapper#try/except:Exception/call:debug lead  1L
+_init_ipython_printing._matplotlib_wrapper#assign:o~1     lead  2L
+_init_ipython_printing._matplotlib_wrapper#try            lead  3L
+_init_ipython_printing#assign:sympy_latex_types           lead  2L
+_init_ipython_printing._can_print_latex                   doc   5L
+_init_ipython_printing._can_print_latex#try/assign:builtin_types lead  2L
+_init_ipython_printing._can_print_latex#try/if:isinstance(o, builtin_types)/if:type(o).__str__ not in (i.__str__ for i in builtin_types) or type(o).__repr__ not in (i.__repr__ for i in builtin_types) lead  2L
+_init_ipython_printing._can_print_latex#try/if:isinstance(o, builtin_types)/elif:isinstance(o, sympy_latex_types) lead  2L
+_init_ipython_printing._can_print_latex#try/except:RuntimeError/return post  3L
+_init_ipython_printing._print_latex_png                   doc   4L
+_init_ipython_printing._print_latex_matplotlib            doc   3L
+_init_ipython_printing._print_latex_text                  doc   3L
+_init_ipython_printing._result_display                    doc   7L
+_init_ipython_printing#if:V(IPython.__version__) >= '0.11'/if:use_latex in (True, 'png')/else/for:cls in printable_types/if:cls in png_formatter.type_printers lead  2L
+_init_ipython_printing#if:V(IPython.__version__) >= '0.11'/if:use_latex in (True, 'mathjax')/else/for:cls in printable_types/if:cls in latex_formatter.type_printers lead  2L
+_is_ipython                                               doc   1L
+_is_ipython#if:'IPython' not in sys.modules               lead  1L
+_is_ipython#try/except:ImportError/try                    lead  1L
+_is_ipython#try/except:ImportError/try/except:ImportError/return lead  2L
+NO_GLOBAL                                                 lead  1L
+init_printing#assign:in_ipython                           lead  1L
+init_printing#if:in_ipython and pretty_print/try/if:V(IPython.__version__) >= '1.0' lead  3L
+init_printing#if:in_ipython and pretty_print/try/else/if:not isinstance(ip, (InteractiveConsole, TerminalInteractiveShell)) and 'ipython-console' not in ''.join(sys.argv) lead  1L

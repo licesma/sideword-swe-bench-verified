@@ -1,0 +1,358 @@
+sideword/1  sympy/polys/subresultants_qq_zz.py  357 records  ~17860 tok
+<module>                                                  doc    243L
+sylvester                                                 doc    28L
+sylvester#assign:m, n                                     lead   1L
+sylvester#if:m == n and n < 0                             lead   2L
+sylvester#if:m == n and n == 0                            lead   1L
+sylvester#if:m == 0 and n < 0                             lead   2L
+sylvester#if:m >= 1 and n < 0                             lead   2L
+sylvester#if:method <= 1                                  lead   1L
+sylvester#if:method >= 2                                  lead   1L
+process_matrix_output                                     doc    9L
+process_matrix_output#assign:L                            trail  1L
+process_matrix_output#while:i < len(L)/if:d_i < 0         trail  1L
+process_matrix_output#while:i < len(L)/if:d == d_i        trail  1L
+subresultants_sylv                                        doc    22L
+subresultants_sylv#if:f == 0 or g == 0                    lead   1L
+subresultants_sylv#if:n == 0 and m == 0                   lead   1L
+subresultants_sylv#assign:SR_L/item:f                     trail  1L
+subresultants_sylv#assign:S                               lead   1L
+subresultants_sylv#assign:j                               lead   2L
+subresultants_sylv#while:j > 0/assign:Sp/item::~1         trail  1L
+subresultants_sylv#while:j > 0/for:ind in range(m + n - j, m + n) lead   1L
+subresultants_sylv#while:j > 0/for:ind in range(m - j, m) lead   1L
+subresultants_sylv#while:j > 0/assign:coeff_L, k, l       lead   1L
+subresultants_sylv#while:j > 0/call:SR_L.append           lead   1L
+subresultants_sylv#call:SR_L.append                       lead   1L
+modified_subresultants_sylv                               doc    22L
+modified_subresultants_sylv#if:f == 0 or g == 0           lead   1L
+modified_subresultants_sylv#if:n == 0 and m == 0          lead   1L
+modified_subresultants_sylv#assign:SR_L/item:f            trail  1L
+modified_subresultants_sylv#assign:S                      lead   1L
+modified_subresultants_sylv#assign:j                      lead   2L
+modified_subresultants_sylv#while:j > 0/assign:Sp         lead   1L
+modified_subresultants_sylv#while:j > 0/assign:Sp/item:0:2*n - 2*j trail  1L
+modified_subresultants_sylv#while:j > 0/assign:coeff_L, k, l lead   1L
+modified_subresultants_sylv#while:j > 0/call:SR_L.append  lead   1L
+modified_subresultants_sylv#call:SR_L.append              lead   1L
+res                                                       doc    12L
+res_q                                                     doc    12L
+res_q#if:m < n/elif:n == 0                                trail  1L
+res_z                                                     doc    12L
+res_z#if:m < n/elif:n == 0                                trail  1L
+sign_seq                                                  doc    6L
+bezout                                                    doc    35L
+bezout#assign:m, n                                        lead   1L
+bezout#if:m == n and n < 0                                lead   2L
+bezout#if:m == n and n == 0                               lead   1L
+bezout#if:m == 0 and n < 0                                lead   2L
+bezout#if:m >= 1 and n < 0                                lead   2L
+bezout#assign:expr                                        lead   1L
+bezout#assign:poly                                        lead   1L
+bezout#assign:mx                                          lead   3L
+backward_eye                                              doc    7L
+backward_eye#assign:M/arg:n                               trail  1L
+subresultants_bezout                                      doc    26L
+subresultants_bezout#if:p == 0 or q == 0                  lead   1L
+subresultants_bezout#if:n == 0 and m == 0                 lead   1L
+subresultants_bezout#assign:SR_L/item:f                   trail  1L
+subresultants_bezout#assign:B                             lead   1L
+subresultants_bezout#if:degF > degG                       lead   2L
+subresultants_bezout#while:j <= degF/call:SR_L.append     lead   2L
+modified_subresultants_bezout                             doc    31L
+modified_subresultants_bezout#if:p == 0 or q == 0         lead   1L
+modified_subresultants_bezout#if:n == 0 and m == 0        lead   1L
+modified_subresultants_bezout#assign:SR_L/item:f          trail  1L
+modified_subresultants_bezout#assign:B                    lead   1L
+modified_subresultants_bezout#if:degF > degG              lead   2L
+modified_subresultants_bezout#while:j <= degF/call:SR_L.append lead   3L
+sturm_pg                                                  doc    46L
+sturm_pg#if:p == 0 or q == 0                              lead   1L
+sturm_pg#assign:d0                                        lead   1L
+sturm_pg#assign:flag                                      lead   1L
+sturm_pg#assign:lcf                                       lead   1L
+sturm_pg#assign:lcf                                       trail  1L
+sturm_pg#assign:a0, a1/item:p                             trail  1L
+sturm_pg#assign:sturm_seq/item:a0                         trail  1L
+sturm_pg#assign:del0                                      trail  1L
+sturm_pg#assign:rho1/arg:a1                               trail  1L
+sturm_pg#assign:exp_deg                                   trail  1L
+sturm_pg#assign:a2                                        trail  1L
+sturm_pg#assign:rho2/arg:a2                               trail  1L
+sturm_pg#assign:d2/arg:a2                                 trail  1L
+sturm_pg#assign:deg_diff_new                              trail  1L
+sturm_pg#assign:del1                                      trail  1L
+sturm_pg#assign:mul_fac_old                               lead   2L
+sturm_pg#if:method == 0                                   lead   1L
+sturm_pg#assign:deg_diff_old                              lead   1L
+sturm_pg#while:d2 > 0/assign:a0, a1, d0, d1/item:a1       trail  1L
+sturm_pg#while:d2 > 0/assign:del0                         trail  1L
+sturm_pg#while:d2 > 0/assign:exp_deg                      trail  1L
+sturm_pg#while:d2 > 0/assign:a2                           trail  1L
+sturm_pg#while:d2 > 0/assign:rho3/arg:a2                  trail  1L
+sturm_pg#while:d2 > 0/assign:d2/arg:a2                    trail  1L
+sturm_pg#while:d2 > 0/assign:deg_diff_new                 trail  1L
+sturm_pg#while:d2 > 0/assign:del1                         trail  1L
+sturm_pg#while:d2 > 0/assign:expo_old                     lead   2L
+sturm_pg#while:d2 > 0/assign:expo_old                     trail  1L
+sturm_pg#while:d2 > 0/assign:expo_new                     trail  1L
+sturm_pg#while:d2 > 0/assign:mul_fac_new                  lead   1L
+sturm_pg#if:flag                                          trail  1L
+sturm_pg#assign:m                                         lead   1L
+sturm_q                                                   doc    31L
+sturm_q#if:p == 0 or q == 0                               lead   1L
+sturm_q#assign:d0                                         lead   1L
+sturm_q#assign:flag                                       lead   1L
+sturm_q#assign:a0, a1                                     lead   1L
+sturm_q#assign:a0, a1/item:p                              trail  1L
+sturm_q#assign:sturm_seq/item:a0                          trail  1L
+sturm_q#assign:a2                                         trail  1L
+sturm_q#assign:d2/arg:a2                                  trail  1L
+sturm_q#while:d2 > 0                                      lead   1L
+sturm_q#while:d2 > 0/assign:a0, a1, d0, d1/item:a1        trail  1L
+sturm_q#while:d2 > 0/assign:a2                            trail  1L
+sturm_q#while:d2 > 0/assign:d2/arg:a2                     trail  1L
+sturm_q#if:flag                                           trail  1L
+sturm_q#assign:m                                          lead   1L
+sturm_amv                                                 doc    53L
+sturm_amv#assign:prs                                      lead   1L
+sturm_amv#if:prs == [] or len(prs) == 2                   lead   1L
+sturm_amv#assign:lcf                                      lead   3L
+sturm_amv#assign:sturm_seq                                lead   1L
+sturm_amv#assign:flag                                     lead   2L
+sturm_amv#if:method == 0 and lcf > 1                      lead   1L
+euclid_pg                                                 doc    39L
+euclid_pg#assign:prs                                      lead   2L
+euclid_pg#assign:prs/arg:p                                trail  1L
+euclid_pg#if:prs == [] or len(prs) == 2                   lead   1L
+euclid_pg#assign:euclid_seq                               lead   1L
+euclid_pg#assign:flag                                     lead   1L
+euclid_q                                                  doc    32L
+euclid_q#if:p == 0 or q == 0                              lead   1L
+euclid_q#assign:d0                                        lead   1L
+euclid_q#assign:flag                                      lead   1L
+euclid_q#assign:a0, a1                                    lead   1L
+euclid_q#assign:a0, a1/item:p                             trail  1L
+euclid_q#assign:euclid_seq/item:a0                        trail  1L
+euclid_q#assign:a2/arg:a0                                 trail  1L
+euclid_q#assign:d2/arg:a2                                 trail  1L
+euclid_q#while:d2 > 0                                     lead   1L
+euclid_q#while:d2 > 0/assign:a0, a1, d0, d1/item:a1       trail  1L
+euclid_q#while:d2 > 0/assign:a2/arg:a0                    trail  1L
+euclid_q#while:d2 > 0/assign:d2/arg:a2                    trail  1L
+euclid_q#if:flag                                          trail  1L
+euclid_q#assign:m                                         lead   1L
+euclid_amv                                                doc    33L
+euclid_amv#if:f == 0 or g == 0                            lead   1L
+euclid_amv#assign:d0                                      lead   1L
+euclid_amv#assign:a0                                      lead   1L
+euclid_amv#assign:i                                       lead   1L
+euclid_amv#assign:a2                                      trail  1L
+euclid_amv#assign:d2/arg:a2                               trail  1L
+euclid_amv#while:d2 >= 1                                  lead   1L
+euclid_amv#while:d2 >= 1/assign:a0, a1, d0, d1/item:a1    trail  1L
+euclid_amv#while:d2 >= 1/assign:d2/arg:a2                 trail  1L
+euclid_amv#assign:m                                       lead   1L
+modified_subresultants_pg                                 doc    28L
+modified_subresultants_pg#if:p == 0 or q == 0             lead   1L
+modified_subresultants_pg#assign:d0                       lead   1L
+modified_subresultants_pg#assign:k~1                      lead   1L
+modified_subresultants_pg#assign:k~1/arg:'k'              trail  1L
+modified_subresultants_pg#assign:u_list                   trail  1L
+modified_subresultants_pg#assign:subres_l/item:p          trail  1L
+modified_subresultants_pg#assign:a0, a1/item:p            trail  1L
+modified_subresultants_pg#assign:del0                     trail  1L
+modified_subresultants_pg#assign:degdif                   trail  1L
+modified_subresultants_pg#assign:rho_1/arg:a0             trail  1L
+modified_subresultants_pg#assign:rho_list_minus_1         lead   1L
+modified_subresultants_pg#assign:rho_list_minus_1/arg:LC(a0, x)/arg:a0 trail  1L
+modified_subresultants_pg#assign:rho1/arg:a1              trail  1L
+modified_subresultants_pg#assign:rho_list/item:sign(rho1)/arg:rho1 trail  1L
+modified_subresultants_pg#assign:p_list/item:del0         trail  1L
+modified_subresultants_pg#assign:u~1/arg:(k, 1, p_list[0])/item:k trail  1L
+modified_subresultants_pg#call:u_list.append~1/arg:u      trail  1L
+modified_subresultants_pg#assign:v~1/arg:p_list           trail  1L
+modified_subresultants_pg#assign:exp_deg                  lead   1L
+modified_subresultants_pg#assign:exp_deg                  trail  1L
+modified_subresultants_pg#assign:a2                       trail  1L
+modified_subresultants_pg#assign:rho2/arg:a2              trail  1L
+modified_subresultants_pg#assign:d2/arg:a2                trail  1L
+modified_subresultants_pg#assign:deg_diff_new             trail  1L
+modified_subresultants_pg#assign:del1                     trail  1L
+modified_subresultants_pg#assign:mul_fac_old              lead   2L
+modified_subresultants_pg#call:p_list.append              lead   1L
+modified_subresultants_pg#call:p_list.append/arg:1 + deg_diff_new trail  1L
+modified_subresultants_pg#assign:num~1                    lead   1L
+modified_subresultants_pg#assign:num~1                    trail  1L
+modified_subresultants_pg#if:deg_diff_new == 0            lead   1L
+modified_subresultants_pg#if:deg_diff_new == 0            trail  1L
+modified_subresultants_pg#if:deg_diff_new == 0/else       trail  1L
+modified_subresultants_pg#if:sign(num / den) > 0          lead   1L
+modified_subresultants_pg#assign:k~2                      lead   1L
+modified_subresultants_pg#while:d2 > 0                    lead   1L
+modified_subresultants_pg#while:d2 > 0/assign:a0, a1, d0, d1/item:a1 trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:del0        trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:exp_deg     trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:a2          trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:rho3/arg:a2 trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:d2/arg:a2   trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:deg_diff_new trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:del1        trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:expo_old    lead   2L
+modified_subresultants_pg#while:d2 > 0/assign:expo_old    trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:expo_new    trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:deg_diff_old, mul_fac_old lead   1L
+modified_subresultants_pg#while:d2 > 0/call:p_list.append lead   1L
+modified_subresultants_pg#while:d2 > 0/call:p_list.append/arg:1 + deg_diff_new trail  1L
+modified_subresultants_pg#while:d2 > 0/assign:num~1       lead   1L
+modified_subresultants_pg#while:d2 > 0/assign:num~1       trail  1L
+modified_subresultants_pg#while:d2 > 0/if:deg_diff_new == 0 lead   1L
+modified_subresultants_pg#while:d2 > 0/if:deg_diff_new == 0 trail  1L
+modified_subresultants_pg#while:d2 > 0/if:deg_diff_new == 0/else trail  1L
+modified_subresultants_pg#while:d2 > 0/if:sign(num / den) > 0 lead   1L
+modified_subresultants_pg#while:d2 > 0/assign:k           lead   1L
+modified_subresultants_pg#assign:m~1                      lead   1L
+modified_subresultants_pg#assign:m~2                      lead   1L
+modified_subresultants_pg#assign:m~2/arg:subres_l         trail  1L
+subresultants_pg                                          doc    25L
+subresultants_pg#assign:lst                               lead   1L
+subresultants_pg#assign:lst/arg:p                         trail  1L
+subresultants_pg#if:lst == [] or len(lst) == 2            lead   1L
+subresultants_pg#assign:lcf                               lead   3L
+subresultants_pg#assign:subr_seq                          lead   1L
+subresultants_pg#assign:deg_seq                           lead   1L
+subresultants_pg#assign:fact                              lead   1L
+subresultants_pg#assign:lst_s                             lead   1L
+subresultants_pg#assign:m                                 lead   2L
+subresultants_amv_q                                       doc    28L
+subresultants_amv_q#if:p == 0 or q == 0                   lead   1L
+subresultants_amv_q#assign:d0                             lead   1L
+subresultants_amv_q#assign:i, s                           lead   1L
+subresultants_amv_q#assign:i, s/item:0~1                  trail  1L
+subresultants_amv_q#assign:p_odd_index_sum                trail  1L
+subresultants_amv_q#assign:subres_l/item:p                trail  1L
+subresultants_amv_q#assign:a0, a1/item:p                  trail  1L
+subresultants_amv_q#assign:sigma1/arg:a1                  trail  1L
+subresultants_amv_q#assign:p0                             trail  1L
+subresultants_amv_q#while:d2 > 0                          lead   1L
+subresultants_amv_q#while:d2 > 0/assign:a2/arg:a0         trail  1L
+subresultants_amv_q#while:d2 > 0/assign:mul_fac           lead   1L
+subresultants_amv_q#while:d2 > 0/assign:num               lead   2L
+subresultants_amv_q#while:d2 > 0/assign:den               lead   1L
+subresultants_amv_q#while:d2 > 0/if:sign(num / den) > 0   lead   1L
+subresultants_amv_q#while:d2 > 0/if:p1 - 1 > 0            lead   1L
+subresultants_amv_q#while:d2 > 0/assign:a0, a1, d0, d1    lead   1L
+subresultants_amv_q#while:d2 > 0/if:i%2 == 1/assign:p_odd_index_sum trail  1L
+subresultants_amv_q#assign:m                              lead   1L
+compute_sign                                              doc    6L
+rem_z                                                     doc    32L
+quo_z                                                     doc    16L
+subresultants_amv                                         doc    29L
+subresultants_amv#if:f == 0 or g == 0                     lead   1L
+subresultants_amv#assign:d0                               lead   1L
+subresultants_amv#assign:a0                               lead   1L
+subresultants_amv#assign:sigma1                           lead   1L
+subresultants_amv#assign:sigma1/arg:a1                    trail  1L
+subresultants_amv#assign:i, s/item:0~1                    trail  1L
+subresultants_amv#assign:p_odd_index_sum                  trail  1L
+subresultants_amv#assign:i                                lead   1L
+subresultants_amv#assign:a2                               trail  1L
+subresultants_amv#assign:sigma2/arg:a2                    trail  1L
+subresultants_amv#assign:d2/arg:a2                        trail  1L
+subresultants_amv#assign:p1                               trail  1L
+subresultants_amv#assign:sgn_den                          lead   2L
+subresultants_amv#assign:psi                              lead   2L
+subresultants_amv#assign:den                              lead   1L
+subresultants_amv#if:sign(num / den) > 0                  lead   1L
+subresultants_amv#if:p1 % 2 == 1                          lead   1L
+subresultants_amv#if:p1 - 1 > 0                           lead   1L
+subresultants_amv#while:d2 >= 1                           lead   1L
+subresultants_amv#while:d2 >= 1/if:i%2 == 1/assign:p_odd_index_sum trail  1L
+subresultants_amv#while:d2 >= 1/assign:a0, a1, d0, d1/item:a1 trail  1L
+subresultants_amv#while:d2 >= 1/assign:p0                 trail  1L
+subresultants_amv#while:d2 >= 1/assign:sigma3/arg:a2      trail  1L
+subresultants_amv#while:d2 >= 1/assign:d2/arg:a2          trail  1L
+subresultants_amv#while:d2 >= 1/assign:p1                 trail  1L
+subresultants_amv#while:d2 >= 1/assign:sigma1, sigma2     lead   1L
+subresultants_amv#while:d2 >= 1/assign:sgn_den            lead   1L
+subresultants_amv#while:d2 >= 1/assign:num                lead   2L
+subresultants_amv#while:d2 >= 1/assign:den                lead   1L
+subresultants_amv#while:d2 >= 1/if:sign(num / den) > 0    lead   1L
+subresultants_amv#while:d2 >= 1/if:p1 % 2 ==1             lead   1L
+subresultants_amv#while:d2 >= 1/if:p1 - 1 > 0             lead   1L
+subresultants_amv#assign:m                                lead   1L
+modified_subresultants_amv                                doc    24L
+modified_subresultants_amv#assign:lst                     lead   1L
+modified_subresultants_amv#assign:lst/arg:p               trail  1L
+modified_subresultants_amv#if:lst == [] or len(lst) == 2  lead   1L
+modified_subresultants_amv#assign:lcf                     lead   3L
+modified_subresultants_amv#assign:subr_seq                lead   1L
+modified_subresultants_amv#assign:deg_seq                 lead   1L
+modified_subresultants_amv#assign:fact                    lead   1L
+modified_subresultants_amv#assign:lst_s                   lead   1L
+modified_subresultants_amv#assign:m                       lead   2L
+correct_sign                                              doc    25L
+correct_sign#assign:M/item::~1                            trail  1L
+correct_sign#for:i in range(M.rows - deg_f - 1, M.rows - deg_f - rdel - 1, -1) lead   1L
+correct_sign#for:i in range(M.rows - 1, M.rows - rdel - 1, -1) lead   1L
+correct_sign#for:i in range(cdel)                         lead   1L
+correct_sign#assign:Md                                    lead   1L
+subresultants_rem                                         doc    26L
+subresultants_rem#if:p == 0 or q == 0                     lead   1L
+subresultants_rem#assign:f, g                             lead   1L
+subresultants_rem#assign:s1                               lead   1L
+subresultants_rem#assign:sr_list/item:f                   trail  1L
+subresultants_rem#while:deg_g > 0                         lead   1L
+subresultants_rem#while:deg_g > 0/assign:exp_deg          lead   1L
+subresultants_rem#while:deg_g > 0/assign:exp_deg          trail  1L
+subresultants_rem#while:deg_g > 0/call:sr_list.append     lead   1L
+subresultants_rem#while:deg_g > 0/assign:deg_f, deg_g     lead   1L
+subresultants_rem#assign:m~2                              lead   1L
+pivot                                                     doc    18L
+pivot#assign:ma/item::~1                                  trail  1L
+pivot#assign:rs                                           trail  1L
+pivot#assign:cs                                           trail  1L
+rotate_r                                                  doc    4L
+rotate_l                                                  doc    4L
+row2poly                                                  doc    5L
+row2poly#while:row[k] == 0                                lead   2L
+row2poly#for:j in range( deg + 1)                         lead   1L
+create_ma                                                 doc    13L
+find_degree                                               doc    8L
+final_touches                                             doc    11L
+final_touches#for:i in range(s2.cols)                     lead   1L
+final_touches#assign:mr                                   lead   1L
+final_touches#assign:i                                    lead   1L
+subresultants_vv                                          doc    42L
+subresultants_vv#if:p == 0 or q == 0                      lead   1L
+subresultants_vv#assign:f, g                              lead   1L
+subresultants_vv#assign:s1                                lead   1L
+subresultants_vv#assign:col_num                           trail  1L
+subresultants_vv#assign:row0~1                            lead   1L
+subresultants_vv#assign:r                                 lead   1L
+subresultants_vv#if:deg_f - deg_g > 1                     lead   1L
+subresultants_vv#if:deg_f - deg_g > 1/for:i in range(deg_f - deg_g - 1) lead   2L
+subresultants_vv#if:deg_f - deg_g > 1/for:i in range(deg_f - deg_g) lead   1L
+subresultants_vv#while:deg_g > 0                          lead   1L
+subresultants_vv#while:deg_g > 0/assign:M                 lead   1L
+subresultants_vv#while:deg_g > 0/for:i in range(deg_f - deg_g + 1) lead   1L
+subresultants_vv#while:deg_g > 0/assign:d                 lead   1L
+subresultants_vv#while:deg_g > 0/assign:sign_value        lead   1L
+subresultants_vv#while:deg_g > 0/assign:row0              lead   1L
+subresultants_vv#while:deg_g > 0/assign:row1~1            lead   1L
+subresultants_vv#while:deg_g > 0/assign:deg_f, deg_g      lead   1L
+subresultants_vv#while:deg_g > 0/call:sr_list.append      lead   1L
+subresultants_vv#if:method != 0 and s2.rows > 2           lead   1L
+subresultants_vv_2                                        doc    36L
+subresultants_vv_2#if:p == 0 or q == 0                    lead   1L
+subresultants_vv_2#assign:f, g                            lead   1L
+subresultants_vv_2#assign:s1                              lead   1L
+subresultants_vv_2#assign:sr_list/item:f                  trail  1L
+subresultants_vv_2#assign:col_num                         trail  1L
+subresultants_vv_2#assign:row0~1                          lead   1L
+subresultants_vv_2#while:deg_g > 0                        lead   1L
+subresultants_vv_2#while:deg_g > 0/assign:M               lead   1L
+subresultants_vv_2#while:deg_g > 0/assign:d               lead   1L
+subresultants_vv_2#while:deg_g > 0/assign:sign_value      lead   1L
+subresultants_vv_2#while:deg_g > 0/call:sr_list.append    lead   1L
+subresultants_vv_2#while:deg_g > 0/assign:deg_f, deg_g    lead   1L

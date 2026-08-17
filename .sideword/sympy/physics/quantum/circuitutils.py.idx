@@ -1,0 +1,28 @@
+sideword/1  sympy/physics/quantum/circuitutils.py  27 records  ~1060 tok
+<module>                                                  doc   1L
+kmp_table                                                 doc   5L
+kmp_table#assign:pos                                      lead  1L
+kmp_table#assign:cnd                                      lead  2L
+kmp_table#assign:table                                    lead  2L
+find_subcircuit#assign:pos                                lead  1L
+find_subcircuit#assign:index                              lead  1L
+find_subcircuit#assign:table                              lead  1L
+replace_subcircuit#assign:loc                             lead  1L
+replace_subcircuit#if:loc > -1                            lead  1L
+replace_subcircuit#if:loc > -1/assign:left                lead  1L
+replace_subcircuit#if:loc > -1/assign:right               lead  1L
+replace_subcircuit#if:loc > -1/assign:circuit             lead  1L
+convert_to_symbolic_indices                               doc   20L
+convert_to_symbolic_indices#assign:index_gen              lead  1L
+convert_to_symbolic_indices#assign:ndx_map~1              lead  1L
+convert_to_symbolic_indices#assign:inv_map                lead  1L
+convert_to_symbolic_indices#for:item in seq/if:isinstance(item, Gate)~1 lead  1L
+convert_to_real_indices#for:item in seq/if:isinstance(item, Gate)~1 lead  1L
+random_reduce                                             doc   19L
+random_reduce#assign:randrange                            lead  1L
+random_reduce#while:ids                                   lead  1L
+random_reduce#while:ids/else/return                       lead  1L
+random_reduce#return                                      lead  1L
+random_insert                                             doc   23L
+random_insert#assign:randrange                            lead  1L
+flatten_ids                                               lead  1L

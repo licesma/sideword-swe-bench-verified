@@ -1,0 +1,23 @@
+sideword/1  sympy/plotting/pygletplot/color_scheme.py  22 records  ~680 tok
+default_color_schemes                                     trail  1L
+ColorScheme._interpret_args#assign:f_str                  lead   1L
+ColorScheme._interpret_args#if:len(atoms) == 1            lead   1L
+ColorScheme._interpret_args#if:len(lists) == 0            lead   1L
+ColorScheme._fill_in_vars#assign:vars                     lead   3L
+ColorScheme._fill_in_vars#if:len(args) == 1               lead   1L
+ColorScheme._fill_in_vars#if:len(args) == 1/elif:len(args) == 2 lead   1L
+ColorScheme._fill_in_vars#if:len(args) == 1/elif:len(args) >= 3 lead   1L
+ColorScheme._fill_in_vars#if:len(args) == 1/elif:len(args) >= 3/if:args[0] is not None lead   2L
+ColorScheme._fill_in_vars#if:len(args) == 1/elif:len(args) >= 3/if:len(args) >= 4 lead   1L
+ColorScheme._fill_in_vars#if:len(args) == 1/elif:len(args) >= 3/if:len(args) >= 4/if:len(args) >= 5 lead   1L
+ColorScheme._test_color_function#try/except:Exception/pass trail  1L
+ColorScheme.apply_to_curve                                doc    5L
+ColorScheme.apply_to_curve#for:_u in range(len(u_set))~1  lead   2L
+ColorScheme.apply_to_curve#for:_u in range(len(u_set))~2  lead   1L
+ColorScheme.apply_to_curve#for:_u in range(len(u_set))~2/if:cverts[_u] is not None/for:_c in range(3)/assign:cverts[_u][_c] lead   1L
+ColorScheme.apply_to_curve#for:_u in range(len(u_set))~2/if:cverts[_u] is not None/assign:cverts[_u] lead   1L
+ColorScheme.apply_to_surface                              doc    5L
+ColorScheme.apply_to_surface#for:_u in range(len(u_set))~1 lead   2L
+ColorScheme.apply_to_surface#for:_u in range(len(u_set))~2 lead   1L
+ColorScheme.apply_to_surface#for:_u in range(len(u_set))~2/for:_v in range(len(v_set))/if:cverts[_u][_v] is not None/for:_c in range(3) lead   1L
+ColorScheme.apply_to_surface#for:_u in range(len(u_set))~2/for:_v in range(len(v_set))/if:cverts[_u][_v] is not None/assign:cverts[_u][_v] lead   1L

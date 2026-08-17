@@ -25,15 +25,6 @@ class DiscreteDistribution(Basic):
 
 
 class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
-    """ Discrete distribution of a single variable
-
-    Serves as superclass for PoissonDistribution etc....
-
-    Provides methods for pdf, cdf, and sampling
-
-    See Also:
-        sympy.stats.crv_types.*
-    """
 
     set = S.Integers
 
@@ -46,7 +37,6 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
         pass
 
     def sample(self):
-        """ A random realization from the distribution """
         icdf = self._inverse_cdf_expression()
         while True:
             sample_ = floor(list(icdf(random.uniform(0, 1)))[0])
@@ -55,15 +45,10 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
 
     @cacheit
     def _inverse_cdf_expression(self):
-        """ Inverse of the CDF
-
-        Used by sample
-        """
         x = symbols('x', positive=True,
          integer=True, cls=Dummy)
         z = symbols('z', positive=True, cls=Dummy)
         cdf_temp = self.cdf(x)
-        # Invert CDF
         try:
             inverse_cdf = solveset(cdf_temp - z, x, domain=S.Reals)
         except NotImplementedError:
@@ -74,17 +59,11 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
 
     @cacheit
     def compute_cdf(self, **kwargs):
-        """ Compute the CDF from the PDF
-
-        Returns a Lambda
-        """
         x, z = symbols('x, z', integer=True, finite=True, cls=Dummy)
         left_bound = self.set.inf
 
-        # CDF is integral of PDF from left bound to z
         pdf = self.pdf(x)
         cdf = summation(pdf, (x, left_bound, z), **kwargs)
-        # CDF Ensure that CDF left of left_bound is zero
         cdf = Piecewise((cdf, z >= left_bound), (0, True))
         return Lambda(z, cdf)
 
@@ -92,7 +71,6 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
         return None
 
     def cdf(self, x, **kwargs):
-        """ Cumulative density function """
         if not kwargs:
             cdf = self._cdf(x)
             if cdf is not None:
@@ -101,10 +79,6 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
 
     @cacheit
     def compute_characteristic_function(self, **kwargs):
-        """ Compute the characteristic function from the PDF
-
-        Returns a Lambda
-        """
         x, t = symbols('x, t', real=True, finite=True, cls=Dummy)
         pdf = self.pdf(x)
         cf = summation(exp(I*t*x)*pdf, (x, self.set.inf, self.set.sup))
@@ -114,7 +88,6 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
         return None
 
     def characteristic_function(self, t, **kwargs):
-        """ Characteristic function """
         if not kwargs:
             cf = self._characteristic_function(t)
             if cf is not None:
@@ -139,8 +112,6 @@ class SingleDiscreteDistribution(DiscreteDistribution, NamedArgsMixin):
         return self.compute_moment_generating_function(**kwargs)(t)
 
     def expectation(self, expr, var, evaluate=True, **kwargs):
-        """ Expectation of expression over distribution """
-        # TODO: support discrete sets with non integer stepsizes
 
         if evaluate:
             try:
@@ -180,10 +151,6 @@ class DiscreteDistributionHandmade(SingleDiscreteDistribution):
         return Basic.__new__(cls, pdf, set)
 
 class DiscreteDomain(RandomDomain):
-    """
-    A domain with discrete support with step size one.
-    Represented using symbols and Range.
-    """
     is_Discrete = True
 
 class SingleDiscreteDomain(DiscreteDomain, SingleDomain):
@@ -192,10 +159,6 @@ class SingleDiscreteDomain(DiscreteDomain, SingleDomain):
 
 
 class ConditionalDiscreteDomain(DiscreteDomain, ConditionalDomain):
-    """
-    Domain with discrete support of step size one, that is restricted by
-    some condition.
-    """
     @property
     def set(self):
         rv = self.symbols
@@ -279,7 +242,6 @@ class ProductDiscreteDomain(ProductDomain, DiscreteDomain):
         return And(*[domain.as_boolean for domain in self.domains])
 
 class SingleDiscretePSpace(DiscretePSpace, SinglePSpace):
-    """ Discrete probability space over a single univariate variable """
     is_real = True
 
     @property
@@ -291,11 +253,6 @@ class SingleDiscretePSpace(DiscretePSpace, SinglePSpace):
         return SingleDiscreteDomain(self.symbol, self.set)
 
     def sample(self):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
         return {self.value: self.distribution.sample()}
 
     def compute_expectation(self, expr, rvs=None, evaluate=True, **kwargs):

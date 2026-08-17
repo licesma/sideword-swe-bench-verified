@@ -1,0 +1,44 @@
+sideword/1  sympy/geometry/entity.py  43 records  ~1620 tok
+<module>                                                  doc    21L
+ordering_of_classes                                       lead   1L
+GeometryEntity                                            doc    6L
+GeometryEntity.__cmp__                                    doc    1L
+GeometryEntity.__contains__                               doc    1L
+GeometryEntity.__getnewargs__                             doc    1L
+GeometryEntity.__ne__                                     doc    1L
+GeometryEntity.__new__.is_seq_and_not_point               lead   2L
+GeometryEntity.__new__.is_seq_and_not_point#if:hasattr(a, 'is_Point') and a.is_Point lead   1L
+GeometryEntity.__radd__                                   doc    1L
+GeometryEntity.__rdiv__                                   doc    1L
+GeometryEntity.__repr__                                   doc    2L
+GeometryEntity.__rmul__                                   doc    1L
+GeometryEntity.__rsub__                                   doc    1L
+GeometryEntity.__str__                                    doc    1L
+GeometryEntity._repr_svg_                                 doc    1L
+GeometryEntity._repr_svg_#try~1/except:(NotImplementedError, TypeError)/return lead   2L
+GeometryEntity._repr_svg_#assign:xmin, ymin, xmax, ymax   lead   1L
+GeometryEntity._repr_svg_#if:xmin == xmax and ymin == ymax/assign:xmin, ymin, xmax, ymax lead   1L
+GeometryEntity._repr_svg_#if:xmin == xmax and ymin == ymax/else/assign:expand lead   1L
+GeometryEntity._repr_svg_#if:xmin == xmax and ymin == ymax/else/assign:expand trail  1L
+GeometryEntity._repr_svg_#try~2/except:(NotImplementedError, TypeError)/return lead   2L
+GeometryEntity._svg                                       doc    10L
+GeometryEntity.ambient_dimension                          doc    1L
+GeometryEntity.bounds                                     doc    4L
+GeometryEntity.intersection                               doc    18L
+GeometryEntity.is_similar                                 doc    20L
+GeometryEntity.reflect#if:l.slope == 0/if:not y           trail  1L
+GeometryEntity.reflect#if:l.slope == 0/elif:l.slope == oo/if:not x trail  1L
+GeometryEntity.reflect#if:l.slope == 0/else/assign:d      trail  1L
+GeometryEntity.reflect#if:l.slope == 0/else/assign:x, y   lead   1L
+GeometryEntity.reflect#if:l.slope == 0/else/assign:reps   lead   1L
+GeometryEntity.scale#return/arg:self                      trail  1L
+GeometrySet                                               doc    3L
+GeometrySet._contains                                     doc    1L
+union_sets                                                doc    2L
+union_sets#if:o.is_FiniteSet                              lead   2L
+intersection_sets                                         doc    2L
+intersection_sets#try/if:o.is_FiniteSet                   lead   2L
+intersection_sets#try/except:NotImplementedError/return   lead   2L
+intersection_sets#assign:points                           lead   1L
+translate                                                 doc    1L
+scale                                                     doc    3L

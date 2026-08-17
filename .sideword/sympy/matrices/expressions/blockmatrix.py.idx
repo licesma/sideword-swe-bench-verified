@@ -1,0 +1,16 @@
+sideword/1  sympy/matrices/expressions/blockmatrix.py  15 records  ~360 tok
+BlockMatrix.__new__#if:not isMat(rows)/if:rows and isMat(rows[0])/assign:rows/item:rows trail  1L
+BlockMatrix.__new__#if:not isMat(rows)/assign:blocky      lead   2L
+BlockMatrix.__new__#if:not isMat(rows)/if:ok/for:r in rows lead   1L
+BlockMatrix.__new__#if:not isMat(rows)/if:ok/for:c in range(len(rows[0])) lead   1L
+BlockMatrix.__new__#if:not isMat(rows)/if:not ok/assign:ok lead   1L
+BlockMatrix._eval_transpose#assign:matrices               lead   1L
+BlockMatrix._eval_transpose#assign:M~1                    lead   1L
+BlockMatrix._eval_transpose#assign:M~2                    lead   1L
+BlockMatrix._entry#for:row_block, numrows in enumerate(self.rowblocksizes) lead   1L
+bc_dist                                                   doc    1L
+blockinverse_2x2#if:isinstance(expr.arg, BlockMatrix) and expr.arg.blockshape == (2, 2)/assign:[[A, B], [C, D]] lead   1L
+deblock                                                   doc    1L
+deblock#assign:bb/arg:wrap                                trail  1L
+reblock_2x2                                               doc    1L
+reblock_2x2#assign:BM                                     trail  1L

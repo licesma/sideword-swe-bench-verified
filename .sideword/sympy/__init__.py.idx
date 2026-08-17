@@ -1,0 +1,5 @@
+sideword/1  sympy/__init__.py  4 records  ~220 tok
+<module>                     doc   12L
+__sympy_debug#import:os      lead  1L
+<module>#import:.plotting    lead  6L
+<module>#import:.deprecated  lead  2L

@@ -1,0 +1,12 @@
+sideword/1  sympy/stats/drv_types.py  11 records  ~420 tok
+<module>                                                  doc   12L
+GeometricDistribution                                     lead  2L
+LogarithmicDistribution                                   lead  2L
+LogarithmicDistribution.sample#raise:NotImplementedError  lead  1L
+NegativeBinomialDistribution                              lead  2L
+NegativeBinomialDistribution.sample#raise:NotImplementedError lead  1L
+PoissonDistribution                                       lead  2L
+YuleSimonDistribution                                     lead  2L
+YuleSimonDistribution.sample#raise:NotImplementedError    lead  1L
+ZetaDistribution                                          lead  2L
+ZetaDistribution.sample#raise:NotImplementedError         lead  1L

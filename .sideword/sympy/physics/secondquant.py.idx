@@ -1,0 +1,90 @@
+sideword/1  sympy/physics/secondquant.py  89 records  ~4220 tok
+<module>                                                  doc    6L
+AntiSymmetricTensor._sortkey                              doc    6L
+SqOperator                                                doc    3L
+SqOperator.doit                                           doc    3L
+SqOperator.apply_operator                                 doc    3L
+CreateBoson                                               doc    3L
+AnnihilateFermion                                         doc    3L
+CreateFermion                                             doc    3L
+FockState                                                 doc    8L
+FockState.__new__                                         doc    10L
+BosonState                                                doc    3L
+FermionState                                              doc    3L
+FermionState._only_below_fermi                            doc    5L
+FermionState._only_above_fermi                            doc    6L
+FermionState._remove_orbit                                doc    3L
+FermionState._add_orbit                                   doc    3L
+FermionState._count_holes                                 doc    3L
+FockStateKet                                              doc    3L
+FockStateBra                                              doc    3L
+_apply_Mul                                                doc    13L
+InnerProduct                                              doc    9L
+InnerProduct.bra                                          doc    1L
+InnerProduct.ket                                          doc    1L
+BosonicBasis                                              doc    3L
+Commutator.eval#assign:a                                  lead   3L
+Commutator.eval#assign:ca, nca                            lead   3L
+Commutator.eval#if:isinstance(a, BosonicOperator) and isinstance(b, BosonicOperator) lead   3L
+Commutator.eval#if:a.sort_key() > b.sort_key()            lead   3L
+NO.__new__                                                doc    11L
+NO.__new__#assign:arg~1                                   lead   1L
+NO.__new__#if:arg.is_Mul/assign:c_part, seq               lead   1L
+NO.__new__#if:arg.is_Mul/assign:newseq                    lead   1L
+NO.__new__#if:arg.is_Mul/if:isinstance(seq[0], BosonicOperator) lead   1L
+NO.__new__#if:arg.is_Mul/if:sign % 2/else/pass            trail  1L
+NO.__new__#if:arg.is_Mul/if:coeff != S.One                lead   2L
+NO.__new__#return                                         lead   1L
+NO._remove_brackets                                       doc    6L
+NO._remove_brackets#assign:subslist                       lead   1L
+NO._remove_brackets#for:i in self.iter_q_creators()/if:self[i].is_q_annihilator/if:isinstance(self[i].state, Dummy) lead   1L
+NO._remove_brackets#for:i in self.iter_q_creators()/if:self[i].is_q_annihilator/if:isinstance(self[i].state, Dummy)/call:assume.pop~1 lead   1L
+NO._expand_operators                                      doc    12L
+NO.get_subNO#assign:arg0                                  trail  1L
+contraction#if:isinstance(b, FermionicOperator) and isinstance(a, FermionicOperator)/return lead   1L
+contraction#if:isinstance(b, FermionicOperator) and isinstance(a, FermionicOperator)/else/assign:t lead   1L
+_sqkey                                                    doc    1L
+_sort_anticommuting_fermions                              doc    17L
+evaluate_deltas#assign:accepted_functions                 lead   3L
+evaluate_deltas#if:isinstance(e, accepted_functions)/elif:isinstance(e, Mul)/assign:deltas lead   2L
+evaluate_deltas#if:isinstance(e, accepted_functions)/elif:isinstance(e, Mul)/for:i in e.args/for:s in i.free_symbols/if:s in indices/else/assign:indices[s] trail  1L
+evaluate_deltas#if:isinstance(e, accepted_functions)/elif:isinstance(e, Mul)/for:d in deltas/if:d.killable_index.is_Symbol and indices[d.killable_index] lead   2L
+evaluate_deltas#if:isinstance(e, accepted_functions)/else lead   1L
+substitute_dummies#if:new_indices                         lead   1L
+substitute_dummies#assign:a                               lead   1L
+substitute_dummies#for:term in terms/for:k, v in subsdict.items()/if:v in subsdict/if:subsdict[v] in subsdict lead   3L
+substitute_dummies#for:term in terms/for:k, v in subsdict.items()/if:v in subsdict/if:subsdict[v] in subsdict/assign:x lead   1L
+substitute_dummies#for:term in terms/for:k, v in subsdict.items()/if:v in subsdict/if:subsdict[v] in subsdict/else/call:final_subs.insert lead   2L
+KeyPrinter                                                doc    1L
+_get_ordered_dummies                                      doc    61L
+_get_ordered_dummies#assign:args                          lead   1L
+_get_ordered_dummies._key#if:has_dups(all_masked)         lead   1L
+_get_ordered_dummies._key#if:has_dups(all_masked)/return/item:tuple(all_masked)/arg:all_masked trail  1L
+_get_ordered_dummies._key#assign:keydict                  lead   1L
+_get_ordered_dummies._key#for:fac in dumstruct/if:isinstance(fac, AntiSymmetricTensor)/else/assign:facpos lead   1L
+_get_ordered_dummies#if:has_dups(iter(dumkey.values()))/assign:unordered~1 lead   1L
+_determine_ambiguous#param:term                           post   15L
+_determine_ambiguous#assign:all_ambiguous                 lead   1L
+_determine_ambiguous#if:not all_ordered/assign:group      lead   6L
+_determine_ambiguous#for:group in ambiguous_groups        lead   1L
+_SymbolFactory._set_counter                               doc    3L
+_SymbolFactory._counter                                   doc    3L
+_SymbolFactory._next                                      doc    3L
+_symbol_factory#arg:'_]"]_'                               trail  1L
+_get_contractions                                         doc    9L
+_get_contractions#if:keep_only_fully_contracted and string1 lead   1L
+_get_contractions#for:i in range(len(string1) - 1)/for:j in range(i + 1, len(string1))/if:c/assign:oplist lead   14L
+_get_contractions#for:i in range(len(string1) - 1)/if:keep_only_fully_contracted/break trail  1L
+wicks#if:isinstance(e, NO)                                lead   1L
+wicks#assign:e~1                                          lead   1L
+wicks#assign:e~2                                          lead   1L
+wicks#if:isinstance(e, Mul)                               lead   1L
+wicks#if:isinstance(e, Mul)/assign:c_part                 lead   2L
+wicks#if:isinstance(e, Mul)/if:n == 0                     lead   1L
+wicks#if:isinstance(e, Mul)/if:n == 0/else                trail  1L
+wicks#if:isinstance(e, Mul)/if:n == 0/else/assign:result~1 lead   1L
+wicks#return                                              lead   1L
+PermutationOperator                                       doc    5L
+simplify_index_permutations._get_indices                  doc    3L
+simplify_index_permutations._choose_one_to_keep#return    lead   1L
+simplify_index_permutations#if:isinstance(expr, Add)/for:P in permutation_operators/while:terms/if:permuted in terms | on_hold/else/assign:permuted1 lead   4L

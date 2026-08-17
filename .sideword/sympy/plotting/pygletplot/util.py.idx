@@ -1,0 +1,6 @@
+sideword/1  sympy/plotting/pygletplot/util.py  5 records  ~140 tok
+get_model_matrix              doc   3L
+get_projection_matrix         doc   3L
+get_viewport                  doc   3L
+billboard_matrix              doc   10L
+billboard_matrix#assign:m[0]  lead  1L

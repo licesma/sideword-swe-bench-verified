@@ -1,20 +1,3 @@
-""" Generic Unification algorithm for expression trees with lists of children
-
-This implementation is a direct translation of
-
-Artificial Intelligence: A Modern Approach by Stuart Russel and Peter Norvig
-Second edition, section 9.2, page 276
-
-It is modified in the following ways:
-
-1.  We allow associative and commutative Compound expressions. This results in
-    combinatorial blowup.
-2.  We explore the tree lazily.
-3.  We provide generic interfaces to symbolic algebra libraries in Python.
-
-A more traditional version can be found here
-http://aima.cs.berkeley.edu/python/logic.html
-"""
 
 from __future__ import print_function, division
 
@@ -22,10 +5,6 @@ from sympy.core.compatibility import range
 from sympy.utilities.iterables import kbins
 
 class Compound(object):
-    """ A little class to represent an interior node in the tree
-
-    This is analogous to SymPy.Basic for non-Atoms
-    """
     def __init__(self, op, args):
         self.op = op
         self.args = args
@@ -41,7 +20,6 @@ class Compound(object):
         return "%s[%s]" % (str(self.op), ', '.join(map(str, self.args)))
 
 class Variable(object):
-    """ A Wild token """
     def __init__(self, arg):
         self.arg = arg
 
@@ -55,11 +33,6 @@ class Variable(object):
         return "Variable(%s)" % str(self.arg)
 
 class CondVariable(object):
-    """ A wild token that matches conditionally
-
-    arg   - a wild token
-    valid - an additional constraining function on a match
-    """
     def __init__(self, arg, valid):
         self.arg = arg
         self.valid = valid
@@ -147,7 +120,6 @@ def unify_var(var, x, s, **fns):
         yield assoc(s, var, x)
 
 def occur_check(var, x):
-    """ var occurs in subtree owned by x? """
     if var == x:
         return True
     elif isinstance(x, Compound):
@@ -157,13 +129,11 @@ def occur_check(var, x):
     return False
 
 def assoc(d, key, val):
-    """ Return copy of d with key associated to val """
     d = d.copy()
     d[key] = val
     return d
 
 def is_args(x):
-    """ Is x a traditional iterable? """
     return type(x) in (tuple, list, set)
 
 def unpack(x):

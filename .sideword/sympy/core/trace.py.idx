@@ -1,0 +1,15 @@
+sideword/1  sympy/core/trace.py  14 records  ~470 tok
+_is_scalar                                                doc    1L
+_is_scalar#assign:e                                       lead   1L
+_cycle_permute                                            doc    8L
+_cycle_permute#call:le.extend/arg:l                       trail  1L
+_cycle_permute#call:indices.append                        lead   1L
+_cycle_permute#assign:sublist                             lead   3L
+_cycle_permute#assign:idx                                 lead   2L
+_rearrange_args                                           doc    4L
+Tr.__new__                                                doc    8L
+Tr.__new__#if:len(args) == 2                              lead   1L
+Tr.__new__#if:isinstance(expr, Matrix)/elif:hasattr(expr, 'trace') and callable(expr.trace)/return lead   1L
+Tr.__new__#if:isinstance(expr, Matrix)/elif:isinstance(expr, Mul)/if:len(nc_part) == 0/else/return lead   2L
+Tr.is_number#return                                       lead   1L
+Tr.permute                                                lead   2L

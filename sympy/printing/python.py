@@ -7,21 +7,17 @@ import sympy
 from .repr import ReprPrinter
 from .str import StrPrinter
 
-# A list of classes that should be printed using StrPrinter
 STRPRINT = ("Add", "Infinity", "Integer", "Mul", "NegativeInfinity",
             "Pow", "Zero")
 
 
 class PythonPrinter(ReprPrinter, StrPrinter):
-    """A printer which converts an expression into its Python interpretation."""
 
     def __init__(self, settings=None):
         super(PythonPrinter, self).__init__(settings)
         self.symbols = []
         self.functions = []
 
-        # Create print methods for classes that should use StrPrinter instead
-        # of ReprPrinter.
         for name in STRPRINT:
             f_name = "_print_%s" % name
             f = getattr(StrPrinter, f_name)
@@ -33,7 +29,6 @@ class PythonPrinter(ReprPrinter, StrPrinter):
             self.functions.append(func)
         return StrPrinter._print_Function(self, expr)
 
-    # procedure (!) for defining symbols which have be defined in print_python()
     def _print_Symbol(self, expr):
         symbol = self._str(expr)
         if symbol not in self.symbols:
@@ -45,18 +40,14 @@ class PythonPrinter(ReprPrinter, StrPrinter):
 
 
 def python(expr, **settings):
-    """Return Python interpretation of passed expression
-    (can be passed to the exec() function without any modifications)"""
 
     printer = PythonPrinter(settings)
     exprp = printer.doprint(expr)
 
     result = ''
-    # Returning found symbols and functions
     renamings = {}
     for symbolname in printer.symbols:
         newsymbolname = symbolname
-        # Escape symbol names that are reserved python keywords
         if kw.iskeyword(newsymbolname):
             while True:
                 newsymbolname += "_"
@@ -69,7 +60,6 @@ def python(expr, **settings):
 
     for functionname in printer.functions:
         newfunctionname = functionname
-        # Escape function names that are reserved python keywords
         if kw.iskeyword(newfunctionname):
             while True:
                 newfunctionname += "_"
@@ -87,5 +77,4 @@ def python(expr, **settings):
 
 
 def print_python(expr, **settings):
-    """Print output of python() function"""
     print(python(expr, **settings))

@@ -135,7 +135,7 @@ def newtons_method_function(expr, wrt, params=None, func_name="newton", attrs=Tu
     if delta is None:
         delta = Symbol('d_' + wrt.name)
         if expr.has(delta):
-            delta = None  # will use Dummy
+            delta = None
     algo = newtons_method(expr, wrt, delta=delta, **kwargs).xreplace(pointer_subs)
     if isinstance(algo, Scope):
         algo = algo.body

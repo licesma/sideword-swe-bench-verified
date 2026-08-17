@@ -1,0 +1,3 @@
+sideword/1  sympy/plotting/pygletplot/plot_curve.py  2 records  ~55 tok
+PlotCurve._on_calculate_verts#for:t in self.t_set/try/assign:_e/arg:t trail  1L
+PlotCurve._on_calculate_verts#for:t in self.t_set/if:_e is not None trail  1L

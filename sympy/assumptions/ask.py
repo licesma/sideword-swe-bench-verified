@@ -1,4 +1,3 @@
-"""Module for querying SymPy objects about assumptions."""
 from __future__ import print_function, division
 
 from sympy.assumptions.assume import (global_assumptions, Predicate,
@@ -13,59 +12,24 @@ from sympy.logic.inference import satisfiable
 from sympy.utilities.decorator import memoize_property
 
 
-# Deprecated predicates should be added to this list
 deprecated_predicates = [
     'bounded',
     'infinity',
     'infinitesimal'
 ]
 
-# Memoization storage for predicates
 predicate_storage = {}
 predicate_memo = memoize_property(predicate_storage)
-# Memoization is necessary for the properties of AssumptionKeys to
-# ensure that only one object of Predicate objects are created.
-# This is because assumption handlers are registered on those objects.
 
 
 class AssumptionKeys(object):
-    """
-    This class contains all the supported keys by ``ask``.
-    """
 
     @predicate_memo
     def hermitian(self):
-        """
-        Hermitian predicate.
-
-        ``ask(Q.hermitian(x))`` is true iff ``x`` belongs to the set of
-        Hermitian operators.
-
-        References
-        ==========
-
-        .. [1] http://mathworld.wolfram.com/HermitianOperator.html
-
-        """
-        # TODO: Add examples
         return Predicate('hermitian')
 
     @predicate_memo
     def antihermitian(self):
-        """
-        Antihermitian predicate.
-
-        ``Q.antihermitian(x)`` is true iff ``x`` belongs to the field of
-        antihermitian operators, i.e., operators in the form ``x*I``, where
-        ``x`` is Hermitian.
-
-        References
-        ==========
-
-        .. [1] http://mathworld.wolfram.com/HermitianOperator.html
-
-        """
-        # TODO: Add examples
         return Predicate('antihermitian')
 
     @predicate_memo
@@ -234,15 +198,6 @@ class AssumptionKeys(object):
 
     @predicate_memo
     def transcendental(self):
-        """
-        Transcedental number predicate.
-
-        ``Q.transcendental(x)`` is true iff ``x`` belongs to the set of
-        transcendental numbers. A transcendental number is a real
-        or complex number that is not algebraic.
-
-        """
-        # TODO: Add examples
         return Predicate('transcendental')
 
     @predicate_memo
@@ -359,37 +314,20 @@ class AssumptionKeys(object):
     @predicate_memo
     @deprecated(useinstead="finite", issue=9425, deprecated_since_version="1.0")
     def bounded(self):
-        """
-        See documentation of ``Q.finite``.
-        """
         return Predicate('finite')
 
     @predicate_memo
     def infinite(self):
-        """
-        Infinite number predicate.
-
-        ``Q.infinite(x)`` is true iff the absolute value of ``x`` is
-        infinity.
-
-        """
-        # TODO: Add examples
         return Predicate('infinite')
 
     @predicate_memo
     @deprecated(useinstead="infinite", issue=9426, deprecated_since_version="1.0")
     def infinity(self):
-        """
-        See documentation of ``Q.infinite``.
-        """
         return Predicate('infinite')
 
     @predicate_memo
     @deprecated(useinstead="zero", issue=9675, deprecated_since_version="1.0")
     def infinitesimal(self):
-        """
-        See documentation of ``Q.zero``.
-        """
         return Predicate('zero')
 
     @predicate_memo
@@ -700,14 +638,6 @@ class AssumptionKeys(object):
 
     @predicate_memo
     def commutative(self):
-        """
-        Commutative predicate.
-
-        ``ask(Q.commutative(x))`` is true iff ``x`` commutes with any other
-        object with respect to multiplication operation.
-
-        """
-        # TODO: Add examples
         return Predicate('commutative')
 
     @predicate_memo
@@ -758,8 +688,6 @@ class AssumptionKeys(object):
         .. [1] https://en.wikipedia.org/wiki/Symmetric_matrix
 
         """
-        # TODO: Add handlers to make these keys work with
-        # actual matrices and add more examples in the docstring.
         return Predicate('symmetric')
 
     @predicate_memo
@@ -1179,12 +1107,6 @@ class AssumptionKeys(object):
 Q = AssumptionKeys()
 
 def _extract_facts(expr, symbol, check_reversed_rel=True):
-    """
-    Helper for ask().
-
-    Extracts the facts relevant to the symbol from an assumption.
-    Returns None if there is nothing to extract.
-    """
     if isinstance(symbol, Relational):
         if check_reversed_rel:
             rev = _extract_facts(expr, symbol.reversed, False)
@@ -1268,7 +1190,6 @@ def ask(proposition, assumptions=True, context=global_assumptions):
     if local_facts and satisfiable(And(local_facts, known_facts_cnf)) is False:
         raise ValueError("inconsistent assumptions %s" % assumptions)
 
-    # direct resolution method, no logic
     res = key(expr)._eval_ask(assumptions)
     if res is not None:
         return bool(res)
@@ -1277,7 +1198,6 @@ def ask(proposition, assumptions=True, context=global_assumptions):
         return satask(proposition, assumptions=assumptions, context=context)
 
 
-    # See if there's a straight-forward conclusion we can make for the inference
     if local_facts.is_Atom:
         if key in known_facts_dict[local_facts]:
             return True
@@ -1301,7 +1221,6 @@ def ask(proposition, assumptions=True, context=global_assumptions):
         if local_facts.args[0] in known_facts_dict[key]:
             return False
 
-    # Failing all else, we do a full logical inference
     res = ask_full_inference(key, local_facts, known_facts_cnf)
     if res is None:
         return satask(proposition, assumptions=assumptions, context=context)
@@ -1309,10 +1228,6 @@ def ask(proposition, assumptions=True, context=global_assumptions):
 
 
 def ask_full_inference(proposition, assumptions, known_facts_cnf):
-    """
-    Method for inferring properties about objects.
-
-    """
     if not satisfiable(And(known_facts_cnf, assumptions, proposition)):
         return False
     if not satisfiable(And(known_facts_cnf, assumptions, Not(proposition))):
@@ -1348,14 +1263,12 @@ def register_handler(key, handler):
 
 
 def remove_handler(key, handler):
-    """Removes a handler from the ask system. Same syntax as register_handler"""
     if type(key) is Predicate:
         key = key.name
     getattr(Q, key).remove_handler(handler)
 
 
 def single_fact_lookup(known_facts_keys, known_facts_cnf):
-    # Compute the quick lookup for single facts
     mapping = {}
     for key in known_facts_keys:
         mapping[key] = {key}
@@ -1367,13 +1280,6 @@ def single_fact_lookup(known_facts_keys, known_facts_cnf):
 
 
 def compute_known_facts(known_facts, known_facts_keys):
-    """Compute the various forms of knowledge compilation used by the
-    assumptions system.
-
-    This function is typically applied to the results of the ``get_known_facts``
-    and ``get_known_facts_keys`` functions defined at the bottom of
-    this file.
-    """
     from textwrap import dedent, wrap
 
     fact_string = dedent('''\
@@ -1403,7 +1309,6 @@ def compute_known_facts(known_facts, known_facts_keys):
             %s
         }
     ''')
-    # Compute the known facts in CNF form for logical inference
     LINE = ",\n        "
     HANG = ' '*8
     cnf = to_cnf(known_facts)
@@ -1419,8 +1324,6 @@ def compute_known_facts(known_facts, known_facts_keys):
         for k, v in zip(keys, values)]) + ','
     return fact_string % (c, m)
 
-# handlers tells us what ask handler we should use
-# for a particular key
 _val_template = 'sympy.assumptions.handlers.%s'
 _handlers = [
     ("antihermitian",     "sets.AskAntiHermitianHandler"),

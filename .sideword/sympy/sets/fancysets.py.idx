@@ -1,0 +1,39 @@
+sideword/1  sympy/sets/fancysets.py  38 records  ~1410 tok
+Naturals0                                                 doc    9L
+ImageSet._contains#if:self._is_multivariate()/if:not is_sequence(L.expr)/return lead   3L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/assign:solnsSet lead   1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other) lead   1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other)/for:soln in solns/try/if:soln in self.base_set/break trail  1L
+ImageSet._contains#if:self._is_multivariate()/else/if:isinstance(L.expr, Expr)/else/for:e, o in zip(L.expr, other)/for:soln in solns/else/return trail  1L
+Range.__new__#if:len(args) == 1/if:isinstance(args[0], range if PY3 else xrange)/assign:args trail  1L
+Range.__new__#assign:slc                                  lead   1L
+Range.__new__#if:all(i.is_infinite for i in (start, stop))/if:start == stop/assign:start lead   1L
+Range.__new__#if:start.is_infinite/else/if:n <= 0/assign:start lead   1L
+Range._contains#if:(ref - other) % self.step              trail  1L
+Range.__getitem__#assign:ambiguous                        lead   3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite lead   4L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:self.stop.is_infinite/return lead   3L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None lead   7L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/if:step < 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop < 0/if:step < 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 0/if:step > 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/raise:ValueError trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/elif:stop == 1/if:step > 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/if:stop is None/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/if:step < 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start < 0/if:stop is None/elif:stop == 0/if:step < 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/raise:ValueError trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/if:step < 0/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/elif:stop < 0/if:step > 1/else trail  1L
+Range.__getitem__#if:isinstance(i, slice)/if:self.size.is_finite/else/if:start is None/elif:start == 0/if:stop is None/else trail  1L
+normalize_theta_set#if:theta.is_Interval/if:interval_len >= 2*S.Pi lead   1L
+ComplexRegion.__new__#if:polar == False                   lead   1L
+ComplexRegion.__new__#if:polar == False/if:all(_a.is_FiniteSet for _a in sets.args) and (len(sets.args) == 2)/assign:complex_num lead   3L
+ComplexRegion.__new__#if:polar == False/elif:polar == True lead   1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/if:not sets.is_ProductSet lead   1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/if:not sets.is_ProductSet/else lead   1L
+ComplexRegion.__new__#if:polar == False/elif:polar == True/for:k, v in enumerate(new_sets) lead   1L
+ComplexRegion._contains#if:not isinstance(other, Expr) and not isinstance(other, Tuple) lead   1L
+ComplexRegion._contains#if:not self.polar                 lead   1L
+ComplexRegion._contains#if:not self.polar/elif:self.polar lead   1L

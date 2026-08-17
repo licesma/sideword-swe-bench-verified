@@ -1,0 +1,25 @@
+sideword/1  sympy/matrices/expressions/matexpr.py  24 records  ~980 tok
+_sympifyit.deco                                           lead   1L
+MatrixExpr._iterable                                      lead   3L
+MatrixExpr.__neg__                                        lead   1L
+MatrixExpr.__rdiv__#raises:NotImplementedError            post   1L
+MatrixExpr._visit_eval_derivative_scalar#if:x.has(self)   lead   1L
+MatrixExpr.as_coeff_Mul                                   doc    1L
+MatrixExpr.__getitem__#if:isinstance(key, tuple) and len(key) == 2/elif:isinstance(key, (SYMPY_INTS, Integer))/assign:rows, cols lead   1L
+MatrixExpr.__getitem__#if:isinstance(key, tuple) and len(key) == 2/elif:isinstance(key, (SYMPY_INTS, Integer))/if:not isinstance(cols, Integer) lead   1L
+MatrixExpr.from_index_summation.remove_matelement#assign:rule lead   2L
+MatrixExpr.from_index_summation.recurse_expr#if:expr.is_Mul/while:counter2 < len(link_ind)/while:True/assign:link_ind[d] lead   1L
+get_postprocessor._postprocessor#assign:mat_class         lead   1L
+get_postprocessor._postprocessor#if:nonmatrices/if:cls == Mul/for:i in range(len(matrices))/if:not matrices[i].is_MatrixExpr/assign:matrices[i] lead   3L
+get_postprocessor._postprocessor#if:nonmatrices/if:cls == Mul/else/return lead   4L
+_matrix_derivative.contract_one_dims#if:len(parts) == 1/else/if:len(parts) == 2/else trail  1L
+MatrixSymbol._eval_subs#assign:shape                      lead   1L
+GenericIdentity                                           doc    6L
+GenericIdentity.__new__#return                            lead   2L
+GenericIdentity.__eq__                                    lead   1L
+GenericZeroMatrix                                         doc    6L
+GenericZeroMatrix.__new__#return                          lead   2L
+GenericZeroMatrix.__eq__                                  lead   1L
+_LeftRightArgs                                            doc    12L
+_LeftRightArgs.matrix_form#if:_get_shape(self.first)[1] != _get_shape(self.second)[1]/if:_get_shape(self.second) == (1, 1) lead   2L
+_LeftRightArgs.rank                                       doc    4L

@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
 
-"""
-Discrete Fourier Transform, Number Theoretic Transform,
-Walsh Hadamard Transform, Mobius Transform
-"""
 from __future__ import print_function, division, unicode_literals
 
 from sympy.core import S, Symbol, sympify
@@ -15,14 +11,8 @@ from sympy.ntheory import isprime, primitive_root
 from sympy.utilities.iterables import ibin
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                         Discrete Fourier Transform                         #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def _fourier_transform(seq, dps, inverse=False):
-    """Utility function for the Discrete Fourier Transform"""
 
     if not iterable(seq):
         raise TypeError("Expected a sequence of numeric coefficients "
@@ -37,7 +27,7 @@ def _fourier_transform(seq, dps, inverse=False):
         return a
 
     b = n.bit_length() - 1
-    if n&(n - 1): # not a power of 2
+    if n&(n - 1):
         b += 1
         n = 2**b
 
@@ -125,14 +115,8 @@ def ifft(seq, dps=None):
 ifft.__doc__ = fft.__doc__
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                         Number Theoretic Transform                         #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def _number_theoretic_transform(seq, prime, inverse=False):
-    """Utility function for the Number Theoretic Transform"""
 
     if not iterable(seq):
         raise TypeError("Expected a sequence of integer coefficients "
@@ -238,14 +222,8 @@ def intt(seq, prime):
 intt.__doc__ = ntt.__doc__
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                          Walsh Hadamard Transform                          #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def _walsh_hadamard_transform(seq, inverse=False):
-    """Utility function for the Walsh Hadamard Transform"""
 
     if not iterable(seq):
         raise TypeError("Expected a sequence of coefficients "
@@ -320,15 +298,8 @@ def ifwht(seq):
 ifwht.__doc__ = fwht.__doc__
 
 
-#----------------------------------------------------------------------------#
-#                                                                            #
-#                    Möbius Transform for Subset Lattice                     #
-#                                                                            #
-#----------------------------------------------------------------------------#
 
 def _mobius_transform(seq, sgn, subset):
-    r"""Utility function for performing Möbius Transform using
-    Yate's Dynamic Programming method"""
 
     if not iterable(seq):
         raise TypeError("Expected a sequence of coefficients")

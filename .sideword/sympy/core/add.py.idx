@@ -1,0 +1,66 @@
+sideword/1  sympy/core/add.py  65 records  ~2040 tok
+_args_sortkey                                             lead   1L
+_addsort#call:args.sort                                   lead   1L
+_unevaluated_Add#while:args/if:a.is_Add/call:args.extend  lead   2L
+Add.flatten                                               doc    16L
+Add.flatten#assign:terms                                  trail  1L
+Add.flatten#assign:terms                                  post   1L
+Add.flatten#assign:coeff                                  trail  1L
+Add.flatten#assign:coeff                                  post   1L
+Add.flatten#for:o in seq/if:o.is_Order                    lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Number   lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Number/if:(o is S.NaN or coeff is S.ComplexInfinity and o.is_finite is False) and not extra/return lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Number/if:coeff.is_Number/if:coeff is S.NaN and not extra/return lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:isinstance(o, MatrixExpr)/call:extra.append lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o is S.ComplexInfinity/if:coeff.is_finite is False and not extra/return lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Add      lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Add/call:seq.extend lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Add/call:seq.extend/arg:o.args trail  1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Mul      lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/elif:o.is_Pow      lead   1L
+Add.flatten#for:o in seq/if:o.is_Order/else/assign:c      lead   1L
+Add.flatten#for:o in seq/if:s in terms                    lead   7L
+Add.flatten#for:o in seq/if:s in terms/if:terms[s] is S.NaN and not extra/return lead   1L
+Add.flatten#assign:newseq                                 lead   2L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero      lead   1L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero/elif:c is S.One lead   1L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero/else lead   1L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero/else/if:s.is_Mul/assign:cs lead   2L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero/else/if:s.is_Mul/elif:s.is_Add/call:newseq.append lead   1L
+Add.flatten#for:s, c in terms.items()/if:c is S.Zero/else/if:s.is_Mul/else/call:newseq.append lead   1L
+Add.flatten#if:coeff is S.Infinity                        lead   1L
+Add.flatten#if:coeff is S.ComplexInfinity/assign:newseq   lead   8L
+Add.flatten#if:order_factors                              lead   1L
+Add.flatten#if:order_factors/for:t in newseq/for:o in order_factors/if:o.contains(t) lead   1L
+Add.flatten#if:order_factors/for:t in newseq/if:t is not None lead   1L
+Add.flatten#if:order_factors/for:o in order_factors       lead   1L
+Add.flatten#call:_addsort                                 lead   1L
+Add.flatten#if:coeff is not S.Zero                        lead   1L
+Add.flatten#if:noncommutative                             lead   1L
+Add.class_key                                             doc    1L
+Add.as_coeff_Add                                          doc    1L
+Add._eval_power                                           lead   3L
+Add._eval_power#if:e.is_Rational and self.is_number/if:ri/if:e.q == 2/if:D.is_Rational/assign:root lead   1L
+Add._eval_power#if:e.is_Rational and self.is_number/if:ri/if:e.q == 2/if:D.is_Rational/return lead   1L
+Add._matches_simple#assign:coeff, terms                   lead   1L
+Add._combine_inverse                                      doc    4L
+Add.as_numer_denom#assign:content, expr                   lead   1L
+Add.as_numer_denom#assign:nd                              lead   1L
+Add.as_numer_denom#if:len(nd) == 1                        lead   1L
+Add.as_numer_denom#for:d, n in nd.items()                 lead   1L
+Add.as_numer_denom#assign:denoms, numers                  lead   1L
+Add._eval_is_real                                         lead   1L
+Add._eval_is_zero#if:self.is_commutative is False/return  lead   2L
+Add._eval_subs#if:not old.is_Add/if:old is S.Infinity and -old in self.args/return lead   1L
+Add._eval_subs#if:coeff_self.is_Rational and coeff_old.is_Rational/if:terms_self == terms_old trail  1L
+Add._eval_subs#if:coeff_self.is_Rational and coeff_old.is_Rational/if:terms_self == -terms_old trail  1L
+Add._eval_subs#if:coeff_self.is_Rational and coeff_old.is_Rational or coeff_self == coeff_old/if:len(args_old) < len(args_self) trail  1L
+Add._eval_subs#if:coeff_self.is_Rational and coeff_old.is_Rational or coeff_self == coeff_old/if:len(args_old) < len(args_self)/assign:args_old/arg:-terms_old trail  1L
+Add._eval_as_leading_term#if:not expr/return              lead   2L
+Add._eval_as_leading_term#if:not expr/else/if:x not in rv_simplify.free_symbols lead   2L
+Add.primitive#if:terms[0].is_Number or terms[0] is S.ComplexInfinity lead   7L
+Add.as_content_primitive#if:radical and prim.is_Add/assign:args lead   1L
+Add.as_content_primitive#if:radical and prim.is_Add/for:m in args/else/for:r in rads lead   2L
+Add.as_content_primitive#if:radical and prim.is_Add/for:m in args/else/assign:G lead   1L
+Add._mpc_                                                 doc    3L
+Add._mpc_#if:not imag_unit == I/raise:AttributeError      lead   3L

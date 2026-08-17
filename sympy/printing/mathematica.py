@@ -1,12 +1,8 @@
-"""
-Mathematica code printer
-"""
 
 from __future__ import print_function, division
 from sympy.printing.codeprinter import CodePrinter
 from sympy.printing.precedence import precedence
 
-# Used in MCodePrinter._print_Function(self)
 known_functions = {
     "exp": [(lambda x: True, "Exp")],
     "log": [(lambda x: True, "Log")],
@@ -36,9 +32,6 @@ known_functions = {
 
 
 class MCodePrinter(CodePrinter):
-    """A printer to convert python expressions to
-    strings of the Wolfram's Mathematica code
-    """
     printmethod = "_mcode"
     language = "Wolfram Language"
 
@@ -55,7 +48,6 @@ class MCodePrinter(CodePrinter):
     _not_supported = set()
 
     def __init__(self, settings={}):
-        """Register function mappings supplied by user"""
         CodePrinter.__init__(self, settings)
         self.known_functions = dict(known_functions)
         userfuncs = settings.get('user_functions', {}).copy()
@@ -82,7 +74,6 @@ class MCodePrinter(CodePrinter):
         return res
 
 
-    # Primitive numbers
     def _print_Zero(self, expr):
         return '0'
 
@@ -99,7 +90,6 @@ class MCodePrinter(CodePrinter):
         return 'I'
 
 
-    # Infinity and invalid numbers
     def _print_Infinity(self, expr):
         return 'Infinity'
 
@@ -113,7 +103,6 @@ class MCodePrinter(CodePrinter):
         return 'Indeterminate'
 
 
-    # Mathematical constants
     def _print_Exp1(self, expr):
         return 'E'
 
@@ -167,28 +156,12 @@ class MCodePrinter(CodePrinter):
             return '{' + ', '.join(a for a in string_list) + '}'
 
         def to_mathematica_index(*args):
-            """Helper function to change Python style indexing to
-            Pathematica indexing.
-
-            Python indexing (0, 1 ... n-1)
-            -> Mathematica indexing (1, 2 ... n)
-            """
             return tuple(i + 1 for i in args)
 
         def print_rule(pos, val):
-            """Helper function to print a rule of Mathematica"""
             return '{} -> {}'.format(self.doprint(pos), self.doprint(val))
 
         def print_data():
-            """Helper function to print data part of Mathematica
-            sparse array.
-
-            It uses the fourth notation ``SparseArray[data,{d1,d2,...}]``
-            from
-            https://reference.wolfram.com/language/ref/SparseArray.html
-
-            ``data`` must be formatted with rule.
-            """
             return print_string_list(
                 [print_rule(
                     to_mathematica_index(*(expr._get_tuple_index(key))),
@@ -197,13 +170,6 @@ class MCodePrinter(CodePrinter):
             )
 
         def print_dims():
-            """Helper function to print dimensions part of Mathematica
-            sparse array.
-
-            It uses the fourth notation ``SparseArray[data,{d1,d2,...}]``
-            from
-            https://reference.wolfram.com/language/ref/SparseArray.html
-            """
             return self.doprint(expr.shape)
 
         return 'SparseArray[{}, {}]'.format(print_data(), print_dims())

@@ -1,8 +1,3 @@
-"""
-Python code printers
-
-This module contains python code printers for plain python as well as NumPy & SciPy enabled code.
-"""
 
 
 from collections import defaultdict
@@ -15,7 +10,7 @@ _kw_py2and3 = {
     'and', 'as', 'assert', 'break', 'class', 'continue', 'def', 'del', 'elif',
     'else', 'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in',
     'is', 'lambda', 'not', 'or', 'pass', 'raise', 'return', 'try', 'while',
-    'with', 'yield', 'None'  # 'None' is actually not in Python 2's keyword.kwlist
+    'with', 'yield', 'None'
 }
 _kw_only_py2 = {'exec', 'print'}
 _kw_only_py3 = {'False', 'nonlocal', 'True'}
@@ -53,15 +48,11 @@ _known_functions_math = {
     'Sqrt': 'sqrt',
     'tan': 'tan',
     'tanh': 'tanh'
-}  # Not used from ``math``: [copysign isclose isfinite isinf isnan ldexp frexp pow modf
-# radians trunc fmod fsum gcd degrees fabs]
+}
 _known_constants_math = {
     'Exp1': 'e',
     'Pi': 'pi',
     'E': 'e'
-    # Only in python >= 3.5:
-    # 'Infinity': 'inf',
-    # 'NaN': 'nan'
 }
 
 def _print_known_func(self, expr):
@@ -80,7 +71,7 @@ class AbstractPythonCodePrinter(CodePrinter):
     language = "Python"
     standard = "python3"
     reserved_words = _kw_py2and3.union(_kw_only_py3)
-    modules = None  # initialized to a set in __init__
+    modules = None
     tab = '    '
     _kf = dict(chain(
         _known_functions.items(),
@@ -128,19 +119,6 @@ class AbstractPythonCodePrinter(CodePrinter):
         return "  # {0}".format(text)
 
     def _expand_fold_binary_op(self, op, args):
-        """
-        This method expands a fold on binary operations.
-
-        ``functools.reduce`` is an example of a folded operation.
-
-        For example, the expression
-
-        `A + B + C + D`
-
-        is folded into
-
-        `((A + B) + C) + D`
-        """
         if len(args) == 1:
             return self._print(args[0])
         else:
@@ -151,19 +129,6 @@ class AbstractPythonCodePrinter(CodePrinter):
             )
 
     def _expand_reduce_binary_op(self, op, args):
-        """
-        This method expands a reductin on binary operations.
-
-        Notice: this is NOT the same as ``functools.reduce``.
-
-        For example, the expression
-
-        `A + B + C + D`
-
-        is reduced into:
-
-        `(A + B) + (C + D)`
-        """
         if len(args) == 1:
             return self._print(args[0])
         else:
@@ -250,7 +215,6 @@ class AbstractPythonCodePrinter(CodePrinter):
         return ''.join(result)
 
     def _print_Relational(self, expr):
-        "Relational printer for Equality and Unequality"
         op = {
             '==' :'equal',
             '!=' :'not_equal',
@@ -328,10 +292,10 @@ class AbstractPythonCodePrinter(CodePrinter):
 
     def _print_Print(self, prnt):
         print_args = ', '.join(map(lambda arg: self._print(arg), prnt.print_args))
-        if prnt.format_string != None: # Must be '!= None', cannot be 'is not None'
+        if prnt.format_string != None:
             print_args = '{0} % ({1})'.format(
                 self._print(prnt.format_string), print_args)
-        if prnt.file != None: # Must be '!= None', cannot be 'is not None'
+        if prnt.file != None:
             print_args += ', file=%s' % self._print(prnt.file)
         return 'print(%s)' % print_args
 
@@ -400,9 +364,6 @@ _known_constants_mpmath = {
 
 
 class MpmathPrinter(PythonCodePrinter):
-    """
-    Lambda printer for mpmath which maintains precision for floats
-    """
     printmethod = "_mpmathcode"
 
     _kf = dict(chain(
@@ -411,11 +372,7 @@ class MpmathPrinter(PythonCodePrinter):
     ))
 
     def _print_Float(self, e):
-        # XXX: This does not handle setting mpmath.mp.dps. It is assumed that
-        # the caller of the lambdified function will have set it to sufficient
-        # precision to match the Floats in the expression.
 
-        # Remove 'mpz' if gmpy is installed.
         args = str(tuple(map(int, e._mpf_)))
         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)
 
@@ -471,10 +428,6 @@ _known_functions_numpy = dict(_in_numpy, **{
 
 
 class NumPyPrinter(PythonCodePrinter):
-    """
-    Numpy printer which handles vectorized piecewise functions,
-    logical operators, etc.
-    """
     printmethod = "_numpycode"
 
     _kf = dict(chain(
@@ -485,32 +438,24 @@ class NumPyPrinter(PythonCodePrinter):
 
 
     def _print_seq(self, seq):
-        "General sequence printer: converts to tuple"
-        # Print tuples here instead of lists because numba supports
-        #     tuples in nopython mode.
         delimiter=', '
         return '({},)'.format(delimiter.join(self._print(item) for item in seq))
 
     def _print_MatMul(self, expr):
-        "Matrix multiplication printer"
         if expr.as_coeff_matrices()[0] is not S(1):
             expr_list = expr.as_coeff_matrices()[1]+[(expr.as_coeff_matrices()[0])]
             return '({0})'.format(').dot('.join(self._print(i) for i in expr_list))
         return '({0})'.format(').dot('.join(self._print(i) for i in expr.args))
 
     def _print_MatPow(self, expr):
-        "Matrix power printer"
         return '{0}({1}, {2})'.format(self._module_format('numpy.linalg.matrix_power'),
             self._print(expr.args[0]), self._print(expr.args[1]))
 
     def _print_Inverse(self, expr):
-        "Matrix inverse printer"
         return '{0}({1})'.format(self._module_format('numpy.linalg.inv'),
             self._print(expr.args[0]))
 
     def _print_DotProduct(self, expr):
-        # DotProduct allows any shape order, but numpy.dot does matrix
-        # multiplication, so we have to make sure it gets 1 x n by n x 1.
         arg1, arg2 = expr.args
         if arg1.shape[0] != 1:
             arg1 = arg1.T
@@ -522,17 +467,11 @@ class NumPyPrinter(PythonCodePrinter):
                                self._print(arg2))
 
     def _print_Piecewise(self, expr):
-        "Piecewise function printer"
         exprs = '[{0}]'.format(','.join(self._print(arg.expr) for arg in expr.args))
         conds = '[{0}]'.format(','.join(self._print(arg.cond) for arg in expr.args))
-        # If [default_value, True] is a (expr, cond) sequence in a Piecewise object
-        #     it will behave the same as passing the 'default' kwarg to select()
-        #     *as long as* it is the last element in expr.args.
-        # If this is not the case, it may be triggered prematurely.
         return '{0}({1}, {2}, default=numpy.nan)'.format(self._module_format('numpy.select'), conds, exprs)
 
     def _print_Relational(self, expr):
-        "Relational printer for Equality and Unequality"
         op = {
             '==' :'equal',
             '!=' :'not_equal',
@@ -549,24 +488,12 @@ class NumPyPrinter(PythonCodePrinter):
         return super(NumPyPrinter, self)._print_Relational(expr)
 
     def _print_And(self, expr):
-        "Logical And printer"
-        # We have to override LambdaPrinter because it uses Python 'and' keyword.
-        # If LambdaPrinter didn't define it, we could use StrPrinter's
-        # version of the function and add 'logical_and' to NUMPY_TRANSLATIONS.
         return '{0}.reduce(({1}))'.format(self._module_format('numpy.logical_and'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Or(self, expr):
-        "Logical Or printer"
-        # We have to override LambdaPrinter because it uses Python 'or' keyword.
-        # If LambdaPrinter didn't define it, we could use StrPrinter's
-        # version of the function and add 'logical_or' to NUMPY_TRANSLATIONS.
         return '{0}.reduce(({1}))'.format(self._module_format('numpy.logical_or'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Not(self, expr):
-        "Logical Not printer"
-        # We have to override LambdaPrinter because it uses Python 'not' keyword.
-        # If LambdaPrinter didn't define it, we would still have to define our
-        #     own because StrPrinter doesn't define it.
         return '{0}({1})'.format(self._module_format('numpy.logical_not'), ','.join(self._print(i) for i in expr.args))
 
     def _print_Min(self, expr):
@@ -637,10 +564,6 @@ class NumPyPrinter(PythonCodePrinter):
     def _print_CodegenArrayDiagonal(self, expr):
         diagonal_indices = list(expr.diagonal_indices)
         if len(diagonal_indices) > 1:
-            # TODO: this should be handled in sympy.codegen.array_utils,
-            # possibly by creating the possibility of unfolding the
-            # CodegenArrayDiagonal object into nested ones. Same reasoning for
-            # the array contraction.
             raise NotImplementedError
         if len(diagonal_indices[0]) != 2:
             raise NotImplementedError
@@ -719,7 +642,6 @@ class SciPyPrinter(NumPyPrinter):
 
     _print_ImmutableSparseMatrix = _print_SparseMatrix
 
-    # SciPy's lpmv has a different order of arguments from assoc_legendre
     def _print_assoc_legendre(self, expr):
         return "{0}({2}, {1}, {3})".format(
             self._module_format('scipy.special.lpmv'),

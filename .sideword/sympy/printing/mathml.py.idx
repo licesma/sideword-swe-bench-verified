@@ -1,0 +1,45 @@
+sideword/1  sympy/printing/mathml.py  44 records  ~1460 tok
+<module>                                                  doc    3L
+MathMLPrinterBase                                         doc    3L
+MathMLPrinterBase.__init__.RawText                        lead   4L
+MathMLPrinterBase.doprint                                 doc    3L
+MathMLPrinterBase.apply_patch#param:self                  post   6L
+MathMLPrinterBase.apply_patch.writexml~1#call:writer.write lead   3L
+MathMLContentPrinter                                      doc    4L
+MathMLContentPrinter.mathml_tag                           doc    1L
+MathMLContentPrinter.mathml_tag#assign:n                  lead   1L
+MathMLContentPrinter._print_Mul#if:coeff is S.One and len(terms) == 1/return lead   2L
+MathMLContentPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:x lead   1L
+MathMLContentPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:lastProcessed lead   1L
+MathMLContentPrinter._print_Rational#if:e.q == 1/assign:x lead   1L
+MathMLContentPrinter._print_Rational#assign:xnum          lead   1L
+MathMLContentPrinter._print_Rational#assign:xdenom        lead   1L
+MathMLContentPrinter._print_GoldenRatio                   doc    2L
+MathMLContentPrinter._print_Sum#return                    lead   2L
+MathMLContentPrinter._print_Symbol.translate              lead   1L
+MathMLContentPrinter._print_Pow#if:self._settings['root_notation'] and e.exp.is_Rational and e.exp.p == 1 lead   2L
+MathMLContentPrinter._print_list                          doc    2L
+MathMLPresentationPrinter                                 doc    4L
+MathMLPresentationPrinter.mathml_tag                      doc    1L
+MathMLPresentationPrinter.mathml_tag#if:e.__class__.__name__ == "Mul" lead   1L
+MathMLPresentationPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:x lead   1L
+MathMLPresentationPrinter._print_Add#for:arg in args[1:]/if:_coeff_isneg(arg)/assign:y/arg:-arg post   1L
+MathMLPresentationPrinter._print_Rational#if:e.q == 1/return lead   1L
+MathMLPresentationPrinter._print_Integral#if:len(expr.limits) <= 3 and all(len(lim) == 1 for lim in expr.limits)/assign:mo lead   1L
+MathMLPresentationPrinter._print_Integral#if:len(expr.limits) <= 3 and all(len(lim) == 1 for lim in expr.limits)/else/for:lim in reversed(expr.limits) lead   1L
+MathMLPresentationPrinter._print_Integral#call:mrow.appendChild lead   1L
+MathMLPresentationPrinter._print_Integral#for:lim in reversed(expr.limits) lead   1L
+MathMLPresentationPrinter._print_Symbol.translate         lead   1L
+MathMLPresentationPrinter._print_Symbol#if:style == 'bold' lead   1L
+MathMLPresentationPrinter._print_Pow#if:e.exp.is_Rational and abs(e.exp.p) == 1 and e.exp.q != 1 and self._settings['root_notation'] lead   2L
+MathMLPresentationPrinter._print_Derivative#assign:m      lead   1L
+MathMLPresentationPrinter._print_Derivative#assign:dim    trail  1L
+MathMLPresentationPrinter._print_Derivative#call:mrow.appendChild~2 lead   1L
+MathMLPresentationPrinter._print_Float#assign:dps         lead   1L
+MathMLPresentationPrinter._print_Float#assign:separator   lead   2L
+MathMLPresentationPrinter._print_Interval#if:i.start == i.end/call:brac.setAttribute~1 lead   1L
+MathMLPresentationPrinter._print_BasisDependent#if:expr == expr.zero/return lead   1L
+MathMLPresentationPrinter._print_BasisDependent#for:system, vect in items/for:i, (k, v) in enumerate(inneritems)/if:v == 1/if:i trail  1L
+MathMLPresentationPrinter._print_BasisDependent#for:system, vect in items/for:i, (k, v) in enumerate(inneritems)/if:v == 1/else/if:i trail  1L
+mathml                                                    doc    3L
+MathMLPrinter                                             lead   1L

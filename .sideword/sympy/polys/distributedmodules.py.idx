@@ -1,0 +1,34 @@
+sideword/1  sympy/polys/distributedmodules.py  33 records  ~1810 tok
+<module>                                            doc   27L
+sdm_monomial_mul                                    lead  1L
+sdm_LC                                              lead  1L
+sdm_LC                                              doc   1L
+sdm_to_dict                                         doc   1L
+sdm_sort                                            doc   1L
+sdm_strip                                           doc   1L
+sdm_zero                                            doc   1L
+sdm_from_vector                                     lead  1L
+sdm_spoly                                           lead  1L
+sdm_nf_mora                                         doc   24L
+sdm_nf_mora#if:phantom is not None/assign:hp        lead  1L
+sdm_nf_mora#while:h/assign:Th                       lead  1L
+sdm_nf_buchberger                                   doc   13L
+sdm_nf_buchberger#if:phantom is not None/assign:hp  lead  1L
+sdm_nf_buchberger_reduced                           doc   15L
+sdm_groebner                                        doc   29L
+sdm_groebner#assign:P                               lead  4L
+sdm_groebner#assign:S~1                             lead  1L
+sdm_groebner.Ssugar                                 doc   1L
+sdm_groebner.update                                 doc   1L
+sdm_groebner.update#assign:P                        lead  1L
+sdm_groebner.update#assign:N                        lead  1L
+sdm_groebner.update#call:N.sort                     lead  1L
+sdm_groebner.update#call:P.extend                   lead  1L
+sdm_groebner.update#return                          lead  1L
+sdm_groebner#try                                    lead  1L
+sdm_groebner#try/assign:numgens                     lead  3L
+sdm_groebner#try/except:StopIteration/if:extended   lead  1L
+sdm_groebner#assign:coefficients                    lead  2L
+sdm_groebner#for:i, f in enumerate(G)               lead  1L
+sdm_groebner#while:P                                lead  1L
+sdm_groebner#assign:S~2                             lead  2L

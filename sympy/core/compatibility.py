@@ -1,8 +1,3 @@
-"""
-Reimplementations of constructs introduced in later versions of Python than
-we support. Also some functions that are needed SymPy-wide and are located
-here for easy import.
-"""
 from __future__ import print_function, division
 
 import operator
@@ -71,7 +66,6 @@ if PY3:
     long = int
     int_info = sys.int_info
 
-    # String / unicode compatibility
     unicode = str
     unichr = chr
 
@@ -80,7 +74,6 @@ if PY3:
 
     Iterator = object
 
-    # Moved definitions
     get_function_code = operator.attrgetter("__code__")
     get_function_globals = operator.attrgetter("__globals__")
     get_function_name = operator.attrgetter("__name__")
@@ -109,7 +102,6 @@ else:
     long = long
     int_info = sys.long_info
 
-    # String / unicode compatibility
     unicode = unicode
     unichr = unichr
 
@@ -120,7 +112,6 @@ else:
         def next(self):
             return type(self).__next__(self)
 
-    # Moved definitions
     get_function_code = operator.attrgetter("func_code")
     get_function_globals = operator.attrgetter("func_globals")
     get_function_name = operator.attrgetter("func_name")
@@ -131,7 +122,6 @@ else:
     from cStringIO import StringIO as cStringIO
 
     def exec_(_code_, _globs_=None, _locs_=None):
-        """Execute code in a namespace."""
         if _globs_ is None:
             frame = sys._getframe(1)
             _globs_ = frame.f_globals
@@ -147,29 +137,14 @@ else:
         MutableSet, Iterable, Hashable)
 
     def unwrap(func, stop=None):
-        """Get the object wrapped by *func*.
-
-       Follows the chain of :attr:`__wrapped__` attributes returning the last
-       object in the chain.
-
-       *stop* is an optional callback accepting an object in the wrapper chain
-       as its sole argument that allows the unwrapping to be terminated early if
-       the callback returns a true value. If the callback never returns a true
-       value, the last object in the chain is returned as usual. For example,
-       :func:`signature` uses this to stop unwrapping if any object in the
-       chain has a ``__signature__`` attribute defined.
-
-       :exc:`ValueError` is raised if a cycle is encountered.
-
-        """
         if stop is None:
             def _is_wrapper(f):
                 return hasattr(f, '__wrapped__')
         else:
             def _is_wrapper(f):
                 return hasattr(f, '__wrapped__') and not stop(f)
-        f = func  # remember the original func for error reporting
-        memo = {id(f)} # Memoise by id to tolerate non-hashable objects
+        f = func
+        memo = {id(f)}
         while _is_wrapper(func):
             func = func.__wrapped__
             id_func = id(func)
@@ -221,28 +196,14 @@ def with_metaclass(meta, *bases):
     <class '...Meta'>
 
     """
-    # This requires a bit of explanation: the basic idea is to make a dummy
-    # metaclass for one level of class instantiation that replaces itself with
-    # the actual metaclass.
-    # Code copied from the 'six' library.
     class metaclass(meta):
         def __new__(cls, name, this_bases, d):
             return meta(name, bases, d)
     return type.__new__(metaclass, "NewBase", (), {})
 
 
-# These are in here because telling if something is an iterable just by calling
-# hasattr(obj, "__iter__") behaves differently in Python 2 and Python 3.  In
-# particular, hasattr(str, "__iter__") is False in Python 2 and True in Python 3.
-# I think putting them here also makes it easier to use them in the core.
 
 class NotIterable:
-    """
-    Use this as mixin when creating a class which is not supposed to
-    return true when iterable() is called on its instances because
-    calling list() on the instance, for example, would result in
-    an infinite loop.
-    """
     pass
 
 def iterable(i, exclude=(string_types, dict, NotIterable)):
@@ -344,12 +305,11 @@ def is_sequence(i, include=None):
 
 try:
     from itertools import zip_longest
-except ImportError:  # Python 2.7
+except ImportError:
     from itertools import izip_longest as zip_longest
 
 
 try:
-    # Python 2.7
     from string import maketrans
 except ImportError:
     maketrans = str.maketrans
@@ -548,14 +508,12 @@ def default_sort_key(item, order=None):
             args = item
             unordered = True
         else:
-            # e.g. tuple, list
             args = list(item)
             unordered = False
 
         args = [default_sort_key(arg, order=order) for arg in args]
 
         if unordered:
-            # e.g. dict, set
             args = sorted(args)
 
         cls_index, args = 10, (len(args), tuple(args))
@@ -564,15 +522,11 @@ def default_sort_key(item, order=None):
             try:
                 item = sympify(item)
             except SympifyError:
-                # e.g. lambda x: x
                 pass
             else:
                 if isinstance(item, Basic):
-                    # e.g int -> Integer
                     return default_sort_key(item)
-                # e.g. UndefinedFunction
 
-        # e.g. str
         cls_index, args = 0, (1, (str(item),))
 
     return (cls_index, 0, item.__class__.__name__
@@ -580,12 +534,6 @@ def default_sort_key(item, order=None):
 
 
 def _nodes(e):
-    """
-    A helper for ordered() which returns the node count of ``e`` which
-    for Basic objects is the number of Basic nodes in the expression tree
-    but for other objects is 1 (unless the object is an iterable or dict
-    for which the sum of nodes is returned).
-    """
     from .basic import Basic
 
     if isinstance(e, Basic):
@@ -708,16 +656,8 @@ def ordered(seq, keys=None, default=True, warn=False):
             yield v
         d.pop(k)
 
-# If HAS_GMPY is 0, no supported version of gmpy is available. Otherwise,
-# HAS_GMPY contains the major version number of gmpy; i.e. 1 for gmpy, and
-# 2 for gmpy2.
 
-# Versions of gmpy prior to 1.03 do not work correctly with int(largempz)
-# For example, int(gmpy.mpz(2**256)) would raise OverflowError.
-# See issue 4980.
 
-# Minimum version of gmpy changed to 1.13 to allow a single code base to also
-# work with gmpy2.
 
 def _getenv(key, default=None):
     from os import getenv
@@ -729,8 +669,6 @@ HAS_GMPY = 0
 
 if GROUND_TYPES != 'python':
 
-    # Don't try to import gmpy2 if ground types is set to gmpy1. This is
-    # primarily intended for testing.
 
     if GROUND_TYPES != 'gmpy1':
         gmpy = import_module('gmpy2', min_module_version='2.0.0',
@@ -757,16 +695,12 @@ if GROUND_TYPES == 'gmpy' and not HAS_GMPY:
     warn("gmpy library is not installed, switching to 'python' ground types")
     GROUND_TYPES = 'python'
 
-# SYMPY_INTS is a tuple containing the base types for valid integer types.
 SYMPY_INTS = integer_types
 
 if GROUND_TYPES == 'gmpy':
     SYMPY_INTS += (type(gmpy.mpz(0)),)
 
 
-# lru_cache compatible with py2.7 copied directly from
-#   https://code.activestate.com/
-#   recipes/578078-py26-and-py30-backport-of-python-33s-lru-cache/
 from collections import namedtuple
 from functools import update_wrapper
 from threading import RLock
@@ -787,7 +721,6 @@ def _make_key(args, kwds, typed,
              kwd_mark = (object(),),
              fasttypes = set((int, str, frozenset, type(None))),
              sorted=sorted, tuple=tuple, type=type, len=len):
-    'Make a cache key from optionally typed positional and keyword arguments'
     key = args
     if kwds:
         sorted_items = sorted(kwds.items())
@@ -803,48 +736,25 @@ def _make_key(args, kwds, typed,
     return _HashedSeq(key)
 
 def lru_cache(maxsize=100, typed=False):
-    """Least-recently-used cache decorator.
 
-    If *maxsize* is set to None, the LRU features are disabled and the cache
-    can grow without bound.
-
-    If *typed* is True, arguments of different types will be cached separately.
-    For example, f(3.0) and f(3) will be treated as distinct calls with
-    distinct results.
-
-    Arguments to the cached function must be hashable.
-
-    View the cache statistics named tuple (hits, misses, maxsize, currsize) with
-    f.cache_info().  Clear the cache and statistics with f.cache_clear().
-    Access the underlying function with f.__wrapped__.
-
-    See:  https://en.wikipedia.org/wiki/Cache_algorithms#Least_Recently_Used
-
-    """
-
-    # Users should only access the lru_cache through its public API:
-    #       cache_info, cache_clear, and f.__wrapped__
-    # The internals of the lru_cache are encapsulated for thread safety and
-    # to allow the implementation to change (including a possible C version).
 
     def decorating_function(user_function):
 
         cache = dict()
-        stats = [0, 0]                  # make statistics updateable non-locally
-        HITS, MISSES = 0, 1             # names for the stats fields
+        stats = [0, 0]
+        HITS, MISSES = 0, 1
         make_key = _make_key
-        cache_get = cache.get           # bound method to lookup key or return None
-        _len = len                      # localize the global len() function
-        lock = RLock()                  # because linkedlist updates aren't threadsafe
-        root = []                       # root of the circular doubly linked list
-        root[:] = [root, root, None, None]      # initialize by pointing to self
-        nonlocal_root = [root]                  # make updateable non-locally
-        PREV, NEXT, KEY, RESULT = 0, 1, 2, 3    # names for the link fields
+        cache_get = cache.get
+        _len = len
+        lock = RLock()
+        root = []
+        root[:] = [root, root, None, None]
+        nonlocal_root = [root]
+        PREV, NEXT, KEY, RESULT = 0, 1, 2, 3
 
         if maxsize == 0:
 
             def wrapper(*args, **kwds):
-                # no caching, just do a statistics update after a successful call
                 result = user_function(*args, **kwds)
                 stats[MISSES] += 1
                 return result
@@ -852,9 +762,8 @@ def lru_cache(maxsize=100, typed=False):
         elif maxsize is None:
 
             def wrapper(*args, **kwds):
-                # simple caching without ordering or size limit
                 key = make_key(args, kwds, typed)
-                result = cache_get(key, root)   # root used here as a unique not-found sentinel
+                result = cache_get(key, root)
                 if result is not root:
                     stats[HITS] += 1
                     return result
@@ -866,7 +775,6 @@ def lru_cache(maxsize=100, typed=False):
         else:
 
             def wrapper(*args, **kwds):
-                # size limited caching that tracks accesses by recency
                 try:
                     key = make_key(args, kwds, typed) if kwds or typed else args
                 except TypeError:
@@ -875,7 +783,6 @@ def lru_cache(maxsize=100, typed=False):
                 with lock:
                     link = cache_get(key)
                     if link is not None:
-                        # record recent use of the key by moving it to the front of the list
                         root, = nonlocal_root
                         link_prev, link_next, key, result = link
                         link_prev[NEXT] = link_next
@@ -890,26 +797,18 @@ def lru_cache(maxsize=100, typed=False):
                 with lock:
                     root, = nonlocal_root
                     if key in cache:
-                        # getting here means that this same key was added to the
-                        # cache while the lock was released.  since the link
-                        # update is already done, we need only return the
-                        # computed result and update the count of misses.
                         pass
                     elif _len(cache) >= maxsize:
-                        # use the old root to store the new key and result
                         oldroot = root
                         oldroot[KEY] = key
                         oldroot[RESULT] = result
-                        # empty the oldest link and make it the new root
                         root = nonlocal_root[0] = oldroot[NEXT]
                         oldkey = root[KEY]
                         oldvalue = root[RESULT]
                         root[KEY] = root[RESULT] = None
-                        # now update the cache dictionary for the new links
                         del cache[oldkey]
                         cache[key] = oldroot
                     else:
-                        # put result in a new link at the front of the list
                         last = root[PREV]
                         link = [last, root, key, result]
                         last[NEXT] = root[PREV] = cache[key] = link
@@ -917,12 +816,10 @@ def lru_cache(maxsize=100, typed=False):
                 return result
 
         def cache_info():
-            """Report cache statistics"""
             with lock:
                 return _CacheInfo(stats[HITS], stats[MISSES], maxsize, len(cache))
 
         def cache_clear():
-            """Clear the cache and cache statistics"""
             with lock:
                 cache.clear()
                 root = nonlocal_root[0]
@@ -935,14 +832,12 @@ def lru_cache(maxsize=100, typed=False):
         return update_wrapper(wrapper, user_function)
 
     return decorating_function
-### End of backported lru_cache
 
 if sys.version_info[:2] >= (3, 3):
-    # 3.2 has an lru_cache with an incompatible API
     from functools import lru_cache
 
 try:
     from itertools import filterfalse
-except ImportError:  # Python 2.7
+except ImportError:
     def filterfalse(pred, itr):
         return filter(lambda x: not pred(x), itr)

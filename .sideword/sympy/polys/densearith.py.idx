@@ -1,0 +1,3 @@
+sideword/1  sympy/polys/densearith.py  2 records  ~80 tok
+<module>                           doc   1L
+dup_mul#if:n < 100/else/assign:n2  lead  3L

@@ -113,7 +113,6 @@ class SparseMatrix(MatrixBase):
 
         self._smat = {}
 
-        # autosizing
         if len(args) == 2 and args[0] is None:
             args = (None,) + args
         if len(args) == 3:
@@ -136,13 +135,10 @@ class SparseMatrix(MatrixBase):
                             self._smat[i, j] = value
             elif isinstance(args[2], (dict, Dict)):
                 def update(i, j, v):
-                    # update self._smat and make sure there are
-                    # no collisions
                     if v:
                         if (i, j) in self._smat and v != self._smat[i, j]:
                             raise ValueError('collision at %s' % ((i, j),))
                         self._smat[i, j] = v
-                # manual copy, copy.deepcopy() doesn't work
                 for key, v in args[2].items():
                     r, c = key
                     if isinstance(v, SparseMatrix):
@@ -172,7 +168,7 @@ class SparseMatrix(MatrixBase):
                             value = self._sympify(flat_list[i*self.cols + j])
                             if value:
                                 self._smat[i, j] = value
-            if self.rows is None:  # autosizing
+            if self.rows is None:
                 k = self._smat.keys()
                 self.rows = max([i[0] for i in k]) + 1 if k else 0
                 self.cols = max([i[1] for i in k]) + 1 if k else 0
@@ -185,7 +181,6 @@ class SparseMatrix(MatrixBase):
                             range: %s''' % ((i, j), (r - 1, c - 1))))
         else:
             if (len(args) == 1 and isinstance(args[0], (list, tuple))):
-                # list of values or lists
                 v = args[0]
                 c = 0
                 for i, row in enumerate(v):
@@ -198,7 +193,6 @@ class SparseMatrix(MatrixBase):
                 self.rows = len(v) if c else 0
                 self.cols = c
             else:
-                # handle full matrix forms with _handle_creation_inputs
                 r, c, _list = Matrix._handle_creation_inputs(*args)
                 self.rows = r
                 self.cols = c
@@ -230,7 +224,6 @@ class SparseMatrix(MatrixBase):
                 return self._smat.get((i, j), S.Zero)
             except (TypeError, IndexError):
                 if isinstance(i, slice):
-                    # XXX remove list() when PY2 support is dropped
                     i = list(range(self.rows))[i]
                 elif is_sequence(i):
                     pass
@@ -242,7 +235,6 @@ class SparseMatrix(MatrixBase):
                         raise IndexError('Row index out of bounds')
                     i = [i]
                 if isinstance(j, slice):
-                    # XXX remove list() when PY2 support is dropped
                     j = list(range(self.cols))[j]
                 elif is_sequence(j):
                     pass
@@ -255,7 +247,6 @@ class SparseMatrix(MatrixBase):
                     j = [j]
                 return self.extract(i, j)
 
-        # check for single arg, like M[:] or M[3]
         if isinstance(key, slice):
             lo, hi = key.indices(len(self))[:2]
             L = []
@@ -271,18 +262,13 @@ class SparseMatrix(MatrixBase):
         raise NotImplementedError()
 
     def _cholesky_solve(self, rhs):
-        # for speed reasons, this is not uncommented, but if you are
-        # having difficulties, try uncommenting to make sure that the
-        # input matrix is symmetric
 
-        #assert self.is_symmetric()
         L = self._cholesky_sparse()
         Y = L._lower_triangular_solve(rhs)
         rv = L.T._upper_triangular_solve(Y)
         return rv
 
     def _cholesky_sparse(self):
-        """Algorithm for numeric Cholesky factorization of a sparse matrix."""
         Crowstruc = self.row_structure_symbolic_cholesky()
         C = self.zeros(self.rows)
         for i in range(len(Crowstruc)):
@@ -316,7 +302,6 @@ class SparseMatrix(MatrixBase):
         return C
 
     def _diagonal_solve(self, rhs):
-        "Diagonal solve."
         return self._new(self.rows, 1, lambda i, j: rhs[i, 0] / self[i, i])
 
     def _eval_inverse(self, **kwargs):
@@ -375,8 +360,6 @@ class SparseMatrix(MatrixBase):
         return self.applyfunc(lambda x: Abs(x))
 
     def _eval_add(self, other):
-        """If `other` is a SparseMatrix, add efficiently. Otherwise,
-        do standard addition."""
         if not isinstance(other, SparseMatrix):
             return self + self._new(other)
 
@@ -392,13 +375,11 @@ class SparseMatrix(MatrixBase):
         if not isinstance(other, SparseMatrix):
             other = SparseMatrix(other)
         new_smat = {}
-        # make room for the new rows
         for key, val in self._smat.items():
             row, col = key
             if col >= icol:
                 col += other.cols
             new_smat[row, col] = val
-        # add other's keys
         for key, val in other._smat.items():
             row, col = key
             new_smat[row, col + icol] = val
@@ -413,20 +394,15 @@ class SparseMatrix(MatrixBase):
         ucol = list(uniq(colsList))
         smat = {}
         if len(urow)*len(ucol) < len(self._smat):
-            # there are fewer elements requested than there are elements in the matrix
             for i, r in enumerate(urow):
                 for j, c in enumerate(ucol):
                     smat[i, j] = self._smat.get((r, c), 0)
         else:
-            # most of the request will be zeros so check all of self's entries,
-            # keeping only the ones that are desired
             for rk, ck in self._smat:
                 if rk in urow and ck in ucol:
                     smat[urow.index(rk), ucol.index(ck)] = self._smat[rk, ck]
 
         rv = self._new(len(urow), len(ucol), smat)
-        # rv is nominally correct but there might be rows/cols
-        # which require duplication
         if len(rowsList) != len(urow):
             for i, r in enumerate(rowsList):
                 i_previous = rowsList.index(r)
@@ -445,9 +421,6 @@ class SparseMatrix(MatrixBase):
         return cls._new(rows, cols, entries)
 
     def _eval_has(self, *patterns):
-        # if the matrix has any zeros, see if S.Zero
-        # has the pattern.  If _smat is full length,
-        # the matrix has no zeros.
         zhas = S.Zero.has(*patterns)
         if len(self._smat) == self.rows*self.cols:
             zhas = False
@@ -463,12 +436,9 @@ class SparseMatrix(MatrixBase):
         return len(diff.values()) == 0
 
     def _eval_matrix_mul(self, other):
-        """Fast multiplication exploiting the sparsity of the matrix."""
         if not isinstance(other, SparseMatrix):
             return self*self._new(other)
 
-        # if we made it here, we're both sparse matrices
-        # create quick lookups for rows and cols
         row_lookup = defaultdict(dict)
         for (i,j), val in self._smat.items():
             row_lookup[i][j] = val
@@ -479,8 +449,6 @@ class SparseMatrix(MatrixBase):
         smat = {}
         for row in row_lookup.keys():
             for col in col_lookup.keys():
-                # find the common indices of non-zero entries.
-                # these are the only things that need to be multiplied.
                 indices = set(col_lookup[col].keys()) & set(row_lookup[row].keys())
                 if indices:
                     val = sum(row_lookup[row][k]*col_lookup[col][k] for k in indices)
@@ -491,13 +459,11 @@ class SparseMatrix(MatrixBase):
         if not isinstance(other, SparseMatrix):
             other = SparseMatrix(other)
         new_smat = {}
-        # make room for the new rows
         for key, val in self._smat.items():
             row, col = key
             if row >= irow:
                 row += other.rows
             new_smat[row, col] = val
-        # add other's keys
         for key, val in other._smat.items():
             row, col = key
             new_smat[row + irow, col] = val
@@ -537,19 +503,13 @@ class SparseMatrix(MatrixBase):
         return cls._new(rows, cols, {})
 
     def _LDL_solve(self, rhs):
-        # for speed reasons, this is not uncommented, but if you are
-        # having difficulties, try uncommenting to make sure that the
-        # input matrix is symmetric
 
-        #assert self.is_symmetric()
         L, D = self._LDL_sparse()
         Z = L._lower_triangular_solve(rhs)
         Y = D._diagonal_solve(Z)
         return L.T._upper_triangular_solve(Y)
 
     def _LDL_sparse(self):
-        """Algorithm for numeric LDL factization, exploiting sparse structure.
-        """
         Lrowstruc = self.row_structure_symbolic_cholesky()
         L = self.eye(self.rows)
         D = self.zeros(self.rows, self.cols)
@@ -571,7 +531,7 @@ class SparseMatrix(MatrixBase):
                             break
                     L[i, j] -= summ
                     L[i, j] /= D[j, j]
-                else: # i == j
+                else:
                     D[i, i] = self[i, i]
                     summ = 0
                     for k in Lrowstruc[i]:
@@ -584,9 +544,6 @@ class SparseMatrix(MatrixBase):
         return L, D
 
     def _lower_triangular_solve(self, rhs):
-        """Fast algorithm for solving a lower-triangular system,
-        exploiting the sparsity of the given matrix.
-        """
         rows = [[] for i in range(self.rows)]
         for i, j, v in self.row_list():
             if i > j:
@@ -600,14 +557,9 @@ class SparseMatrix(MatrixBase):
 
     @property
     def _mat(self):
-        """Return a list of matrix elements.  Some routines
-        in DenseMatrix use `_mat` directly to speed up operations."""
         return list(self)
 
     def _upper_triangular_solve(self, rhs):
-        """Fast algorithm for solving an upper-triangular system,
-        exploiting the sparsity of the given matrix.
-        """
         rows = [[] for i in range(self.rows)]
         for i, j, v in self.row_list():
             if i < j:
@@ -652,7 +604,6 @@ class SparseMatrix(MatrixBase):
         return out
 
     def as_immutable(self):
-        """Returns an Immutable version of this Matrix."""
         from .immutable import ImmutableSparseMatrix
         return ImmutableSparseMatrix(self)
 
@@ -793,15 +744,13 @@ class SparseMatrix(MatrixBase):
         Jeroen Van Grondelle (1999)
         http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.39.7582
         """
-        # Algorithm 2.4, p 17 of reference
 
-        # get the indices of the elements that are non-zero on or below diag
         R = [[] for r in range(self.rows)]
         for r, c, _ in self.row_list():
             if c <= r:
                 R[r].append(c)
 
-        inf = len(R)  # nothing will be this large
+        inf = len(R)
         parent = [inf]*self.rows
         virtual = [inf]*self.rows
         for r in range(self.rows):
@@ -815,7 +764,6 @@ class SparseMatrix(MatrixBase):
         return R, parent
 
     def nnz(self):
-        """Returns the number of non-zero elements in Matrix."""
         return len(self._smat)
 
     def row_list(self):
@@ -866,7 +814,7 @@ class SparseMatrix(MatrixBase):
         """
 
         R, parent = self.liupc()
-        inf = len(R)  # this acts as infinity
+        inf = len(R)
         Lrow = copy.deepcopy(R)
         for k in range(self.rows):
             for j in R[k]:
@@ -877,7 +825,6 @@ class SparseMatrix(MatrixBase):
         return Lrow
 
     def scalar_multiply(self, scalar):
-        "Scalar element-wise multiplication"
         M = self.zeros(*self.shape)
         if scalar:
             for i in self._smat:
@@ -946,10 +893,6 @@ class SparseMatrix(MatrixBase):
         return (t*self).inv(method=method)*t*rhs
 
     def solve(self, rhs, method='LDL'):
-        """Return solution to self*soln = rhs using given inversion method.
-
-        For a list of possible inversion methods, see the .inv() docstring.
-        """
         if not self.is_square:
             if self.rows < self.cols:
                 raise ValueError('Under-determined system.')
@@ -1105,7 +1048,6 @@ class MutableSparseMatrix(SparseMatrix, MatrixBase):
         >>> C == A.row_insert(A.rows, Matrix(B))
         True
         """
-        # A null matrix can always be stacked (see  #10770)
         if self.rows == 0 and self.cols != other.cols:
             return self._new(0, other.cols, []).col_join(other)
 
@@ -1188,7 +1130,6 @@ class MutableSparseMatrix(SparseMatrix, MatrixBase):
         self.copyin_matrix(key, Matrix(value))
 
     def copyin_matrix(self, key, value):
-        # include this here because it's not part of BaseMatrix
         rlo, rhi, clo, chi = self.key2bounds(key)
         shape = value.shape
         dr, dc = rhi - rlo, chi - clo
@@ -1313,7 +1254,6 @@ class MutableSparseMatrix(SparseMatrix, MatrixBase):
         >>> C == A.col_insert(A.cols, B)
         True
         """
-        # A null matrix can always be stacked (see  #10770)
         if self.cols == 0 and self.rows != other.rows:
             return self._new(other.rows, 0, []).row_join(other)
 

@@ -1,12 +1,3 @@
-"""
-Finite Discrete Random Variables Module
-
-See Also
-========
-sympy.stats.frv_types
-sympy.stats.rv
-sympy.stats.crv
-"""
 from __future__ import print_function, division
 
 from itertools import product
@@ -21,17 +12,7 @@ from sympy.core.containers import Dict
 import random
 
 class FiniteDensity(dict):
-    """
-    A domain with Finite Density.
-    """
     def __call__(self, item):
-        """
-        Make instance of a class callable.
-
-        If item belongs to current instance of a class, return it.
-
-        Otherwise, return 0.
-        """
         item = sympify(item)
         if item in self:
             return self[item]
@@ -40,17 +21,9 @@ class FiniteDensity(dict):
 
     @property
     def dict(self):
-        """
-        Return item as dictionary.
-        """
         return dict(self)
 
 class FiniteDomain(RandomDomain):
-    """
-    A domain with discrete finite support
-
-    Represented using a FiniteSet.
-    """
     is_Finite = True
 
     @property
@@ -76,11 +49,6 @@ class FiniteDomain(RandomDomain):
 
 
 class SingleFiniteDomain(FiniteDomain):
-    """
-    A FiniteDomain over a single symbol/set
-
-    Example: The possibilities of a *single* die roll.
-    """
 
     def __new__(cls, symbol, set):
         if not isinstance(set, FiniteSet):
@@ -113,11 +81,6 @@ class SingleFiniteDomain(FiniteDomain):
 
 
 class ProductFiniteDomain(ProductDomain, FiniteDomain):
-    """
-    A Finite domain consisting of several other FiniteDomains
-
-    Example: The possibilities of the rolls of three independent dice
-    """
 
     def __iter__(self):
         proditer = product(*self.domains)
@@ -129,23 +92,11 @@ class ProductFiniteDomain(ProductDomain, FiniteDomain):
 
 
 class ConditionalFiniteDomain(ConditionalDomain, ProductFiniteDomain):
-    """
-    A FiniteDomain that has been restricted by a condition
-
-    Example: The possibilities of a die roll under the condition that the
-    roll is even.
-    """
 
     def __new__(cls, domain, condition):
-        """
-        Create a new instance of ConditionalFiniteDomain class
-        """
         if condition is True:
             return domain
         cond = rv_subs(condition)
-        # Check that we aren't passed a condition like die1 == z
-        # where 'z' is a symbol that we don't know about
-        # We will never be able to test this equality through iteration
         if not cond.free_symbols.issubset(domain.free_symbols):
             raise ValueError('Condition "%s" contains foreign symbols \n%s.\n' % (
                 condition, tuple(cond.free_symbols - domain.free_symbols)) +
@@ -156,11 +107,6 @@ class ConditionalFiniteDomain(ConditionalDomain, ProductFiniteDomain):
 
 
     def _test(self, elem):
-        """
-        Test the value. If value is boolean, return it. If value is equality
-        relational (two objects are equal), return it with left-hand side
-        being equal to right-hand side. Otherwise, raise ValueError exception.
-        """
         val = self.condition.xreplace(dict(elem))
         if val in [True, False]:
             return val
@@ -227,17 +173,9 @@ class SingleFiniteDistribution(Basic, NamedArgsMixin):
         return other in self.set
 
 
-#=============================================
-#=========  Probability Space  ===============
-#=============================================
 
 
 class FinitePSpace(PSpace):
-    """
-    A Finite Probability Space
-
-    Represents the probabilities of a finite number of events.
-    """
     is_Finite = True
 
     def __new__(cls, domain, density):
@@ -321,35 +259,18 @@ class FinitePSpace(PSpace):
         return FinitePSpace(domain, density)
 
     def sample(self):
-        """
-        Internal sample method
-
-        Returns dictionary mapping RandomSymbol to realization value.
-        """
         expr = Tuple(*self.values)
         cdf = self.sorted_cdf(expr, python_float=True)
 
         x = random.uniform(0, 1)
-        # Find first occurrence with cumulative probability less than x
-        # This should be replaced with binary search
         for value, cum_prob in cdf:
             if x < cum_prob:
-                # return dictionary mapping RandomSymbols to values
                 return dict(list(zip(expr, value)))
 
         assert False, "We should never have gotten to this point"
 
 
 class SingleFinitePSpace(SinglePSpace, FinitePSpace):
-    """
-    A single finite probability space
-
-    Represents the probabilities of a set of random events that can be
-    attributed to a single variable/symbol.
-
-    This class is implemented by many of the standard FiniteRV types such as
-    Die, Bernoulli, Coin, etc....
-    """
     @property
     def domain(self):
         return SingleFiniteDomain(self.symbol, self.distribution.set)
@@ -362,9 +283,6 @@ class SingleFinitePSpace(SinglePSpace, FinitePSpace):
 
 
 class ProductFinitePSpace(IndependentProductPSpace, FinitePSpace):
-    """
-    A collection of several independent finite probability spaces
-    """
     @property
     def domain(self):
         return ProductFiniteDomain(*[space.domain for space in self.spaces])

@@ -1,17 +1,3 @@
-"""
-Finite Discrete Random Variables - Prebuilt variable types
-
-Contains
-========
-FiniteRV
-DiscreteUniform
-Die
-Bernoulli
-Coin
-Binomial
-Hypergeometric
-Rademacher
-"""
 
 from __future__ import print_function, division
 
@@ -128,7 +114,7 @@ class DieDistribution(SingleFiniteDistribution):
     @property
     @cacheit
     def dict(self):
-        as_int(self.sides) # Check that self.sides can be converted to an integer
+        as_int(self.sides)
         return super(DieDistribution, self).dict
 
     @property

@@ -1,0 +1,14 @@
+sideword/1  sympy/stats/joint_rv_types.py  13 records  ~640 tok
+multivariate_rv                                           lead  5L
+JointRV#assign:symbol                                     lead  1L
+MultivariateNormalDistribution                            lead  2L
+MultivariateNormalDistribution.check#call:_value_check~2  lead  1L
+MultivariateLaplaceDistribution                           lead  2L
+MultivariateLaplaceDistribution.check#call:_value_check~2 lead  1L
+MultivariateTDistribution                                 lead  2L
+MultivariateTDistribution.check#call:_value_check~2       lead  1L
+MultivariateT                                             doc   16L
+NormalGammaDistribution                                   lead  2L
+NormalGammaDistribution.marginal_distribution#if:indices[0] == 0/assign:x lead  2L
+NormalGammaDistribution.marginal_distribution#import:sympy.stats.crv_types lead  1L
+NormalGamma                                               doc   18L

@@ -1,0 +1,7 @@
+sideword/1  sympy/logic/algorithms/dpll.py  6 records  ~160 tok
+<module>                              doc   9L
+dpll#assign:P, value~1                lead  1L
+dpll#assign:unknown_clauses           lead  1L
+dpll_int_repr#assign:P, value~1       lead  1L
+dpll_int_repr#assign:unknown_clauses  lead  1L
+pl_true_int_repr                      lead  1L

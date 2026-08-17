@@ -35,8 +35,6 @@ class Inverse(MatPow):
     exp = S(-1)
 
     def __new__(cls, mat, exp=S(-1)):
-        # exp is there to make it consistent with
-        # inverse.func(*inverse.args) == inverse
         mat = _sympify(mat)
         if not mat.is_Matrix:
             raise TypeError("mat should be a matrix")

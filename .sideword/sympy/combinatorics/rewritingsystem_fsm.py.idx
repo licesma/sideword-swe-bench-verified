@@ -1,0 +1,6 @@
+sideword/1  sympy/combinatorics/rewritingsystem_fsm.py  5 records  ~430 tok
+State                   doc    10L
+State.add_transition    doc    8L
+StateMachine            doc    7L
+StateMachine.states     trail  1L
+StateMachine.add_state  doc    9L

@@ -1,0 +1,12 @@
+sideword/1  examples/all.py  11 records  ~290 tok
+this_file                       lead  1L
+__import__                      doc   5L
+__import__#try~1                lead  1L
+__import__#assign:module_name   lead  2L
+__import__#try~2/finally/if:fp  lead  1L
+load_example_module             doc   1L
+run_examples                    doc   5L
+run_example                     doc   4L
+suppress_output                 doc   1L
+show_summary                    doc   1L
+main                            doc   1L

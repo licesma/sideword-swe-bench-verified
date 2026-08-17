@@ -1,0 +1,8 @@
+sideword/1  sympy/assumptions/handlers/common.py  7 records  ~150 tok
+AskHandler                    doc   1L
+CommonHandler                 doc   1L
+AskCommutativeHandler         doc   3L
+AskCommutativeHandler.Symbol  doc   1L
+TautologicalHandler           doc   1L
+test_closed_group             lead  1L
+test_closed_group             doc   4L

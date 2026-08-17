@@ -1,0 +1,5 @@
+sideword/1  sympy/printing/dot.py  4 records  ~140 tok
+purestr                                      lead  1L
+purestr                                      doc   1L
+dotedges#if:atom(expr)/else/assign:expr_str  lead  2L
+dotprint#assign:graphstyle                   lead  3L

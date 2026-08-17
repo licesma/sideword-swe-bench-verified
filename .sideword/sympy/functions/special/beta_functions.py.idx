@@ -1,0 +1,4 @@
+sideword/1  sympy/functions/special/beta_functions.py  3 records  ~100 tok
+beta                                                   lead  3L
+beta.fdiff#if:argindex == 1/return                     lead  1L
+beta.fdiff#if:argindex == 1/elif:argindex == 2/return  lead  1L

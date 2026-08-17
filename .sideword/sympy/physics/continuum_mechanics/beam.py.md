@@ -1,0 +1,325 @@
+---
+style: plain
+---
+
+## <module> {doc}
+
+This module can be used to solve 2D beam bending problems with
+singularity functions in mechanics.
+
+
+## Beam.__init__ {doc}
+Initializes the class.
+
+        Parameters
+        ==========
+        length : Sympifyable
+            A Symbol or value representing the Beam's length.
+        elastic_modulus : Sympifyable
+            A SymPy expression representing the Beam's Modulus of Elasticity.
+            It is a measure of the stiffness of the Beam material. It can
+            also be a continuous function of position along the beam.
+        second_moment : Sympifyable
+            A SymPy expression representing the Beam's Second moment of area.
+            It is a geometrical property of an area which reflects how its
+            points are distributed with respect to its neutral axis. It can
+            also be a continuous function of position along the beam.
+        variable : Symbol, optional
+            A Symbol object that will be used as the variable along the beam
+            while representing the load, shear, moment, slope and deflection
+            curve. By default, it is set to ``Symbol('x')``.
+        base_char : String, optional
+            A String that will be used as base character to generate sequential
+            symbols for integration constants in cases where boundary conditions
+            are not sufficient to solve them.
+        
+
+## Beam.reaction_loads {doc}
+ Returns the reaction forces in a dictionary.
+
+## Beam.length~1 {doc}
+Length of the Beam.
+
+## Beam.elastic_modulus~1 {doc}
+Young's Modulus of the Beam. 
+
+## Beam.second_moment~1 {doc}
+Second moment of area of the Beam. 
+
+## Beam.apply_load#if:end/assign:f {lead}
+NOTE : A Taylor series can be used to define the summation of
+singularity functions that subtract from the load past the end
+point such that it evaluates to zero past 'end'.
+
+## Beam.remove_load#if:end/if:order.is_negative {lead}
+TODO : This is essentially duplicate code wrt to apply_load,
+would be better to move it to one location and both methods use
+it.
+
+## Beam.remove_load#if:end/assign:f {lead}
+NOTE : A Taylor series can be used to define the summation of
+singularity functions that subtract from the load past the end
+point such that it evaluates to zero past 'end'.
+
+## Beam._solve_hinge_beams#assign:load_1~1 {trail}
+Load equation on first segment of composite beam
+
+## Beam._solve_hinge_beams#assign:load_2~1 {trail}
+Load equation on second segment of composite beam
+
+## Beam._solve_hinge_beams#for:load in self.applied_loads {lead}
+Distributing load on both segments
+
+## Beam._solve_hinge_beams#assign:h/arg:'h' {trail}
+Force due to hinge
+
+## Beam._solve_hinge_beams#call:eq.append~5/arg:def_1.subs(x, l) - def_2.subs(x, 0) {trail}
+Deflection of both the segments at hinge would be equal
+
+## Beam._solve_hinge_beams#assign:slope_1~2 {lead}
+Substituting constants and reactional load and moments with their corresponding values
+
+## Beam.max_shear_force {doc}
+Returns maximum Shear force and its coordinate
+        in the Beam object.
+
+## Beam.max_shear_force#assign:singularity~1 {trail}
+Points at which shear function changes
+
+## Beam.max_shear_force#for:term in terms/if:isinstance(term, Mul)/assign:term {trail}
+SingularityFunction in the term
+
+## Beam.max_shear_force#assign:intervals {trail}
+List of Intervals with discrete value of shear force
+
+## Beam.max_shear_force#assign:shear_values~1 {trail}
+List of values of shear force in each interval
+
+## Beam.max_shear_force#for:i, s in enumerate(singularity)/try/except:NotImplementedError {lead}
+If shear force in a particular Interval has zero or constant
+slope, then above block gives NotImplementedError as
+solve can't represent Interval solutions.
+
+## Beam.max_shear_force#for:i, s in enumerate(singularity)/try/except:NotImplementedError/if:shear_curve.subs(x, (singularity[i-1] + s)/2) == (initial_shear + final_shear)/2 and initial_shear != final_shear {lead}
+If shear_curve has a constant slope(it is a line).
+
+## Beam.max_shear_force#for:i, s in enumerate(singularity)/try/except:NotImplementedError/if:shear_curve.subs(x, (singularity[i-1] + s)/2) == (initial_shear + final_shear)/2 and initial_shear != final_shear/else {trail}
+shear_curve has same value in whole Interval
+
+## Beam.max_bmoment {doc}
+Returns maximum Shear force and its coordinate
+        in the Beam object.
+
+## Beam.max_bmoment#assign:singularity~1 {trail}
+Points at which bending moment changes
+
+## Beam.max_bmoment#for:term in terms/if:isinstance(term, Mul)/assign:term {trail}
+SingularityFunction in the term
+
+## Beam.max_bmoment#assign:intervals {trail}
+List of Intervals with discrete value of bending moment
+
+## Beam.max_bmoment#assign:moment_values~1 {trail}
+List of values of bending moment in each interval
+
+## Beam.max_bmoment#for:i, s in enumerate(singularity)/try/except:NotImplementedError {lead}
+If bending moment in a particular Interval has zero or constant
+slope, then above block gives NotImplementedError as solve
+can't represent Interval solutions.
+
+## Beam.max_bmoment#for:i, s in enumerate(singularity)/try/except:NotImplementedError/if:bending_curve.subs(x, (singularity[i-1] + s)/2) == (initial_moment + final_moment)/2 and initial_moment != final_moment {lead}
+If bending_curve has a constant slope(it is a line).
+
+## Beam.max_bmoment#for:i, s in enumerate(singularity)/try/except:NotImplementedError/if:bending_curve.subs(x, (singularity[i-1] + s)/2) == (initial_moment + final_moment)/2 and initial_moment != final_moment/else {trail}
+bending_curve has same value in whole Interval
+
+## Beam.point_cflexure#assign:moment_curve {lead}
+To restrict the range within length of the Beam
+
+## Beam.deflection#if:not self._boundary_conditions['deflection'] and not self._boundary_conditions['slope']/elif:not self._boundary_conditions['slope'] and self._boundary_conditions['deflection']/assign:C3, C4/arg:base_char + '3:5' {trail}
+Integration constants
+
+## Beam.max_deflection {doc}
+
+        Returns point of max deflection and its coresponding deflection value
+        in a Beam object.
+        
+
+## Beam.max_deflection#assign:slope_curve {lead}
+To restrict the range within length of the Beam
+
+## Beam.plot_loading_results#assign:shear {lead}
+As we are using matplotlib directly in this method, we need to change
+SymPy methods to numpy functions.
+
+## Beam.plot_loading_results#assign:fig, axs {lead}
+Creating a grid for subplots with 2 rows and 2 columns
+
+## Beam.plot_loading_results#call:axs[0].plot {lead}
+axs is a 2D-numpy array containing axes
+
+## Beam.plot_loading_results#call:fig.tight_layout {trail}
+For better spacing between subplots
+
+## Beam3D.__init__ {doc}
+Initializes the class.
+
+        Parameters
+        ==========
+        length : Sympifyable
+            A Symbol or value representing the Beam's length.
+        elastic_modulus : Sympifyable
+            A SymPy expression representing the Beam's Modulus of Elasticity.
+            It is a measure of the stiffness of the Beam material.
+        shear_modulus : Sympifyable
+            A SymPy expression representing the Beam's Modulus of rigidity.
+            It is a measure of rigidity of the Beam material.
+        second_moment : Sympifyable or list
+            A list of two elements having SymPy expression representing the
+            Beam's Second moment of area. First value represent Second moment
+            across y-axis and second across z-axis.
+            Single SymPy expression can be passed if both values are same
+        area : Sympifyable
+            A SymPy expression representing the Beam's cross-sectional area
+            in a plane prependicular to length of the Beam.
+        variable : Symbol, optional
+            A Symbol object that will be used as the variable along the beam
+            while representing the load, shear, moment, slope and deflection
+            curve. By default, it is set to ``Symbol('x')``.
+        
+
+## Beam3D.shear_modulus~1 {doc}
+Young's Modulus of the Beam. 
+
+## Beam3D.second_moment~1 {doc}
+Second moment of area of the Beam. 
+
+## Beam3D.area~1 {doc}
+Cross-sectional area of the Beam. 
+
+## Beam3D.load_vector {doc}
+
+        Returns a three element list representing the load vector.
+        
+
+## Beam3D.moment_load_vector {doc}
+
+        Returns a three element list representing moment loads on Beam.
+        
+
+## Beam3D.apply_load {doc}
+
+        This method adds up the force load to a particular beam object.
+
+        Parameters
+        ==========
+        value : Sympifyable
+            The magnitude of an applied load.
+        dir : String
+            Axis along which load is applied.
+        order : Integer
+            The order of the applied load.
+            - For point loads, order=-1
+            - For constant distributed load, order=0
+            - For ramp loads, order=1
+            - For parabolic ramp loads, order=2
+            - ... so on.
+        
+
+## Beam3D.apply_moment_load {doc}
+
+        This method adds up the moment loads to a particular beam object.
+
+        Parameters
+        ==========
+        value : Sympifyable
+            The magnitude of an applied moment.
+        dir : String
+            Axis along which moment is applied.
+        order : Integer
+            The order of the applied load.
+            - For point moments, order=-2
+            - For constant distributed moment, order=-1
+            - For ramp moments, order=0
+            - For parabolic ramp moments, order=1
+            - ... so on.
+        
+
+## Beam3D.solve_for_reaction_loads#for:i in range(3)/for:key in sol_dict {lead}
+Check if any of the evaluated rection exists in another direction
+and if it exists then it should have same value.
+
+## Beam3D.shear_force {doc}
+
+        Returns a list of three expressions which represents the shear force
+        curve of the Beam object along all three axes.
+        
+
+## Beam3D.axial_force {doc}
+
+        Returns expression of Axial shear force present inside the Beam object.
+        
+
+## Beam3D.bending_moment {doc}
+
+        Returns a list of three expressions which represents the bending moment
+        curve of the Beam object along all three axes.
+        
+
+## Beam3D.torsional_moment {doc}
+
+        Returns expression of Torsional moment present inside the Beam object.
+        
+
+## Beam3D.solve_slope_deflection#assign:eq {lead}
+Finding deflection along x-axis(and corresponding slope value by differentiating it)
+Equation used: Derivative(E*A*Derivative(def_x(x), x), x) + load_x = 0
+
+## Beam3D.solve_slope_deflection#assign:C1 {lead}
+Solving constants originated from dsolve
+
+## Beam3D.solve_slope_deflection#assign:C_i {lead}
+Finding deflection along y-axis and slope across z-axis. System of equation involved:
+1: Derivative(E*I_z*Derivative(theta_z(x), x), x) + G*A*(Derivative(defl_y(x), x) - theta_z(x)) + moment_z = 0
+2: Derivative(G*A*(Derivative(defl_y(x), x) - theta_z(x)), x) + load_y = 0
+
+## Beam3D.solve_slope_deflection#assign:eq1~1 {lead}
+Substitute value of `G*A*(Derivative(defl_y(x), x) - theta_z(x))` from (2) in (1)
+
+## Beam3D.solve_slope_deflection#assign:constants~2 {lead}
+Solve for constants originated from using dsolve on eq1
+
+## Beam3D.solve_slope_deflection#assign:eq2~1 {lead}
+Put value of slope obtained back in (2) to solve for `C_i` and find deflection across y-axis
+
+## Beam3D.solve_slope_deflection#assign:constants~3 {lead}
+Solve for constants originated from using dsolve on eq2
+
+## Beam3D.solve_slope_deflection#assign:eq1~2 {lead~1}
+Finding deflection along z-axis and slope across y-axis. System of equation involved:
+1: Derivative(E*I_y*Derivative(theta_y(x), x), x) - G*A*(Derivative(defl_z(x), x) + theta_y(x)) + moment_y = 0
+2: Derivative(G*A*(Derivative(defl_z(x), x) + theta_y(x)), x) + load_z = 0
+
+## Beam3D.solve_slope_deflection#assign:eq1~2 {lead~2}
+Substitute value of `G*A*(Derivative(defl_y(x), x) + theta_z(x))` from (2) in (1)
+
+## Beam3D.solve_slope_deflection#assign:constants~4 {lead}
+Solve for constants originated from using dsolve on eq1
+
+## Beam3D.solve_slope_deflection#assign:eq2~2 {lead}
+Put value of slope obtained back in (2) to solve for `C_i` and find deflection across z-axis
+
+## Beam3D.solve_slope_deflection#assign:constants~5 {lead}
+Solve for constants originated from using dsolve on eq2
+
+## Beam3D.slope {doc}
+
+        Returns a three element list representing slope of deflection curve
+        along all the three axes.
+        
+
+## Beam3D.deflection {doc}
+
+        Returns a three element list representing deflection curve along all
+        the three axes.
+        

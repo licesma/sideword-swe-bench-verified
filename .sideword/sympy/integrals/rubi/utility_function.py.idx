@@ -1,0 +1,209 @@
+sideword/1  sympy/integrals/rubi/utility_function.py  208 records  ~8420 tok
+<module>                                                  doc     5L
+rubi_unevaluated_expr                                     doc     4L
+Int                                                       doc     3L
+Scan#for:i in expr                                        lead    1L
+MapAnd#if:x                                               lead    1L
+NFreeQ                                                    doc     3L
+NFreeQ#return                                             post    1L
+IntPart#if:ProductQ(u)                                    lead    1L
+FracPart#if:ProductQ(u)                                   lead    1L
+Subst#if:a.has(Function('Integrate'))/assign:a            lead    1L
+Subst#return/arg:x                                        post    1L
+SqrtNumberQ#if:PowerQ(expr)                               lead    1L
+IntLinearcQ#return                                        lead    1L
+IntegerPowerQ#if:isinstance(u, sym_exp)                   trail   1L
+AtomQ#if:expr in [None, True, False, _E]                  trail   1L
+AtomQ#if:expr in [None, True, False, _E]/else             lead    2L
+InverseFunctionQ#return                                   lead    1L
+TrigHyperbolicFreeQ#if:AtomQ(u)                           lead    1L
+InverseFunctionFreeQ#if:AtomQ(u)                          lead    1L
+PolynomialQ#if:isinstance(x, Pow)/if:isinstance(x.exp, Integer)/elif:isinstance(x.exp, (Float, Rational)) trail   1L
+QuadraticQ#if:ListQ(u)                                    lead    1L
+LinearPairQ#return                                        lead    1L
+TrinomialParts#assign:u                                   lead    1L
+TrinomialParts#if:PolynomialQ(u, x)/if:len(lst)<3 or EvenQ(sympify(len(lst))) or ZeroQ((len(lst)+1)/2) post~1  1L
+TrinomialParts#if:PolynomialQ(u, x)/if:len(lst)<3 or EvenQ(sympify(len(lst))) or ZeroQ((len(lst)+1)/2) post~2  1L
+TrinomialParts#if:PolynomialQ(u, x)/if:len(lst)<3 or EvenQ(sympify(len(lst))) or ZeroQ((len(lst)+1)/2) post~3  1L
+PolyQ#if:ListQ(u)                                         lead    1L
+EvenQ#return                                              lead    1L
+OddQ#param:u                                              post    1L
+PerfectSquareQ#if:RationalQ(u)                            lead    2L
+PosQ#return                                               lead    1L
+ExpandLinearProduct#if:FreeQ([a, b], x) and PolynomialQ(u, x) lead    1L
+NumericFactor#if:NumberQ(u)                               lead    1L
+MakeAssocList#if:alst is None                             lead    2L
+MakeAssocList#if:AtomQ(u)/elif:FreeQ(u, x)/for:i in alst/if:PowerQ(i)/elif:len(i.args) > 1 trail   1L
+GensymSubst#if:alst is None                               lead    1L
+GensymSubst#if:AtomQ(u)/elif:FreeQ(u, x)/for:i in alst/if:PowerQ(i)/elif:len(i.args) > 1 trail   1L
+KernelSubst#if:AtomQ(u)                                   lead    1L
+KernelSubst#if:AtomQ(u)/if:tmp == []/elif:len(tmp[0].args) > 1 trail   1L
+MatchQ#assign:match                                       lead    1L
+FreeFactors#if:ProductQ(u)                                lead    1L
+NonfreeTerms#if:SumQ(u)                                   lead    1L
+CollectReciprocals#if:SumQ(expr)                          lead    1L
+CollectReciprocals#if:SumQ(expr)/if:match/try             trail   1L
+LeadFactor#if:ComplexNumberQ(u) and Re(u) == 0            lead    1L
+RemainingFactors#if:ComplexNumberQ(u) and Re(u) == 0      lead    1L
+LeadDegree#assign:v                                       lead    1L
+Numer#if:PowerQ(expr)                                     lead    1L
+Denom#if:PowerQ(u)                                        lead    1L
+MergeMonomials#assign:pattern~1                           lead    1L
+MergeMonomials#assign:pattern~2                           lead    1L
+PerfectPowerTest#if:PolynomialQ(u, x)                     lead    3L
+SquareFreeFactorTest#if:PolynomialQ(u, x)                 lead    2L
+RationalFunctionQ#if:AtomQ(u) or FreeQ(u, x)              lead    1L
+RationalFunctionFactors#if:ProductQ(u)                    lead    1L
+RationalFunctionExpand.cons_f1                            lead    2L
+SimplerQ#if:IntegerQ(u)                                   lead    1L
+SimplerSqrtQ#if:NegativeQ(v) and Not(NegativeQ(u))        lead    1L
+BinomialDegree#assign:bp                                  lead    1L
+TrinomialDegree#assign:t                                  lead    1L
+CancelCommonFactors._delete_cases#assign:lst              lead    1L
+CancelCommonFactors#if:ProductQ(u)                        lead    1L
+MonomialQ#if:isinstance(u, list)                          lead    1L
+MonomialSumQ#if:SumQ(u)                                   lead    1L
+MonomialExponent#assign:a                                 lead    1L
+LinearMatchQ#if:isinstance(u, list)                       lead    1L
+PolyGCD#return                                            lead    2L
+AlgebraicFunctionFactors#if:ProductQ(u)                   lead    1L
+QuotientOfLinearsParts#if:LinearQ(u, x)                   lead    2L
+QuotientOfLinearsQ#if:ListQ(u)                            lead    1L
+AbsurdNumberQ                                             lead    1L
+AbsurdNumberQ#if:PowerQ(u)                                lead    1L
+AbsurdNumberFactors#if:AbsurdNumberQ(u)                   lead    1L
+NonabsurdNumberFactors#if:AbsurdNumberQ(u)                lead    1L
+FactorAbsurdNumber#if:RationalQ(m)                        lead    2L
+FactorAbsurdNumber#return                                 lead    1L
+SubstForFractionalPower#if:AtomQ(u)                       lead    2L
+SubstForFractionalPowerOfQuotientOfLinears#assign:lst~1   lead    3L
+FractionalPowerOfQuotientOfLinears#if:AtomQ(u) or FreeQ(u, x) lead    2L
+SubstForFractionalPowerQ#if:AtomQ(u) or FreeQ(u, x)       lead    2L
+FractionalPowerOfSquareQ#if:AtomQ(u)                      lead    2L
+FractionalPowerSubexpressionQ#if:AtomQ(u)                 lead    2L
+FactorNumericGcd#if:PowerQ(u)                             lead    1L
+MergeableFactorQ#if:bas == v                              lead    1L
+MergeFactor#if:bas == v                                   lead    2L
+MergeFactors#if:ProductQ(u)                               lead    1L
+TrigSimplifyQ#return                                      lead    1L
+TrigSimplify#return                                       lead    1L
+PositiveFactors#if:ZeroQ(u)                               lead    1L
+NonpositiveFactors#if:ZeroQ(u)                            lead    1L
+PolynomialInSubst#assign:w                                lead    1L
+Distrib#if:SumQ(v)                                        lead    1L
+DistributeDegree#if:AtomQ(u)                              lead    1L
+MonomialFactor#if:AtomQ(u)                                lead    1L
+FunctionOfLinear#if:len(args) == 2                        lead    2L
+FunctionOfInverseLinear#if:len(args) == 2                 lead    2L
+PureFunctionOfSinhQ#if:AtomQ(u)                           lead    2L
+PureFunctionOfTanhQ#if:AtomQ(u)                           lead    2L
+PureFunctionOfCoshQ#if:AtomQ(u)                           lead    2L
+IntegerQuotientQ#return                                   lead    1L
+OddQuotientQ#return                                       lead    1L
+EvenQuotientQ#return                                      lead    1L
+FindTrigFactor#if:u == 1                                  lead    4L
+FunctionOfSinhQ#if:AtomQ(u)                               lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v)/if:OddQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:IntegerPowerQ(u)/if:HyperbolicQ(u.base) and IntegerQuotientQ(u.base.args[0], v)/if:EvenQ(u.exp)/return lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst) and EvenQuotientQ(lst[0], v)/return lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst) and OddQuotientQ(lst[0], v)/return lead    1L
+FunctionOfSinhQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)/return lead    1L
+FunctionOfCoshQ#if:AtomQ(u)                               lead    1L
+FunctionOfCoshQ#if:AtomQ(u)/elif:HyperbolicQ(u) and IntegerQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfCoshQ#if:AtomQ(u)/elif:IntegerPowerQ(u)/if:HyperbolicQ(u.base) and IntegerQuotientQ(u.base.args[0], v)/if:EvenQ(u.exp)/return lead    1L
+FunctionOfCoshQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)~1/return lead    1L
+FunctionOfCoshQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)~2/return lead    1L
+FunctionOfTanhQ#if:AtomQ(u)                               lead    2L
+FunctionOfHyperbolicQ#if:AtomQ(u)                         lead    2L
+SubstForTrig                                              lead    21L
+SubstForTrig#if:AtomQ(u)                                  lead    2L
+SubstForHyperbolic#if:AtomQ(u)                            lead    3L
+SubstForFractionalPowerOfLinear#assign:lst                lead    4L
+FractionalPowerOfLinear#if:AtomQ(u) or FreeQ(u, x)        lead    1L
+InverseFunctionOfLinear#if:AtomQ(u) or CalculusQ(u) or FreeQ(u, x) lead    2L
+DeactivateTrig#return                                     lead    2L
+PiecewiseLinearQ#if:len(args) == 3                        lead    2L
+AbsurdNumberGCD#assign:lst                                lead    1L
+AbsurdNumberGCDList#if:lst1 == []                         lead    2L
+TrigToExp                                                 lead    1L
+TrigReduce                                                lead    1L
+FunctionOfTrig#if:len(args) == 1                          lead    2L
+AlgebraicTrigFunctionQ#if:AtomQ(u)                        lead    1L
+FunctionOfHyperbolic#if:len(x) == 1                       lead    2L
+FunctionOfQ#if:FreeQ(u, x)                                lead    1L
+PureFunctionOfSinQ#if:AtomQ(u)                            lead    1L
+PureFunctionOfCosQ#if:AtomQ(u)                            lead    1L
+PureFunctionOfTanQ#if:AtomQ(u)                            lead    1L
+PureFunctionOfCotQ#if:AtomQ(u)                            lead    1L
+FunctionOfCosQ#if:AtomQ(u)                                lead    1L
+FunctionOfCosQ#if:AtomQ(u)/elif:TrigQ(u) and IntegerQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfCosQ#if:AtomQ(u)/elif:IntegerPowerQ(u)/if:TrigQ(u.base) and IntegerQuotientQ(u.base.args[0], v)/if:EvenQ(u.exp)/return lead    1L
+FunctionOfCosQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)~1/return lead    1L
+FunctionOfCosQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)~2/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)                                lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:TrigQ(u) and IntegerQuotientQ(u.args[0], v)/if:OddQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:TrigQ(u) and IntegerQuotientQ(u.args[0], v)/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:IntegerPowerQ(u)/if:TrigQ(u.base) and IntegerQuotientQ(u.base.args[0], v)/if:EvenQ(u.exp)/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst) and EvenQuotientQ(lst[0], v)/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst) and OddQuotientQ(lst[0], v)/return lead    1L
+FunctionOfSinQ#if:AtomQ(u)/elif:ProductQ(u)/if:ListQ(lst)/return lead    1L
+FunctionOfTanQ#if:AtomQ(u)                                lead    2L
+FunctionOfTanWeight#if:AtomQ(u)                           lead    3L
+FunctionOfTrigQ#if:AtomQ(u)                               lead    1L
+FunctionOfDensePolynomialsQ#if:FreeQ(u, x)                lead    1L
+FunctionOfLog#if:len(args) == 1                           lead    2L
+PowerVariableExpn#if:IntegerQ(m)                          lead    2L
+EulerIntegrandQ#assign:M~1                                lead    1L
+EulerIntegrandQ#assign:M~2                                lead    1L
+EulerIntegrandQ#assign:M~3                                lead    1L
+SquareRootOfQuadraticSubst#if:AtomQ(u) or FreeQ(u, x)     lead    1L
+Divides#assign:v                                          lead    1L
+DerivativeDivides                                         doc     4L
+EasyDQ#assign:u                                           lead    1L
+ProductOfLinearPowersQ#assign:v                           lead    1L
+AtomBaseQ#return                                          lead    1L
+SumBaseQ#return                                           lead    1L
+NegSumBaseQ#return                                        lead    1L
+AllNegTermQ#if:PowerQ(u)                                  lead    1L
+SomeNegTermQ#if:PowerQ(u)                                 lead    1L
+TrigSquareQ#return                                        lead    1L
+RtAux#if:ComplexNumberQ(u)/if:Not(IntegerQ(a) and IntegerQ(b)) and IntegerQ(a/(a**2 + b**2)) and IntegerQ(b/(a**2 + b**2))/return lead    1L
+TrigSquare#if:SumQ(u)                                     lead    2L
+IntSum#return~1                                           lead    2L
+IntTerm#assign:c                                          lead    2L
+ConstantFactor#if:FreeQ(u, x)                             lead    2L
+CommonFactors#assign:lst1                                 lead    3L
+FunctionOfExponentialQ#global:SbaseS                      lead    2L
+FunctionOfExponential#assign:SbaseS, SexponS              lead    1L
+FunctionOfExponentialFunction#assign:SbaseS, SexponS      lead    1L
+FunctionOfExponentialFunctionAux#global:SbaseS            lead    2L
+FunctionOfExponentialTest#global:SbaseS                   lead    4L
+stdev                                                     doc     1L
+rubi_test#import:sympy                                    lead    7L
+rubi_test#if:_numerical~1/try/for:i in range(0, 5)        trail   1L
+rubi_test#if:_numerical~1/try/except:*/pass               post    1L
+rubi_test#if:_numerical~2/try/for:i in range(0, 5)        trail   1L
+rubi_test#if:_numerical~2/try/if:stdev(rand_val) < Pow(10, -3) post    1L
+rubi_test#if:_numerical~2/try/except:*/pass               post    1L
+rubi_test#if:expand                                       trail   1L
+If#if:cond                                                lead    1L
+IntQuadraticQ#return                                      lead    1L
+IntBinomialQ#if:len(args) == 8                            lead    1L
+RectifyTangent#if:len(args) == 5                          lead    1L
+RectifyCotangent#if:len(args) == 5                        lead    1L
+Condition#if:c                                            lead    1L
+SimpHelp#if:AtomQ(u)/elif:FreeQ(u, x)/return              post    9L
+SplitProduct#if:ProductQ(u)                               lead    1L
+SplitSum#if:SumQ(u)                                       lead    1L
+SubstFor#if:len(args) == 4/return                         lead    1L
+SubstFor#if:AtomQ(v)                                      lead    1L
+SubstForAux#if:u==v                                       lead    1L
+FunctionOfTrigOfLinearQ#if:FunctionOfTrig(u, None, x) and AlgebraicTrigFunctionQ(u, x) and FunctionOfLinear(FunctionOfTrig(u, None, x), x) lead    2L
+ElementaryFunctionQ#if:AtomQ(u)                           lead    3L
+Part                                                      trail   1L
+Dist#assign:u                                             lead    1L
+Dist#assign:u/arg:u                                       trail   1L
+PureFunctionOfCothQ#if:AtomQ(u)                           lead    1L
+_ExpandIntegrand#assign:pattern10                         lead    4L
+_ExpandIntegrand#assign:pattern12                         lead    4L

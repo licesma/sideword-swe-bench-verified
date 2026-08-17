@@ -1,0 +1,18 @@
+sideword/1  sympy/matrices/expressions/matmul.py  17 records  ~420 tok
+MatMul                                                    lead   1L
+MatMul.__new__#assign:args~1                              lead   2L
+MatMul.__new__#if:not matrices/return                     lead   3L
+MatMul._entry#if:len(matrices) == 1                       trail  1L
+MatMul._entry#if:not any(isinstance(v, (Integer, int)) for v in ind_ranges) lead   1L
+MatMul.doit#assign:mats                                   lead   1L
+MatMul.args_cnc                                           lead   1L
+validate                                                  doc    1L
+newmul                                                    lead   1L
+xxinv                                                     doc    1L
+xxinv#for:i, (X, Y) in enumerate(zip(matrices[:-1], matrices[1:]))/try/except:ValueError trail  1L
+remove_ids                                                doc    11L
+remove_ids#assign:factor, mmul                            lead   1L
+remove_ids#assign:result                                  lead   1L
+remove_ids#if:result != mmul/return/arg:factor            trail  1L
+combine_powers#import:sympy.matrices.expressions          lead   2L
+only_squares                                              doc    1L

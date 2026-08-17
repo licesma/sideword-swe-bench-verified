@@ -12,50 +12,10 @@ from sympy.physics.mechanics.functions import msubs
 from collections import namedtuple
 
 class Linearizer(object):
-    """This object holds the general model form for a dynamic system.
-    This model is used for computing the linearized form of the system,
-    while properly dealing with constraints leading to  dependent
-    coordinates and speeds.
-
-    Attributes
-    ----------
-    f_0, f_1, f_2, f_3, f_4, f_c, f_v, f_a : Matrix
-        Matrices holding the general system form.
-    q, u, r : Matrix
-        Matrices holding the generalized coordinates, speeds, and
-        input vectors.
-    q_i, u_i : Matrix
-        Matrices of the independent generalized coordinates and speeds.
-    q_d, u_d : Matrix
-        Matrices of the dependent generalized coordinates and speeds.
-    perm_mat : Matrix
-        Permutation matrix such that [q_ind, u_ind]^T = perm_mat*[q, u]^T
-    """
 
     def __init__(self, f_0, f_1, f_2, f_3, f_4, f_c, f_v, f_a, q, u,
             q_i=None, q_d=None, u_i=None, u_d=None, r=None, lams=None):
-        """
-        Parameters
-        ----------
-        f_0, f_1, f_2, f_3, f_4, f_c, f_v, f_a : array_like
-            System of equations holding the general system form.
-            Supply empty array or Matrix if the parameter
-            doesn't exist.
-        q : array_like
-            The generalized coordinates.
-        u : array_like
-            The generalized speeds
-        q_i, u_i : array_like, optional
-            The independent generalized coordinates and speeds.
-        q_d, u_d : array_like, optional
-            The dependent generalized coordinates and speeds.
-        r : array_like, optional
-            The input variables.
-        lams : array_like, optional
-            The lagrange multipliers
-        """
 
-        # Generalized equation form
         self.f_0 = Matrix(f_0)
         self.f_1 = Matrix(f_1)
         self.f_2 = Matrix(f_2)
@@ -65,7 +25,6 @@ class Linearizer(object):
         self.f_v = Matrix(f_v)
         self.f_a = Matrix(f_a)
 
-        # Generalized equation variables
         self.q = Matrix(q)
         self.u = Matrix(u)
         none_handler = lambda x: Matrix(x) if x else Matrix()
@@ -76,17 +35,12 @@ class Linearizer(object):
         self.r = none_handler(r)
         self.lams = none_handler(lams)
 
-        # Derivatives of generalized equation variables
         self._qd = self.q.diff(dynamicsymbols._t)
         self._ud = self.u.diff(dynamicsymbols._t)
-        # If the user doesn't actually use generalized variables, and the
-        # qd and u vectors have any intersecting variables, this can cause
-        # problems. We'll fix this with some hackery, and Dummy variables
         dup_vars = set(self._qd).intersection(self.u)
         self._qd_dup = Matrix([var if var not in dup_vars else Dummy()
             for var in self._qd])
 
-        # Derive dimesion terms
         l = len(self.f_c)
         m = len(self.f_v)
         n = len(self.q)
@@ -99,19 +53,14 @@ class Linearizer(object):
         self._setup_done = False
 
     def _setup(self):
-        # Calculations here only need to be run once. They are moved out of
-        # the __init__ method to increase the speed of Linearizer creation.
         self._form_permutation_matrices()
         self._form_block_matrices()
         self._form_coefficient_matrices()
         self._setup_done = True
 
     def _form_permutation_matrices(self):
-        """Form the permutation matrices Pq and Pu."""
 
-        # Extract dimension variables
         l, m, n, o, s, k = self._dims
-        # Compute permutation matrices
         if n != 0:
             self._Pq = permutation_matrix(self.q, Matrix([self.q_i, self.q_d]))
             if l > 0:
@@ -128,7 +77,6 @@ class Linearizer(object):
             else:
                 self._Pui = self._Pu
                 self._Pud = Matrix()
-        # Compute combination permutation matrix for computing A and B
         P_col1 = Matrix([self._Pqi, zeros(o + k, n - l)])
         P_col2 = Matrix([zeros(n, o - m), self._Pui, zeros(k, o - m)])
         if P_col1:
@@ -140,22 +88,14 @@ class Linearizer(object):
             self.perm_mat = P_col2
 
     def _form_coefficient_matrices(self):
-        """Form the coefficient matrices C_0, C_1, and C_2."""
 
-        # Extract dimension variables
         l, m, n, o, s, k = self._dims
-        # Build up the coefficient matrices C_0, C_1, and C_2
-        # If there are configuration constraints (l > 0), form C_0 as normal.
-        # If not, C_0 is I_(nxn). Note that this works even if n=0
         if l > 0:
             f_c_jac_q = self.f_c.jacobian(self.q)
             self._C_0 = (eye(n) - self._Pqd * (f_c_jac_q *
                     self._Pqd).LUsolve(f_c_jac_q)) * self._Pqi
         else:
             self._C_0 = eye(n)
-        # If there are motion constraints (m > 0), form C_1 and C_2 as normal.
-        # If not, C_1 is 0, and C_2 is I_(oxo). Note that this works even if
-        # o = 0.
         if m > 0:
             f_v_jac_u = self.f_v.jacobian(self.u)
             temp = f_v_jac_u * self._Pud
@@ -171,12 +111,8 @@ class Linearizer(object):
             self._C_2 = eye(o)
 
     def _form_block_matrices(self):
-        """Form the block matrices for composing M, A, and B."""
 
-        # Extract dimension variables
         l, m, n, o, s, k = self._dims
-        # Block Matrix Definitions. These are only defined if under certain
-        # conditions. If undefined, an empty matrix is used instead
         if n != 0:
             self._M_qq = self.f_0.jacobian(self._qd)
             self._A_qq = -(self.f_0 + self.f_1).jacobian(self.q)
@@ -221,46 +157,10 @@ class Linearizer(object):
             self._B_u = Matrix()
 
     def linearize(self, op_point=None, A_and_B=False, simplify=False):
-        """Linearize the system about the operating point. Note that
-        q_op, u_op, qd_op, ud_op must satisfy the equations of motion.
-        These may be either symbolic or numeric.
 
-        Parameters
-        ----------
-        op_point : dict or iterable of dicts, optional
-            Dictionary or iterable of dictionaries containing the operating
-            point conditions. These will be substituted in to the linearized
-            system before the linearization is complete. Leave blank if you
-            want a completely symbolic form. Note that any reduction in
-            symbols (whether substituted for numbers or expressions with a
-            common parameter) will result in faster runtime.
-
-        A_and_B : bool, optional
-            If A_and_B=False (default), (M, A, B) is returned for forming
-            [M]*[q, u]^T = [A]*[q_ind, u_ind]^T + [B]r. If A_and_B=True,
-            (A, B) is returned for forming dx = [A]x + [B]r, where
-            x = [q_ind, u_ind]^T.
-
-        simplify : bool, optional
-            Determines if returned values are simplified before return.
-            For large expressions this may be time consuming. Default is False.
-
-        Potential Issues
-        ----------------
-            Note that the process of solving with A_and_B=True is
-            computationally intensive if there are many symbolic parameters.
-            For this reason, it may be more desirable to use the default
-            A_and_B=False, returning M, A, and B. More values may then be
-            substituted in to these matrices later on. The state space form can
-            then be found as A = P.T*M.LUsolve(A), B = P.T*M.LUsolve(B), where
-            P = Linearizer.perm_mat.
-        """
-
-        # Run the setup if needed:
         if not self._setup_done:
             self._setup()
 
-        # Compose dict of operating conditions
         if isinstance(op_point, dict):
             op_point_dict = op_point
         elif isinstance(op_point, Iterable):
@@ -270,10 +170,8 @@ class Linearizer(object):
         else:
             op_point_dict = {}
 
-        # Extract dimension variables
         l, m, n, o, s, k = self._dims
 
-        # Rename terms to shorten expressions
         M_qq = self._M_qq
         M_uqc = self._M_uqc
         M_uqd = self._M_uqd
@@ -291,10 +189,6 @@ class Linearizer(object):
         C_1 = self._C_1
         C_2 = self._C_2
 
-        # Build up Mass Matrix
-        #     |M_qq    0_nxo   0_nxk|
-        # M = |M_uqc   M_uuc   0_mxk|
-        #     |M_uqd   M_uud   M_uld|
         if o != 0:
             col2 = Matrix([zeros(n, o), M_uuc, M_uud])
         if k != 0:
@@ -313,11 +207,6 @@ class Linearizer(object):
             M = col2
         M_eq = msubs(M, op_point_dict)
 
-        # Build up state coefficient matrix A
-        #     |(A_qq + A_qu*C_1)*C_0       A_qu*C_2|
-        # A = |(A_uqc + A_uuc*C_1)*C_0    A_uuc*C_2|
-        #     |(A_uqd + A_uud*C_1)*C_0    A_uud*C_2|
-        # Col 1 is only defined if n != 0
         if n != 0:
             r1c1 = A_qq
             if o != 0:
@@ -340,7 +229,6 @@ class Linearizer(object):
             col1 = Matrix([r1c1, r2c1, r3c1])
         else:
             col1 = Matrix()
-        # Col 2 is only defined if o != 0
         if o != 0:
             if n != 0:
                 r1c2 = A_qu * C_2
@@ -366,30 +254,22 @@ class Linearizer(object):
             Amat = col2
         Amat_eq = msubs(Amat, op_point_dict)
 
-        # Build up the B matrix if there are forcing variables
-        #     |0_(n + m)xs|
-        # B = |B_u        |
         if s != 0 and o - m + k != 0:
             Bmat = zeros(n + m, s).col_join(B_u)
             Bmat_eq = msubs(Bmat, op_point_dict)
         else:
             Bmat_eq = Matrix()
 
-        # kwarg A_and_B indicates to return  A, B for forming the equation
-        # dx = [A]x + [B]r, where x = [q_indnd, u_indnd]^T,
         if A_and_B:
             A_cont = self.perm_mat.T * M_eq.LUsolve(Amat_eq)
             if Bmat_eq:
                 B_cont = self.perm_mat.T * M_eq.LUsolve(Bmat_eq)
             else:
-                # Bmat = Matrix([]), so no need to sub
                 B_cont = Bmat_eq
             if simplify:
                 A_cont.simplify()
                 B_cont.simplify()
             return A_cont, B_cont
-        # Otherwise return M, A, B for forming the equation
-        # [M]dx = [A]x + [B]r, where x = [q, u]^T
         else:
             if simplify:
                 M_eq.simplify()
@@ -399,21 +279,6 @@ class Linearizer(object):
 
 
 def permutation_matrix(orig_vec, per_vec):
-    """Compute the permutation matrix to change order of
-    orig_vec into order of per_vec.
-
-    Parameters
-    ----------
-    orig_vec : array_like
-        Symbols in original ordering.
-    per_vec : array_like
-        Symbols in new ordering.
-
-    Returns
-    -------
-    p_matrix : Matrix
-        Permutation matrix such that orig_vec == (p_matrix * per_vec).
-    """
     if not isinstance(orig_vec, (list, tuple)):
         orig_vec = flatten(orig_vec)
     if not isinstance(per_vec, (list, tuple)):

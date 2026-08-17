@@ -6,11 +6,6 @@ def rubi_sstr(a):
     return rubi_printer(a, sympy_integers=True)
 
 def generate_test_file():
-    '''
-    This function is assuming the name of file containing the fullform is test_1.m.
-    It can be changes as per use.
-    See `rubi_parsing_guide.md` in `parsetools` for more details.
-    '''
     res =[]
     file_name = 'test_1.m'
     with open(file_name, 'r') as myfile:

@@ -1,4 +1,3 @@
-"""Formal Power Series"""
 
 from __future__ import print_function, division
 
@@ -89,7 +88,7 @@ def rational_algorithm(f, x, k, order=4, full=False):
     from sympy.integrals import integrate
 
     diff = f
-    ds = []  # list of diff
+    ds = []
 
     for i in range(order + 1):
         if i:
@@ -108,16 +107,13 @@ def rational_algorithm(f, x, k, order=4, full=False):
                     sep += t
                 else:
                     if isinstance(den, Mul):
-                        # m*(n*x - a)**j -> (n*x - a)**j
                         ind = den.as_independent(x)
                         den = ind[1]
                         num /= ind[0]
 
-                    # (n*x - a)**j -> (x - b)
                     den, j = den.as_base_exp()
                     a, xterm = den.as_coeff_add(x)
 
-                    # term -> m/x**n
                     if not a:
                         sep += t
                         continue
@@ -131,7 +127,6 @@ def rational_algorithm(f, x, k, order=4, full=False):
                           a**(j + k))
                     coeff += ak
 
-            # Hacky, better way?
             if coeff is S.Zero:
                 return None
             if (coeff.has(x) or coeff.has(zoo) or coeff.has(oo) or
@@ -141,7 +136,7 @@ def rational_algorithm(f, x, k, order=4, full=False):
             for j in range(i):
                 coeff = (coeff / (k + j + 1))
                 sep = integrate(sep, x)
-                sep += (ds.pop() - sep).limit(x, 0)  # constant of integration
+                sep += (ds.pop() - sep).limit(x, 0)
             return (coeff.subs(k, k - i), sep, i)
 
         else:
@@ -184,21 +179,6 @@ def rational_independent(terms, x):
 
 
 def simpleDE(f, x, g, order=4):
-    r"""Generates simple DE.
-
-    DE is of the form
-
-    .. math::
-        f^k(x) + \sum\limits_{j=0}^{k-1} A_j f^j(x) = 0
-
-    where :math:`A_j` should be rational function in x.
-
-    Generates DE's upto order 4 (default). DE's can also have free parameters.
-
-    By increasing order, higher order DE's can be found.
-
-    Yields a tuple of (DE, order).
-    """
     from sympy.solvers.solveset import linsolve
 
     a = symbols('a:%d' % (order))
@@ -359,7 +339,6 @@ def _apply_integrate(sol, x, k):
 
 
 def _compute_formula(f, x, P, Q, k, m, k_max):
-    """Computes the formula for f."""
     from sympy.polys import roots
 
     sol = []
@@ -390,18 +369,9 @@ def _compute_formula(f, x, P, Q, k, m, k_max):
 
 
 def _rsolve_hypergeometric(f, x, P, Q, k, m):
-    """Recursive wrapper to rsolve_hypergeometric.
-
-    Returns a Tuple of (formula, series independent terms,
-    maximum power of x in independent terms) if successful
-    otherwise ``None``.
-
-    See :func:`rsolve_hypergeometric` for details.
-    """
     from sympy.polys import lcm, roots
     from sympy.integrals import integrate
 
-    # transformation - c
     proots, qroots = roots(P, k), roots(Q, k)
     all_roots = dict(proots)
     all_roots.update(qroots)
@@ -409,7 +379,6 @@ def _rsolve_hypergeometric(f, x, P, Q, k, m):
                  if r.is_rational])
     f, P, Q, m = _transformation_c(f, x, P, Q, k, m, scale)
 
-    # transformation - a
     qroots = roots(Q, k)
     if qroots:
         k_min = Min(*qroots.keys())
@@ -419,7 +388,7 @@ def _rsolve_hypergeometric(f, x, P, Q, k, m):
     f, P, Q, m = _transformation_a(f, x, P, Q, k, m, shift)
 
     l = (x*f).limit(x, 0)
-    if not isinstance(l, Limit) and l != 0:  # Ideally should only be l != 0
+    if not isinstance(l, Limit) and l != 0:
         return None
 
     qroots = roots(Q, k)
@@ -439,14 +408,14 @@ def _rsolve_hypergeometric(f, x, P, Q, k, m):
             sol = _apply_integrate(sol, x, k)
             sol = _apply_shift(sol, i)
             ind = integrate(ind, x)
-            ind += (old_f - ind).limit(x, 0)  # constant of integration
+            ind += (old_f - ind).limit(x, 0)
             mp += 1
             return sol, ind, mp
         elif r:
             ind += r*x**(i + shift)
             pow_x = Rational((i + shift), scale)
             if pow_x > mp:
-                mp = pow_x  # maximum power of x
+                mp = pow_x
     ind = ind.subs(x, x**(1/scale))
 
     sol = _compute_formula(f, x, P, Q, k, m, k_max)
@@ -519,7 +488,7 @@ def rsolve_hypergeometric(f, x, P, Q, k, m):
 
         res = res.subs(k, (k - j) / c)
         cond = Eq(k % c, j % c)
-        sol_dict[cond] += res  # Group together formula for same conditions
+        sol_dict[cond] += res
 
     sol = []
     for cond, res in sol_dict.items():
@@ -534,8 +503,6 @@ def rsolve_hypergeometric(f, x, P, Q, k, m):
     else:
         s = mp + 1
 
-    #  save all the terms of
-    #  form 1/x**k in ind
     if s < 0:
         ind += sum(sequence(sol * x**k, (k, s, -1)))
         s = S.Zero
@@ -544,7 +511,6 @@ def rsolve_hypergeometric(f, x, P, Q, k, m):
 
 
 def _solve_hyper_RE(f, x, RE, g, k):
-    """See docstring of :func:`rsolve_hypergeometric` for details."""
     terms = Add.make_args(RE)
 
     if len(terms) == 2:
@@ -558,7 +524,6 @@ def _solve_hyper_RE(f, x, RE, g, k):
 
 
 def _solve_explike_DE(f, x, DE, g, k):
-    """Solves DE with constant coefficients."""
     from sympy.solvers import rsolve
 
     for t in Add.make_args(DE):
@@ -581,7 +546,6 @@ def _solve_explike_DE(f, x, DE, g, k):
 
 
 def _solve_simple(f, x, DE, g, k):
-    """Converts DE into RE and solves using :func:`rsolve`."""
     from sympy.solvers import rsolve
 
     RE = hyper_re(DE, g, k)
@@ -599,7 +563,6 @@ def _solve_simple(f, x, DE, g, k):
 
 
 def _transform_explike_DE(DE, g, x, order, syms):
-    """Converts DE with free parameters into DE with constant coefficients."""
     from sympy.solvers.solveset import linsolve
 
     eq = []
@@ -627,7 +590,6 @@ def _transform_explike_DE(DE, g, x, order, syms):
 
 
 def _transform_DE_RE(DE, g, k, order, syms):
-    """Converts DE with free parameters into RE of hypergeometric type."""
     from sympy.solvers.solveset import linsolve
 
     RE = hyper_re(DE, g, k)
@@ -642,7 +604,7 @@ def _transform_DE_RE(DE, g, k, order, syms):
         RE = RE.subs(sol)
         RE = RE.factor().as_numer_denom()[0].collect(g(k + m))
         RE = RE.as_coeff_mul(g)[1][0]
-        for i in range(order):  # smallest order should be g(k)
+        for i in range(order):
             if RE.coeff(g(k + i)) and i:
                 RE = RE.subs(k, k - i)
                 break
@@ -732,7 +694,7 @@ def hyper_algorithm(f, x, k, order=4):
     """
     g = Function('g')
 
-    des = []  # list of DE's
+    des = []
     sol = None
     for DE, i in simpleDE(f, x, g, order):
         if DE is not None:
@@ -742,8 +704,6 @@ def hyper_algorithm(f, x, k, order=4):
         if not DE.free_symbols.difference({x}):
             des.append(DE)
 
-    # If nothing works
-    # Try plain rsolve
     for DE in des:
         sol = _solve_simple(f, x, DE, g, k)
         if sol:
@@ -751,10 +711,6 @@ def hyper_algorithm(f, x, k, order=4):
 
 
 def _compute_fps(f, x, x0, dir, hyper, order, rational, full):
-    """Recursive wrapper to compute fps.
-
-    See :func:`compute_fps` for details.
-    """
     if x0 in [S.Infinity, -S.Infinity]:
         dir = S.One if x0 is S.Infinity else -S.One
         temp = f.subs(x, 1/x)
@@ -781,10 +737,6 @@ def _compute_fps(f, x, x0, dir, hyper, order, rational, full):
     if f.is_polynomial(x):
         return None
 
-    #  Break instances of Add
-    #  this allows application of different
-    #  algorithms on different terms increasing the
-    #  range of admissible functions.
     if isinstance(f, Add):
         result = False
         ak = sequence(S.Zero, (0, oo))
@@ -812,7 +764,6 @@ def _compute_fps(f, x, x0, dir, hyper, order, rational, full):
 
     result = None
 
-    # from here on it's x0=0 and dir=1 handling
     k = Dummy('k')
     if rational:
         result = rational_algorithm(f, x, k, order, full)
@@ -832,55 +783,6 @@ def _compute_fps(f, x, x0, dir, hyper, order, rational, full):
 
 def compute_fps(f, x, x0=0, dir=1, hyper=True, order=4, rational=True,
                 full=False):
-    """Computes the formula for Formal Power Series of a function.
-
-    Tries to compute the formula by applying the following techniques
-    (in order):
-
-    * rational_algorithm
-    * Hypergeomitric algorithm
-
-    Parameters
-    ==========
-
-    x : Symbol
-    x0 : number, optional
-        Point to perform series expansion about. Default is 0.
-    dir : {1, -1, '+', '-'}, optional
-        If dir is 1 or '+' the series is calculated from the right and
-        for -1 or '-' the series is calculated from the left. For smooth
-        functions this flag will not alter the results. Default is 1.
-    hyper : {True, False}, optional
-        Set hyper to False to skip the hypergeometric algorithm.
-        By default it is set to False.
-    order : int, optional
-        Order of the derivative of ``f``, Default is 4.
-    rational : {True, False}, optional
-        Set rational to False to skip rational algorithm. By default it is set
-        to True.
-    full : {True, False}, optional
-        Set full to True to increase the range of rational algorithm.
-        See :func:`rational_algorithm` for details. By default it is set to
-        False.
-
-    Returns
-    =======
-
-    ak : sequence
-        Sequence of coefficients.
-    xk : sequence
-        Sequence of powers of x.
-    ind : Expr
-        Independent terms.
-    mul : Pow
-        Common terms.
-
-    See Also
-    ========
-
-    sympy.series.formal.rational_algorithm
-    sympy.series.formal.hyper_algorithm
-    """
     f = sympify(f)
     x = sympify(x)
 
@@ -902,18 +804,6 @@ def compute_fps(f, x, x0=0, dir=1, hyper=True, order=4, rational=True,
 
 
 class FormalPowerSeries(SeriesBase):
-    """Represents Formal Power Series of a function.
-
-    No computation is performed. This class should only to be used to represent
-    a series. No checks are performed.
-
-    For computing a series use :func:`fps`.
-
-    See Also
-    ========
-
-    sympy.series.formal.fps
-    """
     def __new__(cls, *args):
         args = map(sympify, args)
         return Expr.__new__(cls, *args)
@@ -964,7 +854,6 @@ class FormalPowerSeries(SeriesBase):
 
     @property
     def infinite(self):
-        """Returns an infinite representation of the series"""
         from sympy.concrete import Sum
         ak, xk = self.ak, self.xk
         k = ak.variables[0]
@@ -973,18 +862,12 @@ class FormalPowerSeries(SeriesBase):
         return self.ind + inf_sum
 
     def _get_pow_x(self, term):
-        """Returns the power of x in a term."""
         xterm, pow_x = term.as_independent(self.x)[1].as_base_exp()
         if not xterm.has(self.x):
             return S.Zero
         return pow_x
 
     def polynomial(self, n=6):
-        """Truncated series as polynomial.
-
-        Returns series sexpansion of ``f`` upto order ``O(x**n)``
-        as a polynomial(without ``O`` term).
-        """
         terms = []
         for i, t in enumerate(self):
             xp = self._get_pow_x(t)
@@ -998,13 +881,6 @@ class FormalPowerSeries(SeriesBase):
         return Add(*terms)
 
     def truncate(self, n=6):
-        """Truncated series.
-
-        Returns truncated series expansion of f upto
-        order ``O(x**n)``.
-
-        If n is ``None``, returns an infinite iterator.
-        """
         if n is None:
             return iter(self)
 
@@ -1018,7 +894,7 @@ class FormalPowerSeries(SeriesBase):
     def _eval_term(self, pt):
         try:
             pt_xk = self.xk.coeff(pt)
-            pt_ak = self.ak.coeff(pt).simplify()  # Simplify the coefficients
+            pt_ak = self.ak.coeff(pt).simplify()
         except IndexError:
             term = S.Zero
         else:
@@ -1092,7 +968,7 @@ class FormalPowerSeries(SeriesBase):
 
         f = integrate(self.function, x)
         ind = integrate(self.ind, x)
-        ind += (f - ind).limit(x, 0)  # constant of integration
+        ind += (f - ind).limit(x, 0)
 
         pow_xk = self._get_pow_x(self.xk.formula)
         ak = self.ak

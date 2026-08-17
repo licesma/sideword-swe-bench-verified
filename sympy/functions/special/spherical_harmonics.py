@@ -145,7 +145,6 @@ class Ynm(Function):
     def eval(cls, n, m, theta, phi):
         n, m, theta, phi = [sympify(x) for x in (n, m, theta, phi)]
 
-        # Handle negative index m and arguments theta, phi
         if m.could_extract_minus_sign():
             m = -m
             return S.NegativeOne**m * exp(-2*I*m*phi) * Ynm(n, m, theta, phi)
@@ -156,59 +155,45 @@ class Ynm(Function):
             phi = -phi
             return exp(-2*I*m*phi) * Ynm(n, m, theta, phi)
 
-        # TODO Add more simplififcation here
 
     def _eval_expand_func(self, **hints):
         n, m, theta, phi = self.args
         rv = (sqrt((2*n + 1)/(4*pi) * factorial(n - m)/factorial(n + m)) *
                 exp(I*m*phi) * assoc_legendre(n, m, cos(theta)))
-        # We can do this because of the range of theta
         return rv.subs(sqrt(-cos(theta)**2 + 1), sin(theta))
 
     def fdiff(self, argindex=4):
         if argindex == 1:
-            # Diff wrt n
             raise ArgumentIndexError(self, argindex)
         elif argindex == 2:
-            # Diff wrt m
             raise ArgumentIndexError(self, argindex)
         elif argindex == 3:
-            # Diff wrt theta
             n, m, theta, phi = self.args
             return (m * cot(theta) * Ynm(n, m, theta, phi) +
                     sqrt((n - m)*(n + m + 1)) * exp(-I*phi) * Ynm(n, m + 1, theta, phi))
         elif argindex == 4:
-            # Diff wrt phi
             n, m, theta, phi = self.args
             return I * m * Ynm(n, m, theta, phi)
         else:
             raise ArgumentIndexError(self, argindex)
 
     def _eval_rewrite_as_polynomial(self, n, m, theta, phi, **kwargs):
-        # TODO: Make sure n \in N
-        # TODO: Assert |m| <= n ortherwise we should return 0
         return self.expand(func=True)
 
     def _eval_rewrite_as_sin(self, n, m, theta, phi, **kwargs):
         return self.rewrite(cos)
 
     def _eval_rewrite_as_cos(self, n, m, theta, phi, **kwargs):
-        # This method can be expensive due to extensive use of simplification!
         from sympy.simplify import simplify, trigsimp
-        # TODO: Make sure n \in N
-        # TODO: Assert |m| <= n ortherwise we should return 0
         term = simplify(self.expand(func=True))
-        # We can do this because of the range of theta
         term = term.xreplace({Abs(sin(theta)):sin(theta)})
         return simplify(trigsimp(term))
 
     def _eval_conjugate(self):
-        # TODO: Make sure theta \in R and phi \in R
         n, m, theta, phi = self.args
         return S.NegativeOne**m * self.func(n, -m, theta, phi)
 
     def as_real_imag(self, deep=True, **hints):
-        # TODO: Handle deep and hints
         n, m, theta, phi = self.args
         re = (sqrt((2*n + 1)/(4*pi) * factorial(n - m)/factorial(n + m)) *
               cos(m*phi) * assoc_legendre(n, m, cos(theta)))
@@ -217,9 +202,6 @@ class Ynm(Function):
         return (re, im)
 
     def _eval_evalf(self, prec):
-        # Note: works without this function by just calling
-        #       mpmath for Legendre polynomials. But using
-        #       the dedicated function directly is cleaner.
         from mpmath import mp, workprec
         from sympy import Expr
         n = self.args[0]._to_mpmath(prec)
@@ -239,63 +221,11 @@ class Ynm(Function):
 
 
 def Ynm_c(n, m, theta, phi):
-    r"""Conjugate spherical harmonics defined as
-
-    .. math::
-        \overline{Y_n^m(\theta, \varphi)} := (-1)^m Y_n^{-m}(\theta, \varphi)
-
-    See Also
-    ========
-
-    Ynm, Znm
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Spherical_harmonics
-    .. [2] http://mathworld.wolfram.com/SphericalHarmonic.html
-    .. [3] http://functions.wolfram.com/Polynomials/SphericalHarmonicY/
-    """
     from sympy import conjugate
     return conjugate(Ynm(n, m, theta, phi))
 
 
 class Znm(Function):
-    r"""
-    Real spherical harmonics defined as
-
-    .. math::
-
-        Z_n^m(\theta, \varphi) :=
-        \begin{cases}
-          \frac{Y_n^m(\theta, \varphi) + \overline{Y_n^m(\theta, \varphi)}}{\sqrt{2}} &\quad m > 0 \\
-          Y_n^m(\theta, \varphi) &\quad m = 0 \\
-          \frac{Y_n^m(\theta, \varphi) - \overline{Y_n^m(\theta, \varphi)}}{i \sqrt{2}} &\quad m < 0 \\
-        \end{cases}
-
-    which gives in simplified form
-
-    .. math::
-
-        Z_n^m(\theta, \varphi) =
-        \begin{cases}
-          \frac{Y_n^m(\theta, \varphi) + (-1)^m Y_n^{-m}(\theta, \varphi)}{\sqrt{2}} &\quad m > 0 \\
-          Y_n^m(\theta, \varphi) &\quad m = 0 \\
-          \frac{Y_n^m(\theta, \varphi) - (-1)^m Y_n^{-m}(\theta, \varphi)}{i \sqrt{2}} &\quad m < 0 \\
-        \end{cases}
-
-    See Also
-    ========
-
-    Ynm, Ynm_c
-
-    References
-    ==========
-
-    .. [1] https://en.wikipedia.org/wiki/Spherical_harmonics
-    .. [2] http://mathworld.wolfram.com/SphericalHarmonic.html
-    .. [3] http://functions.wolfram.com/Polynomials/SphericalHarmonicY/
-    """
 
     @classmethod
     def eval(cls, n, m, theta, phi):

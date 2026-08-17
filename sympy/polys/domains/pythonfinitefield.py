@@ -1,4 +1,3 @@
-"""Implementation of :class:`PythonFiniteField` class. """
 
 from __future__ import print_function, division
 
@@ -9,7 +8,6 @@ from sympy.utilities import public
 
 @public
 class PythonFiniteField(FiniteField):
-    """Finite field based on Python's integers. """
 
     alias = 'FF_python'
 

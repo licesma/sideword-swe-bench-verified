@@ -1,4 +1,3 @@
-"""Fermionic quantum operators."""
 
 from sympy import Integer
 from sympy.physics.quantum import Operator
@@ -61,25 +60,21 @@ class FermionOp(Operator):
 
     def _eval_commutator_FermionOp(self, other, **hints):
         if 'independent' in hints and hints['independent']:
-            # [c, d] = 0
             return Integer(0)
 
         return None
 
     def _eval_anticommutator_FermionOp(self, other, **hints):
         if self.name == other.name:
-            # {a^\dagger, a} = 1
             if not self.is_annihilation and other.is_annihilation:
                 return Integer(1)
 
         elif 'independent' in hints and hints['independent']:
-            # {c, d} = 2 * c * d, because [c, d] = 0 for independent operators
             return 2 * self * other
 
         return None
 
     def _eval_anticommutator_BosonOp(self, other, **hints):
-        # because fermions and bosons commute
         return 2 * self * other
 
     def _eval_commutator_BosonOp(self, other, **hints):
@@ -110,15 +105,6 @@ class FermionOp(Operator):
 
 
 class FermionFockKet(Ket):
-    """Fock state ket for a fermionic mode.
-
-    Parameters
-    ==========
-
-    n : Number
-        The Fock state number.
-
-    """
 
     def __new__(cls, n):
         if n not in [0, 1]:
@@ -154,15 +140,6 @@ class FermionFockKet(Ket):
 
 
 class FermionFockBra(Bra):
-    """Fock state bra for a fermionic mode.
-
-    Parameters
-    ==========
-
-    n : Number
-        The Fock state number.
-
-    """
 
     def __new__(cls, n):
         if n not in [0, 1]:

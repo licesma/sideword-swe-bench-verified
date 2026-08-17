@@ -1,0 +1,27 @@
+sideword/1  sympy/utilities/benchmarking.py  26 records  ~620 tok
+<module>                                                  doc    1L
+units                                                     lead   1L
+Directory                                                 lead   1L
+Module                                                    lead   1L
+Timer                                                     lead   1L
+Timer.timer                                               lead   2L
+Timer.src                                                 trail  1L
+Timer.__init__#call:exec_                                 lead   1L
+Timer.__init__#call:exec_/arg:code                        trail  1L
+Function.execute#assign:src~1                             lead   1L
+Function.execute#if:target.func_doc is not None           lead   1L
+Function.execute#assign:timer                             lead   1L
+Function.execute#if:self.name.startswith('timeit_')/assign:repeat lead   1L
+Function.execute#if:self.name.startswith('timeit_')/for:i in range(1, 10)/if:t <= 0.02/assign:number lead   1L
+Function.execute#if:self.name.startswith('timeit_')/for:i in range(1, 10)/if:t <= 0.02/else/assign:number~1 lead   2L
+Function.execute#if:self.name.startswith('timeit_')/else  lead   1L
+BenchSession.print_bench_results#assign:results           lead   1L
+BenchSession.print_bench_results#for:item, outcome in self._memo/if:isinstance(item, Item)/if:best is None/assign:tstr lead   1L
+BenchSession.print_bench_results#for:item, outcome in self._memo/if:isinstance(item, Item)/if:best is None/else/if:best > 0.0 lead   1L
+BenchSession.print_bench_results#assign:wm                lead   2L
+BenchSession.print_bench_results#for:s in results~1/assign:un lead   1L
+BenchSession.print_bench_results#for:s in results~2/assign:txt lead   1L
+BenchSession.print_bench_results#for:i in range(2)        lead   1L
+BenchSession.print_bench_results#for:s in results~3       lead   1L
+main#import:py.__.test                                    lead   1L
+main#assign:config                                        lead   1L

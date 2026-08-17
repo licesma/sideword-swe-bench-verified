@@ -7,11 +7,6 @@ from sympy.ntheory import isprime
 rmul = Permutation.rmul
 _af_new = Permutation._af_new
 
-############################################
-#
-# Utilities for computational group theory
-#
-############################################
 
 
 def _base_ordering(base, degree):
@@ -461,12 +456,6 @@ def _strip(g, base, orbits, transversals):
 
 
 def _strip_af(h, base, orbits, transversals, j, slp=[], slps={}):
-    """
-    optimized _strip, with h, transversals and result in array form
-    if the stripped elements is the identity, it returns False, base_len + 1
-
-    j    h[base[i]] == base[i] for i <= j
-    """
     base_len = len(base)
     for i in range(j+1, base_len):
         beta = h[base[i]]

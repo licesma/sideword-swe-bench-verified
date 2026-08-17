@@ -1,0 +1,11 @@
+sideword/1  sympy/utilities/pytest.py  10 records  ~250 tok
+<module>                                                  doc   1L
+SKIP~1                                                    doc   1L
+warns#with:warnings.catch_warnings(record=True)           lead  1L
+warns#with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead  1L
+warns#with:warnings.catch_warnings(record=True)/yield     lead  1L
+warns#if:not any(issubclass(w.category, warningcls) for w in warnrec) lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True) lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True)/call:warnings.simplefilter lead  1L
+ignore_warnings#with:warnings.catch_warnings(record=True)/yield lead  1L
+ignore_warnings#for:w in warnrec                          lead  1L

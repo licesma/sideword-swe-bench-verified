@@ -1,0 +1,14 @@
+sideword/1  examples/beginner/plot_examples.py  13 records  ~220 tok
+<module>                                     lead   1L
+b#arg:(x, 2, 4)/item:x                       trail  1L
+e#arg:exp(-x)/arg:-x                         trail  1L
+f#arg:sin(x)/arg:x                           trail  1L
+g#arg:(x, -5, 5)/item:x                      trail  1L
+h#arg:(u, 0, 10)/item:u                      trail  1L
+<module>#assign:e[0].line_color              lead   1L
+param_line_2d                                lead   1L
+<module>#assign:param_line_2d[0].line_color  trail  1L
+<module>#assign:param_line_2d[1].line_color  trail  1L
+<module>#assign:param_line_3d[0].line_color  trail  1L
+<module>#assign:param_line_3d[1].line_color  trail  1L
+<module>#assign:param_line_3d[2].line_color  trail  1L

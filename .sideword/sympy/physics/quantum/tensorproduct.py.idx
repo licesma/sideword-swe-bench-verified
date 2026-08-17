@@ -1,0 +1,10 @@
+sideword/1  sympy/physics/quantum/tensorproduct.py  9 records  ~400 tok
+<module>                                                  doc   1L
+_combined_printing                                        lead  3L
+combined_tensor_printing                                  doc   11L
+TensorProduct.flatten#assign:c_part                       lead  1L
+TensorProduct._latex#for:i in range(length)/assign:s      lead  2L
+TensorProduct._eval_expand_tensorproduct                  doc   1L
+tensor_product_simp_Mul#if:not isinstance(e, Mul)         lead  3L
+tensor_product_simp_Mul#if:n_nc == 0/elif:e.has(TensorProduct)/for:next in nc_part[1:]/if:isinstance(next, TensorProduct) lead  1L
+tensor_product_simp_Pow                                   doc   1L

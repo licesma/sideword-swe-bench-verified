@@ -7,16 +7,8 @@ __all__ = ['Point']
 
 
 class Point(object):
-    """This object represents a point in a dynamic system.
-
-    It stores the: position, velocity, and acceleration of a point.
-    The position is a vector defined as the vector distance from a parent
-    point to this point.
-
-    """
 
     def __init__(self, name):
-        """Initialization of a Point object. """
         self.name = name
         self._pos_dict = {}
         self._vel_dict = {}
@@ -33,7 +25,6 @@ class Point(object):
             raise TypeError('A Point must be supplied')
 
     def _pdict_list(self, other, num):
-        """Creates a list from self to other using _dcm_dict. """
         outlist = [[self]]
         oldlist = [[]]
         while outlist != oldlist:

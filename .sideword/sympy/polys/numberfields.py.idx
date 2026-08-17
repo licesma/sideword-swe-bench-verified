@@ -1,0 +1,41 @@
+sideword/1  sympy/polys/numberfields.py  40 records  ~1250 tok
+<module>                                                  doc    1L
+_choose_factor                                            doc    4L
+_separate_sq#assign:a                                     lead   1L
+_separate_sq#if:a[-1][1] is S.One/return                  lead   1L
+_minimal_polynomial_sq#assign:p~2                         lead   1L
+_minimal_polynomial_sq#if:n == 1                          lead   3L
+_minimal_polynomial_sq#assign:factors                     lead   2L
+_minpoly_op_algebraic_element#if:op is Add/if:dom == QQ   lead   1L
+_minpoly_op_algebraic_element#if:op is Mul and deg1 == 1 or deg2 == 1/return lead   2L
+_invertx                                                  doc    3L
+_muly                                                     doc    3L
+_minpoly_add                                              doc    3L
+_minpoly_mul                                              doc    3L
+_minpoly_sin                                              doc    4L
+_minpoly_sin#if:a is pi/if:c.is_rational/if:q.is_prime/assign:a lead   3L
+_minpoly_sin#if:a is pi/if:c.is_rational/if:n % 2 == 1/assign:a~1 lead   3L
+_minpoly_cos                                              doc    4L
+_minpoly_cos#if:a is pi/if:c.is_rational/assign:n         lead   1L
+_minpoly_exp                                              doc    3L
+_minpoly_exp#if:a == I*pi/if:c.is_rational/assign:factors lead   1L
+_minpoly_rootof                                           doc    3L
+_minpoly_compose#if:dom.is_QQ and _is_sum_surds(ex)/assign:ex lead   1L
+_minpoly_compose#if:ex.is_Add/elif:ex.is_Mul/if:r[True] and dom == QQ/assign:mp2 lead   5L
+minimal_polynomial#if:ex.is_number/assign:ex              lead   1L
+_minpoly_groebner.bottom_up_scan#if:ex.is_Atom/elif:ex.is_Pow/if:ex.exp.is_Rational/if:ex.exp < 0 and ex.base.is_Add/assign:inverse lead   1L
+_minpoly_groebner.simpler_inverse                         doc    4L
+_minpoly_groebner#if:ex.is_AlgebraicNumber/else/if:res is None/assign:result lead   1L
+_coeffs_generator                                         doc    1L
+_coeffs_generator#for:coeffs in variations([1, -1, 2, -2, 3, -3], n, repetition=True)/if:coeffs[0] > 0 lead   2L
+primitive_element                                         doc    1L
+primitive_element#if:not args.get('ex', False)/if:isinstance(gen, AlgebraicNumber) lead   2L
+primitive_element#for:coeffs in coeffs_generator(len(Y))/for:i, (h, y) in enumerate(zip(H, Y))/try/assign:H[i]/arg:domain trail  1L
+primitive_element#for:coeffs in coeffs_generator(len(Y))/for:i, (h, y) in enumerate(zip(H, Y))/try/except:CoercionFailed/break trail  1L
+is_isomorphism_possible                                   doc    1L
+field_isomorphism_pslq                                    doc    1L
+field_isomorphism_factor                                  doc    1L
+field_isomorphism                                         doc    1L
+to_number_field                                           doc    1L
+IntervalPrinter                                           doc    1L
+isolate                                                   doc    1L

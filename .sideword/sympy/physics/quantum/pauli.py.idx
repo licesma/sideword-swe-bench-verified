@@ -1,0 +1,9 @@
+sideword/1  sympy/physics/quantum/pauli.py  8 records  ~250 tok
+<module>                                                  doc   1L
+SigmaOpBase                                               doc   1L
+SigmaZKet                                                 doc   9L
+SigmaZBra                                                 doc   9L
+_qsimplify_pauli_product                                  doc   3L
+_qsimplify_pauli_product#if:a.name != b.name/if:a.name < b.name lead  1L
+_qsimplify_pauli_product#if:a.name != b.name/elif:isinstance(a, SigmaMinus)/if:isinstance(b, SigmaZ)/return lead  1L
+_qsimplify_pauli_product#if:a.name != b.name/elif:isinstance(a, SigmaPlus)/if:isinstance(b, SigmaZ)/return lead  1L

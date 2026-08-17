@@ -1,0 +1,12 @@
+sideword/1  sympy/physics/optics/utils.py  11 records  ~320 tok
+<module>                                                  doc    14L
+refraction_angle#assign:return_ray                        lead   1L
+refraction_angle#if:plane is not None                     lead   2L
+refraction_angle#if:plane is not None/if:isinstance(incident, Ray3D) lead   3L
+refraction_angle#assign:eta                               trail  1L
+refraction_angle#assign:mag_incident                      lead   1L
+refraction_angle#assign:_incident                         lead   2L
+refraction_angle#assign:c1                                trail  1L
+refraction_angle#assign:cs2                               trail  1L
+refraction_angle#if:cs2.is_negative                       trail  1L
+refraction_angle#assign:drs~2                             lead   1L

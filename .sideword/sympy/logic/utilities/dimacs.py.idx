@@ -1,0 +1,4 @@
+sideword/1  sympy/logic/utilities/dimacs.py  3 records  ~75 tok
+<module>                                               doc   5L
+load#while:len(lines) > 0/if:not pComment.match(line)  lead  1L
+load_file                                              doc   1L

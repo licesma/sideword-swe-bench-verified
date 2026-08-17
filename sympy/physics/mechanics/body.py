@@ -123,8 +123,6 @@ class Body(RigidBody, Particle):
 
         masscenter.set_vel(frame, 0)
 
-        # If user passes masscenter and mass then a particle is created
-        # otherwise a rigidbody. As a result a body may or may not have inertia.
         if central_inertia is None and mass is not None:
             self.frame = frame
             self.masscenter = masscenter
@@ -176,7 +174,7 @@ class Body(RigidBody, Particle):
 
         if not isinstance(point, Point):
             if point is None:
-                point = self.masscenter  # masscenter
+                point = self.masscenter
             else:
                 raise TypeError("A Point must be supplied to apply force to.")
         if not isinstance(vec, Vector):

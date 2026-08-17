@@ -1,0 +1,4 @@
+sideword/1  sympy/tensor/toperators.py  3 records  ~85 tok
+PartialDerivative.__new__#if:isinstance(expr, PartialDerivative) lead  1L
+PartialDerivative.__new__#assign:args, indices, free, dum lead  1L
+PartialDerivative._extract_data#for:variable in self.variables/assign:coeff_index lead  1L

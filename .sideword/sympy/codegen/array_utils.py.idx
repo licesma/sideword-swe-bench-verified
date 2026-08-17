@@ -1,0 +1,43 @@
+sideword/1  sympy/codegen/array_utils.py  42 records  ~1670 tok
+_CodegenArrayAbstract.subrank                             doc     3L
+CodegenArrayContraction                                   doc     4L
+CodegenArrayContraction.__new__#if:shape/for:i in contraction_indices lead    1L
+CodegenArrayContraction.split_multiple_contractions       doc     3L
+CodegenArrayContraction.split_multiple_contractions#assign:subranks lead    1L
+CodegenArrayContraction.split_multiple_contractions#assign:mapping lead    1L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:current_dimension lead~1  9L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/assign:current_dimension lead~2  1L
+CodegenArrayContraction.split_multiple_contractions#for:indl, links in enumerate(contraction_indices)/if:len(arg_indices) != len(set(arg_indices))/raise:NotImplementedError lead    1L
+CodegenArrayContraction._get_index_shifts#assign:total_rank lead    1L
+CodegenArrayContraction._contraction_tuples_to_contraction_indices#assign:ranks lead    1L
+CodegenArrayTensorProduct                                 doc     3L
+CodegenArrayTensorProduct.__new__#assign:contractions     lead    2L
+CodegenArrayTensorProduct.__new__#assign:obj              lead    3L
+CodegenArrayElementwiseAdd                                doc     3L
+CodegenArrayPermuteDims.nest_permutation#if:isinstance(expr, CodegenArrayTensorProduct)/assign:subranks lead    1L
+CodegenArrayPermuteDims.nest_permutation#if:isinstance(expr, CodegenArrayTensorProduct)/for:i, arg in zip(subranks, expr.args)/if:not all([s0[j+1]-s0[j] == 1 for j in range(len(s0)-1)])/return lead    1L
+CodegenArrayPermuteDims.nest_permutation#if:isinstance(expr, CodegenArrayTensorProduct)/assign:args lead    1L
+CodegenArrayPermuteDims.nest_permutation#if:isinstance(expr, CodegenArrayTensorProduct)/elif:isinstance(expr, CodegenArrayContraction)/assign:cycles lead    1L
+CodegenArrayDiagonal                                      doc     21L
+CodegenArrayDiagonal.__new__#if:shape is None/else/for:i in diagonal_indices lead    2L
+CodegenArrayDiagonal.__new__#if:shape is None/else/assign:shp1 lead    1L
+CodegenArrayDiagonal._flatten#assign:total_rank           lead    1L
+_get_diagonal_indices#for:i, ind in enumerate(flattened_indices)/if:isinstance(ind, (int, Integer))/continue lead    1L
+_get_diagonal_indices#assign:ret_indices~1                lead    1L
+_codegen_array_parse#if:isinstance(expr, Sum)/assign:shape lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/assign:kronecker_delta_repl lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/for:arg in args/assign:i, j lead    1L
+_codegen_array_parse#if:isinstance(expr, Mul)/assign:newargs lead    2L
+_codegen_array_parse#if:isinstance(expr, Add)/assign:index0set lead    1L
+_codegen_array_parse#if:isinstance(expr, Add)/for:i in range(1, len(args))/assign:args[i] lead    1L
+parse_indexed_expression#for:i in first_indices/if:i not in indices/call:first_indices.remove/arg:i post    1L
+_RecognizeMatOp                                           doc     3L
+_RecognizeMatOp.rank#return                               lead    1L
+_RecognizeMatMulLines                                     doc     3L
+_support_function_tp1_recognize#assign:free_indices       lead    1L
+_support_function_tp1_recognize#while:dlinks/if:free_indices/else/assign:first_index lead    1L
+_support_function_tp1_recognize#while:dlinks/while:True/assign:current_argind, current_pos lead    2L
+_support_function_tp1_recognize#while:dlinks/while:True/if:current_argind == starting_argind/if:len(matmul_args) > 1 lead    1L
+_support_function_tp1_recognize#if:coeff != 1/call:return_list[0].args.insert lead    1L
+recognize_matrix_expression#assign:rec                    lead    1L
+_recognize_matrix_expression#if:isinstance(expr, CodegenArrayContraction)/assign:expr lead    1L

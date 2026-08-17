@@ -1,4 +1,3 @@
-"""Ground types for various mathematical domains in SymPy. """
 
 from __future__ import print_function, division
 

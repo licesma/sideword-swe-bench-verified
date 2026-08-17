@@ -4,9 +4,6 @@ from sympy.core.evaluate import global_evaluate
 
 
 class TensorProduct(Expr):
-    """
-    Generic class for tensor products.
-    """
     is_number = False
 
     def __new__(cls, *args, **kwargs):

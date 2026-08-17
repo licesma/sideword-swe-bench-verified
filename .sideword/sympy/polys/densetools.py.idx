@@ -1,0 +1,11 @@
+sideword/1  sympy/polys/densetools.py  10 records  ~190 tok
+<module>              doc  1L
+_rec_integrate_in     doc  1L
+_rec_diff_in          doc  1L
+_rec_eval_in          doc  1L
+_rec_eval_tail        doc  1L
+_rec_diff_eval        doc  1L
+_dup_right_decompose  doc  1L
+_dup_left_decompose   doc  1L
+_dup_decompose        doc  1L
+_rec_clear_denoms     doc  1L

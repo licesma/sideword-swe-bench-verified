@@ -1,6 +1,3 @@
-"""
-A Printer for generating readable representation of most sympy classes.
-"""
 
 from __future__ import print_function, division
 
@@ -158,7 +155,6 @@ class StrPrinter(Printer):
         return expr.func.__name__ + "(%s)" % self.stringify(expr.args, ", ")
 
     def _print_GeometryEntity(self, expr):
-        # GeometryEntity is special -- it's base is tuple
         return str(expr)
 
     def _print_GoldenRatio(self, expr):
@@ -274,24 +270,22 @@ class StrPrinter(Printer):
         else:
             sign = ""
 
-        a = []  # items in the numerator
-        b = []  # items that are in the denominator (if any)
+        a = []
+        b = []
 
-        pow_paren = []  # Will collect all pow with more than one base element and exp = -1
+        pow_paren = []
 
         if self.order not in ('old', 'none'):
             args = expr.as_ordered_factors()
         else:
-            # use make_args in case expr was something like -x -> x
             args = Mul.make_args(expr)
 
-        # Gather args for numerator/denominator
         for item in args:
             if item.is_commutative and item.is_Pow and item.exp.is_Rational and item.exp.is_negative:
                 if item.exp != -1:
                     b.append(Pow(item.base, -item.exp, evaluate=False))
                 else:
-                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):   # To avoid situations like #14160
+                    if len(item.args[0].args) != 1 and isinstance(item.base, Mul):
                         pow_paren.append(item)
                     b.append(Pow(item.base, -item.exp))
             elif item.is_Rational and item is not S.Infinity:
@@ -307,7 +301,6 @@ class StrPrinter(Printer):
         a_str = [self.parenthesize(x, prec, strict=False) for x in a]
         b_str = [self.parenthesize(x, prec, strict=False) for x in b]
 
-        # To parenthesize Pow with exp = -1 and having more than one Symbol
         for item in pow_paren:
             if item.base in b:
                 b_str[b.index(item.base)] = "(%s)" % b_str[b.index(item.base)]
@@ -377,8 +370,6 @@ class StrPrinter(Printer):
         if Permutation.print_cyclic:
             if not expr.size:
                 return '()'
-            # before taking Cycle notation, see if the last element is
-            # a singleton and move it to the head of the string
             s = Cycle(expr)(expr.size - 1).__repr__()[len('Cycle'):]
             last = s.rfind('(')
             if not last == 0 and ',' not in s[last:]:
@@ -415,7 +406,6 @@ class StrPrinter(Printer):
         return expr._print()
 
     def _print_TensMul(self, expr):
-        # prints expressions like "A(a)", "3*A(a)", "(1+x)*A(a)"
         sign, args = expr._get_args_for_traditional_printer()
         return sign + "*".join(
             [self.parenthesize(arg, precedence(expr)) for arg in args]
@@ -543,18 +533,13 @@ class StrPrinter(Printer):
 
         if expr.is_commutative:
             if -expr.exp is S.Half and not rational:
-                # Note: Don't test "expr.exp == -S.Half" here, because that will
-                # match -0.5, which we don't want.
                 return "%s/sqrt(%s)" % tuple(map(lambda arg: self._print(arg), (S.One, expr.base)))
             if expr.exp is -S.One:
-                # Similarly to the S.Half case, don't test with "==" here.
                 return '%s/%s' % (self._print(S.One),
                                   self.parenthesize(expr.base, PREC, strict=False))
 
         e = self.parenthesize(expr.exp, PREC, strict=False)
         if self.printmethod == '_sympyrepr' and expr.exp.is_Rational and expr.exp.q != 1:
-            # the parenthesized exp should be '(Rational(a, b))' so strip parens,
-            # but just check to be sure.
             if e.startswith('(Rational'):
                 return '%s**%s' % (self.parenthesize(expr.base, PREC, strict=False), e[1:-1])
         return '%s**%s' % (self.parenthesize(expr.base, PREC, strict=False), e)
@@ -640,7 +625,6 @@ class StrPrinter(Printer):
         elif rv.startswith('.0'):
             rv = '0.' + rv[2:]
         if rv.startswith('+'):
-            # e.g., +inf -> inf
             rv = rv[1:]
         return rv
 
@@ -786,7 +770,6 @@ class StrPrinter(Printer):
         from sympy.core.sympify import SympifyError
         try:
             if p.ring is not None:
-                # TODO incorporate order
                 return self._print(p.ring.to_sympy(p))
         except SympifyError:
             pass
@@ -828,7 +811,6 @@ class StrPrinter(Printer):
             return 'd(%s)' % self._print(field)
 
     def _print_Tr(self, expr):
-        #TODO : Handle indices
         return "%s(%s)" % ("Tr", self._print(expr.args[0]))
 
 
@@ -855,20 +837,12 @@ def sstr(expr, **settings):
 
 
 class StrReprPrinter(StrPrinter):
-    """(internal) -- see sstrrepr"""
 
     def _print_str(self, s):
         return repr(s)
 
 
 def sstrrepr(expr, **settings):
-    """return expr in mixed str/repr form
-
-       i.e. strings are returned in repr form with quotes, and everything else
-       is returned in str form.
-
-       This function could be useful for hooking into sys.displayhook
-    """
 
     p = StrReprPrinter(settings)
     s = p.doprint(expr)

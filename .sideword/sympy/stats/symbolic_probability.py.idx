@@ -1,0 +1,3 @@
+sideword/1  sympy/stats/symbolic_probability.py  2 records  ~55 tok
+Variance.doit#return                                      lead  1L
+Covariance._expand_single_argument#if:isinstance(expr, RandomSymbol) lead  1L

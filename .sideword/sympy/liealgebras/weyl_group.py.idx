@@ -1,0 +1,4 @@
+sideword/1  sympy/liealgebras/weyl_group.py  3 records  ~220 tok
+WeylGroup                 doc  8L
+WeylGroup.group_name      doc  5L
+WeylGroup.delete_doubles  doc  5L

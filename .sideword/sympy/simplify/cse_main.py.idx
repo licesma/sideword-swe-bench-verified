@@ -1,0 +1,39 @@
+sideword/1  sympy/simplify/cse_main.py  38 records  ~2010 tok
+<module>                                                  doc     2L
+basic_optimizations                                       lead    11L
+reps_toposort                                             lead    3L
+preprocess_for_cse                                        lead    1L
+preprocess_for_cse                                        doc     17L
+postprocess_for_cse                                       doc     19L
+FuncArgTracker                                            doc     4L
+FuncArgTracker.value_numbers                              lead    2L
+FuncArgTracker.arg_to_funcset                             lead    1L
+FuncArgTracker.get_args_in_value_order                    doc     4L
+FuncArgTracker.get_or_add_value_number                    doc     3L
+FuncArgTracker.stop_arg_tracking                          doc     3L
+FuncArgTracker.get_common_arg_candidates                  doc     5L
+FuncArgTracker.get_common_arg_candidates#assign:largest_funcset lead    2L
+FuncArgTracker.get_common_arg_candidates#assign:(smaller_funcs_container, larger_funcs_container) lead    2L
+FuncArgTracker.get_common_arg_candidates#for:func_i in smaller_funcs_container/if:count_map[func_i] < 1 lead    2L
+FuncArgTracker.get_subset_candidates                      doc     5L
+FuncArgTracker.update_func_argset                         doc     3L
+match_common_args                                         doc     25L
+match_common_args#assign:funcs                            lead    2L
+match_common_args#for:i in range(len(funcs))/assign:common_arg_candidates lead    2L
+match_common_args#for:i in range(len(funcs))/while:common_arg_candidates/if:len(com_args) <= 1/continue lead    2L
+match_common_args#for:i in range(len(funcs))/while:common_arg_candidates/assign:diff_i lead    2L
+match_common_args#for:i in range(len(funcs))/while:common_arg_candidates/if:diff_i/assign:com_func lead    1L
+match_common_args#for:i in range(len(funcs))/while:common_arg_candidates/if:diff_i/else/assign:com_func_number lead    8L
+opt_cse#assign:commutative_muls                           lead    1L
+tree_cse                                                  doc     18L
+tree_cse#assign:to_eliminate                              lead    1L
+tree_cse#assign:symbols                                   lead~1  1L
+tree_cse#assign:symbols                                   lead~2  1L
+tree_cse._rebuild#if:order != 'none'                      lead    2L
+cse#if:isinstance(exprs, (Basic, MatrixBase))             lead    1L
+cse#assign:reduced_exprs~1                                lead    1L
+cse#if:symbols is None/else/assign:symbols                lead    2L
+cse#assign:opt_subs                                       lead    1L
+cse#assign:replacements, reduced_exprs                    lead    1L
+cse#assign:exprs~2                                        lead    1L
+cse#for:i, e in enumerate(exprs)                          lead    1L

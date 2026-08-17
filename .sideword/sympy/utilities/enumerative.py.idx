@@ -1,0 +1,98 @@
+sideword/1  sympy/utilities/enumerative.py  97 records  ~5130 tok
+PartComponent                                             doc     10L
+PartComponent.c                                           trail   1L
+PartComponent.u                                           trail   1L
+PartComponent.u                                           post    1L
+PartComponent.v                                           trail   1L
+PartComponent.v                                           post    4L
+PartComponent.__repr__                                    doc     1L
+PartComponent.__eq__                                      doc     1L
+PartComponent.__ne__                                      doc     1L
+multiset_partitions_taocp                                 lead~1  5L
+multiset_partitions_taocp                                 lead~2  8L
+multiset_partitions_taocp#assign:m                        lead    2L
+multiset_partitions_taocp#assign:n                        lead    1L
+multiset_partitions_taocp#assign:pstack                   lead~1  3L
+multiset_partitions_taocp#assign:pstack                   lead~2  3L
+multiset_partitions_taocp#for:j in range(m)               lead    2L
+multiset_partitions_taocp#assign:f[0]                     lead    1L
+multiset_partitions_taocp#assign:b                        trail   1L
+multiset_partitions_taocp#while:True/while:True~1/assign:j lead    1L
+multiset_partitions_taocp#while:True/while:True~1/while:j < b/if:pstack[k].u == 0/else trail   1L
+multiset_partitions_taocp#while:True/while:True~1/while:j < b/assign:j post    1L
+multiset_partitions_taocp#while:True/while:True~1/if:k > b lead    1L
+multiset_partitions_taocp#while:True/while:True~1/if:k > b/assign:f[lpart + 1] post    1L
+multiset_partitions_taocp#while:True/while:True~1/if:k > b/else/break trail   1L
+multiset_partitions_taocp#while:True/assign:state         lead    1L
+multiset_partitions_taocp#while:True/while:True~2         lead    1L
+multiset_partitions_taocp#while:True/while:True~2/if:j == a and pstack[j].v == 1/if:lpart == 0 lead    1L
+multiset_partitions_taocp#while:True/while:True~2/if:j == a and pstack[j].v == 1/assign:a post    1L
+multiset_partitions_taocp#while:True/while:True~2/if:j == a and pstack[j].v == 1/else/break trail   1L
+factoring_visitor                                         lead    4L
+MultisetPartitionTraverser.k1                             lead    3L
+MultisetPartitionTraverser.db_trace                       doc     2L
+MultisetPartitionTraverser._initialize_enumeration        lead    3L
+MultisetPartitionTraverser._initialize_enumeration        doc     4L
+MultisetPartitionTraverser._initialize_enumeration#assign:cardinality lead    1L
+MultisetPartitionTraverser.pstack                         lead    2L
+MultisetPartitionTraverser._initialize_enumeration#for:j in range(num_components) lead    1L
+MultisetPartitionTraverser.decrement_part                 lead    4L
+MultisetPartitionTraverser.decrement_part                 doc     16L
+MultisetPartitionTraverser.decrement_part#for:j in range(plen - 1, -1, -1)/if:j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0/assign:part[j].v lead    1L
+MultisetPartitionTraverser.decrement_part#for:j in range(plen - 1, -1, -1)/if:j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0/for:k in range(j + 1, plen) lead    1L
+MultisetPartitionTraverser.decrement_part_small           lead    2L
+MultisetPartitionTraverser.decrement_part_small           doc     48L
+MultisetPartitionTraverser.decrement_part_small#if:self.lpart >= ub - 1/assign:self.p1 trail   1L
+MultisetPartitionTraverser.decrement_part_small#for:j in range(plen - 1, -1, -1)/if:j == 0 and (part[0].v - 1)*(ub - self.lpart) < part[0].u lead    1L
+MultisetPartitionTraverser.decrement_part_small#for:j in range(plen - 1, -1, -1)/if:j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0/assign:part[j].v lead    1L
+MultisetPartitionTraverser.decrement_part_small#for:j in range(plen - 1, -1, -1)/if:j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0/for:k in range(j + 1, plen) lead    1L
+MultisetPartitionTraverser.decrement_part_small#for:j in range(plen - 1, -1, -1)/if:j == 0 and part[j].v > 1 or j > 0 and part[j].v > 0/if:plen > 1 and part[1].v == 0 and (part[0].u - part[0].v) == ((ub - self.lpart - 1) * part[0].v) lead    5L
+MultisetPartitionTraverser.decrement_part_large           doc     27L
+MultisetPartitionTraverser.decrement_part_large#if:amt == 1/if:not self.decrement_part(part) lead    4L
+MultisetPartitionTraverser.decrement_part_large#assign:min_unalloc lead    3L
+MultisetPartitionTraverser.decrement_part_large#for:i in range(len(part) - 1, -1, -1)/if:i == 0/if:part[0].v > deficit/else/return trail   1L
+MultisetPartitionTraverser.decrement_part_range           doc     25L
+MultisetPartitionTraverser.decrement_part_range#return    lead    6L
+MultisetPartitionTraverser.spread_part_multiplicity       doc     15L
+MultisetPartitionTraverser.spread_part_multiplicity#assign:j trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#assign:k trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#assign:base trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#assign:changed trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#assign:changed post    2L
+MultisetPartitionTraverser.spread_part_multiplicity#for:j in range(self.f[self.lpart], self.f[self.lpart + 1])/if:self.pstack[k].u == 0/else/if:changed trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#for:j in range(self.f[self.lpart], self.f[self.lpart + 1])/if:self.pstack[k].u == 0/else/if:changed/else trail   1L
+MultisetPartitionTraverser.spread_part_multiplicity#if:k > base/assign:self.lpart lead    1L
+MultisetPartitionTraverser.top_part                       doc     3L
+MultisetPartitionTraverser.enum_all                       lead    2L
+MultisetPartitionTraverser.enum_all#while:True/assign:state lead    1L
+MultisetPartitionTraverser.enum_all#while:True/while:not self.decrement_part(self.top_part()) lead    1L
+MultisetPartitionTraverser.enum_all#while:True/while:not self.decrement_part(self.top_part())/if:self.lpart == 0 lead    1L
+MultisetPartitionTraverser.discarded                      lead    2L
+MultisetPartitionTraverser.enum_small#while:True/if:good_partition lead    1L
+MultisetPartitionTraverser.enum_small#while:True/while:not self.decrement_part_small(self.top_part(), ub) lead    1L
+MultisetPartitionTraverser.enum_small#while:True/while:not self.decrement_part_small(self.top_part(), ub)/if:self.lpart == 0 lead    1L
+MultisetPartitionTraverser.enum_large#while:True/while:self.spread_part_multiplicity()/if:not self.decrement_part_large(self.top_part(), 0, lb)/assign:self.discarded lead    1L
+MultisetPartitionTraverser.enum_large#while:True/if:good_partition lead    1L
+MultisetPartitionTraverser.enum_large#while:True/while:not self.decrement_part_large(self.top_part(), 1, lb) lead    1L
+MultisetPartitionTraverser.enum_large#while:True/while:not self.decrement_part_large(self.top_part(), 1, lb)/if:self.lpart == 0 lead    1L
+MultisetPartitionTraverser.enum_range#assign:self.discarded lead    2L
+MultisetPartitionTraverser.enum_range#while:True/while:self.spread_part_multiplicity()/if:not self.decrement_part_large(self.top_part(), 0, lb)/call:self.db_trace lead    1L
+MultisetPartitionTraverser.enum_range#while:True/if:good_partition lead    1L
+MultisetPartitionTraverser.enum_range#while:True/while:not self.decrement_part_range(self.top_part(), lb, ub) lead    1L
+MultisetPartitionTraverser.enum_range#while:True/while:not self.decrement_part_range(self.top_part(), lb, ub)/if:self.lpart == 0 lead    1L
+MultisetPartitionTraverser.count_partitions_slow          doc     13L
+MultisetPartitionTraverser.pcount                         lead    1L
+MultisetPartitionTraverser.count_partitions_slow#while:True/assign:self.pcount lead    1L
+MultisetPartitionTraverser.count_partitions_slow#while:True/while:not self.decrement_part(self.top_part()) lead    1L
+MultisetPartitionTraverser.count_partitions_slow#while:True/while:not self.decrement_part(self.top_part())/if:self.lpart == 0 lead    1L
+MultisetPartitionTraverser.count_partitions#assign:self.pcount lead    1L
+MultisetPartitionTraverser.dp_stack                       lead    1L
+MultisetPartitionTraverser.count_partitions#if:not hasattr(self, 'dp_map') lead~1  3L
+MultisetPartitionTraverser.count_partitions#if:not hasattr(self, 'dp_map') lead~2  3L
+MultisetPartitionTraverser.count_partitions#while:True/while:self.spread_part_multiplicity()/assign:pkey/arg:self.top_part() post    6L
+MultisetPartitionTraverser.count_partitions#while:True/assign:self.pcount lead    1L
+MultisetPartitionTraverser.count_partitions#while:True/while:not self.decrement_part(self.top_part()) lead    1L
+MultisetPartitionTraverser.count_partitions#while:True/while:not self.decrement_part(self.top_part())/for:key, oldcount in self.dp_stack.pop() lead    1L
+MultisetPartitionTraverser.count_partitions#while:True/assign:pkey lead    3L
+part_key                                                  doc     14L
+part_key#assign:rval                                      lead    2L

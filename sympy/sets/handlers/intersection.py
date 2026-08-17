@@ -28,23 +28,20 @@ def intersection_sets(a, b):
     if b._inf == S.NegativeInfinity and b._sup == S.Infinity:
         return a
     s = Range(ceiling(b.left), floor(b.right) + 1)
-    return intersection_sets(s, b)  # take out endpoints if open interval
+    return intersection_sets(s, b)
 
 @dispatch(ComplexRegion, Set)
 def intersection_sets(self, other):
     if other.is_ComplexRegion:
-        # self in rectangular form
         if (not self.polar) and (not other.polar):
             return ComplexRegion(Intersection(self.sets, other.sets))
 
-        # self in polar form
         elif self.polar and other.polar:
             r1, theta1 = self.a_interval, self.b_interval
             r2, theta2 = other.a_interval, other.b_interval
             new_r_interval = Intersection(r1, r2)
             new_theta_interval = Intersection(theta1, theta2)
 
-            # 0 and 2*Pi means the same
             if ((2*S.Pi in theta1 and S.Zero in theta2) or
                (2*S.Pi in theta2 and S.Zero in theta1)):
                 new_theta_interval = Union(new_theta_interval,
@@ -57,7 +54,6 @@ def intersection_sets(self, other):
         new_interval = []
         x = symbols("x", cls=Dummy, real=True)
 
-        # self in rectangular form
         if not self.polar:
             for element in self.psets:
                 if S.Zero in element.args[1]:
@@ -65,7 +61,6 @@ def intersection_sets(self, other):
             new_interval = Union(*new_interval)
             return Intersection(new_interval, other)
 
-        # self in polar form
         elif self.polar:
             for element in self.psets:
                 if S.Zero in element.args[1]:
@@ -88,12 +83,9 @@ def intersection_sets(a, b):
     if not all(i.is_number for i in b.args[:2]):
         return
 
-    # In case of null Range, return an EmptySet.
     if a.size == 0:
         return S.EmptySet
 
-    # trim down to self's size, and represent
-    # as a Range with step 1.
     start = ceiling(max(b.inf, a.inf))
     if start not in b:
         start += 1
@@ -116,7 +108,6 @@ def intersection_sets(a, b):
     from sympy.core.numbers import ilcm
     from sympy import sign
 
-    # non-overlap quick exits
     if not b:
         return S.EmptySet
     if not a:
@@ -126,7 +117,6 @@ def intersection_sets(a, b):
     if b.inf > a.sup:
         return S.EmptySet
 
-    # work with finite end at the start
     r1 = a
     if r1.start.is_infinite:
         r1 = r1.reversed
@@ -134,53 +124,32 @@ def intersection_sets(a, b):
     if r2.start.is_infinite:
         r2 = r2.reversed
 
-    # this equation represents the values of the Range;
-    # it's a linear equation
     eq = lambda r, i: r.start + i*r.step
 
-    # we want to know when the two equations might
-    # have integer solutions so we use the diophantine
-    # solver
     va, vb = diop_linear(eq(r1, Dummy()) - eq(r2, Dummy()))
 
-    # check for no solution
     no_solution = va is None and vb is None
     if no_solution:
         return S.EmptySet
 
-    # there is a solution
-    # -------------------
 
-    # find the coincident point, c
     a0 = va.as_coeff_Add()[0]
     c = eq(r1, a0)
 
-    # find the first point, if possible, in each range
-    # since c may not be that point
     def _first_finite_point(r1, c):
         if c == r1.start:
             return c
-        # st is the signed step we need to take to
-        # get from c to r1.start
         st = sign(r1.start - c)*step
-        # use Range to calculate the first point:
-        # we want to get as close as possible to
-        # r1.start; the Range will not be null since
-        # it will at least contain c
         s1 = Range(c, r1.start + st, st)[-1]
         if s1 == r1.start:
             pass
         else:
-            # if we didn't hit r1.start then, if the
-            # sign of st didn't match the sign of r1.step
-            # we are off by one and s1 is not in r1
             if sign(r1.step) != sign(st):
                 s1 -= st
         if s1 not in r1:
             return
         return s1
 
-    # calculate the step size of the new Range
     step = abs(ilcm(r1.step, r2.step))
     s1 = _first_finite_point(r1, c)
     if s1 is None:
@@ -189,10 +158,6 @@ def intersection_sets(a, b):
     if s2 is None:
         return S.EmptySet
 
-    # replace the corresponding start or stop in
-    # the original Ranges with these points; the
-    # result must have at least one point since
-    # we know that s1 and s2 are in the Ranges
     def _updated_range(r, first):
         st = sign(r.step)*step
         if r.start.is_finite:
@@ -203,14 +168,11 @@ def intersection_sets(a, b):
     r1 = _updated_range(a, s1)
     r2 = _updated_range(b, s2)
 
-    # work with them both in the increasing direction
     if sign(r1.step) < 0:
         r1 = r1.reversed
     if sign(r2.step) < 0:
         r2 = r2.reversed
 
-    # return clipped Range with positive step; it
-    # can't be empty at this point
     start = max(r1.start, r2.start)
     stop = min(r1.stop, r2.stop)
     return Range(start, stop, step)
@@ -234,10 +196,6 @@ def intersection_sets(self, other):
         if g is not None:
             f = self.lamda.expr
             n = self.lamda.variables[0]
-            # Diophantine sorts the solutions according to the alphabetic
-            # order of the variable names, since the result should not depend
-            # on the variable name, they are replaced by the dummy variables
-            # below
             a, b = Dummy('a'), Dummy('b')
             f, g = f.subs(n, a), g.subs(m, b)
             solns_set = diophantine(f - g)
@@ -248,7 +206,6 @@ def intersection_sets(self, other):
             if len(solns) != 1:
                 return
 
-            # since 'a' < 'b', select soln for n
             nsol = solns[0][0]
             t = nsol.free_symbols.pop()
             return imageset(Lambda(n, f.subs(a, nsol.subs(t, n))), S.Integers)
@@ -297,10 +254,7 @@ def intersection_sets(self, other):
             if g2 == n:
                 if len(h2) == 1:
                     new_sup = h2.args[0]
-            # TODO: Design a technique to handle multiple-inverse
-            # functions
 
-            # Any of the new boundary values cannot be determined
             if any(i is None for i in (new_sup, new_inf)):
                 return
 
@@ -308,8 +262,6 @@ def intersection_sets(self, other):
             range_set = S.EmptySet
 
             if all(i.is_real for i in (new_sup, new_inf)):
-                # this assumes continuity of underlying function
-                # however fixes the case when it is decreasing
                 if new_inf > new_sup:
                     new_inf, new_sup = new_sup, new_inf
                 new_interval = Interval(new_inf, new_sup, new_lopen, new_ropen)
@@ -343,21 +295,18 @@ def intersection_sets(a, b):
 
 @dispatch(Interval, Interval)
 def intersection_sets(a, b):
-    # handle (-oo, oo)
     infty = S.NegativeInfinity, S.Infinity
     if a == Interval(*infty):
         l, r = a.left, a.right
         if l.is_real or l in infty or r.is_real or r in infty:
             return b
 
-    # We can't intersect [0,3] with [x,6] -- we don't know if x>0 or x<0
     if not a._is_comparable(b):
         return None
 
     empty = False
 
     if a.start <= b.end and b.start <= a.end:
-        # Get topology right.
         if a.start < b.start:
             start = b.start
             left_open = b.left_open
@@ -405,7 +354,7 @@ def intersection_sets(a, b):
     try:
         return FiniteSet(*[el for el in a if el in b])
     except TypeError:
-        return None  # could not evaluate `el in b` due to symbolic ranges.
+        return None
 
 @dispatch(Set, Set)
 def intersection_sets(a, b):

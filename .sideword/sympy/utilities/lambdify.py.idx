@@ -1,0 +1,56 @@
+sideword/1  sympy/utilities/lambdify.py  55 records  ~1840 tok
+<module>                                                  doc   4L
+MATH_DEFAULT                                              lead  2L
+MATH                                                      lead  3L
+MATH_TRANSLATIONS                                         lead  1L
+MPMATH_TRANSLATIONS                                       lead  2L
+MPMATH_TRANSLATIONS#key:oo                                lead  1L
+MPMATH_TRANSLATIONS#key:LambertW                          lead  1L
+MODULES                                                   lead  1L
+_import                                                   doc   8L
+_import#import:sympy.external                             lead  1L
+_import#if:namespace != namespace_default                 lead  1L
+_import#if:namespace != namespace_default/if:reload       lead  1L
+_import#for:sympyname, translation in translations.items() lead  1L
+_import#if:'Abs' not in namespace                         lead  7L
+_lambdify_generated_counter                               lead  2L
+lambdify#if:modules is None                               lead  1L
+lambdify#if:modules is None/try/except:ImportError/try/except:ImportError/assign:modules lead  3L
+lambdify#assign:namespaces                                lead  1L
+lambdify#if:use_imps                                      lead  1L
+lambdify#if:isinstance(modules, (dict, string_types)) or not hasattr(modules, '__iter__') lead  1L
+lambdify#if:isinstance(modules, (dict, string_types)) or not hasattr(modules, '__iter__')/else/if:_module_present('numexpr', modules) and len(modules) > 1 lead  1L
+lambdify#assign:namespace                                 lead  1L
+lambdify#if:hasattr(expr, "atoms")/assign:syms            lead  2L
+lambdify#if:not iterable(args)                            lead  1L
+lambdify#assign:callers_local_vars                        lead  1L
+lambdify#for:n, var in enumerate(args)/if:hasattr(var, 'name')/else/assign:name_list lead  1L
+lambdify#for:n, var in enumerate(args)/if:hasattr(var, 'name')/else/if:len(name_list) == 1/else/call:names.append lead  1L
+lambdify#call:namespace.update                            lead  1L
+lambdify#assign:funcname                                  lead  1L
+lambdify#assign:linecache.cache[filename]                 lead  1L
+lambdify#assign:sig~1                                     lead  1L
+_get_namespace                                            doc   3L
+lambdastr#import:sympy.matrices                           lead  1L
+lambdastr#if:printer is not None/else/import:sympy.printing.lambdarepr lead  1L
+lambdastr.sub_args#if:isinstance(args, string_types)/else/if:isinstance(args, (Function, Symbol, Derivative)) lead  1L
+lambdastr.isiter                                          lead  1L
+lambdastr#if:dummify~2                                    lead  1L
+_EvaluatorPrinter.__init__#import:sympy.printing.lambdarepr lead  1L
+_EvaluatorPrinter._argrepr                                lead  1L
+_EvaluatorPrinter.doprint                                 doc   1L
+_EvaluatorPrinter.doprint#assign:funcargs                 lead  1L
+_EvaluatorPrinter.doprint#call:funcbody.extend~1          lead  1L
+_EvaluatorPrinter._preprocess                             doc   5L
+_EvaluatorPrinter._preprocess#assign:dummify              lead  3L
+_EvaluatorPrinter._print_funcargwrapping                  doc   7L
+_EvaluatorPrinter._print_unpacking                        doc   6L
+_TensorflowEvaluatorPrinter._print_unpacking              doc   5L
+_imp_namespace#import:sympy.core.function                 lead  1L
+_imp_namespace#if:is_sequence(expr)                       lead  1L
+_imp_namespace#if:is_sequence(expr)/elif:isinstance(expr, dict)/for:key, val in expr.items()/call:_imp_namespace~1 lead  1L
+_imp_namespace#assign:func                                lead  1L
+_imp_namespace#if:hasattr(expr, 'args')                   lead  1L
+implemented_function#import:sympy.core.function           lead  1L
+implemented_function#assign:_extra_kwargs                 lead  1L
+implemented_function#if:isinstance(symfunc, string_types)/assign:symfunc lead  2L

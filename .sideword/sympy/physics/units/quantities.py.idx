@@ -1,0 +1,18 @@
+sideword/1  sympy/physics/units/quantities.py  17 records  ~470 tok
+<module>                                                  doc     3L
+Quantity                                                  doc     3L
+Quantity.__new__#if:not isinstance(abbrev, string_types) and not isinstance(abbrev, Symbol) lead    2L
+Quantity.__new__#if:dimension is not None~2/call:obj.set_dimension lead    1L
+Quantity.__new__#if:scale_factor is not None~2/call:obj.set_scale_factor lead    1L
+Quantity.SI_quantity_dimension_map                        lead~1  1L
+Quantity.SI_quantity_dimension_map                        lead~2  1L
+Quantity.SI_quantity_scale_factors                        lead    1L
+Quantity.set_dimension#if:unit_system != "SI"/raise:NotImplementedError lead    1L
+Quantity.set_scale_factor#if:unit_system != "SI"/raise:NotImplementedError lead    1L
+Quantity.set_scale_factor#assign:scale_factor~2           lead    1L
+Quantity.set_scale_factor#assign:scale_factor~3           lead    1L
+Quantity.dimension#return                                 lead    1L
+Quantity.abbrev                                           doc     5L
+Quantity.scale_factor                                     doc     3L
+Quantity._collect_factor_and_dimension                    doc     1L
+Quantity.free_symbols                                     doc     1L

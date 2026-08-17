@@ -1,0 +1,45 @@
+sideword/1  sympy/matrices/dense.py  44 records  ~2150 tok
+_iszero                                                   doc    1L
+_compare_sequence                                         doc    3L
+_compare_sequence#if:type(a) is type(b)/return            lead   1L
+_compare_sequence#return                                  lead   2L
+DenseMatrix.__getitem__#if:isinstance(key, tuple)/try/except:(TypeError, IndexError)/if:isinstance(i, slice)/assign:i lead   1L
+DenseMatrix.__getitem__#if:isinstance(key, tuple)/try/except:(TypeError, IndexError)/if:isinstance(j, slice)/assign:j lead   1L
+DenseMatrix.__getitem__#if:isinstance(key, tuple)/else/if:isinstance(key, slice) lead   1L
+DenseMatrix._cholesky                                     doc    7L
+DenseMatrix._diagonal_solve                               doc    3L
+DenseMatrix._eval_add#assign:mat                          lead   2L
+DenseMatrix._eval_matrix_mul#assign:self_rows, self_cols  lead   1L
+DenseMatrix._eval_matrix_mul#assign:new_mat               lead   1L
+DenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0 lead   2L
+DenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0/assign:mat lead   1L
+DenseMatrix._eval_matrix_mul#if:self.cols != 0 and other.rows != 0/for:i in range(len(new_mat))/try/except:(TypeError, SympifyError)/assign:vec lead   5L
+DenseMatrix._eval_inverse                                 doc    38L
+DenseMatrix._eval_inverse#if:method == "GE"/else/raise:ValueError lead   2L
+DenseMatrix._LDLdecomposition                             doc    6L
+DenseMatrix._LDLdecomposition#assign:D                    lead   1L
+DenseMatrix._lower_triangular_solve                       doc    4L
+DenseMatrix._upper_triangular_solve                       doc    2L
+DenseMatrix.as_immutable                                  doc    2L
+_force_mutable                                            doc    1L
+MutableDenseMatrix._new#if:kwargs.get('copy', True) is False lead   3L
+MutableDenseMatrix._new#if:kwargs.get('copy', True) is False/else/assign:flat_list/arg:flat_list trail  1L
+MutableDenseMatrix.fill                                   doc    8L
+MutableDenseMatrix.simplify                               doc    9L
+MutableDenseMatrix.zip_row_op                             post   1L
+list2numpy                                                lead   4L
+list2numpy                                                doc    7L
+matrix2numpy                                              doc    7L
+casoratian                                                lead   3L
+eye                                                       doc    9L
+diag#assign:kw                                            lead   2L
+diag#assign:strict/arg:'strict'                           trail  1L
+GramSchmidt                                               doc    35L
+hessian#if:isinstance(varlist, MatrixBase)                lead   1L
+hessian#if:not getattr(f, 'diff')/raise:ValueError        lead   1L
+hessian#for:k, g in enumerate(constraints)/if:not getattr(g, 'diff')/raise:ValueError lead   1L
+ones                                                      doc    10L
+randMatrix#assign:prng                                    lead   1L
+randMatrix#if:r != c                                      lead   1L
+wronskian                                                 doc    21L
+zeros                                                     doc    10L

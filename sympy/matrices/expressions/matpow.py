@@ -32,19 +32,11 @@ class MatPow(MatrixExpr):
         from sympy.matrices.expressions import MatMul
         A = self.doit()
         if isinstance(A, MatPow):
-            # We still have a MatPow, make an explicit MatMul out of it.
             if not A.base.is_square:
                 raise ShapeError("Power of non-square matrix %s" % A.base)
             elif A.exp.is_Integer and A.exp.is_positive:
                 A = MatMul(*[A.base for k in range(A.exp)])
-            #elif A.exp.is_Integer and self.exp.is_negative:
-            # Note: possible future improvement: in principle we can take
-            # positive powers of the inverse, but carefully avoid recursion,
-            # perhaps by adding `_entry` to Inverse (as it is our subclass).
-            # T = A.base.as_explicit().inverse()
-            # A = MatMul(*[T for k in range(-A.exp)])
             else:
-                # Leave the expression unevaluated:
                 from sympy.matrices.expressions.matexpr import MatrixElement
                 return MatrixElement(self, i, j)
         return A._entry(i, j)
@@ -58,7 +50,6 @@ class MatPow(MatrixExpr):
             args = self.args
 
         base, exp = args
-        # combine all powers, e.g. (A**2)**3 = A**6
         while isinstance(base, MatPow):
             exp = exp*base.args[1]
             base = base.args[0]
@@ -75,8 +66,6 @@ class MatPow(MatrixExpr):
             if exp is S.One:
                 return base
             return base**exp
-        # Note: just evaluate cases we know, return unevaluated on others.
-        # E.g., MatrixSymbol('x', n, m) to power 0 is not an error.
         elif exp is S(-1) and base.is_square:
             return Inverse(base).doit(**kwargs)
         elif exp is S.One:

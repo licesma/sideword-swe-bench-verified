@@ -31,7 +31,6 @@ from sympy.utilities.misc import filldedent
 
 
 class Integral(AddWithLimits):
-    """Represents unevaluated integral."""
 
     __slots__ = ['is_commutative']
 
@@ -72,8 +71,6 @@ class Integral(AddWithLimits):
 
         """
 
-        #This will help other classes define their own definitions
-        #of behaviour with Integral.
         if hasattr(function, '_eval_Integral'):
             return function._eval_Integral(*symbols, **assumptions)
 
@@ -107,11 +104,6 @@ class Integral(AddWithLimits):
         return AddWithLimits.free_symbols.fget(self)
 
     def _eval_is_zero(self):
-        # This is a very naive and quick test, not intended to do the integral to
-        # answer whether it is zero or not, e.g. Integral(sin(x), (x, 0, 2*pi))
-        # is zero but this routine should return None for that case. But, like
-        # Mul, there are trivial situations for which the integral will be
-        # zero so we check for those.
         if self.function.is_zero:
             return True
         got_none = False
@@ -132,10 +124,7 @@ class Integral(AddWithLimits):
                     return True
                 elif xab[1].is_zero is None:
                     got_none = True
-            # take integration symbol out of free since it will be replaced
-            # with the free symbols in the limits
             free.discard(xab[0])
-            # add in the new symbols
             for i in xab[1:]:
                 free.update(i.free_symbols)
         if self.function.is_zero is False and got_none is False:
@@ -314,20 +303,12 @@ class Integral(AddWithLimits):
         newfunc = newfuncs.pop()
 
         def _calc_limit_1(F, a, b):
-            """
-            replace d with a, using subs if possible, otherwise limit
-            where sign of b is considered
-            """
             wok = F.subs(d, a)
             if wok is S.NaN or wok.is_finite is False and a.is_finite:
                 return limit(sign(b)*F, d, a)
             return wok
 
         def _calc_limit(a, b):
-            """
-            replace d with a, using subs if possible, otherwise limit
-            where sign of b is considered
-            """
             avals = list({_calc_limit_1(Fi, a, b) for Fi in F})
             if len(avals) > 1:
                 raise ValueError(filldedent('''
@@ -406,18 +387,15 @@ class Integral(AddWithLimits):
         if risch and any(len(xab) > 1 for xab in self.limits):
             raise ValueError('risch=True is only allowed for indefinite integrals.')
 
-        # check for the trivial zero
         if self.is_zero:
             return S.Zero
 
-        # now compute and check the function
         function = self.function
         if deep:
             function = function.doit(**hints)
         if function.is_zero:
             return S.Zero
 
-        # hacks to handle special cases
         if isinstance(function, MatrixBase):
             return function.applyfunc(
                 lambda f: self.func(f, self.limits).doit(**hints))
@@ -431,25 +409,16 @@ class Integral(AddWithLimits):
             else:
                 return function.integrate(xab[0], **eval_kwargs)
 
-        # There is no trivial answer and special handling
-        # is done so continue
 
         undone_limits = []
-        # ulj = free symbols of any undone limits' upper and lower limits
         ulj = set()
         for xab in self.limits:
-            # compute uli, the free symbols in the
-            # Upper and Lower limits of limit I
             if len(xab) == 1:
                 uli = set(xab[:1])
             elif len(xab) == 2:
                 uli = xab[1].free_symbols
             elif len(xab) == 3:
                 uli = xab[1].free_symbols.union(xab[2].free_symbols)
-            # this integral can be done as long as there is no blocking
-            # limit that has been undone. An undone limit is blocking if
-            # it contains an integration variable that is in this limit's
-            # upper or lower free symbols or vice versa
             if xab[0] in ulj or any(v[0] in uli for v in undone_limits):
                 undone_limits.append(xab)
                 ulj.update(uli)
@@ -463,7 +432,6 @@ class Integral(AddWithLimits):
                 (len(xab) < 3 and all(x.is_real for x in xab)) or
                 (len(xab) == 3 and all(x.is_real and not x.is_infinite for
                  x in xab[1:]))):
-                    # some improper integrals are better off with Abs
                     xr = Dummy("xr", real=True)
                     function = (function.xreplace({xab[0]: xr})
                         .rewrite(Piecewise).xreplace({xr: xab[0]}))
@@ -480,14 +448,6 @@ class Integral(AddWithLimits):
                     antideriv = self._eval_integral(
                         function, xab[0], **eval_kwargs)
             else:
-                # There are a number of tradeoffs in using the
-                # Meijer G method. It can sometimes be a lot faster
-                # than other methods, and sometimes slower. And
-                # there are certain types of integrals for which it
-                # is more likely to work than others. These
-                # heuristics are incorporated in deciding what
-                # integration methods to try, in what order. See the
-                # integrate() docstring for details.
                 def try_meijerg(function, xab):
                     ret = None
                     if len(xab) == 3 and meijerg is not False:
@@ -526,14 +486,6 @@ class Integral(AddWithLimits):
                         function = ret
                         continue
                     meijerg1 = False
-                # If the special meijerg code did not succeed in
-                # finding a definite integral, then the code using
-                # meijerint_indefinite will not either (it might
-                # find an antiderivative, but the answer is likely
-                # to be nonsensical). Thus if we are requested to
-                # only use Meijer G-function methods, we give up at
-                # this stage. Otherwise we just disable G-function
-                # methods.
                 if meijerg1 is False and meijerg is True:
                     antideriv = None
                 else:
@@ -549,11 +501,9 @@ class Integral(AddWithLimits):
                 sym = xab[0]
                 for atan_term in antideriv.atoms(atan):
                     atan_arg = atan_term.args[0]
-                    # Checking `atan_arg` to be linear combination of `tan` or `cot`
                     for tan_part in atan_arg.atoms(tan):
                         x1 = Dummy('x1')
                         tan_exp1 = atan_arg.subs(tan_part, x1)
-                        # The coefficient of `tan` should be constant
                         coeff = tan_exp1.diff(x1)
                         if x1 not in coeff.free_symbols:
                             a = tan_part.args[0]
@@ -562,7 +512,6 @@ class Integral(AddWithLimits):
                     for cot_part in atan_arg.atoms(cot):
                         x1 = Dummy('x1')
                         cot_exp1 = atan_arg.subs(cot_part, x1)
-                        # The coefficient of `cot` should be constant
                         coeff = cot_exp1.diff(x1)
                         if x1 not in coeff.free_symbols:
                             a = cot_part.args[0]
@@ -608,9 +557,6 @@ class Integral(AddWithLimits):
                                     any(i == (x,) for i in g.limits))
 
                         def eval_factored(f, x, a, b):
-                            # _eval_interval for integrals with
-                            # (constant) factors
-                            # a single indefinite integral is assumed
                             args = []
                             for g in Mul.make_args(f):
                                 if is_indef_int(g, x):
@@ -636,8 +582,6 @@ class Integral(AddWithLimits):
                             evalued_pw = piecewise_fold(Add(*piecewises))._eval_interval(x, a, b)
                             function = uneval + evalued + evalued_pw
                         except NotImplementedError:
-                            # This can happen if _eval_interval depends in a
-                            # complicated way on limits that cannot be computed
                             undone_limits.append(xab)
                             function = self.func(*([function] + [xab]))
                             factored_function = function.factor()
@@ -681,14 +625,9 @@ class Integral(AddWithLimits):
 
         """
 
-        # differentiate under the integral sign; we do not
-        # check for regularity conditions (TODO), see issue 4215
 
-        # get limits and the function
         f, limits = self.function, list(self.limits)
 
-        # the order matters if variables of integration appear in the limits
-        # so work our way in from the outside to the inside.
         limit = limits.pop(-1)
         if len(limit) == 3:
             x, a, b = limit
@@ -699,10 +638,9 @@ class Integral(AddWithLimits):
             a = b = None
             x = limit[0]
 
-        if limits:  # f is the argument to an integral
+        if limits:
             f = self.func(f, *tuple(limits))
 
-        # assemble the pieces
         def _do(f, ab):
             dab_dsym = diff(ab, sym)
             if not dab_dsym:
@@ -719,14 +657,9 @@ class Integral(AddWithLimits):
         if a is not None:
             rv -= _do(f, a)
         if len(limit) == 1 and sym == x:
-            # the dummy variable *is* also the real-world variable
             arg = f
             rv += arg
         else:
-            # the dummy variable might match sym but it's
-            # only a dummy and the actual variable is determined
-            # by the limits, so mask off the variable of integration
-            # while differentiating
             u = Dummy('u')
             arg = f.subs(x, u).diff(sym).subs(u, x)
             if arg:
@@ -735,92 +668,6 @@ class Integral(AddWithLimits):
 
     def _eval_integral(self, f, x, meijerg=None, risch=None, manual=None,
                        heurisch=None, conds='piecewise'):
-        """
-        Calculate the anti-derivative to the function f(x).
-
-        The following algorithms are applied (roughly in this order):
-
-        1. Simple heuristics (based on pattern matching and integral table):
-
-           - most frequently used functions (e.g. polynomials, products of
-             trig functions)
-
-        2. Integration of rational functions:
-
-           - A complete algorithm for integrating rational functions is
-             implemented (the Lazard-Rioboo-Trager algorithm).  The algorithm
-             also uses the partial fraction decomposition algorithm
-             implemented in apart() as a preprocessor to make this process
-             faster.  Note that the integral of a rational function is always
-             elementary, but in general, it may include a RootSum.
-
-        3. Full Risch algorithm:
-
-           - The Risch algorithm is a complete decision
-             procedure for integrating elementary functions, which means that
-             given any elementary function, it will either compute an
-             elementary antiderivative, or else prove that none exists.
-             Currently, part of transcendental case is implemented, meaning
-             elementary integrals containing exponentials, logarithms, and
-             (soon!) trigonometric functions can be computed.  The algebraic
-             case, e.g., functions containing roots, is much more difficult
-             and is not implemented yet.
-
-           - If the routine fails (because the integrand is not elementary, or
-             because a case is not implemented yet), it continues on to the
-             next algorithms below.  If the routine proves that the integrals
-             is nonelementary, it still moves on to the algorithms below,
-             because we might be able to find a closed-form solution in terms
-             of special functions.  If risch=True, however, it will stop here.
-
-        4. The Meijer G-Function algorithm:
-
-           - This algorithm works by first rewriting the integrand in terms of
-             very general Meijer G-Function (meijerg in SymPy), integrating
-             it, and then rewriting the result back, if possible.  This
-             algorithm is particularly powerful for definite integrals (which
-             is actually part of a different method of Integral), since it can
-             compute closed-form solutions of definite integrals even when no
-             closed-form indefinite integral exists.  But it also is capable
-             of computing many indefinite integrals as well.
-
-           - Another advantage of this method is that it can use some results
-             about the Meijer G-Function to give a result in terms of a
-             Piecewise expression, which allows to express conditionally
-             convergent integrals.
-
-           - Setting meijerg=True will cause integrate() to use only this
-             method.
-
-        5. The "manual integration" algorithm:
-
-           - This algorithm tries to mimic how a person would find an
-             antiderivative by hand, for example by looking for a
-             substitution or applying integration by parts. This algorithm
-             does not handle as many integrands but can return results in a
-             more familiar form.
-
-           - Sometimes this algorithm can evaluate parts of an integral; in
-             this case integrate() will try to evaluate the rest of the
-             integrand using the other methods here.
-
-           - Setting manual=True will cause integrate() to use only this
-             method.
-
-        6. The Heuristic Risch algorithm:
-
-           - This is a heuristic version of the Risch algorithm, meaning that
-             it is not deterministic.  This is tried as a last resort because
-             it can be very slow.  It is still used because not enough of the
-             full Risch algorithm is implemented, so that there are still some
-             integrals that can only be computed using this method.  The goal
-             is to implement enough of the Risch and Meijer G-function methods
-             so that this can be deleted.
-
-             Setting heurisch=True will cause integrate() to use only this
-             method. Set heurisch=False to not use it.
-
-        """
         from sympy.integrals.deltafunctions import deltaintegrate
         from sympy.integrals.singularityfunctions import singularityintegrate
         from sympy.integrals.heurisch import heurisch as heurisch_, heurisch_wrapper
@@ -844,25 +691,15 @@ class Integral(AddWithLimits):
         eval_kwargs = dict(meijerg=meijerg, risch=risch, manual=manual,
             heurisch=heurisch, conds=conds)
 
-        # if it is a poly(x) then let the polynomial integrate itself (fast)
-        #
-        # It is important to make this check first, otherwise the other code
-        # will return a sympy expression instead of a Polynomial.
-        #
-        # see Polynomial for details.
         if isinstance(f, Poly) and not (manual or meijerg or risch):
             return f.integrate(x)
 
-        # Piecewise antiderivatives need to call special integrate.
         if isinstance(f, Piecewise):
             return f.piecewise_integrate(x, **eval_kwargs)
 
-        # let's cut it short if `f` does not depend on `x`; if
-        # x is only a dummy, that will be handled below
         if not f.has(x):
             return f*x
 
-        # try to convert to poly(x) and then integrate if successful (fast)
         poly = f.as_poly(x)
         if poly is not None and not (manual or meijerg or risch):
             return poly.integrate().as_expr()
@@ -875,11 +712,7 @@ class Integral(AddWithLimits):
                 pass
             else:
                 if i:
-                    # There was a nonelementary integral. Try integrating it.
 
-                    # if no part of the NonElementaryIntegral is integrated by
-                    # the Risch algorithm, then use the original function to
-                    # integrate, instead of re-written one
                     if result == 0:
                         from sympy.integrals.risch import NonElementaryIntegral
                         return NonElementaryIntegral(f, x).doit(risch=False)
@@ -888,29 +721,16 @@ class Integral(AddWithLimits):
                 else:
                     return result
 
-        # since Integral(f=g1+g2+...) == Integral(g1) + Integral(g2) + ...
-        # we are going to handle Add terms separately,
-        # if `f` is not Add -- we only have one term
 
-        # Note that in general, this is a bad idea, because Integral(g1) +
-        # Integral(g2) might not be computable, even if Integral(g1 + g2) is.
-        # For example, Integral(x**x + x**x*log(x)).  But many heuristics only
-        # work term-wise.  So we compute this step last, after trying
-        # risch_integrate.  We also try risch_integrate again in this loop,
-        # because maybe the integral is a sum of an elementary part and a
-        # nonelementary part (like erf(x) + exp(x)).  risch_integrate() is
-        # quite fast, so this is acceptable.
         parts = []
         args = Add.make_args(f)
         for g in args:
             coeff, g = g.as_independent(x)
 
-            # g(x) = const
             if g is S.One and not meijerg:
                 parts.append(coeff*x)
                 continue
 
-            # g(x) = expr + O(x**n)
             order_term = g.getO()
 
             if order_term is not None:
@@ -925,13 +745,8 @@ class Integral(AddWithLimits):
                         parts.append(coeff*(h + h_order_term))
                         continue
 
-                # NOTE: if there is O(x**n) and we fail to integrate then
-                # there is no point in trying other methods because they
-                # will fail, too.
                 return None
 
-            #               c
-            # g(x) = (a*x+b)
             if g.is_Pow and not g.exp.has(x) and not meijerg:
                 a = Wild('a', exclude=[x])
                 b = Wild('b', exclude=[x])
@@ -951,33 +766,26 @@ class Integral(AddWithLimits):
                     parts.append(coeff * h / M[a])
                     continue
 
-            #        poly(x)
-            # g(x) = -------
-            #        poly(x)
             if g.is_rational_function(x) and not (manual or meijerg or risch):
                 parts.append(coeff * ratint(g, x))
                 continue
 
             if not (manual or meijerg or risch):
-                # g(x) = Mul(trig)
                 h = trigintegrate(g, x, conds=conds)
                 if h is not None:
                     parts.append(coeff * h)
                     continue
 
-                # g(x) has at least a DiracDelta term
                 h = deltaintegrate(g, x)
                 if h is not None:
                     parts.append(coeff * h)
                     continue
 
-                # g(x) has at least a Singularity Function term
                 h = singularityintegrate(g, x)
                 if h is not None:
                     parts.append(coeff * h)
                     continue
 
-                # Try risch again.
                 if risch is not False:
                     try:
                         h, i = risch_integrate(g, x,
@@ -991,7 +799,6 @@ class Integral(AddWithLimits):
                         parts.append(coeff*h)
                         continue
 
-                # fall back to heurisch
                 if heurisch is not False:
                     try:
                         if conds == 'piecewise':
@@ -999,15 +806,11 @@ class Integral(AddWithLimits):
                         else:
                             h = heurisch_(g, x, hints=[])
                     except PolynomialError:
-                        # XXX: this exception means there is a bug in the
-                        # implementation of heuristic Risch integration
-                        # algorithm.
                         h = None
             else:
                 h = None
 
             if meijerg is not False and h is None:
-                # rewrite using G functions
                 try:
                     h = meijerint_indefinite(g, x)
                 except NotImplementedError:
@@ -1023,11 +826,6 @@ class Integral(AddWithLimits):
                     result = manualintegrate(g, x)
                     if result is not None and not isinstance(result, Integral):
                         if result.has(Integral) and not manual:
-                            # Try to have other algorithms do the integrals
-                            # manualintegrate can't handle,
-                            # unless we were asked to use manual only.
-                            # Keep the rest of eval_kwargs in case another
-                            # method was set to False already
                             new_eval_kwargs = eval_kwargs
                             new_eval_kwargs["manual"] = False
                             result = result.func(*[
@@ -1042,26 +840,11 @@ class Integral(AddWithLimits):
                             parts.append(coeff * result)
                             continue
                 except (ValueError, PolynomialError):
-                    # can't handle some SymPy expressions
                     pass
 
-            # if we failed maybe it was because we had
-            # a product that could have been expanded,
-            # so let's try an expansion of the whole
-            # thing before giving up; we don't try this
-            # at the outset because there are things
-            # that cannot be solved unless they are
-            # NOT expanded e.g., x**x*(1+log(x)). There
-            # should probably be a checker somewhere in this
-            # routine to look for such cases and try to do
-            # collection on the expressions if they are already
-            # in an expanded form
             if not h and len(args) == 1:
                 f = sincos_to_sum(f).expand(mul=True, deep=False)
                 if f.is_Add:
-                    # Note: risch will be identical on the expanded
-                    # expression, but maybe it will be able to pick out parts,
-                    # like x*(exp(x) + erf(x)).
                     return self._eval_integral(f, x, **eval_kwargs)
 
             if h is not None:
@@ -1515,14 +1298,11 @@ def line_integrate(field, curve, vars):
     if curve.parameter in vars:
         raise ValueError("Curve parameter clashes with field parameters.")
 
-    # Calculate derivatives for line parameter functions
-    # F(r) -> F(r(t)) and finally F(r(t)*r'(t))
     Ft = F
     dldt = 0
     for i, var in enumerate(vars):
         _f = curve.functions[i]
         _dn = diff(_f, curve.parameter)
-        # ...arc length
         dldt = dldt + (_dn * _dn)
         Ft = Ft.subs(var, _f)
     Ft = Ft * sqrt(dldt)

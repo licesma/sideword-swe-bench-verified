@@ -1,0 +1,37 @@
+sideword/1  sympy/printing/ccode.py  36 records  ~1190 tok
+<module>                                                  doc    12L
+known_functions_C89                                       lead   2L
+_known_functions_C9X                                      lead   1L
+reserved_words                                            lead   2L
+reserved_words#item:'struct'                              trail  1L
+get_math_macros                                           doc    12L
+_as_macro_if_defined                                      doc    8L
+C89CodePrinter                                            doc    1L
+C89CodePrinter.type_macros                                trail  1L
+C89CodePrinter._ns                                        trail  1L
+C89CodePrinter._kf                                        trail  1L
+C89CodePrinter._get_statement                             doc    1L
+C89CodePrinter._print_Indexed#assign:offset               lead   1L
+C89CodePrinter._print_Piecewise#if:expr.args[-1].cond != True/raise:ValueError lead   2L
+C89CodePrinter._print_Piecewise#if:expr.has(Assignment)/else/assign:ecpairs lead   4L
+C89CodePrinter._print_Max.inner_print_max                 trail  1L
+C89CodePrinter._print_Max.inner_print_max#if:len(args) == 1 trail  1L
+C89CodePrinter._print_Max.inner_print_max#if:len(args) == 1/return/arg:args[0] trail  1L
+C89CodePrinter._print_Min.inner_print_min                 trail  1L
+C89CodePrinter._print_Min.inner_print_min#if:len(args) == 1 trail  1L
+C89CodePrinter._print_Min.inner_print_min#if:len(args) == 1/return/arg:args[0] trail  1L
+C89CodePrinter.indent_code                                doc    1L
+C89CodePrinter._print_Declaration#if:val != None          trail  1L
+C89CodePrinter._print_Element#if:elem.strides == None     trail  1L
+C89CodePrinter._print_Element#if:elem.strides == None/if:elem.offset != None trail  1L
+C89CodePrinter._print_Element#if:elem.strides == None/else/if:elem.offset != None trail  1L
+C89CodePrinter._print_CodeBlock                           doc    1L
+_C9XCodePrinter._get_loop_opening_ending                  lead   1L
+_C9XCodePrinter._get_loop_opening_ending#assign:loopstart trail  1L
+_C9XCodePrinter._get_loop_opening_ending#for:i in indices/call:open_lines.append lead   1L
+CCodePrinter                                              doc    5L
+CCodePrinter._kf                                          trail  1L
+C99CodePrinter._kf                                        trail  1L
+C99CodePrinter._prec_funcs                                lead   1L
+C99CodePrinter._print_math_func#decorator:requires        lead   1L
+print_ccode                                               doc    1L

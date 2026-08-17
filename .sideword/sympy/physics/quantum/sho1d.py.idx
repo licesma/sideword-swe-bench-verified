@@ -1,0 +1,11 @@
+sideword/1  sympy/physics/quantum/sho1d.py  10 records  ~380 tok
+<module>                                              doc   1L
+SHOOp                                                 lead  1L
+SHOOp                                                 doc   5L
+RaisingOp._represent_XOp#raise:NotImplementedError    lead  5L
+RaisingOp._print_contents                             lead  3L
+LoweringOp._represent_XOp#raise:NotImplementedError   lead  5L
+NumberOp._represent_XOp#raise:NotImplementedError     lead  5L
+Hamiltonian._represent_XOp#raise:NotImplementedError  lead  5L
+SHOState                                              lead  1L
+SHOState                                              doc   1L

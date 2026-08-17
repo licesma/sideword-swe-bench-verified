@@ -1,4 +1,3 @@
-"""Tools for setting up printing in interactive sessions. """
 
 from __future__ import print_function, division
 
@@ -13,18 +12,10 @@ from sympy.utilities.misc import debug
 
 
 def _init_python_printing(stringify_func, **settings):
-    """Setup printing in Python interactive session. """
     import sys
     from sympy.core.compatibility import builtins
 
     def _displayhook(arg):
-        """Python's pretty-printer display hook.
-
-           This function was adapted from:
-
-            http://www.python.org/dev/peps/pep-0217/
-
-        """
         if arg is not None:
             builtins._ = None
             print(stringify_func(arg, **settings))
@@ -36,7 +27,6 @@ def _init_python_printing(stringify_func, **settings):
 def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
                            backcolor, fontsize, latex_mode, print_builtin,
                            latex_printer, **settings):
-    """Setup printing in IPython interactive session. """
     try:
         from IPython.lib.latextools import latex_to_png
     except ImportError:
@@ -62,7 +52,6 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
     latex = latex_printer or default_latex
 
     def _print_plain(arg, p, cycle):
-        """caller for pretty, for use in IPython 0.11"""
         if _can_print_latex(arg):
             p.text(stringify_func(arg))
         else:
@@ -75,20 +64,14 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
                     outputbuffer=exprbuffer, preamble=preamble,
                     dvioptions=dvioptions)
         except Exception as e:
-            # IPython swallows exceptions
             debug("png printing:", "_preview_wrapper exception raised:",
                   repr(e))
             raise
         return exprbuffer.getvalue()
 
     def _matplotlib_wrapper(o):
-        # mathtext does not understand certain latex flags, so we try to
-        # replace them with suitable subs
         o = o.replace(r'\operatorname', '')
         o = o.replace(r'\overline', r'\bar')
-        # mathtext can't render some LaTeX commands. For example, it can't
-        # render any LaTeX environments such as array or matrix. So here we
-        # ensure that if mathtext fails to render, we return None.
         try:
             return latex_to_png(o)
         except ValueError as e:
@@ -101,25 +84,14 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
     from sympy.physics.vector import Vector, Dyadic
     from sympy.tensor.array import NDimArray
 
-    # These should all have _repr_latex_ and _repr_latex_orig. If you update
-    # this also update printable_types below.
     sympy_latex_types = (Basic, MatrixBase, Vector, Dyadic, NDimArray)
 
     def _can_print_latex(o):
-        """Return True if type o can be printed with LaTeX.
-
-        If o is a container type, this is True if and only if every element of
-        o can be printed with LaTeX.
-        """
 
         try:
-            # If you're adding another type, make sure you add it to printable_types
-            # later in this file as well
 
             builtin_types = (list, tuple, set, frozenset)
             if isinstance(o, builtin_types):
-                # If the object is a custom subclass with a custom str or
-                # repr, use that instead.
                 if (type(o).__str__ not in (i.__str__ for i in builtin_types) or
                     type(o).__repr__ not in (i.__repr__ for i in builtin_types)):
                     return False
@@ -128,8 +100,6 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
                 return all(_can_print_latex(i) and _can_print_latex(o[i]) for i in o)
             elif isinstance(o, bool):
                 return False
-            # TODO : Investigate if "elif hasattr(o, '_latex')" is more useful
-            # to use here, than these explicit imports.
             elif isinstance(o, sympy_latex_types):
                 return True
             elif isinstance(o, (float, integer_types)) and print_builtin:
@@ -137,15 +107,8 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
             return False
         except RuntimeError:
             return False
-            # This is in case maximum recursion depth is reached.
-            # Since RecursionError is for versions of Python 3.5+
-            # so this is to guard against RecursionError for older versions.
 
     def _print_latex_png(o):
-        """
-        A function that returns a png rendered by an external latex
-        distribution, falling back to matplotlib rendering
-        """
         if _can_print_latex(o):
             s = latex(o, mode=latex_mode, **settings)
             if latex_mode == 'plain':
@@ -160,17 +123,11 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
                 return _matplotlib_wrapper(s)
 
     def _print_latex_matplotlib(o):
-        """
-        A function that returns a png rendered by mathtext
-        """
         if _can_print_latex(o):
             s = latex(o, mode='inline', **settings)
             return _matplotlib_wrapper(s)
 
     def _print_latex_text(o):
-        """
-        A function to generate the latex representation of sympy expressions.
-        """
         if _can_print_latex(o):
             s = latex(o, mode=latex_mode, **settings)
             if latex_mode == 'plain':
@@ -178,13 +135,6 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
             return s
 
     def _result_display(self, arg):
-        """IPython's pretty-printer display hook, for use in IPython 0.10
-
-           This function was adapted from:
-
-            ipython/IPython/hooks.py:155
-
-        """
         if self.rc.pprint:
             out = stringify_func(arg)
 
@@ -222,8 +172,6 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
         else:
             debug("init_printing: not using any png formatter")
             for cls in printable_types:
-                # Better way to set this, but currently does not work in IPython
-                #png_formatter.for_type(cls, None)
                 if cls in png_formatter.type_printers:
                     png_formatter.type_printers.pop(cls)
 
@@ -237,8 +185,6 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
         else:
             debug("init_printing: not using text/latex formatter")
             for cls in printable_types:
-                # Better way to set this, but currently does not work in IPython
-                #latex_formatter.for_type(cls, None)
                 if cls in latex_formatter.type_printers:
                     latex_formatter.type_printers.pop(cls)
 
@@ -249,23 +195,17 @@ def _init_ipython_printing(ip, stringify_func, use_latex, euler, forecolor,
         ip.set_hook('result_display', _result_display)
 
 def _is_ipython(shell):
-    """Is a shell instance an IPython shell?"""
-    # shortcut, so we don't import IPython if we don't have to
     if 'IPython' not in sys.modules:
         return False
     try:
         from IPython.core.interactiveshell import InteractiveShell
     except ImportError:
-        # IPython < 0.11
         try:
             from IPython.iplib import InteractiveShell
         except ImportError:
-            # Reaching this points means IPython has changed in a backward-incompatible way
-            # that we don't know about. Warn?
             return False
     return isinstance(shell, InteractiveShell)
 
-# Used by the doctester to override the default for no_global
 NO_GLOBAL = False
 
 def init_printing(pretty_print=True, order=None, use_unicode=None,
@@ -392,7 +332,6 @@ def init_printing(pretty_print=True, order=None, use_unicode=None,
         else:
             from sympy.printing import sstrrepr as stringify_func
 
-    # Even if ip is not passed, double check that not in IPython shell
     in_ipython = False
     if ip is None:
         try:
@@ -408,9 +347,6 @@ def init_printing(pretty_print=True, order=None, use_unicode=None,
     if in_ipython and pretty_print:
         try:
             import IPython
-            # IPython 1.0 deprecates the frontend module, so we import directly
-            # from the terminal module to prevent a deprecation message from being
-            # shown.
             if V(IPython.__version__) >= '1.0':
                 from IPython.terminal.interactiveshell import TerminalInteractiveShell
             else:
@@ -419,7 +355,6 @@ def init_printing(pretty_print=True, order=None, use_unicode=None,
         except ImportError:
             pass
         else:
-            # This will be True if we are in the qtconsole or notebook
             if not isinstance(ip, (InteractiveConsole, TerminalInteractiveShell)) \
                     and 'ipython-console' not in ''.join(sys.argv):
                 if use_unicode is None:

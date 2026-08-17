@@ -1,4 +1,3 @@
-"""Numerical Methods for Holonomic Functions"""
 
 from __future__ import print_function, division
 
@@ -9,10 +8,6 @@ from mpmath import mp
 
 
 def _evalf(func, points, derivatives=False, method='RK4'):
-    """
-    Numerical methods for numerical integration along a given set of
-    points in the complex plane.
-    """
 
     ann = func.annihilator
     a = ann.order
@@ -46,10 +41,6 @@ def _evalf(func, points, derivatives=False, method='RK4'):
 
 
 def _euler(red, x0, x1, y0, a):
-    """
-    Euler's method for numerical integration.
-    From x0 to x1 with initial values given at x0 as vector y0.
-    """
 
     A = sympify(x0)._to_mpmath(mp.prec)
     B = sympify(x1)._to_mpmath(mp.prec)
@@ -70,9 +61,6 @@ def _euler(red, x0, x1, y0, a):
 
 
 def _rk4(red, x0, x1, y0, a):
-    """
-    Runge-Kutta 4th order numerical method.
-    """
 
     A = sympify(x0)._to_mpmath(mp.prec)
     B = sympify(x1)._to_mpmath(mp.prec)

@@ -1,0 +1,7 @@
+sideword/1  sympy/functions/special/mathieu_functions.py  6 records  ~140 tok
+<module>                                            doc   2L
+MathieuBase                                         doc   5L
+mathieus.eval#if:z.could_extract_minus_sign()       lead  1L
+mathieuc.eval#if:z.could_extract_minus_sign()       lead  1L
+mathieusprime.eval#if:z.could_extract_minus_sign()  lead  1L
+mathieucprime.eval#if:z.could_extract_minus_sign()  lead  1L

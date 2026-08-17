@@ -1,4 +1,3 @@
-"""This module implements tools for integrating rational functions. """
 
 from __future__ import print_function, division
 
@@ -358,7 +357,7 @@ def log_to_real(h, q, x, t):
         if len(R_v) != C.count_roots():
             return None
 
-        R_v_paired = [] # take one from each pair of conjugate roots
+        R_v_paired = []
         for r_v in R_v:
             if r_v not in R_v_paired and -r_v not in R_v_paired:
                 if r_v.is_negative or r_v.could_extract_minus_sign():

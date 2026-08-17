@@ -27,16 +27,6 @@ from sympy.utilities.misc import func_name, filldedent
 from mpmath import mpi, mpf
 
 class Set(Basic):
-    """
-    The base class for any kind of set.
-
-    This is not meant to be used directly as a container of items. It does not
-    behave like the builtin ``set``; see :class:`FiniteSet` for that.
-
-    Real intervals are represented by the :class:`Interval` class and unions of
-    sets by the :class:`Union` class. The empty set is represented by the
-    :class:`EmptySet` class and available as a singleton as ``S.EmptySet``.
-    """
     is_number = False
     is_iterable = False
     is_interval = False
@@ -53,9 +43,6 @@ class Set(Basic):
 
     @staticmethod
     def _infimum_key(expr):
-        """
-        Return infimum (if possible) else S.Infinity.
-        """
         try:
             infimum = expr.inf
             assert infimum.is_comparable
@@ -110,9 +97,6 @@ class Set(Basic):
         return Intersection(self, other)
 
     def intersection(self, other):
-        """
-        Alias for :meth:`intersect()`
-        """
         return self.intersect(other)
 
     def is_disjoint(self, other):
@@ -136,9 +120,6 @@ class Set(Basic):
         return self.intersect(other) == S.EmptySet
 
     def isdisjoint(self, other):
-        """
-        Alias for :meth:`is_disjoint()`
-        """
         return self.is_disjoint(other)
 
     def complement(self, universe):
@@ -159,21 +140,11 @@ class Set(Basic):
         return Complement(universe, self)
 
     def _complement(self, other):
-        # this behaves as other - self
         if isinstance(other, ProductSet):
-            # For each set consider it or it's complement
-            # We need at least one of the sets to be complemented
-            # Consider all 2^n combinations.
-            # We can conveniently represent these options easily using a
-            # ProductSet
 
-            # XXX: this doesn't work if the dimensions of the sets isn't same.
-            # A - B is essentially same as A if B has a different
-            # dimensionality than A
             switch_sets = ProductSet(FiniteSet(o, o - s) for s, o in
                                      zip(self.sets, other.sets))
             product_sets = (ProductSet(*set) for set in switch_sets)
-            # Union of all combinations but this one
             return Union(*(p for p in product_sets if p != other))
 
         elif isinstance(other, Interval):
@@ -193,7 +164,6 @@ class Set(Basic):
             from sympy.utilities.iterables import sift
 
             sifted = sift(other, lambda x: fuzzy_bool(self.contains(x)))
-            # ignore those that are contained in self
             return Union(FiniteSet(*(sifted[False])),
                 Complement(FiniteSet(*(sifted[None])), self, evaluate=False)
                 if sifted[None] else S.EmptySet)
@@ -312,9 +282,6 @@ class Set(Basic):
             raise ValueError("Unknown argument '%s'" % other)
 
     def issubset(self, other):
-        """
-        Alias for :meth:`is_subset()`
-        """
         return self.is_subset(other)
 
     def is_proper_subset(self, other):
@@ -356,9 +323,6 @@ class Set(Basic):
             raise ValueError("Unknown argument '%s'" % other)
 
     def issuperset(self, other):
-        """
-        Alias for :meth:`is_superset()`
-        """
         return self.is_superset(other)
 
     def is_proper_superset(self, other):
@@ -469,7 +433,6 @@ class Set(Basic):
         """
         if not Intersection(self, self.boundary):
             return True
-        # We can't confidently claim that an intersection exists
         return None
 
     @property
@@ -647,7 +610,7 @@ class ProductSet(Set):
         try:
             if len(element) != len(self.args):
                 return false
-        except TypeError:  # maybe element isn't an iterable
+        except TypeError:
             return false
         return And(*
             [set.contains(item) for set, item in zip(self.sets, element)])
@@ -684,11 +647,6 @@ class ProductSet(Set):
         return all(set.is_iterable for set in self.sets)
 
     def __iter__(self):
-        """
-        A method which implements is_iterable property method.
-        If self.is_iterable returns True (both constituent sets are iterable),
-        then return the Cartesian Product. Otherwise, raise TypeError.
-        """
         if self.is_iterable:
             return product(*self.sets)
         else:
@@ -768,11 +726,9 @@ class Interval(Set, EvalfMixin):
                 "got %s and %s" % (left_open, right_open))
 
         inftys = [S.Infinity, S.NegativeInfinity]
-        # Only allow real intervals (use symbols with 'is_real=True').
         if not all(i.is_real is not False or i in inftys for i in (start, end)):
             raise ValueError("Non-real intervals are not supported")
 
-        # evaluate if possible
         if (end < start) == True:
             return S.EmptySet
         elif (end - start).is_negative:
@@ -785,7 +741,6 @@ class Interval(Set, EvalfMixin):
                 return S.EmptySet
             return FiniteSet(end)
 
-        # Make sure infinite interval end points are open.
         if start == S.NegativeInfinity:
             left_open = true
         if end == S.Infinity:
@@ -814,17 +769,14 @@ class Interval(Set, EvalfMixin):
 
     @classmethod
     def open(cls, a, b):
-        """Return an interval including neither boundary."""
         return cls(a, b, True, True)
 
     @classmethod
     def Lopen(cls, a, b):
-        """Return an interval not including the left boundary."""
         return cls(a, b, True, False)
 
     @classmethod
     def Ropen(cls, a, b):
-        """Return an interval not including the right boundary."""
         return cls(a, b, False, True)
 
     @property
@@ -947,16 +899,13 @@ class Interval(Set, EvalfMixin):
 
     @property
     def is_left_unbounded(self):
-        """Return ``True`` if the left endpoint is negative infinity. """
         return self.left is S.NegativeInfinity or self.left == Float("-inf")
 
     @property
     def is_right_unbounded(self):
-        """Return ``True`` if the right endpoint is positive infinity. """
         return self.right is S.Infinity or self.right == Float("+inf")
 
     def as_relational(self, x):
-        """Rewrite an interval in terms of inequalities and logic operators."""
         x = sympify(x)
         if self.right_open:
             right = x < self.end
@@ -1022,10 +971,8 @@ class Union(Set, LatticeOp, EvalfMixin):
     def __new__(cls, *args, **kwargs):
         evaluate = kwargs.get('evaluate', global_evaluate[0])
 
-        # flatten inputs to merge intersections and iterables
         args = _sympify(args)
 
-        # Reduce sets using known rules
         if evaluate:
             args = list(cls._new_args_filter(args))
             return simplify_union(args)
@@ -1042,20 +989,15 @@ class Union(Set, LatticeOp, EvalfMixin):
         return self._args
 
     def _complement(self, universe):
-        # DeMorgan's Law
         return Intersection(s.complement(universe) for s in self.args)
 
     @property
     def _inf(self):
-        # We use Min so that sup is meaningful in combination with symbolic
-        # interval end points.
         from sympy.functions.elementary.miscellaneous import Min
         return Min(*[set.inf for set in self.args])
 
     @property
     def _sup(self):
-        # We use Max so that sup is meaningful in combination with symbolic
-        # end points.
         from sympy.functions.elementary.miscellaneous import Max
         return Max(*[set.sup for set in self.args])
 
@@ -1064,34 +1006,20 @@ class Union(Set, LatticeOp, EvalfMixin):
 
     @property
     def _measure(self):
-        # Measure of a union is the sum of the measures of the sets minus
-        # the sum of their pairwise intersections plus the sum of their
-        # triple-wise intersections minus ... etc...
 
-        # Sets is a collection of intersections and a set of elementary
-        # sets which made up those intersections (called "sos" for set of sets)
-        # An example element might of this list might be:
-        #    ( {A,B,C}, A.intersect(B).intersect(C) )
 
-        # Start with just elementary sets (  ({A}, A), ({B}, B), ... )
-        # Then get and subtract (  ({A,B}, (A int B), ... ) while non-zero
         sets = [(FiniteSet(s), s) for s in self.args]
         measure = 0
         parity = 1
         while sets:
-            # Add up the measure of these sets and add or subtract it to total
             measure += parity * sum(inter.measure for sos, inter in sets)
 
-            # For each intersection in sets, compute the intersection with every
-            # other set not already part of the intersection.
             sets = ((sos + FiniteSet(newset), newset.intersect(intersection))
                     for sos, intersection in sets for newset in self.args
                     if newset not in sos)
 
-            # Clear out sets with no measure
             sets = [(sos, inter) for sos, inter in sets if inter.measure != 0]
 
-            # Clear out duplicates
             sos_list = []
             sets_list = []
             for set in sets:
@@ -1102,14 +1030,12 @@ class Union(Set, LatticeOp, EvalfMixin):
                     sets_list.append(set)
             sets = sets_list
 
-            # Flip Parity - next time subtract/add if we added/subtracted here
             parity *= -1
         return measure
 
     @property
     def _boundary(self):
         def boundary_of_set(i):
-            """ The boundary of set i minus interior of all other sets """
             b = self.args[i].boundary
             for j, a in enumerate(self.args):
                 if j != i:
@@ -1118,7 +1044,6 @@ class Union(Set, LatticeOp, EvalfMixin):
         return Union(*map(boundary_of_set, range(len(self.args))))
 
     def as_relational(self, symbol):
-        """Rewrite a Union in terms of equalities and logic operators. """
         if len(self.args) == 2:
             a, b = self.args
             if (a.sup == b.inf and a.inf is S.NegativeInfinity
@@ -1142,11 +1067,7 @@ class Union(Set, LatticeOp, EvalfMixin):
     def __iter__(self):
         import itertools
 
-        # roundrobin recipe taken from itertools documentation:
-        # https://docs.python.org/2/library/itertools.html#recipes
         def roundrobin(*iterables):
-            "roundrobin('ABC', 'D', 'EF') --> A D E B F C"
-            # Recipe credited to George Sakkis
             pending = len(iterables)
             if PY3:
                 nexts = itertools.cycle(iter(it).__next__ for it in iterables)
@@ -1204,10 +1125,8 @@ class Intersection(Set, LatticeOp):
     def __new__(cls, *args, **kwargs):
         evaluate = kwargs.get('evaluate', global_evaluate[0])
 
-        # flatten inputs to merge intersections and iterables
         args = _sympify(args)
 
-        # Reduce sets using known rules
         if evaluate:
             args = list(cls._new_args_filter(args))
             return simplify_intersection(args)
@@ -1280,7 +1199,7 @@ class Intersection(Set, LatticeOp):
             elif c is None:
                 unk.append(x)
             else:
-                pass  # drop arg
+                pass
 
         res = FiniteSet(
             *res, evaluate=False) if res else S.EmptySet
@@ -1293,17 +1212,10 @@ class Intersection(Set, LatticeOp):
                 if all(i == j for i, j in zip_longest(
                         symbolic_s_list,
                         (x for x in v if x.has(Symbol)))):
-                    # all the symbolic elements of `v` are the same
-                    # as in `s` so remove the non-symbol containing
-                    # expressions from `unk`, since they cannot be
-                    # contained
                     for x in non_symbolic_s:
                         if x in unk:
                             unk.remove(x)
                 else:
-                    # if only a subset of elements in `s` are
-                    # contained in `v` then remove them from `v`
-                    # and add this as a new arg
                     contained = [x for x in symbolic_s_list
                         if sympify(v.contains(x)) is S.true]
                     if contained != symbolic_s_list:
@@ -1311,11 +1223,11 @@ class Intersection(Set, LatticeOp):
                             v - FiniteSet(
                             *contained, evaluate=False))
                     else:
-                        pass  # for coverage
+                        pass
 
             other_sets = Intersection(*other)
             if not other_sets:
-                return S.EmptySet  # b/c we use evaluate=False below
+                return S.EmptySet
             elif other_sets == S.UniversalSet:
                 res += FiniteSet(*unk)
             else:
@@ -1325,7 +1237,6 @@ class Intersection(Set, LatticeOp):
         return res
 
     def as_relational(self, symbol):
-        """Rewrite an Intersection in terms of equalities and logic operators"""
         return And(*[set.as_relational(symbol) for set in self.args])
 
 
@@ -1364,10 +1275,6 @@ class Complement(Set, EvalfMixin):
 
     @staticmethod
     def reduce(A, B):
-        """
-        Simplify a :class:`Complement`.
-
-        """
         if B == S.UniversalSet or A.is_subset(B):
             return EmptySet()
 
@@ -1559,12 +1466,11 @@ class FiniteSet(Set, EvalfMixin):
             nums = sorted(m for m in self.args if m.is_number)
             if other == S.Reals and nums != []:
                 syms = [m for m in self.args if m.is_Symbol]
-                # Reals cannot contain elements other than numbers and symbols.
 
-                intervals = []  # Build up a list of intervals between the elements
+                intervals = []
                 intervals += [Interval(S.NegativeInfinity, nums[0], True, True)]
                 for a, b in zip(nums[:-1], nums[1:]):
-                    intervals.append(Interval(a, b, True, True))  # both open
+                    intervals.append(Interval(a, b, True, True))
                 intervals.append(Interval(nums[-1], S.Infinity, True, True))
 
                 if syms != []:
@@ -1612,8 +1518,6 @@ class FiniteSet(Set, EvalfMixin):
         """
         r = false
         for e in self._elements:
-            # override global evaluation so we can use Eq to do
-            # do the evaluation
             t = Eq(e, other, evaluate=True)
             if t is true:
                 return t
@@ -1643,7 +1547,6 @@ class FiniteSet(Set, EvalfMixin):
         return len(self.args)
 
     def as_relational(self, symbol):
-        """Rewrite a FiniteSet in terms of equalities and logic operators. """
         from sympy.core.relational import Eq
         return Or(*[Eq(symbol, elem) for elem in self])
 
@@ -1788,10 +1691,9 @@ def imageset(*args):
         if isinstance(f, Lambda):
             pass
         elif (
-                isinstance(f, FunctionClass) # like cos
+                isinstance(f, FunctionClass)
                 or func_name(f) == '<lambda>'
                 ):
-            # TODO: should we support a way to sympify `lambda`?
             if len(set_list) == 1:
                 var = _uniquely_named_symbol(Symbol('x'), f(Dummy()))
                 expr = f(var)
@@ -1833,37 +1735,19 @@ def imageset(*args):
 
 
 def is_function_invertible_in_set(func, setv):
-    """
-    Checks whether function ``func`` is invertible when the domain is
-    restricted to set ``setv``.
-    """
     from sympy import exp, log
-    # Functions known to always be invertible:
     if func in (exp, log):
         return True
     u = Dummy("u")
     fdiff = func(u).diff(u)
-    # monotonous functions:
-    # TODO: check subsets (`func` in `setv`)
     if (fdiff > 0) == True or (fdiff < 0) == True:
         return True
-    # TODO: support more
     return None
 
 
 def simplify_union(args):
-    """
-    Simplify a :class:`Union` using known rules
-
-    We first start with global rules like 'Merge all FiniteSets'
-
-    Then we iterate through all pairs and ask the constituent sets if they
-    can simplify themselves with any other constituent.  This process depends
-    on ``union_sets(a, b)`` functions.
-    """
     from sympy.sets.handlers.union import union_sets
 
-    # ===== Global Rules =====
     if not args:
         return S.EmptySet
 
@@ -1871,15 +1755,12 @@ def simplify_union(args):
         if not isinstance(arg, Set):
             raise TypeError("Input args to Union must be Sets")
 
-    # Merge all finite sets
     finite_sets = [x for x in args if x.is_FiniteSet]
     if len(finite_sets) > 1:
         a = (x for set in finite_sets for x in set)
         finite_set = FiniteSet(*a)
         args = [finite_set] + [x for x in args if not x.is_FiniteSet]
 
-    # ===== Pair-wise Rules =====
-    # Here we depend on rules built into the constituent sets
     args = set(args)
     new_args = True
     while new_args:
@@ -1887,8 +1768,6 @@ def simplify_union(args):
             new_args = False
             for t in args - set((s,)):
                 new_set = union_sets(s, t)
-                # This returns None if s does not know how to intersect
-                # with t. Returns the newly intersected set otherwise
                 if new_set is not None:
                     if not isinstance(new_set, set):
                         new_set = set((new_set, ))
@@ -1905,17 +1784,7 @@ def simplify_union(args):
 
 
 def simplify_intersection(args):
-    """
-    Simplify an intersection using known rules
 
-    We first start with global rules like
-    'if any empty sets return empty set' and 'distribute any unions'
-
-    Then we iterate through all pairs and ask the constituent sets if they
-    can simplify themselves with any other constituent
-    """
-
-    # ===== Global Rules =====
     if not args:
         return S.UniversalSet
 
@@ -1923,17 +1792,14 @@ def simplify_intersection(args):
         if not isinstance(arg, Set):
             raise TypeError("Input args to Union must be Sets")
 
-    # If any EmptySets return EmptySet
     if any(s.is_EmptySet for s in args):
         return S.EmptySet
 
-    # Handle Finite sets
     rv = Intersection._handle_finite_sets(args)
 
     if rv is not None:
         return rv
 
-    # If any of the sets are unions, return a Union of Intersections
     for s in args:
         if s.is_Union:
             other_sets = set(args) - set((s,))
@@ -1952,11 +1818,7 @@ def simplify_intersection(args):
 
     from sympy.sets.handlers.intersection import intersection_sets
 
-    # At this stage we are guaranteed not to have any
-    # EmptySets, FiniteSets, or Unions in the intersection
 
-    # ===== Pair-wise Rules =====
-    # Here we depend on rules built into the constituent sets
     args = set(args)
     new_args = True
     while new_args:
@@ -1964,8 +1826,6 @@ def simplify_intersection(args):
             new_args = False
             for t in args - set((s,)):
                 new_set = intersection_sets(s, t)
-                # This returns None if s does not know how to intersect
-                # with t. Returns the newly intersected set otherwise
 
                 if new_set is not None:
                     new_args = (args - set((s, t))).union(set((new_set, )))
@@ -1981,7 +1841,6 @@ def simplify_intersection(args):
 
 
 def _handle_finite_sets(op, x, y, commutative):
-    # Handle finite sets:
     fs_args, other = sift([x, y], lambda x: isinstance(x, FiniteSet), binary=True)
     if len(fs_args) == 2:
         return FiniteSet(*[op(i, j) for i in fs_args[0] for j in fs_args[1]])
