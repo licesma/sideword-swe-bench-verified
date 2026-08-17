@@ -1,15 +1,3 @@
-"""Creates or updates an issue if the CI fails. This is useful to keep track of
-scheduled jobs that are failing repeatedly.
-
-This script depends on:
-- `defusedxml` for safer parsing for xml
-- `PyGithub` for interacting with GitHub
-
-The GitHub token only requires the `repo:public_repo` scope are described in
-https://docs.github.com/en/developers/apps/building-oauth-apps/scopes-for-oauth-apps#available-scopes.
-This scope allows the bot to create and edit its own issues. It is best to use a
-github account that does **not** have commit access to the public repo.
-"""
 
 from pathlib import Path
 import sys
@@ -68,18 +56,15 @@ def get_issue():
         f"repo:{args.issue_repo} {title} in:title state:open author:{login}"
     )
     first_page = issues.get_page(0)
-    # Return issue if it exist
     return first_page[0] if first_page else None
 
 
 def create_or_update_issue(body=""):
-    # Interact with GitHub API to create issue
     link = f"[{args.ci_name}]({args.link_to_ci_run})"
     issue = get_issue()
 
     max_body_length = 60_000
     original_body_length = len(body)
-    # Avoid "body is too long (maximum is 65536 characters)" error from github REST API
     if original_body_length > max_body_length:
         body = (
             f"{body[:max_body_length]}\n...\n"
@@ -87,13 +72,11 @@ def create_or_update_issue(body=""):
         )
 
     if issue is None:
-        # Create new issue
         header = f"**CI failed on {link}** ({date_str})"
         issue = issue_repo.create_issue(title=title, body=f"{header}\n{body}")
         print(f"Created issue in {args.issue_repo}#{issue.number}")
         sys.exit()
     else:
-        # Update existing issue
         header = f"**CI is still failing on {link}** ({date_str})"
         issue.edit(body=f"{header}\n{body}")
         print(f"Commented on issue: {args.issue_repo}#{issue.number}")
@@ -110,13 +93,11 @@ def close_issue_if_opened():
         )
 
         print(f"Commented on issue #{issue.number}")
-        # New comment if "## CI is no longer failing!" comment does not exist
-        # If it does exist update the original comment which includes the new date
         for comment in issue.get_comments():
             if comment.body.startswith(header_str):
                 comment.edit(body=comment_str)
                 break
-        else:  # no break
+        else:
             issue.create_comment(body=comment_str)
 
         if args.auto_close.lower() == "true":
@@ -136,14 +117,11 @@ if not junit_path.exists():
     body = "Unable to find junit file. Please see link for details."
     create_or_update_issue(body)
 
-# Find failures in junit file
 tree = ET.parse(args.junit_file)
 failure_cases = []
 
-# Check if test collection failed
 error = tree.find("./testsuite/testcase/error")
 if error is not None:
-    # Get information for test collection error
     failure_cases.append("Test Collection Failure")
 
 for item in tree.iter("testcase"):
@@ -156,7 +134,6 @@ for item in tree.iter("testcase"):
 if not failure_cases:
     close_issue_if_opened()
 
-# Create content for issue
 body_list = [f"- {case}" for case in failure_cases]
 body = "\n".join(body_list)
 create_or_update_issue(body)

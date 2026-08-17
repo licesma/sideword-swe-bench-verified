@@ -1,8 +1,3 @@
-"""
-The :mod:`sklearn.feature_selection` module implements feature selection
-algorithms. It currently includes univariate filter selection methods and the
-recursive feature elimination algorithm.
-"""
 
 from ._univariate_selection import chi2
 from ._univariate_selection import f_classif

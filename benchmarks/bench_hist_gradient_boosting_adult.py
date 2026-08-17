@@ -50,10 +50,9 @@ def predict(est, data_test, target_test):
     print(f"predicted in {toc - tic:.3f}s, ROC AUC: {roc_auc:.4f}, ACC: {acc :.4f}")
 
 
-data = fetch_openml(data_id=179, as_frame=True, parser="pandas")  # adult dataset
+data = fetch_openml(data_id=179, as_frame=True, parser="pandas")
 X, y = data.data, data.target
 
-# Ordinal encode the categories to use the native support available in HGBDT
 cat_columns = make_column_selector(dtype_include="category")(X)
 preprocessing = make_column_transformer(
     (OrdinalEncoder(), cat_columns),
@@ -93,7 +92,7 @@ predict(est, X_test, y_test)
 
 if args.lightgbm:
     est = get_equivalent_estimator(est, lib="lightgbm", n_classes=n_classes)
-    est.set_params(max_cat_to_onehot=1)  # dont use OHE
+    est.set_params(max_cat_to_onehot=1)
     categorical_features = [
         f_idx for (f_idx, is_cat) in enumerate(is_categorical) if is_cat
     ]

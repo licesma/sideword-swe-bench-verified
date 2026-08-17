@@ -1,21 +1,3 @@
-"""
-============================
-LocalOutlierFactor benchmark
-============================
-
-A test of LocalOutlierFactor on classical anomaly detection datasets.
-
-Note that LocalOutlierFactor is not meant to predict on a test set and its
-performance is assessed in an outlier detection context:
-1. The model is trained on the whole dataset which is assumed to contain
-outliers.
-2. The ROC curve is computed on the same dataset using the knowledge of the
-labels.
-In this context there is no need to shuffle the dataset because the model
-is trained and tested on the whole dataset. The randomness of this benchmark
-is only caused by the random selection of anomalies in the SA dataset.
-
-"""
 
 from time import time
 import numpy as np
@@ -27,14 +9,12 @@ from sklearn.preprocessing import LabelBinarizer
 
 print(__doc__)
 
-random_state = 2  # to control the random selection of anomalies in SA
+random_state = 2
 
-# datasets available: ['http', 'smtp', 'SA', 'SF', 'shuttle', 'forestcover']
 datasets = ["http", "smtp", "SA", "SF", "shuttle", "forestcover"]
 
 plt.figure()
 for dataset_name in datasets:
-    # loading and vectorization
     print("loading data")
     if dataset_name in ["http", "smtp", "SA", "SF"]:
         dataset = fetch_kddcup99(
@@ -47,8 +27,6 @@ for dataset_name in datasets:
         dataset = fetch_openml("shuttle", as_frame=False, parser="pandas")
         X = dataset.data
         y = dataset.target.astype(np.int64)
-        # we remove data with label 4
-        # normal data are then those of class 1
         s = y != 4
         X = X[s, :]
         y = y[s]
@@ -58,8 +36,6 @@ for dataset_name in datasets:
         dataset = fetch_covtype()
         X = dataset.data
         y = dataset.target
-        # normal data are those with attribute 2
-        # abnormal those with attribute 4
         s = (y == 2) + (y == 4)
         X = X[s, :]
         y = y[s]
@@ -91,7 +67,7 @@ for dataset_name in datasets:
     tstart = time()
     model.fit(X)
     fit_time = time() - tstart
-    scoring = -model.negative_outlier_factor_  # the lower, the more normal
+    scoring = -model.negative_outlier_factor_
     fpr, tpr, thresholds = roc_curve(y, scoring)
     AUC = auc(fpr, tpr)
     plt.plot(

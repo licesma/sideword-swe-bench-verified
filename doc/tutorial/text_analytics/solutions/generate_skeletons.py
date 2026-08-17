@@ -1,4 +1,3 @@
-"""Generate skeletons from the example code"""
 import os
 
 exercise_dir = os.path.dirname(__file__)

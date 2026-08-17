@@ -1,6 +1,3 @@
-# Authors: Andreas Mueller <andreas.mueller@columbia.edu>
-#          Guillaume Lemaitre <guillaume.lemaitre@inria.fr>
-# License: BSD 3 clause
 
 import warnings
 
@@ -152,12 +149,6 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
         self.check_inverse = check_inverse
 
     def _fit_transformer(self, y):
-        """Check transformer and fit transformer.
-
-        Create the default transformer, fit it and make additional inverse
-        check on a subset (optional).
-
-        """
         if self.transformer is not None and (
             self.func is not None or self.inverse_func is not None
         ):
@@ -177,10 +168,6 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
                 validate=True,
                 check_inverse=self.check_inverse,
             )
-        # XXX: sample_weight is not currently passed to the
-        # transformer. However, if transformer starts using sample_weight, the
-        # code should be modified accordingly. At the time to consider the
-        # sample_prop feature, it is also a good use case to be considered.
         self.transformer_.fit(y)
         if self.check_inverse:
             idx_selected = slice(None, None, max(1, y.shape[0] // 10))
@@ -196,26 +183,6 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
                 )
 
     def fit(self, X, y, **fit_params):
-        """Fit the model according to the given training data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        **fit_params : dict
-            Parameters passed to the `fit` method of the underlying
-            regressor.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         if y is None:
             raise ValueError(
@@ -232,23 +199,15 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
             allow_nd=True,
         )
 
-        # store the number of dimension of the target to predict an array of
-        # similar shape at predict
         self._training_dim = y.ndim
 
-        # transformers are designed to modify X which is 2d dimensional, we
-        # need to modify y accordingly.
         if y.ndim == 1:
             y_2d = y.reshape(-1, 1)
         else:
             y_2d = y
         self._fit_transformer(y_2d)
 
-        # transform y and convert back to 1d array if needed
         y_trans = self.transformer_.transform(y_2d)
-        # FIXME: a FunctionTransformer can return a 1D array even when validate
-        # is set to True. Therefore, we need to check the number of dimension
-        # first.
         if y_trans.ndim == 2 and y_trans.shape[1] == 1:
             y_trans = y_trans.squeeze(axis=1)
 
@@ -267,25 +226,6 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
         return self
 
     def predict(self, X, **predict_params):
-        """Predict using the base regressor, applying inverse.
-
-        The regressor is used to predict and the `inverse_func` or
-        `inverse_transform` is applied before returning the prediction.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Samples.
-
-        **predict_params : dict of str -> object
-            Parameters passed to the `predict` method of the underlying
-            regressor.
-
-        Returns
-        -------
-        y_hat : ndarray of shape (n_samples,)
-            Predicted values.
-        """
         check_is_fitted(self)
         pred = self.regressor_.predict(X, **predict_params)
         if pred.ndim == 1:
@@ -315,9 +255,6 @@ class TransformedTargetRegressor(RegressorMixin, BaseEstimator):
 
     @property
     def n_features_in_(self):
-        """Number of features seen during :term:`fit`."""
-        # For consistency with other estimators we raise a AttributeError so
-        # that hasattr() returns False the estimator isn't fitted.
         try:
             check_is_fitted(self)
         except NotFittedError as nfe:

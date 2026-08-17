@@ -117,7 +117,6 @@ def one_run(n_samples):
         if loss == "default":
             loss = "log_loss"
     else:
-        # regression
         if loss == "default":
             loss = "squared_error"
     est.set_params(loss=loss)

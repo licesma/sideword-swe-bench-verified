@@ -1,30 +1,4 @@
-"""
-=======================================================================================
-Topic extraction with Non-negative Matrix Factorization and Latent Dirichlet Allocation
-=======================================================================================
 
-This is an example of applying :class:`~sklearn.decomposition.NMF` and
-:class:`~sklearn.decomposition.LatentDirichletAllocation` on a corpus
-of documents and extract additive models of the topic structure of the
-corpus.  The output is a plot of topics, each represented as bar plot
-using top few words based on weights.
-
-Non-negative Matrix Factorization is applied with two different objective
-functions: the Frobenius norm, and the generalized Kullback-Leibler divergence.
-The latter is equivalent to Probabilistic Latent Semantic Indexing.
-
-The default parameters (n_samples / n_features / n_components) should make
-the example runnable in a couple of tens of seconds. You can try to
-increase the dimensions of the problem, but be aware that the time
-complexity is polynomial in NMF. In LDA, the time complexity is
-proportional to (n_samples * iterations).
-
-"""
-
-# Author: Olivier Grisel <olivier.grisel@ensta.org>
-#         Lars Buitinck
-#         Chyi-Kwei Yau <chyikwei.yau@gmail.com>
-# License: BSD 3 clause
 
 from time import time
 import matplotlib.pyplot as plt
@@ -62,10 +36,6 @@ def plot_top_words(model, feature_names, n_top_words, title):
     plt.show()
 
 
-# Load the 20 newsgroups dataset and vectorize it. We use a few heuristics
-# to filter out useless terms early on: the posts are stripped of headers,
-# footers and quoted replies, and common English words, words occurring in
-# only one document or in at least 95% of the documents are removed.
 
 print("Loading dataset...")
 t0 = time()
@@ -78,7 +48,6 @@ data, _ = fetch_20newsgroups(
 data_samples = data[:n_samples]
 print("done in %0.3fs." % (time() - t0))
 
-# Use tf-idf features for NMF.
 print("Extracting tf-idf features for NMF...")
 tfidf_vectorizer = TfidfVectorizer(
     max_df=0.95, min_df=2, max_features=n_features, stop_words="english"
@@ -87,7 +56,6 @@ t0 = time()
 tfidf = tfidf_vectorizer.fit_transform(data_samples)
 print("done in %0.3fs." % (time() - t0))
 
-# Use tf (raw term count) features for LDA.
 print("Extracting tf features for LDA...")
 tf_vectorizer = CountVectorizer(
     max_df=0.95, min_df=2, max_features=n_features, stop_words="english"
@@ -97,7 +65,6 @@ tf = tf_vectorizer.fit_transform(data_samples)
 print("done in %0.3fs." % (time() - t0))
 print()
 
-# Fit the NMF model
 print(
     "Fitting the NMF model (Frobenius norm) with tf-idf features, "
     "n_samples=%d and n_features=%d..." % (n_samples, n_features)
@@ -120,7 +87,6 @@ plot_top_words(
     nmf, tfidf_feature_names, n_top_words, "Topics in NMF model (Frobenius norm)"
 )
 
-# Fit the NMF model
 print(
     "\n" * 2,
     "Fitting the NMF model (generalized Kullback-Leibler "
@@ -149,7 +115,6 @@ plot_top_words(
     "Topics in NMF model (generalized Kullback-Leibler divergence)",
 )
 
-# Fit the MiniBatchNMF model
 print(
     "\n" * 2,
     "Fitting the MiniBatchNMF model (Frobenius norm) with tf-idf "
@@ -178,7 +143,6 @@ plot_top_words(
     "Topics in MiniBatchNMF model (Frobenius norm)",
 )
 
-# Fit the MiniBatchNMF model
 print(
     "\n" * 2,
     "Fitting the MiniBatchNMF model (generalized Kullback-Leibler "

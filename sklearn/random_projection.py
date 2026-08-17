@@ -1,30 +1,3 @@
-"""Random Projection transformers.
-
-Random Projections are a simple and computationally efficient way to
-reduce the dimensionality of the data by trading a controlled amount
-of accuracy (as additional variance) for faster processing times and
-smaller model sizes.
-
-The dimensions and distribution of Random Projections matrices are
-controlled so as to preserve the pairwise distances between any two
-samples of the dataset.
-
-The main theoretical result behind the efficiency of random projection is the
-`Johnson-Lindenstrauss lemma (quoting Wikipedia)
-<https://en.wikipedia.org/wiki/Johnson%E2%80%93Lindenstrauss_lemma>`_:
-
-  In mathematics, the Johnson-Lindenstrauss lemma is a result
-  concerning low-distortion embeddings of points from high-dimensional
-  into low-dimensional Euclidean space. The lemma states that a small set
-  of points in a high-dimensional space can be embedded into a space of
-  much lower dimension in such a way that distances between the points are
-  nearly preserved. The map used for the embedding is at least Lipschitz,
-  and can even be taken to be an orthogonal projection.
-
-"""
-# Authors: Olivier Grisel <olivier.grisel@ensta.org>,
-#          Arnaud Joly <a.joly@ulg.ac.be>
-# License: BSD 3 clause
 
 import warnings
 from abc import ABCMeta, abstractmethod
@@ -140,7 +113,6 @@ def johnson_lindenstrauss_min_dim(n_samples, *, eps=0.1):
 
 
 def _check_density(density, n_features):
-    """Factorize density check according to Li et al."""
     if density == "auto":
         density = 1 / np.sqrt(n_features)
 
@@ -150,7 +122,6 @@ def _check_density(density, n_features):
 
 
 def _check_input_size(n_components, n_features):
-    """Factorize argument checking for random matrix generation."""
     if n_components <= 0:
         raise ValueError(
             "n_components must be strictly positive, got %d" % n_components
@@ -160,37 +131,6 @@ def _check_input_size(n_components, n_features):
 
 
 def _gaussian_random_matrix(n_components, n_features, random_state=None):
-    """Generate a dense Gaussian random matrix.
-
-    The components of the random matrix are drawn from
-
-        N(0, 1.0 / n_components).
-
-    Read more in the :ref:`User Guide <gaussian_random_matrix>`.
-
-    Parameters
-    ----------
-    n_components : int,
-        Dimensionality of the target projection space.
-
-    n_features : int,
-        Dimensionality of the original source space.
-
-    random_state : int, RandomState instance or None, default=None
-        Controls the pseudo random number generator used to generate the matrix
-        at fit time.
-        Pass an int for reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    Returns
-    -------
-    components : ndarray of shape (n_components, n_features)
-        The generated Gaussian random matrix.
-
-    See Also
-    --------
-    GaussianRandomProjection
-    """
     _check_input_size(n_components, n_features)
     rng = check_random_state(random_state)
     components = rng.normal(
@@ -200,82 +140,19 @@ def _gaussian_random_matrix(n_components, n_features, random_state=None):
 
 
 def _sparse_random_matrix(n_components, n_features, density="auto", random_state=None):
-    """Generalized Achlioptas random sparse matrix for random projection.
-
-    Setting density to 1 / 3 will yield the original matrix by Dimitris
-    Achlioptas while setting a lower value will yield the generalization
-    by Ping Li et al.
-
-    If we note :math:`s = 1 / density`, the components of the random matrix are
-    drawn from:
-
-      - -sqrt(s) / sqrt(n_components)   with probability 1 / 2s
-      -  0                              with probability 1 - 1 / s
-      - +sqrt(s) / sqrt(n_components)   with probability 1 / 2s
-
-    Read more in the :ref:`User Guide <sparse_random_matrix>`.
-
-    Parameters
-    ----------
-    n_components : int,
-        Dimensionality of the target projection space.
-
-    n_features : int,
-        Dimensionality of the original source space.
-
-    density : float or 'auto', default='auto'
-        Ratio of non-zero component in the random projection matrix in the
-        range `(0, 1]`
-
-        If density = 'auto', the value is set to the minimum density
-        as recommended by Ping Li et al.: 1 / sqrt(n_features).
-
-        Use density = 1 / 3.0 if you want to reproduce the results from
-        Achlioptas, 2001.
-
-    random_state : int, RandomState instance or None, default=None
-        Controls the pseudo random number generator used to generate the matrix
-        at fit time.
-        Pass an int for reproducible output across multiple function calls.
-        See :term:`Glossary <random_state>`.
-
-    Returns
-    -------
-    components : {ndarray, sparse matrix} of shape (n_components, n_features)
-        The generated Gaussian random matrix. Sparse matrix will be of CSR
-        format.
-
-    See Also
-    --------
-    SparseRandomProjection
-
-    References
-    ----------
-
-    .. [1] Ping Li, T. Hastie and K. W. Church, 2006,
-           "Very Sparse Random Projections".
-           https://web.stanford.edu/~hastie/Papers/Ping/KDD06_rp.pdf
-
-    .. [2] D. Achlioptas, 2001, "Database-friendly random projections",
-           https://cgi.di.uoa.gr/~optas/papers/jl.pdf
-
-    """
     _check_input_size(n_components, n_features)
     density = _check_density(density, n_features)
     rng = check_random_state(random_state)
 
     if density == 1:
-        # skip index generation if totally dense
         components = rng.binomial(1, 0.5, (n_components, n_features)) * 2 - 1
         return 1 / np.sqrt(n_components) * components
 
     else:
-        # Generate location of non zero elements
         indices = []
         offset = 0
         indptr = [offset]
         for _ in range(n_components):
-            # find the indices of the non-zero components for row i
             n_nonzero_i = rng.binomial(n_features, density)
             indices_i = sample_without_replacement(
                 n_features, n_nonzero_i, random_state=rng
@@ -286,10 +163,8 @@ def _sparse_random_matrix(n_components, n_features, density="auto", random_state
 
         indices = np.concatenate(indices)
 
-        # Among non zero components the probability of the sign is 50%/50%
         data = rng.binomial(1, 0.5, size=np.size(indices)) * 2 - 1
 
-        # build the CSR structure by concatenating the rows
         components = sp.csr_matrix(
             (data, indices, indptr), shape=(n_components, n_features)
         )
@@ -300,11 +175,6 @@ def _sparse_random_matrix(n_components, n_features, density="auto", random_state
 class BaseRandomProjection(
     TransformerMixin, BaseEstimator, ClassNamePrefixFeaturesOutMixin, metaclass=ABCMeta
 ):
-    """Base class for random projections.
-
-    Warning: This class should not be used directly.
-    Use derived classes instead.
-    """
 
     _parameter_constraints: dict = {
         "n_components": [
@@ -332,48 +202,15 @@ class BaseRandomProjection(
 
     @abstractmethod
     def _make_random_matrix(self, n_components, n_features):
-        """Generate the random projection matrix.
-
-        Parameters
-        ----------
-        n_components : int,
-            Dimensionality of the target projection space.
-
-        n_features : int,
-            Dimensionality of the original source space.
-
-        Returns
-        -------
-        components : {ndarray, sparse matrix} of shape (n_components, n_features)
-            The generated random matrix. Sparse matrix will be of CSR format.
-
-        """
+        pass
 
     def _compute_inverse_components(self):
-        """Compute the pseudo-inverse of the (densified) components."""
         components = self.components_
         if sp.issparse(components):
             components = components.toarray()
         return linalg.pinv(components, check_finite=False)
 
     def fit(self, X, y=None):
-        """Generate a sparse random projection matrix.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            Training set: only the shape is used to find optimal random
-            matrix dimensions based on the theory referenced in the
-            afore mentioned papers.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            BaseRandomProjection class instance.
-        """
         self._validate_params()
         X = self._validate_data(
             X, accept_sparse=["csr", "csc"], dtype=[np.float64, np.float32]
@@ -411,7 +248,6 @@ class BaseRandomProjection(
 
             self.n_components_ = self.n_components
 
-        # Generate a projection matrix of size [n_components, n_features]
         self.components_ = self._make_random_matrix(
             self.n_components_, n_features
         ).astype(X.dtype, copy=False)
@@ -419,30 +255,11 @@ class BaseRandomProjection(
         if self.compute_inverse_components:
             self.inverse_components_ = self._compute_inverse_components()
 
-        # Required by ClassNamePrefixFeaturesOutMixin.get_feature_names_out.
         self._n_features_out = self.n_components
 
         return self
 
     def inverse_transform(self, X):
-        """Project data back to its original space.
-
-        Returns an array X_original whose transform would be X. Note that even
-        if X is sparse, X_original is dense: this may use a lot of RAM.
-
-        If `compute_inverse_components` is False, the inverse of the components is
-        computed during each call to `inverse_transform` which can be costly.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_components)
-            Data to be transformed back.
-
-        Returns
-        -------
-        X_original : ndarray of shape (n_samples, n_features)
-            Reconstructed data.
-        """
         check_is_fitted(self)
 
         X = check_array(X, dtype=[np.float64, np.float32], accept_sparse=("csr", "csc"))
@@ -559,39 +376,12 @@ class GaussianRandomProjection(BaseRandomProjection):
         )
 
     def _make_random_matrix(self, n_components, n_features):
-        """Generate the random projection matrix.
-
-        Parameters
-        ----------
-        n_components : int,
-            Dimensionality of the target projection space.
-
-        n_features : int,
-            Dimensionality of the original source space.
-
-        Returns
-        -------
-        components : ndarray of shape (n_components, n_features)
-            The generated random matrix.
-        """
         random_state = check_random_state(self.random_state)
         return _gaussian_random_matrix(
             n_components, n_features, random_state=random_state
         )
 
     def transform(self, X):
-        """Project the data by using matrix product with the random matrix.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            The input data to project into a smaller dimensional space.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Projected array.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X, accept_sparse=["csr", "csc"], reset=False, dtype=[np.float64, np.float32]
@@ -762,22 +552,6 @@ class SparseRandomProjection(BaseRandomProjection):
         self.density = density
 
     def _make_random_matrix(self, n_components, n_features):
-        """Generate the random projection matrix
-
-        Parameters
-        ----------
-        n_components : int
-            Dimensionality of the target projection space.
-
-        n_features : int
-            Dimensionality of the original source space.
-
-        Returns
-        -------
-        components : sparse matrix of shape (n_components, n_features)
-            The generated random matrix in CSR format.
-
-        """
         random_state = check_random_state(self.random_state)
         self.density_ = _check_density(self.density, n_features)
         return _sparse_random_matrix(
@@ -785,19 +559,6 @@ class SparseRandomProjection(BaseRandomProjection):
         )
 
     def transform(self, X):
-        """Project the data by using matrix product with the random matrix.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            The input data to project into a smaller dimensional space.
-
-        Returns
-        -------
-        X_new : {ndarray, sparse matrix} of shape (n_samples, n_components)
-            Projected array. It is a sparse matrix only when the input is sparse and
-            `dense_output = False`.
-        """
         check_is_fitted(self)
         X = self._validate_data(
             X, accept_sparse=["csr", "csc"], reset=False, dtype=[np.float64, np.float32]

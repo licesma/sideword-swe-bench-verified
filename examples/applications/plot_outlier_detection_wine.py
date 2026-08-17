@@ -1,41 +1,4 @@
-"""
-====================================
-Outlier detection on a real data set
-====================================
 
-This example illustrates the need for robust covariance estimation
-on a real data set. It is useful both for outlier detection and for
-a better understanding of the data structure.
-
-We selected two sets of two variables from the Wine data set
-as an illustration of what kind of analysis can be done with several
-outlier detection tools. For the purpose of visualization, we are working
-with two-dimensional examples, but one should be aware that things are
-not so trivial in high-dimension, as it will be pointed out.
-
-In both examples below, the main result is that the empirical covariance
-estimate, as a non-robust one, is highly influenced by the heterogeneous
-structure of the observations. Although the robust covariance estimate is
-able to focus on the main mode of the data distribution, it sticks to the
-assumption that the data should be Gaussian distributed, yielding some biased
-estimation of the data structure, but yet accurate to some extent.
-The One-Class SVM does not assume any parametric form of the data distribution
-and can therefore model the complex shape of the data much better.
-
-First example
--------------
-The first example illustrates how the Minimum Covariance Determinant
-robust estimator can help concentrate on a relevant cluster when outlying
-points exist. Here the empirical covariance estimation is skewed by points
-outside of the main cluster. Of course, some screening tools would have pointed
-out the presence of two clusters (Support Vector Machines, Gaussian Mixture
-Models, univariate outlier detection, ...). But had it been a high-dimensional
-example, none of these could be applied that easily.
-
-"""
-
-# Author: Virgile Fritsch <virgile.fritsch@inria.fr>
-# License: BSD 3 clause
 
 import numpy as np
 from sklearn.covariance import EllipticEnvelope
@@ -44,7 +7,6 @@ import matplotlib.pyplot as plt
 import matplotlib.font_manager
 from sklearn.datasets import load_wine
 
-# Define "classifiers" to be used
 classifiers = {
     "Empirical Covariance": EllipticEnvelope(support_fraction=1.0, contamination=0.25),
     "Robust Covariance (Minimum Covariance Determinant)": EllipticEnvelope(
@@ -56,10 +18,8 @@ colors = ["m", "g", "b"]
 legend1 = {}
 legend2 = {}
 
-# Get data
-X1 = load_wine()["data"][:, [1, 2]]  # two clusters
+X1 = load_wine()["data"][:, [1, 2]]
 
-# Learn a frontier for outlier detection with several classifiers
 xx1, yy1 = np.meshgrid(np.linspace(0, 6, 500), np.linspace(1, 4.5, 500))
 for i, (clf_name, clf) in enumerate(classifiers.items()):
     plt.figure(1)
@@ -73,8 +33,7 @@ for i, (clf_name, clf) in enumerate(classifiers.items()):
 legend1_values_list = list(legend1.values())
 legend1_keys_list = list(legend1.keys())
 
-# Plot the results (= shape of the data points cloud)
-plt.figure(1)  # two clusters
+plt.figure(1)
 plt.title("Outlier detection on a real data set (wine recognition)")
 plt.scatter(X1[:, 0], X1[:, 1], color="black")
 bbox_args = dict(boxstyle="round", fc="0.8")
@@ -106,21 +65,9 @@ plt.xlabel("malic_acid")
 plt.show()
 
 # %%
-# Second example
-# --------------
-# The second example shows the ability of the Minimum Covariance Determinant
-# robust estimator of covariance to concentrate on the main mode of the data
-# distribution: the location seems to be well estimated, although the
-# covariance is hard to estimate due to the banana-shaped distribution. Anyway,
-# we can get rid of some outlying observations. The One-Class SVM is able to
-# capture the real data structure, but the difficulty is to adjust its kernel
-# bandwidth parameter so as to obtain a good compromise between the shape of
-# the data scatter matrix and the risk of over-fitting the data.
 
-# Get data
-X2 = load_wine()["data"][:, [6, 9]]  # "banana"-shaped
+X2 = load_wine()["data"][:, [6, 9]]
 
-# Learn a frontier for outlier detection with several classifiers
 xx2, yy2 = np.meshgrid(np.linspace(-1, 5.5, 500), np.linspace(-2.5, 19, 500))
 for i, (clf_name, clf) in enumerate(classifiers.items()):
     plt.figure(2)
@@ -134,8 +81,7 @@ for i, (clf_name, clf) in enumerate(classifiers.items()):
 legend2_values_list = list(legend2.values())
 legend2_keys_list = list(legend2.keys())
 
-# Plot the results (= shape of the data points cloud)
-plt.figure(2)  # "banana" shape
+plt.figure(2)
 plt.title("Outlier detection on a real data set (wine recognition)")
 plt.scatter(X2[:, 0], X2[:, 1], color="black")
 plt.xlim((xx2.min(), xx2.max()))

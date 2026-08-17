@@ -1,25 +1,11 @@
 # -*- coding: utf-8 -*-
-"""
-=========================================================
-SVM-Kernels
-=========================================================
 
-Three different types of SVM-Kernels are displayed below.
-The polynomial and RBF are especially useful when the
-data-points are not linearly separable.
-
-
-"""
-
-# Code source: Gaël Varoquaux
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn import svm
 
 
-# Our dataset and targets
 X = np.c_[
     (0.4, -0.7),
     (-1.5, -1),
@@ -30,7 +16,6 @@ X = np.c_[
     (-0.5, 1.2),
     (-1.5, 2.1),
     (1, 1),
-    # --
     (1.3, 0.8),
     (1.2, 0.5),
     (0.2, -2),
@@ -41,15 +26,12 @@ X = np.c_[
 ].T
 Y = [0] * 8 + [1] * 8
 
-# figure number
 fignum = 1
 
-# fit the model
 for kernel in ("linear", "poly", "rbf"):
     clf = svm.SVC(kernel=kernel, gamma=2)
     clf.fit(X, Y)
 
-    # plot the line, the points, and the nearest vectors to the plane
     plt.figure(fignum, figsize=(4, 3))
     plt.clf()
 
@@ -72,7 +54,6 @@ for kernel in ("linear", "poly", "rbf"):
     XX, YY = np.mgrid[x_min:x_max:200j, y_min:y_max:200j]
     Z = clf.decision_function(np.c_[XX.ravel(), YY.ravel()])
 
-    # Put the result into a color plot
     Z = Z.reshape(XX.shape)
     plt.figure(fignum, figsize=(4, 3))
     plt.pcolormesh(XX, YY, Z > 0, cmap=plt.cm.Paired)

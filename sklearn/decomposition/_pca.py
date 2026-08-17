@@ -1,14 +1,4 @@
-""" Principal Component Analysis.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Mathieu Blondel <mathieu@mblondel.org>
-#         Denis A. Engemann <denis-alexander.engemann@inria.fr>
-#         Michael Eickenberg <michael.eickenberg@inria.fr>
-#         Giorgio Patrini <giorgio.patrini@anu.edu.au>
-#
-# License: BSD 3 clause
 
 from math import log, sqrt
 from numbers import Integral, Real
@@ -30,34 +20,6 @@ from ..utils._param_validation import Interval, StrOptions
 
 
 def _assess_dimension(spectrum, rank, n_samples):
-    """Compute the log-likelihood of a rank ``rank`` dataset.
-
-    The dataset is assumed to be embedded in gaussian noise of shape(n,
-    dimf) having spectrum ``spectrum``. This implements the method of
-    T. P. Minka.
-
-    Parameters
-    ----------
-    spectrum : ndarray of shape (n_features,)
-        Data spectrum.
-    rank : int
-        Tested rank value. It should be strictly lower than n_features,
-        otherwise the method isn't specified (division by zero in equation
-        (31) from the paper).
-    n_samples : int
-        Number of samples.
-
-    Returns
-    -------
-    ll : float
-        The log-likelihood.
-
-    References
-    ----------
-    This implements the method of `Thomas P. Minka:
-    Automatic Choice of Dimensionality for PCA. NIPS 2000: 598-604
-    <https://proceedings.neurips.cc/paper/2000/file/7503cfacd12053d309b6bed5c89de212-Paper.pdf>`_
-    """
 
     n_features = spectrum.shape[0]
     if not 1 <= rank < n_features:
@@ -66,11 +28,6 @@ def _assess_dimension(spectrum, rank, n_samples):
     eps = 1e-15
 
     if spectrum[rank - 1] < eps:
-        # When the tested rank is associated with a small eigenvalue, there's
-        # no point in computing the log-likelihood: it's going to be very
-        # small and won't be the max anyway. Also, it can lead to numerical
-        # issues below when computing pa, in particular in log((spectrum[i] -
-        # spectrum[j]) because this will take the log of something very small.
         return -np.inf
 
     pu = -rank * log(2.0)
@@ -104,12 +61,8 @@ def _assess_dimension(spectrum, rank, n_samples):
 
 
 def _infer_dimension(spectrum, n_samples):
-    """Infers the dimension of a dataset with a given spectrum.
-
-    The returned value will be in [1, n_features - 1].
-    """
     ll = np.empty_like(spectrum)
-    ll[0] = -np.inf  # we don't want to return n_components = 0
+    ll[0] = -np.inf
     for rank in range(1, spectrum.shape[0]):
         ll[rank] = _assess_dimension(spectrum, rank, n_samples)
     return ll.argmax()
@@ -403,8 +356,6 @@ class PCA(_BasePCA):
         self.power_iteration_normalizer = power_iteration_normalizer
         self.random_state = random_state
 
-    # TODO(1.4): remove in 1.4
-    # mypy error: Decorated property not supported
     @deprecated(  # type: ignore
         "Attribute `n_features_` was deprecated in version 1.2 and will be "
         "removed in 1.4. Use `n_features_in_` instead."
@@ -414,68 +365,26 @@ class PCA(_BasePCA):
         return self.n_features_in_
 
     def fit(self, X, y=None):
-        """Fit the model with X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Ignored.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
         self._fit(X)
         return self
 
     def fit_transform(self, X, y=None):
-        """Fit the model with X and apply the dimensionality reduction on X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Ignored.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Transformed values.
-
-        Notes
-        -----
-        This method returns a Fortran-ordered array. To convert it to a
-        C-ordered array, use 'np.ascontiguousarray'.
-        """
         self._validate_params()
 
         U, S, Vt = self._fit(X)
         U = U[:, : self.n_components_]
 
         if self.whiten:
-            # X_new = X * V / S * sqrt(n_samples) = U * sqrt(n_samples)
             U *= sqrt(X.shape[0] - 1)
         else:
-            # X_new = X * V = U * S * Vt * V = U * S
             U *= S[: self.n_components_]
 
         return U
 
     def _fit(self, X):
-        """Dispatch to the right submethod depending on the chosen solver."""
 
-        # Raise an error for sparse input.
-        # This is more informative than the generic one raised by check_array.
         if issparse(X):
             raise TypeError(
                 "PCA does not support sparse input. See "
@@ -486,7 +395,6 @@ class PCA(_BasePCA):
             X, dtype=[np.float64, np.float32], ensure_2d=True, copy=self.copy
         )
 
-        # Handle n_components==None
         if self.n_components is None:
             if self.svd_solver != "arpack":
                 n_components = min(X.shape)
@@ -495,26 +403,21 @@ class PCA(_BasePCA):
         else:
             n_components = self.n_components
 
-        # Handle svd_solver
         self._fit_svd_solver = self.svd_solver
         if self._fit_svd_solver == "auto":
-            # Small problem or n_components == 'mle', just call full PCA
             if max(X.shape) <= 500 or n_components == "mle":
                 self._fit_svd_solver = "full"
             elif 1 <= n_components < 0.8 * min(X.shape):
                 self._fit_svd_solver = "randomized"
-            # This is also the case of n_components in (0,1)
             else:
                 self._fit_svd_solver = "full"
 
-        # Call different fits for either full or truncated SVD
         if self._fit_svd_solver == "full":
             return self._fit_full(X, n_components)
         elif self._fit_svd_solver in ["arpack", "randomized"]:
             return self._fit_truncated(X, n_components, self._fit_svd_solver)
 
     def _fit_full(self, X, n_components):
-        """Fit the model by computing full SVD on X."""
         n_samples, n_features = X.shape
 
         if n_components == "mle":
@@ -529,35 +432,24 @@ class PCA(_BasePCA):
                 "svd_solver='full'" % (n_components, min(n_samples, n_features))
             )
 
-        # Center data
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
 
         U, S, Vt = linalg.svd(X, full_matrices=False)
-        # flip eigenvectors' sign to enforce deterministic output
         U, Vt = svd_flip(U, Vt)
 
         components_ = Vt
 
-        # Get variance explained by singular values
         explained_variance_ = (S**2) / (n_samples - 1)
         total_var = explained_variance_.sum()
         explained_variance_ratio_ = explained_variance_ / total_var
-        singular_values_ = S.copy()  # Store the singular values.
+        singular_values_ = S.copy()
 
-        # Postprocess the number of components required
         if n_components == "mle":
             n_components = _infer_dimension(explained_variance_, n_samples)
         elif 0 < n_components < 1.0:
-            # number of components for which the cumulated explained
-            # variance percentage is superior to the desired threshold
-            # side='right' ensures that number of features selected
-            # their variance is always greater than n_components float
-            # passed. More discussion in issue: #15669
             ratio_cumsum = stable_cumsum(explained_variance_ratio_)
             n_components = np.searchsorted(ratio_cumsum, n_components, side="right") + 1
-        # Compute noise covariance using Probabilistic PCA model
-        # The sigma2 maximum likelihood (cf. eq. 12.46)
         if n_components < min(n_features, n_samples):
             self.noise_variance_ = explained_variance_[n_components:].mean()
         else:
@@ -573,9 +465,6 @@ class PCA(_BasePCA):
         return U, S, Vt
 
     def _fit_truncated(self, X, n_components, svd_solver):
-        """Fit the model by computing truncated SVD (by ARPACK or randomized)
-        on X.
-        """
         n_samples, n_features = X.shape
 
         if isinstance(n_components, str):
@@ -600,21 +489,16 @@ class PCA(_BasePCA):
 
         random_state = check_random_state(self.random_state)
 
-        # Center data
         self.mean_ = np.mean(X, axis=0)
         X -= self.mean_
 
         if svd_solver == "arpack":
             v0 = _init_arpack_v0(min(X.shape), random_state)
             U, S, Vt = svds(X, k=n_components, tol=self.tol, v0=v0)
-            # svds doesn't abide by scipy.linalg.svd/randomized_svd
-            # conventions, so reverse its outputs.
             S = S[::-1]
-            # flip eigenvectors' sign to enforce deterministic output
             U, Vt = svd_flip(U[:, ::-1], Vt[::-1])
 
         elif svd_solver == "randomized":
-            # sign flipping is done inside
             U, S, Vt = randomized_svd(
                 X,
                 n_components=n_components,
@@ -629,18 +513,15 @@ class PCA(_BasePCA):
         self.components_ = Vt
         self.n_components_ = n_components
 
-        # Get variance explained by singular values
         self.explained_variance_ = (S**2) / (n_samples - 1)
 
-        # Workaround in-place variance calculation since at the time numpy
-        # did not have a way to calculate variance in-place.
         N = X.shape[0] - 1
         np.square(X, out=X)
         np.sum(X, axis=0, out=X[0])
         total_var = (X[0] / N).sum()
 
         self.explained_variance_ratio_ = self.explained_variance_ / total_var
-        self.singular_values_ = S.copy()  # Store the singular values.
+        self.singular_values_ = S.copy()
 
         if self.n_components_ < min(n_features, n_samples):
             self.noise_variance_ = total_var - self.explained_variance_.sum()
@@ -651,22 +532,6 @@ class PCA(_BasePCA):
         return U, S, Vt
 
     def score_samples(self, X):
-        """Return the log-likelihood of each sample.
-
-        See. "Pattern Recognition and Machine Learning"
-        by C. Bishop, 12.2.1 p. 574
-        or http://www.miketipping.com/papers/met-mppca.pdf
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data.
-
-        Returns
-        -------
-        ll : ndarray of shape (n_samples,)
-            Log-likelihood of each sample under the current model.
-        """
         check_is_fitted(self)
 
         X = self._validate_data(X, dtype=[np.float64, np.float32], reset=False)
@@ -678,25 +543,6 @@ class PCA(_BasePCA):
         return log_like
 
     def score(self, X, y=None):
-        """Return the average log-likelihood of all samples.
-
-        See. "Pattern Recognition and Machine Learning"
-        by C. Bishop, 12.2.1 p. 574
-        or http://www.miketipping.com/papers/met-mppca.pdf
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data.
-
-        y : Ignored
-            Ignored.
-
-        Returns
-        -------
-        ll : float
-            Average log-likelihood of the samples under the current model.
-        """
         return np.mean(self.score_samples(X))
 
     def _more_tags(self):

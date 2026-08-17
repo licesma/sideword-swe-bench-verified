@@ -1,12 +1,4 @@
-# Author: Alexander Fabisch  -- <afabisch@informatik.uni-bremen.de>
-# Author: Christopher Moody <chrisemoody@gmail.com>
-# Author: Nick Travers <nickt@squareup.com>
-# License: BSD 3 clause (C) 2014
 
-# This is the exact and Barnes-Hut t-SNE implementation. There are other
-# modifications of the algorithm:
-# * Fast Optimization for t-SNE:
-#   https://cseweb.ucsd.edu/~lvdmaaten/workshops/nips2010/papers/vandermaaten.pdf
 
 import warnings
 from time import time
@@ -25,38 +17,14 @@ from ..utils._param_validation import Interval, StrOptions, Hidden
 from ..decomposition import PCA
 from ..metrics.pairwise import pairwise_distances, _VALID_METRICS
 
-# mypy error: Module 'sklearn.manifold' has no attribute '_utils'
 from . import _utils  # type: ignore
 
-# mypy error: Module 'sklearn.manifold' has no attribute '_barnes_hut_tsne'
 from . import _barnes_hut_tsne  # type: ignore
 
 MACHINE_EPSILON = np.finfo(np.double).eps
 
 
 def _joint_probabilities(distances, desired_perplexity, verbose):
-    """Compute joint probabilities p_ij from distances.
-
-    Parameters
-    ----------
-    distances : ndarray of shape (n_samples * (n_samples-1) / 2,)
-        Distances of samples are stored as condensed matrices, i.e.
-        we omit the diagonal and duplicate entries and store everything
-        in a one-dimensional array.
-
-    desired_perplexity : float
-        Desired perplexity of the joint probability distributions.
-
-    verbose : int
-        Verbosity level.
-
-    Returns
-    -------
-    P : ndarray of shape (n_samples * (n_samples-1) / 2,)
-        Condensed joint probability matrix.
-    """
-    # Compute conditional probabilities such that they approximately match
-    # the desired perplexity
     distances = distances.astype(np.float32, copy=False)
     conditional_P = _utils._binary_search_perplexity(
         distances, desired_perplexity, verbose
@@ -68,35 +36,7 @@ def _joint_probabilities(distances, desired_perplexity, verbose):
 
 
 def _joint_probabilities_nn(distances, desired_perplexity, verbose):
-    """Compute joint probabilities p_ij from distances using just nearest
-    neighbors.
-
-    This method is approximately equal to _joint_probabilities. The latter
-    is O(N), but limiting the joint probability to nearest neighbors improves
-    this substantially to O(uN).
-
-    Parameters
-    ----------
-    distances : sparse matrix of shape (n_samples, n_samples)
-        Distances of samples to its n_neighbors nearest neighbors. All other
-        distances are left to zero (and are not materialized in memory).
-        Matrix should be of CSR format.
-
-    desired_perplexity : float
-        Desired perplexity of the joint probability distributions.
-
-    verbose : int
-        Verbosity level.
-
-    Returns
-    -------
-    P : sparse matrix of shape (n_samples, n_samples)
-        Condensed joint probability matrix with only nearest neighbors. Matrix
-        will be of CSR format.
-    """
     t0 = time()
-    # Compute conditional probabilities such that they approximately match
-    # the desired perplexity
     distances.sort_indices()
     n_samples = distances.shape[0]
     distances_data = distances.data.reshape(n_samples, -1)
@@ -106,14 +46,12 @@ def _joint_probabilities_nn(distances, desired_perplexity, verbose):
     )
     assert np.all(np.isfinite(conditional_P)), "All probabilities should be finite"
 
-    # Symmetrize the joint probability distribution using sparse operations
     P = csr_matrix(
         (conditional_P.ravel(), distances.indices, distances.indptr),
         shape=(n_samples, n_samples),
     )
     P = P + P.T
 
-    # Normalize the joint probability distribution
     sum_P = np.maximum(P.sum(), MACHINE_EPSILON)
     P /= sum_P
 
@@ -133,63 +71,20 @@ def _kl_divergence(
     skip_num_points=0,
     compute_error=True,
 ):
-    """t-SNE objective function: gradient of the KL divergence
-    of p_ijs and q_ijs and the absolute error.
-
-    Parameters
-    ----------
-    params : ndarray of shape (n_params,)
-        Unraveled embedding.
-
-    P : ndarray of shape (n_samples * (n_samples-1) / 2,)
-        Condensed joint probability matrix.
-
-    degrees_of_freedom : int
-        Degrees of freedom of the Student's-t distribution.
-
-    n_samples : int
-        Number of samples.
-
-    n_components : int
-        Dimension of the embedded space.
-
-    skip_num_points : int, default=0
-        This does not compute the gradient for points with indices below
-        `skip_num_points`. This is useful when computing transforms of new
-        data where you'd like to keep the old data fixed.
-
-    compute_error: bool, default=True
-        If False, the kl_divergence is not computed and returns NaN.
-
-    Returns
-    -------
-    kl_divergence : float
-        Kullback-Leibler divergence of p_ij and q_ij.
-
-    grad : ndarray of shape (n_params,)
-        Unraveled gradient of the Kullback-Leibler divergence with respect to
-        the embedding.
-    """
     X_embedded = params.reshape(n_samples, n_components)
 
-    # Q is a heavy-tailed distribution: Student's t-distribution
     dist = pdist(X_embedded, "sqeuclidean")
     dist /= degrees_of_freedom
     dist += 1.0
     dist **= (degrees_of_freedom + 1.0) / -2.0
     Q = np.maximum(dist / (2.0 * np.sum(dist)), MACHINE_EPSILON)
 
-    # Optimization trick below: np.dot(x, y) is faster than
-    # np.sum(x * y) because it calls BLAS
 
-    # Objective: C (Kullback-Leibler divergence of P and Q)
     if compute_error:
         kl_divergence = 2.0 * np.dot(P, np.log(np.maximum(P, MACHINE_EPSILON) / Q))
     else:
         kl_divergence = np.nan
 
-    # Gradient: dC/dY
-    # pdist always returns double precision distances. Thus we need to take
     grad = np.ndarray((n_samples, n_components), dtype=params.dtype)
     PQd = squareform((P - Q) * dist)
     for i in range(skip_num_points, n_samples):
@@ -213,62 +108,6 @@ def _kl_divergence_bh(
     compute_error=True,
     num_threads=1,
 ):
-    """t-SNE objective function: KL divergence of p_ijs and q_ijs.
-
-    Uses Barnes-Hut tree methods to calculate the gradient that
-    runs in O(NlogN) instead of O(N^2).
-
-    Parameters
-    ----------
-    params : ndarray of shape (n_params,)
-        Unraveled embedding.
-
-    P : sparse matrix of shape (n_samples, n_sample)
-        Sparse approximate joint probability matrix, computed only for the
-        k nearest-neighbors and symmetrized. Matrix should be of CSR format.
-
-    degrees_of_freedom : int
-        Degrees of freedom of the Student's-t distribution.
-
-    n_samples : int
-        Number of samples.
-
-    n_components : int
-        Dimension of the embedded space.
-
-    angle : float, default=0.5
-        This is the trade-off between speed and accuracy for Barnes-Hut T-SNE.
-        'angle' is the angular size (referred to as theta in [3]) of a distant
-        node as measured from a point. If this size is below 'angle' then it is
-        used as a summary node of all points contained within it.
-        This method is not very sensitive to changes in this parameter
-        in the range of 0.2 - 0.8. Angle less than 0.2 has quickly increasing
-        computation time and angle greater 0.8 has quickly increasing error.
-
-    skip_num_points : int, default=0
-        This does not compute the gradient for points with indices below
-        `skip_num_points`. This is useful when computing transforms of new
-        data where you'd like to keep the old data fixed.
-
-    verbose : int, default=False
-        Verbosity level.
-
-    compute_error: bool, default=True
-        If False, the kl_divergence is not computed and returns NaN.
-
-    num_threads : int, default=1
-        Number of threads used to compute the gradient. This is set here to
-        avoid calling _openmp_effective_n_threads for each gradient step.
-
-    Returns
-    -------
-    kl_divergence : float
-        Kullback-Leibler divergence of p_ij and q_ij.
-
-    grad : ndarray of shape (n_params,)
-        Unraveled gradient of the Kullback-Leibler divergence with respect to
-        the embedding.
-    """
     params = params.astype(np.float32, copy=False)
     X_embedded = params.reshape(n_samples, n_components)
 
@@ -312,72 +151,6 @@ def _gradient_descent(
     args=None,
     kwargs=None,
 ):
-    """Batch gradient descent with momentum and individual gains.
-
-    Parameters
-    ----------
-    objective : callable
-        Should return a tuple of cost and gradient for a given parameter
-        vector. When expensive to compute, the cost can optionally
-        be None and can be computed every n_iter_check steps using
-        the objective_error function.
-
-    p0 : array-like of shape (n_params,)
-        Initial parameter vector.
-
-    it : int
-        Current number of iterations (this function will be called more than
-        once during the optimization).
-
-    n_iter : int
-        Maximum number of gradient descent iterations.
-
-    n_iter_check : int, default=1
-        Number of iterations before evaluating the global error. If the error
-        is sufficiently low, we abort the optimization.
-
-    n_iter_without_progress : int, default=300
-        Maximum number of iterations without progress before we abort the
-        optimization.
-
-    momentum : float within (0.0, 1.0), default=0.8
-        The momentum generates a weight for previous gradients that decays
-        exponentially.
-
-    learning_rate : float, default=200.0
-        The learning rate for t-SNE is usually in the range [10.0, 1000.0]. If
-        the learning rate is too high, the data may look like a 'ball' with any
-        point approximately equidistant from its nearest neighbours. If the
-        learning rate is too low, most points may look compressed in a dense
-        cloud with few outliers.
-
-    min_gain : float, default=0.01
-        Minimum individual gain for each parameter.
-
-    min_grad_norm : float, default=1e-7
-        If the gradient norm is below this threshold, the optimization will
-        be aborted.
-
-    verbose : int, default=0
-        Verbosity level.
-
-    args : sequence, default=None
-        Arguments to pass to objective function.
-
-    kwargs : dict, default=None
-        Keyword arguments to pass to objective function.
-
-    Returns
-    -------
-    p : ndarray of shape (n_params,)
-        Optimum parameters.
-
-    error : float
-        Optimum.
-
-    i : int
-        Last iteration.
-    """
     if args is None:
         args = []
     if kwargs is None:
@@ -393,7 +166,6 @@ def _gradient_descent(
     tic = time()
     for i in range(it, n_iter):
         check_convergence = (i + 1) % n_iter_check == 0
-        # only compute the error when needed
         kwargs["compute_error"] = check_convergence or i == n_iter - 1
 
         error, grad = objective(p, *args, **kwargs)
@@ -444,63 +216,6 @@ def _gradient_descent(
 
 
 def trustworthiness(X, X_embedded, *, n_neighbors=5, metric="euclidean"):
-    r"""Indicate to what extent the local structure is retained.
-
-    The trustworthiness is within [0, 1]. It is defined as
-
-    .. math::
-
-        T(k) = 1 - \frac{2}{nk (2n - 3k - 1)} \sum^n_{i=1}
-            \sum_{j \in \mathcal{N}_{i}^{k}} \max(0, (r(i, j) - k))
-
-    where for each sample i, :math:`\mathcal{N}_{i}^{k}` are its k nearest
-    neighbors in the output space, and every sample j is its :math:`r(i, j)`-th
-    nearest neighbor in the input space. In other words, any unexpected nearest
-    neighbors in the output space are penalised in proportion to their rank in
-    the input space.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-        (n_samples, n_samples)
-        If the metric is 'precomputed' X must be a square distance
-        matrix. Otherwise it contains a sample per row.
-
-    X_embedded : {array-like, sparse matrix} of shape (n_samples, n_components)
-        Embedding of the training data in low-dimensional space.
-
-    n_neighbors : int, default=5
-        The number of neighbors that will be considered. Should be fewer than
-        `n_samples / 2` to ensure the trustworthiness to lies within [0, 1], as
-        mentioned in [1]_. An error will be raised otherwise.
-
-    metric : str or callable, default='euclidean'
-        Which metric to use for computing pairwise distances between samples
-        from the original input space. If metric is 'precomputed', X must be a
-        matrix of pairwise distances or squared distances. Otherwise, for a list
-        of available metrics, see the documentation of argument metric in
-        `sklearn.pairwise.pairwise_distances` and metrics listed in
-        `sklearn.metrics.pairwise.PAIRWISE_DISTANCE_FUNCTIONS`. Note that the
-        "cosine" metric uses :func:`~sklearn.metrics.pairwise.cosine_distances`.
-
-        .. versionadded:: 0.20
-
-    Returns
-    -------
-    trustworthiness : float
-        Trustworthiness of the low-dimensional embedding.
-
-    References
-    ----------
-    .. [1] Jarkko Venna and Samuel Kaski. 2001. Neighborhood
-           Preservation in Nonlinear Projection Methods: An Experimental Study.
-           In Proceedings of the International Conference on Artificial Neural Networks
-           (ICANN '01). Springer-Verlag, Berlin, Heidelberg, 485-491.
-
-    .. [2] Laurens van der Maaten. Learning a Parametric Embedding by Preserving
-           Local Structure. Proceedings of the Twelth International Conference on
-           Artificial Intelligence and Statistics, PMLR 5:384-391, 2009.
-    """
     n_samples = X.shape[0]
     if n_neighbors >= n_samples / 2:
         raise ValueError(
@@ -510,20 +225,14 @@ def trustworthiness(X, X_embedded, *, n_neighbors=5, metric="euclidean"):
     dist_X = pairwise_distances(X, metric=metric)
     if metric == "precomputed":
         dist_X = dist_X.copy()
-    # we set the diagonal to np.inf to exclude the points themselves from
-    # their own neighborhood
     np.fill_diagonal(dist_X, np.inf)
     ind_X = np.argsort(dist_X, axis=1)
-    # `ind_X[i]` is the index of sorted distances between i and other samples
     ind_X_embedded = (
         NearestNeighbors(n_neighbors=n_neighbors)
         .fit(X_embedded)
         .kneighbors(return_distance=False)
     )
 
-    # We build an inverted index of neighbors in the input space: For sample i,
-    # we define `inverted_index[i]` as the inverted index of sorted distances:
-    # inverted_index[i][ind_X[i]] = np.arange(1, n_sample + 1)
     inverted_index = np.zeros((n_samples, n_samples), dtype=int)
     ordered_indices = np.arange(n_samples + 1)
     inverted_index[ordered_indices[:-1, np.newaxis], ind_X] = ordered_indices[1:]
@@ -781,10 +490,8 @@ class TSNE(BaseEstimator):
         "square_distances": ["boolean", Hidden(StrOptions({"deprecated"}))],
     }
 
-    # Control the number of exploration iterations with early_exaggeration on
     _EXPLORATION_N_ITER = 250
 
-    # Control the number of iterations between progress checks
     _N_ITER_CHECK = 50
 
     def __init__(
@@ -829,7 +536,6 @@ class TSNE(BaseEstimator):
             raise ValueError("perplexity must be less than n_samples")
 
     def _fit(self, X, skip_num_points=0):
-        """Private function to fit the model using X as training data."""
 
         if isinstance(self.init, str) and self.init == "pca" and issparse(X):
             raise TypeError(
@@ -844,7 +550,6 @@ class TSNE(BaseEstimator):
                 FutureWarning,
             )
         if self.learning_rate == "auto":
-            # See issue #18018
             self.learning_rate_ = X.shape[0] / self.early_exaggeration / 4
             self.learning_rate_ = np.maximum(self.learning_rate_, 50)
         else:
@@ -894,8 +599,6 @@ class TSNE(BaseEstimator):
 
         neighbors_nn = None
         if self.method == "exact":
-            # Retrieve the distance matrix, either using the precomputed one or
-            # computing it.
             if self.metric == "precomputed":
                 distances = X
             else:
@@ -903,11 +606,6 @@ class TSNE(BaseEstimator):
                     print("[t-SNE] Computing pairwise distances...")
 
                 if self.metric == "euclidean":
-                    # Euclidean is squared here, rather than using **= 2,
-                    # because euclidean_distances already calculates
-                    # squared distances, and returns np.sqrt(dist) for
-                    # squared=False.
-                    # Also, Euclidean is slower for n_jobs>1, so don't set here
                     distances = pairwise_distances(X, metric=self.metric, squared=True)
                 else:
                     metric_params_ = self.metric_params or {}
@@ -923,7 +621,6 @@ class TSNE(BaseEstimator):
             if self.metric != "euclidean":
                 distances **= 2
 
-            # compute the joint probability distribution for the input space
             P = _joint_probabilities(distances, self.perplexity, self.verbose)
             assert np.all(np.isfinite(P)), "All probabilities should be finite"
             assert np.all(P >= 0), "All probabilities should be non-negative"
@@ -932,16 +629,11 @@ class TSNE(BaseEstimator):
             ), "All probabilities should be less or then equal to one"
 
         else:
-            # Compute the number of nearest neighbors to find.
-            # LvdM uses 3 * perplexity as the number of neighbors.
-            # In the event that we have very small # of points
-            # set the neighbors to n - 1.
             n_neighbors = min(n_samples - 1, int(3.0 * self.perplexity + 1))
 
             if self.verbose:
                 print("[t-SNE] Computing {} nearest neighbors...".format(n_neighbors))
 
-            # Find the nearest neighbors for every point
             knn = NearestNeighbors(
                 algorithm="auto",
                 n_jobs=self.n_jobs,
@@ -969,17 +661,10 @@ class TSNE(BaseEstimator):
                     )
                 )
 
-            # Free the memory used by the ball_tree
             del knn
 
-            # knn return the euclidean distance but we need it squared
-            # to be consistent with the 'exact' method. Note that the
-            # the method was derived using the euclidean method as in the
-            # input space. Not sure of the implication of using a different
-            # metric.
             distances_nn.data **= 2
 
-            # compute the joint probability distribution for the input space
             P = _joint_probabilities_nn(distances_nn, self.perplexity, self.verbose)
 
         if isinstance(self.init, np.ndarray):
@@ -990,23 +675,14 @@ class TSNE(BaseEstimator):
                 svd_solver="randomized",
                 random_state=random_state,
             )
-            # Always output a numpy array, no matter what is configured globally
             pca.set_output(transform="default")
             X_embedded = pca.fit_transform(X).astype(np.float32, copy=False)
-            # PCA is rescaled so that PC1 has standard deviation 1e-4 which is
-            # the default value for random initialization. See issue #18018.
             X_embedded = X_embedded / np.std(X_embedded[:, 0]) * 1e-4
         elif self.init == "random":
-            # The embedding is initialized with iid samples from Gaussians with
-            # standard deviation 1e-4.
             X_embedded = 1e-4 * random_state.standard_normal(
                 size=(n_samples, self.n_components)
             ).astype(np.float32)
 
-        # Degrees of freedom of the Student's t-distribution. The suggestion
-        # degrees_of_freedom = n_components - 1 comes from
-        # "Learning a Parametric Embedding by Preserving Local Structure"
-        # Laurens van der Maaten, 2009.
         degrees_of_freedom = max(self.n_components - 1, 1)
 
         return self._tsne(
@@ -1027,12 +703,6 @@ class TSNE(BaseEstimator):
         neighbors=None,
         skip_num_points=0,
     ):
-        """Runs t-SNE."""
-        # t-SNE minimizes the Kullback-Leiber divergence of the Gaussians P
-        # and the Student's t-distributions Q. The optimization algorithm that
-        # we use is batch gradient descent with two stages:
-        # * initial optimization with early exaggeration and momentum at 0.5
-        # * final optimization with momentum at 0.8
         params = X_embedded.ravel()
 
         opt_args = {
@@ -1050,16 +720,11 @@ class TSNE(BaseEstimator):
         if self.method == "barnes_hut":
             obj_func = _kl_divergence_bh
             opt_args["kwargs"]["angle"] = self.angle
-            # Repeat verbose argument for _kl_divergence_bh
             opt_args["kwargs"]["verbose"] = self.verbose
-            # Get the number of threads for gradient computation here to
-            # avoid recomputing it at each iteration.
             opt_args["kwargs"]["num_threads"] = _openmp_effective_n_threads()
         else:
             obj_func = _kl_divergence
 
-        # Learning schedule (part 1): do 250 iteration with lower momentum but
-        # higher learning rate controlled via the early exaggeration parameter
         P *= self.early_exaggeration
         params, kl_divergence, it = _gradient_descent(obj_func, params, **opt_args)
         if self.verbose:
@@ -1068,8 +733,6 @@ class TSNE(BaseEstimator):
                 % (it + 1, kl_divergence)
             )
 
-        # Learning schedule (part 2): disable early exaggeration and finish
-        # optimization with a higher momentum at 0.8
         P /= self.early_exaggeration
         remaining = self.n_iter - self._EXPLORATION_N_ITER
         if it < self._EXPLORATION_N_ITER or remaining > 0:
@@ -1079,7 +742,6 @@ class TSNE(BaseEstimator):
             opt_args["n_iter_without_progress"] = self.n_iter_without_progress
             params, kl_divergence, it = _gradient_descent(obj_func, params, **opt_args)
 
-        # Save the final number of iterations
         self.n_iter_ = it
 
         if self.verbose:
@@ -1094,26 +756,6 @@ class TSNE(BaseEstimator):
         return X_embedded
 
     def fit_transform(self, X, y=None):
-        """Fit X into an embedded space and return that transformed output.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-            (n_samples, n_samples)
-            If the metric is 'precomputed' X must be a square distance
-            matrix. Otherwise it contains a sample per row. If the method
-            is 'exact', X may be a sparse matrix of type 'csr', 'csc'
-            or 'coo'. If the method is 'barnes_hut' and the metric is
-            'precomputed', X may be a precomputed sparse graph.
-
-        y : None
-            Ignored.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Embedding of the training data in low-dimensional space.
-        """
         self._validate_params()
         self._check_params_vs_input(X)
         embedding = self._fit(X)
@@ -1121,26 +763,6 @@ class TSNE(BaseEstimator):
         return self.embedding_
 
     def fit(self, X, y=None):
-        """Fit X into an embedded space.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-            (n_samples, n_samples)
-            If the metric is 'precomputed' X must be a square distance
-            matrix. Otherwise it contains a sample per row. If the method
-            is 'exact', X may be a sparse matrix of type 'csr', 'csc'
-            or 'coo'. If the method is 'barnes_hut' and the metric is
-            'precomputed', X may be a precomputed sparse graph.
-
-        y : None
-            Ignored.
-
-        Returns
-        -------
-        X_new : array of shape (n_samples, n_components)
-            Embedding of the training data in low-dimensional space.
-        """
         self._validate_params()
         self.fit_transform(X)
         return self

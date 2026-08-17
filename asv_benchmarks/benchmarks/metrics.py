@@ -5,9 +5,6 @@ from .datasets import _random_dataset
 
 
 class PairwiseDistancesBenchmark(Benchmark):
-    """
-    Benchmarks for pairwise distances.
-    """
 
     param_names = ["representation", "metric", "n_jobs"]
     params = (

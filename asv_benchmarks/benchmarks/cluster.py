@@ -6,9 +6,6 @@ from .utils import neg_mean_inertia
 
 
 class KMeansBenchmark(Predictor, Transformer, Estimator, Benchmark):
-    """
-    Benchmarks for KMeans.
-    """
 
     param_names = ["representation", "algorithm", "init"]
     params = (["dense", "sparse"], ["lloyd", "elkan"], ["random", "k-means++"])
@@ -55,9 +52,6 @@ class KMeansBenchmark(Predictor, Transformer, Estimator, Benchmark):
 
 
 class MiniBatchKMeansBenchmark(Predictor, Transformer, Estimator, Benchmark):
-    """
-    Benchmarks for MiniBatchKMeans.
-    """
 
     param_names = ["representation", "init"]
     params = (["dense", "sparse"], ["random", "k-means++"])

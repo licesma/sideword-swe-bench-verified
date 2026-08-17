@@ -6,9 +6,6 @@ from .utils import make_gen_classif_scorers
 
 
 class KNeighborsClassifierBenchmark(Predictor, Estimator, Benchmark):
-    """
-    Benchmarks for KNeighborsClassifier.
-    """
 
     param_names = ["algorithm", "dimension", "n_jobs"]
     params = (["brute", "kd_tree", "ball_tree"], ["low", "high"], Benchmark.n_jobs_vals)

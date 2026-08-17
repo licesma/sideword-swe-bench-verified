@@ -21,17 +21,15 @@ for trial in range(trials):
             print(trial, density, dim)
             X_csr = sparse.random(num_rows, dim, density).tocsr()
             X_dense = X_csr.toarray()
-            # CSR
             t0 = time()
             transform.fit_transform(X_csr)
             csr_times[density][dim_index] += time() - t0
-            # Dense
             t0 = time()
             transform.fit_transform(X_dense)
             dense_times[density][dim_index] += time() - t0
 
-csr_linestyle = (0, (3, 1, 1, 1, 1, 1))  # densely dashdotdotted
-dense_linestyle = (0, ())  # solid
+csr_linestyle = (0, (3, 1, 1, 1, 1, 1))
+dense_linestyle = (0, ())
 
 fig, axes = plt.subplots(nrows=len(densities), ncols=1, figsize=(8, 10))
 for density, ax in zip(densities, axes):

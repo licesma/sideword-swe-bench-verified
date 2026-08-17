@@ -117,10 +117,8 @@ sklearn_est = Estimator(
 loss = args.loss
 if args.problem == "classification":
     if loss == "default":
-        # loss='auto' does not work with get_equivalent_estimator()
         loss = "log_loss"
 else:
-    # regression
     if loss == "default":
         loss = "squared_error"
 sklearn_est.set_params(loss=loss)

@@ -1,7 +1,3 @@
-"""
-The :mod:`sklearn.cluster` module gathers popular unsupervised clustering
-algorithms.
-"""
 
 from ._spectral import spectral_clustering, SpectralClustering
 from ._mean_shift import mean_shift, MeanShift, estimate_bandwidth, get_bin_seeds

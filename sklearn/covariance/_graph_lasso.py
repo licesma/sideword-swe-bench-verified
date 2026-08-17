@@ -1,10 +1,4 @@
-"""GraphicalLasso: sparse inverse covariance estimation with an l1-penalized
-estimator.
-"""
 
-# Author: Gael Varoquaux <gael.varoquaux@normalesup.org>
-# License: BSD 3 clause
-# Copyright: INRIA
 import warnings
 import operator
 import sys
@@ -25,21 +19,12 @@ from ..utils.validation import (
 from ..utils.parallel import delayed, Parallel
 from ..utils._param_validation import Interval, StrOptions
 
-# mypy error: Module 'sklearn.linear_model' has no attribute '_cd_fast'
 from ..linear_model import _cd_fast as cd_fast  # type: ignore
 from ..linear_model import lars_path_gram
 from ..model_selection import check_cv, cross_val_score
 
 
-# Helper functions to compute the objective and dual objective functions
-# of the l1-penalized estimator
 def _objective(mle, precision_, alpha):
-    """Evaluation of the graphical-lasso objective function
-
-    the objective function is made of a shifted scaled version of the
-    normalized log-likelihood (i.e. its empirical mean over the samples) and a
-    penalisation term to promote sparsity
-    """
     p = precision_.shape[0]
     cost = -2.0 * log_likelihood(mle, precision_) + p * np.log(2 * np.pi)
     cost += alpha * (np.abs(precision_).sum() - np.abs(np.diag(precision_)).sum())
@@ -47,11 +32,6 @@ def _objective(mle, precision_, alpha):
 
 
 def _dual_gap(emp_cov, precision_, alpha):
-    """Expression of the dual gap convergence criterion
-
-    The specific definition is given in Duchi "Projected Subgradient Methods
-    for Learning Sparse Gaussians".
-    """
     gap = np.sum(emp_cov * precision_)
     gap -= precision_.shape[0]
     gap += alpha * (np.abs(precision_).sum() - np.abs(np.diag(precision_)).sum())
@@ -59,25 +39,11 @@ def _dual_gap(emp_cov, precision_, alpha):
 
 
 def alpha_max(emp_cov):
-    """Find the maximum alpha for which there are some non-zeros off-diagonal.
-
-    Parameters
-    ----------
-    emp_cov : ndarray of shape (n_features, n_features)
-        The sample covariance matrix.
-
-    Notes
-    -----
-    This results from the bound for the all the Lasso that are solved
-    in GraphicalLasso: each time, the row of cov corresponds to Xy. As the
-    bound for alpha is given by `max(abs(Xy))`, the result follows.
-    """
     A = np.copy(emp_cov)
     A.flat[:: A.shape[0] + 1] = 0
     return np.max(np.abs(A))
 
 
-# The g-lasso algorithm
 def graphical_lasso(
     emp_cov,
     alpha,
@@ -92,92 +58,6 @@ def graphical_lasso(
     eps=np.finfo(np.float64).eps,
     return_n_iter=False,
 ):
-    """L1-penalized covariance estimator.
-
-    Read more in the :ref:`User Guide <sparse_inverse_covariance>`.
-
-    .. versionchanged:: v0.20
-        graph_lasso has been renamed to graphical_lasso
-
-    Parameters
-    ----------
-    emp_cov : ndarray of shape (n_features, n_features)
-        Empirical covariance from which to compute the covariance estimate.
-
-    alpha : float
-        The regularization parameter: the higher alpha, the more
-        regularization, the sparser the inverse covariance.
-        Range is (0, inf].
-
-    cov_init : array of shape (n_features, n_features), default=None
-        The initial guess for the covariance. If None, then the empirical
-        covariance is used.
-
-    mode : {'cd', 'lars'}, default='cd'
-        The Lasso solver to use: coordinate descent or LARS. Use LARS for
-        very sparse underlying graphs, where p > n. Elsewhere prefer cd
-        which is more numerically stable.
-
-    tol : float, default=1e-4
-        The tolerance to declare convergence: if the dual gap goes below
-        this value, iterations are stopped. Range is (0, inf].
-
-    enet_tol : float, default=1e-4
-        The tolerance for the elastic net solver used to calculate the descent
-        direction. This parameter controls the accuracy of the search direction
-        for a given column update, not of the overall parameter estimate. Only
-        used for mode='cd'. Range is (0, inf].
-
-    max_iter : int, default=100
-        The maximum number of iterations.
-
-    verbose : bool, default=False
-        If verbose is True, the objective function and dual gap are
-        printed at each iteration.
-
-    return_costs : bool, default=False
-        If return_costs is True, the objective function and dual gap
-        at each iteration are returned.
-
-    eps : float, default=eps
-        The machine-precision regularization in the computation of the
-        Cholesky diagonal factors. Increase this for very ill-conditioned
-        systems. Default is `np.finfo(np.float64).eps`.
-
-    return_n_iter : bool, default=False
-        Whether or not to return the number of iterations.
-
-    Returns
-    -------
-    covariance : ndarray of shape (n_features, n_features)
-        The estimated covariance matrix.
-
-    precision : ndarray of shape (n_features, n_features)
-        The estimated (sparse) precision matrix.
-
-    costs : list of (objective, dual_gap) pairs
-        The list of values of the objective function and the dual gap at
-        each iteration. Returned only if return_costs is True.
-
-    n_iter : int
-        Number of iterations. Returned only if `return_n_iter` is set to True.
-
-    See Also
-    --------
-    GraphicalLasso : Sparse inverse covariance estimation
-        with an l1-penalized estimator.
-    GraphicalLassoCV : Sparse inverse covariance with
-        cross-validated choice of the l1 penalty.
-
-    Notes
-    -----
-    The algorithm employed to solve this problem is the GLasso algorithm,
-    from the Friedman 2008 Biostatistics paper. It is the same algorithm
-    as in the R `glasso` package.
-
-    One possible difference with the `glasso` R package is that the
-    diagonal coefficients are not penalized.
-    """
     _, n_features = emp_cov.shape
     if alpha == 0:
         if return_costs:
@@ -198,12 +78,6 @@ def graphical_lasso(
         covariance_ = emp_cov.copy()
     else:
         covariance_ = cov_init.copy()
-    # As a trivial regularization (Tikhonov like), we scale down the
-    # off-diagonal coefficients of our starting point: This is needed, as
-    # in the cross-validation the cov_init can easily be
-    # ill-conditioned, and the CV loop blows. Beside, this takes
-    # conservative stand-point on the initial conditions, and it tends to
-    # make the convergence go faster.
     covariance_ *= 0.95
     diagonal = emp_cov.flat[:: n_features + 1]
     covariance_.flat[:: n_features + 1] = diagonal
@@ -211,22 +85,15 @@ def graphical_lasso(
 
     indices = np.arange(n_features)
     costs = list()
-    # The different l1 regression solver have different numerical errors
     if mode == "cd":
         errors = dict(over="raise", invalid="ignore")
     else:
         errors = dict(invalid="raise")
     try:
-        # be robust to the max_iter=0 edge case, see:
-        # https://github.com/scikit-learn/scikit-learn/issues/4134
         d_gap = np.inf
-        # set a sub_covariance buffer
         sub_covariance = np.copy(covariance_[1:, 1:], order="C")
         for i in range(max_iter):
             for idx in range(n_features):
-                # To keep the contiguous matrix `sub_covariance` equal to
-                # covariance_[indices != idx].T[indices != idx]
-                # we only need to update 1 column and 1 line when idx changes
                 if idx > 0:
                     di = idx - 1
                     sub_covariance[di] = covariance_[di][indices != idx]
@@ -236,7 +103,6 @@ def graphical_lasso(
                 row = emp_cov[idx, indices != idx]
                 with np.errstate(**errors):
                     if mode == "cd":
-                        # Use coordinate descent
                         coefs = -(
                             precision_[indices != idx, idx]
                             / (precision_[idx, idx] + 1000 * eps)
@@ -253,7 +119,7 @@ def graphical_lasso(
                             check_random_state(None),
                             False,
                         )
-                    else:  # mode == "lars"
+                    else:
                         _, _, coefs = lars_path_gram(
                             Xy=row,
                             Gram=sub_covariance,
@@ -264,7 +130,6 @@ def graphical_lasso(
                             method="lars",
                             return_path=False,
                         )
-                # Update the precision matrix
                 precision_[idx, idx] = 1.0 / (
                     covariance_[idx, idx]
                     - np.dot(covariance_[indices != idx, idx], coefs)
@@ -466,23 +331,7 @@ class GraphicalLasso(BaseGraphicalLasso):
         self.alpha = alpha
 
     def fit(self, X, y=None):
-        """Fit the GraphicalLasso model to X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Data from which to compute the covariance estimate.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
-        # Covariance does not make sense for a single feature
         X = self._validate_data(X, ensure_min_features=2, ensure_min_samples=2)
 
         if self.assume_centered:
@@ -503,7 +352,6 @@ class GraphicalLasso(BaseGraphicalLasso):
         return self
 
 
-# Cross-validation with GraphicalLasso
 def graphical_lasso_path(
     X,
     alphas,
@@ -515,62 +363,6 @@ def graphical_lasso_path(
     max_iter=100,
     verbose=False,
 ):
-    """l1-penalized covariance estimator along a path of decreasing alphas
-
-    Read more in the :ref:`User Guide <sparse_inverse_covariance>`.
-
-    Parameters
-    ----------
-    X : ndarray of shape (n_samples, n_features)
-        Data from which to compute the covariance estimate.
-
-    alphas : array-like of shape (n_alphas,)
-        The list of regularization parameters, decreasing order.
-
-    cov_init : array of shape (n_features, n_features), default=None
-        The initial guess for the covariance.
-
-    X_test : array of shape (n_test_samples, n_features), default=None
-        Optional test matrix to measure generalisation error.
-
-    mode : {'cd', 'lars'}, default='cd'
-        The Lasso solver to use: coordinate descent or LARS. Use LARS for
-        very sparse underlying graphs, where p > n. Elsewhere prefer cd
-        which is more numerically stable.
-
-    tol : float, default=1e-4
-        The tolerance to declare convergence: if the dual gap goes below
-        this value, iterations are stopped. The tolerance must be a positive
-        number.
-
-    enet_tol : float, default=1e-4
-        The tolerance for the elastic net solver used to calculate the descent
-        direction. This parameter controls the accuracy of the search direction
-        for a given column update, not of the overall parameter estimate. Only
-        used for mode='cd'. The tolerance must be a positive number.
-
-    max_iter : int, default=100
-        The maximum number of iterations. This parameter should be a strictly
-        positive integer.
-
-    verbose : int or bool, default=False
-        The higher the verbosity flag, the more information is printed
-        during the fitting.
-
-    Returns
-    -------
-    covariances_ : list of shape (n_alphas,) of ndarray of shape \
-            (n_features, n_features)
-        The estimated covariance matrices.
-
-    precisions_ : list of shape (n_alphas,) of ndarray of shape \
-            (n_features, n_features)
-        The estimated (sparse) precision matrices.
-
-    scores_ : list of shape (n_alphas,), dtype=float
-        The generalisation error (log-likelihood) on the test data.
-        Returned only if test data is passed.
-    """
     inner_verbose = max(0, verbose - 1)
     emp_cov = empirical_covariance(X)
     if cov_init is None:
@@ -585,7 +377,6 @@ def graphical_lasso_path(
 
     for alpha in alphas:
         try:
-            # Capture the errors, and move on
             covariance_, precision_ = graphical_lasso(
                 emp_cov,
                 alpha=alpha,
@@ -829,23 +620,7 @@ class GraphicalLassoCV(BaseGraphicalLasso):
         self.n_jobs = n_jobs
 
     def fit(self, X, y=None):
-        """Fit the GraphicalLasso covariance model to X.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Data from which to compute the covariance estimate.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
-        # Covariance does not make sense for a single feature
         X = self._validate_data(X, ensure_min_features=2)
         if self.assume_centered:
             self.location_ = np.zeros(X.shape[1])
@@ -855,7 +630,6 @@ class GraphicalLassoCV(BaseGraphicalLasso):
 
         cv = check_cv(self.cv, y, classifier=False)
 
-        # List of (alpha, scores, covs)
         path = list()
         n_alphas = self.alphas
         inner_verbose = max(0, self.verbose - 1)
@@ -881,15 +655,8 @@ class GraphicalLassoCV(BaseGraphicalLasso):
         t0 = time.time()
         for i in range(n_refinements):
             with warnings.catch_warnings():
-                # No need to see the convergence warnings on this grid:
-                # they will always be points that will not converge
-                # during the cross-validation
                 warnings.simplefilter("ignore", ConvergenceWarning)
-                # Compute the cross-validated loss on the current grid
 
-                # NOTE: Warm-restarting graphical_lasso_path has been tried,
-                # and this did not allow to gain anything
-                # (same execution time with or without).
                 this_path = Parallel(n_jobs=self.n_jobs, verbose=self.verbose)(
                     delayed(graphical_lasso_path)(
                         X[train],
@@ -904,16 +671,12 @@ class GraphicalLassoCV(BaseGraphicalLasso):
                     for train, test in cv.split(X, y)
                 )
 
-            # Little danse to transform the list in what we need
             covs, _, scores = zip(*this_path)
             covs = zip(*covs)
             scores = zip(*scores)
             path.extend(zip(alphas, scores, covs))
             path = sorted(path, key=operator.itemgetter(0), reverse=True)
 
-            # Find the maximum (avoid using built in 'max' function to
-            # have a fully-reproducible selection of the smallest alpha
-            # in case of equality)
             best_score = -np.inf
             last_finite_idx = 0
             for index, (alpha, scores, _) in enumerate(path):
@@ -926,16 +689,10 @@ class GraphicalLassoCV(BaseGraphicalLasso):
                     best_score = this_score
                     best_index = index
 
-            # Refine the grid
             if best_index == 0:
-                # We do not need to go back: we have chosen
-                # the highest value of alpha for which there are
-                # non-zero coefficients
                 alpha_1 = path[0][0]
                 alpha_0 = path[1][0]
             elif best_index == last_finite_idx and not best_index == len(path) - 1:
-                # We have non-converged models on the upper bound of the
-                # grid, we need to refine the grid there
                 alpha_1 = path[best_index][0]
                 alpha_0 = path[best_index + 1][0]
             elif best_index == len(path) - 1:
@@ -958,7 +715,6 @@ class GraphicalLassoCV(BaseGraphicalLasso):
         path = list(zip(*path))
         grid_scores = list(path[1])
         alphas = list(path[0])
-        # Finally, compute the score with alpha = 0
         alphas.append(0)
         grid_scores.append(
             cross_val_score(
@@ -982,7 +738,6 @@ class GraphicalLassoCV(BaseGraphicalLasso):
         best_alpha = alphas[best_index]
         self.alpha_ = best_alpha
 
-        # Finally fit the model with the selected alpha
         self.covariance_, self.precision_, self.n_iter_ = graphical_lasso(
             emp_cov,
             alpha=best_alpha,

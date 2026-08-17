@@ -1,14 +1,9 @@
-"""All minimum dependencies for scikit-learn."""
 from collections import defaultdict
 import platform
 import argparse
 
 
-# scipy and cython should by in sync with pyproject.toml
 
-# NumPy version should match oldest-supported-numpy for the minimum supported
-# Python version.
-# see: https://github.com/scipy/oldest-supported-numpy/blob/main/setup.cfg
 if platform.python_implementation() == "PyPy":
     NUMPY_MIN_VERSION = "1.19.2"
 else:
@@ -21,9 +16,6 @@ PYTEST_MIN_VERSION = "5.3.1"
 CYTHON_MIN_VERSION = "0.29.33"
 
 
-# 'build' and 'install' is included to have structured metadata for CI.
-# It will NOT be included in setup's extras_require
-# The values are (version_spec, comma separated tags)
 dependent_packages = {
     "numpy": (NUMPY_MIN_VERSION, "build, install"),
     "scipy": (SCIPY_MIN_VERSION, "build, install"),
@@ -49,20 +41,16 @@ dependent_packages = {
     "sphinx-prompt": ("1.3.0", "docs"),
     "sphinxext-opengraph": ("0.4.2", "docs"),
     "plotly": ("5.10.0", "docs, examples"),
-    # XXX: Pin conda-lock to the latest released version (needs manual update
-    # from time to time)
     "conda-lock": ("1.3.0", "maintenance"),
 }
 
 
-# create inverse mapping for setuptools
 tag_to_packages: dict = defaultdict(list)
 for package, (min_version, extras) in dependent_packages.items():
     for extra in extras.split(", "):
         tag_to_packages[extra].append("{}>={}".format(package, min_version))
 
 
-# Used by CI to get the min dependencies
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Get min dependencies for a package")
 

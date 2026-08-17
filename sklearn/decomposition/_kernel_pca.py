@@ -1,8 +1,4 @@
-"""Kernel Principal Components Analysis."""
 
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-#         Sylvain Marie <sylvain.marie@schneider-electric.com>
-# License: BSD 3 clause
 
 import numpy as np
 from numbers import Integral, Real
@@ -306,17 +302,13 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
         )
 
     def _fit_transform(self, K):
-        """Fit's using kernel K"""
-        # center kernel
         K = self._centerer.fit_transform(K)
 
-        # adjust n_components according to user inputs
         if self.n_components is None:
-            n_components = K.shape[0]  # use all dimensions
+            n_components = K.shape[0]
         else:
             n_components = min(K.shape[0], self.n_components)
 
-        # compute eigenvectors
         if self.eigen_solver == "auto":
             if K.shape[0] > 200 and n_components < 10:
                 eigen_solver = "arpack"
@@ -326,7 +318,6 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
             eigen_solver = self.eigen_solver
 
         if eigen_solver == "dense":
-            # Note: subset_by_index specifies the indices of smallest/largest to return
             self.eigenvalues_, self.eigenvectors_ = _eigh(
                 K, subset_by_index=(K.shape[0] - n_components, K.shape[0] - 1)
             )
@@ -344,44 +335,22 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
                 selection="module",
             )
 
-        # make sure that the eigenvalues are ok and fix numerical issues
         self.eigenvalues_ = _check_psd_eigenvalues(
             self.eigenvalues_, enable_warnings=False
         )
 
-        # flip eigenvectors' sign to enforce deterministic output
         self.eigenvectors_, _ = svd_flip(
             self.eigenvectors_, np.zeros_like(self.eigenvectors_).T
         )
 
-        # sort eigenvectors in descending order
         indices = self.eigenvalues_.argsort()[::-1]
         self.eigenvalues_ = self.eigenvalues_[indices]
         self.eigenvectors_ = self.eigenvectors_[:, indices]
 
-        # remove eigenvectors with a zero eigenvalue (null space) if required
         if self.remove_zero_eig or self.n_components is None:
             self.eigenvectors_ = self.eigenvectors_[:, self.eigenvalues_ > 0]
             self.eigenvalues_ = self.eigenvalues_[self.eigenvalues_ > 0]
 
-        # Maintenance note on Eigenvectors normalization
-        # ----------------------------------------------
-        # there is a link between
-        # the eigenvectors of K=Phi(X)'Phi(X) and the ones of Phi(X)Phi(X)'
-        # if v is an eigenvector of K
-        #     then Phi(X)v  is an eigenvector of Phi(X)Phi(X)'
-        # if u is an eigenvector of Phi(X)Phi(X)'
-        #     then Phi(X)'u is an eigenvector of Phi(X)'Phi(X)
-        #
-        # At this stage our self.eigenvectors_ (the v) have norm 1, we need to scale
-        # them so that eigenvectors in kernel feature space (the u) have norm=1
-        # instead
-        #
-        # We COULD scale them here:
-        #       self.eigenvectors_ = self.eigenvectors_ / np.sqrt(self.eigenvalues_)
-        #
-        # But choose to perform that LATER when needed, in `fit()` and in
-        # `transform()`.
 
         return K
 
@@ -398,22 +367,6 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
         self.X_transformed_fit_ = X_transformed
 
     def fit(self, X, y=None):
-        """Fit the model from data in X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
         if self.fit_inverse_transform and self.kernel == "precomputed":
@@ -424,7 +377,6 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
         self._fit_transform(K)
 
         if self.fit_inverse_transform:
-            # no need to use the kernel to transform X, use shortcut expression
             X_transformed = self.eigenvectors_ * np.sqrt(self.eigenvalues_)
 
             self._fit_inverse_transform(X_transformed, X)
@@ -433,29 +385,8 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
         return self
 
     def fit_transform(self, X, y=None, **params):
-        """Fit the model from data in X and transform X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        **params : kwargs
-            Parameters (keyword arguments) and values passed to
-            the fit_transform instance.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Returns the instance itself.
-        """
         self.fit(X, **params)
 
-        # no need to use the kernel to transform X, use shortcut expression
         X_transformed = self.eigenvectors_ * np.sqrt(self.eigenvalues_)
 
         if self.fit_inverse_transform:
@@ -464,76 +395,20 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
         return X_transformed
 
     def transform(self, X):
-        """Transform X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components)
-            Returns the instance itself.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, accept_sparse="csr", reset=False)
 
-        # Compute centered gram matrix between X and training data X_fit_
         K = self._centerer.transform(self._get_kernel(X, self.X_fit_))
 
-        # scale eigenvectors (properly account for null-space for dot product)
         non_zeros = np.flatnonzero(self.eigenvalues_)
         scaled_alphas = np.zeros_like(self.eigenvectors_)
         scaled_alphas[:, non_zeros] = self.eigenvectors_[:, non_zeros] / np.sqrt(
             self.eigenvalues_[non_zeros]
         )
 
-        # Project with a scalar product between K and the scaled eigenvectors
         return np.dot(K, scaled_alphas)
 
     def inverse_transform(self, X):
-        """Transform X back to original space.
-
-        ``inverse_transform`` approximates the inverse transformation using
-        a learned pre-image. The pre-image is learned by kernel ridge
-        regression of the original data on their low-dimensional representation
-        vectors.
-
-        .. note:
-            :meth:`~sklearn.decomposition.fit` internally uses a centered
-            kernel. As the centered kernel no longer contains the information
-            of the mean of kernel features, such information is not taken into
-            account in reconstruction.
-
-        .. note::
-            When users want to compute inverse transformation for 'linear'
-            kernel, it is recommended that they use
-            :class:`~sklearn.decomposition.PCA` instead. Unlike
-            :class:`~sklearn.decomposition.PCA`,
-            :class:`~sklearn.decomposition.KernelPCA`'s ``inverse_transform``
-            does not reconstruct the mean of data when 'linear' kernel is used
-            due to the use of centered kernel.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_components)
-            Training vector, where `n_samples` is the number of samples
-            and `n_features` is the number of features.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_features)
-            Returns the instance itself.
-
-        References
-        ----------
-        `Bakır, Gökhan H., Jason Weston, and Bernhard Schölkopf.
-        "Learning to find pre-images."
-        Advances in neural information processing systems 16 (2004): 449-456.
-        <https://papers.nips.cc/paper/2003/file/ac1ad983e08ad3304a97e147f522747e-Paper.pdf>`_
-        """
         if not self.fit_inverse_transform:
             raise NotFittedError(
                 "The fit_inverse_transform parameter was not"
@@ -552,5 +427,4 @@ class KernelPCA(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator
 
     @property
     def _n_features_out(self):
-        """Number of transformed output features."""
         return self.eigenvalues_.shape[0]

@@ -6,9 +6,6 @@ from .utils import make_pca_scorers, make_dict_learning_scorers
 
 
 class PCABenchmark(Transformer, Estimator, Benchmark):
-    """
-    Benchmarks for PCA.
-    """
 
     param_names = ["svd_solver"]
     params = (["full", "arpack", "randomized"],)
@@ -31,9 +28,6 @@ class PCABenchmark(Transformer, Estimator, Benchmark):
 
 
 class DictionaryLearningBenchmark(Transformer, Estimator, Benchmark):
-    """
-    Benchmarks for DictionaryLearning.
-    """
 
     param_names = ["fit_algorithm", "n_jobs"]
     params = (["lars", "cd"], Benchmark.n_jobs_vals)
@@ -65,9 +59,6 @@ class DictionaryLearningBenchmark(Transformer, Estimator, Benchmark):
 
 
 class MiniBatchDictionaryLearningBenchmark(Transformer, Estimator, Benchmark):
-    """
-    Benchmarks for MiniBatchDictionaryLearning
-    """
 
     param_names = ["fit_algorithm", "n_jobs"]
     params = (["lars", "cd"], Benchmark.n_jobs_vals)

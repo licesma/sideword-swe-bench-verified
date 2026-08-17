@@ -1,22 +1,4 @@
-"""
-======================================================
-Out-of-core classification of text documents
-======================================================
 
-This is an example showing how scikit-learn can be used for classification
-using an out-of-core approach: learning from data that doesn't fit into main
-memory. We make use of an online classifier, i.e., one that supports the
-partial_fit method, that will be fed with batches of examples. To guarantee
-that the features space remains the same over time we leverage a
-HashingVectorizer that will project each example into the same feature space.
-This is especially useful in the case of text classification where new
-features (words) may appear in each batch.
-
-"""
-
-# Authors: Eustache Diemert <eustache@diemert.fr>
-#          @FedericoV <https://github.com/FedericoV/>
-# License: BSD 3 clause
 
 import itertools
 from pathlib import Path
@@ -41,21 +23,13 @@ from sklearn.naive_bayes import MultinomialNB
 
 
 def _not_in_sphinx():
-    # Hack to detect whether we are running by the sphinx builder
     return "__file__" in globals()
 
 
 # %%
-# Reuters Dataset related routines
-# --------------------------------
-#
-# The dataset used in this example is Reuters-21578 as provided by the UCI ML
-# repository. It will be automatically downloaded and uncompressed on first
-# run.
 
 
 class ReutersParser(HTMLParser):
-    """Utility class to parse a SGML file and yield documents one at a time."""
 
     def __init__(self, encoding="latin-1"):
         HTMLParser.__init__(self)
@@ -135,15 +109,6 @@ class ReutersParser(HTMLParser):
 
 
 def stream_reuters_documents(data_path=None):
-    """Iterate over documents of the Reuters dataset.
-
-    The Reuters archive will automatically be downloaded and uncompressed if
-    the `data_path` directory does not exist.
-
-    Documents are represented as dictionaries with 'body' (str),
-    'title' (str), 'topics' (list(str)) keys.
-
-    """
 
     DOWNLOAD_URL = (
         "http://archive.ics.uci.edu/ml/machine-learning-databases/"
@@ -173,7 +138,6 @@ def stream_reuters_documents(data_path=None):
         if _not_in_sphinx():
             sys.stdout.write("\r")
 
-        # Check that the archive was not tampered:
         assert sha256(archive_path.read_bytes()).hexdigest() == ARCHIVE_SHA256
 
         print("untarring Reuters dataset...")
@@ -187,28 +151,17 @@ def stream_reuters_documents(data_path=None):
 
 
 # %%
-# Main
-# ----
-#
-# Create the vectorizer and limit the number of features to a reasonable
-# maximum
 
 vectorizer = HashingVectorizer(
     decode_error="ignore", n_features=2**18, alternate_sign=False
 )
 
 
-# Iterator over parsed Reuters SGML files.
 data_stream = stream_reuters_documents()
 
-# We learn a binary classification between the "acq" class and all the others.
-# "acq" was chosen as it is more or less evenly distributed in the Reuters
-# files. For other datasets, one should take care of creating a test set with
-# a realistic portion of positive instances.
 all_classes = np.array([0, 1])
 positive_class = "acq"
 
-# Here are some classifiers that support the `partial_fit` method
 partial_fit_classifiers = {
     "SGD": SGDClassifier(max_iter=5),
     "Perceptron": Perceptron(),
@@ -218,11 +171,6 @@ partial_fit_classifiers = {
 
 
 def get_minibatch(doc_iter, size, pos_class=positive_class):
-    """Extract a minibatch of examples, return a tuple X_text, y.
-
-    Note: size is before excluding invalid docs with no topics assigned.
-
-    """
     data = [
         ("{title}\n\n{body}".format(**doc), pos_class in doc["topics"])
         for doc in itertools.islice(doc_iter, size)
@@ -235,17 +183,14 @@ def get_minibatch(doc_iter, size, pos_class=positive_class):
 
 
 def iter_minibatches(doc_iter, minibatch_size):
-    """Generator of minibatches."""
     X_text, y = get_minibatch(doc_iter, minibatch_size)
     while len(X_text):
         yield X_text, y
         X_text, y = get_minibatch(doc_iter, minibatch_size)
 
 
-# test data statistics
 test_stats = {"n_test": 0, "n_test_pos": 0}
 
-# First we hold out a number of examples to estimate accuracy
 n_test_documents = 1000
 tick = time.time()
 X_test_text, y_test = get_minibatch(data_stream, 1000)
@@ -259,7 +204,6 @@ print("Test set is %d documents (%d positive)" % (len(y_test), sum(y_test)))
 
 
 def progress(cls_name, stats):
-    """Report progress information, return a string."""
     duration = time.time() - stats["t0"]
     s = "%20s classifier : \t" % cls_name
     s += "%(n_train)6d train docs (%(n_train_pos)6d positive) " % stats
@@ -284,19 +228,12 @@ for cls_name in partial_fit_classifiers:
     cls_stats[cls_name] = stats
 
 get_minibatch(data_stream, n_test_documents)
-# Discard test set
 
-# We will feed the classifier with mini-batches of 1000 documents; this means
-# we have at most 1000 docs in memory at any time.  The smaller the document
-# batch, the bigger the relative overhead of the partial fit methods.
 minibatch_size = 1000
 
-# Create the data_stream that parses Reuters SGML files and iterates on
-# documents as a stream.
 minibatch_iterators = iter_minibatches(data_stream, minibatch_size)
 total_vect_time = 0.0
 
-# Main loop : iterate on mini-batches of examples
 for i, (X_train_text, y_train) in enumerate(minibatch_iterators):
 
     tick = time.time()
@@ -305,10 +242,8 @@ for i, (X_train_text, y_train) in enumerate(minibatch_iterators):
 
     for cls_name, cls in partial_fit_classifiers.items():
         tick = time.time()
-        # update estimator with examples in the current mini-batch
         cls.partial_fit(X_train, y_train, classes=all_classes)
 
-        # accumulate test accuracy stats
         cls_stats[cls_name]["total_fit_time"] += time.time() - tick
         cls_stats[cls_name]["n_train"] += X_train.shape[0]
         cls_stats[cls_name]["n_train_pos"] += sum(y_train)
@@ -330,19 +265,9 @@ for i, (X_train_text, y_train) in enumerate(minibatch_iterators):
 
 
 # %%
-# Plot results
-# ------------
-#
-# The plot represents the learning curve of the classifier: the evolution
-# of classification accuracy over the course of the mini-batches. Accuracy is
-# measured on the first 1000 samples, held out as a validation set.
-#
-# To limit the memory consumption, we queue examples up to a fixed amount
-# before feeding them to the learner.
 
 
 def plot_accuracy(x, y, x_legend):
-    """Plot accuracy as a function of x."""
     x = np.array(x)
     y = np.array(y)
     plt.title("Classification accuracy as a function of %s" % x_legend)
@@ -355,10 +280,8 @@ def plot_accuracy(x, y, x_legend):
 rcParams["legend.fontsize"] = 10
 cls_names = list(sorted(cls_stats.keys()))
 
-# Plot accuracy evolution
 plt.figure()
 for _, stats in sorted(cls_stats.items()):
-    # Plot accuracy evolution with #examples
     accuracy, n_examples = zip(*stats["accuracy_history"])
     plot_accuracy(n_examples, accuracy, "training examples (#)")
     ax = plt.gca()
@@ -367,14 +290,12 @@ plt.legend(cls_names, loc="best")
 
 plt.figure()
 for _, stats in sorted(cls_stats.items()):
-    # Plot accuracy evolution with runtime
     accuracy, runtime = zip(*stats["runtime_history"])
     plot_accuracy(runtime, accuracy, "runtime (s)")
     ax = plt.gca()
     ax.set_ylim((0.8, 1))
 plt.legend(cls_names, loc="best")
 
-# Plot fitting times
 plt.figure()
 fig = plt.gcf()
 cls_runtime = [stats["total_fit_time"] for cls_name, stats in sorted(cls_stats.items())]
@@ -395,7 +316,6 @@ ax.set_title("Training Times")
 
 
 def autolabel(rectangles):
-    """attach some text vi autolabel on rectangles."""
     for rect in rectangles:
         height = rect.get_height()
         ax.text(
@@ -412,7 +332,6 @@ autolabel(rectangles)
 plt.tight_layout()
 plt.show()
 
-# Plot prediction times
 plt.figure()
 cls_runtime = []
 cls_names = list(sorted(cls_stats.keys()))

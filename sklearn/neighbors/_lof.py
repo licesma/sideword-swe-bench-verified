@@ -1,6 +1,3 @@
-# Authors: Nicolas Goix <nicolas.goix@telecom-paristech.fr>
-#          Alexandre Gramfort <alexandre.gramfort@telecom-paristech.fr>
-# License: BSD 3 clause
 
 import numpy as np
 import warnings
@@ -230,49 +227,11 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
 
     @available_if(_check_novelty_fit_predict)
     def fit_predict(self, X, y=None):
-        """Fit the model to the training set X and return the labels.
 
-        **Not available for novelty detection (when novelty is set to True).**
-        Label is 1 for an inlier and -1 for an outlier according to the LOF
-        score and the contamination parameter.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features), default=None
-            The query sample or samples to compute the Local Outlier Factor
-            w.r.t. to the training samples.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        is_inlier : ndarray of shape (n_samples,)
-            Returns -1 for anomalies/outliers and 1 for inliers.
-        """
-
-        # As fit_predict would be different from fit.predict, fit_predict is
-        # only available for outlier detection (novelty=False)
 
         return self.fit(X)._predict()
 
     def fit(self, X, y=None):
-        """Fit the local outlier factor detector from the training dataset.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features) or \
-                (n_samples, n_samples) if metric='precomputed'
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : LocalOutlierFactor
-            The fitted local outlier factor detector.
-        """
         self._validate_params()
 
         self._fit(X)
@@ -301,7 +260,6 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
             self._distances_fit_X_, _neighbors_indices_fit_X_
         )
 
-        # Compute lof score over training samples to define offset_:
         lrd_ratios_array = (
             self._lrd[_neighbors_indices_fit_X_] / self._lrd[:, np.newaxis]
         )
@@ -309,7 +267,6 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
         self.negative_outlier_factor_ = -np.mean(lrd_ratios_array, axis=1)
 
         if self.contamination == "auto":
-            # inliers score around -1 (the higher, the less abnormal).
             self.offset_ = -1.5
         else:
             self.offset_ = np.percentile(
@@ -331,44 +288,9 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
 
     @available_if(_check_novelty_predict)
     def predict(self, X=None):
-        """Predict the labels (1 inlier, -1 outlier) of X according to LOF.
-
-        **Only available for novelty detection (when novelty is set to True).**
-        This method allows to generalize prediction to *new observations* (not
-        in the training set). Note that the result of ``clf.fit(X)`` then
-        ``clf.predict(X)`` with ``novelty=True`` may differ from the result
-        obtained by ``clf.fit_predict(X)`` with ``novelty=False``.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The query sample or samples to compute the Local Outlier Factor
-            w.r.t. to the training samples.
-
-        Returns
-        -------
-        is_inlier : ndarray of shape (n_samples,)
-            Returns -1 for anomalies/outliers and +1 for inliers.
-        """
         return self._predict(X)
 
     def _predict(self, X=None):
-        """Predict the labels (1 inlier, -1 outlier) of X according to LOF.
-
-        If X is None, returns the same as fit_predict(X_train).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features), default=None
-            The query sample or samples to compute the Local Outlier Factor
-            w.r.t. to the training samples. If None, makes prediction on the
-            training data without considering them as their own neighbors.
-
-        Returns
-        -------
-        is_inlier : ndarray of shape (n_samples,)
-            Returns -1 for anomalies/outliers and +1 for inliers.
-        """
         check_is_fitted(self)
 
         if X is not None:
@@ -396,30 +318,6 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
 
     @available_if(_check_novelty_decision_function)
     def decision_function(self, X):
-        """Shifted opposite of the Local Outlier Factor of X.
-
-        Bigger is better, i.e. large values correspond to inliers.
-
-        **Only available for novelty detection (when novelty is set to True).**
-        The shift offset allows a zero threshold for being an outlier.
-        The argument X is supposed to contain *new data*: if X contains a
-        point from training, it considers the later in its own neighborhood.
-        Also, the samples in X are not considered in the neighborhood of any
-        point.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The query sample or samples to compute the Local Outlier Factor
-            w.r.t. the training samples.
-
-        Returns
-        -------
-        shifted_opposite_lof_scores : ndarray of shape (n_samples,)
-            The shifted opposite of the Local Outlier Factor of each input
-            samples. The lower, the more abnormal. Negative scores represent
-            outliers, positive scores represent inliers.
-        """
         return self.score_samples(X) - self.offset_
 
     def _check_novelty_score_samples(self):
@@ -436,32 +334,6 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
 
     @available_if(_check_novelty_score_samples)
     def score_samples(self, X):
-        """Opposite of the Local Outlier Factor of X.
-
-        It is the opposite as bigger is better, i.e. large values correspond
-        to inliers.
-
-        **Only available for novelty detection (when novelty is set to True).**
-        The argument X is supposed to contain *new data*: if X contains a
-        point from training, it considers the later in its own neighborhood.
-        Also, the samples in X are not considered in the neighborhood of any
-        point. Because of this, the scores obtained via ``score_samples`` may
-        differ from the standard LOF scores.
-        The standard LOF scores for the training data is available via the
-        ``negative_outlier_factor_`` attribute.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The query sample or samples to compute the Local Outlier Factor
-            w.r.t. the training samples.
-
-        Returns
-        -------
-        opposite_lof_scores : ndarray of shape (n_samples,)
-            The opposite of the Local Outlier Factor of each input samples.
-            The lower, the more abnormal.
-        """
         check_is_fitted(self)
         X = check_array(X, accept_sparse="csr")
 
@@ -479,34 +351,12 @@ class LocalOutlierFactor(KNeighborsMixin, OutlierMixin, NeighborsBase):
 
         lrd_ratios_array = self._lrd[neighbors_indices_X] / X_lrd[:, np.newaxis]
 
-        # as bigger is better:
         return -np.mean(lrd_ratios_array, axis=1)
 
     def _local_reachability_density(self, distances_X, neighbors_indices):
-        """The local reachability density (LRD)
-
-        The LRD of a sample is the inverse of the average reachability
-        distance of its k-nearest neighbors.
-
-        Parameters
-        ----------
-        distances_X : ndarray of shape (n_queries, self.n_neighbors)
-            Distances to the neighbors (in the training samples `self._fit_X`)
-            of each query point to compute the LRD.
-
-        neighbors_indices : ndarray of shape (n_queries, self.n_neighbors)
-            Neighbors indices (of each query point) among training samples
-            self._fit_X.
-
-        Returns
-        -------
-        local_reachability_density : ndarray of shape (n_queries,)
-            The local reachability density of each sample.
-        """
         dist_k = self._distances_fit_X_[neighbors_indices, self.n_neighbors_ - 1]
         reach_dist_array = np.maximum(distances_X, dist_k)
 
-        # 1e-10 to avoid `nan' when nb of duplicates > n_neighbors_:
         return 1.0 / (np.mean(reach_dist_array, axis=1) + 1e-10)
 
     def _more_tags(self):

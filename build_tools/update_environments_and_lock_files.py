@@ -1,33 +1,3 @@
-"""Script to update CI environment files and associated lock files.
-
-To run it you need to be in the root folder of the scikit-learn repo:
-python build_tools/update_environments_and_lock_files.py
-
-Two scenarios where this script can be useful:
-- make sure that the latest versions of all the dependencies are used in the CI.
-  We can run this script regularly and open a PR with the changes to the lock
-  files. This workflow will eventually be automated with a bot in the future.
-- bump minimum dependencies in sklearn/_min_dependencies.py. Running this
-  script will update both the CI environment files and associated lock files.
-  You can then open a PR with the changes.
-- pin some packages to an older version by adding them to the
-  default_package_constraints variable. This is useful when regressions are
-  introduced in our dependencies, this has happened for example with pytest 7
-  and coverage 6.3.
-
-Environments are conda environment.yml or pip requirements.txt. Lock files are
-conda-lock lock files or pip-compile requirements.txt.
-
-pip requirements.txt are used when we install some dependencies (e.g. numpy and
-scipy) with apt-get and the rest of the dependencies (e.g. pytest and joblib)
-with pip.
-
-To run this script you need:
-- conda-lock. The version should match the one used in the CI in
-  sklearn/_min_dependencies.py
-- pip-tools
-
-"""
 
 import re
 import subprocess
@@ -73,8 +43,6 @@ common_dependencies = common_dependencies_without_coverage + [
 docstring_test_dependencies = ["sphinx", "numpydoc"]
 
 default_package_constraints = {
-    # XXX: pin pytest-xdist to workaround:
-    # https://github.com/pytest-dev/pytest-xdist/issues/840
     "pytest-xdist": "2.5.0",
 }
 
@@ -110,25 +78,11 @@ conda_build_metadata_list = [
         "folder": "build_tools/azure",
         "platform": "osx-64",
         "channel": "defaults",
-        # TODO work-around to get cython>=0.29.33 via PyPi until it is in conda defaults
-        # See: https://github.com/ContinuumIO/anaconda-issues/issues/13120
         "conda_dependencies": remove_from(common_dependencies, ["cython"]) + ["ccache"],
-        # TODO work-around to get cython>=0.29.33 via PyPi until it is in conda defaults
-        # See: https://github.com/ContinuumIO/anaconda-issues/issues/13120
         "pip_dependencies": ["cython"],
         "package_constraints": {
             "blas": "[build=mkl]",
-            # 2022-06-09 currently mamba install 1.23 and scipy 1.7 which
-            # should be compatible but actually are not. This pin can be
-            # removed when scipy 1.8 is available in conda defaults channel.
-            # For more details, see
-            # https://github.com/scikit-learn/scikit-learn/pull/24363#issuecomment-1236927660
-            # and https://github.com/scipy/scipy/issues/16964
             "numpy": "1.22",
-            # XXX: coverage is temporary pinned to 6.2 because 6.3 is not
-            # fork-safe and 6.4 is not available yet (July 2022) in conda
-            # defaults channel. For more details, see:
-            # https://github.com/nedbat/coveragepy/issues/1310
             "coverage": "6.2",
         },
     },
@@ -147,11 +101,7 @@ conda_build_metadata_list = [
         "folder": "build_tools/azure",
         "platform": "linux-64",
         "channel": "defaults",
-        # TODO work-around to get cython>=0.29.33 via PyPi until it is in conda defaults
-        # See: https://github.com/ContinuumIO/anaconda-issues/issues/13120
         "conda_dependencies": remove_from(common_dependencies, ["cython"]) + ["ccache"],
-        # TODO work-around to get cython>=0.29.33 via PyPi until it is in conda defaults
-        # See: https://github.com/ContinuumIO/anaconda-issues/issues/13120
         "pip_dependencies": ["cython"],
         "package_constraints": {
             "python": "3.8",
@@ -160,10 +110,6 @@ conda_build_metadata_list = [
             "scipy": "min",
             "matplotlib": "min",
             "threadpoolctl": "2.2.0",
-            # XXX: coverage is temporary pinned to 6.2 because 6.3 is not
-            # fork-safe and 6.4 is not available yet (July 2022) in conda
-            # defaults channel. For more details, see:
-            # https://github.com/nedbat/coveragepy/issues/1310
             "coverage": "6.2",
         },
     },
@@ -180,8 +126,6 @@ conda_build_metadata_list = [
         "folder": "build_tools/azure",
         "platform": "linux-64",
         "channel": "defaults",
-        # sphinx in conda_dependencies as a temporary work-around for
-        # https://github.com/conda-incubator/conda-lock/issues/309
         "conda_dependencies": ["python", "ccache", "sphinx"],
         "pip_dependencies": remove_from(common_dependencies, ["python", "blas"])
         + remove_from(docstring_test_dependencies, ["sphinx"])
@@ -195,8 +139,6 @@ conda_build_metadata_list = [
         "folder": "build_tools/azure",
         "platform": "linux-64",
         "channel": "defaults",
-        # sphinx in conda_dependencies as a temporary work-around for
-        # https://github.com/conda-incubator/conda-lock/issues/309
         "conda_dependencies": ["python", "ccache", "sphinx"],
         "pip_dependencies": remove_from(
             common_dependencies,
@@ -205,9 +147,6 @@ conda_build_metadata_list = [
                 "blas",
                 "matplotlib",
                 "pyamg",
-                # all the dependencies below have a development version
-                # installed in the CI, so they can be removed from the
-                # environment.yml
                 "numpy",
                 "scipy",
                 "pandas",
@@ -218,8 +157,6 @@ conda_build_metadata_list = [
         )
         + ["pooch"]
         + remove_from(docstring_test_dependencies, ["sphinx"])
-        # python-dateutil is a dependency of pandas and pandas is removed from
-        # the environment.yml. Adding python-dateutil so it is pinned
         + ["python-dateutil"],
     },
     {
@@ -305,7 +242,6 @@ conda_build_metadata_list = [
         "pip_dependencies": ["sphinxext-opengraph"],
         "package_constraints": {
             "python": "3.9",
-            # XXX: sphinx > 6.0 does not correctly generate searchindex.js
             "sphinx": "6.0.0",
         },
     },
@@ -334,9 +270,7 @@ pip_build_metadata_list = [
             "joblib": "min",
             "threadpoolctl": "2.2.0",
             "pytest": "min",
-            # no pytest-xdist because it causes issue on 32bit
         },
-        # same Python version as in debian-32 build
         "python_version": "3.9.2",
     },
     {
@@ -350,10 +284,6 @@ pip_build_metadata_list = [
             "pytest-xdist",
         ],
         "package_constraints": {"joblib": "min", "threadpoolctl": "min"},
-        # Ubuntu 20.04 has 3.8.2 but only 3.8.5 is available for osx-arm64 on
-        # conda-forge. Chosing 3.8.5 so that this script can be run locally on
-        # osx-arm64 machines. This should not matter for pining versions with
-        # pip-compile
         "python_version": "3.8.5",
     },
 ]
@@ -512,10 +442,6 @@ def write_pip_lock_file(build_metadata):
     build_name = build_metadata["build_name"]
     python_version = build_metadata["python_version"]
     environment_name = f"pip-tools-python{python_version}"
-    # To make sure that the Python used to create the pip lock file is the same
-    # as the one used during the CI build where the lock file is used, we first
-    # create a conda environment with the correct Python version and
-    # pip-compile and run pip-compile in this environment
 
     command = (
         "conda create -c conda-forge -n"
@@ -543,7 +469,6 @@ def write_all_pip_lock_files(build_metadata_list):
 
 
 def check_conda_lock_version():
-    # Check that the installed conda-lock version is consistent with _min_dependencies.
     expected_conda_lock_version = execute_command(
         [sys.executable, "sklearn/_min_dependencies.py", "conda-lock"]
     ).strip()

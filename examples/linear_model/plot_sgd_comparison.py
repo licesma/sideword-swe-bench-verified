@@ -1,13 +1,4 @@
-"""
-==================================
-Comparing various online solvers
-==================================
-An example showing how different online solvers perform
-on the hand-written digits dataset.
-"""
 
-# Author: Rob Zinkov <rob at zinkov dot com>
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -19,7 +10,6 @@ from sklearn.linear_model import PassiveAggressiveClassifier
 from sklearn.linear_model import LogisticRegression
 
 heldout = [0.95, 0.90, 0.75, 0.50, 0.01]
-# Number of rounds to fit and evaluate an estimator.
 rounds = 10
 X, y = datasets.load_digits(return_X_y=True)
 

@@ -1,13 +1,3 @@
-"""
-The :mod:`sklearn.pipeline` module implements utilities to build a composite
-estimator, as a chain of transforms and estimators.
-"""
-# Author: Edouard Duchesnay
-#         Gael Varoquaux
-#         Virgile Fritsch
-#         Alexandre Gramfort
-#         Lars Buitinck
-# License: BSD
 
 from collections import defaultdict
 from itertools import islice
@@ -38,12 +28,8 @@ __all__ = ["Pipeline", "FeatureUnion", "make_pipeline", "make_union"]
 
 
 def _final_estimator_has(attr):
-    """Check that final_estimator has `attr`.
-
-    Used together with `available_if` in `Pipeline`."""
 
     def check(self):
-        # raise original `AttributeError` if `attr` does not exist
         getattr(self._final_estimator, attr)
         return True
 
@@ -140,7 +126,6 @@ class Pipeline(_BaseComposition):
     0.88
     """
 
-    # BaseEstimator interface
     _required_parameters = ["steps"]
 
     _parameter_constraints: dict = {
@@ -155,76 +140,22 @@ class Pipeline(_BaseComposition):
         self.verbose = verbose
 
     def set_output(self, *, transform=None):
-        """Set the output container when `"transform"` and `"fit_transform"` are called.
-
-        Calling `set_output` will set the output of all estimators in `steps`.
-
-        Parameters
-        ----------
-        transform : {"default", "pandas"}, default=None
-            Configure output of `transform` and `fit_transform`.
-
-            - `"default"`: Default output format of a transformer
-            - `"pandas"`: DataFrame output
-            - `None`: Transform configuration is unchanged
-
-        Returns
-        -------
-        self : estimator instance
-            Estimator instance.
-        """
         for _, _, step in self._iter():
             _safe_set_output(step, transform=transform)
         return self
 
     def get_params(self, deep=True):
-        """Get parameters for this estimator.
-
-        Returns the parameters given in the constructor as well as the
-        estimators contained within the `steps` of the `Pipeline`.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : mapping of string to any
-            Parameter names mapped to their values.
-        """
         return self._get_params("steps", deep=deep)
 
     def set_params(self, **kwargs):
-        """Set the parameters of this estimator.
-
-        Valid parameter keys can be listed with ``get_params()``. Note that
-        you can directly set the parameters of the estimators contained in
-        `steps`.
-
-        Parameters
-        ----------
-        **kwargs : dict
-            Parameters of this estimator or parameters of estimators contained
-            in `steps`. Parameters of the steps may be set using its name and
-            the parameter name separated by a '__'.
-
-        Returns
-        -------
-        self : object
-            Pipeline class instance.
-        """
         self._set_params("steps", **kwargs)
         return self
 
     def _validate_steps(self):
         names, estimators = zip(*self.steps)
 
-        # validate names
         self._validate_names(names)
 
-        # validate estimators
         transformers = estimators[:-1]
         estimator = estimators[-1]
 
@@ -241,7 +172,6 @@ class Pipeline(_BaseComposition):
                     "'%s' (type %s) doesn't" % (t, type(t))
                 )
 
-        # We allow last estimator to be None as an identity transformation
         if (
             estimator is not None
             and estimator != "passthrough"
@@ -254,12 +184,6 @@ class Pipeline(_BaseComposition):
             )
 
     def _iter(self, with_final=True, filter_passthrough=True):
-        """
-        Generate (idx, (name, trans)) tuples from self.steps
-
-        When filter_passthrough is True, 'passthrough' and None transformers
-        are filtered out.
-        """
         stop = len(self.steps)
         if not with_final:
             stop -= 1
@@ -271,20 +195,9 @@ class Pipeline(_BaseComposition):
                 yield idx, name, trans
 
     def __len__(self):
-        """
-        Returns the length of the Pipeline
-        """
         return len(self.steps)
 
     def __getitem__(self, ind):
-        """Returns a sub-pipeline or a single estimator in the pipeline
-
-        Indexing with an integer will return an estimator; using a slice
-        returns another Pipeline instance which copies a slice of this
-        Pipeline. This copy is shallow: modifying (or fitting) estimators in
-        the sub-pipeline will affect the larger pipeline and vice-versa.
-        However, replacing a value in `step` will not affect a copy.
-        """
         if isinstance(ind, slice):
             if ind.step not in (1, None):
                 raise ValueError("Pipeline slicing only supports a step of 1")
@@ -294,7 +207,6 @@ class Pipeline(_BaseComposition):
         try:
             name, est = self.steps[ind]
         except TypeError:
-            # Not an int, try get step by name
             return self.named_steps[ind]
         return est
 
@@ -304,11 +216,6 @@ class Pipeline(_BaseComposition):
 
     @property
     def named_steps(self):
-        """Access the steps by name.
-
-        Read-only attribute to access any step by given name.
-        Keys are steps names and values are the steps objects."""
-        # Use Bunch object to improve autocomplete
         return Bunch(**dict(self.steps))
 
     @property
@@ -317,10 +224,6 @@ class Pipeline(_BaseComposition):
             estimator = self.steps[-1][1]
             return "passthrough" if estimator is None else estimator
         except (ValueError, AttributeError, TypeError):
-            # This condition happens when a call to a method is first calling
-            # `_available_if` and `fit` did not validate `steps` yet. We
-            # return `None` and an `InvalidParameterError` will be raised
-            # right after.
             return None
 
     def _log_message(self, step_idx):
@@ -345,13 +248,10 @@ class Pipeline(_BaseComposition):
             fit_params_steps[step][param] = pval
         return fit_params_steps
 
-    # Estimator interface
 
     def _fit(self, X, y=None, **fit_params_steps):
-        # shallow copy of steps - this should really be steps_
         self.steps = list(self.steps)
         self._validate_steps()
-        # Setup the memory
         memory = check_memory(self.memory)
 
         fit_transform_one_cached = memory.cache(_fit_transform_one)
@@ -364,12 +264,9 @@ class Pipeline(_BaseComposition):
                     continue
 
             if hasattr(memory, "location") and memory.location is None:
-                # we do not clone when caching is disabled to
-                # preserve backward compatibility
                 cloned_transformer = transformer
             else:
                 cloned_transformer = clone(transformer)
-            # Fit or load from cache the current transformer
             X, fitted_transformer = fit_transform_one_cached(
                 cloned_transformer,
                 X,
@@ -379,38 +276,10 @@ class Pipeline(_BaseComposition):
                 message=self._log_message(step_idx),
                 **fit_params_steps[name],
             )
-            # Replace the transformer of the step with the fitted
-            # transformer. This is necessary when loading the transformer
-            # from the cache.
             self.steps[step_idx] = (name, fitted_transformer)
         return X
 
     def fit(self, X, y=None, **fit_params):
-        """Fit the model.
-
-        Fit all the transformers one after the other and transform the
-        data. Finally, fit the transformed data using the final estimator.
-
-        Parameters
-        ----------
-        X : iterable
-            Training data. Must fulfill input requirements of first step of the
-            pipeline.
-
-        y : iterable, default=None
-            Training targets. Must fulfill label requirements for all steps of
-            the pipeline.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``fit`` method of each step, where
-            each parameter name is prefixed such that parameter ``p`` for step
-            ``s`` has key ``s__p``.
-
-        Returns
-        -------
-        self : object
-            Pipeline with fitted steps.
-        """
         self._validate_params()
         fit_params_steps = self._check_fit_params(**fit_params)
         Xt = self._fit(X, y, **fit_params_steps)
@@ -422,32 +291,6 @@ class Pipeline(_BaseComposition):
         return self
 
     def fit_transform(self, X, y=None, **fit_params):
-        """Fit the model and transform with the final estimator.
-
-        Fits all the transformers one after the other and transform the
-        data. Then uses `fit_transform` on transformed data with the final
-        estimator.
-
-        Parameters
-        ----------
-        X : iterable
-            Training data. Must fulfill input requirements of first step of the
-            pipeline.
-
-        y : iterable, default=None
-            Training targets. Must fulfill label requirements for all steps of
-            the pipeline.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``fit`` method of each step, where
-            each parameter name is prefixed such that parameter ``p`` for step
-            ``s`` has key ``s__p``.
-
-        Returns
-        -------
-        Xt : ndarray of shape (n_samples, n_transformed_features)
-            Transformed samples.
-        """
         self._validate_params()
         fit_params_steps = self._check_fit_params(**fit_params)
         Xt = self._fit(X, y, **fit_params_steps)
@@ -464,33 +307,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("predict"))
     def predict(self, X, **predict_params):
-        """Transform the data, and apply `predict` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls `predict`
-        method. Only valid if the final estimator implements `predict`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        **predict_params : dict of string -> object
-            Parameters to the ``predict`` called at the end of all
-            transformations in the pipeline. Note that while this may be
-            used to return uncertainties from some models with return_std
-            or return_cov, uncertainties that are generated by the
-            transformations in the pipeline are not propagated to the
-            final estimator.
-
-            .. versionadded:: 0.20
-
-        Returns
-        -------
-        y_pred : ndarray
-            Result of calling `predict` on the final estimator.
-        """
         Xt = X
         for _, name, transform in self._iter(with_final=False):
             Xt = transform.transform(Xt)
@@ -498,33 +314,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("fit_predict"))
     def fit_predict(self, X, y=None, **fit_params):
-        """Transform the data, and apply `fit_predict` with the final estimator.
-
-        Call `fit_transform` of each transformer in the pipeline. The
-        transformed data are finally passed to the final estimator that calls
-        `fit_predict` method. Only valid if the final estimator implements
-        `fit_predict`.
-
-        Parameters
-        ----------
-        X : iterable
-            Training data. Must fulfill input requirements of first step of
-            the pipeline.
-
-        y : iterable, default=None
-            Training targets. Must fulfill label requirements for all steps
-            of the pipeline.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``fit`` method of each step, where
-            each parameter name is prefixed such that parameter ``p`` for step
-            ``s`` has key ``s__p``.
-
-        Returns
-        -------
-        y_pred : ndarray
-            Result of calling `fit_predict` on the final estimator.
-        """
         self._validate_params()
         fit_params_steps = self._check_fit_params(**fit_params)
         Xt = self._fit(X, y, **fit_params_steps)
@@ -536,28 +325,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("predict_proba"))
     def predict_proba(self, X, **predict_proba_params):
-        """Transform the data, and apply `predict_proba` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `predict_proba` method. Only valid if the final estimator implements
-        `predict_proba`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        **predict_proba_params : dict of string -> object
-            Parameters to the `predict_proba` called at the end of all
-            transformations in the pipeline.
-
-        Returns
-        -------
-        y_proba : ndarray of shape (n_samples, n_classes)
-            Result of calling `predict_proba` on the final estimator.
-        """
         Xt = X
         for _, name, transform in self._iter(with_final=False):
             Xt = transform.transform(Xt)
@@ -565,24 +332,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("decision_function"))
     def decision_function(self, X):
-        """Transform the data, and apply `decision_function` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `decision_function` method. Only valid if the final estimator
-        implements `decision_function`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        Returns
-        -------
-        y_score : ndarray of shape (n_samples, n_classes)
-            Result of calling `decision_function` on the final estimator.
-        """
         Xt = X
         for _, name, transform in self._iter(with_final=False):
             Xt = transform.transform(Xt)
@@ -590,24 +339,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("score_samples"))
     def score_samples(self, X):
-        """Transform the data, and apply `score_samples` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `score_samples` method. Only valid if the final estimator implements
-        `score_samples`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        Returns
-        -------
-        y_score : ndarray of shape (n_samples,)
-            Result of calling `score_samples` on the final estimator.
-        """
         Xt = X
         for _, _, transformer in self._iter(with_final=False):
             Xt = transformer.transform(Xt)
@@ -615,28 +346,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("predict_log_proba"))
     def predict_log_proba(self, X, **predict_log_proba_params):
-        """Transform the data, and apply `predict_log_proba` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `predict_log_proba` method. Only valid if the final estimator
-        implements `predict_log_proba`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        **predict_log_proba_params : dict of string -> object
-            Parameters to the ``predict_log_proba`` called at the end of all
-            transformations in the pipeline.
-
-        Returns
-        -------
-        y_log_proba : ndarray of shape (n_samples, n_classes)
-            Result of calling `predict_log_proba` on the final estimator.
-        """
         Xt = X
         for _, name, transform in self._iter(with_final=False):
             Xt = transform.transform(Xt)
@@ -649,27 +358,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_can_transform)
     def transform(self, X):
-        """Transform the data, and apply `transform` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `transform` method. Only valid if the final estimator
-        implements `transform`.
-
-        This also works where final estimator is `None` in which case all prior
-        transformations are applied.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to transform. Must fulfill input requirements of first step
-            of the pipeline.
-
-        Returns
-        -------
-        Xt : ndarray of shape (n_samples, n_transformed_features)
-            Transformed data.
-        """
         Xt = X
         for _, _, transform in self._iter():
             Xt = transform.transform(Xt)
@@ -680,24 +368,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_can_inverse_transform)
     def inverse_transform(self, Xt):
-        """Apply `inverse_transform` for each step in a reverse order.
-
-        All estimators in the pipeline must support `inverse_transform`.
-
-        Parameters
-        ----------
-        Xt : array-like of shape (n_samples, n_transformed_features)
-            Data samples, where ``n_samples`` is the number of samples and
-            ``n_features`` is the number of features. Must fulfill
-            input requirements of last step of pipeline's
-            ``inverse_transform`` method.
-
-        Returns
-        -------
-        Xt : ndarray of shape (n_samples, n_features)
-            Inverse transformed data, that is, data in the original feature
-            space.
-        """
         reverse_iter = reversed(list(self._iter()))
         for _, _, transform in reverse_iter:
             Xt = transform.inverse_transform(Xt)
@@ -705,31 +375,6 @@ class Pipeline(_BaseComposition):
 
     @available_if(_final_estimator_has("score"))
     def score(self, X, y=None, sample_weight=None):
-        """Transform the data, and apply `score` with the final estimator.
-
-        Call `transform` of each transformer in the pipeline. The transformed
-        data are finally passed to the final estimator that calls
-        `score` method. Only valid if the final estimator implements `score`.
-
-        Parameters
-        ----------
-        X : iterable
-            Data to predict on. Must fulfill input requirements of first step
-            of the pipeline.
-
-        y : iterable, default=None
-            Targets used for scoring. Must fulfill label requirements for all
-            steps of the pipeline.
-
-        sample_weight : array-like, default=None
-            If not None, this argument is passed as ``sample_weight`` keyword
-            argument to the ``score`` method of the final estimator.
-
-        Returns
-        -------
-        score : float
-            Result of calling `score` on the final estimator.
-        """
         Xt = X
         for _, name, transform in self._iter(with_final=False):
             Xt = transform.transform(Xt)
@@ -740,32 +385,15 @@ class Pipeline(_BaseComposition):
 
     @property
     def classes_(self):
-        """The classes labels. Only exist if the last step is a classifier."""
         return self.steps[-1][1].classes_
 
     def _more_tags(self):
         try:
             return {"pairwise": _safe_tags(self.steps[0][1], "pairwise")}
         except (ValueError, AttributeError, TypeError):
-            # This happens when the `steps` is not a list of (name, estimator)
-            # tuples and `fit` is not called yet to validate the steps.
             return {}
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Transform input features using the pipeline.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         feature_names_out = input_features
         for _, name, transform in self._iter():
             if not hasattr(transform, "get_feature_names_out"):
@@ -779,23 +407,14 @@ class Pipeline(_BaseComposition):
 
     @property
     def n_features_in_(self):
-        """Number of features seen during first step `fit` method."""
-        # delegate to first step (which will call _check_is_fitted)
         return self.steps[0][1].n_features_in_
 
     @property
     def feature_names_in_(self):
-        """Names of features seen during first step `fit` method."""
-        # delegate to first step (which will call _check_is_fitted)
         return self.steps[0][1].feature_names_in_
 
     def __sklearn_is_fitted__(self):
-        """Indicate whether pipeline has been fit."""
         try:
-            # check if the last step of the pipeline is fitted
-            # we only check the last step since if the last step is fit, it
-            # means the previous steps should also be fit. This is faster than
-            # checking if every step of the pipeline is fit.
             check_is_fitted(self.steps[-1][1])
             return True
         except NotFittedError:
@@ -807,7 +426,6 @@ class Pipeline(_BaseComposition):
         def _get_name(name, est):
             if est is None or est == "passthrough":
                 return f"{name}: passthrough"
-            # Is an estimator
             return f"{name}: {est.__class__.__name__}"
 
         names = [_get_name(name, est) for name, est in self.steps]
@@ -822,7 +440,6 @@ class Pipeline(_BaseComposition):
 
 
 def _name_estimators(estimators):
-    """Generate names for estimators."""
 
     names = [
         estimator if isinstance(estimator, str) else type(estimator).__name__.lower()
@@ -895,7 +512,6 @@ def make_pipeline(*steps, memory=None, verbose=False):
 
 def _transform_one(transformer, X, y, weight, **fit_params):
     res = transformer.transform(X)
-    # if we have a weight for this transformer, multiply output
     if weight is None:
         return res
     return res * weight
@@ -904,11 +520,6 @@ def _transform_one(transformer, X, y, weight, **fit_params):
 def _fit_transform_one(
     transformer, X, y, weight, message_clsname="", message=None, **fit_params
 ):
-    """
-    Fits ``transformer`` to ``X`` and ``y``. The transformed result is returned
-    with the fitted transformer. If ``weight`` is not ``None``, the result will
-    be multiplied by ``weight``.
-    """
     with _print_elapsed_time(message_clsname, message):
         if hasattr(transformer, "fit_transform"):
             res = transformer.fit_transform(X, y, **fit_params)
@@ -921,9 +532,6 @@ def _fit_transform_one(
 
 
 def _fit_one(transformer, X, y, weight, message_clsname="", message=None, **fit_params):
-    """
-    Fits ``transformer`` to ``X`` and ``y``.
-    """
     with _print_elapsed_time(message_clsname, message):
         return transformer.fit(X, y, **fit_params)
 
@@ -1028,24 +636,6 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
         self.verbose = verbose
 
     def set_output(self, *, transform=None):
-        """Set the output container when `"transform"` and `"fit_transform"` are called.
-
-        `set_output` will set the output of all estimators in `transformer_list`.
-
-        Parameters
-        ----------
-        transform : {"default", "pandas"}, default=None
-            Configure output of `transform` and `fit_transform`.
-
-            - `"default"`: Default output format of a transformer
-            - `"pandas"`: DataFrame output
-            - `None`: Transform configuration is unchanged
-
-        Returns
-        -------
-        self : estimator instance
-            Estimator instance.
-        """
         super().set_output(transform=transform)
         for _, step, _ in self._iter():
             _safe_set_output(step, transform=transform)
@@ -1053,58 +643,20 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
 
     @property
     def named_transformers(self):
-        # Use Bunch object to improve autocomplete
         return Bunch(**dict(self.transformer_list))
 
     def get_params(self, deep=True):
-        """Get parameters for this estimator.
-
-        Returns the parameters given in the constructor as well as the
-        estimators contained within the `transformer_list` of the
-        `FeatureUnion`.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : mapping of string to any
-            Parameter names mapped to their values.
-        """
         return self._get_params("transformer_list", deep=deep)
 
     def set_params(self, **kwargs):
-        """Set the parameters of this estimator.
-
-        Valid parameter keys can be listed with ``get_params()``. Note that
-        you can directly set the parameters of the estimators contained in
-        `transformer_list`.
-
-        Parameters
-        ----------
-        **kwargs : dict
-            Parameters of this estimator or parameters of estimators contained
-            in `transform_list`. Parameters of the transformers may be set
-            using its name and the parameter name separated by a '__'.
-
-        Returns
-        -------
-        self : object
-            FeatureUnion class instance.
-        """
         self._set_params("transformer_list", **kwargs)
         return self
 
     def _validate_transformers(self):
         names, transformers = zip(*self.transformer_list)
 
-        # validate names
         self._validate_names(names)
 
-        # validate estimators
         for t in transformers:
             if t in ("drop", "passthrough"):
                 continue
@@ -1129,10 +681,6 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
                 )
 
     def _iter(self):
-        """
-        Generate (name, trans, weight) tuples excluding None and
-        'drop' transformers.
-        """
 
         get_weight = (self.transformer_weights or {}).get
 
@@ -1144,18 +692,6 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
             yield (name, trans, get_weight(name))
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         feature_names = []
         for name, trans, _ in self._iter():
             if not hasattr(trans, "get_feature_names_out"):
@@ -1169,56 +705,16 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
         return np.asarray(feature_names, dtype=object)
 
     def fit(self, X, y=None, **fit_params):
-        """Fit all transformers using X.
-
-        Parameters
-        ----------
-        X : iterable or array-like, depending on transformers
-            Input data, used to fit transformers.
-
-        y : array-like of shape (n_samples, n_outputs), default=None
-            Targets for supervised learning.
-
-        **fit_params : dict, default=None
-            Parameters to pass to the fit method of the estimator.
-
-        Returns
-        -------
-        self : object
-            FeatureUnion class instance.
-        """
         transformers = self._parallel_func(X, y, fit_params, _fit_one)
         if not transformers:
-            # All transformers are None
             return self
 
         self._update_transformer_list(transformers)
         return self
 
     def fit_transform(self, X, y=None, **fit_params):
-        """Fit all transformers, transform the data and concatenate results.
-
-        Parameters
-        ----------
-        X : iterable or array-like, depending on transformers
-            Input data to be transformed.
-
-        y : array-like of shape (n_samples, n_outputs), default=None
-            Targets for supervised learning.
-
-        **fit_params : dict, default=None
-            Parameters to pass to the fit method of the estimator.
-
-        Returns
-        -------
-        X_t : array-like or sparse matrix of \
-                shape (n_samples, sum_n_components)
-            The `hstack` of results of transformers. `sum_n_components` is the
-            sum of `n_components` (output dimension) over transformers.
-        """
         results = self._parallel_func(X, y, fit_params, _fit_transform_one)
         if not results:
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         Xs, transformers = zip(*results)
@@ -1232,7 +728,6 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
         return "(step %d of %d) Processing %s" % (idx, total, name)
 
     def _parallel_func(self, X, y, fit_params, func):
-        """Runs func in parallel on X and y"""
         self.transformer_list = list(self.transformer_list)
         self._validate_transformers()
         self._validate_transformer_weights()
@@ -1252,26 +747,11 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
         )
 
     def transform(self, X):
-        """Transform X separately by each transformer, concatenate results.
-
-        Parameters
-        ----------
-        X : iterable or array-like, depending on transformers
-            Input data to be transformed.
-
-        Returns
-        -------
-        X_t : array-like or sparse matrix of \
-                shape (n_samples, sum_n_components)
-            The `hstack` of results of transformers. `sum_n_components` is the
-            sum of `n_components` (output dimension) over transformers.
-        """
         Xs = Parallel(n_jobs=self.n_jobs)(
             delayed(_transform_one)(trans, X, None, weight)
             for name, trans, weight in self._iter()
         )
         if not Xs:
-            # All transformers are None
             return np.zeros((X.shape[0], 0))
 
         return self._hstack(Xs)
@@ -1297,19 +777,14 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
 
     @property
     def n_features_in_(self):
-        """Number of features seen during :term:`fit`."""
 
-        # X is passed to all transformers so we just delegate to the first one
         return self.transformer_list[0][1].n_features_in_
 
     @property
     def feature_names_in_(self):
-        """Names of features seen during :term:`fit`."""
-        # X is passed to all transformers -- delegate to the first one
         return self.transformer_list[0][1].feature_names_in_
 
     def __sklearn_is_fitted__(self):
-        # Delegate whether feature union was fitted
         for _, transformer, _ in self._iter():
             check_is_fitted(transformer)
         return True
@@ -1319,7 +794,6 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
         return _VisualBlock("parallel", transformers, names=names)
 
     def __getitem__(self, name):
-        """Return transformer with name."""
         if not isinstance(name, str):
             raise KeyError("Only string keys are supported")
         return self.named_transformers[name]

@@ -1,36 +1,6 @@
-"""
-==============================================
-Regularization path of L1- Logistic Regression
-==============================================
 
-
-Train l1-penalized logistic regression models on a binary classification
-problem derived from the Iris dataset.
-
-The models are ordered from strongest regularized to least regularized. The 4
-coefficients of the models are collected and plotted as a "regularization
-path": on the left-hand side of the figure (strong regularizers), all the
-coefficients are exactly 0. When regularization gets progressively looser,
-coefficients can get non-zero values one after the other.
-
-Here we choose the liblinear solver because it can efficiently optimize for the
-Logistic Regression loss with a non-smooth, sparsity inducing l1 penalty.
-
-Also note that we set a low value for the tolerance to make sure that the model
-has converged before collecting the coefficients.
-
-We also use warm_start=True which means that the coefficients of the models are
-reused to initialize the next model fit to speed-up the computation of the
-full-path.
-
-"""
-
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-# License: BSD 3 clause
 
 # %%
-# Load data
-# ---------
 
 from sklearn import datasets
 
@@ -41,11 +11,9 @@ y = iris.target
 X = X[y != 2]
 y = y[y != 2]
 
-X /= X.max()  # Normalize X to speed-up convergence
+X /= X.max()
 
 # %%
-# Compute regularization path
-# ---------------------------
 
 import numpy as np
 
@@ -71,8 +39,6 @@ for c in cs:
 coefs_ = np.array(coefs_)
 
 # %%
-# Plot regularization path
-# ------------------------
 
 import matplotlib.pyplot as plt
 

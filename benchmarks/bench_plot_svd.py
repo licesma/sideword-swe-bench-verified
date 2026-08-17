@@ -1,7 +1,3 @@
-"""Benchmarks of Singular Value Decomposition (Exact and Approximate)
-
-The data is mostly low rank but is a fat infinite tail.
-"""
 import gc
 from time import time
 import numpy as np
@@ -66,10 +62,7 @@ if __name__ == "__main__":
     for c, (label, timings) in zip("rbg", sorted(results.items())):
         X, Y = np.meshgrid(samples_range, features_range)
         Z = np.asarray(timings).reshape(samples_range.shape[0], features_range.shape[0])
-        # plot the actual surface
         ax.plot_surface(X, Y, Z, rstride=8, cstride=8, alpha=0.3, color=c)
-        # dummy point plot to stick the legend to since surface plot do not
-        # support legends (yet?)
         ax.plot([1], [1], [1], color=c, label=label)
 
     ax.set_xlabel("n_samples")

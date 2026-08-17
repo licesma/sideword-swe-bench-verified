@@ -1,24 +1,4 @@
-"""Gradient Boosted Regression Trees.
 
-This module contains methods for fitting gradient boosted regression trees for
-both classification and regression.
-
-The module structure is the following:
-
-- The ``BaseGradientBoosting`` base class implements a common ``fit`` method
-  for all the estimators in the module. Regression and classification
-  only differ in the concrete ``LossFunction`` used.
-
-- ``GradientBoostingClassifier`` implements gradient boosting for
-  classification problems.
-
-- ``GradientBoostingRegressor`` implements gradient boosting for
-  regression problems.
-"""
-
-# Authors: Peter Prettenhofer, Scott White, Gilles Louppe, Emanuele Olivetti,
-#          Arnaud Joly, Jacob Schreiber
-# License: BSD 3 clause
 
 from abc import ABCMeta
 from abc import abstractmethod
@@ -54,62 +34,29 @@ from ..exceptions import NotFittedError
 
 
 class VerboseReporter:
-    """Reports verbose output to stdout.
-
-    Parameters
-    ----------
-    verbose : int
-        Verbosity level. If ``verbose==1`` output is printed once in a while
-        (when iteration mod verbose_mod is zero).; if larger than 1 then output
-        is printed for each update.
-    """
 
     def __init__(self, verbose):
         self.verbose = verbose
 
     def init(self, est, begin_at_stage=0):
-        """Initialize reporter
-
-        Parameters
-        ----------
-        est : Estimator
-            The estimator
-
-        begin_at_stage : int, default=0
-            stage at which to begin reporting
-        """
-        # header fields and line format str
         header_fields = ["Iter", "Train Loss"]
         verbose_fmt = ["{iter:>10d}", "{train_score:>16.4f}"]
-        # do oob?
         if est.subsample < 1:
             header_fields.append("OOB Improve")
             verbose_fmt.append("{oob_impr:>16.4f}")
         header_fields.append("Remaining Time")
         verbose_fmt.append("{remaining_time:>16s}")
 
-        # print the header line
         print(("%10s " + "%16s " * (len(header_fields) - 1)) % tuple(header_fields))
 
         self.verbose_fmt = " ".join(verbose_fmt)
-        # plot verbose info each time i % verbose_mod == 0
         self.verbose_mod = 1
         self.start_time = time()
         self.begin_at_stage = begin_at_stage
 
     def update(self, j, est):
-        """Update reporter with new iteration.
-
-        Parameters
-        ----------
-        j : int
-            The new iteration.
-        est : Estimator
-            The estimator.
-        """
         do_oob = est.subsample < 1
-        # we need to take into account if we fit additional estimators.
-        i = j - self.begin_at_stage  # iteration relative to the start iter
+        i = j - self.begin_at_stage
         if (i + 1) % self.verbose_mod == 0:
             oob_impr = est.oob_improvement_[j] if do_oob else 0
             remaining_time = (
@@ -128,12 +75,10 @@ class VerboseReporter:
                 )
             )
             if self.verbose == 1 and ((i + 1) // (self.verbose_mod * 10) > 0):
-                # adjust verbose frequency (powers of 10)
                 self.verbose_mod *= 10
 
 
 class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
-    """Abstract base class for Gradient Boosting."""
 
     _parameter_constraints: dict = {
         **DecisionTreeRegressor._parameter_constraints,
@@ -200,7 +145,7 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
 
     @abstractmethod
     def _validate_y(self, y, sample_weight=None):
-        """Called by fit to validate y."""
+        pass
 
     def _fit_stage(
         self,
@@ -214,16 +159,11 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         X_csc=None,
         X_csr=None,
     ):
-        """Fit another stage of ``_n_classes`` trees to the boosting model."""
 
         assert sample_mask.dtype == bool
         loss = self._loss
         original_y = y
 
-        # Need to pass a copy of raw_predictions to negative_gradient()
-        # because raw_predictions is partially updated at the end of the loop
-        # in update_terminal_regions(), and gradients need to be evaluated at
-        # iteration i - 1.
         raw_predictions_copy = raw_predictions.copy()
 
         for k in range(loss.K):
@@ -234,7 +174,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                 y, raw_predictions_copy, k=k, sample_weight=sample_weight
             )
 
-            # induce regression tree on residuals
             tree = DecisionTreeRegressor(
                 criterion=self.criterion,
                 splitter="best",
@@ -250,13 +189,11 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             )
 
             if self.subsample < 1.0:
-                # no inplace multiplication!
                 sample_weight = sample_weight * sample_mask.astype(np.float64)
 
             X = X_csr if X_csr is not None else X
             tree.fit(X, residual, sample_weight=sample_weight, check_input=False)
 
-            # update tree leaves
             loss.update_terminal_regions(
                 tree.tree_,
                 X,
@@ -269,13 +206,11 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                 k=k,
             )
 
-            # add tree to ensemble
             self.estimators_[i, k] = tree
 
         return raw_predictions
 
     def _check_params(self):
-        # TODO(1.3): Remove
         if self.loss == "deviance":
             warnings.warn(
                 "The loss parameter name 'deviance' was deprecated in v1.1 and will be "
@@ -312,19 +247,18 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                     max_features = self.n_features_in_
             elif self.max_features == "sqrt":
                 max_features = max(1, int(np.sqrt(self.n_features_in_)))
-            else:  # self.max_features == "log2"
+            else:
                 max_features = max(1, int(np.log2(self.n_features_in_)))
         elif self.max_features is None:
             max_features = self.n_features_in_
         elif isinstance(self.max_features, Integral):
             max_features = self.max_features
-        else:  # float
+        else:
             max_features = max(1, int(self.max_features * self.n_features_in_))
 
         self.max_features_ = max_features
 
     def _init_state(self):
-        """Initialize model state and allocate model state data structures."""
 
         self.init_ = self.init
         if self.init_ is None:
@@ -332,14 +266,12 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
 
         self.estimators_ = np.empty((self.n_estimators, self._loss.K), dtype=object)
         self.train_score_ = np.zeros((self.n_estimators,), dtype=np.float64)
-        # do oob?
         if self.subsample < 1.0:
             self.oob_improvement_ = np.zeros((self.n_estimators), dtype=np.float64)
             self.oob_scores_ = np.zeros((self.n_estimators), dtype=np.float64)
             self.oob_score_ = np.nan
 
     def _clear_state(self):
-        """Clear the state of the gradient boosting model."""
         if hasattr(self, "estimators_"):
             self.estimators_ = np.empty((0, 0), dtype=object)
         if hasattr(self, "train_score_"):
@@ -356,8 +288,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             del self._rng
 
     def _resize_state(self):
-        """Add additional ``n_estimators`` entries to all attributes."""
-        # self.n_estimators is the number of additional est to fit
         total_n_estimators = self.n_estimators
         if total_n_estimators < self.estimators_.shape[0]:
             raise ValueError(
@@ -370,7 +300,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         )
         self.train_score_ = np.resize(self.train_score_, total_n_estimators)
         if self.subsample < 1 or hasattr(self, "oob_improvement_"):
-            # if do oob resize arrays or create new if not available
             if hasattr(self, "oob_improvement_"):
                 self.oob_improvement_ = np.resize(
                     self.oob_improvement_, total_n_estimators
@@ -388,53 +317,14 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         return len(getattr(self, "estimators_", [])) > 0
 
     def _check_initialized(self):
-        """Check that the estimator is initialized, raising an error if not."""
         check_is_fitted(self)
 
     def fit(self, X, y, sample_weight=None, monitor=None):
-        """Fit the gradient boosting model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        y : array-like of shape (n_samples,)
-            Target values (strings or integers in classification, real numbers
-            in regression)
-            For classification, labels must correspond to classes.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted. Splits
-            that would create child nodes with net zero or negative weight are
-            ignored while searching for a split in each node. In the case of
-            classification, splits are also ignored if they would result in any
-            single class carrying a negative weight in either child node.
-
-        monitor : callable, default=None
-            The monitor is called after each iteration with the current
-            iteration, a reference to the estimator and the local variables of
-            ``_fit_stages`` as keyword arguments ``callable(i, self,
-            locals())``. If the callable returns ``True`` the fitting procedure
-            is stopped. The monitor can be used for various things such as
-            computing held-out estimates, early stopping, model introspect, and
-            snapshoting.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
         if not self.warm_start:
             self._clear_state()
 
-        # Check input
-        # Since check_array converts both X and y to the same dtype, but the
-        # trees use different types for X and y, checking them separately.
 
         X, y = self._validate_data(
             X, y, accept_sparse=["csr", "csc", "coo"], dtype=DTYPE, multi_output=True
@@ -465,10 +355,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             )
             if is_classifier(self):
                 if self._n_classes != np.unique(y).shape[0]:
-                    # We choose to error here. The problem is that the init
-                    # estimator would be trained on y, which has some missing
-                    # classes now, so its predictions would not have the
-                    # correct shape.
                     raise ValueError(
                         "The training data after the early stopping split "
                         "is missing some classes. Try using another random "
@@ -478,16 +364,13 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             X_val = y_val = sample_weight_val = None
 
         if not self._is_initialized():
-            # init state
             self._init_state()
 
-            # fit initial model and initialize raw predictions
             if self.init_ == "zero":
                 raw_predictions = np.zeros(
                     shape=(X.shape[0], self._loss.K), dtype=np.float64
                 )
             else:
-                # XXX clean this once we have a support_sample_weight tag
                 if sample_weight_is_none:
                     self.init_.fit(X, y)
                 else:
@@ -499,9 +382,8 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                         self.init_.fit(X, y, sample_weight=sample_weight)
                     except TypeError as e:
                         if "unexpected keyword argument 'sample_weight'" in str(e):
-                            # regular estimator without SW support
                             raise ValueError(msg) from e
-                        else:  # regular estimator whose input checking failed
+                        else:
                             raise
                     except ValueError as e:
                         if (
@@ -509,21 +391,18 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                             "your pipeline using the "
                             "stepname__parameter"
                             in str(e)
-                        ):  # pipeline
+                        ):
                             raise ValueError(msg) from e
-                        else:  # regular estimator whose input checking failed
+                        else:
                             raise
 
                 raw_predictions = self._loss.get_init_raw_predictions(X, self.init_)
 
             begin_at_stage = 0
 
-            # The rng state must be preserved if warm_start is True
             self._rng = check_random_state(self.random_state)
 
         else:
-            # add more estimators to fitted model
-            # invariant: warm_start = True
             if self.n_estimators < self.estimators_.shape[0]:
                 raise ValueError(
                     "n_estimators=%d must be larger or equal to "
@@ -531,9 +410,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                     "warm_start==True" % (self.n_estimators, self.estimators_.shape[0])
                 )
             begin_at_stage = self.estimators_.shape[0]
-            # The requirements of _raw_predict
-            # are more constrained than fit. It accepts only CSR
-            # matrices. Finite values have already been checked in _validate_data.
             X = check_array(
                 X,
                 dtype=DTYPE,
@@ -544,7 +420,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             raw_predictions = self._raw_predict(X)
             self._resize_state()
 
-        # fit the boosting stages
         n_stages = self._fit_stages(
             X,
             y,
@@ -558,12 +433,10 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             monitor,
         )
 
-        # change shape of arrays after fit (early-stopping or additional ests)
         if n_stages != self.estimators_.shape[0]:
             self.estimators_ = self.estimators_[:n_stages]
             self.train_score_ = self.train_score_[:n_stages]
             if hasattr(self, "oob_improvement_"):
-                # OOB scores were computed
                 self.oob_improvement_ = self.oob_improvement_[:n_stages]
                 self.oob_scores_ = self.oob_scores_[:n_stages]
                 self.oob_score_ = self.oob_scores_[-1]
@@ -583,13 +456,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         begin_at_stage=0,
         monitor=None,
     ):
-        """Iteratively fits the stages.
-
-        For each stage it computes the progress (OOB, train score)
-        and delegates to ``_fit_stage``.
-        Returns the number of stages fit; might differ from ``n_estimators``
-        due to early stopping.
-        """
         n_samples = X.shape[0]
         do_oob = self.subsample < 1.0
         sample_mask = np.ones((n_samples,), dtype=bool)
@@ -605,25 +471,20 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
 
         if self.n_iter_no_change is not None:
             loss_history = np.full(self.n_iter_no_change, np.inf)
-            # We create a generator to get the predictions for X_val after
-            # the addition of each successive stage
             y_val_pred_iter = self._staged_raw_predict(X_val, check_input=False)
 
-        # perform boosting iterations
         i = begin_at_stage
         for i in range(begin_at_stage, self.n_estimators):
 
-            # subsampling
             if do_oob:
                 sample_mask = _random_sample_mask(n_samples, n_inbag, random_state)
-                if i == 0:  # store the initial loss to compute the OOB score
+                if i == 0:
                     initial_loss = loss_(
                         y[~sample_mask],
                         raw_predictions[~sample_mask],
                         sample_weight[~sample_mask],
                     )
 
-            # fit next stage of trees
             raw_predictions = self._fit_stage(
                 i,
                 X,
@@ -636,7 +497,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                 X_csr,
             )
 
-            # track deviance (= loss)
             if do_oob:
                 self.train_score_[i] = loss_(
                     y[sample_mask],
@@ -652,7 +512,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                 self.oob_improvement_[i] = previous_loss - self.oob_scores_[i]
                 self.oob_score_ = self.oob_scores_[-1]
             else:
-                # no need to fancy index w/ no subsampling
                 self.train_score_[i] = loss_(y, raw_predictions, sample_weight)
 
             if self.verbose > 0:
@@ -663,15 +522,9 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
                 if early_stopping:
                     break
 
-            # We also provide an early stopping based on the score from
-            # validation set (X_val, y_val), if n_iter_no_change is set
             if self.n_iter_no_change is not None:
-                # By calling next(y_val_pred_iter), we get the predictions
-                # for X_val after the addition of the current stage
                 validation_loss = loss_(y_val, next(y_val_pred_iter), sample_weight_val)
 
-                # Require validation_score to be better (less) than at least
-                # one of the last n_iter_no_change evaluations
                 if np.any(validation_loss + self.tol < loss_history):
                     loss_history[i % len(loss_history)] = validation_loss
                 else:
@@ -680,11 +533,9 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         return i + 1
 
     def _make_estimator(self, append=True):
-        # we don't need _make_estimator
         raise NotImplementedError()
 
     def _raw_predict_init(self, X):
-        """Check input and compute raw predictions of the init estimator."""
         self._check_initialized()
         X = self.estimators_[0, 0]._validate_X_predict(X, check_input=True)
         if self.init_ == "zero":
@@ -698,35 +549,11 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         return raw_predictions
 
     def _raw_predict(self, X):
-        """Return the sum of the trees raw predictions (+ init estimator)."""
         raw_predictions = self._raw_predict_init(X)
         predict_stages(self.estimators_, X, self.learning_rate, raw_predictions)
         return raw_predictions
 
     def _staged_raw_predict(self, X, check_input=True):
-        """Compute raw predictions of ``X`` for each iteration.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each stage.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        check_input : bool, default=True
-            If False, the input arrays X will not be checked.
-
-        Returns
-        -------
-        raw_predictions : generator of ndarray of shape (n_samples, k)
-            The raw predictions of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-            Regression and binary classification are special cases with
-            ``k == 1``, otherwise ``k==n_classes``.
-        """
         if check_input:
             X = self._validate_data(
                 X, dtype=DTYPE, order="C", accept_sparse="csr", reset=False
@@ -738,24 +565,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
 
     @property
     def feature_importances_(self):
-        """The impurity-based feature importances.
-
-        The higher, the more important the feature.
-        The importance of a feature is computed as the (normalized)
-        total reduction of the criterion brought by that feature.  It is also
-        known as the Gini importance.
-
-        Warning: impurity-based feature importances can be misleading for
-        high cardinality features (many unique values). See
-        :func:`sklearn.inspection.permutation_importance` as an alternative.
-
-        Returns
-        -------
-        feature_importances_ : ndarray of shape (n_features,)
-            The values of this array sum to 1, unless all trees are single node
-            trees consisting of only the root node, in which case it will be an
-            array of zeros.
-        """
         self._check_initialized()
 
         relevant_trees = [
@@ -765,7 +574,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
             if tree.tree_.node_count > 1
         ]
         if not relevant_trees:
-            # degenerate case where all trees have only one node
             return np.zeros(shape=self.n_features_in_, dtype=np.float64)
 
         relevant_feature_importances = [
@@ -778,23 +586,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         return avg_feature_importances / np.sum(avg_feature_importances)
 
     def _compute_partial_dependence_recursion(self, grid, target_features):
-        """Fast partial dependence computation.
-
-        Parameters
-        ----------
-        grid : ndarray of shape (n_samples, n_target_features)
-            The grid points on which the partial dependence should be
-            evaluated.
-        target_features : ndarray of shape (n_target_features,)
-            The set of target features for which the partial dependence
-            should be evaluated.
-
-        Returns
-        -------
-        averaged_predictions : ndarray of shape \
-                (n_trees_per_iteration, n_samples)
-            The value of the partial dependence function on each grid point.
-        """
         if self.init is not None:
             warnings.warn(
                 "Using recursion method with a non-constant init predictor "
@@ -819,30 +610,10 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
         return averaged_predictions
 
     def apply(self, X):
-        """Apply trees in the ensemble to X, return leaf indices.
-
-        .. versionadded:: 0.17
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will
-            be converted to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        X_leaves : array-like of shape (n_samples, n_estimators, n_classes)
-            For each datapoint x in X and for each tree in the ensemble,
-            return the index of the leaf x ends up in each estimator.
-            In the case of binary classification n_classes is 1.
-        """
 
         self._check_initialized()
         X = self.estimators_[0, 0]._validate_X_predict(X, check_input=True)
 
-        # n_classes will be equal to 1 in the binary classification or the
-        # regression case.
         n_estimators, n_classes = self.estimators_.shape
         leaves = np.zeros((X.shape[0], n_estimators, n_classes))
 
@@ -853,8 +624,6 @@ class BaseGradientBoosting(BaseEnsemble, metaclass=ABCMeta):
 
         return leaves
 
-    # TODO(1.3): Remove
-    # mypy error: Decorated property not supported
     @deprecated(  # type: ignore
         "Attribute `loss_` was deprecated in version 1.1 and will be removed in 1.3."
     )
@@ -1194,7 +963,6 @@ class GradientBoostingClassifier(ClassifierMixin, BaseGradientBoosting):
     0.913...
     """
 
-    # TODO(1.3): remove "deviance"
     _parameter_constraints: dict = {
         **BaseGradientBoosting._parameter_constraints,
         "loss": [
@@ -1262,29 +1030,10 @@ class GradientBoostingClassifier(ClassifierMixin, BaseGradientBoosting):
                 "minimum of 2 classes are required." % n_trim_classes
             )
         self._n_classes = len(self.classes_)
-        # expose n_classes_ attribute
         self.n_classes_ = self._n_classes
         return y
 
     def decision_function(self, X):
-        """Compute the decision function of ``X``.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        score : ndarray of shape (n_samples, n_classes) or (n_samples,)
-            The decision function of the input samples, which corresponds to
-            the raw values predicted from the trees of the ensemble . The
-            order of the classes corresponds to that in the attribute
-            :term:`classes_`. Regression and binary classification produce an
-            array of shape (n_samples,).
-        """
         X = self._validate_data(
             X, dtype=DTYPE, order="C", accept_sparse="csr", reset=False
         )
@@ -1294,91 +1043,19 @@ class GradientBoostingClassifier(ClassifierMixin, BaseGradientBoosting):
         return raw_predictions
 
     def staged_decision_function(self, X):
-        """Compute decision function of ``X`` for each iteration.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each stage.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Yields
-        ------
-        score : generator of ndarray of shape (n_samples, k)
-            The decision function of the input samples, which corresponds to
-            the raw values predicted from the trees of the ensemble . The
-            classes corresponds to that in the attribute :term:`classes_`.
-            Regression and binary classification are special cases with
-            ``k == 1``, otherwise ``k==n_classes``.
-        """
         yield from self._staged_raw_predict(X)
 
     def predict(self, X):
-        """Predict class for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            The predicted values.
-        """
         raw_predictions = self.decision_function(X)
         encoded_labels = self._loss._raw_prediction_to_decision(raw_predictions)
         return self.classes_.take(encoded_labels, axis=0)
 
     def staged_predict(self, X):
-        """Predict class at each stage for X.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each stage.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Yields
-        ------
-        y : generator of ndarray of shape (n_samples,)
-            The predicted value of the input samples.
-        """
         for raw_predictions in self._staged_raw_predict(X):
             encoded_labels = self._loss._raw_prediction_to_decision(raw_predictions)
             yield self.classes_.take(encoded_labels, axis=0)
 
     def predict_proba(self, X):
-        """Predict class probabilities for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes)
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-
-        Raises
-        ------
-        AttributeError
-            If the ``loss`` does not support probabilities.
-        """
         raw_predictions = self.decision_function(X)
         try:
             return self._loss._raw_prediction_to_proba(raw_predictions)
@@ -1390,47 +1067,10 @@ class GradientBoostingClassifier(ClassifierMixin, BaseGradientBoosting):
             ) from e
 
     def predict_log_proba(self, X):
-        """Predict class log-probabilities for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes)
-            The class log-probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-
-        Raises
-        ------
-        AttributeError
-            If the ``loss`` does not support probabilities.
-        """
         proba = self.predict_proba(X)
         return np.log(proba)
 
     def staged_predict_proba(self, X):
-        """Predict class probabilities at each stage for X.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each stage.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Yields
-        ------
-        y : generator of ndarray of shape (n_samples,)
-            The predicted value of the input samples.
-        """
         try:
             for raw_predictions in self._staged_raw_predict(X):
                 yield self._loss._raw_prediction_to_proba(raw_predictions)
@@ -1820,65 +1460,16 @@ class GradientBoostingRegressor(RegressorMixin, BaseGradientBoosting):
         return y
 
     def predict(self, X):
-        """Predict regression target for X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            The predicted values.
-        """
         X = self._validate_data(
             X, dtype=DTYPE, order="C", accept_sparse="csr", reset=False
         )
-        # In regression we can directly return the raw value from the trees.
         return self._raw_predict(X).ravel()
 
     def staged_predict(self, X):
-        """Predict regression target at each stage for X.
-
-        This method allows monitoring (i.e. determine error on testing set)
-        after each stage.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, it will be converted to
-            ``dtype=np.float32`` and if a sparse matrix is provided
-            to a sparse ``csr_matrix``.
-
-        Yields
-        ------
-        y : generator of ndarray of shape (n_samples,)
-            The predicted value of the input samples.
-        """
         for raw_predictions in self._staged_raw_predict(X):
             yield raw_predictions.ravel()
 
     def apply(self, X):
-        """Apply trees in the ensemble to X, return leaf indices.
-
-        .. versionadded:: 0.17
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input samples. Internally, its dtype will be converted to
-            ``dtype=np.float32``. If a sparse matrix is provided, it will
-            be converted to a sparse ``csr_matrix``.
-
-        Returns
-        -------
-        X_leaves : array-like of shape (n_samples, n_estimators)
-            For each datapoint x in X and for each tree in the ensemble,
-            return the index of the leaf x ends up in each estimator.
-        """
 
         leaves = super().apply(X)
         leaves = leaves.reshape(X.shape[0], self.estimators_.shape[0])

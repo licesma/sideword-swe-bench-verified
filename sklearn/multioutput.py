@@ -1,18 +1,4 @@
-"""
-This module implements multioutput regression and classification.
 
-The estimators provided in this module are meta-estimators: they require
-a base estimator to be provided in their constructor. The meta-estimator
-extends single output estimators to multioutput estimators.
-"""
-
-# Author: Tim Head <betatim@gmail.com>
-# Author: Hugo Bowne-Anderson <hugobowne@gmail.com>
-# Author: Chris Rivera <chris.richard.rivera@gmail.com>
-# Author: Michael Williamson
-# Author: James Ashton Nichols <james.ashton.nichols@gmail.com>
-#
-# License: BSD 3 clause
 from numbers import Integral
 
 import numpy as np
@@ -70,10 +56,6 @@ def _partial_fit_estimator(
 
 
 def _available_if_estimator_has(attr):
-    """Return a function to check if `estimator` or `estimators_` has `attr`.
-
-    Helper for Chain implementations.
-    """
 
     def _check(self):
         return hasattr(self.estimator, attr) or all(
@@ -97,35 +79,6 @@ class _MultiOutputEstimator(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta
 
     @_available_if_estimator_has("partial_fit")
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Incrementally fit a separate model for each class output.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : {array-like, sparse matrix} of shape (n_samples, n_outputs)
-            Multi-output targets.
-
-        classes : list of ndarray of shape (n_outputs,), default=None
-            Each array is unique classes for one output in str/int.
-            Can be obtained via
-            ``[np.unique(y[:, i]) for i in range(y.shape[1])]``, where `y`
-            is the target matrix of the entire dataset.
-            This argument is required for the first call to partial_fit
-            and can be omitted in the subsequent calls.
-            Note that `y` doesn't need to contain all labels in `classes`.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If `None`, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         first_time = not hasattr(self, "estimators_")
 
         if first_time:
@@ -164,32 +117,6 @@ class _MultiOutputEstimator(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta
         return self
 
     def fit(self, X, y, sample_weight=None, **fit_params):
-        """Fit the model to data, separately for each output variable.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : {array-like, sparse matrix} of shape (n_samples, n_outputs)
-            Multi-output targets. An indicator matrix turns on multilabel
-            estimation.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If `None`, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``estimator.fit`` method of each step.
-
-            .. versionadded:: 0.23
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         self._validate_params()
 
         if not hasattr(self.estimator, "fit"):
@@ -228,19 +155,6 @@ class _MultiOutputEstimator(MetaEstimatorMixin, BaseEstimator, metaclass=ABCMeta
         return self
 
     def predict(self, X):
-        """Predict multi-output variable using model for each target variable.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        y : {array-like, sparse matrix} of shape (n_samples, n_outputs)
-            Multi-output targets predicted across multiple predictors.
-            Note: Separate models are generated for each predictor.
-        """
         check_is_fitted(self)
         if not hasattr(self.estimators_[0], "predict"):
             raise ValueError("The base estimator should implement a predict method")
@@ -326,26 +240,6 @@ class MultiOutputRegressor(RegressorMixin, _MultiOutputEstimator):
 
     @_available_if_estimator_has("partial_fit")
     def partial_fit(self, X, y, sample_weight=None):
-        """Incrementally fit the model to data, for each output variable.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : {array-like, sparse matrix} of shape (n_samples, n_outputs)
-            Multi-output targets.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If `None`, then samples are equally weighted.
-            Only supported if the underlying regressor supports sample
-            weights.
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         super().partial_fit(X, y, sample_weight=sample_weight)
 
 
@@ -422,90 +316,24 @@ class MultiOutputClassifier(ClassifierMixin, _MultiOutputEstimator):
         super().__init__(estimator, n_jobs=n_jobs)
 
     def fit(self, X, Y, sample_weight=None, **fit_params):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Y : array-like of shape (n_samples, n_classes)
-            The target values.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If `None`, then samples are equally weighted.
-            Only supported if the underlying classifier supports sample
-            weights.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``estimator.fit`` method of each step.
-
-            .. versionadded:: 0.23
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         super().fit(X, Y, sample_weight, **fit_params)
         self.classes_ = [estimator.classes_ for estimator in self.estimators_]
         return self
 
     def _check_predict_proba(self):
         if hasattr(self, "estimators_"):
-            # raise an AttributeError if `predict_proba` does not exist for
-            # each estimator
             [getattr(est, "predict_proba") for est in self.estimators_]
             return True
-        # raise an AttributeError if `predict_proba` does not exist for the
-        # unfitted estimator
         getattr(self.estimator, "predict_proba")
         return True
 
     @available_if(_check_predict_proba)
     def predict_proba(self, X):
-        """Return prediction probabilities for each class of each output.
-
-        This method will raise a ``ValueError`` if any of the
-        estimators do not have ``predict_proba``.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        p : array of shape (n_samples, n_classes), or a list of n_outputs \
-                such arrays if n_outputs > 1.
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-
-            .. versionchanged:: 0.19
-                This function now returns a list of arrays where the length of
-                the list is ``n_outputs``, and each array is (``n_samples``,
-                ``n_classes``) for that particular output.
-        """
         check_is_fitted(self)
         results = [estimator.predict_proba(X) for estimator in self.estimators_]
         return results
 
     def score(self, X, y):
-        """Return the mean accuracy on the given test data and labels.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Test samples.
-
-        y : array-like of shape (n_samples, n_outputs)
-            True values for X.
-
-        Returns
-        -------
-        scores : float
-            Mean accuracy of predicted target versus true target.
-        """
         check_is_fitted(self)
         n_outputs_ = len(self.estimators_)
         if y.ndim == 1:
@@ -522,15 +350,10 @@ class MultiOutputClassifier(ClassifierMixin, _MultiOutputEstimator):
         return np.mean(np.all(y == y_pred, axis=1))
 
     def _more_tags(self):
-        # FIXME
         return {"_skip_test": True}
 
 
 def _available_if_base_estimator_has(attr):
-    """Return a function to check if `base_estimator` or `estimators_` has `attr`.
-
-    Helper for Chain implementations.
-    """
 
     def _check(self):
         return hasattr(self.base_estimator, attr) or all(
@@ -566,26 +389,6 @@ class _BaseChain(BaseEstimator, metaclass=ABCMeta):
 
     @abstractmethod
     def fit(self, X, Y, **fit_params):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Y : array-like of shape (n_samples, n_classes)
-            The target values.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the `fit` method of each step.
-
-            .. versionadded:: 0.23
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         X, Y = self._validate_data(X, Y, multi_output=True, accept_sparse=True)
 
         random_state = check_random_state(self.random_state)
@@ -643,18 +446,6 @@ class _BaseChain(BaseEstimator, metaclass=ABCMeta):
         return self
 
     def predict(self, X):
-        """Predict on the data matrix X using the ClassifierChain model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        Y_pred : array-like of shape (n_samples, n_classes)
-            The predicted values.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, accept_sparse=True, reset=False)
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
@@ -793,21 +584,6 @@ class ClassifierChain(MetaEstimatorMixin, ClassifierMixin, _BaseChain):
     """
 
     def fit(self, X, Y):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Y : array-like of shape (n_samples, n_classes)
-            The target values.
-
-        Returns
-        -------
-        self : object
-            Class instance.
-        """
         self._validate_params()
 
         super().fit(X, Y)
@@ -818,18 +594,6 @@ class ClassifierChain(MetaEstimatorMixin, ClassifierMixin, _BaseChain):
 
     @_available_if_base_estimator_has("predict_proba")
     def predict_proba(self, X):
-        """Predict probability estimates.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        Y_prob : array-like of shape (n_samples, n_classes)
-            The predicted probabilities.
-        """
         X = self._validate_data(X, accept_sparse=True, reset=False)
         Y_prob_chain = np.zeros((X.shape[0], len(self.estimators_)))
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
@@ -849,19 +613,6 @@ class ClassifierChain(MetaEstimatorMixin, ClassifierMixin, _BaseChain):
 
     @_available_if_base_estimator_has("decision_function")
     def decision_function(self, X):
-        """Evaluate the decision_function of the models in the chain.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        Y_decision : array-like of shape (n_samples, n_classes)
-            Returns the decision function of the sample for each model
-            in the chain.
-        """
         X = self._validate_data(X, accept_sparse=True, reset=False)
         Y_decision_chain = np.zeros((X.shape[0], len(self.estimators_)))
         Y_pred_chain = np.zeros((X.shape[0], len(self.estimators_)))
@@ -981,27 +732,6 @@ class RegressorChain(MetaEstimatorMixin, RegressorMixin, _BaseChain):
     """
 
     def fit(self, X, Y, **fit_params):
-        """Fit the model to data matrix X and targets Y.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Y : array-like of shape (n_samples, n_classes)
-            The target values.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the `fit` method at each step
-            of the regressor chain.
-
-            .. versionadded:: 0.23
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance.
-        """
         self._validate_params()
 
         super().fit(X, Y, **fit_params)

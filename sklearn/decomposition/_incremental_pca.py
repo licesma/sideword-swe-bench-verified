@@ -1,8 +1,4 @@
-"""Incremental Principal Components Analysis."""
 
-# Author: Kyle Kastner <kastnerkyle@gmail.com>
-#         Giorgio Patrini
-# License: BSD 3 clause
 
 from numbers import Integral
 import numpy as np
@@ -193,22 +189,6 @@ class IncrementalPCA(_BasePCA):
         self.batch_size = batch_size
 
     def fit(self, X, y=None):
-        """Fit the model with X, using minibatches of size batch_size.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
 
         self.components_ = None
@@ -244,25 +224,6 @@ class IncrementalPCA(_BasePCA):
         return self
 
     def partial_fit(self, X, y=None, check_input=True):
-        """Incremental fit with X. All of X is processed as a single batch.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        check_input : bool, default=True
-            Run check_array on X.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         first_pass = not hasattr(self, "components_")
 
         if first_pass:
@@ -312,13 +273,11 @@ class IncrementalPCA(_BasePCA):
                 % (self.components_.shape[0], self.n_components_)
             )
 
-        # This is the first partial_fit
         if not hasattr(self, "n_samples_seen_"):
             self.n_samples_seen_ = 0
             self.mean_ = 0.0
             self.var_ = 0.0
 
-        # Update stats - they are 0 if this is the first step
         col_mean, col_var, n_total_samples = _incremental_mean_and_var(
             X,
             last_mean=self.mean_,
@@ -327,14 +286,11 @@ class IncrementalPCA(_BasePCA):
         )
         n_total_samples = n_total_samples[0]
 
-        # Whitening
         if self.n_samples_seen_ == 0:
-            # If it is the first step, simply whiten X
             X -= col_mean
         else:
             col_batch_mean = np.mean(X, axis=0)
             X -= col_batch_mean
-            # Build matrix of combined previous basis and new data
             mean_correction = np.sqrt(
                 (self.n_samples_seen_ / n_total_samples) * n_samples
             ) * (self.mean_ - col_batch_mean)
@@ -358,7 +314,6 @@ class IncrementalPCA(_BasePCA):
         self.var_ = col_var
         self.explained_variance_ = explained_variance[: self.n_components_]
         self.explained_variance_ratio_ = explained_variance_ratio[: self.n_components_]
-        # we already checked `self.n_components <= n_samples` above
         if self.n_components_ not in (n_samples, n_features):
             self.noise_variance_ = explained_variance[self.n_components_ :].mean()
         else:

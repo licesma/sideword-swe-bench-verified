@@ -1,13 +1,4 @@
-"""
-The :mod:`sklearn.feature_extraction.image` submodule gathers utilities to
-extract features from images.
-"""
 
-# Authors: Emmanuelle Gouillart <emmanuelle.gouillart@normalesup.org>
-#          Gael Varoquaux <gael.varoquaux@normalesup.org>
-#          Olivier Grisel
-#          Vlad Niculae
-# License: BSD 3 clause
 
 from itertools import product
 from numbers import Integral, Number, Real
@@ -27,22 +18,9 @@ __all__ = [
     "reconstruct_from_patches_2d",
 ]
 
-###############################################################################
-# From an image to a graph
 
 
 def _make_edges_3d(n_x, n_y, n_z=1):
-    """Returns a list of edges for a 3D image.
-
-    Parameters
-    ----------
-    n_x : int
-        The size of the grid in the x direction.
-    n_y : int
-        The size of the grid in the y direction.
-    n_z : integer, default=1
-        The size of the grid in the z direction, defaults to 1
-    """
     vertices = np.arange(n_x * n_y * n_z).reshape((n_x, n_y, n_z))
     edges_deep = np.vstack((vertices[:, :, :-1].ravel(), vertices[:, :, 1:].ravel()))
     edges_right = np.vstack((vertices[:, :-1].ravel(), vertices[:, 1:].ravel()))
@@ -68,11 +46,9 @@ def _compute_gradient_3d(edges, img):
     return gradient
 
 
-# XXX: Why mask the image after computing the weights?
 
 
 def _mask_edges_weights(mask, edges, weights=None):
-    """Apply a mask to edges (weighted or not)"""
     inds = np.arange(mask.size)
     inds = inds[mask.ravel()]
     ind_mask = np.logical_and(np.in1d(edges[0], inds), np.in1d(edges[1], inds))
@@ -94,10 +70,9 @@ def _mask_edges_weights(mask, edges, weights=None):
 def _to_graph(
     n_x, n_y, n_z, mask=None, img=None, return_as=sparse.coo_matrix, dtype=None
 ):
-    """Auxiliary function for img_to_graph and grid_to_graph"""
     edges = _make_edges_3d(n_x, n_y, n_z)
 
-    if dtype is None:  # To not overwrite input dtype
+    if dtype is None:
         if img is None:
             dtype = int
         else:
@@ -143,45 +118,10 @@ def _to_graph(
         "img": ["array-like"],
         "mask": [None, np.ndarray],
         "return_as": [type],
-        "dtype": "no_validation",  # validation delegated to numpy
+        "dtype": "no_validation",
     }
 )
 def img_to_graph(img, *, mask=None, return_as=sparse.coo_matrix, dtype=None):
-    """Graph of the pixel-to-pixel gradient connections.
-
-    Edges are weighted with the gradient values.
-
-    Read more in the :ref:`User Guide <image_feature_extraction>`.
-
-    Parameters
-    ----------
-    img : array-like of shape (height, width) or (height, width, channel)
-        2D or 3D image.
-    mask : ndarray of shape (height, width) or \
-            (height, width, channel), dtype=bool, default=None
-        An optional mask of the image, to consider only part of the
-        pixels.
-    return_as : np.ndarray or a sparse matrix class, \
-            default=sparse.coo_matrix
-        The class to use to build the returned adjacency matrix.
-    dtype : dtype, default=None
-        The data of the returned sparse matrix. By default it is the
-        dtype of img.
-
-    Returns
-    -------
-    graph : ndarray or a sparse matrix class
-        The computed adjacency matrix.
-
-    Notes
-    -----
-    For scikit-learn versions 0.14.1 and prior, return_as=np.ndarray was
-    handled by returning a dense np.matrix instance.  Going forward, np.ndarray
-    returns an np.ndarray, as expected.
-
-    For compatibility, user code relying on this method should wrap its
-    calls in ``np.asarray`` to avoid type issues.
-    """
     img = np.atleast_3d(img)
     n_x, n_y, n_z = img.shape
     return _to_graph(n_x, n_y, n_z, mask, img, return_as, dtype)
@@ -194,74 +134,18 @@ def img_to_graph(img, *, mask=None, return_as=sparse.coo_matrix, dtype=None):
         "n_z": [Interval(Integral, left=1, right=None, closed="left")],
         "mask": [None, np.ndarray],
         "return_as": [type],
-        "dtype": "no_validation",  # validation delegated to numpy
+        "dtype": "no_validation",
     }
 )
 def grid_to_graph(
     n_x, n_y, n_z=1, *, mask=None, return_as=sparse.coo_matrix, dtype=int
 ):
-    """Graph of the pixel-to-pixel connections.
-
-    Edges exist if 2 voxels are connected.
-
-    Parameters
-    ----------
-    n_x : int
-        Dimension in x axis.
-    n_y : int
-        Dimension in y axis.
-    n_z : int, default=1
-        Dimension in z axis.
-    mask : ndarray of shape (n_x, n_y, n_z), dtype=bool, default=None
-        An optional mask of the image, to consider only part of the
-        pixels.
-    return_as : np.ndarray or a sparse matrix class, \
-            default=sparse.coo_matrix
-        The class to use to build the returned adjacency matrix.
-    dtype : dtype, default=int
-        The data of the returned sparse matrix. By default it is int.
-
-    Returns
-    -------
-    graph : np.ndarray or a sparse matrix class
-        The computed adjacency matrix.
-
-    Notes
-    -----
-    For scikit-learn versions 0.14.1 and prior, return_as=np.ndarray was
-    handled by returning a dense np.matrix instance.  Going forward, np.ndarray
-    returns an np.ndarray, as expected.
-
-    For compatibility, user code relying on this method should wrap its
-    calls in ``np.asarray`` to avoid type issues.
-    """
     return _to_graph(n_x, n_y, n_z, mask=mask, return_as=return_as, dtype=dtype)
 
 
-###############################################################################
-# From an image to a set of small image patches
 
 
 def _compute_n_patches(i_h, i_w, p_h, p_w, max_patches=None):
-    """Compute the number of patches that will be extracted in an image.
-
-    Read more in the :ref:`User Guide <image_feature_extraction>`.
-
-    Parameters
-    ----------
-    i_h : int
-        The image height
-    i_w : int
-        The image with
-    p_h : int
-        The height of a patch
-    p_w : int
-        The width of a patch
-    max_patches : int or float, default=None
-        The maximum number of patches to extract. If max_patches is a float
-        between 0 and 1, it is taken to be a proportion of the total number
-        of patches.
-    """
     n_h = i_h - p_h + 1
     n_w = i_w - p_w + 1
     all_patches = n_h * n_w
@@ -280,40 +164,6 @@ def _compute_n_patches(i_h, i_w, p_h, p_w, max_patches=None):
 
 
 def _extract_patches(arr, patch_shape=8, extraction_step=1):
-    """Extracts patches of any n-dimensional array in place using strides.
-
-    Given an n-dimensional array it will return a 2n-dimensional array with
-    the first n dimensions indexing patch position and the last n indexing
-    the patch content. This operation is immediate (O(1)). A reshape
-    performed on the first n dimensions will cause numpy to copy data, leading
-    to a list of extracted patches.
-
-    Read more in the :ref:`User Guide <image_feature_extraction>`.
-
-    Parameters
-    ----------
-    arr : ndarray
-        n-dimensional array of which patches are to be extracted
-
-    patch_shape : int or tuple of length arr.ndim.default=8
-        Indicates the shape of the patches to be extracted. If an
-        integer is given, the shape will be a hypercube of
-        sidelength given by its value.
-
-    extraction_step : int or tuple of length arr.ndim, default=1
-        Indicates step size at which extraction shall be performed.
-        If integer is given, then the step is uniform in all dimensions.
-
-
-    Returns
-    -------
-    patches : strided ndarray
-        2n-dimensional array indexing patches on first n dimensions and
-        containing patches on the last n dimensions. These dimensions
-        are fake, but this way no data is copied. A simple reshape invokes
-        a copying operation to obtain a list of patches:
-        result.reshape([-1] + list(patch_shape))
-    """
 
     arr_ndim = arr.ndim
 
@@ -440,7 +290,6 @@ def extract_patches_2d(image, patch_size, *, max_patches=None, random_state=None
         patches = extracted_patches
 
     patches = patches.reshape(-1, p_h, p_w, n_colors)
-    # remove the color dimension if useless
     if patches.shape[-1] == 1:
         return patches.reshape((n_patches, p_h, p_w))
     else:
@@ -449,35 +298,9 @@ def extract_patches_2d(image, patch_size, *, max_patches=None, random_state=None
 
 @validate_params({"patches": [np.ndarray], "image_size": [tuple, Hidden(list)]})
 def reconstruct_from_patches_2d(patches, image_size):
-    """Reconstruct the image from all of its patches.
-
-    Patches are assumed to overlap and the image is constructed by filling in
-    the patches from left to right, top to bottom, averaging the overlapping
-    regions.
-
-    Read more in the :ref:`User Guide <image_feature_extraction>`.
-
-    Parameters
-    ----------
-    patches : ndarray of shape (n_patches, patch_height, patch_width) or \
-        (n_patches, patch_height, patch_width, n_channels)
-        The complete set of patches. If the patches contain colour information,
-        channels are indexed along the last dimension: RGB patches would
-        have `n_channels=3`.
-
-    image_size : tuple of int (image_height, image_width) or \
-        (image_height, image_width, n_channels)
-        The size of the image that will be reconstructed.
-
-    Returns
-    -------
-    image : ndarray of shape image_size
-        The reconstructed image.
-    """
     i_h, i_w = image_size[:2]
     p_h, p_w = patches.shape[1:3]
     img = np.zeros(image_size)
-    # compute the dimensions of the patches array
     n_h = i_h - p_h + 1
     n_w = i_w - p_w + 1
     for p, (i, j) in zip(patches, product(range(n_h), range(n_w))):
@@ -485,8 +308,6 @@ def reconstruct_from_patches_2d(patches, image_size):
 
     for i in range(i_h):
         for j in range(i_w):
-            # divide by the amount of overlap
-            # XXX: is this the most efficient way? memory-wise yes, cpu wise?
             img[i, j] /= float(min(i + 1, p_h, i_h - i) * min(j + 1, p_w, i_w - j))
     return img
 
@@ -549,46 +370,10 @@ class PatchExtractor(BaseEstimator):
         self.random_state = random_state
 
     def fit(self, X, y=None):
-        """Do nothing and return the estimator unchanged.
-
-        This method is just there to implement the usual API and hence
-        work in pipelines.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Returns the instance itself.
-        """
         self._validate_params()
         return self
 
     def transform(self, X):
-        """Transform the image samples in `X` into a matrix of patch data.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, image_height, image_width) or \
-            (n_samples, image_height, image_width, n_channels)
-            Array of images from which to extract patches. For color images,
-            the last dimension specifies the channel: a RGB image would have
-            `n_channels=3`.
-
-        Returns
-        -------
-        patches : array of shape (n_patches, patch_height, patch_width) or \
-             (n_patches, patch_height, patch_width, n_channels)
-             The collection of patches extracted from the images, where
-             `n_patches` is either `n_samples * max_patches` or the total
-             number of patches that can be extracted.
-        """
         self.random_state = check_random_state(self.random_state)
         n_images, i_h, i_w = X.shape[:3]
         X = np.reshape(X, (n_images, i_h, i_w, -1))
@@ -598,14 +383,12 @@ class PatchExtractor(BaseEstimator):
         else:
             patch_size = self.patch_size
 
-        # compute the dimensions of the patches array
         p_h, p_w = patch_size
         n_patches = _compute_n_patches(i_h, i_w, p_h, p_w, self.max_patches)
         patches_shape = (n_images * n_patches,) + patch_size
         if n_channels > 1:
             patches_shape += (n_channels,)
 
-        # extract the patches
         patches = np.empty(patches_shape)
         for ii, image in enumerate(X):
             patches[ii * n_patches : (ii + 1) * n_patches] = extract_patches_2d(

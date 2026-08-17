@@ -1,5 +1,3 @@
-# Author: Lars Buitinck
-# License: BSD 3 clause
 
 from numbers import Integral
 from itertools import chain
@@ -13,7 +11,6 @@ from ..utils._param_validation import Interval, StrOptions
 
 
 def _iteritems(d):
-    """Like d.iteritems, but accepts any collections.Mapping."""
     return d.iteritems() if hasattr(d, "iteritems") else d.items()
 
 
@@ -104,7 +101,7 @@ class FeatureHasher(TransformerMixin, BaseEstimator):
     _parameter_constraints: dict = {
         "n_features": [Interval(Integral, 1, np.iinfo(np.int32).max, closed="both")],
         "input_type": [StrOptions({"dict", "pair", "string"})],
-        "dtype": "no_validation",  # delegate to numpy
+        "dtype": "no_validation",
         "alternate_sign": ["boolean"],
     }
 
@@ -122,45 +119,10 @@ class FeatureHasher(TransformerMixin, BaseEstimator):
         self.alternate_sign = alternate_sign
 
     def fit(self, X=None, y=None):
-        """Only validates estimator's parameters.
-
-        This method allows to: (i) validate the estimator's parameters and
-        (ii) be consistent with the scikit-learn transformer API.
-
-        Parameters
-        ----------
-        X : Ignored
-            Not used, present here for API consistency by convention.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            FeatureHasher class instance.
-        """
-        # repeat input validation for grid search (which calls set_params)
         self._validate_params()
         return self
 
     def transform(self, raw_X):
-        """Transform a sequence of instances to a scipy.sparse matrix.
-
-        Parameters
-        ----------
-        raw_X : iterable over iterable over raw features, length = n_samples
-            Samples. Each sample must be iterable an (e.g., a list or tuple)
-            containing/generating feature names (and optionally values, see
-            the input_type constructor argument) which will be hashed.
-            raw_X need not support the len function, so it can be the result
-            of a generator; n_samples is determined on the fly.
-
-        Returns
-        -------
-        X : sparse matrix of shape (n_samples, n_features)
-            Feature matrix, for use with estimators or further transformers.
-        """
         raw_X = iter(raw_X)
         if self.input_type == "dict":
             raw_X = (_iteritems(d) for d in raw_X)
@@ -187,7 +149,7 @@ class FeatureHasher(TransformerMixin, BaseEstimator):
             dtype=self.dtype,
             shape=(n_samples, self.n_features),
         )
-        X.sum_duplicates()  # also sorts the indices
+        X.sum_duplicates()
 
         return X
 

@@ -1,8 +1,3 @@
-"""Author: Arthur Mensch, Nelle Varoquaux
-
-Benchmarks of sklearn SAGA vs lightning SAGA vs Liblinear. Shows the gain
-in using multinomial logistic regression in term of learning time.
-"""
 import json
 import time
 import os
@@ -103,7 +98,6 @@ def fit_single(
                 random_state=42,
             )
 
-        # Makes cpu cache even for all fit calls
         X_train.max()
         t0 = time.clock()
 
@@ -115,7 +109,6 @@ def fit_single(
             try:
                 y_pred = lr.predict_proba(X)
             except NotImplementedError:
-                # Lightning predict_proba is not implemented for n_classes > 2
                 y_pred = _predict_proba(lr, X)
             score = log_loss(y, y_pred, normalize=False) / n_samples
             score += 0.5 * alpha * np.sum(lr.coef_**2) + beta * np.sum(

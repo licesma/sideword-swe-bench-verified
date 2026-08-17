@@ -1,10 +1,4 @@
-"""Multi-layer Perceptron
-"""
 
-# Authors: Issam H. Laradji <issam.laradji@gmail.com>
-#          Andreas Mueller
-#          Jiyuan Qian
-# License: BSD 3 clause
 
 from numbers import Integral, Real
 import numpy as np
@@ -44,18 +38,10 @@ _STOCHASTIC_SOLVERS = ["sgd", "adam"]
 
 
 def _pack(coefs_, intercepts_):
-    """Pack the parameters into a single vector."""
     return np.hstack([l.ravel() for l in coefs_ + intercepts_])
 
 
 class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
-    """Base class for MLP classification and regression.
-
-    Warning: This class should not be used directly.
-    Use derived classes instead.
-
-    .. versionadded:: 0.18
-    """
 
     _parameter_constraints: dict = {
         "hidden_layer_sizes": [
@@ -146,7 +132,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
         self.max_fun = max_fun
 
     def _unpack(self, packed_parameters):
-        """Extract the coefficients and intercepts from packed_parameters."""
         for i in range(self.n_layers_ - 1):
             start, end, shape = self._coef_indptr[i]
             self.coefs_[i] = np.reshape(packed_parameters[start:end], shape)
@@ -155,56 +140,25 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
             self.intercepts_[i] = packed_parameters[start:end]
 
     def _forward_pass(self, activations):
-        """Perform a forward pass on the network by computing the values
-        of the neurons in the hidden layers and the output layer.
-
-        Parameters
-        ----------
-        activations : list, length = n_layers - 1
-            The ith element of the list holds the values of the ith layer.
-        """
         hidden_activation = ACTIVATIONS[self.activation]
-        # Iterate over the hidden layers
         for i in range(self.n_layers_ - 1):
             activations[i + 1] = safe_sparse_dot(activations[i], self.coefs_[i])
             activations[i + 1] += self.intercepts_[i]
 
-            # For the hidden layers
             if (i + 1) != (self.n_layers_ - 1):
                 hidden_activation(activations[i + 1])
 
-        # For the last layer
         output_activation = ACTIVATIONS[self.out_activation_]
         output_activation(activations[i + 1])
 
         return activations
 
     def _forward_pass_fast(self, X, check_input=True):
-        """Predict using the trained model
-
-        This is the same as _forward_pass but does not record the activations
-        of all layers and only returns the last layer's activation.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        check_input : bool, default=True
-            Perform input data validation or not.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_outputs)
-            The decision function of the samples for each class in the model.
-        """
         if check_input:
             X = self._validate_data(X, accept_sparse=["csr", "csc"], reset=False)
 
-        # Initialize first layer
         activation = X
 
-        # Forward propagate
         hidden_activation = ACTIVATIONS[self.activation]
         for i in range(self.n_layers_ - 1):
             activation = safe_sparse_dot(activation, self.coefs_[i])
@@ -219,11 +173,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
     def _compute_loss_grad(
         self, layer, n_samples, activations, deltas, coef_grads, intercept_grads
     ):
-        """Compute the gradient of loss with respect to coefs and intercept for
-        specified layer.
-
-        This function does backpropagation for the specified one layer.
-        """
         coef_grads[layer] = safe_sparse_dot(activations[layer].T, deltas[layer])
         coef_grads[layer] += self.alpha * self.coefs_[layer]
         coef_grads[layer] /= n_samples
@@ -233,46 +182,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
     def _loss_grad_lbfgs(
         self, packed_coef_inter, X, y, activations, deltas, coef_grads, intercept_grads
     ):
-        """Compute the MLP loss function and its corresponding derivatives
-        with respect to the different parameters given in the initialization.
-
-        Returned gradients are packed in a single vector so it can be used
-        in lbfgs
-
-        Parameters
-        ----------
-        packed_coef_inter : ndarray
-            A vector comprising the flattened coefficients and intercepts.
-
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : ndarray of shape (n_samples,)
-            The target values.
-
-        activations : list, length = n_layers - 1
-            The ith element of the list holds the values of the ith layer.
-
-        deltas : list, length = n_layers - 1
-            The ith element of the list holds the difference between the
-            activations of the i + 1 layer and the backpropagated error.
-            More specifically, deltas are gradients of loss with respect to z
-            in each layer, where z = wx + b is the value of a particular layer
-            before passing through the activation function
-
-        coef_grads : list, length = n_layers - 1
-            The ith element contains the amount of change used to update the
-            coefficient parameters of the ith layer in an iteration.
-
-        intercept_grads : list, length = n_layers - 1
-            The ith element contains the amount of change used to update the
-            intercept parameters of the ith layer in an iteration.
-
-        Returns
-        -------
-        loss : float
-        grad : array-like, shape (number of nodes of all layers,)
-        """
         self._unpack(packed_coef_inter)
         loss, coef_grads, intercept_grads = self._backprop(
             X, y, activations, deltas, coef_grads, intercept_grads
@@ -281,74 +190,29 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
         return loss, grad
 
     def _backprop(self, X, y, activations, deltas, coef_grads, intercept_grads):
-        """Compute the MLP loss function and its corresponding derivatives
-        with respect to each parameter: weights and bias vectors.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : ndarray of shape (n_samples,)
-            The target values.
-
-        activations : list, length = n_layers - 1
-             The ith element of the list holds the values of the ith layer.
-
-        deltas : list, length = n_layers - 1
-            The ith element of the list holds the difference between the
-            activations of the i + 1 layer and the backpropagated error.
-            More specifically, deltas are gradients of loss with respect to z
-            in each layer, where z = wx + b is the value of a particular layer
-            before passing through the activation function
-
-        coef_grads : list, length = n_layers - 1
-            The ith element contains the amount of change used to update the
-            coefficient parameters of the ith layer in an iteration.
-
-        intercept_grads : list, length = n_layers - 1
-            The ith element contains the amount of change used to update the
-            intercept parameters of the ith layer in an iteration.
-
-        Returns
-        -------
-        loss : float
-        coef_grads : list, length = n_layers - 1
-        intercept_grads : list, length = n_layers - 1
-        """
         n_samples = X.shape[0]
 
-        # Forward propagate
         activations = self._forward_pass(activations)
 
-        # Get loss
         loss_func_name = self.loss
         if loss_func_name == "log_loss" and self.out_activation_ == "logistic":
             loss_func_name = "binary_log_loss"
         loss = LOSS_FUNCTIONS[loss_func_name](y, activations[-1])
-        # Add L2 regularization term to loss
         values = 0
         for s in self.coefs_:
             s = s.ravel()
             values += np.dot(s, s)
         loss += (0.5 * self.alpha) * values / n_samples
 
-        # Backward propagate
         last = self.n_layers_ - 2
 
-        # The calculation of delta[last] here works with following
-        # combinations of output activation and loss function:
-        # sigmoid and binary cross entropy, softmax and categorical cross
-        # entropy, and identity with squared loss
         deltas[last] = activations[-1] - y
 
-        # Compute gradient for the last layer
         self._compute_loss_grad(
             last, n_samples, activations, deltas, coef_grads, intercept_grads
         )
 
         inplace_derivative = DERIVATIVES[self.activation]
-        # Iterate over the hidden layers
         for i in range(self.n_layers_ - 2, 0, -1):
             deltas[i - 1] = safe_sparse_dot(deltas[i], self.coefs_[i].T)
             inplace_derivative(activations[i], deltas[i - 1])
@@ -360,26 +224,19 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
         return loss, coef_grads, intercept_grads
 
     def _initialize(self, y, layer_units, dtype):
-        # set all attributes, allocate weights etc for first call
-        # Initialize parameters
         self.n_iter_ = 0
         self.t_ = 0
         self.n_outputs_ = y.shape[1]
 
-        # Compute the number of layers
         self.n_layers_ = len(layer_units)
 
-        # Output for regression
         if not is_classifier(self):
             self.out_activation_ = "identity"
-        # Output for multi class
         elif self._label_binarizer.y_type_ == "multiclass":
             self.out_activation_ = "softmax"
-        # Output for binary class and multi-label
         else:
             self.out_activation_ = "logistic"
 
-        # Initialize coefficient and intercept layers
         self.coefs_ = []
         self.intercepts_ = []
 
@@ -403,14 +260,11 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                 self.best_validation_score_ = None
 
     def _init_coef(self, fan_in, fan_out, dtype):
-        # Use the initialization method recommended by
-        # Glorot et al.
         factor = 6.0
         if self.activation == "logistic":
             factor = 2.0
         init_bound = np.sqrt(factor / (fan_in + fan_out))
 
-        # Generate weights and bias:
         coef_init = self._random_state.uniform(
             -init_bound, init_bound, (fan_in, fan_out)
         )
@@ -420,7 +274,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
         return coef_init, intercept_init
 
     def _fit(self, X, y, incremental=False):
-        # Make sure self.hidden_layer_sizes is a list
         hidden_layer_sizes = self.hidden_layer_sizes
         if not hasattr(hidden_layer_sizes, "__iter__"):
             hidden_layer_sizes = [hidden_layer_sizes]
@@ -438,7 +291,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
 
         n_samples, n_features = X.shape
 
-        # Ensure y is 2D
         if y.ndim == 1:
             y = y.reshape((-1, 1))
 
@@ -446,14 +298,11 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
 
         layer_units = [n_features] + hidden_layer_sizes + [self.n_outputs_]
 
-        # check random state
         self._random_state = check_random_state(self.random_state)
 
         if first_pass:
-            # First time training the model
             self._initialize(y, layer_units, X.dtype)
 
-        # Initialize lists
         activations = [X] + [None] * (len(layer_units) - 1)
         deltas = [None] * (len(activations) - 1)
 
@@ -466,7 +315,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
             np.empty(n_fan_out_, dtype=X.dtype) for n_fan_out_ in layer_units[1:]
         ]
 
-        # Run the Stochastic optimization solver
         if self.solver in _STOCHASTIC_SOLVERS:
             self._fit_stochastic(
                 X,
@@ -479,13 +327,11 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                 incremental,
             )
 
-        # Run the LBFGS solver
         elif self.solver == "lbfgs":
             self._fit_lbfgs(
                 X, y, activations, deltas, coef_grads, intercept_grads, layer_units
             )
 
-        # validate parameter weights
         weights = chain(self.coefs_, self.intercepts_)
         if not all(np.isfinite(w).all() for w in weights):
             raise ValueError(
@@ -498,12 +344,10 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
     def _fit_lbfgs(
         self, X, y, activations, deltas, coef_grads, intercept_grads, layer_units
     ):
-        # Store meta information for the parameters
         self._coef_indptr = []
         self._intercept_indptr = []
         start = 0
 
-        # Save sizes and indices of coefficients for faster unpacking
         for i in range(self.n_layers_ - 1):
             n_fan_in, n_fan_out = layer_units[i], layer_units[i + 1]
 
@@ -511,13 +355,11 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
             self._coef_indptr.append((start, end, (n_fan_in, n_fan_out)))
             start = end
 
-        # Save sizes and indices of intercepts for faster unpacking
         for i in range(self.n_layers_ - 1):
             end = start + layer_units[i + 1]
             self._intercept_indptr.append((start, end))
             start = end
 
-        # Run LBFGS
         packed_coef_inter = _pack(self.coefs_, self.intercepts_)
 
         if self.verbose is True or self.verbose >= 1:
@@ -574,10 +416,8 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                     self.epsilon,
                 )
 
-        # early_stopping in partial_fit doesn't make sense
         early_stopping = self.early_stopping and not incremental
         if early_stopping:
-            # don't stratify in multilabel classification
             should_stratify = is_classifier(self) and self.n_outputs_ == 1
             stratify = y if should_stratify else None
             X, X_val, y, y_val = train_test_split(
@@ -609,9 +449,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
         try:
             for it in range(self.max_iter):
                 if self.shuffle:
-                    # Only shuffle the sample indices instead of X and y to
-                    # reduce the memory footprint. These indices will be used
-                    # to slice the X and y.
                     sample_idx = shuffle(sample_idx, random_state=self._random_state)
 
                 accumulated_loss = 0.0
@@ -636,7 +473,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                         batch_slice.stop - batch_slice.start
                     )
 
-                    # update weights
                     grads = coef_grads + intercept_grads
                     self._optimizer.update_params(params, grads)
 
@@ -648,16 +484,11 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                 if self.verbose:
                     print("Iteration %d, loss = %.8f" % (self.n_iter_, self.loss_))
 
-                # update no_improvement_count based on training loss or
-                # validation score according to early_stopping
                 self._update_no_improvement_count(early_stopping, X_val, y_val)
 
-                # for learning rate that needs to be updated at iteration end
                 self._optimizer.iteration_ends(self.t_)
 
                 if self._no_improvement_count > self.n_iter_no_change:
-                    # not better than last `n_iter_no_change` iterations by tol
-                    # stop or decrease learning rate
                     if early_stopping:
                         msg = (
                             "Validation score did not improve more than "
@@ -691,21 +522,16 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
             warnings.warn("Training interrupted by user.")
 
         if early_stopping:
-            # restore best weights
             self.coefs_ = self._best_coefs
             self.intercepts_ = self._best_intercepts
             self.validation_scores_ = self.validation_scores_
 
     def _update_no_improvement_count(self, early_stopping, X_val, y_val):
         if early_stopping:
-            # compute validation score, use that for stopping
             self.validation_scores_.append(self._score(X_val, y_val))
 
             if self.verbose:
                 print("Validation score: %f" % self.validation_scores_[-1])
-            # update best parameters
-            # use validation_scores_, not loss_curve_
-            # let's hope no-one overloads .score with mse
             last_valid_score = self.validation_scores_[-1]
 
             if last_valid_score < (self.best_validation_score_ + self.tol):
@@ -726,22 +552,6 @@ class BaseMultilayerPerceptron(BaseEstimator, metaclass=ABCMeta):
                 self.best_loss_ = self.loss_curve_[-1]
 
     def fit(self, X, y):
-        """Fit the model to data matrix X and target(s) y.
-
-        Parameters
-        ----------
-        X : ndarray or sparse matrix of shape (n_samples, n_features)
-            The input data.
-
-        y : ndarray of shape (n_samples,) or (n_samples, n_outputs)
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        Returns
-        -------
-        self : object
-            Returns a trained MLP model.
-        """
         self._validate_params()
 
         return self._fit(X, y, incremental=False)
@@ -1095,24 +905,6 @@ class MLPClassifier(ClassifierMixin, BaseMultilayerPerceptron):
         if y.ndim == 2 and y.shape[1] == 1:
             y = column_or_1d(y, warn=True)
 
-        # Matrix of actions to be taken under the possible combinations:
-        # The case that incremental == True and classes_ not defined is
-        # already checked by _check_partial_fit_first_call that is called
-        # in _partial_fit below.
-        # The cases are already grouped into the respective if blocks below.
-        #
-        # incremental warm_start classes_ def  action
-        #    0            0         0        define classes_
-        #    0            1         0        define classes_
-        #    0            0         1        redefine classes_
-        #
-        #    0            1         1        check compat warm_start
-        #    1            1         1        check compat warm_start
-        #
-        #    1            0         1        check compat last fit
-        #
-        # Note the reliance on short-circuiting here, so that the second
-        # or part implies that classes_ is defined.
         if (not hasattr(self, "classes_")) or (not self.warm_start and not incremental):
             self._label_binarizer = LabelBinarizer()
             self._label_binarizer.fit(y)
@@ -1132,29 +924,14 @@ class MLPClassifier(ClassifierMixin, BaseMultilayerPerceptron):
                     f"`self.classes_` has {self.classes_}. 'y' has {classes}."
                 )
 
-        # This downcast to bool is to prevent upcasting when working with
-        # float32 data
         y = self._label_binarizer.transform(y).astype(bool)
         return X, y
 
     def predict(self, X):
-        """Predict using the multi-layer perceptron classifier.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        y : ndarray, shape (n_samples,) or (n_samples, n_classes)
-            The predicted classes.
-        """
         check_is_fitted(self)
         return self._predict(X)
 
     def _predict(self, X, check_input=True):
-        """Private predict method with optional input validation"""
         y_pred = self._forward_pass_fast(X, check_input=check_input)
 
         if self.n_outputs_ == 1:
@@ -1163,35 +940,10 @@ class MLPClassifier(ClassifierMixin, BaseMultilayerPerceptron):
         return self._label_binarizer.inverse_transform(y_pred)
 
     def _score(self, X, y):
-        """Private score method without input validation"""
-        # Input validation would remove feature names, so we disable it
         return accuracy_score(y, self._predict(X, check_input=False))
 
     @available_if(lambda est: est._check_solver())
     def partial_fit(self, X, y, classes=None):
-        """Update the model with a single iteration over the given data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : array-like of shape (n_samples,)
-            The target values.
-
-        classes : array of shape (n_classes,), default=None
-            Classes across all calls to partial_fit.
-            Can be obtained via `np.unique(y_all)`, where y_all is the
-            target vector of the entire dataset.
-            This argument is required for the first call to partial_fit
-            and can be omitted in the subsequent calls.
-            Note that y doesn't need to contain all labels in `classes`.
-
-        Returns
-        -------
-        self : object
-            Trained MLP model.
-        """
         if not hasattr(self, "coefs_"):
             self._validate_params()
 
@@ -1205,37 +957,10 @@ class MLPClassifier(ClassifierMixin, BaseMultilayerPerceptron):
         return self._fit(X, y, incremental=True)
 
     def predict_log_proba(self, X):
-        """Return the log of probability estimates.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        log_y_prob : ndarray of shape (n_samples, n_classes)
-            The predicted log-probability of the sample for each class
-            in the model, where classes are ordered as they are in
-            `self.classes_`. Equivalent to `log(predict_proba(X))`.
-        """
         y_prob = self.predict_proba(X)
         return np.log(y_prob, out=y_prob)
 
     def predict_proba(self, X):
-        """Probability estimates.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        y_prob : ndarray of shape (n_samples, n_classes)
-            The predicted probability of the sample for each class in the
-            model, where classes are ordered as they are in `self.classes_`.
-        """
         check_is_fitted(self)
         y_pred = self._forward_pass_fast(X)
 
@@ -1579,31 +1304,16 @@ class MLPRegressor(RegressorMixin, BaseMultilayerPerceptron):
         )
 
     def predict(self, X):
-        """Predict using the multi-layer perceptron model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples, n_outputs)
-            The predicted values.
-        """
         check_is_fitted(self)
         return self._predict(X)
 
     def _predict(self, X, check_input=True):
-        """Private predict method with optional input validation"""
         y_pred = self._forward_pass_fast(X, check_input=check_input)
         if y_pred.shape[1] == 1:
             return y_pred.ravel()
         return y_pred
 
     def _score(self, X, y):
-        """Private score method without input validation"""
-        # Input validation would remove feature names, so we disable it
         y_pred = self._predict(X, check_input=False)
         return r2_score(y, y_pred)
 
@@ -1623,21 +1333,6 @@ class MLPRegressor(RegressorMixin, BaseMultilayerPerceptron):
 
     @available_if(lambda est: est._check_solver)
     def partial_fit(self, X, y):
-        """Update the model with a single iteration over the given data.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data.
-
-        y : ndarray of shape (n_samples,)
-            The target values.
-
-        Returns
-        -------
-        self : object
-            Trained MLP model.
-        """
         if not hasattr(self, "coefs_"):
             self._validate_params()
 

@@ -17,7 +17,6 @@ from sklearn.preprocessing import MaxAbsScaler, StandardScaler
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import train_test_split
 
-# memory location for caching datasets
 M = Memory(location=str(Path(__file__).resolve().parent / "cache"))
 
 
@@ -140,7 +139,6 @@ def _olivetti_faces_dataset():
     faces = dataset.data
     n_samples, n_features = faces.shape
     faces_centered = faces - faces.mean(axis=0)
-    # local centering
     faces_centered -= faces_centered.mean(axis=1).reshape(n_samples, -1)
     X = faces_centered
 

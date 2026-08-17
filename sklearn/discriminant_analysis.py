@@ -1,13 +1,5 @@
-"""
-Linear Discriminant Analysis and Quadratic Discriminant Analysis
-"""
 
-# Authors: Clemens Brunner
-#          Martin Billinger
-#          Matthieu Perrot
-#          Mathieu Blondel
 
-# License: BSD 3-Clause
 
 import warnings
 import numpy as np
@@ -32,44 +24,13 @@ __all__ = ["LinearDiscriminantAnalysis", "QuadraticDiscriminantAnalysis"]
 
 
 def _cov(X, shrinkage=None, covariance_estimator=None):
-    """Estimate covariance matrix (using optional covariance_estimator).
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Input data.
-
-    shrinkage : {'empirical', 'auto'} or float, default=None
-        Shrinkage parameter, possible values:
-          - None or 'empirical': no shrinkage (default).
-          - 'auto': automatic shrinkage using the Ledoit-Wolf lemma.
-          - float between 0 and 1: fixed shrinkage parameter.
-
-        Shrinkage parameter is ignored if  `covariance_estimator`
-        is not None.
-
-    covariance_estimator : estimator, default=None
-        If not None, `covariance_estimator` is used to estimate
-        the covariance matrices instead of relying on the empirical
-        covariance estimator (with potential shrinkage).
-        The object should have a fit method and a ``covariance_`` attribute
-        like the estimators in :mod:`sklearn.covariance``.
-        if None the shrinkage parameter drives the estimate.
-
-        .. versionadded:: 0.24
-
-    Returns
-    -------
-    s : ndarray of shape (n_features, n_features)
-        Estimated covariance matrix.
-    """
     if covariance_estimator is None:
         shrinkage = "empirical" if shrinkage is None else shrinkage
         if isinstance(shrinkage, str):
             if shrinkage == "auto":
-                sc = StandardScaler()  # standardize features
+                sc = StandardScaler()
                 X = sc.fit_transform(X)
                 s = ledoit_wolf(X)[0]
-                # rescale
                 s = sc.scale_[:, np.newaxis] * s * sc.scale_[np.newaxis, :]
             elif shrinkage == "empirical":
                 s = empirical_covariance(X)
@@ -92,21 +53,6 @@ def _cov(X, shrinkage=None, covariance_estimator=None):
 
 
 def _class_means(X, y):
-    """Compute class means.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Input data.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_targets)
-        Target values.
-
-    Returns
-    -------
-    means : array-like of shape (n_classes, n_features)
-        Class means.
-    """
     xp, is_array_api = get_namespace(X)
     classes, y = xp.unique_inverse(y)
     means = xp.zeros(shape=(classes.shape[0], X.shape[1]))
@@ -115,8 +61,6 @@ def _class_means(X, y):
         for i in range(classes.shape[0]):
             means[i, :] = xp.mean(X[y == i], axis=0)
     else:
-        # TODO: Explore the choice of using bincount + add.at as it seems sub optimal
-        # from a performance-wise
         cnt = np.bincount(y)
         np.add.at(means, y, X)
         means /= cnt[:, None]
@@ -124,44 +68,6 @@ def _class_means(X, y):
 
 
 def _class_cov(X, y, priors, shrinkage=None, covariance_estimator=None):
-    """Compute weighted within-class covariance matrix.
-
-    The per-class covariance are weighted by the class priors.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_features)
-        Input data.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_targets)
-        Target values.
-
-    priors : array-like of shape (n_classes,)
-        Class priors.
-
-    shrinkage : 'auto' or float, default=None
-        Shrinkage parameter, possible values:
-          - None: no shrinkage (default).
-          - 'auto': automatic shrinkage using the Ledoit-Wolf lemma.
-          - float between 0 and 1: fixed shrinkage parameter.
-
-        Shrinkage parameter is ignored if `covariance_estimator` is not None.
-
-    covariance_estimator : estimator, default=None
-        If not None, `covariance_estimator` is used to estimate
-        the covariance matrices instead of relying the empirical
-        covariance estimator (with potential shrinkage).
-        The object should have a fit method and a ``covariance_`` attribute
-        like the estimators in sklearn.covariance.
-        If None, the shrinkage parameter drives the estimate.
-
-        .. versionadded:: 0.24
-
-    Returns
-    -------
-    cov : array-like of shape (n_features, n_features)
-        Weighted within-class covariance matrix
-    """
     classes = np.unique(y)
     cov = np.zeros(shape=(X.shape[1], X.shape[1]))
     for idx, group in enumerate(classes):
@@ -346,57 +252,11 @@ class LinearDiscriminantAnalysis(
         self.shrinkage = shrinkage
         self.priors = priors
         self.n_components = n_components
-        self.store_covariance = store_covariance  # used only in svd solver
-        self.tol = tol  # used only in svd solver
+        self.store_covariance = store_covariance
+        self.tol = tol
         self.covariance_estimator = covariance_estimator
 
     def _solve_lstsq(self, X, y, shrinkage, covariance_estimator):
-        """Least squares solver.
-
-        The least squares solver computes a straightforward solution of the
-        optimal decision rule based directly on the discriminant functions. It
-        can only be used for classification (with any covariance estimator),
-        because
-        estimation of eigenvectors is not performed. Therefore, dimensionality
-        reduction with the transform is not supported.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_classes)
-            Target values.
-
-        shrinkage : 'auto', float or None
-            Shrinkage parameter, possible values:
-              - None: no shrinkage.
-              - 'auto': automatic shrinkage using the Ledoit-Wolf lemma.
-              - float between 0 and 1: fixed shrinkage parameter.
-
-            Shrinkage parameter is ignored if  `covariance_estimator` i
-            not None
-
-        covariance_estimator : estimator, default=None
-            If not None, `covariance_estimator` is used to estimate
-            the covariance matrices instead of relying the empirical
-            covariance estimator (with potential shrinkage).
-            The object should have a fit method and a ``covariance_`` attribute
-            like the estimators in sklearn.covariance.
-            if None the shrinkage parameter drives the estimate.
-
-            .. versionadded:: 0.24
-
-        Notes
-        -----
-        This solver is based on [1]_, section 2.6.2, pp. 39-41.
-
-        References
-        ----------
-        .. [1] R. O. Duda, P. E. Hart, D. G. Stork. Pattern Classification
-           (Second Edition). John Wiley & Sons, Inc., New York, 2001. ISBN
-           0-471-05669-3.
-        """
         self.means_ = _class_means(X, y)
         self.covariance_ = _class_cov(
             X, y, self.priors_, shrinkage, covariance_estimator
@@ -407,64 +267,20 @@ class LinearDiscriminantAnalysis(
         )
 
     def _solve_eigen(self, X, y, shrinkage, covariance_estimator):
-        """Eigenvalue solver.
-
-        The eigenvalue solver computes the optimal solution of the Rayleigh
-        coefficient (basically the ratio of between class scatter to within
-        class scatter). This solver supports both classification and
-        dimensionality reduction (with any covariance estimator).
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-
-        shrinkage : 'auto', float or None
-            Shrinkage parameter, possible values:
-              - None: no shrinkage.
-              - 'auto': automatic shrinkage using the Ledoit-Wolf lemma.
-              - float between 0 and 1: fixed shrinkage constant.
-
-            Shrinkage parameter is ignored if  `covariance_estimator` i
-            not None
-
-        covariance_estimator : estimator, default=None
-            If not None, `covariance_estimator` is used to estimate
-            the covariance matrices instead of relying the empirical
-            covariance estimator (with potential shrinkage).
-            The object should have a fit method and a ``covariance_`` attribute
-            like the estimators in sklearn.covariance.
-            if None the shrinkage parameter drives the estimate.
-
-            .. versionadded:: 0.24
-
-        Notes
-        -----
-        This solver is based on [1]_, section 3.8.3, pp. 121-124.
-
-        References
-        ----------
-        .. [1] R. O. Duda, P. E. Hart, D. G. Stork. Pattern Classification
-           (Second Edition). John Wiley & Sons, Inc., New York, 2001. ISBN
-           0-471-05669-3.
-        """
         self.means_ = _class_means(X, y)
         self.covariance_ = _class_cov(
             X, y, self.priors_, shrinkage, covariance_estimator
         )
 
-        Sw = self.covariance_  # within scatter
-        St = _cov(X, shrinkage, covariance_estimator)  # total scatter
-        Sb = St - Sw  # between scatter
+        Sw = self.covariance_
+        St = _cov(X, shrinkage, covariance_estimator)
+        Sb = St - Sw
 
         evals, evecs = linalg.eigh(Sb, Sw)
         self.explained_variance_ratio_ = np.sort(evals / np.sum(evals))[::-1][
             : self._max_components
         ]
-        evecs = evecs[:, np.argsort(evals)[::-1]]  # sort eigenvectors
+        evecs = evecs[:, np.argsort(evals)[::-1]]
 
         self.scalings_ = evecs
         self.coef_ = np.dot(self.means_, evecs).dot(evecs.T)
@@ -473,16 +289,6 @@ class LinearDiscriminantAnalysis(
         )
 
     def _solve_svd(self, X, y):
-        """SVD solver.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target values.
-        """
         xp, is_array_api = get_namespace(X)
 
         if is_array_api:
@@ -506,30 +312,20 @@ class LinearDiscriminantAnalysis(
 
         Xc = xp.concat(Xc, axis=0)
 
-        # 1) within (univariate) scaling by with classes std-dev
         std = xp.std(Xc, axis=0)
-        # avoid division by zero in normalization
         std[std == 0] = 1.0
         fac = xp.asarray(1.0 / (n_samples - n_classes))
 
-        # 2) Within variance scaling
         X = xp.sqrt(fac) * (Xc / std)
-        # SVD of centered (within)scaled data
         U, S, Vt = svd(X, full_matrices=False)
 
         rank = xp.sum(xp.astype(S > self.tol, xp.int32))
-        # Scaling of within covariance is: V' 1/S
         scalings = (Vt[:rank, :] / std).T / S[:rank]
         fac = 1.0 if n_classes == 1 else 1.0 / (n_classes - 1)
 
-        # 3) Between variance scaling
-        # Scale weighted centers
         X = (
             (xp.sqrt((n_samples * self.priors_) * fac)) * (self.means_ - self.xbar_).T
         ).T @ scalings
-        # Centers are living in a space with n_classes-1 dim (maximum)
-        # Use SVD to find projection in the space spanned by the
-        # (n_classes) centers
         _, S, Vt = svd(X, full_matrices=False)
 
         if self._max_components == 0:
@@ -547,27 +343,6 @@ class LinearDiscriminantAnalysis(
         self.intercept_ -= self.xbar_ @ self.coef_.T
 
     def fit(self, X, y):
-        """Fit the Linear Discriminant Analysis model.
-
-           .. versionchanged:: 0.19
-              *store_covariance* has been moved to main constructor.
-
-           .. versionchanged:: 0.19
-              *tol* has been moved to main constructor.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
         xp, _ = get_namespace(X)
@@ -584,8 +359,8 @@ class LinearDiscriminantAnalysis(
                 "The number of samples must be more than the number of classes."
             )
 
-        if self.priors is None:  # estimate priors from sample
-            _, cnts = xp.unique_counts(y)  # non-negative ints
+        if self.priors is None:
+            _, cnts = xp.unique_counts(y)
             self.priors_ = xp.astype(cnts, xp.float64) / float(y.shape[0])
         else:
             self.priors_ = xp.asarray(self.priors)
@@ -597,8 +372,6 @@ class LinearDiscriminantAnalysis(
             warnings.warn("The priors do not sum to 1. Renormalizing", UserWarning)
             self.priors_ = self.priors_ / self.priors_.sum()
 
-        # Maximum number of components no matter what n_components is
-        # specified:
         max_components = min(n_classes - 1, X.shape[1])
 
         if self.n_components is None:
@@ -634,7 +407,7 @@ class LinearDiscriminantAnalysis(
                 shrinkage=self.shrinkage,
                 covariance_estimator=self.covariance_estimator,
             )
-        if self.classes_.size == 2:  # treat binary case as a special case
+        if self.classes_.size == 2:
             coef_ = xp.asarray(self.coef_[1, :] - self.coef_[0, :], dtype=X.dtype)
             self.coef_ = xp.reshape(coef_, (1, -1))
             intercept_ = xp.asarray(
@@ -645,20 +418,6 @@ class LinearDiscriminantAnalysis(
         return self
 
     def transform(self, X):
-        """Project data to maximize class separation.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_components) or \
-            (n_samples, min(rank, n_components))
-            Transformed data. In the case of the 'svd' solver, the shape
-            is (n_samples, min(rank, n_components)).
-        """
         if self.solver == "lsqr":
             raise NotImplementedError(
                 "transform not implemented for 'lsqr' solver (use 'svd' or 'eigen')."
@@ -675,18 +434,6 @@ class LinearDiscriminantAnalysis(
         return X_new[:, : self._max_components]
 
     def predict_proba(self, X):
-        """Estimate probability.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples, n_classes)
-            Estimated probabilities.
-        """
         check_is_fitted(self)
         xp, is_array_api = get_namespace(X)
         decision = self.decision_function(X)
@@ -697,18 +444,6 @@ class LinearDiscriminantAnalysis(
             return softmax(decision)
 
     def predict_log_proba(self, X):
-        """Estimate log probability.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples, n_classes)
-            Estimated log probabilities.
-        """
         xp, _ = get_namespace(X)
         prediction = self.predict_proba(X)
 
@@ -716,33 +451,12 @@ class LinearDiscriminantAnalysis(
         if hasattr(info, "smallest_normal"):
             smallest_normal = info.smallest_normal
         else:
-            # smallest_normal was introduced in NumPy 1.22
             smallest_normal = info.tiny
 
         prediction[prediction == 0.0] += smallest_normal
         return xp.log(prediction)
 
     def decision_function(self, X):
-        """Apply decision function to an array of samples.
-
-        The decision function is equal (up to a constant factor) to the
-        log-posterior of the model, i.e. `log p(y = k | x)`. In a binary
-        classification setting this instead corresponds to the difference
-        `log p(y = 1 | x) - log p(y = 0 | x)`. See :ref:`lda_qda_math`.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Array of samples (test vectors).
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples,) or (n_samples, n_classes)
-            Decision function values related to each class, per sample.
-            In the two-class case, the shape is (n_samples,), giving the
-            log likelihood ratio of the positive class.
-        """
-        # Only override for the doc
         return super().decision_function(X)
 
 
@@ -863,29 +577,6 @@ class QuadraticDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
         self.tol = tol
 
     def fit(self, X, y):
-        """Fit the model according to the given training data and parameters.
-
-            .. versionchanged:: 0.19
-               ``store_covariances`` has been moved to main constructor as
-               ``store_covariance``
-
-            .. versionchanged:: 0.19
-               ``tol`` has been moved to main constructor.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples,)
-            Target values (integers).
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         X, y = self._validate_data(X, y)
         check_classification_targets(y)
@@ -919,7 +610,6 @@ class QuadraticDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
                     % str(self.classes_[ind])
                 )
             Xgc = Xg - meang
-            # Xgc = U * S * V.T
             _, S, Vt = np.linalg.svd(Xgc, full_matrices=False)
             rank = np.sum(S > self.tol)
             if rank < n_features:
@@ -927,7 +617,6 @@ class QuadraticDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
             S2 = (S**2) / (len(Xg) - 1)
             S2 = ((1 - self.reg_param) * S2) + self.reg_param
             if self.store_covariance or store_covariance:
-                # cov = V * (S^2 / (n-1)) * V.T
                 cov.append(np.dot(S2 * Vt.T, Vt))
             scalings.append(S2)
             rotations.append(Vt.T)
@@ -939,7 +628,6 @@ class QuadraticDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
         return self
 
     def _decision_function(self, X):
-        # return log posterior, see eq (4.12) p. 110 of the ESL.
         check_is_fitted(self)
 
         X = self._validate_data(X, reset=False)
@@ -950,89 +638,26 @@ class QuadraticDiscriminantAnalysis(ClassifierMixin, BaseEstimator):
             Xm = X - self.means_[i]
             X2 = np.dot(Xm, R * (S ** (-0.5)))
             norm2.append(np.sum(X2**2, axis=1))
-        norm2 = np.array(norm2).T  # shape = [len(X), n_classes]
+        norm2 = np.array(norm2).T
         u = np.asarray([np.sum(np.log(s)) for s in self.scalings_])
         return -0.5 * (norm2 + u) + np.log(self.priors_)
 
     def decision_function(self, X):
-        """Apply decision function to an array of samples.
-
-        The decision function is equal (up to a constant factor) to the
-        log-posterior of the model, i.e. `log p(y = k | x)`. In a binary
-        classification setting this instead corresponds to the difference
-        `log p(y = 1 | x) - log p(y = 0 | x)`. See :ref:`lda_qda_math`.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Array of samples (test vectors).
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples,) or (n_samples, n_classes)
-            Decision function values related to each class, per sample.
-            In the two-class case, the shape is (n_samples,), giving the
-            log likelihood ratio of the positive class.
-        """
         dec_func = self._decision_function(X)
-        # handle special case of two classes
         if len(self.classes_) == 2:
             return dec_func[:, 1] - dec_func[:, 0]
         return dec_func
 
     def predict(self, X):
-        """Perform classification on an array of test vectors X.
-
-        The predicted class C for each sample in X is returned.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Vector to be scored, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples,)
-            Estimated probabilities.
-        """
         d = self._decision_function(X)
         y_pred = self.classes_.take(d.argmax(1))
         return y_pred
 
     def predict_proba(self, X):
-        """Return posterior probabilities of classification.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Array of samples/test vectors.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples, n_classes)
-            Posterior probabilities of classification per class.
-        """
         values = self._decision_function(X)
-        # compute the likelihood of the underlying gaussian models
-        # up to a multiplicative constant.
         likelihood = np.exp(values - values.max(axis=1)[:, np.newaxis])
-        # compute posterior probabilities
         return likelihood / likelihood.sum(axis=1)[:, np.newaxis]
 
     def predict_log_proba(self, X):
-        """Return log of posterior probabilities of classification.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Array of samples/test vectors.
-
-        Returns
-        -------
-        C : ndarray of shape (n_samples, n_classes)
-            Posterior log-probabilities of classification per class.
-        """
-        # XXX : can do better to avoid precision overflows
         probas_ = self.predict_proba(X)
         return np.log(probas_)

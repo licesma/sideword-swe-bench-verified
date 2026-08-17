@@ -1,23 +1,4 @@
-"""
-====================================================================
-One-Class SVM versus One-Class SVM using Stochastic Gradient Descent
-====================================================================
-
-This example shows how to approximate the solution of
-:class:`sklearn.svm.OneClassSVM` in the case of an RBF kernel with
-:class:`sklearn.linear_model.SGDOneClassSVM`, a Stochastic Gradient Descent
-(SGD) version of the One-Class SVM. A kernel approximation is first used in
-order to apply :class:`sklearn.linear_model.SGDOneClassSVM` which implements a
-linear One-Class SVM using SGD.
-
-Note that :class:`sklearn.linear_model.SGDOneClassSVM` scales linearly with
-the number of samples whereas the complexity of a kernelized
-:class:`sklearn.svm.OneClassSVM` is at best quadratic with respect to the
-number of samples. It is not the purpose of this example to illustrate the
-benefits of such an approximation in terms of computation time but rather to
-show that we obtain similar results on a toy dataset.
-
-"""  # noqa: E501
+# noqa: E501
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -34,22 +15,17 @@ matplotlib.rc("font", **font)
 random_state = 42
 rng = np.random.RandomState(random_state)
 
-# Generate train data
 X = 0.3 * rng.randn(500, 2)
 X_train = np.r_[X + 2, X - 2]
-# Generate some regular novel observations
 X = 0.3 * rng.randn(20, 2)
 X_test = np.r_[X + 2, X - 2]
-# Generate some abnormal novel observations
 X_outliers = rng.uniform(low=-4, high=4, size=(20, 2))
 
 xx, yy = np.meshgrid(np.linspace(-4.5, 4.5, 50), np.linspace(-4.5, 4.5, 50))
 
-# OCSVM hyperparameters
 nu = 0.05
 gamma = 2.0
 
-# Fit the One-Class SVM
 clf = OneClassSVM(gamma=gamma, kernel="rbf", nu=nu)
 clf.fit(X_train)
 y_pred_train = clf.predict(X_train)
@@ -63,7 +39,6 @@ Z = clf.decision_function(np.c_[xx.ravel(), yy.ravel()])
 Z = Z.reshape(xx.shape)
 
 
-# Fit the One-Class SVM using a kernel approximation and SGD
 transform = Nystroem(gamma=gamma, random_state=random_state)
 clf_sgd = SGDOneClassSVM(
     nu=nu, shuffle=True, fit_intercept=True, random_state=random_state, tol=1e-4
@@ -80,7 +55,6 @@ n_error_outliers_sgd = y_pred_outliers_sgd[y_pred_outliers_sgd == 1].size
 Z_sgd = pipe_sgd.decision_function(np.c_[xx.ravel(), yy.ravel()])
 Z_sgd = Z_sgd.reshape(xx.shape)
 
-# plot the level sets of the decision function
 plt.figure(figsize=(9, 6))
 plt.title("One Class SVM")
 plt.contourf(xx, yy, Z, levels=np.linspace(Z.min(), 0, 7), cmap=plt.cm.PuBu)

@@ -1,4 +1,3 @@
-"""Permutation importance for estimators."""
 import numbers
 import numpy as np
 
@@ -29,15 +28,8 @@ def _calculate_permutation_scores(
     scorer,
     max_samples,
 ):
-    """Calculate score when `col_idx` is permuted."""
     random_state = check_random_state(random_state)
 
-    # Work on a copy of X to ensure thread-safety in case of threading based
-    # parallelism. Furthermore, making a copy is also useful when the joblib
-    # backend is 'loky' (default) or the old 'multiprocessing': in those cases,
-    # if X is large it will be automatically be backed by a readonly memory map
-    # (memmap). X.copy() on the other hand is always guaranteed to return a
-    # writable data-structure whose columns can be shuffled inplace.
     if max_samples < X.shape[0]:
         row_indices = _generate_indices(
             random_state=random_state,
@@ -71,26 +63,6 @@ def _calculate_permutation_scores(
 
 
 def _create_importances_bunch(baseline_score, permuted_score):
-    """Compute the importances as the decrease in score.
-
-    Parameters
-    ----------
-    baseline_score : ndarray of shape (n_features,)
-        The baseline score without permutation.
-    permuted_score : ndarray of shape (n_features, n_repeats)
-        The permuted scores for the `n` repetitions.
-
-    Returns
-    -------
-    importances : :class:`~sklearn.utils.Bunch`
-        Dictionary-like object, with the following attributes.
-        importances_mean : ndarray, shape (n_features, )
-            Mean of feature importance over `n_repeats`.
-        importances_std : ndarray, shape (n_features, )
-            Standard deviation over `n_repeats`.
-        importances : ndarray, shape (n_features, n_repeats)
-            Raw permutation importance scores.
-    """
     importances = baseline_score - permuted_score
     return Bunch(
         importances_mean=np.mean(importances, axis=1),
@@ -232,11 +204,6 @@ def permutation_importance(
     if not hasattr(X, "iloc"):
         X = check_array(X, force_all_finite="allow-nan", dtype=None)
 
-    # Precompute random seed from the random state to be used
-    # to get a fresh independent RandomState instance for each
-    # parallel call to _calculate_permutation_scores, irrespective of
-    # the fact that variables are shared or not depending on the active
-    # joblib backend (sequential, thread-based or process-based).
     random_state = check_random_state(random_state)
     random_seed = random_state.randint(np.iinfo(np.int32).max + 1)
 
@@ -274,7 +241,6 @@ def permutation_importance(
         return {
             name: _create_importances_bunch(
                 baseline_score[name],
-                # unpack the permuted scores
                 np.array([scores[col_idx][name] for col_idx in range(X.shape[1])]),
             )
             for name in baseline_score

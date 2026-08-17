@@ -1,14 +1,4 @@
-"""
-The :mod:`sklearn.model_selection._validation` module includes classes and
-functions to validate the model.
-"""
 
-# Author: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#         Gael Varoquaux <gael.varoquaux@normalesup.org>
-#         Olivier Grisel <olivier.grisel@ensta.org>
-#         Raghav RV <rvraghav93@gmail.com>
-#         Michal Karbownik <michakarbownik@gmail.com>
-# License: BSD 3 clause
 
 
 import warnings
@@ -260,8 +250,6 @@ def cross_validate(
     else:
         scorers = _check_multimetric_scoring(estimator, scoring)
 
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     parallel = Parallel(n_jobs=n_jobs, verbose=verbose, pre_dispatch=pre_dispatch)
     results = parallel(
         delayed(_fit_and_score)(
@@ -284,9 +272,6 @@ def cross_validate(
 
     _warn_or_raise_about_fit_failures(results, error_score)
 
-    # For callabe scoring, the return type is only know after calling. If the
-    # return type is a dictionary, the error scores can now be inserted with
-    # the correct key.
     if callable(scoring):
         _insert_error_scores(results, error_score)
 
@@ -313,11 +298,6 @@ def cross_validate(
 
 
 def _insert_error_scores(results, error_score):
-    """Insert error in `results` by replacing them inplace with `error_score`.
-
-    This only applies to multimetric scores because `_fit_and_score` will
-    handle the single metric case.
-    """
     successful_score = None
     failed_indices = []
     for i, result in enumerate(results):
@@ -335,11 +315,8 @@ def _insert_error_scores(results, error_score):
 
 
 def _normalize_score_results(scores, scaler_score_key="score"):
-    """Creates a scoring dictionary based on the type of `scores`"""
     if isinstance(scores[0], dict):
-        # multimetric scoring
         return _aggregate_score_dicts(scores)
-    # scaler
     return {scaler_score_key: scores}
 
 
@@ -509,7 +486,6 @@ def cross_val_score(
     >>> print(cross_val_score(lasso, X, y, cv=3))
     [0.3315057  0.08022103 0.03531816]
     """
-    # To ensure multimetric format is not supported
     scorer = check_scoring(estimator, scoring=scoring)
 
     cv_results = cross_validate(
@@ -548,93 +524,6 @@ def _fit_and_score(
     error_score=np.nan,
 ):
 
-    """Fit estimator and compute scores for a given dataset split.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    X : array-like of shape (n_samples, n_features)
-        The data to fit.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_outputs) or None
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    scorer : A single callable or dict mapping scorer name to the callable
-        If it is a single callable, the return value for ``train_scores`` and
-        ``test_scores`` is a single float.
-
-        For a dict, it should be one mapping the scorer name to the scorer
-        callable object / function.
-
-        The callable object / fn should have signature
-        ``scorer(estimator, X, y)``.
-
-    train : array-like of shape (n_train_samples,)
-        Indices of training samples.
-
-    test : array-like of shape (n_test_samples,)
-        Indices of test samples.
-
-    verbose : int
-        The verbosity level.
-
-    error_score : 'raise' or numeric, default=np.nan
-        Value to assign to the score if an error occurs in estimator fitting.
-        If set to 'raise', the error is raised.
-        If a numeric value is given, FitFailedWarning is raised.
-
-    parameters : dict or None
-        Parameters to be set on the estimator.
-
-    fit_params : dict or None
-        Parameters that will be passed to ``estimator.fit``.
-
-    return_train_score : bool, default=False
-        Compute and return score on training set.
-
-    return_parameters : bool, default=False
-        Return parameters that has been used for the estimator.
-
-    split_progress : {list, tuple} of int, default=None
-        A list or tuple of format (<current_split_id>, <total_num_of_splits>).
-
-    candidate_progress : {list, tuple} of int, default=None
-        A list or tuple of format
-        (<current_candidate_id>, <total_number_of_candidates>).
-
-    return_n_test_samples : bool, default=False
-        Whether to return the ``n_test_samples``.
-
-    return_times : bool, default=False
-        Whether to return the fit/score times.
-
-    return_estimator : bool, default=False
-        Whether to return the fitted estimator.
-
-    Returns
-    -------
-    result : dict with the following attributes
-        train_scores : dict of scorer name -> float
-            Score on training set (for all the scorers),
-            returned only if `return_train_score` is `True`.
-        test_scores : dict of scorer name -> float
-            Score on testing set (for all the scorers).
-        n_test_samples : int
-            Number of test samples.
-        fit_time : float
-            Time spent for fitting in seconds.
-        score_time : float
-            Time spent for scoring in seconds.
-        parameters : dict or None
-            The parameters that have been evaluated.
-        estimator : estimator object
-            The fitted estimator.
-        fit_error : str or None
-            Traceback str if the fit failed, None if the fit succeeded.
-    """
     if not isinstance(error_score, numbers.Number) and error_score != "raise":
         raise ValueError(
             "error_score must be the string 'raise' or a numeric value. "
@@ -653,20 +542,16 @@ def _fit_and_score(
         if parameters is None:
             params_msg = ""
         else:
-            sorted_keys = sorted(parameters)  # Ensure deterministic o/p
+            sorted_keys = sorted(parameters)
             params_msg = ", ".join(f"{k}={parameters[k]}" for k in sorted_keys)
     if verbose > 9:
         start_msg = f"[CV{progress_msg}] START {params_msg}"
         print(f"{start_msg}{(80 - len(start_msg)) * '.'}")
 
-    # Adjust length of sample weights
     fit_params = fit_params if fit_params is not None else {}
     fit_params = _check_fit_params(X, fit_params, train)
 
     if parameters is not None:
-        # clone after setting parameters in case any parameters
-        # are estimators (like pipeline steps)
-        # because pipeline doesn't clone steps in fit
         cloned_parameters = {}
         for k, v in parameters.items():
             cloned_parameters[k] = clone(v, safe=False)
@@ -686,7 +571,6 @@ def _fit_and_score(
             estimator.fit(X_train, y_train, **fit_params)
 
     except Exception:
-        # Note fit time as time until error
         fit_time = time.time() - start_time
         score_time = 0.0
         if error_score == "raise":
@@ -730,7 +614,6 @@ def _fit_and_score(
                     result_msg += f"{test_scores:.3f}"
         result_msg += f" total time={logger.short_format_time(total_time)}"
 
-        # Right align the result_msg
         end_msg += "." * (80 - len(end_msg) - len(result_msg))
         end_msg += result_msg
         print(end_msg)
@@ -751,13 +634,7 @@ def _fit_and_score(
 
 
 def _score(estimator, X_test, y_test, scorer, error_score="raise"):
-    """Compute the score(s) of an estimator on a given test set.
-
-    Will return a dict of floats if `scorer` is a dict, otherwise a single
-    float is returned.
-    """
     if isinstance(scorer, dict):
-        # will cache method calls if needed. scorer() returns a dict
         scorer = _MultimetricScorer(scorers=scorer, raise_exc=(error_score == "raise"))
 
     try:
@@ -767,8 +644,6 @@ def _score(estimator, X_test, y_test, scorer, error_score="raise"):
             scores = scorer(estimator, X_test, y_test)
     except Exception:
         if isinstance(scorer, _MultimetricScorer):
-            # If `_MultimetricScorer` raises exception, the `error_score`
-            # parameter is equal to "raise".
             raise
         else:
             if error_score == "raise":
@@ -782,13 +657,11 @@ def _score(estimator, X_test, y_test, scorer, error_score="raise"):
                     UserWarning,
                 )
 
-    # Check non-raised error messages in `_MultimetricScorer`
     if isinstance(scorer, _MultimetricScorer):
         exception_messages = [
             (name, str_e) for name, str_e in scores.items() if isinstance(str_e, str)
         ]
         if exception_messages:
-            # error_score != "raise"
             for name, str_e in exception_messages:
                 scores[name] = error_score
                 warnings.warn(
@@ -803,15 +676,13 @@ def _score(estimator, X_test, y_test, scorer, error_score="raise"):
         for name, score in scores.items():
             if hasattr(score, "item"):
                 with suppress(ValueError):
-                    # e.g. unwrap memmapped scalars
                     score = score.item()
             if not isinstance(score, numbers.Number):
                 raise ValueError(error_msg % (score, type(score), name))
             scores[name] = score
-    else:  # scalar
+    else:
         if hasattr(scores, "item"):
             with suppress(ValueError):
-                # e.g. unwrap memmapped scalars
                 scores = scores.item()
         if not isinstance(scores, numbers.Number):
             raise ValueError(error_msg % (scores, type(scores), scorer))
@@ -963,8 +834,6 @@ def cross_val_predict(
     if not _check_is_permutation(test_indices, _num_samples(X)):
         raise ValueError("cross_val_predict only works for partitions")
 
-    # If classification methods produce multiple columns of output,
-    # we need to manually encode classes to ensure consistent column ordering.
     encode = (
         method in ["decision_function", "predict_proba", "predict_log_proba"]
         and y is not None
@@ -980,8 +849,6 @@ def cross_val_predict(
                 y_enc[:, i_label] = LabelEncoder().fit_transform(y[:, i_label])
             y = y_enc
 
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     parallel = Parallel(n_jobs=n_jobs, verbose=verbose, pre_dispatch=pre_dispatch)
     predictions = parallel(
         delayed(_fit_and_predict)(
@@ -996,10 +863,6 @@ def cross_val_predict(
     if sp.issparse(predictions[0]):
         predictions = sp.vstack(predictions, format=predictions[0].format)
     elif encode and isinstance(predictions[0], list):
-        # `predictions` is a list of method outputs from each fold.
-        # If each of those is also a list, then treat this as a
-        # multioutput-multiclass task. We need to separately concatenate
-        # the method outputs for each label into an `n_labels` long list.
         n_labels = y.shape[1]
         concat_pred = []
         for i_label in range(n_labels):
@@ -1016,46 +879,6 @@ def cross_val_predict(
 
 
 def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params, method):
-    """Fit estimator and predict values for a given dataset split.
-
-    Read more in the :ref:`User Guide <cross_validation>`.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit' and 'predict'
-        The object to use to fit the data.
-
-    X : array-like of shape (n_samples, n_features)
-        The data to fit.
-
-        .. versionchanged:: 0.20
-            X is only required to be an object with finite length or shape now
-
-    y : array-like of shape (n_samples,) or (n_samples, n_outputs) or None
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    train : array-like of shape (n_train_samples,)
-        Indices of training samples.
-
-    test : array-like of shape (n_test_samples,)
-        Indices of test samples.
-
-    verbose : int
-        The verbosity level.
-
-    fit_params : dict or None
-        Parameters that will be passed to ``estimator.fit``.
-
-    method : str
-        Invokes the passed method name of the passed estimator.
-
-    Returns
-    -------
-    predictions : sequence
-        Result of calling 'estimator.method'
-    """
-    # Adjust length of sample weights
     fit_params = fit_params if fit_params is not None else {}
     fit_params = _check_fit_params(X, fit_params, train)
 
@@ -1086,7 +909,6 @@ def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params, method):
                 for i_label in range(len(predictions))
             ]
         else:
-            # A 2D y array should be a binary label indicator matrix
             n_classes = len(set(y)) if y.ndim == 1 else y.shape[1]
             predictions = _enforce_prediction_order(
                 estimator.classes_, predictions, n_classes, method
@@ -1095,18 +917,6 @@ def _fit_and_predict(estimator, X, y, train, test, verbose, fit_params, method):
 
 
 def _enforce_prediction_order(classes, predictions, n_classes, method):
-    """Ensure that prediction arrays have correct column order
-
-    When doing cross-validation, if one or more classes are
-    not present in the subset of data used for training,
-    then the output prediction array might not have the same
-    columns as other folds. Use the list of class names
-    (assumed to be ints) to enforce the correct column order.
-
-    Note that `classes` is the list of classes in this fold
-    (a subset of the classes in the full training set)
-    and `n_classes` is the number of classes in the full training set.
-    """
     if n_classes != len(classes):
         recommendation = (
             "To fix this, use a cross-validation "
@@ -1122,10 +932,6 @@ def _enforce_prediction_order(classes, predictions, n_classes, method):
         )
         if method == "decision_function":
             if predictions.ndim == 2 and predictions.shape[1] != len(classes):
-                # This handles the case when the shape of predictions
-                # does not match the number of classes used to train
-                # it with. This case is found when sklearn.svm.SVC is
-                # set to `decision_function_shape='ovo'`.
                 raise ValueError(
                     "Output shape {} of {} does not match "
                     "number of classes ({}) in fold. "
@@ -1134,7 +940,6 @@ def _enforce_prediction_order(classes, predictions, n_classes, method):
                     "cross_val_predict".format(predictions.shape, method, len(classes))
                 )
             if len(classes) <= 2:
-                # In this special case, `predictions` contains a 1D array.
                 raise ValueError(
                     "Only {} class/es in training fold, but {} "
                     "in overall dataset. This "
@@ -1161,20 +966,6 @@ def _enforce_prediction_order(classes, predictions, n_classes, method):
 
 
 def _check_is_permutation(indices, n_samples):
-    """Check whether indices is a reordering of the array np.arange(n_samples)
-
-    Parameters
-    ----------
-    indices : ndarray
-        int array to test
-    n_samples : int
-        number of expected elements
-
-    Returns
-    -------
-    is_partition : bool
-        True iff sorted(indices) is np.arange(n)
-    """
     if len(indices) != n_samples:
         return False
     hit = np.zeros(n_samples, dtype=bool)
@@ -1198,127 +989,12 @@ def permutation_test_score(
     scoring=None,
     fit_params=None,
 ):
-    """Evaluate the significance of a cross-validated score with permutations.
-
-    Permutes targets to generate 'randomized data' and compute the empirical
-    p-value against the null hypothesis that features and targets are
-    independent.
-
-    The p-value represents the fraction of randomized data sets where the
-    estimator performed as well or better than in the original data. A small
-    p-value suggests that there is a real dependency between features and
-    targets which has been used by the estimator to give good predictions.
-    A large p-value may be due to lack of real dependency between features
-    and targets or the estimator was not able to use the dependency to
-    give good predictions.
-
-    Read more in the :ref:`User Guide <permutation_test_score>`.
-
-    Parameters
-    ----------
-    estimator : estimator object implementing 'fit'
-        The object to use to fit the data.
-
-    X : array-like of shape at least 2D
-        The data to fit.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_outputs) or None
-        The target variable to try to predict in the case of
-        supervised learning.
-
-    groups : array-like of shape (n_samples,), default=None
-        Labels to constrain permutation within groups, i.e. ``y`` values
-        are permuted among samples with the same group identifier.
-        When not specified, ``y`` values are permuted among all samples.
-
-        When a grouped cross-validator is used, the group labels are
-        also passed on to the ``split`` method of the cross-validator. The
-        cross-validator uses them for grouping the samples  while splitting
-        the dataset into train/test set.
-
-    cv : int, cross-validation generator or an iterable, default=None
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - `None`, to use the default 5-fold cross validation,
-        - int, to specify the number of folds in a `(Stratified)KFold`,
-        - :term:`CV splitter`,
-        - An iterable yielding (train, test) splits as arrays of indices.
-
-        For `int`/`None` inputs, if the estimator is a classifier and `y` is
-        either binary or multiclass, :class:`StratifiedKFold` is used. In all
-        other cases, :class:`KFold` is used. These splitters are instantiated
-        with `shuffle=False` so the splits will be the same across calls.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-        .. versionchanged:: 0.22
-            `cv` default value if `None` changed from 3-fold to 5-fold.
-
-    n_permutations : int, default=100
-        Number of times to permute ``y``.
-
-    n_jobs : int, default=None
-        Number of jobs to run in parallel. Training the estimator and computing
-        the cross-validated score are parallelized over the permutations.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    random_state : int, RandomState instance or None, default=0
-        Pass an int for reproducible output for permutation of
-        ``y`` values among samples. See :term:`Glossary <random_state>`.
-
-    verbose : int, default=0
-        The verbosity level.
-
-    scoring : str or callable, default=None
-        A single str (see :ref:`scoring_parameter`) or a callable
-        (see :ref:`scoring`) to evaluate the predictions on the test set.
-
-        If `None` the estimator's score method is used.
-
-    fit_params : dict, default=None
-        Parameters to pass to the fit method of the estimator.
-
-        .. versionadded:: 0.24
-
-    Returns
-    -------
-    score : float
-        The true score without permuting targets.
-
-    permutation_scores : array of shape (n_permutations,)
-        The scores obtained for each permutations.
-
-    pvalue : float
-        The p-value, which approximates the probability that the score would
-        be obtained by chance. This is calculated as:
-
-        `(C + 1) / (n_permutations + 1)`
-
-        Where C is the number of permutations whose score >= the true score.
-
-        The best possible p-value is 1/(n_permutations + 1), the worst is 1.0.
-
-    Notes
-    -----
-    This function implements Test 1 in:
-
-        Ojala and Garriga. `Permutation Tests for Studying Classifier
-        Performance
-        <http://www.jmlr.org/papers/volume11/ojala10a/ojala10a.pdf>`_. The
-        Journal of Machine Learning Research (2010) vol. 11
-    """
     X, y, groups = indexable(X, y, groups)
 
     cv = check_cv(cv, y, classifier=is_classifier(estimator))
     scorer = check_scoring(estimator, scoring=scoring)
     random_state = check_random_state(random_state)
 
-    # We clone the estimator to make sure that all the folds are
-    # independent, and that it is pickle-able.
     score = _permutation_test_score(
         clone(estimator), X, y, groups, cv, scorer, fit_params=fit_params
     )
@@ -1340,8 +1016,6 @@ def permutation_test_score(
 
 
 def _permutation_test_score(estimator, X, y, groups, cv, scorer, fit_params):
-    """Auxiliary function for permutation_test_score"""
-    # Adjust length of sample weights
     fit_params = fit_params if fit_params is not None else {}
     avg_score = []
     for train, test in cv.split(X, y, groups):
@@ -1354,7 +1028,6 @@ def _permutation_test_score(estimator, X, y, groups, cv, scorer, fit_params):
 
 
 def _shuffle(y, groups, random_state):
-    """Return a shuffled copy of y eventually shuffle among same groups."""
     if groups is None:
         indices = random_state.permutation(len(y))
     else:
@@ -1548,15 +1221,11 @@ def learning_curve(
     X, y, groups = indexable(X, y, groups)
 
     cv = check_cv(cv, y, classifier=is_classifier(estimator))
-    # Store it as list as we will be iterating over the list multiple times
     cv_iter = list(cv.split(X, y, groups))
 
     scorer = check_scoring(estimator, scoring=scoring)
 
     n_max_training_samples = len(cv_iter[0][0])
-    # Because the lengths of folds can be significantly different, it is
-    # not guaranteed that we use all of the available training data when we
-    # use the first 'n_max_training_samples' samples.
     train_sizes_abs = _translate_train_sizes(train_sizes, n_max_training_samples)
     n_unique_ticks = train_sizes_abs.shape[0]
     if verbose > 0:
@@ -1630,29 +1299,6 @@ def learning_curve(
 
 
 def _translate_train_sizes(train_sizes, n_max_training_samples):
-    """Determine absolute sizes of training subsets and validate 'train_sizes'.
-
-    Examples:
-        _translate_train_sizes([0.5, 1.0], 10) -> [5, 10]
-        _translate_train_sizes([5, 10], 10) -> [5, 10]
-
-    Parameters
-    ----------
-    train_sizes : array-like of shape (n_ticks,)
-        Numbers of training examples that will be used to generate the
-        learning curve. If the dtype is float, it is regarded as a
-        fraction of 'n_max_training_samples', i.e. it has to be within (0, 1].
-
-    n_max_training_samples : int
-        Maximum number of training samples (upper bound of 'train_sizes').
-
-    Returns
-    -------
-    train_sizes_abs : array of shape (n_unique_ticks,)
-        Numbers of training examples that will be used to generate the
-        learning curve. Note that the number of ticks might be less
-        than n_ticks because duplicate entries will be removed.
-    """
     train_sizes_abs = np.asarray(train_sizes)
     n_ticks = train_sizes_abs.shape[0]
     n_min_required_samples = np.min(train_sizes_abs)
@@ -1711,7 +1357,6 @@ def _incremental_fit_estimator(
     error_score,
     fit_params,
 ):
-    """Train estimator on training subsets incrementally and compute scores."""
     train_scores, test_scores, fit_times, score_times = [], [], [], []
     partitions = zip(train_sizes, np.split(train, train_sizes)[:-1])
     if fit_params is None:
@@ -1767,106 +1412,6 @@ def validation_curve(
     error_score=np.nan,
     fit_params=None,
 ):
-    """Validation curve.
-
-    Determine training and test scores for varying parameter values.
-
-    Compute scores for an estimator with different values of a specified
-    parameter. This is similar to grid search with one parameter. However, this
-    will also compute training scores and is merely a utility for plotting the
-    results.
-
-    Read more in the :ref:`User Guide <validation_curve>`.
-
-    Parameters
-    ----------
-    estimator : object type that implements the "fit" and "predict" methods
-        An object of that type which is cloned for each validation.
-
-    X : array-like of shape (n_samples, n_features)
-        Training vector, where `n_samples` is the number of samples and
-        `n_features` is the number of features.
-
-    y : array-like of shape (n_samples,) or (n_samples, n_outputs) or None
-        Target relative to X for classification or regression;
-        None for unsupervised learning.
-
-    param_name : str
-        Name of the parameter that will be varied.
-
-    param_range : array-like of shape (n_values,)
-        The values of the parameter that will be evaluated.
-
-    groups : array-like of shape (n_samples,), default=None
-        Group labels for the samples used while splitting the dataset into
-        train/test set. Only used in conjunction with a "Group" :term:`cv`
-        instance (e.g., :class:`GroupKFold`).
-
-    cv : int, cross-validation generator or an iterable, default=None
-        Determines the cross-validation splitting strategy.
-        Possible inputs for cv are:
-
-        - None, to use the default 5-fold cross validation,
-        - int, to specify the number of folds in a `(Stratified)KFold`,
-        - :term:`CV splitter`,
-        - An iterable yielding (train, test) splits as arrays of indices.
-
-        For int/None inputs, if the estimator is a classifier and ``y`` is
-        either binary or multiclass, :class:`StratifiedKFold` is used. In all
-        other cases, :class:`KFold` is used. These splitters are instantiated
-        with `shuffle=False` so the splits will be the same across calls.
-
-        Refer :ref:`User Guide <cross_validation>` for the various
-        cross-validation strategies that can be used here.
-
-        .. versionchanged:: 0.22
-            ``cv`` default value if None changed from 3-fold to 5-fold.
-
-    scoring : str or callable, default=None
-        A str (see model evaluation documentation) or
-        a scorer callable object / function with signature
-        ``scorer(estimator, X, y)``.
-
-    n_jobs : int, default=None
-        Number of jobs to run in parallel. Training the estimator and computing
-        the score are parallelized over the combinations of each parameter
-        value and each cross-validation split.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
-        ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
-        for more details.
-
-    pre_dispatch : int or str, default='all'
-        Number of predispatched jobs for parallel execution (default is
-        all). The option can reduce the allocated memory. The str can
-        be an expression like '2*n_jobs'.
-
-    verbose : int, default=0
-        Controls the verbosity: the higher, the more messages.
-
-    error_score : 'raise' or numeric, default=np.nan
-        Value to assign to the score if an error occurs in estimator fitting.
-        If set to 'raise', the error is raised.
-        If a numeric value is given, FitFailedWarning is raised.
-
-        .. versionadded:: 0.20
-
-    fit_params : dict, default=None
-        Parameters to pass to the fit method of the estimator.
-
-        .. versionadded:: 0.24
-
-    Returns
-    -------
-    train_scores : array of shape (n_ticks, n_cv_folds)
-        Scores on training sets.
-
-    test_scores : array of shape (n_ticks, n_cv_folds)
-        Scores on test set.
-
-    Notes
-    -----
-    See :ref:`sphx_glr_auto_examples_model_selection_plot_validation_curve.py`
-    """
     X, y, groups = indexable(X, y, groups)
 
     cv = check_cv(cv, y, classifier=is_classifier(estimator))
@@ -1887,7 +1432,6 @@ def validation_curve(
             return_train_score=True,
             error_score=error_score,
         )
-        # NOTE do not change order of iteration to allow one time cv splitters
         for train, test in cv.split(X, y, groups)
         for v in param_range
     )

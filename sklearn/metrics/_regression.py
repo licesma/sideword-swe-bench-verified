@@ -1,30 +1,4 @@
-"""Metrics to assess performance on regression task.
 
-Functions named as ``*_score`` return a scalar value to maximize: the higher
-the better.
-
-Function named as ``*_error`` or ``*_loss`` return a scalar value to minimize:
-the lower the better.
-"""
-
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Karan Desai <karandesai281196@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Manoj Kumar <manojkumarsivaraj334@gmail.com>
-#          Michael Eickenberg <michael.eickenberg@gmail.com>
-#          Konstantin Shmelkov <konstantin.shmelkov@polytechnique.edu>
-#          Christian Lorentzen <lorentzen.ch@gmail.com>
-#          Ashutosh Hathidara <ashutoshhathidara98@gmail.com>
-#          Uttam kumar <bajiraouttamsinha@gmail.com>
-#          Sylvain Marie <sylvain.marie@se.com>
-#          Ohad Michel <ohadmich@gmail.com>
-# License: BSD 3 clause
 
 from numbers import Real
 import warnings
@@ -64,39 +38,6 @@ __ALL__ = [
 
 
 def _check_reg_targets(y_true, y_pred, multioutput, dtype="numeric"):
-    """Check that y_true and y_pred belong to the same regression task.
-
-    Parameters
-    ----------
-    y_true : array-like
-
-    y_pred : array-like
-
-    multioutput : array-like or string in ['raw_values', uniform_average',
-        'variance_weighted'] or None
-        None is accepted due to backward compatibility of r2_score().
-
-    dtype : str or list, default="numeric"
-        the dtype argument passed to check_array.
-
-    Returns
-    -------
-    type_true : one of {'continuous', continuous-multioutput'}
-        The type of the true target data, as output by
-        'utils.multiclass.type_of_target'.
-
-    y_true : array-like of shape (n_samples, n_outputs)
-        Ground truth (correct) target values.
-
-    y_pred : array-like of shape (n_samples, n_outputs)
-        Estimated target values.
-
-    multioutput : array-like of shape (n_outputs) or string in ['raw_values',
-        uniform_average', 'variance_weighted'] or None
-        Custom output weights if ``multioutput`` is array-like or
-        just the corresponding argument if ``multioutput`` is a
-        correct keyword.
-    """
     check_consistent_length(y_true, y_pred)
     y_true = check_array(y_true, ensure_2d=False, dtype=dtype)
     y_pred = check_array(y_pred, ensure_2d=False, dtype=dtype)
@@ -210,7 +151,6 @@ def mean_absolute_error(
         if multioutput == "raw_values":
             return output_errors
         elif multioutput == "uniform_average":
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -289,7 +229,6 @@ def mean_pinball_loss(
         if multioutput == "raw_values":
             return output_errors
         elif multioutput == "uniform_average":
-            # pass None as weights to np.average: uniform mean
             multioutput = None
         else:
             raise ValueError(
@@ -381,7 +320,6 @@ def mean_absolute_percentage_error(
         if multioutput == "raw_values":
             return output_errors
         elif multioutput == "uniform_average":
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -469,7 +407,6 @@ def mean_squared_error(
         if multioutput == "raw_values":
             return output_errors
         elif multioutput == "uniform_average":
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -631,7 +568,6 @@ def median_absolute_error(
         if multioutput == "raw_values":
             return output_errors
         elif multioutput == "uniform_average":
-            # pass None as weights to np.average: uniform mean
             multioutput = None
 
     return np.average(output_errors, weights=multioutput)
@@ -640,40 +576,28 @@ def median_absolute_error(
 def _assemble_r2_explained_variance(
     numerator, denominator, n_outputs, multioutput, force_finite
 ):
-    """Common part used by explained variance score and :math:`R^2` score."""
 
     nonzero_denominator = denominator != 0
 
     if not force_finite:
-        # Standard formula, that may lead to NaN or -Inf
         output_scores = 1 - (numerator / denominator)
     else:
         nonzero_numerator = numerator != 0
-        # Default = Zero Numerator = perfect predictions. Set to 1.0
-        # (note: even if denominator is zero, thus avoiding NaN scores)
         output_scores = np.ones([n_outputs])
-        # Non-zero Numerator and Non-zero Denominator: use the formula
         valid_score = nonzero_denominator & nonzero_numerator
         output_scores[valid_score] = 1 - (
             numerator[valid_score] / denominator[valid_score]
         )
-        # Non-zero Numerator and Zero Denominator:
-        # arbitrary set to 0.0 to avoid -inf scores
         output_scores[nonzero_numerator & ~nonzero_denominator] = 0.0
 
     if isinstance(multioutput, str):
         if multioutput == "raw_values":
-            # return scores individually
             return output_scores
         elif multioutput == "uniform_average":
-            # Passing None as weights to np.average results is uniform mean
             avg_weights = None
         elif multioutput == "variance_weighted":
             avg_weights = denominator
             if not np.any(nonzero_denominator):
-                # All weights are zero, np.average would raise a ZeroDiv error.
-                # This only happens when all y are constant (or 1-element long)
-                # Since weights are all equal, fall back to uniform weights.
                 avg_weights = None
     else:
         avg_weights = multioutput
@@ -1010,23 +934,18 @@ def max_error(y_true, y_pred):
 
 
 def _mean_tweedie_deviance(y_true, y_pred, sample_weight, power):
-    """Mean Tweedie deviance regression loss."""
     p = power
     if p < 0:
-        # 'Extreme stable', y any real number, y_pred > 0
         dev = 2 * (
             np.power(np.maximum(y_true, 0), 2 - p) / ((1 - p) * (2 - p))
             - y_true * np.power(y_pred, 1 - p) / (1 - p)
             + np.power(y_pred, 2 - p) / (2 - p)
         )
     elif p == 0:
-        # Normal distribution, y and y_pred any real number
         dev = (y_true - y_pred) ** 2
     elif p == 1:
-        # Poisson distribution
         dev = 2 * (xlogy(y_true, y_true / y_pred) - y_true + y_pred)
     elif p == 2:
-        # Gamma distribution
         dev = 2 * (np.log(y_pred / y_true) + y_true / y_pred - 1)
     else:
         dev = 2 * (
@@ -1110,22 +1029,17 @@ def mean_tweedie_deviance(y_true, y_pred, *, sample_weight=None, power=0):
 
     message = f"Mean Tweedie deviance error with power={power} can only be used on "
     if power < 0:
-        # 'Extreme stable', y any real number, y_pred > 0
         if (y_pred <= 0).any():
             raise ValueError(message + "strictly positive y_pred.")
     elif power == 0:
-        # Normal, y and y_pred can be any real number
         pass
     elif 1 <= power < 2:
-        # Poisson and compound Poisson distribution, y >= 0, y_pred > 0
         if (y_true < 0).any() or (y_pred <= 0).any():
             raise ValueError(message + "non-negative y and strictly positive y_pred.")
     elif power >= 2:
-        # Gamma and Extreme stable distribution, y and y_pred > 0
         if (y_true <= 0).any() or (y_pred <= 0).any():
             raise ValueError(message + "strictly positive y and y_pred.")
     else:  # pragma: nocover
-        # Unreachable statement
         raise ValueError
 
     return _mean_tweedie_deviance(
@@ -1444,10 +1358,8 @@ def d2_pinball_score(
 
     if isinstance(multioutput, str):
         if multioutput == "raw_values":
-            # return scores individually
             return output_scores
-        else:  # multioutput == "uniform_average"
-            # passing None as weights to np.average results in uniform mean
+        else:
             avg_weights = None
     else:
         avg_weights = multioutput

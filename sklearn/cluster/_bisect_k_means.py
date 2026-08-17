@@ -1,5 +1,3 @@
-"""Bisecting K-means clustering."""
-# Author: Michal Krawczyk <mkrwczyk.1@gmail.com>
 
 import warnings
 
@@ -21,14 +19,8 @@ from ..utils._param_validation import StrOptions
 
 
 class _BisectingTree:
-    """Tree structure representing the hierarchical clusters of BisectingKMeans."""
 
     def __init__(self, center, indices, score):
-        """Create a new cluster node in the tree.
-
-        The node holds the center of this cluster and the indices of the data points
-        that belong to it.
-        """
         self.center = center
         self.indices = indices
         self.score = score
@@ -37,7 +29,6 @@ class _BisectingTree:
         self.right = None
 
     def split(self, labels, centers, scores):
-        """Split the cluster node into two subclusters."""
         self.left = _BisectingTree(
             indices=self.indices[labels == 0], center=centers[0], score=scores[0]
         )
@@ -45,16 +36,9 @@ class _BisectingTree:
             indices=self.indices[labels == 1], center=centers[1], score=scores[1]
         )
 
-        # reset the indices attribute to save memory
         self.indices = None
 
     def get_cluster_to_bisect(self):
-        """Return the cluster node to bisect next.
-
-        It's based on the score of the cluster, which can be either the number of
-        data points assigned to that cluster or the inertia of that cluster
-        (see `bisecting_strategy` for details).
-        """
         max_score = None
 
         for cluster_leaf in self.iter_leaves():
@@ -65,7 +49,6 @@ class _BisectingTree:
         return best_cluster_leaf
 
     def iter_leaves(self):
-        """Iterate over all the cluster leaves in the tree."""
         if self.left is None:
             yield self
         else:
@@ -242,7 +225,6 @@ class BisectingKMeans(_BaseKMeans):
         self.bisecting_strategy = bisecting_strategy
 
     def _warn_mkl_vcomp(self, n_active_threads):
-        """Warn when vcomp and mkl are both present"""
         warnings.warn(
             "BisectingKMeans is known to have a memory leak on Windows "
             "with MKL, when there are less chunks than available "
@@ -251,27 +233,6 @@ class BisectingKMeans(_BaseKMeans):
         )
 
     def _inertia_per_cluster(self, X, centers, labels, sample_weight):
-        """Calculate the sum of squared errors (inertia) per cluster.
-
-        Parameters
-        ----------
-        X : {ndarray, csr_matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        centers : ndarray of shape (n_clusters, n_features)
-            The cluster centers.
-
-        labels : ndarray of shape (n_samples,)
-            Index of the cluster each sample belongs to.
-
-        sample_weight : ndarray of shape (n_samples,)
-            The weights for each observation in X.
-
-        Returns
-        -------
-        inertia_per_cluster : ndarray of shape (n_clusters,)
-            Sum of squared errors (inertia) for each cluster.
-        """
         _inertia = _inertia_sparse if sp.issparse(X) else _inertia_dense
 
         inertia_per_cluster = np.empty(centers.shape[1])
@@ -283,30 +244,12 @@ class BisectingKMeans(_BaseKMeans):
         return inertia_per_cluster
 
     def _bisect(self, X, x_squared_norms, sample_weight, cluster_to_bisect):
-        """Split a cluster into 2 subsclusters.
-
-        Parameters
-        ----------
-        X : {ndarray, csr_matrix} of shape (n_samples, n_features)
-            Training instances to cluster.
-
-        x_squared_norms : ndarray of shape (n_samples,)
-            Squared euclidean norm of each data point.
-
-        sample_weight : ndarray of shape (n_samples,)
-            The weights for each observation in X.
-
-        cluster_to_bisect : _BisectingTree node object
-            The cluster node to split.
-        """
         X = X[cluster_to_bisect.indices]
         x_squared_norms = x_squared_norms[cluster_to_bisect.indices]
         sample_weight = sample_weight[cluster_to_bisect.indices]
 
         best_inertia = None
 
-        # Split samples in X into 2 clusters.
-        # Repeating `n_init` times to obtain best clusters
         for _ in range(self.n_init):
             centers_init = self._init_centroids(
                 X, x_squared_norms, self.init, self._random_state, n_centroids=2
@@ -322,8 +265,6 @@ class BisectingKMeans(_BaseKMeans):
                 n_threads=self._n_threads,
             )
 
-            # allow small tolerance on the inertia to accommodate for
-            # non-deterministic rounding errors due to parallel computation
             if best_inertia is None or inertia < best_inertia * (1 - 1e-6):
                 best_labels = labels
                 best_centers = centers
@@ -336,38 +277,12 @@ class BisectingKMeans(_BaseKMeans):
             scores = self._inertia_per_cluster(
                 X, best_centers, best_labels, sample_weight
             )
-        else:  # bisecting_strategy == "largest_cluster"
-            # Using minlength to make sure that we have the counts for both labels even
-            # if all samples are labelled 0.
+        else:
             scores = np.bincount(best_labels, minlength=2)
 
         cluster_to_bisect.split(best_labels, best_centers, scores)
 
     def fit(self, X, y=None, sample_weight=None):
-        """Compute bisecting k-means clustering.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-
-            Training instances to cluster.
-
-            .. note:: The data will be converted to C ordering,
-                which will cause a memory copy
-                if the given data is not C-contiguous.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-        Returns
-        -------
-        self
-            Fitted estimator.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -391,12 +306,10 @@ class BisectingKMeans(_BaseKMeans):
         else:
             self._kmeans_single = _kmeans_single_elkan
 
-        # Subtract of mean of X for more accurate distance computations
         if not sp.issparse(X):
             self._X_mean = X.mean(axis=0)
             X -= self._X_mean
 
-        # Initialize the hierarchical clusters tree
         self._bisecting_tree = _BisectingTree(
             indices=np.arange(X.shape[0]),
             center=X.mean(axis=0),
@@ -406,23 +319,19 @@ class BisectingKMeans(_BaseKMeans):
         x_squared_norms = row_norms(X, squared=True)
 
         for _ in range(self.n_clusters - 1):
-            # Chose cluster to bisect
             cluster_to_bisect = self._bisecting_tree.get_cluster_to_bisect()
 
-            # Split this cluster into 2 subclusters
             self._bisect(X, x_squared_norms, sample_weight, cluster_to_bisect)
 
-        # Aggregate final labels and centers from the bisecting tree
         self.labels_ = np.full(X.shape[0], -1, dtype=np.int32)
         self.cluster_centers_ = np.empty((self.n_clusters, X.shape[1]), dtype=X.dtype)
 
         for i, cluster_node in enumerate(self._bisecting_tree.iter_leaves()):
             self.labels_[cluster_node.indices] = i
             self.cluster_centers_[i] = cluster_node.center
-            cluster_node.label = i  # label final clusters for future prediction
-            cluster_node.indices = None  # release memory
+            cluster_node.label = i
+            cluster_node.indices = None
 
-        # Restore original data
         if not sp.issparse(X):
             X += self._X_mean
             self.cluster_centers_ += self._X_mean
@@ -437,31 +346,11 @@ class BisectingKMeans(_BaseKMeans):
         return self
 
     def predict(self, X):
-        """Predict which cluster each sample in X belongs to.
-
-        Prediction is made by going down the hierarchical tree
-        in searching of closest leaf cluster.
-
-        In the vector quantization literature, `cluster_centers_` is called
-        the code book and each value returned by `predict` is the index of
-        the closest code in the code book.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to predict.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Index of the cluster each sample belongs to.
-        """
         check_is_fitted(self)
 
         X = self._check_test_data(X)
         x_squared_norms = row_norms(X, squared=True)
 
-        # sample weights are unused but necessary in cython helpers
         sample_weight = np.ones_like(x_squared_norms)
 
         labels = self._predict_recursive(X, sample_weight, self._bisecting_tree)
@@ -469,30 +358,9 @@ class BisectingKMeans(_BaseKMeans):
         return labels
 
     def _predict_recursive(self, X, sample_weight, cluster_node):
-        """Predict recursively by going down the hierarchical tree.
-
-        Parameters
-        ----------
-        X : {ndarray, csr_matrix} of shape (n_samples, n_features)
-            The data points, currently assigned to `cluster_node`, to predict between
-            the subclusters of this node.
-
-        sample_weight : ndarray of shape (n_samples,)
-            The weights for each observation in X.
-
-        cluster_node : _BisectingTree node object
-            The cluster node of the hierarchical tree.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Index of the cluster each sample belongs to.
-        """
         if cluster_node.left is None:
-            # This cluster has no subcluster. Labels are just the label of the cluster.
             return np.full(X.shape[0], cluster_node.label, dtype=np.int32)
 
-        # Determine if data points belong to the left or right subcluster
         centers = np.vstack((cluster_node.left.center, cluster_node.right.center))
         if hasattr(self, "_X_mean"):
             centers += self._X_mean
@@ -506,7 +374,6 @@ class BisectingKMeans(_BaseKMeans):
         )
         mask = cluster_labels == 0
 
-        # Compute the labels for each subset of the data points.
         labels = np.full(X.shape[0], -1, dtype=np.int32)
 
         labels[mask] = self._predict_recursive(

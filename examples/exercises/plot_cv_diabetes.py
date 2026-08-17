@@ -1,18 +1,5 @@
-"""
-===============================================
-Cross-validation on diabetes Dataset Exercise
-===============================================
-
-A tutorial exercise which uses cross-validation with linear models.
-
-This exercise is used in the :ref:`cv_estimators_tut` part of the
-:ref:`model_selection_tut` section of the :ref:`stat_learn_tut_index`.
-
-"""
 
 # %%
-# Load dataset and apply GridSearchCV
-# -----------------------------------
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -36,8 +23,6 @@ scores = clf.cv_results_["mean_test_score"]
 scores_std = clf.cv_results_["std_test_score"]
 
 # %%
-# Plot error lines showing +/- std. errors of the scores
-# ------------------------------------------------------
 
 plt.figure().set_size_inches(8, 6)
 plt.semilogx(alphas, scores)
@@ -47,7 +32,6 @@ std_error = scores_std / np.sqrt(n_folds)
 plt.semilogx(alphas, scores + std_error, "b--")
 plt.semilogx(alphas, scores - std_error, "b--")
 
-# alpha=0.2 controls the translucency of the fill color
 plt.fill_between(alphas, scores + std_error, scores - std_error, alpha=0.2)
 
 plt.ylabel("CV score +/- std error")
@@ -56,14 +40,7 @@ plt.axhline(np.max(scores), linestyle="--", color=".5")
 plt.xlim([alphas[0], alphas[-1]])
 
 # %%
-# Bonus: how much can you trust the selection of alpha?
-# -----------------------------------------------------
 
-# To answer this question we use the LassoCV object that sets its alpha
-# parameter automatically from the data by internal cross-validation (i.e. it
-# performs cross-validation on the training data it receives).
-# We use external cross-validation to see how much the automatically obtained
-# alphas differ across different cross-validation folds.
 
 from sklearn.linear_model import LassoCV
 from sklearn.model_selection import KFold

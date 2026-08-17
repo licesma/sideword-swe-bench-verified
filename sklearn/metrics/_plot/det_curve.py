@@ -281,26 +281,6 @@ class DetCurveDisplay:
         return viz.plot(ax=ax, name=name, **kwargs)
 
     def plot(self, ax=None, *, name=None, **kwargs):
-        """Plot visualization.
-
-        Parameters
-        ----------
-        ax : matplotlib axes, default=None
-            Axes object to plot on. If `None`, a new figure and axes is
-            created.
-
-        name : str, default=None
-            Name of DET curve for labeling. If `None`, use `estimator_name` if
-            it is not `None`, otherwise no labeling is shown.
-
-        **kwargs : dict
-            Additional keywords arguments passed to matplotlib `plot` function.
-
-        Returns
-        -------
-        display : :class:`~sklearn.metrics.plot.DetCurveDisplay`
-            Object that stores computed values.
-        """
         check_matplotlib_support("DetCurveDisplay.plot")
 
         name = self.estimator_name if name is None else name

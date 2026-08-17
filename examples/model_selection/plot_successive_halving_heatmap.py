@@ -1,12 +1,3 @@
-"""
-Comparison between grid search and successive halving
-=====================================================
-
-This example compares the parameter search performed by
-:class:`~sklearn.model_selection.HalvingGridSearchCV` and
-:class:`~sklearn.model_selection.GridSearchCV`.
-
-"""
 
 from time import time
 
@@ -22,10 +13,6 @@ from sklearn.model_selection import HalvingGridSearchCV
 
 
 # %%
-# We first define the parameter space for an :class:`~sklearn.svm.SVC`
-# estimator, and compute the time required to train a
-# :class:`~sklearn.model_selection.HalvingGridSearchCV` instance, as well as a
-# :class:`~sklearn.model_selection.GridSearchCV` instance.
 
 rng = np.random.RandomState(0)
 X, y = datasets.make_classification(n_samples=1000, random_state=rng)
@@ -49,17 +36,14 @@ gs.fit(X, y)
 gs_time = time() - tic
 
 # %%
-# We now plot heatmaps for both search estimators.
 
 
 def make_heatmap(ax, gs, is_sh=False, make_cbar=False):
-    """Helper to make a heatmap."""
     results = pd.DataFrame(gs.cv_results_)
     results[["param_C", "param_gamma"]] = results[["param_C", "param_gamma"]].astype(
         np.float64
     )
     if is_sh:
-        # SH dataframe: get mean_test_score values for the highest iter
         scores_matrix = results.sort_values("iter").pivot_table(
             index="param_gamma",
             columns="param_C",
@@ -81,7 +65,6 @@ def make_heatmap(ax, gs, is_sh=False, make_cbar=False):
     ax.set_yticklabels(["{:.0E}".format(x) for x in gammas])
     ax.set_ylabel("gamma", fontsize=15)
 
-    # Rotate the tick labels and set their alignment.
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
 
     if is_sh:
@@ -119,13 +102,3 @@ ax2.set_title("GridSearch\ntime = {:.3f}s".format(gs_time), fontsize=15)
 plt.show()
 
 # %%
-# The heatmaps show the mean test score of the parameter combinations for an
-# :class:`~sklearn.svm.SVC` instance. The
-# :class:`~sklearn.model_selection.HalvingGridSearchCV` also shows the
-# iteration at which the combinations where last used. The combinations marked
-# as ``0`` were only evaluated at the first iteration, while the ones with
-# ``5`` are the parameter combinations that are considered the best ones.
-#
-# We can see that the :class:`~sklearn.model_selection.HalvingGridSearchCV`
-# class is able to find parameter combinations that are just as accurate as
-# :class:`~sklearn.model_selection.GridSearchCV`, in much less time.

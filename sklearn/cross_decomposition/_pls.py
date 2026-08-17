@@ -1,9 +1,4 @@
-"""
-The :mod:`sklearn.pls` module implements Partial Least Squares (PLS).
-"""
 
-# Author: Edouard Duchesnay <edouard.duchesnay@cea.fr>
-# License: BSD 3 clause
 
 from numbers import Integral, Real
 
@@ -28,19 +23,12 @@ __all__ = ["PLSCanonical", "PLSRegression", "PLSSVD"]
 
 
 if sp_version >= parse_version("1.7"):
-    # Starting in scipy 1.7 pinv2 was deprecated in favor of pinv.
-    # pinv now uses the svd to compute the pseudo-inverse.
     from scipy.linalg import pinv as pinv2
 else:
     from scipy.linalg import pinv2
 
 
 def _pinv2_old(a):
-    # Used previous scipy pinv2 that was updated in:
-    # https://github.com/scipy/scipy/pull/10067
-    # We can not set `cond` or `rcond` for pinv2 in scipy >= 1.3 to keep the
-    # same behavior of pinv2 for scipy < 1.3, because the condition used to
-    # determine the rank is dependent on the output of svd.
     u, s, vh = svd(a, full_matrices=False, check_finite=False)
 
     t = u.dtype.char.lower()
@@ -56,13 +44,6 @@ def _pinv2_old(a):
 def _get_first_singular_vectors_power_method(
     X, Y, mode="A", max_iter=500, tol=1e-06, norm_y_weights=False
 ):
-    """Return the first left and right singular vectors of X'Y.
-
-    Provides an alternative to the svd(X'Y) and uses the power method instead.
-    With norm_y_weights to True and in mode A, this corresponds to the
-    algorithm section 11.3 of the Wegelin's review, except this starts at the
-    "update saliences" part.
-    """
 
     eps = np.finfo(X.dtype).eps
     try:
@@ -70,15 +51,9 @@ def _get_first_singular_vectors_power_method(
     except StopIteration as e:
         raise StopIteration("Y residual is constant") from e
 
-    x_weights_old = 100  # init to big value for first convergence check
+    x_weights_old = 100
 
     if mode == "B":
-        # Precompute pseudo inverse matrices
-        # Basically: X_pinv = (X.T X)^-1 X.T
-        # Which requires inverting a (n_features, n_features) matrix.
-        # As a result, and as detailed in the Wegelin's review, CCA (i.e. mode
-        # B) will be unstable if n_features > n_samples or n_targets >
-        # n_samples
         X_pinv, Y_pinv = _pinv2_old(X), _pinv2_old(Y)
 
     for i in range(max_iter):
@@ -113,28 +88,16 @@ def _get_first_singular_vectors_power_method(
 
 
 def _get_first_singular_vectors_svd(X, Y):
-    """Return the first left and right singular vectors of X'Y.
-
-    Here the whole SVD is computed.
-    """
     C = np.dot(X.T, Y)
     U, _, Vt = svd(C, full_matrices=False)
     return U[:, 0], Vt[0, :]
 
 
 def _center_scale_xy(X, Y, scale=True):
-    """Center X, Y and scale if the scale parameter==True
-
-    Returns
-    -------
-        X, Y, x_mean, y_mean, x_std, y_std
-    """
-    # center
     x_mean = X.mean(axis=0)
     X -= x_mean
     y_mean = Y.mean(axis=0)
     Y -= y_mean
-    # scale
     if scale:
         x_std = X.std(axis=0, ddof=1)
         x_std[x_std == 0.0] = 1.0
@@ -149,9 +112,6 @@ def _center_scale_xy(X, Y, scale=True):
 
 
 def _svd_flip_1d(u, v):
-    """Same as svd_flip but works on 1d arrays, and is inplace"""
-    # svd_flip would force us to convert to 2d array and would also return 2d
-    # arrays. We don't want that.
     biggest_abs_val_idx = np.argmax(np.abs(u))
     sign = np.sign(u[biggest_abs_val_idx])
     u *= sign
@@ -166,14 +126,6 @@ class _PLS(
     BaseEstimator,
     metaclass=ABCMeta,
 ):
-    """Partial Least Squares (PLS)
-
-    This class implements the generic PLS algorithm.
-
-    Main ref: Wegelin, a survey of Partial Least Squares (PLS) methods,
-    with emphasis on the two-block case
-    https://stat.uw.edu/sites/default/files/files/reports/2000/tr371.pdf
-    """
 
     _parameter_constraints: dict = {
         "n_components": [Interval(Integral, 1, None, closed="left")],
@@ -209,23 +161,6 @@ class _PLS(
         self.copy = copy
 
     def fit(self, X, Y):
-        """Fit model to data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of predictors.
-
-        Y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target vectors, where `n_samples` is the number of samples and
-            `n_targets` is the number of response variables.
-
-        Returns
-        -------
-        self : object
-            Fitted model.
-        """
         self._validate_params()
 
         check_consistent_length(X, Y)
@@ -243,9 +178,6 @@ class _PLS(
         q = Y.shape[1]
 
         n_components = self.n_components
-        # With PLSRegression n_components is bounded by the rank of (X.T X) see
-        # Wegelin page 25. With CCA and PLSCanonical, n_components is bounded
-        # by the rank of X and the rank of Y: see Wegelin page 12
         rank_upper_bound = p if self.deflation_mode == "regression" else min(n, p, q)
         if n_components > rank_upper_bound:
             raise ValueError(
@@ -253,31 +185,24 @@ class _PLS(
                 f"Got {n_components} instead. Reduce `n_components`."
             )
 
-        self._norm_y_weights = self.deflation_mode == "canonical"  # 1.1
+        self._norm_y_weights = self.deflation_mode == "canonical"
         norm_y_weights = self._norm_y_weights
 
-        # Scale (in place)
         Xk, Yk, self._x_mean, self._y_mean, self._x_std, self._y_std = _center_scale_xy(
             X, Y, self.scale
         )
 
-        self.x_weights_ = np.zeros((p, n_components))  # U
-        self.y_weights_ = np.zeros((q, n_components))  # V
-        self._x_scores = np.zeros((n, n_components))  # Xi
-        self._y_scores = np.zeros((n, n_components))  # Omega
-        self.x_loadings_ = np.zeros((p, n_components))  # Gamma
-        self.y_loadings_ = np.zeros((q, n_components))  # Delta
+        self.x_weights_ = np.zeros((p, n_components))
+        self.y_weights_ = np.zeros((q, n_components))
+        self._x_scores = np.zeros((n, n_components))
+        self._y_scores = np.zeros((n, n_components))
+        self.x_loadings_ = np.zeros((p, n_components))
+        self.y_loadings_ = np.zeros((q, n_components))
         self.n_iter_ = []
 
-        # This whole thing corresponds to the algorithm in section 4.1 of the
-        # review from Wegelin. See above for a notation mapping from code to
-        # paper.
         Y_eps = np.finfo(Yk.dtype).eps
         for k in range(n_components):
-            # Find first left and right singular vectors of the X.T.dot(Y)
-            # cross-covariance matrix.
             if self.algorithm == "nipals":
-                # Replace columns that are all close to zero with zeros
                 Yk_mask = np.all(np.abs(Yk) < 10 * Y_eps, axis=0)
                 Yk[:, Yk_mask] = 0.0
 
@@ -305,10 +230,8 @@ class _PLS(
             elif self.algorithm == "svd":
                 x_weights, y_weights = _get_first_singular_vectors_svd(Xk, Yk)
 
-            # inplace sign flip for consistency across solvers and archs
             _svd_flip_1d(x_weights, y_weights)
 
-            # compute scores, i.e. the projections of X and Y
             x_scores = np.dot(Xk, x_weights)
             if norm_y_weights:
                 y_ss = 1
@@ -316,16 +239,13 @@ class _PLS(
                 y_ss = np.dot(y_weights, y_weights)
             y_scores = np.dot(Yk, y_weights) / y_ss
 
-            # Deflation: subtract rank-one approx to obtain Xk+1 and Yk+1
             x_loadings = np.dot(x_scores, Xk) / np.dot(x_scores, x_scores)
             Xk -= np.outer(x_scores, x_loadings)
 
             if self.deflation_mode == "canonical":
-                # regress Yk on y_score
                 y_loadings = np.dot(y_scores, Yk) / np.dot(y_scores, y_scores)
                 Yk -= np.outer(y_scores, y_loadings)
             if self.deflation_mode == "regression":
-                # regress Yk on x_score
                 y_loadings = np.dot(x_scores, Yk) / np.dot(x_scores, x_scores)
                 Yk -= np.outer(x_scores, y_loadings)
 
@@ -336,13 +256,7 @@ class _PLS(
             self.x_loadings_[:, k] = x_loadings
             self.y_loadings_[:, k] = y_loadings
 
-        # X was approximated as Xi . Gamma.T + X_(R+1)
-        # Xi . Gamma.T is a sum of n_components rank-1 matrices. X_(R+1) is
-        # whatever is left to fully reconstruct X, and can be 0 if X is of rank
-        # n_components.
-        # Similarly, Y was approximated as Omega . Delta.T + Y_(R+1)
 
-        # Compute transformation matrices (rotations_). See User Guide.
         self.x_rotations_ = np.dot(
             self.x_weights_,
             pinv2(np.dot(self.x_loadings_.T, self.x_weights_), check_finite=False),
@@ -351,7 +265,6 @@ class _PLS(
             self.y_weights_,
             pinv2(np.dot(self.y_loadings_.T, self.y_weights_), check_finite=False),
         )
-        # TODO(1.3): change `self._coef_` to `self.coef_`
         self._coef_ = np.dot(self.x_rotations_, self.y_loadings_.T)
         self._coef_ = (self._coef_ * self._y_std).T
         self.intercept_ = self._y_mean
@@ -359,30 +272,10 @@ class _PLS(
         return self
 
     def transform(self, X, Y=None, copy=True):
-        """Apply the dimension reduction.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Samples to transform.
-
-        Y : array-like of shape (n_samples, n_targets), default=None
-            Target vectors.
-
-        copy : bool, default=True
-            Whether to copy `X` and `Y`, or perform in-place normalization.
-
-        Returns
-        -------
-        x_scores, y_scores : array-like or tuple of array-like
-            Return `x_scores` if `Y` is not given, `(x_scores, y_scores)` otherwise.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, copy=copy, dtype=FLOAT_DTYPES, reset=False)
-        # Normalize
         X -= self._x_mean
         X /= self._x_std
-        # Apply rotation
         x_scores = np.dot(X, self.x_rotations_)
         if Y is not None:
             Y = check_array(
@@ -398,43 +291,15 @@ class _PLS(
         return x_scores
 
     def inverse_transform(self, X, Y=None):
-        """Transform data back to its original space.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_components)
-            New data, where `n_samples` is the number of samples
-            and `n_components` is the number of pls components.
-
-        Y : array-like of shape (n_samples, n_components)
-            New target, where `n_samples` is the number of samples
-            and `n_components` is the number of pls components.
-
-        Returns
-        -------
-        X_reconstructed : ndarray of shape (n_samples, n_features)
-            Return the reconstructed `X` data.
-
-        Y_reconstructed : ndarray of shape (n_samples, n_targets)
-            Return the reconstructed `X` target. Only returned when `Y` is given.
-
-        Notes
-        -----
-        This transformation will only be exact if `n_components=n_features`.
-        """
         check_is_fitted(self)
         X = check_array(X, input_name="X", dtype=FLOAT_DTYPES)
-        # From pls space to original space
         X_reconstructed = np.matmul(X, self.x_loadings_.T)
-        # Denormalize
         X_reconstructed *= self._x_std
         X_reconstructed += self._x_mean
 
         if Y is not None:
             Y = check_array(Y, input_name="Y", dtype=FLOAT_DTYPES)
-            # From pls space to original space
             Y_reconstructed = np.matmul(Y, self.y_loadings_.T)
-            # Denormalize
             Y_reconstructed *= self._y_std
             Y_reconstructed += self._y_mean
             return X_reconstructed, Y_reconstructed
@@ -442,63 +307,18 @@ class _PLS(
         return X_reconstructed
 
     def predict(self, X, copy=True):
-        """Predict targets of given samples.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Samples.
-
-        copy : bool, default=True
-            Whether to copy `X` and `Y`, or perform in-place normalization.
-
-        Returns
-        -------
-        y_pred : ndarray of shape (n_samples,) or (n_samples, n_targets)
-            Returns predicted values.
-
-        Notes
-        -----
-        This call requires the estimation of a matrix of shape
-        `(n_features, n_targets)`, which may be an issue in high dimensional
-        space.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, copy=copy, dtype=FLOAT_DTYPES, reset=False)
-        # Normalize
         X -= self._x_mean
         X /= self._x_std
-        # TODO(1.3): change `self._coef_` to `self.coef_`
         Ypred = X @ self._coef_.T
         return Ypred + self.intercept_
 
     def fit_transform(self, X, y=None):
-        """Learn and apply the dimension reduction on the train data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of predictors.
-
-        y : array-like of shape (n_samples, n_targets), default=None
-            Target vectors, where `n_samples` is the number of samples and
-            `n_targets` is the number of response variables.
-
-        Returns
-        -------
-        self : ndarray of shape (n_samples, n_components)
-            Return `x_scores` if `Y` is not given, `(x_scores, y_scores)` otherwise.
-        """
         return self.fit(X, y).transform(X, y)
 
     @property
     def coef_(self):
-        """The coefficients of the linear model."""
-        # TODO(1.3): remove and change `self._coef_` to `self.coef_`
-        #            remove catch warnings from `_get_feature_importances`
-        #            delete self._coef_no_warning
-        #            update the docstring of `coef_` and `intercept_` attribute
         if hasattr(self, "_coef_") and getattr(self, "_coef_warning", True):
             warnings.warn(
                 "The attribute `coef_` will be transposed in version 1.3 to be "
@@ -507,7 +327,6 @@ class _PLS(
                 "will have a shape of (n_targets, n_features).",
                 FutureWarning,
             )
-            # Only warn the first time
             self._coef_warning = False
 
         return self._coef_.T
@@ -619,11 +438,6 @@ class PLSRegression(_PLS):
     for param in ("deflation_mode", "mode", "algorithm"):
         _parameter_constraints.pop(param)
 
-    # This implementation provides the same results that 3 PLS packages
-    # provided in the R language (R-project):
-    #     - "mixOmics" with function pls(X, Y, mode = "regression")
-    #     - "plspm " with function plsreg2(X, Y)
-    #     - "pls" with function oscorespls.fit(X, Y)
 
     def __init__(
         self, n_components=2, *, scale=True, max_iter=500, tol=1e-06, copy=True
@@ -640,25 +454,7 @@ class PLSRegression(_PLS):
         )
 
     def fit(self, X, Y):
-        """Fit model to data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vectors, where `n_samples` is the number of samples and
-            `n_features` is the number of predictors.
-
-        Y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Target vectors, where `n_samples` is the number of samples and
-            `n_targets` is the number of response variables.
-
-        Returns
-        -------
-        self : object
-            Fitted model.
-        """
         super().fit(X, Y)
-        # expose the fitted attributes `x_scores_` and `y_scores_`
         self.x_scores_ = self._x_scores
         self.y_scores_ = self._y_scores
         return self
@@ -764,13 +560,6 @@ class PLSCanonical(_PLS):
     for param in ("deflation_mode", "mode"):
         _parameter_constraints.pop(param)
 
-    # This implementation provides the same results that the "plspm" package
-    # provided in the R language (R-project), using the function plsca(X, Y).
-    # Results are equal or collinear with the function
-    # ``pls(..., mode = "canonical")`` of the "mixOmics" package. The
-    # difference relies in the fact that mixOmics implementation does not
-    # exactly implement the Wold algorithm since it does not normalize
-    # y_weights to one.
 
     def __init__(
         self,
@@ -981,21 +770,6 @@ class PLSSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
         self.copy = copy
 
     def fit(self, X, Y):
-        """Fit model to data.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training samples.
-
-        Y : array-like of shape (n_samples,) or (n_samples, n_targets)
-            Targets.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
         check_consistent_length(X, Y)
@@ -1008,9 +782,6 @@ class PLSSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
         if Y.ndim == 1:
             Y = Y.reshape(-1, 1)
 
-        # we'll compute the SVD of the cross-covariance matrix = X.T.dot(Y)
-        # This matrix rank is at most min(n_samples, n_features, n_targets) so
-        # n_components cannot be bigger than that.
         n_components = self.n_components
         rank_upper_bound = min(X.shape[0], X.shape[1], Y.shape[1])
         if n_components > rank_upper_bound:
@@ -1023,7 +794,6 @@ class PLSSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
             X, Y, self.scale
         )
 
-        # Compute SVD of cross-covariance matrix
         C = np.dot(X.T, Y)
         U, s, Vt = svd(C, full_matrices=False)
         U = U[:, :n_components]
@@ -1037,24 +807,6 @@ class PLSSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
         return self
 
     def transform(self, X, Y=None):
-        """
-        Apply the dimensionality reduction.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Samples to be transformed.
-
-        Y : array-like of shape (n_samples,) or (n_samples, n_targets), \
-                default=None
-            Targets.
-
-        Returns
-        -------
-        x_scores : array-like or tuple of array-like
-            The transformed data `X_transformed` if `Y is not None`,
-            `(X_transformed, Y_transformed)` otherwise.
-        """
         check_is_fitted(self)
         X = self._validate_data(X, dtype=np.float64, reset=False)
         Xr = (X - self._x_mean) / self._x_std
@@ -1069,21 +821,4 @@ class PLSSVD(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimator):
         return x_scores
 
     def fit_transform(self, X, y=None):
-        """Learn and apply the dimensionality reduction.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training samples.
-
-        y : array-like of shape (n_samples,) or (n_samples, n_targets), \
-                default=None
-            Targets.
-
-        Returns
-        -------
-        out : array-like or tuple of array-like
-            The transformed data `X_transformed` if `Y is not None`,
-            `(X_transformed, Y_transformed)` otherwise.
-        """
         return self.fit(X, y).transform(X, y)

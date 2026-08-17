@@ -1,11 +1,3 @@
-"""
-========================
-IncrementalPCA benchmark
-========================
-
-Benchmarks for IncrementalPCA
-
-"""
 
 import numpy as np
 import gc
@@ -92,7 +84,6 @@ def fixed_batch_size_comparison(data):
         i.astype(int) for i in np.linspace(data.shape[1] // 10, data.shape[1], num=5)
     ]
     batch_size = 1000
-    # Compare runtimes and error for fixed batch size
     all_times = defaultdict(list)
     all_errors = defaultdict(list)
     for n_components in all_features:
@@ -128,7 +119,6 @@ def variable_batch_size_comparison(data):
             k: benchmark(est, data) for k, est in [("pca", pca), ("rpca", rpca)]
         }
 
-        # Create flat baselines to compare the variation over batch size
         all_times["pca"].extend([results_dict["pca"]["time"]] * len(batch_sizes))
         all_errors["pca"].extend([results_dict["pca"]["error"]] * len(batch_sizes))
         all_times["rpca"].extend([results_dict["rpca"]["time"]] * len(batch_sizes))
@@ -144,7 +134,6 @@ def variable_batch_size_comparison(data):
 
 
 faces = fetch_lfw_people(resize=0.2, min_faces_per_person=5)
-# limit dataset to 5000 people (don't care who they are!)
 X = faces.data[:5000]
 n_samples, h, w = faces.images.shape
 n_features = X.shape[1]

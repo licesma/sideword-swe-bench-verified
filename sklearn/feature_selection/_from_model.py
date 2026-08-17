@@ -1,5 +1,3 @@
-# Authors: Gilles Louppe, Mathieu Blondel, Maheshakya Wijewardena
-# License: BSD 3 clause
 
 from copy import deepcopy
 
@@ -18,10 +16,8 @@ from ..utils.metaestimators import available_if
 
 
 def _calculate_threshold(estimator, importances, threshold):
-    """Interpret the threshold value"""
 
     if threshold is None:
-        # determine default from estimator
         est_name = estimator.__class__.__name__
         is_l1_penalized = hasattr(estimator, "penalty") and estimator.penalty == "l1"
         is_lasso = "Lasso" in est_name
@@ -30,7 +26,6 @@ def _calculate_threshold(estimator, importances, threshold):
             or (hasattr(estimator, "l1_ratio") and np.isclose(estimator.l1_ratio, 1.0))
         )
         if is_l1_penalized or is_lasso or is_elasticnet_l1_penalized:
-            # the natural default threshold is 0 when l1 penalty was used
             threshold = 1e-5
         else:
             threshold = "mean"
@@ -68,11 +63,6 @@ def _calculate_threshold(estimator, importances, threshold):
 
 
 def _estimator_has(attr):
-    """Check if we can delegate a method to the underlying estimator.
-
-    First, we check the fitted estimator if available, otherwise we
-    check the unfitted estimator.
-    """
     return lambda self: (
         hasattr(self.estimator_, attr)
         if hasattr(self, "estimator_")
@@ -273,9 +263,6 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
                     "estimator."
                 ) from exc
         if callable(max_features):
-            # This branch is executed when `transform` is called directly and thus
-            # `max_features_` is not set and we fallback using `self.max_features`
-            # that is not validated
             raise NotFittedError(
                 "When `prefit=True` and `max_features` is a callable, call `fit` "
                 "before calling `transform`."
@@ -308,7 +295,7 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
 
             if callable(self.max_features):
                 max_features = self.max_features(X)
-            else:  # int
+            else:
                 max_features = self.max_features
 
             check_scalar(
@@ -321,25 +308,6 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
             self.max_features_ = max_features
 
     def fit(self, X, y=None, **fit_params):
-        """Fit the SelectFromModel meta-transformer.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The training input samples.
-
-        y : array-like of shape (n_samples,), default=None
-            The target values (integers that correspond to classes in
-            classification, real numbers in regression).
-
-        **fit_params : dict
-            Other estimator specific parameters.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         self._check_max_features(X)
 
@@ -365,7 +333,6 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
 
     @property
     def threshold_(self):
-        """Threshold value used for feature selection."""
         scores = _get_feature_importances(
             estimator=self.estimator_,
             getter=self.importance_getter,
@@ -376,25 +343,6 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
 
     @available_if(_estimator_has("partial_fit"))
     def partial_fit(self, X, y=None, **fit_params):
-        """Fit the SelectFromModel meta-transformer only once.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The training input samples.
-
-        y : array-like of shape (n_samples,), default=None
-            The target values (integers that correspond to classes in
-            classification, real numbers in regression).
-
-        **fit_params : dict
-            Other estimator specific parameters.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         first_call = not hasattr(self, "estimator_")
 
         if first_call:
@@ -426,9 +374,6 @@ class SelectFromModel(MetaEstimatorMixin, SelectorMixin, BaseEstimator):
 
     @property
     def n_features_in_(self):
-        """Number of features seen during `fit`."""
-        # For consistency with other estimators we raise a AttributeError so
-        # that hasattr() fails if the estimator isn't fitted.
         try:
             check_is_fitted(self)
         except NotFittedError as nfe:

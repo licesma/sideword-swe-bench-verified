@@ -1,30 +1,4 @@
-"""
-====================================================================
-Probabilistic predictions with Gaussian process classification (GPC)
-====================================================================
 
-This example illustrates the predicted probability of GPC for an RBF kernel
-with different choices of the hyperparameters. The first figure shows the
-predicted probability of GPC with arbitrarily chosen hyperparameters and with
-the hyperparameters corresponding to the maximum log-marginal-likelihood (LML).
-
-While the hyperparameters chosen by optimizing LML have a considerable larger
-LML, they perform slightly worse according to the log-loss on test data. The
-figure shows that this is because they exhibit a steep change of the class
-probabilities at the class boundaries (which is good) but have predicted
-probabilities close to 0.5 far away from the class boundaries (which is bad)
-This undesirable effect is caused by the Laplace approximation used
-internally by GPC.
-
-The second figure shows the log-marginal-likelihood for different choices of
-the kernel's hyperparameters, highlighting the two choices of the
-hyperparameters used in the first figure by black dots.
-
-"""
-
-# Authors: Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-#
-# License: BSD 3 clause
 
 import numpy as np
 
@@ -35,13 +9,11 @@ from sklearn.gaussian_process import GaussianProcessClassifier
 from sklearn.gaussian_process.kernels import RBF
 
 
-# Generate data
 train_size = 50
 rng = np.random.RandomState(0)
 X = rng.uniform(0, 5, 100)[:, np.newaxis]
 y = np.array(X[:, 0] > 2.5, dtype=int)
 
-# Specify Gaussian Processes with fixed and optimized hyperparameters
 gp_fix = GaussianProcessClassifier(kernel=1.0 * RBF(length_scale=1.0), optimizer=None)
 gp_fix.fit(X[:train_size], y[:train_size])
 
@@ -73,7 +45,6 @@ print(
 )
 
 
-# Plot posteriors
 plt.figure()
 plt.scatter(
     X[:train_size, 0], y[:train_size], c="k", label="Train data", edgecolors=(0, 0, 0)
@@ -100,7 +71,6 @@ plt.xlim(0, 5)
 plt.ylim(-0.25, 1.5)
 plt.legend(loc="best")
 
-# Plot LML landscape
 plt.figure()
 theta0 = np.logspace(0, 8, 30)
 theta1 = np.logspace(-1, 1, 29)

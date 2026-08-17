@@ -1,15 +1,4 @@
-"""K-means clustering."""
 
-# Authors: Gael Varoquaux <gael.varoquaux@normalesup.org>
-#          Thomas Rueckstiess <ruecksti@in.tum.de>
-#          James Bergstra <james.bergstra@umontreal.ca>
-#          Jan Schlueter <scikit-learn@jan-schlueter.de>
-#          Nelle Varoquaux
-#          Peter Prettenhofer <peter.prettenhofer@gmail.com>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Robert Layton <robertlayton@gmail.com>
-# License: BSD 3 clause
 
 from abc import ABC, abstractmethod
 from numbers import Integral, Real
@@ -56,8 +45,6 @@ from ._k_means_elkan import elkan_iter_chunked_dense
 from ._k_means_elkan import elkan_iter_chunked_sparse
 
 
-###############################################################################
-# Initialization heuristic
 
 
 @validate_params(
@@ -131,7 +118,6 @@ def kmeans_plusplus(
     >>> indices
     array([4, 2])
     """
-    # Check data
     check_array(X, accept_sparse="csr", dtype=[np.float64, np.float32])
 
     if X.shape[0] < n_clusters:
@@ -139,7 +125,6 @@ def kmeans_plusplus(
             f"n_samples={X.shape[0]} should be >= n_clusters={n_clusters}."
         )
 
-    # Check parameters
     if x_squared_norms is None:
         x_squared_norms = row_norms(X, squared=True)
     else:
@@ -153,7 +138,6 @@ def kmeans_plusplus(
 
     random_state = check_random_state(random_state)
 
-    # Call private k-means++
     centers, indices = _kmeans_plusplus(
         X, n_clusters, x_squared_norms, random_state, n_local_trials
     )
@@ -162,51 +146,13 @@ def kmeans_plusplus(
 
 
 def _kmeans_plusplus(X, n_clusters, x_squared_norms, random_state, n_local_trials=None):
-    """Computational component for initialization of n_clusters by
-    k-means++. Prior validation of data is assumed.
-
-    Parameters
-    ----------
-    X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-        The data to pick seeds for.
-
-    n_clusters : int
-        The number of seeds to choose.
-
-    x_squared_norms : ndarray of shape (n_samples,)
-        Squared Euclidean norm of each data point.
-
-    random_state : RandomState instance
-        The generator used to initialize the centers.
-        See :term:`Glossary <random_state>`.
-
-    n_local_trials : int, default=None
-        The number of seeding trials for each center (except the first),
-        of which the one reducing inertia the most is greedily chosen.
-        Set to None to make the number of trials depend logarithmically
-        on the number of seeds (2+log(k)); this is the default.
-
-    Returns
-    -------
-    centers : ndarray of shape (n_clusters, n_features)
-        The initial centers for k-means.
-
-    indices : ndarray of shape (n_clusters,)
-        The index location of the chosen centers in the data array X. For a
-        given index and center, X[index] = center.
-    """
     n_samples, n_features = X.shape
 
     centers = np.empty((n_clusters, n_features), dtype=X.dtype)
 
-    # Set the number of local seeding trials if none is given
     if n_local_trials is None:
-        # This is what Arthur/Vassilvitskii tried, but did not report
-        # specific results for other than mentioning in the conclusion
-        # that it helped.
         n_local_trials = 2 + int(np.log(n_clusters))
 
-    # Pick first center randomly and track index of point
     center_id = random_state.randint(n_samples)
     indices = np.full(n_clusters, -1, dtype=int)
     if sp.issparse(X):
@@ -215,37 +161,28 @@ def _kmeans_plusplus(X, n_clusters, x_squared_norms, random_state, n_local_trial
         centers[0] = X[center_id]
     indices[0] = center_id
 
-    # Initialize list of closest distances and calculate current potential
     closest_dist_sq = _euclidean_distances(
         centers[0, np.newaxis], X, Y_norm_squared=x_squared_norms, squared=True
     )
     current_pot = closest_dist_sq.sum()
 
-    # Pick the remaining n_clusters-1 points
     for c in range(1, n_clusters):
-        # Choose center candidates by sampling with probability proportional
-        # to the squared distance to the closest existing center
         rand_vals = random_state.uniform(size=n_local_trials) * current_pot
         candidate_ids = np.searchsorted(stable_cumsum(closest_dist_sq), rand_vals)
-        # XXX: numerical imprecision can result in a candidate_id out of range
         np.clip(candidate_ids, None, closest_dist_sq.size - 1, out=candidate_ids)
 
-        # Compute distances to center candidates
         distance_to_candidates = _euclidean_distances(
             X[candidate_ids], X, Y_norm_squared=x_squared_norms, squared=True
         )
 
-        # update closest distances squared and potential for each candidate
         np.minimum(closest_dist_sq, distance_to_candidates, out=distance_to_candidates)
         candidates_pot = distance_to_candidates.sum(axis=1)
 
-        # Decide which candidate is the best
         best_candidate = np.argmin(candidates_pot)
         current_pot = candidates_pot[best_candidate]
         closest_dist_sq = distance_to_candidates[best_candidate]
         best_candidate = candidate_ids[best_candidate]
 
-        # Permanently add best center candidate found in local tries
         if sp.issparse(X):
             centers[c] = X[best_candidate].toarray()
         else:
@@ -255,12 +192,9 @@ def _kmeans_plusplus(X, n_clusters, x_squared_norms, random_state, n_local_trial
     return centers, indices
 
 
-###############################################################################
-# K-means batch estimation by EM (expectation maximization)
 
 
 def _tolerance(X, tol):
-    """Return a tolerance which is dependent on the dataset."""
     if tol == 0:
         return 0
     if sp.issparse(X):
@@ -307,116 +241,6 @@ def k_means(
     algorithm="lloyd",
     return_n_iter=False,
 ):
-    """Perform K-means clustering algorithm.
-
-    Read more in the :ref:`User Guide <k_means>`.
-
-    Parameters
-    ----------
-    X : {array-like, sparse matrix} of shape (n_samples, n_features)
-        The observations to cluster. It must be noted that the data
-        will be converted to C ordering, which will cause a memory copy
-        if the given data is not C-contiguous.
-
-    n_clusters : int
-        The number of clusters to form as well as the number of
-        centroids to generate.
-
-    sample_weight : array-like of shape (n_samples,), default=None
-        The weights for each observation in `X`. If `None`, all observations
-        are assigned equal weight.
-
-    init : {'k-means++', 'random'}, callable or array-like of shape \
-            (n_clusters, n_features), default='k-means++'
-        Method for initialization:
-
-        - `'k-means++'` : selects initial cluster centers for k-mean
-          clustering in a smart way to speed up convergence. See section
-          Notes in k_init for more details.
-        - `'random'`: choose `n_clusters` observations (rows) at random from data
-          for the initial centroids.
-        - If an array is passed, it should be of shape `(n_clusters, n_features)`
-          and gives the initial centers.
-        - If a callable is passed, it should take arguments `X`, `n_clusters` and a
-          random state and return an initialization.
-
-    n_init : 'auto' or int, default=10
-        Number of time the k-means algorithm will be run with different
-        centroid seeds. The final results will be the best output of
-        n_init consecutive runs in terms of inertia.
-
-        When `n_init='auto'`, the number of runs depends on the value of init:
-        10 if using `init='random'`, 1 if using `init='kmeans++'`.
-
-        .. versionadded:: 1.2
-           Added 'auto' option for `n_init`.
-
-        .. versionchanged:: 1.4
-           Default value for `n_init` will change from 10 to `'auto'` in version 1.4.
-
-    max_iter : int, default=300
-        Maximum number of iterations of the k-means algorithm to run.
-
-    verbose : bool, default=False
-        Verbosity mode.
-
-    tol : float, default=1e-4
-        Relative tolerance with regards to Frobenius norm of the difference
-        in the cluster centers of two consecutive iterations to declare
-        convergence.
-
-    random_state : int, RandomState instance or None, default=None
-        Determines random number generation for centroid initialization. Use
-        an int to make the randomness deterministic.
-        See :term:`Glossary <random_state>`.
-
-    copy_x : bool, default=True
-        When pre-computing distances it is more numerically accurate to center
-        the data first. If `copy_x` is True (default), then the original data is
-        not modified. If False, the original data is modified, and put back
-        before the function returns, but small numerical differences may be
-        introduced by subtracting and then adding the data mean. Note that if
-        the original data is not C-contiguous, a copy will be made even if
-        `copy_x` is False. If the original data is sparse, but not in CSR format,
-        a copy will be made even if `copy_x` is False.
-
-    algorithm : {"lloyd", "elkan", "auto", "full"}, default="lloyd"
-        K-means algorithm to use. The classical EM-style algorithm is `"lloyd"`.
-        The `"elkan"` variation can be more efficient on some datasets with
-        well-defined clusters, by using the triangle inequality. However it's
-        more memory intensive due to the allocation of an extra array of shape
-        `(n_samples, n_clusters)`.
-
-        `"auto"` and `"full"` are deprecated and they will be removed in
-        Scikit-Learn 1.3. They are both aliases for `"lloyd"`.
-
-        .. versionchanged:: 0.18
-            Added Elkan algorithm
-
-        .. versionchanged:: 1.1
-            Renamed "full" to "lloyd", and deprecated "auto" and "full".
-            Changed "auto" to use "lloyd" instead of "elkan".
-
-    return_n_iter : bool, default=False
-        Whether or not to return the number of iterations.
-
-    Returns
-    -------
-    centroid : ndarray of shape (n_clusters, n_features)
-        Centroids found at the last iteration of k-means.
-
-    label : ndarray of shape (n_samples,)
-        The `label[i]` is the code or index of the centroid the
-        i'th observation is closest to.
-
-    inertia : float
-        The final value of the inertia criterion (sum of squared distances to
-        the closest centroid for all observations in the training set).
-
-    best_n_iter : int
-        Number of iterations corresponding to the best results.
-        Returned only if `return_n_iter` is set to True.
-    """
     est = KMeans(
         n_clusters=n_clusters,
         init=init,
@@ -443,57 +267,9 @@ def _kmeans_single_elkan(
     tol=1e-4,
     n_threads=1,
 ):
-    """A single run of k-means elkan, assumes preparation completed prior.
-
-    Parameters
-    ----------
-    X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-        The observations to cluster. If sparse matrix, must be in CSR format.
-
-    sample_weight : array-like of shape (n_samples,)
-        The weights for each observation in X.
-
-    centers_init : ndarray of shape (n_clusters, n_features)
-        The initial centers.
-
-    max_iter : int, default=300
-        Maximum number of iterations of the k-means algorithm to run.
-
-    verbose : bool, default=False
-        Verbosity mode.
-
-    tol : float, default=1e-4
-        Relative tolerance with regards to Frobenius norm of the difference
-        in the cluster centers of two consecutive iterations to declare
-        convergence.
-        It's not advised to set `tol=0` since convergence might never be
-        declared due to rounding errors. Use a very small number instead.
-
-    n_threads : int, default=1
-        The number of OpenMP threads to use for the computation. Parallelism is
-        sample-wise on the main cython loop which assigns each sample to its
-        closest center.
-
-    Returns
-    -------
-    centroid : ndarray of shape (n_clusters, n_features)
-        Centroids found at the last iteration of k-means.
-
-    label : ndarray of shape (n_samples,)
-        label[i] is the code or index of the centroid the
-        i'th observation is closest to.
-
-    inertia : float
-        The final value of the inertia criterion (sum of squared distances to
-        the closest centroid for all observations in the training set).
-
-    n_iter : int
-        Number of iterations run.
-    """
     n_samples = X.shape[0]
     n_clusters = centers_init.shape[0]
 
-    # Buffers to avoid new allocations at each iteration.
     centers = centers_init
     centers_new = np.zeros_like(centers)
     weight_in_clusters = np.zeros(n_clusters, dtype=X.dtype)
@@ -544,8 +320,6 @@ def _kmeans_single_elkan(
             n_threads,
         )
 
-        # compute new pairwise distances between centers and closest other
-        # center of each center for next iterations
         center_half_distances = euclidean_distances(centers_new) / 2
         distance_next_center = np.partition(
             np.asarray(center_half_distances), kth=1, axis=0
@@ -558,13 +332,11 @@ def _kmeans_single_elkan(
         centers, centers_new = centers_new, centers
 
         if np.array_equal(labels, labels_old):
-            # First check the labels for strict convergence.
             if verbose:
                 print(f"Converged at iteration {i}: strict convergence.")
             strict_convergence = True
             break
         else:
-            # No strict convergence, check for tol based convergence.
             center_shift_tot = (center_shift**2).sum()
             if center_shift_tot <= tol:
                 if verbose:
@@ -577,7 +349,6 @@ def _kmeans_single_elkan(
         labels_old[:] = labels
 
     if not strict_convergence:
-        # rerun E-step so that predicted labels match cluster centers
         elkan_iter(
             X,
             sample_weight,
@@ -608,56 +379,8 @@ def _kmeans_single_lloyd(
     tol=1e-4,
     n_threads=1,
 ):
-    """A single run of k-means lloyd, assumes preparation completed prior.
-
-    Parameters
-    ----------
-    X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-        The observations to cluster. If sparse matrix, must be in CSR format.
-
-    sample_weight : ndarray of shape (n_samples,)
-        The weights for each observation in X.
-
-    centers_init : ndarray of shape (n_clusters, n_features)
-        The initial centers.
-
-    max_iter : int, default=300
-        Maximum number of iterations of the k-means algorithm to run.
-
-    verbose : bool, default=False
-        Verbosity mode
-
-    tol : float, default=1e-4
-        Relative tolerance with regards to Frobenius norm of the difference
-        in the cluster centers of two consecutive iterations to declare
-        convergence.
-        It's not advised to set `tol=0` since convergence might never be
-        declared due to rounding errors. Use a very small number instead.
-
-    n_threads : int, default=1
-        The number of OpenMP threads to use for the computation. Parallelism is
-        sample-wise on the main cython loop which assigns each sample to its
-        closest center.
-
-    Returns
-    -------
-    centroid : ndarray of shape (n_clusters, n_features)
-        Centroids found at the last iteration of k-means.
-
-    label : ndarray of shape (n_samples,)
-        label[i] is the code or index of the centroid the
-        i'th observation is closest to.
-
-    inertia : float
-        The final value of the inertia criterion (sum of squared distances to
-        the closest centroid for all observations in the training set).
-
-    n_iter : int
-        Number of iterations run.
-    """
     n_clusters = centers_init.shape[0]
 
-    # Buffers to avoid new allocations at each iteration.
     centers = centers_init
     centers_new = np.zeros_like(centers)
     labels = np.full(X.shape[0], -1, dtype=np.int32)
@@ -674,8 +397,6 @@ def _kmeans_single_lloyd(
 
     strict_convergence = False
 
-    # Threadpoolctl context to limit the number of threads in second level of
-    # nested parallelism (i.e. BLAS) to avoid oversubscription.
     with threadpool_limits(limits=1, user_api="blas"):
         for i in range(max_iter):
             lloyd_iter(
@@ -696,13 +417,11 @@ def _kmeans_single_lloyd(
             centers, centers_new = centers_new, centers
 
             if np.array_equal(labels, labels_old):
-                # First check the labels for strict convergence.
                 if verbose:
                     print(f"Converged at iteration {i}: strict convergence.")
                 strict_convergence = True
                 break
             else:
-                # No strict convergence, check for tol based convergence.
                 center_shift_tot = (center_shift**2).sum()
                 if center_shift_tot <= tol:
                     if verbose:
@@ -715,7 +434,6 @@ def _kmeans_single_lloyd(
             labels_old[:] = labels
 
         if not strict_convergence:
-            # rerun E-step so that predicted labels match cluster centers
             lloyd_iter(
                 X,
                 sample_weight,
@@ -734,43 +452,6 @@ def _kmeans_single_lloyd(
 
 
 def _labels_inertia(X, sample_weight, centers, n_threads=1, return_inertia=True):
-    """E step of the K-means EM algorithm.
-
-    Compute the labels and the inertia of the given samples and centers.
-
-    Parameters
-    ----------
-    X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-        The input samples to assign to the labels. If sparse matrix, must
-        be in CSR format.
-
-    sample_weight : ndarray of shape (n_samples,)
-        The weights for each observation in X.
-
-    x_squared_norms : ndarray of shape (n_samples,)
-        Precomputed squared euclidean norm of each data point, to speed up
-        computations.
-
-    centers : ndarray of shape (n_clusters, n_features)
-        The cluster centers.
-
-    n_threads : int, default=1
-        The number of OpenMP threads to use for the computation. Parallelism is
-        sample-wise on the main cython loop which assigns each sample to its
-        closest center.
-
-    return_inertia : bool, default=True
-        Whether to compute and return the inertia.
-
-    Returns
-    -------
-    labels : ndarray of shape (n_samples,)
-        The resulting assignment.
-
-    inertia : float
-        Sum of squared distances of samples to their closest cluster center.
-        Inertia is only returned if return_inertia is True.
-    """
     n_samples = X.shape[0]
     n_clusters = centers.shape[0]
 
@@ -808,7 +489,6 @@ def _labels_inertia(X, sample_weight, centers, n_threads=1, return_inertia=True)
 def _labels_inertia_threadpool_limit(
     X, sample_weight, centers, n_threads=1, return_inertia=True
 ):
-    """Same as _labels_inertia but in a threadpool_limits context."""
     with threadpool_limits(limits=1, user_api="blas"):
         result = _labels_inertia(X, sample_weight, centers, n_threads, return_inertia)
 
@@ -818,7 +498,6 @@ def _labels_inertia_threadpool_limit(
 class _BaseKMeans(
     ClassNamePrefixFeaturesOutMixin, TransformerMixin, ClusterMixin, BaseEstimator, ABC
 ):
-    """Base class for KMeans and MiniBatchKMeans"""
 
     _parameter_constraints: dict = {
         "n_clusters": [Interval(Integral, 1, None, closed="left")],
@@ -854,17 +533,13 @@ class _BaseKMeans(
         self.random_state = random_state
 
     def _check_params_vs_input(self, X, default_n_init=None):
-        # n_clusters
         if X.shape[0] < self.n_clusters:
             raise ValueError(
                 f"n_samples={X.shape[0]} should be >= n_clusters={self.n_clusters}."
             )
 
-        # tol
         self._tol = _tolerance(X, self.tol)
 
-        # n-init
-        # TODO(1.4): Remove
         self._n_init = self.n_init
         if self._n_init == "warn":
             warnings.warn(
@@ -892,17 +567,9 @@ class _BaseKMeans(
 
     @abstractmethod
     def _warn_mkl_vcomp(self, n_active_threads):
-        """Issue an estimator specific warning when vcomp and mkl are both present
-
-        This method is called by `_check_mkl_vcomp`.
-        """
+        pass
 
     def _check_mkl_vcomp(self, X, n_samples):
-        """Check when vcomp and mkl are both present"""
-        # The BLAS call inside a prange in lloyd_iter_chunked_dense is known to
-        # cause a small memory leak when there are less chunks than the number
-        # of available threads. It only happens when the OpenMP library is
-        # vcomp (microsoft OpenMP) and the BLAS library is MKL. see #18653
         if sp.issparse(X):
             return
 
@@ -918,7 +585,6 @@ class _BaseKMeans(
                 self._warn_mkl_vcomp(n_active_threads)
 
     def _validate_center_shape(self, X, centers):
-        """Check if centers is compatible with X and n_clusters."""
         if centers.shape[0] != self.n_clusters:
             raise ValueError(
                 f"The shape of the initial centers {centers.shape} does not "
@@ -944,38 +610,6 @@ class _BaseKMeans(
     def _init_centroids(
         self, X, x_squared_norms, init, random_state, init_size=None, n_centroids=None
     ):
-        """Compute the initial centroids.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            The input samples.
-
-        x_squared_norms : ndarray of shape (n_samples,)
-            Squared euclidean norm of each data point. Pass it if you have it
-            at hands already to avoid it being recomputed here.
-
-        init : {'k-means++', 'random'}, callable or ndarray of shape \
-                (n_clusters, n_features)
-            Method for initialization.
-
-        random_state : RandomState instance
-            Determines random number generation for centroid initialization.
-            See :term:`Glossary <random_state>`.
-
-        init_size : int, default=None
-            Number of samples to randomly sample for speeding up the
-            initialization (sometimes at the expense of accuracy).
-
-        n_centroids : int, default=None
-            Number of centroids to initialize.
-            If left to 'None' the number of centroids will be equal to
-            number of clusters to form (self.n_clusters)
-
-        Returns
-        -------
-        centers : ndarray of shape (n_clusters, n_features)
-        """
         n_samples = X.shape[0]
         n_clusters = self.n_clusters if n_centroids is None else n_centroids
 
@@ -1008,55 +642,9 @@ class _BaseKMeans(
         return centers
 
     def fit_predict(self, X, y=None, sample_weight=None):
-        """Compute cluster centers and predict cluster index for each sample.
-
-        Convenience method; equivalent to calling fit(X) followed by
-        predict(X).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to transform.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Index of the cluster each sample belongs to.
-        """
         return self.fit(X, sample_weight=sample_weight).labels_
 
     def predict(self, X, sample_weight="deprecated"):
-        """Predict the closest cluster each sample in X belongs to.
-
-        In the vector quantization literature, `cluster_centers_` is called
-        the code book and each value returned by `predict` is the index of
-        the closest code in the code book.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to predict.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-            .. deprecated:: 1.3
-               The parameter `sample_weight` is deprecated in version 1.3
-               and will be removed in 1.5.
-
-        Returns
-        -------
-        labels : ndarray of shape (n_samples,)
-            Index of the cluster each sample belongs to.
-        """
         check_is_fitted(self)
 
         X = self._check_test_data(X)
@@ -1081,75 +669,18 @@ class _BaseKMeans(
         return labels
 
     def fit_transform(self, X, y=None, sample_weight=None):
-        """Compute clustering and transform X to cluster-distance space.
-
-        Equivalent to fit(X).transform(X), but more efficiently implemented.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to transform.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_clusters)
-            X transformed in the new space.
-        """
         return self.fit(X, sample_weight=sample_weight)._transform(X)
 
     def transform(self, X):
-        """Transform X to a cluster-distance space.
-
-        In the new space, each dimension is the distance to the cluster
-        centers. Note that even if X is sparse, the array returned by
-        `transform` will typically be dense.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data to transform.
-
-        Returns
-        -------
-        X_new : ndarray of shape (n_samples, n_clusters)
-            X transformed in the new space.
-        """
         check_is_fitted(self)
 
         X = self._check_test_data(X)
         return self._transform(X)
 
     def _transform(self, X):
-        """Guts of transform method; no input validation."""
         return euclidean_distances(X, self.cluster_centers_)
 
     def score(self, X, y=None, sample_weight=None):
-        """Opposite of the value of X on the K-means objective.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            New data.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-        Returns
-        -------
-        score : float
-            Opposite of the value of X on the K-means objective.
-        """
         check_is_fitted(self)
 
         X = self._check_test_data(X)
@@ -1390,7 +921,6 @@ class KMeans(_BaseKMeans):
             self._algorithm = "lloyd"
 
     def _warn_mkl_vcomp(self, n_active_threads):
-        """Warn when vcomp and mkl are both present"""
         warnings.warn(
             "KMeans is known to have a memory leak on Windows "
             "with MKL, when there are less chunks than available "
@@ -1399,31 +929,6 @@ class KMeans(_BaseKMeans):
         )
 
     def fit(self, X, y=None, sample_weight=None):
-        """Compute k-means clustering.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training instances to cluster. It must be noted that the data
-            will be converted to C ordering, which will cause a memory
-            copy if the given data is not C-contiguous.
-            If a sparse matrix is passed, a copy will be made if it's not in
-            CSR format.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-            .. versionadded:: 0.20
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -1441,23 +946,19 @@ class KMeans(_BaseKMeans):
         sample_weight = _check_sample_weight(sample_weight, X, dtype=X.dtype)
         self._n_threads = _openmp_effective_n_threads()
 
-        # Validate init array
         init = self.init
         init_is_array_like = _is_arraylike_not_scalar(init)
         if init_is_array_like:
             init = check_array(init, dtype=X.dtype, copy=True, order="C")
             self._validate_center_shape(X, init)
 
-        # subtract of mean of x for more accurate distance computations
         if not sp.issparse(X):
             X_mean = X.mean(axis=0)
-            # The copy was already done above
             X -= X_mean
 
             if init_is_array_like:
                 init -= X_mean
 
-        # precompute squared norms of data points
         x_squared_norms = row_norms(X, squared=True)
 
         if self._algorithm == "elkan":
@@ -1469,14 +970,12 @@ class KMeans(_BaseKMeans):
         best_inertia, best_labels = None, None
 
         for i in range(self._n_init):
-            # Initialize centers
             centers_init = self._init_centroids(
                 X, x_squared_norms=x_squared_norms, init=init, random_state=random_state
             )
             if self.verbose:
                 print("Initialization complete")
 
-            # run a k-means once
             labels, inertia, centers, n_iter_ = kmeans_single(
                 X,
                 sample_weight,
@@ -1487,11 +986,6 @@ class KMeans(_BaseKMeans):
                 n_threads=self._n_threads,
             )
 
-            # determine if these results are the best so far
-            # we chose a new run if it has a better inertia and the clustering is
-            # different from the best so far (it's possible that the inertia is
-            # slightly better even if the clustering is the same with potentially
-            # permuted labels, due to rounding errors)
             if best_inertia is None or (
                 inertia < best_inertia
                 and not _is_same_clustering(labels, best_labels, self.n_clusters)
@@ -1536,64 +1030,8 @@ def _mini_batch_step(
     verbose=False,
     n_threads=1,
 ):
-    """Incremental update of the centers for the Minibatch K-Means algorithm.
-
-    Parameters
-    ----------
-
-    X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-        The original data array. If sparse, must be in CSR format.
-
-    x_squared_norms : ndarray of shape (n_samples,)
-        Squared euclidean norm of each data point.
-
-    sample_weight : ndarray of shape (n_samples,)
-        The weights for each observation in X.
-
-    centers : ndarray of shape (n_clusters, n_features)
-        The cluster centers before the current iteration
-
-    centers_new : ndarray of shape (n_clusters, n_features)
-        The cluster centers after the current iteration. Modified in-place.
-
-    weight_sums : ndarray of shape (n_clusters,)
-        The vector in which we keep track of the numbers of points in a
-        cluster. This array is modified in place.
-
-    random_state : RandomState instance
-        Determines random number generation for low count centers reassignment.
-        See :term:`Glossary <random_state>`.
-
-    random_reassign : boolean, default=False
-        If True, centers with very low counts are randomly reassigned
-        to observations.
-
-    reassignment_ratio : float, default=0.01
-        Control the fraction of the maximum number of counts for a
-        center to be reassigned. A higher value means that low count
-        centers are more likely to be reassigned, which means that the
-        model will take longer to converge, but should converge in a
-        better clustering.
-
-    verbose : bool, default=False
-        Controls the verbosity.
-
-    n_threads : int, default=1
-        The number of OpenMP threads to use for the computation.
-
-    Returns
-    -------
-    inertia : float
-        Sum of squared distances of samples to their closest cluster center.
-        The inertia is computed after finding the labels and before updating
-        the centers.
-    """
-    # Perform label assignment to nearest centers
-    # For better efficiency, it's better to run _mini_batch_step in a
-    # threadpool_limit context than using _labels_inertia_threadpool_limit here
     labels, inertia = _labels_inertia(X, sample_weight, centers, n_threads=n_threads)
 
-    # Update centers according to the labels
     if sp.issparse(X):
         _minibatch_update_sparse(
             X, sample_weight, centers, centers_new, weight_sums, labels, n_threads
@@ -1609,18 +1047,15 @@ def _mini_batch_step(
             n_threads,
         )
 
-    # Reassign clusters that have very low weight
     if random_reassign and reassignment_ratio > 0:
         to_reassign = weight_sums < reassignment_ratio * weight_sums.max()
 
-        # pick at most .5 * batch_size samples as new centers
         if to_reassign.sum() > 0.5 * X.shape[0]:
             indices_dont_reassign = np.argsort(weight_sums)[int(0.5 * X.shape[0]) :]
             to_reassign[indices_dont_reassign] = False
         n_reassigns = to_reassign.sum()
 
         if n_reassigns:
-            # Pick new clusters amongst observations with uniform probability
             new_centers = random_state.choice(
                 X.shape[0], replace=False, size=n_reassigns
             )
@@ -1637,9 +1072,6 @@ def _mini_batch_step(
             else:
                 centers_new[to_reassign] = X[new_centers]
 
-        # reset counts of reassigned centers, but don't reset them too small
-        # to avoid instant reassignment. This is a pretty dirty hack as it
-        # also modifies the learning rates.
         weight_sums[to_reassign] = np.min(weight_sums[~to_reassign])
 
     return inertia
@@ -1885,7 +1317,6 @@ class MiniBatchKMeans(_BaseKMeans):
 
         self._batch_size = min(self.batch_size, X.shape[0])
 
-        # init_size
         self._init_size = self.init_size
         if self._init_size is None:
             self._init_size = 3 * self._batch_size
@@ -1902,7 +1333,6 @@ class MiniBatchKMeans(_BaseKMeans):
             self._init_size = 3 * self.n_clusters
         self._init_size = min(self._init_size, X.shape[0])
 
-        # reassignment_ratio
         if self.reassignment_ratio < 0:
             raise ValueError(
                 "reassignment_ratio should be >= 0, got "
@@ -1910,7 +1340,6 @@ class MiniBatchKMeans(_BaseKMeans):
             )
 
     def _warn_mkl_vcomp(self, n_active_threads):
-        """Warn when vcomp and mkl are both present"""
         warnings.warn(
             "MiniBatchKMeans is known to have a memory leak on "
             "Windows with MKL, when there are less chunks than "
@@ -1923,15 +1352,10 @@ class MiniBatchKMeans(_BaseKMeans):
     def _mini_batch_convergence(
         self, step, n_steps, n_samples, centers_squared_diff, batch_inertia
     ):
-        """Helper function to encapsulate the early stopping logic"""
-        # Normalize inertia to be able to compare values when
-        # batch_size changes
         batch_inertia /= self._batch_size
 
-        # count steps starting from 1 for user friendly verbose mode.
         step = step + 1
 
-        # Ignore first iteration because it's inertia from initialization.
         if step == 1:
             if self.verbose:
                 print(
@@ -1940,9 +1364,6 @@ class MiniBatchKMeans(_BaseKMeans):
                 )
             return False
 
-        # Compute an Exponentially Weighted Average of the inertia to
-        # monitor the convergence while discarding minibatch-local stochastic
-        # variability: https://en.wikipedia.org/wiki/Moving_average
         if self._ewa_inertia is None:
             self._ewa_inertia = batch_inertia
         else:
@@ -1950,22 +1371,17 @@ class MiniBatchKMeans(_BaseKMeans):
             alpha = min(alpha, 1)
             self._ewa_inertia = self._ewa_inertia * (1 - alpha) + batch_inertia * alpha
 
-        # Log progress to be able to monitor convergence
         if self.verbose:
             print(
                 f"Minibatch step {step}/{n_steps}: mean batch inertia: "
                 f"{batch_inertia}, ewa inertia: {self._ewa_inertia}"
             )
 
-        # Early stopping based on absolute tolerance on squared change of
-        # centers position
         if self._tol > 0.0 and centers_squared_diff <= self._tol:
             if self.verbose:
                 print(f"Converged (small centers change) at step {step}/{n_steps}")
             return True
 
-        # Early stopping heuristic due to lack of improvement on smoothed
-        # inertia
         if self._ewa_inertia_min is None or self._ewa_inertia < self._ewa_inertia_min:
             self._no_improvement = 0
             self._ewa_inertia_min = self._ewa_inertia
@@ -1986,13 +1402,6 @@ class MiniBatchKMeans(_BaseKMeans):
         return False
 
     def _random_reassign(self):
-        """Check if a random reassignment needs to be done.
-
-        Do random reassignments each time 10 * n_clusters samples have been
-        processed.
-
-        If there are empty clusters we always want to reassign.
-        """
         self._n_since_last_reassign += self._batch_size
         if (self._counts == 0).any() or self._n_since_last_reassign >= (
             10 * self.n_clusters
@@ -2002,31 +1411,6 @@ class MiniBatchKMeans(_BaseKMeans):
         return False
 
     def fit(self, X, y=None, sample_weight=None):
-        """Compute the centroids on X by chunking it into mini-batches.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training instances to cluster. It must be noted that the data
-            will be converted to C ordering, which will cause a memory copy
-            if the given data is not C-contiguous.
-            If a sparse matrix is passed, a copy will be made if it's not in
-            CSR format.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-            .. versionadded:: 0.20
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
 
         X = self._validate_data(
@@ -2043,7 +1427,6 @@ class MiniBatchKMeans(_BaseKMeans):
         self._n_threads = _openmp_effective_n_threads()
         n_samples, n_features = X.shape
 
-        # Validate init array
         init = self.init
         if _is_arraylike_not_scalar(init):
             init = check_array(init, dtype=X.dtype, copy=True, order="C")
@@ -2051,22 +1434,17 @@ class MiniBatchKMeans(_BaseKMeans):
 
         self._check_mkl_vcomp(X, self._batch_size)
 
-        # precompute squared norms of data points
         x_squared_norms = row_norms(X, squared=True)
 
-        # Validation set for the init
         validation_indices = random_state.randint(0, n_samples, self._init_size)
         X_valid = X[validation_indices]
         sample_weight_valid = sample_weight[validation_indices]
 
-        # perform several inits with random subsets
         best_inertia = None
         for init_idx in range(self._n_init):
             if self.verbose:
                 print(f"Init {init_idx + 1}/{self._n_init} with method {init}")
 
-            # Initialize the centers using only a fraction of the data as we
-            # expect n_samples to be very large when using MiniBatchKMeans.
             cluster_centers = self._init_centroids(
                 X,
                 x_squared_norms=x_squared_norms,
@@ -2075,7 +1453,6 @@ class MiniBatchKMeans(_BaseKMeans):
                 init_size=self._init_size,
             )
 
-            # Compute inertia on a validation set.
             _, inertia = _labels_inertia_threadpool_limit(
                 X_valid,
                 sample_weight_valid,
@@ -2092,26 +1469,20 @@ class MiniBatchKMeans(_BaseKMeans):
         centers = init_centers
         centers_new = np.empty_like(centers)
 
-        # Initialize counts
         self._counts = np.zeros(self.n_clusters, dtype=X.dtype)
 
-        # Attributes to monitor the convergence
         self._ewa_inertia = None
         self._ewa_inertia_min = None
         self._no_improvement = 0
 
-        # Initialize number of samples seen since last reassignment
         self._n_since_last_reassign = 0
 
         n_steps = (self.max_iter * n_samples) // self._batch_size
 
         with threadpool_limits(limits=1, user_api="blas"):
-            # Perform the iterative optimization until convergence
             for i in range(n_steps):
-                # Sample a minibatch from the full dataset
                 minibatch_indices = random_state.randint(0, n_samples, self._batch_size)
 
-                # Perform the actual update step on the minibatch data
                 batch_inertia = _mini_batch_step(
                     X=X[minibatch_indices],
                     sample_weight=sample_weight[minibatch_indices],
@@ -2132,7 +1503,6 @@ class MiniBatchKMeans(_BaseKMeans):
 
                 centers, centers_new = centers_new, centers
 
-                # Monitor convergence and do early stopping if necessary
                 if self._mini_batch_convergence(
                     i, n_steps, n_samples, centers_squared_diff, batch_inertia
                 ):
@@ -2157,29 +1527,6 @@ class MiniBatchKMeans(_BaseKMeans):
         return self
 
     def partial_fit(self, X, y=None, sample_weight=None):
-        """Update k means estimate on a single mini-batch X.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Training instances to cluster. It must be noted that the data
-            will be converted to C ordering, which will cause a memory copy
-            if the given data is not C-contiguous.
-            If a sparse matrix is passed, a copy will be made if it's not in
-            CSR format.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            The weights for each observation in X. If None, all observations
-            are assigned equal weight.
-
-        Returns
-        -------
-        self : object
-            Return updated estimator.
-        """
         has_centers = hasattr(self, "cluster_centers_")
 
         if not has_centers:
@@ -2200,15 +1547,12 @@ class MiniBatchKMeans(_BaseKMeans):
         sample_weight = _check_sample_weight(sample_weight, X, dtype=X.dtype)
         self.n_steps_ = getattr(self, "n_steps_", 0)
 
-        # precompute squared norms of data points
         x_squared_norms = row_norms(X, squared=True)
 
         if not has_centers:
-            # this instance has not been fitted yet (fit or partial_fit)
             self._check_params_vs_input(X)
             self._n_threads = _openmp_effective_n_threads()
 
-            # Validate init array
             init = self.init
             if _is_arraylike_not_scalar(init):
                 init = check_array(init, dtype=X.dtype, copy=True, order="C")
@@ -2216,7 +1560,6 @@ class MiniBatchKMeans(_BaseKMeans):
 
             self._check_mkl_vcomp(X, X.shape[0])
 
-            # initialize the cluster centers
             self.cluster_centers_ = self._init_centroids(
                 X,
                 x_squared_norms=x_squared_norms,
@@ -2225,10 +1568,8 @@ class MiniBatchKMeans(_BaseKMeans):
                 init_size=self._init_size,
             )
 
-            # Initialize counts
             self._counts = np.zeros(self.n_clusters, dtype=X.dtype)
 
-            # Initialize number of samples seen since last reassignment
             self._n_since_last_reassign = 0
 
         with threadpool_limits(limits=1, user_api="blas"):

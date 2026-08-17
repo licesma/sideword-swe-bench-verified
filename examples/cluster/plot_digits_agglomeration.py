@@ -1,17 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-=========================================================
-Feature agglomeration
-=========================================================
 
-These images how similar features are merged together using
-feature agglomeration.
-
-"""
-
-# Code source: Gaël Varoquaux
-# Modified for documentation by Jaques Grobler
-# License: BSD 3 clause
 
 import numpy as np
 import matplotlib.pyplot as plt

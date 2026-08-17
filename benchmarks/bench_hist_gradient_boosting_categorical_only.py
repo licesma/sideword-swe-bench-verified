@@ -39,8 +39,6 @@ def fit(est, data_train, target_train, libname, **fit_params):
 
 
 def predict(est, data_test):
-    # We don't report accuracy or ROC because the dataset doesn't really make
-    # sense: we treat ordered features as un-ordered categories.
     if args.no_predict:
         return
     tic = time()
@@ -74,7 +72,7 @@ predict(est, X)
 
 if args.lightgbm:
     est = get_equivalent_estimator(est, lib="lightgbm", n_classes=2)
-    est.set_params(max_cat_to_onehot=1)  # dont use OHE
+    est.set_params(max_cat_to_onehot=1)
     categorical_features = list(range(n_features))
     fit(est, X, y, "lightgbm", categorical_feature=categorical_features)
     predict(est, X)

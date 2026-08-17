@@ -1,7 +1,4 @@
-"""Bagging meta-estimator."""
 
-# Author: Gilles Louppe <g.louppe@gmail.com>
-# License: BSD 3 clause
 
 
 import itertools
@@ -33,8 +30,6 @@ MAX_INT = np.iinfo(np.int32).max
 
 
 def _generate_indices(random_state, bootstrap, n_population, n_samples):
-    """Draw randomly sampled indices."""
-    # Draw sample indices
     if bootstrap:
         indices = random_state.randint(0, n_population, n_samples)
     else:
@@ -54,11 +49,8 @@ def _generate_bagging_indices(
     max_features,
     max_samples,
 ):
-    """Randomly draw feature and sample indices."""
-    # Get valid random state
     random_state = check_random_state(random_state)
 
-    # Draw indices
     feature_indices = _generate_indices(
         random_state, bootstrap_features, n_features, max_features
     )
@@ -80,8 +72,6 @@ def _parallel_build_estimators(
     verbose,
     check_input,
 ):
-    """Private function used to build a batch of estimators within a job."""
-    # Retrieve settings
     n_samples, n_features = X.shape
     max_features = ensemble._max_features
     max_samples = ensemble._max_samples
@@ -94,7 +84,6 @@ def _parallel_build_estimators(
     if not support_sample_weight and sample_weight is not None:
         raise ValueError("The base estimator doesn't support sample weight")
 
-    # Build estimators
     estimators = []
     estimators_features = []
 
@@ -113,7 +102,6 @@ def _parallel_build_estimators(
         else:
             estimator_fit = estimator.fit
 
-        # Draw random feature, sample indices
         features, indices = _generate_bagging_indices(
             random_state,
             bootstrap_features,
@@ -124,7 +112,6 @@ def _parallel_build_estimators(
             max_samples,
         )
 
-        # Draw samples, using sample weights, and then fit
         if support_sample_weight:
             if sample_weight is None:
                 curr_sample_weight = np.ones((n_samples,))
@@ -151,7 +138,6 @@ def _parallel_build_estimators(
 
 
 def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
-    """Private function used to compute (proba-)predictions within a job."""
     n_samples = X.shape[0]
     proba = np.zeros((n_samples, n_classes))
 
@@ -168,7 +154,6 @@ def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
                 ]
 
         else:
-            # Resort to voting
             predictions = estimator.predict(X[:, features])
 
             for i in range(n_samples):
@@ -178,7 +163,6 @@ def _parallel_predict_proba(estimators, estimators_features, X, n_classes):
 
 
 def _parallel_predict_log_proba(estimators, estimators_features, X, n_classes):
-    """Private function used to compute log probabilities within a job."""
     n_samples = X.shape[0]
     log_proba = np.empty((n_samples, n_classes))
     log_proba.fill(-np.inf)
@@ -203,7 +187,6 @@ def _parallel_predict_log_proba(estimators, estimators_features, X, n_classes):
 
 
 def _parallel_decision_function(estimators, estimators_features, X):
-    """Private function used to compute decisions within a job."""
     return sum(
         estimator.decision_function(X[:, features])
         for estimator, features in zip(estimators, estimators_features)
@@ -211,7 +194,6 @@ def _parallel_decision_function(estimators, estimators_features, X):
 
 
 def _parallel_predict_regression(estimators, estimators_features, X):
-    """Private function used to compute predictions within a job."""
     return sum(
         estimator.predict(X[:, features])
         for estimator, features in zip(estimators, estimators_features)
@@ -219,29 +201,19 @@ def _parallel_predict_regression(estimators, estimators_features, X):
 
 
 def _estimator_has(attr):
-    """Check if we can delegate a method to the underlying estimator.
-
-    First, we check the first fitted estimator if available, otherwise we
-    check the estimator attribute.
-    """
 
     def check(self):
         if hasattr(self, "estimators_"):
             return hasattr(self.estimators_[0], attr)
         elif self.estimator is not None:
             return hasattr(self.estimator, attr)
-        else:  # TODO(1.4): Remove when the base_estimator deprecation cycle ends
+        else:
             return hasattr(self.base_estimator, attr)
 
     return check
 
 
 class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
-    """Base class for Bagging meta-estimator.
-
-    Warning: This class should not be used directly. Use derived classes
-    instead.
-    """
 
     _parameter_constraints: dict = {
         "estimator": [HasMethods(["fit", "predict"]), None],
@@ -301,32 +273,9 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
         self.verbose = verbose
 
     def fit(self, X, y, sample_weight=None):
-        """Build a Bagging ensemble of estimators from the training set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        y : array-like of shape (n_samples,)
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if the base estimator supports
-            sample weighting.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
 
         self._validate_params()
 
-        # Convert data (X is required to be 2d and indexable)
         X, y = self._validate_data(
             X,
             y,
@@ -349,57 +298,20 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
         sample_weight=None,
         check_input=True,
     ):
-        """Build a Bagging ensemble of estimators from the training
-           set (X, y).
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        y : array-like of shape (n_samples,)
-            The target values (class labels in classification, real numbers in
-            regression).
-
-        max_samples : int or float, default=None
-            Argument to use instead of self.max_samples.
-
-        max_depth : int, default=None
-            Override value used when constructing base estimator. Only
-            supported if the base estimator has a max_depth parameter.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-            Note that this is supported only if the base estimator supports
-            sample weighting.
-
-        check_input : bool, default=True
-            Override value used when fitting base estimator. Only supported
-            if the base estimator has a check_input parameter for fit function.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         random_state = check_random_state(self.random_state)
 
         if sample_weight is not None:
             sample_weight = _check_sample_weight(sample_weight, X, dtype=None)
 
-        # Remap output
         n_samples = X.shape[0]
         self._n_samples = n_samples
         y = self._validate_y(y)
 
-        # Check parameters
         self._validate_estimator()
 
         if max_depth is not None:
             self.estimator_.max_depth = max_depth
 
-        # Validate max_samples
         if max_samples is None:
             max_samples = self.max_samples
         elif not isinstance(max_samples, numbers.Integral):
@@ -408,10 +320,8 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
         if max_samples > X.shape[0]:
             raise ValueError("max_samples must be <= n_samples")
 
-        # Store validated integer row sampling value
         self._max_samples = max_samples
 
-        # Validate max_features
         if isinstance(self.max_features, numbers.Integral):
             max_features = self.max_features
         elif isinstance(self.max_features, float):
@@ -422,10 +332,8 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
 
         max_features = max(1, int(max_features))
 
-        # Store validated integer feature sampling value
         self._max_features = max_features
 
-        # Other checks
         if not self.bootstrap and self.oob_score:
             raise ValueError("Out of bag estimation only available if bootstrap=True")
 
@@ -436,7 +344,6 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
             del self.oob_score_
 
         if not self.warm_start or not hasattr(self, "estimators_"):
-            # Free allocated memory, if any
             self.estimators_ = []
             self.estimators_features_ = []
 
@@ -456,14 +363,11 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
             )
             return self
 
-        # Parallel loop
         n_jobs, n_estimators, starts = _partition_estimators(
             n_more_estimators, self.n_jobs
         )
         total_n_estimators = sum(n_estimators)
 
-        # Advance random state to state after training
-        # the first n_estimators
         if self.warm_start and len(self.estimators_) > 0:
             random_state.randint(MAX_INT, size=len(self.estimators_))
 
@@ -487,7 +391,6 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
             for i in range(n_jobs)
         )
 
-        # Reduce
         self.estimators_ += list(
             itertools.chain.from_iterable(t[0] for t in all_results)
         )
@@ -502,7 +405,7 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
 
     @abstractmethod
     def _set_oob_score(self, X, y):
-        """Calculate out of bag predictions and score."""
+        pass
 
     def _validate_y(self, y):
         if len(y.shape) == 1 or y.shape[1] == 1:
@@ -510,10 +413,7 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
         return y
 
     def _get_estimators_indices(self):
-        # Get drawn indices along both sample and feature axes
         for seed in self._seeds:
-            # Operations accessing random_state must be performed identically
-            # to those in `_parallel_build_estimators()`
             feature_indices, sample_indices = _generate_bagging_indices(
                 seed,
                 self.bootstrap_features,
@@ -528,17 +428,6 @@ class BaseBagging(BaseEnsemble, metaclass=ABCMeta):
 
     @property
     def estimators_samples_(self):
-        """
-        The subset of drawn samples for each base estimator.
-
-        Returns a dynamically generated list of indices identifying
-        the samples used for fitting each member of the ensemble, i.e.,
-        the in-bag samples.
-
-        Note: the list is re-created at each call to the property in order
-        to reduce the object memory footprint by not storing the sampling
-        data. Thus fetching the property may be slower than expected.
-        """
         return [sample_indices for _, sample_indices in self._get_estimators_indices()]
 
 
@@ -757,7 +646,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
         )
 
     def _validate_estimator(self):
-        """Check the estimator and set the estimator_ attribute."""
         super()._validate_estimator(default=DecisionTreeClassifier())
 
     def _set_oob_score(self, X, y):
@@ -769,7 +657,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
         for estimator, samples, features in zip(
             self.estimators_, self.estimators_samples_, self.estimators_features_
         ):
-            # Create mask for OOB samples
             mask = ~indices_to_mask(samples, n_samples)
 
             if hasattr(estimator, "predict_proba"):
@@ -808,50 +695,11 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
         return y
 
     def predict(self, X):
-        """Predict class for X.
-
-        The predicted class of an input sample is computed as the class with
-        the highest mean predicted probability. If base estimators do not
-        implement a ``predict_proba`` method, then it resorts to voting.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            The predicted classes.
-        """
         predicted_probabilitiy = self.predict_proba(X)
         return self.classes_.take((np.argmax(predicted_probabilitiy, axis=1)), axis=0)
 
     def predict_proba(self, X):
-        """Predict class probabilities for X.
-
-        The predicted class probabilities of an input sample is computed as
-        the mean predicted class probabilities of the base estimators in the
-        ensemble. If base estimators do not implement a ``predict_proba``
-        method, then it resorts to voting and the predicted class probabilities
-        of an input sample represents the proportion of estimators predicting
-        each class.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes)
-            The class probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         check_is_fitted(self)
-        # Check data
         X = self._validate_data(
             X,
             accept_sparse=["csr", "csc"],
@@ -860,7 +708,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
             reset=False,
         )
 
-        # Parallel loop
         n_jobs, _, starts = _partition_estimators(self.n_estimators, self.n_jobs)
 
         all_proba = Parallel(
@@ -875,33 +722,13 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
             for i in range(n_jobs)
         )
 
-        # Reduce
         proba = sum(all_proba) / self.n_estimators
 
         return proba
 
     def predict_log_proba(self, X):
-        """Predict class log-probabilities for X.
-
-        The predicted class log-probabilities of an input sample is computed as
-        the log of the mean predicted class probabilities of the base
-        estimators in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        p : ndarray of shape (n_samples, n_classes)
-            The class log-probabilities of the input samples. The order of the
-            classes corresponds to that in the attribute :term:`classes_`.
-        """
         check_is_fitted(self)
         if hasattr(self.estimator_, "predict_log_proba"):
-            # Check data
             X = self._validate_data(
                 X,
                 accept_sparse=["csr", "csc"],
@@ -910,7 +737,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
                 reset=False,
             )
 
-            # Parallel loop
             n_jobs, _, starts = _partition_estimators(self.n_estimators, self.n_jobs)
 
             all_log_proba = Parallel(n_jobs=n_jobs, verbose=self.verbose)(
@@ -923,7 +749,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
                 for i in range(n_jobs)
             )
 
-            # Reduce
             log_proba = all_log_proba[0]
 
             for j in range(1, len(all_log_proba)):
@@ -938,25 +763,8 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
 
     @available_if(_estimator_has("decision_function"))
     def decision_function(self, X):
-        """Average of the decision functions of the base classifiers.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        score : ndarray of shape (n_samples, k)
-            The decision function of the input samples. The columns correspond
-            to the classes in sorted order, as they appear in the attribute
-            ``classes_``. Regression and binary classification are special
-            cases with ``k == 1``, otherwise ``k==n_classes``.
-        """
         check_is_fitted(self)
 
-        # Check data
         X = self._validate_data(
             X,
             accept_sparse=["csr", "csc"],
@@ -965,7 +773,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
             reset=False,
         )
 
-        # Parallel loop
         n_jobs, _, starts = _partition_estimators(self.n_estimators, self.n_jobs)
 
         all_decisions = Parallel(n_jobs=n_jobs, verbose=self.verbose)(
@@ -977,7 +784,6 @@ class BaggingClassifier(ClassifierMixin, BaseBagging):
             for i in range(n_jobs)
         )
 
-        # Reduce
         decisions = sum(all_decisions) / self.n_estimators
 
         return decisions
@@ -1196,24 +1002,7 @@ class BaggingRegressor(RegressorMixin, BaseBagging):
         )
 
     def predict(self, X):
-        """Predict regression target for X.
-
-        The predicted regression target of an input sample is computed as the
-        mean predicted regression targets of the estimators in the ensemble.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The training input samples. Sparse matrices are accepted only if
-            they are supported by the base estimator.
-
-        Returns
-        -------
-        y : ndarray of shape (n_samples,)
-            The predicted values.
-        """
         check_is_fitted(self)
-        # Check data
         X = self._validate_data(
             X,
             accept_sparse=["csr", "csc"],
@@ -1222,7 +1011,6 @@ class BaggingRegressor(RegressorMixin, BaseBagging):
             reset=False,
         )
 
-        # Parallel loop
         n_jobs, _, starts = _partition_estimators(self.n_estimators, self.n_jobs)
 
         all_y_hat = Parallel(n_jobs=n_jobs, verbose=self.verbose)(
@@ -1234,13 +1022,11 @@ class BaggingRegressor(RegressorMixin, BaseBagging):
             for i in range(n_jobs)
         )
 
-        # Reduce
         y_hat = sum(all_y_hat) / self.n_estimators
 
         return y_hat
 
     def _validate_estimator(self):
-        """Check the estimator and set the estimator_ attribute."""
         super()._validate_estimator(default=DecisionTreeRegressor())
 
     def _set_oob_score(self, X, y):
@@ -1252,7 +1038,6 @@ class BaggingRegressor(RegressorMixin, BaseBagging):
         for estimator, samples, features in zip(
             self.estimators_, self.estimators_samples_, self.estimators_features_
         ):
-            # Create mask for OOB samples
             mask = ~indices_to_mask(samples, n_samples)
 
             predictions[mask] += estimator.predict((X[mask, :])[:, features])

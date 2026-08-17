@@ -1,23 +1,5 @@
-"""Kernels for Gaussian process regression and classification.
 
-The kernels in this module allow kernel-engineering, i.e., they can be
-combined via the "+" and "*" operators or be exponentiated with a scalar
-via "**". These sum and product expressions can also contain scalar values,
-which are automatically converted to a constant kernel.
 
-All kernels allow (analytic) gradient-based hyperparameter optimization.
-The space of hyperparameters can be specified by giving lower und upper
-boundaries for the value of each hyperparameter (the search space is thus
-rectangular). Instead of specifying bounds, hyperparameters can also be
-declared to be "fixed", which causes these hyperparameters to be excluded from
-optimization.
-"""
-
-# Author: Jan Hendrik Metzen <jhm@informatik.uni-bremen.de>
-# License: BSD 3 clause
-
-# Note: this module is strongly inspired by the kernel module of the george
-#       package.
 
 from abc import ABCMeta, abstractmethod
 from collections import namedtuple
@@ -108,20 +90,12 @@ class Hyperparameter(
     constant_value_bounds : (0.0, 10.0)
     """
 
-    # A raw namedtuple is very memory efficient as it packs the attributes
-    # in a struct to get rid of the __dict__ of attributes in particular it
-    # does not copy the string for the keys on each instance.
-    # By deriving a namedtuple class just to introduce the __init__ method we
-    # would also reintroduce the __dict__ on the instance. By telling the
-    # Python interpreter that this subclass uses static __slots__ instead of
-    # dynamic attributes. Furthermore we don't need any additional slot in the
-    # subclass so we set __slots__ to the empty tuple.
     __slots__ = ()
 
     def __new__(cls, name, value_type, bounds, n_elements=1, fixed=None):
         if not isinstance(bounds, str) or bounds != "fixed":
             bounds = np.atleast_2d(bounds)
-            if n_elements > 1:  # vector-valued parameter
+            if n_elements > 1:
                 if bounds.shape[0] == 1:
                     bounds = np.repeat(bounds, n_elements, 0)
                 elif bounds.shape[0] != n_elements:
@@ -137,8 +111,6 @@ class Hyperparameter(
             cls, name, value_type, bounds, n_elements, fixed
         )
 
-    # This is mainly a testing utility to check that two hyperparameters
-    # are equal.
     def __eq__(self, other):
         return (
             self.name == other.name
@@ -150,29 +122,10 @@ class Hyperparameter(
 
 
 class Kernel(metaclass=ABCMeta):
-    """Base class for all kernels.
-
-    .. versionadded:: 0.18
-    """
 
     def get_params(self, deep=True):
-        """Get parameters of this kernel.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : dict
-            Parameter names mapped to their values.
-        """
         params = dict()
 
-        # introspect the constructor arguments to find the model parameters
-        # to represent
         cls = self.__class__
         init = getattr(cls.__init__, "deprecated_original", cls.__init__)
         init_sign = signature(init)
@@ -196,24 +149,12 @@ class Kernel(metaclass=ABCMeta):
         return params
 
     def set_params(self, **params):
-        """Set the parameters of this kernel.
-
-        The method works on simple kernels as well as on nested kernels.
-        The latter have parameters of the form ``<component>__<parameter>``
-        so that it's possible to update each component of a nested object.
-
-        Returns
-        -------
-        self
-        """
         if not params:
-            # Simple optimisation to gain speed (inspect is slow)
             return self
         valid_params = self.get_params(deep=True)
         for key, value in params.items():
             split = key.split("__", 1)
             if len(split) > 1:
-                # nested objects case
                 name, sub_name = split
                 if name not in valid_params:
                     raise ValueError(
@@ -224,7 +165,6 @@ class Kernel(metaclass=ABCMeta):
                 sub_object = valid_params[name]
                 sub_object.set_params(**{sub_name: value})
             else:
-                # simple objects case
                 if key not in valid_params:
                     raise ValueError(
                         "Invalid parameter %s for kernel %s. "
@@ -236,25 +176,16 @@ class Kernel(metaclass=ABCMeta):
         return self
 
     def clone_with_theta(self, theta):
-        """Returns a clone of self with given hyperparameters theta.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_dims,)
-            The hyperparameters
-        """
         cloned = clone(self)
         cloned.theta = theta
         return cloned
 
     @property
     def n_dims(self):
-        """Returns the number of non-fixed hyperparameters of the kernel."""
         return self.theta.shape[0]
 
     @property
     def hyperparameters(self):
-        """Returns a list of all hyperparameter specifications."""
         r = [
             getattr(self, attr)
             for attr in dir(self)
@@ -264,18 +195,6 @@ class Kernel(metaclass=ABCMeta):
 
     @property
     def theta(self):
-        """Returns the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Note that theta are typically the log-transformed values of the
-        kernel's hyperparameters as this representation of the search space
-        is more amenable for hyperparameter search, as hyperparameters like
-        length-scales naturally live on a log-scale.
-
-        Returns
-        -------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         theta = []
         params = self.get_params()
         for hyperparameter in self.hyperparameters:
@@ -288,20 +207,12 @@ class Kernel(metaclass=ABCMeta):
 
     @theta.setter
     def theta(self, theta):
-        """Sets the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         params = self.get_params()
         i = 0
         for hyperparameter in self.hyperparameters:
             if hyperparameter.fixed:
                 continue
             if hyperparameter.n_elements > 1:
-                # vector-valued parameter
                 params[hyperparameter.name] = np.exp(
                     theta[i : i + hyperparameter.n_elements]
                 )
@@ -319,13 +230,6 @@ class Kernel(metaclass=ABCMeta):
 
     @property
     def bounds(self):
-        """Returns the log-transformed bounds on the theta.
-
-        Returns
-        -------
-        bounds : ndarray of shape (n_dims, 2)
-            The log-transformed bounds on the kernel's hyperparameters theta
-        """
         bounds = [
             hyperparameter.bounds
             for hyperparameter in self.hyperparameters
@@ -376,40 +280,21 @@ class Kernel(metaclass=ABCMeta):
 
     @abstractmethod
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Evaluate the kernel."""
+        pass
 
     @abstractmethod
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples,)
-            Left argument of the returned kernel k(X, Y)
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
+        pass
 
     @abstractmethod
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
+        pass
 
     @property
     def requires_vector_input(self):
-        """Returns whether the kernel is defined on fixed-length feature
-        vectors or generic objects. Defaults to True for backward
-        compatibility."""
         return True
 
     def _check_bounds_params(self):
-        """Called after fitting to warn if bounds may have been too tight."""
         list_close = np.isclose(self.bounds, np.atleast_2d(self.theta).T)
         idx = 0
         for hyp in self.hyperparameters:
@@ -440,52 +325,21 @@ class Kernel(metaclass=ABCMeta):
 
 
 class NormalizedKernelMixin:
-    """Mixin for kernels which are normalized: k(X, X)=1.
-
-    .. versionadded:: 0.18
-    """
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return np.ones(X.shape[0])
 
 
 class StationaryKernelMixin:
-    """Mixin for kernels which are stationary: k(X, Y)= f(X-Y).
-
-    .. versionadded:: 0.18
-    """
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return True
 
 
 class GenericKernelMixin:
-    """Mixin for kernels which operate on generic objects such as variable-
-    length sequences, trees, and graphs.
-
-    .. versionadded:: 0.22
-    """
 
     @property
     def requires_vector_input(self):
-        """Whether the kernel works only on fixed-length feature vectors."""
         return False
 
 
@@ -519,93 +373,23 @@ class CompoundKernel(Kernel):
         self.kernels = kernels
 
     def get_params(self, deep=True):
-        """Get parameters of this kernel.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : dict
-            Parameter names mapped to their values.
-        """
         return dict(kernels=self.kernels)
 
     @property
     def theta(self):
-        """Returns the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Note that theta are typically the log-transformed values of the
-        kernel's hyperparameters as this representation of the search space
-        is more amenable for hyperparameter search, as hyperparameters like
-        length-scales naturally live on a log-scale.
-
-        Returns
-        -------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         return np.hstack([kernel.theta for kernel in self.kernels])
 
     @theta.setter
     def theta(self, theta):
-        """Sets the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Parameters
-        ----------
-        theta : array of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         k_dims = self.k1.n_dims
         for i, kernel in enumerate(self.kernels):
             kernel.theta = theta[i * k_dims : (i + 1) * k_dims]
 
     @property
     def bounds(self):
-        """Returns the log-transformed bounds on the theta.
-
-        Returns
-        -------
-        bounds : array of shape (n_dims, 2)
-            The log-transformed bounds on the kernel's hyperparameters theta
-        """
         return np.vstack([kernel.bounds for kernel in self.kernels])
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Note that this compound kernel returns the results of all simple kernel
-        stacked along an additional axis.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object, \
-            default=None
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_X, n_features) or list of object, \
-            default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of the
-            kernel hyperparameter is computed.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y, n_kernels)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape \
-                (n_samples_X, n_samples_X, n_dims, n_kernels), optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         if eval_gradient:
             K = []
             K_grad = []
@@ -625,58 +409,23 @@ class CompoundKernel(Kernel):
         )
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return np.all([kernel.is_stationary() for kernel in self.kernels])
 
     @property
     def requires_vector_input(self):
-        """Returns whether the kernel is defined on discrete structures."""
         return np.any([kernel.requires_vector_input for kernel in self.kernels])
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to `np.diag(self(X))`; however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X, n_kernels)
-            Diagonal of kernel k(X, X)
-        """
         return np.vstack([kernel.diag(X) for kernel in self.kernels]).T
 
 
 class KernelOperator(Kernel):
-    """Base class for all kernel operators.
-
-    .. versionadded:: 0.18
-    """
 
     def __init__(self, k1, k2):
         self.k1 = k1
         self.k2 = k2
 
     def get_params(self, deep=True):
-        """Get parameters of this kernel.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : dict
-            Parameter names mapped to their values.
-        """
         params = dict(k1=self.k1, k2=self.k2)
         if deep:
             deep_items = self.k1.get_params().items()
@@ -688,7 +437,6 @@ class KernelOperator(Kernel):
 
     @property
     def hyperparameters(self):
-        """Returns a list of all hyperparameter."""
         r = [
             Hyperparameter(
                 "k1__" + hyperparameter.name,
@@ -712,42 +460,16 @@ class KernelOperator(Kernel):
 
     @property
     def theta(self):
-        """Returns the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Note that theta are typically the log-transformed values of the
-        kernel's hyperparameters as this representation of the search space
-        is more amenable for hyperparameter search, as hyperparameters like
-        length-scales naturally live on a log-scale.
-
-        Returns
-        -------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         return np.append(self.k1.theta, self.k2.theta)
 
     @theta.setter
     def theta(self, theta):
-        """Sets the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         k1_dims = self.k1.n_dims
         self.k1.theta = theta[:k1_dims]
         self.k2.theta = theta[k1_dims:]
 
     @property
     def bounds(self):
-        """Returns the log-transformed bounds on the theta.
-
-        Returns
-        -------
-        bounds : ndarray of shape (n_dims, 2)
-            The log-transformed bounds on the kernel's hyperparameters theta
-        """
         if self.k1.bounds.size == 0:
             return self.k2.bounds
         if self.k2.bounds.size == 0:
@@ -762,12 +484,10 @@ class KernelOperator(Kernel):
         )
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return self.k1.is_stationary() and self.k2.is_stationary()
 
     @property
     def requires_vector_input(self):
-        """Returns whether the kernel is stationary."""
         return self.k1.requires_vector_input or self.k2.requires_vector_input
 
 
@@ -811,33 +531,6 @@ class Sum(KernelOperator):
     """
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_X, n_features) or list of object,\
-                default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims),\
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         if eval_gradient:
             K1, K1_gradient = self.k1(X, Y, eval_gradient=True)
             K2, K2_gradient = self.k2(X, Y, eval_gradient=True)
@@ -846,22 +539,6 @@ class Sum(KernelOperator):
             return self.k1(X, Y) + self.k2(X, Y)
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to `np.diag(self(X))`; however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return self.k1.diag(X) + self.k2.diag(X)
 
     def __repr__(self):
@@ -909,33 +586,6 @@ class Product(KernelOperator):
     """
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_Y, n_features) or list of object,\
-            default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims), \
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         if eval_gradient:
             K1, K1_gradient = self.k1(X, Y, eval_gradient=True)
             K2, K2_gradient = self.k2(X, Y, eval_gradient=True)
@@ -946,22 +596,6 @@ class Product(KernelOperator):
             return self.k1(X, Y) * self.k2(X, Y)
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return self.k1.diag(X) * self.k2.diag(X)
 
     def __repr__(self):
@@ -1014,19 +648,6 @@ class Exponentiation(Kernel):
         self.exponent = exponent
 
     def get_params(self, deep=True):
-        """Get parameters of this kernel.
-
-        Parameters
-        ----------
-        deep : bool, default=True
-            If True, will return the parameters for this estimator and
-            contained subobjects that are estimators.
-
-        Returns
-        -------
-        params : dict
-            Parameter names mapped to their values.
-        """
         params = dict(kernel=self.kernel, exponent=self.exponent)
         if deep:
             deep_items = self.kernel.get_params().items()
@@ -1035,7 +656,6 @@ class Exponentiation(Kernel):
 
     @property
     def hyperparameters(self):
-        """Returns a list of all hyperparameter."""
         r = []
         for hyperparameter in self.kernel.hyperparameters:
             r.append(
@@ -1050,40 +670,14 @@ class Exponentiation(Kernel):
 
     @property
     def theta(self):
-        """Returns the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Note that theta are typically the log-transformed values of the
-        kernel's hyperparameters as this representation of the search space
-        is more amenable for hyperparameter search, as hyperparameters like
-        length-scales naturally live on a log-scale.
-
-        Returns
-        -------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         return self.kernel.theta
 
     @theta.setter
     def theta(self, theta):
-        """Sets the (flattened, log-transformed) non-fixed hyperparameters.
-
-        Parameters
-        ----------
-        theta : ndarray of shape (n_dims,)
-            The non-fixed, log-transformed hyperparameters of the kernel
-        """
         self.kernel.theta = theta
 
     @property
     def bounds(self):
-        """Returns the log-transformed bounds on the theta.
-
-        Returns
-        -------
-        bounds : ndarray of shape (n_dims, 2)
-            The log-transformed bounds on the kernel's hyperparameters theta
-        """
         return self.kernel.bounds
 
     def __eq__(self, b):
@@ -1092,33 +686,6 @@ class Exponentiation(Kernel):
         return self.kernel == b.kernel and self.exponent == b.exponent
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_Y, n_features) or list of object,\
-            default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims),\
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         if eval_gradient:
             K, K_gradient = self.kernel(X, Y, eval_gradient=True)
             K_gradient *= self.exponent * K[:, :, np.newaxis] ** (self.exponent - 1)
@@ -1128,34 +695,16 @@ class Exponentiation(Kernel):
             return K**self.exponent
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return self.kernel.diag(X) ** self.exponent
 
     def __repr__(self):
         return "{0} ** {1}".format(self.kernel, self.exponent)
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return self.kernel.is_stationary()
 
     @property
     def requires_vector_input(self):
-        """Returns whether the kernel is defined on discrete structures."""
         return self.kernel.requires_vector_input
 
 
@@ -1217,34 +766,6 @@ class ConstantKernel(StationaryKernelMixin, GenericKernelMixin, Kernel):
         return Hyperparameter("constant_value", "numeric", self.constant_value_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_X, n_features) or list of object, \
-            default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims), \
-            optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when eval_gradient
-            is True.
-        """
         if Y is None:
             Y = X
         elif eval_gradient:
@@ -1271,22 +792,6 @@ class ConstantKernel(StationaryKernelMixin, GenericKernelMixin, Kernel):
             return K
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return np.full(
             _num_samples(X),
             self.constant_value,
@@ -1347,34 +852,6 @@ class WhiteKernel(StationaryKernelMixin, GenericKernelMixin, Kernel):
         return Hyperparameter("noise_level", "numeric", self.noise_level_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Left argument of the returned kernel k(X, Y)
-
-        Y : array-like of shape (n_samples_X, n_features) or list of object,\
-            default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            is evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims),\
-            optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when eval_gradient
-            is True.
-        """
         if Y is not None and eval_gradient:
             raise ValueError("Gradient can only be evaluated when Y is None.")
 
@@ -1394,22 +871,6 @@ class WhiteKernel(StationaryKernelMixin, GenericKernelMixin, Kernel):
             return np.zeros((_num_samples(X), _num_samples(Y)))
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples_X, n_features) or list of object
-            Argument to the kernel.
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
         return np.full(
             _num_samples(X), self.noise_level, dtype=np.array(self.noise_level).dtype
         )
@@ -1503,39 +964,11 @@ class RBF(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
         return Hyperparameter("length_scale", "numeric", self.length_scale_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims), \
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         X = np.atleast_2d(X)
         length_scale = _check_length_scale(X, self.length_scale)
         if Y is None:
             dists = pdist(X / length_scale, metric="sqeuclidean")
             K = np.exp(-0.5 * dists)
-            # convert from upper-triangular matrix to square matrix
             K = squareform(K)
             np.fill_diagonal(K, 1)
         else:
@@ -1546,13 +979,11 @@ class RBF(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
 
         if eval_gradient:
             if self.hyperparameter_length_scale.fixed:
-                # Hyperparameter l kept fixed
                 return K, np.empty((X.shape[0], X.shape[0], 0))
             elif not self.anisotropic or length_scale.shape[0] == 1:
                 K_gradient = (K * squareform(dists))[:, :, np.newaxis]
                 return K, K_gradient
             elif self.anisotropic:
-                # We need to recompute the pairwise dimension-wise distances
                 K_gradient = (X[:, np.newaxis, :] - X[np.newaxis, :, :]) ** 2 / (
                     length_scale**2
                 )
@@ -1567,7 +998,7 @@ class RBF(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
                 self.__class__.__name__,
                 ", ".join(map("{0:.3g}".format, self.length_scale)),
             )
-        else:  # isotropic
+        else:
             return "{0}(length_scale={1:.3g})".format(
                 self.__class__.__name__, np.ravel(self.length_scale)[0]
             )
@@ -1658,33 +1089,6 @@ class Matern(RBF):
         self.nu = nu
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims), \
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         X = np.atleast_2d(X)
         length_scale = _check_length_scale(X, self.length_scale)
         if Y is None:
@@ -1704,26 +1108,23 @@ class Matern(RBF):
             K = (1.0 + K + K**2 / 3.0) * np.exp(-K)
         elif self.nu == np.inf:
             K = np.exp(-(dists**2) / 2.0)
-        else:  # general case; expensive to evaluate
+        else:
             K = dists
-            K[K == 0.0] += np.finfo(float).eps  # strict zeros result in nan
+            K[K == 0.0] += np.finfo(float).eps
             tmp = math.sqrt(2 * self.nu) * K
             K.fill((2 ** (1.0 - self.nu)) / gamma(self.nu))
             K *= tmp**self.nu
             K *= kv(self.nu, tmp)
 
         if Y is None:
-            # convert from upper-triangular matrix to square matrix
             K = squareform(K)
             np.fill_diagonal(K, 1)
 
         if eval_gradient:
             if self.hyperparameter_length_scale.fixed:
-                # Hyperparameter l kept fixed
                 K_gradient = np.empty((X.shape[0], X.shape[0], 0))
                 return K, K_gradient
 
-            # We need to recompute the pairwise dimension-wise distances
             if self.anisotropic:
                 D = (X[:, np.newaxis, :] - X[np.newaxis, :, :]) ** 2 / (
                     length_scale**2
@@ -1749,8 +1150,7 @@ class Matern(RBF):
             elif self.nu == np.inf:
                 K_gradient = D * K[..., np.newaxis]
             else:
-                # approximate gradient numerically
-                def f(theta):  # helper function
+                def f(theta):
                     return self.clone_with_theta(theta)(X, Y)
 
                 return K, _approx_fprime(self.theta, f, 1e-10)
@@ -1859,32 +1259,6 @@ class RationalQuadratic(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
         return Hyperparameter("alpha", "numeric", self.alpha_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims)
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when eval_gradient
-            is True.
-        """
         if len(np.atleast_1d(self.length_scale)) > 1:
             raise AttributeError(
                 "RationalQuadratic kernel only supports isotropic version, "
@@ -1904,21 +1278,19 @@ class RationalQuadratic(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
             K = (1 + dists / (2 * self.alpha * self.length_scale**2)) ** -self.alpha
 
         if eval_gradient:
-            # gradient with respect to length_scale
             if not self.hyperparameter_length_scale.fixed:
                 length_scale_gradient = dists * K / (self.length_scale**2 * base)
                 length_scale_gradient = length_scale_gradient[:, :, np.newaxis]
-            else:  # l is kept fixed
+            else:
                 length_scale_gradient = np.empty((K.shape[0], K.shape[1], 0))
 
-            # gradient with respect to alpha
             if not self.hyperparameter_alpha.fixed:
                 alpha_gradient = K * (
                     -self.alpha * np.log(base)
                     + dists / (2 * self.length_scale**2 * base)
                 )
                 alpha_gradient = alpha_gradient[:, :, np.newaxis]
-            else:  # alpha is kept fixed
+            else:
                 alpha_gradient = np.empty((K.shape[0], K.shape[1], 0))
 
             return K, np.dstack((alpha_gradient, length_scale_gradient))
@@ -2000,7 +1372,6 @@ class ExpSineSquared(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
 
     @property
     def hyperparameter_length_scale(self):
-        """Returns the length scale"""
         return Hyperparameter("length_scale", "numeric", self.length_scale_bounds)
 
     @property
@@ -2008,33 +1379,6 @@ class ExpSineSquared(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
         return Hyperparameter("periodicity", "numeric", self.periodicity_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims), \
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         X = np.atleast_2d(X)
         if Y is None:
             dists = squareform(pdist(X, metric="euclidean"))
@@ -2051,19 +1395,17 @@ class ExpSineSquared(StationaryKernelMixin, NormalizedKernelMixin, Kernel):
 
         if eval_gradient:
             cos_of_arg = np.cos(arg)
-            # gradient with respect to length_scale
             if not self.hyperparameter_length_scale.fixed:
                 length_scale_gradient = 4 / self.length_scale**2 * sin_of_arg**2 * K
                 length_scale_gradient = length_scale_gradient[:, :, np.newaxis]
-            else:  # length_scale is kept fixed
+            else:
                 length_scale_gradient = np.empty((K.shape[0], K.shape[1], 0))
-            # gradient with respect to p
             if not self.hyperparameter_periodicity.fixed:
                 periodicity_gradient = (
                     4 * arg / self.length_scale**2 * cos_of_arg * sin_of_arg * K
                 )
                 periodicity_gradient = periodicity_gradient[:, :, np.newaxis]
-            else:  # p is kept fixed
+            else:
                 periodicity_gradient = np.empty((K.shape[0], K.shape[1], 0))
 
             return K, np.dstack((length_scale_gradient, periodicity_gradient))
@@ -2142,33 +1484,6 @@ class DotProduct(Kernel):
         return Hyperparameter("sigma_0", "numeric", self.sigma_0_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims),\
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         X = np.atleast_2d(X)
         if Y is None:
             K = np.inner(X, X) + self.sigma_0**2
@@ -2188,33 +1503,15 @@ class DotProduct(Kernel):
             return K
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y).
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X).
-        """
         return np.einsum("ij,ij->i", X, X) + self.sigma_0**2
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return False
 
     def __repr__(self):
         return "{0}(sigma_0={1:.3g})".format(self.__class__.__name__, self.sigma_0)
 
 
-# adapted from scipy/optimize/optimize.py for functions with 2d output
 def _approx_fprime(xk, f, epsilon, args=()):
     f0 = f(*((xk,) + args))
     grad = np.zeros((f0.shape[0], f0.shape[1], len(xk)), float)
@@ -2301,33 +1598,6 @@ class PairwiseKernel(Kernel):
         return Hyperparameter("gamma", "numeric", self.gamma_bounds)
 
     def __call__(self, X, Y=None, eval_gradient=False):
-        """Return the kernel k(X, Y) and optionally its gradient.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Y : ndarray of shape (n_samples_Y, n_features), default=None
-            Right argument of the returned kernel k(X, Y). If None, k(X, X)
-            if evaluated instead.
-
-        eval_gradient : bool, default=False
-            Determines whether the gradient with respect to the log of
-            the kernel hyperparameter is computed.
-            Only supported when Y is None.
-
-        Returns
-        -------
-        K : ndarray of shape (n_samples_X, n_samples_Y)
-            Kernel k(X, Y)
-
-        K_gradient : ndarray of shape (n_samples_X, n_samples_X, n_dims),\
-                optional
-            The gradient of the kernel k(X, X) with respect to the log of the
-            hyperparameter of the kernel. Only returned when `eval_gradient`
-            is True.
-        """
         pairwise_kernels_kwargs = self.pairwise_kernels_kwargs
         if self.pairwise_kernels_kwargs is None:
             pairwise_kernels_kwargs = {}
@@ -2345,8 +1615,7 @@ class PairwiseKernel(Kernel):
             if self.hyperparameter_gamma.fixed:
                 return K, np.empty((X.shape[0], X.shape[0], 0))
             else:
-                # approximate gradient numerically
-                def f(gamma):  # helper function
+                def f(gamma):
                     return pairwise_kernels(
                         X,
                         Y,
@@ -2361,27 +1630,9 @@ class PairwiseKernel(Kernel):
             return K
 
     def diag(self, X):
-        """Returns the diagonal of the kernel k(X, X).
-
-        The result of this method is identical to np.diag(self(X)); however,
-        it can be evaluated more efficiently since only the diagonal is
-        evaluated.
-
-        Parameters
-        ----------
-        X : ndarray of shape (n_samples_X, n_features)
-            Left argument of the returned kernel k(X, Y)
-
-        Returns
-        -------
-        K_diag : ndarray of shape (n_samples_X,)
-            Diagonal of kernel k(X, X)
-        """
-        # We have to fall back to slow way of computing diagonal
         return np.apply_along_axis(self, 1, X).ravel()
 
     def is_stationary(self):
-        """Returns whether the kernel is stationary."""
         return self.metric in ["rbf"]
 
     def __repr__(self):

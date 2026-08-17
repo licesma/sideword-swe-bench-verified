@@ -1,8 +1,3 @@
-"""
-The :mod:`sklearn.datasets` module includes utilities to load datasets,
-including methods to load and fetch popular reference datasets. It also
-features some artificial data generators.
-"""
 import textwrap
 
 from ._base import load_breast_cancer
@@ -157,5 +152,4 @@ def __getattr__(name):
     try:
         return globals()[name]
     except KeyError:
-        # This is turned into the appropriate ImportError
         raise AttributeError

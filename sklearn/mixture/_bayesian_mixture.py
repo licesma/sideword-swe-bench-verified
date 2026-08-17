@@ -1,7 +1,3 @@
-"""Bayesian Gaussian Mixture Model."""
-# Author: Wei Xue <xuewei4d@gmail.com>
-#         Thierry Guillemot <thierry.guillemot.work@gmail.com>
-# License: BSD 3 clause
 
 import math
 import numpy as np
@@ -20,44 +16,12 @@ from ..utils._param_validation import Interval, StrOptions
 
 
 def _log_dirichlet_norm(dirichlet_concentration):
-    """Compute the log of the Dirichlet distribution normalization term.
-
-    Parameters
-    ----------
-    dirichlet_concentration : array-like of shape (n_samples,)
-        The parameters values of the Dirichlet distribution.
-
-    Returns
-    -------
-    log_dirichlet_norm : float
-        The log normalization of the Dirichlet distribution.
-    """
     return gammaln(np.sum(dirichlet_concentration)) - np.sum(
         gammaln(dirichlet_concentration)
     )
 
 
 def _log_wishart_norm(degrees_of_freedom, log_det_precisions_chol, n_features):
-    """Compute the log of the Wishart distribution normalization term.
-
-    Parameters
-    ----------
-    degrees_of_freedom : array-like of shape (n_components,)
-        The number of degrees of freedom on the covariance Wishart
-        distributions.
-
-    log_det_precision_chol : array-like of shape (n_components,)
-         The determinant of the precision matrix for each component.
-
-    n_features : int
-        The number of features.
-
-    Return
-    ------
-    log_wishart_norm : array-like of shape (n_components,)
-        The log normalization of the Wishart distribution.
-    """
-    # To simplify the computation we have removed the np.log(np.pi) term
     return -(
         degrees_of_freedom * log_det_precisions_chol
         + degrees_of_freedom * n_features * 0.5 * math.log(2.0)
@@ -405,31 +369,18 @@ class BayesianGaussianMixture(BaseMixture):
         self.covariance_prior = covariance_prior
 
     def _check_parameters(self, X):
-        """Check that the parameters are well defined.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-        """
         self._check_weights_parameters()
         self._check_means_parameters(X)
         self._check_precision_parameters(X)
         self._checkcovariance_prior_parameter(X)
 
     def _check_weights_parameters(self):
-        """Check the parameter of the Dirichlet distribution."""
         if self.weight_concentration_prior is None:
             self.weight_concentration_prior_ = 1.0 / self.n_components
         else:
             self.weight_concentration_prior_ = self.weight_concentration_prior
 
     def _check_means_parameters(self, X):
-        """Check the parameters of the Gaussian distribution.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-        """
         _, n_features = X.shape
 
         if self.mean_precision_prior is None:
@@ -446,12 +397,6 @@ class BayesianGaussianMixture(BaseMixture):
             _check_shape(self.mean_prior_, (n_features,), "means")
 
     def _check_precision_parameters(self, X):
-        """Check the prior parameters of the precision distribution.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-        """
         _, n_features = X.shape
 
         if self.degrees_of_freedom_prior is None:
@@ -466,12 +411,6 @@ class BayesianGaussianMixture(BaseMixture):
             )
 
     def _checkcovariance_prior_parameter(self, X):
-        """Check the `covariance_prior_`.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-        """
         _, n_features = X.shape
 
         if self.covariance_prior is None:
@@ -502,19 +441,10 @@ class BayesianGaussianMixture(BaseMixture):
                 "%s covariance_prior" % self.covariance_type,
             )
             _check_precision_positivity(self.covariance_prior_, self.covariance_type)
-        # spherical case
         else:
             self.covariance_prior_ = self.covariance_prior
 
     def _initialize(self, X, resp):
-        """Initialization of the mixture parameters.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        resp : array-like of shape (n_samples, n_components)
-        """
         nk, xk, sk = _estimate_gaussian_parameters(
             X, resp, self.reg_covar, self.covariance_type
         )
@@ -524,15 +454,7 @@ class BayesianGaussianMixture(BaseMixture):
         self._estimate_precisions(nk, xk, sk)
 
     def _estimate_weights(self, nk):
-        """Estimate the parameters of the Dirichlet distribution.
-
-        Parameters
-        ----------
-        nk : array-like of shape (n_components,)
-        """
         if self.weight_concentration_prior_type == "dirichlet_process":
-            # For dirichlet process weight_concentration will be a tuple
-            # containing the two parameters of the beta distribution
             self.weight_concentration_ = (
                 1.0 + nk,
                 (
@@ -541,39 +463,15 @@ class BayesianGaussianMixture(BaseMixture):
                 ),
             )
         else:
-            # case Variationnal Gaussian mixture with dirichlet distribution
             self.weight_concentration_ = self.weight_concentration_prior_ + nk
 
     def _estimate_means(self, nk, xk):
-        """Estimate the parameters of the Gaussian distribution.
-
-        Parameters
-        ----------
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-        """
         self.mean_precision_ = self.mean_precision_prior_ + nk
         self.means_ = (
             self.mean_precision_prior_ * self.mean_prior_ + nk[:, np.newaxis] * xk
         ) / self.mean_precision_[:, np.newaxis]
 
     def _estimate_precisions(self, nk, xk, sk):
-        """Estimate the precisions parameters of the precision distribution.
-
-        Parameters
-        ----------
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-
-        sk : array-like
-            The shape depends of `covariance_type`:
-            'full' : (n_components, n_features, n_features)
-            'tied' : (n_features, n_features)
-            'diag' : (n_components, n_features)
-            'spherical' : (n_components,)
-        """
         {
             "full": self._estimate_wishart_full,
             "tied": self._estimate_wishart_tied,
@@ -586,23 +484,8 @@ class BayesianGaussianMixture(BaseMixture):
         )
 
     def _estimate_wishart_full(self, nk, xk, sk):
-        """Estimate the full Wishart distribution parameters.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-
-        sk : array-like of shape (n_components, n_features, n_features)
-        """
         _, n_features = xk.shape
 
-        # Warning : in some Bishop book, there is a typo on the formula 10.63
-        # `degrees_of_freedom_k = degrees_of_freedom_0 + Nk` is
-        # the correct formula
         self.degrees_of_freedom_ = self.degrees_of_freedom_prior_ + nk
 
         self.covariances_ = np.empty((self.n_components, n_features, n_features))
@@ -618,27 +501,11 @@ class BayesianGaussianMixture(BaseMixture):
                 * np.outer(diff, diff)
             )
 
-        # Contrary to the original bishop book, we normalize the covariances
         self.covariances_ /= self.degrees_of_freedom_[:, np.newaxis, np.newaxis]
 
     def _estimate_wishart_tied(self, nk, xk, sk):
-        """Estimate the tied Wishart distribution parameters.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-
-        sk : array-like of shape (n_features, n_features)
-        """
         _, n_features = xk.shape
 
-        # Warning : in some Bishop book, there is a typo on the formula 10.63
-        # `degrees_of_freedom_k = degrees_of_freedom_0 + Nk`
-        # is the correct formula
         self.degrees_of_freedom_ = (
             self.degrees_of_freedom_prior_ + nk.sum() / self.n_components
         )
@@ -652,27 +519,11 @@ class BayesianGaussianMixture(BaseMixture):
             * np.dot((nk / self.mean_precision_) * diff.T, diff)
         )
 
-        # Contrary to the original bishop book, we normalize the covariances
         self.covariances_ /= self.degrees_of_freedom_
 
     def _estimate_wishart_diag(self, nk, xk, sk):
-        """Estimate the diag Wishart distribution parameters.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-
-        sk : array-like of shape (n_components, n_features)
-        """
         _, n_features = xk.shape
 
-        # Warning : in some Bishop book, there is a typo on the formula 10.63
-        # `degrees_of_freedom_k = degrees_of_freedom_0 + Nk`
-        # is the correct formula
         self.degrees_of_freedom_ = self.degrees_of_freedom_prior_ + nk
 
         diff = xk - self.mean_prior_
@@ -682,27 +533,11 @@ class BayesianGaussianMixture(BaseMixture):
             * np.square(diff)
         )
 
-        # Contrary to the original bishop book, we normalize the covariances
         self.covariances_ /= self.degrees_of_freedom_[:, np.newaxis]
 
     def _estimate_wishart_spherical(self, nk, xk, sk):
-        """Estimate the spherical Wishart distribution parameters.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        nk : array-like of shape (n_components,)
-
-        xk : array-like of shape (n_components, n_features)
-
-        sk : array-like of shape (n_components,)
-        """
         _, n_features = xk.shape
 
-        # Warning : in some Bishop book, there is a typo on the formula 10.63
-        # `degrees_of_freedom_k = degrees_of_freedom_0 + Nk`
-        # is the correct formula
         self.degrees_of_freedom_ = self.degrees_of_freedom_prior_ + nk
 
         diff = xk - self.mean_prior_
@@ -713,20 +548,9 @@ class BayesianGaussianMixture(BaseMixture):
             * np.mean(np.square(diff), 1)
         )
 
-        # Contrary to the original bishop book, we normalize the covariances
         self.covariances_ /= self.degrees_of_freedom_
 
     def _m_step(self, X, log_resp):
-        """M step.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        log_resp : array-like of shape (n_samples, n_components)
-            Logarithm of the posterior probabilities (or responsibilities) of
-            the point of each sample in X.
-        """
         n_samples, _ = X.shape
 
         nk, xk, sk = _estimate_gaussian_parameters(
@@ -749,15 +573,12 @@ class BayesianGaussianMixture(BaseMixture):
                 + np.hstack((0, np.cumsum(digamma_b - digamma_sum)[:-1]))
             )
         else:
-            # case Variationnal Gaussian mixture with dirichlet distribution
             return digamma(self.weight_concentration_) - digamma(
                 np.sum(self.weight_concentration_)
             )
 
     def _estimate_log_prob(self, X):
         _, n_features = X.shape
-        # We remove `n_features * np.log(self.degrees_of_freedom_)` because
-        # the precision matrix is normalized
         log_gauss = _estimate_log_gaussian_prob(
             X, self.means_, self.precisions_cholesky_, self.covariance_type
         ) - 0.5 * n_features * np.log(self.degrees_of_freedom_)
@@ -773,33 +594,8 @@ class BayesianGaussianMixture(BaseMixture):
         return log_gauss + 0.5 * (log_lambda - n_features / self.mean_precision_)
 
     def _compute_lower_bound(self, log_resp, log_prob_norm):
-        """Estimate the lower bound of the model.
-
-        The lower bound on the likelihood (of the training data with respect to
-        the model) is used to detect the convergence and has to increase at
-        each iteration.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-
-        log_resp : array, shape (n_samples, n_components)
-            Logarithm of the posterior probabilities (or responsibilities) of
-            the point of each sample in X.
-
-        log_prob_norm : float
-            Logarithm of the probability of each sample in X.
-
-        Returns
-        -------
-        lower_bound : float
-        """
-        # Contrary to the original formula, we have done some simplification
-        # and removed all the constant terms.
         (n_features,) = self.mean_prior_.shape
 
-        # We removed `.5 * n_features * np.log(self.degrees_of_freedom_)`
-        # because the precision matrix is normalized.
         log_det_precisions_chol = _compute_log_det_cholesky(
             self.precisions_cholesky_, self.covariance_type, n_features
         ) - 0.5 * n_features * np.log(self.degrees_of_freedom_)
@@ -851,7 +647,6 @@ class BayesianGaussianMixture(BaseMixture):
             self.precisions_cholesky_,
         ) = params
 
-        # Weights computation
         if self.weight_concentration_prior_type == "dirichlet_process":
             weight_dirichlet_sum = (
                 self.weight_concentration_[0] + self.weight_concentration_[1]
@@ -868,7 +663,6 @@ class BayesianGaussianMixture(BaseMixture):
                 self.weight_concentration_
             )
 
-        # Precisions matrices computation
         if self.covariance_type == "full":
             self.precisions_ = np.array(
                 [

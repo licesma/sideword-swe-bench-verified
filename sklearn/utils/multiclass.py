@@ -1,11 +1,3 @@
-# Author: Arnaud Joly, Joel Nothman, Hamzeh Alsalhi
-#
-# License: BSD 3 clause
-"""
-Multi-class / multi-label utility function
-==========================================
-
-"""
 from collections.abc import Sequence
 from itertools import chain
 import warnings
@@ -76,7 +68,6 @@ def unique_labels(*ys):
     xp, is_array_api = get_namespace(*ys)
     if not ys:
         raise ValueError("No argument has been passed.")
-    # Check that we don't mix label format
 
     ys_types = set(type_of_target(x) for x in ys)
     if ys_types == {"binary", "multiclass"}:
@@ -87,7 +78,6 @@ def unique_labels(*ys):
 
     label_type = ys_types.pop()
 
-    # Check consistency for the indicator format
     if (
         label_type == "multilabel-indicator"
         and len(
@@ -101,18 +91,15 @@ def unique_labels(*ys):
             "Multi-label binary indicator input with different numbers of labels"
         )
 
-    # Get the unique set of labels
     _unique_labels = _FN_UNIQUE_LABELS.get(label_type, None)
     if not _unique_labels:
         raise ValueError("Unknown label type: %s" % repr(ys))
 
     if is_array_api:
-        # array_api does not allow for mixed dtypes
         unique_ys = xp.concat([_unique_labels(y) for y in ys])
         return xp.unique_values(unique_ys)
 
     ys_labels = set(chain.from_iterable((i for i in _unique_labels(y)) for y in ys))
-    # Check that we don't mix string type with number type
     if len(set(isinstance(label, str) for label in ys_labels)) > 1:
         raise ValueError("Mix of label input types (string and number)")
 
@@ -153,15 +140,11 @@ def is_multilabel(y):
     """
     xp, is_array_api = get_namespace(y)
     if hasattr(y, "__array__") or isinstance(y, Sequence) or is_array_api:
-        # DeprecationWarning will be replaced by ValueError, see NEP 34
-        # https://numpy.org/neps/nep-0034-infer-dtype-is-object.html
         with warnings.catch_warnings():
             warnings.simplefilter("error", np.VisibleDeprecationWarning)
             try:
                 y = xp.asarray(y)
             except (np.VisibleDeprecationWarning, ValueError):
-                # dtype=object should be provided explicitly for ragged arrays,
-                # see NEP 34
                 y = xp.asarray(y, dtype=object)
 
     if not (hasattr(y, "shape") and y.ndim == 2 and y.shape[1] > 1):
@@ -174,28 +157,17 @@ def is_multilabel(y):
         return (
             len(y.data) == 0
             or (labels.size == 1 or (labels.size == 2) and (0 in labels))
-            and (y.dtype.kind in "biu" or _is_integral_float(labels))  # bool, int, uint
+            and (y.dtype.kind in "biu" or _is_integral_float(labels))
         )
     else:
         labels = xp.unique_values(y)
 
         return len(labels) < 3 and (
-            y.dtype.kind in "biu" or _is_integral_float(labels)  # bool, int, uint
+            y.dtype.kind in "biu" or _is_integral_float(labels)
         )
 
 
 def check_classification_targets(y):
-    """Ensure that target y is of a non-regression type.
-
-    Only the following target types (as defined in type_of_target) are allowed:
-        'binary', 'multiclass', 'multiclass-multioutput',
-        'multilabel-indicator', 'multilabel-sequences'
-
-    Parameters
-    ----------
-    y : array-like
-        Target values.
-    """
     y_type = type_of_target(y, input_name="y")
     if y_type not in [
         "binary",
@@ -298,21 +270,14 @@ def type_of_target(y, input_name=""):
     if is_multilabel(y):
         return "multilabel-indicator"
 
-    # DeprecationWarning will be replaced by ValueError, see NEP 34
-    # https://numpy.org/neps/nep-0034-infer-dtype-is-object.html
-    # We therefore catch both deprecation (NumPy < 1.24) warning and
-    # value error (NumPy >= 1.24).
     with warnings.catch_warnings():
         warnings.simplefilter("error", np.VisibleDeprecationWarning)
         if not issparse(y):
             try:
                 y = xp.asarray(y)
             except (np.VisibleDeprecationWarning, ValueError):
-                # dtype=object should be provided explicitly for ragged arrays,
-                # see NEP 34
                 y = xp.asarray(y, dtype=object)
 
-    # The old sequence of sequences format
     try:
         if (
             not hasattr(y[0], "__array__")
@@ -329,58 +294,34 @@ def type_of_target(y, input_name=""):
     except IndexError:
         pass
 
-    # Invalid inputs
     if y.ndim not in (1, 2):
-        # Number of dimension greater than 2: [[[1, 2]]]
         return "unknown"
     if not min(y.shape):
-        # Empty ndarray: []/[[]]
         if y.ndim == 1:
-            # 1-D empty array: []
-            return "binary"  # []
-        # 2-D empty array: [[]]
+            return "binary"
         return "unknown"
     if not issparse(y) and y.dtype == object and not isinstance(y.flat[0], str):
-        # [obj_1] and not ["label_1"]
         return "unknown"
 
-    # Check if multioutput
     if y.ndim == 2 and y.shape[1] > 1:
-        suffix = "-multioutput"  # [[1, 2], [1, 2]]
+        suffix = "-multioutput"
     else:
-        suffix = ""  # [1, 2, 3] or [[1], [2], [3]]
+        suffix = ""
 
-    # Check float and contains non-integer float values
     if y.dtype.kind == "f":
-        # [.1, .2, 3] or [[.1, .2, 3]] or [[1., .2]] and not [1., 2., 3.]
         data = y.data if issparse(y) else y
         if xp.any(data != data.astype(int)):
             _assert_all_finite(data, input_name=input_name)
             return "continuous" + suffix
 
-    # Check multiclass
     first_row = y[0] if not issparse(y) else y.getrow(0).data
     if xp.unique_values(y).shape[0] > 2 or (y.ndim == 2 and len(first_row) > 1):
-        # [1, 2, 3] or [[1., 2., 3]] or [[1, 2]]
         return "multiclass" + suffix
     else:
-        return "binary"  # [1, 2] or [["a"], ["b"]]
+        return "binary"
 
 
 def _check_partial_fit_first_call(clf, classes=None):
-    """Private helper function for factorizing common classes param logic.
-
-    Estimators that implement the ``partial_fit`` API need to be provided with
-    the list of possible classes at the first call to partial_fit.
-
-    Subsequent calls to partial_fit should check that ``classes`` is still
-    consistent with a previous value of ``clf.classes_`` when provided.
-
-    This function returns True if it detects that this was the first call to
-    ``partial_fit`` on ``clf``. In that case the ``classes_`` attribute is also
-    set on ``clf``.
-
-    """
     if getattr(clf, "classes_", None) is None and classes is None:
         raise ValueError("classes must be passed on the first call to partial_fit.")
 
@@ -393,37 +334,13 @@ def _check_partial_fit_first_call(clf, classes=None):
                 )
 
         else:
-            # This is the first call to partial_fit
             clf.classes_ = unique_labels(classes)
             return True
 
-    # classes is None and clf.classes_ has already previously been set:
-    # nothing to do
     return False
 
 
 def class_distribution(y, sample_weight=None):
-    """Compute class priors from multioutput-multiclass target data.
-
-    Parameters
-    ----------
-    y : {array-like, sparse matrix} of size (n_samples, n_outputs)
-        The labels for each example.
-
-    sample_weight : array-like of shape (n_samples,), default=None
-        Sample weights.
-
-    Returns
-    -------
-    classes : list of size n_outputs of ndarray of size (n_classes,)
-        List of classes for each column.
-
-    n_classes : list of int of size n_outputs
-        Number of classes in each column.
-
-    class_prior : list of size n_outputs of ndarray of size (n_classes,)
-        Class distribution of each column.
-    """
     classes = []
     n_classes = []
     class_prior = []
@@ -438,7 +355,6 @@ def class_distribution(y, sample_weight=None):
 
         for k in range(n_outputs):
             col_nonzero = y.indices[y.indptr[k] : y.indptr[k + 1]]
-            # separate sample weights for zero and non-zero elements
             if sample_weight is not None:
                 nz_samp_weight = sample_weight[col_nonzero]
                 zeros_samp_weight_sum = np.sum(sample_weight) - np.sum(nz_samp_weight)
@@ -451,13 +367,9 @@ def class_distribution(y, sample_weight=None):
             )
             class_prior_k = np.bincount(y_k, weights=nz_samp_weight)
 
-            # An explicit zero was found, combine its weight with the weight
-            # of the implicit zeros
             if 0 in classes_k:
                 class_prior_k[classes_k == 0] += zeros_samp_weight_sum
 
-            # If an there is an implicit zero and it is not in classes and
-            # class_prior, make an entry for it
             if 0 not in classes_k and y_nnz[k] < y.shape[0]:
                 classes_k = np.insert(classes_k, 0, 0)
                 class_prior_k = np.insert(class_prior_k, 0, zeros_samp_weight_sum)
@@ -477,24 +389,6 @@ def class_distribution(y, sample_weight=None):
 
 
 def _ovr_decision_function(predictions, confidences, n_classes):
-    """Compute a continuous, tie-breaking OvR decision function from OvO.
-
-    It is important to include a continuous value, not only votes,
-    to make computing AUC or calibration meaningful.
-
-    Parameters
-    ----------
-    predictions : array-like of shape (n_samples, n_classifiers)
-        Predicted classes for each binary classifier.
-
-    confidences : array-like of shape (n_samples, n_classifiers)
-        Decision functions or predicted probabilities for positive class
-        for each binary classifier.
-
-    n_classes : int
-        Number of classes. n_classifiers must be
-        ``n_classes * (n_classes - 1 ) / 2``.
-    """
     n_samples = predictions.shape[0]
     votes = np.zeros((n_samples, n_classes))
     sum_of_confidences = np.zeros((n_samples, n_classes))
@@ -508,13 +402,6 @@ def _ovr_decision_function(predictions, confidences, n_classes):
             votes[predictions[:, k] == 1, j] += 1
             k += 1
 
-    # Monotonically transform the sum_of_confidences to (-1/3, 1/3)
-    # and add it with votes. The monotonic transformation  is
-    # f: x -> x / (3 * (|x| + 1)), it uses 1/3 instead of 1/2
-    # to ensure that we won't reach the limits and change vote order.
-    # The motivation is to use confidence levels as a way to break ties in
-    # the votes without switching any decision made based on a difference
-    # of 1 vote.
     transformed_confidences = sum_of_confidences / (
         3 * (np.abs(sum_of_confidences) + 1)
     )

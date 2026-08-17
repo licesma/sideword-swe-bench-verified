@@ -1,8 +1,3 @@
-"""Benchmarks of orthogonal matching pursuit (:ref:`OMP`) versus least angle
-regression (:ref:`least_angle_regression`)
-
-The input data is mostly low rank but is a fat infinite tail.
-"""
 import gc
 import sys
 from time import time
@@ -31,15 +26,6 @@ def compute_bench(samples_range, features_range):
             print("====================")
             print("Iteration %03d of %03d" % (it, max_it))
             print("====================")
-            # dataset_kwargs = {
-            #     'n_train_samples': n_samples,
-            #     'n_test_samples': 2,
-            #     'n_features': n_features,
-            #     'n_informative': n_informative,
-            #     'effective_rank': min(n_samples, n_features) / 10,
-            #     #'effective_rank': None,
-            #     'bias': 0.0,
-            # }
             dataset_kwargs = {
                 "n_samples": 1,
                 "n_components": n_features,
@@ -57,7 +43,7 @@ def compute_bench(samples_range, features_range):
             print("benchmarking lars_path (with Gram):", end="")
             sys.stdout.flush()
             tstart = time()
-            G = np.dot(X.T, X)  # precomputed Gram matrix
+            G = np.dot(X.T, X)
             Xy = np.dot(X.T, y)
             lars_path_gram(Xy=Xy, Gram=G, n_samples=y.size, max_iter=n_informative)
             delta = time() - tstart

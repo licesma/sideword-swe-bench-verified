@@ -1,9 +1,4 @@
-"""Partial dependence plots for regression and classification models."""
 
-# Authors: Peter Prettenhofer
-#          Trevor Stephens
-#          Nicolas Hug
-# License: BSD 3 clause
 
 from collections.abc import Iterable
 
@@ -37,45 +32,6 @@ __all__ = [
 
 
 def _grid_from_X(X, percentiles, is_categorical, grid_resolution):
-    """Generate a grid of points based on the percentiles of X.
-
-    The grid is a cartesian product between the columns of ``values``. The
-    ith column of ``values`` consists in ``grid_resolution`` equally-spaced
-    points between the percentiles of the jth column of X.
-
-    If ``grid_resolution`` is bigger than the number of unique values in the
-    j-th column of X or if the feature is a categorical feature (by inspecting
-    `is_categorical`) , then those unique values will be used instead.
-
-    Parameters
-    ----------
-    X : array-like of shape (n_samples, n_target_features)
-        The data.
-
-    percentiles : tuple of float
-        The percentiles which are used to construct the extreme values of
-        the grid. Must be in [0, 1].
-
-    is_categorical : list of bool
-        For each feature, tells whether it is categorical or not. If a feature
-        is categorical, then the values used will be the unique ones
-        (i.e. categories) instead of the percentiles.
-
-    grid_resolution : int
-        The number of equally spaced points to be placed on the grid for each
-        feature.
-
-    Returns
-    -------
-    grid : ndarray of shape (n_points, n_target_features)
-        A value for each feature at each point in the grid. ``n_points`` is
-        always ``<= grid_resolution ** X.shape[1]``.
-
-    values : list of 1d ndarrays
-        The values with which the grid has been created. The size of each
-        array ``values[j]`` is either ``grid_resolution``, or the number of
-        unique values in ``X[:, j]``, whichever is smaller.
-    """
     if not isinstance(percentiles, Iterable) or len(percentiles) != 2:
         raise ValueError("'percentiles' must be a sequence of 2 elements.")
     if not all(0 <= x <= 1 for x in percentiles):
@@ -90,12 +46,8 @@ def _grid_from_X(X, percentiles, is_categorical, grid_resolution):
     for feature, is_cat in enumerate(is_categorical):
         uniques = np.unique(_safe_indexing(X, feature, axis=1))
         if is_cat or uniques.shape[0] < grid_resolution:
-            # Use the unique values either because:
-            # - feature has low resolution use unique values
-            # - feature is categorical
             axis = uniques
         else:
-            # create axis based on percentiles and grid resolution
             emp_percentiles = mquantiles(
                 _safe_indexing(X, feature, axis=1), prob=percentiles, axis=0
             )
@@ -119,8 +71,6 @@ def _grid_from_X(X, percentiles, is_categorical, grid_resolution):
 def _partial_dependence_recursion(est, grid, features):
     averaged_predictions = est._compute_partial_dependence_recursion(grid, features)
     if averaged_predictions.ndim == 1:
-        # reshape to (1, n_points) for consistency with
-        # _partial_dependence_brute
         averaged_predictions = averaged_predictions.reshape(1, -1)
 
     return averaged_predictions
@@ -131,14 +81,12 @@ def _partial_dependence_brute(est, grid, features, X, response_method):
     predictions = []
     averaged_predictions = []
 
-    # define the prediction_method (predict, predict_proba, decision_function).
     if is_regressor(est):
         prediction_method = est.predict
     else:
         predict_proba = getattr(est, "predict_proba", None)
         decision_function = getattr(est, "decision_function", None)
         if response_method == "auto":
-            # try predict_proba, then decision_function if it doesn't exist
             prediction_method = predict_proba or decision_function
         else:
             prediction_method = (
@@ -163,49 +111,26 @@ def _partial_dependence_brute(est, grid, features, X, response_method):
             _safe_assign(X_eval, new_values[i], column_indexer=variable)
 
         try:
-            # Note: predictions is of shape
-            # (n_points,) for non-multioutput regressors
-            # (n_points, n_tasks) for multioutput regressors
-            # (n_points, 1) for the regressors in cross_decomposition (I think)
-            # (n_points, 2) for binary classification
-            # (n_points, n_classes) for multiclass classification
             pred = prediction_method(X_eval)
 
             predictions.append(pred)
-            # average over samples
             averaged_predictions.append(np.mean(pred, axis=0))
         except NotFittedError as e:
             raise ValueError("'estimator' parameter must be a fitted estimator") from e
 
     n_samples = X.shape[0]
 
-    # reshape to (n_targets, n_instances, n_points) where n_targets is:
-    # - 1 for non-multioutput regression and binary classification (shape is
-    #   already correct in those cases)
-    # - n_tasks for multi-output regression
-    # - n_classes for multiclass classification.
     predictions = np.array(predictions).T
     if is_regressor(est) and predictions.ndim == 2:
-        # non-multioutput regression, shape is (n_instances, n_points,)
         predictions = predictions.reshape(n_samples, -1)
     elif is_classifier(est) and predictions.shape[0] == 2:
-        # Binary classification, shape is (2, n_instances, n_points).
-        # we output the effect of **positive** class
         predictions = predictions[1]
         predictions = predictions.reshape(n_samples, -1)
 
-    # reshape averaged_predictions to (n_targets, n_points) where n_targets is:
-    # - 1 for non-multioutput regression and binary classification (shape is
-    #   already correct in those cases)
-    # - n_tasks for multi-output regression
-    # - n_classes for multiclass classification.
     averaged_predictions = np.array(averaged_predictions).T
     if is_regressor(est) and averaged_predictions.ndim == 1:
-        # non-multioutput regression, shape is (n_points,)
         averaged_predictions = averaged_predictions.reshape(1, -1)
     elif is_classifier(est) and averaged_predictions.shape[0] == 2:
-        # Binary classification, shape is (2, n_points).
-        # we output the effect of **positive** class
         averaged_predictions = averaged_predictions[1]
         averaged_predictions = averaged_predictions.reshape(1, -1)
 
@@ -399,8 +324,6 @@ def partial_dependence(
     if is_classifier(estimator) and isinstance(estimator.classes_[0], np.ndarray):
         raise ValueError("Multiclass-multioutput estimators are not supported")
 
-    # Use check_array only on lists and other non-array-likes / sparse. Do not
-    # convert DataFrame into a NumPy array.
     if not (hasattr(X, "__array__") or sparse.issparse(X)):
         X = check_array(X, force_all_finite="allow-nan", dtype=object)
 
@@ -478,9 +401,6 @@ def partial_dependence(
             )
 
     if _determine_key_type(features, accept_slice=False) == "int":
-        # _get_column_indices() supports negative indexing. Here, we limit
-        # the indexing to be positive. The upper bound will be checked
-        # by _get_column_indices()
         if np.any(np.less(features, 0)):
             raise ValueError("all features must be in [0, {}]".format(X.shape[1] - 1))
 
@@ -496,7 +416,6 @@ def partial_dependence(
     else:
         categorical_features = np.array(categorical_features, copy=False)
         if categorical_features.dtype.kind == "b":
-            # categorical features provided as a list of boolean
             if categorical_features.size != n_features:
                 raise ValueError(
                     "When `categorical_features` is a boolean array-like, "
@@ -506,7 +425,6 @@ def partial_dependence(
                 )
             is_categorical = [categorical_features[idx] for idx in features_indices]
         elif categorical_features.dtype.kind in ("i", "O", "U"):
-            # categorical features provided as a list of indices or feature names
             categorical_features_idx = [
                 _get_feature_index(cat, feature_names=feature_names)
                 for cat in categorical_features
@@ -532,8 +450,6 @@ def partial_dependence(
             estimator, grid, features_indices, X, response_method
         )
 
-        # reshape predictions to
-        # (n_outputs, n_instances, n_values_feature_0, n_values_feature_1, ...)
         predictions = predictions.reshape(
             -1, X.shape[0], *[val.shape[0] for val in values]
         )
@@ -542,8 +458,6 @@ def partial_dependence(
             estimator, grid, features_indices
         )
 
-    # reshape averaged_predictions to
-    # (n_outputs, n_values_feature_0, n_values_feature_1, ...)
     averaged_predictions = averaged_predictions.reshape(
         -1, *[val.shape[0] for val in values]
     )
@@ -552,7 +466,7 @@ def partial_dependence(
         return Bunch(average=averaged_predictions, values=values)
     elif kind == "individual":
         return Bunch(individual=predictions, values=values)
-    else:  # kind='both'
+    else:
         return Bunch(
             average=averaged_predictions,
             individual=predictions,

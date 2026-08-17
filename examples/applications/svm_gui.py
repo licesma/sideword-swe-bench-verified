@@ -1,22 +1,4 @@
-"""
-==========
-Libsvm GUI
-==========
 
-A simple graphical frontend for Libsvm mainly intended for didactic
-purposes. You can create data points by point and click and visualize
-the decision region induced by different kernels and parameter settings.
-
-To create positive examples click the left mouse button; to create
-negative examples click the right button.
-
-If all examples are from the same class, it uses a one-class SVM.
-
-"""
-
-# Author: Peter Prettenhoer <peter.prettenhofer@gmail.com>
-#
-# License: BSD 3 clause
 
 import matplotlib
 
@@ -26,7 +8,6 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 try:
     from matplotlib.backends.backend_tkagg import NavigationToolbar2Tk
 except ImportError:
-    # NavigationToolbar2TkAgg was deprecated in matplotlib 2.2
     from matplotlib.backends.backend_tkagg import (
         NavigationToolbar2TkAgg as NavigationToolbar2Tk,
     )
@@ -45,10 +26,6 @@ x_min, x_max = -50, 50
 
 
 class Model:
-    """The Model which hold the data. It implements the
-    observable in the observer pattern and notifies the
-    registered observers on change event.
-    """
 
     def __init__(self):
         self.observers = []
@@ -58,12 +35,10 @@ class Model:
         self.surface_type = 0
 
     def changed(self, event):
-        """Notify the observers."""
         for observer in self.observers:
             observer.update(event, self)
 
     def add_observer(self, observer):
-        """Register an observer."""
         self.observers.append(observer)
 
     def set_surface(self, surface):
@@ -81,7 +56,6 @@ class Controller:
         self.model = model
         self.kernel = Tk.IntVar()
         self.surface_type = Tk.IntVar()
-        # Whether or not a model has been fitted
         self.fitted = False
 
     def fit(self):
@@ -139,17 +113,14 @@ class Controller:
         self.model.data.append((x, y, label))
         self.model.changed("example_added")
 
-        # update decision surface if already fitted.
         self.refit()
 
     def refit(self):
-        """Refit the model if already fitted."""
         if self.fitted:
             self.fit()
 
 
 class View:
-    """Test docstring."""
 
     def __init__(self, root, controller):
         f = Figure()
@@ -162,7 +133,6 @@ class View:
         try:
             canvas.draw()
         except AttributeError:
-            # support for matplotlib (1.*)
             canvas.show()
         canvas.get_tk_widget().pack(side=Tk.TOP, fill=Tk.BOTH, expand=1)
         canvas._tkcanvas.pack(side=Tk.TOP, fill=Tk.BOTH, expand=1)
@@ -222,7 +192,6 @@ class View:
         self.canvas.draw()
 
     def remove_surface(self):
-        """Remove old decision surface."""
         if len(self.contours) > 0:
             for contour in self.contours:
                 if isinstance(contour, ContourSet):
@@ -233,9 +202,6 @@ class View:
             self.contours = []
 
     def plot_support_vectors(self, support_vectors):
-        """Plot the support vectors by placing circles over the
-        corresponding data points and adds the circle collection
-        to the contours list."""
         cs = self.ax.scatter(
             support_vectors[:, 0],
             support_vectors[:, 1],

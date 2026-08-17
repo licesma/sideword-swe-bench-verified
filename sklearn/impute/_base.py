@@ -1,6 +1,3 @@
-# Authors: Nicolas Tresegnie <nicolas.tresegnie@gmail.com>
-#          Sergey Feldman <sergeyfeldman@gmail.com>
-# License: BSD 3 clause
 
 import numbers
 import warnings
@@ -24,7 +21,6 @@ from ..utils import is_scalar_nan
 
 def _check_inputs_dtype(X, missing_values):
     if _is_pandas_na(missing_values):
-        # Allow using `pd.NA` as missing values to impute numerical arrays.
         return
     if X.dtype.kind in ("f", "i", "u") and not isinstance(missing_values, numbers.Real):
         raise ValueError(
@@ -35,17 +31,10 @@ def _check_inputs_dtype(X, missing_values):
 
 
 def _most_frequent(array, extra_value, n_repeat):
-    """Compute the most frequent value in a 1d array extended with
-    [extra_value] * n_repeat, where extra_value is assumed to be not part
-    of the array."""
-    # Compute the most frequent value in array only
     if array.size > 0:
         if array.dtype == object:
-            # scipy.stats.mode is slow with object dtype array.
-            # Python Counter is more efficient
             counter = Counter(array)
             most_frequent_count = counter.most_common(1)[0][1]
-            # tie breaking similarly to scipy.stats.mode
             most_frequent_value = min(
                 value
                 for value, count in counter.items()
@@ -59,7 +48,6 @@ def _most_frequent(array, extra_value, n_repeat):
         most_frequent_value = 0
         most_frequent_count = 0
 
-    # Compare to array + [extra_value] * n_repeat
     if most_frequent_count == 0 and n_repeat == 0:
         return np.nan
     elif most_frequent_count < n_repeat:
@@ -67,15 +55,10 @@ def _most_frequent(array, extra_value, n_repeat):
     elif most_frequent_count > n_repeat:
         return most_frequent_value
     elif most_frequent_count == n_repeat:
-        # tie breaking similarly to scipy.stats.mode
         return min(most_frequent_value, extra_value)
 
 
 class _BaseImputer(TransformerMixin, BaseEstimator):
-    """Base class for all imputers.
-
-    It adds automatically support for `add_indicator`.
-    """
 
     _parameter_constraints: dict = {
         "missing_values": ["missing_values"],
@@ -91,7 +74,6 @@ class _BaseImputer(TransformerMixin, BaseEstimator):
         self.keep_empty_features = keep_empty_features
 
     def _fit_indicator(self, X):
-        """Fit a MissingIndicator."""
         if self.add_indicator:
             self.indicator_ = MissingIndicator(
                 missing_values=self.missing_values, error_on_new=False
@@ -101,11 +83,6 @@ class _BaseImputer(TransformerMixin, BaseEstimator):
             self.indicator_ = None
 
     def _transform_indicator(self, X):
-        """Compute the indicator mask.'
-
-        Note that X must be the original data as passed to the imputer before
-        any imputation, since imputation may be done inplace in some cases.
-        """
         if self.add_indicator:
             if not hasattr(self, "indicator_"):
                 raise ValueError(
@@ -114,7 +91,6 @@ class _BaseImputer(TransformerMixin, BaseEstimator):
             return self.indicator_.transform(X)
 
     def _concatenate_indicator(self, X_imputed, X_indicator):
-        """Concatenate indicator mask with the imputed data."""
         if not self.add_indicator:
             return X_imputed
 
@@ -272,7 +248,7 @@ class SimpleImputer(_BaseImputer):
     _parameter_constraints: dict = {
         **_BaseImputer._parameter_constraints,
         "strategy": [StrOptions({"mean", "median", "most_frequent", "constant"})],
-        "fill_value": "no_validation",  # any object is valid
+        "fill_value": "no_validation",
         "verbose": ["verbose", Hidden(StrOptions({"deprecated"}))],
         "copy": ["boolean"],
     }
@@ -301,10 +277,6 @@ class SimpleImputer(_BaseImputer):
     def _validate_input(self, X, in_fit):
 
         if self.strategy in ("most_frequent", "constant"):
-            # If input is a list of strings, dtype = object.
-            # Otherwise ValueError is raised in SimpleImputer
-            # with strategy='most_frequent' or 'constant'
-            # because the list is converted to Unicode numpy array
             if isinstance(X, list) and any(
                 isinstance(elem, str) for row in X for elem in row
             ):
@@ -315,7 +287,6 @@ class SimpleImputer(_BaseImputer):
             dtype = FLOAT_DTYPES
 
         if not in_fit and self._fit_dtype.kind == "O":
-            # Use object dtype if fitted on object dtypes
             dtype = self._fit_dtype
 
         if _is_pandas_na(self.missing_values) or is_scalar_nan(self.missing_values):
@@ -344,7 +315,6 @@ class SimpleImputer(_BaseImputer):
                 raise ve
 
         if in_fit:
-            # Use the dtype seen in `fit` for non-`fit` conversion
             self._fit_dtype = X.dtype
 
         _check_inputs_dtype(X, self.missing_values)
@@ -361,22 +331,6 @@ class SimpleImputer(_BaseImputer):
         return X
 
     def fit(self, X, y=None):
-        """Fit the imputer on `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present here for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         if self.verbose != "deprecated":
             warnings.warn(
@@ -389,8 +343,6 @@ class SimpleImputer(_BaseImputer):
 
         X = self._validate_input(X, in_fit=True)
 
-        # default fill_value is 0 for numerical input and "missing_value"
-        # otherwise
         if self.fill_value is None:
             if X.dtype.kind in ("i", "u", "f"):
                 fill_value = 0
@@ -399,7 +351,6 @@ class SimpleImputer(_BaseImputer):
         else:
             fill_value = self.fill_value
 
-        # fill_value should be numerical in case of numerical input
         if (
             self.strategy == "constant"
             and X.dtype.kind in ("i", "u", "f")
@@ -412,8 +363,6 @@ class SimpleImputer(_BaseImputer):
             )
 
         if sp.issparse(X):
-            # missing_values = 0 not allowed with sparse data as it would
-            # force densification
             if self.missing_values == 0:
                 raise ValueError(
                     "Imputation not possible when missing_values "
@@ -433,7 +382,6 @@ class SimpleImputer(_BaseImputer):
         return self
 
     def _sparse_fit(self, X, strategy, missing_values, fill_value):
-        """Fit the transformer on sparse data."""
         missing_mask = _get_mask(X, missing_values)
         mask_data = missing_mask.data
         n_implicit_zeros = X.shape[0] - np.diff(X.indptr)
@@ -441,8 +389,6 @@ class SimpleImputer(_BaseImputer):
         statistics = np.empty(X.shape[1])
 
         if strategy == "constant":
-            # for constant strategy, self.statistics_ is used to store
-            # fill_value in each column
             statistics.fill(fill_value)
         else:
             for i in range(X.shape[1]):
@@ -450,14 +396,12 @@ class SimpleImputer(_BaseImputer):
                 mask_column = mask_data[X.indptr[i] : X.indptr[i + 1]]
                 column = column[~mask_column]
 
-                # combine explicit and implicit zeros
                 mask_zeros = _get_mask(column, 0)
                 column = column[~mask_zeros]
                 n_explicit_zeros = mask_zeros.sum()
                 n_zeros = n_implicit_zeros[i] + n_explicit_zeros
 
                 if len(column) == 0 and self.keep_empty_features:
-                    # in case we want to keep columns with only missing values.
                     statistics[i] = 0
                 else:
                     if strategy == "mean":
@@ -475,25 +419,20 @@ class SimpleImputer(_BaseImputer):
         return statistics
 
     def _dense_fit(self, X, strategy, missing_values, fill_value):
-        """Fit the transformer on dense data."""
         missing_mask = _get_mask(X, missing_values)
         masked_X = ma.masked_array(X, mask=missing_mask)
 
         super()._fit_indicator(missing_mask)
 
-        # Mean
         if strategy == "mean":
             mean_masked = np.ma.mean(masked_X, axis=0)
-            # Avoid the warning "Warning: converting a masked element to nan."
             mean = np.ma.getdata(mean_masked)
             mean[np.ma.getmask(mean_masked)] = 0 if self.keep_empty_features else np.nan
 
             return mean
 
-        # Median
         elif strategy == "median":
             median_masked = np.ma.median(masked_X, axis=0)
-            # Avoid the warning "Warning: converting a masked element to nan."
             median = np.ma.getdata(median_masked)
             median[np.ma.getmaskarray(median_masked)] = (
                 0 if self.keep_empty_features else np.nan
@@ -501,13 +440,8 @@ class SimpleImputer(_BaseImputer):
 
             return median
 
-        # Most frequent
         elif strategy == "most_frequent":
-            # Avoid use of scipy.stats.mstats.mode due to the required
-            # additional overhead and slow benchmarking performance.
-            # See Issue 14325 and PR 14399 for full discussion.
 
-            # To be able access the elements by columns
             X = X.transpose()
             mask = missing_mask.transpose()
 
@@ -526,26 +460,10 @@ class SimpleImputer(_BaseImputer):
 
             return most_frequent
 
-        # Constant
         elif strategy == "constant":
-            # for constant strategy, self.statistcs_ is used to store
-            # fill_value in each column
             return np.full(X.shape[1], fill_value, dtype=X.dtype)
 
     def transform(self, X):
-        """Impute all missing values in `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        X_imputed : {ndarray, sparse matrix} of shape \
-                (n_samples, n_features_out)
-            `X` with imputed values.
-        """
         check_is_fitted(self)
 
         X = self._validate_input(X, in_fit=False)
@@ -557,15 +475,12 @@ class SimpleImputer(_BaseImputer):
                 % (X.shape[1], self.statistics_.shape[0])
             )
 
-        # compute mask before eliminating invalid features
         missing_mask = _get_mask(X, self.missing_values)
 
-        # Decide whether to keep missing features
         if self.strategy == "constant" or self.keep_empty_features:
             valid_statistics = statistics
             valid_statistics_indexes = None
         else:
-            # same as np.isnan but also works for object dtypes
             invalid_mask = _get_mask(statistics, np.nan)
             valid_mask = np.logical_not(invalid_mask)
             valid_statistics = statistics[valid_mask]
@@ -574,7 +489,6 @@ class SimpleImputer(_BaseImputer):
             if invalid_mask.any():
                 invalid_features = np.arange(X.shape[1])[invalid_mask]
                 if self.verbose != "deprecated" and self.verbose:
-                    # use feature names warning if features are provided
                     if hasattr(self, "feature_names_in_"):
                         invalid_features = self.feature_names_in_[invalid_features]
                     warnings.warn(
@@ -584,7 +498,6 @@ class SimpleImputer(_BaseImputer):
                     )
                 X = X[:, valid_statistics_indexes]
 
-        # Do actual imputation
         if sp.issparse(X):
             if self.missing_values == 0:
                 raise ValueError(
@@ -593,8 +506,6 @@ class SimpleImputer(_BaseImputer):
                     "array instead."
                 )
             else:
-                # if no invalid statistics are found, use the mask computed
-                # before, else recompute mask
                 if valid_statistics_indexes is None:
                     mask = missing_mask.data
                 else:
@@ -605,7 +516,6 @@ class SimpleImputer(_BaseImputer):
 
                 X.data[mask] = valid_statistics[indexes].astype(X.dtype, copy=False)
         else:
-            # use mask computed before eliminating invalid mask
             if valid_statistics_indexes is None:
                 mask_valid_features = missing_mask
             else:
@@ -621,33 +531,6 @@ class SimpleImputer(_BaseImputer):
         return super()._concatenate_indicator(X, X_indicator)
 
     def inverse_transform(self, X):
-        """Convert the data back to the original representation.
-
-        Inverts the `transform` operation performed on an array.
-        This operation can only be performed after :class:`SimpleImputer` is
-        instantiated with `add_indicator=True`.
-
-        Note that `inverse_transform` can only invert the transform in
-        features that have binary indicators for missing values. If a feature
-        has no missing values at `fit` time, the feature won't have a binary
-        indicator, and the imputation done at `transform` time won't be
-        inverted.
-
-        .. versionadded:: 0.24
-
-        Parameters
-        ----------
-        X : array-like of shape \
-                (n_samples, n_features + n_features_missing_indicator)
-            The imputed data to be reverted to original data. It has to be
-            an augmented array of imputed data and the missing indicator mask.
-
-        Returns
-        -------
-        X_original : ndarray of shape (n_samples, n_features)
-            The original `X` with missing values as it was prior
-            to imputation.
-        """
         check_is_fitted(self)
 
         if not self.add_indicator:
@@ -690,25 +573,6 @@ class SimpleImputer(_BaseImputer):
         }
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         input_features = _check_feature_names_in(self, input_features)
         non_missing_mask = np.logical_not(_get_mask(self.statistics_, np.nan))
@@ -820,25 +684,6 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         self.error_on_new = error_on_new
 
     def _get_missing_features_info(self, X):
-        """Compute the imputer mask and the indices of the features
-        containing missing values.
-
-        Parameters
-        ----------
-        X : {ndarray, sparse matrix} of shape (n_samples, n_features)
-            The input data with missing values. Note that `X` has been
-            checked in :meth:`fit` and :meth:`transform` before to call this
-            function.
-
-        Returns
-        -------
-        imputer_mask : {ndarray, sparse matrix} of shape \
-        (n_samples, n_features)
-            The imputer mask of the original data.
-
-        features_with_missing : ndarray of shape (n_features_with_missing)
-            The features containing missing values.
-        """
         if not self._precomputed:
             imputer_mask = _get_mask(X, self.missing_values)
         else:
@@ -897,8 +742,6 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
             )
 
         if sp.issparse(X) and self.missing_values == 0:
-            # missing_values = 0 not allowed with sparse data as it would
-            # force densification
             raise ValueError(
                 "Sparse input with missing_values=0 is "
                 "not supported. Provide a dense "
@@ -908,24 +751,6 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         return X
 
     def _fit(self, X, y=None, precomputed=False):
-        """Fit the transformer on `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-            If `precomputed=True`, then `X` is a mask of the input data.
-
-        precomputed : bool
-            Whether the input data is a mask.
-
-        Returns
-        -------
-        imputer_mask : {ndarray, sparse matrix} of shape (n_samples, \
-        n_features)
-            The imputer mask of the original data.
-        """
         if precomputed:
             if not (hasattr(X, "dtype") and X.dtype.kind == "b"):
                 raise ValueError("precomputed is True but the input data is not a mask")
@@ -933,12 +758,9 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         else:
             self._precomputed = False
 
-        # Need not validate X again as it would have already been validated
-        # in the Imputer calling MissingIndicator
         if not self._precomputed:
             X = self._validate_input(X, in_fit=True)
         else:
-            # only create `n_features_in_` in the precomputed case
             self._check_n_features(X, reset=True)
 
         self._n_features = X.shape[1]
@@ -949,46 +771,14 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         return missing_features_info[0]
 
     def fit(self, X, y=None):
-        """Fit the transformer on `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        self : object
-            Fitted estimator.
-        """
         self._validate_params()
         self._fit(X, y)
 
         return self
 
     def transform(self, X):
-        """Generate missing values indicator for `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data to complete.
-
-        Returns
-        -------
-        Xt : {ndarray, sparse matrix} of shape (n_samples, n_features) \
-        or (n_samples, n_features_with_missing)
-            The missing indicator for input data. The data type of `Xt`
-            will be boolean.
-        """
         check_is_fitted(self)
 
-        # Need not validate X again as it would have already been validated
-        # in the Imputer calling MissingIndicator
         if not self._precomputed:
             X = self._validate_input(X, in_fit=False)
         else:
@@ -1012,23 +802,6 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         return imputer_mask
 
     def fit_transform(self, X, y=None):
-        """Generate missing values indicator for `X`.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            The input data to complete.
-
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        Returns
-        -------
-        Xt : {ndarray, sparse matrix} of shape (n_samples, n_features) \
-        or (n_samples, n_features_with_missing)
-            The missing indicator for input data. The data type of `Xt`
-            will be boolean.
-        """
         self._validate_params()
         imputer_mask = self._fit(X, y)
 
@@ -1038,25 +811,6 @@ class MissingIndicator(TransformerMixin, BaseEstimator):
         return imputer_mask
 
     def get_feature_names_out(self, input_features=None):
-        """Get output feature names for transformation.
-
-        Parameters
-        ----------
-        input_features : array-like of str or None, default=None
-            Input features.
-
-            - If `input_features` is `None`, then `feature_names_in_` is
-              used as feature names in. If `feature_names_in_` is not defined,
-              then the following input feature names are generated:
-              `["x0", "x1", ..., "x(n_features_in_ - 1)"]`.
-            - If `input_features` is an array-like, then `input_features` must
-              match `feature_names_in_` if `feature_names_in_` is defined.
-
-        Returns
-        -------
-        feature_names_out : ndarray of str objects
-            Transformed feature names.
-        """
         check_is_fitted(self, "n_features_in_")
         input_features = _check_feature_names_in(self, input_features)
         prefix = self.__class__.__name__.lower()

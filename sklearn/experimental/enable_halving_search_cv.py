@@ -26,7 +26,6 @@ from ..model_selection._search_successive_halving import (
 
 from .. import model_selection
 
-# use settattr to avoid mypy errors when monkeypatching
 setattr(model_selection, "HalvingRandomSearchCV", HalvingRandomSearchCV)
 setattr(model_selection, "HalvingGridSearchCV", HalvingGridSearchCV)
 

@@ -1,10 +1,3 @@
-# Authors: Peter Prettenhofer <peter.prettenhofer@gmail.com> (main author)
-#          Mathieu Blondel (partial_fit support)
-#
-# License: BSD 3 clause
-"""Classification, regression and One-Class SVM using Stochastic Gradient
-Descent (SGD).
-"""
 
 import numpy as np
 import warnings
@@ -51,17 +44,15 @@ LEARNING_RATE_TYPES = {
 PENALTY_TYPES = {"none": 0, "l2": 2, "l1": 1, "elasticnet": 3}
 
 DEFAULT_EPSILON = 0.1
-# Default value of ``epsilon`` parameter.
 
 MAX_INT = np.iinfo(np.int32).max
 
 
 class _ValidationScoreCallback:
-    """Callback for early stopping based on validation score"""
 
     def __init__(self, estimator, X_val, y_val, sample_weight_val, classes=None):
         self.estimator = clone(estimator)
-        self.estimator.t_ = 1  # to pass check_is_fitted
+        self.estimator.t_ = 1
         if classes is not None:
             self.estimator.classes_ = classes
         self.X_val = X_val
@@ -76,7 +67,6 @@ class _ValidationScoreCallback:
 
 
 class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
-    """Base class for SGD classification and regression."""
 
     _parameter_constraints: dict = {
         "fit_intercept": ["boolean"],
@@ -136,10 +126,9 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
 
     @abstractmethod
     def fit(self, X, y):
-        """Fit model."""
+        pass
 
     def _more_validate_params(self, for_partial_fit=False):
-        """Validate input params."""
         if self.early_stopping and for_partial_fit:
             raise ValueError("early_stopping should be False with partial_fit")
         if (
@@ -154,11 +143,9 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
                 "to compute the optimal learning rate."
             )
 
-        # raises ValueError if not registered
         self._get_penalty_type(self.penalty)
         self._get_learning_rate_type(self.learning_rate)
 
-        # TODO(1.3): remove "log"
         if self.loss == "log":
             warnings.warn(
                 "The loss 'log' was deprecated in v1.1 and will be removed in version "
@@ -167,7 +154,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
             )
 
     def _get_loss_function(self, loss):
-        """Get concrete ``LossFunction`` object for str ``loss``."""
         loss_ = self.loss_functions[loss]
         loss_class, args = loss_[0], loss_[1:]
         if loss in ("huber", "epsilon_insensitive", "squared_epsilon_insensitive"):
@@ -184,9 +170,7 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
     def _allocate_parameter_mem(
         self, n_classes, n_features, coef_init=None, intercept_init=None, one_class=0
     ):
-        """Allocate mem for parameters; initialize if provided."""
         if n_classes > 2:
-            # allocate coef_ for multi-class
             if coef_init is not None:
                 coef_init = np.asarray(coef_init, order="C")
                 if coef_init.shape != (n_classes, n_features):
@@ -197,7 +181,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
                     (n_classes, n_features), dtype=np.float64, order="C"
                 )
 
-            # allocate intercept_ for multi-class
             if intercept_init is not None:
                 intercept_init = np.asarray(intercept_init, order="C")
                 if intercept_init.shape != (n_classes,):
@@ -206,7 +189,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
             else:
                 self.intercept_ = np.zeros(n_classes, dtype=np.float64, order="C")
         else:
-            # allocate coef_
             if coef_init is not None:
                 coef_init = np.asarray(coef_init, dtype=np.float64, order="C")
                 coef_init = coef_init.ravel()
@@ -216,7 +198,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
             else:
                 self.coef_ = np.zeros(n_features, dtype=np.float64, order="C")
 
-            # allocate intercept_
             if intercept_init is not None:
                 intercept_init = np.asarray(intercept_init, dtype=np.float64)
                 if intercept_init.shape != (1,) and intercept_init.shape != ():
@@ -235,7 +216,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
                 else:
                     self.intercept_ = np.zeros(1, dtype=np.float64, order="C")
 
-        # initialize average parameters
         if self.average > 0:
             self._standard_coef = self.coef_
             self._average_coef = np.zeros(self.coef_.shape, dtype=np.float64, order="C")
@@ -249,26 +229,9 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
             )
 
     def _make_validation_split(self, y, sample_mask):
-        """Split the dataset between training set and validation set.
-
-        Parameters
-        ----------
-        y : ndarray of shape (n_samples, )
-            Target values.
-
-        sample_mask : ndarray of shape (n_samples, )
-            A boolean array indicating whether each sample should be included
-            for validation set.
-
-        Returns
-        -------
-        validation_mask : ndarray of shape (n_samples, )
-            Equal to True on the validation set, False on the training set.
-        """
         n_samples = y.shape[0]
         validation_mask = np.zeros(n_samples, dtype=np.bool_)
         if not self.early_stopping:
-            # use the full set for training, with an empty validation set
             return validation_mask
 
         if is_classifier(self):
@@ -319,10 +282,6 @@ class BaseSGD(SparseCoefMixin, BaseEstimator, metaclass=ABCMeta):
 
 
 def _prepare_fit_binary(est, y, i):
-    """Initialization for fit_binary.
-
-    Returns y, coef, intercept, average_coef, average_intercept.
-    """
     y_i = np.ones(y.shape, dtype=np.float64, order="C")
     y_i[y != est.classes_[i]] = -1.0
     average_intercept = 0
@@ -365,58 +324,6 @@ def fit_binary(
     validation_mask=None,
     random_state=None,
 ):
-    """Fit a single binary classifier.
-
-    The i'th class is considered the "positive" class.
-
-    Parameters
-    ----------
-    est : Estimator object
-        The estimator to fit
-
-    i : int
-        Index of the positive class
-
-    X : numpy array or sparse matrix of shape [n_samples,n_features]
-        Training data
-
-    y : numpy array of shape [n_samples, ]
-        Target values
-
-    alpha : float
-        The regularization parameter
-
-    C : float
-        Maximum step size for passive aggressive
-
-    learning_rate : str
-        The learning rate. Accepted values are 'constant', 'optimal',
-        'invscaling', 'pa1' and 'pa2'.
-
-    max_iter : int
-        The maximum number of iterations (epochs)
-
-    pos_weight : float
-        The weight of the positive class
-
-    neg_weight : float
-        The weight of the negative class
-
-    sample_weight : numpy array of shape [n_samples, ]
-        The weight of each sample
-
-    validation_mask : numpy array of shape [n_samples, ], default=None
-        Precomputed validation mask in case _fit_binary is called in the
-        context of a one-vs-rest reduction.
-
-    random_state : int, RandomState instance, default=None
-        If int, random_state is the seed used by the random number generator;
-        If RandomState instance, random_state is the random number generator;
-        If None, the random number generator is the RandomState instance used
-        by `np.random`.
-    """
-    # if average is not true, average_coef, and average_intercept will be
-    # unused
     y_i, coef, intercept, average_coef, average_intercept = _prepare_fit_binary(
         est, y, i
     )
@@ -437,8 +344,6 @@ def fit_binary(
         validation_mask, X, y_i, sample_weight, classes=classes
     )
 
-    # numpy mtrand expects a C long which is a signed 32 bit integer under
-    # Windows
     seed = random_state.randint(MAX_INT)
 
     tol = est.tol if est.tol is not None else -np.inf
@@ -486,7 +391,6 @@ def fit_binary(
 
 class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
 
-    # TODO(1.3): Remove "log""
     loss_functions = {
         "hinge": (Hinge, 1.0),
         "squared_hinge": (SquaredHinge, 1.0),
@@ -592,7 +496,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
 
         n_classes = self.classes_.shape[0]
 
-        # Allocate datastructures from input arguments
         self._expanded_class_weight = compute_class_weight(
             self.class_weight, classes=self.classes_, y=y
         )
@@ -612,7 +515,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
         if not hasattr(self, "t_"):
             self.t_ = 1.0
 
-        # delegate to concrete training procedure
         if n_classes > 2:
             self._fit_multiclass(
                 X,
@@ -654,11 +556,8 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
         sample_weight=None,
     ):
         if hasattr(self, "classes_"):
-            # delete the attribute otherwise _partial_fit thinks it's not the first call
             delattr(self, "classes_")
 
-        # labels can be encoded as float, int, or string literals
-        # np.unique sorts in asc order; largest class id is positive class
         y = self._validate_data(y=y)
         classes = np.unique(y)
 
@@ -677,7 +576,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
             self._average_coef = None
             self._average_intercept = None
 
-        # Clear iteration count for multiple call to fit.
         self.t_ = 1.0
 
         self._partial_fit(
@@ -708,7 +606,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
         return self
 
     def _fit_binary(self, X, y, alpha, C, sample_weight, learning_rate, max_iter):
-        """Fit a binary classifier on X and y."""
         coef, intercept, n_iter_ = fit_binary(
             self,
             1,
@@ -727,7 +624,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
         self.t_ += n_iter_ * X.shape[0]
         self.n_iter_ = n_iter_
 
-        # need to be 2d
         if self.average > 0:
             if self.average <= self.t_ - 1:
                 self.coef_ = self._average_coef.reshape(1, -1)
@@ -738,23 +634,11 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
                 self.intercept_ = self._standard_intercept
         else:
             self.coef_ = coef.reshape(1, -1)
-            # intercept is a float, need to convert it to an array of length 1
             self.intercept_ = np.atleast_1d(intercept)
 
     def _fit_multiclass(self, X, y, alpha, C, learning_rate, sample_weight, max_iter):
-        """Fit a multi-class classifier by combining binary classifiers
-
-        Each binary classifier predicts one class versus all others. This
-        strategy is called OvA (One versus All) or OvR (One versus Rest).
-        """
-        # Precompute the validation split using the multiclass labels
-        # to ensure proper balancing of the classes.
         validation_mask = self._make_validation_split(y, sample_mask=sample_weight > 0)
 
-        # Use joblib to fit OvA in parallel.
-        # Pick the random seed for each job outside of fit_binary to avoid
-        # sharing the estimator random state between threads which could lead
-        # to non-deterministic behavior
         random_state = check_random_state(self.random_state)
         seeds = random_state.randint(MAX_INT, size=len(self.classes_))
         result = Parallel(
@@ -778,7 +662,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
             for i, seed in enumerate(seeds)
         )
 
-        # take the maximum of n_iter_ over every binary fit
         n_iter_ = 0.0
         for i, (_, intercept, n_iter_i) in enumerate(result):
             self.intercept_[i] = intercept
@@ -797,38 +680,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
                 self.intercept_ = self._standard_intercept
 
     def partial_fit(self, X, y, classes=None, sample_weight=None):
-        """Perform one epoch of stochastic gradient descent on given samples.
-
-        Internally, this method uses ``max_iter = 1``. Therefore, it is not
-        guaranteed that a minimum of the cost function is reached after calling
-        it once. Matters such as objective convergence, early stopping, and
-        learning rate adjustments should be handled by the user.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Subset of the training data.
-
-        y : ndarray of shape (n_samples,)
-            Subset of the target values.
-
-        classes : ndarray of shape (n_classes,), default=None
-            Classes across all calls to partial_fit.
-            Can be obtained by via `np.unique(y_all)`, where y_all is the
-            target vector of the entire dataset.
-            This argument is required for the first call to partial_fit
-            and can be omitted in the subsequent calls.
-            Note that y doesn't need to contain all labels in `classes`.
-
-        sample_weight : array-like, shape (n_samples,), default=None
-            Weights applied to individual samples.
-            If not provided, uniform weights are assumed.
-
-        Returns
-        -------
-        self : object
-            Returns an instance of self.
-        """
         if not hasattr(self, "classes_"):
             self._validate_params()
             self._more_validate_params(for_partial_fit=True)
@@ -861,33 +712,6 @@ class BaseSGDClassifier(LinearClassifierMixin, BaseSGD, metaclass=ABCMeta):
         )
 
     def fit(self, X, y, coef_init=None, intercept_init=None, sample_weight=None):
-        """Fit linear model with Stochastic Gradient Descent.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data.
-
-        y : ndarray of shape (n_samples,)
-            Target values.
-
-        coef_init : ndarray of shape (n_classes, n_features), default=None
-            The initial coefficients to warm-start the optimization.
-
-        intercept_init : ndarray of shape (n_classes,), default=None
-            The initial intercept to warm-start the optimization.
-
-        sample_weight : array-like, shape (n_samples,), default=None
-            Weights applied to individual samples.
-            If not provided, uniform weights are assumed. These weights will
-            be multiplied with class_weight (passed through the
-            constructor) if class_weight is specified.
-
-        Returns
-        -------
-        self : object
-            Returns an instance of self.
-        """
         self._validate_params()
         self._more_validate_params()
 
@@ -1230,7 +1054,6 @@ class SGDClassifier(BaseSGDClassifier):
         )
 
     def _check_proba(self):
-        # TODO(1.3): Remove "log"
         if self.loss not in ("log_loss", "log", "modified_huber"):
             raise AttributeError(
                 "probability estimates are not available for loss=%r" % self.loss
@@ -1239,44 +1062,8 @@ class SGDClassifier(BaseSGDClassifier):
 
     @available_if(_check_proba)
     def predict_proba(self, X):
-        """Probability estimates.
-
-        This method is only available for log loss and modified Huber loss.
-
-        Multiclass probability estimates are derived from binary (one-vs.-rest)
-        estimates by simple normalization, as recommended by Zadrozny and
-        Elkan.
-
-        Binary probability estimates for loss="modified_huber" are given by
-        (clip(decision_function(X), -1, 1) + 1) / 2. For other loss functions
-        it is necessary to perform proper probability calibration by wrapping
-        the classifier with
-        :class:`~sklearn.calibration.CalibratedClassifierCV` instead.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data for prediction.
-
-        Returns
-        -------
-        ndarray of shape (n_samples, n_classes)
-            Returns the probability of the sample for each class in the model,
-            where classes are ordered as they are in `self.classes_`.
-
-        References
-        ----------
-        Zadrozny and Elkan, "Transforming classifier scores into multiclass
-        probability estimates", SIGKDD'02,
-        https://dl.acm.org/doi/pdf/10.1145/775047.775151
-
-        The justification for the formula in the loss="modified_huber"
-        case is in the appendix B in:
-        http://jmlr.csail.mit.edu/papers/volume2/zhang02c/zhang02c.pdf
-        """
         check_is_fitted(self)
 
-        # TODO(1.3): Remove "log"
         if self.loss in ("log_loss", "log"):
             return self._predict_proba_lr(X)
 
@@ -1298,16 +1085,12 @@ class SGDClassifier(BaseSGDClassifier):
                 prob2[:, 0] -= prob
                 prob = prob2
             else:
-                # the above might assign zero to all classes, which doesn't
-                # normalize neatly; work around this to produce uniform
-                # probabilities
                 prob_sum = prob.sum(axis=1)
                 all_zero = prob_sum == 0
                 if np.any(all_zero):
                     prob[all_zero, :] = 1
                     prob_sum[all_zero] = len(self.classes_)
 
-                # normalize
                 prob /= prob_sum.reshape((prob.shape[0], -1))
 
             return prob
@@ -1322,27 +1105,6 @@ class SGDClassifier(BaseSGDClassifier):
 
     @available_if(_check_proba)
     def predict_log_proba(self, X):
-        """Log of probability estimates.
-
-        This method is only available for log loss and modified Huber loss.
-
-        When loss="modified_huber", probability estimates may be hard zeros
-        and ones, so taking the logarithm is not possible.
-
-        See ``predict_proba`` for details.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix} of shape (n_samples, n_features)
-            Input data for prediction.
-
-        Returns
-        -------
-        T : array-like, shape (n_samples, n_classes)
-            Returns the log-probability of the sample for each class in the
-            model, where classes are ordered as they are in
-            `self.classes_`.
-        """
         return np.log(self.predict_proba(X))
 
     def _more_tags(self):
@@ -1448,7 +1210,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
 
         sample_weight = _check_sample_weight(sample_weight, X)
 
-        # Allocate datastructures from input arguments
         if first_call:
             self._allocate_parameter_mem(1, n_features, coef_init, intercept_init)
         if self.average > 0 and getattr(self, "_average_coef", None) is None:
@@ -1462,30 +1223,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         return self
 
     def partial_fit(self, X, y, sample_weight=None):
-        """Perform one epoch of stochastic gradient descent on given samples.
-
-        Internally, this method uses ``max_iter = 1``. Therefore, it is not
-        guaranteed that a minimum of the cost function is reached after calling
-        it once. Matters such as objective convergence and early stopping
-        should be handled by the user.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Subset of training data.
-
-        y : numpy array of shape (n_samples,)
-            Subset of target values.
-
-        sample_weight : array-like, shape (n_samples,), default=None
-            Weights applied to individual samples.
-            If not provided, uniform weights are assumed.
-
-        Returns
-        -------
-        self : object
-            Returns an instance of self.
-        """
         if not hasattr(self, "coef_"):
             self._validate_params()
             self._more_validate_params(for_partial_fit=True)
@@ -1524,7 +1261,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
             self.coef_ = None
             self.intercept_ = None
 
-        # Clear iteration count for multiple call to fit.
         self.t_ = 1.0
 
         self._partial_fit(
@@ -1555,30 +1291,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         return self
 
     def fit(self, X, y, coef_init=None, intercept_init=None, sample_weight=None):
-        """Fit linear model with Stochastic Gradient Descent.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data.
-
-        y : ndarray of shape (n_samples,)
-            Target values.
-
-        coef_init : ndarray of shape (n_features,), default=None
-            The initial coefficients to warm-start the optimization.
-
-        intercept_init : ndarray of shape (1,), default=None
-            The initial intercept to warm-start the optimization.
-
-        sample_weight : array-like, shape (n_samples,), default=None
-            Weights applied to individual samples (1. for unweighted).
-
-        Returns
-        -------
-        self : object
-            Fitted `SGDRegressor` estimator.
-        """
         self._validate_params()
         self._more_validate_params()
 
@@ -1595,17 +1307,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         )
 
     def _decision_function(self, X):
-        """Predict using the linear model
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-           Predicted target values per element in X.
-        """
         check_is_fitted(self)
 
         X = self._validate_data(X, accept_sparse="csr", reset=False)
@@ -1614,18 +1315,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         return scores.ravel()
 
     def predict(self, X):
-        """Predict using the linear model.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Input data.
-
-        Returns
-        -------
-        ndarray of shape (n_samples,)
-           Predicted target values per element in X.
-        """
         return self._decision_function(X)
 
     def _fit_regressor(
@@ -1644,8 +1333,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         )
 
         random_state = check_random_state(self.random_state)
-        # numpy mtrand expects a C long which is a signed 32 bit integer under
-        # Windows
         seed = random_state.randint(0, MAX_INT)
 
         dataset, intercept_decay = make_dataset(
@@ -1662,8 +1349,8 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
         else:
             coef = self.coef_
             intercept = self.intercept_
-            average_coef = None  # Not used
-            average_intercept = [0]  # Not used
+            average_coef = None
+            average_intercept = [0]
 
         coef, intercept, average_coef, average_intercept, self.n_iter_ = _plain_sgd(
             coef,
@@ -1704,7 +1391,6 @@ class BaseSGDRegressor(RegressorMixin, BaseSGD):
             self._standard_intercept = np.atleast_1d(intercept)
 
             if self.average <= self.t_ - 1.0:
-                # made enough updates for averaging to be taken into account
                 self.coef_ = average_coef
                 self.intercept_ = np.atleast_1d(average_intercept)
             else:
@@ -2192,10 +1878,7 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         )
 
     def _fit_one_class(self, X, alpha, C, sample_weight, learning_rate, max_iter):
-        """Uses SGD implementation with X and y=np.ones(n_samples)."""
 
-        # The One-Class SVM uses the SGD implementation with
-        # y=np.ones(n_samples).
         n_samples = X.shape[0]
         y = np.ones(n_samples, dtype=np.float64, order="C")
 
@@ -2204,25 +1887,17 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         penalty_type = self._get_penalty_type(self.penalty)
         learning_rate_type = self._get_learning_rate_type(learning_rate)
 
-        # early stopping is set to False for the One-Class SVM. thus
-        # validation_mask and validation_score_cb will be set to values
-        # associated to early_stopping=False in _make_validation_split and
-        # _make_validation_score_cb respectively.
         validation_mask = self._make_validation_split(y, sample_mask=sample_weight > 0)
         validation_score_cb = self._make_validation_score_cb(
             validation_mask, X, y, sample_weight
         )
 
         random_state = check_random_state(self.random_state)
-        # numpy mtrand expects a C long which is a signed 32 bit integer under
-        # Windows
         seed = random_state.randint(0, np.iinfo(np.int32).max)
 
         tol = self.tol if self.tol is not None else -np.inf
 
         one_class = 1
-        # There are no class weights for the One-Class SVM and they are
-        # therefore set to 1.
         pos_weight = 1
         neg_weight = 1
 
@@ -2234,8 +1909,8 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         else:
             coef = self.coef_
             intercept = 1 - self.offset_
-            average_coef = None  # Not used
-            average_intercept = [0]  # Not used
+            average_coef = None
+            average_intercept = [0]
 
         coef, intercept, average_coef, average_intercept, self.n_iter_ = _plain_sgd(
             coef,
@@ -2277,7 +1952,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
             self._standard_intercept = np.atleast_1d(intercept)
 
             if self.average <= self.t_ - 1.0:
-                # made enough updates for averaging to be taken into account
                 self.coef_ = average_coef
                 self.offset_ = 1 - np.atleast_1d(average_intercept)
             else:
@@ -2312,12 +1986,8 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
 
         n_features = X.shape[1]
 
-        # Allocate datastructures from input arguments
         sample_weight = _check_sample_weight(sample_weight, X)
 
-        # We use intercept = 1 - offset where intercept is the intercept of
-        # the SGD implementation and offset is the offset of the One-Class SVM
-        # optimization problem.
         if getattr(self, "coef_", None) is None or coef_init is not None:
             self._allocate_parameter_mem(1, n_features, coef_init, offset_init, 1)
         elif n_features != self.coef_.shape[-1]:
@@ -2334,7 +2004,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         if not hasattr(self, "t_"):
             self.t_ = 1.0
 
-        # delegate to concrete training procedure
         self._fit_one_class(
             X,
             alpha=alpha,
@@ -2347,24 +2016,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         return self
 
     def partial_fit(self, X, y=None, sample_weight=None):
-        """Fit linear One-Class SVM with Stochastic Gradient Descent.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Subset of the training data.
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        sample_weight : array-like, shape (n_samples,), optional
-            Weights applied to individual samples.
-            If not provided, uniform weights are assumed.
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance of self.
-        """
         if not hasattr(self, "coef_"):
             self._validate_params()
             self._more_validate_params(for_partial_fit=True)
@@ -2402,7 +2053,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
             self.coef_ = None
             self.offset_ = None
 
-        # Clear iteration count for multiple call to fit.
         self.t_ = 1.0
 
         self._partial_fit(
@@ -2432,37 +2082,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         return self
 
     def fit(self, X, y=None, coef_init=None, offset_init=None, sample_weight=None):
-        """Fit linear One-Class SVM with Stochastic Gradient Descent.
-
-        This solves an equivalent optimization problem of the
-        One-Class SVM primal optimization problem and returns a weight vector
-        w and an offset rho such that the decision function is given by
-        <w, x> - rho.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Training data.
-        y : Ignored
-            Not used, present for API consistency by convention.
-
-        coef_init : array, shape (n_classes, n_features)
-            The initial coefficients to warm-start the optimization.
-
-        offset_init : array, shape (n_classes,)
-            The initial offset to warm-start the optimization.
-
-        sample_weight : array-like, shape (n_samples,), optional
-            Weights applied to individual samples.
-            If not provided, uniform weights are assumed. These weights will
-            be multiplied with class_weight (passed through the
-            constructor) if class_weight is specified.
-
-        Returns
-        -------
-        self : object
-            Returns a fitted instance of self.
-        """
         self._validate_params()
         self._more_validate_params()
 
@@ -2481,21 +2100,6 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         return self
 
     def decision_function(self, X):
-        """Signed distance to the separating hyperplane.
-
-        Signed distance is positive for an inlier and negative for an
-        outlier.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Testing data.
-
-        Returns
-        -------
-        dec : array-like, shape (n_samples,)
-            Decision function values of the samples.
-        """
 
         check_is_fitted(self, "coef_")
 
@@ -2505,36 +2109,12 @@ class SGDOneClassSVM(BaseSGD, OutlierMixin):
         return decisions.ravel()
 
     def score_samples(self, X):
-        """Raw scoring function of the samples.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Testing data.
-
-        Returns
-        -------
-        score_samples : array-like, shape (n_samples,)
-            Unshiffted scoring function values of the samples.
-        """
         score_samples = self.decision_function(X) + self.offset_
         return score_samples
 
     def predict(self, X):
-        """Return labels (1 inlier, -1 outlier) of the samples.
-
-        Parameters
-        ----------
-        X : {array-like, sparse matrix}, shape (n_samples, n_features)
-            Testing data.
-
-        Returns
-        -------
-        y : array, shape (n_samples,)
-            Labels of the samples.
-        """
         y = (self.decision_function(X) >= 0).astype(np.int32)
-        y[y == 0] = -1  # for consistency with outlier detectors
+        y[y == 0] = -1
         return y
 
     def _more_tags(self):

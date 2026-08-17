@@ -6,11 +6,6 @@ from .validation import check_is_fitted
 
 
 class ArraySlicingWrapper:
-    """
-    Parameters
-    ----------
-    array
-    """
 
     def __init__(self, array):
         self.array = array
@@ -20,29 +15,19 @@ class ArraySlicingWrapper:
 
 
 class MockDataFrame:
-    """
-    Parameters
-    ----------
-    array
-    """
 
-    # have shape and length but don't support indexing.
 
     def __init__(self, array):
         self.array = array
         self.values = array
         self.shape = array.shape
         self.ndim = array.ndim
-        # ugly hack to make iloc work.
         self.iloc = ArraySlicingWrapper(array)
 
     def __len__(self):
         return len(self.array)
 
     def __array__(self, dtype=None):
-        # Pandas data frames also are array-like: we want to make sure that
-        # input validation in cross-validation does not try to call that
-        # method.
         return self.array
 
     def __eq__(self, other):
@@ -141,22 +126,6 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
         self.expected_fit_params = expected_fit_params
 
     def _check_X_y(self, X, y=None, should_be_fitted=True):
-        """Validate X and y and make extra check.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The data set.
-        y : array-like of shape (n_samples), default=None
-            The corresponding target, by default None.
-        should_be_fitted : bool, default=True
-            Whether or not the classifier should be already fitted.
-            By default True.
-
-        Returns
-        -------
-        X, y
-        """
         if should_be_fitted:
             check_is_fitted(self)
         if self.check_X is not None:
@@ -176,29 +145,6 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
         return X, y
 
     def fit(self, X, y, sample_weight=None, **fit_params):
-        """Fit classifier.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training vector, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        y : array-like of shape (n_samples, n_outputs) or (n_samples,), \
-                default=None
-            Target relative to X for classification or regression;
-            None for unsupervised learning.
-
-        sample_weight : array-like of shape (n_samples,), default=None
-            Sample weights. If None, then samples are equally weighted.
-
-        **fit_params : dict of string -> object
-            Parameters passed to the ``fit`` method of the estimator
-
-        Returns
-        -------
-        self
-        """
         assert _num_samples(X) == _num_samples(y)
         if self.methods_to_check == "all" or "fit" in self.methods_to_check:
             X, y = self._check_X_y(X, y, should_be_fitted=False)
@@ -224,38 +170,11 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
         return self
 
     def predict(self, X):
-        """Predict the first class seen in `classes_`.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        preds : ndarray of shape (n_samples,)
-            Predictions of the first class seens in `classes_`.
-        """
         if self.methods_to_check == "all" or "predict" in self.methods_to_check:
             X, y = self._check_X_y(X)
         return self.classes_[np.zeros(_num_samples(X), dtype=int)]
 
     def predict_proba(self, X):
-        """Predict probabilities for each class.
-
-        Here, the dummy classifier will provide a probability of 1 for the
-        first class of `classes_` and 0 otherwise.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        proba : ndarray of shape (n_samples, n_classes)
-            The probabilities for each sample and class.
-        """
         if self.methods_to_check == "all" or "predict_proba" in self.methods_to_check:
             X, y = self._check_X_y(X)
         proba = np.zeros((_num_samples(X), len(self.classes_)))
@@ -263,27 +182,12 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
         return proba
 
     def decision_function(self, X):
-        """Confidence score.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data.
-
-        Returns
-        -------
-        decision : ndarray of shape (n_samples,) if n_classes == 2\
-                else (n_samples, n_classes)
-            Confidence score.
-        """
         if (
             self.methods_to_check == "all"
             or "decision_function" in self.methods_to_check
         ):
             X, y = self._check_X_y(X)
         if len(self.classes_) == 2:
-            # for binary classifier, the confidence score is related to
-            # classes_[1] and therefore should be null.
             return np.zeros(_num_samples(X))
         else:
             decision = np.zeros((_num_samples(X), len(self.classes_)))
@@ -291,24 +195,6 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
             return decision
 
     def score(self, X=None, Y=None):
-        """Fake score.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Input data, where `n_samples` is the number of samples and
-            `n_features` is the number of features.
-
-        Y : array-like of shape (n_samples, n_output) or (n_samples,)
-            Target relative to X for classification or regression;
-            None for unsupervised learning.
-
-        Returns
-        -------
-        score : float
-            Either 0 or 1 depending of `foo_param` (i.e. `foo_param > 1 =>
-            score=1` otherwise `score=0`).
-        """
         if self.methods_to_check == "all" or "score" in self.methods_to_check:
             self._check_X_y(X, Y)
         if self.foo_param > 1:
@@ -322,13 +208,6 @@ class CheckingClassifier(ClassifierMixin, BaseEstimator):
 
 
 class NoSampleWeightWrapper(BaseEstimator):
-    """Wrap estimator which will not expose `sample_weight`.
-
-    Parameters
-    ----------
-    est : estimator, default=None
-        The estimator to wrap.
-    """
 
     def __init__(self, est=None):
         self.est = est

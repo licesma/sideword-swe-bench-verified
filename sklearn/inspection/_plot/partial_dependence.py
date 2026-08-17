@@ -524,7 +524,6 @@ class PartialDependenceDisplay:
         check_matplotlib_support(f"{cls.__name__}.from_estimator")  # noqa
         import matplotlib.pyplot as plt  # noqa
 
-        # set target_idx for multi-class estimators
         if hasattr(estimator, "classes_") and np.size(estimator.classes_) > 2:
             if target is None:
                 raise ValueError("target must be specified for multi-class")
@@ -535,17 +534,13 @@ class PartialDependenceDisplay:
             ):
                 raise ValueError("target not in est.classes_, got {}".format(target))
         else:
-            # regression and binary classification
             target_idx = 0
 
-        # Use check_array only on lists and other non-array-likes / sparse. Do not
-        # convert DataFrame into a NumPy array.
         if not (hasattr(X, "__array__") or sparse.issparse(X)):
             X = check_array(X, force_all_finite="allow-nan", dtype=object)
         n_features = X.shape[1]
 
         feature_names = _check_feature_names(X, feature_names)
-        # expand kind to always be a list of str
         kind_ = [kind] * len(features) if isinstance(kind, str) else kind
         if len(kind_) != len(features):
             raise ValueError(
@@ -554,7 +549,6 @@ class PartialDependenceDisplay:
                 f"element(s) and `features` contains {len(features)} element(s)."
             )
 
-        # convert features into a seq of int tuples
         tmp_features, ice_for_two_way_pd = [], []
         for kind_plot, fxs in zip(kind_, features):
             if isinstance(fxs, (numbers.Integral, str)):
@@ -573,16 +567,11 @@ class PartialDependenceDisplay:
                     "Each entry in features must be either an int, "
                     "a string, or an iterable of size at most 2."
                 )
-            # store the information if 2-way PD was requested with ICE to later
-            # raise a ValueError with an exhaustive list of problematic
-            # settings.
             ice_for_two_way_pd.append(kind_plot != "average" and np.size(fxs) > 1)
 
             tmp_features.append(fxs)
 
         if any(ice_for_two_way_pd):
-            # raise an error and be specific regarding the parameter values
-            # when 1- and 2-way PD were requested
             kind_ = [
                 "average" if forcing_average else kind_plot
                 for forcing_average, kind_plot in zip(ice_for_two_way_pd, kind_)
@@ -601,11 +590,8 @@ class PartialDependenceDisplay:
                 (False,) if len(fxs) == 1 else (False, False) for fxs in features
             ]
         else:
-            # we need to create a boolean indicator of which features are
-            # categorical from the categorical_features list.
             categorical_features = np.array(categorical_features, copy=False)
             if categorical_features.dtype.kind == "b":
-                # categorical features provided as a list of boolean
                 if categorical_features.size != n_features:
                     raise ValueError(
                         "When `categorical_features` is a boolean array-like, "
@@ -617,7 +603,6 @@ class PartialDependenceDisplay:
                     tuple(categorical_features[fx] for fx in fxs) for fxs in features
                 ]
             elif categorical_features.dtype.kind in ("i", "O", "U"):
-                # categorical features provided as a list of indices or feature names
                 categorical_features_idx = [
                     _get_feature_index(cat, feature_names=feature_names)
                     for cat in categorical_features
@@ -639,8 +624,6 @@ class PartialDependenceDisplay:
                         " of continuous and categorical features."
                     )
 
-            # collect the indices of the categorical features targeted by the partial
-            # dependence computation
             categorical_features_targeted = set(
                 [
                     fx
@@ -671,7 +654,6 @@ class PartialDependenceDisplay:
                         " categorical features."
                     )
 
-        # Early exit if the axes does not have the correct number of axes
         if ax is not None and not isinstance(ax, plt.Axes):
             axes = np.asarray(ax, dtype=object)
             if axes.size != len(features):
@@ -700,7 +682,6 @@ class PartialDependenceDisplay:
                     "the (0, 1) range."
                 )
 
-        # compute predictions and/or averaged predictions
         pd_results = Parallel(n_jobs=n_jobs, verbose=verbose)(
             delayed(partial_dependence)(
                 estimator,
@@ -717,12 +698,7 @@ class PartialDependenceDisplay:
             for kind_plot, fxs in zip(kind_, features)
         )
 
-        # For multioutput regression, we can only check the validity of target
-        # now that we have the predictions.
-        # Also note: as multiclass-multioutput classifiers are not supported,
-        # multiclass and multioutput scenario are mutually exclusive. So there is
-        # no risk of overwriting target_idx here.
-        pd_result = pd_results[0]  # checking the first result is enough
+        pd_result = pd_results[0]
         n_tasks = (
             pd_result.average.shape[0]
             if kind_[0] == "average"
@@ -766,7 +742,6 @@ class PartialDependenceDisplay:
         )
 
     def _get_sample_count(self, n_samples):
-        """Compute the number of samples as an integer."""
         if isinstance(self.subsample, numbers.Integral):
             if self.subsample < n_samples:
                 return self.subsample
@@ -785,37 +760,13 @@ class PartialDependenceDisplay:
         n_total_lines_by_plot,
         individual_line_kw,
     ):
-        """Plot the ICE lines.
-
-        Parameters
-        ----------
-        preds : ndarray of shape \
-                (n_instances, n_grid_points)
-            The predictions computed for all points of `feature_values` for a
-            given feature for all samples in `X`.
-        feature_values : ndarray of shape (n_grid_points,)
-            The feature values for which the predictions have been computed.
-        n_ice_to_plot : int
-            The number of ICE lines to plot.
-        ax : Matplotlib axes
-            The axis on which to plot the ICE lines.
-        pd_plot_idx : int
-            The sequential index of the plot. It will be unraveled to find the
-            matching 2D position in the grid layout.
-        n_total_lines_by_plot : int
-            The total number of lines expected to be plot on the axis.
-        individual_line_kw : dict
-            Dict with keywords passed when plotting the ICE lines.
-        """
         rng = check_random_state(self.random_state)
-        # subsample ice
         ice_lines_idx = rng.choice(
             preds.shape[0],
             n_ice_to_plot,
             replace=False,
         )
         ice_lines_subsampled = preds[ice_lines_idx, :]
-        # plot the subsampled ice
         for ice_idx, ice in enumerate(ice_lines_subsampled):
             line_idx = np.unravel_index(
                 pd_plot_idx * n_total_lines_by_plot + ice_idx, self.lines_.shape
@@ -834,27 +785,6 @@ class PartialDependenceDisplay:
         categorical,
         bar_kw,
     ):
-        """Plot the average partial dependence.
-
-        Parameters
-        ----------
-        avg_preds : ndarray of shape (n_grid_points,)
-            The average predictions for all points of `feature_values` for a
-            given feature for all samples in `X`.
-        feature_values : ndarray of shape (n_grid_points,)
-            The feature values for which the predictions have been computed.
-        ax : Matplotlib axes
-            The axis on which to plot the average PD.
-        pd_line_idx : int
-            The sequential index of the plot. It will be unraveled to find the
-            matching 2D position in the grid layout.
-        line_kw : dict
-            Dict with keywords passed when plotting the PD plot.
-        categorical : bool
-            Whether feature is categorical.
-        bar_kw: dict
-            Dict with keywords passed when plotting the PD bars (categorical).
-        """
         if categorical:
             bar_idx = np.unravel_index(pd_line_idx, self.bars_.shape)
             self.bars_[bar_idx] = ax.bar(feature_values, avg_preds, **bar_kw)[0]
@@ -885,47 +815,6 @@ class PartialDependenceDisplay:
         bar_kw,
         pdp_lim,
     ):
-        """Plot 1-way partial dependence: ICE and PDP.
-
-        Parameters
-        ----------
-        kind : str
-            The kind of partial plot to draw.
-        preds : ndarray of shape \
-                (n_instances, n_grid_points) or None
-            The predictions computed for all points of `feature_values` for a
-            given feature for all samples in `X`.
-        avg_preds : ndarray of shape (n_grid_points,)
-            The average predictions for all points of `feature_values` for a
-            given feature for all samples in `X`.
-        feature_values : ndarray of shape (n_grid_points,)
-            The feature values for which the predictions have been computed.
-        feature_idx : int
-            The index corresponding to the target feature.
-        n_ice_lines : int
-            The number of ICE lines to plot.
-        ax : Matplotlib axes
-            The axis on which to plot the ICE and PDP lines.
-        n_cols : int or None
-            The number of column in the axis.
-        pd_plot_idx : int
-            The sequential index of the plot. It will be unraveled to find the
-            matching 2D position in the grid layout.
-        n_lines : int
-            The total number of lines expected to be plot on the axis.
-        ice_lines_kw : dict
-            Dict with keywords passed when plotting the ICE lines.
-        pd_line_kw : dict
-            Dict with keywords passed when plotting the PD plot.
-        categorical : bool
-            Whether feature is categorical.
-        bar_kw: dict
-            Dict with keywords passed when plotting the PD bars (categorical).
-        pdp_lim : dict
-            Global min and max average predictions, such that all plots will
-            have the same scale and y limits. `pdp_lim[1]` is the global min
-            and max for single partial dependence curves.
-        """
         from matplotlib import transforms  # noqa
 
         if kind in ("individual", "both"):
@@ -940,7 +829,6 @@ class PartialDependenceDisplay:
             )
 
         if kind in ("average", "both"):
-            # the average is stored as the last line
             if kind == "average":
                 pd_line_idx = pd_plot_idx
             else:
@@ -956,7 +844,6 @@ class PartialDependenceDisplay:
             )
 
         trans = transforms.blended_transform_factory(ax.transData, ax.transAxes)
-        # create the decile line for the vertical axis
         vlines_idx = np.unravel_index(pd_plot_idx, self.deciles_vlines_.shape)
         if self.deciles.get(feature_idx[0], None) is not None:
             self.deciles_vlines_[vlines_idx] = ax.vlines(
@@ -966,12 +853,10 @@ class PartialDependenceDisplay:
                 transform=trans,
                 color="k",
             )
-        # reset ylim which was overwritten by vlines
         min_val = min(val[0] for val in pdp_lim.values())
         max_val = max(val[1] for val in pdp_lim.values())
         ax.set_ylim([min_val, max_val])
 
-        # Set xlabel if it is not already set
         if not ax.get_xlabel():
             ax.set_xlabel(self.feature_names[feature_idx[0]])
 
@@ -996,34 +881,6 @@ class PartialDependenceDisplay:
         categorical,
         heatmap_kw,
     ):
-        """Plot 2-way partial dependence.
-
-        Parameters
-        ----------
-        avg_preds : ndarray of shape \
-                (n_instances, n_grid_points, n_grid_points)
-            The average predictions for all points of `feature_values[0]` and
-            `feature_values[1]` for some given features for all samples in `X`.
-        feature_values : seq of 1d array
-            A sequence of array of the feature values for which the predictions
-            have been computed.
-        feature_idx : tuple of int
-            The indices of the target features
-        ax : Matplotlib axes
-            The axis on which to plot the ICE and PDP lines.
-        pd_plot_idx : int
-            The sequential index of the plot. It will be unraveled to find the
-            matching 2D position in the grid layout.
-        Z_level : ndarray of shape (8, 8)
-            The Z-level used to encode the average predictions.
-        contour_kw : dict
-            Dict with keywords passed when plotting the contours.
-        categorical : bool
-            Whether features are categorical.
-        heatmap_kw: dict
-            Dict with keywords passed when plotting the PD heatmap
-            (categorical).
-        """
         if categorical:
             import matplotlib.pyplot as plt
 
@@ -1036,7 +893,6 @@ class PartialDependenceDisplay:
             cmap_min, cmap_max = im.cmap(0), im.cmap(1.0)
 
             text = np.empty_like(data, dtype=object)
-            # print text with appropriate color depending on background
             thresh = (data.max() + data.min()) / 2.0
 
             for flat_index in range(data.size):
@@ -1083,7 +939,6 @@ class PartialDependenceDisplay:
             ax.clabel(CS, fmt="%2.2f", colors="k", fontsize=10, inline=True)
 
             trans = transforms.blended_transform_factory(ax.transData, ax.transAxes)
-            # create the decile line for the vertical axis
             xlim, ylim = ax.get_xlim(), ax.get_ylim()
             vlines_idx = np.unravel_index(pd_plot_idx, self.deciles_vlines_.shape)
             self.deciles_vlines_[vlines_idx] = ax.vlines(
@@ -1093,7 +948,6 @@ class PartialDependenceDisplay:
                 transform=trans,
                 color="k",
             )
-            # create the decile line for the horizontal axis
             hlines_idx = np.unravel_index(pd_plot_idx, self.deciles_hlines_.shape)
             self.deciles_hlines_[hlines_idx] = ax.hlines(
                 self.deciles[feature_idx[1]],
@@ -1102,12 +956,9 @@ class PartialDependenceDisplay:
                 transform=trans,
                 color="k",
             )
-            # reset xlim and ylim since they are overwritten by hlines and
-            # vlines
             ax.set_xlim(xlim)
             ax.set_ylim(ylim)
 
-            # set xlabel if it is not already set
             if not ax.get_xlabel():
                 ax.set_xlabel(self.feature_names[feature_idx[0]])
             ax.set_ylabel(self.feature_names[feature_idx[1]])
@@ -1126,81 +977,6 @@ class PartialDependenceDisplay:
         pdp_lim=None,
         centered=False,
     ):
-        """Plot partial dependence plots.
-
-        Parameters
-        ----------
-        ax : Matplotlib axes or array-like of Matplotlib axes, default=None
-            - If a single axis is passed in, it is treated as a bounding axes
-                and a grid of partial dependence plots will be drawn within
-                these bounds. The `n_cols` parameter controls the number of
-                columns in the grid.
-            - If an array-like of axes are passed in, the partial dependence
-                plots will be drawn directly into these axes.
-            - If `None`, a figure and a bounding axes is created and treated
-                as the single axes case.
-
-        n_cols : int, default=3
-            The maximum number of columns in the grid plot. Only active when
-            `ax` is a single axes or `None`.
-
-        line_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.plot` call.
-            For one-way partial dependence plots.
-
-        ice_lines_kw : dict, default=None
-            Dictionary with keywords passed to the `matplotlib.pyplot.plot` call.
-            For ICE lines in the one-way partial dependence plots.
-            The key value pairs defined in `ice_lines_kw` takes priority over
-            `line_kw`.
-
-            .. versionadded:: 1.0
-
-        pd_line_kw : dict, default=None
-            Dictionary with keywords passed to the `matplotlib.pyplot.plot` call.
-            For partial dependence in one-way partial dependence plots.
-            The key value pairs defined in `pd_line_kw` takes priority over
-            `line_kw`.
-
-            .. versionadded:: 1.0
-
-        contour_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.contourf`
-            call for two-way partial dependence plots.
-
-        bar_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.bar`
-            call for one-way categorical partial dependence plots.
-
-            .. versionadded:: 1.2
-
-        heatmap_kw : dict, default=None
-            Dict with keywords passed to the `matplotlib.pyplot.imshow`
-            call for two-way categorical partial dependence plots.
-
-            .. versionadded:: 1.2
-
-        pdp_lim : dict, default=None
-            Global min and max average predictions, such that all plots will have the
-            same scale and y limits. `pdp_lim[1]` is the global min and max for single
-            partial dependence curves. `pdp_lim[2]` is the global min and max for
-            two-way partial dependence curves. If `None` (default), the limit will be
-            inferred from the global minimum and maximum of all predictions.
-
-            .. versionadded:: 1.1
-
-        centered : bool, default=False
-            If `True`, the ICE and PD lines will start at the origin of the
-            y-axis. By default, no centering is done.
-
-            .. versionadded:: 1.1
-
-        Returns
-        -------
-        display : :class:`~sklearn.inspection.PartialDependenceDisplay`
-            Returns a :class:`~sklearn.inspection.PartialDependenceDisplay`
-            object that contains the partial dependence plots.
-        """
 
         check_matplotlib_support("plot_partial_dependence")
         import matplotlib.pyplot as plt  # noqa
@@ -1233,7 +1009,6 @@ class PartialDependenceDisplay:
                 f" of such values. Currently, kind={self.kind!r}"
             )
 
-        # FIXME: remove in 1.3
         if self.pdp_lim != "deprecated":
             warnings.warn(
                 "The `pdp_lim` parameter is deprecated in version 1.1 and will be "
@@ -1250,7 +1025,6 @@ class PartialDependenceDisplay:
                 )
             pdp_lim = self.pdp_lim
 
-        # Center results before plotting
         if not centered:
             pd_results_ = self.pd_results
         else:
@@ -1271,7 +1045,6 @@ class PartialDependenceDisplay:
                 pd_results_.append(Bunch(**current_results))
 
         if pdp_lim is None:
-            # get global min and max average predictions of PD grouped by plot type
             pdp_lim = {}
             for kind_plot, pdp in zip(kind, pd_results_):
                 values = pdp["values"]
@@ -1279,8 +1052,6 @@ class PartialDependenceDisplay:
                 min_pd = preds[self.target_idx].min()
                 max_pd = preds[self.target_idx].max()
 
-                # expand the limits to account so that the plotted lines do not touch
-                # the edges of the plot
                 span = max_pd - min_pd
                 min_pd -= 0.05 * span
                 max_pd += 0.05 * span
@@ -1313,23 +1084,19 @@ class PartialDependenceDisplay:
         n_features = len(self.features)
         is_average_plot = [kind_plot == "average" for kind_plot in kind]
         if all(is_average_plot):
-            # only average plots are requested
             n_ice_lines = 0
             n_lines = 1
         else:
-            # we need to determine the number of ICE samples computed
             ice_plot_idx = is_average_plot.index(False)
             n_ice_lines = self._get_sample_count(
                 len(pd_results_[ice_plot_idx].individual[0])
             )
             if any([kind_plot == "both" for kind_plot in kind]):
-                n_lines = n_ice_lines + 1  # account for the average line
+                n_lines = n_ice_lines + 1
             else:
                 n_lines = n_ice_lines
 
         if isinstance(ax, plt.Axes):
-            # If ax was set off, it has most likely been set to off
-            # by a previous call to plot.
             if not ax.axison:
                 raise ValueError(
                     "The ax was already used in another plot "
@@ -1361,7 +1128,7 @@ class PartialDependenceDisplay:
             for i, spec in zip(range(n_features), gs):
                 axes_ravel[i] = self.figure_.add_subplot(spec)
 
-        else:  # array-like
+        else:
             ax = np.asarray(ax, dtype=object)
             if ax.size != n_features:
                 raise ValueError(
@@ -1384,7 +1151,6 @@ class PartialDependenceDisplay:
             self.bars_ = np.empty_like(ax, dtype=object)
             self.heatmaps_ = np.empty_like(ax, dtype=object)
 
-        # create contour levels for two-way plots
         if 2 in pdp_lim:
             Z_level = np.linspace(*pdp_lim[2], num=8)
 
@@ -1407,12 +1173,11 @@ class PartialDependenceDisplay:
                 preds = pd_result.individual
             elif kind_plot == "average":
                 avg_preds = pd_result.average
-            else:  # kind_plot == 'both'
+            else:
                 avg_preds = pd_result.average
                 preds = pd_result.individual
 
             if len(feature_values) == 1:
-                # define the line-style for the current plot
                 default_line_kws = {
                     "color": "C0",
                     "label": "average" if kind_plot == "both" else None,
@@ -1421,8 +1186,6 @@ class PartialDependenceDisplay:
                     default_ice_lines_kws = {"alpha": 0.3, "linewidth": 0.5}
                     default_pd_lines_kws = {}
                 elif kind_plot == "both":
-                    # by default, we need to distinguish the average line from
-                    # the individual lines via color and line style
                     default_ice_lines_kws = {
                         "alpha": 0.3,
                         "linewidth": 0.5,

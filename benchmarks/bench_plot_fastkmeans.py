@@ -36,7 +36,6 @@ def compute_bench(samples_range, features_range):
             results["kmeans_quality"].append(kmeans.inertia_)
 
             print("Fast K-Means")
-            # let's prepare the data in small chunks
             mbkmeans = MiniBatchKMeans(
                 init="k-means++", n_clusters=10, batch_size=chunk
             )

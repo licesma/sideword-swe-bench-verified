@@ -1,13 +1,3 @@
-"""
-=========================================
-SVM: Maximum margin separating hyperplane
-=========================================
-
-Plot the maximum margin separating hyperplane within a two-class
-separable dataset using a Support Vector Machine classifier with
-linear kernel.
-
-"""
 
 import matplotlib.pyplot as plt
 from sklearn import svm
@@ -15,16 +5,13 @@ from sklearn.datasets import make_blobs
 from sklearn.inspection import DecisionBoundaryDisplay
 
 
-# we create 40 separable points
 X, y = make_blobs(n_samples=40, centers=2, random_state=6)
 
-# fit the model, don't regularize for illustration purposes
 clf = svm.SVC(kernel="linear", C=1000)
 clf.fit(X, y)
 
 plt.scatter(X[:, 0], X[:, 1], c=y, s=30, cmap=plt.cm.Paired)
 
-# plot the decision function
 ax = plt.gca()
 DecisionBoundaryDisplay.from_estimator(
     clf,
@@ -36,7 +23,6 @@ DecisionBoundaryDisplay.from_estimator(
     linestyles=["--", "-", "--"],
     ax=ax,
 )
-# plot support vectors
 ax.scatter(
     clf.support_vectors_[:, 0],
     clf.support_vectors_[:, 1],

@@ -1,55 +1,17 @@
-"""
-=========================================
-Image denoising using dictionary learning
-=========================================
-
-An example comparing the effect of reconstructing noisy fragments
-of a raccoon face image using firstly online :ref:`DictionaryLearning` and
-various transform methods.
-
-The dictionary is fitted on the distorted left half of the image, and
-subsequently used to reconstruct the right half. Note that even better
-performance could be achieved by fitting to an undistorted (i.e.
-noiseless) image, but here we start from the assumption that it is not
-available.
-
-A common practice for evaluating the results of image denoising is by looking
-at the difference between the reconstruction and the original image. If the
-reconstruction is perfect this will look like Gaussian noise.
-
-It can be seen from the plots that the results of :ref:`omp` with two
-non-zero coefficients is a bit less biased than when keeping only one
-(the edges look less prominent). It is in addition closer from the ground
-truth in Frobenius norm.
-
-The result of :ref:`least_angle_regression` is much more strongly biased: the
-difference is reminiscent of the local intensity value of the original image.
-
-Thresholding is clearly not useful for denoising, but it is here to show that
-it can produce a suggestive output with very high speed, and thus be useful
-for other tasks such as object classification, where performance is not
-necessarily related to visualisation.
-
-"""
 
 # %%
-# Generate distorted image
-# ------------------------
 import numpy as np
 
 
-try:  # Scipy >= 1.10
+try:
     from scipy.datasets import face
 except ImportError:
     from scipy.misc import face
 
 raccoon_face = face(gray=True)
 
-# Convert from uint8 representation with values between 0 and 255 to
-# a floating point representation with values between 0 and 1.
 raccoon_face = raccoon_face / 255.0
 
-# downsample for higher speed
 raccoon_face = (
     raccoon_face[::4, ::4]
     + raccoon_face[1::4, ::4]
@@ -59,20 +21,16 @@ raccoon_face = (
 raccoon_face /= 4.0
 height, width = raccoon_face.shape
 
-# Distort the right half of the image
 print("Distorting image...")
 distorted = raccoon_face.copy()
 distorted[:, width // 2 :] += 0.075 * np.random.randn(height, width // 2)
 
 
 # %%
-# Display the distorted image
-# ---------------------------
 import matplotlib.pyplot as plt
 
 
 def show_with_diff(image, reference, title):
-    """Helper function to display denoising"""
     plt.figure(figsize=(5, 3.3))
     plt.subplot(1, 2, 1)
     plt.title("Image")
@@ -96,13 +54,10 @@ show_with_diff(distorted, raccoon_face, "Distorted image")
 
 
 # %%
-# Extract reference patches
-# ----------------------------
 from time import time
 
 from sklearn.feature_extraction.image import extract_patches_2d
 
-# Extract all reference patches from the left half of the image
 print("Extracting reference patches...")
 t0 = time()
 patch_size = (7, 7)
@@ -114,15 +69,11 @@ print(f"{data.shape[0]} patches extracted in %.2fs." % (time() - t0))
 
 
 # %%
-# Learn the dictionary from reference patches
-# -------------------------------------------
 from sklearn.decomposition import MiniBatchDictionaryLearning
 
 print("Learning the dictionary...")
 t0 = time()
 dico = MiniBatchDictionaryLearning(
-    # increase to 300 for higher quality results at the cost of slower
-    # training times.
     n_components=50,
     batch_size=200,
     alpha=1.0,
@@ -147,8 +98,6 @@ plt.subplots_adjust(0.08, 0.02, 0.92, 0.85, 0.08, 0.23)
 
 
 # %%
-# Extract noisy patches and reconstruct them using the dictionary
-# ---------------------------------------------------------------
 from sklearn.feature_extraction.image import reconstruct_from_patches_2d
 
 print("Extracting noisy patches... ")

@@ -1,21 +1,7 @@
 # -*- coding: utf-8 -*-
-"""
-=========================================================
-Sparsity Example: Fitting only features 1  and 2
-=========================================================
 
-Features 1 and 2 of the diabetes-dataset are fitted and
-plotted below. It illustrates that although feature 2
-has a strong coefficient on the full model, it does not
-give us much regarding `y` when compared to just feature 1.
-"""
-
-# Code source: Gaël Varoquaux
-# Modified for documentation by Jaques Grobler
-# License: BSD 3 clause
 
 # %%
-# First we load the diabetes dataset.
 
 from sklearn import datasets
 import numpy as np
@@ -29,7 +15,6 @@ y_train = y[:-20]
 y_test = y[-20:]
 
 # %%
-# Next we fit a linear regression model.
 
 from sklearn import linear_model
 
@@ -38,11 +23,9 @@ _ = ols.fit(X_train, y_train)
 
 
 # %%
-# Finally we plot the figure from three different views.
 
 import matplotlib.pyplot as plt
 
-# unused but required import for doing 3d projections with matplotlib < 3.2
 import mpl_toolkits.mplot3d  # noqa: F401
 
 
@@ -68,7 +51,6 @@ def plot_figs(fig_num, elev, azim, X_train, clf):
     ax.zaxis.set_ticklabels([])
 
 
-# Generate the three different figures from different views
 elev = 43.5
 azim = -110
 plot_figs(1, elev, azim, X_train, ols)

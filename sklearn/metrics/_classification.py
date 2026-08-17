@@ -1,26 +1,4 @@
-"""Metrics to assess performance on classification task given class prediction.
 
-Functions named as ``*_score`` return a scalar value to maximize: the higher
-the better.
-
-Function named as ``*_error`` or ``*_loss`` return a scalar value to minimize:
-the lower the better.
-"""
-
-# Authors: Alexandre Gramfort <alexandre.gramfort@inria.fr>
-#          Mathieu Blondel <mathieu@mblondel.org>
-#          Olivier Grisel <olivier.grisel@ensta.org>
-#          Arnaud Joly <a.joly@ulg.ac.be>
-#          Jochen Wersdorfer <jochen@wersdoerfer.de>
-#          Lars Buitinck
-#          Joel Nothman <joel.nothman@gmail.com>
-#          Noel Dawe <noel@dawe.me>
-#          Jatin Shah <jatindshah@gmail.com>
-#          Saurabh Jha <saurabh.jhaa@gmail.com>
-#          Bernardo Stein <bernardovstein@gmail.com>
-#          Shangwu Yao <shangwuyao@gmail.com>
-#          Michal Karbownik <michakarbownik@gmail.com>
-# License: BSD 3 clause
 
 
 from numbers import Integral, Real
@@ -58,32 +36,6 @@ def _check_zero_division(zero_division):
 
 
 def _check_targets(y_true, y_pred):
-    """Check that y_true and y_pred belong to the same classification task.
-
-    This converts multiclass or binary types to a common shape, and raises a
-    ValueError for a mix of multilabel and multiclass targets, a mix of
-    multilabel formats, for the presence of continuous-valued or multioutput
-    targets, or for targets of different lengths.
-
-    Column vectors are squeezed to 1d, while multilabel formats are returned
-    as CSR sparse label indicators.
-
-    Parameters
-    ----------
-    y_true : array-like
-
-    y_pred : array-like
-
-    Returns
-    -------
-    type_true : one of {'multilabel-indicator', 'multiclass', 'binary'}
-        The type of the true target data, as output by
-        ``utils.multiclass.type_of_target``.
-
-    y_true : array or indicator matrix
-
-    y_pred : array or indicator matrix
-    """
     check_consistent_length(y_true, y_pred)
     type_true = type_of_target(y_true, input_name="y_true")
     type_pred = type_of_target(y_pred, input_name="y_pred")
@@ -99,10 +51,8 @@ def _check_targets(y_true, y_pred):
             )
         )
 
-    # We can't have more than one value on y_type => The set is no more needed
     y_type = y_type.pop()
 
-    # No metrics support "multiclass-multioutput" format
     if y_type not in ["binary", "multiclass", "multilabel-indicator"]:
         raise ValueError("{0} is not supported".format(y_type))
 
@@ -113,10 +63,6 @@ def _check_targets(y_true, y_pred):
             try:
                 unique_values = np.union1d(y_true, y_pred)
             except TypeError as e:
-                # We expect y_true and y_pred to be of the same data type.
-                # If `y_true` was provided to the classifier as strings,
-                # `y_pred` given by the classifier will also be encoded with
-                # strings. So we raise a meaningful error
                 raise TypeError(
                     "Labels in y_true and y_pred should be of the same type. "
                     f"Got y_true={np.unique(y_true)} and "
@@ -218,7 +164,6 @@ def accuracy_score(y_true, y_pred, *, normalize=True, sample_weight=None):
     0.5
     """
 
-    # Compute accuracy for each possible representation
     y_type, y_true, y_pred = _check_targets(y_true, y_pred)
     check_consistent_length(y_true, y_pred, sample_weight)
     if y_type.startswith("multilabel"):
@@ -348,8 +293,6 @@ def confusion_matrix(
     check_consistent_length(y_true, y_pred, sample_weight)
 
     n_labels = labels.size
-    # If labels are not consecutive integers starting from zero, then
-    # y_true and y_pred must be converted into index form
     need_index_conversion = not (
         labels.dtype.kind in {"i", "u", "b"}
         and np.all(labels == np.arange(n_labels))
@@ -361,15 +304,12 @@ def confusion_matrix(
         y_pred = np.array([label_to_ind.get(x, n_labels + 1) for x in y_pred])
         y_true = np.array([label_to_ind.get(x, n_labels + 1) for x in y_true])
 
-    # intersect y_pred, y_true with labels, eliminate items not in labels
     ind = np.logical_and(y_pred < n_labels, y_true < n_labels)
     if not np.all(ind):
         y_pred = y_pred[ind]
         y_true = y_true[ind]
-        # also eliminate weights of eliminated items
         sample_weight = sample_weight[ind]
 
-    # Choose the accumulator dtype to always have high precision
     if sample_weight.dtype.kind in {"i", "u", "b"}:
         dtype = np.int64
     else:
@@ -533,7 +473,6 @@ def multilabel_confusion_matrix(
         y_pred = le.transform(y_pred)
         sorted_labels = le.classes_
 
-        # labels are now from 0 to len(labels) - 1 -> use bincount
         tp = y_true == y_pred
         tp_bins = y_true[tp]
         if sample_weight is not None:
@@ -546,14 +485,12 @@ def multilabel_confusion_matrix(
                 tp_bins, weights=tp_bins_weights, minlength=len(labels)
             )
         else:
-            # Pathological case
             true_sum = pred_sum = tp_sum = np.zeros(len(labels))
         if len(y_pred):
             pred_sum = np.bincount(y_pred, weights=sample_weight, minlength=len(labels))
         if len(y_true):
             true_sum = np.bincount(y_true, weights=sample_weight, minlength=len(labels))
 
-        # Retain only selected labels
         indices = np.searchsorted(sorted_labels, labels[:n_labels])
         tp_sum = tp_sum[indices]
         true_sum = true_sum[indices]
@@ -562,8 +499,6 @@ def multilabel_confusion_matrix(
     else:
         sum_axis = 1 if samplewise else 0
 
-        # All labels are index integers for multilabel.
-        # Select labels:
         if not np.array_equal(labels, present_labels):
             if np.max(labels) > np.max(present_labels):
                 raise ValueError(
@@ -583,7 +518,6 @@ def multilabel_confusion_matrix(
             y_true = y_true[:, labels[:n_labels]]
             y_pred = y_pred[:, labels[:n_labels]]
 
-        # calculate weighted counts
         true_and_pred = y_true.multiply(y_pred)
         tp_sum = count_nonzero(
             true_and_pred, axis=sum_axis, sample_weight=sample_weight
@@ -621,61 +555,6 @@ def multilabel_confusion_matrix(
     }
 )
 def cohen_kappa_score(y1, y2, *, labels=None, weights=None, sample_weight=None):
-    r"""Compute Cohen's kappa: a statistic that measures inter-annotator agreement.
-
-    This function computes Cohen's kappa [1]_, a score that expresses the level
-    of agreement between two annotators on a classification problem. It is
-    defined as
-
-    .. math::
-        \kappa = (p_o - p_e) / (1 - p_e)
-
-    where :math:`p_o` is the empirical probability of agreement on the label
-    assigned to any sample (the observed agreement ratio), and :math:`p_e` is
-    the expected agreement when both annotators assign labels randomly.
-    :math:`p_e` is estimated using a per-annotator empirical prior over the
-    class labels [2]_.
-
-    Read more in the :ref:`User Guide <cohen_kappa>`.
-
-    Parameters
-    ----------
-    y1 : array-like of shape (n_samples,)
-        Labels assigned by the first annotator.
-
-    y2 : array-like of shape (n_samples,)
-        Labels assigned by the second annotator. The kappa statistic is
-        symmetric, so swapping ``y1`` and ``y2`` doesn't change the value.
-
-    labels : array-like of shape (n_classes,), default=None
-        List of labels to index the matrix. This may be used to select a
-        subset of labels. If `None`, all labels that appear at least once in
-        ``y1`` or ``y2`` are used.
-
-    weights : {'linear', 'quadratic'}, default=None
-        Weighting type to calculate the score. `None` means no weighted;
-        "linear" means linear weighted; "quadratic" means quadratic weighted.
-
-    sample_weight : array-like of shape (n_samples,), default=None
-        Sample weights.
-
-    Returns
-    -------
-    kappa : float
-        The kappa statistic, which is a number between -1 and 1. The maximum
-        value means complete agreement; zero or lower means chance agreement.
-
-    References
-    ----------
-    .. [1] :doi:`J. Cohen (1960). "A coefficient of agreement for nominal scales".
-           Educational and Psychological Measurement 20(1):37-46.
-           <10.1177/001316446002000104>`
-    .. [2] `R. Artstein and M. Poesio (2008). "Inter-coder agreement for
-           computational linguistics". Computational Linguistics 34(4):555-596
-           <https://www.mitpressjournals.org/doi/pdf/10.1162/coli.07-034-R2>`_.
-    .. [3] `Wikipedia entry for the Cohen's kappa
-            <https://en.wikipedia.org/wiki/Cohen%27s_kappa>`_.
-    """
     confusion = confusion_matrix(y1, y2, labels=labels, sample_weight=sample_weight)
     n_classes = confusion.shape[0]
     sum0 = np.sum(confusion, axis=0)
@@ -685,7 +564,7 @@ def cohen_kappa_score(y1, y2, *, labels=None, weights=None, sample_weight=None):
     if weights is None:
         w_mat = np.ones([n_classes, n_classes], dtype=int)
         w_mat.flat[:: n_classes + 1] = 0
-    else:  # "linear" or "quadratic"
+    else:
         w_mat = np.zeros([n_classes, n_classes], dtype=int)
         w_mat += np.arange(n_classes)
         if weights == "linear":
@@ -859,7 +738,6 @@ def jaccard_score(
     if average == "weighted":
         weights = MCM[:, 1, 0] + MCM[:, 1, 1]
         if not np.any(weights):
-            # numerator is 0, and warning should have already been issued
             weights = None
     elif average == "samples" and sample_weight is not None:
         weights = sample_weight
@@ -1349,36 +1227,19 @@ def fbeta_score(
 def _prf_divide(
     numerator, denominator, metric, modifier, average, warn_for, zero_division="warn"
 ):
-    """Performs division and handles divide-by-zero.
-
-    On zero-division, sets the corresponding result elements equal to
-    0 or 1 (according to ``zero_division``). Plus, if
-    ``zero_division != "warn"`` raises a warning.
-
-    The metric, modifier and average arguments are used only for determining
-    an appropriate warning.
-    """
     mask = denominator == 0.0
     denominator = denominator.copy()
-    denominator[mask] = 1  # avoid infs/nans
+    denominator[mask] = 1
     result = numerator / denominator
 
     if not np.any(mask):
         return result
 
-    # if ``zero_division=1``, set those with denominator == 0 equal to 1
     result[mask] = 0.0 if zero_division in ["warn", 0] else 1.0
 
-    # the user will be removing warnings if zero_division is set to something
-    # different than its default value. If we are computing only f-score
-    # the warning will be raised only if precision and recall are ill-defined
     if zero_division != "warn" or metric not in warn_for:
         return result
 
-    # build appropriate warning
-    # E.g. "Precision and F-score are ill-defined and being set to 0.0 in
-    # labels with no predicted samples. Use ``zero_division`` parameter to
-    # control this behavior."
 
     if metric in warn_for and "f-score" in warn_for:
         msg_start = "{0} and F-score are".format(metric.title())
@@ -1411,17 +1272,11 @@ def _warn_prf(average, modifier, msg_start, result_size):
 
 
 def _check_set_wise_labels(y_true, y_pred, average, labels, pos_label):
-    """Validation associated with set-wise metrics.
-
-    Returns identified labels.
-    """
     average_options = (None, "micro", "macro", "weighted", "samples")
     if average not in average_options and average != "binary":
         raise ValueError("average has to be one of " + str(average_options))
 
     y_type, y_true, y_pred = _check_targets(y_true, y_pred)
-    # Convert to Python primitive type to avoid NumPy type / Python str
-    # comparison. See https://github.com/numpy/numpy/issues/6784
     present_labels = unique_labels(y_true, y_pred).tolist()
     if average == "binary":
         if y_type == "binary":
@@ -1620,7 +1475,6 @@ def precision_recall_fscore_support(
         raise ValueError("beta should be >=0 in the F-beta score")
     labels = _check_set_wise_labels(y_true, y_pred, average, labels, pos_label)
 
-    # Calculate tp_sum, pred_sum, true_sum ###
     samplewise = average == "samples"
     MCM = multilabel_confusion_matrix(
         y_true,
@@ -1638,11 +1492,8 @@ def precision_recall_fscore_support(
         pred_sum = np.array([pred_sum.sum()])
         true_sum = np.array([true_sum.sum()])
 
-    # Finally, we have all our sufficient statistics. Divide! #
     beta2 = beta**2
 
-    # Divide, and on zero-division, set scores and/or warn according to
-    # zero_division:
     precision = _prf_divide(
         tp_sum, pred_sum, "precision", "predicted", average, warn_for, zero_division
     )
@@ -1650,33 +1501,24 @@ def precision_recall_fscore_support(
         tp_sum, true_sum, "recall", "true", average, warn_for, zero_division
     )
 
-    # warn for f-score only if zero_division is warn, it is in warn_for
-    # and BOTH prec and rec are ill-defined
     if zero_division == "warn" and ("f-score",) == warn_for:
         if (pred_sum[true_sum == 0] == 0).any():
             _warn_prf(average, "true nor predicted", "F-score is", len(true_sum))
 
-    # if tp == 0 F will be 1 only if all predictions are zero, all labels are
-    # zero, and zero_division=1. In all other case, 0
     if np.isposinf(beta):
         f_score = recall
     else:
         denom = beta2 * precision + recall
 
-        denom[denom == 0.0] = 1  # avoid division by 0
+        denom[denom == 0.0] = 1
         f_score = (1 + beta2) * precision * recall / denom
 
-    # Average the results
     if average == "weighted":
         weights = true_sum
         if weights.sum() == 0:
             zero_division_value = np.float64(1.0)
             if zero_division in ["warn", 0]:
                 zero_division_value = np.float64(0.0)
-            # precision is zero_division if there are no positive predictions
-            # recall is zero_division if there are no positive labels
-            # fscore is zero_division if all labels AND predictions are
-            # negative
             if pred_sum.sum() == 0:
                 return (
                     zero_division_value,
@@ -1697,7 +1539,7 @@ def precision_recall_fscore_support(
         precision = np.average(precision, weights=weights)
         recall = np.average(recall, weights=weights)
         f_score = np.average(f_score, weights=weights)
-        true_sum = None  # return no support
+        true_sum = None
 
     return precision, recall, f_score, true_sum
 
@@ -1824,9 +1666,6 @@ def class_likelihood_ratios(
         labels=labels,
     )
 
-    # Case when `y_test` contains a single class and `y_test == y_pred`.
-    # This may happen when cross-validating imbalanced data and should
-    # not be interpreted as a perfect score.
     if cm.shape == (1, 1):
         msg = "samples of only one class were seen during testing "
         if raise_warning:
@@ -1842,7 +1681,6 @@ def class_likelihood_ratios(
         neg_num = fn * support_neg
         neg_denom = tn * support_pos
 
-        # If zero division warn and set scores to nan, else divide
         if support_pos == 0:
             msg = "no samples of the positive class were present in the testing set "
             if raise_warning:
@@ -2372,7 +2210,6 @@ def classification_report(
         labels = np.asarray(labels)
         labels_given = True
 
-    # labelled micro average
     micro_is_accuracy = (y_type == "multiclass" or y_type == "binary") and (
         not labels_given or (set(labels) == set(unique_labels(y_true, y_pred)))
     )
@@ -2394,7 +2231,6 @@ def classification_report(
         target_names = ["%s" % l for l in labels]
 
     headers = ["precision", "recall", "f1-score", "support"]
-    # compute per-class results without averaging
     p, r, f1, s = precision_recall_fscore_support(
         y_true,
         y_pred,
@@ -2426,14 +2262,12 @@ def classification_report(
             report += row_fmt.format(*row, width=width, digits=digits)
         report += "\n"
 
-    # compute all applicable averages
     for average in average_options:
         if average.startswith("micro") and micro_is_accuracy:
             line_heading = "accuracy"
         else:
             line_heading = average + " avg"
 
-        # compute averages with specified averaging method
         avg_p, avg_r, avg_f1, _ = precision_recall_fscore_support(
             y_true,
             y_pred,
@@ -2681,17 +2515,13 @@ def log_loss(
             1 - transformed_labels, transformed_labels, axis=1
         )
 
-    # Clipping
     y_pred = np.clip(y_pred, eps, 1 - eps)
 
-    # If y_pred is of single dimension, assume y_true to be binary
-    # and then check.
     if y_pred.ndim == 1:
         y_pred = y_pred[:, np.newaxis]
     if y_pred.shape[1] == 1:
         y_pred = np.append(1 - y_pred, y_pred, axis=1)
 
-    # Check if dimensions are consistent.
     transformed_labels = check_array(transformed_labels)
     if len(lb.classes_) != y_pred.shape[1]:
         if labels is None:
@@ -2711,7 +2541,6 @@ def log_loss(
                 "labels: {0}".format(lb.classes_)
             )
 
-    # Renormalize
     y_pred_sum = y_pred.sum(axis=1)
     y_pred = y_pred / y_pred_sum[:, np.newaxis]
     loss = -xlogy(transformed_labels, y_pred).sum(axis=1)
@@ -2814,7 +2643,6 @@ def hinge_loss(y_true, pred_decision, *, labels=None, sample_weight=None):
                 f" Got: {pred_decision.shape}"
             )
 
-        # pred_decision.ndim > 1 is true
         if y_true_unique.size != pred_decision.shape[1]:
             if labels is None:
                 raise ValueError(
@@ -2842,9 +2670,6 @@ def hinge_loss(y_true, pred_decision, *, labels=None, sample_weight=None):
         margin -= np.max(pred_decision[mask].reshape(y_true.shape[0], -1), axis=1)
 
     else:
-        # Handles binary class case
-        # this code assumes that positive and negative labels
-        # are encoded as +1 and -1 respectively
         pred_decision = column_or_1d(pred_decision)
         pred_decision = np.ravel(pred_decision)
 
@@ -2857,7 +2682,6 @@ def hinge_loss(y_true, pred_decision, *, labels=None, sample_weight=None):
             raise TypeError("pred_decision should be an array of floats.")
 
     losses = 1 - margin
-    # The hinge_loss doesn't penalize good enough predictions.
     np.clip(losses, 0, None, out=losses)
     return np.average(losses, weights=sample_weight)
 
@@ -2955,8 +2779,6 @@ def brier_score_loss(y_true, y_prob, *, sample_weight=None, pos_label=None):
     except ValueError:
         classes = np.unique(y_true)
         if classes.dtype.kind not in ("O", "U", "S"):
-            # for backward compatibility, if classes are not string then
-            # `pos_label` will correspond to the greater label
             pos_label = classes[-1]
         else:
             raise

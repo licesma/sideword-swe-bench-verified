@@ -1,26 +1,4 @@
-"""
-====================================================
-Multiclass sparse logistic regression on 20newgroups
-====================================================
 
-Comparison of multinomial logistic L1 vs one-versus-rest L1 logistic regression
-to classify documents from the newgroups20 dataset. Multinomial logistic
-regression yields more accurate results and is faster to train on the larger
-scale dataset.
-
-Here we use the l1 sparsity that trims the weights of not informative
-features to zero. This is good if the goal is to extract the strongly
-discriminative vocabulary of each class. If the goal is to get the best
-predictive accuracy, it is better to use the non sparsity-inducing l2 penalty
-instead.
-
-A more traditional (and possibly better) way to predict on a sparse subset of
-input features would be to use univariate feature selection followed by a
-traditional (l2-penalised) logistic regression model.
-
-"""
-
-# Author: Arthur Mensch
 
 import timeit
 import warnings
@@ -36,10 +14,8 @@ from sklearn.exceptions import ConvergenceWarning
 warnings.filterwarnings("ignore", category=ConvergenceWarning, module="sklearn")
 t0 = timeit.default_timer()
 
-# We use SAGA solver
 solver = "saga"
 
-# Turn down for faster run time
 n_samples = 5000
 
 X, y = fetch_20newsgroups_vectorized(subset="all", return_X_y=True)
@@ -63,14 +39,12 @@ models = {
 }
 
 for model in models:
-    # Add initial chance-level values for plotting purpose
     accuracies = [1 / n_classes]
     times = [0]
     densities = [1]
 
     model_params = models[model]
 
-    # Small number of epochs for fast runtime
     for this_max_iter in model_params["iters"]:
         print(
             "[model=%s, solver=%s] Number of epochs: %s"

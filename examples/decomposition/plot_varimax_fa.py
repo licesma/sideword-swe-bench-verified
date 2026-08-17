@@ -1,23 +1,4 @@
-"""
-===============================================================
-Factor Analysis (with rotation) to visualize patterns
-===============================================================
 
-Investigating the Iris dataset, we see that sepal length, petal
-length and petal width are highly correlated. Sepal width is
-less redundant. Matrix decomposition techniques can uncover
-these latent patterns. Applying rotations to the resulting
-components does not inherently improve the predictive value
-of the derived latent space, but can help visualise their
-structure; here, for example, the varimax rotation, which
-is found by maximizing the squared variances of the weights,
-finds a structure where the second component only loads
-positively on sepal width.
-
-"""
-
-# Authors: Jona Sassenhagen
-# License: BSD 3 clause
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,13 +8,11 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.datasets import load_iris
 
 # %%
-# Load Iris data
 data = load_iris()
 X = StandardScaler().fit_transform(data["data"])
 feature_names = data["feature_names"]
 
 # %%
-# Plot covariance of Iris features
 ax = plt.axes()
 
 im = ax.imshow(np.corrcoef(X.T), cmap="RdBu_r", vmin=-1, vmax=1)
@@ -48,7 +27,6 @@ ax.set_title("Iris feature correlation matrix")
 plt.tight_layout()
 
 # %%
-# Run factor analysis with Varimax rotation
 n_comps = 2
 
 methods = [
