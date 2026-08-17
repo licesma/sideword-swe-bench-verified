@@ -1,0 +1,8 @@
+sideword/1  xarray/__init__.py  7 records  ~140 tok
+<module>#try/except:Exception/assign:__version__  lead  2L
+__all__                                           lead  2L
+__all__#item:"ufuncs"                             lead  1L
+__all__#item:"align"                              lead  1L
+__all__#item:"CFTimeIndex"                        lead  1L
+__all__#item:"MergeError"                         lead  1L
+__all__#item:"__version__"                        lead  1L

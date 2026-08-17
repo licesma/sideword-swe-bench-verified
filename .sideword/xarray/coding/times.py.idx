@@ -1,0 +1,23 @@
+sideword/1  xarray/coding/times.py  22 records  ~1130 tok
+_STANDARD_CALENDARS                                       lead  1L
+_unpack_netcdf_time_units#assign:matches                  lead  3L
+_decode_cf_datetime_dtype#assign:values                   lead  3L
+_decode_datetime_with_pandas#try/except:ValueError/raise:OutOfBoundsDatetime lead  2L
+_decode_datetime_with_pandas#with:warnings.catch_warnings() lead  3L
+_decode_datetime_with_pandas#assign:flat_num_dates_ns_int lead  3L
+decode_cf_datetime                                        doc   14L
+decode_cf_timedelta                                       doc   3L
+infer_calendar_name                                       doc   1L
+infer_datetime_units                                      doc   5L
+infer_datetime_units#if:unique_timedeltas.dtype == np.dtype("O")/assign:unique_timedeltas lead  2L
+format_cftime_datetime                                    doc   3L
+infer_timedelta_units                                     doc   4L
+cftime_to_nptime                                          doc   2L
+cftime_to_nptime#for:i, t in np.ndenumerate(times)/try/assign:dt lead  4L
+_cleanup_netcdf_time_units#try/except:OutOfBoundsDatetime/pass lead  1L
+_encode_datetime_with_cftime                              doc   5L
+_encode_datetime_with_cftime#if:np.issubdtype(dates.dtype, np.datetime64)/assign:dates lead  1L
+encode_cf_datetime                                        doc   9L
+encode_cf_datetime#try/if:calendar not in _STANDARD_CALENDARS or dates.dtype.kind == "O"/raise:OutOfBoundsDatetime lead  1L
+encode_cf_datetime#try/if:ref_date.tz is not None         lead  2L
+encode_cf_datetime#try/assign:num~1                       lead  3L

@@ -1,0 +1,7 @@
+sideword/1  doc/gallery/plot_control_colorbar.py  6 records  ~130 tok
+<module>                            doc   8L
+air_temp                            lead  1L
+<module>#assign:f, (ax1, ax2, ax3)  lead  1L
+levels                              lead  1L
+<module>#call:air2d.plot~1          lead  1L
+<module>#call:plt.tight_layout      lead  1L

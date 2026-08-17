@@ -1,0 +1,49 @@
+sideword/1  xarray/core/duck_array_ops.py  48 records  ~1990 tok
+<module>                                                  doc    5L
+_dask_or_eager_func                                       doc    1L
+moveaxis                                                  lead   2L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/return lead   3L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/elif:issubclass(scalar_type, np.inexact)/return lead   1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/elif:issubclass(scalar_type, (np.bool_, np.integer, np.character, np.void))/return lead   1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/else/if:isinstance(data, (np.ndarray, dask_array_type)) lead   1L
+isnull#if:issubclass(scalar_type, (np.datetime64, np.timedelta64))/else/if:isinstance(data, (np.ndarray, dask_array_type))/else/return lead   4L
+as_shared_dtype                                           doc    1L
+as_shared_dtype#assign:out_type                           lead   4L
+lazy_array_equiv                                          doc    6L
+lazy_array_equiv#if:dask_array and isinstance(arr1, dask_array_type) and isinstance(arr2, dask_array_type)/if:arr1.name == arr2.name lead   1L
+allclose_or_equiv                                         doc    2L
+array_equiv                                               doc    2L
+array_notnull_equiv                                       doc    3L
+count                                                     doc    2L
+where                                                     doc    1L
+fillna#return                                             lead   3L
+concatenate                                               doc    1L
+stack                                                     doc    1L
+_create_nan_agg_method.f#try/except:AttributeError/try    trail  1L
+_create_nan_agg_method.f#try/except:AttributeError/try/return lead   1L
+argmax                                                    lead   2L
+_datetime_nanmin                                          doc    8L
+_datetime_nanmin#assign:array~1                           lead   1L
+_datetime_nanmin#return                                   lead   1L
+datetime_to_numeric                                       doc    28L
+datetime_to_numeric#if:offset is None                     lead   2L
+datetime_to_numeric#assign:array                          lead   3L
+datetime_to_numeric#if:not hasattr(array, "dtype")        lead   1L
+datetime_to_numeric#if:array.dtype.kind in "O"            lead   1L
+datetime_to_numeric#if:array.dtype.kind in "O"/elif:array.dtype.kind in "mM" lead   1L
+datetime_to_numeric#if:array.dtype.kind in "O"/elif:array.dtype.kind in "mM"/if:datetime_unit lead   1L
+timedelta_to_numeric                                      doc    13L
+np_timedelta64_to_float                                   doc    7L
+pd_timedelta_to_float                                     doc    7L
+py_timedelta_to_float                                     doc    2L
+mean                                                      doc    2L
+mean#if:array.dtype.kind in "Mm"/assign:dtype             lead   1L
+cumprod                                                   doc    1L
+cumsum                                                    doc    1L
+first                                                     doc    2L
+first#if:(skipna or skipna is None) and values.dtype.kind not in "iSU"/call:_fail_on_dask_array_input_skipna lead   1L
+last                                                      doc    2L
+last#if:(skipna or skipna is None) and values.dtype.kind not in "iSU"/call:_fail_on_dask_array_input_skipna lead   1L
+rolling_window                                            doc    4L
+rolling_window#if:isinstance(array, dask_array_type)/else trail  1L
+least_squares                                             doc    2L

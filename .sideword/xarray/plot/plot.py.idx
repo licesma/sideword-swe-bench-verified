@@ -1,0 +1,49 @@
+sideword/1  xarray/plot/plot.py  48 records  ~2860 tok
+<module>                                                  doc    8L
+_infer_line_data#if:ndims == 1/if:x is not None/else      trail  1L
+plot                                                      doc    36L
+line                                                      lead   2L
+line                                                      doc    44L
+line#if:row or col                                        lead   1L
+line#if:args == ()                                        lead   1L
+line#assign:xplt_val, yplt_val, xlabel, ylabel, kwargs    lead   1L
+line#if:np.issubdtype(xplt.dtype, np.datetime64)          lead   4L
+step                                                      doc    26L
+hist                                                      doc    27L
+_PlotMethods                                              lead   2L
+_PlotMethods                                              doc    4L
+_PlotMethods#assign:__doc__                               lead   1L
+_plot2d                                                   doc    5L
+_plot2d#assign:plotfunc.__doc__                           lead   1L
+_plot2d.newplotfunc#param:kwargs                          post   2L
+_plot2d.newplotfunc#if:add_colorbar is None               lead   1L
+_plot2d.newplotfunc#if:imshow_rgb~1/assign:add_colorbar   lead   1L
+_plot2d.newplotfunc#if:imshow_rgb~1/if:robust or vmax is not None or vmin is not None lead   2L
+_plot2d.newplotfunc#if:row or col                         lead   1L
+_plot2d.newplotfunc#if:row or col/assign:allargs["plotfunc"] lead   1L
+_plot2d.newplotfunc#assign:xval                           lead   1L
+_plot2d.newplotfunc#if:xval.ndim < yval.ndim              lead   1L
+_plot2d.newplotfunc#if:imshow_rgb~2                       lead   2L
+_plot2d.newplotfunc#if:imshow_rgb~2/assign:yx_dims        lead   3L
+_plot2d.newplotfunc#assign:zval                           lead   1L
+_plot2d.newplotfunc#assign:xplt, xlab_extra               lead   1L
+_plot2d.newplotfunc#if:"contour" in plotfunc.__name__/assign:kwargs["extend"] lead   3L
+_plot2d.newplotfunc#if:"contour" in plotfunc.__name__/if:isinstance(colors, str) lead   2L
+_plot2d.newplotfunc#if:"imshow" == plotfunc.__name__ and isinstance(aspect, str)/raise:ValueError lead   1L
+_plot2d.newplotfunc#if:add_labels                         lead   1L
+_plot2d.newplotfunc#if:add_colorbar/elif:cbar_ax is not None or cbar_kwargs/raise:ValueError lead   1L
+_plot2d.newplotfunc#if:"origin" in kwargs                 lead   1L
+_plot2d.newplotfunc#if:np.issubdtype(xplt.dtype, np.datetime64) lead   4L
+_plot2d.plotmethod#decorator:functools.wraps              lead   1L
+_plot2d.plotmethod                                        doc    6L
+_plot2d#call:setattr                                      lead   1L
+imshow#try~1                                              lead   1L
+imshow#try~1/except:IndexError/assign:xstep               lead   1L
+imshow#if:not hasattr(ax, "projection")/assign:defaults["aspect"] lead   1L
+imshow#call:defaults.update                               lead   1L
+imshow#if:z.ndim == 3/if:z.shape[-1] == 3                 lead   3L
+pcolormesh#assign:x                                       lead   1L
+pcolormesh#if:infer_intervals and ( (np.shape(x)[0] == np.shape(z)[1]) or ((x.ndim > 1) and (np.shape(x)[1] == np.shape(z)[1])) )/if:len(x.shape) == 1/else/assign:x~1 lead   1L
+pcolormesh#if:infer_intervals and (np.shape(y)[0] == np.shape(z)[0])/if:len(y.shape) == 1/else/assign:y~1 lead   1L
+pcolormesh#if:not hasattr(ax, "projection") and x.ndim == 1 and y.ndim == 1 lead   2L
+pcolormesh#if:not hasattr(ax, "projection") and x.ndim == 1 and y.ndim == 1/call:ax.set_xlim lead   1L

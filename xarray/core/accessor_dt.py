@@ -10,18 +10,12 @@ from .pycompat import dask_array_type
 
 
 def _season_from_months(months):
-    """Compute season (DJF, MAM, JJA, SON) from month ordinal
-    """
-    # TODO: Move "season" accessor upstream into pandas
     seasons = np.array(["DJF", "MAM", "JJA", "SON"])
     months = np.asarray(months)
     return seasons[(months // 3) % 4]
 
 
 def _access_through_cftimeindex(values, name):
-    """Coerce an array of datetime-like values to a CFTimeIndex
-    and access requested datetime component
-    """
     from ..coding.cftimeindex import CFTimeIndex
 
     values_as_cftimeindex = CFTimeIndex(values.ravel())
@@ -34,9 +28,6 @@ def _access_through_cftimeindex(values, name):
 
 
 def _access_through_series(values, name):
-    """Coerce an array of datetime-like values to a pandas Series and
-    access requested datetime component
-    """
     values_as_series = pd.Series(values.ravel())
     if name == "season":
         months = values_as_series.dt.month.values
@@ -47,24 +38,6 @@ def _access_through_series(values, name):
 
 
 def _get_date_field(values, name, dtype):
-    """Indirectly access pandas' libts.get_date_field by wrapping data
-    as a Series and calling through `.dt` attribute.
-
-    Parameters
-    ----------
-    values : np.ndarray or dask.array-like
-        Array-like container of datetime-like values
-    name : str
-        Name of datetime field to access
-    dtype : dtype-like
-        dtype for output date field values
-
-    Returns
-    -------
-    datetime_fields : same type as values
-        Array-like of datetime fields accessed for each element in values
-
-    """
     if is_np_datetime_like(values.dtype):
         access_method = _access_through_series
     else:
@@ -79,9 +52,6 @@ def _get_date_field(values, name, dtype):
 
 
 def _round_through_series_or_index(values, name, freq):
-    """Coerce an array of datetime-like values to a pandas Series or xarray
-    CFTimeIndex and apply requested rounding
-    """
     from ..coding.cftimeindex import CFTimeIndex
 
     if is_np_datetime_like(values.dtype):
@@ -97,24 +67,6 @@ def _round_through_series_or_index(values, name, freq):
 
 
 def _round_field(values, name, freq):
-    """Indirectly access rounding functions by wrapping data
-    as a Series or CFTimeIndex
-
-    Parameters
-    ----------
-    values : np.ndarray or dask.array-like
-        Array-like container of datetime-like values
-    name : {"ceil", "floor", "round"}
-        Name of rounding function
-    freq : str
-        a freq string indicating the rounding resolution
-
-    Returns
-    -------
-    rounded timestamps : same type as values
-        Array-like of datetime fields accessed for each element in values
-
-    """
     if isinstance(values, dask_array_type):
         from dask.array import map_blocks
 
@@ -127,9 +79,6 @@ def _round_field(values, name, freq):
 
 
 def _strftime_through_cftimeindex(values, date_format):
-    """Coerce an array of cftime-like values to a CFTimeIndex
-    and access requested datetime component
-    """
     from ..coding.cftimeindex import CFTimeIndex
 
     values_as_cftimeindex = CFTimeIndex(values.ravel())
@@ -139,9 +88,6 @@ def _strftime_through_cftimeindex(values, date_format):
 
 
 def _strftime_through_series(values, date_format):
-    """Coerce an array of datetime-like values to a pandas Series and
-    apply string formatting
-    """
     values_as_series = pd.Series(values.ravel())
     strs = values_as_series.dt.strftime(date_format)
     return strs.values.reshape(values.shape)
@@ -186,52 +132,13 @@ class Properties:
         return obj_type(result, name=name, coords=self._obj.coords, dims=self._obj.dims)
 
     def floor(self, freq):
-        """
-        Round timestamps downward to specified frequency resolution.
-
-        Parameters
-        ----------
-        freq : str
-            a freq string indicating the rounding resolution e.g. "D" for daily resolution
-
-        Returns
-        -------
-        floor-ed timestamps : same type as values
-            Array-like of datetime fields accessed for each element in values
-        """
 
         return self._tslib_round_accessor("floor", freq)
 
     def ceil(self, freq):
-        """
-        Round timestamps upward to specified frequency resolution.
-
-        Parameters
-        ----------
-        freq : str
-            a freq string indicating the rounding resolution e.g. "D" for daily resolution
-
-        Returns
-        -------
-        ceil-ed timestamps : same type as values
-            Array-like of datetime fields accessed for each element in values
-        """
         return self._tslib_round_accessor("ceil", freq)
 
     def round(self, freq):
-        """
-        Round timestamps to specified frequency resolution.
-
-        Parameters
-        ----------
-        freq : str
-            a freq string indicating the rounding resolution e.g. "D" for daily resolution
-
-        Returns
-        -------
-        rounded timestamps : same type as values
-            Array-like of datetime fields accessed for each element in values
-        """
         return self._tslib_round_accessor("round", freq)
 
 
@@ -449,10 +356,6 @@ class TimedeltaAccessor(Properties):
 
 class CombinedDatetimelikeAccessor(DatetimeAccessor, TimedeltaAccessor):
     def __new__(cls, obj):
-        # CombinedDatetimelikeAccessor isn't really instatiated. Instead
-        # we need to choose which parent (datetime or timedelta) is
-        # appropriate. Since we're checking the dtypes anyway, we'll just
-        # do all the validation here.
         if not _contains_datetime_like_objects(obj):
             raise TypeError(
                 "'.dt' accessor only available for "

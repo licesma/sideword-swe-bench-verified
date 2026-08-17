@@ -1,0 +1,20 @@
+sideword/1  xarray/backends/netCDF4_.py  19 records  ~800 tok
+_endian_lookup                                            lead  2L
+BaseNetCDF4Array.__init__#if:dtype is str/assign:dtype    lead  3L
+NetCDF4ArrayWrapper.get_array#with:suppress(AttributeError) lead  1L
+NetCDF4ArrayWrapper._getitem#try/except:IndexError/assign:msg lead  3L
+_nc4_require_group#if:group in {None, "", "/"}/return     lead  1L
+_nc4_require_group#if:group in {None, "", "/"}/else/if:not isinstance(group, str) lead  1L
+_nc4_require_group#if:group in {None, "", "/"}/else/assign:path lead  1L
+_nc4_require_group#if:group in {None, "", "/"}/else/for:key in path/try/except:KeyError/if:mode != "r"/else/raise:OSError lead  1L
+_ensure_fill_value_valid#if:data.dtype.kind == "S" and "_FillValue" in attributes lead  2L
+_force_native_endianness#if:var.dtype.byteorder not in ["=", "|"] lead  6L
+_force_native_endianness#if:var.dtype.byteorder not in ["=", "|"]/assign:data lead  1L
+_force_native_endianness#if:var.dtype.byteorder not in ["=", "|"]/call:var.encoding.pop lead  1L
+_force_native_endianness#if:not var.encoding.get("endian", "native") == "native" lead  1L
+_extract_nc4_variable_encoding#if:not raise_on_invalid and encoding.get("chunksizes") is not None/assign:chunksizes lead  3L
+NetCDF4DataStore                                          doc   4L
+NetCDF4DataStore.open_store_variable#assign:encoding      lead  1L
+NetCDF4DataStore.open_store_variable#call:pop_to          lead  3L
+NetCDF4DataStore.open_store_variable#assign:encoding["source"] lead  1L
+NetCDF4DataStore.set_attribute#if:_is_list_of_strings(value)/call:self.ds.setncattr_string lead  1L

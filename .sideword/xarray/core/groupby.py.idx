@@ -1,0 +1,47 @@
+sideword/1  xarray/core/groupby.py  46 records  ~3520 tok
+unique_value_groups                                       doc    17L
+unique_value_groups#for:n, g in enumerate(inverse)/if:g >= 0/call:groups[g].append lead   1L
+_consolidate_slices                                       doc    2L
+_inverse_permutation_indices                              doc    11L
+_DummyGroup                                               doc    4L
+_ensure_1d#if:group.ndim != 1/assign:orig_dims            lead   1L
+_ensure_1d#if:group.ndim != 1/assign:inserted_dims        lead   1L
+_ensure_1d#if:group.ndim != 1/assign:group                lead   2L
+_apply_loffset                                            doc    12L
+GroupBy                                                   doc    15L
+GroupBy.__init__                                          doc    24L
+GroupBy.__init__#if:not isinstance(group, (DataArray, IndexVariable))/if:group.name not in obj.coords and group.name in obj.dims/assign:group lead   1L
+GroupBy.__init__#if:grouper is not None/if:not index.is_monotonic/raise:ValueError lead   1L
+GroupBy.__init__#if:grouper is not None/elif:group.dims == (group.name,) and _unique_and_monotonic(group)/assign:group_indices lead   1L
+GroupBy.__init__#if:grouper is not None/elif:group.dims == (group.name,) and _unique_and_monotonic(group)/if:not squeeze/assign:group_indices lead   2L
+GroupBy.__init__#if:grouper is not None/else/if:group.isnull().any()/assign:obj lead   3L
+GroupBy.__init__#if:grouper is not None/else/assign:group_as_index lead   1L
+GroupBy._obj                                              lead   1L
+GroupBy._groups                                           lead   1L
+GroupBy.groups#if:self._groups is None                    lead   1L
+GroupBy._iter_grouped                                     doc    1L
+GroupBy._maybe_restore_empty_groups                       doc    3L
+GroupBy._maybe_unstack                                    doc    2L
+GroupBy.fillna                                            doc    23L
+GroupBy.where                                             doc    18L
+GroupBy._first_or_last#if:isinstance(self._group_indices[0], integer_types)/return lead   2L
+GroupBy.first                                             doc    2L
+GroupBy.last                                              doc    2L
+GroupBy.assign_coords                                     doc    7L
+DataArrayGroupBy                                          doc    2L
+DataArrayGroupBy._iter_grouped_shortcut                   doc    3L
+DataArrayGroupBy._concat_shortcut#assign:stacked          lead   4L
+DataArrayGroupBy._restore_dim_order.lookup_order#if:dimension in self._obj.dims/else/assign:axis trail  1L
+DataArrayGroupBy.map                                      doc    41L
+DataArrayGroupBy.apply                                    doc    7L
+DataArrayGroupBy._combine                                 doc    1L
+DataArrayGroupBy._combine#if:isinstance(combined, type(self._obj))/assign:combined lead   1L
+DataArrayGroupBy._combine#if:coord is not None and dim not in applied_example.dims lead   1L
+DataArrayGroupBy.reduce                                   doc    28L
+DatasetGroupBy.map                                        doc    29L
+DatasetGroupBy.map#assign:applied                         lead   1L
+DatasetGroupBy.apply                                      doc    7L
+DatasetGroupBy._combine                                   doc    1L
+DatasetGroupBy._combine#if:coord is not None and dim not in applied_example.dims lead   1L
+DatasetGroupBy.reduce                                     doc    28L
+DatasetGroupBy.assign                                     doc    6L

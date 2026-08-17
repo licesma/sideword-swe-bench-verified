@@ -1,0 +1,9 @@
+sideword/1  xarray/backends/netcdf3.py  8 records  ~540 tok
+_specialchars                                             lead  2L
+_reserved_names                                           lead  2L
+_nc3_dtype_coercions                                      lead  2L
+STRING_ENCODING                                           lead  1L
+coerce_nc3_dtype                                          doc   14L
+coerce_nc3_dtype#if:dtype in _nc3_dtype_coercions/assign:cast_arr lead  1L
+_isalnumMUTF8                                             doc   5L
+is_valid_nc3_name                                         doc   16L

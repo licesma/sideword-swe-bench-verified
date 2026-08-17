@@ -1,0 +1,69 @@
+sideword/1  xarray/plot/utils.py  68 records  ~2420 tok
+register_pandas_datetime_converter_if_needed#global:_registered lead   1L
+import_matplotlib_pyplot                                  doc    1L
+_build_discrete_cmap                                      doc    3L
+_build_discrete_cmap#if:not filled/assign:extend          lead   1L
+_build_discrete_cmap#assign:new_cmap.name                 lead   1L
+_build_discrete_cmap#try                                  lead   2L
+_build_discrete_cmap#try/assign:bad                       lead   1L
+_build_discrete_cmap#try/except:TypeError/pass            lead   2L
+_build_discrete_cmap#try/else/if:under != cmap(0)         lead   4L
+_color_palette#if:isinstance(cmap, (list, tuple))/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/except:ValueError/try lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/elif:isinstance(cmap, str)/try/except:ValueError/try/except:(ValueError, ImportError)/assign:cmap lead   1L
+_color_palette#if:isinstance(cmap, (list, tuple))/else/assign:pal lead   1L
+_determine_cmap_params                                    lead   3L
+_determine_cmap_params                                    doc    13L
+_determine_cmap_params#if:calc_data.size == 0             lead   1L
+_determine_cmap_params#if:calc_data.size == 0/assign:calc_data lead   1L
+_determine_cmap_params#assign:possibly_divergent          lead   1L
+_determine_cmap_params#assign:center_is_none              lead   1L
+_determine_cmap_params#if:(vmin is not None) and (vmax is not None) lead   1L
+_determine_cmap_params#assign:user_minmax                 lead   1L
+_determine_cmap_params#assign:vlim                        lead   1L
+_determine_cmap_params#assign:vmin_was_none               lead   1L
+_determine_cmap_params#if:possibly_divergent/assign:divergent lead   1L
+_determine_cmap_params#if:divergent                       lead   1L
+_determine_cmap_params#assign:vmin                        lead   1L
+_determine_cmap_params#if:norm is not None                lead   1L
+_determine_cmap_params#if:isinstance(norm, mpl.colors.BoundaryNorm) lead   1L
+_determine_cmap_params#if:cmap is None                    lead   1L
+_determine_cmap_params#if:levels is not None              lead   1L
+_determine_cmap_params#if:levels is not None/if:is_scalar(levels)/if:user_minmax/else/assign:ticker lead   1L
+_determine_cmap_params#if:vmin == vmax                    lead   1L
+_infer_xy_labels_3d                                       doc    6L
+_infer_xy_labels_3d#assert:darray.ndim == 3               lead   1L
+_infer_xy_labels_3d#assign:could_be_color                 lead   1L
+_infer_xy_labels_3d#if:rgb is None                        lead   2L
+_infer_xy_labels_3d#return                                lead   1L
+_infer_xy_labels                                          doc    5L
+_assert_valid_xy                                          doc    3L
+_assert_valid_xy#assign:multiindex                        lead   1L
+label_from_attrs                                          doc    2L
+_interval_to_mid_points                                   doc    4L
+_interval_to_bound_points                                 doc    4L
+_interval_to_double_bound_points                          doc    5L
+_resolve_intervals_1dplot                                 doc    5L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-") lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/if:_valid_other_type(np.array([xval, yval]), [pd.Interval]) lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/del:kwargs["drawstyle"] lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/else lead   1L
+_resolve_intervals_1dplot#if:kwargs.get("drawstyle", "").startswith("steps-")/else/if:_valid_other_type(xval, [pd.Interval]) lead   1L
+_resolve_intervals_1dplot#return                          lead   1L
+_resolve_intervals_2dplot                                 doc    5L
+_valid_other_type                                         doc    3L
+_valid_numpy_subdtype                                     doc    3L
+_valid_numpy_subdtype#for:t in numpy_types                lead   2L
+_ensure_plottable                                         doc    4L
+_rescale_imshow_rgb#if:robust                             lead   1L
+_rescale_imshow_rgb#if:robust/elif:vmax is None           lead   2L
+_rescale_imshow_rgb#assign:darray                         lead   4L
+_update_axes                                              doc    3L
+_update_axes#if:xscale is not None                        lead   5L
+_process_cmap_cbar_kwargs                                 doc    13L
+_process_cmap_cbar_kwargs#if:"contour" in func.__name__ and levels is None/assign:levels trail  1L
+_process_cmap_cbar_kwargs#if:cmap and colors              lead   1L
+_process_cmap_cbar_kwargs#if:colors and (("contour" not in func.__name__) and (levels is None)) lead   2L
+_process_cmap_cbar_kwargs#if:isinstance(cmap, (list, tuple)) lead   2L

@@ -1,5 +1,3 @@
-"""String formatting routines for __repr__.
-"""
 import contextlib
 import functools
 from datetime import datetime, timedelta
@@ -16,10 +14,6 @@ from .pycompat import dask_array_type, sparse_array_type
 
 
 def pretty_print(x, numchars: int):
-    """Given an object `x`, call `str(x)` and format the returned string so
-    that it is numchars long, padding with trailing spaces or truncating with
-    ellipses as necessary
-    """
     s = maybe_truncate(x, numchars)
     return s + " " * max(numchars - len(s), 0)
 
@@ -52,16 +46,10 @@ def _get_indexer_at_least_n_items(shape, n_desired, from_end):
 
 
 def first_n_items(array, n_desired):
-    """Returns the first n_desired items of an array"""
-    # Unfortunately, we can't just do array.flat[:n_desired] here because it
-    # might not be a numpy.ndarray. Moreover, access to elements of the array
-    # could be very expensive (e.g. if it's only available over DAP), so go out
-    # of our way to get them in a single call to __getitem__ using only slices.
     if n_desired < 1:
         raise ValueError("must request at least one item")
 
     if array.size == 0:
-        # work around for https://github.com/numpy/numpy/issues/5195
         return []
 
     if n_desired < array.size:
@@ -71,11 +59,6 @@ def first_n_items(array, n_desired):
 
 
 def last_n_items(array, n_desired):
-    """Returns the last n_desired items of an array"""
-    # Unfortunately, we can't just do array.flat[-n_desired:] here because it
-    # might not be a numpy.ndarray. Moreover, access to elements of the array
-    # could be very expensive (e.g. if it's only available over DAP), so go out
-    # of our way to get them in a single call to __getitem__ using only slices.
     if (n_desired == 0) or (array.size == 0):
         return []
 
@@ -86,9 +69,7 @@ def last_n_items(array, n_desired):
 
 
 def last_item(array):
-    """Returns the last item of an array in a list or an empty list."""
     if array.size == 0:
-        # work around for https://github.com/numpy/numpy/issues/5195
         return []
 
     indexer = (slice(-1, None),) * array.ndim
@@ -96,8 +77,6 @@ def last_item(array):
 
 
 def format_timestamp(t):
-    """Cast given object to a Timestamp and return a nicely formatted string"""
-    # Timestamp is only valid for 1678 to 2262
     try:
         datetime_str = str(pd.Timestamp(t))
     except OutOfBoundsDatetime:
@@ -106,7 +85,6 @@ def format_timestamp(t):
     try:
         date_str, time_str = datetime_str.split()
     except ValueError:
-        # catch NaT and others that don't split nicely
         return datetime_str
     else:
         if time_str == "00:00:00":
@@ -116,12 +94,10 @@ def format_timestamp(t):
 
 
 def format_timedelta(t, timedelta_format=None):
-    """Cast given object to a Timestamp and return a nicely formatted string"""
     timedelta_str = str(pd.Timedelta(t))
     try:
         days_str, time_str = timedelta_str.split(" days ")
     except ValueError:
-        # catch NaT and others that don't split nicely
         return timedelta_str
     else:
         if timedelta_format == "date":
@@ -133,7 +109,6 @@ def format_timedelta(t, timedelta_format=None):
 
 
 def format_item(x, timedelta_format=None, quote_strings=True):
-    """Returns a succinct summary of an object as a string"""
     if isinstance(x, (np.datetime64, datetime)):
         return format_timestamp(x)
     if isinstance(x, (np.timedelta64, timedelta)):
@@ -147,7 +122,6 @@ def format_item(x, timedelta_format=None, quote_strings=True):
 
 
 def format_items(x):
-    """Returns a succinct summaries of all items in a sequence as strings"""
     x = np.asarray(x)
     timedelta_format = "datetime"
     if np.issubdtype(x.dtype, np.timedelta64):
@@ -165,11 +139,6 @@ def format_items(x):
 
 
 def format_array_flat(array, max_width: int):
-    """Return a formatted string for as many items in the flattened version of
-    array that will fit within max_width characters.
-    """
-    # every item will take up at least two characters, but we always want to
-    # print at least first and last items
     max_possibly_relevant = min(
         max(array.size, 1), max(int(np.ceil(max_width / 2.0)), 2)
     )
@@ -177,8 +146,6 @@ def format_array_flat(array, max_width: int):
         first_n_items(array, (max_possibly_relevant + 1) // 2)
     )
     relevant_back_items = format_items(last_n_items(array, max_possibly_relevant // 2))
-    # interleave relevant front and back items:
-    #     [a, b, c] and [y, z] -> [a, z, b, y, c]
     relevant_items = sum(
         zip_longest(relevant_front_items, reversed(relevant_back_items)), ()
     )[:max_possibly_relevant]
@@ -197,8 +164,6 @@ def format_array_flat(array, max_width: int):
 
     num_front = (count + 1) // 2
     num_back = count - num_front
-    # note that num_back is 0 <--> array.size is 0 or 1
-    #                         <--> relevant_back_items is []
     pprint_str = "".join(
         [
             " ".join(relevant_front_items[:num_front]),
@@ -207,9 +172,6 @@ def format_array_flat(array, max_width: int):
         ]
     )
 
-    # As a final check, if it's still too long even with the limit in values,
-    # replace the end with an ellipsis
-    # NB: this will still returns a full 3-character ellipsis when max_width < 3
     if len(pprint_str) > max_width:
         pprint_str = pprint_str[: max(max_width - 3, 0)] + "..."
 
@@ -224,10 +186,6 @@ with contextlib.suppress(ImportError):
 
 
 def inline_dask_repr(array):
-    """Similar to dask.array.DataArray.__repr__, but without
-    redundant information that's already printed by the repr
-    function of the xarray wrapper.
-    """
     assert isinstance(array, dask_array_type), array
 
     chunksize = tuple(c[0] for c in array.chunks)
@@ -246,7 +204,6 @@ def inline_dask_repr(array):
 
 
 def inline_sparse_repr(array):
-    """Similar to sparse.COO.__repr__, but without the redundant shape/dtype."""
     assert isinstance(array, sparse_array_type), array
     return "<{}: nnz={:d}, fill_value={!s}>".format(
         type(array).__name__, array.nnz, array.fill_value
@@ -254,7 +211,6 @@ def inline_sparse_repr(array):
 
 
 def inline_variable_array_repr(var, max_width):
-    """Build a one-line summary of a variable's data."""
     if var._in_memory:
         return format_array_flat(var, max_width)
     elif isinstance(var._data, dask_array_type):
@@ -266,14 +222,12 @@ def inline_variable_array_repr(var, max_width):
     elif hasattr(var._data, "__array_function__"):
         return maybe_truncate(repr(var._data).replace("\n", " "), max_width)
     else:
-        # internal xarray array type
         return "..."
 
 
 def summarize_variable(
     name: Hashable, var, col_width: int, marker: str = " ", max_width: int = None
 ):
-    """Summarize a variable in one line, e.g., for the Dataset.__repr__."""
     if max_width is None:
         max_width_options = OPTIONS["display_width"]
         if not isinstance(max_width_options, int):
@@ -327,14 +281,10 @@ def summarize_coord(name: Hashable, var, col_width: int):
 
 
 def summarize_attr(key, value, col_width=None):
-    """Summary for __repr__ - use ``X.attrs[key]`` for full value."""
-    # Indent key and add ':', then right-pad if col_width is not None
     k_str = f"    {key}:"
     if col_width is not None:
         k_str = pretty_print(k_str, col_width)
-    # Replace tabs and newlines, so we print on one line in known width
     v_str = str(value).replace("\t", "\\t").replace("\n", "\\n")
-    # Finally, truncate to the desired display width
     return maybe_truncate(f"{k_str} {v_str}", OPTIONS["display_width"])
 
 
@@ -342,9 +292,6 @@ EMPTY_REPR = "    *empty*"
 
 
 def _get_col_items(mapping):
-    """Get all column items to format, including both keys of `mapping`
-    and MultiIndex levels if any.
-    """
     from .variable import IndexVariable
 
     col_items = []
@@ -425,10 +372,6 @@ def set_numpy_options(*args, **kwargs):
 
 
 def limit_lines(string: str, *, limit: int):
-    """
-    If the string is more lines than the limit,
-    this returns the middle lines replaced by an ellipsis
-    """
     lines = string.splitlines()
     if len(lines) > limit:
         string = "\n".join(chain(lines[: limit // 2], ["..."], lines[-limit // 2 :]))
@@ -438,8 +381,6 @@ def limit_lines(string: str, *, limit: int):
 def short_numpy_repr(array):
     array = np.asarray(array)
 
-    # default to lower precision so a full (abbreviated) line can fit on
-    # one line with the default display_width
     options = {"precision": 6, "linewidth": OPTIONS["display_width"], "threshold": 200}
     if array.ndim < 3:
         edgeitems = 3
@@ -453,7 +394,6 @@ def short_numpy_repr(array):
 
 
 def short_data_repr(array):
-    """Format "data" for DataArray and Variable."""
     internal_data = getattr(array, "variable", array)._data
     if isinstance(array, np.ndarray):
         return short_numpy_repr(array)
@@ -464,12 +404,10 @@ def short_data_repr(array):
     elif array._in_memory or array.size < 1e5:
         return short_numpy_repr(array)
     else:
-        # internal xarray array type
         return f"[{array.size} values with dtype={array.dtype}]"
 
 
 def array_repr(arr):
-    # used for DataArray, Variable and IndexVariable
     if hasattr(arr, "name") and arr.name is not None:
         name_str = f"{arr.name!r} "
     else:
@@ -551,14 +489,12 @@ def _diff_mapping_repr(a_mapping, b_mapping, compat, title, summarizer, col_widt
 
     for k in a_keys & b_keys:
         try:
-            # compare xarray variable
             if not callable(compat):
                 compatible = getattr(a_mapping[k], compat)(b_mapping[k])
             else:
                 compatible = compat(a_mapping[k], b_mapping[k])
             is_variable = True
         except AttributeError:
-            # compare attribute value
             if is_array_like(a_mapping[k]) or is_array_like(b_mapping[k]):
                 compatible = array_equiv(a_mapping[k], b_mapping[k])
             else:
@@ -624,7 +560,6 @@ def _compat_to_str(compat):
 
 
 def diff_array_repr(a, b, compat):
-    # used for DataArray, Variable and IndexVariable
     summary = [
         "Left and right {} objects are not {}".format(
             type(a).__name__, _compat_to_str(compat)

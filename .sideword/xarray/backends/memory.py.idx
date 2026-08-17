@@ -1,0 +1,4 @@
+sideword/1  xarray/backends/memory.py  3 records  ~120 tok
+InMemoryDataStore                                         doc   6L
+InMemoryDataStore.set_attribute#assign:self._attributes[k] lead  1L
+InMemoryDataStore.set_dimension#pass                      lead  1L

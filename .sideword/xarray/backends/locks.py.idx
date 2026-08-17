@@ -1,0 +1,19 @@
+sideword/1  xarray/backends/locks.py  18 records  ~650 tok
+SerializableLock                                          lead   1L
+HDF5_LOCK                                                 lead   2L
+_get_multiprocessing_lock#del:key                         lead   2L
+_get_multiprocessing_lock#del:key                         trail  1L
+_get_lock_maker                                           doc    11L
+_get_scheduler                                            doc    8L
+_get_scheduler#try~1/import:dask                          lead   2L
+_get_scheduler#try~3/if:actual_get is dask.multiprocessing.get lead   2L
+get_write_lock                                            doc    11L
+acquire                                                   doc    5L
+acquire#if:blocking/return                                lead   1L
+acquire#if:blocking/elif:DistributedLock is not None and isinstance(lock, DistributedLock)/return lead   2L
+acquire#if:blocking/else/return                           lead   4L
+CombinedLock                                              doc    5L
+CombinedLock.locks#arg:set(locks)/arg:locks               trail  1L
+DummyLock                                                 doc    1L
+combine_locks                                             doc    1L
+ensure_lock                                               doc    1L

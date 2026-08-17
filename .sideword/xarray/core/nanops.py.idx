@@ -1,0 +1,12 @@
+sideword/1  xarray/core/nanops.py  11 records  ~360 tok
+_replace_nan                                              doc    4L
+_maybe_null_out                                           doc    3L
+_maybe_null_out#if:hasattr(axis, "__len__")               trail  1L
+_nan_argminmax_object                                     doc    3L
+_nan_argminmax_object#if:(valid_count == 0).any()         lead   1L
+_nan_minmax_object                                        doc    1L
+_nan_minmax_object#if:not hasattr(data, "dtype")          trail  1L
+_nan_minmax_object#if:not hasattr(data, "dtype")/return   lead   2L
+_nanmean_ddof_object                                      doc    1L
+_nanmean_ddof_object#if:dtype is None and value.dtype.kind == "O" lead   2L
+nanmedian#if:axis is not None and len(np.atleast_1d(axis)) == a.ndim lead   4L

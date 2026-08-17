@@ -1,0 +1,20 @@
+sideword/1  xarray/coding/variables.py  19 records  ~960 tok
+<module>                                                  doc   1L
+SerializationWarning                                      doc   1L
+VariableCoder                                             doc   15L
+VariableCoder.encode                                      doc   2L
+VariableCoder.decode                                      doc   2L
+_ElementwiseFunctionArray                                 doc   6L
+lazy_elemwise_func                                        doc   15L
+pop_to                                                    doc   5L
+_apply_mask                                               doc   1L
+CFMaskCoder                                               doc   1L
+CFMaskCoder.encode#if:fv is not None/assign:encoding["_FillValue"] lead  1L
+CFMaskCoder.encode#if:mv is not None/assign:encoding["missing_value"] lead  1L
+_choose_float_dtype                                       doc   1L
+_choose_float_dtype#if:dtype.itemsize <= 4 and np.issubdtype(dtype, np.floating) lead  2L
+_choose_float_dtype#if:dtype.itemsize <= 2 and np.issubdtype(dtype, np.integer) lead  1L
+_choose_float_dtype#if:dtype.itemsize <= 2 and np.issubdtype(dtype, np.integer)/if:not has_offset lead  4L
+_choose_float_dtype#return                                lead  2L
+CFScaleOffsetCoder                                        doc   5L
+UnsignedIntegerCoder.encode#if:encoding.get("_Unsigned", "false") == "true" lead  4L

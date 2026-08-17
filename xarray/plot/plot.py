@@ -1,11 +1,3 @@
-"""
-Use this module directly:
-    import xarray.plot as xplt
-
-Or use the methods on a DataArray or Dataset:
-    DataArray.plot._____
-    Dataset.plot._____
-"""
 import functools
 
 import numpy as np
@@ -55,7 +47,7 @@ def _infer_line_data(darray, x, y, hue):
             xplt = darray
             yplt = darray[y]
 
-        else:  # Both x & y are None
+        else:
             dim = darray.dims[0]
             xplt = darray[dim]
             yplt = darray
@@ -124,42 +116,6 @@ def plot(
     subplot_kws=None,
     **kwargs,
 ):
-    """
-    Default plot of DataArray using matplotlib.pyplot.
-
-    Calls xarray plotting function based on the dimensions of
-    darray.squeeze()
-
-    =============== ===========================
-    Dimensions      Plotting function
-    --------------- ---------------------------
-    1               :py:func:`xarray.plot.line`
-    2               :py:func:`xarray.plot.pcolormesh`
-    Anything else   :py:func:`xarray.plot.hist`
-    =============== ===========================
-
-    Parameters
-    ----------
-    darray : DataArray
-    row : str, optional
-        If passed, make row faceted plots on this dimension name
-    col : str, optional
-        If passed, make column faceted plots on this dimension name
-    hue : str, optional
-        If passed, make faceted line plots with hue on this dimension name
-    col_wrap : int, optional
-        Use together with ``col`` to wrap faceted plots
-    ax : matplotlib.axes.Axes, optional
-        If None, uses the current axis. Not applicable when using facets.
-    rtol : float, optional
-        Relative tolerance used to determine if the indexes
-        are uniformly spaced. Usually a small positive number.
-    subplot_kws : dict, optional
-        Dictionary of keyword arguments for matplotlib subplots.
-    **kwargs : optional
-        Additional keyword arguments to matplotlib
-
-    """
     darray = darray.squeeze().compute()
 
     plot_dims = set(darray.dims)
@@ -200,8 +156,6 @@ def plot(
     return plotfunc(darray, **kwargs)
 
 
-# This function signature should not change so that it can use
-# matplotlib format strings
 def line(
     darray,
     *args,
@@ -226,51 +180,6 @@ def line(
     _labels=True,
     **kwargs,
 ):
-    """
-    Line plot of DataArray index against values
-
-    Wraps :func:`matplotlib:matplotlib.pyplot.plot`
-
-    Parameters
-    ----------
-    darray : DataArray
-        Must be 1 dimensional
-    figsize : tuple, optional
-        A tuple (width, height) of the figure in inches.
-        Mutually exclusive with ``size`` and ``ax``.
-    aspect : scalar, optional
-        Aspect ratio of plot, so that ``aspect * size`` gives the width in
-        inches. Only used if a ``size`` is provided.
-    size : scalar, optional
-        If provided, create a new figure for the plot with the given size.
-        Height (in inches) of each plot. See also: ``aspect``.
-    ax : matplotlib axes object, optional
-        Axis on which to plot this figure. By default, use the current axis.
-        Mutually exclusive with ``size`` and ``figsize``.
-    hue : string, optional
-        Dimension or coordinate for which you want multiple lines plotted.
-        If plotting against a 2D coordinate, ``hue`` must be a dimension.
-    x, y : string, optional
-        Dimension, coordinate or MultiIndex level for x, y axis.
-        Only one of these may be specified.
-        The other coordinate plots values from the DataArray on which this
-        plot method is called.
-    xscale, yscale : 'linear', 'symlog', 'log', 'logit', optional
-        Specifies scaling for the x- and y-axes respectively
-    xticks, yticks : Specify tick locations for x- and y-axes
-    xlim, ylim : Specify x- and y-axes limits
-    xincrease : None, True, or False, optional
-        Should the values on the x axes be increasing from left to right?
-        if None, use the default for the matplotlib function.
-    yincrease : None, True, or False, optional
-        Should the values on the y axes be increasing from top to bottom?
-        if None, use the default for the matplotlib function.
-    add_legend : bool, optional
-        Add legend with y axis coordinates (2D inputs only).
-    *args, **kwargs : optional
-        Additional arguments to matplotlib.pyplot.plot
-    """
-    # Handle facetgrids first
     if row or col:
         allargs = locals().copy()
         allargs.update(allargs.pop("kwargs"))
@@ -285,7 +194,6 @@ def line(
             "dimensions".format(ndims=ndims)
         )
 
-    # The allargs dict passed to _easy_facetgrid above contains args
     if args == ():
         args = kwargs.pop("args", ())
     else:
@@ -294,7 +202,6 @@ def line(
     ax = get_axis(figsize, size, aspect, ax)
     xplt, yplt, hueplt, xlabel, ylabel, hue_label = _infer_line_data(darray, x, y, hue)
 
-    # Remove pd.Intervals if contained in xplt.values and/or yplt.values.
     xplt_val, yplt_val, xlabel, ylabel, kwargs = _resolve_intervals_1dplot(
         xplt.values, yplt.values, xlabel, ylabel, kwargs
     )
@@ -315,10 +222,6 @@ def line(
     if darray.ndim == 2 and add_legend:
         ax.legend(handles=primitive, labels=list(hueplt.values), title=hue_label)
 
-    # Rotate dates on xlabels
-    # Do this without calling autofmt_xdate so that x-axes ticks
-    # on other subplots (if any) are not deleted.
-    # https://stackoverflow.com/questions/17430105/autofmt-xdate-deletes-x-axis-labels-of-all-subplots
     if np.issubdtype(xplt.dtype, np.datetime64):
         for xlabels in ax.get_xticklabels():
             xlabels.set_rotation(30)
@@ -330,32 +233,6 @@ def line(
 
 
 def step(darray, *args, where="pre", drawstyle=None, ds=None, **kwargs):
-    """
-    Step plot of DataArray index against values
-
-    Similar to :func:`matplotlib:matplotlib.pyplot.step`
-
-    Parameters
-    ----------
-    where : {"pre", "post", "mid"}, default: "pre"
-        Define where the steps should be placed:
-
-        - "pre": The y value is continued constantly to the left from
-          every *x* position, i.e. the interval ``(x[i-1], x[i]]`` has the
-          value ``y[i]``.
-        - "post": The y value is continued constantly to the right from
-          every *x* position, i.e. the interval ``[x[i], x[i+1])`` has the
-          value ``y[i]``.
-        - "mid": Steps occur half-way between the *x* positions.
-
-        Note that this parameter is ignored if one coordinate consists of
-        :py:func:`pandas.Interval` values, e.g. as a result of
-        :py:func:`xarray.Dataset.groupby_bins`. In this case, the actual
-        boundaries of the interval are used.
-
-    *args, **kwargs : optional
-        Additional arguments following :py:func:`xarray.plot.line`
-    """
     if where not in {"pre", "post", "mid"}:
         raise ValueError("'where' argument to step must be " "'pre', 'post' or 'mid'")
 
@@ -387,33 +264,6 @@ def hist(
     ylim=None,
     **kwargs,
 ):
-    """
-    Histogram of DataArray
-
-    Wraps :func:`matplotlib:matplotlib.pyplot.hist`
-
-    Plots N dimensional arrays by first flattening the array.
-
-    Parameters
-    ----------
-    darray : DataArray
-        Can be any dimension
-    figsize : tuple, optional
-        A tuple (width, height) of the figure in inches.
-        Mutually exclusive with ``size`` and ``ax``.
-    aspect : scalar, optional
-        Aspect ratio of plot, so that ``aspect * size`` gives the width in
-        inches. Only used if a ``size`` is provided.
-    size : scalar, optional
-        If provided, create a new figure for the plot with the given size.
-        Height (in inches) of each plot. See also: ``aspect``.
-    ax : matplotlib.axes.Axes, optional
-        Axis on which to plot this figure. By default, use the current axis.
-        Mutually exclusive with ``size`` and ``figsize``.
-    **kwargs : optional
-        Additional keyword arguments to matplotlib.pyplot.hist
-
-    """
     ax = get_axis(figsize, size, aspect, ax)
 
     no_nan = np.ravel(darray.values)
@@ -429,13 +279,7 @@ def hist(
     return primitive
 
 
-# MUST run before any 2d plotting functions are defined since
-# _plot2d decorator adds them as methods here.
 class _PlotMethods:
-    """
-    Enables use of xarray.plot functions as attributes on a DataArray.
-    For example, DataArray.plot.imshow
-    """
 
     __slots__ = ("_da",)
 
@@ -445,7 +289,6 @@ class _PlotMethods:
     def __call__(self, **kwargs):
         return plot(self._da, **kwargs)
 
-    # we can't use functools.wraps here since that also modifies the name / qualname
     __doc__ = __call__.__doc__ = plot.__doc__
     __call__.__wrapped__ = plot  # type: ignore
     __call__.__annotations__ = plot.__annotations__
@@ -464,11 +307,6 @@ class _PlotMethods:
 
 
 def _plot2d(plotfunc):
-    """
-    Decorator for common 2d plotting logic
-
-    Also adds the 2d plot method to class _PlotMethods
-    """
     commondoc = """
     Parameters
     ----------
@@ -569,7 +407,6 @@ def _plot2d(plotfunc):
         function returns
     """
 
-    # Build on the original docstring
     plotfunc.__doc__ = f"{plotfunc.__doc__}\n{commondoc}"
 
     @functools.wraps(plotfunc)
@@ -609,31 +446,23 @@ def _plot2d(plotfunc):
         norm=None,
         **kwargs,
     ):
-        # All 2d plots in xarray share this function signature.
-        # Method signature below should be consistent.
 
-        # Decide on a default for the colorbar before facetgrids
         if add_colorbar is None:
             add_colorbar = plotfunc.__name__ != "contour"
         imshow_rgb = plotfunc.__name__ == "imshow" and darray.ndim == (
             3 + (row is not None) + (col is not None)
         )
         if imshow_rgb:
-            # Don't add a colorbar when showing an image with explicit colors
             add_colorbar = False
-            # Matplotlib does not support normalising RGB data, so do it here.
-            # See eg. https://github.com/matplotlib/matplotlib/pull/10220
             if robust or vmax is not None or vmin is not None:
                 darray = _rescale_imshow_rgb(darray, vmin, vmax, robust)
                 vmin, vmax, robust = None, None, False
 
-        # Handle facetgrids first
         if row or col:
             allargs = locals().copy()
             del allargs["darray"]
             del allargs["imshow_rgb"]
             allargs.update(allargs.pop("kwargs"))
-            # Need the decorated plotting function
             allargs["plotfunc"] = globals()[plotfunc.__name__]
             return _easy_facetgrid(darray, kind="dataarray", **allargs)
 
@@ -652,11 +481,9 @@ def _plot2d(plotfunc):
             darray=darray, x=x, y=y, imshow=imshow_rgb, rgb=rgb
         )
 
-        # better to pass the ndarrays directly to plotting functions
         xval = darray[xlab].values
         yval = darray[ylab].values
 
-        # check if we need to broadcast one dimension
         if xval.ndim < yval.ndim:
             dims = darray[ylab].dims
             if xval.shape[0] == yval.shape[0]:
@@ -675,22 +502,15 @@ def _plot2d(plotfunc):
         else:
             dims = (darray[ylab].dims[0], darray[xlab].dims[0])
 
-        # May need to transpose for correct x, y labels
-        # xlab may be the name of a coord, we have to check for dim names
         if imshow_rgb:
-            # For RGB[A] images, matplotlib requires the color dimension
-            # to be last.  In Xarray the order should be unimportant, so
-            # we transpose to (y, x, color) to make this work.
             yx_dims = (ylab, xlab)
             dims = yx_dims + tuple(d for d in darray.dims if d not in yx_dims)
 
         if dims != darray.dims:
             darray = darray.transpose(*dims, transpose_coords=True)
 
-        # Pass the data as a masked ndarray too
         zval = darray.to_masked_array(copy=False)
 
-        # Replace pd.Intervals if contained in xval or yval.
         xplt, xlab_extra = _resolve_intervals_2dplot(xval, plotfunc.__name__)
         yplt, ylab_extra = _resolve_intervals_2dplot(yval, plotfunc.__name__)
 
@@ -704,13 +524,8 @@ def _plot2d(plotfunc):
         )
 
         if "contour" in plotfunc.__name__:
-            # extend is a keyword argument only for contour and contourf, but
-            # passing it to the colorbar is sufficient for imshow and
-            # pcolormesh
             kwargs["extend"] = cmap_params["extend"]
             kwargs["levels"] = cmap_params["levels"]
-            # if colors == a single color, matplotlib draws dashed negative
-            # contours. we lose this feature if we pass cmap and not colors
             if isinstance(colors, str):
                 cmap_params["cmap"] = None
                 kwargs["colors"] = colors
@@ -719,7 +534,6 @@ def _plot2d(plotfunc):
             kwargs["infer_intervals"] = infer_intervals
 
         if "imshow" == plotfunc.__name__ and isinstance(aspect, str):
-            # forbid usage of mpl strings
             raise ValueError("plt.imshow's `aspect` kwarg is not available in xarray")
 
         if subplot_kws is None:
@@ -738,7 +552,6 @@ def _plot2d(plotfunc):
             **kwargs,
         )
 
-        # Label the plot with metadata
         if add_labels:
             ax.set_xlabel(label_from_attrs(darray[xlab], xlab_extra))
             ax.set_ylabel(label_from_attrs(darray[ylab], ylab_extra))
@@ -749,12 +562,10 @@ def _plot2d(plotfunc):
                 cbar_kwargs["label"] = label_from_attrs(darray)
             cbar = _add_colorbar(primitive, ax, cbar_ax, cbar_kwargs, cmap_params)
         elif cbar_ax is not None or cbar_kwargs:
-            # inform the user about keywords which aren't used
             raise ValueError(
                 "cbar_ax and cbar_kwargs can't be used with add_colorbar=False."
             )
 
-        # origin kwarg overrides yincrease
         if "origin" in kwargs:
             yincrease = None
 
@@ -762,10 +573,6 @@ def _plot2d(plotfunc):
             ax, xincrease, yincrease, xscale, yscale, xticks, yticks, xlim, ylim
         )
 
-        # Rotate dates on xlabels
-        # Do this without calling autofmt_xdate so that x-axes ticks
-        # on other subplots (if any) are not deleted.
-        # https://stackoverflow.com/questions/17430105/autofmt-xdate-deletes-x-axis-labels-of-all-subplots
         if np.issubdtype(xplt.dtype, np.datetime64):
             for xlabels in ax.get_xticklabels():
                 xlabels.set_rotation(30)
@@ -773,7 +580,6 @@ def _plot2d(plotfunc):
 
         return primitive
 
-    # For use as DataArray.plot.plotmethod
     @functools.wraps(newplotfunc)
     def plotmethod(
         _PlotMethods_obj,
@@ -811,12 +617,6 @@ def _plot2d(plotfunc):
         norm=None,
         **kwargs,
     ):
-        """
-        The method should have the same signature as the function.
-
-        This just makes the method work on Plotmethods objects,
-        and passes all the other arguments straight through.
-        """
         allargs = locals()
         allargs["darray"] = _PlotMethods_obj._da
         allargs.update(kwargs)
@@ -824,7 +624,6 @@ def _plot2d(plotfunc):
             del allargs[arg]
         return newplotfunc(**allargs)
 
-    # Add to class _PlotMethods
     setattr(_PlotMethods, plotmethod.__name__, plotmethod)
 
     return newplotfunc
@@ -860,11 +659,9 @@ def imshow(x, y, z, ax, **kwargs):
             "imshow requires 1D coordinates, try using " "pcolormesh or contour(f)"
         )
 
-    # Centering the pixels- Assumes uniform spacing
     try:
         xstep = (x[1] - x[0]) / 2.0
     except IndexError:
-        # Arbitrary default value, similar to matplotlib behaviour
         xstep = 0.1
     try:
         ystep = (y[1] - y[0]) / 2.0
@@ -876,10 +673,8 @@ def imshow(x, y, z, ax, **kwargs):
     defaults = {"origin": "upper", "interpolation": "nearest"}
 
     if not hasattr(ax, "projection"):
-        # not for cartopy geoaxes
         defaults["aspect"] = "auto"
 
-    # Allow user to override these defaults
     defaults.update(kwargs)
 
     if defaults["origin"] == "upper":
@@ -888,9 +683,6 @@ def imshow(x, y, z, ax, **kwargs):
         defaults["extent"] = [left, right, top, bottom]
 
     if z.ndim == 3:
-        # matplotlib imshow uses black for missing data, but Xarray makes
-        # missing data transparent.  We therefore add an alpha channel if
-        # there isn't one, and set it to transparent where data is masked.
         if z.shape[-1] == 3:
             alpha = np.ma.ones(z.shape[:2] + (1,), dtype=z.dtype)
             if np.issubdtype(z.dtype, np.integer):
@@ -935,7 +727,6 @@ def pcolormesh(x, y, z, ax, infer_intervals=None, **kwargs):
     Wraps :func:`matplotlib:matplotlib.pyplot.pcolormesh`
     """
 
-    # decide on a default for infer_intervals (GH781)
     x = np.asarray(x)
     if infer_intervals is None:
         if hasattr(ax, "projection"):
@@ -953,7 +744,6 @@ def pcolormesh(x, y, z, ax, infer_intervals=None, **kwargs):
         if len(x.shape) == 1:
             x = _infer_interval_breaks(x, check_monotonic=True)
         else:
-            # we have to infer the intervals on both axes
             x = _infer_interval_breaks(x, axis=1)
             x = _infer_interval_breaks(x, axis=0)
 
@@ -961,16 +751,12 @@ def pcolormesh(x, y, z, ax, infer_intervals=None, **kwargs):
         if len(y.shape) == 1:
             y = _infer_interval_breaks(y, check_monotonic=True)
         else:
-            # we have to infer the intervals on both axes
             y = _infer_interval_breaks(y, axis=1)
             y = _infer_interval_breaks(y, axis=0)
 
     primitive = ax.pcolormesh(x, y, z, **kwargs)
 
-    # by default, pcolormesh picks "round" values for bounds
-    # this results in ugly looking plots with lots of surrounding whitespace
     if not hasattr(ax, "projection") and x.ndim == 1 and y.ndim == 1:
-        # not a cartopy geoaxis
         ax.set_xlim(x[0], x[-1])
         ax.set_ylim(y[0], y[-1])
 

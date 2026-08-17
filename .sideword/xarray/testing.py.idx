@@ -1,0 +1,10 @@
+sideword/1  xarray/testing.py  9 records  ~780 tok
+<module>                                           doc   1L
+assert_equal                                       doc   20L
+assert_identical                                   doc   16L
+assert_allclose                                    doc   24L
+assert_duckarray_allclose                          doc   1L
+assert_duckarray_equal                             doc   1L
+assert_chunks_equal                                doc   10L
+_assert_indexes_invariants_checks#assign:defaults  lead  2L
+_assert_internal_invariants                        doc   6L

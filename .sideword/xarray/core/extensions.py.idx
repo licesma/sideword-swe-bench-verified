@@ -1,0 +1,7 @@
+sideword/1  xarray/core/extensions.py  6 records  ~260 tok
+AccessorRegistrationWarning                               doc   1L
+_CachedAccessor                                           doc   1L
+_CachedAccessor.__get__#if:obj is None/return             lead  1L
+_CachedAccessor.__get__#try~1                             lead  2L
+_CachedAccessor.__get__#try~3/except:AttributeError/raise:RuntimeError lead  3L
+register_dataarray_accessor                               doc   12L

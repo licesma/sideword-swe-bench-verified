@@ -1,0 +1,17 @@
+sideword/1  xarray/plot/dataset_plot.py  16 records  ~380 tok
+_MARKERSIZE_RANGE                                         lead   1L
+_parse_size                                               lead   1L
+_parse_size#assign:min_width, max_width                   post   1L
+_parse_size#if:not norm.scaled()                          post   1L
+_Dataset_PlotMethods                                      doc    4L
+_dsplot#assign:plotfunc.__doc__                           lead   1L
+_dsplot.newplotfunc#if:_is_facetgrid~1                    trail  1L
+_dsplot.newplotfunc#if:col or row                         lead   1L
+_dsplot.newplotfunc#if:col or row/for:arg in ["meta_data", "kwargs", "ds"] lead   1L
+_dsplot.newplotfunc#if:hue_style == "continuous" and hue is not None/assign:cmap_params_subset lead   1L
+_dsplot.newplotfunc#if:_is_facetgrid~2                    trail  1L
+_dsplot.newplotfunc#if:_is_facetgrid~2/return             trail  1L
+_dsplot.plotmethod                                        doc    6L
+_dsplot#call:setattr                                      lead   1L
+scatter#assign:size_mapping/arg:"size_mapping"            trail  1L
+scatter#assign:data                                       lead   1L

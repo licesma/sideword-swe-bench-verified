@@ -1,0 +1,7 @@
+sideword/1  xarray/backends/pydap_.py  6 records  ~260 tok
+PydapArrayWrapper._getitem#assign:array                   lead  2L
+PydapArrayWrapper._getitem#assign:axis                    lead  1L
+_fix_attributes#for:k in list(attributes)/if:k.lower() == "global" or k.lower().endswith("_global")/call:attributes.update lead  2L
+_fix_attributes#for:k in list(attributes)/if:k.lower() == "global" or k.lower().endswith("_global")/elif:is_dict_like(attributes[k])/call:attributes.update lead  2L
+PydapDataStore                                            doc   5L
+PydapDataStore.__init__                                   doc   5L

@@ -6,9 +6,6 @@ from ..core.variable import Variable
 from .common import AbstractDataStore, BackendArray
 from .locks import SerializableLock, ensure_lock
 
-# FIXME: Add a dedicated lock, even if ecCodes is supposed to be thread-safe
-#   in most circumstances. See:
-#       https://confluence.ecmwf.int/display/ECC/Frequently+Asked+Questions
 ECCODES_LOCK = SerializableLock()
 
 
@@ -30,9 +27,6 @@ class CfGribArrayWrapper(BackendArray):
 
 
 class CfGribDataStore(AbstractDataStore):
-    """
-    Implements the ``xr.AbstractDataStore`` read-only API for a GRIB file.
-    """
 
     def __init__(self, filename, lock=None, **backend_kwargs):
         import cfgrib

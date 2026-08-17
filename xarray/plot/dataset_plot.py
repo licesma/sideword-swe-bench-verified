@@ -13,7 +13,6 @@ from .utils import (
     label_from_attrs,
 )
 
-# copied from seaborn
 _MARKERSIZE_RANGE = np.array([18.0, 72.0])
 
 
@@ -107,7 +106,6 @@ def _infer_scatter_data(ds, x, y, hue, markersize, size_norm, size_mapping=None)
     return data
 
 
-# copied from seaborn
 def _parse_size(data, norm):
 
     import matplotlib as mpl
@@ -124,7 +122,6 @@ def _parse_size(data, norm):
         levels = numbers = np.sort(np.unique(data))
 
     min_width, max_width = _MARKERSIZE_RANGE
-    # width_range = min_width, max_width
 
     if norm is None:
         norm = mpl.colors.Normalize()
@@ -137,7 +134,6 @@ def _parse_size(data, norm):
     norm.clip = True
     if not norm.scaled():
         norm(np.asarray(numbers))
-    # limits = norm.vmin, norm.vmax
 
     scl = norm(numbers)
     widths = np.asarray(min_width + scl * (max_width - min_width))
@@ -149,10 +145,6 @@ def _parse_size(data, norm):
 
 
 class _Dataset_PlotMethods:
-    """
-    Enables use of xarray.plot functions as attributes on a Dataset.
-    For example, Dataset.plot.scatter
-    """
 
     def __init__(self, dataset):
         self._ds = dataset
@@ -244,7 +236,6 @@ def _dsplot(plotfunc):
         Additional keyword arguments to matplotlib
     """
 
-    # Build on the original docstring
     plotfunc.__doc__ = f"{plotfunc.__doc__}\n{commondoc}"
 
     @functools.wraps(plotfunc)
@@ -281,19 +272,17 @@ def _dsplot(plotfunc):
     ):
 
         _is_facetgrid = kwargs.pop("_is_facetgrid", False)
-        if _is_facetgrid:  # facetgrid call
+        if _is_facetgrid:
             meta_data = kwargs.pop("meta_data")
         else:
             meta_data = _infer_meta_data(ds, x, y, hue, hue_style, add_guide)
 
         hue_style = meta_data["hue_style"]
 
-        # handle facetgrids first
         if col or row:
             allargs = locals().copy()
             allargs["plotfunc"] = globals()[plotfunc.__name__]
             allargs["data"] = ds
-            # TODO dcherian: why do I need to remove kwargs?
             for arg in ["meta_data", "kwargs", "ds"]:
                 del allargs[arg]
 
@@ -311,7 +300,6 @@ def _dsplot(plotfunc):
                     plotfunc, ds[hue].values, **locals()
                 )
 
-            # subset that can be passed to scatter, hist2d
             cmap_params_subset = {
                 vv: cmap_params[vv] for vv in ["vmin", "vmax", "norm", "cmap"]
             }
@@ -330,8 +318,8 @@ def _dsplot(plotfunc):
             **kwargs,
         )
 
-        if _is_facetgrid:  # if this was called from Facetgrid.map_dataset,
-            return primitive  # finish here. Else, make labels
+        if _is_facetgrid:
+            return primitive
 
         if meta_data.get("xlabel", None):
             ax.set_xlabel(meta_data.get("xlabel"))
@@ -384,12 +372,6 @@ def _dsplot(plotfunc):
         cmap=None,
         **kwargs,
     ):
-        """
-        The method should have the same signature as the function.
-
-        This just makes the method work on Plotmethods objects,
-        and passes all the other arguments straight through.
-        """
         allargs = locals()
         allargs["ds"] = _PlotMethods_obj._ds
         allargs.update(kwargs)
@@ -397,7 +379,6 @@ def _dsplot(plotfunc):
             del allargs[arg]
         return newplotfunc(**allargs)
 
-    # Add to class _PlotMethods
     setattr(_Dataset_PlotMethods, plotmethod.__name__, plotmethod)
 
     return newplotfunc
@@ -421,9 +402,8 @@ def scatter(ds, x, y, ax, **kwargs):
     hue_style = kwargs.pop("hue_style")
     markersize = kwargs.pop("markersize", None)
     size_norm = kwargs.pop("size_norm", None)
-    size_mapping = kwargs.pop("size_mapping", None)  # set by facetgrid
+    size_mapping = kwargs.pop("size_mapping", None)
 
-    # need to infer size_mapping with full dataset
     data = _infer_scatter_data(ds, x, y, hue, markersize, size_norm, size_mapping)
 
     if hue_style == "discrete":

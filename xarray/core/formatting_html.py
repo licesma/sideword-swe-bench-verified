@@ -12,8 +12,6 @@ STATIC_FILES = ("static/html/icons-svg-inline.html", "static/css/style.css")
 
 @lru_cache(None)
 def _load_static_files():
-    """Lazily load the resource files into memory the first time they are needed
-    """
     return [
         pkg_resources.resource_string("xarray", fname).decode("utf8")
         for fname in STATIC_FILES
@@ -21,7 +19,6 @@ def _load_static_files():
 
 
 def short_data_repr_html(array):
-    """Format "data" for DataArray and Variable."""
     internal_data = getattr(array, "variable", array)._data
     if hasattr(internal_data, "_repr_html_"):
         return internal_data._repr_html_()
@@ -56,7 +53,6 @@ def summarize_attrs(attrs):
 
 
 def _icon(icon_name):
-    # icon_name should be defined in xarray/static/html/icon-svg-inline.html
     return (
         "<svg class='icon xr-{0}'>"
         "<use xlink:href='#{0}'>"
@@ -105,7 +101,6 @@ def summarize_variable(name, var, is_index=False, dtype=None, preview=None):
     name = escape(str(name))
     dtype = dtype or escape(str(var.dtype))
 
-    # "unique" ids required to expand/collapse subsections
     attrs_id = "attrs-" + str(uuid.uuid4())
     data_id = "data-" + str(uuid.uuid4())
     disabled = "" if len(var.attrs) else "disabled"
@@ -146,7 +141,6 @@ def summarize_vars(variables):
 def collapsible_section(
     name, inline_details="", details="", n_items=None, enabled=True, collapsed=False
 ):
-    # "unique" id to expand/collapse the section
     data_id = "section-" + str(uuid.uuid4())
 
     has_items = n_items is not None and n_items
@@ -187,7 +181,6 @@ def dim_section(obj):
 
 
 def array_section(obj):
-    # "unique" id to expand/collapse the section
     data_id = "section-" + str(uuid.uuid4())
     collapsed = "checked"
     variable = getattr(obj, "variable", obj)
@@ -230,11 +223,6 @@ attr_section = partial(
 
 
 def _obj_repr(obj, header_components, sections):
-    """Return HTML repr of an xarray object.
-
-    If CSS is not injected (untrusted notebook), fallback to the plain text repr.
-
-    """
     header = f"<div class='xr-header'>{''.join(h for h in header_components)}</div>"
     sections = "".join(f"<li class='xr-section-item'>{s}</li>" for s in sections)
 

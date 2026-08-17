@@ -1,0 +1,58 @@
+sideword/1  xarray/core/missing.py  57 records  ~2210 tok
+_get_nan_block_lengths                                    doc    4L
+_get_nan_block_lengths#assign:index                       lead   1L
+_get_nan_block_lengths#assign:arange                      lead   1L
+BaseInterpolator                                          doc    2L
+NumpyInterpolator                                         doc    6L
+ScipyInterpolator                                         doc    6L
+SplineInterpolator                                        doc    6L
+_apply_over_vars_with_dim                                 doc    2L
+get_clean_interp_index                                    doc    25L
+get_clean_interp_index#import:xarray.coding.cftimeindex   lead   1L
+get_clean_interp_index#if:use_coordinate is True/else     trail  1L
+get_clean_interp_index#if:isinstance(index, pd.MultiIndex) lead   2L
+get_clean_interp_index#if:isinstance(index, (CFTimeIndex, pd.DatetimeIndex)) lead   2L
+get_clean_interp_index#try                                lead   1L
+get_clean_interp_index#try/except:(TypeError, ValueError)/raise:TypeError lead   2L
+interp_na                                                 doc    2L
+interp_na#if:max_gap is not None~1/if:dim in self.indexes and isinstance(self.indexes[dim], (pd.DatetimeIndex, CFTimeIndex)) and use_coordinate/assign:max_gap lead   1L
+interp_na#assign:index                                    lead   1L
+func_interpolate_na                                       doc    1L
+func_interpolate_na#assign:out                            lead   3L
+func_interpolate_na#assign:n_nans                         lead   1L
+_bfill                                                    doc    1L
+_bfill#assign:arr~2                                       lead   1L
+_bfill#return                                             lead   1L
+ffill                                                     doc    1L
+ffill#assign:_limit                                       lead   1L
+bfill                                                     doc    1L
+bfill#assign:_limit                                       lead   1L
+_get_interpolator                                         doc    4L
+_get_interpolator#if:method == "linear" and not kwargs.get("fill_value", None) == "extrapolate" and not vectorizeable_only lead   1L
+_get_interpolator_nd                                      doc    4L
+_get_valid_fill_mask                                      doc    2L
+_get_valid_fill_mask#assign:new_dim                       lead   1L
+_localize                                                 doc    3L
+_floatize_x                                               doc    4L
+_floatize_x#for:i in range(len(x))/if:_contains_datetime_like_objects(x[i])/assign:xmin lead   5L
+interp                                                    doc    25L
+interp#assign:kwargs["bounds_error"]                      lead   1L
+interp#for:indexes_coords in decompose_interp(indexes_coords) lead   1L
+interp#for:indexes_coords in decompose_interp(indexes_coords)/if:method in ["linear", "nearest"] lead   1L
+interp#for:indexes_coords in decompose_interp(indexes_coords)/assign:dims lead   1L
+interp#for:indexes_coords in decompose_interp(indexes_coords)/assign:broadcast_dims lead   1L
+interp#for:indexes_coords in decompose_interp(indexes_coords)/assign:out_dims lead   1L
+interp_func                                               doc    32L
+interp_func#if:isinstance(var, dask_array_type)/assign:x_arginds~1 lead   1L
+interp_func#if:isinstance(var, dask_array_type)/assign:localize lead   1L
+_interp1d#assign:x, new_x                                 lead   1L
+_interpnd#assign:var                                      lead   1L
+_interpnd#assign:xi                                       lead   1L
+_interpnd#assign:rslt~2                                   lead   1L
+_dask_aware_interpnd                                      doc    5L
+_dask_aware_interpnd#assign:x                             lead   1L
+_dask_aware_interpnd#if:localize/assign:var~1             lead   1L
+_dask_aware_interpnd#if:localize/assign:var, indexes_coords lead   1L
+_dask_aware_interpnd#if:localize/assign:var~2             lead   1L
+decompose_interp                                          doc    1L
+decompose_interp#for:i, index_coords in enumerate(indexes_coords.items())/if:not s_partial_dest_dims.intersection(s_other_dims)/yield lead   1L

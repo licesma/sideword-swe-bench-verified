@@ -1,0 +1,20 @@
+sideword/1  xarray/coding/strings.py  19 records  ~470 tok
+<module>                                                  doc    1L
+create_vlen_dtype#return                                  lead   1L
+EncodedStringCoder                                        doc    1L
+EncodedStringCoder.encode#if:encode_as_char/del:encoding["dtype"] trail  1L
+EncodedStringCoder.encode#if:contains_unicode and (encode_as_char or not self.allows_unicode)/assign:data lead   1L
+decode_bytes_array#assign:bytes_array                     lead   1L
+ensure_fixed_length_bytes                                 doc    1L
+ensure_fixed_length_bytes#if:check_vlen_dtype(data.dtype) == bytes/assign:data lead   1L
+CharacterArrayCoder                                       doc    1L
+bytes_to_char                                             doc    1L
+_numpy_bytes_to_char                                      doc    2L
+_numpy_bytes_to_char#assign:arr                           lead   1L
+char_to_bytes                                             doc    1L
+char_to_bytes#if:not arr.ndim/return                      lead   1L
+char_to_bytes#if:not size/return                          lead   1L
+_numpy_char_to_bytes                                      doc    2L
+_numpy_char_to_bytes#assign:arr                           lead   1L
+StackedBytesArray.__init__                                doc    6L
+StackedBytesArray.__getitem__#assign:key                  lead   1L

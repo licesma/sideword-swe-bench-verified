@@ -1,0 +1,26 @@
+sideword/1  xarray/core/rolling.py  25 records  ~2110 tok
+bottleneck                                                lead   1L
+Rolling                                                   doc    9L
+Rolling.__init__                                          doc    25L
+Rolling.__init__#if:min_periods is not None and min_periods <= 0 lead   1L
+Rolling.__repr__                                          doc    1L
+Rolling._mapping_to_list#if:utils.is_dict_like(arg)/elif:allow_allsame trail  1L
+DataArrayRolling.__init__                                 doc    34L
+DataArrayRolling.window_labels                            lead   1L
+DataArrayRolling.reduce#assign:counts                     lead   1L
+DataArrayRolling._counts                                  doc    1L
+DataArrayRolling._counts#assign:counts                    lead   4L
+DataArrayRolling._bottleneck_reduce#if:self.min_periods is not None and self.min_periods == 0 lead   3L
+DataArrayRolling._bottleneck_reduce#if:self.center[0]~1/if:isinstance(padded.data, dask_array_type)/assign:shift lead   2L
+DataArrayRolling._numpy_or_bottleneck_reduce#if:bottleneck_move_func is not None and not isinstance(self.obj.data, dask_array_type) and len(self.dim) == 1/return lead   3L
+DatasetRolling.__init__                                   doc    34L
+DatasetRolling.rollings                                   lead   1L
+DatasetRolling.__init__#for:key, da in self.obj.data_vars.items()/assign:dims, center lead   1L
+DatasetRolling.reduce                                     doc    17L
+DatasetRolling.construct                                  doc    20L
+DatasetRolling.construct#for:key, da in self.obj.data_vars.items()/assign:dims lead   1L
+Coarsen                                                   doc    7L
+Coarsen.__init__                                          doc    21L
+Coarsen.__repr__                                          doc    1L
+DataArrayCoarsen._reduce_method                           doc    4L
+DatasetCoarsen._reduce_method                             doc    4L

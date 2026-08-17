@@ -1,0 +1,4 @@
+sideword/1  xarray/ufuncs.py  3 records  ~140 tok
+<module>                                                  doc    15L
+_UFuncDispatcher                                          doc    1L
+_UFuncDispatcher.__call__#if:len(args) > 2 or len(args) == 0/else trail  1L

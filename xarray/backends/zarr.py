@@ -9,24 +9,12 @@ from ..core.utils import FrozenDict, HiddenKeyDict
 from ..core.variable import Variable
 from .common import AbstractWritableDataStore, BackendArray, _encode_variable_name
 
-# need some special secret attributes to tell us the dimensions
 DIMENSION_KEY = "_ARRAY_DIMENSIONS"
 
 
 def encode_zarr_attr_value(value):
-    """
-    Encode a attribute value as something that can be serialized as json
-
-    Many xarray datasets / variables have numpy arrays and values. This
-    function handles encoding / decoding of such items.
-
-    ndarray -> list
-    scalar array -> scalar
-    other -> other (no change)
-    """
     if isinstance(value, np.ndarray):
         encoded = value.tolist()
-    # this checks if it's a scalar number
     elif isinstance(value, np.generic):
         encoded = value.item()
     else:
@@ -61,30 +49,14 @@ class ZarrArrayWrapper(BackendArray):
         else:
             assert isinstance(key, indexing.OuterIndexer)
             return array.oindex[key.tuple]
-        # if self.ndim == 0:
-        # could possibly have a work-around for 0d data here
 
 
 def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
-    """
-    Given encoding chunks (possibly None) and variable chunks (possibly None)
-    """
 
-    # zarr chunk spec:
-    # chunks : int or tuple of ints, optional
-    #   Chunk shape. If not provided, will be guessed from shape and dtype.
 
-    # if there are no chunks in encoding and the variable data is a numpy
-    # array, then we let zarr use its own heuristics to pick the chunks
     if var_chunks is None and enc_chunks is None:
         return None
 
-    # if there are no chunks in encoding but there are dask chunks, we try to
-    # use the same chunks in zarr
-    # However, zarr chunks needs to be uniform for each array
-    # http://zarr.readthedocs.io/en/latest/spec/v1.html#chunks
-    # while dask chunks can be variable sized
-    # http://dask.pydata.org/en/latest/array-design.html#chunks
     if var_chunks and enc_chunks is None:
         if any(len(set(chunks[:-1])) > 1 for chunks in var_chunks):
             raise ValueError(
@@ -99,14 +71,8 @@ def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
                 "Consider either rechunking using `chunk()` or instead deleting "
                 "or modifying `encoding['chunks']`."
             )
-        # return the first chunk for each dimension
         return tuple(chunk[0] for chunk in var_chunks)
 
-    # from here on, we are dealing with user-specified chunks in encoding
-    # zarr allows chunks to be an integer, in which case it uses the same chunk
-    # size on each dimension.
-    # Here we re-implement this expansion ourselves. That makes the logic of
-    # checking chunk compatibility easier
 
     if isinstance(enc_chunks, integer_types):
         enc_chunks_tuple = ndim * (enc_chunks,)
@@ -114,7 +80,6 @@ def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
         enc_chunks_tuple = tuple(enc_chunks)
 
     if len(enc_chunks_tuple) != ndim:
-        # throw away encoding chunks, start over
         return _determine_zarr_chunks(None, var_chunks, ndim, name)
 
     for x in enc_chunks_tuple:
@@ -126,20 +91,9 @@ def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
                 f"for variable named {name!r}."
             )
 
-    # if there are chunks in encoding and the variable data is a numpy array,
-    # we use the specified chunks
     if var_chunks is None:
         return enc_chunks_tuple
 
-    # the hard case
-    # DESIGN CHOICE: do not allow multiple dask chunks on a single zarr chunk
-    # this avoids the need to get involved in zarr synchronization / locking
-    # From zarr docs:
-    #  "If each worker in a parallel computation is writing to a separate
-    #   region of the array, and if region boundaries are perfectly aligned
-    #   with chunk boundaries, then no synchronization is required."
-    # TODO: incorporate synchronizer to allow writes from multiple dask
-    # threads
     if var_chunks and enc_chunks_tuple:
         for zchunk, dchunks in zip(enc_chunks_tuple, var_chunks):
             if len(dchunks) == 1:
@@ -170,10 +124,6 @@ def _determine_zarr_chunks(enc_chunks, var_chunks, ndim, name):
 
 
 def _get_zarr_dims_and_attrs(zarr_obj, dimension_key):
-    # Zarr arrays do not have dimenions. To get around this problem, we add
-    # an attribute that specifies the dimension. We have to hide this attribute
-    # when we send the attributes to the user.
-    # zarr_obj can be either a zarr group or zarr array
     try:
         dimensions = zarr_obj.attrs[dimension_key]
     except KeyError:
@@ -186,19 +136,6 @@ def _get_zarr_dims_and_attrs(zarr_obj, dimension_key):
 
 
 def extract_zarr_variable_encoding(variable, raise_on_invalid=False, name=None):
-    """
-    Extract zarr encoding dictionary from xarray Variable
-
-    Parameters
-    ----------
-    variable : Variable
-    raise_on_invalid : bool, optional
-
-    Returns
-    -------
-    encoding : dict
-        Zarr encoding for `variable`
-    """
     encoding = variable.encoding.copy()
 
     valid_encodings = {"chunks", "compressor", "filters", "cache_metadata"}
@@ -221,34 +158,10 @@ def extract_zarr_variable_encoding(variable, raise_on_invalid=False, name=None):
     return encoding
 
 
-# Function below is copied from conventions.encode_cf_variable.
-# The only change is to raise an error for object dtypes.
 def encode_zarr_variable(var, needs_copy=True, name=None):
-    """
-    Converts an Variable into an Variable which follows some
-    of the CF conventions:
-
-        - Nans are masked using _FillValue (or the deprecated missing_value)
-        - Rescaling via: scale_factor and add_offset
-        - datetimes are converted to the CF 'units since time' format
-        - dtype encodings are enforced.
-
-    Parameters
-    ----------
-    var : Variable
-        A variable holding un-encoded data.
-
-    Returns
-    -------
-    out : Variable
-        A variable which has been encoded as described above.
-    """
 
     var = conventions.encode_cf_variable(var, name=name)
 
-    # zarr allows unicode, but not variable-length strings, so it's both
-    # simpler and more compact to always encode as UTF-8 explicitly.
-    # TODO: allow toggling this explicitly via dtype in encoding.
     coder = coding.strings.EncodedStringCoder(allows_unicode=True)
     var = coder.encode(var, name=name)
     var = coding.strings.ensure_fixed_length_bytes(var)
@@ -257,8 +170,6 @@ def encode_zarr_variable(var, needs_copy=True, name=None):
 
 
 class ZarrStore(AbstractWritableDataStore):
-    """Store for reading and writing data via zarr
-    """
 
     __slots__ = (
         "append_dim",
@@ -283,7 +194,6 @@ class ZarrStore(AbstractWritableDataStore):
 
         open_kwargs = dict(mode=mode, synchronizer=synchronizer, path=group)
         if consolidated:
-            # TODO: an option to pass the metadata_key keyword
             zarr_group = zarr.open_consolidated(store, **open_kwargs)
         else:
             zarr_group = zarr.open_group(store, **open_kwargs)
@@ -306,8 +216,6 @@ class ZarrStore(AbstractWritableDataStore):
             "compressor": zarr_array.compressor,
             "filters": zarr_array.filters,
         }
-        # _FillValue needs to be in attributes, not encoding, so it will get
-        # picked up by decode_cf
         if getattr(zarr_array, "fill_value") is not None:
             attributes["_FillValue"] = zarr_array.fill_value
 
@@ -366,28 +274,6 @@ class ZarrStore(AbstractWritableDataStore):
         writer=None,
         unlimited_dims=None,
     ):
-        """
-        Top level method for putting data on this store, this method:
-          - encodes variables/attributes
-          - sets dimensions
-          - sets variables
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        attributes : dict-like
-            Dictionary of key/value (attribute name / attribute) pairs
-        check_encoding_set : list-like
-            List of variables that should be checked for invalid encoding
-            values
-        writer : ArrayWriter
-        unlimited_dims : list-like
-            List of dimension names that should be treated as unlimited
-            dimensions.
-            dimension on which the zarray will be appended
-            only needed in append mode
-        """
 
         existing_variables = {
             vn for vn in variables if _encode_variable_name(vn) in self.ds
@@ -399,8 +285,6 @@ class ZarrStore(AbstractWritableDataStore):
         )
 
         if len(existing_variables) > 0:
-            # there are variables to append
-            # their encoding must be the same as in the store
             ds = open_zarr(self.ds.store, group=self.ds.path, chunks=None)
             variables_with_encoding = {}
             for vn in existing_variables:
@@ -419,22 +303,6 @@ class ZarrStore(AbstractWritableDataStore):
         pass
 
     def set_variables(self, variables, check_encoding_set, writer, unlimited_dims=None):
-        """
-        This provides a centralized method to set the variables on the data
-        store.
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        check_encoding_set : list-like
-            List of variables that should be checked for invalid encoding
-            values
-        writer :
-        unlimited_dims : list-like
-            List of dimension names that should be treated as unlimited
-            dimensions.
-        """
 
         for vn, v in variables.items():
             name = _encode_variable_name(vn)
@@ -449,7 +317,6 @@ class ZarrStore(AbstractWritableDataStore):
                 v.encoding = {}
 
             if self.append_dim is not None and self.append_dim in dims:
-                # resize existing variable
                 zarr_array = self.ds[name]
                 append_axis = dims.index(self.append_dim)
 
@@ -461,16 +328,13 @@ class ZarrStore(AbstractWritableDataStore):
                 new_shape[append_axis] += v.shape[append_axis]
                 zarr_array.resize(new_shape)
             elif name in self.ds:
-                # override existing variable
                 zarr_array = self.ds[name]
                 region = None
             else:
-                # new variable
                 encoding = extract_zarr_variable_encoding(
                     v, raise_on_invalid=check, name=vn
                 )
                 encoded_attrs = {}
-                # the magic for storing the hidden dimension data
                 encoded_attrs[DIMENSION_KEY] = dims
                 for k2, v2 in attrs.items():
                     encoded_attrs[k2] = self.encode_attribute(v2)
@@ -508,86 +372,10 @@ def open_zarr(
     decode_timedelta=None,
     **kwargs,
 ):
-    """Load and decode a dataset from a Zarr store.
-
-    .. note:: Experimental
-              The Zarr backend is new and experimental. Please report any
-              unexpected behavior via github issues.
-
-    The `store` object should be a valid store for a Zarr group. `store`
-    variables must contain dimension metadata encoded in the
-    `_ARRAY_DIMENSIONS` attribute.
-
-    Parameters
-    ----------
-    store : MutableMapping or str
-        A MutableMapping where a Zarr Group has been stored or a path to a
-        directory in file system where a Zarr DirectoryStore has been stored.
-    synchronizer : object, optional
-        Array synchronizer provided to zarr
-    group : str, optional
-        Group path. (a.k.a. `path` in zarr terminology.)
-    chunks : int or dict or tuple or {None, 'auto'}, optional
-        Chunk sizes along each dimension, e.g., ``5`` or
-        ``{'x': 5, 'y': 5}``. If `chunks='auto'`, dask chunks are created
-        based on the variable's zarr chunks. If `chunks=None`, zarr array
-        data will lazily convert to numpy arrays upon access. This accepts
-        all the chunk specifications as Dask does.
-    overwrite_encoded_chunks: bool, optional
-        Whether to drop the zarr chunks encoded for each variable when a
-        dataset is loaded with specified chunk sizes (default: False)
-    decode_cf : bool, optional
-        Whether to decode these variables, assuming they were saved according
-        to CF conventions.
-    mask_and_scale : bool, optional
-        If True, replace array values equal to `_FillValue` with NA and scale
-        values according to the formula `original_values * scale_factor +
-        add_offset`, where `_FillValue`, `scale_factor` and `add_offset` are
-        taken from variable attributes (if they exist).  If the `_FillValue` or
-        `missing_value` attribute contains multiple values a warning will be
-        issued and all array values matching one of the multiple values will
-        be replaced by NA.
-    decode_times : bool, optional
-        If True, decode times encoded in the standard NetCDF datetime format
-        into datetime objects. Otherwise, leave them encoded as numbers.
-    concat_characters : bool, optional
-        If True, concatenate along the last dimension of character arrays to
-        form string arrays. Dimensions will only be concatenated over (and
-        removed) if they have no corresponding variable and if they are only
-        used as the last dimension of character arrays.
-    decode_coords : bool, optional
-        If True, decode the 'coordinates' attribute to identify coordinates in
-        the resulting dataset.
-    drop_variables : str or iterable, optional
-        A variable or list of variables to exclude from being parsed from the
-        dataset. This may be useful to drop variables with problems or
-        inconsistent values.
-    consolidated : bool, optional
-        Whether to open the store using zarr's consolidated metadata
-        capability. Only works for stores that have already been consolidated.
-    decode_timedelta : bool, optional
-        If True, decode variables and coordinates with time units in
-        {'days', 'hours', 'minutes', 'seconds', 'milliseconds', 'microseconds'}
-        into timedelta objects. If False, leave them encoded as numbers.
-        If None (default), assume the same value of decode_time.
-
-    Returns
-    -------
-    dataset : Dataset
-        The newly created dataset.
-
-    See Also
-    --------
-    open_dataset
-
-    References
-    ----------
-    http://zarr.readthedocs.io/
-    """
     if "auto_chunk" in kwargs:
         auto_chunk = kwargs.pop("auto_chunk")
         if auto_chunk:
-            chunks = "auto"  # maintain backwards compatibility
+            chunks = "auto"
         else:
             chunks = None
 
@@ -633,12 +421,9 @@ def open_zarr(
             decode_timedelta=decode_timedelta,
         )
 
-        # TODO: this is where we would apply caching
 
         return ds
 
-    # Zarr supports a wide range of access modes, but for now xarray either
-    # reads or writes from a store, never both. For open_zarr, we only read
     mode = "r"
     zarr_store = ZarrStore.open_group(
         store,
@@ -649,13 +434,9 @@ def open_zarr(
     )
     ds = maybe_decode_store(zarr_store)
 
-    # auto chunking needs to be here and not in ZarrStore because variable
-    # chunks do not survive decode_cf
-    # return trivial case
     if not chunks:
         return ds
 
-    # adapted from Dataset.Chunk()
     if isinstance(chunks, int):
         chunks = dict.fromkeys(ds.dims, chunks)
 
@@ -665,7 +446,6 @@ def open_zarr(
     def get_chunk(name, var, chunks):
         chunk_spec = dict(zip(var.dims, var.encoding.get("chunks")))
 
-        # Coordinate labels aren't chunked
         if var.ndim == 1 and var.dims[0] == name:
             return chunk_spec
 
@@ -697,7 +477,6 @@ def open_zarr(
         chunk_spec = get_chunk(name, var, chunks)
 
         if (var.ndim > 0) and (chunk_spec is not None):
-            # does this cause any data to be read?
             token2 = tokenize(name, var._data)
             name2 = "zarr-%s" % token2
             var = var.chunk(chunk_spec, name=name2, lock=None)

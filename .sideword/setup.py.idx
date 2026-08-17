@@ -1,0 +1,2 @@
+sideword/1  setup.py  1 record  ~70 tok
+<module>#try/except:LookupError/if:not str(e).startswith("setuptools-scm was unable to detect version") lead  2L

@@ -1,0 +1,45 @@
+sideword/1  xarray/plot/facetgrid.py  44 records  ~2370 tok
+_FONTSIZE                                                 lead    2L
+_NTICKS                                                   lead    1L
+_nicetitle                                                doc     3L
+FacetGrid                                                 doc     39L
+FacetGrid.__init__                                        doc     26L
+FacetGrid.__init__#assign:rep_col                         lead    1L
+FacetGrid.__init__#if:col and row                         lead    1L
+FacetGrid.__init__#if:single_group~1                      lead    1L
+FacetGrid.__init__#if:single_group~1/if:col/assign:ncol   lead    1L
+FacetGrid.__init__#if:single_group~1/if:col_wrap is not None/assign:ncol lead    1L
+FacetGrid.__init__#assign:subplot_kws                     lead    1L
+FacetGrid.__init__#if:figsize is None/assign:cbar_space   lead    2L
+FacetGrid.__init__#assign:col_names                       lead    1L
+FacetGrid.data                                            lead~1  2L
+FacetGrid.data                                            lead~2  1L
+FacetGrid._single_group                                   lead    1L
+FacetGrid.map_dataarray                                   doc     20L
+FacetGrid.map_dataarray#assign:func_kwargs                lead    1L
+FacetGrid.map_dataarray#assign:x, y                       lead    1L
+FacetGrid.map_dataarray#for:d, ax in zip(self.name_dicts.flat, self.axes.flat)/if:d is not None lead    1L
+FacetGrid.map_dataarray_line#for:d, ax in zip(self.name_dicts.flat, self.axes.flat)/if:d is not None lead    1L
+FacetGrid.map_dataset#for:d, ax in zip(self.name_dicts.flat, self.axes.flat)/if:d is not None lead    1L
+FacetGrid.map_dataset#for:d, ax in zip(self.name_dicts.flat, self.axes.flat)/if:d is not None/call:self._mappables.append lead    2L
+FacetGrid._finalize_grid                                  doc     1L
+FacetGrid.add_legend#call:self.fig.draw~1                 lead    1L
+FacetGrid.add_legend#assign:legend_width~1                lead    1L
+FacetGrid.add_legend#call:self.fig.draw~2                 lead    1L
+FacetGrid.add_legend#assign:legend_width~2                lead    1L
+FacetGrid.add_legend#assign:right                         lead    2L
+FacetGrid.add_legend#call:self.fig.subplots_adjust        lead    1L
+FacetGrid.add_colorbar                                    doc     2L
+FacetGrid.set_axis_labels                                 doc     1L
+FacetGrid.set_axis_labels#if:x_var is not None/if:x_var in self.data.coords/else/call:self.set_xlabels lead    1L
+FacetGrid.set_xlabels                                     doc     1L
+FacetGrid.set_ylabels                                     doc     1L
+FacetGrid.set_titles                                      doc     17L
+FacetGrid.set_titles#if:self._single_group/for:d, ax in zip(self.name_dicts.flat, self.axes.flat)/if:d is not None lead    1L
+FacetGrid.set_titles#if:self._single_group/else/for:index, (ax, row_name, handle) in enumerate( zip(self.axes[:, -1], self.row_names, self.row_labels) ) lead    1L
+FacetGrid.set_titles#if:self._single_group/else/for:index, (ax, col_name, handle) in enumerate( zip(self.axes[0, :], self.col_names, self.col_labels) ) lead    1L
+FacetGrid.set_ticks                                       doc     15L
+FacetGrid.set_ticks#assign:x_major_locator                lead    1L
+FacetGrid.map                                             doc     22L
+FacetGrid.map#for:ax, namedict in zip(self.axes.flat, self.name_dicts.flat)/if:namedict is not None/if:maybe_mappable and hasattr(maybe_mappable, "autoscale_None") lead    2L
+_easy_facetgrid                                           doc     5L

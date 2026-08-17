@@ -1,0 +1,6 @@
+sideword/1  xarray/tutorial.py  5 records  ~330 tok
+<module>                                                  doc   7L
+open_dataset                                              lead  1L
+open_dataset                                              doc   27L
+open_dataset#if:not _os.path.exists(localfile)/if:not _os.path.isdir(longdir) lead  2L
+load_dataset                                              doc   8L

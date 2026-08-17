@@ -1,0 +1,24 @@
+sideword/1  xarray/core/coordinates.py  23 records  ~1170 tok
+_THIS_ARRAY                                               lead   2L
+Coordinates.__iter__#for:k in self.variables              lead   1L
+Coordinates.to_index                                      doc    15L
+Coordinates._merge_raw                                    doc    1L
+Coordinates._merge_inplace                                doc    1L
+Coordinates._merge_inplace#if:other is None/else/assign:prioritized lead   2L
+Coordinates.merge                                         doc    21L
+DatasetCoordinates                                        doc    6L
+DatasetCoordinates.to_dataset                             doc    2L
+DatasetCoordinates._update_coords#assign:dims             lead   1L
+DatasetCoordinates._update_coords#assign:original_indexes lead   2L
+DatasetCoordinates._ipython_key_completions_              doc    1L
+DataArrayCoordinates                                      doc    5L
+DataArrayCoordinates._update_coords#assign:original_indexes lead   2L
+DataArrayCoordinates._ipython_key_completions_            doc    1L
+LevelCoordinatesSource                                    doc    5L
+LevelCoordinatesSource.__getitem__#raise:KeyError         lead   1L
+assert_coordinate_consistent                              doc    5L
+assert_coordinate_consistent#for:k in obj.dims/if:k in coords and k in obj.coords lead   1L
+remap_label_indexers                                      trail  1L
+remap_label_indexers                                      doc    10L
+remap_label_indexers#for:k, v in indexers.items()         lead   1L
+remap_label_indexers#for:k, v in indexers.items()/if:isinstance(v, Variable)/elif:isinstance(v, DataArray)/assign:coords lead   2L

@@ -1,0 +1,141 @@
+sideword/1  xarray/core/variable.py  140 records  ~11060 tok
+<module>#import:xarray                                    trail  1L
+BASIC_INDEXING_TYPES                                      lead   1L
+MissingDimensionsError                                    doc    2L
+MissingDimensionsError                                    post   2L
+as_variable                                               doc    26L
+as_variable#if:isinstance(obj, DataArray)                 lead   1L
+as_variable#if:isinstance(obj, DataArray)/assign:obj      lead   1L
+as_variable#if:isinstance(obj, Variable)/elif:isinstance(obj, tuple)/try/except:(TypeError, ValueError)/raise:error.__class__ lead   1L
+as_variable#if:name is not None and name in obj.dims/if:obj.ndim != 1 lead   1L
+_maybe_wrap_data                                          doc    7L
+_possibly_convert_objects                                 doc    3L
+as_compatible_data                                        doc    10L
+as_compatible_data#if:fastpath and getattr(data, "ndim", 0) > 0/return lead   1L
+as_compatible_data#if:isinstance(data, pd.Timestamp)/assign:data lead   1L
+as_compatible_data#assign:data~1                          lead   1L
+as_compatible_data#assign:data~2                          lead   1L
+_as_array_or_item                                         doc    13L
+Variable                                                  doc    19L
+Variable.__init__                                         doc    19L
+Variable.astype                                           doc    35L
+Variable.load                                             doc    16L
+Variable.compute                                          doc    17L
+Variable.__dask_tokenize__#import:dask.base               lead   2L
+Variable._dask_finalize#if:isinstance(results, dict)      trail  1L
+Variable.values~1                                         doc    1L
+Variable.to_base_variable                                 doc    1L
+Variable.to_index_variable                                doc    1L
+Variable.to_index                                         doc    1L
+Variable.to_dict                                          doc    1L
+Variable.dims~1                                           doc    2L
+Variable._broadcast_indexes                               doc    20L
+Variable._broadcast_indexes#assign:key~1/arg:key          trail  1L
+Variable._broadcast_indexes#assign:key~2                  lead   1L
+Variable._broadcast_indexes#assign:key~3                  lead   1L
+Variable._broadcast_indexes#assign:key~4                  lead   1L
+Variable._broadcast_indexes#if:all(not isinstance(k, Variable) for k in key) lead   3L
+Variable._broadcast_indexes#assign:dims                   lead   2L
+Variable._validate_indexers                               doc    1L
+Variable._broadcast_indexes_outer#for:k in key/if:not isinstance(k, BASIC_INDEXING_TYPES)/if:k.size == 0/assign:k lead   1L
+Variable._nonzero                                         doc    1L
+Variable._nonzero#assign:nonzeros                         lead   2L
+Variable._broadcast_indexes_vectorized#for:dim, value in zip(self.dims, key)/if:isinstance(value, slice)/else/if:variable.dtype.kind == "b" trail  1L
+Variable._broadcast_indexes_vectorized#for:i, (dim, value) in enumerate(zip(self.dims, key))/if:isinstance(value, slice)/if:dim in variable_dims/assign:values lead   5L
+Variable.__getitem__                                      doc    12L
+Variable._finalize_indexing_result                        doc    2L
+Variable._getitem_with_mask                               doc    1L
+Variable._getitem_with_mask#param:self                    post   7L
+Variable._getitem_with_mask#if:self.size/if:isinstance(self._data, dask_array_type)/assign:actual_indexer lead   3L
+Variable._getitem_with_mask#if:self.size/assign:data~2    lead   3L
+Variable._getitem_with_mask#if:self.size/else/assign:mask lead   2L
+Variable.__setitem__                                      doc    5L
+Variable.__setitem__#assign:value                         lead   1L
+Variable.attrs~1                                          doc    2L
+Variable.encoding~1                                       doc    2L
+Variable.copy#if:data is None/if:isinstance(data, indexing.MemoryCachedArray)/assign:data lead   1L
+Variable.copy#if:data is None/if:deep/if:hasattr(data, "__array_function__") or isinstance( data, dask_array_type )/elif:not isinstance(data, PandasIndexAdapter)/assign:data lead   1L
+Variable.copy#return                                      lead   3L
+Variable.__deepcopy__#return                              lead   2L
+Variable.__hash__                                         lead   2L
+Variable.chunks                                           doc    3L
+Variable.chunk                                            doc    26L
+Variable.chunk#if:isinstance(data, da.Array)/else/if:isinstance(data, indexing.ExplicitlyIndexed)/assign:data lead   8L
+Variable.chunk#if:isinstance(data, da.Array)/else/if:isinstance(data, indexing.ExplicitlyIndexed)/if:LooseVersion(dask.__version__) < "2.0.0"/else/assign:kwargs lead   2L
+Variable._as_sparse                                       doc    3L
+Variable._as_sparse#if:fill_value is dtypes.NA            lead   1L
+Variable._to_dense                                        doc    3L
+Variable.isel                                             doc    22L
+Variable.squeeze                                          doc    19L
+Variable._shift_one_dim#if:isinstance(data, dask_array_type)/assign:data lead   3L
+Variable.shift                                            doc    20L
+Variable.pad                                              doc    33L
+Variable.pad#if:mode == "constant" and ( constant_values is None or constant_values is dtypes.NA ) lead   1L
+Variable.pad#if:isinstance(stat_length, dict)             lead   1L
+Variable.pad#if:stat_length is None and mode in ["maximum", "mean", "median", "minimum"] lead   1L
+Variable.pad#for:k, v in pad_width.items()                lead   1L
+Variable.pad#assign:pad_option_kwargs                     lead   1L
+Variable._roll_one_dim#if:isinstance(data, dask_array_type)/assign:data lead   3L
+Variable.roll                                             doc    18L
+Variable.transpose                                        doc    23L
+Variable.transpose#if:len(dims) < 2 or dims == self.dims/return lead   2L
+Variable.set_dims                                         doc    16L
+Variable.set_dims#if:self.dims == expanded_dims/assign:expanded_data lead   2L
+Variable._stack_once#if:len(dims) == 0/return             lead   1L
+Variable.stack                                            doc    25L
+Variable.unstack                                          doc    25L
+Variable.reduce                                           doc    31L
+Variable.reduce#if:getattr(data, "shape", ()) == self.shape/else/if:keepdims/assign:slices lead   1L
+Variable.reduce#if:getattr(data, "shape", ()) == self.shape/else/if:keepdims/if:getattr(data, "shape", None) is None/assign:data lead   1L
+Variable.concat                                           doc    29L
+Variable.concat#assign:variables                          lead   2L
+Variable.concat#if:dim in first_var.dims/if:positions is not None/assign:indices lead   2L
+Variable.equals                                           doc    9L
+Variable.broadcast_equals                                 doc    6L
+Variable.identical                                        doc    2L
+Variable.no_conflicts                                     doc    6L
+Variable.quantile                                         doc    43L
+Variable.quantile._wrapper#return                         lead   1L
+Variable.quantile#assign:result~2                         lead   1L
+Variable.rank                                             doc    25L
+Variable.rolling_window#if:fill_value is dtypes.NA        trail  1L
+Variable.coarsen                                          doc    3L
+Variable._coarsen_reshape                                 doc    3L
+Variable._coarsen_reshape#assign:boundary                 lead   1L
+Variable._coarsen_reshape#for:d, window in windows.items()~2/assign:size lead   1L
+Variable._coarsen_reshape#for:d, window in windows.items()~2/if:boundary[d] == "exact"/elif:boundary[d] == "pad" trail  1L
+Variable._to_numeric                                      doc    3L
+Variable._unravel_argminmax                               doc    3L
+Variable._unravel_argminmax#if:dim is .../assign:dim      lead   1L
+Variable._unravel_argminmax#if:dim is None or axis is not None or not isinstance(dim, Sequence) or isinstance(dim, str)/return lead   2L
+Variable._unravel_argminmax#assign:newdimname             lead   2L
+Variable.argmin                                           doc    36L
+Variable.argmax                                           doc    36L
+IndexVariable                                             doc    9L
+IndexVariable.__init__#if:not isinstance(self._data, PandasIndexAdapter) lead   1L
+IndexVariable.__dask_tokenize__#return                    lead   1L
+IndexVariable.load#return                                 lead   1L
+IndexVariable.data#decorator:Variable.data.setter         lead   1L
+IndexVariable.chunk#return                                lead   1L
+IndexVariable._as_sparse#return                           lead   1L
+IndexVariable._to_dense#return                            lead   1L
+IndexVariable._finalize_indexing_result#if:getattr(data, "ndim", 0) != 1/return lead   1L
+IndexVariable.concat                                      doc    5L
+IndexVariable.copy                                        doc    23L
+IndexVariable.equals#if:equiv is not None                 lead   1L
+IndexVariable.equals#assign:other                         lead   1L
+IndexVariable.to_index_variable                           doc    1L
+IndexVariable.to_index                                    doc    1L
+IndexVariable.to_index#assert:self.ndim == 1              lead   2L
+IndexVariable.to_index#if:isinstance(index, pd.MultiIndex)/assign:valid_level_names lead   2L
+IndexVariable.level_names                                 doc    3L
+IndexVariable.get_level_variable                          doc    1L
+Coordinate                                                lead   1L
+_unified_dims#assign:all_dims                             lead   1L
+_broadcast_compat_variables                               doc    5L
+broadcast_variables                                       doc    9L
+_broadcast_compat_data#if:all(hasattr(other, attr) for attr in ["dims", "data", "shape", "encoding"])/assign:new_self, new_other lead   1L
+_broadcast_compat_data#if:all(hasattr(other, attr) for attr in ["dims", "data", "shape", "encoding"])/else/assign:self_data lead   1L
+concat                                                    doc    29L
+assert_unique_multiindex_level_names                      doc    6L
+assert_unique_multiindex_level_names#for:k, v in variables.items() lead   1L

@@ -1,0 +1,42 @@
+sideword/1  xarray/core/utils.py  41 records  ~2100 tok
+<module>                                                  doc   2L
+safe_cast_to_index                                        doc   8L
+multiindex_from_product_levels                            doc   15L
+maybe_wrap_array                                          doc   5L
+maybe_wrap_array#if:isinstance(new_array, np.ndarray) and new_array.shape == original.shape lead  1L
+equivalent                                                doc   4L
+equivalent#import:.                                       lead  1L
+peek_at                                                   doc   3L
+update_safety_check                                       doc   15L
+remove_incompatible_items                                 doc   13L
+either_dict_or_kwargs#if:pos_kwargs is not None/else/return lead  2L
+is_scalar                                                 doc   4L
+to_0d_object_array                                        doc   2L
+to_0d_array                                               doc   2L
+dict_equiv                                                doc   16L
+compat_dict_intersection                                  doc   18L
+compat_dict_union                                         doc   18L
+Frozen                                                    doc   4L
+SortedKeysDict                                            doc   4L
+OrderedSet                                                doc   5L
+OrderedSet.__init__#if:values is not None/assign:self     lead  3L
+OrderedSet.__contains__                                   lead  1L
+OrderedSet.update                                         lead  1L
+OrderedSet.update#assign:self                             lead  1L
+NdimSizeLenMixin                                          doc   3L
+NdimSizeLenMixin.size#return                              lead  1L
+NDArrayMixin                                              doc   6L
+ReprObject                                                doc   2L
+close_on_error                                            doc   3L
+hashable                                                  doc   2L
+decode_numpy_dict_values                                  doc   3L
+ensure_us_time_resolution                                 doc   2L
+HiddenKeyDict                                             doc   2L
+HiddenKeyDict.__init__                                    lead  1L
+HiddenKeyDict.__setitem__                                 lead  1L
+infix_dims                                                doc   4L
+get_temp_dimname                                          doc   12L
+drop_dims_from_indexers                                   doc   9L
+drop_dims_from_indexers#if:missing_dims == "raise"/elif:missing_dims == "warn"/assign:indexers lead  1L
+UncachedAccessor                                          doc   6L
+Default                                                   lead  1L

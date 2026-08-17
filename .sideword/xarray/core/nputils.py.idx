@@ -1,0 +1,13 @@
+sideword/1  xarray/core/nputils.py  12 records  ~570 tok
+bn                                                        lead   1L
+inverse_permutation                                       doc    13L
+inverse_permutation#assign:inverse_permutation            lead   1L
+_ensure_bool_is_ndarray#if:isinstance(result, bool)       lead   6L
+_is_contiguous                                            doc    1L
+_advanced_indexer_subspaces                               doc    2L
+_advanced_indexer_subspaces#if:not advanced_index_positions or not _is_contiguous(advanced_index_positions)/return lead   4L
+NumpyVIndexAdapter                                        doc    5L
+NumpyVIndexAdapter.__setitem__                            doc    1L
+rolling_window                                            doc    1L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/if:cent/assign:start/arg:win / 2 trail  1L
+_create_bottleneck_method.f#if:_USE_BOTTLENECK and isinstance(values, np.ndarray) and bn_func is not None and not isinstance(axis, tuple) and values.dtype.kind in "uifc" and values.dtype.isnative and (dtype is None or np.dtype(dtype) == values.dtype)/call:kwargs.pop lead   1L

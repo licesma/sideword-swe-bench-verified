@@ -1,0 +1,11 @@
+sideword/1  xarray/core/npcompat.py  10 records  ~550 tok
+<module>                       lead~1  2L
+<module>                       lead~2  3L
+<module>                       lead~3  2L
+<module>#import:builtins       lead~1  4L
+<module>#import:builtins       lead~2  3L
+<module>#import:builtins       lead~3  11L
+_validate_axis                 lead    2L
+moveaxis#try/assign:transpose  lead    1L
+DTypeLike                      lead    3L
+_is_nep18_active               lead    1L

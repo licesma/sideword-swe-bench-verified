@@ -1,0 +1,10 @@
+sideword/1  xarray/core/dask_array_compat.py  9 records  ~500 tok
+<module>#if:LooseVersion(dask_version) >= LooseVersion("2.0.0")/else/import:numbers lead  2L
+meta_from_array                                           doc   16L
+meta_from_array#if:hasattr(x, "_meta") and isinstance(x, dask_array_type) lead  2L
+_validate_pad_output_shape                                doc   4L
+_validate_pad_output_shape#if:isint(pad_width)/else/raise:ValueError lead  1L
+pad#if:mode == "mean" and issubclass(array.dtype.type, np.integer) lead  1L
+median                                                    lead  2L
+median                                                    doc   4L
+nanmedian                                                 doc   4L

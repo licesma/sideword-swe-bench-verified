@@ -1,0 +1,9 @@
+sideword/1  doc/gallery/plot_lines_from_2d.py  8 records  ~190 tok
+<module>                                                 doc    12L
+ds                                                       lead   1L
+air                                                      trail  1L
+<module>#assign:f, (ax1, ax2)                            lead   1L
+isel_lats                                                lead   1L
+<module>#call:air.isel(time=0, lat=isel_lats).plot.line  lead   1L
+<module>#call:air.isel(lon=30, lat=isel_lats).plot.line  lead   1L
+<module>#call:plt.tight_layout                           lead   1L

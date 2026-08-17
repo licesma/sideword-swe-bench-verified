@@ -1,0 +1,15 @@
+sideword/1  xarray/core/dtypes.py  14 records  ~660 tok
+NA                                                        lead   1L
+INF                                                       lead   1L
+PROMOTE_TO_OBJECT                                         lead   4L
+PROMOTE_TO_OBJECT#item:{np.number, np.character}/item:np.number trail  1L
+PROMOTE_TO_OBJECT#item:{np.bool_, np.character}/item:np.bool_ trail  1L
+PROMOTE_TO_OBJECT#item:{np.bytes_, np.unicode_}/item:np.bytes_ trail  1L
+maybe_promote                                             doc    11L
+maybe_promote#if:np.issubdtype(dtype, np.floating)        lead   1L
+maybe_promote#if:np.issubdtype(dtype, np.floating)/elif:np.issubdtype(dtype, np.timedelta64)/assign:fill_value lead   3L
+get_fill_value                                            doc    10L
+get_pos_infinity                                          doc    10L
+get_neg_infinity                                          doc    10L
+is_datetime_like                                          doc    2L
+result_type                                               doc    15L

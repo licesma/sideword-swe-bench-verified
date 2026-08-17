@@ -1,0 +1,38 @@
+sideword/1  xarray/backends/api.py  37 records  ~5940 tok
+_get_engine_from_magic_number#if:isinstance(filename_or_obj, bytes) lead   1L
+_validate_dataset_names                                   doc    1L
+_validate_attrs                                           doc    3L
+_validate_attrs#for:k, v in dataset.attrs.items()         lead   1L
+_validate_attrs#for:variable in dataset.variables.values() lead   1L
+_protect_dataset_variables_inplace#for:name, variable in dataset.variables.items()/if:name not in variable.dims/assign:data lead   1L
+_finalize_store                                           doc    1L
+_finalize_store#del:write                                 trail  1L
+load_dataset                                              doc    18L
+load_dataarray                                            doc    18L
+open_dataset                                              doc    101L
+open_dataset.maybe_decode_store#if:chunks is not None/if:isinstance(filename_or_obj, str) and not is_remote_uri(filename_or_obj) lead   2L
+open_dataset#if:"source" not in ds.encoding               lead   1L
+open_dataarray                                            doc    97L
+open_dataarray#if:DATAARRAY_NAME in dataset.attrs         lead   2L
+open_mfdataset                                            doc    137L
+open_mfdataset#if:combine == "nested"                     lead   3L
+open_mfdataset#if:parallel~1/assign:open_                 lead   1L
+open_mfdataset#if:parallel~2/assign:datasets, file_objs   lead   2L
+open_mfdataset#try                                        lead   1L
+open_mfdataset#try/if:combine == "nested"/assign:combined lead   2L
+open_mfdataset#try/if:combine == "nested"/elif:combine == "by_coords"/assign:combined lead   2L
+open_mfdataset#if:attrs_file is not None                  lead   1L
+to_netcdf                                                 doc    7L
+to_netcdf#if:path_or_file is None/else                    trail  1L
+to_netcdf#call:_validate_dataset_names                    lead   1L
+to_netcdf#assign:scheduler                                lead   1L
+to_netcdf#try~2                                           lead   2L
+to_netcdf#try~2/call:dump_to_store                        lead   2L
+dump_to_store                                             doc    1L
+dump_to_store#for:k, enc in encoding.items()/assign:variables[k].encoding lead   2L
+_validate_datatypes_for_zarr_append                       doc    1L
+_validate_datatypes_for_zarr_append.check_dtype#if:not np.issubdtype(var.dtype, np.number) and not np.issubdtype(var.dtype, np.datetime64) and not np.issubdtype(var.dtype, np.bool_) and not coding.strings.is_unicode_dtype(var.dtype) and not var.dtype == object/raise:ValueError lead   1L
+_validate_append_dim_and_encoding#try/except:ValueError   trail  1L
+to_zarr                                                   doc    5L
+to_zarr#call:_validate_dataset_names                      lead   1L
+to_zarr#call:dump_to_store                                lead   1L

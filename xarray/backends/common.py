@@ -9,7 +9,6 @@ from ..core import indexing
 from ..core.pycompat import dask_array_type
 from ..core.utils import FrozenDict, NdimSizeLenMixin
 
-# Create a logger object, but don't add any handlers. Leave that to user code.
 logger = logging.getLogger(__name__)
 
 
@@ -29,7 +28,6 @@ def _decode_variable_name(name):
 
 
 def find_root_and_group(ds):
-    """Find the root and group name of a netCDF4/h5netcdf dataset."""
     hierarchy = ()
     while ds.parent is not None:
         hierarchy = (ds.name.split("/")[-1],) + hierarchy
@@ -39,13 +37,6 @@ def find_root_and_group(ds):
 
 
 def robust_getitem(array, key, catch=Exception, max_retries=6, initial_delay=500):
-    """
-    Robustly index an array, using retry logic with exponential backoff if any
-    of the errors ``catch`` are raised. The initial_delay is measured in ms.
-
-    With the default settings, the maximum delay will be in the range of 32-64
-    seconds.
-    """
     assert max_retries >= 0
     for n in range(max_retries + 1):
         try:
@@ -88,26 +79,6 @@ class AbstractDataStore:
         return {}
 
     def load(self):
-        """
-        This loads the variables and attributes simultaneously.
-        A centralized loading function makes it easier to create
-        data stores that do automatic encoding/decoding.
-
-        For example::
-
-            class SuffixAppendingDataStore(AbstractDataStore):
-
-                def load(self):
-                    variables, attributes = AbstractDataStore.load(self)
-                    variables = {'%s_suffix' % k: v
-                                 for k, v in variables.items()}
-                    attributes = {'%s_suffix' % k: v
-                                  for k, v in attributes.items()}
-                    return variables, attributes
-
-        This function will be called anytime variables or attributes
-        are requested, so care should be taken to make sure its fast.
-        """
         variables = FrozenDict(
             (_decode_variable_name(k), v) for k, v in self.get_variables().items()
         )
@@ -148,9 +119,6 @@ class ArrayWriter:
         if self.sources:
             import dask.array as da
 
-            # TODO: consider wrapping targets with dask.delayed, if this makes
-            # for any discernable difference in perforance, e.g.,
-            # targets = [dask.delayed(t) for t in self.targets]
 
             delayed_store = da.store(
                 self.sources,
@@ -170,32 +138,14 @@ class AbstractWritableDataStore(AbstractDataStore):
     __slots__ = ()
 
     def encode(self, variables, attributes):
-        """
-        Encode the variables and attributes in this store
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        attributes : dict-like
-            Dictionary of key/value (attribute name / attribute) pairs
-
-        Returns
-        -------
-        variables : dict-like
-        attributes : dict-like
-
-        """
         variables = {k: self.encode_variable(v) for k, v in variables.items()}
         attributes = {k: self.encode_attribute(v) for k, v in attributes.items()}
         return variables, attributes
 
     def encode_variable(self, v):
-        """encode one variable"""
         return v
 
     def encode_attribute(self, a):
-        """encode one attribute"""
         return a
 
     def set_dimension(self, dim, length):  # pragma: no cover
@@ -208,12 +158,6 @@ class AbstractWritableDataStore(AbstractDataStore):
         raise NotImplementedError()
 
     def store_dataset(self, dataset):
-        """
-        in stores, variables are all variables AND coordinates
-        in xarray.Dataset variables are variables NOT coordinates,
-        so here we pass the whole dataset in instead of doing
-        dataset.variables
-        """
         self.store(dataset, dataset.attrs)
 
     def store(
@@ -224,26 +168,6 @@ class AbstractWritableDataStore(AbstractDataStore):
         writer=None,
         unlimited_dims=None,
     ):
-        """
-        Top level method for putting data on this store, this method:
-          - encodes variables/attributes
-          - sets dimensions
-          - sets variables
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        attributes : dict-like
-            Dictionary of key/value (attribute name / attribute) pairs
-        check_encoding_set : list-like
-            List of variables that should be checked for invalid encoding
-            values
-        writer : ArrayWriter
-        unlimited_dims : list-like
-            List of dimension names that should be treated as unlimited
-            dimensions.
-        """
         if writer is None:
             writer = ArrayWriter()
 
@@ -256,35 +180,10 @@ class AbstractWritableDataStore(AbstractDataStore):
         )
 
     def set_attributes(self, attributes):
-        """
-        This provides a centralized method to set the dataset attributes on the
-        data store.
-
-        Parameters
-        ----------
-        attributes : dict-like
-            Dictionary of key/value (attribute name / attribute) pairs
-        """
         for k, v in attributes.items():
             self.set_attribute(k, v)
 
     def set_variables(self, variables, check_encoding_set, writer, unlimited_dims=None):
-        """
-        This provides a centralized method to set the variables on the data
-        store.
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        check_encoding_set : list-like
-            List of variables that should be checked for invalid encoding
-            values
-        writer : ArrayWriter
-        unlimited_dims : list-like
-            List of dimension names that should be treated as unlimited
-            dimensions.
-        """
 
         for vn, v in variables.items():
             name = _encode_variable_name(vn)
@@ -296,25 +195,13 @@ class AbstractWritableDataStore(AbstractDataStore):
             writer.add(source, target)
 
     def set_dimensions(self, variables, unlimited_dims=None):
-        """
-        This provides a centralized method to set the dimensions on the data
-        store.
-
-        Parameters
-        ----------
-        variables : dict-like
-            Dictionary of key/value (variable name / xr.Variable) pairs
-        unlimited_dims : list-like
-            List of dimension names that should be treated as unlimited
-            dimensions.
-        """
         if unlimited_dims is None:
             unlimited_dims = set()
 
         existing_dims = self.get_dimensions()
 
         dims = {}
-        for v in unlimited_dims:  # put unlimited_dims first
+        for v in unlimited_dims:
             dims[v] = None
         for v in variables.values():
             dims.update(dict(zip(v.dims, v.shape)))
@@ -334,8 +221,6 @@ class WritableCFDataStore(AbstractWritableDataStore):
     __slots__ = ()
 
     def encode(self, variables, attributes):
-        # All NetCDF files get CF encoded by default, without this attempting
-        # to write times, for example, would fail.
         variables, attributes = cf_encoder(variables, attributes)
         variables = {k: self.encode_variable(v) for k, v in variables.items()}
         attributes = {k: self.encode_attribute(v) for k, v in attributes.items()}

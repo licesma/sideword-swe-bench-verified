@@ -1,0 +1,12 @@
+sideword/1  xarray/core/pdcompat.py  11 records  ~600 tok
+<module>                                             lead~1  2L
+<module>                                             lead~2  1L
+<module>                                             lead~3  2L
+<module>                                             lead~4  2L
+<module>                                             lead~5  3L
+<module>#import:distutils.version                    lead~1  2L
+<module>#import:distutils.version                    lead~2  4L
+<module>#import:distutils.version                    lead~3  3L
+<module>#import:distutils.version                    lead~4  11L
+<module>#if:LooseVersion(pd.__version__) < "0.25.0"  lead    1L
+count_not_none                                       doc     4L

@@ -1,0 +1,102 @@
+sideword/1  xarray/core/dataarray.py  101 records  ~12080 tok
+_infer_coords_and_dims                                    doc    1L
+_infer_coords_and_dims#if:dims is None/if:coords is not None and len(coords) == len(shape)/if:utils.is_dict_like(coords) lead   1L
+_infer_coords_and_dims#if:dims is None/if:coords is not None and len(coords) == len(shape)/if:utils.is_dict_like(coords)/raise:ValueError lead   1L
+_LocIndexer.__getitem__#if:not utils.is_dict_like(key)/assign:labels lead   1L
+_LocIndexer.__setitem__#if:not utils.is_dict_like(key)/assign:labels lead   1L
+_THIS_ARRAY                                               lead   2L
+DataArray                                                 doc    24L
+DataArray.__init__#param:indexes                          lead   1L
+DataArray.__init__                                        doc    39L
+DataArray.__init__#if:fastpath/else/if:coords is None     lead   1L
+DataArray.__init__#if:fastpath/else/assign:indexes        trail  1L
+DataArray.__init__#assign:self._variable                  lead   1L
+DataArray.__init__#assign:self._indexes                   lead   2L
+DataArray._replace_maybe_drop_dims#if:variable.dims == self.dims and variable.shape == self.shape/elif:variable.dims == self.dims/assign:new_sizes lead   1L
+DataArray._overwrite_indexes#assign:dim_names             lead   1L
+DataArray._to_dataset_split                               doc    1L
+DataArray._to_dataset_whole#assign:variables              lead   2L
+DataArray.to_dataset                                      doc    18L
+DataArray.name~1                                          doc    2L
+DataArray.variable                                        doc    1L
+DataArray.data~1                                          doc    2L
+DataArray.values~1                                        doc    1L
+DataArray.to_index                                        doc    3L
+DataArray.dims~1                                          doc    6L
+DataArray._level_coords                                   doc    3L
+DataArray.__getitem__#if:isinstance(key, str)/else/return lead   1L
+DataArray.__setitem__#if:isinstance(key, str)/else/assign:obj lead   3L
+DataArray.__setitem__#if:isinstance(key, str)/else/assign:key lead   1L
+DataArray._attr_sources                                   doc    2L
+DataArray._item_sources                                   doc    2L
+DataArray.loc                                             doc    2L
+DataArray.attrs~1                                         doc    1L
+DataArray.attrs~2#assign:self.variable.attrs              lead   1L
+DataArray.encoding~1                                      doc    2L
+DataArray.indexes                                         doc    2L
+DataArray.coords                                          doc    2L
+DataArray.reset_coords                                    doc    15L
+DataArray.load                                            doc    17L
+DataArray.compute                                         doc    18L
+DataArray.persist                                         doc    15L
+DataArray.__deepcopy__#return                             lead   2L
+DataArray.__hash__                                        lead   2L
+DataArray.chunks                                          doc    3L
+DataArray.chunk                                           doc    27L
+DataArray.isel                                            doc    29L
+DataArray.isel#assign:variable                            lead   2L
+DataArray.sel                                             doc    73L
+DataArray.head                                            doc    9L
+DataArray.tail                                            doc    9L
+DataArray.thin                                            doc    9L
+DataArray.reindex_like                                    doc    43L
+DataArray.reindex                                         doc    45L
+DataArray.interp_like                                     doc    39L
+DataArray.rename                                          doc    23L
+DataArray.expand_dims                                     doc    34L
+DataArray.reset_index                                     doc    21L
+DataArray.reorder_levels                                  doc    18L
+DataArray.to_unstacked_dataset#assign:data_dict           lead   1L
+DataArray.to_unstacked_dataset#return                     lead   1L
+DataArray.transpose                                       doc    26L
+DataArray.drop_vars                                       doc    16L
+DataArray.drop                                            doc    9L
+DataArray.drop_sel                                        doc    18L
+DataArray.dropna                                          doc    18L
+DataArray.fillna                                          doc    18L
+DataArray.interpolate_na                                  doc    69L
+DataArray.ffill                                           doc    19L
+DataArray.bfill                                           doc    19L
+DataArray.combine_first                                   doc    15L
+DataArray.reduce                                          doc    32L
+DataArray.to_pandas                                       doc    13L
+DataArray.to_pandas#assign:constructors                   lead   2L
+DataArray.to_dataframe                                    doc    28L
+DataArray.to_dataframe#assign:unique_name                 lead   5L
+DataArray.to_series                                       doc    5L
+DataArray.to_masked_array                                 doc    13L
+DataArray.to_masked_array#assign:values                   trail  1L
+DataArray.to_netcdf                                       doc    12L
+DataArray.to_netcdf#if:self.name is None/assign:dataset   lead   1L
+DataArray.to_netcdf#if:self.name is None/elif:self.name in self.coords or self.name in self.dims/assign:dataset lead   2L
+DataArray.to_netcdf#if:self.name is None/else/assign:dataset lead   1L
+DataArray.to_dict                                         doc    18L
+DataArray.from_dict                                       doc    34L
+DataArray.from_series                                     doc    14L
+DataArray.to_cdms2                                        doc    2L
+DataArray.from_cdms2                                      doc    2L
+DataArray.to_iris                                         doc    2L
+DataArray.from_iris                                       doc    2L
+DataArray._all_compat                                     doc    2L
+DataArray.broadcast_equals                                doc    9L
+DataArray.equals                                          doc    14L
+DataArray.identical                                       doc    8L
+DataArray._result_name#assign:other_name                  lead   2L
+DataArray.__rmatmul__#return                              lead   2L
+DataArray._binary_op#param:join                           trail  1L
+DataArray._inplace_binary_op.func#assign:other_coords     lead   4L
+DataArray._title_for_slice                                doc    15L
+DataArray.unify_chunks                                    doc    12L
+DataArray.polyfit                                         doc    48L
+DataArray.str                                             lead   2L
+<module>#call:ops.inject_all_ops_and_reduce_methods       lead   1L

@@ -1,0 +1,15 @@
+sideword/1  xarray/core/dask_array_ops.py  14 records  ~420 tok
+dask_rolling_wrapper                                      doc    2L
+dask_rolling_wrapper#if:axis < 0                          lead   1L
+dask_rolling_wrapper#assign:ag                            lead   1L
+dask_rolling_wrapper#assign:out                           lead   1L
+dask_rolling_wrapper#assign:result                        lead   1L
+rolling_window                                            doc    2L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/assign:offset[ax] lead   1L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/if:cent lead   3L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/if:cent/assign:start/arg:win / 2 trail  1L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/if:pad_size[ax] > 0 lead   3L
+rolling_window#for:ax, win, cent in zip(axis, window, center)/if:pad_size[ax] > 0/if:pad_size[ax] < depth[ax]/assign:drop_size[ax] lead   2L
+rolling_window#assign:a                                   lead   1L
+rolling_window#assign:ag                                  lead   1L
+rolling_window#assign:index                               lead   1L

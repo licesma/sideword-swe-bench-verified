@@ -1,0 +1,22 @@
+sideword/1  xarray/convert.py  21 records  ~410 tok
+<module>                                             doc   2L
+_filter_attrs                                        doc   2L
+from_cdms2                                           doc   2L
+to_cdms2                                             doc   2L
+to_cdms2#import:cdms2                                lead  1L
+to_cdms2#assign:axes                                 lead  1L
+to_cdms2#assign:var                                  lead  1L
+to_cdms2#call:set_cdms2_attrs                        lead  1L
+to_cdms2#if:dataarray.name not in dataarray.coords   lead  1L
+_pick_attrs                                          doc   2L
+_get_iris_args                                       doc   2L
+_get_iris_args#import:cf_units                       lead  1L
+to_iris                                              lead  1L
+to_iris                                              doc   2L
+to_iris#import:iris                                  lead  1L
+_iris_obj_to_attrs                                   doc   2L
+_iris_cell_methods_to_str                            doc   2L
+_name                                                doc   5L
+from_iris                                            doc   2L
+from_iris#assign:cube_data                           lead  1L
+from_iris#if:isinstance(cube_data, dask_array_type)  lead  1L

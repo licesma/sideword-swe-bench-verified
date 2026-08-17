@@ -1,18 +1,3 @@
-"""xarray specific universal functions
-
-Handles unary and binary operations for the following types, in ascending
-priority order:
-- scalars
-- numpy.ndarray
-- dask.array.Array
-- xarray.Variable
-- xarray.DataArray
-- xarray.Dataset
-- xarray.core.groupby.GroupBy
-
-Once NumPy 1.10 comes out with support for overriding ufuncs, this module will
-hopefully no longer be necessary.
-"""
 import textwrap
 import warnings as _warnings
 
@@ -37,7 +22,6 @@ def _dispatch_priority(obj):
 
 
 class _UFuncDispatcher:
-    """Wrapper for dispatching ufuncs."""
 
     def __init__(self, name):
         self._name = name
@@ -61,7 +45,7 @@ class _UFuncDispatcher:
         elif len(args) == 1:
             if isinstance(args[0], _xarray_types):
                 f = args[0]._unary_op(self)
-        else:  # len(args) = 2
+        else:
             p1, p2 = map(_dispatch_priority, args)
             if p1 >= p2:
                 if isinstance(args[0], _xarray_types):

@@ -1,0 +1,37 @@
+sideword/1  xarray/backends/zarr.py  36 records  ~2870 tok
+DIMENSION_KEY                                             lead    1L
+encode_zarr_attr_value                                    doc     10L
+encode_zarr_attr_value#if:isinstance(value, np.ndarray)/elif:isinstance(value, np.generic) lead    1L
+ZarrArrayWrapper.__getitem__#if:isinstance(key, indexing.BasicIndexer)/else post    2L
+_determine_zarr_chunks                                    doc     3L
+_determine_zarr_chunks#if:var_chunks is None and enc_chunks is None lead~1  3L
+_determine_zarr_chunks#if:var_chunks is None and enc_chunks is None lead~2  2L
+_determine_zarr_chunks#if:var_chunks and enc_chunks is None lead    6L
+_determine_zarr_chunks#if:var_chunks and enc_chunks is None/return lead    1L
+_determine_zarr_chunks#if:isinstance(enc_chunks, integer_types) lead    5L
+_determine_zarr_chunks#if:len(enc_chunks_tuple) != ndim/return lead    1L
+_determine_zarr_chunks#if:var_chunks is None              lead    2L
+_determine_zarr_chunks#if:var_chunks and enc_chunks_tuple lead    9L
+_get_zarr_dims_and_attrs#try                              lead    4L
+extract_zarr_variable_encoding                            doc     13L
+encode_zarr_variable                                      lead    2L
+encode_zarr_variable                                      doc     19L
+encode_zarr_variable#assign:coder                         lead    3L
+ZarrStore                                                 doc     2L
+ZarrStore.open_group#if:consolidated/assign:zarr_group    lead    1L
+ZarrStore.open_store_variable#if:getattr(zarr_array, "fill_value") is not None lead    2L
+ZarrStore.store                                           doc     22L
+ZarrStore.store#if:len(existing_variables) > 0/assign:ds  lead    2L
+ZarrStore.set_variables                                   doc     16L
+ZarrStore.set_variables#for:vn, v in variables.items()/if:self.append_dim is not None and self.append_dim in dims/assign:zarr_array lead    1L
+ZarrStore.set_variables#for:vn, v in variables.items()/if:self.append_dim is not None and self.append_dim in dims/elif:name in self.ds/assign:zarr_array lead    1L
+ZarrStore.set_variables#for:vn, v in variables.items()/if:self.append_dim is not None and self.append_dim in dims/else/assign:encoding lead    1L
+ZarrStore.set_variables#for:vn, v in variables.items()/if:self.append_dim is not None and self.append_dim in dims/else/assign:encoded_attrs[DIMENSION_KEY] lead    1L
+open_zarr                                                 doc     76L
+open_zarr#if:"auto_chunk" in kwargs/if:auto_chunk/assign:chunks trail   1L
+open_zarr.maybe_decode_store#return                       lead    1L
+open_zarr#assign:mode                                     lead    2L
+open_zarr#if:not chunks                                   lead    3L
+open_zarr#if:isinstance(chunks, int)                      lead    1L
+open_zarr.get_chunk#if:var.ndim == 1 and var.dims[0] == name lead    1L
+open_zarr.maybe_chunk#if:(var.ndim > 0) and (chunk_spec is not None)/assign:token2 lead    1L

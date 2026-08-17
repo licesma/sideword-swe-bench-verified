@@ -1,0 +1,14 @@
+sideword/1  xarray/core/accessor_dt.py  13 records  ~880 tok
+_season_from_months                                       doc   2L
+_season_from_months#assign:seasons                        lead  1L
+_access_through_cftimeindex                               doc   3L
+_access_through_series                                    doc   3L
+_get_date_field                                           doc   18L
+_round_through_series_or_index                            doc   3L
+_round_field                                              doc   18L
+_strftime_through_cftimeindex                             doc   3L
+_strftime_through_series                                  doc   3L
+Properties.floor                                          doc   13L
+Properties.ceil                                           doc   13L
+Properties.round                                          doc   13L
+CombinedDatetimelikeAccessor.__new__#if:not _contains_datetime_like_objects(obj) lead  4L

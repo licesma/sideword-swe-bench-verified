@@ -7,7 +7,6 @@ from .common import AbstractDataStore, BackendArray
 from .file_manager import CachingFileManager
 from .locks import HDF5_LOCK, NETCDFC_LOCK, combine_locks, ensure_lock
 
-# psuedonetcdf can invoke netCDF libraries internally
 PNETCDF_LOCK = combine_locks([HDF5_LOCK, NETCDFC_LOCK])
 
 
@@ -35,15 +34,12 @@ class PncArrayWrapper(BackendArray):
 
 
 class PseudoNetCDFDataStore(AbstractDataStore):
-    """Store for accessing datasets via PseudoNetCDF
-    """
 
     @classmethod
     def open(cls, filename, lock=None, mode=None, **format_kwargs):
         from PseudoNetCDF import pncopen
 
         keywords = {"kwargs": format_kwargs}
-        # only include mode if explicitly passed
         if mode is not None:
             keywords["mode"] = mode
 

@@ -1,0 +1,11 @@
+sideword/1  xarray/backends/h5netcdf_.py  10 records  ~360 tok
+H5NetCDFArrayWrapper._getitem#assign:key                  lead  2L
+_read_attributes#assign:attrs                             lead  3L
+H5NetCDFStore                                             doc   2L
+H5NetCDFStore._filename                                   lead  2L
+H5NetCDFStore.open_store_variable#assign:encoding         lead  1L
+H5NetCDFStore.open_store_variable#if:var.compression == "gzip" lead  2L
+H5NetCDFStore.open_store_variable#assign:encoding["source"] lead  1L
+H5NetCDFStore.open_store_variable#if:vlen_dtype is str/elif:vlen_dtype is not None/pass lead  1L
+H5NetCDFStore.prepare_variable#if:encoding.pop("zlib", False) lead  3L
+H5NetCDFStore.prepare_variable#if:variable.shape          lead  1L

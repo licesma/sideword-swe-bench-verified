@@ -66,103 +66,6 @@ def concat(
     join="outer",
     combine_attrs="override",
 ):
-    """Concatenate xarray objects along a new or existing dimension.
-
-    Parameters
-    ----------
-    objs : sequence of Dataset and DataArray
-        xarray objects to concatenate together. Each object is expected to
-        consist of variables and coordinates with matching shapes except for
-        along the concatenated dimension.
-    dim : str or DataArray or pandas.Index
-        Name of the dimension to concatenate along. This can either be a new
-        dimension name, in which case it is added along axis=0, or an existing
-        dimension name, in which case the location of the dimension is
-        unchanged. If dimension is provided as a DataArray or Index, its name
-        is used as the dimension to concatenate along and the values are added
-        as a coordinate.
-    data_vars : {"minimal", "different", "all"} or list of str, optional
-        These data variables will be concatenated together:
-          * "minimal": Only data variables in which the dimension already
-            appears are included.
-          * "different": Data variables which are not equal (ignoring
-            attributes) across all datasets are also concatenated (as well as
-            all for which dimension already appears). Beware: this option may
-            load the data payload of data variables into memory if they are not
-            already loaded.
-          * "all": All data variables will be concatenated.
-          * list of str: The listed data variables will be concatenated, in
-            addition to the "minimal" data variables.
-
-        If objects are DataArrays, data_vars must be "all".
-    coords : {"minimal", "different", "all"} or list of str, optional
-        These coordinate variables will be concatenated together:
-          * "minimal": Only coordinates in which the dimension already appears
-            are included.
-          * "different": Coordinates which are not equal (ignoring attributes)
-            across all datasets are also concatenated (as well as all for which
-            dimension already appears). Beware: this option may load the data
-            payload of coordinate variables into memory if they are not already
-            loaded.
-          * "all": All coordinate variables will be concatenated, except
-            those corresponding to other dimensions.
-          * list of str: The listed coordinate variables will be concatenated,
-            in addition to the "minimal" coordinates.
-    compat : {"identical", "equals", "broadcast_equals", "no_conflicts", "override"}, optional
-        String indicating how to compare non-concatenated variables of the same name for
-        potential conflicts. This is passed down to merge.
-
-        - "broadcast_equals": all values must be equal when variables are
-          broadcast against each other to ensure common dimensions.
-        - "equals": all values and dimensions must be the same.
-        - "identical": all values, dimensions and attributes must be the
-          same.
-        - "no_conflicts": only values which are not null in both datasets
-          must be equal. The returned dataset then contains the combination
-          of all non-null values.
-        - "override": skip comparing and pick variable from first dataset
-    positions : None or list of integer arrays, optional
-        List of integer arrays which specifies the integer positions to which
-        to assign each dataset along the concatenated dimension. If not
-        supplied, objects are concatenated in the provided order.
-    fill_value : scalar, optional
-        Value to use for newly missing values
-    join : {"outer", "inner", "left", "right", "exact"}, optional
-        String indicating how to combine differing indexes
-        (excluding dim) in objects
-
-        - "outer": use the union of object indexes
-        - "inner": use the intersection of object indexes
-        - "left": use indexes from the first object with each dimension
-        - "right": use indexes from the last object with each dimension
-        - "exact": instead of aligning, raise `ValueError` when indexes to be
-          aligned are not equal
-        - "override": if indexes are of same size, rewrite indexes to be
-          those of the first object with that dimension. Indexes for the same
-          dimension must have the same size in all objects.
-    combine_attrs : {"drop", "identical", "no_conflicts", "override"}, \
-                    default: "override"
-        String indicating how to combine attrs of the objects being merged:
-
-        - "drop": empty attrs on returned Dataset.
-        - "identical": all attrs must be the same on every object.
-        - "no_conflicts": attrs from all objects are combined, any that have
-          the same name must also have the same value.
-        - "override": skip comparing and copy attrs from the first dataset to
-          the result.
-
-    Returns
-    -------
-    concatenated : type of objs
-
-    See also
-    --------
-    merge
-    auto_combine
-    """
-    # TODO: add ignore_index arguments copied from pandas.concat
-    # TODO: support concatenating scalar coordinates even if the concatenated
-    # dimension already exists
     from .dataarray import DataArray
     from .dataset import Dataset
 
@@ -192,10 +95,6 @@ def concat(
 
 
 def _calc_concat_dim_coord(dim):
-    """
-    Infer the dimension name and 1d coordinate variable (if appropriate)
-    for concatenating along the new dimension.
-    """
     from .dataarray import DataArray
 
     if isinstance(dim, str):
@@ -216,10 +115,6 @@ def _calc_concat_dim_coord(dim):
 
 
 def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
-    """
-    Determine which dataset variables need to be concatenated in the result,
-    """
-    # Return values
     concat_over = set()
     equals = {}
 
@@ -246,7 +141,6 @@ def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
                         "Cannot specify both %s='different' and compat='override'."
                         % subset
                     )
-                # all nonindexes that are not the same in each dataset
                 for k in getattr(datasets[0], subset):
                     if k not in concat_over:
                         equals[k] = None
@@ -257,8 +151,6 @@ def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
                                 variables.append(ds.variables[k])
 
                         if len(variables) == 1:
-                            # coords="different" doesn't make sense when only one object
-                            # contains a particular variable.
                             break
                         elif len(variables) != len(datasets) and opt == "different":
                             raise ValueError(
@@ -267,27 +159,18 @@ def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
                                 "specify coords='minimal'."
                             )
 
-                        # first check without comparing values i.e. no computes
                         for var in variables[1:]:
                             equals[k] = getattr(variables[0], compat)(
                                 var, equiv=lazy_array_equiv
                             )
                             if equals[k] is not True:
-                                # exit early if we know these are not equal or that
-                                # equality cannot be determined i.e. one or all of
-                                # the variables wraps a numpy array
                                 break
 
                         if equals[k] is False:
                             concat_over.add(k)
 
                         elif equals[k] is None:
-                            # Compare the variable of all datasets vs. the one
-                            # of the first dataset. Perform the minimum amount of
-                            # loads in order to avoid multiple loads from disk
-                            # while keeping the RAM footprint low.
                             v_lhs = datasets[0].variables[k].load()
-                            # We'll need to know later on if variables are equal.
                             computed = []
                             for ds_rhs in datasets[1:]:
                                 v_rhs = ds_rhs.variables[k].compute()
@@ -295,8 +178,6 @@ def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
                                 if not getattr(v_lhs, compat)(v_rhs):
                                     concat_over.add(k)
                                     equals[k] = False
-                                    # computed variables are not to be re-computed
-                                    # again in the future
                                     for ds, v in zip(datasets[1:], computed):
                                         ds.variables[k].data = v.data
                                     break
@@ -331,16 +212,15 @@ def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
     return concat_over, equals, concat_dim_lengths
 
 
-# determine dimensional coordinate names and a dict mapping name to DataArray
 def _parse_datasets(
     datasets: Iterable["Dataset"],
 ) -> Tuple[Dict[Hashable, Variable], Dict[Hashable, int], Set[Hashable], Set[Hashable]]:
 
     dims: Set[Hashable] = set()
     all_coord_names: Set[Hashable] = set()
-    data_vars: Set[Hashable] = set()  # list of data_vars
-    dim_coords: Dict[Hashable, Variable] = {}  # maps dim name to variable
-    dims_sizes: Dict[Hashable, int] = {}  # shared dimension sizes to expand variables
+    data_vars: Set[Hashable] = set()
+    dim_coords: Dict[Hashable, Variable] = {}
+    dims_sizes: Dict[Hashable, int] = {}
 
     for ds in datasets:
         dims_sizes.update(ds.dims)
@@ -366,13 +246,9 @@ def _dataset_concat(
     join: str = "outer",
     combine_attrs: str = "override",
 ) -> "Dataset":
-    """
-    Concatenate a sequence of datasets along a new or existing dimension
-    """
     from .dataset import Dataset
 
     dim, coord = _calc_concat_dim_coord(dim)
-    # Make sure we're working on a copy (we'll be loading variables)
     datasets = [ds.copy() for ds in datasets]
     datasets = align(
         *datasets, join=join, copy=False, exclude=[dim], fill_value=fill_value
@@ -387,20 +263,16 @@ def _dataset_concat(
         raise ValueError(
             "%r is a coordinate in some datasets but not others." % both_data_and_coords
         )
-    # we don't want the concat dimension in the result dataset yet
     dim_coords.pop(dim, None)
     dims_sizes.pop(dim, None)
 
-    # case where concat dimension is a coordinate or data_var but not a dimension
     if (dim in coord_names or dim in data_names) and dim not in dim_names:
         datasets = [ds.expand_dims(dim) for ds in datasets]
 
-    # determine which variables to concatentate
     concat_over, equals, concat_dim_lengths = _calc_concat_over(
         datasets, dim, dim_names, data_vars, coords, compat
     )
 
-    # determine which variables to merge, and then merge them according to compat
     variables_to_merge = (coord_names | data_names) - concat_over - dim_names
 
     result_vars = {}
@@ -422,21 +294,14 @@ def _dataset_concat(
         result_vars = {}
     result_vars.update(dim_coords)
 
-    # assign attrs and encoding from first dataset
     result_attrs = merge_attrs([ds.attrs for ds in datasets], combine_attrs)
     result_encoding = datasets[0].encoding
 
-    # check that global attributes are fixed across all datasets if necessary
     for ds in datasets[1:]:
         if compat == "identical" and not utils.dict_equiv(ds.attrs, result_attrs):
             raise ValueError("Dataset global attributes not equal.")
 
-    # we've already verified everything is consistent; now, calculate
-    # shared dimension sizes so we can expand the necessary variables
     def ensure_common_dims(vars):
-        # ensure each variable with the given name shares the same
-        # dimensions and the same shape for all of them except along the
-        # concat dimension
         common_dims = tuple(pd.unique([d for v in vars for d in v.dims]))
         if dim not in common_dims:
             common_dims = (dim,) + common_dims
@@ -446,8 +311,6 @@ def _dataset_concat(
                 var = var.set_dims(common_dims, common_shape)
             yield var
 
-    # stack up each variable to fill-out the dataset (in order)
-    # n.b. this loop preserves variable order, needed for groupby.
     for k in datasets[0].variables:
         if k in concat_over:
             try:
@@ -471,7 +334,6 @@ def _dataset_concat(
     result = result.drop_vars(unlabeled_dims, errors="ignore")
 
     if coord is not None:
-        # add concat dimension last to ensure that its in the final Dataset
         result[coord.name] = coord
 
     return result

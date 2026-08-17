@@ -14,19 +14,12 @@ except ImportError:
 
 
 def _replace_nan(a, val):
-    """
-    replace nan in a by val, and returns the replaced array and the nan
-    position
-    """
     mask = isnull(a)
     return where_method(val, mask, a), mask
 
 
 def _maybe_null_out(result, axis, mask, min_count=1):
-    """
-    xarray version of pandas.core.nanops._maybe_null_out
-    """
-    if hasattr(axis, "__len__"):  # if tuple or list
+    if hasattr(axis, "__len__"):
         raise ValueError(
             "min_count is not available for reduction with more than one dimensions."
         )
@@ -47,14 +40,10 @@ def _maybe_null_out(result, axis, mask, min_count=1):
 
 
 def _nan_argminmax_object(func, fill_value, value, axis=None, **kwargs):
-    """ In house nanargmin, nanargmax for object arrays. Always return integer
-    type
-    """
     valid_count = count(value, axis=axis)
     value = fillna(value, fill_value)
     data = _dask_or_eager_func(func)(value, axis=axis, **kwargs)
 
-    # TODO This will evaluate dask arrays and might be costly.
     if (valid_count == 0).any():
         raise ValueError("All-NaN slice encountered")
 
@@ -62,14 +51,11 @@ def _nan_argminmax_object(func, fill_value, value, axis=None, **kwargs):
 
 
 def _nan_minmax_object(func, fill_value, value, axis=None, **kwargs):
-    """ In house nanmin and nanmax for object array """
     valid_count = count(value, axis=axis)
     filled_value = fillna(value, fill_value)
     data = getattr(np, func)(filled_value, axis=axis, **kwargs)
-    if not hasattr(data, "dtype"):  # scalar case
+    if not hasattr(data, "dtype"):
         data = fill_value if valid_count == 0 else data
-        # we've computed a single min, max value of type object.
-        # don't let np.array turn a tuple back into an array
         return utils.to_0d_object_array(data)
     return where_method(data, valid_count != 0)
 
@@ -118,13 +104,10 @@ def nansum(a, axis=None, dtype=None, out=None, min_count=None):
 
 
 def _nanmean_ddof_object(ddof, value, axis=None, dtype=None, **kwargs):
-    """ In house nanmean. ddof argument will be used in _nanvar method """
     from .duck_array_ops import _dask_or_eager_func, count, fillna, where_method
 
     valid_count = count(value, axis=axis)
     value = fillna(value, 0)
-    # As dtype inference is impossible for object dtype, we assume float
-    # https://github.com/dask/dask/issues/3162
     if dtype is None and value.dtype.kind == "O":
         dtype = value.dtype if value.dtype.kind in ["cf"] else float
 
@@ -144,10 +127,6 @@ def nanmean(a, axis=None, dtype=None, out=None):
 
 
 def nanmedian(a, axis=None, out=None):
-    # The dask algorithm works by rechunking to one chunk along axis
-    # Make sure we trigger the dask error when passing all dimensions
-    # so that we don't rechunk the entire array to one chunk and
-    # possibly blow memory
     if axis is not None and len(np.atleast_1d(axis)) == a.ndim:
         axis = None
     return _dask_or_eager_func(

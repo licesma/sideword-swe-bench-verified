@@ -1,0 +1,10 @@
+sideword/1  xarray/util/print_versions.py  9 records  ~330 tok
+<module>                                                  doc   1L
+get_sys_info                                              doc   1L
+get_sys_info#assign:commit                                lead  1L
+get_sys_info#try/call:blob.extend/arg:[ ("python", sys.version), ("python-bits", struct.calcsize("P") * 8), ("OS", "%s" % (sysname)), ("OS-release", "%s" % (release)), ("machine", "%s" % (machine)), ("processor", "%s" % (processor)), ("byteorder", "%s" % sys.byteorder), ("LC_ALL", "%s" % os.environ.get("LC_ALL", "None")), ("LANG", "%s" % os.environ.get("LANG", "None")), ("LOCALE", "%s.%s" % locale.getlocale()), ]/item:("machine", "%s" % (machine)) lead  1L
+show_versions                                             doc   7L
+show_versions#assign:deps/item:("xarray", lambda mod: mod.__version__) lead  1L
+show_versions#assign:deps/item:("netCDF4", lambda mod: mod.__version__) lead  1L
+show_versions#assign:deps/item:("setuptools", lambda mod: mod.__version__) lead  1L
+show_versions#assign:deps/item:("IPython", lambda mod: mod.__version__) lead  1L

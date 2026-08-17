@@ -1,0 +1,4 @@
+sideword/1  xarray/core/pycompat.py  3 records  ~60 tok
+<module>#try~1/import:dask.array  lead  1L
+<module>#try~2/import:sparse      lead  1L
+<module>#try~3/import:cupy        lead  1L

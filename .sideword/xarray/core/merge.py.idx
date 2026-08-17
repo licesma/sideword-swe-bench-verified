@@ -1,0 +1,31 @@
+sideword/1  xarray/core/merge.py  30 records  ~2090 tok
+broadcast_dimension_size                                  doc    4L
+MergeError                                                doc    2L
+MergeError                                                post   2L
+unique_variable                                           doc    22L
+unique_variable#if:equals is None/for:var in variables[1:] lead   1L
+unique_variable#if:equals is None/if:equals is None/assign:out lead   1L
+merge_collected                                           doc    15L
+merge_collected#for:name, elements_list in grouped.items()/if:name in prioritized/else/if:indexed_elements/assign:variable, index lead   3L
+merge_collected#for:name, elements_list in grouped.items()/if:name in prioritized/else/if:indexed_elements/else/try/except:MergeError/if:compat != "minimal"/raise lead   2L
+collect_variables_and_indexes                             doc    9L
+collect_variables_and_indexes#for:mapping in list_of_mappings/for:name, variable in mapping.items()/if:isinstance(variable, DataArray)/assign:coords trail  1L
+collect_variables_and_indexes#for:mapping in list_of_mappings/for:name, variable in mapping.items()/if:isinstance(variable, DataArray)/call:coords.pop lead   1L
+collect_from_coordinates                                  doc    1L
+merge_coordinates_without_align                           doc    5L
+determine_coords                                          doc    14L
+determine_coords#for:mapping in list_of_mappings/if:isinstance(mapping, Dataset)/else/for:name, var in mapping.items()/if:isinstance(var, DataArray)/assign:coords/arg:var._coords trail  1L
+determine_coords#for:mapping in list_of_mappings/if:isinstance(mapping, Dataset)/else/for:name, var in mapping.items()/if:isinstance(var, DataArray)/call:coords.discard lead   1L
+coerce_pandas_values                                      doc    13L
+_get_priority_vars_and_indexes                            doc    19L
+merge_coords                                              doc    6L
+merge_data_and_coords                                     doc    1L
+_extract_indexes_from_coords                              doc    1L
+assert_valid_explicit_coords                              doc    5L
+merge_attrs                                               doc    2L
+merge_attrs#if:not variable_attrs/return                  lead   1L
+merge_core                                                doc    38L
+dataset_merge_method                                      doc    2L
+dataset_merge_method#returns                              post   3L
+dataset_update_method                                     doc    6L
+dataset_update_method#if:not isinstance(other, Dataset)/for:key, value in other.items()/if:isinstance(value, DataArray)/assign:coord_names lead   1L

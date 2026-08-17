@@ -1,0 +1,14 @@
+sideword/1  xarray/core/weighted.py  13 records  ~550 tok
+Weighted                                                  doc   10L
+Weighted.__init__~3                                       doc   17L
+Weighted._reduce                                          doc   4L
+Weighted._reduce#if:dim is None                           lead  1L
+Weighted._reduce#if:skipna or (skipna is None and da.dtype.kind in "cfO") lead  1L
+Weighted._reduce#return                                   lead  3L
+Weighted._sum_of_weights                                  doc   1L
+Weighted._sum_of_weights#assign:mask                      lead  1L
+Weighted._sum_of_weights#if:self.weights.dtype == bool    lead  2L
+Weighted._sum_of_weights#assign:valid_weights             lead  1L
+Weighted._weighted_sum                                    doc   1L
+Weighted._weighted_mean                                   doc   1L
+Weighted.__repr__                                         doc   1L

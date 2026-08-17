@@ -1,0 +1,54 @@
+sideword/1  xarray/core/accessor_str.py  53 records  ~5020 tok
+<module>                                                  lead~1  2L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  2L
+<module>                                                  lead~5  3L
+<module>#import:codecs                                    lead~1  2L
+<module>#import:codecs                                    lead~2  4L
+<module>#import:codecs                                    lead~3  3L
+<module>#import:codecs                                    lead~4  11L
+StringAccessor._apply#if:dtype is None                    lead    1L
+StringAccessor.len                                        doc     7L
+StringAccessor.get                                        doc     15L
+StringAccessor.slice                                      doc     16L
+StringAccessor.slice_replace                              doc     21L
+StringAccessor.capitalize                                 doc     7L
+StringAccessor.lower                                      doc     7L
+StringAccessor.swapcase                                   doc     7L
+StringAccessor.title                                      doc     7L
+StringAccessor.upper                                      doc     7L
+StringAccessor.isalnum                                    doc     8L
+StringAccessor.isalpha                                    doc     8L
+StringAccessor.isdecimal                                  doc     8L
+StringAccessor.isdigit                                    doc     8L
+StringAccessor.islower                                    doc     8L
+StringAccessor.isnumeric                                  doc     8L
+StringAccessor.isspace                                    doc     8L
+StringAccessor.istitle                                    doc     8L
+StringAccessor.isupper                                    doc     8L
+StringAccessor.count                                      doc     19L
+StringAccessor.startswith                                 doc     14L
+StringAccessor.endswith                                   doc     14L
+StringAccessor.pad                                        doc     18L
+StringAccessor.center                                     doc     15L
+StringAccessor.ljust                                      doc     15L
+StringAccessor.rjust                                      doc     15L
+StringAccessor.zfill                                      doc     17L
+StringAccessor.contains                                   doc     26L
+StringAccessor.match                                      doc     16L
+StringAccessor.strip                                      doc     19L
+StringAccessor.lstrip                                     doc     17L
+StringAccessor.rstrip                                     doc     17L
+StringAccessor.wrap                                       doc     17L
+StringAccessor.translate                                  doc     15L
+StringAccessor.repeat                                     doc     13L
+StringAccessor.find                                       doc     20L
+StringAccessor.rfind                                      doc     18L
+StringAccessor.index                                      doc     21L
+StringAccessor.rindex                                     doc     19L
+StringAccessor.replace                                    doc     32L
+StringAccessor.replace#if:regex/if:is_compiled_re/else/if:case is None lead    2L
+StringAccessor.replace#if:regex/if:is_compiled_re/else/if:case is False lead    1L
+StringAccessor.decode                                     doc     12L
+StringAccessor.encode                                     doc     12L

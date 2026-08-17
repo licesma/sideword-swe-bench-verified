@@ -1,0 +1,180 @@
+sideword/1  xarray/core/dataset.py  179 records  ~20130 tok
+_DATETIMEINDEX_COMPONENTS                                 lead   1L
+_get_virtual_variable                                     doc    3L
+calculate_dimensions                                      doc    5L
+merge_indexes                                             doc    5L
+merge_indexes#for:dim, var_names in indexes.items()/if:not len(names) and len(var_names) == 1/else trail  1L
+merge_indexes#for:k, v in new_variables.items()           lead   1L
+split_indexes                                             doc    5L
+as_dataset                                                doc    5L
+DataVariables._ipython_key_completions_                   doc    1L
+Dataset                                                   doc    12L
+Dataset.__init__#param:data_vars                          lead   2L
+Dataset.__init__                                          doc    49L
+Dataset.__init__#if:data_vars is None                     lead   1L
+Dataset.load_store                                        doc    3L
+Dataset.variables                                         doc    7L
+Dataset.attrs~1                                           doc    2L
+Dataset.encoding~1                                        doc    2L
+Dataset.dims                                              doc    8L
+Dataset.sizes                                             doc    11L
+Dataset.load                                              doc    18L
+Dataset.load#assign:lazy_data                             lead   1L
+Dataset.load#if:lazy_data/assign:evaluated_data           lead   1L
+Dataset.load#for:k, v in self.variables.items()           lead   1L
+Dataset.compute                                           doc    18L
+Dataset._persist_inplace                                  doc    2L
+Dataset._persist_inplace#assign:lazy_data                 lead   1L
+Dataset._persist_inplace#if:lazy_data/assign:evaluated_data lead   1L
+Dataset.persist                                           doc    17L
+Dataset._construct_direct                                 doc    3L
+Dataset._replace                                          doc    8L
+Dataset._replace_with_new_dims                            doc    1L
+Dataset._replace_vars_and_dims                            doc    5L
+Dataset._overwrite_indexes#assign:dim_names               lead   1L
+Dataset._level_coords                                     doc    3L
+Dataset._copy_listed                                      doc    3L
+Dataset._construct_dataarray                              doc    2L
+Dataset.__deepcopy__#return                               lead   2L
+Dataset._attr_sources                                     doc    2L
+Dataset._item_sources                                     doc    2L
+Dataset.__contains__                                      doc    3L
+Dataset.loc                                               doc    3L
+Dataset.__getitem__~1#decorator:overload                  lead   1L
+Dataset.__getitem__~4                                     doc    5L
+Dataset.__setitem__                                       doc    10L
+Dataset.__delitem__                                       doc    2L
+Dataset.__hash__                                          lead   2L
+Dataset._all_compat                                       doc    2L
+Dataset._all_compat.compat                                lead   2L
+Dataset.broadcast_equals                                  doc    12L
+Dataset.equals                                            doc    14L
+Dataset.identical                                         doc    8L
+Dataset.indexes                                           doc    2L
+Dataset.coords                                            doc    3L
+Dataset.data_vars                                         doc    2L
+Dataset.set_coords                                        doc    15L
+Dataset.set_coords#call:_check_inplace                    lead   4L
+Dataset.reset_coords                                      doc    15L
+Dataset.dump_to_store                                     doc    2L
+Dataset.dump_to_store#call:dump_to_store                  lead   2L
+Dataset.to_netcdf                                         doc    67L
+Dataset.to_zarr                                           doc    48L
+Dataset.to_zarr#if:mode not in ["w", "w-", "a"]/raise:ValueError lead   1L
+Dataset.info                                              doc    13L
+Dataset.chunks                                            doc    3L
+Dataset.chunk                                             doc    27L
+Dataset.chunk.maybe_chunk#if:var.ndim > 0/assign:token2   lead   3L
+Dataset._validate_indexers                                doc    6L
+Dataset._validate_indexers#for:k, v in indexers.items()   lead   1L
+Dataset._validate_interp_indexers                         doc    2L
+Dataset._validate_interp_indexers#for:k, v in self._validate_indexers(indexers)/if:isinstance(v, Variable)/elif:isinstance(v, np.ndarray)/if:v.ndim == 0/else/raise:AssertionError trail  1L
+Dataset._get_indexers_coords_and_indexes                  doc    5L
+Dataset._get_indexers_coords_and_indexes#for:k, v in indexers.items()/if:isinstance(v, DataArray)/if:v.dtype.kind == "b"/if:v.ndim != 1 trail  1L
+Dataset._get_indexers_coords_and_indexes#for:k, v in indexers.items()/if:isinstance(v, DataArray)/if:v.dtype.kind == "b"/assign:v_coords lead   2L
+Dataset._get_indexers_coords_and_indexes#assign:coords, indexes lead   3L
+Dataset._get_indexers_coords_and_indexes#assign:attached_coords lead   1L
+Dataset.isel                                              doc    45L
+Dataset.isel#assign:indexers~2                            lead   2L
+Dataset._isel_fancy#assign:indexers_list                  lead   2L
+Dataset._isel_fancy#for:name, var in self.variables.items()/if:drop and name in var_indexers/continue trail  1L
+Dataset._isel_fancy#assign:coord_vars, new_indexes        lead   1L
+Dataset.sel                                               doc    61L
+Dataset.head                                              doc    20L
+Dataset.tail                                              doc    20L
+Dataset.thin                                              doc    20L
+Dataset.broadcast_like                                    doc    11L
+Dataset.reindex_like                                      doc    43L
+Dataset._reindex                                          doc    3L
+Dataset.interp                                            doc    40L
+Dataset.interp#if:coords/assign:sdims                     lead   3L
+Dataset.interp.maybe_variable#try                         lead   1L
+Dataset.interp._validate_interp_indexer#if:_contains_datetime_like_objects( x ) and not _contains_datetime_like_objects(new_x) lead   3L
+Dataset.interp#for:name, var in obj._variables.items()/if:var.dtype.kind in "uifc"/elif:all(d not in indexers for d in var.dims)/assign:variables[name] lead   1L
+Dataset.interp#call:variables.update~1                    lead   1L
+Dataset.interp#assign:coord_vars, new_indexes             lead   1L
+Dataset.interp_like                                       doc    38L
+Dataset.interp_like#if:object_coords/assign:ds            lead   2L
+Dataset._rename_vars                                      lead   1L
+Dataset.rename                                            doc    23L
+Dataset.rename_dims                                       doc    24L
+Dataset.rename_vars                                       doc    23L
+Dataset.swap_dims#call:_check_inplace                     lead   2L
+Dataset.swap_dims#for:k, v in self.variables.items()/if:k in result_dims/if:k in self.indexes/else/if:new_index.nlevels == 1/assign:new_index lead   1L
+Dataset.expand_dims                                       doc    33L
+Dataset.expand_dims#if:dim is None/elif:isinstance(dim, Mapping)/assign:dim lead   2L
+Dataset.expand_dims#for:k, v in dim.items()               lead   2L
+Dataset.expand_dims#for:k, v in dim.items()/if:hasattr(v, "__iter__")/assign:variables[k] lead   4L
+Dataset.expand_dims#for:k, v in dim.items()/if:hasattr(v, "__iter__")/elif:isinstance(v, int)/pass trail  1L
+Dataset.expand_dims#for:k, v in self._variables.items()/if:k not in dim/if:k in coord_names trail  1L
+Dataset.expand_dims#for:k, v in self._variables.items()/if:k not in dim/if:k in coord_names/else/assign:zip_axis_dim lead   2L
+Dataset.expand_dims#for:k, v in self._variables.items()/if:k not in dim/else/assign:variables[k] lead   2L
+Dataset.reset_index                                       doc    20L
+Dataset.reorder_levels                                    doc    18L
+Dataset._stack_once#assign:levels                         lead   1L
+Dataset.stack                                             doc    27L
+Dataset.to_stacked_array.ensure_stackable#assign:expand_dims~2 lead   1L
+Dataset.to_stacked_array#assign:stackable_vars            lead   1L
+Dataset.to_stacked_array#assign:idx                       lead   3L
+Dataset._unstack_once#if:index.equals(full_idx)           lead   1L
+Dataset.unstack                                           doc    25L
+Dataset.update                                            doc    25L
+Dataset.merge                                             doc    49L
+Dataset.drop_vars                                         doc    16L
+Dataset.drop_vars#if:is_scalar(names) or not isinstance(names, Iterable) lead   1L
+Dataset.drop                                              doc    9L
+Dataset.drop_sel#for:dim, labels_for_dim in labels.items()/if:utils.is_scalar(labels_for_dim) lead   2L
+Dataset.drop_dims                                         doc    22L
+Dataset.transpose                                         doc    28L
+Dataset.dropna                                            doc    21L
+Dataset.dropna#param:subset                               post   3L
+Dataset.interpolate_na                                    doc    66L
+Dataset.ffill                                             doc    19L
+Dataset.bfill                                             doc    19L
+Dataset.combine_first                                     doc    15L
+Dataset.reduce                                            doc    30L
+Dataset.reduce#for:name, var in self._variables.items()/if:name in self.coords/else/if:not numeric_only or np.issubdtype(var.dtype, np.number) or (var.dtype == np.bool_)/if:len(reduce_dims) == 1/assign:(reduce_dims,) lead   2L
+Dataset.reduce#for:name, var in self._variables.items()/if:name in self.coords/else/if:not numeric_only or np.issubdtype(var.dtype, np.number) or (var.dtype == np.bool_)/if:len(reduce_dims) == 1/elif:len(reduce_dims) == var.ndim/assign:reduce_dims lead   3L
+Dataset.apply                                             doc    7L
+Dataset.assign#assign:results                             lead   1L
+Dataset.assign#call:data.update                           lead   1L
+Dataset.to_array                                          doc    17L
+Dataset._normalize_dim_order                              doc    15L
+Dataset.to_dataframe                                      doc    25L
+Dataset._set_sparse_data_from_dataframe#for:name, values in arrays/assign:dtype, fill_value lead   4L
+Dataset._set_numpy_data_from_dataframe#assign:missing_values lead   3L
+Dataset._set_numpy_data_from_dataframe#for:name, values in arrays/if:missing_values lead   3L
+Dataset._set_numpy_data_from_dataframe#for:name, values in arrays/if:missing_values/else/assign:data lead   5L
+Dataset.from_dataframe                                    doc    28L
+Dataset.from_dataframe#param:cls                          post   3L
+Dataset.from_dataframe#assign:arrays                      lead   4L
+Dataset.to_dask_dataframe                                 doc    27L
+Dataset.to_dask_dataframe#for:name in columns/try/except:KeyError/assign:size lead   1L
+Dataset.to_dask_dataframe#for:name in columns/if:isinstance(var, IndexVariable) lead   1L
+Dataset.to_dask_dataframe#if:set_index/if:len(dim_order) == 1/else/assign:df lead   2L
+Dataset.to_dict                                           doc    18L
+Dataset.from_dict                                         doc    42L
+Dataset.from_dict#assign:coords                           lead   1L
+Dataset._inplace_binary_op.func#if:isinstance(other, (DataArray, Dataset)) lead   2L
+Dataset._calculate_binary_op#if:utils.is_dict_like(other) and not isinstance(other, Dataset)/assign:new_data_vars lead   2L
+Dataset.diff#assign:kwargs_start                          lead   1L
+Dataset.diff#if:label == "upper"                          lead   1L
+Dataset.sortby                                            doc    31L
+Dataset.quantile#for:name, var in self.variables.items()/if:reduce_dims or not var.dims/if:name not in self.coords/if:not numeric_only or np.issubdtype(var.dtype, np.number) or var.dtype == np.bool_/if:len(reduce_dims) == var.ndim/assign:reduce_dims lead   3L
+Dataset.quantile#assign:coord_names                       lead   1L
+Dataset.rank                                              doc    27L
+Dataset.differentiate                                     doc    25L
+Dataset.differentiate#if:_contains_datetime_like_objects(coord_var)/if:coord_var.dtype.kind in "mM" and datetime_unit is None/elif:datetime_unit is None/assign:datetime_unit trail  1L
+Dataset._integrate_one#if:_contains_datetime_like_objects(coord_var)/if:coord_var.dtype.kind in "mM" and datetime_unit is None/elif:datetime_unit is None/assign:datetime_unit trail  1L
+Dataset.unify_chunks                                      doc    12L
+Dataset.unify_chunks#try/except:ValueError                trail  1L
+Dataset.unify_chunks#try/else/return                      lead   1L
+Dataset.unify_chunks#import:dask.array                    lead   2L
+Dataset.polyfit                                           doc    49L
+Dataset.polyfit#if:w is not None                          lead   1L
+Dataset.polyfit#assign:scale                              lead   1L
+Dataset.polyfit#for:name, da in self.data_vars.items()/if:isinstance(name, str)/else/assign:name lead   1L
+Dataset.argmin                                            doc    35L
+Dataset.argmin#if:dim is None or axis is not None or (not isinstance(dim, Sequence) and dim is not ...) or isinstance(dim, str)/assign:argmin_func lead   2L
+Dataset.argmax                                            doc    35L
+Dataset.argmax#if:dim is None or axis is not None or (not isinstance(dim, Sequence) and dim is not ...) or isinstance(dim, str)/assign:argmax_func lead   2L

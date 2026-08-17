@@ -18,10 +18,6 @@ os.environ["HDF5_USE_FILE_LOCKING"] = "FALSE"
 
 
 class IOSingleNetCDF:
-    """
-    A few examples that benchmark reading/writing a single netCDF file with
-    xarray
-    """
 
     timeout = 300.0
     repeat = 1
@@ -29,7 +25,6 @@ class IOSingleNetCDF:
 
     def make_ds(self):
 
-        # single Dataset
         self.ds = xr.Dataset()
         self.nt = 1000
         self.nx = 90
@@ -220,10 +215,6 @@ class IOReadSingleNetCDF3Dask(IOReadSingleNetCDF4Dask):
 
 
 class IOMultipleNetCDF:
-    """
-    A few examples that benchmark reading/writing multiple netCDF files with
-    xarray
-    """
 
     timeout = 300.0
     repeat = 1
@@ -231,7 +222,6 @@ class IOMultipleNetCDF:
 
     def make_ds(self, nfiles=10):
 
-        # multiple Dataset
         self.ds = xr.Dataset()
         self.nt = 1000
         self.nx = 90

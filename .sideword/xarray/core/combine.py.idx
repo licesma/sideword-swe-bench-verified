@@ -1,0 +1,30 @@
+sideword/1  xarray/core/combine.py  29 records  ~1540 tok
+_infer_tile_ids_from_nested_list                          doc   20L
+_infer_concat_order_from_coords#assign:ds0                lead  1L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0 lead  1L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/assign:indexes lead  1L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/if:not all(index.equals(indexes[0]) for index in indexes[1:]) lead  2L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/if:not all(index.equals(indexes[0]) for index in indexes[1:])/call:concat_dims.append lead  1L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/if:not all(index.equals(indexes[0]) for index in indexes[1:])/if:any(index.size == 0 for index in indexes) lead  2L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/if:not all(index.equals(indexes[0]) for index in indexes[1:])/assign:series lead  4L
+_infer_concat_order_from_coords#for:dim in ds0.dims/if:dim in ds0/if:not all(index.equals(indexes[0]) for index in indexes[1:])/assign:tile_ids lead  2L
+_check_dimension_depth_tile_ids                           doc   4L
+_check_dimension_depth_tile_ids#return                    lead  1L
+_check_shape_tile_ids                                     doc   1L
+_combine_nd                                               doc   22L
+_combine_nd#for:concat_dim in concat_dims                 lead  3L
+_combine_all_along_first_dim#assign:combined_ids          lead  3L
+_combine_all_along_first_dim#assign:new_combined_ids      lead  1L
+_combine_1d                                               doc   4L
+_nested_combine#if:not ids                                lead  2L
+_nested_combine#if:not ids/assign:combined_ids            lead  2L
+_nested_combine#if:not ids/else/assign:combined_ids       lead  1L
+_nested_combine#call:_check_shape_tile_ids                lead  1L
+_nested_combine#assign:combined                           lead  1L
+combine_nested#return                                     lead  1L
+combine_by_coords#assign:sorted_datasets                  lead  1L
+combine_by_coords#assign:concatenated_grouped_by_data_vars lead  2L
+combine_by_coords#for:vars, datasets_with_same_vars in grouped_by_vars/if:fill_value is None/call:_check_shape_tile_ids lead  1L
+combine_by_coords#for:vars, datasets_with_same_vars in grouped_by_vars/if:fill_value is None/else/call:_check_dimension_depth_tile_ids lead  2L
+combine_by_coords#for:vars, datasets_with_same_vars in grouped_by_vars/assign:concatenated lead  1L
+combine_by_coords#for:vars, datasets_with_same_vars in grouped_by_vars/for:dim in concat_dims lead  1L

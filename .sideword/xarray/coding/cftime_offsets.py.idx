@@ -1,0 +1,48 @@
+sideword/1  xarray/coding/cftime_offsets.py  47 records  ~2180 tok
+<module>                                                  doc     1L
+<module>                                                  lead~1  4L
+<module>                                                  lead~2  1L
+<module>                                                  lead~3  2L
+<module>                                                  lead~4  2L
+<module>                                                  lead~5  3L
+<module>#import:re                                        lead~1  2L
+<module>#import:re                                        lead~2  4L
+<module>#import:re                                        lead~3  3L
+<module>#import:re                                        lead~4  11L
+get_date_type                                             doc     1L
+BaseCFTimeOffset.onOffset                                 doc     2L
+BaseCFTimeOffset._get_offset_day#return                   lead    2L
+_get_day_of_month                                         doc     15L
+_get_day_of_month#if:day_option == "start"/elif:day_option is None/raise:NotImplementedError lead    2L
+_days_in_month                                            doc     1L
+_adjust_n_months                                          doc     3L
+_adjust_n_years                                           doc     2L
+_shift_month                                              doc     2L
+_shift_month#if:LooseVersion(cftime.__version__) < LooseVersion("1.0.4")/return lead    4L
+roll_qtrday                                               doc     21L
+roll_qtrday#if:n > 0/if:months_since < 0 or ( months_since == 0 and other.day < _get_day_of_month(other, day_option) )/assign:n lead    2L
+roll_qtrday#if:n > 0/else/if:months_since > 0 or ( months_since == 0 and other.day > _get_day_of_month(other, day_option) )/assign:n lead    1L
+MonthBegin.onOffset                                       doc     2L
+MonthEnd.onOffset                                         doc     2L
+QuarterOffset                                             doc     2L
+QuarterOffset.__apply__#assign:months_since               lead    5L
+QuarterOffset.onOffset                                    doc     2L
+QuarterBegin._default_month                               lead    5L
+QuarterBegin.rollforward                                  doc     1L
+QuarterBegin.rollback                                     doc     1L
+QuarterEnd._default_month                                 lead    5L
+QuarterEnd.rollforward                                    doc     1L
+QuarterEnd.rollback                                       doc     1L
+YearBegin.onOffset                                        doc     2L
+YearBegin.rollforward                                     doc     1L
+YearBegin.rollback                                        doc     1L
+YearEnd.onOffset                                          doc     2L
+YearEnd.rollforward                                       doc     1L
+YearEnd.rollback                                          doc     1L
+CFTIME_TICKS                                              lead    2L
+to_offset                                                 doc     2L
+normalize_date                                            doc     1L
+_maybe_normalize_date                                     doc     1L
+_generate_linear_range                                    doc     2L
+_generate_range                                           doc     20L
+cftime_range#if:count_not_none(start, end, periods, freq) != 3 lead    1L

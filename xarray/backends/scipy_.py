@@ -18,8 +18,6 @@ def _decode_string(s):
 
 
 def _decode_attrs(d):
-    # don't decode _FillValue from bytes -> unicode, because we want to ensure
-    # that its type matches the data exactly
     return {k: v if k == "_FillValue" else _decode_string(v) for (k, v) in d.items()}
 
 
@@ -37,9 +35,6 @@ class ScipyArrayWrapper(BackendArray):
 
     def __getitem__(self, key):
         data = NumpyIndexingAdapter(self.get_variable().data)[key]
-        # Copy data if the source file is mmapped. This makes things consistent
-        # with the netCDF4 library by ensuring we can safely read arrays even
-        # after closing associated files.
         copy = self.datastore.ds.use_mmap
         return np.array(data, dtype=self.dtype, copy=copy)
 
@@ -50,7 +45,6 @@ class ScipyArrayWrapper(BackendArray):
                 data[key] = value
             except TypeError:
                 if key is Ellipsis:
-                    # workaround for GH: scipy/scipy#6880
                     data[:] = value
                 else:
                     raise
@@ -61,14 +55,12 @@ def _open_scipy_netcdf(filename, mode, mmap, version):
 
     import scipy.io
 
-    # if the string ends with .gz, then gunzip and open as netcdf file
     if isinstance(filename, str) and filename.endswith(".gz"):
         try:
             return scipy.io.netcdf_file(
                 gzip.open(filename), mode=mode, mmap=mmap, version=version
             )
         except TypeError as e:
-            # TODO: gzipped loading only works with NetCDF3 files.
             if "is not a valid NetCDF 3 file" in e.message:
                 raise ValueError(
                     "gzipped file loading only supports " "NetCDF 3 files."
@@ -77,12 +69,11 @@ def _open_scipy_netcdf(filename, mode, mmap, version):
                 raise
 
     if isinstance(filename, bytes) and filename.startswith(b"CDF"):
-        # it's a NetCDF3 bytestring
         filename = BytesIO(filename)
 
     try:
         return scipy.io.netcdf_file(filename, mode=mode, mmap=mmap, version=version)
-    except TypeError as e:  # netcdf3 message is obscure in this case
+    except TypeError as e:
         errmsg = e.args[0]
         if "is not a valid NetCDF 3 file" in errmsg:
             msg = """
@@ -98,13 +89,6 @@ def _open_scipy_netcdf(filename, mode, mmap, version):
 
 
 class ScipyDataStore(WritableCFDataStore):
-    """Store for reading and writing data via scipy.io.netcdf.
-
-    This store has the advantage of being able to be initialized with a
-    StringIO object, allow for serialization without writing to disk.
-
-    It only supports the NetCDF3 file-format.
-    """
 
     def __init__(
         self, filename_or_obj, mode="r", format=None, group=None, mmap=None, lock=None
@@ -203,9 +187,6 @@ class ScipyDataStore(WritableCFDataStore):
                 )
 
         data = variable.data
-        # nb. this still creates a numpy array in all memory, even though we
-        # don't write the data yet; scipy.io.netcdf does not not support
-        # incremental writes.
         if name not in self.ds.variables:
             self.ds.createVariable(name, data.dtype, variable.dims)
         scipy_var = self.ds.variables[name]

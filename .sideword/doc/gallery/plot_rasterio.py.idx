@@ -1,0 +1,7 @@
+sideword/1  doc/gallery/plot_rasterio.py  6 records  ~210 tok
+<module>                  doc   16L
+url                       lead  1L
+<module>#assign:ny, nx    lead  1L
+<module>#assign:lon, lat  lead  1L
+greyscale                 lead  1L
+ax                        lead  1L

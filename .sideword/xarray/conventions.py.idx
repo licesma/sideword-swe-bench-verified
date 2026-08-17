@@ -1,0 +1,31 @@
+sideword/1  xarray/conventions.py  30 records  ~2820 tok
+maybe_default_fill_value#if:"_FillValue" not in var.attrs and "_FillValue" not in var.encoding and np.issubdtype(var.dtype, np.floating) lead  1L
+_infer_dtype                                              doc   3L
+_copy_with_dtype                                          doc   5L
+ensure_dtype_not_object#if:var.dtype.kind == "O"          lead  1L
+ensure_dtype_not_object#if:var.dtype.kind == "O"/if:missing.any()/assign:non_missing_values lead  1L
+ensure_dtype_not_object#if:var.dtype.kind == "O"/if:missing.any()/if:strings.is_bytes_dtype(inferred_dtype) lead  3L
+ensure_dtype_not_object#if:var.dtype.kind == "O"/if:missing.any()/if:strings.is_bytes_dtype(inferred_dtype)/else/if:not np.issubdtype(inferred_dtype, np.floating) lead  1L
+encode_cf_variable                                        doc   19L
+encode_cf_variable#assign:var~1                           lead  1L
+decode_cf_variable                                        doc   45L
+decode_cf_variable#assign:dimensions, data, attributes, encoding/arg:var post  1L
+decode_cf_variable#if:decode_endianness and not data.dtype.isnative/assign:data lead  1L
+_update_bounds_attributes                                 doc   14L
+_update_bounds_attributes#for:v in variables.values()     lead  1L
+_update_bounds_encoding                                   doc   14L
+_update_bounds_encoding#for:v in variables.values()       lead  1L
+decode_cf_variables                                       doc   5L
+decode_cf_variables.stackable#if:dim in variables         lead  1L
+decode_cf_variables#if:decode_times                       lead  1L
+decode_cf                                                 doc   43L
+cf_decoder                                                doc   29L
+_encode_coordinates#assign:non_dim_coord_names            lead  1L
+_encode_coordinates#assign:written_coords                 lead  1L
+_encode_coordinates#for:name, var in variables.items()/assign:coords_str lead  3L
+_encode_coordinates#call:global_coordinates.difference_update lead  6L
+encode_dataset_coordinates                                doc   15L
+cf_encoder                                                doc   26L
+cf_encoder#call:_update_bounds_encoding                   lead  1L
+cf_encoder#for:var in new_vars.values()                   lead  1L
+cf_encoder#for:var in new_vars.values()/if:bounds and bounds in new_vars/for:attr in [ "units", "standard_name", "axis", "positive", "calendar", "long_name", "leap_month", "leap_year", "month_lengths", ] lead  1L

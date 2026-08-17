@@ -1,0 +1,16 @@
+sideword/1  xarray/core/ops.py  15 records  ~810 tok
+<module>                                                  doc   6L
+bn                                                        lead  1L
+NUMPY_SAME_METHODS                                        lead  2L
+NUMPY_UNARY_METHODS                                       lead  2L
+REDUCE_METHODS                                            lead  1L
+NAN_CUM_METHODS#item:"cumsum"                             post  1L
+fillna                                                    doc   22L
+where_method                                              doc   14L
+where_method#assign:join                                  lead  1L
+_func_slash_method_wrapper#if:name is None                lead  3L
+inject_binary_ops#for:name in NUM_BINARY_OPS/call:setattr lead  1L
+inject_all_ops_and_reduce_methods#assign:cls.__array_priority__ lead  2L
+inject_all_ops_and_reduce_methods#for:name in UNARY_OPS   lead  1L
+inject_all_ops_and_reduce_methods#for:name in NUMPY_UNARY_METHODS lead  1L
+inject_all_ops_and_reduce_methods#if:array_only/for:name in NUMPY_SAME_METHODS lead  2L

@@ -1,43 +1,11 @@
-"""DatetimeIndex analog for cftime.datetime objects"""
-# The pandas.Index subclass defined here was copied and adapted for
-# use with cftime.datetime objects based on the source code defining
-# pandas.DatetimeIndex.
 
-# For reference, here is a copy of the pandas copyright notice:
 
-# (c) 2011-2012, Lambda Foundry, Inc. and PyData Development Team
-# All rights reserved.
 
-# Copyright (c) 2008-2011 AQR Capital Management, LLC
-# All rights reserved.
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are
-# met:
 
-#     * Redistributions of source code must retain the above copyright
-#        notice, this list of conditions and the following disclaimer.
 
-#     * Redistributions in binary form must reproduce the above
-#        copyright notice, this list of conditions and the following
-#        disclaimer in the documentation and/or other materials provided
-#        with the distribution.
 
-#     * Neither the name of the copyright holder nor the names of any
-#        contributors may be used to endorse or promote products derived
-#        from this software without specific prior written permission.
 
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS
-# "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-# LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-# A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-# OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-# SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-# LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-# THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 import re
 import warnings
@@ -53,7 +21,6 @@ from ..core.common import _contains_cftime_datetimes
 from ..core.options import OPTIONS
 from .times import _STANDARD_CALENDARS, cftime_to_nptime, infer_calendar_name
 
-# constants for cftimeindex.repr
 CFTIME_REPR_LENGTH = 19
 ITEMS_IN_REPR_MAX_ELSE_ELLIPSIS = 100
 REPR_ELLIPSIS_SHOW_ITEMS_FRONT_END = 10
@@ -85,7 +52,6 @@ def build_pattern(date_sep=r"\-", datetime_sep=r"T", time_sep=r"\:"):
     pattern_list = []
     for sep, name, sub_pattern in pieces:
         pattern_list.append((sep if sep else "") + named(name, sub_pattern))
-        # TODO: allow timezone offsets?
     return "^" + trailing_optional(pattern_list) + "$"
 
 
@@ -115,25 +81,14 @@ def _parse_iso8601_with_reso(date_type, timestr):
     for attr in ["year", "month", "day", "hour", "minute", "second"]:
         value = result.get(attr, None)
         if value is not None:
-            # Note ISO8601 conventions allow for fractional seconds.
-            # TODO: Consider adding support for sub-second resolution?
             replace[attr] = int(value)
             resolution = attr
     if LooseVersion(cftime.__version__) < LooseVersion("1.0.4"):
-        # dayofwk=-1 is required to update the dayofwk and dayofyr attributes of
-        # the returned date object in versions of cftime between 1.0.2 and
-        # 1.0.3.4.  It can be removed for versions of cftime greater than
-        # 1.0.3.4.
         replace["dayofwk"] = -1
     return default.replace(**replace), resolution
 
 
 def _parsed_string_to_bounds(date_type, resolution, parsed):
-    """Generalization of
-    pandas.tseries.index.DatetimeIndex._parsed_string_to_bounds
-    for use with non-standard calendars and cftime.datetime
-    objects.
-    """
     if resolution == "year":
         return (
             date_type(parsed.year, 1, 1),
@@ -173,12 +128,10 @@ def _parsed_string_to_bounds(date_type, resolution, parsed):
 
 
 def get_date_field(datetimes, field):
-    """Adapted from pandas.tslib.get_date_field"""
     return np.array([getattr(date, field) for date in datetimes])
 
 
 def _field_accessor(name, docstring=None, min_cftime_version="0.0"):
-    """Adapted from pandas.tseries.index._field_accessor"""
 
     def f(self, min_cftime_version=min_cftime_version):
         import cftime
@@ -225,7 +178,6 @@ def assert_all_valid_date_type(data):
 
 
 def format_row(times, indent=0, separator=", ", row_end=",\n"):
-    """Format a single row from format_times."""
     return indent * " " + separator.join(map(str, times)) + row_end
 
 
@@ -238,7 +190,6 @@ def format_times(
     intermediate_row_end=",\n",
     last_row_end="",
 ):
-    """Format values of cftimeindex as pd.Index."""
     n_per_row = max(max_width // (CFTIME_REPR_LENGTH + len(separator)), 1)
     n_rows = int(np.ceil(len(index) / n_per_row))
 
@@ -255,7 +206,6 @@ def format_times(
 
 
 def format_attrs(index, separator=", "):
-    """Format attributes of CFTimeIndex for __repr__."""
     attrs = {
         "dtype": f"'{index.dtype}'",
         "length": f"{len(index)}",
@@ -267,21 +217,6 @@ def format_attrs(index, separator=", "):
 
 
 class CFTimeIndex(pd.Index):
-    """Custom Index for working with CF calendars and dates
-
-    All elements of a CFTimeIndex must be cftime.datetime objects.
-
-    Parameters
-    ----------
-    data : array or CFTimeIndex
-        Sequence of cftime.datetime objects to use in index
-    name : str, default: None
-        Name of the resulting index
-
-    See Also
-    --------
-    cftime_range
-    """
 
     year = _field_accessor("year", "The year of the datetime")
     month = _field_accessor("month", "The month of the datetime")
@@ -311,9 +246,6 @@ class CFTimeIndex(pd.Index):
         return result
 
     def __repr__(self):
-        """
-        Return a string representation for this object.
-        """
         klass_name = type(self).__name__
         display_width = OPTIONS["display_width"]
         offset = len(klass_name) + 2
@@ -339,12 +271,10 @@ class CFTimeIndex(pd.Index):
             datastr = "\n".join([front_str, f"{' '*offset}...", end_str])
 
         attrs_str = format_attrs(self)
-        # oneliner only if smaller than display_width
         full_repr_str = f"{klass_name}([{datastr}], {attrs_str})"
         if len(full_repr_str) <= display_width:
             return full_repr_str
         else:
-            # if attrs_str too long, one per line
             if len(attrs_str) >= display_width - offset:
                 attrs_str = attrs_str.replace(",", f",\n{' '*(offset-2)}")
             full_repr_str = f"{klass_name}([{datastr}],\n{' '*(offset-1)}{attrs_str})"
@@ -404,10 +334,8 @@ class CFTimeIndex(pd.Index):
                 (start < times[0] and end < times[0])
                 or (start > times[-1] and end > times[-1])
             ):
-                # we are out of range
                 raise KeyError
 
-            # a monotonic (sorted) series can be sliced
             left = times.searchsorted(start, side="left")
             right = times.searchsorted(end, side="right")
             return slice(left, right)
@@ -417,7 +345,6 @@ class CFTimeIndex(pd.Index):
         return np.flatnonzero(lhs_mask & rhs_mask)
 
     def _get_string_slice(self, key):
-        """Adapted from pandas.tseries.index.DatetimeIndex._get_string_slice"""
         parsed, resolution = _parse_iso8601_with_reso(self.date_type, key)
         try:
             loc = self._partial_date_slice(resolution, parsed)
@@ -426,7 +353,6 @@ class CFTimeIndex(pd.Index):
         return loc
 
     def _get_nearest_indexer(self, target, limit, tolerance):
-        """Adapted from pandas.Index._get_nearest_indexer"""
         left_indexer = self.get_indexer(target, "pad", limit=limit)
         right_indexer = self.get_indexer(target, "backfill", limit=limit)
         left_distances = abs(self.values[left_indexer] - target.values)
@@ -443,7 +369,6 @@ class CFTimeIndex(pd.Index):
         return indexer
 
     def _filter_indexer_tolerance(self, target, indexer, tolerance):
-        """Adapted from pandas.Index._filter_indexer_tolerance"""
         if isinstance(target, pd.Index):
             distance = abs(self.values[indexer] - target.values)
         else:
@@ -452,15 +377,12 @@ class CFTimeIndex(pd.Index):
         return indexer
 
     def get_loc(self, key, method=None, tolerance=None):
-        """Adapted from pandas.tseries.index.DatetimeIndex.get_loc"""
         if isinstance(key, str):
             return self._get_string_slice(key)
         else:
             return pd.Index.get_loc(self, key, method=method, tolerance=tolerance)
 
     def _maybe_cast_slice_bound(self, label, side, kind):
-        """Adapted from
-        pandas.tseries.index.DatetimeIndex._maybe_cast_slice_bound"""
         if isinstance(label, str):
             parsed, resolution = _parse_iso8601_with_reso(self.date_type, label)
             start, end = _parsed_string_to_bounds(self.date_type, resolution, parsed)
@@ -470,10 +392,7 @@ class CFTimeIndex(pd.Index):
         else:
             return label
 
-    # TODO: Add ability to use integer range outside of iloc?
-    # e.g. series[1:5].
     def get_value(self, series, key):
-        """Adapted from pandas.tseries.index.DatetimeIndex.get_value"""
         if np.asarray(key).dtype == np.dtype(bool):
             return series.iloc[key]
         elif isinstance(key, slice):
@@ -482,8 +401,6 @@ class CFTimeIndex(pd.Index):
             return series.iloc[self.get_loc(key)]
 
     def __contains__(self, key):
-        """Adapted from
-        pandas.tseries.base.DatetimeIndexOpsMixin.__contains__"""
         try:
             result = self.get_loc(key)
             return (
@@ -495,7 +412,6 @@ class CFTimeIndex(pd.Index):
             return False
 
     def contains(self, key):
-        """Needed for .loc based partial-string indexing"""
         return self.__contains__(key)
 
     def shift(self, n, freq):
@@ -661,7 +577,6 @@ class CFTimeIndex(pd.Index):
 
     @property
     def asi8(self):
-        """Convert to integers with units of microseconds since 1970-01-01."""
         from ..core.resample_cftime import exact_cftime_datetime_difference
 
         epoch = self.date_type(1970, 1, 1)
@@ -675,13 +590,11 @@ class CFTimeIndex(pd.Index):
 
     @property
     def calendar(self):
-        """The calendar used by the datetimes in the index."""
         from .times import infer_calendar_name
 
         return infer_calendar_name(self)
 
     def _round_via_method(self, freq, method):
-        """Round dates using a specified method."""
         from .cftime_offsets import CFTIME_TICKS, to_offset
 
         offset = to_offset(freq)
@@ -694,54 +607,12 @@ class CFTimeIndex(pd.Index):
         return _cftimeindex_from_i8(rounded, self.date_type, self.name)
 
     def floor(self, freq):
-        """Round dates down to fixed frequency.
-
-        Parameters
-        ----------
-        freq : str
-            The frequency level to round the index to.  Must be a fixed
-            frequency like 'S' (second) not 'ME' (month end).  See `frequency
-            aliases <https://pandas.pydata.org/pandas-docs/stable/user_guide/timeseries.html#offset-aliases>`_
-            for a list of possible values.
-
-        Returns
-        -------
-        CFTimeIndex
-        """
         return self._round_via_method(freq, _floor_int)
 
     def ceil(self, freq):
-        """Round dates up to fixed frequency.
-
-        Parameters
-        ----------
-        freq : str
-            The frequency level to round the index to.  Must be a fixed
-            frequency like 'S' (second) not 'ME' (month end).  See `frequency
-            aliases <https://pandas.pydata.org/pandas-docs/stable/user_guide/timeseries.html#offset-aliases>`_
-            for a list of possible values.
-
-        Returns
-        -------
-        CFTimeIndex
-        """
         return self._round_via_method(freq, _ceil_int)
 
     def round(self, freq):
-        """Round dates to a fixed frequency.
-
-        Parameters
-        ----------
-        freq : str
-            The frequency level to round the index to.  Must be a fixed
-            frequency like 'S' (second) not 'ME' (month end).  See `frequency
-            aliases <https://pandas.pydata.org/pandas-docs/stable/user_guide/timeseries.html#offset-aliases>`_
-            for a list of possible values.
-
-        Returns
-        -------
-        CFTimeIndex
-        """
         return self._round_via_method(freq, _round_to_nearest_half_even)
 
 
@@ -751,81 +622,35 @@ def _parse_iso8601_without_reso(date_type, datetime_str):
 
 
 def _parse_array_of_cftime_strings(strings, date_type):
-    """Create a numpy array from an array of strings.
-
-    For use in generating dates from strings for use with interp.  Assumes the
-    array is either 0-dimensional or 1-dimensional.
-
-    Parameters
-    ----------
-    strings : array of strings
-        Strings to convert to dates
-    date_type : cftime.datetime type
-        Calendar type to use for dates
-
-    Returns
-    -------
-    np.array
-    """
     return np.array(
         [_parse_iso8601_without_reso(date_type, s) for s in strings.ravel()]
     ).reshape(strings.shape)
 
 
 def _contains_datetime_timedeltas(array):
-    """Check if an input array contains datetime.timedelta objects."""
     array = np.atleast_1d(array)
     return isinstance(array[0], timedelta)
 
 
 def _cftimeindex_from_i8(values, date_type, name):
-    """Construct a CFTimeIndex from an array of integers.
-
-    Parameters
-    ----------
-    values : np.array
-        Integers representing microseconds since 1970-01-01.
-    date_type : cftime.datetime
-        Type of date for the index.
-    name : str
-        Name of the index.
-
-    Returns
-    -------
-    CFTimeIndex
-    """
     epoch = date_type(1970, 1, 1)
     dates = np.array([epoch + timedelta(microseconds=int(value)) for value in values])
     return CFTimeIndex(dates, name=name)
 
 
 def _total_microseconds(delta):
-    """Compute the total number of microseconds of a datetime.timedelta.
-
-    Parameters
-    ----------
-    delta : datetime.timedelta
-        Input timedelta.
-
-    Returns
-    -------
-    int
-    """
     return delta / timedelta(microseconds=1)
 
 
 def _floor_int(values, unit):
-    """Copied from pandas."""
     return values - np.remainder(values, unit)
 
 
 def _ceil_int(values, unit):
-    """Copied from pandas."""
     return values + np.remainder(-values, unit)
 
 
 def _round_to_nearest_half_even(values, unit):
-    """Copied from pandas."""
     if unit % 2:
         return _ceil_int(values - unit // 2, unit)
     quotient, remainder = np.divmod(values, unit)

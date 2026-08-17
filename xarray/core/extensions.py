@@ -5,11 +5,10 @@ from .dataset import Dataset
 
 
 class AccessorRegistrationWarning(Warning):
-    """Warning for conflicts in accessor registration."""
+    pass
 
 
 class _CachedAccessor:
-    """Custom property-like object (descriptor) for caching accessors."""
 
     def __init__(self, name, accessor):
         self._name = name
@@ -17,11 +16,8 @@ class _CachedAccessor:
 
     def __get__(self, obj, cls):
         if obj is None:
-            # we're accessing the attribute of the class, i.e., Dataset.geo
             return self._accessor
 
-        # Use the same dict as @pandas.util.cache_readonly.
-        # It must be explicitly declared in obj.__slots__.
         try:
             cache = obj._cache
         except AttributeError:
@@ -35,9 +31,6 @@ class _CachedAccessor:
         try:
             accessor_obj = self._accessor(obj)
         except AttributeError:
-            # __getattr__ on data object will swallow any AttributeErrors
-            # raised when initializing the accessor, so we need to raise as
-            # something else (GH933):
             raise RuntimeError("error initializing %r accessor." % self._name)
 
         cache[self._name] = accessor_obj
@@ -61,18 +54,6 @@ def _register_accessor(name, cls):
 
 
 def register_dataarray_accessor(name):
-    """Register a custom accessor on xarray.DataArray objects.
-
-    Parameters
-    ----------
-    name : str
-        Name under which the accessor should be registered. A warning is issued
-        if this name conflicts with a preexisting attribute.
-
-    See also
-    --------
-    register_dataset_accessor
-    """
     return _register_accessor(name, DataArray)
 
 

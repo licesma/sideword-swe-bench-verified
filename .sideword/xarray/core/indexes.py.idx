@@ -1,0 +1,13 @@
+sideword/1  xarray/core/indexes.py  12 records  ~510 tok
+remove_unused_levels_categories                           doc   3L
+remove_unused_levels_categories#if:isinstance(index, pd.MultiIndex)/if:any(isinstance(lev, pd.CategoricalIndex) for lev in index.levels) lead  2L
+remove_unused_levels_categories#if:isinstance(index, pd.MultiIndex)/if:any(isinstance(lev, pd.CategoricalIndex) for lev in index.levels)/assign:index lead  5L
+Indexes                                                   doc   1L
+Indexes.__init__                                          doc   7L
+default_indexes                                           doc   14L
+isel_variable_and_index                                   doc   1L
+isel_variable_and_index#if:not indexers/return            lead  1L
+isel_variable_and_index#if:new_variable.dims != (name,)/return lead  1L
+isel_variable_and_index#assign:(dim,)                     lead  1L
+roll_index                                                doc   1L
+propagate_indexes                                         doc   2L

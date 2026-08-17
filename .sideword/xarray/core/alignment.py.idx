@@ -1,0 +1,17 @@
+sideword/1  xarray/core/alignment.py  16 records  ~1260 tok
+_get_joiner#if:join == "outer"/elif:join == "exact"/return lead  2L
+_get_joiner#if:join == "outer"/elif:join == "override"/return lead  1L
+align#if:not indexes and len(objects) == 1/assign:(obj,)  lead  1L
+align#assign:joiner                                       lead  5L
+align#for:obj in objects~2/if:not valid_indexers/assign:new_obj lead  1L
+deep_align                                                doc   4L
+deep_align#for:position, variables in enumerate(objects)/if:is_alignable(variables)/elif:is_dict_like(variables)/for:k, v in variables.items()/if:is_alignable(v) and k not in indexes/call:positions.append lead  6L
+deep_align#for:arg in out                                 lead  1L
+reindex_like_indexers                                     doc   21L
+reindex_variables                                         doc   46L
+reindex_variables#assign:reindexed                        lead  1L
+reindex_variables#assign:int_indexers                     lead  1L
+reindex_variables#for:dim, indexer in indexers.items()/if:dim in indexes/if:(int_indexer < 0).any() lead  2L
+reindex_variables#for:name, var in variables.items()/if:name not in indexers/if:needs_masking/elif:all(is_full_slice(k) for k in key)/assign:new_var lead  3L
+_broadcast_helper._set_dims#assign:var_dims_map           lead  1L
+_broadcast_helper._set_dims#for:dim in exclude/with:suppress(ValueError)/assign:var_dims_map[dim] lead  1L
