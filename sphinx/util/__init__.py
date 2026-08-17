@@ -1,4 +1,3 @@
-"""Utility functions for Sphinx."""
 
 from __future__ import annotations
 
@@ -28,8 +27,6 @@ from sphinx.util.nodes import (  # noqa: F401
     split_explicit_title,
 )
 
-# import other utilities; partly for backwards compatibility, so don't
-# prune unused ones indiscriminately
 from sphinx.util.osutil import (  # noqa: F401
     SEP,
     copyfile,
@@ -43,12 +40,10 @@ from sphinx.util.osutil import (  # noqa: F401
 
 logger = logging.getLogger(__name__)
 
-# Generally useful regular expressions.
 ws_re: re.Pattern[str] = re.compile(r'\s+')
 url_re: re.Pattern[str] = re.compile(r'(?P<schema>.+)://.*')
 
 
-# High-level utility functions.
 
 def docname_join(basedocname: str, docname: str) -> str:
     return posixpath.normpath(
@@ -58,17 +53,11 @@ def docname_join(basedocname: str, docname: str) -> str:
 def get_filetype(source_suffix: dict[str, str], filename: str) -> str:
     for suffix, filetype in source_suffix.items():
         if filename.endswith(suffix):
-            # If default filetype (None), considered as restructuredtext.
             return filetype or 'restructuredtext'
     raise FiletypeNotFoundError
 
 
 class FilenameUniqDict(dict):
-    """
-    A dictionary that automatically generates unique names for its keys,
-    interpreted as filenames, and keeps track of a set of docnames they
-    appear in.  Used for images and downloadable files in the environment.
-    """
     def __init__(self) -> None:
         self._existing: set[str] = set()
 
@@ -106,10 +95,6 @@ class FilenameUniqDict(dict):
 
 
 def md5(data=b'', **kwargs):
-    """Wrapper around hashlib.md5
-
-    Attempt call with 'usedforsecurity=False' if supported.
-    """
 
     if sys.version_info[:2] > (3, 8):
         return hashlib.md5(data, usedforsecurity=False)
@@ -117,10 +102,6 @@ def md5(data=b'', **kwargs):
 
 
 def sha1(data=b'', **kwargs):
-    """Wrapper around hashlib.sha1
-
-    Attempt call with 'usedforsecurity=False' if supported.
-    """
 
     if sys.version_info[:2] > (3, 8):
         return hashlib.sha1(data, usedforsecurity=False)
@@ -128,11 +109,6 @@ def sha1(data=b'', **kwargs):
 
 
 class DownloadFiles(dict):
-    """A special dictionary for download files.
-
-    .. important:: This class would be refactored in nearly future.
-                   Hence don't hack this directly.
-    """
 
     def add_file(self, docname: str, filename: str) -> str:
         if filename not in self:
@@ -157,13 +133,9 @@ class DownloadFiles(dict):
 
 def get_full_modname(modname: str, attribute: str) -> str | None:
     if modname is None:
-        # Prevents a TypeError: if the last getattr() call will return None
-        # then it's better to return it directly
         return None
     module = import_module(modname)
 
-    # Allow an attribute to have multiple parts and incidentally allow
-    # repeated .s in the attribute.
     value = module
     for attr in attribute.split('.'):
         if attr:
@@ -172,12 +144,10 @@ def get_full_modname(modname: str, attribute: str) -> str | None:
     return getattr(value, '__module__', None)
 
 
-# a regex to recognize coding cookies
 _coding_re = re.compile(r'coding[:=]\s*([-\w.]+)')
 
 
 class UnicodeDecodeErrorHandler:
-    """Custom error handler for open() that warns and replaces."""
 
     def __init__(self, docname: str) -> None:
         self.docname = docname
@@ -196,12 +166,8 @@ class UnicodeDecodeErrorHandler:
         return ('?', error.end)
 
 
-# Low-level utility functions and classes.
 
 class Tee:
-    """
-    File-like object writing to two streams.
-    """
     def __init__(self, stream1: IO, stream2: IO) -> None:
         self.stream1 = stream1
         self.stream2 = stream2
@@ -218,9 +184,6 @@ class Tee:
 
 
 def parselinenos(spec: str, total: int) -> list[int]:
-    """Parse a line number spec (such as "1,2,4-6") and return a list of
-    wanted line numbers.
-    """
     items = []
     parts = spec.split(',')
     for part in parts:
@@ -231,9 +194,9 @@ def parselinenos(spec: str, total: int) -> list[int]:
             if len(begend) == 1:
                 items.append(int(begend[0]) - 1)
             elif len(begend) == 2:
-                start = int(begend[0] or 1)  # left half open (cf. -10)
-                end = int(begend[1] or max(start, total))  # right half open (cf. 10-)
-                if start > end:  # invalid range (cf. 10-1)
+                start = int(begend[0] or 1)
+                end = int(begend[1] or max(start, total))
+                if start > end:
                     raise ValueError
                 items.extend(range(start - 1, end))
             else:
@@ -245,7 +208,6 @@ def parselinenos(spec: str, total: int) -> list[int]:
 
 
 def split_into(n: int, type: str, value: str) -> list[str]:
-    """Split an index entry into a given number of parts at semicolons."""
     parts = [x.strip() for x in value.split(';', n - 1)]
     if sum(1 for part in parts if part) < n:
         raise ValueError(f'invalid {type} index entry {value!r}')
@@ -253,7 +215,6 @@ def split_into(n: int, type: str, value: str) -> list[str]:
 
 
 def split_index_msg(type: str, value: str) -> list[str]:
-    # new entry types must be listed in directives/other.py!
     if type == 'single':
         try:
             result = split_into(2, 'single', value)
@@ -272,7 +233,6 @@ def split_index_msg(type: str, value: str) -> list[str]:
 
 
 def import_object(objname: str, source: str | None = None) -> Any:
-    """Import python object by qualname."""
     try:
         objpath = objname.split('.')
         modname = objpath.pop(0)
@@ -293,19 +253,6 @@ def import_object(objname: str, source: str | None = None) -> Any:
 
 
 def split_full_qualified_name(name: str) -> tuple[str | None, str]:
-    """Split full qualified name to a pair of modname and qualname.
-
-    A qualname is an abbreviation for "Qualified name" introduced at PEP-3155
-    (https://peps.python.org/pep-3155/).  It is a dotted path name
-    from the module top-level.
-
-    A "full" qualified name means a string containing both module name and
-    qualified name.
-
-    .. note:: This function actually imports the module to check its existence.
-              Therefore you need to mock 3rd party modules if needed before
-              calling this function.
-    """
     parts = name.split('.')
     for i, _part in enumerate(parts, 1):
         try:
@@ -332,18 +279,15 @@ def encode_uri(uri: str) -> str:
 
 
 def isurl(url: str) -> bool:
-    """Check *url* is URL or not."""
     return bool(url) and '://' in url
 
 
 def _xml_name_checker():
-    # to prevent import cycles
     from sphinx.builders.epub3 import _XML_NAME_PATTERN
 
     return _XML_NAME_PATTERN
 
 
-# deprecated name -> (object to return, canonical path or empty string)
 _DEPRECATED_OBJECTS = {
     'path_stabilize': (_osutil.path_stabilize, 'sphinx.util.osutil.path_stabilize'),
     'display_chunk': (_display.display_chunk, 'sphinx.util.display.display_chunk'),

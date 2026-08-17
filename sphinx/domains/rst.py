@@ -1,4 +1,3 @@
-"""The reStructuredText domain."""
 
 from __future__ import annotations
 
@@ -27,9 +26,6 @@ dir_sig_re = re.compile(r'\.\. (.+?)::(.*)$')
 
 
 class ReSTMarkup(ObjectDescription[str]):
-    """
-    Description of generic reST markup.
-    """
     option_spec: OptionSpec = {
         'noindex': directives.flag,
         'noindexentry': directives.flag,
@@ -80,14 +76,8 @@ class ReSTMarkup(ObjectDescription[str]):
 
 
 def parse_directive(d: str) -> tuple[str, str]:
-    """Parse a directive signature.
-
-    Returns (directive, arguments) string tuple.  If no arguments are given,
-    returns (directive, '').
-    """
     dir = d.strip()
     if not dir.startswith('.'):
-        # Assume it is a directive without syntax
         return (dir, '')
     m = dir_sig_re.match(dir)
     if not m:
@@ -100,9 +90,6 @@ def parse_directive(d: str) -> tuple[str, str]:
 
 
 class ReSTDirective(ReSTMarkup):
-    """
-    Description of a reST directive.
-    """
     def handle_signature(self, sig: str, signode: desc_signature) -> str:
         name, args = parse_directive(sig)
         desc_name = f'.. {name}::'
@@ -127,9 +114,6 @@ class ReSTDirective(ReSTMarkup):
 
 
 class ReSTDirectiveOption(ReSTMarkup):
-    """
-    Description of an option for reST directive.
-    """
     option_spec: OptionSpec = ReSTMarkup.option_spec.copy()
     option_spec.update({
         'type': directives.unchanged,
@@ -187,9 +171,6 @@ class ReSTDirectiveOption(ReSTMarkup):
 
 
 class ReSTRole(ReSTMarkup):
-    """
-    Description of a reST role.
-    """
     def handle_signature(self, sig: str, signode: desc_signature) -> str:
         desc_name = f':{sig}:'
         signode['fullname'] = sig.strip()
@@ -201,7 +182,6 @@ class ReSTRole(ReSTMarkup):
 
 
 class ReSTDomain(Domain):
-    """ReStructuredText domain."""
     name = 'rst'
     label = 'reStructuredText'
 
@@ -220,12 +200,12 @@ class ReSTDomain(Domain):
         'role': XRefRole(),
     }
     initial_data: dict[str, dict[tuple[str, str], str]] = {
-        'objects': {},  # fullname -> docname, objtype
+        'objects': {},
     }
 
     @property
     def objects(self) -> dict[tuple[str, str], tuple[str, str]]:
-        return self.data.setdefault('objects', {})  # (objtype, fullname) -> (docname, node_id)
+        return self.data.setdefault('objects', {})
 
     def note_object(self, objtype: str, name: str, node_id: str, location: Any = None) -> None:
         if (objtype, name) in self.objects:
@@ -241,7 +221,6 @@ class ReSTDomain(Domain):
                 del self.objects[typ, name]
 
     def merge_domaindata(self, docnames: list[str], otherdata: dict[str, Any]) -> None:
-        # XXX check duplicates
         for (typ, name), (doc, node_id) in otherdata['objects'].items():
             if doc in docnames:
                 self.objects[typ, name] = (doc, node_id)

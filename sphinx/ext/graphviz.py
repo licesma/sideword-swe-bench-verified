@@ -1,5 +1,3 @@
-"""Allow graphviz-formatted graphs to be included inline in generated documents.
-"""
 
 from __future__ import annotations
 
@@ -41,7 +39,6 @@ class GraphvizError(SphinxError):
 
 
 class ClickableMapDefinition:
-    """A manipulator for clickable map file of graphviz."""
     maptag_re = re.compile('<map id="(.*?)"')
     href_re = re.compile('href=".*?"')
 
@@ -60,8 +57,6 @@ class ClickableMapDefinition:
 
         self.id = matched.group(1)
         if self.id == '%3':
-            # graphviz generates wrong ID if graph name not specified
-            # https://gitlab.com/graphviz/graphviz/issues/1327
             hashed = sha1(dot.encode()).hexdigest()
             self.id = 'grapviz%s' % hashed[-10:]
             self.content[0] = self.content[0].replace('%3', self.id)
@@ -71,10 +66,6 @@ class ClickableMapDefinition:
                 self.clickable.append(line)
 
     def generate_clickable_map(self) -> str:
-        """Generate clickable map tags if clickable item exists.
-
-        If not exists, this only returns empty string.
-        """
         if self.clickable:
             return '\n'.join([self.content[0]] + self.clickable + [self.content[-1]])
         else:
@@ -103,9 +94,6 @@ def align_spec(argument: Any) -> str:
 
 
 class Graphviz(SphinxDirective):
-    """
-    Directive to insert arbitrary dot markup.
-    """
     has_content = True
     required_arguments = 0
     optional_arguments = 1
@@ -115,7 +103,7 @@ class Graphviz(SphinxDirective):
         'align': align_spec,
         'caption': directives.unchanged,
         'layout': directives.unchanged,
-        'graphviz_dot': directives.unchanged,  # an old alias of `layout` option
+        'graphviz_dot': directives.unchanged,
         'name': directives.unchanged,
         'class': directives.class_option,
     }
@@ -171,9 +159,6 @@ class Graphviz(SphinxDirective):
 
 
 class GraphvizSimple(SphinxDirective):
-    """
-    Directive to insert arbitrary dot markup.
-    """
     has_content = True
     required_arguments = 1
     optional_arguments = 0
@@ -183,7 +168,7 @@ class GraphvizSimple(SphinxDirective):
         'align': align_spec,
         'caption': directives.unchanged,
         'layout': directives.unchanged,
-        'graphviz_dot': directives.unchanged,  # an old alias of `layout` option
+        'graphviz_dot': directives.unchanged,
         'name': directives.unchanged,
         'class': directives.class_option,
     }
@@ -216,7 +201,6 @@ class GraphvizSimple(SphinxDirective):
 def render_dot(self: SphinxTranslator, code: str, options: dict, format: str,
                prefix: str = 'graphviz', filename: str | None = None,
                ) -> tuple[str | None, str | None]:
-    """Render graphviz code into a PNG or PDF output file."""
     graphviz_dot = options.get('graphviz_dot', self.builder.config.graphviz_dot)
     hashkey = (code + str(options) + str(graphviz_dot) +
                str(self.builder.config.graphviz_dot_args)).encode()
@@ -301,14 +285,12 @@ def render_dot_html(self: HTML5Translator, node: graphviz, code: str, options: d
             with open(outfn + '.map', encoding='utf-8') as mapfile:
                 imgmap = ClickableMapDefinition(outfn + '.map', mapfile.read(), dot=code)
                 if imgmap.clickable:
-                    # has a map
                     self.body.append('<div class="graphviz">')
                     self.body.append('<img src="%s" alt="%s" usemap="#%s" class="%s" />' %
                                      (fname, alt, imgmap.id, imgcls))
                     self.body.append('</div>\n')
                     self.body.append(imgmap.generate_clickable_map())
                 else:
-                    # nothing in image map
                     self.body.append('<div class="graphviz">')
                     self.body.append('<img src="%s" alt="%s" class="%s" />' %
                                      (fname, alt, imgcls))

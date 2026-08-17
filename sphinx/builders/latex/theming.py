@@ -1,4 +1,3 @@
-"""Theming support for LaTeX builder."""
 
 from __future__ import annotations
 
@@ -15,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 class Theme:
-    """A set of LaTeX configurations."""
 
     LATEX_ELEMENTS_KEYS = ['papersize', 'pointsize']
     UPDATABLE_KEYS = ['papersize', 'pointsize']
@@ -29,7 +27,6 @@ class Theme:
         self.toplevel_sectioning = 'chapter'
 
     def update(self, config: Config) -> None:
-        """Override theme settings by user's configuration."""
         for key in self.LATEX_ELEMENTS_KEYS:
             if config.latex_elements.get(key):
                 value = config.latex_elements[key]
@@ -42,7 +39,6 @@ class Theme:
 
 
 class BuiltInTheme(Theme):
-    """A built-in LaTeX theme."""
 
     def __init__(self, name: str, config: Config) -> None:
         super().__init__(name)
@@ -57,8 +53,6 @@ class BuiltInTheme(Theme):
         else:
             self.wrapperclass = name
 
-        # we assume LaTeX class provides \chapter command except in case
-        # of non-Japanese 'howto' case
         if name == 'howto' and not self.docclass.startswith('j'):
             self.toplevel_sectioning = 'section'
         else:
@@ -66,7 +60,6 @@ class BuiltInTheme(Theme):
 
 
 class UserTheme(Theme):
-    """A user defined LaTeX theme."""
 
     REQUIRED_CONFIG_KEYS = ['docclass', 'wrapperclass']
     OPTIONAL_CONFIG_KEYS = ['papersize', 'pointsize', 'toplevel_sectioning']
@@ -96,7 +89,6 @@ class UserTheme(Theme):
 
 
 class ThemeFactory:
-    """A factory class for LaTeX Themes."""
 
     def __init__(self, app: Sphinx) -> None:
         self.themes: dict[str, Theme] = {}
@@ -105,12 +97,10 @@ class ThemeFactory:
         self.load_builtin_themes(app.config)
 
     def load_builtin_themes(self, config: Config) -> None:
-        """Load built-in themes."""
         self.themes['manual'] = BuiltInTheme('manual', config)
         self.themes['howto'] = BuiltInTheme('howto', config)
 
     def get(self, name: str) -> Theme:
-        """Get a theme for given *name*."""
         if name in self.themes:
             theme = self.themes[name]
         else:
@@ -120,7 +110,6 @@ class ThemeFactory:
         return theme
 
     def find_user_theme(self, name: str) -> Theme | None:
-        """Find a theme named as *name* from latex_theme_path."""
         for theme_path in self.theme_paths:
             config_path = path.join(theme_path, name, 'theme.conf')
             if path.isfile(config_path):

@@ -1,4 +1,3 @@
-"""The MessageCatalogBuilder class."""
 
 from __future__ import annotations
 
@@ -31,7 +30,6 @@ logger = logging.getLogger(__name__)
 
 
 class Message:
-    """An entry of translatable message."""
     def __init__(self, text: str, locations: list[tuple[str, int]], uuids: list[str]):
         self.text = text
         self.locations = locations
@@ -39,20 +37,16 @@ class Message:
 
 
 class Catalog:
-    """Catalog of translatable messages."""
 
     def __init__(self) -> None:
-        self.messages: list[str] = []  # retain insertion order
+        self.messages: list[str] = []
 
-        # msgid -> file, line, uid
         self.metadata: dict[str, list[tuple[str, int, str]]] = {}
 
     def add(self, msg: str, origin: Element | MsgOrigin) -> None:
         if not hasattr(origin, 'uid'):
-            # Nodes that are replicated like todo don't have a uid,
-            # however i18n is also unnecessary.
             return
-        if msg not in self.metadata:  # faster lookup in hash
+        if msg not in self.metadata:
             self.messages.append(msg)
             self.metadata[msg] = []
         line = origin.line
@@ -69,9 +63,6 @@ class Catalog:
 
 
 class MsgOrigin:
-    """
-    Origin holder for Catalog message origin.
-    """
 
     def __init__(self, source: str, line: int) -> None:
         self.source = source
@@ -93,7 +84,6 @@ class GettextRenderer(SphinxRenderer):
             s = s.replace('"', r'\"')
             return s.replace('\n', '\\n"\n"')
 
-        # use texescape as escape filter
         self.env.filters['e'] = escape
         self.env.filters['escape'] = escape
 
@@ -106,19 +96,11 @@ class GettextRenderer(SphinxRenderer):
 
 
 class I18nTags(Tags):
-    """Dummy tags module for I18nBuilder.
-
-    To translate all text inside of only nodes, this class
-    always returns True value even if no tags are defined.
-    """
     def eval_condition(self, condition: Any) -> bool:
         return True
 
 
 class I18nBuilder(Builder):
-    """
-    General i18n builder.
-    """
     name = 'i18n'
     versioning_method = 'text'
     use_message_catalog = False
@@ -154,21 +136,17 @@ class I18nBuilder(Builder):
             catalog.add(msg, node)
 
         if 'index' in self.env.config.gettext_additional_targets:
-            # Extract translatable messages from index entries.
             for node, entries in traverse_translatable_index(doctree):
                 for typ, msg, _tid, _main, _key in entries:
                     for m in split_index_msg(typ, msg):
                         catalog.add(m, node)
 
 
-# determine tzoffset once to remain unaffected by DST change during build
 timestamp = time()
 local_time = datetime.fromtimestamp(timestamp)
 utc_time = datetime.fromtimestamp(timestamp, tz=timezone.utc)
 tzdelta = local_time - utc_time.replace(tzinfo=None)
 
-# set timestamp from SOURCE_DATE_EPOCH if set
-# see https://reproducible-builds.org/specs/source-date-epoch/
 source_date_epoch = getenv('SOURCE_DATE_EPOCH')
 if source_date_epoch is not None:
     timestamp = float(source_date_epoch)
@@ -180,7 +158,7 @@ class LocalTimeZone(tzinfo):
         super().__init__(*args, **kwargs)
         self.tzdelta = tzdelta
 
-    def tzname(self, dt: datetime | None) -> str:  # purely to satisfy mypy
+    def tzname(self, dt: datetime | None) -> str:
         return "local"
 
     def utcoffset(self, dt: datetime | None) -> timedelta:
@@ -212,9 +190,6 @@ def should_write(filepath: str, new_content: str) -> bool:
 
 
 class MessageCatalogBuilder(I18nBuilder):
-    """
-    Builds gettext-style message catalogs (.pot files).
-    """
     name = 'gettext'
     epilog = __('The message catalogs are in %(outdir)s.')
 
@@ -276,7 +251,6 @@ class MessageCatalogBuilder(I18nBuilder):
                                                    "darkgreen", len(self.catalogs),
                                                    self.app.verbosity,
                                                    lambda textdomain__: textdomain__[0]):
-            # noop if config.gettext_compact is set
             ensuredir(path.join(self.outdir, path.dirname(textdomain)))
 
             context['messages'] = list(catalog)

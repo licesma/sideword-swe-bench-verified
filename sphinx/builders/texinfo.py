@@ -1,4 +1,3 @@
-"""Texinfo builder."""
 
 from __future__ import annotations
 
@@ -33,9 +32,6 @@ template_dir = os.path.join(package_dir, 'templates', 'texinfo')
 
 
 class TexinfoBuilder(Builder):
-    """
-    Builds Texinfo output to create Info documentation.
-    """
     name = 'texinfo'
     format = 'texinfo'
     epilog = __('The Texinfo files are in %(outdir)s.')
@@ -53,7 +49,7 @@ class TexinfoBuilder(Builder):
         self.document_data: list[tuple[str, str, str, str, str, str, str, bool]] = []
 
     def get_outdated_docs(self) -> str | list[str]:
-        return 'all documents'  # for now
+        return 'all documents'
 
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:
         if docname not in self.docnames:
@@ -61,7 +57,6 @@ class TexinfoBuilder(Builder):
         return '%' + docname
 
     def get_relative_uri(self, from_: str, to: str, typ: str | None = None) -> str:
-        # ignore source path
         return self.get_target_uri(to, typ)
 
     def init_document_data(self) -> None:
@@ -70,7 +65,6 @@ class TexinfoBuilder(Builder):
             logger.warning(__('no "texinfo_documents" config value found; no documents '
                               'will be written'))
             return
-        # assign subdirs to titles
         self.titles: list[tuple[str, str]] = []
         for entry in preliminary_document_data:
             docname = entry[0]
@@ -107,8 +101,6 @@ class TexinfoBuilder(Builder):
                 docwriter = TexinfoWriter(self)
                 with warnings.catch_warnings():
                     warnings.filterwarnings('ignore', category=DeprecationWarning)
-                    # DeprecationWarning: The frontend.OptionParser class will be replaced
-                    # by a subclass of argparse.ArgumentParser in Docutils 0.21 or later.
                     settings: Any = OptionParser(
                         defaults=self.env.settings,
                         components=(docwriter,),
@@ -133,8 +125,6 @@ class TexinfoBuilder(Builder):
         tree = self.env.get_doctree(indexfile)
         tree['docname'] = indexfile
         if toctree_only:
-            # extract toctree nodes from the tree and put them in a
-            # fresh document
             new_tree = new_document('<texinfo output>')
             new_sect = nodes.section()
             new_sect += nodes.title('<Set title in conf.py>',
@@ -153,7 +143,6 @@ class TexinfoBuilder(Builder):
         logger.info('')
         logger.info(__("resolving references..."))
         self.env.resolve_references(largetree, indexfile, self)
-        # TODO: add support for external :ref:s
         for pendingnode in largetree.findall(addnodes.pending_xref):
             docname = pendingnode['refdocname']
             sectname = pendingnode['refsectname']
@@ -200,7 +189,6 @@ class TexinfoBuilder(Builder):
 def default_texinfo_documents(
     config: Config,
 ) -> list[tuple[str, str, str, str, str, str, str]]:
-    """ Better default texinfo_documents settings. """
     filename = make_filename_from_project(config.project)
     return [(config.root_doc, filename, config.project, config.author, filename,
              'One line description of project', 'Miscellaneous')]

@@ -1,4 +1,3 @@
-"""The math domain."""
 
 from __future__ import annotations
 
@@ -31,18 +30,17 @@ class MathReferenceRole(XRefRole):
 
 
 class MathDomain(Domain):
-    """Mathematics domain."""
     name = 'math'
     label = 'mathematics'
 
     initial_data: dict[str, Any] = {
-        'objects': {},  # labelid -> (docname, eqno)
-        'has_equations': {},  # docname -> bool
+        'objects': {},
+        'has_equations': {},
     }
     dangling_warnings = {
         'eq': 'equation not found: %(target)s',
     }
-    enumerable_nodes = {  # node_class -> (figtype, title_getter)
+    enumerable_nodes = {
         nodes.math_block: ('displaymath', None),
     }
     roles = {
@@ -51,7 +49,7 @@ class MathDomain(Domain):
 
     @property
     def equations(self) -> dict[str, tuple[str, int]]:
-        return self.data.setdefault('objects', {})  # labelid -> (docname, eqno)
+        return self.data.setdefault('objects', {})
 
     def note_equation(self, docname: str, labelid: str, location: Any = None) -> None:
         if labelid in self.equations:
@@ -96,7 +94,6 @@ class MathDomain(Domain):
         result = self.equations.get(target)
         if result:
             docname, number = result
-            # TODO: perhaps use rather a sphinx-core provided prefix here?
             node_id = make_id('equation-%s' % target)
             if env.config.math_numfig and env.config.numfig:
                 if docname in env.toc_fignumbers:

@@ -1,4 +1,3 @@
-"""Docutils-native XML and pseudo-XML writers."""
 
 from __future__ import annotations
 
@@ -14,7 +13,6 @@ class XMLWriter(BaseXMLWriter):
         super().__init__()
         self.builder = builder
 
-        # A lambda function to generate translator lazily
         self.translator_class = lambda document: self.builder.create_translator(document)
 
     def translate(self, *args: Any, **kwargs: Any) -> None:
@@ -45,5 +43,4 @@ class PseudoXMLWriter(BaseXMLWriter):
         self.output = self.document.pformat()
 
     def supports(self, format: str) -> bool:
-        """This writer supports all format-specific elements."""
         return True

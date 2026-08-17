@@ -1,4 +1,3 @@
-"""Inventory utility functions for Sphinx."""
 from __future__ import annotations
 
 import os
@@ -18,10 +17,6 @@ if TYPE_CHECKING:
 
 
 class InventoryFileReader:
-    """A file reader for an inventory file.
-
-    This reader supports mixture of texts and compressed texts.
-    """
 
     def __init__(self, stream: IO) -> None:
         self.stream = stream
@@ -93,7 +88,6 @@ class InventoryFile:
         for line in stream.readlines():
             name, type, location = line.rstrip().split(None, 2)
             location = join(uri, location)
-            # version 1 did not add anchors to the location
             if type == 'mod':
                 type = 'py:module'
                 location += '#module-' + name
@@ -113,22 +107,14 @@ class InventoryFile:
             raise ValueError('invalid inventory header (not compressed): %s' % line)
 
         for line in stream.read_compressed_lines():
-            # be careful to handle names with embedded spaces correctly
             m = re.match(r'(.+?)\s+(\S+)\s+(-?\d+)\s+?(\S*)\s+(.*)',
                          line.rstrip(), flags=re.VERBOSE)
             if not m:
                 continue
             name, type, prio, location, dispname = m.groups()
             if ':' not in type:
-                # wrong type value. type should be in the form of "{domain}:{objtype}"
-                #
-                # Note: To avoid the regex DoS, this is implemented in python (refs: #8175)
                 continue
             if type == 'py:module' and type in invdata and name in invdata[type]:
-                # due to a bug in 1.1 and below,
-                # two inventory entries are created
-                # for Python modules, and the first
-                # one is correct
                 continue
             if location.endswith('$'):
                 location = location[:-1] + name
@@ -143,7 +129,6 @@ class InventoryFile:
             return re.sub("\\s+", " ", string)
 
         with open(os.path.join(filename), 'wb') as f:
-            # header
             f.write(('# Sphinx inventory version 2\n'
                      '# Project: %s\n'
                      '# Version: %s\n'
@@ -151,13 +136,11 @@ class InventoryFile:
                      (escape(env.config.project),
                       escape(env.config.version))).encode())
 
-            # body
             compressor = zlib.compressobj(9)
             for domainname, domain in sorted(env.domains.items()):
                 for name, dispname, typ, docname, anchor, prio in \
                         sorted(domain.get_objects()):
                     if anchor.endswith(name):
-                        # this can shorten the inventory by as much as 25%
                         anchor = anchor[:-len(name)] + '$'
                     uri = builder.get_target_uri(docname)
                     if anchor:

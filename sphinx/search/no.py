@@ -1,4 +1,3 @@
-"""Norwegian search language: includes the JS Norwegian stemmer."""
 
 from __future__ import annotations
 

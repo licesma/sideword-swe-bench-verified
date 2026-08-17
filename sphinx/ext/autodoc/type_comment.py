@@ -1,4 +1,3 @@
-"""Update annotations info of living objects using type_comments."""
 
 from __future__ import annotations
 
@@ -16,24 +15,15 @@ logger = logging.getLogger(__name__)
 
 
 def not_suppressed(argtypes: list[ast.AST] = []) -> bool:
-    """Check given *argtypes* is suppressed type_comment or not."""
-    if len(argtypes) == 0:  # no argtypees
+    if len(argtypes) == 0:
         return False
-    if len(argtypes) == 1 and ast_unparse(argtypes[0]) == "...":  # suppressed
-        # Note: To support multiple versions of python, this uses ``ast_unparse()`` for
-        # comparison with Ellipsis.  Since 3.8, ast.Constant has been used to represent
-        # Ellipsis node instead of ast.Ellipsis.
+    if len(argtypes) == 1 and ast_unparse(argtypes[0]) == "...":
         return False
-    # not suppressed
     return True
 
 
 def signature_from_ast(node: ast.FunctionDef, bound_method: bool,
                        type_comment: ast.FunctionDef) -> Signature:
-    """Return a Signature object for the given *node*.
-
-    :param bound_method: Specify *node* is a bound method or not
-    """
     params = []
     for arg in node.args.posonlyargs:
         param = Parameter(arg.arg, Parameter.POSITIONAL_ONLY, annotation=arg.type_comment)
@@ -59,11 +49,9 @@ def signature_from_ast(node: ast.FunctionDef, bound_method: bool,
                           annotation=node.args.kwarg.type_comment or Parameter.empty)
         params.append(param)
 
-    # Remove first parameter when *obj* is bound_method
     if bound_method and params:
         params.pop(0)
 
-    # merge type_comment into signature
     if not_suppressed(type_comment.argtypes):  # type: ignore
         for i, param in enumerate(params):
             params[i] = param.replace(annotation=type_comment.argtypes[i])  # type: ignore
@@ -77,16 +65,9 @@ def signature_from_ast(node: ast.FunctionDef, bound_method: bool,
 
 
 def get_type_comment(obj: Any, bound_method: bool = False) -> Signature | None:
-    """Get type_comment'ed FunctionDef object from living object.
-
-    This tries to parse original code for living object and returns
-    Signature for given *obj*.
-    """
     try:
         source = getsource(obj)
         if source.startswith((' ', r'\t')):
-            # subject is placed inside class or block.  To read its docstring,
-            # this adds if-block before the declaration.
             module = ast.parse('if True:\n' + source, type_comments=True)
             subject = cast(ast.FunctionDef, module.body[0].body[0])  # type: ignore
         else:
@@ -98,14 +79,13 @@ def get_type_comment(obj: Any, bound_method: bool = False) -> Signature | None:
             return signature_from_ast(subject, bound_method, function)  # type: ignore
         else:
             return None
-    except (OSError, TypeError):  # failed to load source code
+    except (OSError, TypeError):
         return None
-    except SyntaxError:  # failed to parse type_comments
+    except SyntaxError:
         return None
 
 
 def update_annotations_using_type_comments(app: Sphinx, obj: Any, bound_method: bool) -> None:
-    """Update annotations info of *obj* using type_comments."""
     try:
         type_sig = get_type_comment(obj, bound_method)
         if type_sig:
@@ -121,7 +101,7 @@ def update_annotations_using_type_comments(app: Sphinx, obj: Any, bound_method: 
     except KeyError as exc:
         logger.warning(__("Failed to update signature for %r: parameter not found: %s"),
                        obj, exc)
-    except NotImplementedError as exc:  # failed to ast.unparse()
+    except NotImplementedError as exc:
         logger.warning(__("Failed to parse type_comment for %r: %s"), obj, exc)
 
 

@@ -1,4 +1,3 @@
-"""Docutils transforms used by Sphinx when reading documents."""
 
 from __future__ import annotations
 
@@ -38,32 +37,21 @@ default_substitutions = {
 
 
 class SphinxTransform(Transform):
-    """A base class of Transforms.
-
-    Compared with ``docutils.transforms.Transform``, this class improves accessibility to
-    Sphinx APIs.
-    """
 
     @property
     def app(self) -> Sphinx:
-        """Reference to the :class:`.Sphinx` object."""
         return self.env.app
 
     @property
     def env(self) -> BuildEnvironment:
-        """Reference to the :class:`.BuildEnvironment` object."""
         return self.document.settings.env
 
     @property
     def config(self) -> Config:
-        """Reference to the :class:`.Config` object."""
         return self.env.config
 
 
 class SphinxTransformer(Transformer):
-    """
-    A transformer for Sphinx.
-    """
 
     document: nodes.document
     env: BuildEnvironment | None = None
@@ -78,7 +66,6 @@ class SphinxTransformer(Transformer):
 
             super().apply_transforms()
         else:
-            # wrap the target node by document node during transforming
             try:
                 document = new_document('')
                 if self.env:
@@ -91,33 +78,21 @@ class SphinxTransformer(Transformer):
 
 
 class DefaultSubstitutions(SphinxTransform):
-    """
-    Replace some substitutions if they aren't defined in the document.
-    """
-    # run before the default Substitutions
     default_priority = 210
 
     def apply(self, **kwargs: Any) -> None:
-        # only handle those not otherwise defined in the document
         to_handle = default_substitutions - set(self.document.substitution_defs)
         for ref in self.document.findall(nodes.substitution_reference):
             refname = ref['refname']
             if refname in to_handle:
                 text = self.config[refname]
                 if refname == 'today' and not text:
-                    # special handling: can also specify a strftime format
                     text = format_date(self.config.today_fmt or _('%b %d, %Y'),
                                        language=self.config.language)
                 ref.replace_self(nodes.Text(text))
 
 
 class MoveModuleTargets(SphinxTransform):
-    """
-    Move module targets that are the first thing in a section to the section
-    title.
-
-    XXX Python specific
-    """
     default_priority = 210
 
     def apply(self, **kwargs: Any) -> None:
@@ -126,40 +101,22 @@ class MoveModuleTargets(SphinxTransform):
                 continue
             if ('ismod' in node and
                     node.parent.__class__ is nodes.section and
-                    # index 0 is the section title node
                     node.parent.index(node) == 1):
                 node.parent['ids'][0:0] = node['ids']
                 node.parent.remove(node)
 
 
 class HandleCodeBlocks(SphinxTransform):
-    """
-    Several code block related transformations.
-    """
     default_priority = 210
 
     def apply(self, **kwargs: Any) -> None:
-        # move doctest blocks out of blockquotes
         for node in self.document.findall(nodes.block_quote):
             if all(isinstance(child, nodes.doctest_block) for child
                    in node.children):
                 node.replace_self(node.children)
-        # combine successive doctest blocks
-        # for node in self.document.findall(nodes.doctest_block):
-        #    if node not in node.parent.children:
-        #        continue
-        #    parindex = node.parent.index(node)
-        #    while len(node.parent) > parindex+1 and \
-        #            isinstance(node.parent[parindex+1], nodes.doctest_block):
-        #        node[0] = nodes.Text(node[0] + '\n\n' +
-        #                             node.parent[parindex+1][0])
-        #        del node.parent[parindex+1]
 
 
 class AutoNumbering(SphinxTransform):
-    """
-    Register IDs of tables, figures and literal_blocks to assign numbers.
-    """
     default_priority = 210
 
     def apply(self, **kwargs: Any) -> None:
@@ -173,9 +130,6 @@ class AutoNumbering(SphinxTransform):
 
 
 class SortIds(SphinxTransform):
-    """
-    Sort section IDs so that the "id[0-9]+" one comes last.
-    """
     default_priority = 261
 
     def apply(self, **kwargs: Any) -> None:
@@ -194,9 +148,6 @@ TRANSLATABLE_NODES = {
 
 
 class ApplySourceWorkaround(SphinxTransform):
-    """
-    Update source and rawsource attributes
-    """
     default_priority = 10
 
     def apply(self, **kwargs: Any) -> None:
@@ -206,9 +157,6 @@ class ApplySourceWorkaround(SphinxTransform):
 
 
 class AutoIndexUpgrader(SphinxTransform):
-    """
-    Detect old style (4 column based indices) and automatically upgrade to new style.
-    """
     default_priority = 210
 
     def apply(self, **kwargs: Any) -> None:
@@ -223,9 +171,6 @@ class AutoIndexUpgrader(SphinxTransform):
 
 
 class ExtraTranslatableNodes(SphinxTransform):
-    """
-    Make nodes translatable
-    """
     default_priority = 10
 
     def apply(self, **kwargs: Any) -> None:
@@ -242,15 +187,11 @@ class ExtraTranslatableNodes(SphinxTransform):
 
 
 class UnreferencedFootnotesDetector(SphinxTransform):
-    """
-    Detect unreferenced footnotes and emit warnings
-    """
     default_priority = 200
 
     def apply(self, **kwargs: Any) -> None:
         for node in self.document.footnotes:
             if node['names'] == []:
-                # footnote having duplicated number.  It is already warned at parser.
                 pass
             elif node['names'][0] not in self.document.footnote_refs:
                 logger.warning(__('Footnote [%s] is not referenced.'), node['names'][0],
@@ -265,7 +206,6 @@ class UnreferencedFootnotesDetector(SphinxTransform):
 
 
 class DoctestTransform(SphinxTransform):
-    """Set "doctest" style to each doctest_block node"""
     default_priority = 500
 
     def apply(self, **kwargs: Any) -> None:
@@ -274,7 +214,6 @@ class DoctestTransform(SphinxTransform):
 
 
 class FilterSystemMessages(SphinxTransform):
-    """Filter system messages from a doctree."""
     default_priority = 999
 
     def apply(self, **kwargs: Any) -> None:
@@ -286,10 +225,6 @@ class FilterSystemMessages(SphinxTransform):
 
 
 class SphinxContentsFilter(ContentsFilter):
-    """
-    Used with BuildEnvironment.add_toc_from() to discard cross-file links
-    within table-of-contents link nodes.
-    """
     visit_pending_xref = ContentsFilter.ignore_node_but_process_children
 
     def visit_image(self, node: nodes.image) -> None:
@@ -297,18 +232,12 @@ class SphinxContentsFilter(ContentsFilter):
 
 
 class SphinxSmartQuotes(SmartQuotes, SphinxTransform):
-    """
-    Customized SmartQuotes to avoid transform for some extra node types.
-
-    refs: sphinx.parsers.RSTParser
-    """
     default_priority = 750
 
     def apply(self, **kwargs: Any) -> None:
         if not self.is_available():
             return
 
-        # override default settings with :confval:`smartquotes_action`
         self.smartquotes_action = self.config.smartquotes_action
 
         super().apply()
@@ -318,19 +247,14 @@ class SphinxSmartQuotes(SmartQuotes, SphinxTransform):
         languages = self.config.smartquotes_excludes.get('languages', [])
 
         if self.document.settings.smart_quotes is False:
-            # disabled by 3rd party extension (workaround)
             return False
         if self.config.smartquotes is False:
-            # disabled by confval smartquotes
             return False
         if self.app.builder.name in builders:
-            # disabled by confval smartquotes_excludes['builders']
             return False
         if self.config.language in languages:
-            # disabled by confval smartquotes_excludes['languages']
             return False
 
-        # confirm selected language supports smart_quotes or not
         language = self.env.settings['language_code']
         return any(
             tag in smartchars.quotes
@@ -338,20 +262,15 @@ class SphinxSmartQuotes(SmartQuotes, SphinxTransform):
         )
 
     def get_tokens(self, txtnodes: list[Text]) -> Generator[tuple[str, str], None, None]:
-        # A generator that yields ``(texttype, nodetext)`` tuples for a list
-        # of "Text" nodes (interface to ``smartquotes.educate_tokens()``).
         for txtnode in txtnodes:
             if is_smartquotable(txtnode):
-                # SmartQuotes uses backslash escapes instead of null-escapes
                 text = re.sub(r'(?<=\x00)([-\\\'".`])', r'\\\1', str(txtnode))
                 yield 'plain', text
             else:
-                # skip smart quotes
                 yield 'literal', txtnode.astext()
 
 
 class DoctreeReadEvent(SphinxTransform):
-    """Emit :event:`doctree-read` event."""
     default_priority = 880
 
     def apply(self, **kwargs: Any) -> None:
@@ -359,7 +278,6 @@ class DoctreeReadEvent(SphinxTransform):
 
 
 class ManpageLink(SphinxTransform):
-    """Find manpage section numbers and names"""
     default_priority = 999
 
     def apply(self, **kwargs: Any) -> None:
@@ -377,9 +295,6 @@ class ManpageLink(SphinxTransform):
 
 
 class GlossarySorter(SphinxTransform):
-    """Sort glossaries that have the ``sorted`` flag."""
-    # This must be done after i18n, therefore not right
-    # away in the glossary directive.
     default_priority = 500
 
     def apply(self, **kwargs: Any) -> None:

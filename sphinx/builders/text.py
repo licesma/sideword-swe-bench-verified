@@ -1,4 +1,3 @@
-"""Plain-text Sphinx builder."""
 
 from __future__ import annotations
 
@@ -30,7 +29,6 @@ class TextBuilder(Builder):
     current_docname: str | None = None
 
     def init(self) -> None:
-        # section numbers for headings in the currently visited document
         self.secnumbers: dict[str, tuple[int, ...]] = {}
 
     def get_outdated_docs(self) -> Iterator[str]:
@@ -48,7 +46,6 @@ class TextBuilder(Builder):
                 if srcmtime > targetmtime:
                     yield docname
             except OSError:
-                # source doesn't exist anymore
                 pass
 
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:

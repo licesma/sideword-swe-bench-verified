@@ -34,10 +34,6 @@ def int_or_nothing(argument: str) -> int:
 
 
 class TocTree(SphinxDirective):
-    """
-    Directive to notify Sphinx about the hierarchical structure of the docs,
-    and to include a table-of-contents like tree in the current document.
-    """
     has_content = True
     required_arguments = 0
     optional_arguments = 0
@@ -58,8 +54,6 @@ class TocTree(SphinxDirective):
         subnode = addnodes.toctree()
         subnode['parent'] = self.env.docname
 
-        # (title, ref) pairs, where ref may be a document, or an external link,
-        # and title may be None if the document's title is to be used
         subnode['entries'] = []
         subnode['includefiles'] = []
         subnode['maxdepth'] = self.options.get('maxdepth', -1)
@@ -82,16 +76,14 @@ class TocTree(SphinxDirective):
         generated_docnames = frozenset(self.env.domains['std']._virtual_doc_names)
         suffixes = self.config.source_suffix
 
-        # glob target documents
         all_docnames = self.env.found_docs.copy() | generated_docnames
-        all_docnames.remove(self.env.docname)  # remove current document
+        all_docnames.remove(self.env.docname)
 
         ret: list[Node] = []
         excluded = Matcher(self.config.exclude_patterns)
         for entry in self.content:
             if not entry:
                 continue
-            # look for explicit titles ("Some Title <document>")
             explicit = explicit_title_re.match(entry)
             if (toctree['glob'] and glob_re.match(entry) and
                     not explicit and not url_re.match(entry)):
@@ -99,9 +91,8 @@ class TocTree(SphinxDirective):
                 docnames = sorted(patfilter(all_docnames, patname))
                 for docname in docnames:
                     if docname in generated_docnames:
-                        # don't include generated documents in globs
                         continue
-                    all_docnames.remove(docname)  # don't include it again
+                    all_docnames.remove(docname)
                     toctree['entries'].append((None, docname))
                     toctree['includefiles'].append(docname)
                 if not docnames:
@@ -115,12 +106,10 @@ class TocTree(SphinxDirective):
                 else:
                     ref = docname = entry
                     title = None
-                # remove suffixes (backwards compatibility)
                 for suffix in suffixes:
                     if docname.endswith(suffix):
                         docname = docname[:-len(suffix)]
                         break
-                # absolutize filenames
                 docname = docname_join(self.env.docname, docname)
                 if url_re.match(ref) or ref == 'self':
                     toctree['entries'].append((title, ref))
@@ -145,7 +134,6 @@ class TocTree(SphinxDirective):
                     toctree['entries'].append((title, docname))
                     toctree['includefiles'].append(docname)
 
-        # entries contains all entries (self references, external links etc.)
         if 'reversed' in self.options:
             toctree['entries'] = list(reversed(toctree['entries']))
             toctree['includefiles'] = list(reversed(toctree['includefiles']))
@@ -154,10 +142,6 @@ class TocTree(SphinxDirective):
 
 
 class Author(SphinxDirective):
-    """
-    Directive to give the name of the author of the current document
-    or section. Shown in the output only if the show_authors option is on.
-    """
     has_content = False
     required_arguments = 1
     optional_arguments = 0
@@ -188,16 +172,10 @@ class Author(SphinxDirective):
 
 
 class SeeAlso(BaseAdmonition):
-    """
-    An admonition mentioning things to look at as reference.
-    """
     node_class = addnodes.seealso
 
 
 class TabularColumns(SphinxDirective):
-    """
-    Directive to give an explicit tabulary column definition to LaTeX.
-    """
     has_content = False
     required_arguments = 1
     optional_arguments = 0
@@ -212,9 +190,6 @@ class TabularColumns(SphinxDirective):
 
 
 class Centered(SphinxDirective):
-    """
-    Directive to create a centered line of bold text.
-    """
     has_content = False
     required_arguments = 1
     optional_arguments = 0
@@ -234,9 +209,6 @@ class Centered(SphinxDirective):
 
 
 class Acks(SphinxDirective):
-    """
-    Directive for a list of names.
-    """
     has_content = True
     required_arguments = 0
     optional_arguments = 0
@@ -256,9 +228,6 @@ class Acks(SphinxDirective):
 
 
 class HList(SphinxDirective):
-    """
-    Directive for a list that gets compacted horizontally.
-    """
     has_content = True
     required_arguments = 0
     optional_arguments = 0
@@ -278,7 +247,6 @@ class HList(SphinxDirective):
                            location=(self.env.docname, self.lineno))
             return []
         fulllist = node.children[0]
-        # create a hlist node where the items are distributed
         npercol, nmore = divmod(len(fulllist), ncolumns)
         index = 0
         newnode = addnodes.hlist()
@@ -293,9 +261,6 @@ class HList(SphinxDirective):
 
 
 class Only(SphinxDirective):
-    """
-    Directive to only include text if the given tag(s) are enabled.
-    """
     has_content = True
     required_arguments = 1
     optional_arguments = 0
@@ -308,8 +273,6 @@ class Only(SphinxDirective):
         self.set_source_info(node)
         node['expr'] = self.arguments[0]
 
-        # Same as util.nested_parse_with_titles but try to handle nested
-        # sections which should be raised higher up the doctree.
         memo: Any = self.state.memo
         surrounding_title_styles = memo.title_styles
         surrounding_section_level = memo.section_level
@@ -323,9 +286,7 @@ class Only(SphinxDirective):
                     not title_styles or
                     title_styles[0] not in surrounding_title_styles or
                     not self.state.parent):
-                # No nested sections so no special handling needed.
                 return [node]
-            # Calculate the depths of the current and nested sections.
             current_depth = 0
             parent = self.state.parent
             while parent:
@@ -336,8 +297,6 @@ class Only(SphinxDirective):
             nested_depth = len(surrounding_title_styles)
             if title_style in surrounding_title_styles:
                 nested_depth = surrounding_title_styles.index(title_style)
-            # Use these depths to determine where the nested sections should
-            # be placed in the doctree.
             n_sects_to_raise = current_depth - nested_depth + 1
             parent = cast(nodes.Element, self.state.parent)
             for _i in range(n_sects_to_raise):
@@ -351,15 +310,10 @@ class Only(SphinxDirective):
 
 
 class Include(BaseInclude, SphinxDirective):
-    """
-    Like the standard "Include" directive, but interprets absolute paths
-    "correctly", i.e. relative to source directory.
-    """
 
     def run(self) -> list[Node]:
         if self.arguments[0].startswith('<') and \
            self.arguments[0].endswith('>'):
-            # docutils "standard" includes, do not do path processing
             return super().run()
         rel_filename, filename = self.env.relfn2path(self.arguments[0])
         self.arguments[0] = filename
@@ -380,10 +334,7 @@ def setup(app: Sphinx) -> dict[str, Any]:
     directives.register_directive('only', Only)
     directives.register_directive('include', Include)
 
-    # register the standard rst class directive under a different name
-    # only for backwards compatibility now
     directives.register_directive('cssclass', Class)
-    # new standard name when default-domain with "class" is in effect
     directives.register_directive('rst-class', Class)
 
     return {

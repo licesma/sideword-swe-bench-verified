@@ -1,4 +1,3 @@
-"""Manual page writer, extended for Sphinx custom nodes."""
 
 from __future__ import annotations
 
@@ -35,16 +34,6 @@ class ManualPageWriter(Writer):
 
 
 class NestedInlineTransform:
-    """
-    Flatten nested inline nodes:
-
-    Before:
-        <strong>foo=<emphasis>1</emphasis>
-        &bar=<emphasis>2</emphasis></strong>
-    After:
-        <strong>foo=</strong><emphasis>var</emphasis>
-        <strong>&bar=</strong><emphasis>2</emphasis>
-    """
     def __init__(self, document: nodes.document) -> None:
         self.document = document
 
@@ -60,15 +49,11 @@ class NestedInlineTransform:
                     else:
                         newnode = node.__class__('', '', subnode, **node.attributes)
                         node.parent.insert(pos + 1, newnode)
-                # move node if all children became siblings of the node
                 if not len(node):
                     node.parent.remove(node)
 
 
 class ManualPageTranslator(SphinxTranslator, BaseTranslator):
-    """
-    Custom man page translator.
-    """
 
     _docinfo: dict[str, Any] = {}
 
@@ -77,18 +62,14 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
 
         self.in_productionlist = 0
 
-        # first title is the manpage title
         self.section_level = -1
 
-        # docinfo set by man_pages config value
         self._docinfo['title'] = self.settings.title
         self._docinfo['subtitle'] = self.settings.subtitle
         if self.settings.authors:
-            # don't set it if no author given
             self._docinfo['author'] = self.settings.authors
         self._docinfo['manual_section'] = self.settings.section
 
-        # docinfo set by other config values
         self._docinfo['title_upper'] = self._docinfo['title'].upper()
         if self.config.today:
             self._docinfo['date'] = self.config.today
@@ -99,11 +80,9 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
         self._docinfo['version'] = self.config.version
         self._docinfo['manual_group'] = self.config.project
 
-        # Overwrite admonition label translations with our own
         for label, translation in admonitionlabels.items():
             self.language.labels[label] = self.deunicode(translation)
 
-    # overwritten -- added quotes around all .TH arguments
     def header(self) -> str:
         tmpl = (".TH \"%(title_upper)s\" \"%(manual_section)s\""
                 " \"%(date)s\" \"%(version)s\" \"%(manual_group)s\"\n")
@@ -118,12 +97,7 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_start_of_file(self, node: Element) -> None:
         pass
 
-    #############################################################
-    # Domain-specific object descriptions
-    #############################################################
 
-    # Top-level nodes for descriptions
-    ##################################
 
     def visit_desc(self, node: Element) -> None:
         self.visit_definition_list(node)
@@ -156,8 +130,6 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_desc_inline(self, node: Element) -> None:
         pass
 
-    # Nodes for high-level structure in signatures
-    ##############################################
 
     def visit_desc_name(self, node: Element) -> None:
         pass
@@ -211,7 +183,6 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_desc_annotation(self, node: Element) -> None:
         pass
 
-    ##############################################
 
     def visit_versionmodified(self, node: Element) -> None:
         self.visit_paragraph(node)
@@ -219,23 +190,19 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_versionmodified(self, node: Element) -> None:
         self.depart_paragraph(node)
 
-    # overwritten -- don't make whole of term bold if it includes strong node
     def visit_term(self, node: Element) -> None:
         if any(node.findall(nodes.strong)):
             self.body.append('\n')
         else:
             super().visit_term(node)
 
-    # overwritten -- we don't want source comments to show up
     def visit_comment(self, node: Element) -> None:  # type: ignore
         raise nodes.SkipNode
 
-    # overwritten -- added ensure_eol()
     def visit_footnote(self, node: Element) -> None:
         self.ensure_eol()
         super().visit_footnote(node)
 
-    # overwritten -- handle footnotes rubric
     def visit_rubric(self, node: Element) -> None:
         self.ensure_eol()
         if len(node) == 1 and node.astext() in ('Footnotes', _('Footnotes')):
@@ -283,24 +250,19 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_production(self, node: Element) -> None:
         pass
 
-    # overwritten -- don't emit a warning for images
     def visit_image(self, node: Element) -> None:
         if 'alt' in node.attributes:
             self.body.append(_('[image: %s]') % node['alt'] + '\n')
         self.body.append(_('[image]') + '\n')
         raise nodes.SkipNode
 
-    # overwritten -- don't visit inner marked up nodes
     def visit_reference(self, node: Element) -> None:
         self.body.append(self.defs['reference'][0])
-        # avoid repeating escaping code... fine since
-        # visit_Text calls astext() and only works on that afterwards
         self.visit_Text(node)  # type: ignore
         self.body.append(self.defs['reference'][1])
 
         uri = node.get('refuri', '')
         if uri.startswith(('mailto:', 'http:', 'https:', 'ftp:')):
-            # if configured, put the URL after the link
             if self.config.man_show_urls and node.astext() != uri:
                 if uri.startswith('mailto:'):
                     uri = uri[7:]
@@ -395,7 +357,6 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
     def depart_manpage(self, node: Element) -> None:
         return self.depart_strong(node)
 
-    # overwritten: handle section titles better than in 0.6 release
     def visit_caption(self, node: Element) -> None:
         if isinstance(node.parent, nodes.container) and node.parent.get('literal_block'):
             self.body.append('.sp\n')
@@ -408,14 +369,12 @@ class ManualPageTranslator(SphinxTranslator, BaseTranslator):
         else:
             super().depart_caption(node)
 
-    # overwritten: handle section titles better than in 0.6 release
     def visit_title(self, node: Element) -> None:
         if isinstance(node.parent, addnodes.seealso):
             self.body.append('.IP "')
             return None
         elif isinstance(node.parent, nodes.section):
             if self.section_level == 0:
-                # skip the document title
                 raise nodes.SkipNode
             elif self.section_level == 1:
                 self.body.append('.SH %s\n' %

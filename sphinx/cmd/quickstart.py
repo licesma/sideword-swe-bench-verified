@@ -1,4 +1,3 @@
-"""Quickly setup documentation source to work with Sphinx."""
 
 from __future__ import annotations
 
@@ -10,10 +9,9 @@ import time
 from os import path
 from typing import TYPE_CHECKING, Any, Callable
 
-# try to import readline, unix specific enhancement
 try:
     import readline
-    if TYPE_CHECKING and sys.platform == "win32":  # always false, for type checking
+    if TYPE_CHECKING and sys.platform == "win32":
         raise ImportError
     READLINE_AVAILABLE = True
     if readline.__doc__ and 'libedit' in readline.__doc__:
@@ -62,18 +60,13 @@ DEFAULTS = {
 PROMPT_PREFIX = '> '
 
 if sys.platform == 'win32':
-    # On Windows, show questions as bold because of color scheme of PowerShell (refs: #5294).
     COLOR_QUESTION = 'bold'
 else:
     COLOR_QUESTION = 'purple'
 
 
-# function to get input from terminal -- overridden by the test suite
 def term_input(prompt: str) -> str:
     if sys.platform == 'win32':
-        # Important: On windows, readline is not enabled by default.  In these
-        #            environment, escape sequences have been broken.  To avoid the
-        #            problem, quickstart uses ``print()`` to show prompt.
         print(prompt, end='')
         return input('')
     else:
@@ -81,7 +74,7 @@ def term_input(prompt: str) -> str:
 
 
 class ValidationError(Exception):
-    """Raised for validation errors."""
+    pass
 
 
 def is_path(x: str) -> str:
@@ -140,12 +133,8 @@ def do_prompt(
         else:
             prompt = PROMPT_PREFIX + text + ': '
         if USE_LIBEDIT:
-            # Note: libedit has a problem for combination of ``input()`` and escape
-            # sequence (see #5335).  To avoid the problem, all prompts are not colored
-            # on libedit.
             pass
         elif READLINE_AVAILABLE:
-            # pass input_mode=True if readline available
             prompt = colorize(COLOR_QUESTION, prompt, input_mode=True)
         else:
             prompt = colorize(COLOR_QUESTION, prompt, input_mode=False)
@@ -167,11 +156,6 @@ class QuickstartRenderer(SphinxRenderer):
         super().__init__()
 
     def _has_custom_template(self, template_name: str) -> bool:
-        """Check if custom template file exists.
-
-        Note: Please don't use this function from extensions.
-              It will be removed in the future without deprecation period.
-        """
         template = path.join(self.templatedir, path.basename(template_name))
         return bool(self.templatedir) and path.exists(template)
 
@@ -184,24 +168,6 @@ class QuickstartRenderer(SphinxRenderer):
 
 
 def ask_user(d: dict[str, Any]) -> None:
-    """Ask the user for quickstart values missing from *d*.
-
-    Values are:
-
-    * path:      root path
-    * sep:       separate source and build dirs (bool)
-    * dot:       replacement for dot in _templates etc.
-    * project:   project name
-    * author:    author names
-    * version:   version of project
-    * release:   release of project
-    * language:  document language
-    * suffix:    source file suffix
-    * master:    master document name
-    * extensions:  extensions to use (list)
-    * makefile:  make Makefile
-    * batchfile: make command file
-    """
 
     print(bold(__('Welcome to the Sphinx %s quickstart utility.')) % __display_version__)
     print()
@@ -305,7 +271,6 @@ def ask_user(d: dict[str, Any]) -> None:
             if do_prompt(f'{name}: {description} (y/n)', 'n', boolean):
                 d['extensions'].append('sphinx.ext.%s' % name)
 
-        # Handle conflicting options
         if {'sphinx.ext.imgmath', 'sphinx.ext.mathjax'}.issubset(d['extensions']):
             print(__('Note: imgmath and mathjax cannot be enabled at the same time. '
                      'imgmath has been deselected.'))
@@ -326,7 +291,6 @@ def ask_user(d: dict[str, Any]) -> None:
 def generate(
     d: dict, overwrite: bool = True, silent: bool = False, templatedir: str | None = None,
 ) -> None:
-    """Generate project based on values in *d*."""
     template = QuickstartRenderer(templatedir or '')
 
     if 'mastertoctree' not in d:
@@ -397,7 +361,6 @@ def generate(
     if d['makefile'] is True:
         d['rsrcdir'] = 'source' if d['sep'] else '.'
         d['rbuilddir'] = 'build' if d['sep'] else d['dot'] + 'build'
-        # use binary mode, to avoid writing \r\n on Windows
         write_file(path.join(d['path'], 'Makefile'),
                    template.render(makefile_template, d), '\n')
 
@@ -546,7 +509,6 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
     if not color_terminal():
         nocolor()
 
-    # parse options
     parser = get_parser()
     try:
         args = parser.parse_args(argv)
@@ -554,10 +516,8 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
         return err.code  # type: ignore[return-value]
 
     d = vars(args)
-    # delete None or False value
     d = {k: v for k, v in d.items() if v is not None}
 
-    # handle use of CSV-style extension values
     d.setdefault('extensions', [])
     for ext in d['extensions'][:]:
         if ',' in ext:
@@ -572,7 +532,6 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
                 return 1
 
         if {'quiet', 'project', 'author'}.issubset(d):
-            # quiet mode with all required params satisfied, use default
             d.setdefault('version', '')
             d.setdefault('release', d['version'])
             d2 = DEFAULTS.copy()
@@ -591,7 +550,7 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
     except (KeyboardInterrupt, EOFError):
         print()
         print('[Interrupted.]')
-        return 130  # 128 + SIGINT
+        return 130
 
     for variable in d.get('variables', []):
         try:

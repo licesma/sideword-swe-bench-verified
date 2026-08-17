@@ -1,4 +1,3 @@
-"""Transforms for HTML builder."""
 
 from __future__ import annotations
 
@@ -13,22 +12,6 @@ from sphinx.util.nodes import NodeMatcher
 
 
 class KeyboardTransform(SphinxPostTransform):
-    """Transform :kbd: role to more detailed form.
-
-    Before::
-
-        <literal class="kbd">
-            Control-x
-
-    After::
-
-        <literal class="kbd compound">
-            <literal class="kbd">
-                Control
-            -
-            <literal class="kbd">
-                x
-    """
     default_priority = 400
     formats = ('html',)
     pattern = re.compile(r'(?<=.)(-|\+|\^|\s+)(?=.)')
@@ -42,8 +25,6 @@ class KeyboardTransform(SphinxPostTransform):
 
     def run(self, **kwargs: Any) -> None:
         matcher = NodeMatcher(nodes.literal, classes=["kbd"])
-        # this list must be pre-created as during iteration new nodes
-        # are added which match the condition in the NodeMatcher.
         for node in list(self.document.findall(matcher)):  # type: nodes.literal
             parts = self.pattern.split(node[-1].astext())
             if len(parts) == 1 or self.is_multiwords_key(parts):
@@ -60,7 +41,6 @@ class KeyboardTransform(SphinxPostTransform):
                 node += nodes.literal('', key, classes=["kbd"])
 
                 try:
-                    # key separator (ex. -, +, ^)
                     sep = parts.pop(0)
                     node += nodes.Text(sep)
                 except IndexError:

@@ -1,4 +1,3 @@
-"""constants for LaTeX builder."""
 
 from __future__ import annotations
 
@@ -182,9 +181,7 @@ ADDITIONAL_SETTINGS: dict[Any, dict[str, Any]] = {
         'geometry':     '\\usepackage[dvipdfm]{geometry}',
     },
 
-    # special settings for latex_engine + language_code
     ('xelatex', 'fr'): {
-        # use babel instead of polyglossia by default
         'polyglossia':  '',
         'babel':        '\\usepackage{babel}',
     },
@@ -192,8 +189,6 @@ ADDITIONAL_SETTINGS: dict[Any, dict[str, Any]] = {
         'polyglossia':  '',
         'babel':        '\\usepackage{babel}',
         'fontenc':      '\\usepackage{xeCJK}',
-        # set formatcom=\xeCJKVerbAddon to prevent xeCJK from adding extra spaces in
-        # fancyvrb Verbatim environment.
         'fvset':        '\\fvset{fontsize=\\small,formatcom=\\xeCJKVerbAddon}',
     },
     ('xelatex', 'el'): {

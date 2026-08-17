@@ -1,4 +1,3 @@
-"""Build documentation from a provided source."""
 
 from __future__ import annotations
 
@@ -82,11 +81,6 @@ def handle_exception(
 
 
 def jobs_argument(value: str) -> int:
-    """
-    Special type to handle 'auto' flags passed to 'sphinx-build' via -j flag. Can
-    be expanded to handle other special scaling requests, such as setting job count
-    to cpu_count.
-    """
     if value == 'auto':
         return multiprocessing.cpu_count()
     else:
@@ -194,7 +188,6 @@ files can be built by specifying individual filenames.
 
 
 def make_main(argv: list[str] = sys.argv[1:]) -> int:
-    """Sphinx build "make mode" entry."""
     from sphinx.cmd import make_mode
     return make_mode.run_make_mode(argv[1:])
 
@@ -270,7 +263,6 @@ def _parse_arguments(argv: list[str] = sys.argv[1:]) -> argparse.Namespace:
 
 
 def build_main(argv: list[str] = sys.argv[1:]) -> int:
-    """Sphinx build "main" command-line entry."""
     args = _parse_arguments(argv)
 
     app = None

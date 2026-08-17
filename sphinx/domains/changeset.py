@@ -1,4 +1,3 @@
-"""The changeset domain."""
 
 from __future__ import annotations
 
@@ -41,9 +40,6 @@ class ChangeSet(NamedTuple):
 
 
 class VersionChange(SphinxDirective):
-    """
-    Directive to describe a change/addition/deprecation in a specific version.
-    """
     has_content = True
     required_arguments = 1
     optional_arguments = 1
@@ -69,9 +65,7 @@ class VersionChange(SphinxDirective):
             self.state.nested_parse(self.content, self.content_offset, node)
         classes = ['versionmodified', versionlabel_classes[self.name]]
         if len(node) > 0 and isinstance(node[0], nodes.paragraph):
-            # the contents start with a paragraph
             if node[0].rawsource:
-                # make the first paragraph translatable
                 content = nodes.inline(node[0].rawsource, translatable=True)
                 content.source = node[0].source
                 content.line = node[0].line
@@ -81,13 +75,11 @@ class VersionChange(SphinxDirective):
             para = node[0]
             para.insert(0, nodes.inline('', '%s: ' % text, classes=classes))
         elif len(node) > 0:
-            # the contents do not starts with a paragraph
             para = nodes.paragraph('', '',
                                    nodes.inline('', '%s: ' % text, classes=classes),
                                    translatable=False)
             node.insert(0, para)
         else:
-            # the contents are empty
             para = nodes.paragraph('', '',
                                    nodes.inline('', '%s.' % text, classes=classes),
                                    translatable=False)
@@ -102,18 +94,17 @@ class VersionChange(SphinxDirective):
 
 
 class ChangeSetDomain(Domain):
-    """Domain for changesets."""
 
     name = 'changeset'
     label = 'changeset'
 
     initial_data: dict[str, Any] = {
-        'changes': {},      # version -> list of ChangeSet
+        'changes': {},
     }
 
     @property
     def changesets(self) -> dict[str, list[ChangeSet]]:
-        return self.data.setdefault('changes', {})  # version -> list of ChangeSet
+        return self.data.setdefault('changes', {})
 
     def note_changeset(self, node: addnodes.versionmodified) -> None:
         version = node['version']
@@ -130,7 +121,6 @@ class ChangeSetDomain(Domain):
                     changes.remove(changeset)
 
     def merge_domaindata(self, docnames: list[str], otherdata: dict[str, Any]) -> None:
-        # XXX duplicates?
         for version, otherchanges in otherdata['changes'].items():
             changes = self.changesets.setdefault(version, [])
             for changeset in otherchanges:
@@ -140,7 +130,7 @@ class ChangeSetDomain(Domain):
     def process_doc(
         self, env: BuildEnvironment, docname: str, document: nodes.document,
     ) -> None:
-        pass  # nothing to do here. All changesets are registered on calling directive.
+        pass
 
     def get_changesets_for(self, version: str) -> list[ChangeSet]:
         return self.changesets.get(version, [])

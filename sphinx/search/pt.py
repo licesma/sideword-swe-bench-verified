@@ -1,4 +1,3 @@
-"""Portuguese search language: includes the JS Portuguese stemmer."""
 
 from __future__ import annotations
 

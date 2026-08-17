@@ -1,4 +1,3 @@
-"""Chinese search language: includes routine to split words."""
 
 from __future__ import annotations
 
@@ -216,9 +215,6 @@ iti|ous|ive|ize)$/;
 
 
 class SearchChinese(SearchLanguage):
-    """
-    Chinese search implementation
-    """
 
     lang = 'zh'
     language_name = 'Chinese'
@@ -249,9 +245,6 @@ class SearchChinese(SearchLanguage):
         return len(stemmed_word) > 1
 
     def stem(self, word: str) -> str:
-        # Don't stem Latin words that are long enough to be relevant for search
-        # if not stemmed, but would be too short after being stemmed
-        # avoids some issues with acronyms
         should_not_be_stemmed = (
             word in self.latin_terms and
             len(word) >= 3 and

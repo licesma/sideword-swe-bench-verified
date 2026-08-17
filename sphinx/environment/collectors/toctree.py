@@ -1,4 +1,3 @@
-"""Toctree collector for sphinx.environment."""
 
 from __future__ import annotations
 
@@ -52,32 +51,22 @@ class TocTreeCollector(EnvironmentCollector):
             env.files_to_rebuild.setdefault(subfn, set()).update(fnset & set(docnames))
 
     def process_doc(self, app: Sphinx, doctree: nodes.document) -> None:
-        """Build a TOC from the doctree and store it in the inventory."""
         docname = app.env.docname
-        numentries = [0]  # nonlocal again...
+        numentries = [0]
 
         def build_toc(
             node: Element | Sequence[Element],
             depth: int = 1,
         ) -> nodes.bullet_list | None:
-            # list of table of contents entries
             entries: list[Element] = []
-            # cache of parents -> list item
             memo_parents: dict[tuple[str, ...], nodes.list_item] = {}
             for sectionnode in node:
-                # find all toctree nodes in this section and add them
-                # to the toc (just copying the toctree node which is then
-                # resolved in self.get_and_resolve_doctree)
                 if isinstance(sectionnode, nodes.section):
                     title = sectionnode[0]
-                    # copy the contents of the section title, but without references
-                    # and unnecessary stuff
                     visitor = SphinxContentsFilter(doctree)
                     title.walkabout(visitor)
                     nodetext = visitor.get_entry_text()
                     anchorname = _make_anchor_name(sectionnode['ids'], numentries)
-                    # make these nodes:
-                    # list_item -> compact_paragraph -> reference
                     reference = nodes.reference(
                         '', '', internal=True, refuri=docname,
                         anchorname=anchorname, *nodetext)
@@ -87,15 +76,12 @@ class TocTreeCollector(EnvironmentCollector):
                     if sub_item:
                         item += sub_item
                     entries.append(item)
-                # Wrap items under an ``.. only::`` directive in a node for
-                # post-processing
                 elif isinstance(sectionnode, addnodes.only):
                     onlynode = addnodes.only(expr=sectionnode['expr'])
                     blist = build_toc(sectionnode, depth)
                     if blist:
                         onlynode += blist.children
                         entries.append(onlynode)
-                # check within the section for other node types
                 elif isinstance(sectionnode, nodes.Element):
                     toctreenode: nodes.Node
                     for toctreenode in sectionnode.findall():
@@ -104,20 +90,15 @@ class TocTreeCollector(EnvironmentCollector):
                         if isinstance(toctreenode, addnodes.toctree):
                             item = toctreenode.copy()
                             entries.append(item)
-                            # important: do the inventory stuff
                             TocTree(app.env).note(docname, toctreenode)
-                        # add object signatures within a section to the ToC
                         elif isinstance(toctreenode, addnodes.desc):
                             for sig_node in toctreenode:
                                 if not isinstance(sig_node, addnodes.desc_signature):
                                     continue
-                                # Skip if no name set
                                 if not sig_node.get('_toc_name', ''):
                                     continue
-                                # Skip if explicitly disabled
                                 if sig_node.parent.get('nocontentsentry'):
                                     continue
-                                # Skip entries with no ID (e.g. with :noindex: set)
                                 ids = sig_node['ids']
                                 if not ids:
                                     continue
@@ -133,10 +114,8 @@ class TocTreeCollector(EnvironmentCollector):
                                 *parents, _ = sig_node['_toc_parts']
                                 parents = tuple(parents)
 
-                                # Cache parents tuple
                                 memo_parents[sig_node['_toc_parts']] = entry
 
-                                # Nest children within parents
                                 if parents and parents in memo_parents:
                                     root_entry = memo_parents[parents]
                                     if isinstance(root_entry[-1], nodes.bullet_list):
@@ -162,8 +141,6 @@ class TocTreeCollector(EnvironmentCollector):
         return self.assign_section_numbers(env) + self.assign_figure_numbers(env)
 
     def assign_section_numbers(self, env: BuildEnvironment) -> list[str]:
-        """Assign a section number to each heading under a numbered toctree."""
-        # a list of all docnames whose section numbers changed
         rewrite_needed = []
 
         assigned: set[str] = set()
@@ -173,8 +150,6 @@ class TocTreeCollector(EnvironmentCollector):
         def _walk_toc(
             node: Element, secnums: dict, depth: int, titlenode: nodes.title | None = None,
         ) -> None:
-            # titlenode is the title of the document, it will get assigned a
-            # secnumber too, so that it shows up in next/prev/parent rellinks
             for subnode in node.children:
                 if isinstance(subnode, nodes.bullet_list):
                     numstack.append(0)
@@ -185,9 +160,6 @@ class TocTreeCollector(EnvironmentCollector):
                     _walk_toc(subnode, secnums, depth, titlenode)
                     titlenode = None
                 elif isinstance(subnode, addnodes.only):
-                    # at this stage we don't know yet which sections are going
-                    # to be included; just include all of them, even if it leads
-                    # to gaps in the numbering
                     _walk_toc(subnode, secnums, depth, titlenode)
                     titlenode = None
                 elif isinstance(subnode, addnodes.compact_paragraph):
@@ -213,7 +185,6 @@ class TocTreeCollector(EnvironmentCollector):
                 return
             for (_title, ref) in toctreenode['entries']:
                 if url_re.match(ref) or ref == 'self':
-                    # don't mess with those
                     continue
                 if ref in assigned:
                     logger.warning(__('%s is already assigned section numbers '
@@ -233,14 +204,12 @@ class TocTreeCollector(EnvironmentCollector):
             for toctreenode in doctree.findall(addnodes.toctree):
                 depth = toctreenode.get('numbered', 0)
                 if depth:
-                    # every numbered toctree gets new numbering
                     numstack = [0]
                     _walk_toctree(toctreenode, depth)
 
         return rewrite_needed
 
     def assign_figure_numbers(self, env: BuildEnvironment) -> list[str]:
-        """Assign a figure number to each figure under a numbered toctree."""
         generated_docnames = frozenset(env.domains['std']._virtual_doc_names)
 
         rewrite_needed = []
@@ -255,7 +224,6 @@ class TocTreeCollector(EnvironmentCollector):
                 figtype = domain.get_enumerable_node_type(node)
                 if (domain.name == 'std'
                         and not domain.get_numfig_title(node)):  # type: ignore[attr-defined]  # NoQA: E501
-                    # Skip if uncaptioned node
                     continue
 
                 if figtype:
@@ -300,10 +268,8 @@ class TocTreeCollector(EnvironmentCollector):
                 elif isinstance(subnode, addnodes.toctree):
                     for _title, subdocname in subnode['entries']:
                         if url_re.match(subdocname) or subdocname == 'self':
-                            # don't mess with those
                             continue
                         if subdocname in generated_docnames:
-                            # or these
                             continue
 
                         _walk_doc(subdocname, secnum)
@@ -331,8 +297,6 @@ class TocTreeCollector(EnvironmentCollector):
 
 def _make_anchor_name(ids: list[str], num_entries: list[int]) -> str:
     if not num_entries[0]:
-        # for the very first toc entry, don't add an anchor
-        # as it is the file's title anyway
         anchorname = ''
     else:
         anchorname = '#' + ids[0]

@@ -1,4 +1,3 @@
-"""Turkish search language: includes the JS Turkish stemmer."""
 
 from __future__ import annotations
 

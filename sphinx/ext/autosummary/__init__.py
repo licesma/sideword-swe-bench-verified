@@ -1,50 +1,3 @@
-"""Extension that adds an autosummary:: directive.
-
-The directive can be used to generate function/method/attribute/etc. summary
-lists, similar to those output eg. by Epydoc and other API doc generation tools.
-
-An :autolink: role is also provided.
-
-autosummary directive
----------------------
-
-The autosummary directive has the form::
-
-    .. autosummary::
-       :nosignatures:
-       :toctree: generated/
-
-       module.function_1
-       module.function_2
-       ...
-
-and it generates an output table (containing signatures, optionally)
-
-    ========================  =============================================
-    module.function_1(args)   Summary line from the docstring of function_1
-    module.function_2(args)   Summary line from the docstring
-    ...
-    ========================  =============================================
-
-If the :toctree: option is specified, files matching the function names
-are inserted to the toctree with the given prefix:
-
-    generated/module.function_1
-    generated/module.function_2
-    ...
-
-Note: The file names contain the module:: or currentmodule:: prefixes.
-
-.. seealso:: autosummary_generate.py
-
-
-autolink role
--------------
-
-The autolink role functions as ``:obj:`` when the name referred can be
-resolved to a Python object, and otherwise it becomes simple emphasis.
-This can be used as the default role to make links 'smart'.
-"""
 
 from __future__ import annotations
 
@@ -100,14 +53,12 @@ literal_re = re.compile(r'::\s*$')
 WELL_KNOWN_ABBREVIATIONS = ('et al.', ' i.e.',)
 
 
-# -- autosummary_toc node ------------------------------------------------------
 
 class autosummary_toc(nodes.comment):
     pass
 
 
 def autosummary_toc_visit_html(self: nodes.NodeVisitor, node: autosummary_toc) -> None:
-    """Hide autosummary toctree list in HTML output."""
     raise nodes.SkipNode
 
 
@@ -115,14 +66,12 @@ def autosummary_noop(self: nodes.NodeVisitor, node: Node) -> None:
     pass
 
 
-# -- autosummary_table node ----------------------------------------------------
 
 class autosummary_table(nodes.comment):
     pass
 
 
 def autosummary_table_visit_html(self: HTML5Translator, node: autosummary_table) -> None:
-    """Make the first column of the table non-breaking."""
     try:
         table = cast(nodes.table, node[0])
         tgroup = cast(nodes.tgroup, table[0])
@@ -139,7 +88,6 @@ def autosummary_table_visit_html(self: HTML5Translator, node: autosummary_table)
         pass
 
 
-# -- autodoc integration -------------------------------------------------------
 
 class FakeApplication:
     def __init__(self) -> None:
@@ -164,20 +112,11 @@ class FakeDirective(DocumenterBridge):
 
 
 def get_documenter(app: Sphinx, obj: Any, parent: Any) -> type[Documenter]:
-    """Get an autodoc.Documenter class suitable for documenting the given
-    object.
-
-    *obj* is the Python object to be documented, and *parent* is an
-    another Python object (e.g. a module or a class) to which *obj*
-    belongs to.
-    """
     from sphinx.ext.autodoc import DataDocumenter, ModuleDocumenter
 
     if inspect.ismodule(obj):
-        # ModuleDocumenter.can_document_member always returns False
         return ModuleDocumenter
 
-    # Construct a fake documenter for *parent*
     if parent is not None:
         parent_doc_cls = get_documenter(app, parent, None)
     else:
@@ -188,7 +127,6 @@ def get_documenter(app: Sphinx, obj: Any, parent: Any) -> type[Documenter]:
     else:
         parent_doc = parent_doc_cls(FakeDirective(), "")
 
-    # Get the correct documenter class for *obj*
     classes = [cls for cls in app.registry.documenters.values()
                if cls.can_document_member(obj, '', False, parent_doc)]
     if classes:
@@ -198,14 +136,8 @@ def get_documenter(app: Sphinx, obj: Any, parent: Any) -> type[Documenter]:
         return DataDocumenter
 
 
-# -- .. autosummary:: ----------------------------------------------------------
 
 class Autosummary(SphinxDirective):
-    """
-    Pretty table containing short signatures and summaries of functions etc.
-
-    autosummary can also optionally generate a hidden toctree:: node.
-    """
 
     required_arguments = 0
     optional_arguments = 0
@@ -274,7 +206,6 @@ class Autosummary(SphinxDirective):
             try:
                 return import_by_name(name, prefixes)
             except ImportExceptionGroup as exc:
-                # check existence of instance attribute
                 try:
                     return import_ivar_by_name(name, prefixes)
                 except ImportError as exc2:
@@ -287,18 +218,10 @@ class Autosummary(SphinxDirective):
 
     def create_documenter(self, app: Sphinx, obj: Any,
                           parent: Any, full_name: str) -> Documenter:
-        """Get an autodoc.Documenter class suitable for documenting the given
-        object.
-
-        Wraps get_documenter and is meant as a hook for extensions.
-        """
         doccls = get_documenter(app, obj, parent)
         return doccls(self.bridge, full_name)
 
     def get_items(self, names: list[str]) -> list[tuple[str, str, str, str]]:
-        """Try to import the given names, and return a list of
-        ``[(name, signature, summary_string, real_name), ...]``.
-        """
         prefixes = get_import_prefixes_from_env(self.env)
 
         items: list[tuple[str, str, str, str]] = []
@@ -319,14 +242,10 @@ class Autosummary(SphinxDirective):
                                name, '\n'.join(errors), location=self.get_location())
                 continue
 
-            self.bridge.result = StringList()  # initialize for each documenter
+            self.bridge.result = StringList()
             full_name = real_name
             if not isinstance(obj, ModuleType):
-                # give explicitly separated module name, so that members
-                # of inner classes can be documented
                 full_name = modname + '::' + full_name[len(modname) + 1:]
-            # NB. using full_name here is important, since Documenters
-            #     handle module prefixes slightly differently
             documenter = self.create_documenter(self.env.app, obj, parent, full_name)
             if not documenter.parse_name():
                 logger.warning(__('failed to parse name %s'), real_name,
@@ -339,24 +258,18 @@ class Autosummary(SphinxDirective):
                 items.append((display_name, '', '', real_name))
                 continue
 
-            # try to also get a source code analyzer for attribute docs
             try:
                 documenter.analyzer = ModuleAnalyzer.for_module(
                     documenter.get_real_modname())
-                # parse right now, to get PycodeErrors on parsing (results will
-                # be cached anyway)
                 documenter.analyzer.find_attr_docs()
             except PycodeError as err:
                 logger.debug('[autodoc] module analyzer failed: %s', err)
-                # no source file -- e.g. for builtin and C modules
                 documenter.analyzer = None
 
-            # -- Grab the signature
 
             try:
                 sig = documenter.format_signature(show_annotation=False)
             except TypeError:
-                # the documenter does not support ``show_annotation`` option
                 sig = documenter.format_signature()
 
             if not sig:
@@ -365,9 +278,7 @@ class Autosummary(SphinxDirective):
                 max_chars = max(10, max_item_chars - len(display_name))
                 sig = mangle_signature(sig, max_chars=max_chars)
 
-            # -- Grab the summary
 
-            # bodge for ModuleDocumenter
             documenter._extra_indent = ''  # type: ignore[attr-defined]
 
             documenter.add_content(None)
@@ -378,10 +289,6 @@ class Autosummary(SphinxDirective):
         return items
 
     def get_table(self, items: list[tuple[str, str, str, str]]) -> list[Node]:
-        """Generate a proper list of table nodes for autosummary:: directive.
-
-        *items* is a list produced by :meth:`get_items`.
-        """
         table_spec = addnodes.tabular_col_spec()
         table_spec['spec'] = r'\X{1}{2}\X{1}{2}'
 
@@ -425,56 +332,45 @@ class Autosummary(SphinxDirective):
 
 
 def strip_arg_typehint(s: str) -> str:
-    """Strip a type hint from argument definition."""
     return s.split(':')[0].strip()
 
 
 def _cleanup_signature(s: str) -> str:
-    """Clean up signature using inspect.signautre() for mangle_signature()"""
     try:
         sig = signature_from_str(s)
         parameters = list(sig.parameters.values())
         for i, param in enumerate(parameters):
             if param.annotation is not Parameter.empty:
-                # Remove typehints
                 param = param.replace(annotation=Parameter.empty)
             if param.default is not Parameter.empty:
-                # Replace default value by "None"
                 param = param.replace(default=None)
             parameters[i] = param
         sig = sig.replace(parameters=parameters, return_annotation=Parameter.empty)
         return str(sig)
     except Exception:
-        # Return the original signature string if failed to clean (ex. parsing error)
         return s
 
 
 def mangle_signature(sig: str, max_chars: int = 30) -> str:
-    """Reformat a function signature to a more compact form."""
     s = _cleanup_signature(sig)
 
-    # Strip return type annotation
     s = re.sub(r"\)\s*->\s.*$", ")", s)
 
-    # Remove parenthesis
     s = re.sub(r"^\((.*)\)$", r"\1", s).strip()
 
-    # Strip literals (which can contain things that confuse the code below)
-    s = re.sub(r"\\\\", "", s)      # escaped backslash (maybe inside string)
-    s = re.sub(r"\\'", "", s)       # escaped single quote
-    s = re.sub(r'\\"', "", s)       # escaped double quote
-    s = re.sub(r"'[^']*'", "", s)   # string literal (w/ single quote)
-    s = re.sub(r'"[^"]*"', "", s)   # string literal (w/ double quote)
+    s = re.sub(r"\\\\", "", s)
+    s = re.sub(r"\\'", "", s)
+    s = re.sub(r'\\"', "", s)
+    s = re.sub(r"'[^']*'", "", s)
+    s = re.sub(r'"[^"]*"', "", s)
 
-    # Strip complex objects (maybe default value of arguments)
-    while re.search(r'\([^)]*\)', s):   # contents of parenthesis (ex. NamedTuple(attr=...))
+    while re.search(r'\([^)]*\)', s):
         s = re.sub(r'\([^)]*\)', '', s)
-    while re.search(r'<[^>]*>', s):     # contents of angle brackets (ex. <object>)
+    while re.search(r'<[^>]*>', s):
         s = re.sub(r'<[^>]*>', '', s)
-    while re.search(r'{[^}]*}', s):     # contents of curly brackets (ex. dict)
+    while re.search(r'{[^}]*}', s):
         s = re.sub(r'{[^}]*}', '', s)
 
-    # Parse the signature to arguments + options
     args: list[str] = []
     opts: list[str] = []
 
@@ -482,21 +378,18 @@ def mangle_signature(sig: str, max_chars: int = 30) -> str:
     while s:
         m = opt_re.search(s)
         if not m:
-            # The rest are arguments
             args = s.split(', ')
             break
 
         opts.insert(0, m.group(2))
         s = m.group(1)[:-2]
 
-    # Strip typehints
     for i, arg in enumerate(args):
         args[i] = strip_arg_typehint(arg)
 
     for i, opt in enumerate(opts):
         opts[i] = strip_arg_typehint(opt)
 
-    # Produce a more compact signature
     sig = limited_join(", ", args, max_chars=max_chars - 2)
     if opts:
         if not sig:
@@ -509,7 +402,6 @@ def mangle_signature(sig: str, max_chars: int = 30) -> str:
 
 
 def extract_summary(doc: list[str], document: Any) -> str:
-    """Extract summary from docstring."""
     def parse(doc: list[str], settings: Any) -> nodes.document:
         state_machine = RSTStateMachine(state_classes, 'Body')
         node = new_document('', settings)
@@ -518,13 +410,9 @@ def extract_summary(doc: list[str], document: Any) -> str:
 
         return node
 
-    # Skip a blank lines at the top
     while doc and not doc[0].strip():
         doc.pop(0)
 
-    # If there's a blank line, then we can assume the first sentence /
-    # paragraph has ended, so anything after shouldn't be part of the
-    # summary
     for i, piece in enumerate(doc):
         if not piece.strip():
             doc = doc[:i]
@@ -533,16 +421,12 @@ def extract_summary(doc: list[str], document: Any) -> str:
     if doc == []:
         return ''
 
-    # parse the docstring
     node = parse(doc, document.settings)
     if isinstance(node[0], nodes.section):
-        # document starts with a section heading, so use that.
         summary = node[0].astext().strip()
     elif not isinstance(node[0], nodes.paragraph):
-        # document starts with non-paragraph: pick up the first line
         summary = doc[0].strip()
     else:
-        # Try to find the "first sentence", which may span multiple lines
         sentences = periods_re.split(" ".join(doc))
         if len(sentences) == 1:
             summary = sentences[0].strip()
@@ -555,10 +439,8 @@ def extract_summary(doc: list[str], document: Any) -> str:
                 if summary.endswith(WELL_KNOWN_ABBREVIATIONS):
                     pass
                 elif not any(node.findall(nodes.system_message)):
-                    # considered as that splitting by period does not break inline markups
                     break
 
-    # strip literal notation mark ``::`` from tail of summary
     summary = literal_re.sub('.', summary)
 
     return summary
@@ -566,13 +448,6 @@ def extract_summary(doc: list[str], document: Any) -> str:
 
 def limited_join(sep: str, items: list[str], max_chars: int = 30,
                  overflow_marker: str = "...") -> str:
-    """Join a number of strings into one, limiting the length to *max_chars*.
-
-    If the string overflows this limit, replace the last fitting item by
-    *overflow_marker*.
-
-    Returns: joined_string
-    """
     full_str = sep.join(items)
     if len(full_str) < max_chars:
         return full_str
@@ -589,14 +464,9 @@ def limited_join(sep: str, items: list[str], max_chars: int = 30,
     return sep.join(list(items[:n_items]) + [overflow_marker])
 
 
-# -- Importing items -----------------------------------------------------------
 
 
 class ImportExceptionGroup(Exception):
-    """Exceptions raised during importing the target objects.
-
-    It contains an error messages and a list of exceptions as its arguments.
-    """
 
     def __init__(self, message: str | None, exceptions: Sequence[BaseException]):
         super().__init__(message)
@@ -604,10 +474,6 @@ class ImportExceptionGroup(Exception):
 
 
 def get_import_prefixes_from_env(env: BuildEnvironment) -> list[str | None]:
-    """
-    Obtain current Python import prefixes (for `import_by_name`)
-    from ``document.env``
-    """
     prefixes: list[str | None] = [None]
 
     currmodule = env.ref_context.get('py:module')
@@ -627,9 +493,6 @@ def get_import_prefixes_from_env(env: BuildEnvironment) -> list[str | None]:
 def import_by_name(
     name: str, prefixes: list[str | None] = [None],
 ) -> tuple[str, Any, Any, str]:
-    """Import a Python object that has the given *name*, under one of the
-    *prefixes*.  The first name that succeeds is used.
-    """
     tried = []
     errors: list[ImportExceptionGroup] = []
     for prefix in prefixes:
@@ -651,13 +514,11 @@ def import_by_name(
 
 
 def _import_by_name(name: str, grouped_exception: bool = True) -> tuple[Any, Any, str]:
-    """Import a Python object given its full name."""
     errors: list[BaseException] = []
 
     try:
         name_parts = name.split('.')
 
-        # try first interpret `name` as MODNAME.OBJ
         modname = '.'.join(name_parts[:-1])
         if modname:
             try:
@@ -666,7 +527,6 @@ def _import_by_name(name: str, grouped_exception: bool = True) -> tuple[Any, Any
             except (ImportError, IndexError, AttributeError) as exc:
                 errors.append(exc.__cause__ or exc)
 
-        # ... then as MODNAME, MODNAME.OBJ1, MODNAME.OBJ1.OBJ2, ...
         last_j = 0
         modname = None
         for j in reversed(range(1, len(name_parts) + 1)):
@@ -699,15 +559,10 @@ def _import_by_name(name: str, grouped_exception: bool = True) -> tuple[Any, Any
 
 def import_ivar_by_name(name: str, prefixes: list[str | None] = [None],
                         grouped_exception: bool = True) -> tuple[str, Any, Any, str]:
-    """Import an instance variable that has the given *name*, under one of the
-    *prefixes*.  The first name that succeeds is used.
-    """
     try:
         name, attr = name.rsplit(".", 1)
         real_name, obj, parent, modname = import_by_name(name, prefixes)
 
-        # Get ancestors of the object (class.__mro__ includes the class itself as
-        # the first entry)
         candidate_objects = getmro(obj)
         if len(candidate_objects) == 0:
             candidate_objects = (obj,)
@@ -715,7 +570,6 @@ def import_ivar_by_name(name: str, prefixes: list[str | None] = [None],
         for candidate_obj in candidate_objects:
             analyzer = ModuleAnalyzer.for_module(getattr(candidate_obj, '__module__', modname))
             analyzer.analyze()
-            # check for presence in `annotations` to include dataclass attributes
             found_attrs = set()
             found_attrs |= {attr for (qualname, attr) in analyzer.attr_docs}
             found_attrs |= {attr for (qualname, attr) in analyzer.annotations}
@@ -724,19 +578,13 @@ def import_ivar_by_name(name: str, prefixes: list[str | None] = [None],
     except (ImportError, ValueError, PycodeError) as exc:
         raise ImportError from exc
     except ImportExceptionGroup:
-        raise  # pass through it as is
+        raise
 
     raise ImportError
 
 
-# -- :autolink: (smart default role) -------------------------------------------
 
 class AutoLink(SphinxRole):
-    """Smart linking role.
-
-    Expands to ':obj:`text`' if `text` is an object that can be imported;
-    otherwise expands to '*text*'.
-    """
     def run(self) -> tuple[list[Node], list[system_message]]:
         pyobj_role = self.env.get_domain('py').role('obj')
         objects, errors = pyobj_role('obj', self.rawtext, self.text, self.lineno,
@@ -747,7 +595,6 @@ class AutoLink(SphinxRole):
         assert len(objects) == 1
         pending_xref = cast(addnodes.pending_xref, objects[0])
         try:
-            # try to import object by name
             prefixes = get_import_prefixes_from_env(self.env)
             import_by_name(pending_xref['reftarget'], prefixes)
         except ImportExceptionGroup:
@@ -812,7 +659,6 @@ def process_generate_options(app: Sphinx) -> None:
 
 
 def setup(app: Sphinx) -> dict[str, Any]:
-    # I need autodoc
     app.setup_extension('sphinx.ext.autodoc')
     app.add_node(autosummary_toc,
                  html=(autosummary_toc_visit_html, autosummary_noop),

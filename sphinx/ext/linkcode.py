@@ -1,4 +1,3 @@
-"""Add external links to module code in Python object descriptions."""
 
 from __future__ import annotations
 
@@ -40,7 +39,6 @@ def doctree_read(app: Sphinx, doctree: Node) -> None:
             if not isinstance(signode, addnodes.desc_signature):
                 continue
 
-            # Convert signode to a specified format
             info = {}
             for key in domain_keys.get(domain, []):
                 value = signode.get(key)
@@ -50,14 +48,11 @@ def doctree_read(app: Sphinx, doctree: Node) -> None:
             if not info:
                 continue
 
-            # Call user code to resolve the link
             uri = resolve_target(domain, info)
             if not uri:
-                # no source
                 continue
 
             if uri in uris or not uri:
-                # only one link per name, please
                 continue
             uris.add(uri)
 

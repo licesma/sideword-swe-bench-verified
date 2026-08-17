@@ -1,4 +1,3 @@
-"""Hungarian search language: includes the JS Hungarian stemmer."""
 
 from __future__ import annotations
 

@@ -1,4 +1,3 @@
-"""Manual pages builder."""
 
 from __future__ import annotations
 
@@ -25,9 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 class ManualPageBuilder(Builder):
-    """
-    Builds groff output in manual page format.
-    """
     name = 'man'
     format = 'man'
     epilog = __('The manual pages are in %(outdir)s.')
@@ -41,7 +37,7 @@ class ManualPageBuilder(Builder):
                               'will be written'))
 
     def get_outdated_docs(self) -> str | list[str]:
-        return 'all manpages'  # for now
+        return 'all manpages'
 
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:
         return ''
@@ -51,8 +47,6 @@ class ManualPageBuilder(Builder):
         docwriter = ManualPageWriter(self)
         with warnings.catch_warnings():
             warnings.filterwarnings('ignore', category=DeprecationWarning)
-            # DeprecationWarning: The frontend.OptionParser class will be replaced
-            # by a subclass of argparse.ArgumentParser in Docutils 0.21 or later.
             docsettings: Any = OptionParser(
                 defaults=self.env.settings,
                 components=(docwriter,),
@@ -94,7 +88,6 @@ class ManualPageBuilder(Builder):
             largetree.settings = docsettings
             logger.info('} ', nonl=True)
             self.env.resolve_references(largetree, docname, self)
-            # remove pending_xref nodes
             for pendingnode in largetree.findall(addnodes.pending_xref):
                 pendingnode.replace_self(pendingnode.children)
 
@@ -105,7 +98,6 @@ class ManualPageBuilder(Builder):
 
 
 def default_man_pages(config: Config) -> list[tuple[str, str, str, list[str], int]]:
-    """ Better default man_pages settings. """
     filename = make_filename_from_project(config.project)
     return [(config.root_doc, filename, f'{config.project} {config.release}',
              [config.author], 1)]

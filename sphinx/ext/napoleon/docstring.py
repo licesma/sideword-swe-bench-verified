@@ -1,4 +1,3 @@
-"""Classes for docstring parsing and formatting."""
 
 from __future__ import annotations
 
@@ -45,19 +44,10 @@ _SINGLETONS = ("None", "True", "False", "Ellipsis")
 
 
 class Deque(collections.deque):
-    """
-    A subclass of deque that mimics ``pockets.iterators.modify_iter``.
-
-    The `.Deque.get` and `.Deque.next` methods are added.
-    """
 
     sentinel = object()
 
     def get(self, n: int) -> Any:
-        """
-        Return the nth element of the stack, or ``self.sentinel`` if n is
-        greater than the stack size.
-        """
         return self[n] if n < len(self) else self.sentinel
 
     def next(self) -> Any:
@@ -68,7 +58,6 @@ class Deque(collections.deque):
 
 
 def _convert_type_spec(_type: str, translations: dict[str, str] = {}) -> str:
-    """Convert type specification to reference in reST."""
     if _type in translations:
         return translations[_type]
     else:
@@ -230,25 +219,9 @@ class GoogleDocstring:
         self._parse()
 
     def __str__(self) -> str:
-        """Return the parsed docstring in reStructuredText format.
-
-        Returns
-        -------
-        unicode
-            Unicode version of the docstring.
-
-        """
         return '\n'.join(self.lines())
 
     def lines(self) -> list[str]:
-        """Return the parsed lines of the docstring in reStructuredText format.
-
-        Returns
-        -------
-        list(str)
-            The lines of the docstring in a list.
-
-        """
         return self._parsed_lines
 
     def _consume_indented_block(self, indent: int = 1) -> list[str]:
@@ -583,11 +556,8 @@ class GoogleDocstring:
         if self._config.napoleon_custom_sections is not None:
             for entry in self._config.napoleon_custom_sections:
                 if isinstance(entry, str):
-                    # if entry is just a label, add to sections list,
-                    # using generic section logic.
                     self._sections[entry.lower()] = self._parse_custom_generic_section
                 else:
-                    # otherwise, assume entry is container;
                     if entry[1] == "params_style":
                         self._sections[entry[0].lower()] = \
                             self._parse_custom_params_style_section
@@ -595,8 +565,6 @@ class GoogleDocstring:
                         self._sections[entry[0].lower()] = \
                             self._parse_custom_returns_style_section
                     else:
-                        # [0] is new section, [1] is the section to alias.
-                        # in the case of key mismatch, just handle as generic section.
                         self._sections[entry[0].lower()] = \
                             self._sections.get(entry[1].lower(),
                                                self._parse_custom_generic_section)
@@ -634,7 +602,6 @@ class GoogleDocstring:
             self._parsed_lines.extend(lines)
 
     def _parse_admonition(self, admonition: str, section: str) -> list[str]:
-        # type (str, str) -> List[str]
         lines = self._consume_to_next_section()
         return self._format_admonition(admonition, lines)
 
@@ -681,7 +648,6 @@ class GoogleDocstring:
         return self._parse_generic_section(label, use_admonition)
 
     def _parse_custom_generic_section(self, section: str) -> list[str]:
-        # for now, no admonition for simple custom sections
         return self._parse_generic_section(section, False)
 
     def _parse_custom_params_style_section(self, section: str) -> list[str]:
@@ -738,7 +704,6 @@ class GoogleDocstring:
 
     def _parse_other_parameters_section(self, section: str) -> list[str]:
         if self._config.napoleon_use_param:
-            # Allow to declare multiple parameters at once (ex: x, y: int)
             fields = self._consume_fields(multiple=True)
             return self._format_docutils_params(fields)
         else:
@@ -747,7 +712,6 @@ class GoogleDocstring:
 
     def _parse_parameters_section(self, section: str) -> list[str]:
         if self._config.napoleon_use_param:
-            # Allow to declare multiple parameters at once (ex: x, y: int)
             fields = self._consume_fields(multiple=True)
             return self._format_docutils_params(fields)
         else:
@@ -774,7 +738,6 @@ class GoogleDocstring:
 
     def _parse_receives_section(self, section: str) -> list[str]:
         if self._config.napoleon_use_param:
-            # Allow to declare multiple parameters at once (ex: x, y: int)
             fields = self._consume_fields(multiple=True)
             return self._format_docutils_params(fields)
         else:
@@ -803,7 +766,7 @@ class GoogleDocstring:
                 else:
                     lines.extend(self._format_block(':returns: * ', field))
             else:
-                if any(field):  # only add :returns: if there's something to say
+                if any(field):
                     lines.extend(self._format_block(':returns: ', field))
                 if _type and use_rtype:
                     lines.extend([':rtype: %s' % _type, ''])
@@ -865,7 +828,6 @@ class GoogleDocstring:
     def _lookup_annotation(self, _name: str) -> str:
         if self._config.napoleon_attr_annotations:
             if self._what in ("module", "class", "exception") and self._obj:
-                # cache the class annotations
                 if not hasattr(self, "_annotations"):
                     localns = getattr(self._config, "autodoc_type_aliases", {})
                     localns.update(getattr(
@@ -875,7 +837,6 @@ class GoogleDocstring:
                 if _name in self._annotations:
                     return stringify_annotation(self._annotations[_name],
                                                 'fully-qualified-except-typing')
-        # No annotation found
         return ""
 
 
@@ -939,8 +900,6 @@ def _tokenize_type_spec(spec: str) -> list[str]:
     def postprocess(item):
         if _default_regex.match(item):
             default = item[:7]
-            # can't be separated by anything other than a single space
-            # for now
             other = item[8:]
 
             return [default, " ", other]
@@ -959,7 +918,6 @@ def _tokenize_type_spec(spec: str) -> list[str]:
 def _token_type(token: str, location: str | None = None) -> str:
     def is_numeric(token):
         try:
-            # use complex to make sure every numeric value is detected as literal
             complex(token)
         except ValueError:
             return False
@@ -1004,8 +962,6 @@ def _token_type(token: str, location: str | None = None) -> str:
         )
         type_ = "literal"
     elif token in ("optional", "default"):
-        # default is not a official keyword (yet) but supported by the
-        # reference implementation (numpydoc) and widely used
         type_ = "control"
     elif _xref_regex.match(token):
         type_ = "reference"
@@ -1021,11 +977,9 @@ def _convert_numpy_type_spec(
     def convert_obj(obj, translations, default_translation):
         translation = translations.get(obj, obj)
 
-        # use :class: (the default) only if obj is not a standard singleton
         if translation in _SINGLETONS and default_translation == ":class:`%s`":
             default_translation = ":obj:`%s`"
         elif translation == "..." and default_translation == ":class:`%s`":
-            # allow referencing the builtin ...
             default_translation = ":obj:`%s <Ellipsis>`"
 
         if _xref_regex.match(translation) is None:
@@ -1216,7 +1170,6 @@ class NumpyDocstring(GoogleDocstring):
     def _consume_section_header(self) -> str:
         section = self._lines.next()
         if not _directive_regex.match(section):
-            # Consume the header underline
             self._lines.next()
         return section
 
@@ -1249,21 +1202,9 @@ class NumpyDocstring(GoogleDocstring):
             return self._format_admonition('seealso', lines)
 
     def _parse_numpydoc_see_also_section(self, content: list[str]) -> list[str]:
-        """
-        Derived from the NumpyDoc implementation of _parse_see_also.
-
-        See Also
-        --------
-        func_name : Descriptive text
-            continued text
-        another_func_name : Descriptive text
-        func_name1, func_name2, :meth:`func_name`, func_name3
-
-        """
         items = []
 
         def parse_item_name(text: str) -> tuple[str, str | None]:
-            """Match ':role:`name`' or 'name'"""
             m = self._name_rgx.match(text)
             if m:
                 g = m.groups()
@@ -1326,7 +1267,6 @@ class NumpyDocstring(GoogleDocstring):
         if not items:
             return []
 
-        # apply type aliases
         items = [
             translate(func, description, role)
             for func, description, role in items

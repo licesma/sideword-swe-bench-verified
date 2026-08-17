@@ -52,5 +52,5 @@ class IntEnumDocumenter(ClassDocumenter):
 
 
 def setup(app: Sphinx) -> None:
-    app.setup_extension('sphinx.ext.autodoc')  # Require autodoc extension
+    app.setup_extension('sphinx.ext.autodoc')
     app.add_autodocumenter(IntEnumDocumenter)

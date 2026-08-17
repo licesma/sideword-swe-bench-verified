@@ -1,4 +1,3 @@
-"""Directory HTML builders."""
 
 from __future__ import annotations
 
@@ -14,18 +13,13 @@ logger = logging.getLogger(__name__)
 
 
 class DirectoryHTMLBuilder(StandaloneHTMLBuilder):
-    """
-    A StandaloneHTMLBuilder that creates all HTML pages as "index.html" in
-    a directory given by their pagename, so that generated URLs don't have
-    ``.html`` in them.
-    """
     name = 'dirhtml'
 
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:
         if docname == 'index':
             return ''
         if docname.endswith(SEP + 'index'):
-            return docname[:-5]  # up to sep
+            return docname[:-5]
         return docname + SEP
 
     def get_outfilename(self, pagename: str) -> str:

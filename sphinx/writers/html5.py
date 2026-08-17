@@ -1,4 +1,3 @@
-"""Experimental docutils writers for HTML5 handling Sphinx's custom nodes."""
 
 from __future__ import annotations
 
@@ -25,12 +24,9 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# A good overview of the purpose behind these classes can be found here:
-# http://www.arnebrodowski.de/blog/write-your-own-restructuredtext-writer.html
 
 
 def multiply_length(length: str, scale: int) -> str:
-    """Multiply *length* (width or height) by *scale*."""
     matched = re.match(r'^(\d*\.?\d*)\s*(\S*)$', length)
     if not matched:
         return length
@@ -42,21 +38,15 @@ def multiply_length(length: str, scale: int) -> str:
 
 
 class HTML5Translator(SphinxTranslator, BaseTranslator):
-    """
-    Our custom HTML translator.
-    """
 
     builder: StandaloneHTMLBuilder
-    # Override docutils.writers.html5_polyglot:HTMLTranslator
-    # otherwise, nodes like <inline classes="s">...</inline> will be
-    # converted to <s>...</s> by `visit_inline`.
     supported_inline_tags: set[str] = set()
 
     def __init__(self, document: nodes.document, builder: Builder) -> None:
         super().__init__(document, builder)
 
         self.highlighter = self.builder.highlighter
-        self.docnames = [self.builder.current_docname]  # for singlehtml builder
+        self.docnames = [self.builder.current_docname]
         self.manpages_url = self.config.manpages_url
         self.protect_literal_text = 0
         self.secnumber_suffix = self.config.html_secnumber_suffix
@@ -67,19 +57,13 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         self.required_params_left = 0
 
     def visit_start_of_file(self, node: Element) -> None:
-        # only occurs in the single-file builder
         self.docnames.append(node['docname'])
         self.body.append('<span id="document-%s"></span>' % node['docname'])
 
     def depart_start_of_file(self, node: Element) -> None:
         self.docnames.pop()
 
-    #############################################################
-    # Domain-specific object descriptions
-    #############################################################
 
-    # Top-level nodes for descriptions
-    ##################################
 
     def visit_desc(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'dl'))
@@ -88,7 +72,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         self.body.append('</dl>\n\n')
 
     def visit_desc_signature(self, node: Element) -> None:
-        # the id is set automatically
         self.body.append(self.starttag(node, 'dt'))
         self.protect_literal_text += 1
 
@@ -103,7 +86,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
 
     def depart_desc_signature_line(self, node: Element) -> None:
         if node.get('add_permalink'):
-            # the permalink info is on the parent desc_signature node
             self.add_permalink_ref(node.parent, _('Permalink to this definition'))
         self.body.append('<br />')
 
@@ -119,8 +101,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_desc_inline(self, node: Element) -> None:
         self.body.append('</span>')
 
-    # Nodes for high-level structure in signatures
-    ##############################################
 
     def visit_desc_name(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'span', ''))
@@ -154,11 +134,8 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         self.optional_param_level = 0
         self.params_left_at_level = 0
         self.param_group_index = 0
-        # Counts as what we call a parameter group either a required parameter, or a
-        # set of contiguous optional ones.
         self.list_is_required_param = [isinstance(c, addnodes.desc_parameter)
                                        for c in node.children]
-        # How many required parameters are left.
         self.required_params_left = sum(self.list_is_required_param)
         self.param_separator = node.child_text_separator
         self.multi_line_parameter_list = node.get('multi_line_parameter_list', False)
@@ -172,12 +149,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
             self.body.append('</dl>\n\n')
         self.body.append('<span class="sig-paren">)</span>')
 
-    # If required parameters are still to come, then put the comma after
-    # the parameter.  Otherwise, put the comma before.  This ensures that
-    # signatures like the following render correctly (see issue #1001):
-    #
-    #     foo([a, ]b, c[, d])
-    #
     def visit_desc_parameter(self, node: Element) -> None:
         on_separate_line = self.multi_line_parameter_list
         if on_separate_line and not (self.is_first_param and self.optional_param_level > 0):
@@ -220,18 +191,13 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         self.optional_param_level += 1
         self.max_optional_param_level = self.optional_param_level
         if self.multi_line_parameter_list:
-            # If the first parameter is optional, start a new line and open the bracket.
             if self.is_first_param:
                 self.body.append(self.starttag(node, 'dd', ''))
                 self.body.append('<span class="optional">[</span>')
-            # Else, if there remains at least one required parameter, append the
-            # parameter separator, open a new bracket, and end the line.
             elif self.required_params_left:
                 self.body.append(self.param_separator)
                 self.body.append('<span class="optional">[</span>')
                 self.body.append('</dd>\n')
-            # Else, open a new bracket, append the parameter separator,
-            # and end the line.
             else:
                 self.body.append('<span class="optional">[</span>')
                 self.body.append(self.param_separator)
@@ -242,13 +208,9 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_desc_optional(self, node: Element) -> None:
         self.optional_param_level -= 1
         if self.multi_line_parameter_list:
-            # If it's the first time we go down one level, add the separator
-            # before the bracket.
             if self.optional_param_level == self.max_optional_param_level - 1:
                 self.body.append(self.param_separator)
             self.body.append('<span class="optional">]</span>')
-            # End the line if we have just closed the last bracket of this
-            # optional parameter group.
             if self.optional_param_level == 0:
                 self.body.append('</dd>\n')
         else:
@@ -262,7 +224,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_desc_annotation(self, node: Element) -> None:
         self.body.append('</em>')
 
-    ##############################################
 
     def visit_versionmodified(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'div', CLASS=node['type']))
@@ -270,7 +231,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_versionmodified(self, node: Element) -> None:
         self.body.append('</div>\n')
 
-    # overwritten
     def visit_reference(self, node: Element) -> None:
         atts = {'class': 'reference'}
         if node.get('internal') or 'refuri' not in node:
@@ -305,11 +265,9 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_number_reference(self, node: Element) -> None:
         self.depart_reference(node)
 
-    # overwritten -- we don't want source comments to show up in the HTML
     def visit_comment(self, node: Element) -> None:  # type: ignore
         raise nodes.SkipNode
 
-    # overwritten
     def visit_admonition(self, node: Element, name: str = '') -> None:
         self.body.append(self.starttag(
             node, 'div', CLASS=('admonition ' + name)))
@@ -334,11 +292,11 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
                 docname = self.docnames[-1]
                 anchorname = "{}/#{}".format(docname, node.parent['ids'][0])
                 if anchorname not in self.builder.secnumbers:
-                    anchorname = "%s/" % docname  # try first heading which has no anchor
+                    anchorname = "%s/" % docname
             else:
                 anchorname = '#' + node.parent['ids'][0]
                 if anchorname not in self.builder.secnumbers:
-                    anchorname = ''  # try first heading which has no anchor
+                    anchorname = ''
 
             if self.builder.secnumbers.get(anchorname):
                 return self.builder.secnumbers[anchorname]
@@ -383,54 +341,40 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
             self.body.append(format % (node['ids'][0], title,
                                        self.config.html_permalinks_icon))
 
-    # overwritten
     def visit_bullet_list(self, node: Element) -> None:
         if len(node) == 1 and isinstance(node[0], addnodes.toctree):
-            # avoid emitting empty <ul></ul>
             raise nodes.SkipNode
         super().visit_bullet_list(node)
 
-    # overwritten
     def visit_definition(self, node: Element) -> None:
-        # don't insert </dt> here.
         self.body.append(self.starttag(node, 'dd', ''))
 
-    # overwritten
     def depart_definition(self, node: Element) -> None:
         self.body.append('</dd>\n')
 
-    # overwritten
     def visit_classifier(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'span', '', CLASS='classifier'))
 
-    # overwritten
     def depart_classifier(self, node: Element) -> None:
         self.body.append('</span>')
 
         next_node: Node = node.next_node(descend=False, siblings=True)
         if not isinstance(next_node, nodes.classifier):
-            # close `<dt>` tag at the tail of classifiers
             self.body.append('</dt>')
 
-    # overwritten
     def visit_term(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'dt', ''))
 
-    # overwritten
     def depart_term(self, node: Element) -> None:
         next_node: Node = node.next_node(descend=False, siblings=True)
         if isinstance(next_node, nodes.classifier):
-            # Leave the end tag to `self.depart_classifier()`, in case
-            # there's a classifier.
             pass
         else:
             if isinstance(node.parent.parent.parent, addnodes.glossary):
-                # add permalink if glossary terms
                 self.add_permalink_ref(node, _('Permalink to this term'))
 
             self.body.append('</dt>')
 
-    # overwritten
     def visit_title(self, node: Element) -> None:
         if isinstance(node.parent, addnodes.compact_paragraph) and node.parent.get('toctree'):
             self.body.append(self.starttag(node, 'p', '', CLASS='caption', ROLE='heading'))
@@ -447,7 +391,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         close_tag = self.context[-1]
         if (self.config.html_permalinks and self.builder.add_permalinks and
                 node.parent.hasattr('ids') and node.parent['ids']):
-            # add permalink anchor
             if close_tag.startswith('</h'):
                 self.add_permalink_ref(node.parent, _('Permalink to this heading'))
             elif close_tag.startswith('</a></h'):
@@ -464,10 +407,8 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
 
         super().depart_title(node)
 
-    # overwritten
     def visit_literal_block(self, node: Element) -> None:
         if node.rawsource != node.astext():
-            # most probably a parsed-literal block -- don't highlight
             return super().visit_literal_block(node)
 
         lang = node.get('language', 'default')
@@ -499,7 +440,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_caption(self, node: Element) -> None:
         self.body.append('</span>')
 
-        # append permalink if available
         if isinstance(node.parent, nodes.container) and node.parent.get('literal_block'):
             self.add_permalink_ref(node.parent, _('Permalink to this code'))
         elif isinstance(node.parent, nodes.figure):
@@ -515,14 +455,12 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def visit_doctest_block(self, node: Element) -> None:
         self.visit_literal_block(node)
 
-    # overwritten to add the <div> (for XHTML compliance)
     def visit_block_quote(self, node: Element) -> None:
         self.body.append(self.starttag(node, 'blockquote') + '<div>')
 
     def depart_block_quote(self, node: Element) -> None:
         self.body.append('</div></blockquote>\n')
 
-    # overwritten
     def visit_literal(self, node: Element) -> None:
         if 'kbd' in node['classes']:
             self.body.append(self.starttag(node, 'kbd', '',
@@ -619,25 +557,18 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_download_reference(self, node: Element) -> None:
         self.body.append(self.context.pop())
 
-    # overwritten
     def visit_figure(self, node: Element) -> None:
-        # set align=default if align not specified to give a default style
         node.setdefault('align', 'default')
 
         return super().visit_figure(node)
 
-    # overwritten
     def visit_image(self, node: Element) -> None:
         olduri = node['uri']
-        # rewrite the URI if the environment knows about it
         if olduri in self.builder.images:
             node['uri'] = posixpath.join(self.builder.imgpath,
                                          urllib.parse.quote(self.builder.images[olduri]))
 
         if 'scale' in node:
-            # Try to figure out image height and width.  Docutils does that too,
-            # but it tries the final file name, which does not necessarily exist
-            # yet at the time the HTML file is written.
             if not ('width' in node and 'height' in node):
                 size = get_image_size(os.path.join(self.builder.srcdir, olduri))
                 if size is None:
@@ -671,7 +602,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
 
         super().visit_image(node)
 
-    # overwritten
     def depart_image(self, node: Element) -> None:
         if node['uri'].lower().endswith(('svg', 'svgz')):
             pass
@@ -679,8 +609,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
             super().depart_image(node)
 
     def visit_toctree(self, node: Element) -> None:
-        # this only happens when formatting a toc from env.tocs -- in this
-        # case we don't want to include the subtree
         raise nodes.SkipNode
 
     def visit_index(self, node: Element) -> None:
@@ -713,22 +641,16 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
     def depart_hlistcol(self, node: Element) -> None:
         self.body.append('</td>')
 
-    # overwritten
     def visit_Text(self, node: Text) -> None:
         text = node.astext()
         encoded = self.encode(text)
         if self.protect_literal_text:
-            # moved here from base class's visit_literal to support
-            # more formatting in literal nodes
             for token in self.words_and_spaces.findall(encoded):
                 if token.strip():
-                    # protect literal text from line wrapping
                     self.body.append('<span class="pre">%s</span>' % token)
                 elif token in ' \n':
-                    # allow breaks at whitespace
                     self.body.append(token)
                 else:
-                    # protect runs of multiple spaces; the last one can wrap
                     self.body.append('&#160;' * (len(token) - 1) + ' ')
         else:
             if self.in_mailto and self.settings.cloak_email_addresses:
@@ -821,16 +743,14 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
             self.depart_reference(node)
         self.depart_literal_emphasis(node)
 
-    # overwritten to add even/odd classes
 
     def visit_table(self, node: Element) -> None:
         self._table_row_indices.append(0)
 
         atts = {}
         classes = [cls.strip(' \t\n') for cls in self.settings.table_style.split(',')]
-        classes.insert(0, "docutils")  # compat
+        classes.insert(0, "docutils")
 
-        # set align-default if align not specified to give a default style
         classes.append('align-%s' % node.get('align', 'default'))
 
         if 'width' in node:
@@ -888,8 +808,6 @@ class HTML5Translator(SphinxTranslator, BaseTranslator):
         if depart:  # type: ignore[truthy-function]
             depart(self, node)
 
-    # See Docutils r9413
-    # Re-instate the footnote-reference class
     def visit_footnote_reference(self, node):
         href = '#' + node['refid']
         classes = ['footnote-reference', self.settings.footnote_references]

@@ -1,4 +1,3 @@
-"""Docutils node-related utility functions for Sphinx."""
 
 from __future__ import annotations
 
@@ -26,33 +25,11 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-# \x00 means the "<" was backslash-escaped
 explicit_title_re = re.compile(r'^(.+?)\s*(?<!\x00)<([^<]*?)>$', re.DOTALL)
-caption_ref_re = explicit_title_re  # b/w compat alias
+caption_ref_re = explicit_title_re
 
 
 class NodeMatcher:
-    """A helper class for Node.findall().
-
-    It checks that the given node is an instance of the specified node-classes and
-    has the specified node-attributes.
-
-    For example, following example searches ``reference`` node having ``refdomain``
-    and ``reftype`` attributes::
-
-        matcher = NodeMatcher(nodes.reference, refdomain='std', reftype='citation')
-        doctree.findall(matcher)
-        # => [<reference ...>, <reference ...>, ...]
-
-    A special value ``typing.Any`` matches any kind of node-attributes.  For example,
-    following example searches ``reference`` node having ``refdomain`` attributes::
-
-        from __future__ import annotations
-from typing import Any
-        matcher = NodeMatcher(nodes.reference, refdomain=Any)
-        doctree.findall(matcher)
-        # => [<reference ...>, <reference ...>, ...]
-    """
 
     def __init__(self, *node_classes: type[Node], **attrs: Any) -> None:
         self.classes = node_classes
@@ -77,7 +54,6 @@ from typing import Any
 
             return True
         except Exception:
-            # for non-Element nodes
             return False
 
     def __call__(self, node: Node) -> bool:
@@ -85,26 +61,10 @@ from typing import Any
 
 
 def get_full_module_name(node: Node) -> str:
-    """
-    Return full module dotted path like: 'docutils.nodes.paragraph'
-
-    :param nodes.Node node: target node
-    :return: full module dotted path
-    """
     return f'{node.__module__}.{node.__class__.__name__}'
 
 
 def repr_domxml(node: Node, length: int = 80) -> str:
-    """
-    return DOM XML representation of the specified node like:
-    '<paragraph translatable="False"><inline classes="versionmodified">New in version...'
-
-    :param nodes.Node node: target node
-    :param int length:
-       length of return value to be striped. if false-value is specified, repr_domxml
-       returns full of DOM XML representation.
-    :return: DOM XML representation
-    """
     try:
         text = node.asdom().toxml()
     except Exception:
@@ -115,20 +75,14 @@ def repr_domxml(node: Node, length: int = 80) -> str:
 
 
 def apply_source_workaround(node: Element) -> None:
-    # workaround: nodes.term have wrong rawsource if classifier is specified.
-    # The behavior of docutils-0.11, 0.12 is:
-    # * when ``term text : classifier1 : classifier2`` is specified,
-    # * rawsource of term node will have: ``term text : classifier1 : classifier2``
-    # * rawsource of classifier node will be None
     if isinstance(node, nodes.classifier) and not node.rawsource:
         logger.debug('[i18n] PATCH: %r to have source, line and rawsource: %s',
                      get_full_module_name(node), repr_domxml(node))
         definition_list_item = node.parent
         node.source = definition_list_item.source
         node.line = definition_list_item.line - 1
-        node.rawsource = node.astext()  # set 'classifier1' (or 'classifier2')
+        node.rawsource = node.astext()
     elif isinstance(node, nodes.classifier) and not node.source:
-        # docutils-0.15 fills in rawsource attribute, but not in source.
         node.source = node.parent.source
     if isinstance(node, nodes.image) and node.source is None:
         logger.debug('[i18n] PATCH: %r to have source, line: %s',
@@ -141,34 +95,29 @@ def apply_source_workaround(node: Element) -> None:
     if isinstance(node, nodes.term):
         logger.debug('[i18n] PATCH: %r to have rawsource: %s',
                      get_full_module_name(node), repr_domxml(node))
-        # strip classifier from rawsource of term
         for classifier in reversed(list(node.parent.findall(nodes.classifier))):
             node.rawsource = re.sub(r'\s*:\s*%s' % re.escape(classifier.astext()),
                                     '', node.rawsource)
     if isinstance(node, nodes.topic) and node.source is None:
-        # docutils-0.18 does not fill the source attribute of topic
         logger.debug('[i18n] PATCH: %r to have source, line: %s',
                      get_full_module_name(node), repr_domxml(node))
         node.source, node.line = node.parent.source, node.parent.line
 
-    # workaround: literal_block under bullet list (#4913)
     if isinstance(node, nodes.literal_block) and node.source is None:
         with contextlib.suppress(ValueError):
             node.source = get_node_source(node)
 
-    # workaround: recommonmark-0.2.0 doesn't set rawsource attribute
     if not node.rawsource:
         node.rawsource = node.astext()
 
     if node.source and node.rawsource:
         return
 
-    # workaround: some docutils nodes doesn't have source, line.
     if (isinstance(node, (
-            nodes.rubric,  # #1305 rubric directive
-            nodes.line,  # #1477 line node
-            nodes.image,  # #3093 image directive in substitution
-            nodes.field_name,  # #3335 field list syntax
+            nodes.rubric,
+            nodes.line,
+            nodes.image,
+            nodes.field_name,
     ))):
         logger.debug('[i18n] PATCH: %r to have source and line: %s',
                      get_full_module_name(node), repr_domxml(node))
@@ -176,7 +125,7 @@ def apply_source_workaround(node: Element) -> None:
             node.source = get_node_source(node)
         except ValueError:
             node.source = ''
-        node.line = 0  # need fix docutils to get `node.line`
+        node.line = 0
         return
 
 
@@ -185,7 +134,6 @@ IGNORED_NODES = (
     nodes.literal_block,
     nodes.doctest_block,
     addnodes.versionmodified,
-    # XXX there are probably more
 )
 
 
@@ -193,31 +141,26 @@ def is_translatable(node: Node) -> bool:
     if isinstance(node, addnodes.translatable):
         return True
 
-    # image node marked as translatable or having alt text
     if isinstance(node, nodes.image) and (node.get('translatable') or node.get('alt')):
         return True
 
     if isinstance(node, nodes.Inline) and 'translatable' not in node:  # type: ignore
-        # inline node must not be translated if 'translatable' is not set
         return False
 
     if isinstance(node, nodes.TextElement):
         if not node.source:
             logger.debug('[i18n] SKIP %r because no node.source: %s',
                          get_full_module_name(node), repr_domxml(node))
-            return False  # built-in message
+            return False
         if isinstance(node, IGNORED_NODES) and 'translatable' not in node:
             logger.debug("[i18n] SKIP %r because node is in IGNORED_NODES "
                          "and no node['translatable']: %s",
                          get_full_module_name(node), repr_domxml(node))
             return False
         if not node.get('translatable', True):
-            # not(node['translatable'] == True or node['translatable'] is None)
             logger.debug("[i18n] SKIP %r because not node['translatable']: %s",
                          get_full_module_name(node), repr_domxml(node))
             return False
-        # <field_name>orphan</field_name>
-        # XXX ignore all metadata (== docinfo)
         if isinstance(node, nodes.field_name) and node.children[0] == 'orphan':
             logger.debug('[i18n] SKIP %r because orphan node: %s',
                          get_full_module_name(node), repr_domxml(node))
@@ -242,7 +185,6 @@ IMAGE_TYPE_NODES = (
 
 
 def extract_messages(doctree: Element) -> Iterable[tuple[Element, str]]:
-    """Extract translatable messages from a document tree."""
     for node in doctree.findall(is_translatable):  # type: Element
         if isinstance(node, addnodes.translatable):
             for msg in node.extract_original_messages():
@@ -264,7 +206,6 @@ def extract_messages(doctree: Element) -> Iterable[tuple[Element, str]]:
         else:
             msg = node.rawsource.replace('\n', ' ').strip()
 
-        # XXX nodes rendering empty are likely a bug in sphinx.addnodes
         if msg:
             yield node, msg
 
@@ -301,7 +242,6 @@ def get_prev_node(node: Node) -> Node | None:
 def traverse_translatable_index(
     doctree: Element,
 ) -> Iterable[tuple[Element, list[IndexEntry]]]:
-    """Traverse translatable index node from a document tree."""
     matcher = NodeMatcher(addnodes.index, inline=False)
     for node in doctree.findall(matcher):  # type: addnodes.index
         if 'raw_entries' in node:
@@ -313,13 +253,6 @@ def traverse_translatable_index(
 
 def nested_parse_with_titles(state: Any, content: StringList, node: Node,
                              content_offset: int = 0) -> str:
-    """Version of state.nested_parse() that allows titles and does not require
-    titles to have the same decoration as the calling document.
-
-    This is useful when the parsed content comes from a completely different
-    context, such as docstrings.
-    """
-    # hack around title style bookkeeping
     surrounding_title_styles = state.memo.title_styles
     surrounding_section_level = state.memo.section_level
     state.memo.title_styles = []
@@ -332,7 +265,6 @@ def nested_parse_with_titles(state: Any, content: StringList, node: Node,
 
 
 def clean_astext(node: Element) -> str:
-    """Like node.astext(), but ignore images."""
     node = node.deepcopy()
     for img in node.findall(nodes.image):
         img['alt'] = ''
@@ -342,7 +274,6 @@ def clean_astext(node: Element) -> str:
 
 
 def split_explicit_title(text: str) -> tuple[bool, str, str]:
-    """Split role content into title and target, if given."""
     match = explicit_title_re.match(text)
     if match:
         return True, match.group(1), match.group(2)
@@ -369,7 +300,6 @@ def process_index_entry(entry: str, targetid: str,
         if entry.startswith(f'{index_type}:'):
             value = entry[len(index_type) + 1:].strip()
             value = f'{pairindextypes[index_type]}; {value}'
-            # xref RemovedInSphinx90Warning
             logger.warning(__('%r is deprecated for index entries (from entry %r). '
                               "Use 'pair: %s' instead."),
                            index_type, entry, value, type='index')
@@ -383,7 +313,6 @@ def process_index_entry(entry: str, targetid: str,
                     index_type = 'pair'
                 indexentries.append((index_type, value, targetid, main, None))
                 break
-        # shorthand notation for single entries
         else:
             for value in oentry.split(','):
                 value = value.strip()
@@ -400,10 +329,6 @@ def process_index_entry(entry: str, targetid: str,
 def inline_all_toctrees(builder: Builder, docnameset: set[str], docname: str,
                         tree: nodes.document, colorfunc: Callable, traversed: list[str],
                         ) -> nodes.document:
-    """Inline all toctrees in the *tree*.
-
-    Record all docnames in *docnameset*, and output docnames with *colorfunc*.
-    """
     tree = tree.deepcopy()
     for toctreenode in list(tree.findall(addnodes.toctree)):
         newnodes = []
@@ -432,27 +357,9 @@ def inline_all_toctrees(builder: Builder, docnameset: set[str], docname: str,
 
 
 def _make_id(string: str) -> str:
-    """Convert `string` into an identifier and return it.
-
-    This function is a modified version of ``docutils.nodes.make_id()`` of
-    docutils-0.16.
-
-    Changes:
-
-    * Allow to use capital alphabet characters
-    * Allow to use dots (".") and underscores ("_") for an identifier
-      without a leading character.
-
-    # Author: David Goodger <goodger@python.org>
-    # Maintainer: docutils-develop@lists.sourceforge.net
-    # Copyright: This module has been placed in the public domain.
-    """
     id = string.translate(_non_id_translate_digraphs)
     id = id.translate(_non_id_translate)
-    # get rid of non-ascii characters.
-    # 'ascii' lowercase to prevent problems with turkish locale.
     id = unicodedata.normalize('NFKD', id).encode('ascii', 'ignore').decode('ascii')
-    # shrink runs of whitespace and replace by hyphen
     id = _non_id_chars.sub('-', ' '.join(id.split()))
     id = _non_id_at_ends.sub('', id)
     return str(id)
@@ -461,68 +368,65 @@ def _make_id(string: str) -> str:
 _non_id_chars = re.compile('[^a-zA-Z0-9._]+')
 _non_id_at_ends = re.compile('^[-0-9._]+|-+$')
 _non_id_translate = {
-    0x00f8: 'o',       # o with stroke
-    0x0111: 'd',       # d with stroke
-    0x0127: 'h',       # h with stroke
-    0x0131: 'i',       # dotless i
-    0x0142: 'l',       # l with stroke
-    0x0167: 't',       # t with stroke
-    0x0180: 'b',       # b with stroke
-    0x0183: 'b',       # b with topbar
-    0x0188: 'c',       # c with hook
-    0x018c: 'd',       # d with topbar
-    0x0192: 'f',       # f with hook
-    0x0199: 'k',       # k with hook
-    0x019a: 'l',       # l with bar
-    0x019e: 'n',       # n with long right leg
-    0x01a5: 'p',       # p with hook
-    0x01ab: 't',       # t with palatal hook
-    0x01ad: 't',       # t with hook
-    0x01b4: 'y',       # y with hook
-    0x01b6: 'z',       # z with stroke
-    0x01e5: 'g',       # g with stroke
-    0x0225: 'z',       # z with hook
-    0x0234: 'l',       # l with curl
-    0x0235: 'n',       # n with curl
-    0x0236: 't',       # t with curl
-    0x0237: 'j',       # dotless j
-    0x023c: 'c',       # c with stroke
-    0x023f: 's',       # s with swash tail
-    0x0240: 'z',       # z with swash tail
-    0x0247: 'e',       # e with stroke
-    0x0249: 'j',       # j with stroke
-    0x024b: 'q',       # q with hook tail
-    0x024d: 'r',       # r with stroke
-    0x024f: 'y',       # y with stroke
+    0x00f8: 'o',
+    0x0111: 'd',
+    0x0127: 'h',
+    0x0131: 'i',
+    0x0142: 'l',
+    0x0167: 't',
+    0x0180: 'b',
+    0x0183: 'b',
+    0x0188: 'c',
+    0x018c: 'd',
+    0x0192: 'f',
+    0x0199: 'k',
+    0x019a: 'l',
+    0x019e: 'n',
+    0x01a5: 'p',
+    0x01ab: 't',
+    0x01ad: 't',
+    0x01b4: 'y',
+    0x01b6: 'z',
+    0x01e5: 'g',
+    0x0225: 'z',
+    0x0234: 'l',
+    0x0235: 'n',
+    0x0236: 't',
+    0x0237: 'j',
+    0x023c: 'c',
+    0x023f: 's',
+    0x0240: 'z',
+    0x0247: 'e',
+    0x0249: 'j',
+    0x024b: 'q',
+    0x024d: 'r',
+    0x024f: 'y',
 }
 _non_id_translate_digraphs = {
-    0x00df: 'sz',      # ligature sz
-    0x00e6: 'ae',      # ae
-    0x0153: 'oe',      # ligature oe
-    0x0238: 'db',      # db digraph
-    0x0239: 'qp',      # qp digraph
+    0x00df: 'sz',
+    0x00e6: 'ae',
+    0x0153: 'oe',
+    0x0238: 'db',
+    0x0239: 'qp',
 }
 
 
 def make_id(env: BuildEnvironment, document: nodes.document,
             prefix: str = '', term: str | None = None) -> str:
-    """Generate an appropriate node_id for given *prefix* and *term*."""
     node_id = None
     if prefix:
         idformat = prefix + "-%s"
     else:
         idformat = (document.settings.id_prefix or "id") + "%s"
 
-    # try to generate node_id by *term*
     if prefix and term:
         node_id = _make_id(idformat % term)
         if node_id == prefix:
-            # *term* is not good to generate a node_id.
             node_id = None
     elif term:
         node_id = _make_id(term)
         if node_id == '':
-            node_id = None  # fallback to None
+            node_id = None
 
     while node_id is None or node_id in document.ids:
         node_id = idformat % env.new_serialno(prefix)
@@ -532,7 +436,6 @@ def make_id(env: BuildEnvironment, document: nodes.document,
 
 def find_pending_xref_condition(node: addnodes.pending_xref, condition: str,
                                 ) -> Element | None:
-    """Pick matched pending_xref_condition node up from the pending_xref."""
     for subnode in node:
         if (isinstance(subnode, addnodes.pending_xref_condition) and
                 subnode.get('condition') == condition):
@@ -543,7 +446,6 @@ def find_pending_xref_condition(node: addnodes.pending_xref, condition: str,
 def make_refnode(builder: Builder, fromdocname: str, todocname: str, targetid: str | None,
                  child: Node | list[Node], title: str | None = None,
                  ) -> nodes.reference:
-    """Shortcut to create a reference node."""
     node = nodes.reference('', '', internal=True)
     if fromdocname == todocname and targetid:
         node['refid'] = targetid
@@ -586,7 +488,6 @@ NON_SMARTQUOTABLE_PARENT_NODES = (
 
 
 def is_smartquotable(node: Node) -> bool:
-    """Check whether the node is smart-quotable or not."""
     for pnode in traverse_parent(node.parent):
         if isinstance(pnode, NON_SMARTQUOTABLE_PARENT_NODES):
             return False
@@ -600,7 +501,6 @@ def is_smartquotable(node: Node) -> bool:
 
 
 def process_only_nodes(document: Node, tags: Tags) -> None:
-    """Filter ``only`` nodes which do not match *tags*."""
     for node in document.findall(addnodes.only):
         try:
             ret = tags.eval_condition(node['expr'])
@@ -612,19 +512,10 @@ def process_only_nodes(document: Node, tags: Tags) -> None:
             if ret:
                 node.replace_self(node.children or nodes.comment())
             else:
-                # A comment on the comment() nodes being inserted: replacing by [] would
-                # result in a "Losing ids" exception if there is a target node before
-                # the only node, so we make sure docutils can transfer the id to
-                # something, even if it's just a comment and will lose the id anyway...
                 node.replace_self(nodes.comment())
 
 
 def _copy_except__document(self: Element) -> Element:
-    """Monkey-patch ```nodes.Element.copy``` to not copy the ``_document``
-    attribute.
-
-    xref: https://github.com/sphinx-doc/sphinx/issues/11116#issuecomment-1376767086
-    """
     newnode = self.__class__(rawsource=self.rawsource, **self.attributes)
     newnode.source = self.source
     newnode.line = self.line

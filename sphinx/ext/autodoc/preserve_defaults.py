@@ -1,8 +1,3 @@
-"""Preserve function defaults.
-
-Preserve the default argument values of function signatures in source code
-and keep them not evaluated for readability.
-"""
 
 from __future__ import annotations
 
@@ -28,21 +23,15 @@ class DefaultValue:
 
 
 def get_function_def(obj: Any) -> ast.FunctionDef | None:
-    """Get FunctionDef object from living object.
-    This tries to parse original code for living object and returns
-    AST node for given *obj*.
-    """
     try:
         source = inspect.getsource(obj)
         if source.startswith((' ', r'\t')):
-            # subject is placed inside class or block.  To read its docstring,
-            # this adds if-block before the declaration.
             module = ast.parse('if True:\n' + source)
             return module.body[0].body[0]  # type: ignore
         else:
             module = ast.parse(source)
             return module.body[0]  # type: ignore
-    except (OSError, TypeError):  # failed to load source code
+    except (OSError, TypeError):
         return None
 
 
@@ -52,21 +41,19 @@ def get_default_value(lines: list[str], position: ast.AST) -> str | None:
             line = lines[position.lineno - 1]
             return line[position.col_offset:position.end_col_offset]
         else:
-            # multiline value is not supported now
             return None
     except (AttributeError, IndexError):
         return None
 
 
 def update_defvalue(app: Sphinx, obj: Any, bound_method: bool) -> None:
-    """Update defvalue info of *obj* using type_comments."""
     if not app.config.autodoc_preserve_defaults:
         return
 
     try:
         lines = inspect.getsource(obj).splitlines()
         if lines[0].startswith((' ', r'\t')):
-            lines.insert(0, '')  # insert a dummy line to follow what get_function_def() does.
+            lines.insert(0, '')
     except (OSError, TypeError):
         lines = []
 
@@ -80,7 +67,6 @@ def update_defvalue(app: Sphinx, obj: Any, bound_method: bool) -> None:
             for i, param in enumerate(parameters):
                 if param.default is param.empty:
                     if param.kind == param.KEYWORD_ONLY:
-                        # Consume kw_defaults for kwonly args
                         kw_defaults.pop(0)
                 else:
                     if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD):
@@ -97,20 +83,17 @@ def update_defvalue(app: Sphinx, obj: Any, bound_method: bool) -> None:
                         parameters[i] = param.replace(default=DefaultValue(value))
 
             if bound_method and inspect.ismethod(obj):
-                # classmethods
                 cls = inspect.Parameter('cls', inspect.Parameter.POSITIONAL_OR_KEYWORD)
                 parameters.insert(0, cls)
 
             sig = sig.replace(parameters=parameters)
             if bound_method and inspect.ismethod(obj):
-                # classmethods can't be assigned __signature__ attribute.
                 obj.__dict__['__signature__'] = sig
             else:
                 obj.__signature__ = sig
     except (AttributeError, TypeError):
-        # failed to update signature (ex. built-in or extension types)
         pass
-    except NotImplementedError as exc:  # failed to ast.unparse()
+    except NotImplementedError as exc:
         logger.warning(__("Failed to parse a default argument value for %r: %s"), obj, exc)
 
 

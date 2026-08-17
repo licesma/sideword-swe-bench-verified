@@ -1,4 +1,3 @@
-"""Simple requests package loader"""
 
 from __future__ import annotations
 
@@ -20,13 +19,11 @@ _USER_AGENT = (f'Mozilla/5.0 (X11; Linux x86_64; rv:100.0) Gecko/20100101 Firefo
 def ignore_insecure_warning(verify: bool) -> Iterator[None]:
     with warnings.catch_warnings():
         if not verify:
-            # ignore InsecureRequestWarning if verify=False
             warnings.filterwarnings("ignore", category=InsecureRequestWarning)
         yield
 
 
 def _get_tls_cacert(url: str, certs: str | dict[str, str] | None) -> str | bool:
-    """Get additional CA cert for a specific URL."""
     if not certs:
         return True
     elif isinstance(certs, (str, tuple)):
@@ -43,9 +40,6 @@ def get(url: str,
         _user_agent: str = '',
         _tls_info: tuple[bool, str | dict[str, str] | None] = (),  # type: ignore[assignment]
         **kwargs: Any) -> requests.Response:
-    """Sends a HEAD request like requests.head().
-
-    This sets up User-Agent header and TLS verification automatically."""
     headers = kwargs.setdefault('headers', {})
     headers.setdefault('User-Agent', _user_agent or _USER_AGENT)
     if _tls_info:
@@ -63,9 +57,6 @@ def head(url: str,
          _user_agent: str = '',
          _tls_info: tuple[bool, str | dict[str, str] | None] = (),  # type: ignore[assignment]
          **kwargs: Any) -> requests.Response:
-    """Sends a HEAD request like requests.head().
-
-    This sets up User-Agent header and TLS verification automatically."""
     headers = kwargs.setdefault('headers', {})
     headers.setdefault('User-Agent', _user_agent or _USER_AGENT)
     if _tls_info:
