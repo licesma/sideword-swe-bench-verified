@@ -1,44 +1,10 @@
 # -*- coding: utf-8 -*-
 
-"""
-requests.structures
-~~~~~~~~~~~~~~~~~~~
-
-Data structures that power Requests.
-
-"""
 
 import collections
 
 
 class CaseInsensitiveDict(collections.MutableMapping):
-    """
-    A case-insensitive ``dict``-like object.
-
-    Implements all methods and operations of
-    ``collections.MutableMapping`` as well as dict's ``copy``. Also
-    provides ``lower_items``.
-
-    All keys are expected to be strings. The structure remembers the
-    case of the last key to be set, and ``iter(instance)``,
-    ``keys()``, ``items()``, ``iterkeys()``, and ``iteritems()``
-    will contain case-sensitive keys. However, querying and contains
-    testing is case insensitive::
-
-        cid = CaseInsensitiveDict()
-        cid['Accept'] = 'application/json'
-        cid['aCCEPT'] == 'application/json'  # True
-        list(cid) == ['Accept']  # True
-
-    For example, ``headers['content-encoding']`` will return the
-    value of a ``'Content-Encoding'`` response header, regardless
-    of how the header name was originally stored.
-
-    If the constructor, ``.update``, or equality comparison
-    operations are given keys that have equal ``.lower()``s, the
-    behavior is undefined.
-
-    """
     def __init__(self, data=None, **kwargs):
         self._store = dict()
         if data is None:
@@ -46,8 +12,6 @@ class CaseInsensitiveDict(collections.MutableMapping):
         self.update(data, **kwargs)
 
     def __setitem__(self, key, value):
-        # Use the lowercased key for lookups, but store the actual
-        # key alongside the value.
         self._store[key.lower()] = (key, value)
 
     def __getitem__(self, key):
@@ -63,7 +27,6 @@ class CaseInsensitiveDict(collections.MutableMapping):
         return len(self._store)
 
     def lower_items(self):
-        """Like iteritems(), but with all lowercase keys."""
         return (
             (lowerkey, keyval[1])
             for (lowerkey, keyval)
@@ -75,10 +38,8 @@ class CaseInsensitiveDict(collections.MutableMapping):
             other = CaseInsensitiveDict(other)
         else:
             return NotImplemented
-        # Compare insensitively
         return dict(self.lower_items()) == dict(other.lower_items())
 
-    # Copy is required
     def copy(self):
         return CaseInsensitiveDict(self._store.values())
 
@@ -86,7 +47,6 @@ class CaseInsensitiveDict(collections.MutableMapping):
         return str(dict(self.items()))
 
 class LookupDict(dict):
-    """Dictionary lookup object."""
 
     def __init__(self, name=None):
         self.name = name
@@ -96,7 +56,6 @@ class LookupDict(dict):
         return '<lookup \'%s\'>' % (self.name)
 
     def __getitem__(self, key):
-        # We allow fall-through here, so values default to None
 
         return self.__dict__.get(key, None)
 

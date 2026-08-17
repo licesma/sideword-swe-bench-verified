@@ -4,7 +4,6 @@ from .structures import LookupDict
 
 _codes = {
 
-    # Informational.
     100: ('continue',),
     101: ('switching_protocols',),
     102: ('processing',),
@@ -21,7 +20,6 @@ _codes = {
     208: ('already_reported',),
     226: ('im_used',),
 
-    # Redirection.
     300: ('multiple_choices',),
     301: ('moved_permanently', 'moved', '\\o-'),
     302: ('found',),
@@ -31,9 +29,8 @@ _codes = {
     306: ('switch_proxy',),
     307: ('temporary_redirect', 'temporary_moved', 'temporary'),
     308: ('permanent_redirect',
-          'resume_incomplete', 'resume',), # These 2 to be removed in 3.0
+          'resume_incomplete', 'resume',),
 
-    # Client Error.
     400: ('bad_request', 'bad'),
     401: ('unauthorized',),
     402: ('payment_required', 'payment'),
@@ -67,7 +64,6 @@ _codes = {
     451: ('unavailable_for_legal_reasons', 'legal_reasons'),
     499: ('client_closed_request',),
 
-    # Server Error.
     500: ('internal_server_error', 'server_error', '/o\\', '✗'),
     501: ('not_implemented',),
     502: ('bad_gateway',),

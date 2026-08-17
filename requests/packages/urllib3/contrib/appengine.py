@@ -36,25 +36,6 @@ class AppEnginePlatformError(HTTPError):
 
 
 class AppEngineManager(RequestMethods):
-    """
-    Connection manager for Google App Engine sandbox applications.
-
-    This manager uses the URLFetch service directly instead of using the
-    emulated httplib, and is subject to URLFetch limitations as described in
-    the App Engine documentation here:
-
-        https://cloud.google.com/appengine/docs/python/urlfetch
-
-    Notably it will raise an AppEnginePlatformError if:
-        * URLFetch is not available.
-        * If you attempt to use this on GAEv2 (Managed VMs), as full socket
-          support is available.
-        * If a request size is more than 10 megabytes.
-        * If a response size is more than 32 megabtyes.
-        * If you use an unsupported request method such as OPTIONS.
-
-    Beyond those cases, it will raise normal urllib3 errors.
-    """
 
     def __init__(self, headers=None, retries=None, validate_certificate=True):
         if not urlfetch:
@@ -82,7 +63,6 @@ class AppEngineManager(RequestMethods):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        # Return False to re-raise any potential exceptions
         return False
 
     def urlopen(self, method, url, body=None, headers=None,
@@ -135,12 +115,10 @@ class AppEngineManager(RequestMethods):
         http_response = self._urlfetch_response_to_http_response(
             response, **response_kw)
 
-        # Check for redirect response
         if (http_response.get_redirect_location() and
                 retries.raise_on_redirect and redirect):
             raise MaxRetryError(self, url, "too many redirects")
 
-        # Check if we should retry the HTTP response.
         if retries.is_forced_retry(method, status_code=http_response.status):
             retries = retries.increment(
                 method, url, response=http_response, _pool=self)
@@ -157,16 +135,12 @@ class AppEngineManager(RequestMethods):
     def _urlfetch_response_to_http_response(self, urlfetch_resp, **response_kw):
 
         if is_prod_appengine():
-            # Production GAE handles deflate encoding automatically, but does
-            # not remove the encoding header.
             content_encoding = urlfetch_resp.headers.get('content-encoding')
 
             if content_encoding == 'deflate':
                 del urlfetch_resp.headers['content-encoding']
 
         return HTTPResponse(
-            # In order for decoding to work, we must present the content as
-            # a file-like object.
             body=BytesIO(urlfetch_resp.content),
             headers=urlfetch_resp.headers,
             status=urlfetch_resp.status_code,
@@ -175,7 +149,7 @@ class AppEngineManager(RequestMethods):
 
     def _get_absolute_timeout(self, timeout):
         if timeout is Timeout.DEFAULT_TIMEOUT:
-            return 5  # 5s is the default timeout for URLFetch.
+            return 5
         if isinstance(timeout, Timeout):
             if timeout.read is not timeout.connect:
                 warnings.warn(

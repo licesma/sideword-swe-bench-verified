@@ -2,7 +2,7 @@ from __future__ import absolute_import
 from collections import Mapping, MutableMapping
 try:
     from threading import RLock
-except ImportError:  # Platform-specific: No threads available
+except ImportError:
     class RLock:
         def __enter__(self):
             pass
@@ -11,7 +11,7 @@ except ImportError:  # Platform-specific: No threads available
             pass
 
 
-try:  # Python 2.7+
+try:
     from collections import OrderedDict
 except ImportError:
     from .packages.ordered_dict import OrderedDict
@@ -25,18 +25,6 @@ _Null = object()
 
 
 class RecentlyUsedContainer(MutableMapping):
-    """
-    Provides a thread-safe dict-like container which maintains up to
-    ``maxsize`` keys while throwing away the least-recently-used keys beyond
-    ``maxsize``.
-
-    :param maxsize:
-        Maximum number of recent elements to retain.
-
-    :param dispose_func:
-        Every time an item is evicted from the container,
-        ``dispose_func(value)`` is called.  Callback which will get called
-    """
 
     ContainerCls = OrderedDict
 
@@ -48,7 +36,6 @@ class RecentlyUsedContainer(MutableMapping):
         self.lock = RLock()
 
     def __getitem__(self, key):
-        # Re-insert the item, moving it to the end of the eviction line.
         with self.lock:
             item = self._container.pop(key)
             self._container[key] = item
@@ -57,12 +44,9 @@ class RecentlyUsedContainer(MutableMapping):
     def __setitem__(self, key, value):
         evicted_value = _Null
         with self.lock:
-            # Possibly evict the existing value of 'key'
             evicted_value = self._container.get(key, _Null)
             self._container[key] = value
 
-            # If we didn't evict an existing value, we might have to evict the
-            # least recently used item from the beginning of the container.
             if len(self._container) > self._maxsize:
                 _key, evicted_value = self._container.popitem(last=False)
 
@@ -85,7 +69,6 @@ class RecentlyUsedContainer(MutableMapping):
 
     def clear(self):
         with self.lock:
-            # Copy pointers to all values, then wipe the mapping
             values = list(itervalues(self._container))
             self._container.clear()
 
@@ -168,7 +151,7 @@ class HTTPHeaderDict(MutableMapping):
     def __ne__(self, other):
         return not self.__eq__(other)
 
-    if not PY3:  # Python 2
+    if not PY3:
         iterkeys = MutableMapping.iterkeys
         itervalues = MutableMapping.itervalues
 
@@ -178,17 +161,10 @@ class HTTPHeaderDict(MutableMapping):
         return len(self._container)
 
     def __iter__(self):
-        # Only provide the originally cased names
         for vals in self._container.values():
             yield vals[0]
 
     def pop(self, key, default=__marker):
-        '''D.pop(k[,d]) -> v, remove specified key and return the corresponding value.
-          If key is not found, d is returned if given, otherwise KeyError is raised.
-        '''
-        # Using the MutableMapping function directly fails due to the private marker.
-        # Using ordinary dict.pop would expose the internal structures.
-        # So let's reinvent the wheel.
         try:
             value = self[key]
         except KeyError:
@@ -216,23 +192,14 @@ class HTTPHeaderDict(MutableMapping):
         """
         key_lower = key.lower()
         new_vals = key, val
-        # Keep the common case aka no item present as fast as possible
         vals = self._container.setdefault(key_lower, new_vals)
         if new_vals is not vals:
-            # new_vals was not inserted, as there was a previous one
             if isinstance(vals, list):
-                # If already several items got inserted, we have a list
                 vals.append(val)
             else:
-                # vals should be a tuple then, i.e. only one item so far
-                # Need to convert the tuple to list for further extension
                 self._container[key_lower] = [vals[0], vals[1], val]
 
     def extend(self, *args, **kwargs):
-        """Generic import function for any type of header-like object.
-        Adapted version of MutableMapping.update in order to insert items
-        with self.add instead of self.__setitem__
-        """
         if len(args) > 1:
             raise TypeError("extend() takes at most 1 positional "
                             "arguments ({0} given)".format(len(args)))
@@ -255,8 +222,6 @@ class HTTPHeaderDict(MutableMapping):
             self.add(key, value)
 
     def getlist(self, key):
-        """Returns a list of all the values for the named field. Returns an
-        empty list if the key doesn't exist."""
         try:
             vals = self._container[key.lower()]
         except KeyError:
@@ -267,7 +232,6 @@ class HTTPHeaderDict(MutableMapping):
             else:
                 return vals[1:]
 
-    # Backwards compatibility for httplib
     getheaders = getlist
     getallmatchingheaders = getlist
     iget = getlist
@@ -279,7 +243,6 @@ class HTTPHeaderDict(MutableMapping):
         for key in other:
             val = other.getlist(key)
             if isinstance(val, list):
-                # Don't need to convert tuples
                 val = list(val)
             self._container[key.lower()] = [key] + val
 
@@ -289,14 +252,12 @@ class HTTPHeaderDict(MutableMapping):
         return clone
 
     def iteritems(self):
-        """Iterate over all header lines, including duplicate ones."""
         for key in self:
             vals = self._container[key.lower()]
             for val in vals[1:]:
                 yield vals[0], val
 
     def itermerged(self):
-        """Iterate over all headers, merging duplicate ones together."""
         for key in self:
             val = self._container[key.lower()]
             yield val[0], ', '.join(val[1:])
@@ -305,11 +266,7 @@ class HTTPHeaderDict(MutableMapping):
         return list(self.iteritems())
 
     @classmethod
-    def from_httplib(cls, message):  # Python 2
-        """Read headers from a Python 2 httplib message object."""
-        # python2.7 does not expose a proper API for exporting multiheaders
-        # efficiently. This function re-reads raw lines from the message
-        # object and extracts the multiheaders properly.
+    def from_httplib(cls, message):
         headers = []
 
         for line in message.headers:
