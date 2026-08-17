@@ -4,8 +4,6 @@ from django.utils.functional import cached_property
 
 
 class DatabaseFeatures(BaseDatabaseFeatures):
-    # Oracle crashes with "ORA-00932: inconsistent datatypes: expected - got
-    # BLOB" when grouping by LOBs (#24096).
     allows_group_by_lob = False
     interprets_empty_strings_as_nulls = True
     has_select_for_update = True
@@ -32,11 +30,8 @@ class DatabaseFeatures(BaseDatabaseFeatures):
     requires_literal_defaults = True
     closed_cursor_error_class = InterfaceError
     bare_select_suffix = " FROM DUAL"
-    # select for update with limit can be achieved on Oracle, but not with the current backend.
     supports_select_for_update_with_limit = False
     supports_temporal_subtraction = True
-    # Oracle doesn't ignore quoted identifiers case but the current backend
-    # does by uppercasing all identifiers.
     ignores_table_name_case = True
     supports_index_on_text_field = False
     has_case_insensitive_like = False
@@ -91,7 +86,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
         },
     }
     django_test_expected_failures = {
-        # A bug in Django/cx_Oracle with respect to string handling (#23843).
         'annotations.tests.NonAggregateAnnotationTestCase.test_custom_functions',
         'annotations.tests.NonAggregateAnnotationTestCase.test_custom_functions_can_ref_other_functions',
     }

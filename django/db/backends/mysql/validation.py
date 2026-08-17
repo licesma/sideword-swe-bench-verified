@@ -31,12 +31,6 @@ class DatabaseValidation(BaseDatabaseValidation):
         return []
 
     def check_field_type(self, field, field_type):
-        """
-        MySQL has the following field length restriction:
-        No character (varchar) fields can have a length exceeding 255
-        characters if they have a unique index on them.
-        MySQL doesn't support a database index on some data types.
-        """
         errors = []
         if (field_type.startswith('varchar') and field.unique and
                 (field.max_length is None or int(field.max_length) > 255)):

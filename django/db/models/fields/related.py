@@ -35,23 +35,9 @@ RECURSIVE_RELATIONSHIP_CONSTANT = 'self'
 
 
 def resolve_relation(scope_model, relation):
-    """
-    Transform relation into a model or fully-qualified model string of the form
-    "app_label.ModelName", relative to scope_model.
-
-    The relation argument can be:
-      * RECURSIVE_RELATIONSHIP_CONSTANT, i.e. the string "self", in which case
-        the model argument will be returned.
-      * A bare model name without an app_label, in which case scope_model's
-        app_label will be prepended.
-      * An "app_label.ModelName" string.
-      * A model class, which will be returned unchanged.
-    """
-    # Check for recursive relations
     if relation == RECURSIVE_RELATIONSHIP_CONSTANT:
         relation = scope_model
 
-    # Look for an "app.Model" relation
     if isinstance(relation, str):
         if "." not in relation:
             relation = "%s.%s" % (scope_model._meta.app_label, relation)
@@ -60,20 +46,6 @@ def resolve_relation(scope_model, relation):
 
 
 def lazy_related_operation(function, model, *related_models, **kwargs):
-    """
-    Schedule `function` to be called once `model` and all `related_models`
-    have been imported and registered with the app registry. `function` will
-    be called with the newly-loaded model classes as its positional arguments,
-    plus any optional keyword arguments.
-
-    The `model` argument must be a model class. Each subsequent positional
-    argument is another model, or a reference to another model - see
-    `resolve_relation()` for the various forms these may take. Any relative
-    references will be resolved relative to `model`.
-
-    This is a convenience wrapper for `Apps.lazy_model_operation` - the app
-    registry model used is the one found in `model._meta.apps`.
-    """
     models = [model] + [resolve_relation(model, rel) for rel in related_models]
     model_keys = (make_model_tuple(m) for m in models)
     apps = model._meta.apps
@@ -81,9 +53,7 @@ def lazy_related_operation(function, model, *related_models, **kwargs):
 
 
 class RelatedField(FieldCacheMixin, Field):
-    """Base class that all relational fields inherit from."""
 
-    # Field flags
     one_to_many = False
     one_to_one = False
     many_to_many = False
@@ -103,7 +73,6 @@ class RelatedField(FieldCacheMixin, Field):
 
     @cached_property
     def related_model(self):
-        # Can't cache this property until all the models are loaded.
         apps.check_models_ready()
         return self.remote_field.model
 
@@ -196,45 +165,23 @@ class RelatedField(FieldCacheMixin, Field):
         return []
 
     def _check_clashes(self):
-        """Check accessor and reverse query name clashes."""
         from django.db.models.base import ModelBase
 
         errors = []
         opts = self.model._meta
 
-        # `f.remote_field.model` may be a string instead of a model. Skip if model name is
-        # not resolved.
         if not isinstance(self.remote_field.model, ModelBase):
             return []
 
-        # Consider that we are checking field `Model.foreign` and the models
-        # are:
-        #
-        #     class Target(models.Model):
-        #         model = models.IntegerField()
-        #         model_set = models.IntegerField()
-        #
-        #     class Model(models.Model):
-        #         foreign = models.ForeignKey(Target)
-        #         m2m = models.ManyToManyField(Target)
 
-        # rel_opts.object_name == "Target"
         rel_opts = self.remote_field.model._meta
-        # If the field doesn't install a backward relation on the target model
-        # (so `is_hidden` returns True), then there are no clashes to check
-        # and we can skip these fields.
         rel_is_hidden = self.remote_field.is_hidden()
-        rel_name = self.remote_field.get_accessor_name()  # i. e. "model_set"
-        rel_query_name = self.related_query_name()  # i. e. "model"
-        # i.e. "app_label.Model.field".
+        rel_name = self.remote_field.get_accessor_name()
+        rel_query_name = self.related_query_name()
         field_name = '%s.%s' % (opts.label, self.name)
 
-        # Check clashes between accessor or reverse query name of `field`
-        # and any other field name -- i.e. accessor for Model.foreign is
-        # model_set and it clashes with Target.model_set.
         potential_clashes = rel_opts.fields + rel_opts.many_to_many
         for clash_field in potential_clashes:
-            # i.e. "app_label.Target.model_set".
             clash_name = '%s.%s' % (rel_opts.label, clash_field.name)
             if not rel_is_hidden and clash_field.name == rel_name:
                 errors.append(
@@ -260,12 +207,8 @@ class RelatedField(FieldCacheMixin, Field):
                     )
                 )
 
-        # Check clashes between accessors/reverse query names of `field` and
-        # any other field accessor -- i. e. Model.foreign accessor clashes with
-        # Model.m2m accessor.
         potential_clashes = (r for r in rel_opts.related_objects if r.field is not self)
         for clash_field in potential_clashes:
-            # i.e. "app_label.Model.m2m".
             clash_name = '%s.%s' % (
                 clash_field.related_model._meta.label,
                 clash_field.field.name,
@@ -298,8 +241,6 @@ class RelatedField(FieldCacheMixin, Field):
         return errors
 
     def db_type(self, connection):
-        # By default related field will not have a column as it relates to
-        # columns from another table.
         return None
 
     def contribute_to_class(self, cls, name, private_only=False, **kwargs):
@@ -344,25 +285,12 @@ class RelatedField(FieldCacheMixin, Field):
         return name, path, args, kwargs
 
     def get_forward_related_filter(self, obj):
-        """
-        Return the keyword arguments that when supplied to
-        self.model.object.filter(), would select all instances related through
-        this field to the remote obj. This is used to build the querysets
-        returned by related descriptors. obj is an instance of
-        self.related_field.model.
-        """
         return {
             '%s__%s' % (self.name, rh_field.name): getattr(obj, rh_field.attname)
             for _, rh_field in self.related_fields
         }
 
     def get_reverse_related_filter(self, obj):
-        """
-        Complement to get_forward_related_filter(). Return the keyword
-        arguments that when passed to self.related_field.model.object.filter()
-        select all instances of self.related_field.model related through
-        this field to obj. obj is an instance of self.model.
-        """
         base_filter = (
             (rh_field.attname, getattr(obj, lh_field.attname))
             for lh_field, rh_field in self.related_fields
@@ -377,12 +305,7 @@ class RelatedField(FieldCacheMixin, Field):
 
     @property
     def swappable_setting(self):
-        """
-        Get the setting that this is powered from for swapping, or None
-        if it's not swapped in / marked with swappable=False.
-        """
         if self.swappable:
-            # Work out string form of "to"
             if isinstance(self.remote_field.model, str):
                 to_string = self.remote_field.model
             else:
@@ -404,29 +327,13 @@ class RelatedField(FieldCacheMixin, Field):
         self.contribute_to_related_class(other, self.remote_field)
 
     def get_limit_choices_to(self):
-        """
-        Return ``limit_choices_to`` for this model field.
-
-        If it is a callable, it will be invoked and the result will be
-        returned.
-        """
         if callable(self.remote_field.limit_choices_to):
             return self.remote_field.limit_choices_to()
         return self.remote_field.limit_choices_to
 
     def formfield(self, **kwargs):
-        """
-        Pass ``limit_choices_to`` to the field being constructed.
-
-        Only passes it if there is a type that supports related fields.
-        This is a similar strategy used to pass the ``queryset`` to the field
-        being constructed.
-        """
         defaults = {}
         if hasattr(self.remote_field, 'get_related_field'):
-            # If this is a callable, do not invoke it here. Just pass
-            # it in the defaults for when the form class will later be
-            # instantiated.
             limit_choices_to = self.remote_field.limit_choices_to
             defaults.update({
                 'limit_choices_to': limit_choices_to,
@@ -435,18 +342,10 @@ class RelatedField(FieldCacheMixin, Field):
         return super().formfield(**defaults)
 
     def related_query_name(self):
-        """
-        Define the name that can be used to identify this related object in a
-        table-spanning query.
-        """
         return self.remote_field.related_query_name or self.remote_field.related_name or self.opts.model_name
 
     @property
     def target_field(self):
-        """
-        When filtering against this relation, return the field on the remote
-        model against which the filtering should happen.
-        """
         target_fields = self.get_path_info()[-1].target_fields
         if len(target_fields) > 1:
             raise exceptions.FieldError(
@@ -458,11 +357,7 @@ class RelatedField(FieldCacheMixin, Field):
 
 
 class ForeignObject(RelatedField):
-    """
-    Abstraction of the ForeignKey relation to support multi-column relations.
-    """
 
-    # Field flags
     many_to_many = False
     many_to_one = True
     one_to_many = False
@@ -507,7 +402,6 @@ class ForeignObject(RelatedField):
         ]
 
     def _check_to_fields_exist(self):
-        # Skip nonexistent models.
         if isinstance(self.remote_field.model, str):
             return []
 
@@ -611,11 +505,8 @@ class ForeignObject(RelatedField):
                 kwargs['to'] = self.remote_field.model.lower()
         else:
             kwargs['to'] = self.remote_field.model._meta.label_lower
-        # If swappable is True, then see if we're actually pointing to the target
-        # of a swap.
         swappable_setting = self.swappable_setting
         if swappable_setting is not None:
-            # If it's already a settings reference, error
             if hasattr(kwargs['to'], "setting_name"):
                 if kwargs['to'].setting_name != swappable_setting:
                     raise ValueError(
@@ -623,7 +514,6 @@ class ForeignObject(RelatedField):
                         "that is swapped in place of more than one model (%s and %s)"
                         % (kwargs['to'].setting_name, swappable_setting)
                     )
-            # Set it
             kwargs['to'] = SettingsReference(
                 kwargs['to'],
                 swappable_setting,
@@ -676,9 +566,6 @@ class ForeignObject(RelatedField):
         ret = []
         opts = instance._meta
         for field in fields:
-            # Gotcha: in some cases (like fixture loading) a model can have
-            # different values in parent_ptr_id and parent's id. So, use
-            # instance.pk (that is, parent_ptr_id) when asked for instance.id.
             if field.primary_key:
                 possible_parent_link = opts.get_ancestor_link(field.model)
                 if (not possible_parent_link or
@@ -701,36 +588,12 @@ class ForeignObject(RelatedField):
         return self.get_joining_columns(reverse_join=True)
 
     def get_extra_descriptor_filter(self, instance):
-        """
-        Return an extra filter condition for related object fetching when
-        user does 'instance.fieldname', that is the extra filter is used in
-        the descriptor of the field.
-
-        The filter should be either a dict usable in .filter(**kwargs) call or
-        a Q-object. The condition will be ANDed together with the relation's
-        joining columns.
-
-        A parallel method is get_extra_restriction() which is used in
-        JOIN and subquery conditions.
-        """
         return {}
 
     def get_extra_restriction(self, alias, related_alias):
-        """
-        Return a pair condition used for joining and subquery pushdown. The
-        condition is something that responds to as_sql(compiler, connection)
-        method.
-
-        Note that currently referring both the 'alias' and 'related_alias'
-        will not work in some conditions, like subquery pushdown.
-
-        A parallel method is get_extra_descriptor_filter() which is used in
-        instance.fieldname related object fetching.
-        """
         return None
 
     def get_path_info(self, filtered_relation=None):
-        """Get path from this field to the related model."""
         opts = self.remote_field.model._meta
         from_opts = self.model._meta
         return [PathInfo(
@@ -744,7 +607,6 @@ class ForeignObject(RelatedField):
         )]
 
     def get_reverse_path_info(self, filtered_relation=None):
-        """Get path from the related model to this field's model."""
         opts = self.model._meta
         from_opts = self.remote_field.model._meta
         return [PathInfo(
@@ -770,13 +632,8 @@ class ForeignObject(RelatedField):
         setattr(cls, self.name, self.forward_related_accessor_class(self))
 
     def contribute_to_related_class(self, cls, related):
-        # Internal FK's - i.e., those with a related name ending with '+' -
-        # and swapped models don't get a related descriptor.
         if not self.remote_field.is_hidden() and not related.related_model._meta.swapped:
             setattr(cls._meta.concrete_model, related.get_accessor_name(), self.related_accessor_class(related))
-            # While 'limit_choices_to' might be a callable, simply pass
-            # it along for later - this is too early because it's still
-            # model load time.
             if self.remote_field.limit_choices_to:
                 cls._meta.related_fkey_lookups.append(self.remote_field.limit_choices_to)
 
@@ -791,15 +648,7 @@ ForeignObject.register_lookup(RelatedIsNull)
 
 
 class ForeignKey(ForeignObject):
-    """
-    Provide a many-to-one relation by adding a column to the local model
-    to hold the remote value.
-
-    By default ForeignKey will target the pk of the remote model but this
-    behavior can be changed by using the ``to_field`` argument.
-    """
     descriptor_class = ForeignKeyDeferredAttribute
-    # Field flags
     many_to_many = False
     many_to_one = True
     one_to_many = False
@@ -827,9 +676,6 @@ class ForeignKey(ForeignObject):
                     )
                 )
         else:
-            # For backwards compatibility purposes, we need to *try* and set
-            # the to_field during FK construction. It won't be guaranteed to
-            # be correct until contribute_to_class is called. Refs #12190.
             to_field = to_field or (to._meta.pk and to._meta.pk.name)
         if not callable(on_delete):
             raise TypeError('on_delete must be callable.')
@@ -900,14 +746,12 @@ class ForeignKey(ForeignObject):
         name, path, args, kwargs = super().deconstruct()
         del kwargs['to_fields']
         del kwargs['from_fields']
-        # Handle the simpler arguments
         if self.db_index:
             del kwargs['db_index']
         else:
             kwargs['db_index'] = False
         if self.db_constraint is not True:
             kwargs['db_constraint'] = self.db_constraint
-        # Rel needs more work.
         to_meta = getattr(self.remote_field.model, "_meta", None)
         if self.remote_field.field_name and (
                 not to_meta or (to_meta.pk and self.remote_field.field_name != to_meta.pk.name)):
@@ -922,7 +766,6 @@ class ForeignKey(ForeignObject):
         return self.foreign_related_fields[0]
 
     def get_reverse_path_info(self, filtered_relation=None):
-        """Get path from the related model to this field's model."""
         opts = self.model._meta
         from_opts = self.remote_field.model._meta
         return [PathInfo(
@@ -954,7 +797,7 @@ class ForeignKey(ForeignObject):
                 params={
                     'model': self.remote_field.model._meta.verbose_name, 'pk': value,
                     'field': self.remote_field.field_name, 'value': value,
-                },  # 'pk' is included for backwards compatibility
+                },
             )
 
     def resolve_related_fields(self):
@@ -981,7 +824,6 @@ class ForeignKey(ForeignObject):
         return attname, column
 
     def get_default(self):
-        """Return the to_field if the default value is an object."""
         field_default = super().get_default()
         if isinstance(field_default, self.remote_field.model):
             return getattr(field_default, self.target_field.attname)
@@ -1050,14 +892,7 @@ class ForeignKey(ForeignObject):
 
 
 class OneToOneField(ForeignKey):
-    """
-    A OneToOneField is essentially the same as a ForeignKey, with the exception
-    that it always carries a "unique" constraint with it and the reverse
-    relation always returns the object pointed to (since there will only ever
-    be one), rather than returning a list.
-    """
 
-    # Field flags
     many_to_many = False
     many_to_one = False
     one_to_many = False
@@ -1089,13 +924,10 @@ class OneToOneField(ForeignKey):
             setattr(instance, self.name, data)
         else:
             setattr(instance, self.attname, data)
-            # Remote field object must be cleared otherwise Model.save()
-            # will reassign attname using the related object pk.
             if data is None:
                 setattr(instance, self.name, data)
 
     def _check_unique(self, **kwargs):
-        # Override ForeignKey since check isn't applicable here.
         return []
 
 
@@ -1125,7 +957,6 @@ def create_many_to_many_intermediary_model(field, klass):
         'verbose_name_plural': _('%(from)s-%(to)s relationships') % {'from': from_, 'to': to},
         'apps': field.model._meta.apps,
     })
-    # Construct and return the new class.
     return type(name, (models.Model,), {
         'Meta': meta,
         '__module__': klass.__module__,
@@ -1147,16 +978,7 @@ def create_many_to_many_intermediary_model(field, klass):
 
 
 class ManyToManyField(RelatedField):
-    """
-    Provide a many-to-many relation by using an intermediary model that
-    holds two ForeignKey fields pointed at the two sides of the relation.
 
-    Unless a ``through`` model was provided, ManyToManyField will use the
-    create_many_to_many_intermediary_model factory to automatically generate
-    the intermediary model.
-    """
-
-    # Field flags
     many_to_many = True
     many_to_one = False
     one_to_many = False
@@ -1273,7 +1095,6 @@ class ManyToManyField(RelatedField):
         errors = []
 
         if self.remote_field.through not in self.opts.apps.get_models(include_auto_created=True):
-            # The relationship model is not installed.
             errors.append(
                 checks.Error(
                     "Field specifies a many-to-many relation through model "
@@ -1289,7 +1110,6 @@ class ManyToManyField(RelatedField):
                 "tables cannot be checked if you don't pass the model "
                 "where the field is attached to."
             )
-            # Set some useful local variables
             to_model = resolve_relation(from_model, self.remote_field.model)
             from_model_name = from_model._meta.object_name
             if isinstance(to_model, str):
@@ -1298,7 +1118,6 @@ class ManyToManyField(RelatedField):
                 to_model_name = to_model._meta.object_name
             relationship_model_name = self.remote_field.through._meta.object_name
             self_referential = from_model == to_model
-            # Count foreign keys in intermediate model
             if self_referential:
                 seen_self = sum(
                     from_model == getattr(field.remote_field, 'model', None)
@@ -1320,7 +1139,6 @@ class ManyToManyField(RelatedField):
                     )
 
             else:
-                # Count foreign keys in relationship model
                 seen_from = sum(
                     from_model == getattr(field.remote_field, 'model', None)
                     for field in self.remote_field.through._meta.fields
@@ -1382,10 +1200,7 @@ class ManyToManyField(RelatedField):
                         )
                     )
 
-        # Validate `through_fields`.
         if self.remote_field.through_fields is not None:
-            # Validate that we're given an iterable of at least two items
-            # and that none of them is "falsy".
             if not (len(self.remote_field.through_fields) >= 2 and
                     self.remote_field.through_fields[0] and self.remote_field.through_fields[1]):
                 errors.append(
@@ -1399,9 +1214,6 @@ class ManyToManyField(RelatedField):
                     )
                 )
 
-            # Validate the given through fields -- they should be actual
-            # fields on the through model, and also be foreign keys to the
-            # expected models.
             else:
                 assert from_model is not None, (
                     "ManyToManyField with intermediate "
@@ -1466,8 +1278,6 @@ class ManyToManyField(RelatedField):
         }
         m2m_db_table = self.m2m_db_table()
         model = registered_tables.get(m2m_db_table)
-        # The second condition allows multiple m2m relations on a model if
-        # some point to a through model that proxies another through model.
         if model and model._meta.concrete_model != self.remote_field.through._meta.concrete_model:
             if model._meta.auto_created:
                 def _get_field_name(model):
@@ -1501,12 +1311,10 @@ class ManyToManyField(RelatedField):
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()
-        # Handle the simpler arguments.
         if self.db_table is not None:
             kwargs['db_table'] = self.db_table
         if self.remote_field.db_constraint is not True:
             kwargs['db_constraint'] = self.remote_field.db_constraint
-        # Rel needs more work.
         if isinstance(self.remote_field.model, str):
             kwargs['to'] = self.remote_field.model
         else:
@@ -1516,11 +1324,8 @@ class ManyToManyField(RelatedField):
                 kwargs['through'] = self.remote_field.through
             elif not self.remote_field.through._meta.auto_created:
                 kwargs['through'] = self.remote_field.through._meta.label
-        # If swappable is True, then see if we're actually pointing to the target
-        # of a swap.
         swappable_setting = self.swappable_setting
         if swappable_setting is not None:
-            # If it's already a settings reference, error.
             if hasattr(kwargs['to'], "setting_name"):
                 if kwargs['to'].setting_name != swappable_setting:
                     raise ValueError(
@@ -1536,7 +1341,6 @@ class ManyToManyField(RelatedField):
         return name, path, args, kwargs
 
     def _get_path_info(self, direct=False, filtered_relation=None):
-        """Called by both direct and indirect m2m traversal."""
         int_model = self.remote_field.through
         linkfield1 = int_model._meta.get_field(self.m2m_field_name())
         linkfield2 = int_model._meta.get_field(self.m2m_reverse_field_name())
@@ -1547,9 +1351,6 @@ class ManyToManyField(RelatedField):
             join1infos = linkfield2.get_reverse_path_info()
             join2infos = linkfield1.get_path_info(filtered_relation)
 
-        # Get join infos between the last model of join 1 and the first model
-        # of join 2. Assume the only reason these may differ is due to model
-        # inheritance.
         join1_final = join1infos[-1].to_opts
         join2_initial = join2infos[0].from_opts
         if join1_final is join2_initial:
@@ -1568,10 +1369,6 @@ class ManyToManyField(RelatedField):
         return self._get_path_info(direct=False, filtered_relation=filtered_relation)
 
     def _get_m2m_db_table(self, opts):
-        """
-        Function that can be curried to provide the m2m table name for this
-        relation.
-        """
         if self.remote_field.through is not None:
             return self.remote_field.through._meta.db_table
         elif self.db_table:
@@ -1581,10 +1378,6 @@ class ManyToManyField(RelatedField):
             return utils.truncate_name(m2m_table_name, connection.ops.max_name_length())
 
     def _get_m2m_attr(self, related, attr):
-        """
-        Function that can be curried to provide the source accessor or DB
-        column name for the m2m table.
-        """
         cache_attr = '_m2m_%s_cache' % attr
         if hasattr(self, cache_attr):
             return getattr(self, cache_attr)
@@ -1599,10 +1392,6 @@ class ManyToManyField(RelatedField):
                 return getattr(self, cache_attr)
 
     def _get_m2m_reverse_attr(self, related, attr):
-        """
-        Function that can be curried to provide the related accessor or DB
-        column name for the m2m table.
-        """
         cache_attr = '_m2m_reverse_%s_cache' % attr
         if hasattr(self, cache_attr):
             return getattr(self, cache_attr)
@@ -1614,10 +1403,6 @@ class ManyToManyField(RelatedField):
         for f in self.remote_field.through._meta.fields:
             if f.is_relation and f.remote_field.model == related.model:
                 if link_field_name is None and related.related_model == related.model:
-                    # If this is an m2m-intermediate to self,
-                    # the first foreign key you find will be
-                    # the source column. Keep searching for
-                    # the second foreign key.
                     if found:
                         setattr(self, cache_attr, getattr(f, attr))
                         break
@@ -1629,22 +1414,12 @@ class ManyToManyField(RelatedField):
         return getattr(self, cache_attr)
 
     def contribute_to_class(self, cls, name, **kwargs):
-        # To support multiple relations to self, it's useful to have a non-None
-        # related name on symmetrical relations for internal reasons. The
-        # concept doesn't make a lot of sense externally ("you want me to
-        # specify *what* on my non-reversible relation?!"), so we set it up
-        # automatically. The funky name reduces the chance of an accidental
-        # clash.
         if self.remote_field.symmetrical and (
             self.remote_field.model == RECURSIVE_RELATIONSHIP_CONSTANT or
             self.remote_field.model == cls._meta.object_name
         ):
             self.remote_field.related_name = "%s_rel_+" % name
         elif self.remote_field.is_hidden():
-            # If the backwards relation is disabled, replace the original
-            # related_name with one generated from the m2m field name. Django
-            # still uses backwards relations internally and we need to avoid
-            # clashes between multiple m2m fields with related_name == '+'.
             self.remote_field.related_name = '_%s_%s_%s_+' % (
                 cls._meta.app_label,
                 cls.__name__.lower(),
@@ -1653,10 +1428,6 @@ class ManyToManyField(RelatedField):
 
         super().contribute_to_class(cls, name, **kwargs)
 
-        # The intermediate m2m model is not auto created if:
-        #  1) There is a manually specified intermediate, or
-        #  2) The class owning the m2m field is abstract.
-        #  3) The class owning the m2m field has been swapped out.
         if not cls._meta.abstract:
             if self.remote_field.through:
                 def resolve_through_model(_, model, field):
@@ -1665,19 +1436,14 @@ class ManyToManyField(RelatedField):
             elif not cls._meta.swapped:
                 self.remote_field.through = create_many_to_many_intermediary_model(self, cls)
 
-        # Add the descriptor for the m2m relation.
         setattr(cls, self.name, ManyToManyDescriptor(self.remote_field, reverse=False))
 
-        # Set up the accessor for the m2m table name for the relation.
         self.m2m_db_table = partial(self._get_m2m_db_table, cls._meta)
 
     def contribute_to_related_class(self, cls, related):
-        # Internal M2Ms (i.e., those with a related name ending with '+')
-        # and swapped models don't get a related descriptor.
         if not self.remote_field.is_hidden() and not related.related_model._meta.swapped:
             setattr(cls, related.get_accessor_name(), ManyToManyDescriptor(self.remote_field, reverse=True))
 
-        # Set up the accessors for the column names on the m2m table.
         self.m2m_column_name = partial(self._get_m2m_attr, related, 'column')
         self.m2m_reverse_name = partial(self._get_m2m_reverse_attr, related, 'column')
 
@@ -1704,8 +1470,6 @@ class ManyToManyField(RelatedField):
             'queryset': self.remote_field.model._default_manager.using(using),
             **kwargs,
         }
-        # If initial is passed in, it's a list of related objects, but the
-        # MultipleChoiceField takes a list of IDs.
         if defaults.get('initial') is not None:
             initial = defaults['initial']
             if callable(initial):
@@ -1717,8 +1481,6 @@ class ManyToManyField(RelatedField):
         return None
 
     def db_type(self, connection):
-        # A ManyToManyField is not represented by a single column,
-        # so return None.
         return None
 
     def db_parameters(self, connection):

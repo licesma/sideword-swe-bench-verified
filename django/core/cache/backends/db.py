@@ -1,4 +1,3 @@
-"Database cache backend."
 import base64
 import pickle
 from datetime import datetime
@@ -10,10 +9,6 @@ from django.utils import timezone
 
 
 class Options:
-    """A class that will quack like a Django model _meta class.
-
-    This allows cache operations to be controlled by the router
-    """
     def __init__(self, table):
         self.db_table = table
         self.app_label = 'django_cache'
@@ -39,11 +34,6 @@ class BaseDatabaseCache(BaseCache):
 
 class DatabaseCache(BaseDatabaseCache):
 
-    # This class uses cursors provided by the database connection. This means
-    # it reads expiration values as aware or naive datetimes, depending on the
-    # value of USE_TZ and whether the database supports time zones. The ORM's
-    # conversion and adaptation infrastructure is then used to avoid comparing
-    # aware and naive datetimes accidentally.
 
     pickle_protocol = pickle.HIGHEST_PROTOCOL
 
@@ -124,14 +114,8 @@ class DatabaseCache(BaseDatabaseCache):
             if num > self._max_entries:
                 self._cull(db, cursor, now, num)
             pickled = pickle.dumps(value, self.pickle_protocol)
-            # The DB column is expecting a string, so make sure the value is a
-            # string, not bytes. Refs #19274.
             b64encoded = base64.b64encode(pickled).decode('latin1')
             try:
-                # Note: typecasting for datetimes is needed by some 3rd party
-                # database backends. All core backends work without typecasting,
-                # so be careful about changes here - test suite will NOT pick
-                # regressions.
                 with transaction.atomic(using=db):
                     cursor.execute(
                         'SELECT %s, %s FROM %s WHERE %s = %%s' % (
@@ -182,9 +166,8 @@ class DatabaseCache(BaseDatabaseCache):
                             [key, b64encoded, exp]
                         )
                     else:
-                        return False  # touch failed.
+                        return False
             except DatabaseError:
-                # To be threadsafe, updates/inserts are allowed to fail silently
                 return False
             else:
                 return True

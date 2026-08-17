@@ -85,7 +85,6 @@ class Deferrable(Enum):
     DEFERRED = 'deferred'
     IMMEDIATE = 'immediate'
 
-    # A similar format was proposed for Python 3.10.
     def __repr__(self):
         return f'{self.__class__.__qualname__}.{self._name_}'
 

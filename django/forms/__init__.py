@@ -1,6 +1,3 @@
-"""
-Django validation and HTML form handling.
-"""
 
 from django.core.exceptions import ValidationError  # NOQA
 from django.forms.boundfield import *  # NOQA

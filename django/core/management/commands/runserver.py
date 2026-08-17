@@ -24,7 +24,6 @@ naiveip_re = _lazy_re_compile(r"""^(?:
 class Command(BaseCommand):
     help = "Starts a lightweight web server for development."
 
-    # Validation is called explicitly each time the server is reloaded.
     requires_system_checks = []
     stealth_options = ('shutdown_message',)
     suppressed_base_arguments = {'--verbosity', '--traceback'}
@@ -59,14 +58,10 @@ class Command(BaseCommand):
 
     def execute(self, *args, **options):
         if options['no_color']:
-            # We rely on the environment because it's currently the only
-            # way to reach WSGIRequestHandler. This seems an acceptable
-            # compromise considering `runserver` runs indefinitely.
             os.environ["DJANGO_COLORS"] = "nocolor"
         super().execute(*args, **options)
 
     def get_handler(self, *args, **options):
-        """Return the default WSGI handler for the runner."""
         return get_internal_wsgi_application()
 
     def handle(self, *args, **options):
@@ -101,7 +96,6 @@ class Command(BaseCommand):
         self.run(**options)
 
     def run(self, **options):
-        """Run the server, using the autoreloader if needed."""
         use_reloader = options['use_reloader']
 
         if use_reloader:
@@ -110,20 +104,15 @@ class Command(BaseCommand):
             self.inner_run(None, **options)
 
     def inner_run(self, *args, **options):
-        # If an exception was silenced in ManagementUtility.execute in order
-        # to be raised in the child process, raise it now.
         autoreload.raise_last_exception()
 
         threading = options['use_threading']
-        # 'shutdown_message' is a stealth option.
         shutdown_message = options.get('shutdown_message', '')
         quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'
 
         if not options['skip_checks']:
             self.stdout.write('Performing system checks...\n\n')
             self.check(display_num_errors=True)
-        # Need to check migrations here, so can't use the
-        # requires_migrations_check attribute.
         self.check_migrations()
         now = datetime.now().strftime('%B %d, %Y - %X')
         self.stdout.write(now)
@@ -145,7 +134,6 @@ class Command(BaseCommand):
             run(self.addr, int(self.port), handler,
                 ipv6=self.use_ipv6, threading=threading, server_cls=self.server_cls)
         except OSError as e:
-            # Use helpful error messages instead of ugly tracebacks.
             ERRORS = {
                 errno.EACCES: "You don't have permission to access that port.",
                 errno.EADDRINUSE: "That port is already in use.",
@@ -156,7 +144,6 @@ class Command(BaseCommand):
             except KeyError:
                 error_text = e
             self.stderr.write("Error: %s" % error_text)
-            # Need to use an OS exit because sys.exit doesn't work in a thread
             os._exit(1)
         except KeyboardInterrupt:
             if shutdown_message:

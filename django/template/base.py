@@ -68,7 +68,6 @@ from django.utils.translation import gettext_lazy, pgettext_lazy
 
 from .exceptions import TemplateSyntaxError
 
-# template syntax constants
 FILTER_SEPARATOR = '|'
 FILTER_ARGUMENT_SEPARATOR = ':'
 VARIABLE_ATTRIBUTE_SEPARATOR = '.'
@@ -81,13 +80,8 @@ COMMENT_TAG_END = '#}'
 SINGLE_BRACE_START = '{'
 SINGLE_BRACE_END = '}'
 
-# what to report as the origin for templates that come from non-loader sources
-# (e.g. strings)
 UNKNOWN_SOURCE = '<unknown source>'
 
-# Match BLOCK_TAG_*, VARIABLE_TAG_*, and COMMENT_TAG_* tags and capture the
-# entire tag, including start/end delimiters. Using re.compile() is faster
-# than instantiating SimpleLazyObject with _lazy_re_compile().
 tag_re = re.compile(r'({%.*?%}|{{.*?}}|{#.*?#})')
 
 logger = logging.getLogger('django.template')
@@ -139,10 +133,6 @@ class Origin:
 
 class Template:
     def __init__(self, template_string, origin=None, name=None, engine=None):
-        # If Template is instantiated directly rather than from an Engine and
-        # exactly one Django template engine is configured, use that engine.
-        # This is required to preserve backwards-compatibility for direct use
-        # e.g. Template('...').render(Context({...}))
         if engine is None:
             from .engine import Engine
             engine = Engine.get_default()
@@ -151,7 +141,7 @@ class Template:
         self.name = name
         self.origin = origin
         self.engine = engine
-        self.source = str(template_string)  # May be lazy.
+        self.source = str(template_string)
         self.nodelist = self.compile_nodelist()
 
     def __iter__(self):
@@ -168,7 +158,6 @@ class Template:
         return self.nodelist.render(context)
 
     def render(self, context):
-        "Display stage -- can be called many times"
         with context.render_context.push_state(self):
             if context.template is None:
                 with context.bind_template(self):
@@ -178,12 +167,6 @@ class Template:
                 return self._render(context)
 
     def compile_nodelist(self):
-        """
-        Parse and compile the template source into a nodelist. If debug
-        is True and an exception occurs during parsing, the exception is
-        annotated with contextual line information where it occurred in the
-        template source.
-        """
         if self.engine.debug:
             lexer = DebugLexer(self.source)
         else:
@@ -203,42 +186,6 @@ class Template:
             raise
 
     def get_exception_info(self, exception, token):
-        """
-        Return a dictionary containing contextual line information of where
-        the exception occurred in the template. The following information is
-        provided:
-
-        message
-            The message of the exception raised.
-
-        source_lines
-            The lines before, after, and including the line the exception
-            occurred on.
-
-        line
-            The line number the exception occurred on.
-
-        before, during, after
-            The line the exception occurred on split into three parts:
-            1. The content before the token that raised the error.
-            2. The token that raised the error.
-            3. The content after the token that raised the error.
-
-        total
-            The number of lines in source_lines.
-
-        top
-            The line number where source_lines starts.
-
-        bottom
-            The line number where source_lines ends.
-
-        start
-            The start position of the token in the template source.
-
-        end
-            The end position of the token in the template source.
-        """
         start, end = token.position
         context_lines = 10
         line = 0
@@ -258,8 +205,6 @@ class Template:
         top = max(1, line - context_lines)
         bottom = min(total, line + 1 + context_lines)
 
-        # In some rare cases exc_value.args can be empty or an invalid
-        # string.
         try:
             message = str(exception.args[0])
         except (IndexError, UnicodeDecodeError):
@@ -292,24 +237,6 @@ def linebreak_iter(template_source):
 
 class Token:
     def __init__(self, token_type, contents, position=None, lineno=None):
-        """
-        A token representing a string from the template.
-
-        token_type
-            A TokenType, either .TEXT, .VAR, .BLOCK, or .COMMENT.
-
-        contents
-            The token source string.
-
-        position
-            An optional tuple containing the start and end index of the token
-            in the template source. This is used for traceback information
-            when debug is on.
-
-        lineno
-            The line number the token appears on in the template source.
-            This is used for traceback information and gettext files.
-        """
         self.token_type, self.contents = token_type, contents
         self.lineno = lineno
         self.position = position
@@ -323,7 +250,6 @@ class Token:
         split = []
         bits = smart_split(self.contents)
         for bit in bits:
-            # Handle translation-marked template pieces
             if bit.startswith(('_("', "_('")):
                 sentinel = bit[2] + ')'
                 trans_bit = [bit]
@@ -348,9 +274,6 @@ class Lexer:
         )
 
     def tokenize(self):
-        """
-        Return a list of tokens from a given template_string.
-        """
         in_tag = False
         lineno = 1
         result = []
@@ -362,35 +285,21 @@ class Lexer:
         return result
 
     def create_token(self, token_string, position, lineno, in_tag):
-        """
-        Convert the given token string into a new Token object and return it.
-        If in_tag is True, we are processing something that matched a tag,
-        otherwise it should be treated as a literal string.
-        """
         if in_tag:
-            # The [0:2] and [2:-2] ranges below strip off *_TAG_START and
-            # *_TAG_END. The 2's are hard-coded for performance. Using
-            # len(BLOCK_TAG_START) would permit BLOCK_TAG_START to be
-            # different, but it's not likely that the TAG_START values will
-            # change anytime soon.
             token_start = token_string[0:2]
             if token_start == BLOCK_TAG_START:
                 content = token_string[2:-2].strip()
                 if self.verbatim:
-                    # Then a verbatim block is being processed.
                     if content != self.verbatim:
                         return Token(TokenType.TEXT, token_string, position, lineno)
-                    # Otherwise, the current verbatim block is ending.
                     self.verbatim = False
                 elif content[:9] in ('verbatim', 'verbatim '):
-                    # Then a verbatim block is starting.
                     self.verbatim = 'end%s' % content
                 return Token(TokenType.BLOCK, content, position, lineno)
             if not self.verbatim:
                 content = token_string[2:-2].strip()
                 if token_start == VARIABLE_TAG_START:
                     return Token(TokenType.VAR, content, position, lineno)
-                # BLOCK_TAG_START was handled above.
                 assert token_start == COMMENT_TAG_START
                 return Token(TokenType.COMMENT, content, position, lineno)
         return Token(TokenType.TEXT, token_string, position, lineno)
@@ -406,19 +315,11 @@ class DebugLexer(Lexer):
             last = end
         yield last, len(self.template_string)
 
-    # This parallels the use of tag_re.split() in Lexer.tokenize().
     def _tag_re_split(self):
         for position in self._tag_re_split_positions():
             yield self.template_string[slice(*position)], position
 
     def tokenize(self):
-        """
-        Split a template string into tokens and annotates each token with its
-        start and end position in the source. This is slower than the default
-        lexer so only use it when debug is True.
-        """
-        # For maintainability, it is helpful if the implementation below can
-        # continue to closely parallel Lexer.tokenize()'s implementation.
         in_tag = False
         lineno = 1
         result = []
@@ -432,8 +333,6 @@ class DebugLexer(Lexer):
 
 class Parser:
     def __init__(self, tokens, libraries=None, builtins=None, origin=None):
-        # Reverse the tokens so delete_first_token(), prepend_token(), and
-        # next_token() can operate at the end of the list in constant time.
         self.tokens = list(reversed(tokens))
         self.tags = {}
         self.filters = {}
@@ -453,24 +352,15 @@ class Parser:
         return '<%s tokens=%r>' % (self.__class__.__qualname__, self.tokens)
 
     def parse(self, parse_until=None):
-        """
-        Iterate through the parser tokens and compiles each one into a node.
-
-        If parse_until is provided, parsing will stop once one of the
-        specified tokens has been reached. This is formatted as a list of
-        tokens, e.g. ['elif', 'else', 'endif']. If no matching token is
-        reached, raise an exception with the unclosed block tag details.
-        """
         if parse_until is None:
             parse_until = []
         nodelist = NodeList()
         while self.tokens:
             token = self.next_token()
-            # Use the raw values here for TokenType.* for a tiny performance boost.
             token_type = token.token_type.value
-            if token_type == 0:  # TokenType.TEXT
+            if token_type == 0:
                 self.extend_nodelist(nodelist, TextNode(token.contents), token)
-            elif token_type == 1:  # TokenType.VAR
+            elif token_type == 1:
                 if not token.contents:
                     raise self.error(token, 'Empty variable tag on line %d' % token.lineno)
                 try:
@@ -479,35 +369,24 @@ class Parser:
                     raise self.error(token, e)
                 var_node = VariableNode(filter_expression)
                 self.extend_nodelist(nodelist, var_node, token)
-            elif token_type == 2:  # TokenType.BLOCK
+            elif token_type == 2:
                 try:
                     command = token.contents.split()[0]
                 except IndexError:
                     raise self.error(token, 'Empty block tag on line %d' % token.lineno)
                 if command in parse_until:
-                    # A matching token has been reached. Return control to
-                    # the caller. Put the token back on the token list so the
-                    # caller knows where it terminated.
                     self.prepend_token(token)
                     return nodelist
-                # Add the token to the command stack. This is used for error
-                # messages if further parsing fails due to an unclosed block
-                # tag.
                 self.command_stack.append((command, token))
-                # Get the tag callback function from the ones registered with
-                # the parser.
                 try:
                     compile_func = self.tags[command]
                 except KeyError:
                     self.invalid_block_tag(token, command, parse_until)
-                # Compile the callback into a node object and add it to
-                # the node list.
                 try:
                     compiled_result = compile_func(self, token)
                 except Exception as e:
                     raise self.error(token, e)
                 self.extend_nodelist(nodelist, compiled_result, token)
-                # Compile success. Remove the token from the command stack.
                 self.command_stack.pop()
         if parse_until:
             self.unclosed_block_tag(parse_until)
@@ -521,26 +400,17 @@ class Parser:
         self.unclosed_block_tag([endtag])
 
     def extend_nodelist(self, nodelist, node, token):
-        # Check that non-text nodes don't appear before an extends tag.
         if node.must_be_first and nodelist.contains_nontext:
             raise self.error(
                 token, '%r must be the first tag in the template.' % node,
             )
         if not isinstance(node, TextNode):
             nodelist.contains_nontext = True
-        # Set origin and token here since we can't modify the node __init__()
-        # method.
         node.token = token
         node.origin = self.origin
         nodelist.append(node)
 
     def error(self, token, e):
-        """
-        Return an exception annotated with the originating token. Since the
-        parser can be called recursively, check if a token is already set. This
-        ensures the innermost token is highlighted if an exception occurs,
-        e.g. a compile error within the body of an if statement.
-        """
         if not isinstance(e, Exception):
             e = TemplateSyntaxError(e)
         if not hasattr(e, 'token'):
@@ -587,9 +457,6 @@ class Parser:
         self.filters.update(lib.filters)
 
     def compile_filter(self, token):
-        """
-        Convenient wrapper for FilterExpression
-        """
         return FilterExpression(token, self)
 
     def find_filter(self, filter_name):
@@ -599,17 +466,14 @@ class Parser:
             raise TemplateSyntaxError("Invalid filter: '%s'" % filter_name)
 
 
-# This only matches constant *strings* (things in quotes or marked for
-# translation). Numbers are treated as variables for implementation reasons
-# (so that they retain their type when passed to filters).
 constant_string = r"""
 (?:%(i18n_open)s%(strdq)s%(i18n_close)s|
 %(i18n_open)s%(strsq)s%(i18n_close)s|
 %(strdq)s|
 %(strsq)s)
 """ % {
-    'strdq': r'"[^"\\]*(?:\\.[^"\\]*)*"',  # double-quoted string
-    'strsq': r"'[^'\\]*(?:\\.[^'\\]*)*'",  # single-quoted string
+    'strdq': r'"[^"\\]*(?:\\.[^"\\]*)*"',
+    'strsq': r"'[^'\\]*(?:\\.[^'\\]*)*'",
     'i18n_open': re.escape("_("),
     'i18n_close': re.escape(")"),
 }
@@ -734,15 +598,12 @@ class FilterExpression:
 
     def args_check(name, func, provided):
         provided = list(provided)
-        # First argument, filter input, is implied.
         plen = len(provided) + 1
-        # Check to see if a decorator is providing the real function.
         func = inspect.unwrap(func)
 
         args, _, _, defaults, _, _, _ = inspect.getfullargspec(func)
         alen = len(args)
         dlen = len(defaults or [])
-        # Not enough OR Too many
         if plen < (alen - dlen) or plen > alen:
             raise TemplateSyntaxError("%s requires %d arguments, %d provided" %
                                       (name, alen - dlen, plen))
@@ -787,35 +648,20 @@ class Variable:
             raise TypeError(
                 "Variable must be a string or number, got %s" % type(var))
         try:
-            # First try to treat this variable as a number.
-            #
-            # Note that this could cause an OverflowError here that we're not
-            # catching. Since this should only happen at compile time, that's
-            # probably OK.
 
-            # Try to interpret values containing a period or an 'e'/'E'
-            # (possibly scientific notation) as a float;  otherwise, try int.
             if '.' in var or 'e' in var.lower():
                 self.literal = float(var)
-                # "2." is invalid
                 if var[-1] == '.':
                     raise ValueError
             else:
                 self.literal = int(var)
         except ValueError:
-            # A ValueError means that the variable isn't a number.
             if var[0:2] == '_(' and var[-1] == ')':
-                # The result of the lookup should be translated at rendering
-                # time.
                 self.translate = True
                 var = var[2:-1]
-            # If it's wrapped with quotes (single or double), then
-            # we're also dealing with a literal.
             try:
                 self.literal = mark_safe(unescape_string_literal(var))
             except ValueError:
-                # Otherwise we'll set self.lookups so that resolve() knows we're
-                # dealing with a bonafide variable
                 if VARIABLE_ATTRIBUTE_SEPARATOR + '_' in var or var[0] == '_':
                     raise TemplateSyntaxError("Variables and attributes may "
                                               "not begin with underscores: '%s'" %
@@ -823,12 +669,9 @@ class Variable:
                 self.lookups = tuple(var.split(VARIABLE_ATTRIBUTE_SEPARATOR))
 
     def resolve(self, context):
-        """Resolve this variable against a given context."""
         if self.lookups is not None:
-            # We're dealing with a variable that needs to be resolved
             value = self._resolve_lookup(context)
         else:
-            # We're dealing with a literal, so it's already been "resolved"
             value = self.literal
         if self.translate:
             is_safe = isinstance(value, SafeData)
@@ -847,54 +690,42 @@ class Variable:
         return self.var
 
     def _resolve_lookup(self, context):
-        """
-        Perform resolution of a real variable (i.e. not a literal) against the
-        given context.
-
-        As indicated by the method's name, this method is an implementation
-        detail and shouldn't be called by external code. Use Variable.resolve()
-        instead.
-        """
         current = context
-        try:  # catch-all for silent variable failures
+        try:
             for bit in self.lookups:
-                try:  # dictionary lookup
+                try:
                     current = current[bit]
-                    # ValueError/IndexError are for numpy.array lookup on
-                    # numpy < 1.9 and 1.9+ respectively
                 except (TypeError, AttributeError, KeyError, ValueError, IndexError):
-                    try:  # attribute lookup
-                        # Don't return class attributes if the class is the context:
+                    try:
                         if isinstance(current, BaseContext) and getattr(type(current), bit):
                             raise AttributeError
                         current = getattr(current, bit)
                     except (TypeError, AttributeError):
-                        # Reraise if the exception was raised by a @property
                         if not isinstance(current, BaseContext) and bit in dir(current):
                             raise
-                        try:  # list-index lookup
+                        try:
                             current = current[int(bit)]
-                        except (IndexError,  # list index out of range
-                                ValueError,  # invalid literal for int()
-                                KeyError,    # current is a dict without `int(bit)` key
-                                TypeError):  # unsubscriptable object
+                        except (IndexError,
+                                ValueError,
+                                KeyError,
+                                TypeError):
                             raise VariableDoesNotExist("Failed lookup for key "
                                                        "[%s] in %r",
-                                                       (bit, current))  # missing attribute
+                                                       (bit, current))
                 if callable(current):
                     if getattr(current, 'do_not_call_in_templates', False):
                         pass
                     elif getattr(current, 'alters_data', False):
                         current = context.template.engine.string_if_invalid
                     else:
-                        try:  # method call (assuming no args required)
+                        try:
                             current = current()
                         except TypeError:
                             signature = inspect.signature(current)
                             try:
                                 signature.bind()
-                            except TypeError:  # arguments *were* required
-                                current = context.template.engine.string_if_invalid  # invalid method call
+                            except TypeError:
+                                current = context.template.engine.string_if_invalid
                             else:
                                 raise
         except Exception as e:
@@ -915,30 +746,18 @@ class Variable:
 
 
 class Node:
-    # Set this to True for nodes that must be first in the template (although
-    # they can be preceded by text nodes.
     must_be_first = False
     child_nodelists = ('nodelist',)
     token = None
 
     def render(self, context):
-        """
-        Return the node rendered as a string.
-        """
         pass
 
     def render_annotated(self, context):
-        """
-        Render the node. If debug is True and an exception occurs during
-        rendering, the exception is annotated with contextual line information
-        where it occurred in the template. For internal usage this method is
-        preferred over using the render method directly.
-        """
         try:
             return self.render(context)
         except Exception as e:
             if context.template.engine.debug:
-                # Store the actual node that caused the exception.
                 if not hasattr(e, '_culprit_node'):
                     e._culprit_node = self
                 if (
@@ -954,10 +773,6 @@ class Node:
         yield self
 
     def get_nodes_by_type(self, nodetype):
-        """
-        Return a list of all nodes (within this node and its nodelist)
-        of the given type
-        """
         nodes = []
         if isinstance(self, nodetype):
             nodes.append(self)
@@ -969,8 +784,6 @@ class Node:
 
 
 class NodeList(list):
-    # Set to True the first time a non-TextNode is inserted by
-    # extend_nodelist().
     contains_nontext = False
 
     def render(self, context):
@@ -979,7 +792,6 @@ class NodeList(list):
         ]))
 
     def get_nodes_by_type(self, nodetype):
-        "Return a list of all nodes of the given type"
         nodes = []
         for node in self:
             nodes.extend(node.get_nodes_by_type(nodetype))
@@ -999,21 +811,10 @@ class TextNode(Node):
         return self.s
 
     def render_annotated(self, context):
-        """
-        Return the given value.
-
-        The default implementation of this method handles exceptions raised
-        during rendering, which is not necessary for text nodes.
-        """
         return self.s
 
 
 def render_value_in_context(value, context):
-    """
-    Convert any value to a string to become part of a rendered template. This
-    means escaping, if required, and conversion to a string. If value is a
-    string, it's expected to already be translated.
-    """
     value = template_localtime(value, use_tz=context.use_tz)
     value = localize(value, use_l10n=context.use_l10n)
     if context.autoescape:
@@ -1037,33 +838,14 @@ class VariableNode(Node):
         try:
             output = self.filter_expression.resolve(context)
         except UnicodeDecodeError:
-            # Unicode conversion can fail sometimes for reasons out of our
-            # control (e.g. exception rendering). In that case, we fail
-            # quietly.
             return ''
         return render_value_in_context(output, context)
 
 
-# Regex for token keyword arguments
 kwarg_re = _lazy_re_compile(r"(?:(\w+)=)?(.+)")
 
 
 def token_kwargs(bits, parser, support_legacy=False):
-    """
-    Parse token keyword arguments and return a dictionary of the arguments
-    retrieved from the ``bits`` token list.
-
-    `bits` is a list containing the remainder of the token (split by spaces)
-    that is to be checked for arguments. Valid arguments are removed from this
-    list.
-
-    `support_legacy` - if True, the legacy format ``1 as foo`` is accepted.
-    Otherwise, only the standard ``foo=1`` format is allowed.
-
-    There is no requirement for all remaining token ``bits`` to be keyword
-    arguments, so return the dictionary as soon as an invalid argument format
-    is reached.
-    """
     if not bits:
         return {}
     match = kwarg_re.match(bits[0])

@@ -62,10 +62,6 @@ class Chr(Transform):
 
 
 class ConcatPair(Func):
-    """
-    Concatenate two arguments together. This is used by `Concat` because not
-    all backend databases support more than two arguments.
-    """
     function = 'CONCAT'
 
     def as_sqlite(self, compiler, connection, **extra_context):
@@ -76,7 +72,6 @@ class ConcatPair(Func):
         )
 
     def as_mysql(self, compiler, connection, **extra_context):
-        # Use CONCAT_WS with an empty separator so that NULLs are ignored.
         return super().as_sql(
             compiler, connection, function='CONCAT_WS',
             template="%(function)s('', %(expressions)s)",
@@ -84,7 +79,6 @@ class ConcatPair(Func):
         )
 
     def coalesce(self):
-        # null on either side results in null for expression, wrap with coalesce
         c = self.copy()
         c.set_source_expressions([
             Coalesce(expression, Value('')) for expression in c.get_source_expressions()
@@ -93,11 +87,6 @@ class ConcatPair(Func):
 
 
 class Concat(Func):
-    """
-    Concatenate text fields together. Backends that result in an entire
-    null expression when any arguments are null will wrap each argument in
-    coalesce functions to ensure a non-null result.
-    """
     function = None
     template = "%(expressions)s"
 
@@ -108,9 +97,6 @@ class Concat(Func):
         super().__init__(paired, **extra)
 
     def _paired(self, expressions):
-        # wrap pairs of expressions in successive concat functions
-        # exp = [a, b, c, d]
-        # -> ConcatPair(a, ConcatPair(b, ConcatPair(c, d))))
         if len(expressions) == 2:
             return ConcatPair(*expressions)
         return ConcatPair(expressions[0], self._paired(expressions[1:]))
@@ -122,10 +108,6 @@ class Left(Func):
     output_field = CharField()
 
     def __init__(self, expression, length, **extra):
-        """
-        expression: the name of a field, or an expression returning a string
-        length: the number of characters to return from the start of the string
-        """
         if not hasattr(length, 'resolve_expression'):
             if length < 1:
                 raise ValueError("'length' must be greater than 0.")
@@ -142,7 +124,6 @@ class Left(Func):
 
 
 class Length(Transform):
-    """Return the number of characters in the expression."""
     function = 'LENGTH'
     lookup_name = 'length'
     output_field = IntegerField()
@@ -216,8 +197,6 @@ class Reverse(Transform):
     lookup_name = 'reverse'
 
     def as_oracle(self, compiler, connection, **extra_context):
-        # REVERSE in Oracle is undocumented and doesn't support multi-byte
-        # strings. Use a special subquery instead.
         return super().as_sql(
             compiler, connection,
             template=(
@@ -275,11 +254,6 @@ class SHA512(MySQLSHA2Mixin, OracleHashMixin, PostgreSQLSHAMixin, Transform):
 
 
 class StrIndex(Func):
-    """
-    Return a positive integer corresponding to the 1-indexed position of the
-    first occurrence of a substring inside another string, or 0 if the
-    substring is not found.
-    """
     function = 'INSTR'
     arity = 2
     output_field = IntegerField()
@@ -293,11 +267,6 @@ class Substr(Func):
     output_field = CharField()
 
     def __init__(self, expression, pos, length=None, **extra):
-        """
-        expression: the name of a field, or an expression returning a string
-        pos: an integer > 0, or an expression returning an integer
-        length: an optional number of characters to return
-        """
         if not hasattr(pos, 'resolve_expression'):
             if pos < 1:
                 raise ValueError("'pos' must be greater than 0")

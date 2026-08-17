@@ -10,9 +10,6 @@ from .base import Database
 
 
 class DatabaseFeatures(BaseDatabaseFeatures):
-    # SQLite can read from a cursor since SQLite 3.6.5, subject to the caveat
-    # that statements within a connection aren't isolated from each other. See
-    # https://sqlite.org/isolation.html.
     can_use_chunked_reads = True
     test_db_allows_multiple_connections = False
     supports_unspecified_pk = True
@@ -30,11 +27,8 @@ class DatabaseFeatures(BaseDatabaseFeatures):
     supports_cast_with_precision = False
     time_cast_precision = 3
     can_release_savepoints = True
-    # Is "ALTER TABLE ... RENAME COLUMN" supported?
     can_alter_table_rename_column = Database.sqlite_version_info >= (3, 25, 0)
     supports_parentheses_in_compound = False
-    # Deferred constraint checks can be emulated on SQLite < 3.20 but not in a
-    # reasonably performant way.
     supports_pragma_foreign_key_check = Database.sqlite_version_info >= (3, 20, 0)
     can_defer_constraint_checks = supports_pragma_foreign_key_check
     supports_functions_in_partial_indexes = Database.sqlite_version_info >= (3, 15, 0)
@@ -90,8 +84,6 @@ class DatabaseFeatures(BaseDatabaseFeatures):
 
     @cached_property
     def supports_atomic_references_rename(self):
-        # SQLite 3.28.0 bundled with MacOS 10.15 does not support renaming
-        # references atomically.
         if platform.mac_ver()[0].startswith('10.15.') and Database.sqlite_version_info == (3, 28, 0):
             return False
         return Database.sqlite_version_info >= (3, 26, 0)

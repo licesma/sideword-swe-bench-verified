@@ -99,7 +99,7 @@ class Fieldset:
 
 class Fieldline:
     def __init__(self, form, field, readonly_fields=None, model_admin=None):
-        self.form = form  # A django.forms.Form instance
+        self.form = form
         if not hasattr(field, "__iter__") or isinstance(field, str):
             self.fields = [field]
         else:
@@ -130,8 +130,8 @@ class Fieldline:
 
 class AdminField:
     def __init__(self, form, field, is_first):
-        self.field = form[field]  # A django.forms.BoundField instance
-        self.is_first = is_first  # Whether this field is first on the line
+        self.field = form[field]
+        self.is_first = is_first
         self.is_checkbox = isinstance(self.field.field.widget, forms.CheckboxInput)
         self.is_readonly = False
 
@@ -146,8 +146,6 @@ class AdminField:
         if not self.is_first:
             classes.append('inline')
         attrs = {'class': ' '.join(classes)} if classes else {}
-        # checkboxes should not have a label suffix as the checkbox appears
-        # to the left of the label.
         return self.field.label_tag(
             contents=mark_safe(contents), attrs=attrs,
             label_suffix='' if self.is_checkbox else None,
@@ -159,9 +157,6 @@ class AdminField:
 
 class AdminReadonlyField:
     def __init__(self, form, field, is_first, model_admin=None):
-        # Make self.field look a little bit like a field. This means that
-        # {{ field.name }} must be a useful class name to identify the field.
-        # For convenience, store other field-related data here too.
         if callable(field):
             class_name = field.__name__ if field.__name__ != '<lambda>' else ''
         else:
@@ -228,8 +223,6 @@ class AdminReadonlyField:
         else:
             if field in self.form.fields:
                 widget = self.form[field].field.widget
-                # This isn't elegant but suffices for contrib.auth's
-                # ReadOnlyPasswordHashWidget.
                 if getattr(widget, 'read_only', False):
                     return widget.render(field, value)
             if f is None:
@@ -255,9 +248,6 @@ class AdminReadonlyField:
 
 
 class InlineAdminFormSet:
-    """
-    A wrapper around an inline formset for use in the admin system.
-    """
     def __init__(self, inline, formset, fieldsets, prepopulated_fields=None,
                  readonly_fields=None, model_admin=None, has_add_permission=True,
                  has_change_permission=True, has_delete_permission=True,
@@ -371,9 +361,6 @@ class InlineAdminFormSet:
 
 
 class InlineAdminForm(AdminForm):
-    """
-    A wrapper around an inline form for use in the admin system.
-    """
     def __init__(self, formset, form, fieldsets, prepopulated_fields, original,
                  readonly_fields=None, model_admin=None, view_on_site_url=None):
         self.formset = formset
@@ -392,11 +379,7 @@ class InlineAdminForm(AdminForm):
 
     def needs_explicit_pk_field(self):
         return (
-            # Auto fields are editable, so check for auto or non-editable pk.
             self.form._meta.model._meta.auto_field or not self.form._meta.model._meta.pk.editable or
-            # Also search any parents for an auto field. (The pk info is
-            # propagated to child models so that does not need to be checked
-            # in parents.)
             any(parent._meta.auto_field or not parent._meta.model._meta.pk.editable
                 for parent in self.form._meta.model._meta.get_parent_list())
         )
@@ -433,7 +416,6 @@ class InlineFieldset(Fieldset):
 
 
 class AdminErrorList(forms.utils.ErrorList):
-    """Store errors for the form/formsets in an add/change view."""
     def __init__(self, form, inline_formsets):
         super().__init__()
 

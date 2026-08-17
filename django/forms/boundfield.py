@@ -12,7 +12,6 @@ __all__ = ('BoundField',)
 
 @html_safe
 class BoundField:
-    "A Field plus data"
     def __init__(self, form, field, name):
         self.form = form
         self.field = field
@@ -27,20 +26,12 @@ class BoundField:
         self.help_text = field.help_text or ''
 
     def __str__(self):
-        """Render this field as an HTML widget."""
         if self.field.show_hidden_initial:
             return self.as_widget() + self.as_hidden(only_initial=True)
         return self.as_widget()
 
     @cached_property
     def subwidgets(self):
-        """
-        Most widgets yield a single subwidget, but others like RadioSelect and
-        CheckboxSelectMultiple produce one subwidget for each choice.
-
-        This property is cached so that only one database query occurs when
-        rendering ModelChoiceFields.
-        """
         id_ = self.field.widget.attrs.get('id') or self.auto_id
         attrs = {'id': id_} if id_ else {}
         attrs = self.build_widget_attrs(attrs)
@@ -50,7 +41,6 @@ class BoundField:
         ]
 
     def __bool__(self):
-        # BoundField evaluates to True even if it doesn't have subwidgets.
         return True
 
     def __iter__(self):
@@ -60,8 +50,6 @@ class BoundField:
         return len(self.subwidgets)
 
     def __getitem__(self, idx):
-        # Prevent unnecessary reevaluation when accessing BoundField's attrs
-        # from templates.
         if not isinstance(idx, (int, slice)):
             raise TypeError(
                 'BoundField indices must be integers or slices, not %s.'
@@ -71,17 +59,9 @@ class BoundField:
 
     @property
     def errors(self):
-        """
-        Return an ErrorList (empty if there are no errors) for this field.
-        """
         return self.form.errors.get(self.name, self.form.error_class(renderer=self.form.renderer))
 
     def as_widget(self, widget=None, attrs=None, only_initial=False):
-        """
-        Render the field by rendering the passed widget, adding any HTML
-        attributes passed as attrs. If a widget isn't specified, use the
-        field's default widget.
-        """
         widget = widget or self.field.widget
         if self.field.localize:
             widget.is_localized = True
@@ -97,33 +77,19 @@ class BoundField:
         )
 
     def as_text(self, attrs=None, **kwargs):
-        """
-        Return a string of HTML for representing this as an <input type="text">.
-        """
         return self.as_widget(TextInput(), attrs, **kwargs)
 
     def as_textarea(self, attrs=None, **kwargs):
-        """Return a string of HTML for representing this as a <textarea>."""
         return self.as_widget(Textarea(), attrs, **kwargs)
 
     def as_hidden(self, attrs=None, **kwargs):
-        """
-        Return a string of HTML for representing this as an <input type="hidden">.
-        """
         return self.as_widget(self.field.hidden_widget(), attrs, **kwargs)
 
     @property
     def data(self):
-        """
-        Return the data for this BoundField, or None if it wasn't given.
-        """
         return self.form._widget_data_value(self.field.widget, self.html_name)
 
     def value(self):
-        """
-        Return the value for this BoundField, using the initial value if
-        the form is not bound or the data otherwise.
-        """
         data = self.initial
         if self.form.is_bound:
             data = self.field.bound_data(self.data, data)
@@ -139,29 +105,17 @@ class BoundField:
             try:
                 initial_value = field.to_python(initial_value)
             except ValidationError:
-                # Always assume data has changed if validation fails.
                 return True
         else:
             initial_value = self.initial
         return field.has_changed(initial_value, self.data)
 
     def label_tag(self, contents=None, attrs=None, label_suffix=None):
-        """
-        Wrap the given contents in a <label>, if the field has an ID attribute.
-        contents should be mark_safe'd to avoid HTML escaping. If contents
-        aren't given, use the field's HTML-escaped label.
-
-        If attrs are given, use them as HTML attributes on the <label> tag.
-
-        label_suffix overrides the form's label_suffix.
-        """
         contents = contents or self.label
         if label_suffix is None:
             label_suffix = (self.field.label_suffix if self.field.label_suffix is not None
                             else self.form.label_suffix)
-        # Only add the suffix if the label does not end in punctuation.
         # Translators: If found as last label character, these punctuation
-        # characters will prevent the default label_suffix to be appended to the label
         if label_suffix and contents and contents[-1] not in _(':?.!'):
             contents = format_html('{}{}', contents, label_suffix)
         widget = self.field.widget
@@ -185,9 +139,6 @@ class BoundField:
         return self.form.render(self.form.template_name_label, context)
 
     def css_classes(self, extra_classes=None):
-        """
-        Return a string of space-separated CSS classes for this field.
-        """
         if hasattr(extra_classes, 'split'):
             extra_classes = extra_classes.split()
         extra_classes = set(extra_classes or [])
@@ -199,16 +150,11 @@ class BoundField:
 
     @property
     def is_hidden(self):
-        """Return True if this BoundField's widget is hidden."""
         return self.field.widget.is_hidden
 
     @property
     def auto_id(self):
-        """
-        Calculate and return the ID attribute for this BoundField, if the
-        associated Form has specified auto_id. Return an empty string otherwise.
-        """
-        auto_id = self.form.auto_id  # Boolean or string
+        auto_id = self.form.auto_id
         if auto_id and '%s' in str(auto_id):
             return auto_id % self.html_name
         elif auto_id:
@@ -217,11 +163,6 @@ class BoundField:
 
     @property
     def id_for_label(self):
-        """
-        Wrapper around the field widget's `id_for_label` method.
-        Useful, for example, for focusing on this field regardless of whether
-        it has a single widget or a MultiWidget.
-        """
         widget = self.field.widget
         id_ = widget.attrs.get('id') or self.auto_id
         return widget.id_for_label(id_)
@@ -232,10 +173,8 @@ class BoundField:
 
     def build_widget_attrs(self, attrs, widget=None):
         widget = widget or self.field.widget
-        attrs = dict(attrs)  # Copy attrs to avoid modifying the argument.
+        attrs = dict(attrs)
         if widget.use_required_attribute(self.initial) and self.field.required and self.form.use_required_attribute:
-            # MultiValueField has require_all_fields: if False, fall back
-            # on subfields.
             if (
                 hasattr(self.field, 'require_all_fields') and
                 not self.field.require_all_fields and
@@ -256,18 +195,6 @@ class BoundField:
 
 @html_safe
 class BoundWidget:
-    """
-    A container class used for iterating over widgets. This is useful for
-    widgets that have choices. For example, the following can be used in a
-    template:
-
-    {% for radio in myform.beatles %}
-      <label for="{{ radio.id_for_label }}">
-        {{ radio.choice_label }}
-        <span class="radio">{{ radio.tag }}</span>
-      </label>
-    {% endfor %}
-    """
     def __init__(self, parent_widget, data, renderer):
         self.parent_widget = parent_widget
         self.data = data

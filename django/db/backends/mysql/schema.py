@@ -12,7 +12,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
     sql_alter_column_collate = "MODIFY %(column)s %(type)s%(collation)s"
     sql_alter_column_no_default_null = 'ALTER COLUMN %(column)s SET DEFAULT NULL'
 
-    # No 'CASCADE' which works as a no-op in MySQL but is undocumented
     sql_delete_column = "ALTER TABLE %(table)s DROP COLUMN %(column)s"
 
     sql_delete_unique = "ALTER TABLE %(table)s DROP INDEX %(name)s"
@@ -32,16 +31,11 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
     @property
     def sql_delete_check(self):
         if self.connection.mysql_is_mariadb:
-            # The name of the column check constraint is the same as the field
-            # name on MariaDB. Adding IF EXISTS clause prevents migrations
-            # crash. Constraint is removed during a "MODIFY" column statement.
             return 'ALTER TABLE %(table)s DROP CONSTRAINT IF EXISTS %(name)s'
         return 'ALTER TABLE %(table)s DROP CHECK %(name)s'
 
     @property
     def sql_rename_column(self):
-        # MariaDB >= 10.5.2 and MySQL >= 8.0.4 support an
-        # "ALTER TABLE ... RENAME COLUMN" statement.
         if self.connection.mysql_is_mariadb:
             if self.connection.mysql_version >= (10, 5, 2):
                 return super().sql_rename_column
@@ -53,7 +47,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         self.connection.ensure_connection()
         if isinstance(value, str):
             value = value.replace('%', '%%')
-        # MySQLdb escapes to string, PyMySQL to bytes.
         quoted = self.connection.connection.escape(value, self.connection.connection.encoders)
         if isinstance(value, str) and isinstance(quoted, bytes):
             quoted = quoted.decode()
@@ -70,14 +63,11 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
 
     def skip_default_on_alter(self, field):
         if self._is_limited_data_type(field) and not self.connection.mysql_is_mariadb:
-            # MySQL doesn't support defaults for BLOB and TEXT in the
-            # ALTER COLUMN statement.
             return True
         return False
 
     @property
     def _supports_limited_data_type_defaults(self):
-        # MariaDB and MySQL >= 8.0.13 support defaults for BLOB and TEXT.
         if self.connection.mysql_is_mariadb:
             return True
         return self.connection.mysql_version >= (8, 0, 13)
@@ -88,16 +78,12 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             self._supports_limited_data_type_defaults and
             self._is_limited_data_type(field)
         ):
-            # MySQL supports defaults for BLOB and TEXT columns only if the
-            # default value is written as an expression i.e. in parentheses.
             return '(%s)'
         return super()._column_default_sql(field)
 
     def add_field(self, model, field):
         super().add_field(model, field)
 
-        # Simulate the effect of a one-off default.
-        # field.default may be unhashable, so a set isn't used for "in" check.
         if self.skip_default(field) and field.default not in (None, NOT_PROVIDED):
             effective_default = self.effective_default(field)
             self.execute('UPDATE %(table)s SET %(column)s = %%s' % {
@@ -112,9 +98,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         storage = self.connection.introspection.get_storage_engine(
             self.connection.cursor(), model._meta.db_table
         )
-        # No need to create an index for ForeignKey fields except if
-        # db_constraint=False because the index from that constraint won't be
-        # created.
         if (storage == "InnoDB" and
                 field.get_internal_type() == 'ForeignKey' and
                 field.db_constraint):
@@ -122,14 +105,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         return not self._is_limited_data_type(field)
 
     def _delete_composed_index(self, model, fields, *args):
-        """
-        MySQL can remove an implicit FK index on a field when that field is
-        covered by another index like a unique_together. "covered" here means
-        that the more complex index starts like the simpler one.
-        http://bugs.mysql.com/bug.php?id=37910 / Django ticket #24757
-        We check here before removing the [unique|index]_together if we have to
-        recreate a FK index.
-        """
         first_field = model._meta.get_field(fields[0])
         if first_field.get_internal_type() == 'ForeignKey':
             constraint_names = self._constraint_names(model, [first_field.column], index=True)
@@ -140,10 +115,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         return super()._delete_composed_index(model, fields, *args)
 
     def _set_field_new_type_null_status(self, field, new_type):
-        """
-        Keep the null property of the old field. If it has changed, it will be
-        handled separately.
-        """
         if field.null:
             new_type += " NULL"
         else:

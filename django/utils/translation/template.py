@@ -12,20 +12,13 @@ dot_re = _lazy_re_compile(r'\S')
 
 
 def blankout(src, char):
-    """
-    Change every non-whitespace character to the given char.
-    Used in the templatize function.
-    """
     return dot_re.sub(char, src)
 
 
 context_re = _lazy_re_compile(r"""^\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?'))\s*""")
 inline_re = _lazy_re_compile(
-    # Match the trans/translate 'some text' part.
     r"""^\s*trans(?:late)?\s+((?:"[^"]*?")|(?:'[^']*?'))"""
-    # Match and ignore optional filters
     r"""(?:\s*\|\s*[^\s:]+(?::(?:[^\s'":]+|(?:"[^"]*?")|(?:'[^']*?')))?)*"""
-    # Match the optional context part
     r"""(\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?')))?\s*"""
 )
 block_re = _lazy_re_compile(r"""^\s*blocktrans(?:late)?(\s+.*context\s+((?:"[^"]*?")|(?:'[^']*?')))?(?:\s+|$)""")
@@ -35,11 +28,6 @@ constant_re = _lazy_re_compile(r"""_\(((?:".*?")|(?:'.*?'))\)""")
 
 
 def templatize(src, origin=None):
-    """
-    Turn a Django template into something that is understood by xgettext. It
-    does so by translating the Django translation tags into standard gettext
-    function invocations.
-    """
     out = StringIO('')
     message_context = None
     intrans = False
@@ -51,7 +39,6 @@ def templatize(src, origin=None):
     comment = []
     lineno_comment_map = {}
     comment_lineno_cache = None
-    # Adding the u prefix allows gettext to recognize the string (#26093).
     raw_prefix = 'u'
 
     def join_tokens(tokens, trim=False):
@@ -141,8 +128,6 @@ def templatize(src, origin=None):
                 else:
                     singular.append(contents)
         else:
-            # Handle comment tokens (`{# ... #}`) plus other constructs on
-            # the same line:
             if comment_lineno_cache is not None:
                 cur_lineno = t.lineno + t.contents.count('\n')
                 if comment_lineno_cache == cur_lineno:
@@ -174,7 +159,6 @@ def templatize(src, origin=None):
                         g = g.strip("'")
                     g = g.replace('%', '%%')
                     if imatch[2]:
-                        # A context is provided
                         context_match = context_re.match(imatch[2])
                         message_context = context_match[1]
                         if message_context[0] == '"':
@@ -191,7 +175,6 @@ def templatize(src, origin=None):
                     for fmatch in constant_re.findall(t.contents):
                         out.write(' _(%s) ' % fmatch)
                     if bmatch[1]:
-                        # A context is provided
                         context_match = context_re.match(bmatch[1])
                         message_context = context_match[1]
                         if message_context[0] == '"':

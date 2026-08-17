@@ -22,11 +22,6 @@ UserModel = get_user_model()
 
 
 def _unicode_ci_compare(s1, s2):
-    """
-    Perform case-insensitive comparison of two identifiers, using the
-    recommended algorithm from Unicode Technical Report 36, section
-    2.11.2(B)(2).
-    """
     return unicodedata.normalize('NFKC', s1).casefold() == unicodedata.normalize('NFKC', s2).casefold()
 
 
@@ -76,10 +71,6 @@ class UsernameField(forms.CharField):
 
 
 class UserCreationForm(forms.ModelForm):
-    """
-    A form that creates a user, with no privileges, from the given username and
-    password.
-    """
     error_messages = {
         'password_mismatch': _('The two password fields didn’t match.'),
     }
@@ -118,8 +109,6 @@ class UserCreationForm(forms.ModelForm):
 
     def _post_clean(self):
         super()._post_clean()
-        # Validate the password after self.instance is updated with form data
-        # by super().
         password = self.cleaned_data.get('password2')
         if password:
             try:
@@ -161,10 +150,6 @@ class UserChangeForm(forms.ModelForm):
 
 
 class AuthenticationForm(forms.Form):
-    """
-    Base class for authenticating users. Extend this to get a form that accepts
-    username/password logins.
-    """
     username = UsernameField(widget=forms.TextInput(attrs={'autofocus': True}))
     password = forms.CharField(
         label=_("Password"),
@@ -181,15 +166,10 @@ class AuthenticationForm(forms.Form):
     }
 
     def __init__(self, request=None, *args, **kwargs):
-        """
-        The 'request' parameter is set for custom auth use by subclasses.
-        The form data comes in via the standard 'data' kwarg.
-        """
         self.request = request
         self.user_cache = None
         super().__init__(*args, **kwargs)
 
-        # Set the max length and label for the "username" field.
         self.username_field = UserModel._meta.get_field(UserModel.USERNAME_FIELD)
         username_max_length = self.username_field.max_length or 254
         self.fields['username'].max_length = username_max_length
@@ -211,16 +191,6 @@ class AuthenticationForm(forms.Form):
         return self.cleaned_data
 
     def confirm_login_allowed(self, user):
-        """
-        Controls whether the given User may log in. This is a policy setting,
-        independent of end-user authentication. This default behavior is to
-        allow login by active users, and reject login by inactive users.
-
-        If the given user cannot log in, this method should raise a
-        ``ValidationError``.
-
-        If the given user may log in, this method should return None.
-        """
         if not user.is_active:
             raise ValidationError(
                 self.error_messages['inactive'],
@@ -247,11 +217,7 @@ class PasswordResetForm(forms.Form):
 
     def send_mail(self, subject_template_name, email_template_name,
                   context, from_email, to_email, html_email_template_name=None):
-        """
-        Send a django.core.mail.EmailMultiAlternatives to `to_email`.
-        """
         subject = loader.render_to_string(subject_template_name, context)
-        # Email subject *must not* contain newlines
         subject = ''.join(subject.splitlines())
         body = loader.render_to_string(email_template_name, context)
 
@@ -263,12 +229,6 @@ class PasswordResetForm(forms.Form):
         email_message.send()
 
     def get_users(self, email):
-        """Given an email, return matching user(s) who should receive a reset.
-
-        This allows subclasses to more easily customize the default policies
-        that prevent inactive users and users with unusable passwords from
-        resetting their password.
-        """
         email_field_name = UserModel.get_email_field_name()
         active_users = UserModel._default_manager.filter(**{
             '%s__iexact' % email_field_name: email,
@@ -286,10 +246,6 @@ class PasswordResetForm(forms.Form):
              use_https=False, token_generator=default_token_generator,
              from_email=None, request=None, html_email_template_name=None,
              extra_email_context=None):
-        """
-        Generate a one-use only link for resetting password and send it to the
-        user.
-        """
         email = self.cleaned_data["email"]
         if not domain_override:
             current_site = get_current_site(request)
@@ -317,10 +273,6 @@ class PasswordResetForm(forms.Form):
 
 
 class SetPasswordForm(forms.Form):
-    """
-    A form that lets a user change set their password without entering the old
-    password
-    """
     error_messages = {
         'password_mismatch': _('The two password fields didn’t match.'),
     }
@@ -361,10 +313,6 @@ class SetPasswordForm(forms.Form):
 
 
 class PasswordChangeForm(SetPasswordForm):
-    """
-    A form that lets a user change their password by entering their old
-    password.
-    """
     error_messages = {
         **SetPasswordForm.error_messages,
         'password_incorrect': _("Your old password was entered incorrectly. Please enter it again."),
@@ -378,9 +326,6 @@ class PasswordChangeForm(SetPasswordForm):
     field_order = ['old_password', 'new_password1', 'new_password2']
 
     def clean_old_password(self):
-        """
-        Validate that the old_password field is correct.
-        """
         old_password = self.cleaned_data["old_password"]
         if not self.user.check_password(old_password):
             raise ValidationError(
@@ -391,9 +336,6 @@ class PasswordChangeForm(SetPasswordForm):
 
 
 class AdminPasswordChangeForm(forms.Form):
-    """
-    A form used to change the password of a user in the admin interface.
-    """
     error_messages = {
         'password_mismatch': _('The two password fields didn’t match.'),
     }
@@ -427,7 +369,6 @@ class AdminPasswordChangeForm(forms.Form):
         return password2
 
     def save(self, commit=True):
-        """Save the new password."""
         password = self.cleaned_data["password1"]
         self.user.set_password(password)
         if commit:

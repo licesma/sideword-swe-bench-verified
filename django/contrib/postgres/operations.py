@@ -26,12 +26,8 @@ class CreateExtension(Operation):
             schema_editor.execute(
                 'CREATE EXTENSION IF NOT EXISTS %s' % schema_editor.quote_name(self.name)
             )
-        # Clear cached, stale oids.
         get_hstore_oids.cache_clear()
         get_citext_oids.cache_clear()
-        # Registering new type handlers cannot be done before the extension is
-        # installed, otherwise a subsequent data migration would use the same
-        # connection.
         register_type_handlers(schema_editor.connection)
 
     def database_backwards(self, app_label, schema_editor, from_state, to_state):
@@ -41,7 +37,6 @@ class CreateExtension(Operation):
             schema_editor.execute(
                 'DROP EXTENSION IF EXISTS %s' % schema_editor.quote_name(self.name)
             )
-        # Clear cached, stale oids.
         get_hstore_oids.cache_clear()
         get_citext_oids.cache_clear()
 
@@ -120,7 +115,6 @@ class NotInTransactionMixin:
 
 
 class AddIndexConcurrently(NotInTransactionMixin, AddIndex):
-    """Create an index using PostgreSQL's CREATE INDEX CONCURRENTLY syntax."""
     atomic = False
 
     def describe(self):
@@ -144,7 +138,6 @@ class AddIndexConcurrently(NotInTransactionMixin, AddIndex):
 
 
 class RemoveIndexConcurrently(NotInTransactionMixin, RemoveIndex):
-    """Remove an index using PostgreSQL's DROP INDEX CONCURRENTLY syntax."""
     atomic = False
 
     def describe(self):
@@ -214,7 +207,6 @@ class CollationOperation(Operation):
 
 
 class CreateCollation(CollationOperation):
-    """Create a collation."""
     def database_forwards(self, app_label, schema_editor, from_state, to_state):
         if (
             schema_editor.connection.vendor != 'postgresql' or
@@ -237,7 +229,6 @@ class CreateCollation(CollationOperation):
 
 
 class RemoveCollation(CollationOperation):
-    """Remove a collation."""
     def database_forwards(self, app_label, schema_editor, from_state, to_state):
         if (
             schema_editor.connection.vendor != 'postgresql' or
@@ -260,10 +251,6 @@ class RemoveCollation(CollationOperation):
 
 
 class AddConstraintNotValid(AddConstraint):
-    """
-    Add a table constraint without enforcing validation, using PostgreSQL's
-    NOT VALID syntax.
-    """
 
     def __init__(self, model_name, constraint):
         if not isinstance(constraint, CheckConstraint):
@@ -283,9 +270,6 @@ class AddConstraintNotValid(AddConstraint):
         if self.allow_migrate_model(schema_editor.connection.alias, model):
             constraint_sql = self.constraint.create_sql(model, schema_editor)
             if constraint_sql:
-                # Constraint.create_sql returns interpolated SQL which makes
-                # params=None a necessity to avoid escaping attempts on
-                # execution.
                 schema_editor.execute(str(constraint_sql) + ' NOT VALID', params=None)
 
     @property
@@ -294,7 +278,6 @@ class AddConstraintNotValid(AddConstraint):
 
 
 class ValidateConstraint(Operation):
-    """Validate a table NOT VALID constraint."""
 
     def __init__(self, model_name, name):
         self.model_name = model_name
@@ -312,7 +295,6 @@ class ValidateConstraint(Operation):
             ))
 
     def database_backwards(self, app_label, schema_editor, from_state, to_state):
-        # PostgreSQL does not provide a way to make a constraint invalid.
         pass
 
     def state_forwards(self, app_label, state):

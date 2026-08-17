@@ -1,11 +1,3 @@
-"""
-Dummy database backend for Django.
-
-Django uses this if the database ENGINE setting is empty (None or empty string).
-
-Each of these API functions, except connection.close(), raise
-ImproperlyConfigured.
-"""
 
 from django.core.exceptions import ImproperlyConfigured
 from django.db.backends.base.base import BaseDatabaseWrapper
@@ -49,10 +41,6 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
 
 class DatabaseWrapper(BaseDatabaseWrapper):
     operators = {}
-    # Override the base class implementations with null
-    # implementations. Anything that tries to actually
-    # do something raises complain; anything that tries
-    # to rollback or undo something raises ignore.
     _cursor = complain
     ensure_connection = complain
     _commit = complain
@@ -62,7 +50,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
     _savepoint_commit = complain
     _savepoint_rollback = ignore
     _set_autocommit = complain
-    # Classes instantiated in __init__().
     client_class = DatabaseClient
     creation_class = DatabaseCreation
     features_class = DummyDatabaseFeatures

@@ -11,6 +11,5 @@ __all__ = [
     'HORIZONTAL', 'VERTICAL', 'AdminSite', 'ModelAdmin', 'StackedInline',
     'TabularInline', 'action', 'autodiscover', 'display', 'register', 'site',
     'GISModelAdmin', 'OpenLayersWidget',
-    # RemovedInDjango50Warning.
     'GeoModelAdmin', 'OSMGeoAdmin',
 ]

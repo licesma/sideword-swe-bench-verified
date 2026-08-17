@@ -5,9 +5,6 @@ from django.utils.itercompat import is_iterable
 
 
 class Tags:
-    """
-    Built-in tags for internal checks.
-    """
     admin = 'admin'
     async_support = 'async_support'
     caches = 'caches'
@@ -31,21 +28,6 @@ class CheckRegistry:
         self.deployment_checks = set()
 
     def register(self, check=None, *tags, **kwargs):
-        """
-        Can be used as a function or a decorator. Register given function
-        `f` labeled with given `tags`. The function should receive **kwargs
-        and return list of Errors and Warnings.
-
-        Example::
-
-            registry = CheckRegistry()
-            @registry.register('mytag', 'anothertag')
-            def my_check(app_configs, **kwargs):
-                # ... perform checks and collect `errors` ...
-                return errors
-            # or
-            registry.register(my_check, 'mytag', 'anothertag')
-        """
         def inner(check):
             if not func_accepts_kwargs(check):
                 raise TypeError(
@@ -64,9 +46,6 @@ class CheckRegistry:
             return inner
 
     def run_checks(self, app_configs=None, tags=None, include_deployment_checks=False, databases=None):
-        """
-        Run all registered checks and return list of Errors and Warnings.
-        """
         errors = []
         checks = self.get_checks(include_deployment_checks)
 

@@ -22,7 +22,6 @@ class GeoFuncMixin:
     def __init__(self, *expressions, **extra):
         super().__init__(*expressions, **extra)
 
-        # Ensure that value expressions are geometric.
         for pos in self.geom_param_pos:
             expr = self.source_expressions[pos]
             if not isinstance(expr, Value):
@@ -55,7 +54,6 @@ class GeoFuncMixin:
     def resolve_expression(self, *args, **kwargs):
         res = super().resolve_expression(*args, **kwargs)
 
-        # Ensure that expressions are geometric.
         source_fields = res.get_source_fields()
         for pos in self.geom_param_pos:
             field = source_fields[pos]
@@ -71,7 +69,6 @@ class GeoFuncMixin:
             expr = res.source_expressions[pos]
             expr_srid = expr.output_field.srid
             if expr_srid != base_srid:
-                # Automatic SRID conversion so objects are comparable.
                 res.source_expressions[pos] = Transform(expr, base_srid).resolve_expression(*args, **kwargs)
         return res
 
@@ -96,10 +93,6 @@ class GeomOutputGeoFunc(GeoFunc):
 
 
 class SQLiteDecimalToFloatMixin:
-    """
-    By default, Decimal values are converted to str by the SQLite backend, which
-    is not acceptable by the GIS functions expecting numeric values.
-    """
     def as_sqlite(self, compiler, connection, **extra_context):
         copy = self.copy()
         copy.set_source_expressions([
@@ -279,11 +272,8 @@ class Distance(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
                 )
 
         if not geography and self.geo_field.geodetic(connection):
-            # Geometry fields with geodetic (lon/lat) coordinates need special distance functions
             if self.spheroid:
-                # DistanceSpheroid is more accurate and resource intensive than DistanceSphere
                 function = connection.ops.spatial_function_name('DistanceSpheroid')
-                # Replace boolean param by the real spheroid of the base field
                 clone.source_expressions.append(Value(self.geo_field.spheroid(connection)))
             else:
                 function = connection.ops.spatial_function_name('DistanceSphere')
@@ -291,7 +281,6 @@ class Distance(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
 
     def as_sqlite(self, compiler, connection, **extra_context):
         if self.geo_field.geodetic(connection):
-            # SpatiaLite returns NULL instead of zero on geodetic coordinates
             extra_context['template'] = 'COALESCE(%(function)s(%(expressions)s, %(spheroid)s), 0)'
             extra_context['spheroid'] = int(bool(self.spheroid))
         return super().as_sql(compiler, connection, **extra_context)
@@ -316,7 +305,6 @@ class GeoHash(GeoFunc):
 
     def as_mysql(self, compiler, connection, **extra_context):
         clone = self.copy()
-        # If no precision is provided, set it to the maximum.
         if len(clone.source_expressions) < 2:
             clone.source_expressions.append(Value(100))
         return clone.as_sql(compiler, connection, **extra_context)
@@ -361,7 +349,6 @@ class Length(DistanceResultMixin, OracleToleranceMixin, GeoFunc):
         if self.source_is_geography():
             clone.source_expressions.append(Value(self.spheroid))
         elif self.geo_field.geodetic(connection):
-            # Geometry fields with geodetic (lon/lat) coordinates need length_spheroid
             function = connection.ops.spatial_function_name('LengthSpheroid')
             clone.source_expressions.append(Value(self.geo_field.spheroid(connection)))
         else:
@@ -449,7 +436,6 @@ class SnapToGrid(SQLiteDecimalToFloatMixin, GeomOutputGeoFunc):
                 [self._handle_param(arg, '', NUMERIC_TYPES) for arg in args]
             )
         elif nargs == 4:
-            # Reverse origin and size param ordering
             expressions += [
                 *(self._handle_param(arg, '', NUMERIC_TYPES) for arg in args[2:]),
                 *(self._handle_param(arg, '', NUMERIC_TYPES) for arg in args[0:2]),
@@ -479,7 +465,6 @@ class Translate(Scale):
     def as_sqlite(self, compiler, connection, **extra_context):
         clone = self.copy()
         if len(self.source_expressions) < 4:
-            # Always provide the z parameter for ST_Translate
             clone.source_expressions.append(Value(0))
         return super(Translate, clone).as_sqlite(compiler, connection, **extra_context)
 

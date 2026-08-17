@@ -1,6 +1,3 @@
-"""
-SQLite backend for the sqlite3 module in the standard library.
-"""
 import datetime
 import decimal
 import functools
@@ -36,19 +33,10 @@ from .schema import DatabaseSchemaEditor
 
 
 def decoder(conv_func):
-    """
-    Convert bytestrings from Python's sqlite3 interface to a regular string.
-    """
     return lambda s: conv_func(s.decode())
 
 
 def none_guard(func):
-    """
-    Decorator that returns None if any of the arguments to the decorated
-    function are None. Many SQL functions return NULL if any of their arguments
-    are NULL. This decorator simplifies the implementation of this for the
-    custom functions registered below.
-    """
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         return None if None in args else func(*args, **kwargs)
@@ -56,10 +44,6 @@ def none_guard(func):
 
 
 def list_aggregate(function):
-    """
-    Return an aggregate class that accumulates values in a list and applies
-    the provided function to the data.
-    """
     return type('ListAggregate', (list,), {'finalize': function, 'step': list.append})
 
 
@@ -83,9 +67,6 @@ Database.register_adapter(decimal.Decimal, str)
 class DatabaseWrapper(BaseDatabaseWrapper):
     vendor = 'sqlite'
     display_name = 'SQLite'
-    # SQLite doesn't actually support most of these types, but it "does the right
-    # thing" given more verbose field definitions, so leave them as is so that
-    # schema inspection is more useful.
     data_types = {
         'AutoField': 'integer',
         'BigAutoField': 'integer',
@@ -126,9 +107,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
         'BigAutoField': 'AUTOINCREMENT',
         'SmallAutoField': 'AUTOINCREMENT',
     }
-    # SQLite requires LIKE statements to include an ESCAPE clause if the value
-    # being escaped has a percent or underscore in it.
-    # See https://www.sqlite.org/lang_expr.html for an explanation.
     operators = {
         'exact': '= %s',
         'iexact': "LIKE %s ESCAPE '\\'",
@@ -146,14 +124,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
         'iendswith': "LIKE %s ESCAPE '\\'",
     }
 
-    # The patterns below are used to generate SQL pattern lookup clauses when
-    # the right-hand side of the lookup isn't a raw string (it might be an expression
-    # or the result of a bilateral transformation).
-    # In those cases, special characters for LIKE operators (e.g. \, *, _) should be
-    # escaped on database side.
-    #
-    # Note: we use str.format() here for readability as '%' is used as a wildcard for
-    # the LIKE operator.
     pattern_esc = r"REPLACE(REPLACE(REPLACE({}, '\', '\\'), '%%', '\%%'), '_', '\_')"
     pattern_ops = {
         'contains': r"LIKE '%%' || {} || '%%' ESCAPE '\'",
@@ -166,7 +136,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
 
     Database = Database
     SchemaEditorClass = DatabaseSchemaEditor
-    # Classes instantiated in __init__().
     client_class = DatabaseClient
     creation_class = DatabaseCreation
     features_class = DatabaseFeatures
@@ -184,12 +153,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
             'detect_types': Database.PARSE_DECLTYPES | Database.PARSE_COLNAMES,
             **settings_dict['OPTIONS'],
         }
-        # Always allow the underlying SQLite connection to be shareable
-        # between multiple threads. The safe-guarding will be handled at a
-        # higher level by the `BaseDatabaseWrapper.allow_thread_sharing`
-        # property. This is necessary as the shareability is disabled by
-        # default in pysqlite and it cannot be changed once a connection is
-        # opened.
         if 'check_same_thread' in kwargs and kwargs['check_same_thread']:
             warnings.warn(
                 'The `check_same_thread` option was provided and set to '
@@ -251,8 +214,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
         create_deterministic_function('SIN', 1, none_guard(math.sin))
         create_deterministic_function('SQRT', 1, none_guard(math.sqrt))
         create_deterministic_function('TAN', 1, none_guard(math.tan))
-        # Don't use the built-in RANDOM() function because it returns a value
-        # in the range [-1 * 2^63, 2^63 - 1] instead of [0, 1).
         conn.create_function('RAND', 0, random.random)
         conn.create_aggregate('STDDEV_POP', 1, list_aggregate(statistics.pstdev))
         conn.create_aggregate('STDDEV_SAMP', 1, list_aggregate(statistics.stdev))
@@ -270,38 +231,23 @@ class DatabaseWrapper(BaseDatabaseWrapper):
     @async_unsafe
     def close(self):
         self.validate_thread_sharing()
-        # If database is in memory, closing the connection destroys the
-        # database. To prevent accidental data loss, ignore close requests on
-        # an in-memory db.
         if not self.is_in_memory_db():
             BaseDatabaseWrapper.close(self)
 
     def _savepoint_allowed(self):
-        # When 'isolation_level' is not None, sqlite3 commits before each
-        # savepoint; it's a bug. When it is None, savepoints don't make sense
-        # because autocommit is enabled. The only exception is inside 'atomic'
-        # blocks. To work around that bug, on SQLite, 'atomic' starts a
-        # transaction explicitly rather than simply disable autocommit.
         return self.in_atomic_block
 
     def _set_autocommit(self, autocommit):
         if autocommit:
             level = None
         else:
-            # sqlite3's internal default is ''. It's different from None.
-            # See Modules/_sqlite/connection.c.
             level = ''
-        # 'isolation_level' is a misleading API.
-        # SQLite always runs at the SERIALIZABLE isolation level.
         with self.wrap_database_errors:
             self.connection.isolation_level = level
 
     def disable_constraint_checking(self):
         with self.cursor() as cursor:
             cursor.execute('PRAGMA foreign_keys = OFF')
-            # Foreign key constraints cannot be turned off while in a multi-
-            # statement transaction. Fetch the current state of the pragma
-            # to determine if constraints are effectively disabled.
             enabled = cursor.execute('PRAGMA foreign_keys').fetchone()[0]
         return not bool(enabled)
 
@@ -310,13 +256,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
             cursor.execute('PRAGMA foreign_keys = ON')
 
     def check_constraints(self, table_names=None):
-        """
-        Check each table name in `table_names` for rows with invalid foreign
-        key references. This method is intended to be used in conjunction with
-        `disable_constraint_checking()` and `enable_constraint_checking()`, to
-        determine if rows with invalid references were entered while constraint
-        checks were off.
-        """
         if self.features.supports_pragma_foreign_key_check:
             with self.cursor() as cursor:
                 if table_names is None:
@@ -329,7 +268,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
                         ).fetchall()
                         for table_name in table_names
                     )
-                # See https://www.sqlite.org/pragma.html#pragma_foreign_key_check
                 for table_name, rowid, referenced_table_name, foreign_key_index in violations:
                     foreign_key = cursor.execute(
                         'PRAGMA foreign_key_list(%s)' % self.ops.quote_name(table_name)
@@ -389,12 +327,6 @@ class DatabaseWrapper(BaseDatabaseWrapper):
         return True
 
     def _start_transaction_under_autocommit(self):
-        """
-        Start a transaction explicitly in autocommit mode.
-
-        Staying in autocommit mode works around a bug of sqlite3 that breaks
-        savepoints when autocommit is disabled.
-        """
         self.cursor().execute("BEGIN")
 
     def is_in_memory_db(self):
@@ -405,11 +337,6 @@ FORMAT_QMARK_REGEX = _lazy_re_compile(r'(?<!%)%s')
 
 
 class SQLiteCursorWrapper(Database.Cursor):
-    """
-    Django uses "format" style placeholders, but pysqlite2 uses "qmark" style.
-    This fixes it -- but note that if you want to use a literal "%s" in a query,
-    you'll need to use "%%s".
-    """
     def execute(self, query, params=None):
         if params is None:
             return Database.Cursor.execute(self, query)
@@ -560,12 +487,6 @@ def _sqlite_prepare_dtdelta_param(conn, param):
 
 @none_guard
 def _sqlite_format_dtdelta(conn, lhs, rhs):
-    """
-    LHS and RHS can be either:
-    - An integer number of microseconds
-    - A string representing a datetime
-    - A scalar value, e.g. float
-    """
     conn = conn.strip()
     try:
         real_lhs = _sqlite_prepare_dtdelta_param(conn, lhs)
@@ -573,8 +494,6 @@ def _sqlite_format_dtdelta(conn, lhs, rhs):
     except (ValueError, TypeError):
         return None
     if conn == '+':
-        # typecast_timestamp returns a date or a datetime without timezone.
-        # It will be formatted as "%Y-%m-%d" or "%Y-%m-%d %H:%M:%S[.%f]"
         out = str(real_lhs + real_rhs)
     elif conn == '-':
         out = str(real_lhs - real_rhs)

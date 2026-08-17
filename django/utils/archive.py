@@ -1,26 +1,3 @@
-"""
-Based on "python-archive" -- https://pypi.org/project/python-archive/
-
-Copyright (c) 2010 Gary Wilson Jr. <gary.wilson@gmail.com> and contributors.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-"""
 import os
 import shutil
 import stat
@@ -31,30 +8,19 @@ from django.core.exceptions import SuspiciousOperation
 
 
 class ArchiveException(Exception):
-    """
-    Base exception class for all archive errors.
-    """
+    pass
 
 
 class UnrecognizedArchiveFormat(ArchiveException):
-    """
-    Error raised when passed file is not a recognized archive format.
-    """
+    pass
 
 
 def extract(path, to_path):
-    """
-    Unpack the tar or zip file at the specified path to the directory
-    specified by to_path.
-    """
     with Archive(path) as archive:
         archive.extract(to_path)
 
 
 class Archive:
-    """
-    The external API class that encapsulates an archive implementation.
-    """
     def __init__(self, file):
         self._archive = self._archive_cls(file)(file)
 
@@ -96,16 +62,8 @@ class Archive:
 
 
 class BaseArchive:
-    """
-    Base Archive class.  Implementations should inherit this class.
-    """
     @staticmethod
     def _copy_permissions(mode, filename):
-        """
-        If the file in the archive has some permissions (this assumes a file
-        won't be writable/executable without being readable), apply those
-        permissions to the unarchived file.
-        """
         if mode & stat.S_IROTH:
             os.chmod(filename, mode)
 
@@ -120,10 +78,6 @@ class BaseArchive:
             return path, ''
 
     def has_leading_dir(self, paths):
-        """
-        Return True if all the paths have the same leading path name
-        (i.e., everything is in one subdirectory in an archive).
-        """
         common_prefix = None
         for path in paths:
             prefix, rest = self.split_leading_dir(path)
@@ -172,8 +126,6 @@ class TarArchive(BaseArchive):
                 try:
                     extracted = self._archive.extractfile(member)
                 except (KeyError, AttributeError) as exc:
-                    # Some corrupt tar files seem to produce this
-                    # (specifically bad symlinks)
                     print("In the tar file %s the member %s is invalid: %s" %
                           (name, member.name, exc))
                 else:
@@ -211,7 +163,6 @@ class ZipArchive(BaseArchive):
                 continue
             filename = self.target_filename(to_path, name)
             if name.endswith(('/', '\\')):
-                # A directory
                 os.makedirs(filename, exist_ok=True)
             else:
                 dirname = os.path.dirname(filename)
@@ -219,7 +170,6 @@ class ZipArchive(BaseArchive):
                     os.makedirs(dirname, exist_ok=True)
                 with open(filename, 'wb') as outfile:
                     outfile.write(data)
-                # Convert ZipInfo.external_attr to mode
                 mode = info.external_attr >> 16
                 self._copy_permissions(mode, filename)
 

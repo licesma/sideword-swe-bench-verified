@@ -1,6 +1,3 @@
-"""
-HTML Widget classes
-"""
 
 import copy
 import datetime
@@ -85,8 +82,6 @@ class Media:
         ]
 
     def render_css(self):
-        # To keep rendering order consistent, we can't just iterate over items().
-        # We need to sort the keys, and iterate over the sorted list.
         media = sorted(self._css)
         return chain.from_iterable([
             format_html(
@@ -96,41 +91,24 @@ class Media:
         ] for medium in media)
 
     def absolute_path(self, path):
-        """
-        Given a relative or absolute path to a static asset, return an absolute
-        path. An absolute path will be returned unchanged while a relative path
-        will be passed to django.templatetags.static.static().
-        """
         if path.startswith(('http://', 'https://', '/')):
             return path
         return static(path)
 
     def __getitem__(self, name):
-        """Return a Media object that only contains media of the given type."""
         if name in MEDIA_TYPES:
             return Media(**{str(name): getattr(self, '_' + name)})
         raise KeyError('Unknown media type "%s"' % name)
 
     @staticmethod
     def merge(*lists):
-        """
-        Merge lists while trying to keep the relative order of the elements.
-        Warn if the lists have the same elements in a different relative order.
-
-        For static assets it can be important to have them included in the DOM
-        in a certain order. In JavaScript you may not be able to reference a
-        global or in CSS you might want to override a style.
-        """
         dependency_graph = defaultdict(set)
         all_items = OrderedSet()
         for list_ in filter(None, lists):
             head = list_[0]
-            # The first items depend on nothing but have to be part of the
-            # dependency graph to be included in the result.
             dependency_graph.setdefault(head, set())
             for item in list_:
                 all_items.add(item)
-                # No self dependencies
                 if head != item:
                     dependency_graph[item].add(head)
                 head = item
@@ -159,14 +137,12 @@ class Media:
 
 def media_property(cls):
     def _media(self):
-        # Get the media property of the superclass, if it exists
         sup_cls = super(cls, self)
         try:
             base = sup_cls.media
         except AttributeError:
             base = Media()
 
-        # Get the media definition for this class
         definition = getattr(cls, 'Media', None)
         if definition:
             extend = getattr(definition, 'extend', True)
@@ -184,9 +160,6 @@ def media_property(cls):
 
 
 class MediaDefiningClass(type):
-    """
-    Metaclass for classes that can have media definitions.
-    """
     def __new__(mcs, name, bases, attrs):
         new_class = super().__new__(mcs, name, bases, attrs)
 
@@ -197,7 +170,7 @@ class MediaDefiningClass(type):
 
 
 class Widget(metaclass=MediaDefiningClass):
-    needs_multipart_form = False  # Determines does this widget need multipart form
+    needs_multipart_form = False
     is_localized = False
     is_required = False
     supports_microseconds = True
@@ -220,9 +193,6 @@ class Widget(metaclass=MediaDefiningClass):
         yield context['widget']
 
     def format_value(self, value):
-        """
-        Return a value as it should appear when rendered in a template.
-        """
         if value == '' or value is None:
             return None
         if self.is_localized:
@@ -242,7 +212,6 @@ class Widget(metaclass=MediaDefiningClass):
         }
 
     def render(self, name, value, attrs=None, renderer=None):
-        """Render the widget as an HTML string."""
         context = self.get_context(name, value, attrs)
         return self._render(self.template_name, context, renderer)
 
@@ -252,29 +221,15 @@ class Widget(metaclass=MediaDefiningClass):
         return mark_safe(renderer.render(template_name, context))
 
     def build_attrs(self, base_attrs, extra_attrs=None):
-        """Build an attribute dictionary."""
         return {**base_attrs, **(extra_attrs or {})}
 
     def value_from_datadict(self, data, files, name):
-        """
-        Given a dictionary of data and this widget's name, return the value
-        of this widget or None if it's not provided.
-        """
         return data.get(name)
 
     def value_omitted_from_data(self, data, files, name):
         return name not in data
 
     def id_for_label(self, id_):
-        """
-        Return the HTML ID attribute of this Widget for use by a <label>,
-        given the ID of the field. Return None if no ID is available.
-
-        This hook is necessary because some widgets have multiple HTML
-        elements and, thus, multiple IDs. In that case, this method should
-        return an ID value that corresponds to the first ID in the widget's
-        tags.
-        """
         return id_
 
     def use_required_attribute(self, initial):
@@ -282,10 +237,7 @@ class Widget(metaclass=MediaDefiningClass):
 
 
 class Input(Widget):
-    """
-    Base class for all <input> widgets.
-    """
-    input_type = None  # Subclasses must define this.
+    input_type = None
     template_name = 'django/forms/widgets/input.html'
 
     def __init__(self, attrs=None):
@@ -340,10 +292,6 @@ class HiddenInput(Input):
 
 
 class MultipleHiddenInput(HiddenInput):
-    """
-    Handle <input type="hidden"> for fields that have a list
-    of values.
-    """
     template_name = 'django/forms/widgets/multiple_hidden.html'
 
     def get_context(self, name, value, attrs):
@@ -355,8 +303,6 @@ class MultipleHiddenInput(HiddenInput):
         for index, value_ in enumerate(context['widget']['value']):
             widget_attrs = final_attrs.copy()
             if id_:
-                # An ID attribute was given. Add a numeric index as a suffix
-                # so that the inputs don't all have the same ID attribute.
                 widget_attrs['id'] = '%s_%s' % (id_, index)
             widget = HiddenInput()
             widget.is_required = self.is_required
@@ -382,11 +328,9 @@ class FileInput(Input):
     template_name = 'django/forms/widgets/file.html'
 
     def format_value(self, value):
-        """File input never renders a value."""
         return
 
     def value_from_datadict(self, data, files, name):
-        "File widgets take data from FILES, not POST"
         return files.get(name)
 
     def value_omitted_from_data(self, data, files, name):
@@ -406,28 +350,15 @@ class ClearableFileInput(FileInput):
     template_name = 'django/forms/widgets/clearable_file_input.html'
 
     def clear_checkbox_name(self, name):
-        """
-        Given the name of the file input, return the name of the clear checkbox
-        input.
-        """
         return name + '-clear'
 
     def clear_checkbox_id(self, name):
-        """
-        Given the name of the clear checkbox input, return the HTML id for it.
-        """
         return name + '_id'
 
     def is_initial(self, value):
-        """
-        Return whether value is considered to be initial value.
-        """
         return bool(value and getattr(value, 'url', False))
 
     def format_value(self, value):
-        """
-        Return the file object if it has a defined url attribute.
-        """
         if self.is_initial(value):
             return value
 
@@ -451,11 +382,7 @@ class ClearableFileInput(FileInput):
                 data, files, self.clear_checkbox_name(name)):
 
             if upload:
-                # If the user contradicts themselves (uploads a new file AND
-                # checks the "clear" checkbox), we return a unique marker
-                # object that FileField will turn into a ValidationError.
                 return FILE_INPUT_CONTRADICTION
-            # False signals to clear any existing value, as opposed to just None
             return False
         return upload
 
@@ -470,7 +397,6 @@ class Textarea(Widget):
     template_name = 'django/forms/widgets/textarea.html'
 
     def __init__(self, attrs=None):
-        # Use slightly better defaults than HTML's 20x2 box
         default_attrs = {'cols': '40', 'rows': '10'}
         if attrs:
             default_attrs.update(attrs)
@@ -504,7 +430,6 @@ class TimeInput(DateTimeBaseInput):
     template_name = 'django/forms/widgets/time.html'
 
 
-# Defined at module level so that CheckboxInput is picklable (#17976)
 def boolean_check(v):
     return not (v is False or v is None or v == '')
 
@@ -515,12 +440,9 @@ class CheckboxInput(Input):
 
     def __init__(self, attrs=None, check_test=None):
         super().__init__(attrs)
-        # check_test is a callable that takes a value and returns True
-        # if the checkbox should be checked for that value.
         self.check_test = boolean_check if check_test is None else check_test
 
     def format_value(self, value):
-        """Only return the 'value' attribute if value isn't empty."""
         if value is True or value is False or value is None or value == '':
             return
         return str(value)
@@ -532,19 +454,14 @@ class CheckboxInput(Input):
 
     def value_from_datadict(self, data, files, name):
         if name not in data:
-            # A missing value means False because HTML form submission does not
-            # send results for unselected checkboxes.
             return False
         value = data.get(name)
-        # Translate true and false strings to boolean values.
         values = {'true': True, 'false': False}
         if isinstance(value, str):
             value = values.get(value.lower(), value)
         return bool(value)
 
     def value_omitted_from_data(self, data, files, name):
-        # HTML checkboxes don't appear in POST data if not checked, so it's
-        # never known if the value is actually omitted.
         return False
 
 
@@ -559,9 +476,6 @@ class ChoiceWidget(Widget):
 
     def __init__(self, attrs=None, choices=()):
         super().__init__(attrs)
-        # choices can be any iterable, but we may need to render this widget
-        # multiple times. Thus, collapse it into a list so it can be consumed
-        # more than once.
         self.choices = list(choices)
 
     def __deepcopy__(self, memo):
@@ -572,20 +486,14 @@ class ChoiceWidget(Widget):
         return obj
 
     def subwidgets(self, name, value, attrs=None):
-        """
-        Yield all "subwidgets" of this widget. Used to enable iterating
-        options from a BoundField for choice widgets.
-        """
         value = self.format_value(value)
         yield from self.options(name, value, attrs)
 
     def options(self, name, value, attrs=None):
-        """Yield a flat list of options for this widgets."""
         for group in self.optgroups(name, value, attrs):
             yield from group[1]
 
     def optgroups(self, name, value, attrs=None):
-        """Return a list of optgroups for this widget."""
         groups = []
         has_selected = False
 
@@ -643,10 +551,6 @@ class ChoiceWidget(Widget):
         return context
 
     def id_for_label(self, id_, index='0'):
-        """
-        Use an incremented id for each option where the main widget
-        references the zero index.
-        """
         if id_ and self.add_id_index:
             id_ = '%s_%s' % (id_, index)
         return id_
@@ -661,7 +565,6 @@ class ChoiceWidget(Widget):
         return getter(name)
 
     def format_value(self, value):
-        """Return selected values as a list."""
         if value is None and self.allow_multiple_selected:
             return []
         if not isinstance(value, (tuple, list)):
@@ -685,17 +588,11 @@ class Select(ChoiceWidget):
 
     @staticmethod
     def _choice_has_empty_value(choice):
-        """Return True if the choice's value is empty string or None."""
         value, _ = choice
         return value is None or value == ''
 
     def use_required_attribute(self, initial):
-        """
-        Don't render 'required' if the first <option> has a value, as that's
-        invalid HTML.
-        """
         use_required_attribute = super().use_required_attribute(initial)
-        # 'required' is always okay for <select multiple>.
         if self.allow_multiple_selected:
             return use_required_attribute
 
@@ -704,9 +601,6 @@ class Select(ChoiceWidget):
 
 
 class NullBooleanSelect(Select):
-    """
-    A Select Widget intended to be used with NullBooleanField.
-    """
     def __init__(self, attrs=None):
         choices = (
             ('unknown', _('Unknown')),
@@ -720,7 +614,6 @@ class NullBooleanSelect(Select):
             return {
                 True: 'true', False: 'false',
                 'true': 'true', 'false': 'false',
-                # For backwards compatibility with Django < 2.2.
                 '2': 'true', '3': 'false',
             }[value]
         except KeyError:
@@ -735,7 +628,6 @@ class NullBooleanSelect(Select):
             False: False,
             'true': True,
             'false': False,
-            # For backwards compatibility with Django < 2.2.
             '2': True,
             '3': False,
         }.get(value)
@@ -752,8 +644,6 @@ class SelectMultiple(Select):
         return getter(name)
 
     def value_omitted_from_data(self, data, files, name):
-        # An unselected <select multiple> doesn't appear in POST data, so it's
-        # never known if the value is actually omitted.
         return False
 
 
@@ -763,11 +653,6 @@ class RadioSelect(ChoiceWidget):
     option_template_name = 'django/forms/widgets/radio_option.html'
 
     def id_for_label(self, id_, index=None):
-        """
-        Don't include for="field_0" in <label> to improve accessibility when
-        using a screen reader, in addition clicking such a label would toggle
-        the first input.
-        """
         if index is None:
             return ''
         return super().id_for_label(id_, index)
@@ -780,26 +665,13 @@ class CheckboxSelectMultiple(RadioSelect):
     option_template_name = 'django/forms/widgets/checkbox_option.html'
 
     def use_required_attribute(self, initial):
-        # Don't use the 'required' attribute because browser validation would
-        # require all checkboxes to be checked instead of at least one.
         return False
 
     def value_omitted_from_data(self, data, files, name):
-        # HTML checkboxes don't appear in POST data if not checked, so it's
-        # never known if the value is actually omitted.
         return False
 
 
 class MultiWidget(Widget):
-    """
-    A widget that is composed of multiple widgets.
-
-    In addition to the values added by Widget.get_context(), this widget
-    adds a list of subwidgets to the context as widget['subwidgets'].
-    These can be looped over and rendered like normal widgets.
-
-    You'll probably want to use this class with MultiValueField.
-    """
     template_name = 'django/forms/widgets/multiwidget.html'
 
     def __init__(self, widgets, attrs=None):
@@ -822,8 +694,6 @@ class MultiWidget(Widget):
         if self.is_localized:
             for widget in self.widgets:
                 widget.is_localized = self.is_localized
-        # value is a list of values, each corresponding to a widget
-        # in self.widgets.
         if not isinstance(value, list):
             value = self.decompress(value)
 
@@ -866,18 +736,9 @@ class MultiWidget(Widget):
         )
 
     def decompress(self, value):
-        """
-        Return a list of decompressed values for the given compressed value.
-        The given value can be assumed to be valid, but not necessarily
-        non-empty.
-        """
         raise NotImplementedError('Subclasses must implement this method.')
 
     def _get_media(self):
-        """
-        Media for a multiwidget is the combination of all media of the
-        subwidgets.
-        """
         media = Media()
         for w in self.widgets:
             media = media + w.media
@@ -895,9 +756,6 @@ class MultiWidget(Widget):
 
 
 class SplitDateTimeWidget(MultiWidget):
-    """
-    A widget that splits datetime input into two <input type="text"> boxes.
-    """
     supports_microseconds = False
     template_name = 'django/forms/widgets/splitdatetime.html'
 
@@ -922,9 +780,6 @@ class SplitDateTimeWidget(MultiWidget):
 
 
 class SplitHiddenDateTimeWidget(SplitDateTimeWidget):
-    """
-    A widget that splits datetime input into two <input type="hidden"> inputs.
-    """
     template_name = 'django/forms/widgets/splithiddendatetime.html'
 
     def __init__(self, attrs=None, date_format=None, time_format=None, date_attrs=None, time_attrs=None):
@@ -934,12 +789,6 @@ class SplitHiddenDateTimeWidget(SplitDateTimeWidget):
 
 
 class SelectDateWidget(Widget):
-    """
-    A widget that splits date input into three <select> boxes.
-
-    This also serves as an example of a Widget that has more than one HTML
-    element and hence implements value_from_datadict.
-    """
     none_value = ('', '---')
     month_field = '%s_month'
     day_field = '%s_day'
@@ -952,20 +801,17 @@ class SelectDateWidget(Widget):
     def __init__(self, attrs=None, years=None, months=None, empty_label=None):
         self.attrs = attrs or {}
 
-        # Optional list or tuple of years to use in the "year" select box.
         if years:
             self.years = years
         else:
             this_year = datetime.date.today().year
             self.years = range(this_year, this_year + 10)
 
-        # Optional dict of months to use in the "month" select box.
         if months:
             self.months = months
         else:
             self.months = MONTHS
 
-        # Optional string, list, or tuple to use as empty_label.
         if isinstance(empty_label, (list, tuple)):
             if not len(empty_label) == 3:
                 raise ValueError('empty_label list/tuple must have 3 elements.')
@@ -1018,19 +864,12 @@ class SelectDateWidget(Widget):
         return context
 
     def format_value(self, value):
-        """
-        Return a dict containing the year, month, and day of the current value.
-        Use dict instead of a datetime to allow invalid dates such as February
-        31 to display correctly.
-        """
         year, month, day = None, None, None
         if isinstance(value, (datetime.date, datetime.datetime)):
             year, month, day = value.year, value.month, value.day
         elif isinstance(value, str):
             match = self.date_re.match(value)
             if match:
-                # Convert any zeros in the date to empty strings to match the
-                # empty option value.
                 year, month, day = [int(val) or '' for val in match.groups()]
             else:
                 input_format = get_format('DATE_INPUT_FORMATS')[0]
@@ -1075,8 +914,6 @@ class SelectDateWidget(Widget):
             try:
                 date_value = datetime.date(int(y), int(m), int(d))
             except ValueError:
-                # Return pseudo-ISO dates with zeros for any unselected values,
-                # e.g. '2017-0-23'.
                 return '%s-%s-%s' % (y or 0, m or 0, d or 0)
             return date_value.strftime(input_format)
         return data.get(name)

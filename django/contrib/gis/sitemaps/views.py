@@ -8,11 +8,6 @@ from django.http import Http404
 
 
 def kml(request, label, model, field_name=None, compress=False, using=DEFAULT_DB_ALIAS):
-    """
-    This view generates KML for the given app label, model, and field name.
-
-    The field name must be that of a geographic field.
-    """
     placemarks = []
     try:
         klass = apps.get_model(label, model)
@@ -30,11 +25,8 @@ def kml(request, label, model, field_name=None, compress=False, using=DEFAULT_DB
     connection = connections[using]
 
     if connection.features.has_AsKML_function:
-        # Database will take care of transformation.
         placemarks = klass._default_manager.using(using).annotate(kml=AsKML(field_name))
     else:
-        # If the database offers no KML method, we use the `kml`
-        # attribute of the lazy geometry instead.
         placemarks = []
         if connection.features.has_Transform_function:
             qs = klass._default_manager.using(using).annotate(
@@ -46,7 +38,6 @@ def kml(request, label, model, field_name=None, compress=False, using=DEFAULT_DB
             mod.kml = getattr(mod, field_name).kml
             placemarks.append(mod)
 
-    # Getting the render function and rendering to the correct.
     if compress:
         render = render_to_kmz
     else:
@@ -55,7 +46,4 @@ def kml(request, label, model, field_name=None, compress=False, using=DEFAULT_DB
 
 
 def kmz(request, label, model, field_name=None, using=DEFAULT_DB_ALIAS):
-    """
-    Return KMZ for the given app label, model, and field name.
-    """
     return kml(request, label, model, field_name, compress=True, using=using)

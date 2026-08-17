@@ -37,16 +37,12 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             return str(value)
 
     def remove_field(self, model, field):
-        # If the column is an identity column, drop the identity before
-        # removing the field.
         if self._is_identity_column(model._meta.db_table, field.column):
             self._drop_identity(model._meta.db_table, field.column)
         super().remove_field(model, field)
 
     def delete_model(self, model):
-        # Run superclass action
         super().delete_model(model)
-        # Clean up manually created sequence.
         self.execute("""
             DECLARE
                 i INTEGER;
@@ -64,17 +60,11 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             super().alter_field(model, old_field, new_field, strict)
         except DatabaseError as e:
             description = str(e)
-            # If we're changing type to an unsupported type we need a
-            # SQLite-ish workaround
             if 'ORA-22858' in description or 'ORA-22859' in description:
                 self._alter_field_type_workaround(model, old_field, new_field)
-            # If an identity column is changing to a non-numeric type, drop the
-            # identity first.
             elif 'ORA-30675' in description:
                 self._drop_identity(model._meta.db_table, old_field.column)
                 self.alter_field(model, old_field, new_field, strict)
-            # If a primary key column is changing to an identity column, drop
-            # the primary key first.
             elif 'ORA-30673' in description and old_field.primary_key:
                 self._delete_primary_key(model, strict=True)
                 self._alter_field_type_workaround(model, old_field, new_field)
@@ -82,26 +72,10 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
                 raise
 
     def _alter_field_type_workaround(self, model, old_field, new_field):
-        """
-        Oracle refuses to change from some type to other type.
-        What we need to do instead is:
-        - Add a nullable version of the desired field with a temporary name. If
-          the new column is an auto field, then the temporary column can't be
-          nullable.
-        - Update the table to transfer values from old to new
-        - Drop old column
-        - Rename the new column and possibly drop the nullable property
-        """
-        # Make a new field that's like the new one but with a temporary
-        # column name.
         new_temp_field = copy.deepcopy(new_field)
         new_temp_field.null = (new_field.get_internal_type() not in ('AutoField', 'BigAutoField', 'SmallAutoField'))
         new_temp_field.column = self._generate_temp_name(new_field.column)
-        # Add it
         self.add_field(model, new_temp_field)
-        # Explicit data type conversion
-        # https://docs.oracle.com/en/database/oracle/oracle-database/18/sqlrf
-        # /Data-Type-Comparison-Rules.html#GUID-D0C5A47E-6F93-4C2D-9E49-4F2B86B359DD
         new_value = self.quote_name(old_field.column)
         old_type = old_field.db_type(self.connection)
         if re.match('^N?CLOB', old_type):
@@ -114,21 +88,14 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
             elif new_internal_type == 'DateTimeField':
                 new_value = "TO_TIMESTAMP(%s, 'YYYY-MM-DD HH24:MI:SS.FF')" % new_value
             elif new_internal_type == 'TimeField':
-                # TimeField are stored as TIMESTAMP with a 1900-01-01 date part.
                 new_value = "TO_TIMESTAMP(CONCAT('1900-01-01 ', %s), 'YYYY-MM-DD HH24:MI:SS.FF')" % new_value
-        # Transfer values across
         self.execute("UPDATE %s set %s=%s" % (
             self.quote_name(model._meta.db_table),
             self.quote_name(new_temp_field.column),
             new_value,
         ))
-        # Drop the old field
         self.remove_field(model, old_field)
-        # Rename and possibly make the new field NOT NULL
         super().alter_field(model, new_temp_field, new_field)
-        # Recreate foreign key (if necessary) because the old field is not
-        # passed to the alter_field() and data types of new_temp_field and
-        # new_field always match.
         new_type = new_field.db_type(self.connection)
         if (
             (old_field.primary_key and new_field.primary_key) or
@@ -140,7 +107,6 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
 
     def _alter_column_type_sql(self, model, old_field, new_field, new_type):
         auto_field_types = {'AutoField', 'BigAutoField', 'SmallAutoField'}
-        # Drop the identity if migrating away from AutoField.
         if (
             old_field.get_internal_type() in auto_field_types and
             new_field.get_internal_type() not in auto_field_types and
@@ -150,17 +116,12 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
         return super()._alter_column_type_sql(model, old_field, new_field, new_type)
 
     def normalize_name(self, name):
-        """
-        Get the properly shortened and uppercased identifier as returned by
-        quote_name() but without the quotes.
-        """
         nn = self.quote_name(name)
         if nn[0] == '"' and nn[-1] == '"':
             nn = nn[1:-1]
         return nn
 
     def _generate_temp_name(self, for_name):
-        """Generate temporary names for workarounds that need temp columns."""
         suffix = hex(hash(for_name)).upper()[1:]
         return self.normalize_name(for_name + "_" + suffix)
 

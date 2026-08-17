@@ -124,15 +124,11 @@ class Command(BaseCommand):
 
                     app_list_value = app_list.setdefault(app_config, [])
 
-                    # We may have previously seen an "all-models" request for
-                    # this app (no model qualifier was given). In this case
-                    # there is no need adding specific models to the list.
                     if app_list_value is not None and model not in app_list_value:
                         app_list_value.append(model)
                 except ValueError:
                     if primary_keys:
                         raise CommandError("You can only use --pks option with one model")
-                    # This is just an app - no model qualifier
                     app_label = label
                     try:
                         app_config = apps.get_app_config(app_label)
@@ -142,8 +138,6 @@ class Command(BaseCommand):
                         continue
                     app_list[app_config] = None
 
-        # Check that the serialization format exists; this is a shortcut to
-        # avoid collating all the objects and _then_ failing.
         if format not in serializers.get_public_serializer_formats():
             try:
                 serializers.get_serializer(format)
@@ -153,15 +147,9 @@ class Command(BaseCommand):
             raise CommandError("Unknown serialization format: %s" % format)
 
         def get_objects(count_only=False):
-            """
-            Collate the objects to be serialized. If count_only is True, just
-            count the number of objects to be serialized.
-            """
             if use_natural_foreign_keys:
                 models = serializers.sort_dependencies(app_list.items(), allow_cycles=True)
             else:
-                # There is no need to sort dependencies when natural foreign
-                # keys are not used.
                 models = []
                 for (app_config, model_list) in app_list.items():
                     if model_list is None:
@@ -194,7 +182,6 @@ class Command(BaseCommand):
             self.stdout.ending = None
             progress_output = None
             object_count = 0
-            # If dumpdata is outputting to stdout, there is no way to display progress
             if output and self.stdout.isatty() and options['verbosity'] > 0:
                 progress_output = self.stdout
                 object_count = sum(get_objects(count_only=True))

@@ -10,7 +10,6 @@ from .schema import OracleGISSchemaEditor
 
 class DatabaseWrapper(OracleDatabaseWrapper):
     SchemaEditorClass = OracleGISSchemaEditor
-    # Classes instantiated in __init__().
     features_class = DatabaseFeatures
     introspection_class = OracleIntrospection
     ops_class = OracleOperations

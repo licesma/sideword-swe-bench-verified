@@ -9,10 +9,6 @@ register = template.Library()
 
 
 def prepopulated_fields_js(context):
-    """
-    Create a list of prepopulated_fields that should render JavaScript for
-    the prepopulated fields for both the admin form and inlines.
-    """
     prepopulated_fields = []
     if 'adminform' in context:
         prepopulated_fields.extend(context['adminform'].prepopulated_fields)
@@ -46,9 +42,6 @@ def prepopulated_fields_js_tag(parser, token):
 
 
 def submit_row(context):
-    """
-    Display the row of buttons for delete and save.
-    """
     add = context['add']
     change = context['change']
     is_popup = context['is_popup']
@@ -93,7 +86,6 @@ def submit_row_tag(parser, token):
 
 @register.tag(name='change_form_object_tools')
 def change_form_object_tools_tag(parser, token):
-    """Display the row of change form object tools."""
     return InclusionAdminNode(
         parser, token,
         func=lambda context: context,
@@ -103,15 +95,12 @@ def change_form_object_tools_tag(parser, token):
 
 @register.filter
 def cell_count(inline_admin_form):
-    """Return the number of cells used in a tabular inline."""
-    count = 1  # Hidden cell with hidden 'id' field
+    count = 1
     for fieldset in inline_admin_form:
-        # Count all visible fields.
         for line in fieldset:
             for field in line:
                 if not field.field.is_hidden:
                     count += 1
     if inline_admin_form.formset.can_delete:
-        # Delete checkbox
         count += 1
     return count

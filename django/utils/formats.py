@@ -12,9 +12,6 @@ from django.utils.translation import (
     check_for_language, get_language, to_locale,
 )
 
-# format_cache is a mapping from (format_type, lang) to the format string.
-# By using the cache, it is possible to avoid running get_format_modules
-# repeatedly.
 _format_cache = {}
 _format_modules_cache = {}
 
@@ -49,18 +46,12 @@ FORMAT_SETTINGS = frozenset([
 
 
 def reset_format_cache():
-    """Clear any cached formats.
-
-    This method is provided primarily for testing purposes,
-    so that the effects of cached formats can be removed.
-    """
     global _format_cache, _format_modules_cache
     _format_cache = {}
     _format_modules_cache = {}
 
 
 def iter_format_modules(lang, format_module_path=None):
-    """Find format modules."""
     if not check_for_language(lang):
         return
 
@@ -87,7 +78,6 @@ def iter_format_modules(lang, format_module_path=None):
 
 
 def get_format_modules(lang=None):
-    """Return a list of the format modules found."""
     if lang is None:
         lang = get_language()
     if lang not in _format_modules_cache:
@@ -96,14 +86,6 @@ def get_format_modules(lang=None):
 
 
 def get_format(format_type, lang=None, use_l10n=None):
-    """
-    For a specific format type, return the format for the current
-    language (locale). Default to the format in the settings.
-    format_type is the name of the format, e.g. 'DATE_FORMAT'.
-
-    If use_l10n is provided and is not None, it forces the value to
-    be localized (or not), overriding the value of settings.USE_L10N.
-    """
     use_l10n = use_l10n or (use_l10n is None and (
         settings._USE_L10N_INTERNAL
         if hasattr(settings, '_USE_L10N_INTERNAL')
@@ -117,9 +99,6 @@ def get_format(format_type, lang=None, use_l10n=None):
     except KeyError:
         pass
 
-    # The requested format_type has not been cached yet. Try to find it in any
-    # of the format_modules for the given lang if l10n is enabled. If it's not
-    # there or if l10n is disabled, fall back to the project settings.
     val = None
     if use_l10n:
         for module in get_format_modules(lang):
@@ -131,8 +110,6 @@ def get_format(format_type, lang=None, use_l10n=None):
             return format_type
         val = getattr(settings, format_type)
     elif format_type in ISO_INPUT_FORMATS:
-        # If a list of input formats from one of the format_modules was
-        # retrieved, make sure the ISO_INPUT_FORMATS are in this list.
         val = list(val)
         for iso_input in ISO_INPUT_FORMATS.get(format_type, ()):
             if iso_input not in val:
@@ -145,33 +122,14 @@ get_format_lazy = lazy(get_format, str, list, tuple)
 
 
 def date_format(value, format=None, use_l10n=None):
-    """
-    Format a datetime.date or datetime.datetime object using a
-    localizable format.
-
-    If use_l10n is provided and is not None, that will force the value to
-    be localized (or not), overriding the value of settings.USE_L10N.
-    """
     return dateformat.format(value, get_format(format or 'DATE_FORMAT', use_l10n=use_l10n))
 
 
 def time_format(value, format=None, use_l10n=None):
-    """
-    Format a datetime.time object using a localizable format.
-
-    If use_l10n is provided and is not None, it forces the value to
-    be localized (or not), overriding the value of settings.USE_L10N.
-    """
     return dateformat.time_format(value, get_format(format or 'TIME_FORMAT', use_l10n=use_l10n))
 
 
 def number_format(value, decimal_pos=None, use_l10n=None, force_grouping=False):
-    """
-    Format a numeric value using localization settings.
-
-    If use_l10n is provided and is not None, it forces the value to
-    be localized (or not), overriding the value of settings.USE_L10N.
-    """
     use_l10n = use_l10n or (use_l10n is None and (
         settings._USE_L10N_INTERNAL
         if hasattr(settings, '_USE_L10N_INTERNAL')
@@ -190,16 +148,9 @@ def number_format(value, decimal_pos=None, use_l10n=None, force_grouping=False):
 
 
 def localize(value, use_l10n=None):
-    """
-    Check if value is a localizable type (date, number...) and return it
-    formatted as a string using current locale format.
-
-    If use_l10n is provided and is not None, it forces the value to
-    be localized (or not), overriding the value of settings.USE_L10N.
-    """
-    if isinstance(value, str):  # Handle strings first for performance reasons.
+    if isinstance(value, str):
         return value
-    elif isinstance(value, bool):  # Make sure booleans don't get treated as numbers
+    elif isinstance(value, bool):
         return str(value)
     elif isinstance(value, (decimal.Decimal, float, int)):
         if use_l10n is False:
@@ -215,13 +166,9 @@ def localize(value, use_l10n=None):
 
 
 def localize_input(value, default=None):
-    """
-    Check if an input value is a localizable type and return it
-    formatted with the appropriate formatting string of the current locale.
-    """
-    if isinstance(value, str):  # Handle strings first for performance reasons.
+    if isinstance(value, str):
         return value
-    elif isinstance(value, bool):  # Don't treat booleans as numbers.
+    elif isinstance(value, bool):
         return str(value)
     elif isinstance(value, (decimal.Decimal, float, int)):
         return number_format(value)
@@ -241,27 +188,6 @@ def localize_input(value, default=None):
 
 @functools.lru_cache
 def sanitize_strftime_format(fmt):
-    """
-    Ensure that certain specifiers are correctly padded with leading zeros.
-
-    For years < 1000 specifiers %C, %F, %G, and %Y don't work as expected for
-    strftime provided by glibc on Linux as they don't pad the year or century
-    with leading zeros. Support for specifying the padding explicitly is
-    available, however, which can be used to fix this issue.
-
-    FreeBSD, macOS, and Windows do not support explicitly specifying the
-    padding, but return four digit years (with leading zeros) as expected.
-
-    This function checks whether the %Y produces a correctly padded string and,
-    if not, makes the following substitutions:
-
-    - %C → %02C
-    - %F → %010F
-    - %G → %04G
-    - %Y → %04Y
-
-    See https://bugs.python.org/issue13305 for more details.
-    """
     if datetime.date(1, 1, 1).strftime('%Y') == '0001':
         return fmt
     mapping = {'C': 2, 'F': 10, 'G': 4, 'Y': 4}
@@ -273,10 +199,6 @@ def sanitize_strftime_format(fmt):
 
 
 def sanitize_separators(value):
-    """
-    Sanitize a value according to the current decimal and
-    thousand separator setting. Used with form field input.
-    """
     if isinstance(value, str):
         parts = []
         decimal_separator = get_format('DECIMAL_SEPARATOR')
@@ -286,7 +208,6 @@ def sanitize_separators(value):
         if settings.USE_THOUSAND_SEPARATOR:
             thousand_sep = get_format('THOUSAND_SEPARATOR')
             if thousand_sep == '.' and value.count('.') == 1 and len(value.split('.')[-1]) != 3:
-                # Special case where we suspect a dot meant decimal separator (see #22171)
                 pass
             else:
                 for replacement in {

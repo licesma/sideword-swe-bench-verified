@@ -28,9 +28,6 @@ register = Library()
 
 @register.simple_tag
 def paginator_number(cl, i):
-    """
-    Generate an individual page index link in a paginated list.
-    """
     if i == cl.paginator.ELLIPSIS:
         return format_html('{} ', cl.paginator.ELLIPSIS)
     elif i == cl.page_num:
@@ -45,9 +42,6 @@ def paginator_number(cl, i):
 
 
 def pagination(cl):
-    """
-    Generate the series of links to the pages in a paginated list.
-    """
     pagination_required = (not cl.show_all or not cl.can_show_all) and cl.multi_page
     page_range = cl.paginator.get_elided_page_range(cl.page_num) if pagination_required else []
     need_show_all_link = cl.can_show_all and not cl.show_all and cl.multi_page
@@ -72,9 +66,6 @@ def pagination_tag(parser, token):
 
 
 def result_headers(cl):
-    """
-    Generate the list column headers.
-    """
     ordering_field_columns = cl.get_ordering_field_columns()
     for i, field_name in enumerate(cl.list_display):
         text, attr = label_for_field(
@@ -85,9 +76,7 @@ def result_headers(cl):
         is_field_sortable = cl.sortable_by is None or field_name in cl.sortable_by
         if attr:
             field_name = _coerce_field_name(field_name, i)
-            # Potentially not sortable
 
-            # if the field is the action checkbox: no sorting and special class
             if field_name == 'action_checkbox':
                 yield {
                     "text": text,
@@ -97,14 +86,12 @@ def result_headers(cl):
                 continue
 
             admin_order_field = getattr(attr, "admin_order_field", None)
-            # Set ordering for attr that is a property, if defined.
             if isinstance(attr, property) and hasattr(attr, 'fget'):
                 admin_order_field = getattr(attr.fget, 'admin_order_field', None)
             if not admin_order_field:
                 is_field_sortable = False
 
         if not is_field_sortable:
-            # Not sortable
             yield {
                 'text': text,
                 'class_attrib': format_html(' class="column-{}"', field_name),
@@ -112,12 +99,10 @@ def result_headers(cl):
             }
             continue
 
-        # OK, it is sortable if we got this far
         th_classes = ['sortable', 'column-{}'.format(field_name)]
         order_type = ''
         new_order_type = 'asc'
         sort_priority = 0
-        # Is it currently being sorted on?
         is_sorted = i in ordering_field_columns
         if is_sorted:
             order_type = ordering_field_columns.get(i).lower()
@@ -125,22 +110,18 @@ def result_headers(cl):
             th_classes.append('sorted %sending' % order_type)
             new_order_type = {'asc': 'desc', 'desc': 'asc'}[order_type]
 
-        # build new ordering param
-        o_list_primary = []  # URL for making this field the primary sort
-        o_list_remove = []  # URL for removing this field from sort
-        o_list_toggle = []  # URL for toggling order type for this field
+        o_list_primary = []
+        o_list_remove = []
+        o_list_toggle = []
 
         def make_qs_param(t, n):
             return ('-' if t == 'desc' else '') + str(n)
 
         for j, ot in ordering_field_columns.items():
-            if j == i:  # Same column
+            if j == i:
                 param = make_qs_param(new_order_type, j)
-                # We want clicking on this header to bring the ordering to the
-                # front
                 o_list_primary.insert(0, param)
                 o_list_toggle.append(param)
-                # o_list_remove - omit
             else:
                 param = make_qs_param(ot, j)
                 o_list_primary.append(param)
@@ -169,9 +150,6 @@ def _boolean_icon(field_val):
 
 
 def _coerce_field_name(field_name, field_index):
-    """
-    Coerce a field_name (which may be a callable) to a string.
-    """
     if callable(field_name):
         if field_name.__name__ == '<lambda>':
             return 'lambda' + str(field_index)
@@ -181,9 +159,6 @@ def _coerce_field_name(field_name, field_index):
 
 
 def items_for_result(cl, result, form):
-    """
-    Generate the actual list of data.
-    """
 
     def link_in_col(is_first, field_name, cl):
         if cl.list_display_links is None:
@@ -222,21 +197,16 @@ def items_for_result(cl, result, form):
                 if isinstance(f, (models.DateField, models.TimeField, models.ForeignKey)):
                     row_classes.append('nowrap')
         row_class = mark_safe(' class="%s"' % ' '.join(row_classes))
-        # If list_display_links not defined, add the link tag to the first field
         if link_in_col(first, field_name, cl):
             table_tag = 'th' if first else 'td'
             first = False
 
-            # Display link to the result's change_view if the url exists, else
-            # display just the result's representation.
             try:
                 url = cl.url_for_result(result)
             except NoReverseMatch:
                 link_or_text = result_repr
             else:
                 url = add_preserved_filters({'preserved_filters': cl.preserved_filters, 'opts': cl.opts}, url)
-                # Convert the pk to something that can be used in JavaScript.
-                # Problem cases are non-ASCII strings.
                 if cl.to_field:
                     attr = str(cl.to_field)
                 else:
@@ -252,9 +222,6 @@ def items_for_result(cl, result, form):
 
             yield format_html('<{}{}>{}</{}>', table_tag, row_class, link_or_text, table_tag)
         else:
-            # By default the fields come from ModelAdmin.list_editable, but if we pull
-            # the fields out of the form instead of list_editable custom admins
-            # can provide fields on a per request basis
             if (form and field_name in form.fields and not (
                     field_name == cl.model._meta.pk.name and
                     form[cl.model._meta.pk.name].is_hidden)):
@@ -266,11 +233,6 @@ def items_for_result(cl, result, form):
 
 
 class ResultList(list):
-    """
-    Wrapper class used to return items in a list_editable changelist, annotated
-    with the form object for error reporting purposes. Needed to maintain
-    backwards compatibility with existing admin templates.
-    """
     def __init__(self, form, *items):
         self.form = form
         super().__init__(*items)
@@ -293,9 +255,6 @@ def result_hidden_fields(cl):
 
 
 def result_list(cl):
-    """
-    Display the headers and data list together.
-    """
     headers = list(result_headers(cl))
     num_sorted_fields = 0
     for h in headers:
@@ -321,9 +280,6 @@ def result_list_tag(parser, token):
 
 
 def date_hierarchy(cl):
-    """
-    Display the date hierarchy for date drill-down functionality.
-    """
     if cl.date_hierarchy:
         field_name = cl.date_hierarchy
         field = get_fields_from_path(cl.model, field_name)[-1]
@@ -345,7 +301,6 @@ def date_hierarchy(cl):
             return cl.get_query_string(filters, [field_generic])
 
         if not (year_lookup or month_lookup or day_lookup):
-            # select appropriate start level
             date_range = cl.queryset.aggregate(first=models.Min(field_name),
                                                last=models.Max(field_name))
             if date_range['first'] and date_range['last']:
@@ -418,9 +373,6 @@ def date_hierarchy_tag(parser, token):
 
 
 def search_form(cl):
-    """
-    Display a search form for searching the list.
-    """
     return {
         'cl': cl,
         'show_result_count': cl.result_count != cl.full_result_count,
@@ -445,10 +397,6 @@ def admin_list_filter(cl, spec):
 
 
 def admin_actions(context):
-    """
-    Track the number of times the action field has been rendered on the page,
-    so we know which value to use.
-    """
     context['action_index'] = context.get('action_index', -1) + 1
     return context
 
@@ -460,7 +408,6 @@ def admin_actions_tag(parser, token):
 
 @register.tag(name='change_list_object_tools')
 def change_list_object_tools_tag(parser, token):
-    """Display the row of change list object tools."""
     return InclusionAdminNode(
         parser, token,
         func=lambda context: context,

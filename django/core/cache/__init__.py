@@ -1,17 +1,3 @@
-"""
-Caching framework.
-
-This package defines set of cache backends that all conform to a simple API.
-In a nutshell, a cache is a set of values -- which can be any object that
-may be pickled -- identified by string keys.  For the complete API, see
-the abstract BaseCache class in django.core.cache.backends.base.
-
-Client code should use the `cache` variable defined here to access the default
-cache backend and look up non-default cache backends in the `caches` dict-like
-object.
-
-See docs/topics/cache.txt for information on the public API.
-"""
 from django.core import signals
 from django.core.cache.backends.base import (
     BaseCache, CacheKeyWarning, InvalidCacheBackendError, InvalidCacheKey,
@@ -46,7 +32,6 @@ class CacheHandler(BaseConnectionHandler):
     def all(self, initialized_only=False):
         return [
             self[alias] for alias in self
-            # If initialized_only is True, return only initialized caches.
             if not initialized_only or hasattr(self._connections, alias)
         ]
 
@@ -57,8 +42,6 @@ cache = ConnectionProxy(caches, DEFAULT_CACHE_ALIAS)
 
 
 def close_caches(**kwargs):
-    # Some caches need to do a cleanup at the end of a request cycle. If not
-    # implemented in a particular backend cache.close() is a no-op.
     for cache in caches.all(initialized_only=True):
         cache.close()
 

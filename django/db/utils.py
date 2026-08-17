@@ -3,7 +3,6 @@ from importlib import import_module
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-# For backwards compatibility with Django < 3.2
 from django.utils.connection import ConnectionDoesNotExist  # NOQA: F401
 from django.utils.connection import BaseConnectionHandler
 from django.utils.functional import cached_property
@@ -50,17 +49,8 @@ class NotSupportedError(DatabaseError):
 
 
 class DatabaseErrorWrapper:
-    """
-    Context manager and decorator that reraises backend-specific database
-    exceptions using Django's common wrappers.
-    """
 
     def __init__(self, wrapper):
-        """
-        wrapper is a database wrapper.
-
-        It must have a Database attribute defining PEP-249 exceptions.
-        """
         self.wrapper = wrapper
 
     def __enter__(self):
@@ -83,15 +73,11 @@ class DatabaseErrorWrapper:
             db_exc_type = getattr(self.wrapper.Database, dj_exc_type.__name__)
             if issubclass(exc_type, db_exc_type):
                 dj_exc_value = dj_exc_type(*exc_value.args)
-                # Only set the 'errors_occurred' flag for errors that may make
-                # the connection unusable.
                 if dj_exc_type not in (DataError, IntegrityError):
                     self.wrapper.errors_occurred = True
                 raise dj_exc_value.with_traceback(traceback) from exc_value
 
     def __call__(self, func):
-        # Note that we are intentionally not using @wraps here for performance
-        # reasons. Refs #21109.
         def inner(*args, **kwargs):
             with self:
                 return func(*args, **kwargs)
@@ -99,19 +85,12 @@ class DatabaseErrorWrapper:
 
 
 def load_backend(backend_name):
-    """
-    Return a database backend's "base" module given a fully qualified database
-    backend name, or raise an error if it doesn't exist.
-    """
-    # This backend was renamed in Django 1.9.
     if backend_name == 'django.db.backends.postgresql_psycopg2':
         backend_name = 'django.db.backends.postgresql'
 
     try:
         return import_module('%s.base' % backend_name)
     except ImportError as e_user:
-        # The database backend wasn't found. Display a helpful error message
-        # listing all built-in database backends.
         import django.db.backends
         builtin_backends = [
             name for _, name, ispkg in pkgutil.iter_modules(django.db.backends.__path__)
@@ -127,17 +106,11 @@ def load_backend(backend_name):
                 "    %s" % (backend_name, ", ".join(backend_reprs))
             ) from e_user
         else:
-            # If there's some other error, this must be an error in Django
             raise
 
 
 class ConnectionHandler(BaseConnectionHandler):
     settings_name = 'DATABASES'
-    # Connections needs to still be an actual thread local, as it's truly
-    # thread-critical. Database backends should use @async_unsafe to protect
-    # their code from async contexts, but this will give those contexts
-    # separate connections in case it's needed as well. There's no cleanup
-    # after async contexts, though, so we don't allow that if we can help it.
     thread_critical = True
 
     def configure_settings(self, databases):
@@ -157,10 +130,6 @@ class ConnectionHandler(BaseConnectionHandler):
         return self.settings
 
     def ensure_defaults(self, alias):
-        """
-        Put the defaults into the settings dictionary for a given connection
-        where no settings is provided.
-        """
         try:
             conn = self.databases[alias]
         except KeyError:
@@ -178,9 +147,6 @@ class ConnectionHandler(BaseConnectionHandler):
             conn.setdefault(setting, '')
 
     def prepare_test_settings(self, alias):
-        """
-        Make sure the test settings are available in the 'TEST' sub-dictionary.
-        """
         try:
             conn = self.databases[alias]
         except KeyError:
@@ -215,9 +181,6 @@ class ConnectionHandler(BaseConnectionHandler):
 
 class ConnectionRouter:
     def __init__(self, routers=None):
-        """
-        If routers is not specified, default to settings.DATABASE_ROUTERS.
-        """
         self._routers = routers
 
     @cached_property
@@ -240,7 +203,6 @@ class ConnectionRouter:
                 try:
                     method = getattr(router, action)
                 except AttributeError:
-                    # If the router doesn't have a method, skip to the next one.
                     pass
                 else:
                     chosen_db = method(model, **hints)
@@ -260,7 +222,6 @@ class ConnectionRouter:
             try:
                 method = router.allow_relation
             except AttributeError:
-                # If the router doesn't have a method, skip to the next one.
                 pass
             else:
                 allow = method(obj1, obj2, **hints)
@@ -273,7 +234,6 @@ class ConnectionRouter:
             try:
                 method = router.allow_migrate
             except AttributeError:
-                # If the router doesn't have a method, skip to the next one.
                 continue
 
             allow = method(db, app_label, **hints)
@@ -291,6 +251,5 @@ class ConnectionRouter:
         )
 
     def get_migratable_models(self, app_config, db, include_auto_created=False):
-        """Return app models allowed to be migrated on provided db."""
         models = app_config.get_models(include_auto_created=include_auto_created)
         return [model for model in models if self.allow_migrate_model(db, model)]

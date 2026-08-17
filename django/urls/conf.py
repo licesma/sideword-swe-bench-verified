@@ -1,4 +1,3 @@
-"""Functions for use in URLsconfs."""
 from functools import partial
 from importlib import import_module
 
@@ -12,7 +11,6 @@ from .resolvers import (
 def include(arg, namespace=None):
     app_name = None
     if isinstance(arg, tuple):
-        # Callable returning a namespace hint.
         try:
             urlconf_module, app_name = arg
         except ValueError:
@@ -27,7 +25,6 @@ def include(arg, namespace=None):
                 'provide the namespace argument to include() instead.' % len(arg)
             )
     else:
-        # No namespace hint - use manually provided namespace.
         urlconf_module = arg
 
     if isinstance(urlconf_module, str):
@@ -42,8 +39,6 @@ def include(arg, namespace=None):
             'app_name instead.',
         )
     namespace = namespace or app_name
-    # Make sure the patterns can be iterated through (without this, some
-    # testcases will break).
     if isinstance(patterns, (list, tuple)):
         for url_pattern in patterns:
             pattern = getattr(url_pattern, 'pattern', None)
@@ -58,7 +53,6 @@ def _path(route, view, kwargs=None, name=None, Pattern=None):
     from django.views import View
 
     if isinstance(view, (list, tuple)):
-        # For include(...) processing.
         pattern = Pattern(route, is_endpoint=False)
         urlconf_module, app_name, namespace = view
         return URLResolver(

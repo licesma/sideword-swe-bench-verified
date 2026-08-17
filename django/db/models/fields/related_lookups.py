@@ -37,8 +37,6 @@ def get_normalized_value(value, lhs):
             try:
                 value_list.append(getattr(value, source.attname))
             except AttributeError:
-                # A case like Restaurant.objects.filter(place=restaurant_instance),
-                # where place is a OneToOneField and the primary key of Restaurant.
                 return (value.pk,)
         return tuple(value_list)
     if not isinstance(value, tuple):
@@ -49,24 +47,14 @@ def get_normalized_value(value, lhs):
 class RelatedIn(In):
     def get_prep_lookup(self):
         if not isinstance(self.lhs, MultiColSource) and self.rhs_is_direct_value():
-            # If we get here, we are dealing with single-column relations.
             self.rhs = [get_normalized_value(val, self.lhs)[0] for val in self.rhs]
-            # We need to run the related field's get_prep_value(). Consider case
-            # ForeignKey to IntegerField given value 'abc'. The ForeignKey itself
-            # doesn't have validation for non-integers, so we must run validation
-            # using the target field.
             if hasattr(self.lhs.output_field, 'get_path_info'):
-                # Run the target field's get_prep_value. We can safely assume there is
-                # only one as we don't get to the direct value branch otherwise.
                 target_field = self.lhs.output_field.get_path_info()[-1].target_fields[-1]
                 self.rhs = [target_field.get_prep_value(v) for v in self.rhs]
         return super().get_prep_lookup()
 
     def as_sql(self, compiler, connection):
         if isinstance(self.lhs, MultiColSource):
-            # For multicolumn lookups we need to build a multicolumn where clause.
-            # This clause is either a SubqueryConstraint (for values that need to be compiled to
-            # SQL) or an OR-combined list of (col1 = val1 AND col2 = val2 AND ...) clauses.
             from django.db.models.sql.where import (
                 AND, OR, SubqueryConstraint, WhereNode,
             )
@@ -94,9 +82,6 @@ class RelatedIn(In):
                 self.rhs.clear_select_clause()
                 if (getattr(self.lhs.output_field, 'primary_key', False) and
                         self.lhs.output_field.model == self.rhs.model):
-                    # A case like Restaurant.objects.filter(place__in=restaurant_qs),
-                    # where place is a OneToOneField and the primary key of
-                    # Restaurant.
                     target_field = self.lhs.field.name
                 else:
                     target_field = self.lhs.field.target_field.name
@@ -107,15 +92,8 @@ class RelatedIn(In):
 class RelatedLookupMixin:
     def get_prep_lookup(self):
         if not isinstance(self.lhs, MultiColSource) and not hasattr(self.rhs, 'resolve_expression'):
-            # If we get here, we are dealing with single-column relations.
             self.rhs = get_normalized_value(self.rhs, self.lhs)[0]
-            # We need to run the related field's get_prep_value(). Consider case
-            # ForeignKey to IntegerField given value 'abc'. The ForeignKey itself
-            # doesn't have validation for non-integers, so we must run validation
-            # using the target field.
             if self.prepare_rhs and hasattr(self.lhs.output_field, 'get_path_info'):
-                # Get the target field. We can safely assume there is only one
-                # as we don't get to the direct value branch otherwise.
                 target_field = self.lhs.output_field.get_path_info()[-1].target_fields[-1]
                 self.rhs = target_field.get_prep_value(self.rhs)
 

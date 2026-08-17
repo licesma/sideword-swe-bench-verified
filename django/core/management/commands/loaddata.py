@@ -77,17 +77,11 @@ class Command(BaseCommand):
         with transaction.atomic(using=self.using):
             self.loaddata(fixture_labels)
 
-        # Close the DB connection -- unless we're still in a transaction. This
-        # is required as a workaround for an edge case in MySQL: if the same
-        # connection is used to create tables, load data, and query, the query
-        # can return incorrect results. See Django #7572, MySQL #37735.
         if transaction.get_autocommit(self.using):
             connections[self.using].close()
 
     @cached_property
     def compression_formats(self):
-        """A dict mapping format names to (open function, mode arg) tuples."""
-        # Forcing binary mode may be revisited after dropping Python 2 support (see #22399)
         compression_formats = {
             None: (open, 'rb'),
             'gz': (gzip.GzipFile, 'rb'),
@@ -102,7 +96,6 @@ class Command(BaseCommand):
         return compression_formats
 
     def reset_sequences(self, connection, models):
-        """Reset database sequences for the given connection and models."""
         sequence_sql = connection.ops.sequence_reset_sql(no_style(), models)
         if sequence_sql:
             if self.verbosity >= 2:
@@ -114,7 +107,6 @@ class Command(BaseCommand):
     def loaddata(self, fixture_labels):
         connection = connections[self.using]
 
-        # Keep a count of the installed objects and fixtures
         self.fixture_count = 0
         self.loaded_object_count = 0
         self.fixture_object_count = 0
@@ -122,10 +114,6 @@ class Command(BaseCommand):
 
         self.serialization_formats = serializers.get_public_serializer_formats()
 
-        # Django's test suite repeatedly tries to load initial_data fixtures
-        # from apps that don't have any fixtures. Because disabling constraint
-        # checks can be expensive on some database (especially MSSQL), bail
-        # out early if no fixtures are found.
         for fixture_label in fixture_labels:
             if self.find_fixtures(fixture_label):
                 break
@@ -139,8 +127,6 @@ class Command(BaseCommand):
             for obj in self.objs_with_deferred_fields:
                 obj.save_deferred_fields(using=self.using)
 
-        # Since we disabled constraint checks, we must manually check for
-        # any invalid keys that might have been added
         table_names = [model._meta.db_table for model in self.models]
         try:
             connection.check_constraints(table_names=table_names)
@@ -148,8 +134,6 @@ class Command(BaseCommand):
             e.args = ("Problem installing fixtures: %s" % e,)
             raise
 
-        # If we found even one object in a fixture, we need to reset the
-        # database sequences.
         if self.loaded_object_count > 0:
             self.reset_sequences(connection, self.models)
 
@@ -166,7 +150,6 @@ class Command(BaseCommand):
                 )
 
     def save_obj(self, obj):
-        """Save an object if permitted."""
         if (
             obj.object._meta.app_config in self.excluded_apps or
             type(obj.object) in self.excluded_models
@@ -178,7 +161,6 @@ class Command(BaseCommand):
             self.models.add(obj.object.__class__)
             try:
                 obj.save(using=self.using)
-            # psycopg2 raises ValueError if data contains NUL chars.
             except (DatabaseError, IntegrityError, ValueError) as e:
                 e.args = ('Could not load %(object_label)s(pk=%(pk)s): %(error_msg)s' % {
                     'object_label': obj.object._meta.label,
@@ -191,7 +173,6 @@ class Command(BaseCommand):
         return saved
 
     def load_label(self, fixture_label):
-        """Load fixtures files for a given label."""
         show_progress = self.verbosity >= 3
         for fixture_file, fixture_dir, fixture_name in self.find_fixtures(fixture_label):
             _, ser_fmt, cmp_fmt = self.parse_name(os.path.basename(fixture_file))
@@ -228,10 +209,9 @@ class Command(BaseCommand):
                 fixture.close()
 
             if objects_in_fixture and show_progress:
-                self.stdout.write()  # Add a newline after progress indicator.
+                self.stdout.write()
             self.loaded_object_count += loaded_objects_in_fixture
             self.fixture_object_count += objects_in_fixture
-            # Warn if the fixture we loaded contains 0 objects.
             if objects_in_fixture == 0:
                 warnings.warn(
                     "No fixture data found for '%s'. (File format may be "
@@ -265,14 +245,11 @@ class Command(BaseCommand):
         path = os.path.join(fixture_dir, fixture_name)
         for candidate in glob.iglob(glob.escape(path) + '*'):
             if os.path.basename(candidate) in targets:
-                # Save the fixture_dir and fixture_name for future error
-                # messages.
                 fixture_files_in_dir.append((candidate, fixture_dir, fixture_name))
         return fixture_files_in_dir
 
     @functools.lru_cache(maxsize=None)
     def find_fixtures(self, fixture_label):
-        """Find fixture files for a given label."""
         if fixture_label == READ_STDIN:
             return [(READ_STDIN, None, READ_STDIN)]
 
@@ -293,8 +270,6 @@ class Command(BaseCommand):
                 self.stdout.write("No fixture '%s' in %s." %
                                   (fixture_name, humanize(fixture_dir)))
 
-            # Check kept for backwards-compatibility; it isn't clear why
-            # duplicates are only allowed in different directories.
             if len(fixture_files_in_dir) > 1:
                 raise CommandError(
                     "Multiple fixtures named '%s' in %s. Aborting." %
@@ -308,13 +283,6 @@ class Command(BaseCommand):
 
     @cached_property
     def fixture_dirs(self):
-        """
-        Return a list of fixture directories.
-
-        The list contains the 'fixtures' subdirectory of each installed
-        application, if it exists, the directories in FIXTURE_DIRS, and the
-        current directory.
-        """
         dirs = []
         fixture_dirs = settings.FIXTURE_DIRS
         if len(fixture_dirs) != len(set(fixture_dirs)):
@@ -337,9 +305,6 @@ class Command(BaseCommand):
         return [os.path.realpath(d) for d in dirs]
 
     def parse_name(self, fixture_name):
-        """
-        Split fixture name in name, serialization format, compression format.
-        """
         if fixture_name == READ_STDIN:
             if not self.format:
                 raise CommandError('--format must be specified when reading from stdin.')

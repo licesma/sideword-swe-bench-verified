@@ -1,15 +1,8 @@
-"""
- The GeometryColumns and SpatialRefSys models for the PostGIS backend.
-"""
 from django.contrib.gis.db.backends.base.models import SpatialRefSysMixin
 from django.db import models
 
 
 class PostGISGeometryColumns(models.Model):
-    """
-    The 'geometry_columns' view from PostGIS. See the PostGIS
-    documentation at Ch. 4.3.2.
-    """
     f_table_catalog = models.CharField(max_length=256)
     f_table_schema = models.CharField(max_length=256)
     f_table_name = models.CharField(max_length=256)
@@ -34,26 +27,14 @@ class PostGISGeometryColumns(models.Model):
 
     @classmethod
     def table_name_col(cls):
-        """
-        Return the name of the metadata column used to store the feature table
-        name.
-        """
         return 'f_table_name'
 
     @classmethod
     def geom_col_name(cls):
-        """
-        Return the name of the metadata column used to store the feature
-        geometry column.
-        """
         return 'f_geometry_column'
 
 
 class PostGISSpatialRefSys(models.Model, SpatialRefSysMixin):
-    """
-    The 'spatial_ref_sys' table from PostGIS. See the PostGIS
-    documentation at Ch. 4.2.1.
-    """
     srid = models.IntegerField(primary_key=True)
     auth_name = models.CharField(max_length=256)
     auth_srid = models.IntegerField()

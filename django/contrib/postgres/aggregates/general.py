@@ -14,7 +14,6 @@ __all__ = [
 ]
 
 
-# RemovedInDjango50Warning
 NOT_PROVIDED = object()
 
 
@@ -39,7 +38,6 @@ class ArrayAgg(DeprecatedConvertValueMixin, OrderableAggMixin, Aggregate):
     template = '%(function)s(%(distinct)s%(expressions)s %(ordering)s)'
     allow_distinct = True
 
-    # RemovedInDjango50Warning
     deprecation_value = property(lambda self: [])
     deprecation_msg = (
         'In Django 5.0, ArrayAgg() will return None instead of an empty list '
@@ -81,7 +79,6 @@ class JSONBAgg(DeprecatedConvertValueMixin, OrderableAggMixin, Aggregate):
     allow_distinct = True
     output_field = JSONField()
 
-    # RemovedInDjango50Warning
     deprecation_value = '[]'
     deprecation_msg = (
         "In Django 5.0, JSONBAgg() will return None instead of an empty list "
@@ -97,7 +94,6 @@ class StringAgg(DeprecatedConvertValueMixin, OrderableAggMixin, Aggregate):
     allow_distinct = True
     output_field = TextField()
 
-    # RemovedInDjango50Warning
     deprecation_value = ''
     deprecation_msg = (
         "In Django 5.0, StringAgg() will return None instead of an empty "

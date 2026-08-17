@@ -75,8 +75,6 @@ class JSONField(CheckFieldDefaultMixin, Field):
     def from_db_value(self, value, expression, connection):
         if value is None:
             return value
-        # Some backends (SQLite at least) extract non-string values in their
-        # SQL datatypes.
         if isinstance(expression, KeyTransform) and not isinstance(value, str):
             return value
         try:
@@ -126,7 +124,7 @@ def compile_json_path(key_transforms, include_root=True):
     for key_transform in key_transforms:
         try:
             num = int(key_transform)
-        except ValueError:  # non-integer
+        except ValueError:
             path.append('.')
             path.append(json.dumps(key_transform))
         else:
@@ -168,7 +166,6 @@ class HasKeyLookup(PostgresOperatorLookup):
     logical_operator = None
 
     def as_sql(self, compiler, connection, template=None):
-        # Process JSON path from the left-hand side.
         if isinstance(self.lhs, KeyTransform):
             lhs, lhs_params, lhs_key_transforms = self.lhs.preprocess_lhs(compiler, connection)
             lhs_json_path = compile_json_path(lhs_key_transforms)
@@ -176,7 +173,6 @@ class HasKeyLookup(PostgresOperatorLookup):
             lhs, lhs_params = self.process_lhs(compiler, connection)
             lhs_json_path = '$'
         sql = template % lhs
-        # Process JSON path from the right-hand side.
         rhs = self.rhs
         rhs_params = []
         if not isinstance(rhs, (list, tuple)):
@@ -190,7 +186,6 @@ class HasKeyLookup(PostgresOperatorLookup):
                 lhs_json_path,
                 compile_json_path(rhs_key_transforms, include_root=False),
             ))
-        # Add condition for each key.
         if self.logical_operator:
             sql = '(%s)' % self.logical_operator.join([sql] * len(rhs_params))
         return sql, tuple(lhs_params) + tuple(rhs_params)
@@ -200,8 +195,6 @@ class HasKeyLookup(PostgresOperatorLookup):
 
     def as_oracle(self, compiler, connection):
         sql, params = self.as_sql(compiler, connection, template="JSON_EXISTS(%s, '%%s')")
-        # Add paths directly into SQL because path expressions cannot be passed
-        # as bind variables on Oracle.
         return sql % tuple(params), []
 
     def as_postgresql(self, compiler, connection):
@@ -238,12 +231,6 @@ class HasAnyKeys(HasKeys):
 
 
 class CaseInsensitiveMixin:
-    """
-    Mixin to allow case-insensitive comparison of JSON values on MySQL.
-    MySQL handles strings used in JSON context using the utf8mb4_bin collation.
-    Because utf8mb4_bin is a binary collation, comparison of JSON values is
-    case-sensitive.
-    """
     def process_lhs(self, compiler, connection):
         lhs, lhs_params = super().process_lhs(compiler, connection)
         if connection.vendor == 'mysql':
@@ -262,7 +249,6 @@ class JSONExact(lookups.Exact):
 
     def process_rhs(self, compiler, connection):
         rhs, rhs_params = super().process_rhs(compiler, connection)
-        # Treat None lookup values as null.
         if rhs == '%s' and rhs_params == [None]:
             rhs_params = ['null']
         if connection.vendor == 'mysql':
@@ -300,7 +286,6 @@ class KeyTransform(Transform):
             previous = previous.lhs
         lhs, params = compiler.compile(previous)
         if connection.vendor == 'oracle':
-            # Escape string-formatting.
             key_transforms = [key.replace('%', '%%') for key in key_transforms]
         return lhs, params, key_transforms
 
@@ -346,12 +331,6 @@ class KeyTextTransform(KeyTransform):
 
 
 class KeyTransformTextLookupMixin:
-    """
-    Mixin for combining with a lookup expecting a text lhs from a JSONField
-    key lookup. On PostgreSQL, make use of the ->> operator instead of casting
-    key values to text and performing the lookup on the resulting
-    representation.
-    """
     def __init__(self, key_transform, *args, **kwargs):
         if not isinstance(key_transform, KeyTransform):
             raise TypeError(
@@ -366,7 +345,6 @@ class KeyTransformTextLookupMixin:
 
 
 class KeyTransformIsNull(lookups.IsNull):
-    # key__isnull=False is the same as has_key='key'
     def as_oracle(self, compiler, connection):
         sql, params = HasKey(
             self.lhs.lhs,
@@ -374,7 +352,6 @@ class KeyTransformIsNull(lookups.IsNull):
         ).as_oracle(compiler, connection)
         if not self.rhs:
             return sql, params
-        # Column doesn't have a key or IS NULL.
         lhs, lhs_params, _ = self.lhs.preprocess_lhs(compiler, connection)
         return '(NOT %s OR %s IS NULL)' % (sql, lhs), tuple(params) + tuple(lhs_params)
 
@@ -443,7 +420,6 @@ class KeyTransformExact(JSONExact):
     def as_oracle(self, compiler, connection):
         rhs, rhs_params = super().process_rhs(compiler, connection)
         if rhs_params == ['null']:
-            # Field has key and it's NULL.
             has_key_expr = HasKey(self.lhs.lhs, self.lhs.key_name)
             has_key_sql, has_key_params = has_key_expr.as_oracle(compiler, connection)
             is_null_expr = self.lhs.get_lookup('isnull')(self.lhs, True)
