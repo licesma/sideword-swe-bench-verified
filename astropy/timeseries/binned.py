@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from copy import deepcopy
 
@@ -16,58 +15,6 @@ __all__ = ['BinnedTimeSeries']
 
 @autocheck_required_columns
 class BinnedTimeSeries(BaseTimeSeries):
-    """
-    A class to represent binned time series data in tabular form.
-
-    `~astropy.timeseries.BinnedTimeSeries` provides a class for
-    representing time series as a collection of values of different
-    quantities measured in time bins (for time series with values
-    sampled at specific times, see the `~astropy.timeseries.TimeSeries`
-    class). `~astropy.timeseries.BinnedTimeSeries` is a sub-class of
-    `~astropy.table.QTable` and thus provides all the standard table
-    maniplation methods available to tables, but it also provides
-    additional conveniences for dealing with time series, such as a
-    flexible initializer for setting up the times, and attributes to
-    access the start/center/end time of bins.
-
-    See also: https://docs.astropy.org/en/stable/timeseries/
-
-    Parameters
-    ----------
-    data : numpy ndarray, dict, list, table-like object, optional
-        Data to initialize time series. This does not need to contain the
-        times, which can be provided separately, but if it does contain the
-        times they should be in columns called ``'time_bin_start'`` and
-        ``'time_bin_size'`` to be automatically recognized.
-    time_bin_start : `~astropy.time.Time` or iterable
-        The times of the start of each bin - this can be either given
-        directly as a `~astropy.time.Time` array or as any iterable that
-        initializes the `~astropy.time.Time` class. If this is given, then
-        the remaining time-related arguments should not be used. This can also
-        be a scalar value if ``time_bin_size`` is provided.
-    time_bin_end : `~astropy.time.Time` or iterable
-        The times of the end of each bin - this can be either given directly
-        as a `~astropy.time.Time` array or as any value or iterable that
-        initializes the `~astropy.time.Time` class. If this is given, then the
-        remaining time-related arguments should not be used. This can only be
-        given if ``time_bin_start`` is an array of values. If ``time_bin_end``
-        is a scalar, time bins are assumed to be contiguous, such that the end
-        of each bin is the start of the next one, and ``time_bin_end`` gives
-        the end time for the last bin. If ``time_bin_end`` is an array, the
-        time bins do not need to be contiguous. If this argument is provided,
-        ``time_bin_size`` should not be provided.
-    time_bin_size : `~astropy.time.TimeDelta` or `~astropy.units.Quantity`
-        The size of the time bins, either as a scalar value (in which case all
-        time bins will be assumed to have the same duration) or as an array of
-        values (in which case each time bin can have a different duration).
-        If this argument is provided, ``time_bin_end`` should not be provided.
-    n_bins : int
-        The number of time bins for the series. This is only used if both
-        ``time_bin_start`` and ``time_bin_size`` are provided and are scalar
-        values.
-    **kwargs : dict, optional
-        Additional keyword arguments are passed to `~astropy.table.QTable`.
-    """
 
     _required_columns = ['time_bin_start', 'time_bin_size']
 
@@ -76,17 +23,11 @@ class BinnedTimeSeries(BaseTimeSeries):
 
         super().__init__(data=data, **kwargs)
 
-        # For some operations, an empty time series needs to be created, then
-        # columns added one by one. We should check that when columns are added
-        # manually, time is added first and is of the right type.
         if (data is None and time_bin_start is None and time_bin_end is None and
                 time_bin_size is None and n_bins is None):
             self._required_columns_relax = True
             return
 
-        # First if time_bin_start and time_bin_end have been given in the table data, we
-        # should extract them and treat them as if they had been passed as
-        # keyword arguments.
 
         if 'time_bin_start' in self.colnames:
             if time_bin_start is None:
@@ -127,9 +68,6 @@ class BinnedTimeSeries(BaseTimeSeries):
 
         if time_bin_start.isscalar:
 
-            # We interpret this as meaning that this is the start of the
-            # first bin and that the bins are contiguous. In this case,
-            # we require time_bin_size to be specified.
 
             if time_bin_size is None:
                 raise TypeError("'time_bin_start' is scalar, so 'time_bin_size' is required")
@@ -148,11 +86,9 @@ class BinnedTimeSeries(BaseTimeSeries):
             time_delta = np.cumsum(time_bin_size)
             time_bin_end = time_bin_start + time_delta
 
-            # Now shift the array so that the first entry is 0
             time_delta = np.roll(time_delta, 1)
             time_delta[0] = 0. * u.s
 
-            # Make time_bin_start into an array
             time_bin_start = time_bin_start + time_delta
 
         else:
@@ -186,30 +122,18 @@ class BinnedTimeSeries(BaseTimeSeries):
 
     @property
     def time_bin_start(self):
-        """
-        The start times of all the time bins.
-        """
         return self['time_bin_start']
 
     @property
     def time_bin_center(self):
-        """
-        The center times of all the time bins.
-        """
         return self['time_bin_start'] + self['time_bin_size'] * 0.5
 
     @property
     def time_bin_end(self):
-        """
-        The end times of all the time bins.
-        """
         return self['time_bin_start'] + self['time_bin_size']
 
     @property
     def time_bin_size(self):
-        """
-        The sizes of all the time bins.
-        """
         return self['time_bin_size']
 
     def __getitem__(self, item):
@@ -281,12 +205,10 @@ class BinnedTimeSeries(BaseTimeSeries):
 
         try:
 
-            # First we try the readers defined for the BinnedTimeSeries class
             return super().read(filename, format=format, *args, **kwargs)
 
         except TypeError:
 
-            # Otherwise we fall back to the default Table readers
 
             if time_bin_start_column is None:
                 raise ValueError("``time_bin_start_column`` should be provided since the default Table readers are being used.")

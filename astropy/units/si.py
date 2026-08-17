@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This package defines the SI units.  They are also available in the
-`astropy.units` namespace.
-
-"""
 
 import numpy as _numpy
 
@@ -14,16 +8,12 @@ from .core import Unit, UnitBase, def_unit
 _ns = globals()
 
 
-###########################################################################
-# DIMENSIONLESS
 
 def_unit(['percent', 'pct'], Unit(0.01), namespace=_ns, prefixes=False,
          doc="percent: one hundredth of unity, factor 0.01",
          format={'generic': '%', 'console': '%', 'cds': '%',
                  'latex': r'\%', 'unicode': '%'})
 
-###########################################################################
-# LENGTH
 
 def_unit(['m', 'meter'], namespace=_ns, prefixes=True,
          doc="meter: base unit of length in SI")
@@ -39,16 +29,12 @@ def_unit(['Angstrom', 'AA', 'angstrom'], 0.1 * nm, namespace=_ns,
                  'vounit': 'Angstrom'})
 
 
-###########################################################################
-# VOLUMES
 
 def_unit((['l', 'L'], ['liter']), 1000 * cm ** 3.0, namespace=_ns, prefixes=True,
          format={'latex': r'\mathcal{l}', 'unicode': 'ℓ'},
          doc="liter: metric unit of volume")
 
 
-###########################################################################
-# ANGULAR MEASUREMENTS
 
 def_unit(['rad', 'radian'], namespace=_ns, prefixes=True,
          doc="radian: angular measurement of the ratio between the length "
@@ -67,7 +53,6 @@ def_unit(['arcmin', 'arcminute'], 1.0 / 60.0 * deg, namespace=_ns,
 def_unit(['arcsec', 'arcsecond'], 1.0 / 3600.0 * deg, namespace=_ns,
          prefixes=True,
          doc="arc second: angular measurement")
-# These special formats should only be used for the non-prefix versions
 arcsec._format = {'latex': r'{}^{\prime\prime}', 'unicode': '″'}
 def_unit(['mas'], 0.001 * arcsec, namespace=_ns,
          doc="milli arc second: angular measurement")
@@ -79,8 +64,6 @@ def_unit(['sr', 'steradian'], rad ** 2, namespace=_ns, prefixes=True,
          doc="steradian: unit of solid angle in SI")
 
 
-###########################################################################
-# TIME
 
 def_unit(['s', 'second'], namespace=_ns, prefixes=True,
          exclude_prefixes=['a'],
@@ -101,15 +84,11 @@ def_unit(['a', 'annum'], 365.25 * d, namespace=_ns, prefixes=True,
 def_unit(['yr', 'year'], 365.25 * d, namespace=_ns, prefixes=True)
 
 
-###########################################################################
-# FREQUENCY
 
 def_unit(['Hz', 'Hertz', 'hertz'], 1 / s, namespace=_ns, prefixes=True,
          doc="Frequency")
 
 
-###########################################################################
-# MASS
 
 def_unit(['kg', 'kilogram'], namespace=_ns,
          doc="kilogram: base unit of mass in SI.")
@@ -120,15 +99,11 @@ def_unit(['t', 'tonne'], 1000 * kg, namespace=_ns,
          doc="Metric tonne")
 
 
-###########################################################################
-# AMOUNT OF SUBSTANCE
 
 def_unit(['mol', 'mole'], namespace=_ns, prefixes=True,
          doc="mole: amount of a chemical substance in SI.")
 
 
-###########################################################################
-# TEMPERATURE
 
 def_unit(
     ['K', 'Kelvin'], namespace=_ns, prefixes=True,
@@ -138,15 +113,11 @@ def_unit(
     format={'latex': r'{}^{\circ}C', 'unicode': '°C'})
 
 
-###########################################################################
-# FORCE
 
 def_unit(['N', 'Newton', 'newton'], kg * m * s ** -2, namespace=_ns,
          prefixes=True, doc="Newton: force")
 
 
-##########################################################################
-# ENERGY
 
 def_unit(['J', 'Joule', 'joule'], N * m, namespace=_ns, prefixes=True,
          doc="Joule: energy")
@@ -154,22 +125,16 @@ def_unit(['eV', 'electronvolt'], _si.e.value * J, namespace=_ns, prefixes=True,
          doc="Electron Volt")
 
 
-##########################################################################
-# PRESSURE
 
 def_unit(['Pa', 'Pascal', 'pascal'], J * m ** -3, namespace=_ns, prefixes=True,
          doc="Pascal: pressure")
 
 
-###########################################################################
-# POWER
 
 def_unit(['W', 'Watt', 'watt'], J / s, namespace=_ns, prefixes=True,
          doc="Watt: power")
 
 
-###########################################################################
-# ELECTRICAL
 
 def_unit(['A', 'ampere', 'amp'], namespace=_ns, prefixes=True,
          doc="ampere: base unit of electric current in SI")
@@ -186,8 +151,6 @@ def_unit(['F', 'Farad', 'farad'], C * V ** -1, namespace=_ns, prefixes=True,
          doc="Farad: electrical capacitance")
 
 
-###########################################################################
-# MAGNETIC
 
 def_unit(['Wb', 'Weber', 'weber'], V * s, namespace=_ns, prefixes=True,
          doc="Weber: magnetic flux")
@@ -197,8 +160,6 @@ def_unit(['H', 'Henry', 'henry'], Wb * A ** -1, namespace=_ns, prefixes=True,
          doc="Henry: inductance")
 
 
-###########################################################################
-# ILLUMINATION
 
 def_unit(['cd', 'candela'], namespace=_ns, prefixes=True,
          doc="candela: base unit of luminous intensity in SI")
@@ -207,8 +168,6 @@ def_unit(['lm', 'lumen'], cd * sr, namespace=_ns, prefixes=True,
 def_unit(['lx', 'lux'], lm * m ** -2, namespace=_ns, prefixes=True,
          doc="lux: luminous emittance")
 
-###########################################################################
-# RADIOACTIVITY
 
 def_unit(['Bq', 'becquerel'], 1 / s, namespace=_ns, prefixes=False,
          doc="becquerel: unit of radioactivity")
@@ -216,25 +175,17 @@ def_unit(['Ci', 'curie'], Bq * 3.7e10, namespace=_ns, prefixes=False,
          doc="curie: unit of radioactivity")
 
 
-###########################################################################
-# BASES
 
 bases = {m, s, kg, A, cd, rad, K, mol}
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del Unit
 del def_unit
 
 
-###########################################################################
-# DOCSTRING
 
-# This generates a docstring for this module that describes all of the
-# standard units defined here.
 from .utils import generate_unit_summary as _generate_unit_summary
 
 if __doc__ is not None:

@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license
-"""
-:Author: Simon Gibbons (simongibbons@gmail.com)
-"""
 
 
 from .core import DefaultSplitter
@@ -19,7 +15,6 @@ class SimpleRSTHeader(FixedWidthHeader):
 
     def get_fixedwidth_params(self, line):
         vals, starts, ends = super().get_fixedwidth_params(line)
-        # The right hand column can be unbounded
         ends[-1] = None
         return vals, starts, ends
 

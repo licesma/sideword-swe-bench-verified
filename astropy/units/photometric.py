@@ -1,11 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module defines magnitude zero points and related photometric quantities.
-
-The corresponding magnitudes are given in the description of each unit
-(the actual definitions are in `~astropy.units.function.logarithmic`).
-"""
 
 
 import numpy as _numpy
@@ -38,31 +31,16 @@ def_unit(['mgy', 'maggy'],
 
 
 def zero_point_flux(flux0):
-    """
-    An equivalency for converting linear flux units ("maggys") defined relative
-    to a standard source into a standardized system.
-
-    Parameters
-    ----------
-    flux0 : `~astropy.units.Quantity`
-        The flux of a magnitude-0 object in the "maggy" system.
-    """
     flux_unit0 = Unit(flux0)
     return [(maggy, flux_unit0)]
 
 
-###########################################################################
-# CLEANUP
 
 del UnitBase
 del def_unit
 del cgs, si, astrophys
 
-###########################################################################
-# DOCSTRING
 
-# This generates a docstring for this module that describes all of the
-# standard units defined here.
 from .utils import generate_unit_summary as _generate_unit_summary
 
 if __doc__ is not None:

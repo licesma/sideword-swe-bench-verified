@@ -89,27 +89,15 @@ READ_DOCSTRING = """
 
     """
 
-# Specify allowed types for core write() keyword arguments.  Each entry
-# corresponds to the name of an argument and either a type (e.g. int) or a
-# list of types.  These get used in io.ascii.ui._validate_read_write_kwargs().
-# -  The commented-out kwargs are too flexible for a useful check
-# -  'list-list' is a special case for an iterable that is not a string.
 READ_KWARG_TYPES = {
-    # 'table'
     'guess': bool,
-    # 'format'
-    # 'Reader'
-    # 'Inputter'
-    # 'Outputter'
     'delimiter': str,
     'comment': str,
     'quotechar': str,
     'header_start': int,
-    'data_start': (int, str),  # CDS allows 'guess'
+    'data_start': (int, str),
     'data_end': int,
     'converters': dict,
-    # 'data_Splitter'
-    # 'header_Splitter'
     'names': 'list-like',
     'include_names': 'list-like',
     'exclude_names': 'list-like',
@@ -166,14 +154,7 @@ WRITE_DOCSTRING = """
         string (e.g., a file object).
 
     """
-# Specify allowed types for core write() keyword arguments.  Each entry
-# corresponds to the name of an argument and either a type (e.g. int) or a
-# list of types.  These get used in io.ascii.ui._validate_read_write_kwargs().
-# -  The commented-out kwargs are too flexible for a useful check
-# -  'list-list' is a special case for an iterable that is not a string.
 WRITE_KWARG_TYPES = {
-    # 'table'
-    # 'output'
     'format': str,
     'delimiter': str,
     'comment': (str, bool),

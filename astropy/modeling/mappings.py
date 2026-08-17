@@ -1,7 +1,3 @@
-"""
-Special models useful for complex compound models where control is needed over
-which outputs from a source model are mapped to which inputs of a target model.
-"""
 # pylint: disable=invalid-name
 
 from astropy.units import Quantity
@@ -46,7 +42,7 @@ class Mapping(FittableModel):
     >>> model(1, 2)  # doctest: +FLOAT_CMP
     (17.0, 14.2)
     """
-    linear = True  # FittableModel is non-linear by default
+    linear = True
 
     def __init__(self, mapping, n_inputs=None, name=None, meta=None):
         self._inputs = ()
@@ -76,7 +72,6 @@ class Mapping(FittableModel):
 
     @property
     def mapping(self):
-        """Integers representing indices of the inputs."""
         return self._mapping
 
     def __repr__(self):
@@ -99,15 +94,6 @@ class Mapping(FittableModel):
 
     @property
     def inverse(self):
-        """
-        A `Mapping` representing the inverse of the current mapping.
-
-        Raises
-        ------
-        `NotImplementedError`
-            An inverse does no exist on mappings that drop some of its inputs
-            (there is then no way to reconstruct the inputs that were dropped).
-        """
 
         try:
             mapping = tuple(self.mapping.index(idx)
@@ -156,7 +142,7 @@ class Identity(Mapping):
         >>> model.inverse(2.4, 2) # doctest: +FLOAT_CMP
         (1.0, 1.0)
     """
-    linear = True  # FittableModel is non-linear by default
+    linear = True
 
     def __init__(self, n_inputs, name=None, meta=None):
         mapping = tuple(range(n_inputs))
@@ -169,11 +155,6 @@ class Identity(Mapping):
 
     @property
     def inverse(self):
-        """
-        The inverse transformation.
-
-        In this case of `Identity`, ``self.inverse is self``.
-        """
 
         return self
 
@@ -254,15 +235,12 @@ class UnitsMapping(Model):
         if none_mapping_count > 0 and none_mapping_count != len(mapping):
             raise ValueError("If one return unit is None, then all must be None")
 
-        # These attributes are read and handled by Model
         self._input_units_strict = True
         self.input_units_equivalencies = input_units_equivalencies
         self._input_units_allow_dimensionless = input_units_allow_dimensionless
 
         super().__init__(name=name, meta=meta)
 
-        # Can't invoke this until after super().__init__, since
-        # we need self.inputs and self.outputs to be populated.
         self._rebuild_units()
 
     def _rebuild_units(self):

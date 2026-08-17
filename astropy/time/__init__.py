@@ -1,10 +1,6 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from astropy import config as _config
 
 class Conf(_config.ConfigNamespace):  # noqa
-    """
-    Configuration parameters for `astropy.table`.
-    """
 
     use_fast_parser = _config.ConfigItem(
         ['True', 'False', 'force'],

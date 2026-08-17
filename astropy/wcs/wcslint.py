@@ -1,7 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Script support for validating the WCS keywords in a FITS file.
-"""
 
 
 def main(args=None):

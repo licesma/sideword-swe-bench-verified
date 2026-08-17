@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains a helper function to fill erfa.astrom struct and a
-ScienceState, which allows to speed up coordinate transformations at the
-expense of accuracy.
-"""
 import warnings
 
 import numpy as np
@@ -25,24 +19,8 @@ __all__ = []
 
 
 class ErfaAstrom:
-    '''
-    The default provider for astrometry values.
-    A utility class to extract the necessary arguments for
-    erfa functions from frame attributes, call the corresponding
-    erfa functions and return the astrom object.
-    '''
     @staticmethod
     def apco(frame_or_coord):
-        '''
-        Wrapper for ``erfa.apco``, used in conversions AltAz <-> ICRS and CIRS <-> ICRS
-
-        Parameters
-        ----------
-        frame_or_coord : ``astropy.coordinates.BaseCoordinateFrame`` or ``astropy.coordinates.SkyCoord``
-            Frame or coordinate instance in the corresponding frame
-            for which to calculate the calculate the astrom values.
-            For this function, an AltAz or CIRS frame is expected.
-        '''
         lon, lat, height = frame_or_coord.location.to_geodetic('WGS84')
         obstime = frame_or_coord.obstime
 
@@ -53,9 +31,7 @@ class ErfaAstrom:
         era = erfa.era00(*get_jd12(obstime, 'ut1'))
         earth_pv, earth_heliocentric = prepare_earth_position_vel(obstime)
 
-        # refraction constants
         if hasattr(frame_or_coord, 'pressure'):
-            # this is an AltAz like frame. Calculate refraction
             refa, refb = erfa.refco(
                 frame_or_coord.pressure.to_value(u.hPa),
                 frame_or_coord.temperature.to_value(u.deg_C),
@@ -63,7 +39,6 @@ class ErfaAstrom:
                 frame_or_coord.obswl.to_value(u.micron)
             )
         else:
-            # This is not an AltAz frame, so don't bother computing refraction
             refa, refb = 0.0, 0.0
 
         return erfa.apco(
@@ -76,16 +51,6 @@ class ErfaAstrom:
 
     @staticmethod
     def apcs(frame_or_coord):
-        '''
-        Wrapper for ``erfa.apcs``, used in conversions GCRS <-> ICRS
-
-        Parameters
-        ----------
-        frame_or_coord : ``astropy.coordinates.BaseCoordinateFrame`` or ``astropy.coordinates.SkyCoord``
-            Frame or coordinate instance in the corresponding frame
-            for which to calculate the calculate the astrom values.
-            For this function, a GCRS frame is expected.
-        '''
         jd1_tt, jd2_tt = get_jd12(frame_or_coord.obstime, 'tt')
         obs_pv = pav2pv(
             frame_or_coord.obsgeoloc.get_xyz(xyz_axis=-1).value,
@@ -96,68 +61,40 @@ class ErfaAstrom:
 
     @staticmethod
     def apio(frame_or_coord):
-        '''
-        Slightly modified equivalent of ``erfa.apio``, used in conversions AltAz <-> CIRS.
-
-        Since we use a topocentric CIRS frame, we have dropped the steps needed to calculate
-        diurnal aberration.
-
-        Parameters
-        ----------
-        frame_or_coord : ``astropy.coordinates.BaseCoordinateFrame`` or ``astropy.coordinates.SkyCoord``
-            Frame or coordinate instance in the corresponding frame
-            for which to calculate the calculate the astrom values.
-            For this function, an AltAz frame is expected.
-        '''
-        # Calculate erfa.apio input parameters.
-        # TIO locator s'
         sp = erfa.sp00(*get_jd12(frame_or_coord.obstime, 'tt'))
 
-        # Earth rotation angle.
         theta = erfa.era00(*get_jd12(frame_or_coord.obstime, 'ut1'))
 
-        # Longitude and latitude in radians.
         lon, lat, height = frame_or_coord.location.to_geodetic('WGS84')
         elong = lon.to_value(u.radian)
         phi = lat.to_value(u.radian)
 
-        # Polar motion, rotated onto local meridian
         xp, yp = get_polar_motion(frame_or_coord.obstime)
 
-        # we need an empty astrom structure before we fill in the required sections
         astrom = np.zeros(frame_or_coord.obstime.shape, dtype=erfa.dt_eraASTROM)
 
-        # Form the rotation matrix, CIRS to apparent [HA,Dec].
         r = (rotation_matrix(elong, 'z', unit=u.radian)
              @ rotation_matrix(-yp, 'x', unit=u.radian)
              @ rotation_matrix(-xp, 'y', unit=u.radian)
              @ rotation_matrix(theta+sp, 'z', unit=u.radian))
 
-        # Solve for local Earth rotation angle.
         a = r[..., 0, 0]
         b = r[..., 0, 1]
         eral = np.arctan2(b, a)
         astrom['eral'] = eral
 
-        # Solve for polar motion [X,Y] with respect to local meridian.
         c = r[..., 0, 2]
         astrom['xpl'] = np.arctan2(c, np.sqrt(a*a+b*b))
         a = r[..., 1, 2]
         b = r[..., 2, 2]
         astrom['ypl'] = -np.arctan2(a, b)
 
-        # Adjusted longitude.
         astrom['along'] = erfa.anpm(eral - theta)
 
-        # Functions of latitude.
         astrom['sphi'] = np.sin(phi)
         astrom['cphi'] = np.cos(phi)
 
-        # Omit two steps that are zero for a geocentric observer:
-        # Observer's geocentric position and velocity (m, m/s, CIRS).
-        # Magnitude of diurnal aberration vector.
 
-        # Refraction constants.
         astrom['refa'], astrom['refb'] = erfa.refco(
             frame_or_coord.pressure.to_value(u.hPa),
             frame_or_coord.temperature.to_value(u.deg_C),
@@ -218,17 +155,8 @@ class ErfaAstromInterpolator(ErfaAstrom):
         self.mjd_resolution = time_resolution.to_value(u.day)
 
     def _get_support_points(self, obstime):
-        '''
-        Calculate support points for the interpolation.
-
-        We divide the MJD by the time resolution (as single float64 values),
-        and calculate ceil and floor.
-        Then we take the unique and sorted values and scale back to MJD.
-        This will create a sparse support for non-regular input obstimes.
-        '''
         mjd_scaled = np.ravel(obstime.mjd / self.mjd_resolution)
 
-        # unique already does sorting
         mjd_u = np.unique(np.concatenate([
             np.floor(mjd_scaled),
             np.ceil(mjd_scaled),
@@ -242,15 +170,8 @@ class ErfaAstromInterpolator(ErfaAstrom):
 
     @staticmethod
     def _prepare_earth_position_vel(support, obstime):
-        """
-        Calculate Earth's position and velocity.
-
-        Uses the coarser grid ``support`` to do the calculation, and interpolates
-        onto the finer grid ``obstime``.
-        """
         pv_support, heliocentric_support = prepare_earth_position_vel(support)
 
-        # do interpolation
         earth_pv = np.empty(obstime.shape, dtype=erfa.dt_pv)
         earth_heliocentric = np.empty(obstime.shape + (3,))
         for dim in range(3):
@@ -268,12 +189,6 @@ class ErfaAstromInterpolator(ErfaAstrom):
 
     @staticmethod
     def _get_c2i(support, obstime):
-        """
-        Calculate the Celestial-to-Intermediate rotation matrix.
-
-        Uses the coarser grid ``support`` to do the calculation, and interpolates
-        onto the finer grid ``obstime``.
-        """
         jd1_tt_support, jd2_tt_support = get_jd12(support, 'tt')
         c2i_support = erfa.c2i06a(jd1_tt_support, jd2_tt_support)
         c2i = np.empty(obstime.shape + (3, 3))
@@ -284,12 +199,6 @@ class ErfaAstromInterpolator(ErfaAstrom):
 
     @staticmethod
     def _get_cip(support, obstime):
-        """
-        Find the X, Y coordinates of the CIP and the CIO locator, s.
-
-        Uses the coarser grid ``support`` to do the calculation, and interpolates
-        onto the finer grid ``obstime``.
-        """
         jd1_tt_support, jd2_tt_support = get_jd12(support, 'tt')
         cip_support = get_cip(jd1_tt_support, jd2_tt_support)
         return tuple(
@@ -299,12 +208,6 @@ class ErfaAstromInterpolator(ErfaAstrom):
 
     @staticmethod
     def _get_polar_motion(support, obstime):
-        """
-        Find the two polar motion components in radians
-
-        Uses the coarser grid ``support`` to do the calculation, and interpolates
-        onto the finer grid ``obstime``.
-        """
         polar_motion_support = get_polar_motion(support)
         return tuple(
             np.interp(obstime.mjd, support.mjd, polar_motion_component)
@@ -312,23 +215,11 @@ class ErfaAstromInterpolator(ErfaAstrom):
         )
 
     def apco(self, frame_or_coord):
-        '''
-        Wrapper for ``erfa.apco``, used in conversions AltAz <-> ICRS and CIRS <-> ICRS
-
-        Parameters
-        ----------
-        frame_or_coord : ``astropy.coordinates.BaseCoordinateFrame`` or ``astropy.coordinates.SkyCoord``
-            Frame or coordinate instance in the corresponding frame
-            for which to calculate the calculate the astrom values.
-            For this function, an AltAz or CIRS frame is expected.
-        '''
         lon, lat, height = frame_or_coord.location.to_geodetic('WGS84')
         obstime = frame_or_coord.obstime
         support = self._get_support_points(obstime)
         jd1_tt, jd2_tt = get_jd12(obstime, 'tt')
 
-        # get the position and velocity arrays for the observatory.  Need to
-        # have xyz in last dimension, and pos/vel in one-but-last.
         earth_pv, earth_heliocentric = self._prepare_earth_position_vel(support, obstime)
 
         xp, yp = self._get_polar_motion(support, obstime)
@@ -336,9 +227,7 @@ class ErfaAstromInterpolator(ErfaAstrom):
         x, y, s = self._get_cip(support, obstime)
         era = erfa.era00(*get_jd12(obstime, 'ut1'))
 
-        # refraction constants
         if hasattr(frame_or_coord, 'pressure'):
-            # an AltAz like frame. Include refraction
             refa, refb = erfa.refco(
                 frame_or_coord.pressure.to_value(u.hPa),
                 frame_or_coord.temperature.to_value(u.deg_C),
@@ -346,7 +235,6 @@ class ErfaAstromInterpolator(ErfaAstrom):
                 frame_or_coord.obswl.to_value(u.micron)
             )
         else:
-            # a CIRS like frame - no refraction
             refa, refb = 0.0, 0.0
 
         return erfa.apco(
@@ -358,21 +246,9 @@ class ErfaAstromInterpolator(ErfaAstrom):
         )
 
     def apcs(self, frame_or_coord):
-        '''
-        Wrapper for ``erfa.apci``, used in conversions GCRS <-> ICRS
-
-        Parameters
-        ----------
-        frame_or_coord : ``astropy.coordinates.BaseCoordinateFrame`` or ``astropy.coordinates.SkyCoord``
-            Frame or coordinate instance in the corresponding frame
-            for which to calculate the calculate the astrom values.
-            For this function, a GCRS frame is expected.
-        '''
         obstime = frame_or_coord.obstime
         support = self._get_support_points(obstime)
 
-        # get the position and velocity arrays for the observatory.  Need to
-        # have xyz in last dimension, and pos/vel in one-but-last.
         earth_pv, earth_heliocentric = self._prepare_earth_position_vel(support, obstime)
         pv = pav2pv(
             frame_or_coord.obsgeoloc.get_xyz(xyz_axis=-1).value,
@@ -384,10 +260,6 @@ class ErfaAstromInterpolator(ErfaAstrom):
 
 
 class erfa_astrom(ScienceState):
-    """
-    ScienceState to select with astrom provider is used in
-    coordinate transformations.
-    """
 
     _value = ErfaAstrom()
 

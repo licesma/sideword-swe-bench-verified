@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 from numpy import sqrt
@@ -86,8 +85,6 @@ class wCDM(FLRW):
                          m_nu=m_nu, Ob0=Ob0, name=name, meta=meta)
         self.w0 = w0
 
-        # Please see :ref:`astropy-cosmology-fast-integrals` for discussion
-        # about what is being done here.
         if self._Tcmb0.value == 0:
             self._inv_efunc_scalar = scalar_inv_efuncs.wcdm_inv_efunc_norel
             self._inv_efunc_scalar_args = (self._Om0, self._Ode0, self._Ok0,
@@ -105,91 +102,24 @@ class wCDM(FLRW):
                                            self._nu_y_list, self._w0)
 
     def w(self, z):
-        r"""Returns dark energy equation of state at redshift ``z``.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        w : ndarray or float
-            The dark energy equation of state
-            Returns `float` if the input is scalar.
-
-        Notes
-        -----
-        The dark energy equation of state is defined as
-        :math:`w(z) = P(z)/\rho(z)`, where :math:`P(z)` is the pressure at
-        redshift z and :math:`\rho(z)` is the density at redshift z, both in
-        units where c=1. Here this is :math:`w(z) = w_0`.
-        """
         z = aszarr(z)
         return self._w0 * (np.ones(z.shape) if hasattr(z, "shape") else 1.0)
 
     def de_density_scale(self, z):
-        r"""Evaluates the redshift dependence of the dark energy density.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        I : ndarray or float
-            The scaling of the energy density of dark energy with redshift.
-            Returns `float` if the input is scalar.
-
-        Notes
-        -----
-        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
-        and in this case is given by
-        :math:`I = \left(1 + z\right)^{3\left(1 + w_0\right)}`
-        """
         return (aszarr(z) + 1.0) ** (3.0 * (1. + self._w0))
 
     def efunc(self, z):
-        """Function used to calculate H(z), the Hubble parameter.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        E : ndarray or float
-            The redshift scaling of the Hubble constant.
-            Returns `float` if the input is scalar.
-            Defined such that :math:`H(z) = H_0 E(z)`.
-        """
         Or = self._Ogamma0 + (self._Onu0 if not self._massivenu
                               else self._Ogamma0 * self.nu_relative_density(z))
-        zp1 = aszarr(z) + 1.0  # (converts z [unit] -> z [dimensionless])
+        zp1 = aszarr(z) + 1.0
 
         return sqrt(zp1 ** 2 * ((Or * zp1 + self._Om0) * zp1 + self._Ok0) +
                     self._Ode0 * zp1 ** (3. * (1. + self._w0)))
 
     def inv_efunc(self, z):
-        r"""Function used to calculate :math:`\frac{1}{H_z}`.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        E : ndarray or float
-            The inverse redshift scaling of the Hubble constant.
-            Returns `float` if the input is scalar.
-            Defined such that :math:`H_z = H_0 / E`.
-        """
         Or = self._Ogamma0 + (self._Onu0 if not self._massivenu
                               else self._Ogamma0 * self.nu_relative_density(z))
-        zp1 = aszarr(z) + 1.0  # (converts z [unit] -> z [dimensionless])
+        zp1 = aszarr(z) + 1.0
 
         return (zp1 ** 2 * ((Or * zp1 + self._Om0) * zp1 + self._Ok0) +
                 self._Ode0 * zp1 ** (3. * (1. + self._w0)))**(-0.5)
@@ -266,8 +196,6 @@ class FlatwCDM(FlatFLRWMixin, wCDM):
         super().__init__(H0=H0, Om0=Om0, Ode0=0.0, w0=w0, Tcmb0=Tcmb0,
                          Neff=Neff, m_nu=m_nu, Ob0=Ob0, name=name, meta=meta)
 
-        # Please see :ref:`astropy-cosmology-fast-integrals` for discussion
-        # about what is being done here.
         if self._Tcmb0.value == 0:
             self._inv_efunc_scalar = scalar_inv_efuncs.fwcdm_inv_efunc_norel
             self._inv_efunc_scalar_args = (self._Om0, self._Ode0,
@@ -285,44 +213,16 @@ class FlatwCDM(FlatFLRWMixin, wCDM):
                                            self._nu_y_list, self._w0)
 
     def efunc(self, z):
-        """Function used to calculate H(z), the Hubble parameter.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        E : ndarray or float
-            The redshift scaling of the Hubble constant.
-            Returns `float` if the input is scalar.
-            Defined such that :math:`H(z) = H_0 E(z)`.
-        """
         Or = self._Ogamma0 + (self._Onu0 if not self._massivenu
                               else self._Ogamma0 * self.nu_relative_density(z))
-        zp1 = aszarr(z) + 1.0  # (converts z [unit] -> z [dimensionless])
+        zp1 = aszarr(z) + 1.0
 
         return sqrt(zp1 ** 3 * (Or * zp1 + self._Om0) + self._Ode0 * zp1 ** (3.0 * (1 + self._w0)))
 
     def inv_efunc(self, z):
-        r"""Function used to calculate :math:`\frac{1}{H_z}`.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        E : ndarray or float
-            The inverse redshift scaling of the Hubble constant.
-            Returns `float` if the input is scalar.
-            Defined such that :math:`H(z) = H_0 E(z)`.
-        """
         Or = self._Ogamma0 + (self._Onu0 if not self._massivenu
                               else self._Ogamma0 * self.nu_relative_density(z))
-        zp1 = aszarr(z) + 1.0  # (converts z [unit] -> z [dimensionless])
+        zp1 = aszarr(z) + 1.0
 
         return (zp1 ** 3 * (Or * zp1 + self._Om0) +
                 self._Ode0 * zp1 ** (3. * (1. + self._w0)))**(-0.5)

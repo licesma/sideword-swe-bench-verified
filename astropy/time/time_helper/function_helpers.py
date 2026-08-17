@@ -1,14 +1,8 @@
-"""
-Helpers for overriding numpy functions in
-`~astropy.time.Time.__array_function__`.
-"""
 import numpy as np
 
 from astropy.units.quantity_helper.function_helpers import FunctionAssigner
 
-# TODO: Fill this in with functions that don't make sense for times
 UNSUPPORTED_FUNCTIONS = {}
-# Functions that return the final result of the numpy function
 CUSTOM_FUNCTIONS = {}
 
 custom_functions = FunctionAssigner(CUSTOM_FUNCTIONS)

@@ -1,25 +1,13 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This file contains routines to verify the correctness of UCD strings.
-"""
 
 
-# STDLIB
 import re
 
-# LOCAL
 from astropy.utils import data
 
 __all__ = ['parse_ucd', 'check_ucd']
 
 
 class UCDWords:
-    """
-    Manages a list of acceptable UCD words.
-
-    Works by reading in a data file exactly as provided by IVOA.  This
-    file resides in data/ucd1p-words.txt.
-    """
 
     def __init__(self):
         self._primary = set()
@@ -40,28 +28,15 @@ class UCDWords:
                 self._capitalization[name_lower] = name
 
     def is_primary(self, name):
-        """
-        Returns True if *name* is a valid primary name.
-        """
         return name.lower() in self._primary
 
     def is_secondary(self, name):
-        """
-        Returns True if *name* is a valid secondary name.
-        """
         return name.lower() in self._secondary
 
     def get_description(self, name):
-        """
-        Returns the official English description of the given UCD
-        *name*.
-        """
         return self._descriptions[name.lower()]
 
     def normalize_capitalization(self, name):
-        """
-        Returns the standard capitalization form of the given name.
-        """
         return self._capitalization[name.lower()]
 
 
@@ -69,38 +44,6 @@ _ucd_singleton = None
 
 
 def parse_ucd(ucd, check_controlled_vocabulary=False, has_colon=False):
-    """
-    Parse the UCD into its component parts.
-
-    Parameters
-    ----------
-    ucd : str
-        The UCD string
-
-    check_controlled_vocabulary : bool, optional
-        If `True`, then each word in the UCD will be verified against
-        the UCD1+ controlled vocabulary, (as required by the VOTable
-        specification version 1.2), otherwise not.
-
-    has_colon : bool, optional
-        If `True`, the UCD may contain a colon (as defined in earlier
-        versions of the standard).
-
-    Returns
-    -------
-    parts : list
-        The result is a list of tuples of the form:
-
-            (*namespace*, *word*)
-
-        If no namespace was explicitly specified, *namespace* will be
-        returned as ``'ivoa'`` (i.e., the default namespace).
-
-    Raises
-    ------
-    ValueError
-        if *ucd* is invalid
-    """
     global _ucd_singleton
     if _ucd_singleton is None:
         _ucd_singleton = UCDWords()
@@ -158,27 +101,6 @@ def parse_ucd(ucd, check_controlled_vocabulary=False, has_colon=False):
 
 
 def check_ucd(ucd, check_controlled_vocabulary=False, has_colon=False):
-    """
-    Returns False if *ucd* is not a valid `unified content descriptor`_.
-
-    Parameters
-    ----------
-    ucd : str
-        The UCD string
-
-    check_controlled_vocabulary : bool, optional
-        If `True`, then each word in the UCD will be verified against
-        the UCD1+ controlled vocabulary, (as required by the VOTable
-        specification version 1.2), otherwise not.
-
-    has_colon : bool, optional
-        If `True`, the UCD may contain a colon (as defined in earlier
-        versions of the standard).
-
-    Returns
-    -------
-    valid : bool
-    """
     if ucd is None:
         return True
 

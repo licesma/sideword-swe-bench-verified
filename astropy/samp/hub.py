@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 
 import copy
@@ -31,79 +30,14 @@ __doctest_skip__ = ['.', 'SAMPHubServer.*']
 
 
 class SAMPHubServer:
-    """
-    SAMP Hub Server.
-
-    Parameters
-    ----------
-    secret : str, optional
-        The secret code to use for the SAMP lockfile. If none is is specified,
-        the :func:`uuid.uuid1` function is used to generate one.
-
-    addr : str, optional
-        Listening address (or IP). This defaults to 127.0.0.1 if the internet
-        is not reachable, otherwise it defaults to the host name.
-
-    port : int, optional
-        Listening XML-RPC server socket port. If left set to 0 (the default),
-        the operating system will select a free port.
-
-    lockfile : str, optional
-        Custom lockfile name.
-
-    timeout : int, optional
-        Hub inactivity timeout. If ``timeout > 0`` then the Hub automatically
-        stops after an inactivity period longer than ``timeout`` seconds. By
-        default ``timeout`` is set to 0 (Hub never expires).
-
-    client_timeout : int, optional
-        Client inactivity timeout. If ``client_timeout > 0`` then the Hub
-        automatically unregisters the clients which result inactive for a
-        period longer than ``client_timeout`` seconds. By default
-        ``client_timeout`` is set to 0 (clients never expire).
-
-    mode : str, optional
-        Defines the Hub running mode. If ``mode`` is ``'single'`` then the Hub
-        runs using the standard ``.samp`` lock-file, having a single instance
-        for user desktop session. Otherwise, if ``mode`` is ``'multiple'``,
-        then the Hub runs using a non-standard lock-file, placed in
-        ``.samp-1`` directory, of the form ``samp-hub-<UUID>``, where
-        ``<UUID>`` is a unique UUID assigned to the hub.
-
-    label : str, optional
-        A string used to label the Hub with a human readable name. This string
-        is written in the lock-file assigned to the ``hub.label`` token.
-
-    web_profile : bool, optional
-        Enables or disables the Web Profile support.
-
-    web_profile_dialog : class, optional
-        Allows a class instance to be specified using ``web_profile_dialog``
-        to replace the terminal-based message with e.g. a GUI pop-up. Two
-        `queue.Queue` instances will be added to the instance as attributes
-        ``queue_request`` and ``queue_result``. When a request is received via
-        the ``queue_request`` queue, the pop-up should be displayed, and a
-        value of `True` or `False` should be added to ``queue_result``
-        depending on whether the user accepted or refused the connection.
-
-    web_port : int, optional
-        The port to use for web SAMP. This should not be changed except for
-        testing purposes, since web SAMP should always use port 21012.
-
-    pool_size : int, optional
-        The number of socket connections opened to communicate with the
-        clients.
-    """
 
     def __init__(self, secret=None, addr=None, port=0, lockfile=None,
                  timeout=0, client_timeout=0, mode='single', label="",
                  web_profile=True, web_profile_dialog=None, web_port=21012,
                  pool_size=20):
 
-        # Generate random ID for the hub
         self._id = str(uuid.uuid1())
 
-        # General settings
         self._is_running = False
         self._customlockfilename = lockfile
         self._lockfile = None
@@ -115,7 +49,6 @@ class SAMPHubServer:
         self._client_timeout = client_timeout
         self._pool_size = pool_size
 
-        # Web profile specific attributes
         self._web_profile = web_profile
         self._web_profile_dialog = web_profile_dialog
         self._web_port = web_port
@@ -135,7 +68,6 @@ class SAMPHubServer:
             except OSError:
                 self._host_name = "127.0.0.1"
 
-        # Threading stuff
         self._thread_lock = threading.Lock()
         self._thread_run = None
         self._thread_hub_timeout = None
@@ -143,59 +75,38 @@ class SAMPHubServer:
 
         self._launched_threads = []
 
-        # Variables for timeout testing:
         self._last_activity_time = None
         self._client_activity_time = {}
 
-        # Hub message id counter, used to create hub msg ids
         self._hub_msg_id_counter = 0
 
-        # Hub secret code
         self._hub_secret_code_customized = secret
         self._hub_secret = self._create_secret_code()
 
-        # Hub public id (as SAMP client)
         self._hub_public_id = ""
 
-        # Client ids
-        # {private_key: (public_id, timestamp)}
         self._private_keys = {}
 
-        # Metadata per client
-        # {private_key: metadata}
         self._metadata = {}
 
-        # List of subscribed clients per MType
-        # {mtype: private_key list}
         self._mtype2ids = {}
 
-        # List of subscribed MTypes per client
-        # {private_key: mtype list}
         self._id2mtypes = {}
 
-        # List of XML-RPC addresses per client
-        # {public_id: (XML-RPC address, ServerProxyPool instance)}
         self._xmlrpc_endpoints = {}
 
-        # Synchronous message id heap
         self._sync_msg_ids_heap = {}
 
-        # Public ids counter
         self._client_id_counter = -1
 
     @property
     def id(self):
-        """
-        The unique hub ID.
-        """
         return self._id
 
     def _register_standard_api(self, server):
-        # Standard Profile only operations
         server.register_function(self._ping, 'samp.hub.ping')
         server.register_function(self._set_xmlrpc_callback, 'samp.hub.setXmlrpcCallback')
 
-        # Standard API operations
         server.register_function(self._register, 'samp.hub.register')
         server.register_function(self._unregister, 'samp.hub.unregister')
         server.register_function(self._declare_metadata, 'samp.hub.declareMetadata')
@@ -212,7 +123,6 @@ class SAMPHubServer:
         server.register_function(self._reply, 'samp.hub.reply')
 
     def _register_web_profile_api(self, server):
-        # Web Profile methods like Standard Profile
         server.register_function(self._ping, 'samp.webhub.ping')
         server.register_function(self._unregister, 'samp.webhub.unregister')
         server.register_function(self._declare_metadata, 'samp.webhub.declareMetadata')
@@ -228,7 +138,6 @@ class SAMPHubServer:
         server.register_function(self._call_and_wait, 'samp.webhub.callAndWait')
         server.register_function(self._reply, 'samp.webhub.reply')
 
-        # Methods particularly for Web Profile
         server.register_function(self._web_profile_register, 'samp.webhub.register')
         server.register_function(self._web_profile_allowReverseCallbacks, 'samp.webhub.allowReverseCallbacks')
         server.register_function(self._web_profile_pullCallbacks, 'samp.webhub.pullCallbacks')
@@ -252,7 +161,6 @@ class SAMPHubServer:
         self._web_profile_requests_semaphore = queue.Queue(1)
 
         if self._web_profile_dialog is not None:
-            # TODO: Some sort of duck-typing on the web_profile_dialog object
             self._web_profile_dialog.queue_request = \
                     self._web_profile_requests_queue
             self._web_profile_dialog.queue_result = \
@@ -271,14 +179,12 @@ class SAMPHubServer:
                         "Hub with Web Profile support.".format(self._web_port),
                         SAMPWarning)
             self._web_profile = False
-            # Cleanup
             self._web_profile_requests_queue = None
             self._web_profile_requests_result = None
             self._web_profile_requests_semaphore = None
 
     def _launch_thread(self, group=None, target=None, name=None, args=None):
 
-        # Remove inactive threads
         remove = []
         for t in self._launched_threads:
             if not t.is_alive():
@@ -286,11 +192,9 @@ class SAMPHubServer:
         for t in remove:
             self._launched_threads.remove(t)
 
-        # Start new thread
         t = threading.Thread(group=group, target=target, name=name, args=args)
         t.start()
 
-        # Add to list of launched threads
         self._launched_threads.append(t)
 
     def _join_launched_threads(self, timeout=None):
@@ -304,7 +208,7 @@ class SAMPHubServer:
 
         last = time.time()
         while self._is_running:
-            time.sleep(0.05)  # keep this small to check _is_running often
+            time.sleep(0.05)
             now = time.time()
             if now - last > 1.:
                 with self._thread_lock:
@@ -323,7 +227,7 @@ class SAMPHubServer:
 
         last = time.time()
         while self._is_running:
-            time.sleep(0.05)  # keep this small to check _is_running often
+            time.sleep(0.05)
             now = time.time()
             if now - last > 1.:
                 for private_key in self._client_activity_time.keys():
@@ -364,20 +268,6 @@ class SAMPHubServer:
                                      "x-samp.query.by-meta": {}})
 
     def start(self, wait=False):
-        """
-        Start the current SAMP Hub instance and create the lock file. Hub
-        start-up can be blocking or non blocking depending on the ``wait``
-        parameter.
-
-        Parameters
-        ----------
-        wait : bool
-            If `True` then the Hub process is joined with the caller, blocking
-            the code flow. Usually `True` option is used to run a stand-alone
-            Hub in an executable script. If `False` (default), then the Hub
-            process runs in a separated thread. `False` is usually used in a
-            Python shell.
-        """
 
         if self._is_running:
             raise SAMPHubError("Hub is already running")
@@ -407,19 +297,14 @@ class SAMPHubServer:
 
     @property
     def params(self):
-        """
-        The hub parameters (which are written to the logfile)
-        """
 
         params = {}
 
-        # Keys required by standard profile
 
         params['samp.secret'] = self._hub_secret
         params['samp.hub.xmlrpc.url'] = self._url
         params['samp.profile.version'] = __profile_version__
 
-        # Custom keys
 
         params['hub.id'] = self.id
         params['hub.label'] = self._label or f"Hub {self.id}"
@@ -461,9 +346,6 @@ class SAMPHubServer:
             return str(uuid.uuid1())
 
     def stop(self):
-        """
-        Stop the current SAMP Hub instance and delete the lock file.
-        """
 
         if not self._is_running:
             return
@@ -480,8 +362,6 @@ class SAMPHubServer:
                 os.remove(self._lockfile)
         self._lockfile = None
 
-        # Reset variables
-        # TODO: What happens if not all threads are stopped after timeout?
         self._join_all_threads(timeout=10.)
 
         self._hub_msg_id_counter = 0
@@ -497,9 +377,6 @@ class SAMPHubServer:
         log.info("Hub stopped.")
 
     def _join_all_threads(self, timeout=None):
-        # In some cases, ``stop`` may be called from some of the sub-threads,
-        # so we just need to make sure that we don't try and shut down the
-        # calling thread.
         current_thread = threading.current_thread()
         if self._thread_run is not current_thread:
             self._thread_run.join(timeout=timeout)
@@ -518,13 +395,6 @@ class SAMPHubServer:
 
     @property
     def is_running(self):
-        """Return an information concerning the Hub running status.
-
-        Returns
-        -------
-        running : bool
-            Is the hub running?
-        """
         return self._is_running
 
     def _serve_forever(self):
@@ -542,8 +412,6 @@ class SAMPHubServer:
 
             if self._web_profile:
 
-                # We now check if there are any connection requests from the
-                # web profile, and if so, we initialize the pop-up.
                 if self._web_profile_dialog is None:
                     try:
                         request = self._web_profile_requests_queue.get_nowait()
@@ -552,8 +420,6 @@ class SAMPHubServer:
                     else:
                         web_profile_text_dialog(request, self._web_profile_requests_result)
 
-                # We now check for requests over the web profile socket, and we
-                # also update the pop-up in case there are any changes.
                 try:
                     read_ready = select.select([self._web_profile_server.socket], [], [], 0.01)[0]
                 except OSError as exc:
@@ -583,7 +449,6 @@ class SAMPHubServer:
             if mtype in self._mtype2ids:
                 public_id = self._private_keys[private_key][0]
                 for key in self._mtype2ids[mtype]:
-                    # if key != private_key:
                     self._notify(self._hub_private_key,
                                  self._private_keys[key][0],
                                  {"samp.mtype": "samp.hub.event.register",
@@ -607,7 +472,6 @@ class SAMPHubServer:
             if mtype in self._mtype2ids:
                 public_id = self._private_keys[private_key][0]
                 for key in self._mtype2ids[mtype]:
-                    # if key != private_key:
                     self._notify(self._hub_private_key,
                                  self._private_keys[key][0],
                                  {"samp.mtype": "samp.hub.event.metadata",
@@ -669,7 +533,6 @@ class SAMPHubServer:
                     (xmlrpc_addr, _HubAsClient(self._hub_as_client_request_handler))
                 return ""
 
-            # Dictionary stored with the public id
 
             log.debug(f"set_xmlrpc_callback: {private_key} {xmlrpc_addr}")
 
@@ -704,7 +567,6 @@ class SAMPHubServer:
         if secret == self._hub_secret:
             return self._perform_standard_register()
         else:
-            # return {"samp.self-id": "", "samp.private-key": "", "samp.hub-id": ""}
             raise SAMPProxyError(7, "Bad secret code")
 
     def _get_new_ids(self):
@@ -794,7 +656,6 @@ class SAMPHubServer:
             log.debug("declare_subscriptions: private-key = {} mtypes = {}"
                       .format(private_key, str(mtypes)))
 
-            # remove subscription to previous mtypes
             if private_key in self._id2mtypes:
 
                 prev_mtypes = self._id2mtypes[private_key]
@@ -802,12 +663,11 @@ class SAMPHubServer:
                 for mtype in prev_mtypes:
                     try:
                         self._mtype2ids[mtype].remove(private_key)
-                    except ValueError:  # private_key is not in list
+                    except ValueError:
                         pass
 
             self._id2mtypes[private_key] = copy.deepcopy(mtypes)
 
-            # remove duplicated MType for wildcard overwriting
             original_mtypes = copy.deepcopy(mtypes)
 
             for mtype in original_mtypes:
@@ -1120,10 +980,6 @@ class SAMPHubServer:
             raise SAMPProxyError(5, f"Private-key {private_key} expired or invalid.")
 
     def _reply(self, private_key, msg_id, response):
-        """
-        The main method that gets called for replying. This starts up an
-        asynchronous reply thread and returns.
-        """
         self._update_last_activity_time(private_key)
         if private_key in self._private_keys:
             self._launch_thread(target=self._reply_, args=(private_key, msg_id,
@@ -1166,20 +1022,6 @@ class SAMPHubServer:
                           SAMPWarning)
 
     def _retry_method(self, recipient_private_key, recipient_public_id, samp_method_name, arg_params):
-        """
-        This method is used to retry a SAMP call several times.
-
-        Parameters
-        ----------
-        recipient_private_key
-            The private key of the receiver of the call
-        recipient_public_key
-            The public key of the receiver of the call
-        samp_method_name : str
-            The name of the SAMP method to call
-        arg_params : tuple
-            Any additional arguments to be passed to the SAMP method
-        """
 
         if recipient_private_key is None:
             raise SAMPHubError("Invalid client ID")
@@ -1197,14 +1039,12 @@ class SAMPHubServer:
                 if (self._web_profile and
                     recipient_private_key in self._web_profile_callbacks):
 
-                    # Web Profile
                     callback = {"samp.methodName": samp_method_name,
                                 "samp.params": arg_params}
                     self._web_profile_callbacks[recipient_private_key].put(callback)
 
                 else:
 
-                    # Standard Profile
                     hub = self._xmlrpc_endpoints[recipient_public_id][1]
                     getattr(hub.samp.client, samp_method_name)(recipient_private_key, *arg_params)
 
@@ -1216,7 +1056,6 @@ class SAMPHubServer:
             else:
                 return
 
-        # If we are here, then the above attempts failed
         error_message = samp_method_name + " failed after " + str(conf.n_retries) + " attempts"
         raise SAMPHubError(error_message)
 
@@ -1281,20 +1120,15 @@ class SAMPHubServer:
             origin = "unknown"
 
         if isinstance(identity_info, dict):
-            # an old version of the protocol provided just a string with the app name
             if "samp.name" not in identity_info:
                 raise SAMPProxyError(403, "Request of registration rejected "
                                           "by the Hub (application name not "
                                           "provided).")
 
-        # Red semaphore for the other threads
         self._web_profile_requests_semaphore.put("wait")
-        # Set the request to be displayed for the current thread
         self._web_profile_requests_queue.put((identity_info, client_address,
                                               origin))
-        # Get the popup dialogue response
         response = self._web_profile_requests_result.get()
-        # OK, semaphore green
         self._web_profile_requests_semaphore.get()
 
         if response:
@@ -1337,41 +1171,16 @@ class SAMPHubServer:
 
 
 class WebProfileDialog:
-    """
-    A base class to make writing Web Profile GUI consent dialogs
-    easier.
-
-    The concrete class must:
-
-        1) Poll ``handle_queue`` periodically, using the timer services
-           of the GUI's event loop.  This function will call
-           ``self.show_dialog`` when a request requires authorization.
-           ``self.show_dialog`` will be given the arguments:
-
-              - ``samp_name``: The name of the application making the request.
-
-              - ``details``: A dictionary of details about the client
-                making the request.
-
-              - ``client``: A hostname, port pair containing the client
-                address.
-
-              - ``origin``: A string containing the origin of the
-                request.
-
-        2) Call ``consent`` or ``reject`` based on the user's response to
-           the dialog.
-    """
 
     def handle_queue(self):
         try:
             request = self.queue_request.get_nowait()
-        except queue.Empty:  # queue is set but empty
+        except queue.Empty:
             pass
-        except AttributeError:  # queue has not been set yet
+        except AttributeError:
             pass
         else:
-            if isinstance(request[0], str):  # To support the old protocol version
+            if isinstance(request[0], str):
                 samp_name = request[0]
             else:
                 samp_name = request[0]["samp.name"]

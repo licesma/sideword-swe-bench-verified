@@ -1,12 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains convenience functions for coordinate-related functionality.
-
-This is generally just wrapping around the object-oriented coordinates
-framework, but it is useful for some users who are used to more functional
-interfaces.
-"""
 
 import warnings
 from collections.abc import Sequence
@@ -28,40 +20,6 @@ __all__ = ['cartesian_to_spherical', 'spherical_to_cartesian', 'get_sun',
 
 
 def cartesian_to_spherical(x, y, z):
-    """
-    Converts 3D rectangular cartesian coordinates to spherical polar
-    coordinates.
-
-    Note that the resulting angles are latitude/longitude or
-    elevation/azimuthal form.  I.e., the origin is along the equator
-    rather than at the north pole.
-
-    .. note::
-        This function simply wraps functionality provided by the
-        `~astropy.coordinates.CartesianRepresentation` and
-        `~astropy.coordinates.SphericalRepresentation` classes.  In general,
-        for both performance and readability, we suggest using these classes
-        directly.  But for situations where a quick one-off conversion makes
-        sense, this function is provided.
-
-    Parameters
-    ----------
-    x : scalar, array-like, or `~astropy.units.Quantity`
-        The first Cartesian coordinate.
-    y : scalar, array-like, or `~astropy.units.Quantity`
-        The second Cartesian coordinate.
-    z : scalar, array-like, or `~astropy.units.Quantity`
-        The third Cartesian coordinate.
-
-    Returns
-    -------
-    r : `~astropy.units.Quantity`
-        The radial coordinate (in the same units as the inputs).
-    lat : `~astropy.units.Quantity` ['angle']
-        The latitude in radians
-    lon : `~astropy.units.Quantity` ['angle']
-        The longitude in radians
-    """
     if not hasattr(x, 'unit'):
         x = x * u.dimensionless_unscaled
     if not hasattr(y, 'unit'):
@@ -76,39 +34,6 @@ def cartesian_to_spherical(x, y, z):
 
 
 def spherical_to_cartesian(r, lat, lon):
-    """
-    Converts spherical polar coordinates to rectangular cartesian
-    coordinates.
-
-    Note that the input angles should be in latitude/longitude or
-    elevation/azimuthal form.  I.e., the origin is along the equator
-    rather than at the north pole.
-
-    .. note::
-        This is a low-level function used internally in
-        `astropy.coordinates`.  It is provided for users if they really
-        want to use it, but it is recommended that you use the
-        `astropy.coordinates` coordinate systems.
-
-    Parameters
-    ----------
-    r : scalar, array-like, or `~astropy.units.Quantity`
-        The radial coordinate (in the same units as the inputs).
-    lat : scalar, array-like, or `~astropy.units.Quantity` ['angle']
-        The latitude (in radians if array or scalar)
-    lon : scalar, array-like, or `~astropy.units.Quantity` ['angle']
-        The longitude (in radians if array or scalar)
-
-    Returns
-    -------
-    x : float or array
-        The first cartesian coordinate.
-    y : float or array
-        The second cartesian coordinate.
-    z : float or array
-        The third cartesian coordinate.
-
-    """
     if not hasattr(r, 'unit'):
         r = r * u.dimensionless_unscaled
     if not hasattr(lat, 'unit'):
@@ -123,38 +48,11 @@ def spherical_to_cartesian(r, lat, lon):
 
 
 def get_sun(time):
-    """
-    Determines the location of the sun at a given time (or times, if the input
-    is an array `~astropy.time.Time` object), in geocentric coordinates.
-
-    Parameters
-    ----------
-    time : `~astropy.time.Time`
-        The time(s) at which to compute the location of the sun.
-
-    Returns
-    -------
-    newsc : `~astropy.coordinates.SkyCoord`
-        The location of the sun as a `~astropy.coordinates.SkyCoord` in the
-        `~astropy.coordinates.GCRS` frame.
-
-    Notes
-    -----
-    The algorithm for determining the sun/earth relative position is based
-    on the simplified version of VSOP2000 that is part of ERFA. Compared to
-    JPL's ephemeris, it should be good to about 4 km (in the Sun-Earth
-    vector) from 1900-2100 C.E., 8 km for the 1800-2200 span, and perhaps
-    250 km over the 1000-3000.
-
-    """
     earth_pv_helio, earth_pv_bary = erfa.epv00(*get_jd12(time, 'tdb'))
 
-    # We have to manually do aberration because we're outputting directly into
-    # GCRS
     earth_p = earth_pv_helio['p']
     earth_v = earth_pv_bary['v']
 
-    # convert barycentric velocity to units of c, but keep as array for passing in to erfa
     earth_v /= c.to_value(u.au/u.d)
 
     dsun = np.sqrt(np.sum(earth_p**2, axis=-1))
@@ -168,43 +66,13 @@ def get_sun(time):
     return SkyCoord(cartrep, frame=GCRS(obstime=time))
 
 
-# global dictionary that caches repeatedly-needed info for get_constellation
 _constellation_data = {}
 
 
 def get_constellation(coord, short_name=False, constellation_list='iau'):
-    """
-    Determines the constellation(s) a given coordinate object contains.
-
-    Parameters
-    ----------
-    coord : coordinate-like
-        The object to determine the constellation of.
-    short_name : bool
-        If True, the returned names are the IAU-sanctioned abbreviated
-        names.  Otherwise, full names for the constellations are used.
-    constellation_list : str
-        The set of constellations to use.  Currently only ``'iau'`` is
-        supported, meaning the 88 "modern" constellations endorsed by the IAU.
-
-    Returns
-    -------
-    constellation : str or string array
-        If ``coords`` contains a scalar coordinate, returns the name of the
-        constellation.  If it is an array coordinate object, it returns an array
-        of names.
-
-    Notes
-    -----
-    To determine which constellation a point on the sky is in, this precesses
-    to B1875, and then uses the Delporte boundaries of the 88 modern
-    constellations, as tabulated by
-    `Roman 1987 <http://cdsarc.u-strasbg.fr/viz-bin/Cat?VI/42>`_.
-    """
     if constellation_list != 'iau':
         raise ValueError("only 'iau' us currently supported for constellation_list")
 
-    # read the data files and cache them if they haven't been already
     if not _constellation_data:
         cdata = data.get_pkg_data_contents('data/constellation_data_roman87.dat')
         ctable = ascii.read(cdata, names=['ral', 'rau', 'decl', 'name'])
@@ -221,12 +89,6 @@ def get_constellation(coord, short_name=False, constellation_list='iau'):
 
     isscalar = coord.isscalar
 
-    # if it is geocentric, we reproduce the frame but with the 1875 equinox,
-    # which is where the constellations are defined
-    # this yields a "dubious year" warning because ERFA considers the year 1875
-    # "dubious", probably because UTC isn't well-defined then and precession
-    # models aren't precisely calibrated back to then.  But it's plenty
-    # sufficient for constellations
     with warnings.catch_warnings():
         warnings.simplefilter('ignore', erfa.ErfaWarning)
         constel_coord = coord.transform_to(PrecessedGeocentric(equinox='B1875'))
@@ -239,7 +101,7 @@ def get_constellation(coord, short_name=False, constellation_list='iau'):
 
     constellidx = -np.ones(len(rah), dtype=int)
 
-    notided = constellidx == -1  # should be all
+    notided = constellidx == -1
     for i, row in enumerate(ctable):
         msk = (row['ral'] < rah) & (rah < row['rau']) & (decd > row['decl'])
         constellidx[notided & msk] = i
@@ -261,14 +123,9 @@ def get_constellation(coord, short_name=False, constellation_list='iau'):
 
 
 def _concatenate_components(reps_difs, names):
-    """ Helper function for the concatenate function below. Gets and
-    concatenates all of the individual components for an iterable of
-    representations or differentials.
-    """
     values = []
     for name in names:
         unit0 = getattr(reps_difs[0], name).unit
-        # Go via to_value because np.concatenate doesn't work with Quantity
         data_vals = [getattr(x, name).to_value(unit0) for x in reps_difs]
         concat_vals = np.concatenate(np.atleast_1d(*data_vals))
         concat_vals = concat_vals << unit0
@@ -278,38 +135,14 @@ def _concatenate_components(reps_difs, names):
 
 
 def concatenate_representations(reps):
-    """
-    Combine multiple representation objects into a single instance by
-    concatenating the data in each component.
-
-    Currently, all of the input representations have to be the same type. This
-    properly handles differential or velocity data, but all input objects must
-    have the same differential object type as well.
-
-    Parameters
-    ----------
-    reps : sequence of `~astropy.coordinates.BaseRepresentation`
-        The objects to concatenate
-
-    Returns
-    -------
-    rep : `~astropy.coordinates.BaseRepresentation` subclass instance
-        A single representation object with its data set to the concatenation of
-        all the elements of the input sequence of representations.
-
-    """
     if not isinstance(reps, (Sequence, np.ndarray)):
         raise TypeError('Input must be a list or iterable of representation '
                         'objects.')
 
-    # First, validate that the representations are the same, and
-    # concatenate all of the positional data:
     rep_type = type(reps[0])
     if any(type(r) != rep_type for r in reps):
         raise TypeError('Input representations must all have the same type.')
 
-    # Construct the new representation with the concatenated data from the
-    # representations passed in
     values = _concatenate_components(reps,
                                      rep_type.attr_classes.keys())
     new_rep = rep_type(*values)
@@ -337,38 +170,15 @@ def concatenate_representations(reps):
 
 
 def concatenate(coords):
-    """
-    Combine multiple coordinate objects into a single
-    `~astropy.coordinates.SkyCoord`.
-
-    "Coordinate objects" here mean frame objects with data,
-    `~astropy.coordinates.SkyCoord`, or representation objects.  Currently,
-    they must all be in the same frame, but in a future version this may be
-    relaxed to allow inhomogeneous sequences of objects.
-
-    Parameters
-    ----------
-    coords : sequence of coordinate-like
-        The objects to concatenate
-
-    Returns
-    -------
-    cskycoord : SkyCoord
-        A single sky coordinate with its data set to the concatenation of all
-        the elements in ``coords``
-    """
     if getattr(coords, 'isscalar', False) or not isiterable(coords):
         raise TypeError('The argument to concatenate must be iterable')
 
     scs = [SkyCoord(coord, copy=False) for coord in coords]
 
-    # Check that all frames are equivalent
     for sc in scs[1:]:
         if not sc.is_equivalent_frame(scs[0]):
             raise ValueError("All inputs must have equivalent frames: "
                              "{} != {}".format(sc, scs[0]))
 
-    # TODO: this can be changed to SkyCoord.from_representation() for a speed
-    # boost when we switch to using classmethods
     return SkyCoord(concatenate_representations([c.data for c in coords]),
                     frame=scs[0].frame)

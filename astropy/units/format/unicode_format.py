@@ -1,8 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-Handles the "Unicode" unit format.
-"""
 
 
 from . import console, utils
@@ -57,8 +53,6 @@ class Unicode(console.Console):
             '9': '⁹',
             '-': '⁻',
             '−': '⁻',
-            # This is actually a "raised omission bracket", but it's
-            # the closest thing I could find to a superscript solidus.
             '/': '⸍',
             }
         output = []

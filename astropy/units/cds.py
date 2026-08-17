@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 """
 This package defines units used in the CDS format, both the units
@@ -26,9 +25,7 @@ _ns = globals()
 
 
 def _initialize_module():
-    """Initialize CDS units module."""
 
-    # Local imports to avoid polluting top-level namespace
     import numpy as np
 
     from astropy import units as u
@@ -36,15 +33,10 @@ def _initialize_module():
 
     from . import core
 
-    # The CDS format also supports power-of-2 prefixes as defined here:
-    # http://physics.nist.gov/cuu/Units/binary.html
     prefixes = core.si_prefixes + core.binary_prefixes
 
-    # CDS only uses the short prefixes
     prefixes = [(short, short, factor) for (short, long, factor) in prefixes]
 
-    # The following units are defined in alphabetical order, directly from
-    # here: https://vizier.u-strasbg.fr/viz-bin/Unit
 
     mapping = [
         (['A'], u.A, "Ampere"),
@@ -151,9 +143,6 @@ def _initialize_module():
                   doc="dimensionless and unscaled", namespace=_ns)
     core.def_unit(['%'], u.percent,
                   doc="percent", namespace=_ns)
-    # The Vizier "standard" defines this in units of "kg s-3", but
-    # that may not make a whole lot of sense, so here we just define
-    # it as its own new disconnected unit.
     core.def_unit(['Crab'], prefixes=prefixes, namespace=_ns,
                   doc="Crab (X-ray) flux")
 
@@ -161,11 +150,7 @@ def _initialize_module():
 _initialize_module()
 
 
-###########################################################################
-# DOCSTRING
 
-# This generates a docstring for this module that describes all of the
-# standard units defined here.
 from .utils import generate_unit_summary as _generate_unit_summary
 
 if __doc__ is not None:
@@ -173,17 +158,6 @@ if __doc__ is not None:
 
 
 def enable():
-    """
-    Enable CDS units so they appear in results of
-    `~astropy.units.UnitBase.find_equivalent_units` and
-    `~astropy.units.UnitBase.compose`.  This will disable
-    all of the "default" `astropy.units` units, since there
-    are some namespace clashes between the two.
-
-    This may be used with the ``with`` statement to enable CDS
-    units only temporarily.
-    """
-    # Local imports to avoid cyclical import and polluting namespace
     import inspect
 
     from .core import set_enabled_units

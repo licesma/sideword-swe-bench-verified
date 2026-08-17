@@ -1,13 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""An extensible ASCII table reader and writer.
-
-basic.py:
-  Basic table read / write functionality for simple character
-  delimited files with various options for column header definition.
-
-:Copyright: Smithsonian Astrophysical Observatory (2011)
-:Author: Tom Aldcroft (aldcroft@head.cfa.harvard.edu)
-"""
 
 
 import re
@@ -16,24 +6,12 @@ from . import core
 
 
 class BasicHeader(core.BaseHeader):
-    """
-    Basic table Header Reader
-
-    Set a few defaults for common ascii table formats
-    (start at line 0, comments begin with ``#`` and possibly white space)
-    """
     start_line = 0
     comment = r'\s*#'
     write_comment = '# '
 
 
 class BasicData(core.BaseData):
-    """
-    Basic table Data Reader
-
-    Set a few defaults for common ascii table formats
-    (start at line 1, comments begin with ``#`` and possibly white space)
-    """
     start_line = 1
     comment = r'\s*#'
     write_comment = '# '
@@ -64,21 +42,10 @@ class Basic(core.BaseReader):
 
 
 class NoHeaderHeader(BasicHeader):
-    """
-    Reader for table header without a header
-
-    Set the start of header line number to `None`, which tells the basic
-    reader there is no header line.
-    """
     start_line = None
 
 
 class NoHeaderData(BasicData):
-    """
-    Reader for table data without a header
-
-    Data starts at first uncommented line since there is no header line.
-    """
     start_line = 0
 
 
@@ -101,16 +68,8 @@ class NoHeader(Basic):
 
 
 class CommentedHeaderHeader(BasicHeader):
-    """
-    Header class for which the column definition line starts with the
-    comment character.  See the :class:`CommentedHeader` class  for an example.
-    """
 
     def process_lines(self, lines):
-        """
-        Return only lines that start with the comment regexp.  For these
-        lines strip out the matching characters.
-        """
         re_comment = re.compile(self.comment)
         for line in lines:
             match = re_comment.match(line)
@@ -147,14 +106,8 @@ class CommentedHeader(Basic):
     data_class = NoHeaderData
 
     def read(self, table):
-        """
-        Read input data (file-like object, filename, list of strings, or
-        single string) into a Table and return the result.
-        """
         out = super().read(table)
 
-        # Strip off the comment line set as the header line for
-        # commented_header format (first by default).
         if 'comments' in out.meta:
             idx = self.header.start_line
             if idx < 0:
@@ -166,15 +119,11 @@ class CommentedHeader(Basic):
         return out
 
     def write_header(self, lines, meta):
-        """
-        Write comment lines after, rather than before, the header.
-        """
         self.header.write(lines)
         self.header.write_comments(lines, meta)
 
 
 class TabHeaderSplitter(core.DefaultSplitter):
-    """Split lines on tab and do not remove whitespace"""
     delimiter = '\t'
 
     def process_line(self, line):
@@ -182,24 +131,15 @@ class TabHeaderSplitter(core.DefaultSplitter):
 
 
 class TabDataSplitter(TabHeaderSplitter):
-    """
-    Don't strip data value whitespace since that is significant in TSV tables
-    """
     process_val = None
     skipinitialspace = False
 
 
 class TabHeader(BasicHeader):
-    """
-    Reader for header of tables with tab separated header
-    """
     splitter_class = TabHeaderSplitter
 
 
 class TabData(BasicData):
-    """
-    Reader for data of tables with tab separated data
-    """
     splitter_class = TabDataSplitter
 
 
@@ -223,25 +163,16 @@ class Tab(Basic):
 
 
 class CsvSplitter(core.DefaultSplitter):
-    """
-    Split on comma for CSV (comma-separated-value) tables
-    """
     delimiter = ','
 
 
 class CsvHeader(BasicHeader):
-    """
-    Header that uses the :class:`astropy.io.ascii.basic.CsvSplitter`
-    """
     splitter_class = CsvSplitter
     comment = None
     write_comment = None
 
 
 class CsvData(BasicData):
-    """
-    Data that uses the :class:`astropy.io.ascii.basic.CsvSplitter`
-    """
     splitter_class = CsvSplitter
     fill_values = [(core.masked, '')]
     comment = None
@@ -283,25 +214,6 @@ class Csv(Basic):
     data_class = CsvData
 
     def inconsistent_handler(self, str_vals, ncols):
-        """
-        Adjust row if it is too short.
-
-        If a data row is shorter than the header, add empty values to make it the
-        right length.
-        Note that this will *not* be called if the row already matches the header.
-
-        Parameters
-        ----------
-        str_vals : list
-            A list of value strings from the current row of the table.
-        ncols : int
-            The expected number of entries from the table header.
-
-        Returns
-        -------
-        str_vals : list
-            List of strings to be parsed into data entries in the output table.
-        """
         if len(str_vals) < ncols:
             str_vals.extend((ncols - len(str_vals)) * [''])
 
@@ -309,9 +221,6 @@ class Csv(Basic):
 
 
 class RdbHeader(TabHeader):
-    """
-    Header for RDB tables
-    """
     col_type_map = {'n': core.NumType,
                     's': core.StrType}
 
@@ -319,25 +228,7 @@ class RdbHeader(TabHeader):
         return col.raw_type[-1]
 
     def get_cols(self, lines):
-        """
-        Initialize the header Column objects from the table ``lines``.
-
-        This is a specialized get_cols for the RDB type:
-        Line 0: RDB col names
-        Line 1: RDB col definitions
-        Line 2+: RDB data rows
-
-        Parameters
-        ----------
-        lines : list
-            List of table lines
-
-        Returns
-        -------
-        None
-
-        """
-        header_lines = self.process_lines(lines)   # this is a generator
+        header_lines = self.process_lines(lines)
         header_vals_list = [hl for _, hl in zip(range(2), self.splitter(header_lines))]
         if len(header_vals_list) != 2:
             raise ValueError('RDB header requires 2 lines')
@@ -360,7 +251,6 @@ class RdbHeader(TabHeader):
         lines.append(self.splitter.join(self.colnames))
         rdb_types = []
         for col in self.cols:
-            # Check if dtype.kind is string or unicode.  See help(np.core.numerictypes)
             rdb_type = 'S' if col.info.dtype.kind in ('S', 'U') else 'N'
             rdb_types.append(rdb_type)
 
@@ -368,9 +258,6 @@ class RdbHeader(TabHeader):
 
 
 class RdbData(TabData):
-    """
-    Data reader for RDB data. Starts reading at line 2.
-    """
     start_line = 2
 
 

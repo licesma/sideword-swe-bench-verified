@@ -1,18 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# This module includes files automatically generated from ply (these end in
-# _lextab.py and _parsetab.py). To generate these files, remove them from this
-# folder, then build astropy and run the tests in-place:
-#
-#   python setup.py build_ext --inplace
-#   pytest astropy/units
-#
-# You can then commit the changes to the re-generated _lextab.py and
-# _parsetab.py files.
 
-"""
-Handles a "generic" string format for units
-"""
 
 import re
 import unicodedata
@@ -55,13 +42,6 @@ def _to_string(cls, unit):
 
 
 class Generic(Base):
-    """
-    A "generic" format.
-
-    The syntax of the format is based directly on the FITS standard,
-    but instead of only supporting the units that FITS knows about, it
-    supports any unit available in the `astropy.units` namespace.
-    """
 
     _show_scale = True
 
@@ -118,8 +98,6 @@ class Generic(Base):
         t_OPEN_PAREN = r'\('
         t_CLOSE_PAREN = r'\)'
 
-        # NOTE THE ORDERING OF THESE RULES IS IMPORTANT!!
-        # Regular expression rules for simple tokens
         def t_UFLOAT(t):
             r'((\d+\.?\d*)|(\.\d+))([eE][+-]?\d+)?'
             if not re.search(r'[eE\.]', t.value):
@@ -142,8 +120,6 @@ class Generic(Base):
             t.value = int(t.value + '1')
             return t
 
-        # This needs to be a function so we can force it to happen
-        # before t_UNIT
         def t_FUNCNAME(t):
             r'((sqrt)|(ln)|(exp)|(log)|(mag)|(dB)|(dex))(?=\ *\()'
             return t
@@ -155,7 +131,6 @@ class Generic(Base):
 
         t_ignore = ' '
 
-        # Error handling rule
         def t_error(t):
             raise ValueError(
                 f"Invalid character at col {t.lexpos}")
@@ -165,18 +140,6 @@ class Generic(Base):
 
     @classmethod
     def _make_parser(cls):
-        """
-        The grammar here is based on the description in the `FITS
-        standard
-        <http://fits.gsfc.nasa.gov/standard30/fits_standard30aa.pdf>`_,
-        Section 4.3, which is not terribly precise.  The exact grammar
-        is here is based on the YACC grammar in the `unity library
-        <https://bitbucket.org/nxg/unity/>`_.
-
-        This same grammar is used by the `"fits"` and `"vounit"`
-        formats, the only difference being the set of available unit
-        strings.
-        """
         tokens = cls._tokens
 
         def p_main(p):
@@ -186,8 +149,6 @@ class Generic(Base):
                  | structured_subunit
             '''
             if isinstance(p[1], tuple):
-                # Unpack possible StructuredUnit inside a tuple, ie.,
-                # ignore any set of very outer parentheses.
                 p[0] = p[1][0]
             else:
                 p[0] = p[1]
@@ -196,9 +157,6 @@ class Generic(Base):
             '''
             structured_subunit : OPEN_PAREN structured_unit CLOSE_PAREN
             '''
-            # We hide a structured unit enclosed by parentheses inside
-            # a tuple, so that we can easily distinguish units like
-            # "(au, au/day), yr" from "au, au/day, yr".
             p[0] = (p[2],)
 
         def p_structured_unit(p):
@@ -211,15 +169,10 @@ class Generic(Base):
             units = ()
             for subunit in inputs:
                 if isinstance(subunit, tuple):
-                    # Structured unit that should be its own entry in the
-                    # new StructuredUnit (was enclosed in parentheses).
                     units += subunit
                 elif isinstance(subunit, StructuredUnit):
-                    # Structured unit whose entries should be
-                    # individiually added to the new StructuredUnit.
                     units += subunit.values()
                 else:
-                    # Regular unit to be added to the StructuredUnit.
                     units += (subunit,)
 
             p[0] = StructuredUnit(units)
@@ -461,8 +414,6 @@ class Generic(Base):
                 return
             elif p[1] in ('mag', 'dB', 'dex'):
                 function_unit = cls._parse_unit(p[1])
-                # In Generic, this is callable, but that does not have to
-                # be the case in subclasses (e.g., in VOUnit it is not).
                 if callable(function_unit):
                     p[0] = function_unit(p[3])
                     return
@@ -579,24 +530,13 @@ class Generic(Base):
         if not isinstance(s, str):
             s = s.decode('ascii')
         elif not s.isascii():
-            # common normalization of unicode strings to avoid
-            # having to deal with multiple representations of
-            # the same character. This normalizes to "composed" form
-            # and will e.g. convert OHM SIGN to GREEK CAPITAL LETTER OMEGA
             s = unicodedata.normalize('NFC', s)
-            # Translate some basic unicode items that we'd like to support on
-            # input but are not standard.
             s = s.translate(cls._translations)
 
-            # TODO: might the below be better done in the parser/lexer?
-            # Translate superscripts to parenthesized numbers; this ensures
-            # that mixes of superscripts and regular numbers fail.
             s = cls._regex_superscript.sub(cls._convert_superscript, s)
-            # Translate possible degrees.
             s = cls._regex_deg.sub(cls._convert_deg, s)
 
         result = cls._do_parse(s, debug=debug)
-        # Check for excess solidi, but exclude fractional exponents (accepted)
         n_slashes = s.count('/')
         if n_slashes > 1 and (n_slashes - len(re.findall(r'\(\d+/\d+\)', s))) > 1:
             warnings.warn(
@@ -608,8 +548,6 @@ class Generic(Base):
     @classmethod
     def _do_parse(cls, s, debug=False):
         try:
-            # This is a short circuit for the case where the string
-            # is just a single unit name
             return cls._parse_unit(s, detailed_exception=False)
         except ValueError as e:
             try:
@@ -646,10 +584,4 @@ class Generic(Base):
 
 
 class Unscaled(Generic):
-    """
-    A format that doesn't display the scale part of the unit, other
-    than that, it is identical to the `Generic` format.
-
-    This is used in some error messages where the scale is irrelevant.
-    """
     _show_scale = False

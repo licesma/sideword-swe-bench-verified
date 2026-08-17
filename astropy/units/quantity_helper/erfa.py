@@ -1,6 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Quantity helpers for the ERFA ufuncs."""
-# Tests for these are in coordinates, not in units.
 
 from erfa import dt_eraASTROM, dt_eraLDBODY, dt_pv
 from erfa import ufunc as erfa_ufunc
@@ -218,9 +215,9 @@ def helper_ldn(f, unit_b, unit_ob, unit_sc):
 
 def helper_aper(f, unit_theta, unit_astrom):
     check_structured_unit(unit_astrom, dt_eraASTROM)
-    unit_along = unit_astrom[7]  # along
+    unit_along = unit_astrom[7]
 
-    if unit_astrom[14] is unit_along:  # eral
+    if unit_astrom[14] is unit_along:
         result_unit = unit_astrom
     else:
         result_units = tuple((unit_along if i == 14 else v)

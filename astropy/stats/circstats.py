@@ -1,14 +1,4 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-"""
-This module contains simple functions for dealing with circular statistics, for
-instance, mean, variance, standard deviation, correlation coefficient, and so
-on. This module also cover tests of uniformity, e.g., the Rayleigh and V tests.
-The Maximum Likelihood Estimator for the Von Mises distribution along with the
-Cramer-Rao Lower Bounds are also implemented. Almost all of the implementations
-are based on reference [1]_, which is also the basis for the R package
-'CircStats' [2]_.
-"""
 
 import numpy as np
 from astropy.units import Quantity
@@ -19,8 +9,6 @@ __doctest_requires__ = {'vtest': ['scipy']}
 
 
 def _components(data, p=1, phi=0.0, axis=None, weights=None):
-    # Utility function for computing the generalized rectangular components
-    # of the circular data.
     if weights is None:
         weights = np.ones((1,))
     try:
@@ -35,11 +23,8 @@ def _components(data, p=1, phi=0.0, axis=None, weights=None):
 
 
 def _angle(data, p=1, phi=0.0, axis=None, weights=None):
-    # Utility function for computing the generalized sample mean angle
     C, S = _components(data, p, phi, axis, weights)
 
-    # theta will be an angle in the interval [-np.pi, np.pi)
-    # [-180, 180)*u.deg in case data is a Quantity
     theta = np.arctan2(S, C)
 
     if isinstance(data, Quantity):
@@ -49,7 +34,6 @@ def _angle(data, p=1, phi=0.0, axis=None, weights=None):
 
 
 def _length(data, p=1, phi=0.0, axis=None, weights=None):
-    # Utility function for computing the generalized sample length
     C, S = _components(data, p, phi, axis, weights)
     return np.hypot(S, C)
 
@@ -402,7 +386,6 @@ def rayleightest(data, axis=None, weights=None):
     Rbar = _length(data, 1, 0.0, axis, weights)
     z = n*Rbar*Rbar
 
-    # see [3] and [4] for the formulae below
     tmp = 1.0
     if(n < 50):
         tmp = 1.0 + (2.0*z - z*z)/(4.0*n) - (24.0*z - 132.0*z**2.0 +
@@ -469,15 +452,12 @@ def vtest(data, mu=0.0, axis=None, weights=None):
     z = np.sqrt(2.0 * n) * R0bar
     pz = norm.cdf(z)
     fz = norm.pdf(z)
-    # see reference [3]
     p_value = 1 - pz + fz*((3*z - z**3)/(16.0*n) +
                            (15*z + 305*z**3 - 125*z**5 + 9*z**7)/(4608.0*n*n))
     return p_value
 
 
 def _A1inv(x):
-    # Approximation for _A1inv(x) according R Package 'CircStats'
-    # See http://www.scienceasia.org/2012.38.n1/scias38_118.pdf, equation (4)
     if 0 <= x < 0.53:
         return 2.0*x + x*x*x + (5.0*x**5)/6.0
     elif x < 0.85:

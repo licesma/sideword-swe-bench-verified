@@ -1,9 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-This module contains convenience functions implementing some of the
-algorithms contained within Jean Meeus, 'Astronomical Algorithms',
-second edition, 1998, Willmann-Bell.
-"""
 
 import numpy as np
 from numpy.polynomial.polynomial import polyval
@@ -17,8 +11,6 @@ from .builtin_frames.utils import get_jd12
 
 __all__ = ["calc_moon"]
 
-# Meeus 1998: table 47.A
-#   D   M   M'  F   l    r
 _MOON_L_R = (
     (0, 0, 1, 0, 6288774, -20905355),
     (2, 0, -1, 0, 1274027, -3699111),
@@ -82,8 +74,6 @@ _MOON_L_R = (
     (2, 0, -1, -2, 0, 8752)
 )
 
-# Meeus 1998: table 47.B
-#   D   M   M'  F   b
 _MOON_B = (
     (0, 0, 0, 1, 5128122),
     (0, 0, 1, 1, 280602),
@@ -115,7 +105,6 @@ _MOON_B = (
     (0, 0, 3, 1, 1107),
     (4, 0, 0, -1, 1021),
     (4, 0, -1, 1, 833),
-    # second column
     (0, 0, 1, -3, 777),
     (4, 0, -2, 1, 671),
     (2, 0, 0, -3, 607),
@@ -181,32 +170,8 @@ _coE = (1.0, -0.002516, -0.0000074)
                      "quite correctly, leading to small inaccuracies. Please "
                      "use the public get_moon or get_body functions instead."))
 def calc_moon(t):
-    """
-    Lunar position model ELP2000-82 of (Chapront-Touze' and Chapront, 1983, 124, 50)
-
-    This is the simplified version of Jean Meeus, Astronomical Algorithms,
-    second edition, 1998, Willmann-Bell. Meeus claims approximate accuracy of 10"
-    in longitude and 4" in latitude, with no specified time range.
-
-    Tests against JPL ephemerides show accuracy of 10 arcseconds and 50 km over the
-    date range CE 1950-2050.
-
-    Parameters
-    ----------
-    t : `~astropy.time.Time`
-        Time of observation.
-
-    Returns
-    -------
-    skycoord : `~astropy.coordinates.SkyCoord`
-        ICRS Coordinate for the body
-    """
-    # number of centuries since J2000.0.
-    # This should strictly speaking be in Ephemeris Time, but TDB or TT
-    # will introduce error smaller than intrinsic accuracy of algorithm.
     T = (t.tdb.jyear-2000.0)/100.
 
-    # constants that are needed for all calculations
     Lc = u.Quantity(polyval(T, _coLc), u.deg)
     D = u.Quantity(polyval(T, _coD), u.deg)
     M = u.Quantity(polyval(T, _coM), u.deg)
@@ -233,21 +198,17 @@ def calc_moon(t):
     sumb += (-2235*np.sin(Lc) + 382*np.sin(A3) + 175*np.sin(A1-F) +
              175*np.sin(A1+F) + 127*np.sin(Lc-Mc) - 115*np.sin(Lc+Mc))
 
-    # ensure units
     suml = suml*u.microdegree
     sumb = sumb*u.microdegree
 
-    # nutation of longitude
     jd1, jd2 = get_jd12(t, 'tt')
     nut, _ = erfa.nut06a(jd1, jd2)
     nut = nut*u.rad
 
-    # calculate ecliptic coordinates
     lon = Lc + suml + nut
     lat = sumb
     dist = (385000.56+sumr/1000)*u.km
 
-    # Meeus algorithm gives GeocentricTrueEcliptic coordinates
     ecliptic_coo = GeocentricTrueEcliptic(lon, lat, distance=dist,
                                           obstime=t, equinox=t)
 

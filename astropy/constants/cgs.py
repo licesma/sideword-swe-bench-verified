@@ -1,8 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""
-Astronomical and physics constants in cgs units.  See :mod:`astropy.constants`
-for a complete listing of constants defined in Astropy.
-"""
 import itertools
 
 from .config import codata, iaudata

@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 
@@ -106,33 +105,29 @@ def from_table(table, index=None, *, move_to_meta=False, cosmology=None):
 
     For further examples, see :doc:`astropy:cosmology/io`.
     """
-    # Get row from table
-    # string index uses the indexed column on the table to find the row index.
     if isinstance(index, str):
-        if not table.indices:  # no indexing column, find by string match
+        if not table.indices:
             indices = np.where(table['name'] == index)[0]
-        else:  # has indexing column
-            indices = table.loc_indices[index]  # need to convert to row index (int)
+        else:
+            indices = table.loc_indices[index]
 
-        if isinstance(indices, (int, np.integer)):  # loc_indices
+        if isinstance(indices, (int, np.integer)):
             index = indices
-        elif len(indices) == 1:  # only happens w/ np.where
+        elif len(indices) == 1:
             index = indices[0]
-        elif len(indices) == 0:  # matches from loc_indices
+        elif len(indices) == 0:
             raise KeyError(f"No matches found for key {indices}")
-        else:  # like the Highlander, there can be only 1 Cosmology
+        else:
             raise ValueError(f"more than one cosmology found for key {indices}")
 
-    # no index is needed for a 1-row table. For a multi-row table...
     if index is None:
-        if len(table) != 1:  # multi-row table and no index
+        if len(table) != 1:
             raise ValueError("need to select a specific row (e.g. index=1) when "
                              "constructing a Cosmology from a multi-row table.")
-        else:  # single-row table
+        else:
             index = 0
-    row = table[index]  # index is now the row index (int)
+    row = table[index]
 
-    # parse row to cosmo
     return from_row(row, move_to_meta=move_to_meta, cosmology=cosmology)
 
 
@@ -207,18 +202,13 @@ def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
     if not issubclass(cls, Table):
         raise TypeError(f"'cls' must be a (sub)class of Table, not {type(cls)}")
 
-    # Start by getting a map representation.
     data = to_mapping(cosmology)
-    data["cosmology"] = data["cosmology"].__qualname__  # change to str
+    data["cosmology"] = data["cosmology"].__qualname__
 
-    # Metadata
-    meta = data.pop("meta")  # remove the meta
+    meta = data.pop("meta")
     if cosmology_in_meta:
         meta["cosmology"] = data.pop("cosmology")
 
-    # Need to turn everything into something Table can process:
-    # - Column for Parameter
-    # - list for anything else
     cosmo_cls = cosmology.__class__
     for k, v in data.items():
         if k in cosmology.__parameters__:
@@ -234,20 +224,12 @@ def to_table(cosmology, *args, cls=QTable, cosmology_in_meta=True):
 
 
 def table_identify(origin, format, *args, **kwargs):
-    """Identify if object uses the Table format.
-
-    Returns
-    -------
-    bool
-    """
     itis = False
     if origin == "read":
         itis = isinstance(args[1], Table) and (format in (None, "astropy.table"))
     return itis
 
 
-# ===================================================================
-# Register
 
 convert_registry.register_reader("astropy.table", Cosmology, from_table)
 convert_registry.register_writer("astropy.table", Cosmology, to_table)

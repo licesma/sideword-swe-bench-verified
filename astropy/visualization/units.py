@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import numpy as np
 
@@ -32,18 +31,11 @@ def quantity_support(format='latex_inline'):
 
     """
     from astropy import units as u
-    # import Angle just so we have a more or less complete list of Quantity
-    # subclasses loaded - matplotlib needs them all separately!
-    # NOTE: in matplotlib >=3.2, subclasses will be recognized automatically,
-    # and once that becomes our minimum version, we can remove this,
-    # adding just u.Quantity itself to the registry.
     from astropy.coordinates import Angle  # noqa
 
     from matplotlib import units
     from matplotlib import ticker
 
-    # Get all subclass for Quantity, since matplotlib checks on class,
-    # not subclass.
     def all_issubclass(cls):
         return {cls}.union(
             [s for c in cls.__subclasses__() for s in all_issubclass(c)])
@@ -67,8 +59,6 @@ def quantity_support(format='latex_inline'):
 
         def __init__(self):
 
-            # Keep track of original converter in case the context manager is
-            # used in a nested way.
             self._original_converter = {}
 
             for cls in self._all_issubclass_quantity:

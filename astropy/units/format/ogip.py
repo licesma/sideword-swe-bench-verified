@@ -1,20 +1,5 @@
-# Licensed under a 3-clause BSD style license - see LICNSE.rst
 
-# This module includes files automatically generated from ply (these end in
-# _lextab.py and _parsetab.py). To generate these files, remove them from this
-# folder, then build astropy and run the tests in-place:
-#
-#   python setup.py build_ext --inplace
-#   pytest astropy/units
-#
-# You can then commit the changes to the re-generated _lextab.py and
-# _parsetab.py files.
 
-"""
-Handles units in `Office of Guest Investigator Programs (OGIP)
-FITS files
-<https://heasarc.gsfc.nasa.gov/docs/heasarc/ofwg/docs/general/ogip_93_001/>`__.
-"""
 
 import copy
 import keyword
@@ -29,11 +14,6 @@ from . import core, generic, utils
 
 
 class OGIP(generic.Generic):
-    """
-    Support the units in `Office of Guest Investigator Programs (OGIP)
-    FITS files
-    <https://heasarc.gsfc.nasa.gov/docs/heasarc/ofwg/docs/general/ogip_93_001/>`__.
-    """
 
     _tokens = (
         'DIVISION',
@@ -87,8 +67,6 @@ class OGIP(generic.Generic):
         for unit in simple_units:
             names[unit] = getattr(u, unit)
 
-        # Create a separate, disconnected unit for the special case of
-        # Crab and mCrab, since OGIP doesn't define their quantities.
         Crab = u.def_unit(['Crab'], prefixes=False, doc='Crab (X-ray flux)')
         mCrab = u.Unit(10 ** -3 * Crab)
         names['Crab'] = Crab
@@ -98,9 +76,6 @@ class OGIP(generic.Generic):
         for unit in deprecated_units:
             deprecated_names.add(unit)
 
-        # Define the function names, so we can parse them, even though
-        # we can't use any of them (other than sqrt) meaningfully for
-        # now.
         functions = [
             'log', 'ln', 'exp', 'sqrt', 'sin', 'cos', 'tan', 'asin',
             'acos', 'atan', 'sinh', 'cosh', 'tanh'
@@ -121,8 +96,6 @@ class OGIP(generic.Generic):
         t_STARSTAR = r'\*\*'
         t_STAR = r'\*'
 
-        # NOTE THE ORDERING OF THESE RULES IS IMPORTANT!!
-        # Regular expression rules for simple tokens
         def t_UFLOAT(t):
             r'(((\d+\.?\d*)|(\.\d+))([eE][+-]?\d+))|(((\d+\.\d*)|(\.\d+))([eE][+-]?\d+)?)'
             t.value = float(t.value)
@@ -138,7 +111,7 @@ class OGIP(generic.Generic):
             t.value = float(t.value + '1')
             return t
 
-        def t_X(t):  # multiplication for factor in front of unit
+        def t_X(t):
             r'[x×]'
             return t
 
@@ -155,10 +128,8 @@ class OGIP(generic.Generic):
             t.value = cls._get_unit(t)
             return t
 
-        # Don't ignore whitespace
         t_ignore = ''
 
-        # Error handling rule
         def t_error(t):
             raise ValueError(
                 f"Invalid character at col {t.lexpos}")
@@ -167,14 +138,6 @@ class OGIP(generic.Generic):
 
     @classmethod
     def _make_parser(cls):
-        """
-        The grammar here is based on the description in the
-        `Specification of Physical Units within OGIP FITS files
-        <https://heasarc.gsfc.nasa.gov/docs/heasarc/ofwg/docs/general/ogip_93_001/>`__,
-        which is not terribly precise.  The exact grammar is here is
-        based on the YACC grammar in the `unity library
-        <https://bitbucket.org/nxg/unity/>`_.
-        """
 
         tokens = cls._tokens
 
@@ -224,10 +187,6 @@ class OGIP(generic.Generic):
                             | OPEN_PAREN complete_expression CLOSE_PAREN power numeric_power
             '''
 
-            # If we run p[1] in cls._functions, it will try and parse each
-            # item in the list into a unit, which is slow. Since we know that
-            # all the items in the list are strings, we can simply convert
-            # p[1] to a string instead.
             p1_str = str(p[1])
 
             if p1_str in cls._functions and p1_str != 'sqrt':
@@ -265,7 +224,6 @@ class OGIP(generic.Generic):
                 p[0] = 10 ** p[3]
             else:
                 p[0] = p[1]
-            # Can't use np.log10 here, because p[0] may be a Python long.
             if math.log10(p[0]) % 1.0 != 0.0:
                 from astropy.units.core import UnitsWarning
                 warnings.warn(
@@ -377,8 +335,6 @@ class OGIP(generic.Generic):
     def parse(cls, s, debug=False):
         s = s.strip()
         try:
-            # This is a short circuit for the case where the string is
-            # just a single unit name
             return cls._parse_unit(s, detailed_exception=False)
         except ValueError:
             try:
@@ -415,11 +371,9 @@ class OGIP(generic.Generic):
 
     @classmethod
     def to_string(cls, unit):
-        # Remove units that aren't known to the format
         unit = utils.decompose_to_known_units(unit, cls._get_unit_name)
 
         if isinstance(unit, core.CompositeUnit):
-            # Can't use np.log10 here, because p[0] may be a Python long.
             if math.log10(unit.scale) % 1.0 != 0.0:
                 warnings.warn(
                     f"'{unit.scale}' scale should be a power of 10 in OGIP format",
@@ -429,11 +383,9 @@ class OGIP(generic.Generic):
 
     @classmethod
     def _to_decomposed_alternative(cls, unit):
-        # Remove units that aren't known to the format
         unit = utils.decompose_to_known_units(unit, cls._get_unit_name)
 
         if isinstance(unit, core.CompositeUnit):
-            # Can't use np.log10 here, because p[0] may be a Python long.
             if math.log10(unit.scale) % 1.0 != 0.0:
                 scale = unit.scale
                 unit = copy.copy(unit)

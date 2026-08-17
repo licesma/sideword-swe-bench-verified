@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 from numpy.testing import assert_array_equal
 
 from astropy.modeling import physical_models
@@ -27,7 +26,6 @@ class BlackBody(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, physical_models.BlackBody) and
                 isinstance(b, physical_models.BlackBody))
@@ -55,7 +53,6 @@ class Drude1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, physical_models.Drude1D) and
                 isinstance(b, physical_models.Drude1D))
@@ -82,7 +79,6 @@ class Plummer1DType(TransformType):
 
     @classmethod
     def assert_equal(cls, a, b):
-        # TODO: If models become comparable themselves, remove this.
         TransformType.assert_equal(a, b)
         assert (isinstance(a, physical_models.Plummer1D) and
                 isinstance(b, physical_models.Plummer1D))

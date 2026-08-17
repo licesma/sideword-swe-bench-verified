@@ -1,130 +1,6 @@
-# validate.py
-# A Validator object
-# Copyright (C) 2005-2014:
-# (name) : (email)
-# Michael Foord: fuzzyman AT voidspace DOT org DOT uk
-# Mark Andrews: mark AT la-la DOT com
-# Nicola Larosa: nico AT tekNico DOT net
-# Rob Dennis: rdennis AT gmail DOT com
-# Eli Courtwright: eli AT courtwright DOT org
 
-# This software is licensed under the terms of the BSD license.
-# http://opensource.org/licenses/BSD-3-Clause
 
-# ConfigObj 5 - main repository for documentation and issue tracking:
-# https://github.com/DiffSK/configobj
 
-"""
-    The Validator object is used to check that supplied values
-    conform to a specification.
-
-    The value can be supplied as a string - e.g. from a config file.
-    In this case the check will also *convert* the value to
-    the required type. This allows you to add validation
-    as a transparent layer to access data stored as strings.
-    The validation checks that the data is correct *and*
-    converts it to the expected type.
-
-    Some standard checks are provided for basic data types.
-    Additional checks are easy to write. They can be
-    provided when the ``Validator`` is instantiated or
-    added afterwards.
-
-    The standard functions work with the following basic data types :
-
-    * integers
-    * floats
-    * booleans
-    * strings
-    * ip_addr
-
-    plus lists of these datatypes
-
-    Adding additional checks is done through coding simple functions.
-
-    The full set of standard checks are :
-
-    * 'integer': matches integer values (including negative)
-                 Takes optional 'min' and 'max' arguments : ::
-
-                   integer()
-                   integer(3, 9)  # any value from 3 to 9
-                   integer(min=0) # any positive value
-                   integer(max=9)
-
-    * 'float': matches float values
-               Has the same parameters as the integer check.
-
-    * 'boolean': matches boolean values - ``True`` or ``False``
-                 Acceptable string values for True are :
-                   true, on, yes, 1
-                 Acceptable string values for False are :
-                   false, off, no, 0
-
-                 Any other value raises an error.
-
-    * 'ip_addr': matches an Internet Protocol address, v.4, represented
-                 by a dotted-quad string, i.e. '1.2.3.4'.
-
-    * 'string': matches any string.
-                Takes optional keyword args 'min' and 'max'
-                to specify min and max lengths of the string.
-
-    * 'list': matches any list.
-              Takes optional keyword args 'min', and 'max' to specify min and
-              max sizes of the list. (Always returns a list.)
-
-    * 'tuple': matches any tuple.
-              Takes optional keyword args 'min', and 'max' to specify min and
-              max sizes of the tuple. (Always returns a tuple.)
-
-    * 'int_list': Matches a list of integers.
-                  Takes the same arguments as list.
-
-    * 'float_list': Matches a list of floats.
-                    Takes the same arguments as list.
-
-    * 'bool_list': Matches a list of boolean values.
-                   Takes the same arguments as list.
-
-    * 'ip_addr_list': Matches a list of IP addresses.
-                     Takes the same arguments as list.
-
-    * 'string_list': Matches a list of strings.
-                     Takes the same arguments as list.
-
-    * 'mixed_list': Matches a list with different types in
-                    specific positions. List size must match
-                    the number of arguments.
-
-                    Each position can be one of :
-                    'integer', 'float', 'ip_addr', 'string', 'boolean'
-
-                    So to specify a list with two strings followed
-                    by two integers, you write the check as : ::
-
-                      mixed_list('string', 'string', 'integer', 'integer')
-
-    * 'pass': This check matches everything ! It never fails
-              and the value is unchanged.
-
-              It is also the default if no check is specified.
-
-    * 'option': This check matches any from a list of options.
-                You specify this check with : ::
-
-                  option('option 1', 'option 2', 'option 3')
-
-    You can supply a default value (returned if no value is supplied)
-    using the default keyword argument.
-
-    You specify a list argument for default using a list constructor syntax in
-    the check : ::
-
-        checkname(arg1, arg2, default=list('val 1', 'val 2', 'val 3'))
-
-    A badly formatted set of arguments will raise a ``VdtParamError``.
-"""
 
 __version__ = '1.0.1'
 
@@ -166,20 +42,11 @@ import re
 import sys
 from pprint import pprint
 
-#TODO - #21 - six is part of the repo now, but we didn't switch over to it here
-# this could be replaced if six is used for compatibility, or there are no
-# more assertions about items being a string
 if sys.version_info < (3,):
     string_type = basestring
 else:
     string_type = str
-    # so tests that care about unicode on 2.x can specify unicode, and the same
-    # tests when run on 3.x won't complain about a undefined name "unicode"
-    # since all strings are unicode on 3.x we just want to pass it through
-    # unchanged
     unicode = lambda x: x
-    # in python 3, all ints are equivalent to python 2 longs, and they'll
-    # never show "L" in the repr
     long = int
 
 _list_arg = re.compile(r'''
@@ -203,7 +70,7 @@ _list_arg = re.compile(r'''
             )
         \)
     )
-''', re.VERBOSE | re.DOTALL)    # two groups
+''', re.VERBOSE | re.DOTALL)
 
 _list_members = re.compile(r'''
     (
@@ -214,7 +81,7 @@ _list_members = re.compile(r'''
     (?:
     (?:\s*,\s*)|(?:\s*$)            # comma
     )
-''', re.VERBOSE | re.DOTALL)    # one group
+''', re.VERBOSE | re.DOTALL)
 
 _paramstring = r'''
     (?:
@@ -259,12 +126,10 @@ _paramstring = r'''
 
 _matchstring = '^%s*' % _paramstring
 
-# Python pre 2.2.1 doesn't have bool
 try:
     bool
 except NameError:
     def bool(val):
-        """Simple boolean equivalent function. """
         if val:
             return 1
         else:
@@ -290,7 +155,6 @@ def dottedQuadToNum(ip):
     ValueError: Not a good dotted-quad IP: 255.255.255.256
     """
 
-    # import here to avoid it when ip_addr values are not used
     import socket, struct
 
     try:
@@ -340,10 +204,8 @@ def numToDottedQuad(num):
 
     """
 
-    # import here to avoid it when ip_addr values are not used
     import socket, struct
 
-    # no need to intercept here, 4294967295L is fine
     if num > long(4294967295) or num < 0:
         raise ValueError('Not a good numeric IP: %s' % num)
     try:
@@ -368,11 +230,10 @@ class ValidateError(Exception):
 
 
 class VdtMissingValue(ValidateError):
-    """No value was supplied to a check that needed one."""
+    pass
 
 
 class VdtUnknownCheckError(ValidateError):
-    """An unknown check function was requested"""
 
     def __init__(self, value):
         """
@@ -384,7 +245,6 @@ class VdtUnknownCheckError(ValidateError):
 
 
 class VdtParamError(SyntaxError):
-    """An incorrect parameter was passed"""
 
     def __init__(self, name, value):
         """
@@ -396,7 +256,6 @@ class VdtParamError(SyntaxError):
 
 
 class VdtTypeError(ValidateError):
-    """The value supplied was of the wrong type"""
 
     def __init__(self, value):
         """
@@ -408,7 +267,6 @@ class VdtTypeError(ValidateError):
 
 
 class VdtValueError(ValidateError):
-    """The value supplied was of the correct type, but was not an allowed value."""
 
     def __init__(self, value):
         """
@@ -420,7 +278,6 @@ class VdtValueError(ValidateError):
 
 
 class VdtValueTooSmallError(VdtValueError):
-    """The value supplied was of the correct type, but was too small."""
 
     def __init__(self, value):
         """
@@ -432,7 +289,6 @@ class VdtValueTooSmallError(VdtValueError):
 
 
 class VdtValueTooBigError(VdtValueError):
-    """The value supplied was of the correct type, but was too big."""
 
     def __init__(self, value):
         """
@@ -444,7 +300,6 @@ class VdtValueTooBigError(VdtValueError):
 
 
 class VdtValueTooShortError(VdtValueError):
-    """The value supplied was of the correct type, but was too short."""
 
     def __init__(self, value):
         """
@@ -458,7 +313,6 @@ class VdtValueTooShortError(VdtValueError):
 
 
 class VdtValueTooLongError(VdtValueError):
-    """The value supplied was of the correct type, but was too long."""
 
     def __init__(self, value):
         """
@@ -541,21 +395,15 @@ class Validator(object):
     https://configobj.readthedocs.org/en/latest/configobj.html
     """
 
-    # this regex does the initial parsing of the checks
     _func_re = re.compile(r'(.+?)\((.*)\)', re.DOTALL)
 
-    # this regex takes apart keyword arguments
     _key_arg = re.compile(r'^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.*)$',  re.DOTALL)
 
 
-    # this regex finds keyword=list(....) type values
     _list_arg = _list_arg
 
-    # this regex takes individual values out of lists - in one pass
     _list_members = _list_members
 
-    # These regexes check a set of arguments for validity
-    # and then pull the members out
     _paramfinder = re.compile(_paramstring, re.VERBOSE | re.DOTALL)
     _matchfinder = re.compile(_matchstring, re.VERBOSE | re.DOTALL)
 
@@ -585,7 +433,6 @@ class Validator(object):
         }
         if functions is not None:
             self.functions.update(functions)
-        # tekNico: for use by ConfigObj
         self.baseErrorClass = ValidateError
         self._cache = {}
 
@@ -615,7 +462,6 @@ class Validator(object):
 
         if missing:
             if default is None:
-                # no information needed here - to be handled by caller
                 raise VdtMissingValue()
             value = self._handle_none(default)
 
@@ -629,7 +475,6 @@ class Validator(object):
         if value == 'None':
             return None
         elif value in ("'None'", '"None"'):
-            # Special case a quoted None
             value = self._unquote(value)
         return value
 
@@ -637,8 +482,6 @@ class Validator(object):
     def _parse_with_caching(self, check):
         if check in self._cache:
             fun_name, fun_args, fun_kwargs, default = self._cache[check]
-            # We call list and dict below to work with *copies* of the data
-            # rather than the original (which are mutable of course)
             fun_args = list(fun_args)
             fun_kwargs = dict(fun_kwargs)
         else:
@@ -664,13 +507,10 @@ class Validator(object):
             arg_string = fun_match.group(2)
             arg_match = self._matchfinder.match(arg_string)
             if arg_match is None:
-                # Bad syntax
                 raise VdtParamError('Bad syntax in check "%s".' % check)
             fun_args = []
             fun_kwargs = {}
-            # pull out args of group 2
             for arg in self._paramfinder.findall(arg_string):
-                # args may need whitespace removing (before removing quotes)
                 arg = arg.strip()
                 listmatch = self._list_arg.match(arg)
                 if listmatch:
@@ -681,31 +521,25 @@ class Validator(object):
                 if keymatch:
                     val = keymatch.group(2)
                     if not val in ("'None'", '"None"'):
-                        # Special case a quoted None
                         val = self._unquote(val)
                     fun_kwargs[keymatch.group(1)] = val
                     continue
 
                 fun_args.append(self._unquote(arg))
         else:
-            # allows for function names without (args)
             return check, (), {}, None
 
-        # Default must be deleted if the value is specified too,
-        # otherwise the check function will get a spurious "default" keyword arg
         default = fun_kwargs.pop('default', None)
         return fun_name, fun_args, fun_kwargs, default
 
 
     def _unquote(self, val):
-        """Unquote a value if necessary."""
         if (len(val) >= 2) and (val[0] in ("'", '"')) and (val[0] == val[-1]):
             val = val[1:-1]
         return val
 
 
     def _list_handle(self, listmatch):
-        """Take apart a ``keyword=list('val, 'val')`` type string."""
         out = []
         name = listmatch.group(1)
         args = listmatch.group(2)
@@ -727,13 +561,6 @@ class Validator(object):
 
 
     def get_default_value(self, check):
-        """
-        Given a check, return the default value for the check
-        (converted to the right type).
-
-        If the check doesn't specify a default value then a
-        ``KeyError`` will be raised.
-        """
         fun_name, fun_args, fun_kwargs, default = self._parse_with_caching(check)
         if default is None:
             raise KeyError('Check "%s" has no default value.' % check)
@@ -774,11 +601,6 @@ def _is_num_param(names, values, to_float=False):
     return out_params
 
 
-# built in checks
-# you can override these by setting the appropriate name
-# in Validator.functions
-# note: if the params are specified wrongly in your input string,
-#       you will also raise errors.
 
 def is_integer(value, min=None, max=None):
     """
@@ -824,7 +646,6 @@ def is_integer(value, min=None, max=None):
     if not isinstance(value, (int, long, string_type)):
         raise VdtTypeError(value)
     if isinstance(value, string_type):
-        # if it's a string - does it represent an integer ?
         try:
             value = int(value)
         except ValueError:
@@ -876,7 +697,6 @@ def is_float(value, min=None, max=None):
     if not isinstance(value, (int, long, float, string_type)):
         raise VdtTypeError(value)
     if not isinstance(value, float):
-        # if it's a string - does it represent a float ?
         try:
             value = float(value)
         except ValueError:
@@ -943,9 +763,6 @@ def is_boolean(value):
             return bool_dict[value.lower()]
         except KeyError:
             raise VdtTypeError(value)
-    # we do an equality test rather than an identity test
-    # this ensures Python 2.2 compatibilty
-    # and allows 0 and 1 to represent True and False
     if value == False:
         return False
     elif value == True:
@@ -1457,7 +1274,6 @@ def _test3():
 
 
 if __name__ == '__main__':
-    # run the code tests in doctest format
     import sys
     import doctest
     m = sys.modules.get('__main__')

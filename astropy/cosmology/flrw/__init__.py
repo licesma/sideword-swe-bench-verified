@@ -1,5 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""Astropy FLRW classes."""
 
 from . import base, lambdacdm, w0cdm, w0wacdm, w0wzcdm, wpwazpcdm
 from .base import *  # noqa: F401, F403
@@ -14,7 +12,6 @@ __all__ = (base.__all__ + lambdacdm.__all__ + w0cdm.__all__
 
 
 def __getattr__(attr):
-    """Lazy import deprecated private API."""
 
     base_attrs = ("H0units_to_invs", "a_B_c2", "critdens_const", "kB_evK",
                   "radian_in_arcmin", "radian_in_arcsec", "sec_to_Gyr")

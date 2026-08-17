@@ -1,11 +1,8 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-# STDLIB
 import pathlib
 import sys
 from typing import Optional, Union
 
-# LOCAL
 from astropy.utils.data import get_pkg_data_path
 from astropy.utils.decorators import deprecated
 from astropy.utils.state import ScienceState
@@ -22,14 +19,6 @@ __doctest_requires__ = {"*": ["scipy"]}
 
 
 def __getattr__(name):
-    """Make specific realizations from data files with lazy import from
-    `PEP 562 <https://www.python.org/dev/peps/pep-0562/>`_.
-
-    Raises
-    ------
-    AttributeError
-        If "name" is not in :mod:`astropy.cosmology.realizations`
-    """
     if name not in available:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}.")
 
@@ -37,20 +26,15 @@ def __getattr__(name):
     cosmo.__doc__ = (f"{name} instance of {cosmo.__class__.__qualname__} "
                      f"cosmology\n(from {cosmo.meta['reference']})")
 
-    # Cache in this module so `__getattr__` is only called once per `name`.
     setattr(sys.modules[__name__], name, cosmo)
 
     return cosmo
 
 
 def __dir__():
-    """Directory, including lazily-imported objects."""
     return __all__
 
 
-#########################################################################
-# The science state below contains the current cosmology.
-#########################################################################
 
 
 class default_cosmology(ScienceState):
@@ -81,7 +65,6 @@ class default_cosmology(ScienceState):
     @deprecated("5.0", alternative="get")
     @classmethod
     def get_cosmology_from_string(cls, arg):
-        """Return a cosmology instance from a string."""
         if arg == "no_default":
             value = None
         else:
@@ -90,28 +73,10 @@ class default_cosmology(ScienceState):
 
     @classmethod
     def validate(cls, value: Union[Cosmology, str, None]) -> Optional[Cosmology]:
-        """Return a Cosmology given a value.
-
-        Parameters
-        ----------
-        value : None, str, or `~astropy.cosmology.Cosmology`
-
-        Returns
-        -------
-        `~astropy.cosmology.Cosmology` instance
-
-        Raises
-        ------
-        TypeError
-            If ``value`` is not a string or |Cosmology|.
-        """
-        # None -> default
         if value is None:
             value = cls._default_value
 
-        # Parse to Cosmology. Error if cannot.
         if isinstance(value, str):
-            # special-case one string
             if value == "no_default":
                 value = None
             else:
@@ -124,25 +89,6 @@ class default_cosmology(ScienceState):
 
     @classmethod
     def _get_from_registry(cls, name: str) -> Cosmology:
-        """Get a registered Cosmology realization.
-
-        Parameters
-        ----------
-        name : str
-            The built-in |Cosmology| realization to retrieve.
-
-        Returns
-        -------
-        `astropy.cosmology.Cosmology`
-            The cosmology realization of `name`.
-
-        Raises
-        ------
-        ValueError
-            If ``name`` is a str, but not for a built-in Cosmology.
-        TypeError
-            If ``name`` is for a non-Cosmology object.
-        """
         try:
             value = getattr(sys.modules[__name__], name)
         except AttributeError:

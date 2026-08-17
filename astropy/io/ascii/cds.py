@@ -1,12 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""An extensible ASCII table reader and writer.
-
-cds.py:
-  Classes to read CDS / Vizier table format
-
-:Copyright: Smithsonian Astrophysical Observatory (2011)
-:Author: Tom Aldcroft (aldcroft@head.cfa.harvard.edu)
-"""
 
 
 import fnmatch
@@ -43,24 +34,11 @@ class CdsHeader(core.BaseHeader):
         return match.group(1)
 
     def get_cols(self, lines):
-        """
-        Initialize the header Column objects from the table ``lines`` for a CDS/MRT
-        header.
 
-        Parameters
-        ----------
-        lines : list
-            List of table lines
-
-        """
-
-        # Read header block for the table ``self.data.table_name`` from the read
-        # me file ``self.readme``.
         if self.readme and self.data.table_name:
             in_header = False
             readme_inputter = core.BaseInputter()
             f = readme_inputter.get_lines(self.readme)
-            # Header info is not in data lines but in a separate file.
             lines = []
             comment_lines = 0
             for line in f:
@@ -75,11 +53,8 @@ class CdsHeader(core.BaseHeader):
                     match = re.match(r'Byte-by-byte Description of file: (?P<name>.+)$',
                                      line, re.IGNORECASE)
                     if match:
-                        # Split 'name' in case in contains multiple files
                         names = [s for s in re.split('[, ]+', match.group('name'))
                                  if s]
-                        # Iterate on names to find if one matches the tablename
-                        # including wildcards.
                         for pattern in names:
                             if fnmatch.fnmatch(self.data.table_name, pattern):
                                 in_header = True
@@ -95,8 +70,8 @@ class CdsHeader(core.BaseHeader):
         for i_col_def, line in enumerate(lines):
             if re.match(r'Byte-by-byte Description', line, re.IGNORECASE):
                 found_line = True
-            elif found_line:  # First line after list of file descriptions
-                i_col_def -= 1  # Set i_col_def to last description line
+            elif found_line:
+                i_col_def -= 1
                 break
         else:
             raise ValueError('no line with "Byte-by-byte Description" found')
@@ -122,7 +97,7 @@ class CdsHeader(core.BaseHeader):
                 col.end = int(match.group('end'))
                 unit = match.group('units')
                 if unit == '---':
-                    col.unit = None  # "---" is the marker for no unit in CDS/MRT table
+                    col.unit = None
                 else:
                     col.unit = Unit(unit, format='cds', parse_strict='warn')
                 col.description = (match.group('descr') or '').strip()
@@ -130,16 +105,11 @@ class CdsHeader(core.BaseHeader):
                 col.type = self.get_col_type(col)
 
                 match = re.match(
-                    r'(?P<limits>[\[\]] \S* [\[\]])?'  # Matches limits specifier (eg [])
-                                                       # that may or may not be present
-                    r'\?'  # Matches '?' directly
-                    r'((?P<equal>=)(?P<nullval> \S*))?'  # Matches to nullval if and only
-                                                         # if '=' is present
-                    r'(?P<order>[-+]?[=]?)'  # Matches to order specifier:
-                                             # ('+', '-', '+=', '-=')
-                    r'(\s* (?P<descriptiontext> \S.*))?',  # Matches description text even
-                                                           # even if no whitespace is
-                                                           # present after '?'
+                    r'(?P<limits>[\[\]] \S* [\[\]])?'
+                    r'\?'
+                    r'((?P<equal>=)(?P<nullval> \S*))?'
+                    r'(?P<order>[-+]?[=]?)'
+                    r'(\s* (?P<descriptiontext> \S.*))?',
                     col.description, re.VERBOSE)
                 if match:
                     col.description = (match.group('descriptiontext') or '').strip()
@@ -150,8 +120,6 @@ class CdsHeader(core.BaseHeader):
 
                     if match.group('nullval') == '-':
                         col.null = '---'
-                        # CDS/MRT tables can use -, --, ---, or ---- to mark missing values
-                        # see https://github.com/astropy/astropy/issues/1335
                         for i in [1, 2, 3, 4]:
                             self.data.fill_values.append(('-' * i, fillval, col.name))
                     else:
@@ -161,7 +129,7 @@ class CdsHeader(core.BaseHeader):
                         self.data.fill_values.append((col.null, fillval, col.name))
 
                 cols.append(col)
-            else:  # could be a continuation of the previous col's description
+            else:
                 if cols:
                     cols[-1].description += line.strip()
                 else:
@@ -173,17 +141,10 @@ class CdsHeader(core.BaseHeader):
 
 
 class CdsData(core.BaseData):
-    """CDS table data reader
-    """
     _subfmt = 'CDS'
     splitter_class = fixedwidth.FixedWidthSplitter
 
     def process_lines(self, lines):
-        """Skip over CDS/MRT header by finding the last section delimiter"""
-        # If the header has a ReadMe and data has a filename
-        # then no need to skip, as the data lines do not have header
-        # info. The ``read`` method adds the table_name to the ``data``
-        # attribute.
         if self.header.readme and self.table_name:
             return lines
         i_sections = [i for i, x in enumerate(lines)
@@ -311,29 +272,19 @@ class Cds(core.BaseReader):
         self.header.readme = readme
 
     def write(self, table=None):
-        """Not available for the CDS class (raises NotImplementedError)"""
         raise NotImplementedError
 
     def read(self, table):
-        # If the read kwarg `data_start` is 'guess' then the table may have extraneous
-        # lines between the end of the header and the beginning of data.
         if self.data.start_line == 'guess':
-            # Replicate the first part of BaseReader.read up to the point where
-            # the table lines are initially read in.
             with suppress(TypeError):
-                # For strings only
                 if os.linesep not in table + '':
                     self.data.table_name = os.path.basename(table)
 
             self.data.header = self.header
             self.header.data = self.data
 
-            # Get a list of the lines (rows) in the table
             lines = self.inputter.get_lines(table)
 
-            # Now try increasing data.start_line by one until the table reads successfully.
-            # For efficiency use the in-memory list of lines instead of `table`, which
-            # could be a file.
             for data_start in range(len(lines)):
                 self.data.start_line = data_start
                 with suppress(Exception):

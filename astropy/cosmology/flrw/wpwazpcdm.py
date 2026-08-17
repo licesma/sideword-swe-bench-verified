@@ -1,4 +1,3 @@
-# Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 from numpy import exp
 
@@ -114,8 +113,6 @@ class wpwaCDM(FLRW):
         self.wa = wa
         self.zp = zp
 
-        # Please see :ref:`astropy-cosmology-fast-integrals` for discussion
-        # about what is being done here.
         apiv = 1.0 / (1.0 + self._zp.value)
         if self._Tcmb0.value == 0:
             self._inv_efunc_scalar = scalar_inv_efuncs.wpwacdm_inv_efunc_norel
@@ -135,57 +132,11 @@ class wpwaCDM(FLRW):
                                            apiv, self._wa)
 
     def w(self, z):
-        r"""Returns dark energy equation of state at redshift ``z``.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        w : ndarray or float
-            The dark energy equation of state
-            Returns `float` if the input is scalar.
-
-        Notes
-        -----
-        The dark energy equation of state is defined as
-        :math:`w(z) = P(z)/\rho(z)`, where :math:`P(z)` is the pressure at
-        redshift z and :math:`\rho(z)` is the density at redshift z, both in
-        units where c=1. Here this is :math:`w(z) = w_p + w_a (a_p - a)` where
-        :math:`a = 1/1+z` and :math:`a_p = 1 / 1 + z_p`.
-        """
         apiv = 1.0 / (1.0 + self._zp.value)
         return self._wp + self._wa * (apiv - 1.0 / (aszarr(z) + 1.0))
 
     def de_density_scale(self, z):
-        r"""Evaluates the redshift dependence of the dark energy density.
-
-        Parameters
-        ----------
-        z : Quantity-like ['redshift'], array-like, or `~numbers.Number`
-            Input redshift.
-
-        Returns
-        -------
-        I : ndarray or float
-            The scaling of the energy density of dark energy with redshift.
-            Returns `float` if the input is scalar.
-
-        Notes
-        -----
-        The scaling factor, I, is defined by :math:`\rho(z) = \rho_0 I`,
-        and in this case is given by
-
-        .. math::
-
-           a_p = \frac{1}{1 + z_p}
-
-           I = \left(1 + z\right)^{3 \left(1 + w_p + a_p w_a\right)}
-                     \exp \left(-3 w_a \frac{z}{1+z}\right)
-        """
         z = aszarr(z)
-        zp1 = z + 1.0  # (converts z [unit] -> z [dimensionless])
+        zp1 = z + 1.0
         apiv = 1. / (1. + self._zp.value)
         return zp1 ** (3. * (1. + self._wp + apiv * self._wa)) * exp(-3. * self._wa * z / zp1)

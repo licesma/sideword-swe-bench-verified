@@ -1,7 +1,3 @@
-# This file includes the definition of a mix-in class that provides the low-
-# and high-level WCS API to the astropy.wcs.WCS object. We keep this code
-# isolated in this mix-in class to avoid making the main wcs.py file too
-# long.
 
 import warnings
 
@@ -29,65 +25,27 @@ VELOCITY_FRAMES = {
     'LSRD': 'lsrd'
 }
 
-# The spectra velocity frames below are needed for FITS spectral WCS
-#  (see Greisen 06 table 12) but aren't yet defined as real
-# astropy.coordinates frames, so we instead define them here as instances
-# of existing coordinate frames with offset velocities. In future we should
-# make these real frames so that users can more easily recognize these
-# velocity frames when used in SpectralCoord.
 
-# This frame is defined as a velocity of 220 km/s in the
-# direction of l=90, b=0. The rotation velocity is defined
-# in:
-#
-#   Kerr and Lynden-Bell 1986, Review of galactic constants.
-#
-# NOTE: this may differ from the assumptions of galcen_v_sun
-# in the Galactocentric frame - the value used here is
-# the one adopted by the WCS standard for spectral
-# transformations.
 
 VELOCITY_FRAMES['GALACTOC'] = Galactic(u=0 * u.km, v=0 * u.km, w=0 * u.km,
                                        U=0 * u.km / u.s, V=-220 * u.km / u.s, W=0 * u.km / u.s,
                                        representation_type='cartesian',
                                        differential_type='cartesian')
 
-# This frame is defined as a velocity of 300 km/s in the
-# direction of l=90, b=0. This is defined in:
-#
-#   Transactions of the IAU Vol. XVI B Proceedings of the
-#   16th General Assembly, Reports of Meetings of Commissions:
-#   Comptes Rendus Des Séances Des Commissions, Commission 28,
-#   p201.
-#
-# Note that these values differ from those used by CASA
-# (308 km/s towards l=105, b=-7) but we use the above values
-# since these are the ones defined in Greisen et al (2006).
 
 VELOCITY_FRAMES['LOCALGRP'] = Galactic(u=0 * u.km, v=0 * u.km, w=0 * u.km,
                                        U=0 * u.km / u.s, V=-300 * u.km / u.s, W=0 * u.km / u.s,
                                        representation_type='cartesian',
                                        differential_type='cartesian')
 
-# This frame is defined as a velocity of 368 km/s in the
-# direction of l=263.85, b=48.25. This is defined in:
-#
-#   Bennett et al. (2003), First-Year Wilkinson Microwave
-#   Anisotropy Probe (WMAP) Observations: Preliminary Maps
-#   and Basic Results
-#
-# Note that in that paper, the dipole is expressed as a
-# temperature (T=3.346 +/- 0.017mK)
 
 VELOCITY_FRAMES['CMBDIPOL'] = Galactic(l=263.85 * u.deg, b=48.25 * u.deg, distance=0 * u.km,
                                        radial_velocity=-(3.346e-3 / 2.725 * c).to(u.km/u.s))
 
 
-# Mapping from CTYPE axis name to UCD1
 
 CTYPE_TO_UCD1 = {
 
-    # Celestial coordinates
     'RA': 'pos.eq.ra',
     'DEC': 'pos.eq.dec',
     'GLON': 'pos.galactic.lon',
@@ -107,20 +65,18 @@ CTYPE_TO_UCD1 = {
     'SOLY': 'custom:pos.heliocentric.y',
     'SOLZ': 'custom:pos.heliocentric.z',
 
-    # Spectral coordinates (WCS paper 3)
-    'FREQ': 'em.freq',  # Frequency
-    'ENER': 'em.energy',  # Energy
-    'WAVN': 'em.wavenumber',  # Wavenumber
-    'WAVE': 'em.wl',  # Vacuum wavelength
-    'VRAD': 'spect.dopplerVeloc.radio',  # Radio velocity
-    'VOPT': 'spect.dopplerVeloc.opt',  # Optical velocity
-    'ZOPT': 'src.redshift',  # Redshift
-    'AWAV': 'em.wl',  # Air wavelength
-    'VELO': 'spect.dopplerVeloc',  # Apparent radial velocity
-    'BETA': 'custom:spect.doplerVeloc.beta',  # Beta factor (v/c)
-    'STOKES': 'phys.polarization.stokes',  # STOKES parameters
+    'FREQ': 'em.freq',
+    'ENER': 'em.energy',
+    'WAVN': 'em.wavenumber',
+    'WAVE': 'em.wl',
+    'VRAD': 'spect.dopplerVeloc.radio',
+    'VOPT': 'spect.dopplerVeloc.opt',
+    'ZOPT': 'src.redshift',
+    'AWAV': 'em.wl',
+    'VELO': 'spect.dopplerVeloc',
+    'BETA': 'custom:spect.doplerVeloc.beta',
+    'STOKES': 'phys.polarization.stokes',
 
-    # Time coordinates (https://www.aanda.org/articles/aa/pdf/2015/02/aa24653-14.pdf)
     'TIME': 'time',
     'TAI': 'time',
     'TT': 'time',
@@ -136,16 +92,12 @@ CTYPE_TO_UCD1 = {
     'TDB': 'time',
     'LOCAL': 'time',
 
-    # Distance coordinates
     'DIST': 'pos.distance',
     'DSUN': 'custom:pos.distance.sunToObserver'
 
-    # UT() and TT() are handled separately in world_axis_physical_types
 
 }
 
-# Keep a list of additional custom mappings that have been registered. This
-# is kept as a list in case nested context managers are used
 CTYPE_TO_UCD1_CUSTOM = []
 
 
@@ -194,10 +146,6 @@ class SlicedFITSWCS(SlicedLowLevelWCS, HighLevelWCSMixin):
 
 
 class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
-    """
-    A mix-in class that is intended to be inherited by the
-    :class:`~astropy.wcs.WCS` class and provides the low- and high-level WCS API
-    """
 
     @property
     def pixel_n_dim(self):
@@ -257,7 +205,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
     @property
     def world_axis_physical_types(self):
         types = []
-        # TODO: need to support e.g. TT(TAI)
         for ctype in self.wcs.ctype:
             if ctype.upper().startswith(('UT(', 'TT(')):
                 types.append('time')
@@ -294,20 +241,11 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
     @property
     def axis_correlation_matrix(self):
 
-        # If there are any distortions present, we assume that there may be
-        # correlations between all axes. Maybe if some distortions only apply
-        # to the image plane we can improve this?
         if self.has_distortion:
             return np.ones((self.world_n_dim, self.pixel_n_dim), dtype=bool)
 
-        # Assuming linear world coordinates along each axis, the correlation
-        # matrix would be given by whether or not the PC matrix is zero
         matrix = self.wcs.get_pc() != 0
 
-        # We now need to check specifically for celestial coordinates since
-        # these can assume correlations because of spherical distortions. For
-        # each celestial coordinate we copy over the pixel dependencies from
-        # the other celestial coordinates.
         celestial = (self.wcs.axis_types // 1000) % 10 == 2
         celestial_indices = np.nonzero(celestial)[0]
         for world1 in celestial_indices:
@@ -323,14 +261,11 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
         return world[0] if self.world_n_dim == 1 else tuple(world)
 
     def world_to_pixel_values(self, *world_arrays):
-        # avoid circular import
         from astropy.wcs.wcs import NoConvergence
         try:
             pixel = self.all_world2pix(*world_arrays, 0)
         except NoConvergence as e:
             warnings.warn(str(e))
-            # use best_solution contained in the exception and format the same
-            # way as all_world2pix does (using _array_converter)
             pixel = self._array_converter(lambda *args: e.best_solution,
                                          'input', *world_arrays, 0)
 
@@ -350,15 +285,7 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
 
     def _get_components_and_classes(self):
 
-        # The aim of this function is to return whatever is needed for
-        # world_axis_object_components and world_axis_object_classes. It's easier
-        # to figure it out in one go and then return the values and let the
-        # properties return part of it.
 
-        # Since this method might get called quite a few times, we need to cache
-        # it. We start off by defining a hash based on the attributes of the
-        # WCS that matter here (we can't just use the WCS object as a hash since
-        # it is mutable)
         wcs_hash = (self.naxis,
                     list(self.wcs.ctype),
                     list(self.wcs.cunit),
@@ -369,7 +296,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     self.wcs.lng,
                     self.wcs.lat)
 
-        # If the cache is present, we need to check that the 'hash' matches.
         if getattr(self, '_components_and_classes_cache', None) is not None:
             cache = self._components_and_classes_cache
             if cache[0] == wcs_hash:
@@ -377,7 +303,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
             else:
                 self._components_and_classes_cache = None
 
-        # Avoid circular imports by importing here
         from astropy.wcs.utils import wcs_to_celestial_frame
         from astropy.coordinates import SkyCoord, EarthLocation
         from astropy.time.formats import FITS_DEPRECATED_SCALES
@@ -386,16 +311,12 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
         components = [None] * self.naxis
         classes = {}
 
-        # Let's start off by checking whether the WCS has a pair of celestial
-        # components
 
         if self.has_celestial:
 
             try:
                 celestial_frame = wcs_to_celestial_frame(self)
             except ValueError:
-                # Some WCSes, e.g. solar, can be recognized by WCSLIB as being
-                # celestial but we don't necessarily have frames for them.
                 celestial_frame = None
             else:
 
@@ -408,29 +329,22 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                 components[self.wcs.lng] = ('celestial', 0, 'spherical.lon.degree')
                 components[self.wcs.lat] = ('celestial', 1, 'spherical.lat.degree')
 
-        # Next, we check for spectral components
 
         if self.has_spectral:
 
-            # Find index of spectral coordinate
             ispec = self.wcs.spec
             ctype = self.wcs.ctype[ispec][:4]
             ctype = ctype.upper()
 
             kwargs = {}
 
-            # Determine observer location and velocity
 
-            # TODO: determine how WCS standard would deal with observer on a
-            # spacecraft far from earth. For now assume the obsgeo parameters,
-            # if present, give the geocentric observer location.
 
             if np.isnan(self.wcs.obsgeo[0]):
                 observer = None
             else:
                 earth_location = EarthLocation(*self.wcs.obsgeo[:3], unit=u.m)
 
-                # Get the time scale from TIMESYS or fall back to 'utc'
                 tscale = self.wcs.timesys or 'utc'
 
                 if np.isnan(self.wcs.mjdavg):
@@ -455,19 +369,11 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                 else:
                     raise NotImplementedError(f'SPECSYS={self.wcs.specsys} not yet supported')
 
-            # Determine target
 
-            # This is tricker. In principle the target for each pixel is the
-            # celestial coordinates of the pixel, but we then need to be very
-            # careful about SSYSOBS which is tricky. For now, we set the
-            # target using the reference celestial coordinate in the WCS (if
-            # any).
 
             if self.has_celestial and celestial_frame is not None:
 
-                # NOTE: celestial_frame was defined higher up
 
-                # NOTE: we set the distance explicitly to avoid warnings in SpectralCoord
 
                 target = SkyCoord(self.wcs.crval[self.wcs.lng] * self.wcs.cunit[self.wcs.lng],
                                   self.wcs.crval[self.wcs.lat] * self.wcs.cunit[self.wcs.lat],
@@ -480,10 +386,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
 
                 target = None
 
-            # SpectralCoord does not work properly if either observer or target
-            # are not convertible to ICRS, so if this is the case, we (for now)
-            # drop the observer and target from the SpectralCoord and warn the
-            # user.
 
             if observer is not None:
                 try:
@@ -501,9 +403,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                                   'not be set on SpectralCoord', AstropyUserWarning)
                     target = None
 
-            # NOTE: below we include Quantity in classes['spectral'] instead
-            # of SpectralCoord - this is because we want to also be able to
-            # accept plain quantities.
 
             if ctype == 'ZOPT':
 
@@ -514,8 +413,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                                          unit=u.m, observer=observer, target=target)
 
                 def redshift_from_spectralcoord(spectralcoord):
-                    # TODO: check target is consistent between WCS and SpectralCoord,
-                    # if they are not the transformation doesn't make conceptual sense.
                     if (observer is None
                             or spectralcoord.observer is None
                             or spectralcoord.target is None):
@@ -547,8 +444,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                                          observer=observer, target=target)
 
                 def beta_from_spectralcoord(spectralcoord):
-                    # TODO: check target is consistent between WCS and SpectralCoord,
-                    # if they are not the transformation doesn't make conceptual sense.
                     doppler_equiv = u.doppler_relativistic(self.wcs.restwav * u.m)
                     if (observer is None
                             or spectralcoord.observer is None
@@ -590,8 +485,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     return SpectralCoord(value, observer=observer, target=target, **kwargs)
 
                 def value_from_spectralcoord(spectralcoord):
-                    # TODO: check target is consistent between WCS and SpectralCoord,
-                    # if they are not the transformation doesn't make conceptual sense.
                     if (observer is None
                             or spectralcoord.observer is None
                             or spectralcoord.target is None):
@@ -611,8 +504,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                 classes['spectral'] = (u.Quantity, (), {}, spectralcoord_from_value)
                 components[self.wcs.spec] = ('spectral', 0, value_from_spectralcoord)
 
-        # We can then make sure we correctly return Time objects where appropriate
-        # (https://www.aanda.org/articles/aa/pdf/2015/02/aa24653-14.pdf)
 
         if 'time' in self.world_axis_physical_types:
 
@@ -627,10 +518,8 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     else:
                         name = 'time'
 
-                    # Initialize delta
                     reference_time_delta = None
 
-                    # Extract time scale
                     scale = self.wcs.ctype[i].lower()
 
                     if scale == 'time':
@@ -639,7 +528,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                         else:
                             scale = 'utc'
 
-                    # Drop sub-scales
                     if '(' in scale:
                         pos = scale.index('(')
                         scale, subscale = scale[:pos], scale[pos+1:-1]
@@ -647,8 +535,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                                       f'{subscale.upper()} from scale {scale.upper()}',
                                       UserWarning)
 
-                    # TODO: consider having GPS as a scale in Time
-                    # For now GPS is not a scale, we approximate this by TAI - 19s
                     if scale == 'gps':
                         reference_time_delta = TimeDelta(19, format='sec')
                         scale = 'tai'
@@ -659,11 +545,9 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     elif scale not in Time.SCALES:
                         raise ValueError(f'Unrecognized time CTYPE={self.wcs.ctype[i]}')
 
-                    # Determine location
                     trefpos = self.wcs.trefpos.lower()
 
                     if trefpos.startswith('topocent'):
-                        # Note that some headers use TOPOCENT instead of TOPOCENTER
                         if np.any(np.isnan(self.wcs.obsgeo[:3])):
                             warnings.warn('Missing or incomplete observer location '
                                           'information, setting location in Time to None',
@@ -676,7 +560,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     elif trefpos == '':
                         location = None
                     else:
-                        # TODO: implement support for more locations when Time supports it
                         warnings.warn(f"Observation location '{trefpos}' is not "
                                        "supported, setting location in Time to None", UserWarning)
                         location = None
@@ -700,8 +583,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                     classes[name] = (Time, (), {}, time_from_reference_and_offset)
                     components[i] = (name, 0, offset_from_time_and_reference)
 
-        # Fallback: for any remaining components that haven't been identified, just
-        # return Quantity as the class to use
 
         for i in range(self.naxis):
             if components[i] is None:
@@ -713,7 +594,6 @@ class FITSWCSAPIMixin(BaseLowLevelWCS, HighLevelWCSMixin):
                 classes[name] = (u.Quantity, (), {'unit': self.wcs.cunit[i]})
                 components[i] = (name, 0, 'value')
 
-        # Keep a cached version of result
         self._components_and_classes_cache = wcs_hash, (components, classes)
 
         return components, classes
